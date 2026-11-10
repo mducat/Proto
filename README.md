@@ -1,0 +1,102 @@
+# Proto
+
+Computational experiments for the essay *An Architecture for a Cognitive System Built Around a
+Workspace of Coherent States* ([docs/essay_v0.0.3.md](docs/essay_v0.0.3.md)).
+
+The essay says to build the workspace first and grow the rest around it (§5.1).
+This code does that: a minimal automaton of mesh, inhibition, workspace and recorder. A second
+version, a spiking core in Brian2, replaces its hand-written rules with local mechanisms one at a
+time. Every result here is a functional marker, not evidence of experience (§9.3, §9.4).
+
+## Setup
+
+The commands assume Windows. The `.venv` already exists on this machine; to recreate it:
+
+```bash
+python -m venv .venv
+```
+
+```bash
+.venv\Scripts\python -m pip install -e ".[dev]"
+```
+
+Run the tests and an experiment:
+
+```bash
+.venv\Scripts\python -m pytest
+```
+
+```bash
+.venv\Scripts\python experiments\rate\e01_workspace.py
+```
+
+The spiking core is faster with Microsoft C++ Build Tools installed, from PowerShell or cmd
+([docs/tools.md](docs/tools.md)).
+
+## Documentation
+
+| File | What it holds |
+|---|---|
+| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e10), `lif/` for the spiking core (L01 on) |
+| [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
+| [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
+| [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
+| [docs/roadmap.md](docs/roadmap.md) | What is done and what comes next |
+| [docs/tools.md](docs/tools.md) | Running times, the speed-ups, and the viewer that replays an agent's life |
+
+## Status
+
+All runs use 20 seeds per condition. Each line gives the main result; the file gives the controls
+and the conditions under which it holds.
+
+| Experiment | Main result |
+|---|---|
+| [e01 Workspace](docs/experiments/rate/e01_workspace.md) | Ignition has a threshold, one of two equal stimuli wins, and states succeed each other; each needs broadcast, inhibition or adaptation |
+| [e02 Binding](docs/experiments/rate/e02_binding.md) | Links form only while a state is ignited, yet a first binding of two concepts still forms, within a window of input strengths |
+| [e03 Spontaneous states](docs/experiments/rate/e03_spontaneous.md) | With no input, a stream of states appears at the right arousal and noise; it wasn't designed |
+| [e04 Chains](docs/experiments/rate/e04_chains.md) | After 5 trials a cue on A gives exactly A B C D E, through learned successor links |
+| [e05 Branching](docs/experiments/rate/e05_branching.md) | A branch point continues once its learned drive isn't split; inhibitory weights steer the branch, and choice is deterministic |
+| [e06 Goals](docs/experiments/rate/e06_goals.md) | Goal units, given by hand, voice how well the held content matches them, but say nothing before a plan has reached them |
+| [e07 Vote](docs/experiments/rate/e07_vote.md) | A vote among goals can overrule a habit, by moving trust through inhibitory weights; the loop is written by hand |
+| [e08 Small world](docs/experiments/rate/e08_world.md) | An agent maps a world by wandering and walks the plans its needs accept; deliberating pays in a slow world, not in a fast one |
+| [e09 Evaluation](docs/experiments/rate/e09_evaluation.md) | Blaming only what follows the last open branch works best: 0.93 reach the resource, and in the slow world agents live 0.82 against 0.64 for wandering |
+| [e10 Changing world](docs/experiments/rate/e10_complex_world.md) | A cut path and danger in one decision are handled; a moved resource and danger over a life are not |
+| [L01 Spiking workspace](docs/experiments/lif/l01_lif_workspace.md) | LIF assemblies show selection and succession, with variable durations |
+| [L02 STDP chains](docs/experiments/lif/l02_lif_chains.md) | STDP learns chains (exact in 0.85 of runs after 10 trials), but holding a state and passing it on conflict |
+| [L03 End cells](docs/experiments/lif/l03_lif_end_cells.md) | End cells resolve that conflict: exact chains from the first trial, if steps are 200 ms apart |
+| [L04 Interruption](docs/experiments/lif/l04_lif_interruption.md) | An onset transient lets a new input displace a held state; pauses of 50 ms suffice, but the transients are huge |
+| [L05 Saturation](docs/experiments/lif/l05_lif_saturation.md) | Saturating recurrence holds states at about 30 Hz with transients three times smaller; chains need pauses of 50 to 100 ms, and selection is lost (found in L06) |
+| [L06 Competition](docs/experiments/lif/l06_lif_competition.md) | A smaller saturating share restores selection (both active 15% of the time, as in L01); chains are learned with pauses of 25 to 200 ms, at about 43 Hz |
+| [L07 Binding](docs/experiments/lif/l07_lif_binding.md) | Associations learned by the triplet rule bind a pair trained together (a cue on one brings the other in 0.90) alongside an intact chain; a staggered pair doesn't bind, and bound states fire near 230 Hz |
+| [L08 Spontaneous states](docs/experiments/lif/l08_lif_spontaneous.md) | With arousal and noise and no input, a stream of states reaches 5 to 6 of 6 assemblies, in an order close to a cycle |
+| [L09 Branching](docs/experiments/lif/l09_lif_branching.md) | With an STDP six times slower, training frequency makes a habit and the choice a distribution (3:1 gives 90% of cues, 11 of 20 agents take both paths); steering works at 1:1, not against a 9:1 habit |
+| [L10 Goals and vote](docs/experiments/lif/l10_lif_goals_vote.md) | Goal units read their assembly and change nothing; a vote, still a hand-written loop, overrules a 3:1 habit on the second attempt, and a 9:1 habit blocks it |
+| [L11 Small world](docs/experiments/lif/l11_lif_world.md) | A spiking agent learns the hub world's map and reaches the resource its need asks for in 0.66 of decisions (0.42 with goals ignored, experiment 08: 0.85 to 0.90), with several reading rules written by hand |
+| [L12 Life with needs](docs/experiments/lif/l12_lif_life.md) | Over a life with needs that kill, listening to goals beats the first plan (0.76 against 0.63 of the life at 30 s), but wandering beats both (0.87): in this small world a walk finds a resource faster than a decision does (experiment 08: deliberating 0.96, wandering 0.56) |
+| [L13 Evaluation](docs/experiments/lif/l13_lif_evaluation.md) | Judging a plan at its peak reaches the resource in about 0.70 of decisions, judging only its last state in 0.23 to 0.35; the form of blame hardly matters, the reverse of e09, and wandering still lives longest |
+| [L14 Changing world](docs/experiments/lif/l14_lif_changing_world.md) | In a larger world a decision reaches the resource in 0.49 of cases (goals ignored 0.23, e10 0.95), forgetting helps round a cut path (11/20 against 6/20) and aversion keeps agents from a danger in one decision, but deliberating doesn't outlive wandering (0.56 against 0.62) and a moved resource isn't solved |
+| [L15 Bounded potential](docs/experiments/lif/l15_lif_bounded_potential.md) | Without tuning again, conductance synapses bound the potential but break the agent (0.02 of decisions reach the resource against 0.78), and bounded adaptation alone costs too (0.27); whether unbounded potentials do harm remains open |
+| [L16 Gate](docs/experiments/lif/l16_lif_gate.md) | A gate fed by need populations starts deliberation in place of the agent's threshold (lesioned, the agent never deliberates), and with a group per need it matches the hand rule within noise (life +0.04 ± 0.08 at 30 s, -0.04 ± 0.08 at 20 s); a gate that sums the needs opens when two are moderate and does a little worse |
+
+## Layout
+
+| Path | Essay | What it holds |
+|---|---|---|
+| `src/proto/mesh.py` | §2 | Units with latent patterns, replicas, links, rate dynamics, Hebbian learning |
+| `src/proto/inhibition.py` | §3 | Global inhibition with a weight per unit |
+| `src/proto/workspace.py` | §5.1, §5.2 | Coherence measure, ignition, broadcast, `CoherentState` |
+| `src/proto/recorder.py` | §5.3 | Log of states and a decaying trace fed back to every unit |
+| `src/proto/goals.py` | §4 | Goal units: outside the mesh, each voices how well the held content matches it |
+| `src/proto/deliberation.py` | §4 | Draft a plan, let goals vote, move trust through inhibitory weights, retry |
+| `src/proto/world.py` | | A world of places joined by paths, some holding a resource |
+| `src/proto/agent.py` | §4 | An agent in that world: needs set goal priorities, and it walks accepted plans |
+| `src/proto/system.py` | §5.5 | `CognitiveSystem`: one step of the whole loop |
+| `src/proto/viewer.py`, `viewer.html` | §8 | Record one agent's life and write a page to replay it |
+| `src/proto/lif/viewer.py`, `viewer.html` | §8 | The same for the spiking agent, with spikes, voices, a neuron's variables and learned weights |
+| `src/proto/lif/circuit.py` | §4 | The spiking network described as data (populations and projections, with no control flow), and lesions; `python -m proto.lif` prints it |
+| `src/proto/lif/` | §2, §3, §4, §5.1 | The spiking core in Brian2: LIF assemblies, shared inhibition, adaptation, STDP links, end cells, onset transients of inputs, saturating recurrence, associations by the triplet rule, goal units, arousal, replicas, and an agent in a world of places (`agent.py`) |
+| `src/proto/config.py` | | Every parameter |
+| `src/proto/parallel.py` | | `parallel_map` over seeds, and the request for fast cores on Windows |
+| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e10) and `lif/` (L01 on) |
+| `results/` | | Their figures, and pages written by the viewer (`traces/`) |
+| `docs/` | | The essay, and the documentation above |

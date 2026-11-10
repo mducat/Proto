@@ -1,0 +1,106 @@
+# Tools and running time
+
+## Running time
+
+Measured on an i9-14900HX, with each seed in its own process:
+
+| Experiment | Time |
+|---|---:|
+| `e01_workspace.py` | 5 s |
+| `e02_binding.py` | 49 s |
+| `e03_spontaneous.py` | 13 s |
+| `e04_chains.py` | 9 min |
+| `e05_branching.py` | 6 min |
+| `e06_goals.py` | 1 min |
+| `e07_vote.py` | 3 min |
+| `e08_world.py` | 25 min |
+| `e09_evaluation.py` | 33 min |
+| `e10_complex_world.py` | 23 min |
+| `l01_lif_workspace.py` | 1 min |
+| `l02_lif_chains.py` | 8 min |
+| `l03_lif_end_cells.py` | 52 min |
+| `l04_lif_interruption.py` | 49 min |
+| `l05_lif_saturation.py` | 15 min (Cython, replicas) |
+| `l06_lif_competition.py` | 30 min (Cython, replicas) |
+| `l07_lif_binding.py` | 30 min (Cython, replicas) |
+| `l08_lif_spontaneous.py` | 1.5 min (Cython, replicas) |
+| `l09_lif_branching.py` | 22 min (Cython, replicas) |
+| `l10_lif_goals_vote.py` | 18 min (Cython, replicas) |
+| `l11_lif_world.py` | 97 min (Cython, one network per agent) |
+| `l12_lif_life.py` | 80 min (Cython, one network per agent, 12 lives each) |
+| `l13_lif_evaluation.py` | 3 h 45 min (Cython, one network per agent) |
+| `l14_lif_changing_world.py` | 2 h 10 min (Cython, one network per agent and map) |
+| `l15_lif_bounded_potential.py` | 34 min (Cython, one network per agent and condition) |
+| `l16_lif_gate.py` | 119 min (Cython, three explorations per agent) |
+
+L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
+spiking core faster, without changing what a network computes:
+
+- **Replicas.** `LIFCore(config, seed, replicas=n)` runs n independent copies of a network side by
+  side: no synapse joins two copies, each draws its own noise, and all receive the same inputs. Most of
+  a step's time is a cost per Brian2 object, not per neuron, so 20 replicas cost 0.20 s of computing
+  per simulated second each, against 1.6 s for one network (Cython). Agents trained on one schedule,
+  as in the chain experiments, can share a network this way. With one replica a core is unchanged.
+- **Cython.** With Microsoft C++ Build Tools installed, Brian2 compiles its code: about 1.7 times
+  faster than NumPy, after a first compilation of a few minutes that is then cached. `proto.lif`
+  uses Cython only if MSVC's environment loads, and NumPy otherwise. From Git Bash it doesn't load
+  (vcvarsall gives back nothing), so run experiments from PowerShell or cmd to get Cython. Floating-point
+  rounding differs between the two targets, which over a long run can change individual spikes. L01 to
+  L04 were run again on Cython: the conclusions hold, and shares moved by at most 0.10 (each file says
+  what changed).
+
+Most of a step's time goes to many small NumPy calls, about 144 function calls per step, with no
+single hotspot (`binding` and `Mesh.update` take about 20% each). Windows also moves background
+processes to the efficiency cores after about 3 s, which makes a step 2.5 times slower (84 against
+210 µs), so `import proto` asks it not to. With 20 processes at once a step took about 256 µs.
+
+In experiment 10, exploring 3000 moves is 900000 steps, about 230 s per agent, while a 200000-step
+life takes at most 35 s. So each agent explores once per map and every condition starts from a copy
+(`Agent.reconfigured`), which brought the experiment from an estimated 2 h 15 to about 20 min.
+
+Output is buffered when piped, so use `python -u` to follow a long run.
+
+## Inspecting a spiking agent by hand
+
+`proto.lif.viewer` does the same for the agent of L11 to L14, and shows what happens inside it:
+
+```bash
+.venv\Scripts\python -m proto.lif.viewer --world hub --seed 1100
+```
+
+The page has the world with the learned links and the assemblies active now, needs over the whole life,
+a spike raster around the current moment (10 excitatory neurons and 4 end cells per assembly, 5 goal
+units per goal, with perception and cues marked), goal voices and shared inhibition, the membrane
+potential, adaptation and open share of one neuron of the assembly chosen by clicking its row, each
+decision with its plans, voices, support, blame and verdict, and matrices of the successor links and
+associations at the last decision. Potential is sampled every 5 ms and spikes are marked above it from their recorded times: a LIF neuron
+has no spike shape, so the potential itself never shows above threshold.
+
+Options: `--world hub|branching`, `--danger`, `--seed`, `--explore`, `--mode deliberates|first|wanders`,
+`--aversion`, `--life` and `--fatal` (ms), `--cut 5-6`, `--move water:13`, `--set w_goal=0.4`
+(repeatable). Defaults per world are those of L12 (hub) and L14 (branching). Exploring is cached in
+`results/traces/.cache` as a stored Brian2 network; recording a life of 120 s then takes about 5 min.
+Recording only observes (tested on a short life: the same spikes with and without it).
+
+## Inspecting an agent by hand
+
+`proto.viewer` lets one agent live, records everything it does, and writes a page that replays the
+life (`results/traces/`, opened in any browser, no server needed):
+
+```bash
+.venv\Scripts\python -m proto.viewer --world branching --seed 500
+```
+
+The page shows the world with the map the agent has learned (successor links by share, impossible
+ones in red, and which resources each place is linked to), its needs and goal voices, every
+deliberation with each plan's states, the vote at the end of each state, the best voices, support and
+verdict, and the activity of every concept with the states that held the workspace. Play it, click
+the timelines to jump, or step through events (arrow keys) and decisions (`[` and `]`).
+
+Options choose the world (`hub` or `branching`, `--danger`), the agent (`--seed`, `--explore`,
+`--mode deliberates|first|wanders`, `--aversion`), the life (`--life`, `--fatal`), changes made after
+exploring (`--cut 5-6`, `--move water:13`) and any parameter (`--set plan_stops_at_verdict=False`,
+repeatable). Exploring is cached in `results/traces/.cache`, keyed by world, seed, exploration and
+parameters, so only the first run with them takes a minute or more. The defaults are experiment 10's,
+and the recorded life is the same as in the experiment. Recording only observes: the agent is a
+subclass that logs, and `CognitiveSystem.observers` sees each step after it happens.

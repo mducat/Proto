@@ -1,0 +1,29 @@
+# Modelling choices the essay leaves open
+
+These were needed to make the code run. They are placeholders to argue with.
+
+**Describing the spiking network.** `proto.lif.circuit` lists populations and projections as data. It has
+no conditions, sequences or time steps, on purpose: deliberation is to become part of the network (known
+problem 7 in `limits.md`), and whatever can't be written in a `Circuit` is control from outside it. Today
+that is all of `LIFAgent.decide` and `live`. The format replaced the hand-built core with the same spikes,
+connections and learned weights, on 13 variants of the configuration and one short life.
+
+1. **Coherence (§5.1)** is `binding × stability`. Binding is the square root of the chance that
+   two units, drawn in proportion to activity, are related by a shared pattern or a learned
+   link. Stability is how little activity changed since the last step. It stays non-circular
+   only because of the plasticity gate, so the two go together.
+2. **Unit allocation (§9.5)** is a novelty threshold: if nothing matches, allocate new replicas.
+   Differentiation (units splitting) is not implemented.
+3. **The orchestrator (§4, §9.1)**: there is none. One global workspace does exist, which also
+   answers the multiplicity defect (§9.2) by construction rather than explaining it.
+4. **State termination** comes from unit adaptation plus broadcast fatigue. The essay does not
+   say why a coherent state ends, yet succession depends on it.
+5. **Plasticity gate.** "Open while ignited" is a placeholder. A real mechanism that selects
+   when plasticity turns on and off is planned as future work, and `plasticity_open` is where it
+   plugs in. Pattern drift and unit allocation (`imprint`) are not gated.
+7. **Goal units (§4)** are given by hand, with their priorities, and kept outside the workspace
+   competition. Choosing between branches is expected to come from reasoning that runs in sequence,
+   with goals evaluating each plan, rather than from noise. The vote is a weighted sum against a
+   threshold, and a compute slot (§3) isn't involved yet.
+6. **Rate model.** Units have amplitude but no frequency, so the coupling in §2 is only half
+   represented until the LIF prototype exists.

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Life Viewer</title>
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #d9d7cf; --grid: #ecebe5;
+  --accent: #2f5fd0; --food: #d9822b; --water: #2b8fd9; --danger: #8e3fbf; --good: #2e9d5b; --bad: #cf3f3f;
+  --warn: #c9a227; --think: rgba(120, 120, 120, 0.16); --heat: 47, 95, 208;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
+    --accent: #7ea2ff; --food: #f0a050; --water: #5ab4f5; --danger: #c07ae8; --good: #5cc98a; --bad: #f07272;
+    --warn: #e6c34f; --think: rgba(200, 200, 200, 0.12); --heat: 126, 162, 255;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
+  --accent: #7ea2ff; --food: #f0a050; --water: #5ab4f5; --danger: #c07ae8; --good: #5cc98a; --bad: #f07272;
+  --warn: #e6c34f; --think: rgba(200, 200, 200, 0.12); --heat: 126, 162, 255;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+h1 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
+.meta { color: var(--muted); font-size: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+button, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+#time { font-variant-numeric: tabular-nums; min-width: 9em; font-weight: 600; }
+#status { color: var(--muted); }
+main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+.wide { grid-column: 1 / -1; }
+svg { width: 100%; height: auto; display: block; }
+canvas { width: 100%; display: block; cursor: crosshair; }
+.toggles { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.bars { display: grid; grid-template-columns: 5.5em 1fr 3.2em; gap: 3px 8px; align-items: center; margin-top: 6px; }
+.bar { height: 9px; background: var(--grid); border-radius: 4px; position: relative; overflow: hidden; }
+.bar > i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 4px; }
+.bar.signed > i { left: 50%; }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.chip { display: inline-block; padding: 0 5px; margin: 1px 2px 1px 0; border-radius: 4px; border: 1px solid var(--line); white-space: nowrap; }
+.tag { display: inline-block; padding: 0 6px; border-radius: 10px; font-size: 11px; font-weight: 600; color: #fff; }
+#log { max-height: 260px; overflow: auto; }
+#log div { padding: 2px 4px; border-radius: 4px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#log div:hover { background: var(--grid); }
+#log div.current { background: var(--grid); font-weight: 600; }
+.kv { color: var(--muted); }
+.empty { color: var(--muted); font-style: italic; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Agent life</h1>
+  <div class="meta" id="meta"></div>
+  <div class="controls">
+    <button id="play" title="Space">Play</button>
+    <select id="speed" title="Steps per second">
+      <option value="500">500 steps/s</option>
+      <option value="2000" selected>2 000 steps/s</option>
+      <option value="10000">10 000 steps/s</option>
+      <option value="50000">50 000 steps/s</option>
+    </select>
+    <button id="prevEvent" title="Left arrow">◀ event</button>
+    <button id="nextEvent" title="Right arrow">event ▶</button>
+    <button id="prevDecision" title="[">◀ decision</button>
+    <button id="nextDecision" title="]">decision ▶</button>
+    <span id="time"></span>
+    <span id="status"></span>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>World and learned map</h2>
+    <svg id="map" viewBox="0 0 800 300"></svg>
+    <div class="toggles">
+      <label><input type="checkbox" id="showLearned" checked> learned successors (at last decision)</label>
+      <label><input type="checkbox" id="showPlan" checked> current plan</label>
+      <label><input type="checkbox" id="showBound" checked> learned resources</label>
+    </div>
+    <div class="legend" id="mapLegend"></div>
+  </section>
+  <section class="card">
+    <h2>Now</h2>
+    <div id="now"></div>
+  </section>
+  <section class="card wide">
+    <h2>Whole life: needs, thinking and decisions (click to jump)</h2>
+    <canvas id="overview" height="130"></canvas>
+    <div class="legend" id="overviewLegend"></div>
+  </section>
+  <section class="card wide">
+    <h2>Concept activity around now, and the states that held the workspace</h2>
+    <div class="controls" style="margin:0 0 6px">
+      <span class="kv">window</span>
+      <select id="window">
+        <option value="2000">2 000 steps</option>
+        <option value="6000" selected>6 000 steps</option>
+        <option value="20000">20 000 steps</option>
+        <option value="60000">60 000 steps</option>
+      </select>
+    </div>
+    <canvas id="heat" height="300"></canvas>
+  </section>
+  <section class="card">
+    <h2>Decision</h2>
+    <div id="decision"></div>
+  </section>
+  <section class="card">
+    <h2>Events</h2>
+    <div id="log"></div>
+  </section>
+</main>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const M = D.meta;
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmt = n => Math.round(n).toLocaleString("en-US").replace(/,/g, " ");
+const f2 = x => (x < 0 ? "−" : "") + Math.abs(x).toFixed(2);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const resourceColor = r => css("--" + r) || css("--muted");
+
+// ---------- Preparation ----------
+const events = D.events;
+const moves = events.filter(e => e.kind === "move");
+const okMoves = moves.filter(e => e.ok);
+const decisions = events.filter(e => e.kind === "decide");
+decisions.forEach((d, i) => { d.index = i; });
+const pathKey = (a, b) => a < b ? a + "-" + b : b + "-" + a;
+const lifePaths = new Set(D.world_life.paths.map(([a, b]) => pathKey(a, b)));
+const exploredPaths = new Set(D.world_explored.paths.map(([a, b]) => pathKey(a, b)));
+const nConcepts = D.names.length;
+const nPlaces = Object.keys(D.layout).length;
+const end = M.lived;
+const samples = D.samples;
+const sampleT = samples.map(s => s[0]);
+
+function lastIndex(arr, t, key) { // last index with arr[i][key] <= t
+  let lo = 0, hi = arr.length - 1, ans = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (arr[mid][key] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+  return ans;
+}
+function sampleAt(t) {
+  let lo = 0, hi = sampleT.length - 1, ans = 0;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (sampleT[mid] <= t) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+  return samples[ans];
+}
+// What each decision led to: the plan moves that followed it.
+decisions.forEach((d, i) => {
+  const next = i + 1 < decisions.length ? decisions[i + 1].t0 : Infinity;
+  const walked = moves.filter(m => m.t > d.t && m.t < next && m.via === "plan");
+  d.walked = walked.filter(m => m.ok).map(m => m.to);
+  d.blocked = walked.some(m => !m.ok);
+  const last = walked.filter(m => m.ok).pop();
+  d.reached = !!last && last.resource === d.target;
+  d.walkEnd = walked.length ? walked[walked.length - 1].t : d.t;
+});
+
+// ---------- State ----------
+let T = 0, playing = false, lastFrame = null;
+const $ = id => document.getElementById(id);
+
+// ---------- Header ----------
+const deathNeed = M.alive ? null : Object.entries(M.needs).sort((a, b) => b[1] - a[1])[0][0];
+$("title").textContent = `Agent ${M.seed} in the ${M.world} world — ${M.mode}`;
+const accepted = decisions.filter(d => d.outcome === "accepted").length;
+$("meta").innerHTML = [
+  `explored ${fmt(M.explore)} moves`, `need fatal after ${fmt(M.fatal)} steps`,
+  M.alive ? `<b>survived ${fmt(M.lived)} steps</b>` : `<b>died at ${fmt(M.lived)}</b> (${deathNeed})`,
+  `${decisions.length} decisions, ${accepted} accepted`, `${okMoves.length} moves (${okMoves.filter(m => m.via === "plan").length} on plans)`,
+  `${M.failed_plans} failed plans`, M.dangers ? `entered danger ${M.dangers}×` : null,
+  M.cuts.length ? `cut ${M.cuts.join(", ")}` : null, M.moves.length ? `moved ${M.moves.join(", ")}` : null,
+  M.settings.length ? `set ${M.settings.join(", ")}` : null,
+  D.goals.includes("danger") ? `aversion ${M.aversion}` : null,
+  `accept at ${M.goal_accept}, ${M.plan_evaluation} evaluation, ${M.plan_blame} blame`,
+].filter(Boolean).join(" · ");
+
+// ---------- Map ----------
+const W = 800, pad = 45;
+const xs = Object.values(D.layout).map(p => p[0]), ys = Object.values(D.layout).map(p => p[1]);
+const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+const scale = Math.min((W - 2 * pad) / Math.max(x1 - x0, 1e-9), (420 - 2 * pad - 20) / Math.max(y1 - y0, 1e-9), 110);
+const H = Math.max(200, (y1 - y0) * scale + 2 * pad + 20);
+const ox = (W - (x1 - x0) * scale) / 2, oy = (H - (y1 - y0) * scale) / 2;
+$("map").setAttribute("viewBox", `0 0 ${W} ${H}`);
+const pos = p => { const [x, y] = D.layout[p]; return [ox + (x - x0) * scale, oy + (y - y0) * scale]; };
+const NODE = 15;
+
+function agentPosition(t) {
+  const i = lastIndex(okMoves, t, "t");
+  const here = i >= 0 ? okMoves[i].to : D.start_place;
+  const next = okMoves[i + 1];
+  if (next) {
+    const leave = next.t - M.travel - M.place_steps, arrive = next.t - M.place_steps;
+    if (t >= leave && t < arrive) {
+      const k = (t - leave) / (arrive - leave), [ax, ay] = pos(next.from), [bx, by] = pos(next.to);
+      return [ax + (bx - ax) * k, ay + (by - ay) * k, here, next.to];
+    }
+    // The move is logged once the new place has been perceived, so it is already there.
+    if (t >= arrive) return [...pos(next.to), next.to, null];
+  }
+  return [...pos(here), here, null];
+}
+
+function mapAt(t) {
+  const i = lastIndex(decisions, t, "t");
+  return i >= 0 ? decisions[i].map : D.map_start;
+}
+
+function arrow(ax, ay, bx, by, bend, color, width, opacity, dash) {
+  const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+  const sx = ax + ux * NODE, sy = ay + uy * NODE, ex = bx - ux * (NODE + 3), ey = by - uy * (NODE + 3);
+  const mx = (sx + ex) / 2 - uy * bend, my = (sy + ey) / 2 + ux * bend;
+  const tx = ex - mx, ty = ey - my, tl = Math.hypot(tx, ty) || 1, hx = tx / tl, hy = ty / tl, h = 4 + width;
+  const head = `${ex},${ey} ${ex - hx * h - hy * h * 0.6},${ey - hy * h + hx * h * 0.6} ${ex - hx * h + hy * h * 0.6},${ey - hy * h - hx * h * 0.6}`;
+  return `<path d="M${sx},${sy} Q${mx},${my} ${ex},${ey}" fill="none" stroke="${color}" stroke-width="${width}" opacity="${opacity}" ${dash ? `stroke-dasharray="${dash}"` : ""}/>` +
+    `<polygon points="${head}" fill="${color}" opacity="${opacity}"/>`;
+}
+
+function drawMap() {
+  const parts = [];
+  const muted = css("--muted"), line = css("--line"), bad = css("--bad"), accent = css("--accent"), ink = css("--ink"), panel = css("--panel");
+  for (const k of exploredPaths) if (!lifePaths.has(k)) {
+    const [a, b] = k.split("-").map(Number), [ax, ay] = pos(a), [bx, by] = pos(b);
+    parts.push(`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${bad}" stroke-width="3" stroke-dasharray="4 4" opacity=".7"/>`);
+  }
+  for (const [a, b] of D.world_life.paths) {
+    const [ax, ay] = pos(a), [bx, by] = pos(b);
+    parts.push(`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${line}" stroke-width="7" stroke-linecap="round"/>`);
+  }
+  const snapshot = mapAt(T);
+  if ($("showLearned").checked) {
+    const out = {};
+    for (const [a, , w] of snapshot.successors) out[a] = (out[a] || 0) + w;
+    for (const [a, b, w] of snapshot.successors) {
+      const share = w / out[a];
+      if (share < 0.02) continue;
+      const [ax, ay] = pos(a), [bx, by] = pos(b), real = lifePaths.has(pathKey(a, b));
+      parts.push(arrow(ax, ay, bx, by, 9, real ? muted : bad, 1 + 2.5 * share, 0.25 + 0.75 * share, real ? null : "3 3"));
+    }
+  }
+  const di = lastIndex(decisions, T, "t0");
+  const d = di >= 0 ? decisions[di] : null;
+  if ($("showPlan").checked && d && T <= d.walkEnd + 1 && d.plan.length) {
+    const walk = [d.at, ...d.plan];
+    for (let i = 0; i + 1 < walk.length; i++) {
+      const [ax, ay] = pos(walk[i]), [bx, by] = pos(walk[i + 1]);
+      const real = lifePaths.has(pathKey(walk[i], walk[i + 1]));
+      parts.push(arrow(ax, ay, bx, by, -6 - 3 * (i % 3), real ? accent : bad, 2.5, 0.9, real ? null : "5 3"));
+    }
+  }
+  const [axp, ayp, , travelling] = agentPosition(T);
+  for (const p of Object.keys(D.layout).map(Number)) {
+    const [x, y] = pos(p), r = D.world_life.resources[p], was = D.world_explored.resources[p];
+    const fill = r ? resourceColor(r) : panel;
+    parts.push(`<circle cx="${x}" cy="${y}" r="${NODE}" fill="${fill}" stroke="${was && was !== r ? bad : ink}" stroke-width="${was && was !== r ? 2.5 : 1.2}" ${was && !r ? 'stroke-dasharray="3 2"' : ""}/>`);
+    parts.push(`<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${r ? "#fff" : ink}">${p}</text>`);
+    if (r) parts.push(`<text x="${x}" y="${y - NODE - 5}" text-anchor="middle" font-size="10" fill="${resourceColor(r)}">${r}</text>`);
+  }
+  if ($("showBound").checked) {
+    const byPlace = {};
+    for (const [p, r, w] of snapshot.resources) (byPlace[p] = byPlace[p] || []).push([r, w]);
+    for (const [p, list] of Object.entries(byPlace)) {
+      const [x, y] = pos(+p);
+      list.forEach(([r, w], i) => {
+        const real = D.world_life.resources[p] === r;
+        parts.push(`<text x="${x}" y="${y + NODE + 13 + 11 * i}" text-anchor="middle" font-size="10" fill="${real ? resourceColor(r) : bad}">${real ? "" : "✗ "}${r[0]} ${w.toFixed(2)}</text>`);
+      });
+    }
+  }
+  parts.push(travelling === null
+    ? `<circle cx="${axp}" cy="${ayp}" r="${NODE + 5}" fill="none" stroke="${ink}" stroke-width="3"/>`
+    : `<circle cx="${axp}" cy="${ayp}" r="7" fill="${ink}" stroke="${panel}" stroke-width="2.5"/>`);
+  $("map").innerHTML = parts.join("");
+}
+function drawLegends() {
+  const swatches = list => list.map(([c, l]) => `<span><i class="sw" style="background:${c}"></i>${l}</span>`).join("");
+  $("mapLegend").innerHTML = swatches([
+    [css("--line"), "path"], [css("--bad"), "cut path, learned link with no path, wrong resource"],
+    [css("--muted"), "learned successor (width and opacity: its share of the place's successors)"],
+    [css("--accent"), "plan of the current decision"], [css("--ink"), "agent (ring: at a place)"],
+  ]) + `<span>under a place: resources linked to it, with link strength</span>`;
+  $("overviewLegend").innerHTML = swatches([
+    ...D.resources.map(r => [resourceColor(r), r + " need"]), [css("--think"), "thinking"],
+    [css("--good"), "decision that reached its target"], [css("--warn"), "accepted, didn't reach"],
+    [css("--bad"), "no plan accepted, or death"], [css("--danger"), "entered danger"],
+  ]);
+}
+
+// ---------- Now panel ----------
+function heldAt(t) {
+  const i = lastIndex(D.states, t, 0);
+  return i >= 0 && D.states[i][1] >= t ? D.states[i][2] : null;
+}
+function drawNow() {
+  const s = sampleAt(T);
+  const [, , here, to] = agentPosition(T);
+  const di = lastIndex(decisions, T, "t0");
+  const d = di >= 0 ? decisions[di] : null;
+  let doing;
+  if (T >= end) doing = M.alive ? "end of the life" : `<b style="color:${css("--bad")}">dead</b> (${deathNeed})`;
+  else if (d && T <= d.t) doing = `thinking: decision ${di + 1} (${d.attempts.length} plan${d.attempts.length > 1 ? "s" : ""}, ${d.outcome})`;
+  else {
+    const mi = lastIndex(moves, T, "t"), next = moves[mi + 1];
+    doing = next ? (next.via === "plan" ? `following the plan of decision ${di + 1}, to ${next.to}` : `wandering, to ${next.to}`) : "";
+  }
+  const r = D.world_life.resources[here];
+  const held = heldAt(T);
+  const needBars = D.resources.map((r, i) => {
+    const v = s[5][i];
+    return `<span>${r}</span><span class="bar"><i style="width:${100 * v}%;background:${resourceColor(r)}"></i></span><span class="num">${v.toFixed(2)}</span>`;
+  }).join("");
+  const voiceBars = D.goals.map((g, i) => {
+    const v = s[4][i] || 0;
+    return `<span>${g}</span><span class="bar"><i style="width:${100 * Math.min(1, Math.abs(v))}%;background:${resourceColor(g)}"></i></span><span class="num">${f2(v)}</span>`;
+  }).join("");
+  $("now").innerHTML = `
+    <div><span class="kv">place</span> <b>${to !== null ? here + " → " + to : here}</b>${r ? ` (${r})` : ""}</div>
+    <div><span class="kv">doing</span> ${doing}</div>
+    <div><span class="kv">workspace</span> ${held ? `<span class="chip">${esc(held)}</span>` : '<span class="empty">no state held</span>'}
+      <span class="kv">coherence</span> ${s[2].toFixed(2)}</div>
+    <div class="bars"><b style="grid-column:1/-1">Needs</b>${needBars}
+      <span class="kv" style="grid-column:1/-1">deliberates once a need reaches ${M.decide_at}, dies at 1</span></div>
+    ${D.goals.length ? `<div class="bars"><b style="grid-column:1/-1">Goal voices</b>${voiceBars}</div>` : ""}`;
+}
+
+// ---------- Decision panel ----------
+function attemptRows(d) {
+  return d.attempts.map((a, i) => {
+    const last = i === d.attempts.length - 1;
+    const verdict = last ? d.outcome : "rejected";
+    const color = verdict === "accepted" ? css("--good") : verdict === "rejected" ? css("--bad") : css("--warn");
+    const chips = a.states.map((s, j) => {
+      const v = a.votes[j] ?? 0, tint = v >= 0 ? `rgba(46,157,91,${Math.min(.45, v * .6)})` : `rgba(207,63,63,${Math.min(.5, -v * .8)})`;
+      return `<span class="chip" style="background:${tint}" title="vote at the end of this state: ${f2(v)}">${esc(s)}</span>`;
+    }).join("");
+    const peaks = D.goals.map((g, k) => `<span style="color:${resourceColor(g)}">${g[0]} ${f2(a.peaks[k] ?? 0)}</span>`).join(" ");
+    return `<tr><td>${i + 1}</td><td>${chips || '<span class="empty">nothing unrolled</span>'}</td><td>${peaks}</td>
+      <td class="num">${f2(a.support)}</td><td class="num">${f2(a.last)}</td><td><span class="tag" style="background:${color}">${verdict}</span></td></tr>`;
+  }).join("");
+}
+function drawDecision() {
+  const di = lastIndex(decisions, T, "t0");
+  if (di < 0) { $("decision").innerHTML = '<div class="empty">No decision yet. The agent deliberates once a need reaches ' + M.decide_at + ".</div>"; return; }
+  const d = decisions[di];
+  const needs = Object.entries(d.needs).map(([r, v]) => `<span style="color:${resourceColor(r)}">${r} ${v.toFixed(2)}</span>`).join(", ");
+  const prios = D.goals.map((g, i) => `<span style="color:${resourceColor(g)}">${g} ${f2(d.priorities[i])}</span>`).join(", ");
+  const result = d.plan.length
+    ? `walked ${d.walked.length} of ${d.plan.length} moves${d.blocked ? ", then found a path missing" : ""}, ${d.reached ? `<b style="color:${css("--good")}">reached ${d.target}</b>` : `<b style="color:${css("--bad")}">didn't reach ${d.target}</b>`}`
+    : "no plan to follow, so it wanders";
+  $("decision").innerHTML = `
+    <div><b>Decision ${di + 1} of ${decisions.length}</b> <span class="kv">at place</span> ${d.at}
+      <span class="kv">· steps</span> ${fmt(d.t0)}–${fmt(d.t)} <span class="kv">(${fmt(d.t - d.t0)} thinking)</span></div>
+    <div><span class="kv">needs</span> ${needs} <span class="kv">→ target</span> <b>${d.target}</b></div>
+    ${D.goals.length ? `<div><span class="kv">goal priorities</span> ${prios}</div>` : '<div class="kv">no goals: the first plan stands</div>'}
+    <div><span class="kv">plan</span> ${d.plan.length ? d.plan.join(" → ") : "—"} <span class="kv">·</span> ${result}</div>
+    <table style="margin-top:6px"><thead><tr><th>#</th><th>states unrolled (tint: vote at each state's end)</th><th>best voices</th>
+      <th class="num">support</th><th class="num">last</th><th>verdict</th></tr></thead><tbody>${attemptRows(d)}</tbody></table>
+    <div class="kv" style="margin-top:4px">A plan is accepted at support ${M.goal_accept} (${M.plan_evaluation === "last" ? "on the last column" : "on the support column"}).</div>`;
+}
+
+// ---------- Event log ----------
+const logItems = [];
+for (const e of events) {
+  if (e.kind === "decide") logItems.push([e.t0, `decision ${e.index + 1}: ${e.outcome}, ${e.target}, plan ${e.plan.join(" ") || "—"}`, e]);
+  else if (e.kind === "move" && e.ok && e.resource === "danger") logItems.push([e.t, `entered danger at ${e.to} (${e.via})`, e]);
+  else if (e.kind === "move" && e.ok && e.resource && e.alive) logItems.push([e.t, `${e.resource} at ${e.to} (${e.via})`, e]);
+  else if (e.kind === "move" && !e.ok) logItems.push([e.t, `no path ${e.from}–${e.to}`, e]);
+  else if (e.kind === "forget_path") logItems.push([e.t, `forgets path ${e.path.join("–")}`, e]);
+  else if (e.kind === "forget_resource") logItems.push([e.t, `forgets ${e.resource} at ${e.place}`, e]);
+}
+logItems.push([end, M.alive ? "end of life, survived" : `died (${deathNeed})`, null]);
+$("log").innerHTML = logItems.map(([t, text], i) => `<div data-i="${i}" data-t="${t}">${fmt(t)} · ${esc(text)}</div>`).join("");
+$("log").addEventListener("click", e => { const el = e.target.closest("div[data-t]"); if (el) seek(+el.dataset.t); });
+function drawLog() {
+  let cur = -1;
+  for (let i = 0; i < logItems.length && logItems[i][0] <= T; i++) cur = i;
+  for (const el of $("log").children) el.classList.toggle("current", +el.dataset.i === cur);
+}
+
+// ---------- Canvases ----------
+function setupCanvas(c) {
+  const ratio = window.devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute("height");
+  if (c.width !== Math.round(w * ratio)) { c.width = Math.round(w * ratio); c.height = Math.round(h * ratio); c.style.height = h + "px"; }
+  const g = c.getContext("2d"); g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return [g, w, h];
+}
+const LEFT = 64;
+function drawOverview() {
+  const c = $("overview"), [g, w, h] = setupCanvas(c), span = Math.max(end, 1);
+  const X = t => LEFT + (w - LEFT - 8) * t / span, top = 6, bottom = h - 22, Y = v => bottom - (bottom - top) * v;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = css("--think");
+  for (const d of decisions) g.fillRect(X(d.t0), top, Math.max(1, X(d.t) - X(d.t0)), bottom - top);
+  g.strokeStyle = css("--grid"); g.lineWidth = 1;
+  for (const v of [0, M.decide_at, 1]) { g.beginPath(); g.moveTo(LEFT, Y(v)); g.lineTo(w - 8, Y(v)); g.stroke(); }
+  g.fillStyle = css("--muted"); g.font = "10px system-ui"; g.textAlign = "right";
+  g.fillText("need 1", LEFT - 6, Y(1) + 3); g.fillText(M.decide_at + "", LEFT - 6, Y(M.decide_at) + 3); g.fillText("0", LEFT - 6, Y(0) + 3);
+  D.resources.forEach((r, k) => {
+    g.strokeStyle = resourceColor(r); g.lineWidth = 1.5; g.beginPath();
+    samples.forEach((s, i) => { const x = X(s[0]), y = Y(s[5][k]); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke();
+  });
+  for (const d of decisions) {
+    g.fillStyle = d.outcome === "accepted" ? (d.reached ? css("--good") : css("--warn")) : css("--bad");
+    g.fillRect(X(d.t0) - 1, bottom + 3, 3, 7);
+  }
+  g.fillStyle = css("--danger");
+  for (const m of okMoves) if (m.resource === "danger") { const x = X(m.t); g.beginPath(); g.moveTo(x, bottom + 18); g.lineTo(x - 4, bottom + 11); g.lineTo(x + 4, bottom + 11); g.fill(); }
+  if (!M.alive) { g.fillStyle = css("--bad"); g.fillRect(X(end), top, 2, bottom - top); }
+  g.textAlign = "left"; g.fillStyle = css("--muted");
+  const tick = [1000, 2000, 5000, 10000, 20000, 50000].find(k => span / k <= 8) || 100000;
+  for (let t = 0; t <= span; t += tick) g.fillText(fmt(t), Math.min(X(t) + 2, w - 40), h - 2);
+  g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(T), 0); g.lineTo(X(T), h - 12); g.stroke();
+  c.onpointerdown = e => { const move = ev => seek((ev.offsetX - LEFT) / (w - LEFT - 8) * span); move(e); c.onpointermove = ev => ev.buttons && move(ev); };
+}
+
+function drawHeat() {
+  const c = $("heat"), rowH = 11, barH = 22;
+  c.setAttribute("height", barH + 8 + nConcepts * rowH + 18);
+  const [g, w, h] = setupCanvas(c), width = +$("window").value;
+  const t0 = Math.max(0, Math.min(T - width / 2, Math.max(end, 1) - width)), t1 = t0 + width;
+  const X = t => LEFT + (w - LEFT - 8) * (t - t0) / width, rowsTop = barH + 8;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = css("--think");
+  for (const d of decisions) if (d.t > t0 && d.t0 < t1) g.fillRect(X(Math.max(d.t0, t0)), 0, X(Math.min(d.t, t1)) - X(Math.max(d.t0, t0)), h - 18);
+  const heat = css("--heat"), cols = Math.max(1, Math.floor(w - LEFT - 8));
+  for (let px = 0; px < cols; px++) {
+    const ta = t0 + width * px / cols, tb = t0 + width * (px + 1) / cols;
+    let i = lastIndex(samples, ta, 0); if (i < 0) i = 0;
+    const acc = new Array(nConcepts).fill(0); let n = 0;
+    for (; i < samples.length && samples[i][0] < tb; i++) { const a = samples[i][3]; for (let k = 0; k < nConcepts; k++) acc[k] = Math.max(acc[k], a[k]); n++; }
+    if (!n) { const s = sampleAt(ta); if (s[0] > end) continue; for (let k = 0; k < nConcepts; k++) acc[k] = s[3][k]; }
+    for (let k = 0; k < nConcepts; k++) if (acc[k] > 3) { g.fillStyle = `rgba(${heat},${Math.min(1, acc[k] / 100)})`; g.fillRect(LEFT + px, rowsTop + k * rowH, 1.2, rowH - 1); }
+  }
+  g.font = "10px system-ui"; g.textAlign = "right";
+  for (let k = 0; k < nConcepts; k++) {
+    const name = D.names[k]; g.fillStyle = k >= nPlaces ? resourceColor(name) : css("--muted");
+    g.fillText(k < nPlaces ? "place " + name : name, LEFT - 6, rowsTop + k * rowH + 9);
+  }
+  const lo = Math.max(0, lastIndex(D.states, t0, 0));
+  g.textAlign = "left";
+  for (let i = lo; i < D.states.length && D.states[i][0] < t1; i++) {
+    const [a, b, label] = D.states[i]; if (b < t0) continue;
+    const xa = X(Math.max(a, t0)), xb = X(Math.min(b, t1));
+    g.fillStyle = css("--accent"); g.globalAlpha = 0.18; g.fillRect(xa, 2, Math.max(1, xb - xa), barH); g.globalAlpha = 1;
+    g.fillStyle = css("--accent"); g.fillRect(xa, 2, 1, barH);
+    if (xb - xa > 14) { g.save(); g.beginPath(); g.rect(xa, 0, xb - xa - 2, barH + 2); g.clip(); g.fillStyle = css("--ink"); g.fillText(label, xa + 3, 16); g.restore(); }
+  }
+  g.fillStyle = css("--muted"); g.textAlign = "right"; g.fillText("workspace", LEFT - 6, 16);
+  g.textAlign = "left"; const tick = width / 4;
+  for (let k = 0; k <= 4; k++) g.fillText(fmt(t0 + k * tick), Math.min(X(t0 + k * tick) + 2, w - 40), h - 4);
+  g.strokeStyle = css("--ink"); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(T), 0); g.lineTo(X(T), h - 16); g.stroke();
+  c.onpointerdown = e => { const move = ev => seek(t0 + (ev.offsetX - LEFT) / (w - LEFT - 8) * width); move(e); c.onpointermove = ev => ev.buttons && move(ev); };
+}
+
+// ---------- Time ----------
+function render() {
+  $("time").textContent = `step ${fmt(T)} / ${fmt(end)}`;
+  drawLegends(); drawMap(); drawNow(); drawDecision(); drawLog(); drawOverview(); drawHeat();
+}
+function seek(t) { T = Math.max(0, Math.min(end, Math.round(t))); render(); }
+const eventTimes = [...new Set(logItems.map(x => x[0]).concat(okMoves.map(m => m.t)))].sort((a, b) => a - b);
+const jump = (times, dir) => {
+  const next = dir > 0 ? times.find(t => t > T) : [...times].reverse().find(t => t < T);
+  if (next !== undefined) seek(next);
+};
+$("prevEvent").onclick = () => jump(eventTimes, -1);
+$("nextEvent").onclick = () => jump(eventTimes, 1);
+$("prevDecision").onclick = () => jump(decisions.map(d => d.t0), -1);
+$("nextDecision").onclick = () => jump(decisions.map(d => d.t0), 1);
+function frame(now) {
+  if (!playing) return;
+  if (lastFrame !== null) T = Math.min(end, T + (now - lastFrame) / 1000 * +$("speed").value);
+  lastFrame = now; render();
+  if (T >= end) togglePlay(false); else requestAnimationFrame(frame);
+}
+function togglePlay(on = !playing) {
+  playing = on; $("play").textContent = playing ? "Pause" : "Play"; lastFrame = null;
+  if (playing) { if (T >= end) T = 0; requestAnimationFrame(frame); }
+}
+$("play").onclick = () => togglePlay();
+for (const id of ["showLearned", "showPlan", "showBound"]) $(id).onchange = render;
+$("window").onchange = render;
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  if (e.key === " ") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight") jump(eventTimes, 1);
+  else if (e.key === "ArrowLeft") jump(eventTimes, -1);
+  else if (e.key === "]") jump(decisions.map(d => d.t0), 1);
+  else if (e.key === "[") jump(decisions.map(d => d.t0), -1);
+});
+window.addEventListener("resize", render);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+seek(decisions.length ? decisions[0].t0 : 0);
+</script>
+</body>
+</html>

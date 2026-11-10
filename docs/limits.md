@@ -1,0 +1,113 @@
+# Limits
+
+## How much these results show
+
+- **They are partly built in.** These are known behaviours of recurrent networks with
+  inhibition and adaptation, and the parameters were hand-tuned. Broadcast fatigue was added
+  because succession failed without it, link gain was raised because recall failed, link
+  depression was added because long training merged the steps of a chain, and relative successor
+  drive and a higher successor gain were added because branching failed. The experiments show the
+  architecture is workable and which parts it needs. They do not show that the essay's theory is
+  right.
+- **Goal voices are close to guaranteed.** A voice is a similarity between two patterns, on
+  orthogonal concepts, so experiment 06 checks the mechanism. It doesn't show evaluation in any
+  richer sense.
+- **Deliberation is written by hand.** In experiment 07 the vote, the retry and the rule for moving
+  trust are all coded directly, and the rule was picked because the alternatives got stuck. So it
+  shows the parts can work together, not that reasoning emerges from them. In the worlds the same is
+  true of forgetting a missing path or resource, voting against danger, stopping a plan at its verdict,
+  not judging the state a plan starts from, and clearing the recorder after a thought. Only when to start
+  deliberating has moved into the spiking network (a gate, L16).
+- **The worlds are easy and the agent was tuned to them.** Any pathfinding algorithm solves both
+  worlds in a few lines, and a random walk does well in the small one. Success in experiments 08 to 10
+  shows that the mechanisms hold up in a task, not that the architecture is better. Each rule for
+  experiment 10 was found by tracing a failure on the tuning seeds, and three runs on other seeds were
+  used to find more, so only the last run (seeds 600 to 619) is on unseen agents. Trust moved to other
+  units in experiment 07 (`plan_trust`) and doesn't in the worlds, so that rule isn't settled.
+- **Two of five changes in experiment 10 aren't solved.** A moved resource kills every agent,
+  deliberating or not, and with danger 1 agent in 20 survives a life.
+- **The spiking core is tuned circuit by circuit.** Each LIF experiment's weights were picked on a few
+  seeds and checked on seeds 1000 to 1019. L04's onset transients are an order of magnitude larger than
+  the gap between rest and threshold. Saturating recurrence (L05) brings rates down to about 30 Hz and
+  the transients down by three, but loses selection; restoring it (L06) brings rates back to about
+  43 Hz. So far low rates and competition pull against each other, and each new mechanism has needed
+  the end cells or the saturation tuned again. Steps that follow without a pause are never learned.
+  Binding (L07) needed a ceiling on input through associations, and a bound state fires near 230 Hz,
+  so the low rates of L05 hold only for single assemblies. A pair presented one after the other
+  never binds, because the onset transient that lets inputs interrupt a held state displaces it.
+  One learning rate can't serve both chains learned in one or two trials and a memory of how often a
+  path was taken (L09): branching uses an STDP six times slower, which learns chains only from 10
+  trials.
+  The spiking agent (L11) needs several reading rules written by hand, found on 8 agents, and reaches
+  the resource less often than the rate model's (0.66 against 0.85 to 0.90). Its first test run fell
+  from 0.75 on the tuning agents to 0.42, which is why it was run again on new seeds after a change.
+  Over a life (L12) it lives less long than an agent that never decides (0.76 against 0.87 of the
+  life at 30 s), because in the hub world a walk finds a resource faster than a decision does. L13 repeats this on
+  new seeds (0.82 against 0.92), and finds the form of blame, which decided experiment 09, makes no
+  measurable difference to it. L11 to L13 read routes against the world's true paths, which the agent
+  shouldn't know; L14 reads them from the learned map, and L11 to L13 have not been rerun that way.
+  In the larger world (L14) a decision reaches the resource in 0.49 of cases against the rate model's
+  0.95, long plans wander at branches, deliberating doesn't outlive wandering (0.56 against 0.62), and
+  a moved resource stays unsolved.
+- **Alternation is too regular.** Real perceptual rivalry has variable durations.
+- **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
+
+## Known problems
+
+1. **The gate is looser than "only selected content".** It opens plasticity for every active
+   unit during a state, not just the coalition. Staggered binding depends on this, since B is
+   not in the coalition when its first links form. A coalition-only gate would make a first
+   binding impossible as things stand, because B can only join through links it doesn't have.
+   Concepts taking turns under sustained input do slowly over-bind (experiment 02).
+2. **Habit alone is deterministic, and strong habits block deliberation.** A system always takes
+   the same path for a given training history, and noise doesn't turn this into a distribution
+   (experiment 05). That may be acceptable, if choice is to come from reasoning in sequence. But from
+   5:1 a rejected habit leaves no plan at all (experiment 07), and the steering range of successor
+   gain is narrow.
+3. **Bound states don't let go under sustained input.** A trained pair holds one state for all
+   3000 steps, where an untrained pair gives 13 states. Excitation grows with assembly size and
+   adaptation doesn't keep up. After a brief cue they do end, and can be one step of a chain.
+4. **Successor links are unlearned only by a rule written by hand.** They have no decay or
+   depression. The shared budget shifts them, and an agent erases a path it found missing
+   (`Mesh.forget_successors`, experiment 10). Unlearning of symmetric links exists but has no
+   experiment yet.
+5. **Link depression has an unexplained side effect.** At low strengths, simultaneous input forms
+   stronger links than before it was added (at strength 1.0: 0.40 against 0.04, both at the old
+   successor gain of 1.5, and 0.68 at the current gain of 2.0).
+6. **Goals can't judge a step toward them.** A voice only says that the held state resembles the
+   goal, so a goal is silent until a plan has reached it. "Does this advance me?" (§4) would need
+   value to travel back along successor links. "Too much X, too little Y" isn't represented either.
+7. **Deliberation isn't part of the dynamics.** A loop outside the system re-presents the query, lets
+   activity settle, and applies the vote. In the spiking agent a gate fed by the needs can now start a
+   deliberation (L16), and with a group per need it matches the hand rule within noise, but the agent still reads the gate
+   by a rate threshold. Rejection also moves trust to every other unit, with no
+   notion of which alternative is relevant. An undecided system has no way to stop by itself.
+8. **The first acceptable plan wins.** Plans are never compared, so the order set by habit decides
+   between plans that both pass.
+9. **Blame is a rule picked by comparison.** Blaming only what follows the last open branch is the
+   default in the worlds because it did best in experiment 09, not because anything in the system
+   locates what went wrong.
+10. **Thinking has no sense of its own cost.** A failing deliberation runs its full 6 attempts even
+    when a need is about to be fatal. A decision takes thousands of steps, so when a need is fatal
+    within 10000 steps deliberating does no better than wandering (experiments 08 to 10). Pausing
+    after a decision that led nowhere makes no difference (experiment 10).
+11. **Perceiving, recalling and remembering a thought are switched by hand.** Successor drive is
+    turned off outside deliberation by the code, not by any mechanism, and the recorder is cleared
+    after a decision so that a thought isn't learned as leading to the next place perceived. These
+    may belong with the plasticity selector.
+12. **No directed search.** An agent that finds a resource gone forgets it, but can only find the new
+    place by wandering, which takes longer than a need allows (experiment 10).
+13. **Wandering ignores danger.** Plans avoid it, but the agent wanders into it about 3 times per
+    life, and 19 of 20 agents in a world with danger die (experiment 10).
+14. **A decision ignores distance and the other need.** It serves the strongest need by the first plan
+    that passes. An agent can eat and then have to cross the whole world for water with thirst already
+    high, which is how one tuning agent dies whether or not its plans stop at their verdict.
+15. **The membrane potential of the spiking agent has no lower bound.** Synapses are current-based
+    (`synapses="current"`), so inhibition adds up without a reversal potential, and adaptation (7 mV per
+    spike in the agent) is subtracted without limit too. In the two recorded lives of the viewer, one neuron
+    per assembly reaches -237 mV (hub, seed 1100) and -853 mV (branching, seed 1400), and adaptation reaches
+    118 and 127 mV, against a resting potential of -70 mV. A strongly inhibited neuron has far to climb
+    before it can fire again. Most of the depth comes from inhibition. L15 tried conductance synapses and
+    bounded adaptation without tuning again: the potential stays above about -100 mV, but the agent stops
+    working (0.02 of decisions reach the resource against 0.78). So whether unbounded potentials harm
+    plans is still untested, and bounding them would take a new tuning of the weights.
