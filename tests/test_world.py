@@ -91,3 +91,14 @@ def test_deciding_leaves_the_map_and_the_weights_unchanged(explored):
 def test_default_config_keeps_trained_chains_as_they_were():
     assert Config().return_inhibition == 0.0
     assert Config().successor_share_power == 1.0
+
+
+def test_a_door_opens_once_per_key_and_lets_the_agent_back():
+    from proto.world import key_world
+
+    world = key_world()
+    assert 3 not in world.neighbours(2) and 2 in world.neighbours(3)
+    world.enter(8, 9)
+    assert 3 in world.neighbours(2) and 6 in world.neighbours(5)
+    world.enter(2, 3)
+    assert not world.has_key and 3 not in world.neighbours(2) and 6 not in world.neighbours(5)

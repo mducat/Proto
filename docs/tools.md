@@ -16,6 +16,11 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `e08_world.py` | 25 min |
 | `e09_evaluation.py` | 33 min |
 | `e10_complex_world.py` | 23 min |
+| `e11_recorder_feedback.py` | 30 s |
+| `e12_senses.py` | 1.7 min |
+| `e13_residual.py` | 6 s |
+| `e14_residual_plasticity.py` | 12 s |
+| `e15_key_world.py` | 5 s (no cognitive system: walks on the graph) |
 | `l01_lif_workspace.py` | 1 min |
 | `l02_lif_chains.py` | 8 min |
 | `l03_lif_end_cells.py` | 52 min |
@@ -32,6 +37,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l14_lif_changing_world.py` | 2 h 10 min (Cython, one network per agent and map) |
 | `l15_lif_bounded_potential.py` | 34 min (Cython, one network per agent and condition) |
 | `l16_lif_gate.py` | 119 min (Cython, three explorations per agent) |
+| `l17_lif_need_weighted_goals.py` | 127 min (Cython, three explorations per agent) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:

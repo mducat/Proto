@@ -2,9 +2,10 @@
 
 Research code for the essay in `docs/essay_v0.0.3.md`. `README.md` gives the setup, layout and a
 status table with one line per experiment. Details live in `docs/`: one file per experiment in
-`docs/experiments/` (`rate/` for the rate model, `lif/` for the spiking core, as in `experiments/`), limits and known problems in `docs/limits.md`, open modelling choices in
-`docs/modelling-choices.md`, the roadmap in `docs/roadmap.md`, running times in `docs/tools.md`.
-Read only the files a task needs.
+`docs/experiments/` (`rate/` for the rate model, `lif/` for the spiking core, as in `experiments/`),
+limits and known problems in `docs/limits.md`, open modelling choices in `docs/modelling-choices.md`,
+the order of work in `docs/roadmap.md`, running times in `docs/tools.md`. Read only the files a task
+needs.
 
 - Use `.venv\Scripts\python`. `python` is not on PATH in Claude's shells. Run the spiking core's
   experiments from PowerShell: there Brian2 can compile with MSVC (Cython); from Git Bash it falls
@@ -16,4 +17,6 @@ Read only the files a task needs.
 - New mechanisms get a lesioned control in their experiment. When numbers change, keep the
   experiment's file in `docs/experiments/`, its line in the README's status table, and
   `docs/limits.md` accurate. A new experiment gets its own file and a line in the table.
+- Every table of results gives a standard error with its means, over the agents or seeds it averages.
+- The project is a git repository. Commit only when asked.
 - Do not describe outputs as evidence of experience. They are functional markers (essay §9.3, §9.4).

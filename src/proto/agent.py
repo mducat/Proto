@@ -136,6 +136,7 @@ class Agent:
         if place not in self.world.neighbours(self.place):
             return False
         self.system.run(TRAVEL_STEPS)
+        self.world.enter(self.place, place)
         self.place = place
         self.perceive()
         self.tick()

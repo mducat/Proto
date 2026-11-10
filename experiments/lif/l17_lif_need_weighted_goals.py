@@ -77,8 +77,8 @@ def run(seed: int) -> dict:
 def main() -> None:
     print(f"{len(SEEDS)} agents, {MOVES} moves of exploration, lives of {DURATION / 1000:.0f} s.\n")
     results = parallel_map(run, SEEDS)
-    print(f"  {'condition':<10}{'fatal':>6}{'life':>7}{'vs hand':>15}{'alive':>7}{'decisions':>11}"
-          f"{'accepted':>10}{'strongest':>11}{'reached':>9}")
+    print(f"  {'condition':<10}{'fatal':>6}{'life':>7}{'vs hand':>15}{'alive':>7}{'decisions':>13}"
+          f"{'accepted':>14}{'strongest':>14}{'reached':>14}")
     for fatal in FATAL:
         for condition in CONDITIONS:
             rows = [r[condition, fatal] for r in results]
@@ -86,9 +86,12 @@ def main() -> None:
             # Life less the same agent's life with the hand rule, and its standard error over agents.
             gap = np.array([r[condition, fatal]["life"] - r["hand", fatal]["life"] for r in results])
             versus = f"{gap.mean():+.2f} ± {gap.std(ddof=1) / np.sqrt(len(gap)):.2f}"
+            def se(key):  # standard error over the agents that have a value
+                values = np.array([r[key] for r in rows if not np.isnan(r[key])])
+                return values.std(ddof=1) / np.sqrt(len(values)) if len(values) > 1 else np.nan
+            shares = "".join(f"{mean[k]:7.2f} ± {se(k):.2f}" for k in ("accepted", "strongest", "reached"))
             print(f"  {condition:<10}{fatal / 1000:>5.0f}s{mean['life']:7.2f}{versus:>15}{mean['alive']:7.2f}"
-                  f"{mean['decisions']:11.1f}{mean['accepted']:10.2f}{mean['strongest']:11.2f}{mean['reached']:9.2f}",
-                  flush=True)
+                  f"{mean['decisions']:7.1f} ± {se('decisions'):.1f}{shares}", flush=True)
 
 
 if __name__ == "__main__":

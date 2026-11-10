@@ -111,24 +111,27 @@ class Mesh:
         share = np.divide(successors, strongest, out=np.zeros_like(successors), where=strongest > 0)
         return share ** self.config.successor_share_power * learned / self.config.replication
 
-    def reinforce(self) -> None:
-        """Units active together strengthen their link (§2, step 2), and units out of step weaken it."""
+    def reinforce(self, rate: float = 1.0) -> None:
+        """Units active together strengthen their link (§2, step 2), and units out of step weaken it.
+
+        `rate` scales the whole change (residual plasticity, §2).
+        """
         c = self.config
         a = self.activation
         links = self.links
         mismatch = np.abs(a[:, None] - a[None, :])
-        links += c.hebbian_lr * np.outer(a, a) - c.link_depression * mismatch - c.link_decay * links
+        links += rate * (c.hebbian_lr * np.outer(a, a) - c.link_depression * mismatch - c.link_decay * links)
         np.clip(links, 0, 1, out=links)
         np.fill_diagonal(links, 0)
 
-    def link_successors(self, earlier: tuple[int, ...], later: tuple[int, ...]) -> None:
+    def link_successors(self, earlier: tuple[int, ...], later: tuple[int, ...], rate: float = 1.0) -> None:
         """One state followed another, so strengthen the directed link between them.
 
         A unit's outgoing links share a budget of 1, so what follows it most often
         takes most of its influence.
         """
         successors = self.successors
-        successors[np.ix_(earlier, later)] += self.config.successor_lr
+        successors[np.ix_(earlier, later)] += rate * self.config.successor_lr
         np.fill_diagonal(successors, 0)
         outgoing = successors.sum(axis=1, keepdims=True)
         successors /= np.maximum(outgoing, 1.0)

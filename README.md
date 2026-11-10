@@ -37,7 +37,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 
 | File | What it holds |
 |---|---|
-| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e10), `lif/` for the spiking core (L01 on) |
+| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e15), `lif/` for the spiking core (L01 on) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
@@ -61,6 +61,11 @@ and the conditions under which it holds.
 | [e08 Small world](docs/experiments/rate/e08_world.md) | An agent maps a world by wandering and walks the plans its needs accept; deliberating pays in a slow world, not in a fast one |
 | [e09 Evaluation](docs/experiments/rate/e09_evaluation.md) | Blaming only what follows the last open branch works best: 0.93 reach the resource, and in the slow world agents live 0.82 against 0.64 for wandering |
 | [e10 Changing world](docs/experiments/rate/e10_complex_world.md) | A cut path and danger in one decision are handled; a moved resource and danger over a life are not |
+| [e11 Recorder feedback](docs/experiments/rate/e11_recorder_feedback.md) | C9 holds: with no input, a stream without the recorder's feedback never returns to a recent concept (0.00 against 0.72 ± 0.05) and cycles through all six; under input the feedback only lengthens states, and leaves ignition and chains unchanged |
+| [e12 Senses](docs/experiments/rate/e12_senses.md) | From noisy observations of latent objects through two senses, the units formed are the objects, never mixed (every new observation matched to its object), but split about one group per sense (2.60 ± 0.12 per object at noise 0.5), more so with drift at every step; at noise 1 allocation fills the mesh |
+| [e13 Match and residual](docs/experiments/rate/e13_residual.md) | Split into match and residual, an input holds a familiar state and displaces it when unexpected, and a lesion of either fails as C11 predicts; under noise a new view of the same object no longer interrupts the state (0.05 ± 0.05 against 0.75 ± 0.10 with one channel) |
+| [e14 Residual plasticity](docs/experiments/rate/e14_residual_plasticity.md) | Links changing by the input's surprise, with no gate: a first binding forms, staggered too (recall 0.99 against 0.01), concepts taking turns no longer bind (0.00 against 1.00), and a thought isn't learned without clearing the recorder; shown in probes, not yet in an agent |
+| [e15 Key world](docs/experiments/rate/e15_key_world.md) | With food and water behind doors and a key, a random walk lives 0.22 ± 0.01 of its life against 0.55 ± 0.03 in the hub world, while an agent that knows the way lives it all; the deliberating agent can't use a key yet |
 | [L01 Spiking workspace](docs/experiments/lif/l01_lif_workspace.md) | LIF assemblies show selection and succession, with variable durations |
 | [L02 STDP chains](docs/experiments/lif/l02_lif_chains.md) | STDP learns chains (exact in 0.85 of runs after 10 trials), but holding a state and passing it on conflict |
 | [L03 End cells](docs/experiments/lif/l03_lif_end_cells.md) | End cells resolve that conflict: exact chains from the first trial, if steps are 200 ms apart |
@@ -77,6 +82,7 @@ and the conditions under which it holds.
 | [L14 Changing world](docs/experiments/lif/l14_lif_changing_world.md) | In a larger world a decision reaches the resource in 0.49 of cases (goals ignored 0.23, e10 0.95), forgetting helps round a cut path (11/20 against 6/20) and aversion keeps agents from a danger in one decision, but deliberating doesn't outlive wandering (0.56 against 0.62) and a moved resource isn't solved |
 | [L15 Bounded potential](docs/experiments/lif/l15_lif_bounded_potential.md) | Without tuning again, conductance synapses bound the potential but break the agent (0.02 of decisions reach the resource against 0.78), and bounded adaptation alone costs too (0.27); whether unbounded potentials do harm remains open |
 | [L16 Gate](docs/experiments/lif/l16_lif_gate.md) | A gate fed by need populations starts deliberation in place of the agent's threshold (lesioned, the agent never deliberates), and with a group per need it matches the hand rule within noise (life +0.04 ± 0.08 at 30 s, -0.04 ± 0.08 at 20 s); a gate that sums the needs opens when two are moderate and does a little worse |
+| [L17 Need-weighted goals](docs/experiments/lif/l17_lif_need_weighted_goals.md) | Needs that excite their goal units in the network matter (unweighted, 0.32 ± 0.07 of accepted plans serve the strongest need, against 1.00 by hand), but no calibration matches the hand rule: one serves the right need (0.96) and accepts too few plans (0.51 against 0.73), the other accepts enough (0.78 ± 0.08) and serves the strongest need less often (0.71 ± 0.10); life -0.12 ± 0.04 at 30 s. The hand rule is relative to the strongest need, so the next try is competition between needs |
 
 ## Layout
 
@@ -97,6 +103,6 @@ and the conditions under which it holds.
 | `src/proto/lif/` | §2, §3, §4, §5.1 | The spiking core in Brian2: LIF assemblies, shared inhibition, adaptation, STDP links, end cells, onset transients of inputs, saturating recurrence, associations by the triplet rule, goal units, arousal, replicas, and an agent in a world of places (`agent.py`) |
 | `src/proto/config.py` | | Every parameter |
 | `src/proto/parallel.py` | | `parallel_map` over seeds, and the request for fast cores on Windows |
-| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e10) and `lif/` (L01 on) |
+| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e15) and `lif/` (L01 on) |
 | `results/` | | Their figures, and pages written by the viewer (`traces/`) |
 | `docs/` | | The essay, and the documentation above |

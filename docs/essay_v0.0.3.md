@@ -12,11 +12,11 @@ replicated units in a "mesh", linked by learning and ordered by "frames" with pl
 inhibitory layer selects which of the active units win. A workspace broadcasts the selected set, and
 a recorder feeds recent states back to every unit. Input modules, one per sense, receive the mesh's
 prediction and return how well it matched and what it missed. Attention is the inhibition lifted on
-a region of the input, and a gate on the motor modules separates thinking from acting. Independent goal units evaluate what the
-workspace holds. The claim is that this organisation yields a **succession of coherent states** that
-can be steered by goals, and that the functional markers of that succession (ignition, selection,
-succession, binding, recall, deliberation) each depend on a named part. The essay makes no claim
-about experience (§9.3).
+a region of the input, and a gate on the motor modules separates thinking from acting. Independent
+goal units evaluate what the workspace holds. The claim is that this organisation yields a
+**succession of coherent states** that can be steered by goals, and that the functional markers of
+that succession (ignition, selection, succession, binding, recall, deliberation) each depend on a
+named part. The essay makes no claim about experience (§9.3).
 
 ---
 
@@ -67,9 +67,13 @@ The claims, each with what would count against it:
 C1 to C7 hold in the Proto code, each with a control in which the part is removed. They are known
 behaviours of recurrent networks with inhibition and adaptation, obtained with hand-tuned
 parameters: they show the architecture is workable, not that it is the right one. C8 is not
-established: deliberation is still a loop written outside the network. C9 has not been tested. C10
-holds in the rate model's slow world and fails in the spiking core, where wandering outlives
-deliberating. C11 to C16 are design only: the code has no senses and no motor modules (§9.11). §9 gives the details.
+established: deliberation is still a loop written outside the network. C9 holds: with the feedback
+removed, a stream with no input never returns to a recent concept. C10 holds in the rate model's slow
+world and fails in the spiking core, where wandering outlives deliberating; a world where wandering
+fails now exists, and no deliberating agent can use it yet. C11 holds in a first sensory layer, each
+lesion failing as predicted, though partly by construction. C16 holds in probes without attention, so
+its comparison with attention alone is not run. C12 to C15 are design only: the code has no attention
+and no motor modules (§9.11). §9 gives the details.
 
 ---
 
@@ -85,9 +89,9 @@ archive.
    This gives robustness and lets one concept take part in several contexts.
 2. **Computation through links reinforces them.** The rule is Hebbian (Hebb, 1949): units active
    together wire together. The candidate mechanism is a coupling of frequency and amplitude between
-   units; a rate model has amplitude only. In a spiking implementation the rule depends on spike timing (Bi and Poo,
-   1998). A pair rule learns order, and so successor links; a triplet rule (Pfister and Gerstner,
-   2006), which depends on rate, learns symmetric associations.
+   units; a rate model has amplitude only. In a spiking implementation the rule depends on spike
+   timing (Bi and Poo, 1998). A pair rule learns order, and so successor links; a triplet rule
+   (Pfister and Gerstner, 2006), which depends on rate, learns symmetric associations.
 3. **The mesh starts empty.** Random stimuli slowly assign patterns, as latent vectors, to units.
    Structure is grown, not designed.
 
@@ -146,8 +150,8 @@ not do: what is looked at would be learned, so stronger, so looked at more, and 
 well predicted would go on being learned for as long as it was stared at. Four consequences:
 
 - **Thought is not learned as perception.** In thought there is no input, so no residual, so no
-  learning. The code gets this by hand, turning learning off during a plan and clearing the
-  recorder after it (§5.3).
+  learning. The agent still gets this by hand, turning learning off during a plan and clearing the
+  recorder after it (§5.3); with plasticity driven by the residual, a probe gets it without either.
 - **A first binding is possible.** A concept that arrives while another is held is unpredicted: it
   draws attention and opens its own plasticity. The gate need not open for every active unit.
 - **Sustained input stops being learned.** Once predicted, it leaves no residual, so concepts
@@ -156,6 +160,14 @@ well predicted would go on being learned for as long as it was stared at. Four c
   the link that predicted it. Forgetting a path found cut is a rule written by hand today.
 
 The cost is that the system learns nothing from its own thoughts. That is left as it is for now.
+
+Building it without attention showed two things. A residual is total at the onset of an input, before
+the units that will predict it are active, and gone once they are, while Hebbian learning needs them
+active. So plasticity must follow a trace of the surprise that outlasts it, as a neuromodulator would.
+And noise leaves a residual too, about 0.6 of a familiar input at the noise used, so only a residual
+beyond a floor counts as surprise. With both, the first three consequences hold in probes: a first
+binding forms, even from a pair presented one after the other, concepts taking turns never bind, and a
+thought leaves no link to what is perceived next.
 
 **From wholes to frames.** Parts are obtained and then used in three steps:
 
@@ -172,7 +184,8 @@ This predicts an order of learning: a whole is known before its parts, and a par
 The third step needs relations between parts, a top *on* its legs, which is role binding (§9.7).
 Shifts of attention are a candidate for the relation.
 
-Of this the code has only allocation on a total mismatch. It has no attention that restricts a view;
+Of this the code has only allocation on a total mismatch, and plasticity driven by the residual. It
+has no attention that restricts a view;
 §3 says what would move it from one region to the next. Frames and
 differentiation are not implemented. A set of concepts bound into one state is a
 conjunction without roles: "A acts on B" and "B acts on A" are the same state. Filling a slot needs
@@ -196,10 +209,10 @@ An **inhibitory layer is laid over the mesh**. The mesh is always active with as
 Inhibition suppresses most of that activity so that a coherent subset can win. Control is
 subtractive: it works by silencing, not by commanding.
 
-This layer is not the cortex, where most neurons are excitatory. The nearer analogues are local inhibitory interneurons, the thalamic reticular
-nucleus, and the basal ganglia, which select by releasing one channel from inhibition (Redgrave,
-Prescott and Gurney, 1999). The layer here is a functional part and is not mapped onto one
-structure.
+This layer is not the cortex, where most neurons are excitatory. The nearer analogues are local
+inhibitory interneurons, the thalamic reticular nucleus, and the basal ganglia, which select by
+releasing one channel from inhibition (Redgrave, Prescott and Gurney, 1999). The layer here is a
+functional part and is not mapped onto one structure.
 
 Inhibitory connections are **weighted per unit**. A unit's inhibitory weight says how much the
 system trusts it at the moment: raising it silences the unit, lowering it lets a weak alternative
@@ -342,9 +355,10 @@ A spiking implementation need not compute coherence at all. Assemblies of neuron
 excitation and shared inhibition select and hold a state by their dynamics, and an observer reads
 afterwards which assemblies were active.
 
-**Why a state ends.** Succession depends on states ending. Two things end a state: the adaptation of its units, and a fatigue of the broadcast itself. Without either, the first
-state is pinned for as long as its input lasts. The variable that ends a state can also start the
-next: a successor receives input from the fatigue of the state before it.
+**Why a state ends.** Succession depends on states ending. Two things end a state: the adaptation of
+its units, and a fatigue of the broadcast itself. Without either, the first state is pinned for as
+long as its input lasts. The variable that ends a state can also start the next: a successor
+receives input from the fatigue of the state before it.
 
 **Holding and passing on conflict.** A state must hold long enough to be used, and must let the next
 one in. In a spiking network the same neurons can't do both: recurrence strong enough to hold a
@@ -359,7 +373,7 @@ successor. A new input also needs a way to displace a held state, here an onset 
 The workspace is **always connected to the whole mesh**. It doesn't hold raw data. It holds
 compressed views: the content of a state is a summary of its coalition. Visual awareness, on this
 view, would be a compression of the input over the region attention points at, expandable on demand.
-The code has the summary; it has no perception to compress.
+The code has the summary, and a first perception (§9.11) that it doesn't compress.
 
 **Input modules.** Each sense has a module that encodes its input as a vector in a latent space.
 Units hold patterns in that space (§2), so the mesh's prediction of the input is the sum of the
@@ -386,9 +400,14 @@ hold nothing but surprises. The two channels follow adaptive resonance (Carpente
 1987), where a match sustains a state and a mismatch resets it. Predicting in a latent space, not
 in the space of the signal, is the choice of joint-embedding predictive architectures (LeCun, 2022).
 
-The code has the first channel only: an input excites units by its resemblance to their pattern.
-The spiking core's onset transient (§5.1) stands in for the residual, crudely, since it answers any
-change of input, predicted or not.
+The rate model has both channels, as an option. The prediction counts a unit as fully predicting
+its pattern from an activity of 0.5, and the residual destabilises the held state only beyond a
+floor, since noise leaves a residual of its own. Then a familiar input is held as with one channel,
+an unexpected one displaces the state as fast, and under noise a new view of the held object no
+longer interrupts it, which with one channel it does three times in four. Without the match nothing
+familiar is held; without the residual nothing unexpected gets in, and nothing at all starts from
+rest, where the whole input is residual. The spiking core's onset transient (§5.1) still stands in
+for the residual, crudely, since it answers any change of input, predicted or not.
 
 ### 5.3 The Recorder
 A second component:
@@ -403,11 +422,16 @@ strengthened when one state ignites shortly after another ended.
 same thing. Coherent states are the unit of content. The recorder makes
 the succession cumulative, so that a state depends on those before it. A system with the workspace
 and no recorder would still have states; it would have no stream, only unrelated moments. That is
-claim C9, and it is untested: no experiment yet removes the feedback.
+claim C9. Removing the feedback bears it out where nothing else drives the states: with no input,
+the stream then goes round all the concepts in a fixed cycle set by adaptation and never returns to
+a recent one, where with it nearly three states in four return to one of the last three. Under
+input the feedback only lengthens states. At the gain used it also narrows the stream to a few
+concepts, so how much the past should weigh is still a setting, not a result.
 
 One thing building it showed: the recorder must not treat a thought as a perception. A plan unrolled
 in thought, if recorded like the rest, is learned as leading to the next place perceived. The code
-clears the recorder after a decision, by hand (§9.6).
+clears the recorder after a decision, by hand (§9.6). Plasticity driven by the residual makes this
+unnecessary in a probe, since a state formed in thought carries no surprise to link from.
 
 ### 5.4 Hierarchy of Loops
 A possible extension, not a requirement of the claims in §1.2:
@@ -469,10 +493,10 @@ same idea to a drug.
 
 ### 6.4 Timing Requirements
 A spiking implementation needs a time step of about 0.1 ms, that is 10 kHz, to resolve spike times;
-firing rates stay below a few hundred Hz and gamma rhythms run at 30 to 100 Hz. The cost comes from the number of neurons and synapses, not from the
-step. In Proto, a network of a few hundred neurons takes about 1.6 s of computing per simulated
-second, and an agent's life of two minutes takes minutes. That is a reason to keep a rate model
-alongside the spiking one.
+firing rates stay below a few hundred Hz and gamma rhythms run at 30 to 100 Hz. The cost comes from
+the number of neurons and synapses, not from the step. In Proto, a network of a few hundred neurons
+takes about 1.6 s of computing per simulated second, and an agent's life of two minutes takes
+minutes. That is a reason to keep a rate model alongside the spiking one.
 
 ---
 
@@ -567,6 +591,9 @@ replicas when nothing matches an input closely enough, and never splits a unit. 
 main gap in the mechanism of the mesh. The mismatch signal of §2 is a proposed rule for it:
 specialise or partition on a persistent residual, match before allocating, allocate on a total
 residual. It is untested (C12), and partitioning waits on an attention that restricts the view.
+From noisy views of a few objects through two senses, the placeholder forms units that are the
+objects and never mix them, but one object becomes about one group of units per sense, more under
+noise, and nothing ever merges them. The hub unit of §5.2 would, and isn't built.
 
 ### 9.6 The plasticity gate and the modes of the system
 Learning is open while a state is held, a placeholder. The gate is also looser than "only selected
@@ -576,7 +603,9 @@ recorder is cleared after a thought.
 
 The proposed replacement is plasticity as the product of attention and residual (§2), with the
 motor gate separating thought from action (§4). It would make the gate local and graded, and it
-would remove the hand-written switches, since a thought leaves no residual. It is untested (C16).
+would remove the hand-written switches, since a thought leaves no residual. Without attention it holds
+in probes (§2); the agents still use the gate, and attention alone can't be compared until it exists
+(C16).
 Two things are known in advance: the system would learn nothing from its own thoughts, and
 plasticity would share its variable, the inhibitory weight, with trust and attention (§3).
 
@@ -602,17 +631,20 @@ breaks the agent without a new tuning. So the spiking results hold at one settin
 and "biologically plausible" is not yet earned.
 
 ### 9.10 The task
-Claim C10 needs a world where wandering fails. In the worlds used so far a random walk does well,
-and in the spiking core it outlives deliberating. Until the task requires plans (prerequisites such
-as a key before a door), progress in deliberation can't be measured by survival.
+Claim C10 needs a world where wandering fails. In the first worlds a random walk does well, and in
+the spiking core it outlives deliberating. In a world with food and water behind doors and a key to
+fetch before each, a random walk lives a fifth of its life against half in the open world, and an
+agent that knows the way lives all of it. No agent that deliberates can use it yet: it would need a
+goal that serves another goal, the key for the food, which goals can't express (§4).
 
-### 9.11 No senses and no motor modules
-Concepts are given by hand, and an input names a concept directly. There is no encoder, no latent
-space shared between a module and the mesh, no residual, no region for attention to select, and no
-motor module for a gate to hold. Input modules, the mismatch signal, curiosity, attention, the rule
-for plasticity and the motor gate (§5.2, §2, §3, §4) all wait on a first sensory and motor layer. The smallest one would do: inputs drawn
-as noisy vectors from a few latent objects with parts, in two senses, with a view that can be
-restricted to one part.
+### 9.11 A first sense, and no motor modules
+The worlds and most experiments still give concepts by hand, an input naming a concept directly. A
+first sensory layer exists beside them: inputs drawn as noisy vectors from a few latent objects with
+parts, in two senses that each see part of the latent space, with a view that can be restricted to
+one part. Its encoders are fixed and exact on what they see, so it loses information but adds no
+distortion. On it the mesh has its two channels (§5.2) and plasticity driven by the residual (§2).
+There is still no region for attention to select, and no motor module for a gate to hold, so
+curiosity, attention and the motor gate (§4, §3) wait.
 
 ---
 
@@ -622,37 +654,21 @@ The architecture is a mesh of replicated units, weighted inhibition that selects
 workspace that broadcasts the selected state, a recorder that feeds history back, and goals that
 evaluate from outside. Its dynamical claims (ignition, selection, succession, binding, sequences,
 steering by trust) hold in a small implementation, each with a part whose removal undoes it. Its
-claims about reasoning don't yet: deliberation is written by hand, the recorder's role is untested,
-and frames, compute slots and the meta-order, which are what would make the system reason, wait on
-role binding. The system also has no senses and no motor modules: input modules that predict, the
-mismatch signal that would grow the mesh and feed curiosity, attention as inhibition lifted on the
-input, the rule that gates learning by attention and residual, and the motor gate are designed and
-not built. Role binding and a first sensory and motor layer are where the work goes next.
+claims about reasoning don't yet: deliberation is written by hand, and frames, compute slots and the
+meta-order, which are what would make the system reason, wait on role binding. The recorder's
+feedback does what it was for: without it the stream forgets its past. A first sense lets input
+modules predict, and the residual of the prediction now holds, displaces and gates learning in
+probes. Growing the mesh from the residual, attention as inhibition lifted on the input, curiosity
+and the motor gate are designed and not built. Specialisation, attention and role binding are where
+the work goes next.
 
 ---
 
-### Roadmap (v0.0.4+)
-- [x] Minimal workspace (broadcast plus inhibition)
-- [x] Succession along learned links, branching steered by inhibitory weights
-- [x] Goal units with plan-evaluation voting, driven by a hand-written loop
-- [ ] Spiking prototype with weighted inhibitory synapses (selection, succession, chains, binding,
-      goals and an agent work; potentials are unbounded and each mechanism was tuned by hand)
-- [ ] A lesion of the recorder's feedback (C9)
-- [ ] A world where wandering fails (C10)
-- [ ] Deliberation inside the network, one rule at a time (C8)
-- [ ] Role-filler binding, then compute slots and operations on bound structures
-- [ ] Plasticity as attention times residual, in place of the gate and the hand-written modes (C16)
-- [ ] Attention as inhibitory weights over input regions, with a lesion of each source (C14)
-- [ ] Motor modules and a gate opened by the verdict, in place of the agent walking a plan (C15)
-- [ ] Mesh initialisation from random stimuli; the unit-allocation rule; differentiation
-- [ ] Sleep mode: offline streams and whether they consolidate (§6.2)
-- [ ] Attention as inhibition on loops: state duration against looseness of association (§6.3)
-- [ ] A first sensory layer: an encoder per sense and a latent space shared with the mesh (§9.11)
-- [ ] The residual channel, in place of the onset transient, with both lesions (C11)
-- [ ] Specialising a unit on a persistent residual, then partitioning under a restricted view and
-      reusing a part across wholes (C12)
-- [ ] A curiosity goal that follows the fall of the error, with a source of noise as control (C13)
-- [ ] Explainability panel with outcome distributions
+### Roadmap
+The order of work, with what each step must show, is kept in [roadmap.md](roadmap.md). Done: a
+lesion of the recorder (C9), a minimal sensory layer, the residual channel (C11), plasticity driven
+by the residual (C16) and a world where wandering fails (C10). Next: specialisation (C12), attention
+and partitioning (C14), then role binding (§9.7).
 
 ---
 
@@ -662,7 +678,8 @@ not built. Role binding and a first sensory and motor layer are where the work g
 - Baddeley, A. D., and Hitch, G. (1974). Working memory. In *The Psychology of Learning and
   Motivation*, vol. 8. Academic Press.
 - Bi, G., and Poo, M. (1998). Synaptic modifications in cultured hippocampal neurons: dependence on
-  spike timing, synaptic strength, and postsynaptic cell type. *Journal of Neuroscience*, 18(24), 10464–10472.
+  spike timing, synaptic strength, and postsynaptic cell type. *Journal of Neuroscience*, 18(24),
+  10464–10472.
 - Block, N. (1995). On a confusion about a function of consciousness. *Behavioral and Brain
   Sciences*, 18(2), 227–247.
 - Carpenter, G. A., and Grossberg, S. (1987). A massively parallel architecture for a

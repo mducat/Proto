@@ -1,61 +1,125 @@
 # Roadmap
 
-From the essay, with current status:
+Claims C1 to C16 and section numbers are those of the essay (`essay_v0.0.3.md`, §1.2).
 
-- [x] Minimal workspace (GWT-style broadcast plus inhibition)
-- [ ] LIF prototype with weighted inhibitory synapses (selection, succession, held states and chains
-      learned by STDP, a new input displacing a held state, and selection with states at about 43 Hz
-      work in `proto.lif`, experiments L01 to L06; inhibitory weights per assembly exist but aren't
-      used yet)
-- [ ] Mesh initialisation from random stimuli (allocation exists, no experiment yet)
-- [ ] Goal units with plan-evaluation voting (a first version works, driven by a hand-written loop;
-      in a world, priorities come from the agent's needs)
-- [ ] Bidirectional, then N-directional loss (will probably need PyTorch for gradients)
-- [ ] Explainability panel (`CognitiveSystem.history` records the raw data; `proto.viewer` replays an
-      agent's life, for a person to read, not for the system itself)
-- [ ] Sleep mode: input redirection and offline training
-- [ ] Specify the unit-allocation rule (placeholder in place)
+The ultimate aim: symbolic structures that allow compositional reasoning (operations, inference) in
+biologically plausible networks. The essay's compute slot (§3: comparison, combination, substitution)
+is where it would happen. Nothing here does it yet. A bound coalition such as `A+B` is a conjunction
+with no roles, so "A acts on B" and "B acts on A" are the same state, and the deliberation that
+composes steps into a plan is written by hand.
 
-One ultimate aim, stated after experiment 10: symbolic structures that allow compositional reasoning
-(operations, inference) in biologically plausible networks. The essay's compute slot (§3: comparison,
-combination, substitution) is where it would happen. Nothing here does it yet. A bound coalition such
-as `A+B` is a conjunction with no roles, so "A acts on B" and "B acts on A" are the same state, and the
-deliberation that composes steps into a plan is written by hand.
+## Next, in order
 
-Added from this work:
+The order puts first what is cheap and settles a claim. New mechanisms are built on the rate model
+(minutes of computing) before the spiking core (hours, and a new tuning each time). Each step is an
+experiment with its lesioned control, its own file and a line in the README's table.
 
-- [ ] Mechanism that selects when plasticity turns on and off (placeholder in `plasticity_open`)
-- [x] Succession of states that follows learned links, in single chains
-- [x] Branching between learned successors, steerable by inhibitory weights (choice is deterministic)
-- [x] A world of places, with needs and a first agent that acts on accepted plans
-- [ ] Changing worlds and conflicts (experiment 10): a cut path and danger in one decision work; a
-      moved resource doesn't, and danger over a life only partly
-- [ ] Prerequisites (key, door, food), then a second agent (§7.2)
-- [ ] LIF core with local learning: STDP for successors (done, experiment L02), a neuromodulator for
-      the plasticity gate, reward-modulated STDP in place of the vote and blame, then sensors and
-      concept formation
-- [ ] The rate model's experiments on the spiking core: 01 to 07 done (L01 to L10, staggered
-      binding fails, the vote still a hand-written loop), 08's map and decisions done (L11, 0.66
-      reaching against 0.85 to 0.90), its life with needs done (L12, wandering lives longer),
-      09 done (L13, evaluation matters and blame doesn't), 10 done (L14, 0.49 reaching against
-      0.95, deliberating doesn't outlive wandering)
-- [ ] Deliberation inside the spiking network, in place of `LIFAgent.decide`, one rule at a time with
-      the hand-written loop as the reference. The network is now described as data (`proto.lif.circuit`);
-      initiation has moved to a gate fed by need populations (L16: with a group per need it matches the
-      hand rule within noise). Next: needs weighting the goal units
-- [ ] Role-filler binding (candidates: synchrony, the order of states, a compute slot, shifts of
-      attention between the parts of an object), then operations and inference on bound structures
+1. [x] **Lesion of the recorder's feedback (C9).** The only early claim never tested, on code that
+   exists. Done when experiments 01, 03 and 04 have been run again with the feedback removed and the
+   difference is measured. Experiment 11: with no input the stream without feedback never returns to
+   a recent concept; under input the feedback only lengthens states.
+2. [x] **A minimal sensory layer (§9.11).** Unblocks C11 to C16. Inputs become noisy vectors drawn
+   from a few latent objects, in place of an input that names a concept. Done when allocation from
+   those inputs is measured: units formed against the objects that exist. This is also the
+   experiment "mesh initialisation from random stimuli" never had. It unblocks C11 to C14 and C16;
+   C15 also needs motor modules. Experiment 12 (`proto.senses`): units match the objects, never mixed,
+   but about one group per sense, and noise splits them further.
+3. [x] **The residual channel (C11, §5.2).** The module returns a match and a residual. Done when
+   both lesions are run: without the residual an unexpected input doesn't displace a held state,
+   without the match a familiar one isn't held. Experiment 13 (`proto.channels`): both lesions fail
+   as predicted, and under noise a new view of a held object no longer interrupts it.
+4. [x] **Plasticity driven by the residual (C16, §2), without attention yet.** In place of
+   `plasticity_open` and of the hand-written switches between perceiving and thinking (known
+   problems 1 and 11 in `limits.md`). Done when a first binding forms, concepts taking turns under
+   sustained input no longer bind, and the recorder needn't be cleared after a thought. Experiment 14:
+   all three hold in probes. Still to do: move the world agents to two channels and residual
+   plasticity, which needs the world's settings tuned again.
+5. [x] **A world where wandering fails (C10, §9.10).** Without it no progress in deliberation can
+   be measured by survival. Prerequisites: a key before a door, then food. Done when a random walk
+   survives clearly less than it does in the hub world. Experiment 15 (`key_world`): 0.22 of a life
+   against 0.55, while knowing the way lives it all. The agent can't use a key yet: it needs a goal
+   that serves another goal (known problem 6).
+6. [ ] **Specialising a unit on a persistent residual (C12, first half).** The first form of
+   differentiation, and it needs no attention. Done when subcategories form and predict later input
+   better than plain allocation does.
+7. [ ] **Regions and attention (C14, §3), then partitioning (C12, second half).** Needs steps 2 to
+   4. Attention as inhibitory weights over input regions, with a lesion of each of its three
+   sources. Done when a part learned in one object is reused in another.
+8. [ ] **Role-filler binding (§9.7).** The ultimate aim, and the least certain step. Candidates:
+   synchrony, the order of states, a compute slot, shifts of attention between the parts of an
+   object. Done when "A acts on B" and "B acts on A" are two states the system can tell apart and
+   unbind. Then operations and inference on bound structures.
 
-Designed in the essay (v0.0.3), nothing built; all of it waits on a first sensory and motor layer
-(§9.11):
+Two cheap tests the essay names can be done at any time, both on the rate model:
 
-- [ ] Input modules that receive the mesh's prediction in a latent space and return a match and a
-      residual (§5.2, C11); the residual would replace the onset transient of L04
-- [ ] The mismatch signal: specialise or partition a unit on a persistent residual, match before
-      allocating (§2, C12)
-- [ ] A curiosity goal that follows the fall of the prediction error (§4, C13)
-- [ ] Attention as inhibitory weights over input regions, moved by the residual, habit and the vote
-      (§3, C14)
-- [ ] Motor modules behind a gate opened by the verdict, in place of the agent walking a plan (§4, C15)
-- [ ] Plasticity as attention times residual, in place of `plasticity_open` and of the hand-written
-      switches between perceiving and thinking (§2, §9.6, C16)
+- [ ] **Two streams (§9.2).** Cut the shared inhibition between two halves of the mesh. Done when it
+      is measured whether two independent streams of states appear.
+- [ ] **Inhibition on loops (§6.3).** Vary the strength of inhibition on the loops and measure the
+      duration of states and the looseness of the associations that follow. Done when it is known
+      whether the two move together.
+
+## The spiking core: one track, behind the rate model
+
+- [ ] **Deliberation inside the network (C8, §9.1)**, in place of `LIFAgent.decide`, one rule at a
+  time with the hand-written loop as the reference. The network is described as data
+  (`proto.lif.circuit`). Initiation has moved to a gate fed by need populations (L16: with a group
+  per need it matches the hand rule within noise). Needs weight the goal units (L17: of two calibrations,
+  one serves the right need and accepts too few plans, the other accepts enough and serves a weaker need
+  too often). Then, in order: accepting, rejecting, blaming, retrying, acting, switching modes.
+  - [ ] **Competition between needs (L18), next.** The hand rule is relative: a plan passes if its need
+    is at least 0.8 times the strongest. A goal's voice in L17 depends on its own need only, so no
+    weights can reproduce it. Inhibition between the need groups (or between goal groups) would let
+    the strongest need silence the others. Done when, with the reading of L17's first calibration
+    (which a lesion leaves silent), accepted plans serve the strongest need as often as by hand (0.96
+    to 1.00) and as many plans are accepted (0.73 and 0.88), with the inhibition lesioned as control.
+
+This track goes on, with a lower priority than the steps above. Moving a hand-written rule into the
+network is not a new mechanism; a new mechanism is ported only once it holds on the rate model.
+Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need
+served, the resource reached), not on survival, since in the hub world a walk outlives a decision
+(L12 to L14, L16). Survival is still reported. Two known debts stay open: potentials are unbounded
+and bounding them needs a new tuning (L15), and staggered binding fails (L07).
+
+## Later
+
+After step 7:
+
+- [ ] A curiosity goal that follows the fall of the prediction error, with a source of noise as
+      control (C13, §4). Needs a trace of each unit's error over time.
+- [ ] Motor modules behind a gate opened by the verdict, in place of the agent walking a plan
+      (C15, §4).
+
+After step 8, or with no date:
+
+- [ ] Compute slots and the meta-order (§3).
+- [ ] Sleep mode: offline streams, and whether they consolidate (§6.2).
+- [ ] A moved resource and danger over a life (experiment 10), which need directed search.
+- [ ] A second agent and a social module (§7.2).
+- [ ] Bidirectional, then N-directional loss (§7.4; will probably need PyTorch for gradients).
+- [ ] Explainability panel with outcome distributions (§8). `CognitiveSystem.history` records the raw
+      data and `proto.viewer` replays an agent's life, for a person to read, not for the system
+      itself.
+- [ ] On the spiking core: a neuromodulator for the plasticity gate, and reward-modulated STDP in
+      place of the vote and blame. To be reconsidered once step 4 has a result on the rate model.
+
+## Done
+
+- [x] Minimal workspace: broadcast plus inhibition (experiment 01).
+- [x] Binding and recall under a plasticity gate (experiment 02).
+- [x] Succession of states that follows learned links, in single chains (experiment 04).
+- [x] Branching between learned successors, steerable by inhibitory weights; choice is deterministic
+      (experiment 05).
+- [x] Goal units with plan-evaluation voting, driven by a hand-written loop; in a world, priorities
+      come from the agent's needs (experiments 06 and 07).
+- [x] A world of places, with needs and a first agent that acts on accepted plans (experiments 08
+      and 09).
+- [x] Changing worlds, in part (experiment 10): a cut path and danger in one decision work; a moved
+      resource doesn't, and danger over a life only partly.
+- [x] The rate model's experiments on the spiking core: 01 to 07 (L01 to L10; staggered binding
+      fails, the vote is still a hand-written loop), 08's map and decisions (L11, 0.66 reaching
+      against 0.85 to 0.90), its life with needs (L12, wandering lives longer), 09 (L13, evaluation
+      matters and blame doesn't), 10 (L14, 0.49 reaching against 0.95, deliberating doesn't outlive
+      wandering). STDP learns successor links (L02). Inhibitory weights per assembly steer a branch
+      and carry the vote (L09, L10).
+- [x] The unit-allocation rule has a placeholder (a novelty threshold); the proposed rule is the
+      mismatch signal of steps 2, 6 and 7.

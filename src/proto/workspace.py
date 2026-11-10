@@ -17,6 +17,7 @@ class CoherentState:
     units: tuple[int, ...]
     content: np.ndarray  # compressed view of the coalition, not raw data (§5.2)
     coherence: float  # peak value during the state
+    surprise: float = 1.0  # the input's surprise that led to it (residual plasticity); 0 for a thought
 
 
 def binding(

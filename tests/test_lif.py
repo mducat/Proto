@@ -451,7 +451,8 @@ def test_a_need_weights_its_goal_and_changes_nothing_else():
     loud, _ = _goal_voice((0,), 0.6)
     lesioned, _ = _goal_voice((0,), 0.6, lesions=("need_goal",))
     assert np.array_equal(hand_spikes, spikes)
-    assert hand > 0 and quiet < loud / 4 and lesioned == quiet
+    full = 30.0  # FULL_VOICE in proto.lif.agent, Hz
+    assert hand > 0 and quiet < full / 2 and loud >= full and lesioned == quiet
 
 
 def test_without_its_input_the_gate_never_starts_a_deliberation():

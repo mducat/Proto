@@ -32,6 +32,15 @@ class Config:
     link_decay: float = 1e-5
     link_depression: float = 1e-4  # weakening when one unit is active without the other
     gate_plasticity: bool = True  # False: links change at any time, not only when ignited
+    # "gate": links change while a state is held (the placeholder, `gate_plasticity`). "residual": every
+    # change of a link is multiplied by the input's surprise (its residual beyond `reset_floor`, needs two
+    # input channels), at any time. Symmetric links follow a trace of it that fades over `surprise_tau`;
+    # a successor link takes the lesser surprise of its two states, and a state formed with no input has
+    # none (§2, C16).
+    plasticity: str = "gate"
+    plasticity_gain: float = 10.0  # multiplies the rate of symmetric links under residual plasticity: a
+    # surprise is brief, where the gate stays open for as long as a state is held (experiment 14)
+    surprise_tau: float = 100.0  # steps for which a surprise keeps symmetric links plastic (0: only while it lasts)
 
     # Successor links: directed, leading from one coherent state to the next.
     successor_gain: float = 2.0  # below 2 a branch can't be redirected, far above it steps merge
@@ -71,6 +80,24 @@ class Config:
     plan_judges_start: bool = True  # False: goals only hear what follows the state the query starts
     rethink_moves: int = 0  # moves to wander after a decision that led nowhere, before thinking again
 
+    # Input channels (§5.2). "one": an input excites units by resemblance (experiments 01 to 12). "two": the
+    # input is split into a match with the mesh's prediction, which supports the units that predicted it,
+    # and a residual, which excites other units and suppresses the active ones in proportion to its size.
+    input_channels: str = "one"
+    match_gain: float = 1.0  # 0 is the lesion of the match
+    residual_gain: float = 1.0  # 0, with residual_reset 0, is the lesion of the residual
+    residual_reset: float = 1.0  # suppression of active units per unit of residual beyond the floor
+    reset_floor: float = 0.7  # residual below this resets nothing: what noise leaves of a familiar input
+    prediction_full: float = 0.5  # activity at which a unit counts as predicting its pattern fully
+
     # Recorder (§5.3).
     feedback_gain: float = 0.05
     trace_decay: float = 0.999
+
+    # Senses (§9.11): latent objects made of parts, seen through senses that each see a subspace.
+    objects: int = 4
+    parts: int = 3  # parts per object; an object's whole view is the normalised sum of its parts
+    part_pool: int = 12  # distinct parts; below objects x parts, objects share parts
+    senses: int = 2
+    sense_dim: int = 48  # dimensions of the latent space a sense sees, of `dim`
+    sense_noise: float = 0.5  # noise of one observation, relative to its signal

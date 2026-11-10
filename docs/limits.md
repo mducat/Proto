@@ -17,7 +17,8 @@
   shows the parts can work together, not that reasoning emerges from them. In the worlds the same is
   true of forgetting a missing path or resource, voting against danger, stopping a plan at its verdict,
   not judging the state a plan starts from, and clearing the recorder after a thought. Only when to start
-  deliberating has moved into the spiking network (a gate, L16).
+  deliberating (a gate, L16) and which need a plan serves (needs exciting goal units, L17) have moved into
+  the spiking network.
 - **The worlds are easy and the agent was tuned to them.** Any pathfinding algorithm solves both
   worlds in a few lines, and a random walk does well in the small one. Success in experiments 08 to 10
   shows that the mechanisms hold up in a task, not that the architecture is better. Each rule for
@@ -49,6 +50,13 @@
   In the larger world (L14) a decision reaches the resource in 0.49 of cases against the rate model's
   0.95, long plans wander at branches, deliberating doesn't outlive wandering (0.56 against 0.62), and
   a moved resource stays unsolved.
+- **Senses, the residual and residual plasticity are tested in probes only.** Experiments 12 to 14 run
+  them on two to four objects or concepts, nearly orthogonal, with little noise, so seeds hardly change
+  the outcome. The agents of experiments 08 to 10 still use one input channel and the gate. The floor
+  of the residual (0.7), the trace of surprise (100 steps) and the plasticity gain (10) were set by
+  probing, on 3 to 4 seeds.
+- **The key world is tested with walks, not with the agent** (experiment 15). The deliberating agent
+  can't use a key: it has no goal that serves another goal.
 - **Alternation is too regular.** Real perceptual rivalry has variable durations.
 - **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
 
@@ -58,7 +66,8 @@
    unit during a state, not just the coalition. Staggered binding depends on this, since B is
    not in the coalition when its first links form. A coalition-only gate would make a first
    binding impossible as things stand, because B can only join through links it doesn't have.
-   Concepts taking turns under sustained input do slowly over-bind (experiment 02).
+   Concepts taking turns under sustained input do slowly over-bind (experiment 02). Residual plasticity
+   (experiment 14) removes the gate and both of these problems in probes, but is not the default.
 2. **Habit alone is deterministic, and strong habits block deliberation.** A system always takes
    the same path for a given training history, and noise doesn't turn this into a distribution
    (experiment 05). That may be acceptable, if choice is to come from reasoning in sequence. But from
@@ -66,7 +75,8 @@
    gain is narrow.
 3. **Bound states don't let go under sustained input.** A trained pair holds one state for all
    3000 steps, where an untrained pair gives 13 states. Excitation grows with assembly size and
-   adaptation doesn't keep up. After a brief cue they do end, and can be one step of a chain.
+   adaptation doesn't keep up. Under residual plasticity a pair taking turns never binds, so it isn't
+   pinned (experiment 14); a pair bound on purpose still would be. After a brief cue they do end, and can be one step of a chain.
 4. **Successor links are unlearned only by a rule written by hand.** They have no decay or
    depression. The shared budget shifts them, and an agent erases a path it found missing
    (`Mesh.forget_successors`, experiment 10). Unlearning of symmetric links exists but has no
@@ -80,7 +90,10 @@
 7. **Deliberation isn't part of the dynamics.** A loop outside the system re-presents the query, lets
    activity settle, and applies the vote. In the spiking agent a gate fed by the needs can now start a
    deliberation (L16), and with a group per need it matches the hand rule within noise, but the agent still reads the gate
-   by a rate threshold. Rejection also moves trust to every other unit, with no
+   by a rate threshold. Needs can weight the goals inside the network too (L17), but no calibration matches
+   the hand rule: one chooses the same need and accepts fewer plans, the other accepts as many and serves
+   the strongest need less often (0.71 against 1.00). The hand rule is relative to the strongest need and
+   the network's voices are not; that needs competition between needs. Rejection also moves trust to every other unit, with no
    notion of which alternative is relevant. An undecided system has no way to stop by itself.
 8. **The first acceptable plan wins.** Plans are never compared, so the order set by habit decides
    between plans that both pass.
@@ -93,8 +106,9 @@
     after a decision that led nowhere makes no difference (experiment 10).
 11. **Perceiving, recalling and remembering a thought are switched by hand.** Successor drive is
     turned off outside deliberation by the code, not by any mechanism, and the recorder is cleared
-    after a decision so that a thought isn't learned as leading to the next place perceived. These
-    may belong with the plasticity selector.
+    after a decision so that a thought isn't learned as leading to the next place perceived. Under
+    residual plasticity a thought leaves no successor link without clearing the recorder (experiment
+    14, in a probe); the switch of successor drive remains.
 12. **No directed search.** An agent that finds a resource gone forgets it, but can only find the new
     place by wandering, which takes longer than a need allows (experiment 10).
 13. **Wandering ignores danger.** Plans avoid it, but the agent wanders into it about 3 times per
@@ -111,3 +125,11 @@
     bounded adaptation without tuning again: the potential stays above about -100 mV, but the agent stops
     working (0.02 of decisions reach the resource against 0.78). So whether unbounded potentials harm
     plans is still untested, and bounding them would take a new tuning of the weights.
+16. **One object, one group per sense, and nothing merges groups.** From two senses each object gets
+    about one group per sense, and noise splits it further (experiment 12). The essay's hub unit
+    linked to one unit per sense (§5.2) isn't built. Drift at every step moves a unit to the last
+    observation, which splits noisy objects more than no drift at all.
+17. **The thresholds of allocation and of surprise are fixed.** The novelty threshold fails at noise 1
+    (every observation allocates, experiment 12), and the floor below which a residual resets nothing
+    is set to what noise leaves at noise 0.5 (experiment 13). Both should follow how large residuals
+    usually are.

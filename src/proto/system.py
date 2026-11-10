@@ -5,10 +5,11 @@ which content wins is settled by the dynamics (§4, the orchestrator question).
 """
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
+from . import channels
 from .config import Config
 from .goals import GoalUnits
 from .inhibition import InhibitoryLayer
@@ -44,6 +45,10 @@ class CognitiveSystem:
         self.recorder = Recorder(self.config)
         self.goals = GoalUnits(self.config)
         self.t = 0
+        self.residual = 0.0
+        self._surprise = 0.0  # the most surprise since the last state ignited
+        self._state_surprise = 0.0  # what led to the state held now
+        self.surprise_trace = 0.0  # a surprise, held and fading, that keeps symmetric links plastic
         self.history: list[StepRecord] = []
         # Called with each step's record, after the step. They must only observe (see viewer.py).
         self.observers: list[Callable[[StepRecord], None]] = []
@@ -58,18 +63,33 @@ class CognitiveSystem:
             + self.recorder.feedback(self.mesh)
             - self.inhibition(self.mesh.activation)
         )
-        for stimulus in stimuli:
-            external += self.mesh.input_drive(stimulus.pattern, stimulus.strength)
+        # The size of the input's residual this step (§5.2), 0 with no input.
+        self.residual = channels.add_drive(self.config, self.mesh, stimuli, external) if stimuli else 0.0
         self.mesh.update(external)
-        if learn and self.plasticity_open():
-            self.mesh.reinforce()
+        residual_plasticity = self.config.plasticity == "residual"
+        if residual_plasticity:
+            surprise = channels.surprise(self.config, self.residual)
+            self._surprise = max(self._surprise, surprise)
+            tau = self.config.surprise_tau
+            self.surprise_trace = max(surprise, self.surprise_trace * np.exp(-1 / tau) if tau > 0 else 0.0)
+        rate = self.plasticity()
+        if learn and rate > 0:
+            if rate == 1.0:
+                self.mesh.reinforce()
+            else:
+                self.mesh.reinforce(rate)
 
         was_ignited = self.workspace.ignited
         ended = self.workspace.update(self.t, self.mesh)
         if ended is not None:
+            if residual_plasticity:
+                ended = replace(ended, surprise=self._state_surprise)
             self.recorder.record(ended)
-        if learn and self.workspace.ignited and not was_ignited:
-            self._link_to_previous_state()
+        if self.workspace.ignited and not was_ignited:
+            if residual_plasticity:
+                self._state_surprise, self._surprise = self._surprise, 0.0
+            if learn:
+                self._link_to_previous_state()
         self.recorder.step()
         self.goals.update(self.workspace.content)
 
@@ -91,8 +111,23 @@ class CognitiveSystem:
         if not self.recorder.states:
             return
         previous = self.recorder.states[-1]
-        if self.t - previous.offset <= self.config.successor_window:
+        if self.t - previous.offset > self.config.successor_window:
+            return
+        if self.config.plasticity == "residual":
+            rate = min(previous.surprise, self._state_surprise)
+            if rate > 0:
+                self.mesh.link_successors(previous.units, self.workspace.units, rate)
+        else:
             self.mesh.link_successors(previous.units, self.workspace.units)
+
+    def plasticity(self) -> float:
+        """How fast links may change now: 0 or 1 under the gate, the input's surprise under residual plasticity."""
+        c = self.config
+        if c.plasticity == "residual":
+            return c.plasticity_gain * self.surprise_trace
+        if c.plasticity != "gate":
+            raise ValueError(f"unknown plasticity: {c.plasticity}")
+        return 1.0 if self.plasticity_open() else 0.0
 
     def plasticity_open(self) -> bool:
         """Whether links may change now, so that only selected content gets bound.

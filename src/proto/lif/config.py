@@ -106,11 +106,12 @@ class LIFConfig:
     # need, in place of the agent multiplying voices by priorities. The reading of the target is then weaker
     # (`w_goal_weighted`), so that a goal with no need stays nearly silent. Empty means no such input.
     goal_needs: tuple[int, ...] = ()
-    # The three values below were set offline, on plans recorded from 8 tuning agents (seeds 1790 to 1797): a
-    # goal's voice for a plan that reaches its resource rises from 0.2 at need 0.3 to 0.84 at 0.5 and 0.93 at
-    # 0.6, and stays silent for a plan that doesn't up to a need of 0.8 (0.03).
-    w_need_goal: float = 0.3  # mV per spike of each need unit onto each goal unit of its resource
-    w_goal_weighted: float = 0.25  # replaces w_goal when goal_needs is set
+    # The three values below were set offline, on plans recorded from 8 tuning agents (seeds 1790 to 1797). For a
+    # plan that reaches the goal's resource, the share whose voice passes ACCEPT (0.8) is 0.04 at need 0, 0.45 at
+    # 0.3, 0.82 at 0.4, 0.94 at 0.5 and 0.98 at 0.6; for a plan that doesn't, at most 0.02 up to a need of 0.9.
+    # A first calibration (0.3 and 0.25 mV the other way round) passed only 0.88 at 0.55 and cost life (L17).
+    w_need_goal: float = 0.25  # mV per spike of each need unit onto each goal unit of its resource
+    w_goal_weighted: float = 0.3  # replaces w_goal when goal_needs is set
     goal_spread: float = 4.0  # mV: the goal units' own biases when goal_needs is set, so that their voice is graded
 
     # Needs (L16): a population per need, driven in proportion to it like an input from the body, and a gate

@@ -17,6 +17,9 @@ class PlaceWorld:
     def neighbours(self, place: int) -> list[int]:
         return sorted(other for other in self.places if frozenset((place, other)) in self.paths)
 
+    def enter(self, previous: int, place: int) -> None:
+        """Called when the agent moves; a world with state (doors, keys) updates it here."""
+
     def distance(self, start: int, resource: str) -> int | None:
         """The fewest moves from a place to a resource, or None if it can't be reached."""
         frontier, seen, moves = {start}, {start}, 0
@@ -27,6 +30,30 @@ class PlaceWorld:
             seen |= frontier
             moves += 1
         return None
+
+
+@dataclass
+class KeyWorld(PlaceWorld):
+    """A place world where some paths are doors, passable one way only while a key is held.
+
+    Entering `key_place` gives a key (one at most). Going through a door from its outer place uses it up.
+    The way back through a door is always open. So every crossing needs a trip to the key first.
+    """
+
+    key_place: int = 0
+    doors: dict[int, int] = field(default_factory=dict)  # outer place -> inner place
+    has_key: bool = False
+
+    def neighbours(self, place: int) -> list[int]:
+        out = super().neighbours(place)
+        inner = self.doors.get(place)
+        return out if inner is None or self.has_key else [p for p in out if p != inner]
+
+    def enter(self, previous: int, place: int) -> None:
+        if self.doors.get(previous) == place:
+            self.has_key = False
+        if place == self.key_place:
+            self.has_key = True
 
 
 def make_paths(*corridors: tuple[int, ...]) -> set[frozenset[int]]:
@@ -53,3 +80,16 @@ def branching_world(danger: bool = False) -> PlaceWorld:
         resources[5] = "danger"
     paths = make_paths((0, 1, 2, 3, 4, 5, 6, 7), (0, 8, 9, 10), (2, 11, 12, 13), (2, 14, 15, 16, 17, 18, 7))
     return PlaceWorld(paths, resources)
+
+
+def key_world() -> PlaceWorld:
+    """Step 5 of the roadmap: the hub world, with food and water behind doors and a key at 9.
+
+         3 (food) ][ 2 - 1 - 0 - 4 - 5 ][ 6 (water)
+                             |
+                             7 - 8 - 9 (key)
+
+    Each door (2 to 3, 5 to 6) opens once per key, from outside; the way back is open.
+    """
+    paths = make_paths((0, 1, 2, 3), (0, 4, 5, 6), (0, 7, 8, 9))
+    return KeyWorld(paths, {3: "food", 6: "water"}, key_place=9, doors={2: 3, 5: 6})
