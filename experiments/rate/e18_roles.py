@@ -32,45 +32,26 @@ errors. Functional markers only (§9.3, §9.4).
 Run from the project root:  .venv\\Scripts\\python experiments/rate/e18_roles.py
 """
 
-from dataclasses import replace
 from functools import partial
 
 import numpy as np
 
-from proto import Config, parallel_map
-from proto.roles import SOURCE, TARGET, RoleLearner, RoleWorld, answer
+from proto import parallel_map
+from proto.roles import CONDITIONS, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, condition, role_config
 
 SEEDS = range(20)
 REPEATS = 10
 VIEWS = 5  # observations of each object alone, per region, before the facts
 GAP, CUE, FREE = 400, 100, 1500
-BASE = replace(
-    Config(), senses=1, sense_dim=64, sense_noise=0.3, pattern_lr=0.02 / 300, objects=6, part_pool=18,
-    input_channels="two", plasticity="residual",
-    # Under residual plasticity a successor link stops growing once the target is half predicted; at the
-    # default rate that is too weak to recall it. And a state that ignites the content of the one before
-    # (a re-ignition during one fixation) would otherwise succeed itself and pull attention back to it.
-    successor_lr=0.15, successor_repeats=False,
-)
-CONDITIONS = {
-    "order": (replace(BASE, scan_origin=1.0), "order"),
-    "order, no origin": (BASE, "order"),
-    "areas": (replace(BASE, role_areas=2), "areas"),
-    "one area": (BASE, "areas"),
-}
-WORLDS = {"mixed": ("place", "time"), "place": ("place",), "time": ("time",)}
 KEYS = ("forward", "backward", "reversed", "chain", "novel", "scan")
 
 
-def run(condition: str, world_name: str, seed: int) -> dict:
-    config, design = CONDITIONS[condition]
+def run(name: str, world_name: str, seed: int) -> dict:
+    config, design = condition(name)
     world = RoleWorld(config, seed, WORLDS[world_name])
     learner = RoleLearner(config, world, seed, design)
     learner.learn_concepts(VIEWS)
-    rng = np.random.default_rng((seed, 18))
-    for _ in range(REPEATS):
-        for i in rng.permutation(len(world.facts)):
-            learner.present(world.facts[i], GAP)
+    learner.learn_facts(REPEATS, GAP, seed)
     areas = config.role_areas > 1
     out = {k: [] for k in KEYS}
     for fact in world.facts:
@@ -97,13 +78,13 @@ def cell(rows: list[dict], key: str) -> str:
 
 
 def main() -> None:
-    print(f"{len(SEEDS)} seeds, {BASE.objects} objects, facts in one cycle, each presented {REPEATS} times.\n")
+    print(f"{len(SEEDS)} seeds, {role_config().objects} objects, facts in one cycle, each presented {REPEATS} times.\n")
     for world_name in WORLDS:
         print(f"World: {world_name}")
         print(f"  {'condition':<18}" + "".join(f"{k:>14}" for k in KEYS))
-        for condition in CONDITIONS:
-            rows = parallel_map(partial(run, condition, world_name), SEEDS)
-            print(f"  {condition:<18}" + "".join(f"{cell(rows, k):>14}" for k in KEYS), flush=True)
+        for name in CONDITIONS:
+            rows = parallel_map(partial(run, name, world_name), SEEDS)
+            print(f"  {name:<18}" + "".join(f"{cell(rows, k):>14}" for k in KEYS), flush=True)
         print()
 
 

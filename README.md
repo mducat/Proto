@@ -42,7 +42,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
 | [docs/roadmap.md](docs/roadmap.md) | What is done and what comes next |
-| [docs/tools.md](docs/tools.md) | Running times, the speed-ups, and the viewer that replays an agent's life |
+| [docs/tools.md](docs/tools.md) | Running times, the speed-ups, and the viewers that replay an agent's life or show role binding |
 
 ## Status
 
@@ -101,8 +101,13 @@ and the conditions under which it holds.
 | `src/proto/world.py` | | A world of places joined by paths, some holding a resource |
 | `src/proto/agent.py` | §4 | An agent in that world: needs set goal priorities, and it walks accepted plans |
 | `src/proto/system.py` | §5.5 | `CognitiveSystem`: one step of the whole loop |
+| `src/proto/senses.py` | §9.11 | Latent objects made of parts, seen through noisy senses that each see a subspace |
+| `src/proto/channels.py` | §5.2 | The input split into a match with the mesh's prediction and a residual |
+| `src/proto/attention.py` | §3 | Inhibitory weights over the regions of a scene, moved by fixations |
+| `src/proto/roles.py` | §9.7 | Facts with a source and a target, and the two designs of experiment 18 |
 | `src/proto/viewer.py`, `viewer.html` | §8 | Record one agent's life and write a page to replay it |
 | `src/proto/lif/viewer.py`, `viewer.html` | §8 | The same for the spiking agent, with spikes, voices, a neuron's variables and learned weights |
+| `src/proto/roles_viewer.py`, `roles_viewer.html` | §9.7 | Record experiment 18's designs on one seed and write a page that shows what each learned, its answers and their traces |
 | `src/proto/lif/circuit.py` | §4 | The spiking network described as data (populations and projections, with no control flow), and lesions; `python -m proto.lif` prints it |
 | `src/proto/lif/` | §2, §3, §4, §5.1 | The spiking core in Brian2: LIF assemblies, shared inhibition, adaptation, STDP links, end cells, onset transients of inputs, saturating recurrence, associations by the triplet rule, goal units, arousal, replicas, and an agent in a world of places (`agent.py`) |
 | `src/proto/config.py` | | Every parameter |

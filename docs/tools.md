@@ -114,3 +114,31 @@ repeatable). Exploring is cached in `results/traces/.cache`, keyed by world, see
 parameters, so only the first run with them takes a minute or more. The defaults are experiment 10's,
 and the recorded life is the same as in the experiment. Recording only observes: the agent is a
 subclass that logs, and `CognitiveSystem.observers` sees each step after it happens.
+
+## Inspecting role binding by hand
+
+`proto.roles_viewer` records experiment 18's four conditions on one seed and writes a page to see where
+each design holds the roles, and why it answers as it does (`results/traces/roles_<world>_s<seed>.html`):
+
+```bash
+.venv\Scripts\python -m proto.roles_viewer --world place --seed 0
+```
+
+The page has four parts.
+
+- **What each design learned:** a graph per condition of the groups of units, with the facts, the
+  successor links (one way) and the symmetric links (both ways), after any round of presentations.
+  With areas, each object has a group in the source's area and one in the target's.
+- **The questions:** the forward, chain, backward and reversed answers for each fact, and a table of
+  the weights that explain them (successor links each way, the symmetric link, and, with areas, the
+  link between an object's two groups).
+- **A trace of any question or presentation:**
+  - what the senses send to each group and the activity of each group;
+  - the states that held the workspace;
+  - where attention looks;
+  - the residual of the input and the surprise that gates learning.
+- **What the senses deliver:** how close a noisy view is to its object and to the others.
+
+Options: `--world place|time|mixed`, `--seed`, `--repeats`, `--every` (steps between samples). Recording
+the four conditions takes about 40 s. Recording only observes: the system's steps and attention's
+fixations are wrapped, and the learners are the experiment's.

@@ -30,7 +30,7 @@ a source: the source should not come), and chain (the facts form one cycle; afte
 of the target's own fact should come, which needs an object to be the same in both roles).
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -42,6 +42,34 @@ from .system import CognitiveSystem, Stimulus
 
 FORMATS = ("place", "time")
 SOURCE, TARGET = 0, 1
+WORLDS = {"mixed": FORMATS, "place": ("place",), "time": ("time",)}
+# The conditions of experiment 18: changes to `role_config()`, and the design.
+CONDITIONS = {
+    "order": ({"scan_origin": 1.0}, "order"),
+    "order, no origin": ({}, "order"),
+    "areas": ({"role_areas": 2}, "areas"),
+    "one area": ({}, "areas"),
+}
+
+
+def role_config() -> Config:
+    """Experiment 18's settings, shared by its tests and the viewer.
+
+    One sense seeing all 64 dimensions with noise 0.3, six objects with no shared parts, two input
+    channels and residual plasticity. Under residual plasticity a successor link stops growing once its
+    target is half predicted; at the default rate that is too weak to recall it, hence `successor_lr`.
+    And a state that ignites the content of the one before (a re-ignition during one fixation) would
+    otherwise succeed itself and pull attention back to it, hence `successor_repeats`.
+    """
+    return replace(
+        Config(), senses=1, sense_dim=64, sense_noise=0.3, pattern_lr=0.02 / 300, objects=6, part_pool=18,
+        input_channels="two", plasticity="residual", successor_lr=0.15, successor_repeats=False,
+    )
+
+
+def condition(name: str) -> tuple[Config, str]:
+    changes, design = CONDITIONS[name]
+    return replace(role_config(), **changes), design
 
 
 @dataclass(frozen=True)
@@ -120,6 +148,15 @@ class RoleLearner:
                         self.system.mesh.imprint(w.view(k, w.area(TARGET)))
                     else:
                         self.system.mesh.imprint(w.view(k, w.area(role)))
+
+    def learn_facts(self, repeats: int, gap: int, seed: int, after_round=None) -> None:
+        """Present every fact `repeats` times, shuffled in each round; `after_round(r)` is called after each."""
+        rng = np.random.default_rng((seed, 18))
+        for r in range(repeats):
+            for i in rng.permutation(len(self.world.facts)):
+                self.present(self.world.facts[i], gap)
+            if after_round is not None:
+                after_round(r)
 
     def present(self, fact: Fact, gap: int) -> None:
         """One presentation of a fact, with learning, then a gap without input or learning."""

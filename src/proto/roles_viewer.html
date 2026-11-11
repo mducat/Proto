@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role Binding Viewer</title>
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #d9d7cf; --grid: #ecebe5;
+  --accent: #2f5fd0; --succ: #d9822b; --fact: #8a8980; --good: #2e9d5b; --bad: #cf3f3f; --warn: #c9a227;
+  --heat: 47, 95, 208; --input: 217, 130, 43; --look: #8e3fbf;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
+    --accent: #7ea2ff; --succ: #f0a050; --fact: #77766e; --good: #5cc98a; --bad: #f07272; --warn: #e6c34f;
+    --heat: 126, 162, 255; --input: 240, 160, 80; --look: #c07ae8;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
+  --accent: #7ea2ff; --succ: #f0a050; --fact: #77766e; --good: #5cc98a; --bad: #f07272; --warn: #e6c34f;
+  --heat: 126, 162, 255; --input: 240, 160, 80; --look: #c07ae8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+h1 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
+.meta { color: var(--muted); font-size: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+.wide { grid-column: 1 / -1; }
+svg { width: 100%; height: auto; display: block; }
+canvas { width: 100%; display: block; }
+.graphs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.graph { border: 1px solid var(--line); border-radius: 8px; padding: 6px; cursor: pointer; }
+.graph.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.graph h3 { margin: 0; font-size: 12px; font-weight: 600; }
+.graph .sub { color: var(--muted); font-size: 11px; min-height: 2.6em; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.sw { display: inline-block; width: 14px; height: 3px; margin-right: 4px; vertical-align: 3px; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--grid); }
+th { color: var(--muted); font-weight: 600; }
+td.q { cursor: pointer; font-variant-numeric: tabular-nums; }
+td.q:hover { background: var(--grid); }
+td.q.current { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ok { color: var(--good); font-weight: 600; }
+.ko { color: var(--bad); font-weight: 600; }
+.na { color: var(--muted); }
+.kv { color: var(--muted); }
+#why p { margin: 0 0 8px; }
+#why table { margin-top: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.chip { padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); cursor: pointer; font-size: 11px; white-space: nowrap; }
+.chip:hover { border-color: var(--accent); }
+.chip.current { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chip.bad { border-color: var(--bad); color: var(--bad); }
+#readout { color: var(--muted); font-size: 12px; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 220px; vertical-align: middle; }
+@media (max-width: 1000px) { main { grid-template-columns: 1fr; } .graphs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Role binding: where the roles live, and what each design can do with them</h1>
+  <div class="meta" id="meta"></div>
+  <div class="controls" id="tabs"></div>
+</header>
+<main>
+  <section class="card wide">
+    <h2>What each design learned (click one to inspect it)</h2>
+    <div class="controls" style="margin:0 0 8px">
+      <span class="kv">after round</span>
+      <input type="range" id="round" min="0" max="10" value="10">
+      <span id="roundLabel"></span>
+    </div>
+    <div class="graphs" id="graphs"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--fact);border-top:1px dashed"></i>the facts (source → target)</span>
+      <span><i class="sw" style="background:var(--succ)"></i>successor link (one way)</span>
+      <span><i class="sw" style="background:var(--accent)"></i>symmetric link (both ways)</span>
+      <span>Width: strength. With areas, an object has two groups: A·s in the source's area (inner ring: left, or seen first) and A·t in the target's (outer ring: right, or seen second).</span>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Questions (click a cell to see its trace)</h2>
+    <div id="questions"></div>
+  </section>
+  <section class="card">
+    <h2>Why it answers this way</h2>
+    <div id="why"></div>
+  </section>
+  <section class="card wide">
+    <h2>Trace</h2>
+    <div id="traceTitle" style="margin-bottom:4px"></div>
+    <canvas id="trace" height="420"></canvas>
+    <div id="readout"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:rgb(var(--input))"></i>what the senses send to a group</span>
+      <span><i class="sw" style="background:rgb(var(--heat))"></i>its activity</span>
+      <span><i class="sw" style="background:var(--look)"></i>where attention looks</span>
+      <span><i class="sw" style="background:var(--ink)"></i>residual of the input</span>
+      <span><i class="sw" style="background:var(--bad)"></i>surprise trace (gates learning)</span>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Presentations, in order (red: not perceived as source then target)</h2>
+    <div class="chips" id="presentations"></div>
+  </section>
+  <section class="card">
+    <h2>What the senses deliver</h2>
+    <div id="senses"></div>
+  </section>
+</main>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const M = D.meta;
+const NAMES = Object.keys(D.conditions);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const L = k => "ABCDEFGHIJ"[k];
+const AREA = ["s", "t"];
+const SUB = { order: "the roles are the order of states: a scan from the left, then a successor link",
+  "order, no origin": "the lesion: the scan starts wherever attention goes",
+  areas: "the roles are areas of input: one group per object and area",
+  "one area": "the control: seen at once, two objects linked with nothing to tell them apart" };
+
+let current = NAMES.includes("order") ? "order" : NAMES[0];
+let segIndex = null, roundShown = M.repeats;
+
+function cond() { return D.conditions[current]; }
+function label(c, g) { const l = c.groups[g] && c.groups[g].label; return l ? (c.areas > 1 ? `${L(l[0])}·${AREA[l[1]]}` : L(l[0])) : `g${g}`; }
+function objName(k, area, c) { return c.areas > 1 ? `${L(k)}·${AREA[area]}` : L(k); }
+
+// The cycle of facts gives each object its place on the ring.
+function cycleOrder(c) {
+  const next = {}; c.facts.forEach(([s, t]) => { next[s] = t; });
+  const order = [c.facts[0][0]];
+  while (order.length < c.facts.length) order.push(next[order[order.length - 1]]);
+  return order;
+}
+
+// ---------- Header ----------
+document.getElementById("meta").textContent =
+  `World: ${M.world} · seed ${M.seed} · each fact presented ${M.repeats} times · ` +
+  `${D.conditions[NAMES[0]].facts.length} facts in one cycle, every object a source once and a target once · ` +
+  `novel object (never seen alone in the source's place): ${L(D.conditions[NAMES[0]].novel)}`;
+const tabs = document.getElementById("tabs");
+NAMES.forEach(n => {
+  const b = document.createElement("button"); b.textContent = n; b.onclick = () => select(n); b.dataset.name = n; tabs.appendChild(b);
+});
+const slider = document.getElementById("round");
+slider.max = M.repeats; slider.value = M.repeats;
+slider.oninput = () => { roundShown = +slider.value; drawGraphs(); drawWhy(); };
+
+// ---------- Graphs ----------
+function arrowPath(x1, y1, x2, y2, r, bend) {
+  const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1;
+  const ux = dx / d, uy = dy / d;
+  const sx = x1 + ux * r, sy = y1 + uy * r, ex = x2 - ux * (r + 2), ey = y2 - uy * (r + 2);
+  const mx = (sx + ex) / 2 - uy * bend, my = (sy + ey) / 2 + ux * bend;
+  return { d: `M${sx},${sy} Q${mx},${my} ${ex},${ey}`, ex, ey, mx, my };
+}
+function head(p, color, width) {
+  const ang = Math.atan2(p.ey - p.my, p.ex - p.mx), s = 5 + width;
+  const a1 = ang + 2.6, a2 = ang - 2.6;
+  return `<path d="M${p.ex},${p.ey} L${p.ex + s * Math.cos(a1)},${p.ey + s * Math.sin(a1)} L${p.ex + s * Math.cos(a2)},${p.ey + s * Math.sin(a2)} Z" fill="${color}"/>`;
+}
+function graphSVG(name, round) {
+  const c = D.conditions[name], snap = c.snapshots[Math.min(round, c.snapshots.length - 1)];
+  const order = cycleOrder(c), n = order.length, W = 260, H = 250, cx = W / 2, cy = H / 2;
+  const rings = c.areas > 1 ? [62, 104] : [92];
+  const pos = {}; // "k,a" -> [x, y]
+  order.forEach((k, i) => {
+    const ang = -Math.PI / 2 + 2 * Math.PI * i / n;
+    rings.forEach((r, a) => { pos[`${k},${a}`] = [cx + r * Math.cos(ang), cy + r * Math.sin(ang)]; });
+  });
+  const at = g => { const l = c.groups[g] && c.groups[g].label; return l && g < snap.groups ? pos[`${l[0]},${c.areas > 1 ? l[1] : 0}`] : null; };
+  const nodeR = c.areas > 1 ? 12 : 11;
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  const factColor = css("--fact"), succ = css("--succ"), link = css("--accent");
+  c.facts.forEach(([a, b]) => {
+    const p1 = pos[`${a},0`], p2 = pos[`${b},${c.areas > 1 ? 1 : 0}`];
+    const p = arrowPath(p1[0], p1[1], p2[0], p2[1], nodeR, c.areas > 1 ? 0 : -14);
+    s += `<path d="${p.d}" fill="none" stroke="${factColor}" stroke-width="1" stroke-dasharray="3 3"/>` + head(p, factColor, 0);
+  });
+  snap.links.forEach(([i, j, w]) => {
+    const p1 = at(i), p2 = at(j); if (!p1 || !p2) return;
+    s += `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${link}" stroke-width="${0.6 + 5 * w}" stroke-opacity="0.8"><title>${label(c, i)} – ${label(c, j)}: ${w.toFixed(2)}</title></line>`;
+  });
+  snap.successors.forEach(([i, j, w]) => {
+    const p1 = at(i), p2 = at(j); if (!p1 || !p2) return;
+    const width = 0.6 + 8 * w;
+    const p = arrowPath(p1[0], p1[1], p2[0], p2[1], nodeR, 12);
+    s += `<g><title>${label(c, i)} → ${label(c, j)}: ${w.toFixed(2)}</title><path d="${p.d}" fill="none" stroke="${succ}" stroke-width="${width}" stroke-opacity="0.9"/>${head(p, succ, width / 2)}</g>`;
+  });
+  order.forEach(k => rings.forEach((r, a) => {
+    const [x, y] = pos[`${k},${a}`];
+    const exists = c.groups.some((g, gi) => g.label && g.label[0] === k && (c.areas > 1 ? g.label[1] === a : true) && gi < snap.groups);
+    s += `<circle cx="${x}" cy="${y}" r="${nodeR}" fill="${css("--panel")}" stroke="${exists ? css("--ink") : css("--line")}" stroke-dasharray="${exists ? "" : "2 2"}"/>`;
+    s += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${c.areas > 1 ? 10 : 11}" fill="${exists ? css("--ink") : css("--muted")}">${objName(k, a, c)}</text>`;
+  }));
+  return s + "</svg>";
+}
+function rate(c, kind) {
+  const qs = c.questions.filter(q => q.kind === kind);
+  if (!qs.length) return null;
+  return qs.filter(q => q.answer === q.expected).length / qs.length;
+}
+function drawGraphs() {
+  document.getElementById("roundLabel").textContent = roundShown === 0 ? "0 (concepts only)" : `${roundShown} of ${M.repeats}`;
+  const el = document.getElementById("graphs");
+  el.innerHTML = NAMES.map(n => {
+    const c = D.conditions[n], f = rate(c, "forward"), b = rate(c, "backward"), r = rate(c, "reversed"), ch = rate(c, "chain");
+    const pct = x => x === null ? "—" : x.toFixed(2);
+    return `<div class="graph ${n === current ? "selected" : ""}" data-name="${esc(n)}"><h3>${esc(n)}</h3>
+      <div class="sub">${esc(SUB[n] || "")}</div>${graphSVG(n, roundShown)}
+      <div class="kv">forward ${pct(f)} · backward ${pct(b)} · reversed ${pct(r)} · chain ${pct(ch)}</div></div>`;
+  }).join("");
+  el.querySelectorAll(".graph").forEach(g => { g.onclick = () => select(g.dataset.name); });
+}
+
+// ---------- Questions ----------
+const KINDS = [["forward", "forward: cue the source, the target should come"], ["chain", "chain: then the target's own target"],
+  ["backward", "backward: cue the target in its area, the source should come"], ["reversed", "reversed: cue the target as a source; the source must NOT come"]];
+function drawQuestions() {
+  const c = cond();
+  const kinds = KINDS.filter(([k]) => c.questions.some(q => q.kind === k));
+  let h = `<table><tr><th>fact</th>${kinds.map(([k, t]) => `<th title="${esc(t)}">${k}</th>`).join("")}</tr>`;
+  c.facts.forEach(([s, t, f]) => {
+    h += `<tr><td>${L(s)} → ${L(t)} <span class="kv">${f}${s === c.novel ? ", novel source" : ""}</span></td>`;
+    kinds.forEach(([k]) => {
+      const qi = c.questions.findIndex(q => q.kind === k && q.fact[0] === s && q.fact[1] === t);
+      const q = c.questions[qi];
+      const seg = q.segment;
+      const right = q.answer === q.expected;
+      const good = k === "reversed" ? !right : right;
+      const got = q.answer === null ? "nothing" : objName(q.answer, q.area, c);
+      const title = k === "reversed" ? `cue ${objName(q.cue, q.cue_area, c)}; came ${got}; ${right ? "the source came: the fact is held both ways" : "the source did not come"}`
+        : `expected ${objName(q.expected, q.area, c)}, came ${got}`;
+      h += `<td class="q ${seg === segIndex ? "current" : ""}" data-seg="${seg}" title="${esc(title)}"><span class="${good ? "ok" : "ko"}">${good ? "✓" : "✗"}</span> ${esc(got)}</td>`;
+    });
+    h += "</tr>";
+  });
+  h += `<tr><td class="kv">share right</td>${kinds.map(([k]) => {
+    const r = rate(c, k); const v = k === "reversed" ? 1 - r : r;
+    return `<td class="kv">${v.toFixed(2)}</td>`;
+  }).join("")}</tr></table>`;
+  if (!c.questions.some(q => q.kind === "backward"))
+    h += `<p class="kv">No backward question: without areas a cue says nothing about the role it holds, so "what acts on B?" can't be asked.</p>`;
+  const el = document.getElementById("questions");
+  el.innerHTML = h;
+  el.querySelectorAll("td.q").forEach(td => { td.onclick = () => showSegment(+td.dataset.seg); });
+}
+
+// ---------- Why ----------
+function weight(list, a, b) { const e = list.find(([i, j]) => (i === a && j === b)); return e ? e[2] : 0; }
+function sym(list, a, b) { const e = list.find(([i, j]) => (i === a && j === b) || (i === b && j === a)); return e ? e[2] : 0; }
+function groupOf(c, k, area, snap) {
+  // the groups labelled (k, area), largest weight wins when several
+  return c.groups.map((g, i) => [g, i]).filter(([g, i]) => g.label && g.label[0] === k && (c.areas > 1 ? g.label[1] === area : true) && i < snap.groups).map(([, i]) => i);
+}
+function best(list, as, bs, symmetric) {
+  let w = 0; as.forEach(a => bs.forEach(b => { w = Math.max(w, symmetric ? sym(list, a, b) : weight(list, a, b)); })); return w;
+}
+function drawWhy() {
+  const c = cond(), snap = c.snapshots[Math.min(roundShown, c.snapshots.length - 1)];
+  const areas = c.areas > 1, tgtArea = areas ? 1 : 0;
+  const rows = c.facts.map(([s, t, f]) => {
+    const S = groupOf(c, s, 0, snap), T = groupOf(c, t, tgtArea, snap);
+    return { s, t, f, fwd: best(snap.successors, S, T), back: best(snap.successors, T, S), link: best(snap.links, S, T, true),
+      copies: areas ? best(snap.links, groupOf(c, t, 1, snap), groupOf(c, t, 0, snap), true) : null };
+  });
+  const f2 = x => x.toFixed(2);
+  let p = "";
+  const looks = c.first_looks.length ? c.first_looks.filter(x => x === 0).length / c.first_looks.length : null;
+  if (c.design === "order") {
+    p += `<p>A fact is held as a <b>successor link</b>, from the state that came first to the one that came next. `;
+    p += looks !== null ? `In this world, attention's first fixation fell on the source in <b>${f2(looks)}</b> of the place scenes${c.scan_origin ? " (the scan starts on the left, where the source is)" : " (nothing tells it where to start)"}. ` : "";
+    p += `Each object is one group, the same in both roles, so recall can run on from a target to its own target: that is the chain.</p>`;
+    p += `<p>But links point one way, and a cue is only an object, with no role. "What acts on B?" can't be asked: from B the links lead to what B acts on. When the scan starts on the target, the link is learned backwards, and the fact is then held both ways (see the reversed column).</p>`;
+  } else if (areas) {
+    p += `<p>Each object has <b>one group per area</b>: what is on the left or seen first enters the source's area, what is on the right or seen second enters the target's. A fact seen at once becomes a <b>symmetric link</b> between the source's group in its area and the target's in the other, so a cue in either area brings back the other: forward and backward both work. A fact seen in turn becomes a successor link only, so only forward works.</p>`;
+    p += `<p>The two groups of one object are <b>never linked</b> (last column): they never are active together, since an object is in one place at a time. So when the target comes up in the target's area, nothing brings it into the source's area, and its own fact is never recalled: no chain.</p>`;
+  } else {
+    p += `<p>One group per object, and a fact seen at once becomes a <b>symmetric link</b> between the two, with nothing to say which acted. From B, the link to A (B is A's target) and the link to C (B is C's source) are alike, so the answer is a toss-up, and the reverse of a fact is held as well as the fact. A fact seen in turn is a successor link, as in the order design.</p>`;
+  }
+  let h = p + `<table><tr><th>fact</th><th>successor S → T</th><th>successor T → S</th><th>symmetric S – T</th>${areas ? "<th>T·s – T·t</th>" : ""}</tr>`;
+  rows.forEach(r => {
+    h += `<tr><td>${L(r.s)} → ${L(r.t)} <span class="kv">${r.f}</span></td><td>${f2(r.fwd)}</td><td class="${r.back > 0.01 ? "ko" : ""}">${f2(r.back)}</td><td>${f2(r.link)}</td>${areas ? `<td class="${r.copies < 0.02 ? "ko" : ""}">${f2(r.copies)}</td>` : ""}</tr>`;
+  });
+  document.getElementById("why").innerHTML = h + `</table><p class="kv" style="margin-top:6px">Mean weights between the groups, after round ${roundShown}.</p>`;
+}
+
+// ---------- Presentations ----------
+function drawPresentations() {
+  const c = cond(), el = document.getElementById("presentations");
+  const groupsOf = (k, a) => c.groups.map((g, i) => [g, i]).filter(([g]) => g.label && g.label[0] === k && (c.areas > 1 ? g.label[1] === a : true)).map(([, i]) => i);
+  el.innerHTML = c.segments.map((s, i) => {
+    if (s.kind !== "presentation") return "";
+    const S = groupsOf(s.fact[0], 0), T = groupsOf(s.fact[1], c.areas > 1 ? 1 : 0);
+    const seen = s.perceived;
+    const iS = seen.findIndex(g => S.includes(g)), iT = seen.findIndex(g => T.includes(g));
+    const ok = iS >= 0 && iT > iS;
+    return `<span class="chip ${ok ? "" : "bad"} ${i === segIndex ? "current" : ""}" data-seg="${i}" title="round ${s.round}; held: ${seen.map(g => label(c, g)).join(", ") || "nothing"}">r${s.round} ${L(s.fact[0])}→${L(s.fact[1])} ${s.format === "place" ? "⇄" : "⋯"}</span>`;
+  }).join("");
+  el.querySelectorAll(".chip").forEach(ch => { ch.onclick = () => showSegment(+ch.dataset.seg); });
+}
+
+// ---------- Trace ----------
+const canvas = document.getElementById("trace");
+let layout = null;
+function setupCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(+cv.getAttribute("height") * dpr);
+  cv.style.height = cv.getAttribute("height") + "px";
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, +cv.getAttribute("height")];
+}
+function rowOrder(c) {
+  const order = cycleOrder(c);
+  const idx = c.groups.map((g, i) => i).filter(i => c.groups[i].label);
+  return idx.sort((a, b) => {
+    const la = c.groups[a].label, lb = c.groups[b].label;
+    return (la[1] - lb[1]) || (order.indexOf(la[0]) - order.indexOf(lb[0]));
+  });
+}
+function samplesIn(c, t0, t1) {
+  const out = []; for (const s of c.samples) { if (s[0] >= t0 && s[0] < t1) out.push(s); } return out;
+}
+function segTitle(c, s) {
+  if (s.kind === "presentation")
+    return `<b>Presentation</b>, round ${s.round}: ${L(s.fact[0])} acts on ${L(s.fact[1])}, ${s.format === "place" ? "both at once, the source on the left" : "the source, a blank, then the target"}. ` +
+      `Held in turn: ${s.perceived.map(g => label(c, g)).join(", ") || "nothing"}` + (s.first_look !== null && s.first_look !== undefined ? `; first fixation on the ${s.first_look === 0 ? "left (source)" : "right (target)"}.` : ".");
+  const q = s;
+  const what = { forward: "what does it act on?", backward: "what acts on it?", reversed: "what does it act on? (the fact's source must not come)" }[q.question] || q.question;
+  return `<b>Question</b> (${q.question}) about ${L(q.fact[0])} → ${L(q.fact[1])}: cue ${objName(q.cue, q.cue_area, c)} for ${M.cue} steps, then free recall — ${what} ` +
+    `Came, in order: ${q.came.map(([k, a]) => objName(k, a, c)).join(", ") || "nothing"}.`;
+}
+function showSegment(i) {
+  segIndex = i; drawQuestions(); drawPresentations(); drawTrace();
+  document.getElementById("trace").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function drawTrace() {
+  const c = cond();
+  canvas.setAttribute("height", String(4 + 18 + 16 + 2 * (16 + rowOrder(c).length * 12) + 20 + 80 + 18));
+  const [ctx, W, H] = setupCanvas(canvas);
+  ctx.clearRect(0, 0, W, H);
+  if (segIndex === null || !c.segments[segIndex]) {
+    document.getElementById("traceTitle").innerHTML = `<span class="kv">Pick a question or a presentation.</span>`; layout = null; return;
+  }
+  const s = c.segments[segIndex];
+  document.getElementById("traceTitle").innerHTML = segTitle(c, s);
+  const t0 = s.t0, t1 = s.t1, rows = rowOrder(c), samples = samplesIn(c, t0, t1);
+  const left = 64, right = 8, plotW = W - left - right;
+  const x = t => left + (t - t0) / Math.max(1, t1 - t0) * plotW;
+  const muted = css("--muted"), ink = css("--ink"), grid = css("--grid");
+  ctx.font = "11px system-ui, sans-serif";
+  let y = 4;
+  // phases
+  const phase = (a, b, text, color) => { ctx.fillStyle = color; ctx.fillRect(x(a), y, Math.max(1, x(b) - x(a)), 14); ctx.fillStyle = ink; ctx.fillText(text, x(a) + 3, y + 11); };
+  ctx.fillStyle = muted; ctx.fillText("phase", 4, y + 11);
+  if (s.kind === "presentation") {
+    phase(t0, s.blank[0], "first input", grid); phase(s.blank[0], s.blank[1], "blank", css("--bg"));
+    phase(s.blank[1], s.end_input, "second input", grid); phase(s.end_input, t1, "rest, no learning", css("--bg"));
+  } else {
+    phase(t0, s.cue_end, "cue", grid); phase(s.cue_end, s.free_end, "free recall", css("--bg")); phase(s.free_end, t1, "rest", grid);
+  }
+  y += 18;
+  // attention
+  ctx.fillStyle = muted; ctx.fillText("looking", 4, y + 10);
+  const look = css("--look");
+  samples.forEach((sm, i) => {
+    const f = sm[6]; if (f === null || f === undefined || f < 0) return;
+    const nx = i + 1 < samples.length ? samples[i + 1][0] : sm[0] + M.every;
+    ctx.fillStyle = look; ctx.globalAlpha = f === 0 ? 0.9 : 0.45; ctx.fillRect(x(sm[0]), y, Math.max(1, x(nx) - x(sm[0])), 12); ctx.globalAlpha = 1;
+  });
+  ctx.fillStyle = ink;
+  let lastF = null;
+  samples.forEach(sm => { const f = sm[6]; if (f !== null && f !== undefined && f >= 0 && f !== lastF) { ctx.fillText(f === 0 ? "left" : "right", x(sm[0]) + 3, y + 10); } lastF = f; });
+  y += 16;
+  // heat maps: input then activity
+  const rowH = 12;
+  const block = (title, rgb, value) => {
+    ctx.fillStyle = muted; ctx.fillText(title, 4, y - 2 + 10);
+    y += 12;
+    rows.forEach((g, r) => {
+      ctx.fillStyle = grid; ctx.fillRect(left, y + r * rowH, plotW, rowH - 1);
+      ctx.fillStyle = ink; ctx.fillText(label(c, g), 4, y + r * rowH + rowH - 2);
+    });
+    samples.forEach((sm, i) => {
+      const nx = i + 1 < samples.length ? samples[i + 1][0] : sm[0] + M.every;
+      const w = Math.max(1, x(nx) - x(sm[0]));
+      rows.forEach((g, r) => {
+        const v = value(sm, g); if (v <= 0) return;
+        ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, v / 100)})`; ctx.fillRect(x(sm[0]), y + r * rowH, w, rowH - 1);
+      });
+    });
+    y += rows.length * rowH + 4;
+  };
+  const inRGB = css("--input"), heatRGB = css("--heat");
+  block("input to each group", inRGB, (sm, g) => { const e = sm[2].find(([gg]) => gg === g); return e ? e[1] : 0; });
+  const actTop = y + 12;
+  block("activity of each group", heatRGB, (sm, g) => sm[1][g] || 0);
+  // states
+  ctx.fillStyle = muted; ctx.fillText("states held", 4, y + 10);
+  c.states.forEach(([a, b, groups]) => {
+    if (b < t0 || a > t1) return;
+    const xa = x(Math.max(a, t0)), xb = x(Math.min(b, t1));
+    ctx.fillStyle = `rgba(${heatRGB}, 0.25)`; ctx.fillRect(xa, y, Math.max(1, xb - xa), 14);
+    ctx.strokeStyle = `rgb(${heatRGB})`; ctx.strokeRect(xa + 0.5, y + 0.5, Math.max(1, xb - xa) - 1, 13);
+    ctx.fillStyle = ink; ctx.save(); ctx.beginPath(); ctx.rect(xa, y, xb - xa, 14); ctx.clip();
+    ctx.fillText(groups.map(g => label(c, g)).join("+"), xa + 3, y + 11); ctx.restore();
+  });
+  y += 20;
+  // residual and surprise
+  const lineTop = y, lineH = 80;
+  ctx.fillStyle = muted; ctx.fillText("residual,", 4, y + 10); ctx.fillText("surprise", 4, y + 22);
+  ctx.strokeStyle = grid; ctx.strokeRect(left + 0.5, lineTop + 0.5, plotW - 1, lineH - 1);
+  const line = (k, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 1.3; ctx.beginPath();
+    samples.forEach((sm, i) => { const yy = lineTop + lineH - 2 - Math.min(1, sm[k]) * (lineH - 4); i ? ctx.lineTo(x(sm[0]), yy) : ctx.moveTo(x(sm[0]), yy); });
+    ctx.stroke(); ctx.lineWidth = 1;
+  };
+  line(3, ink); line(4, css("--bad"));
+  // axis
+  ctx.fillStyle = muted;
+  const span = t1 - t0, stepT = span > 1500 ? 500 : 200;
+  for (let t = 0; t <= span; t += stepT) { ctx.fillText(String(t), x(t0 + t) - 6, H - 3); }
+  layout = { t0, t1, left, plotW, samples, rows, actTop, rowH };
+}
+canvas.addEventListener("mousemove", ev => {
+  if (!layout) return;
+  const c = cond(), r = canvas.getBoundingClientRect(), px = ev.clientX - r.left;
+  if (px < layout.left) return;
+  const t = layout.t0 + (px - layout.left) / layout.plotW * (layout.t1 - layout.t0);
+  let best = null; for (const sm of layout.samples) { if (sm[0] <= t) best = sm; }
+  if (!best) return;
+  const top = layout.rows.map(g => [g, best[1][g] || 0]).filter(([, v]) => v >= 10).sort((a, b) => b[1] - a[1]);
+  const inputs = best[2].filter(([, v]) => v >= 10).map(([g, v]) => `${label(c, g)} ${v}`);
+  document.getElementById("readout").textContent =
+    `step ${Math.round(best[0] - layout.t0)} · input: ${inputs.join(", ") || "none"} · active: ${top.map(([g, v]) => `${label(c, g)} ${v}`).join(", ") || "none"} · ` +
+    `residual ${best[3].toFixed(2)} · surprise ${best[4].toFixed(2)} · learning rate ${best[5].toFixed(2)} · attention weights ${best[7].join(" / ")}`;
+});
+
+// ---------- Senses ----------
+function drawSenses() {
+  const S = D.senses, k = S.own.length;
+  let h = `<p class="kv" style="margin:0 0 6px">One sense sees all ${S.dim} dimensions with noise ${S.noise}. A view of an object is close to the object and far from the others, so the objects are told apart; the roles are not in the view.</p>`;
+  h += `<table><tr><th>object</th><th>a view vs. its object</th><th>vs. the closest other</th><th>similarity to the others</th></tr>`;
+  for (let i = 0; i < k; i++) {
+    const others = S.objects[i].map((v, j) => j === i ? null : `${L(j)} ${v.toFixed(2)}`).filter(Boolean).join(" ");
+    h += `<tr><td>${L(i)}</td><td>${S.own[i].toFixed(2)}</td><td>${S.other[i].toFixed(2)}</td><td class="kv">${others}</td></tr>`;
+  }
+  document.getElementById("senses").innerHTML = h + "</table>";
+}
+
+// ---------- Selection ----------
+function select(name) {
+  current = name;
+  tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.name === name));
+  const c = cond();
+  const first = c.questions.find(q => q.kind === "forward");
+  segIndex = c.segments.findIndex(s => s.kind === "question");
+  drawGraphs(); drawQuestions(); drawWhy(); drawPresentations(); drawTrace();
+}
+window.addEventListener("resize", drawTrace);
+drawSenses();
+select(current);
+</script>
+</body>
+</html>
