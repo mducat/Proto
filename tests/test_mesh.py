@@ -1,8 +1,9 @@
 import numpy as np
+from dataclasses import replace
 
 from proto.config import Config
 from proto.inhibition import InhibitoryLayer
-from proto.mesh import Mesh
+from proto.mesh import Mesh, normalize
 
 
 def make_mesh(**overrides) -> Mesh:
@@ -111,3 +112,51 @@ def test_inhibition_comes_from_other_units_and_is_weighted():
     assert list(layer(activation)) == [0.0, 0.5, 0.5]
     layer.set_weight(np.array([1]), 0.0)
     assert list(layer(activation)) == [0.0, 0.0, 0.5]
+
+
+def _kinds(spread=0.5, kinds=2, dim=64, seed=0):
+    rng = np.random.default_rng(seed)
+    base = normalize(rng.normal(size=dim))
+    out = []
+    for _ in range(kinds):
+        offset = rng.normal(size=dim)
+        offset = normalize(offset - (offset @ base) * base)
+        out.append(normalize(base + spread * offset))
+    return base, out
+
+
+def test_a_persistent_residual_becomes_a_subcategory_of_its_parent():
+    config = replace(Config(), allocation="specialise")
+    mesh = Mesh(config, np.random.default_rng(0))
+    base, (first, second) = _kinds()
+    mesh.imprint(base)
+    mesh.presentation_over()
+    for k in range(config.persistent_after * 2):
+        mesh.imprint(first if k % 2 else second)
+        mesh.presentation_over()
+    assert len(mesh.groups) == 3 and set(mesh.parent.values()) == {0}
+    children = [mesh.group_pattern(g) for g in mesh.parent]
+    assert max(c @ first for c in children) > 0.95 and max(c @ second for c in children) > 0.95
+
+
+def test_one_long_presentation_counts_once():
+    config = replace(Config(), allocation="specialise")
+    mesh = Mesh(config, np.random.default_rng(0))
+    base, (first, _) = _kinds()
+    mesh.imprint(base)
+    mesh.presentation_over()
+    for _ in range(50):
+        mesh.imprint(first)  # no presentation_over: the same presentation
+    assert len(mesh.groups) == 1
+
+
+def test_a_residual_in_every_presentation_moves_the_group_instead():
+    config = replace(Config(), allocation="specialise")
+    mesh = Mesh(config, np.random.default_rng(0))
+    base, (first, _) = _kinds()
+    mesh.imprint(base)
+    mesh.presentation_over()
+    for _ in range(config.persistent_after):
+        mesh.imprint(first)
+        mesh.presentation_over()
+    assert len(mesh.groups) == 1 and mesh.group_pattern(0) @ first > 0.95

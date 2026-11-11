@@ -14,6 +14,17 @@ class Config:
     replication: int = 3  # copies made of each new pattern (§2: replicated by default)
     replica_noise: float = 0.05
     pattern_lr: float = 0.02  # how fast matching units drift toward a stimulus
+    # "threshold": the placeholder above. "specialise" (§2, C12): only the best-matching group drifts,
+    # and a residual against it that points the same way over `persistent_after` presentations becomes
+    # a new group, the parent's pattern plus that residual (a subcategory).
+    allocation: str = "threshold"
+    residual_min: float = 0.2  # a residual smaller than this says nothing about a subcategory
+    persistence: float = 0.5  # similarity to a candidate's mean residual for a residual to count toward it
+    persistent_after: int = 5  # presentations a residual must persist for; 1 is the lesion of persistence
+    candidates: int = 4  # residuals a group keeps track of at once
+    bias_share: float = 0.8  # a residual in this share of a group's presentations is its own error: it moves
+    # the group instead of making a subcategory (a first observation is noisy, so the residual of every
+    # later one points back toward the object)
 
     # Rate dynamics, in steps. One step can be read as roughly 1 ms.
     tau: float = 10.0
@@ -101,3 +112,5 @@ class Config:
     senses: int = 2
     sense_dim: int = 48  # dimensions of the latent space a sense sees, of `dim`
     sense_noise: float = 0.5  # noise of one observation, relative to its signal
+    subcategories: int = 0  # kinds of each object: the object's latent plus an offset of its own
+    sub_spread: float = 0.5  # size of a kind's offset; at 0.5 two kinds of one object are at about 0.8

@@ -39,9 +39,12 @@ experiment with its lesioned control, its own file and a line in the README's ta
    survives clearly less than it does in the hub world. Experiment 15 (`key_world`): 0.22 of a life
    against 0.55, while knowing the way lives it all. The agent can't use a key yet: it needs a goal
    that serves another goal (known problem 6).
-6. [ ] **Specialising a unit on a persistent residual (C12, first half).** The first form of
+6. [x] **Specialising a unit on a persistent residual (C12, first half).** The first form of
    differentiation, and it needs no attention. Done when subcategories form and predict later input
-   better than plain allocation does.
+   better than plain allocation does. Experiment 16 (`allocation="specialise"`): one group per kind
+   forms at the usual threshold, with an error of 0.049 against 0.111 (and 0.062 for a threshold set
+   for the kinds); it needed a rule that takes a residual seen in nearly every presentation for the
+   group's own error. Still to do: with two senses, and a link from a subcategory to its parent.
 7. [ ] **Regions and attention (C14, §3), then partitioning (C12, second half).** Needs steps 2 to
    4. Attention as inhibitory weights over input regions, with a lesion of each of its three
    sources. Done when a part learned in one object is reused in another.

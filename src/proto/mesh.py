@@ -25,6 +25,11 @@ class Mesh:
         self._successors = np.zeros((config.capacity, config.capacity))
         self._activation = np.zeros(config.capacity)
         self._adaptation = np.zeros(config.capacity)
+        self.groups: list[np.ndarray] = []  # units allocated together, in order
+        self.parent: dict[int, int] = {}  # group -> the group it specialised from
+        self._candidates: dict[int, list[list]] = {}  # group -> [sum of residuals, count, presentations then]
+        self._presentations: dict[int, int] = {}  # group -> presentations it matched best
+        self._fresh = True  # the next input starts a presentation
 
     # The public views cover allocated units only, so an empty mesh is size 0.
     @property
@@ -55,12 +60,84 @@ class Mesh:
         are allocated. When the mesh is full, an unmatched stimulus is dropped.
         """
         x = normalize(stimulus)
+        if self.config.allocation == "specialise":
+            return self._specialise(x)
+        if self.config.allocation != "threshold":
+            raise ValueError(f"unknown allocation: {self.config.allocation}")
         matched = np.flatnonzero(self.patterns @ x >= self.config.novelty_threshold)
         if matched.size == 0:
             return self._allocate(x)
         moved = self.patterns[matched] + self.config.pattern_lr * x
         self._patterns[matched] = moved / np.linalg.norm(moved, axis=1, keepdims=True)
         return matched
+
+    def presentation_over(self) -> None:
+        """No input this step: the next input is a new presentation."""
+        self._fresh = True
+
+    def group_pattern(self, group: int) -> np.ndarray:
+        return normalize(self.patterns[self.groups[group]].mean(axis=0))
+
+    def _specialise(self, x: np.ndarray) -> np.ndarray:
+        """Match before allocating, and turn a persistent residual into a subcategory (§2, C12).
+
+        The input is matched against each group's pattern. With no group within the novelty threshold, a
+        new one is allocated. Otherwise only the best group drifts toward the input, and, once per
+        presentation, the residual against it counts toward the candidate residual it resembles, or
+        starts a new one. A candidate seen in `persistent_after` presentations becomes a group of its own,
+        at the parent's pattern plus the candidate's mean residual, unless it was seen in nearly all the
+        group's presentations since it started (`bias_share`): then it is the group's own error, and the
+        group moves by it instead.
+        """
+        c = self.config
+        fresh, self._fresh = self._fresh, False
+        if not self.groups:
+            return self._allocate(x)
+        similarity = np.array([self.group_pattern(g) @ x for g in range(len(self.groups))])
+        best = int(similarity.argmax())
+        if similarity[best] < c.novelty_threshold:
+            return self._allocate(x)
+        units = self.groups[best]
+        if fresh:
+            self._presentations[best] = self._presentations.get(best, 0) + 1
+            pattern = self.group_pattern(best)
+            residual = x - (x @ pattern) * pattern
+            if np.linalg.norm(residual) >= c.residual_min:
+                child = self._count_residual(best, residual)
+                if child is not None:
+                    return child
+        moved = self.patterns[units] + c.pattern_lr * x
+        self._patterns[units] = moved / np.linalg.norm(moved, axis=1, keepdims=True)
+        return units
+
+    def _count_residual(self, group: int, residual: np.ndarray) -> np.ndarray | None:
+        c = self.config
+        candidates = self._candidates.setdefault(group, [])
+        direction = normalize(residual)
+        fits = [normalize(candidate[0]) @ direction for candidate in candidates]
+        if fits and max(fits) >= c.persistence:
+            candidate = candidates[int(np.argmax(fits))]
+            candidate[0] = candidate[0] + residual
+            candidate[1] += 1
+        else:
+            if len(candidates) >= c.candidates:
+                del candidates[min(range(len(candidates)), key=lambda i: candidates[i][1])]
+            candidate = [residual.copy(), 1, self._presentations[group]]
+            candidates.append(candidate)
+        if candidate[1] < c.persistent_after:
+            return None
+        del candidates[next(i for i, cand in enumerate(candidates) if cand is candidate)]
+        share = candidate[1] / (self._presentations[group] - candidate[2] + 1)
+        units = self.groups[group]
+        if share >= c.bias_share:  # the group's own error: move it
+            moved = self.patterns[units] + candidate[0] / candidate[1]
+            self._patterns[units] = moved / np.linalg.norm(moved, axis=1, keepdims=True)
+            return None
+        if self.n_units + c.replication > c.capacity:
+            return None
+        units = self._allocate(normalize(self.group_pattern(group) + candidate[0] / candidate[1]))
+        self.parent[len(self.groups) - 1] = group
+        return units
 
     def _allocate(self, x: np.ndarray) -> np.ndarray:
         c = self.config
@@ -70,6 +147,7 @@ class Mesh:
             jitter = self.rng.normal(0, c.replica_noise / np.sqrt(c.dim), c.dim)
             self._patterns[unit] = normalize(x + jitter)
         self.n_units += count
+        self.groups.append(units)
         self._links[np.ix_(units, units)] = c.replica_link
         self._links[units, units] = 0.0
         return units

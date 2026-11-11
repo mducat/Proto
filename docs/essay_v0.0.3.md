@@ -72,8 +72,10 @@ removed, a stream with no input never returns to a recent concept. C10 holds in 
 world and fails in the spiking core, where wandering outlives deliberating; a world where wandering
 fails now exists, and no deliberating agent can use it yet. C11 holds in a first sensory layer, each
 lesion failing as predicted, though partly by construction. C16 holds in probes without attention, so
-its comparison with attention alone is not run. C12 to C15 are design only: the code has no attention
-and no motor modules (§9.11). §9 gives the details.
+its comparison with attention alone is not run. The first half of C12 holds in one sense: a residual
+that persists becomes a subcategory that predicts new input better than plain allocation. Its second
+half, C13 to C15 are design only: the code has no attention and no motor modules (§9.11). §9 gives the
+details.
 
 ---
 
@@ -184,8 +186,8 @@ This predicts an order of learning: a whole is known before its parts, and a par
 The third step needs relations between parts, a top *on* its legs, which is role binding (§9.7).
 Shifts of attention are a candidate for the relation.
 
-Of this the code has only allocation on a total mismatch, and plasticity driven by the residual. It
-has no attention that restricts a view;
+Of this the code has allocation on a total mismatch, specialisation on a persistent residual, and
+plasticity driven by the residual. It has no attention that restricts a view;
 §3 says what would move it from one region to the next. Frames and
 differentiation are not implemented. A set of concepts bound into one state is a
 conjunction without roles: "A acts on B" and "B acts on A" are the same state. Filling a slot needs
@@ -595,6 +597,16 @@ From noisy views of a few objects through two senses, the placeholder forms unit
 objects and never mix them, but one object becomes about one group of units per sense, more under
 noise, and nothing ever merges them. The hub unit of §5.2 would, and isn't built.
 
+Specialisation works as proposed, with one rule added. Matched first, an input moves only the unit
+that matches it best, and its residual against that unit is counted once per presentation. A residual
+that points the same way over five presentations becomes a new unit, the parent's pattern plus that
+residual. Kinds of an object too close for the novelty threshold to separate are then found, one unit
+each, and new views are predicted better than by plain allocation, or by a threshold set to separate
+them. The rule added: a unit starts at its first view, which is noisy, so the residual of every later
+view points back toward the object and persists. A residual found in nearly every presentation is the
+unit's own error, and moves the unit instead of making a kind. Without the test of persistence every
+residual makes a unit and the mesh fills.
+
 ### 9.6 The plasticity gate and the modes of the system
 Learning is open while a state is held, a placeholder. The gate is also looser than "only selected
 content": it opens for every active unit, and a first binding depends on that. Perceiving, recalling
@@ -658,17 +670,17 @@ claims about reasoning don't yet: deliberation is written by hand, and frames, c
 meta-order, which are what would make the system reason, wait on role binding. The recorder's
 feedback does what it was for: without it the stream forgets its past. A first sense lets input
 modules predict, and the residual of the prediction now holds, displaces and gates learning in
-probes. Growing the mesh from the residual, attention as inhibition lifted on the input, curiosity
-and the motor gate are designed and not built. Specialisation, attention and role binding are where
-the work goes next.
+probes, and a residual that persists grows the mesh by subcategories. Partitioning under a restricted
+view, attention as inhibition lifted on the input, curiosity and the motor gate are designed and not
+built. Attention and role binding are where the work goes next.
 
 ---
 
 ### Roadmap
 The order of work, with what each step must show, is kept in [roadmap.md](roadmap.md). Done: a
 lesion of the recorder (C9), a minimal sensory layer, the residual channel (C11), plasticity driven
-by the residual (C16) and a world where wandering fails (C10). Next: specialisation (C12), attention
-and partitioning (C14), then role binding (§9.7).
+by the residual (C16), a world where wandering fails (C10) and specialisation (C12, first half).
+Next: attention and partitioning (C14, C12), then role binding (§9.7).
 
 ---
 

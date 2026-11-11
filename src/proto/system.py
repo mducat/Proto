@@ -57,6 +57,8 @@ class CognitiveSystem:
         if learn:
             for stimulus in stimuli:
                 self.mesh.imprint(stimulus.pattern)
+        if not stimuli:
+            self.mesh.presentation_over()
 
         external = (
             self.workspace.broadcast(self.mesh)

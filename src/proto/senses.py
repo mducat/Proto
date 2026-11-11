@@ -29,6 +29,7 @@ class Sample:
     sense: int
     part: int | None  # None for a whole view
     pattern: np.ndarray
+    kind: int | None = None  # the subcategory, when objects have them
 
 
 class Objects:
@@ -43,9 +44,18 @@ class Objects:
         else:
             self.members = [rng.choice(c.part_pool, c.parts, replace=False) for _ in range(c.objects)]
         self.latents = np.array([normalize(self.parts[m].sum(axis=0)) for m in self.members])
+        # Kinds (subcategories): an offset orthogonal to the object, drawn only if there are any.
+        self.kinds = np.zeros((c.objects, c.subcategories, c.dim))
+        for k in range(c.objects):
+            for j in range(c.subcategories):
+                offset = rng.normal(size=c.dim)
+                offset = normalize(offset - (offset @ self.latents[k]) * self.latents[k])
+                self.kinds[k, j] = normalize(self.latents[k] + c.sub_spread * offset)
 
-    def view(self, k: int, part: int | None = None) -> np.ndarray:
-        """The latent vector of object k, whole or restricted to its part-th part."""
+    def view(self, k: int, part: int | None = None, kind: int | None = None) -> np.ndarray:
+        """The latent vector of object k, whole or restricted to its part-th part, or of one of its kinds."""
+        if kind is not None:
+            return self.kinds[k, kind]
         return self.latents[k] if part is None else self.parts[self.members[k][part]]
 
 
@@ -73,9 +83,15 @@ class SensoryWorld:
         self.objects = Objects(config, self.rng)
         self.senses = [Sense(config, self.rng) for _ in range(config.senses)]
 
-    def sample(self, k: int | None = None, sense: int | None = None, part: int | None = None) -> Sample:
-        """An observation of object k through a sense, both drawn at random when not given."""
+    def sample(self, k: int | None = None, sense: int | None = None, part: int | None = None,
+               kind: int | None = None) -> Sample:
+        """An observation of object k through a sense, both drawn at random when not given.
+
+        When objects have kinds, a whole view is of one kind, drawn at random when not given.
+        """
         k = int(self.rng.integers(self.config.objects)) if k is None else k
         sense = int(self.rng.integers(len(self.senses))) if sense is None else sense
-        observation = self.senses[sense].observe(self.objects.view(k, part), self.rng)
-        return Sample(k, sense, part, self.senses[sense].encode(observation))
+        if self.config.subcategories and part is None and kind is None:
+            kind = int(self.rng.integers(self.config.subcategories))
+        observation = self.senses[sense].observe(self.objects.view(k, part, kind), self.rng)
+        return Sample(k, sense, part, self.senses[sense].encode(observation), kind)

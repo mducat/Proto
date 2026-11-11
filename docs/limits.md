@@ -50,7 +50,8 @@
   In the larger world (L14) a decision reaches the resource in 0.49 of cases against the rate model's
   0.95, long plans wander at branches, deliberating doesn't outlive wandering (0.56 against 0.62), and
   a moved resource stays unsolved.
-- **Senses, the residual and residual plasticity are tested in probes only.** Experiments 12 to 14 run
+- **Senses, the residual, residual plasticity and specialisation are tested in probes only.** Experiments
+  12 to 14 and 16 run
   them on two to four objects or concepts, nearly orthogonal, with little noise, so seeds hardly change
   the outcome. The agents of experiments 08 to 10 still use one input channel and the gate. The floor
   of the residual (0.7), the trace of surprise (100 steps) and the plasticity gain (10) were set by
@@ -133,3 +134,9 @@
     (every observation allocates, experiment 12), and the floor below which a residual resets nothing
     is set to what noise leaves at noise 0.5 (experiment 13). Both should follow how large residuals
     usually are.
+18. **Specialisation is tested on one sense, and a subcategory doesn't know its parent.** Experiment 16
+    uses one sense and low noise; with two, residuals between senses could be taken for kinds. A
+    subcategory is recorded in `Mesh.parent` but has no link to it, so the mesh can't use the hierarchy.
+    On objects with no kinds 0.41 spurious groups per object remain, residuals of noise that happened to
+    persist. The rule that a residual in nearly every presentation is the group's own error was added
+    after the first seeds showed it.
