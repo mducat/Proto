@@ -22,6 +22,8 @@ class Config:
     persistence: float = 0.5  # similarity to a candidate's mean residual for a residual to count toward it
     persistent_after: int = 5  # presentations a residual must persist for; 1 is the lesion of persistence
     candidates: int = 4  # residuals a group keeps track of at once
+    view_threshold: float = 0.5  # under a restricted view, a whole this close is the view's parent (§2)
+    reuse_parts: bool = True  # False: a view is matched only against its whole's own parts (the lesion)
     bias_share: float = 0.8  # a residual in this share of a group's presentations is its own error: it moves
     # the group instead of making a subcategory (a first observation is noisy, so the residual of every
     # later one points back toward the object)
@@ -100,6 +102,18 @@ class Config:
     residual_reset: float = 1.0  # suppression of active units per unit of residual beyond the floor
     reset_floor: float = 0.7  # residual below this resets nothing: what noise leaves of a familiar input
     prediction_full: float = 0.5  # activity at which a unit counts as predicting its pattern fully
+
+    # Attention (§3): inhibitory weights over the regions of the input, moved by fixations (proto.attention).
+    fixation_steps: int = 300
+    attention_sharpness: float = 3.0  # how sharply a region's gain falls with its weight above the least
+    restricted_share: float = 0.8  # share of the view from one region for it to count as restricted
+    attention_lift: float = 1.0  # how far looking at a region lifts its inhibition below the others
+    attention_decay: float = 0.5  # weights relax toward each other after each fixation
+    attention_fatigue: float = 1.5  # inhibition of return on the region just looked at
+    attention_noise: float = 0.05
+    residual_attention: float = 1.0  # lift per unit of a region's unpredicted content
+    habit_attention: float = 1.0  # lift per unit of match with what successor links predict next
+    vote_attention: float = 10.0  # inhibition when the goals' support is 0; an accepted region can hold attention
 
     # Recorder (§5.3).
     feedback_gain: float = 0.05

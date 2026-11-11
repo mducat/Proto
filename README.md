@@ -37,7 +37,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 
 | File | What it holds |
 |---|---|
-| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e16), `lif/` for the spiking core (L01 on) |
+| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e17), `lif/` for the spiking core (L01 on) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
@@ -67,6 +67,7 @@ and the conditions under which it holds.
 | [e14 Residual plasticity](docs/experiments/rate/e14_residual_plasticity.md) | Links changing by the input's surprise, with no gate: a first binding forms, staggered too (recall 0.99 against 0.01), concepts taking turns no longer bind (0.00 against 1.00), and a thought isn't learned without clearing the recorder; shown in probes, not yet in an agent |
 | [e15 Key world](docs/experiments/rate/e15_key_world.md) | With food and water behind doors and a key, a random walk lives 0.22 ± 0.01 of its life against 0.55 ± 0.03 in the hub world, while an agent that knows the way lives it all; the deliberating agent can't use a key yet |
 | [e16 Specialisation](docs/experiments/rate/e16_specialisation.md) | A residual that persists over 5 presentations becomes a subcategory: one group per kind forms at the usual threshold, and new observations are predicted better (error 0.049 ± 0.000) than by plain allocation (0.111 ± 0.002) or by a threshold set for the kinds (0.062 ± 0.000); without persistence the mesh fills |
+| [e17 Attention](docs/experiments/rate/e17_attention.md) | Attention as inhibitory weights over regions: removing the residual, habit or the vote each brings its own task to chance (0.77, 0.76, 0.92 to 0.33, 0.50, 0.34) and leaves the others unchanged; restricted views make parts and a shared part is learned once (1.00 ± 0.00 units, 1.44 ± 0.06 without reuse), but plain allocation does as well as the residual |
 | [L01 Spiking workspace](docs/experiments/lif/l01_lif_workspace.md) | LIF assemblies show selection and succession, with variable durations |
 | [L02 STDP chains](docs/experiments/lif/l02_lif_chains.md) | STDP learns chains (exact in 0.85 of runs after 10 trials), but holding a state and passing it on conflict |
 | [L03 End cells](docs/experiments/lif/l03_lif_end_cells.md) | End cells resolve that conflict: exact chains from the first trial, if steps are 200 ms apart |
@@ -104,6 +105,6 @@ and the conditions under which it holds.
 | `src/proto/lif/` | §2, §3, §4, §5.1 | The spiking core in Brian2: LIF assemblies, shared inhibition, adaptation, STDP links, end cells, onset transients of inputs, saturating recurrence, associations by the triplet rule, goal units, arousal, replicas, and an agent in a world of places (`agent.py`) |
 | `src/proto/config.py` | | Every parameter |
 | `src/proto/parallel.py` | | `parallel_map` over seeds, and the request for fast cores on Windows |
-| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e16) and `lif/` (L01 on) |
+| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e17) and `lif/` (L01 on) |
 | `results/` | | Their figures, and pages written by the viewer (`traces/`) |
 | `docs/` | | The essay, and the documentation above |

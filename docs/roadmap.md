@@ -45,9 +45,12 @@ experiment with its lesioned control, its own file and a line in the README's ta
    forms at the usual threshold, with an error of 0.049 against 0.111 (and 0.062 for a threshold set
    for the kinds); it needed a rule that takes a residual seen in nearly every presentation for the
    group's own error. Still to do: with two senses, and a link from a subcategory to its parent.
-7. [ ] **Regions and attention (C14, §3), then partitioning (C12, second half).** Needs steps 2 to
+7. [x] **Regions and attention (C14, §3), then partitioning (C12, second half).** Needs steps 2 to
    4. Attention as inhibitory weights over input regions, with a lesion of each of its three
-   sources. Done when a part learned in one object is reused in another.
+   sources. Done when a part learned in one object is reused in another. Experiment 17
+   (`proto.attention`): each source brings its own task to chance when removed and changes nothing in
+   the others; parts form under restricted views and a shared part is learned once, but plain
+   allocation does as well as the residual. Still to do: a part linked to its whole, and frames.
 8. [ ] **Role-filler binding (§9.7).** The ultimate aim, and the least certain step. Candidates:
    synchrony, the order of states, a compute slot, shifts of attention between the parts of an
    object. Done when "A acts on B" and "B acts on A" are two states the system can tell apart and

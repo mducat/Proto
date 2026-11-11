@@ -74,8 +74,11 @@ fails now exists, and no deliberating agent can use it yet. C11 holds in a first
 lesion failing as predicted, though partly by construction. C16 holds in probes without attention, so
 its comparison with attention alone is not run. The first half of C12 holds in one sense: a residual
 that persists becomes a subcategory that predicts new input better than plain allocation. Its second
-half, C13 to C15 are design only: the code has no attention and no motor modules (§9.11). §9 gives the
-details.
+half holds in part: under views restricted by attention parts form and a shared part is learned once,
+but plain allocation does as well as the residual there. C14 holds in tasks built for each source:
+removing the residual, habit or the vote each brings its task to chance and changes nothing in the
+others. C13 and C15 are design only: the code has no curiosity and no motor modules (§9.11). §9 gives
+the details.
 
 ---
 
@@ -186,10 +189,13 @@ This predicts an order of learning: a whole is known before its parts, and a par
 The third step needs relations between parts, a top *on* its legs, which is role binding (§9.7).
 Shifts of attention are a candidate for the relation.
 
-Of this the code has allocation on a total mismatch, specialisation on a persistent residual, and
-plasticity driven by the residual. It has no attention that restricts a view;
-§3 says what would move it from one region to the next. Frames and
-differentiation are not implemented. A set of concepts bound into one state is a
+Of this the code has allocation on a total mismatch, specialisation on a persistent residual,
+partitioning under a view restricted by attention (§3), and plasticity driven by the residual. Frames
+are not implemented. Partitioning taught one thing: under a restricted view parts form, and a part shared
+by two wholes is learned once because a view is matched before anything is allocated, but allocating
+the view outright does as well as counting its residual. A part is far enough from its whole (about
+0.58 for three parts) that matching alone separates them; the residual might matter for parts closer to
+their wholes, which is untested. A set of concepts bound into one state is a
 conjunction without roles: "A acts on B" and "B acts on A" are the same state. Filling a slot needs
 a binding between a role and its filler, which is the main missing piece (§9.7).
 
@@ -252,8 +258,16 @@ attention the opening of learning (§2). That is economical, and it has a cost: 
 set apart. Suppressing the units of a rejected plan also makes them less plastic. Whether that
 does harm is not known.
 
-Not implemented. Inhibitory weights exist per unit and are used for trust only; inputs have no
-regions.
+In the rate model, attention is one inhibitory weight per region of a scene, a region per part of the
+object in view, and it moves by fixations. Each source was tested in a task built for it, with the
+others in place: without the residual a new region draws attention at chance, without habit a learned
+order of fixations is followed at chance, and without the vote a goal's region is looked at at chance,
+where with each it is about three times in four or more. Removing a source changes nothing in the other
+tasks. One choice had to be made: the active units predict only the region looked at, so a region's
+residual is taken against the unit that matches it best, as if regions were compared with the mesh
+before attention. And the vote had to be strong enough for an accepted region to hold attention against
+its own fatigue. The inhibitory weights of attention are separate from those of trust in the code, so
+the cost named above is not yet felt.
 
 ---
 
@@ -592,7 +606,7 @@ What decides which units are recruited, created or split is not specified. The c
 replicas when nothing matches an input closely enough, and never splits a unit. This is still the
 main gap in the mechanism of the mesh. The mismatch signal of §2 is a proposed rule for it:
 specialise or partition on a persistent residual, match before allocating, allocate on a total
-residual. It is untested (C12), and partitioning waits on an attention that restricts the view.
+residual. Specialisation and partitioning are tested (C12).
 From noisy views of a few objects through two senses, the placeholder forms units that are the
 objects and never mix them, but one object becomes about one group of units per sense, more under
 noise, and nothing ever merges them. The hub unit of §5.2 would, and isn't built.
@@ -655,8 +669,8 @@ first sensory layer exists beside them: inputs drawn as noisy vectors from a few
 parts, in two senses that each see part of the latent space, with a view that can be restricted to
 one part. Its encoders are fixed and exact on what they see, so it loses information but adds no
 distortion. On it the mesh has its two channels (§5.2) and plasticity driven by the residual (§2).
-There is still no region for attention to select, and no motor module for a gate to hold, so
-curiosity, attention and the motor gate (§4, §3) wait.
+A scene of regions gives attention something to select (§3). There is still no motor module for a gate
+to hold, so curiosity and the motor gate (§4) wait.
 
 ---
 
@@ -670,17 +684,18 @@ claims about reasoning don't yet: deliberation is written by hand, and frames, c
 meta-order, which are what would make the system reason, wait on role binding. The recorder's
 feedback does what it was for: without it the stream forgets its past. A first sense lets input
 modules predict, and the residual of the prediction now holds, displaces and gates learning in
-probes, and a residual that persists grows the mesh by subcategories. Partitioning under a restricted
-view, attention as inhibition lifted on the input, curiosity and the motor gate are designed and not
-built. Attention and role binding are where the work goes next.
+probes, and a residual that persists grows the mesh by subcategories. Attention, as inhibition lifted
+on regions of the input, is moved by the residual, habit and the vote, each needed somewhere, and the
+views it restricts give the mesh parts it reuses across wholes. Curiosity and the motor gate are
+designed and not built. Role binding is where the work goes next.
 
 ---
 
 ### Roadmap
 The order of work, with what each step must show, is kept in [roadmap.md](roadmap.md). Done: a
 lesion of the recorder (C9), a minimal sensory layer, the residual channel (C11), plasticity driven
-by the residual (C16), a world where wandering fails (C10) and specialisation (C12, first half).
-Next: attention and partitioning (C14, C12), then role binding (§9.7).
+by the residual (C16), a world where wandering fails (C10), specialisation, attention and
+partitioning (C12, C14). Next: role binding (§9.7).
 
 ---
 

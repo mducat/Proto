@@ -29,6 +29,7 @@ class Mesh:
         self.parent: dict[int, int] = {}  # group -> the group it specialised from
         self._candidates: dict[int, list[list]] = {}  # group -> [sum of residuals, count, presentations then]
         self._presentations: dict[int, int] = {}  # group -> presentations it matched best
+        self.part_of: dict[int, int] = {}  # group -> the whole it was partitioned from
         self._fresh = True  # the next input starts a presentation
 
     # The public views cover allocated units only, so an empty mesh is size 0.
@@ -53,15 +54,16 @@ class Mesh:
     def adaptation(self) -> np.ndarray:
         return self._adaptation[: self.n_units]
 
-    def imprint(self, stimulus: np.ndarray) -> np.ndarray:
+    def imprint(self, stimulus: np.ndarray, restricted: bool = False) -> np.ndarray:
         """Let a stimulus shape the mesh, and return the units that hold it.
 
         Units that match drift toward the stimulus. If none match, new replicas
         are allocated. When the mesh is full, an unmatched stimulus is dropped.
+        A view restricted by attention is partitioned under `allocation="specialise"`.
         """
         x = normalize(stimulus)
         if self.config.allocation == "specialise":
-            return self._specialise(x)
+            return self._partition(x) if restricted else self._specialise(x)
         if self.config.allocation != "threshold":
             raise ValueError(f"unknown allocation: {self.config.allocation}")
         matched = np.flatnonzero(self.patterns @ x >= self.config.novelty_threshold)
@@ -108,6 +110,53 @@ class Mesh:
                     return child
         moved = self.patterns[units] + c.pattern_lr * x
         self._patterns[units] = moved / np.linalg.norm(moved, axis=1, keepdims=True)
+        return units
+
+    def _partition(self, x: np.ndarray) -> np.ndarray:
+        """A view restricted to one region: match a part, or count the residual against a whole (§2, C12).
+
+        A group within the novelty threshold is the part itself: it drifts. A group only within
+        `view_threshold` is a whole the view belongs to: it doesn't drift (the view isn't the whole), and
+        the view, counted once per presentation, joins the candidate view it resembles. A candidate seen in
+        `persistent_after` presentations becomes a part, at the mean of its views, recorded as part of that
+        whole. With no group within `view_threshold`, a new one is allocated.
+        """
+        c = self.config
+        fresh, self._fresh = self._fresh, False
+        if not self.groups:
+            return self._allocate(x)
+        similarity = np.array([self.group_pattern(g) @ x for g in range(len(self.groups))])
+        if not c.reuse_parts:  # only the parts of the whole the view belongs to can match it
+            wholes = [g for g in range(len(self.groups)) if g not in self.part_of]
+            whole = max(wholes, key=lambda g: similarity[g])
+            others = [g for g, parent in self.part_of.items() if parent != whole]
+            similarity[others] = -1.0
+        best = int(similarity.argmax())
+        if similarity[best] >= c.novelty_threshold:
+            units = self.groups[best]
+            moved = self.patterns[units] + c.pattern_lr * x
+            self._patterns[units] = moved / np.linalg.norm(moved, axis=1, keepdims=True)
+            return units
+        if similarity[best] < c.view_threshold:
+            return self._allocate(x)
+        if not fresh:
+            return self.groups[best]
+        candidates = self._candidates.setdefault(-1 - best, [])  # views of this whole's parts
+        fits = [normalize(cand[0]) @ x for cand in candidates]
+        if fits and max(fits) >= c.novelty_threshold:
+            candidate = candidates[int(np.argmax(fits))]
+            candidate[0] = candidate[0] + x
+            candidate[1] += 1
+        else:
+            if len(candidates) >= c.candidates:
+                del candidates[min(range(len(candidates)), key=lambda i: candidates[i][1])]
+            candidate = [x.copy(), 1, 0]
+            candidates.append(candidate)
+        if candidate[1] < c.persistent_after or self.n_units + c.replication > c.capacity:
+            return self.groups[best]
+        del candidates[next(i for i, cand in enumerate(candidates) if cand is candidate)]
+        units = self._allocate(normalize(candidate[0]))
+        self.part_of[len(self.groups) - 1] = best
         return units
 
     def _count_residual(self, group: int, residual: np.ndarray) -> np.ndarray | None:

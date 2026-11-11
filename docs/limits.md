@@ -50,8 +50,8 @@
   In the larger world (L14) a decision reaches the resource in 0.49 of cases against the rate model's
   0.95, long plans wander at branches, deliberating doesn't outlive wandering (0.56 against 0.62), and
   a moved resource stays unsolved.
-- **Senses, the residual, residual plasticity and specialisation are tested in probes only.** Experiments
-  12 to 14 and 16 run
+- **Senses, the residual, residual plasticity, specialisation and attention are tested in probes only.**
+  Experiments 12 to 14, 16 and 17 run
   them on two to four objects or concepts, nearly orthogonal, with little noise, so seeds hardly change
   the outcome. The agents of experiments 08 to 10 still use one input channel and the gate. The floor
   of the residual (0.7), the trace of surprise (100 steps) and the plasticity gain (10) were set by
@@ -140,3 +140,9 @@
     On objects with no kinds 0.41 spurious groups per object remain, residuals of noise that happened to
     persist. The rule that a residual in nearly every presentation is the group's own error was added
     after the first seeds showed it.
+19. **Attention is tested in tasks built for each source, and its residual is pre-attentive.** Each task
+    of experiment 17 isolates one source on 3 regions, with settings found on 3 to 4 seeds. A region's
+    residual is taken against the unit that matches it best, not against the active units, a choice the
+    essay leaves open. Attention moves by discrete fixations, and its weights are separate from the
+    weights of trust, so the shared variable of §3 is not tested. Under restricted views, plain
+    allocation makes parts as well as the residual does.

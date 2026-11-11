@@ -22,6 +22,7 @@ from .workspace import Workspace
 class Stimulus:
     pattern: np.ndarray
     strength: float = 1.0
+    restricted: bool = False  # a view attention restricts to one region (§3)
 
 
 @dataclass(frozen=True)
@@ -56,7 +57,10 @@ class CognitiveSystem:
     def step(self, stimuli: Sequence[Stimulus] = (), learn: bool = True) -> StepRecord:
         if learn:
             for stimulus in stimuli:
-                self.mesh.imprint(stimulus.pattern)
+                if stimulus.restricted:
+                    self.mesh.imprint(stimulus.pattern, restricted=True)
+                else:
+                    self.mesh.imprint(stimulus.pattern)
         if not stimuli:
             self.mesh.presentation_over()
 
