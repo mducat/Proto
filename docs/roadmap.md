@@ -71,13 +71,17 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   (`proto.lif.circuit`). Initiation has moved to a gate fed by need populations (L16: with a group
   per need it matches the hand rule within noise). Needs weight the goal units (L17: of two calibrations,
   one serves the right need and accepts too few plans, the other accepts enough and serves a weaker need
-  too often). Then, in order: accepting, rejecting, blaming, retrying, acting, switching modes.
-  - [ ] **Competition between needs (L18), next.** The hand rule is relative: a plan passes if its need
+  too often), after competing through relay groups (L18: the strongest need is served as by hand).
+  Then, in order: accepting, rejecting, blaming, retrying, acting, switching modes.
+  - [x] **Competition between needs (L18).** The hand rule is relative: a plan passes if its need
     is at least 0.8 times the strongest. A goal's voice in L17 depends on its own need only, so no
     weights can reproduce it. Inhibition between the need groups (or between goal groups) would let
     the strongest need silence the others. Done when, with the reading of L17's first calibration
     (which a lesion leaves silent), accepted plans serve the strongest need as often as by hand (0.96
     to 1.00) and as many plans are accepted (0.73 and 0.88), with the inhibition lesioned as control.
+    Relays in a winner-take-all, with depressing synapses onto the goals: the strongest need is served
+    1.00 and 0.94 of the time (0.90 and 0.86 lesioned), and 0.79 and 0.72 of deliberations accept,
+    against 0.91 and 0.84 by hand on the same agents. The gap in acceptance is left to the next rule.
 
 This track goes on, with a lower priority than the steps above. Moving a hand-written rule into the
 network is not a new mechanism; a new mechanism is ported only once it holds on the rate model.

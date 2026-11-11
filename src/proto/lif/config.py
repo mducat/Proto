@@ -113,6 +113,17 @@ class LIFConfig:
     w_need_goal: float = 0.25  # mV per spike of each need unit onto each goal unit of its resource
     w_goal_weighted: float = 0.3  # replaces w_goal when goal_needs is set
     goal_spread: float = 4.0  # mV: the goal units' own biases when goal_needs is set, so that their voice is graded
+    # Needs compete before reaching the goals (L18): a relay group per need, excited by its need, inhibited by
+    # the other relays, and exciting the goal units of its resource in place of the need. Off by default.
+    # Set offline on plans recorded from L17's tuning agents: a goal for the strongest need passes ACCEPT in 0.96
+    # of plans that reach its resource, for a need clearly below another (under 0.8 of it) in none, and a plan
+    # that doesn't reach the resource passes at no need up to 0.9.
+    need_relay: bool = False
+    w_need_relay: float = 1.5  # mV per spike of each need unit onto each relay neuron of its need
+    w_relay_rivalry: float = 1.0  # mV per spike of each relay neuron onto each relay neuron of another need
+    w_relay_goal: float = 2.0  # mV per spike of each relay neuron onto each goal unit, before depression
+    relay_use: float = 0.5  # share of the synapse's resource a relay spike uses
+    relay_recovery: float = 50.0  # ms for the resource to recover
 
     # Needs (L16): a population per need, driven in proportion to it like an input from the body, and a gate
     # that their spikes excite. Neither has noise, so they draw nothing from the generator and the rest of

@@ -40,6 +40,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l15_lif_bounded_potential.py` | 34 min (Cython, one network per agent and condition) |
 | `l16_lif_gate.py` | 119 min (Cython, three explorations per agent) |
 | `l17_lif_need_weighted_goals.py` | 127 min (Cython, three explorations per agent) |
+| `l18_lif_need_rivalry.py` | 122 min (Cython, three explorations per agent) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:

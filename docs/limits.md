@@ -17,8 +17,8 @@
   shows the parts can work together, not that reasoning emerges from them. In the worlds the same is
   true of forgetting a missing path or resource, voting against danger, stopping a plan at its verdict,
   not judging the state a plan starts from, and clearing the recorder after a thought. Only when to start
-  deliberating (a gate, L16) and which need a plan serves (needs exciting goal units, L17) have moved into
-  the spiking network.
+  deliberating (a gate, L16) and which need a plan serves (needs competing, then exciting goal units, L17
+  and L18) have moved into the spiking network.
 - **The worlds are easy and the agent was tuned to them.** Any pathfinding algorithm solves both
   worlds in a few lines, and a random walk does well in the small one. Success in experiments 08 to 10
   shows that the mechanisms hold up in a task, not that the architecture is better. Each rule for
@@ -91,10 +91,10 @@
 7. **Deliberation isn't part of the dynamics.** A loop outside the system re-presents the query, lets
    activity settle, and applies the vote. In the spiking agent a gate fed by the needs can now start a
    deliberation (L16), and with a group per need it matches the hand rule within noise, but the agent still reads the gate
-   by a rate threshold. Needs can weight the goals inside the network too (L17), but no calibration matches
-   the hand rule: one chooses the same need and accepts fewer plans, the other accepts as many and serves
-   the strongest need less often (0.71 against 1.00). The hand rule is relative to the strongest need and
-   the network's voices are not; that needs competition between needs. Rejection also moves trust to every other unit, with no
+   by a rate threshold. Needs weight the goals inside the network too (L17), after competing in a
+   winner-take-all (L18): accepted plans then serve the strongest need as by hand, but fewer
+   deliberations accept a plan (0.79 against 0.91), and near ties go to the strongest need where the
+   hand rule lets both pass. Rejection also moves trust to every other unit, with no
    notion of which alternative is relevant. An undecided system has no way to stop by itself.
 8. **The first acceptable plan wins.** Plans are never compared, so the order set by habit decides
    between plans that both pass.

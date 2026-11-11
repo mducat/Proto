@@ -455,6 +455,25 @@ def test_a_need_weights_its_goal_and_changes_nothing_else():
     assert hand > 0 and quiet < full / 2 and loud >= full and lesioned == quiet
 
 
+def _relayed_voice(own, rival, lesions=()):
+    """Voice of a goal for assembly 1 served by need 0 through relays, with need 1 felt at `rival`."""
+    config = replace(binding_config(), concepts=3, goals=(1,), needs=2, goal_needs=(0,), need_relay=True)
+    core = LIFCore(config, seed=0, circuit=describe(config).without(*lesions) if lesions else None)
+    core.set_needs([own, rival])
+    core.run(300)
+    core.run(200, (Stimulus(1, 25.0),))
+    return core.voices(core.t - 200, core.t)[0], np.asarray(core.spikes.t)
+
+
+def test_a_stronger_rival_need_silences_a_goal_and_changes_nothing_else():
+    _, plain = _goal_voice((0,), 0.6)
+    alone, spikes = _relayed_voice(0.6, 0.0)
+    rivalled, _ = _relayed_voice(0.6, 0.9)
+    lesioned, _ = _relayed_voice(0.6, 0.9, lesions=("relay_rivalry",))
+    assert np.array_equal(plain, spikes)
+    assert rivalled < alone / 2 and lesioned >= alone
+
+
 def test_without_its_input_the_gate_never_starts_a_deliberation():
     agent, _ = _hub_life(feels_needs=True, initiation="gate", lesions=("need_gate",))
     assert agent.thought_at == [] and np.asarray(agent.core.gate_spikes.i).size == 0

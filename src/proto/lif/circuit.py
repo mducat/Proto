@@ -52,8 +52,9 @@ replica : integer (constant)
 # Goal units have no noise: they draw nothing from the generator, so a network with goals runs exactly as
 # one without them.
 GOAL = """
-dv/dt = (rest - v + ge * EXC + bias) / tau_m : volt (unless refractory)
+dv/dt = (rest - v + ge * EXC - gi * INH + bias) / tau_m : volt (unless refractory)
 dge/dt = -ge / tau_exc : volt
+dgi/dt = -gi / tau_inh : volt
 bias : volt
 target : integer (constant)
 need : integer (constant)
@@ -64,6 +65,14 @@ replica : integer (constant)
 NEED = """
 dv/dt = (rest - v + drive) / tau_m : volt (unless refractory)
 drive : volt
+need : integer (constant)
+replica : integer (constant)
+"""
+# Relays between needs and goals (L18): each excited by its need and inhibited by the other relays.
+RELAY = """
+dv/dt = (rest - v + ge * EXC - gi * INH) / tau_m : volt (unless refractory)
+dge/dt = -ge / tau_exc : volt
+dgi/dt = -gi / tau_inh : volt
 need : integer (constant)
 replica : integer (constant)
 """
@@ -262,8 +271,27 @@ def describe(c: LIFConfig) -> Circuit:
         if c.goals and c.goal_needs:
             # Each need depolarises the goal units of its resource (L17): a goal speaks for a plan in
             # proportion to how much its need is felt, in place of priorities applied by the agent.
-            projections.append(Projection("need_goal", "need_units", "goal_units", "same_need", model="w : volt",
-                                          on_pre="ge_post += w", weight=c.w_need_goal))
+            if c.need_relay:
+                # Needs compete before they reach the goals (L18): a relay per need, excited by its need and
+                # inhibited by the other relays, so that only the strongest need gets through (needs that are
+                # equal share). The relays excite the goals in place of the needs, through depressing synapses
+                # (each spike uses a share `relay_use` of a resource that recovers over `relay_recovery`), so
+                # that the drive levels off as a relay's rate rises with its need: a high need alone would
+                # otherwise make a goal speak for a plan that never reaches its resource.
+                populations.append(Population("need_relay", equations(RELAY, c), c.per_need, per="need",
+                                              monitor="relay_spikes"))
+                projections += [
+                    Projection("need_relay_input", "need_units", "need_relay", "same_need",
+                               on_pre=f"ge_post += {c.w_need_relay}*mV"),
+                    Projection("relay_rivalry", "need_relay", "need_relay", "other_need", model="w : volt",
+                               on_pre="gi_post += w", weight=c.w_relay_rivalry),
+                    Projection("need_goal", "need_relay", "goal_units", "same_need",
+                               model="w : volt\ndx/dt = (1 - x) / relay_recovery : 1 (event-driven)",
+                               on_pre="ge_post += w * relay_use * x\nx -= relay_use * x", weight=c.w_relay_goal,
+                               switches=("x",))]
+            else:
+                projections.append(Projection("need_goal", "need_units", "goal_units", "same_need", model="w : volt",
+                                              on_pre="ge_post += w", weight=c.w_need_goal))
     return Circuit(tuple(populations), tuple(projections))
 
 
@@ -272,6 +300,7 @@ def namespace(c: LIFConfig) -> dict:
     return {
         "rest": c.rest * b2.mV, "tau_m": c.tau_m * b2.ms, "tau_m_inh": c.tau_m_inh * b2.ms,
         "tau_exc": c.tau_exc * b2.ms, "tau_inh": c.tau_inh * b2.ms,
+        "relay_use": c.relay_use, "relay_recovery": c.relay_recovery * b2.ms,
         "tau_adaptation": c.tau_adaptation * b2.ms, "noise": c.noise * b2.mV,
         "tau_stdp": c.tau_stdp * b2.ms, "tau_link": c.tau_link * b2.ms, "link_max": c.link_max * b2.mV,
         "stdp_plus": c.stdp_plus * c.link_max * b2.mV,
@@ -325,6 +354,8 @@ def _connect(synapses, p: Projection, source, target, labels: dict, c: LIFConfig
         synapses.connect("concept_pre == target_post" + same)  # every neuron: no random draw
     elif p.connect == "same_need":
         synapses.connect("need_pre == need_post" + same)
+    elif p.connect == "other_need":
+        synapses.connect("need_pre != need_post and need_post >= 0" + same)
     elif p.connect == "all":
         synapses.connect(condition="replica_pre == replica_post" if replicas > 1 else None)
     elif p.connect == "random":

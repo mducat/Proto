@@ -580,8 +580,13 @@ The design says no one is in charge. In the code, selection and succession do ru
 controller. Deliberation does not: a loop written outside the network presents the cue, waits,
 reads the vote, moves trust and retries, and in an agent it also reads a route out of a plan. The
 homunculus is, for now, that loop. Claim C8 will be settled by moving its rules into the network one
-at a time, each with the hand-written rule as reference. One has moved: a gate driven by needs
-starts deliberation in place of a threshold in the agent, at no measurable cost. The motor gate of
+at a time, each with the hand-written rule as reference. Two have moved. A gate driven by needs
+starts deliberation in place of a threshold in the agent, at no measurable cost. And needs weight the
+goals: they compete in a winner-take-all and the winner excites the goals of its resource, so accepted
+plans serve the strongest need as often as with the hand-written priorities. Without the competition
+they don't, because the hand rule is relative to the strongest need and a goal driven by its own need
+alone is not. Fewer plans are accepted than by hand, which leaves acceptance as the next rule to move.
+The motor gate of
 §4, opened by the verdict, would move a second one: walking an accepted plan.
 
 ### 9.2 Multiplicity
