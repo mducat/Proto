@@ -119,6 +119,8 @@ class CognitiveSystem:
         previous = self.recorder.states[-1]
         if self.t - previous.offset > self.config.successor_window:
             return
+        if not self.config.successor_repeats and set(previous.units) & set(self.workspace.units):
+            return  # the same content ignited again: not a succession
         if self.config.plasticity == "residual":
             rate = min(previous.surprise, self._state_surprise)
             if rate > 0:

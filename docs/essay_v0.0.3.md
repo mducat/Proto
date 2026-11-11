@@ -197,7 +197,8 @@ the view outright does as well as counting its residual. A part is far enough fr
 0.58 for three parts) that matching alone separates them; the residual might matter for parts closer to
 their wholes, which is untested. A set of concepts bound into one state is a
 conjunction without roles: "A acts on B" and "B acts on A" are the same state. Filling a slot needs
-a binding between a role and its filler, which is the main missing piece (§9.7).
+a binding between a role and its filler, which is the main missing piece; a first test of two ways to
+make one is in §9.7.
 
 ---
 
@@ -646,9 +647,28 @@ networks. Nothing here does it. It needs a binding of roles to fillers, for whic
 proposals to build on or differ from: tensor products (Smolensky, 1990), holographic reduced
 representations (Plate, 1995), semantic pointers in a spiking model (Eliasmith et al., 2012), and
 operations on assemblies (Papadimitriou et al., 2020). The smallest test: two states for "A acts on
-B" and "B acts on A" that the system can tell apart and unbind. For the parts of an object, §2
-suggests a relation that the system produces itself: the shift of attention from one part to the
-next. Whether a shift can serve as a role is open.
+B" and "B acts on A" that the system can tell apart and unbind, also for combinations never seen,
+since a table with one unit per combination tells them apart without any roles. For the parts of an
+object, §2 suggests a relation that the system produces itself: the shift of attention from one part to
+the next.
+
+A first test in the rate model compares two places for the roles, a source and a target, on six
+objects learned alone and then six facts that link them in a cycle, seen at once (the source on the
+left) or in turn (the source first). In the first design the roles are the order of states: attention
+scans a scene from the left, as a direction of reading, and a fact is a successor link from the
+source's state to the target's. In the second they are areas of input: what is on the left or seen
+first enters through one fixed transformation, what is on the right or seen second through another,
+and a fact is a link between the source's units in one area and the target's in the other. Both tell a
+fact from its reverse on combinations never seen, where binding the two objects with nothing to tell
+them apart can't, and the order design loses the roles when its scan starts anywhere. But they fail in
+opposite ways. With order an object is the same units in both roles, so recall runs from a fact to the
+next one that shares an object, but a cue can't ask what acts on an object, since the links point one
+way. With areas a cue in the target's area brings back the source, but an object in one area is other
+units than in the other, and nothing joins them, so a target never goes on to act. A shift of attention
+can serve as a role, with a direction of scan given by hand. Composition needs what each design lacks:
+roles that can be asked both ways, and an identity shared across them, such as copies per area linked to
+one concept. The conventions (the direction of scan, the areas and which object goes to which) are
+given by hand, and the world is small: one relation, two roles, six facts.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
@@ -686,13 +706,16 @@ workspace that broadcasts the selected state, a recorder that feeds history back
 evaluate from outside. Its dynamical claims (ignition, selection, succession, binding, sequences,
 steering by trust) hold in a small implementation, each with a part whose removal undoes it. Its
 claims about reasoning don't yet: deliberation is written by hand, and frames, compute slots and the
-meta-order, which are what would make the system reason, wait on role binding. The recorder's
+meta-order, which are what would make the system reason, wait on role binding, of which only a first
+test exists. The recorder's
 feedback does what it was for: without it the stream forgets its past. A first sense lets input
 modules predict, and the residual of the prediction now holds, displaces and gates learning in
 probes, and a residual that persists grows the mesh by subcategories. Attention, as inhibition lifted
 on regions of the input, is moved by the residual, habit and the vote, each needed somewhere, and the
-views it restricts give the mesh parts it reuses across wholes. Curiosity and the motor gate are
-designed and not built. Role binding is where the work goes next.
+views it restricts give the mesh parts it reuses across wholes. A fact can be held with its roles,
+either as an order of states read by a scan or as areas of input, and each way lacks what the other
+has. Curiosity and the motor gate are designed and not built. A role binding that has both, and then
+operations on bound facts, is where the work goes next.
 
 ---
 
@@ -700,7 +723,8 @@ designed and not built. Role binding is where the work goes next.
 The order of work, with what each step must show, is kept in [roadmap.md](roadmap.md). Done: a
 lesion of the recorder (C9), a minimal sensory layer, the residual channel (C11), plasticity driven
 by the residual (C16), a world where wandering fails (C10), specialisation, attention and
-partitioning (C12, C14). Next: role binding (§9.7).
+partitioning (C12, C14), and a first test of role binding (§9.7). Next: roles that can be asked both
+ways and keep an object's identity across them.
 
 ---
 

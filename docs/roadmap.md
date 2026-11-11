@@ -54,7 +54,19 @@ experiment with its lesioned control, its own file and a line in the README's ta
 8. [ ] **Role-filler binding (§9.7).** The ultimate aim, and the least certain step. Candidates:
    synchrony, the order of states, a compute slot, shifts of attention between the parts of an
    object. Done when "A acts on B" and "B acts on A" are two states the system can tell apart and
-   unbind. Then operations and inference on bound structures.
+   unbind, for combinations never seen (the criterion was strengthened: a table with one unit per
+   combination tells them apart without roles). Then operations and inference on bound structures.
+   - [x] **Two designs against a control (experiment 18, `proto.roles`).** The roles as the order of
+     states read by a scan from the left, and as areas of input. Both tell a fact from its reverse on
+     combinations never seen (1.00, reversed 0.00, against 0.46 and 0.46 for the control), and the
+     order design loses the roles without its scan origin. Order chains facts through a shared object
+     (1.00) but can't be asked backward; areas answer backward (0.98) but never chain (0.00), since an
+     object is other units in each area.
+   - [ ] **Next: both at once.** An object's copies in each area linked to one concept group, so that a
+     role can be asked both ways and an object keeps its identity across roles. Done when the chain and
+     the backward question both hold, with the link to the shared concept lesioned as control. Then
+     facts with branching (an object as the source of two facts) and the conventions learned instead
+     of given.
 
 Two cheap tests the essay names can be done at any time, both on the rate model:
 

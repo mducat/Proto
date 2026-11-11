@@ -61,6 +61,7 @@ class Config:
     successor_window: int = 100  # steps after a state ends in which the next counts as following
     relative_successors: bool = True  # False: branches split a unit's drive between them
     successor_share_power: float = 1.0  # below 1, a rare successor keeps more of the drive
+    successor_repeats: bool = True  # False: a state that shares units with the one before isn't its successor
 
     # Inhibition (§3: subtractive control).
     inhibition: float = 0.25
@@ -114,6 +115,7 @@ class Config:
     residual_attention: float = 1.0  # lift per unit of a region's unpredicted content
     habit_attention: float = 1.0  # lift per unit of match with what successor links predict next
     vote_attention: float = 10.0  # inhibition when the goals' support is 0; an accepted region can hold attention
+    scan_origin: float = 0.0  # lift on the first region when a scene starts: a direction of reading (§9.7)
 
     # Recorder (§5.3).
     feedback_gain: float = 0.05
@@ -128,3 +130,10 @@ class Config:
     sense_noise: float = 0.5  # noise of one observation, relative to its signal
     subcategories: int = 0  # kinds of each object: the object's latent plus an offset of its own
     sub_spread: float = 0.5  # size of a kind's offset; at 0.5 two kinds of one object are at about 0.8
+
+    # Roles (§9.7, proto.roles): areas of input, each a fixed rotation of what the senses encode. With 2, what
+    # is in the left region or seen first enters through one, what is in the right or seen second through
+    # the other; with 1 the roles have no area.
+    role_areas: int = 1
+    role_strength: float = 1.5  # input strength of a fact's objects, as for binding in experiments 02 and 14
+    role_blank: int = 80  # steps without input between the two objects of a fact, seen in turn (a saccade)

@@ -102,5 +102,7 @@ class Attention:
             w[focus] += c.vote_attention * (c.goal_accept - vote) / c.goal_accept
 
     def reset(self) -> None:
+        """A new scene: equal weights, but for the lift of `scan_origin` on the first region."""
         self.weights[:] = 0.0
+        self.weights[0] -= self.config.scan_origin
         self.focus = None

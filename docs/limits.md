@@ -50,9 +50,9 @@
   In the larger world (L14) a decision reaches the resource in 0.49 of cases against the rate model's
   0.95, long plans wander at branches, deliberating doesn't outlive wandering (0.56 against 0.62), and
   a moved resource stays unsolved.
-- **Senses, the residual, residual plasticity, specialisation and attention are tested in probes only.**
-  Experiments 12 to 14, 16 and 17 run
-  them on two to four objects or concepts, nearly orthogonal, with little noise, so seeds hardly change
+- **Senses, the residual, residual plasticity, specialisation, attention and roles are tested in probes
+  only.** Experiments 12 to 14 and 16 to 18 run
+  them on two to six objects or concepts, nearly orthogonal, with little noise, so seeds hardly change
   the outcome. The agents of experiments 08 to 10 still use one input channel and the gate. The floor
   of the residual (0.7), the trace of surprise (100 steps) and the plasticity gain (10) were set by
   probing, on 3 to 4 seeds.
@@ -146,3 +146,10 @@
     essay leaves open. Attention moves by discrete fixations, and its weights are separate from the
     weights of trust, so the shared variable of §3 is not tested. Under restricted views, plain
     allocation makes parts as well as the residual does.
+20. **Roles are given by conventions, and each design lacks half of composition.** In experiment 18 the
+    direction of scan, the areas of input and the routing of the first object seen to the first area are
+    given by hand. The order design can't be asked what acts on an object; the areas design splits an
+    object into one group per area, with nothing linking them, so facts don't chain. The world has one
+    relation, two roles and six facts in a cycle, each object the source of one fact. Two parameters were
+    changed for it (`successor_lr` 0.15, `successor_repeats` off): at the default rate, under residual
+    plasticity, successor links stop growing before they can be recalled.
