@@ -690,6 +690,14 @@ fact. Facts seen at once still hold the stream: their parts are bound by the ver
 makes them perceived, and nothing in the dynamics lets go. Releasing them seems to need an act on the
 stream, a control, rather than one more link.
 
+Or a more faithful eye. An eye doesn't take in two objects at once: it fixates one, then the other. Seen
+through two fixations, each object entering the area of its place, a scene no longer locks the stream,
+and facts of every format chain and answer backward in one system. The roles come from where an object
+is, the identity from the concept, and the direction of the chain from the order of the fixations. That
+order is still given by hand, as a direction of reading: scanned from anywhere, the links of succession
+point both ways and the chain is lost, and a recall area whose links follow the roles, as built, does not
+restore it.
+
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
 by comparison, not located by the system. Thinking has no sense of its own cost: a failing
@@ -734,10 +742,10 @@ probes, and a residual that persists grows the mesh by subcategories. Attention,
 on regions of the input, is moved by the residual, habit and the vote, each needed somewhere, and the
 views it restricts give the mesh parts it reuses across wholes. A fact can be held with its roles,
 either as an order of states read by a scan or as areas of input, and each way lacks what the other
-has. A hierarchy over them, concepts for identity and a node per fact, gives both at once for facts seen
-in turn, once recall settles into one object at a time; a fact seen at once still holds the stream.
-Curiosity and the motor gate are designed and not built. A control that releases such a fact, and then
-operations on bound facts, is where the work goes next.
+has. A hierarchy over them, concepts for identity and a node per fact, gives both at once once recall
+settles into one object at a time and a scene is seen through fixations; the direction of the chain still
+comes from a scan given by hand. Curiosity and the motor gate are designed and not built. A direction
+that comes from the roles, and then operations on bound facts, is where the work goes next.
 
 ---
 
@@ -745,8 +753,9 @@ operations on bound facts, is where the work goes next.
 The order of work, with what each step must show, is kept in [roadmap.md](roadmap.md). Done: a
 lesion of the recorder (C9), a minimal sensory layer, the residual channel (C11), plasticity driven
 by the residual (C16), a world where wandering fails (C10), specialisation, attention and
-partitioning (C12, C14), and three tests of role binding (§9.7), the last of which chains and answers
-backward in one system for facts seen in turn. Next: releasing a fact seen at once.
+partitioning (C12, C14), and four tests of role binding (§9.7), the last of which chains and answers
+backward in one system for facts of every format, with a scan given by hand. Next: a direction that comes
+from the roles.
 
 ---
 

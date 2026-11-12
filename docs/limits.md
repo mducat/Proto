@@ -160,8 +160,9 @@
     a time, silent in perception), the node's gain in thought and the conjunction rule are given by hand,
     found on 1 to 4 seeds. Three objects at once are not held by perception, so a relation as a third
     role is untested.
-22. **A fact seen at once can't be released.** In experiment 20, with recall settled into one state per
-    object, facts seen in turn chain and answer backward, but by place the cue's fact stays held (chain
-    0.00): its copies are bound by a node and by the link learned when they were seen together, and
-    nothing in the dynamics lets go of it. What counts as content for coherence and how hard concepts
-    compete are hand choices. A recall area with directed links, as tested, adds nothing.
+22. **The chain still rests on the order of perception.** In experiment 20, a fact shown at once held
+    recall (chain 0.00). In experiment 21, seen through two fixations scanned from the left, it chains
+    (1.00), but scanned from anywhere successor links are learned both ways and the chain is lost (0.00):
+    the direction of the chain comes from the order of fixations, given by hand (`scan_origin`), not from
+    the roles. A recall area whose links follow the roles adds nothing, as built: it can't drive the
+    content. What counts as content for coherence and how hard concepts compete are hand choices.

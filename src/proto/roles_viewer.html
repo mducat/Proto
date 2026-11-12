@@ -144,7 +144,12 @@ const SUB = {
   settled: "both: recall settles into one state per object",
   "settled, tiring nodes": "settled, and nodes tire three times faster",
   "settled, recall area": "settled, and a recall group per object (r), linked from source to target",
-  "settled, recall area, undirected": "the recall links set both ways: the lesion of direction", order: "the roles are the order of states: a scan from the left, then a successor link",
+  "settled, recall area, undirected": "the recall links set both ways: the lesion of direction",
+  "at once": "experiment 20, settled: both objects of a place scene at once",
+  "scanned from the left": "two fixations, from the left: each object enters the area of its place",
+  "scanned from anywhere": "two fixations, starting wherever attention goes",
+  "scanned from anywhere, recall area": "and a recall area, linked from source to target whatever the order",
+  "scanned from anywhere, recall area, undirected": "the recall links set both ways", order: "the roles are the order of states: a scan from the left, then a successor link",
   "order, no origin": "the lesion: the scan starts wherever attention goes",
   areas: "the roles are areas of input: one group per object and area",
   "one area": "the control: seen at once, two objects linked with nothing to tell them apart" };
@@ -177,7 +182,8 @@ function cycleOrder(c) {
 
 // ---------- Header ----------
 if (E19) {
-  document.getElementById("title").textContent = M.experiment === 20 ? "Releasing a bound fact: settled states, tiring nodes, a recall area"
+  document.getElementById("title").textContent = M.experiment === 21 ? "A place scene through attention: two fixations instead of one view"
+    : M.experiment === 20 ? "Releasing a bound fact: settled states, tiring nodes, a recall area"
     : "Role binding with a hierarchy: concepts over the copies, a node over each fact";
   document.getElementById("ringsLegend").textContent = "Width: strength. Each object has a copy in the source's area (A·s, middle ring), one in the target's (A·t, outer ring) and, with concepts, a concept (A·c, inner ring, shaded). Squares are nodes, linked to the copies they bind." + (M.experiment === 20 ? " With a recall area, each object has a recall group (A·r, between the concepts and the copies), fed by its concept, with one-way links from a source's recall group to its target's." : "");
 }
@@ -367,6 +373,8 @@ function drawWhy() {
       p += `<p>With both, no chain. By place the node <b>holds</b> the completed fact: in a forward trace the cue's fact stays held, or ignites again, and the target's concept can't bring up its other copy against it. By time the stream <b>moves on but never settles</b>: activity runs along the cycle, blurred over several groups, and no state ignites to be read as an answer (compare the activity rows with the states held).</p>`;
     if (current.startsWith("settled") || current === "content coherence" || current === "concept competition")
       p += `<p><b>Experiment 20.</b> ${current.startsWith("settled") ? "Coherence is measured on the copies and nodes only, and concepts compete four times as hard, so recall settles into one state per object." : current === "content coherence" ? "Coherence is measured on the copies and nodes only." : "Concepts compete four times as hard."} By time, recall then runs from fact to fact through each target's concept: chain and backward both hold. By place, the cue's fact stays held: its source and target copies are linked twice, by the node and by the symmetric link learned when they were seen together.${current.includes("recall") ? ` The <b>recall groups</b> (A·r, purple) follow the facts one way (column S·r → T·r${current.includes("undirected") ? ", and both ways here: column T·r → S·r" : ""}). By time they take turns with the objects (rows ·r in the trace), but change no answer: the successor links of the time format already give the direction. By place they never start, since the cue's concept stays weak.` : ""}${current.includes("tiring") ? " Tiring nodes let go before they complete a fact seen in turn: backward is lost by time." : ""}</p>`;
+    if (current === "at once" || current.startsWith("scanned"))
+      p += `<p><b>Experiment 21.</b> ${current === "at once" ? "Both objects of a place scene are shown for the whole presentation: their copies are active together, and the cue's fact holds recall." : "A place scene is seen through two fixations (the row looking, in a presentation's trace), each object entering the area of its region, so source and target are never active together."} ${current === "scanned from the left" ? "The scan starts on the left: successor links go from source to target only (column successor S → T), and recall runs from fact to fact." : current.startsWith("scanned from anywhere") ? "The scan starts anywhere: successor links are learned both ways (columns S → T and T → S), and the cue's fact is held again." : ""}${current.includes("recall") ? " The recall groups follow the roles, but can't drive the content: the source's recall group is fed by the fact held in the copies." : ""}</p>`;
     if (current === "both, area inhibition")
       p += `<p>With each area inhibited mostly by itself and nodes at gain 1, the stream moves on (by time, along the successor links), but nodes no longer complete a fact; by place, objects held in areas of their own sustain each other and perception fails.</p>`;
   } else if (c.design === "order") {
@@ -429,7 +437,7 @@ function samplesIn(c, t0, t1) {
 }
 function segTitle(c, s) {
   if (s.kind === "presentation")
-    return `<b>Presentation</b>, round ${s.round}: ${L(s.fact[0])} acts on ${L(s.fact[1])}, ${s.format === "place" ? "both at once, the source on the left" : "the source, a blank, then the target"}. ` +
+    return `<b>Presentation</b>, round ${s.round}: ${L(s.fact[0])} acts on ${L(s.fact[1])}, ${s.format === "place" ? (c.design === "areas" && s.first_look !== null && s.first_look !== undefined ? "a scene of both, the source on the left, seen through two fixations" : "both at once, the source on the left") : "the source, a blank, then the target"}. ` +
       `Held in turn: ${s.perceived.map(g => label(c, g)).join(", ") || "nothing"}` + (s.first_look !== null && s.first_look !== undefined ? `; first fixation on the ${s.first_look === 0 ? "left (source)" : "right (target)"}.` : ".");
   const q = s;
   const what = { forward: "what does it act on?", backward: "what acts on it?", reversed: "what does it act on? (the fact's source must not come)" }[q.question] || q.question;

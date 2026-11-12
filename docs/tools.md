@@ -26,6 +26,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `e18_roles.py` | 3.6 min |
 | `e19_hierarchy.py` | 20 min |
 | `e20_release.py` | 20 min |
+| `e21_scan.py` | 13 min |
 | `l01_lif_workspace.py` | 1 min |
 | `l02_lif_chains.py` | 8 min |
 | `l03_lif_end_cells.py` | 52 min |
@@ -120,7 +121,7 @@ subclass that logs, and `CognitiveSystem.observers` sees each step after it happ
 ## Inspecting role binding by hand
 
 `proto.roles_viewer` records experiment 18's four conditions (or experiment 19's five, with
-`--experiment 19`, pages `roles19_<world>_s<seed>.html`, or experiment 20's seven with `--experiment 20`) on one seed and writes a page to see where
+`--experiment 19`, pages `roles19_<world>_s<seed>.html`, experiment 20's seven with `--experiment 20`, or experiment 21's five with `--experiment 21`) on one seed and writes a page to see where
 each design holds the roles, and why it answers as it does (`results/traces/roles_<world>_s<seed>.html`):
 
 ```bash

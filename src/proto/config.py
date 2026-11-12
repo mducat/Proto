@@ -137,6 +137,7 @@ class Config:
     role_areas: int = 1
     role_strength: float = 1.5  # input strength of a fact's objects, as for binding in experiments 02 and 14
     role_blank: int = 80  # steps without input between the two objects of a fact, seen in turn (a saccade)
+    role_scan: bool = False  # areas design: a place scene is seen through two fixations, each region in its area
     concept_area: bool = False  # a pathway that encodes an object the same way whatever its role (its identity),
     # through a rotation of its own: an object then has a concept group linked to its copies in each area
     concept_feedback: float = 1.0  # share of a concept's drive that reaches its copies, in thought only

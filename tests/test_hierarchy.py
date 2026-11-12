@@ -164,3 +164,28 @@ def test_content_coherence_leaves_out_concepts():
         workspace.update(1, mesh)
         coherences[content] = workspace.coherence
     assert coherences[False] < 0.8 < coherences[True]
+
+
+def overlap_during_a_place_fact(scan: bool) -> float:
+    """Share of the steps of a place presentation in which the source and target copies are both active."""
+    from proto.roles import scan_condition
+
+    config = scan_condition("scanned from the left" if scan else "at once")
+    world = RoleWorld(config, 0, ("place",))
+    learner = RoleLearner(config, world, 0, "areas")
+    learner.learn_concepts(5)
+    learner.learn_facts(10, 400, 0)  # the facts once learned: seen at once, their copies then hold each other
+    labels = learner.labels()
+    fact = world.facts[1]
+    source = learner.system.mesh.groups[labels.index((fact.source, world.area(SOURCE)))]
+    target = learner.system.mesh.groups[labels.index((fact.target, world.area(TARGET)))]
+    both = []
+    learner.system.observers.append(
+        lambda r: both.append(min(r.activation[source].mean(), r.activation[target].mean()) > 0.5))
+    learner.present(fact, 0)
+    return float(np.mean(both))
+
+
+def test_a_scanned_scene_never_holds_source_and_target_together():
+    assert overlap_during_a_place_fact(False) > 0.5
+    assert overlap_during_a_place_fact(True) < 0.1

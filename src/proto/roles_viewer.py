@@ -34,8 +34,8 @@ from pathlib import Path
 import numpy as np
 
 from .mesh import normalize
-from .roles import (CONDITIONS, HIERARCHY, RELEASE, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, condition,
-                    hierarchy_condition, release_condition)
+from .roles import (CONDITIONS, HIERARCHY, RELEASE, SCAN, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer,
+                    condition, hierarchy_condition, release_condition, scan_condition)
 
 VIEWS, GAP, CUE, FREE = 5, 400, 100, 1500  # as in experiment 18
 
@@ -71,6 +71,28 @@ class Tracer:
                 self.looking = None
 
         learner.attention.fixate = traced_fixate
+        run, scan = system.run, learner._scan
+        self._scanning = False
+
+        def traced_run(steps, stimuli=(), learn=True):
+            # a scene scanned in the areas design (experiment 21): attention looks while there is input
+            if self._scanning and stimuli:
+                self.looking = -1
+                try:
+                    return run(steps, stimuli, learn)
+                finally:
+                    self.looking = None
+            return run(steps, stimuli, learn)
+
+        def traced_scan(fact):
+            self._scanning = True
+            try:
+                return scan(fact)
+            finally:
+                self._scanning = False
+
+        system.run = traced_run
+        learner._scan = traced_scan
 
     def group_of(self) -> dict[int, int]:
         return {int(u): g for g, units in enumerate(self.learner.system.mesh.groups) for u in units}
@@ -130,7 +152,8 @@ def record_condition(name: str, world_name: str, seed: int, repeats: int, every:
     if experiment == 18:
         config, design = condition(name)
     else:
-        config, design = (hierarchy_condition(name) if experiment == 19 else release_condition(name)), "areas"
+        make = {19: hierarchy_condition, 20: release_condition, 21: scan_condition}[experiment]
+        config, design = make(name), "areas"
     world = RoleWorld(config, seed, WORLDS[world_name])
     learner = RoleLearner(config, world, seed, design)
     tracer = Tracer(learner, every)
@@ -240,16 +263,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--repeats", type=int, default=10, help="presentations of each fact")
     parser.add_argument("--every", type=int, default=5, help="steps between samples")
-    parser.add_argument("--experiment", type=int, choices=(18, 19, 20), default=18,
+    parser.add_argument("--experiment", type=int, choices=(18, 19, 20, 21), default=18,
                         help="18: the designs of experiment 18; 19: the hierarchy (concepts and nodes); "
-                             "20: releasing a fact (settled states, tiring nodes, a recall area)")
+                             "20: releasing a fact (settled states, tiring nodes, a recall area); "
+                             "21: a place scene through two fixations")
     parser.add_argument("--out", help="page to write (default under results/traces/)")
     args = parser.parse_args(argv)
     stem = "roles" if args.experiment == 18 else f"roles{args.experiment}"
     out = Path(args.out or Path("results") / "traces" / f"{stem}_{args.world}_s{args.seed}.html")
     began = time.perf_counter()
     conditions = {}
-    for name in {18: CONDITIONS, 19: HIERARCHY, 20: RELEASE}[args.experiment]:
+    for name in {18: CONDITIONS, 19: HIERARCHY, 20: RELEASE, 21: SCAN}[args.experiment]:
         print(f"Recording {name}...", flush=True)
         conditions[name] = record_condition(name, args.world, args.seed, args.repeats, args.every, args.experiment)
     data = {

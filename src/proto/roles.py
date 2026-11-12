@@ -100,6 +100,21 @@ RELEASE = {
 }
 
 
+# The conditions of experiment 21 (§9.7, a place scene through attention): changes to `release_condition("settled")`.
+SCAN = {
+    "at once": {},
+    "scanned from the left": {"role_scan": True, "scan_origin": 1.0},
+    "scanned from anywhere": {"role_scan": True},
+    "scanned from anywhere, recall area": {"role_scan": True, "recall_area": True, "recall_inhibition": 4.0},
+    "scanned from anywhere, recall area, undirected": {"role_scan": True, "recall_area": True,
+                                                       "recall_inhibition": 4.0, "recall_directed": False},
+}
+
+
+def scan_condition(name: str) -> Config:
+    return replace(release_condition("settled"), **SCAN[name])
+
+
 def release_condition(name: str) -> Config:
     return replace(hierarchy_config(), concept_area=True, conjunction_nodes=True, **RELEASE[name])
 
@@ -273,6 +288,8 @@ class RoleLearner:
                 system.run(steps, [Stimulus(w.view(fact.source), c.role_strength)])
                 system.run(c.role_blank, learn=True)
                 system.run(steps, [Stimulus(w.view(fact.target), c.role_strength)])
+        elif fact.format == "place" and c.role_scan and fact.relation is None:
+            self._scan(fact)
         else:
             alone = fact.format != "place"
             source = w.stimuli(fact.source, w.area(SOURCE), c.role_strength, alone)
@@ -291,6 +308,33 @@ class RoleLearner:
         held = [system.workspace.units] if system.workspace.ignited else []
         self.perceived.append([state.units for state in system.recorder.states[start:]] + held)
         system.run(gap, learn=False)  # a rest without recall, so that the stream dies out
+
+    def _scan(self, fact: Fact) -> None:
+        """A place scene seen through attention, in the areas design (`role_scan`, experiment 21).
+
+        Two fixations with a blank between them, as in the order design, but what is fixated enters the area
+        of its region: the left region the source's, the right one the target's. Attention chooses where to
+        look (from the left with `scan_origin`), and a fixation leaves a faint view of the other region
+        (attention's gains). With `concept_area` the identity pathway sees the object fixated.
+        """
+        c, w, system, attention = self.config, self.world, self.system, self.attention
+        senses = [w.senses.sample(k, 0).pattern for k in (fact.source, fact.target)]
+        scene = np.array([normalize(w.areas[w.area(role)] @ p) for role, p in zip((SOURCE, TARGET), senses)])
+        attention.reset()
+        for look in range(2):
+            attention._notice(system, scene)
+            focus = attention.choose()
+            if look == 0:
+                self.first_looks.append(focus)
+            pattern, _ = attention.view(scene)
+            stimuli = [Stimulus(pattern, c.role_strength, area=w.area(focus))]
+            if w.invariant is not None:
+                stimuli.append(Stimulus(normalize(w.invariant @ senses[focus]), c.role_strength, concept=True))
+            system.mesh.presentation_over()  # a new fixation is a new presentation
+            system.run(c.fixation_steps, stimuli)
+            attention._after(system, focus)
+            if look == 0:
+                system.run(c.role_blank, learn=True)
 
     def labels(self) -> list[tuple[int, int] | None]:
         """Each group of units read as (object, area), by its best match among the prototypes."""

@@ -72,10 +72,16 @@ experiment with its lesioned control, its own file and a line in the README's ta
      backward (1.00 and 1.00, reversed 0.00): the criterion of "both at once" is met by time. A recall
      area with directed links adds nothing; tiring nodes lose backward. By place the cue's fact still
      holds recall (chain 0.00).
-   - [ ] **Next: releasing a fact seen at once.** Something that acts on the stream to let go of a
-     completed fact (a control), since one more link didn't; then three objects held at once, so that the
-     crossed world (a relation as a third role) can test nodes against pairwise links. Then the
-     conventions learned instead of given.
+   - [x] **A place scene through attention (experiment 21).** Seen through two fixations, each object
+     entering the area of its region, facts seen in a scene chain and answer backward when scanned from
+     the left (1.00 and 1.00, reversed 0.00): "both at once" holds in every format. Scanned from anywhere,
+     successor links are learned both ways and the chain is lost (0.00); the recall area doesn't restore
+     it.
+   - [ ] **Next: a direction that comes from the roles.** The chain follows the order of fixations, given
+     by hand. A recall area that can drive the content, or a scan whose direction is learned, so that the
+     chain holds whatever the order; then three objects through three fixations, so that the crossed
+     world (a relation as a third role) can test nodes against pairwise links. Then operations on bound
+     facts.
 
 Two cheap tests the essay names can be done at any time, both on the rate model:
 
