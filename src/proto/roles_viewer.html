@@ -86,6 +86,7 @@ input[type=range] { width: 220px; vertical-align: middle; }
       <span><i class="sw" style="background:var(--succ)"></i>successor link (one way)</span>
       <span><i class="sw" style="background:var(--accent)"></i>symmetric link (both ways)</span>
       <span><i class="sw" style="background:var(--node)"></i>a node's link to a copy it binds</span>
+      <span><i class="sw" style="background:var(--look)"></i>recall group (·r) and its links</span>
       <span id="ringsLegend">Width: strength. With areas, an object has two groups: A·s in the source's area (inner ring: left, or seen first) and A·t in the target's (outer ring: right, or seen second).</span>
     </div>
   </section>
@@ -178,7 +179,7 @@ function cycleOrder(c) {
 if (E19) {
   document.getElementById("title").textContent = M.experiment === 20 ? "Releasing a bound fact: settled states, tiring nodes, a recall area"
     : "Role binding with a hierarchy: concepts over the copies, a node over each fact";
-  document.getElementById("ringsLegend").textContent = "Width: strength. Each object has a copy in the source's area (A·s, middle ring), one in the target's (A·t, outer ring) and, with concepts, a concept (A·c, inner ring, shaded). Squares are nodes, linked to the copies they bind.";
+  document.getElementById("ringsLegend").textContent = "Width: strength. Each object has a copy in the source's area (A·s, middle ring), one in the target's (A·t, outer ring) and, with concepts, a concept (A·c, inner ring, shaded). Squares are nodes, linked to the copies they bind." + (M.experiment === 20 ? " With a recall area, each object has a recall group (A·r, between the concepts and the copies), fed by its concept, with one-way links from a source's recall group to its target's." : "");
 }
 document.getElementById("meta").textContent =
   `${E19 ? `Experiment ${M.experiment} · ` : ""}World: ${M.world} · seed ${M.seed} · each fact presented ${M.repeats} times · ` +
@@ -209,14 +210,18 @@ function graphSVG(name, round) {
   const c = D.conditions[name], snap = c.snapshots[Math.min(round, c.snapshots.length - 1)];
   const order = cycleOrder(c), n = order.length, W = 260, H = 250, cx = W / 2, cy = H / 2;
   const hasConcepts = (c.concepts || []).length > 0;
-  const rings = c.areas > 1 ? (E19 ? [74, 110] : [62, 104]) : [92];
+  const recallOf = Object.fromEntries(Object.entries(c.recall || {}).map(([r, k]) => [c.groups[k].label ? c.groups[k].label[0] : -1, +r]));
+  const hasRecall = Object.keys(c.recall || {}).length > 0;
+  const rings = c.areas > 1 ? (hasRecall ? [82, 114] : E19 ? [74, 110] : [62, 104]) : [92];
+  const conceptR = hasRecall ? 28 : 36, recallR = 55;
   const pos = {}; // "k,a" -> [x, y]
   order.forEach((k, i) => {
     const ang = -Math.PI / 2 + 2 * Math.PI * i / n;
     rings.forEach((r, a) => { pos[`${k},${a}`] = [cx + r * Math.cos(ang), cy + r * Math.sin(ang)]; });
   });
   if (hasConcepts) order.forEach((k, i) => {
-    const ang = -Math.PI / 2 + 2 * Math.PI * i / n; pos[`${k},-1`] = [cx + 36 * Math.cos(ang), cy + 36 * Math.sin(ang)];
+    const ang = -Math.PI / 2 + 2 * Math.PI * i / n; pos[`${k},-1`] = [cx + conceptR * Math.cos(ang), cy + conceptR * Math.sin(ang)];
+    if (hasRecall) pos[`${k},r`] = [cx + recallR * Math.cos(ang), cy + recallR * Math.sin(ang)];
   });
   const nodePos = {};
   (c.nodes || []).filter(g => g < snap.groups).forEach(g => {
@@ -227,10 +232,11 @@ function graphSVG(name, round) {
   });
   const at = g => {
     if (isNode(c, g)) return nodePos[g] || null;
+    if (isRecall(c, g)) { const l = c.groups[c.recall[String(g)]].label; return l && g < snap.groups ? pos[`${l[0]},r`] : null; }
     const l = c.groups[g] && c.groups[g].label;
     return l && g < snap.groups ? pos[`${l[0]},${c.areas > 1 || l[1] < 0 ? l[1] : 0}`] : null;
   };
-  const nodeR = c.areas > 1 ? (E19 ? 10 : 12) : 11;
+  const nodeR = c.areas > 1 ? (hasRecall ? 9 : E19 ? 10 : 12) : 11;
   let s = `<svg viewBox="0 0 ${W} ${H}">`;
   const factColor = css("--fact"), succ = css("--succ"), link = css("--accent");
   c.facts.forEach(([a, b]) => {
@@ -240,15 +246,16 @@ function graphSVG(name, round) {
   });
   snap.links.forEach(([i, j, w]) => {
     const p1 = at(i), p2 = at(j); if (!p1 || !p2) return;
-    const viaNode = isNode(c, i) || isNode(c, j);
-    const color = viaNode ? css("--node") : link, width = viaNode ? 1.4 : 0.6 + 5 * w;
+    const viaNode = isNode(c, i) || isNode(c, j), viaRecall = isRecall(c, i) || isRecall(c, j);
+    const color = viaNode ? css("--node") : viaRecall ? css("--look") : link, width = viaNode || viaRecall ? 1.4 : 0.6 + 5 * w;
     s += `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${color}" stroke-width="${width}" stroke-opacity="0.8"><title>${label(c, i)} – ${label(c, j)}: ${w.toFixed(2)}</title></line>`;
   });
   snap.successors.forEach(([i, j, w]) => {
     const p1 = at(i), p2 = at(j); if (!p1 || !p2) return;
-    const width = 0.6 + 8 * w;
-    const p = arrowPath(p1[0], p1[1], p2[0], p2[1], nodeR, 12);
-    s += `<g><title>${label(c, i)} → ${label(c, j)}: ${w.toFixed(2)}</title><path d="${p.d}" fill="none" stroke="${succ}" stroke-width="${width}" stroke-opacity="0.9"/>${head(p, succ, width / 2)}</g>`;
+    const recallLink = isRecall(c, i) && isRecall(c, j);
+    const width = recallLink ? 2 : 0.6 + 8 * w, color = recallLink ? css("--look") : succ;
+    const p = arrowPath(p1[0], p1[1], p2[0], p2[1], recallLink ? 8 : nodeR, recallLink ? 8 : 12);
+    s += `<g><title>${label(c, i)} → ${label(c, j)}: ${w.toFixed(2)}</title><path d="${p.d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-opacity="0.9"/>${head(p, color, width / 2)}</g>`;
   });
   const areasShown = rings.map((r, a) => a).concat(hasConcepts ? [-1] : []);
   order.forEach(k => areasShown.forEach(a => {
@@ -258,6 +265,11 @@ function graphSVG(name, round) {
     s += `<circle cx="${x}" cy="${y}" r="${nodeR}" fill="${fill}" stroke="${exists ? css("--ink") : css("--line")}" stroke-dasharray="${exists ? "" : "2 2"}"/>`;
     s += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${c.areas > 1 ? (E19 ? 9 : 10) : 11}" fill="${exists ? css("--ink") : css("--muted")}">${objName(k, a, c)}</text>`;
   }));
+  if (hasRecall) order.forEach(k => {
+    const [x, y] = pos[`${k},r`], g = recallOf[k], exists = g !== undefined && g < snap.groups;
+    s += `<g><title>${L(k)}·r: ${L(k)}'s recall group</title><circle cx="${x}" cy="${y}" r="8" fill="${css("--panel")}" stroke="${exists ? css("--look") : css("--line")}" stroke-width="1.5"/>`;
+    s += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8" fill="${css("--look")}">${L(k)}·r</text></g>`;
+  });
   Object.entries(nodePos).forEach(([g, [x, y]]) => {
     const n = +g, names = boundBy(c, snap, n).map(b => label(c, b)).join(" + ");
     s += `<g><title>${label(c, n)} binds ${names}</title><rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="${css("--node")}"/></g>`;
@@ -328,6 +340,8 @@ function best(list, as, bs, symmetric) {
 function drawWhy() {
   const c = cond(), snap = c.snapshots[Math.min(roundShown, c.snapshots.length - 1)];
   const areas = c.areas > 1, tgtArea = areas ? 1 : 0;
+  const recallGroups = k => Object.entries(c.recall || {}).filter(([r, g]) => +r < snap.groups && c.groups[g].label && c.groups[g].label[0] === k).map(([r]) => +r);
+  const withRecall = Object.keys(c.recall || {}).length > 0;
   const nodesOf = (S, T) => (c.nodes || []).filter(n => n < snap.groups).filter(n => {
     const b = boundBy(c, snap, n); return S.some(g => b.includes(g)) && T.some(g => b.includes(g));
   });
@@ -335,7 +349,8 @@ function drawWhy() {
     const S = groupOf(c, s, 0, snap), T = groupOf(c, t, tgtArea, snap), Tc = groupOf(c, t, -1, snap), Ts = groupOf(c, t, 0, snap);
     return { s, t, f, fwd: best(snap.successors, S, T), back: best(snap.successors, T, S), link: best(snap.links, S, T, true),
       copies: areas ? best(snap.links, groupOf(c, t, 1, snap), Ts, true) : null,
-      node: nodesOf(S, T).length, up: best(snap.links, T, Tc, true), down: best(snap.links, Tc, Ts, true) };
+      node: nodesOf(S, T).length, up: best(snap.links, T, Tc, true), down: best(snap.links, Tc, Ts, true),
+      rfwd: best(snap.successors, recallGroups(s), recallGroups(t)), rback: best(snap.successors, recallGroups(t), recallGroups(s)) };
   });
   const f2 = x => x.toFixed(2);
   let p = "";
@@ -351,7 +366,7 @@ function drawWhy() {
     if (hasC && hasN && (current === "concepts and nodes" || current === "e19"))
       p += `<p>With both, no chain. By place the node <b>holds</b> the completed fact: in a forward trace the cue's fact stays held, or ignites again, and the target's concept can't bring up its other copy against it. By time the stream <b>moves on but never settles</b>: activity runs along the cycle, blurred over several groups, and no state ignites to be read as an answer (compare the activity rows with the states held).</p>`;
     if (current.startsWith("settled") || current === "content coherence" || current === "concept competition")
-      p += `<p><b>Experiment 20.</b> ${current.startsWith("settled") ? "Coherence is measured on the copies and nodes only, and concepts compete four times as hard, so recall settles into one state per object." : current === "content coherence" ? "Coherence is measured on the copies and nodes only." : "Concepts compete four times as hard."} By time, recall then runs from fact to fact through each target's concept: chain and backward both hold. By place, the cue's fact stays held: its source and target copies are linked twice, by the node and by the symmetric link learned when they were seen together.${current.includes("recall") ? " The recall groups (rows ·r in the trace) take turns by time; by place they never start, since the cue's concept stays weak." : ""}${current.includes("tiring") ? " Tiring nodes let go before they complete a fact seen in turn: backward is lost by time." : ""}</p>`;
+      p += `<p><b>Experiment 20.</b> ${current.startsWith("settled") ? "Coherence is measured on the copies and nodes only, and concepts compete four times as hard, so recall settles into one state per object." : current === "content coherence" ? "Coherence is measured on the copies and nodes only." : "Concepts compete four times as hard."} By time, recall then runs from fact to fact through each target's concept: chain and backward both hold. By place, the cue's fact stays held: its source and target copies are linked twice, by the node and by the symmetric link learned when they were seen together.${current.includes("recall") ? ` The <b>recall groups</b> (A·r, purple) follow the facts one way (column S·r → T·r${current.includes("undirected") ? ", and both ways here: column T·r → S·r" : ""}). By time they take turns with the objects (rows ·r in the trace), but change no answer: the successor links of the time format already give the direction. By place they never start, since the cue's concept stays weak.` : ""}${current.includes("tiring") ? " Tiring nodes let go before they complete a fact seen in turn: backward is lost by time." : ""}</p>`;
     if (current === "both, area inhibition")
       p += `<p>With each area inhibited mostly by itself and nodes at gain 1, the stream moves on (by time, along the successor links), but nodes no longer complete a fact; by place, objects held in areas of their own sustain each other and perception fails.</p>`;
   } else if (c.design === "order") {
@@ -365,10 +380,11 @@ function drawWhy() {
   } else {
     p += `<p>One group per object, and a fact seen at once becomes a <b>symmetric link</b> between the two, with nothing to say which acted. From B, the link to A (B is A's target) and the link to C (B is C's source) are alike, so the answer is a toss-up, and the reverse of a fact is held as well as the fact. A fact seen in turn is a successor link, as in the order design.</p>`;
   }
-  const extra = E19 ? "<th>node</th><th>T·t – T·c</th><th>T·c – T·s</th>" : "";
+  const extra = (E19 ? "<th>node</th><th>T·t – T·c</th><th>T·c – T·s</th>" : "") + (withRecall ? "<th>S·r → T·r</th><th>T·r → S·r</th>" : "");
   let h = p + `<table><tr><th>fact</th><th>successor S → T</th><th>successor T → S</th><th>symmetric S – T</th>${areas ? "<th>T·s – T·t</th>" : ""}${extra}</tr>`;
   rows.forEach(r => {
-    const more = E19 ? `<td class="${r.node ? "" : "ko"}">${r.node}</td><td class="${r.up < 0.02 ? "ko" : ""}">${f2(r.up)}</td><td class="${r.down < 0.02 ? "ko" : ""}">${f2(r.down)}</td>` : "";
+    const more = (E19 ? `<td class="${r.node ? "" : "ko"}">${r.node}</td><td class="${r.up < 0.02 ? "ko" : ""}">${f2(r.up)}</td><td class="${r.down < 0.02 ? "ko" : ""}">${f2(r.down)}</td>` : "")
+      + (withRecall ? `<td class="${r.rfwd < 0.02 ? "ko" : ""}">${f2(r.rfwd)}</td><td class="${r.rback > 0.01 ? "ko" : ""}">${f2(r.rback)}</td>` : "");
     h += `<tr><td>${L(r.s)} → ${L(r.t)} <span class="kv">${r.f}</span></td><td>${f2(r.fwd)}</td><td class="${r.back > 0.01 ? "ko" : ""}">${f2(r.back)}</td><td>${f2(r.link)}</td>${areas ? `<td class="${r.copies < 0.02 ? "ko" : ""}">${f2(r.copies)}</td>` : ""}${more}</tr>`;
   });
   document.getElementById("why").innerHTML = h + `</table><p class="kv" style="margin-top:6px">Mean weights between the groups, after round ${roundShown}.</p>`;
