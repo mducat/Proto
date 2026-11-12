@@ -26,6 +26,16 @@ class InhibitoryLayer:
     def scale_weight(self, units: np.ndarray, factor: float) -> None:
         self._weights[units] *= factor
 
-    def __call__(self, activation: np.ndarray) -> np.ndarray:
+    def __call__(self, activation: np.ndarray, areas: np.ndarray | None = None, across: float = 0.0) -> np.ndarray:
+        """Inhibition of each unit by the others. With `areas` (a label per unit), each area is inhibited
+        only by its own units and a share `across` of the others, and units of area -1 by all (§9.7)."""
         weights = self._weights[: activation.size]
-        return self.strength * weights * (activation.sum() - activation)
+        if areas is None:
+            return self.strength * weights * (activation.sum() - activation)
+        totals = np.full_like(activation, activation.sum())  # area -1: inhibited by every unit
+        for area in np.unique(areas):
+            if area != -1:
+                inside = areas == area
+                totals[inside] = activation[inside].sum()
+        totals = totals + across * (activation.sum() - totals)  # a share of the other areas' activity
+        return self.strength * weights * (totals - activation)

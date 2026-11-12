@@ -670,6 +670,17 @@ roles that can be asked both ways, and an identity shared across them, such as c
 one concept. The conventions (the direction of scan, the areas and which object goes to which) are
 given by hand, and the world is small: one relation, two roles, six facts.
 
+A second test adds a hierarchy above the copies. Concepts come from an identity pathway that encodes an
+object the same way whatever its role, linked to its copies when the object is seen alone. A node,
+units with no pattern that no input reaches, is allocated when a state binds copies that no node binds
+yet, with the state just before it, and linked to them at once, as an index binds the cortical parts
+of an episode. Each level does what it was built for: nodes make every fact answerable both ways in
+both formats, concepts make facts chain through a shared object. Together they don't: a node strong
+enough to bring back a fact from one of its parts holds the stream in that fact, and the concept can't
+move it on; weaken the node and the stream moves on but the fact is no longer completed. Binding and
+moving on pull against each other, and the free stream settles one or the other. Something has to
+release a completed fact, which is a control over the stream rather than a link.
+
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
 by comparison, not located by the system. Thinking has no sense of its own cost: a failing
@@ -714,7 +725,9 @@ probes, and a residual that persists grows the mesh by subcategories. Attention,
 on regions of the input, is moved by the residual, habit and the vote, each needed somewhere, and the
 views it restricts give the mesh parts it reuses across wholes. A fact can be held with its roles,
 either as an order of states read by a scan or as areas of input, and each way lacks what the other
-has. Curiosity and the motor gate are designed and not built. A role binding that has both, and then
+has. A hierarchy over them, concepts for identity and a node per fact, gives each half alone, but a
+fact completed by its node holds the stream, so binding and moving on still exclude each other.
+Curiosity and the motor gate are designed and not built. A way to release a bound fact, and then
 operations on bound facts, is where the work goes next.
 
 ---
@@ -723,8 +736,8 @@ operations on bound facts, is where the work goes next.
 The order of work, with what each step must show, is kept in [roadmap.md](roadmap.md). Done: a
 lesion of the recorder (C9), a minimal sensory layer, the residual channel (C11), plasticity driven
 by the residual (C16), a world where wandering fails (C10), specialisation, attention and
-partitioning (C12, C14), and a first test of role binding (§9.7). Next: roles that can be asked both
-ways and keep an object's identity across them.
+partitioning (C12, C14), and two tests of role binding (§9.7). Next: releasing a bound fact, so that
+roles can be asked both ways and an object keeps its identity across them in one system.
 
 ---
 

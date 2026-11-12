@@ -137,3 +137,15 @@ class Config:
     role_areas: int = 1
     role_strength: float = 1.5  # input strength of a fact's objects, as for binding in experiments 02 and 14
     role_blank: int = 80  # steps without input between the two objects of a fact, seen in turn (a saccade)
+    concept_area: bool = False  # a pathway that encodes an object the same way whatever its role (its identity),
+    # through a rotation of its own: an object then has a concept group linked to its copies in each area
+    concept_feedback: float = 1.0  # share of a concept's drive that reaches its copies, in thought only
+    area_inhibition: bool = False  # each area of input inhibits only itself, so each holds one object at once
+    inhibition_across: float = 0.0  # share of inhibition one area takes from the others' activity
+
+    # Conjunction nodes (§9.7, experiment 19): a state, with the one just before it, that binds groups no node
+    # binds yet allocates a node, units with no pattern (no input reaches them) linked to those groups.
+    conjunction_nodes: bool = False
+    node_link: float = 1.0  # weight of a node's links to the units it binds, set at once and not learned
+    node_min_surprise: float = 0.0  # a state needs more surprise than this to make or extend a node
+    node_gain: float = 1.0  # multiplies a node's drive to the units it binds

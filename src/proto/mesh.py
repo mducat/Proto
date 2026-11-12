@@ -19,7 +19,8 @@ class Mesh:
         self.config = config
         self.rng = rng
         self.n_units = 0
-        self.recalling = True  # False: successor links don't drive anyone, as while perceiving a world
+        self.recalling = True  # False: successor links drive no one, as while perceiving a world
+        self.perceiving = False  # an input this step (set by the system)
         self._patterns = np.zeros((config.capacity, config.dim))
         self._links = np.zeros((config.capacity, config.capacity))
         self._successors = np.zeros((config.capacity, config.capacity))
@@ -30,6 +31,9 @@ class Mesh:
         self._candidates: dict[int, list[list]] = {}  # group -> [sum of residuals, count, presentations then]
         self._presentations: dict[int, int] = {}  # group -> presentations it matched best
         self.part_of: dict[int, int] = {}  # group -> the whole it was partitioned from
+        self.concepts: set[int] = set()  # groups imprinted through the identity pathway (§9.7)
+        self.group_area: dict[int, int] = {}  # group -> its area of input, when not the first (§9.7)
+        self.nodes: dict[int, int] = {}  # group -> step it was made, for conjunction nodes (no pattern)
         self._fresh = True  # the next input starts a presentation
 
     # The public views cover allocated units only, so an empty mesh is size 0.
@@ -201,6 +205,82 @@ class Mesh:
         self._links[units, units] = 0.0
         return units
 
+    def mark_concept(self, units: np.ndarray) -> None:
+        """The groups holding these units came through the identity pathway: they are concepts."""
+        units = set(int(u) for u in units)
+        self.concepts.update(g for g, members in enumerate(self.groups) if units & set(members.tolist()))
+
+    def concept_units(self) -> np.ndarray:
+        """1 for the units of concept groups, 0 for the others."""
+        mask = np.zeros(self.n_units)
+        for g in self.concepts:
+            mask[self.groups[g]] = 1.0
+        return mask
+
+    def mark_area(self, units: np.ndarray, area: int) -> None:
+        """The groups holding these units came through an area of input other than the first."""
+        units = set(int(u) for u in units)
+        for g, members in enumerate(self.groups):
+            if units & set(members.tolist()):
+                self.group_area[g] = area
+
+    def node_units(self) -> np.ndarray:
+        """1 for the units of conjunction nodes, 0 for the others."""
+        mask = np.zeros(self.n_units)
+        for g in self.nodes:
+            mask[self.groups[g]] = 1.0
+        return mask
+
+    def areas(self) -> np.ndarray | None:
+        """The area of each unit, for inhibition (§9.7), or None while the mesh is one area.
+
+        Concepts are an area of their own (-2). With `area_inhibition` each area of input is one too, and
+        so are nodes (-3). Without it, copies and nodes share area 0.
+        """
+        if not self.concepts and not (self.config.area_inhibition and (self.group_area or self.nodes)):
+            return None
+        labels = np.zeros(self.n_units)
+        if self.config.area_inhibition:
+            for g, area in self.group_area.items():
+                labels[self.groups[g]] = area
+            for g in self.nodes:
+                labels[self.groups[g]] = -3
+        for g in self.concepts:
+            labels[self.groups[g]] = -2
+        return labels
+
+    def bind(self, groups: list[int], t: int) -> int | None:
+        """Allocate a conjunction node linked to the units of `groups`, and return its group (§9.7).
+
+        Its units have no pattern, so no input reaches them, they predict nothing and are matched by
+        nothing: only links drive them. None when the mesh is full.
+        """
+        c = self.config
+        count = min(c.replication, c.capacity - self.n_units)
+        if count == 0:
+            return None
+        units = np.arange(self.n_units, self.n_units + count)
+        self._patterns[units] = 0.0
+        self.n_units += count
+        self.groups.append(units)
+        self._links[np.ix_(units, units)] = c.replica_link
+        self._links[units, units] = 0.0
+        node = len(self.groups) - 1
+        self.nodes[node] = t
+        self.extend(node, groups)
+        return node
+
+    def extend(self, node: int, groups: list[int]) -> None:
+        """Link a node to the units of more groups, at `node_link`."""
+        units = self.groups[node]
+        for g in groups:
+            self._links[np.ix_(units, self.groups[g])] = self.config.node_link
+            self._links[np.ix_(self.groups[g], units)] = self.config.node_link
+
+    def bound(self, node: int, group: int) -> bool:
+        """Whether a node still binds a group: its links to it at least half `node_link`."""
+        return float(self.links[np.ix_(self.groups[node], self.groups[group])].mean()) >= self.config.node_link / 2
+
     def input_drive(self, stimulus: np.ndarray, strength: float) -> np.ndarray:
         """Input to each unit: thresholded similarity to the stimulus."""
         floor = self.config.tuning_floor
@@ -211,10 +291,21 @@ class Mesh:
         """Advance activation and adaptation by one step."""
         c = self.config
         a = self.activation
+        linked = self.links @ a
+        if self.concepts:
+            # a concept brings up its copies only in thought, and weakly (feedback): perception is bottom-up
+            # (§9.7), or a concept would bring up its copy in every role
+            feedback = c.concept_feedback if self.recalling and not self.perceiving else 0.0
+            mask = self.concept_units()
+            linked -= (1.0 - feedback) * (1.0 - mask) * (self.links @ (a * mask))
+        if self.nodes and c.node_gain != 1.0 and self.recalling and not self.perceiving:
+            # in thought, a node's drive to the units it binds is multiplied (pattern completion)
+            mask = self.node_units()
+            linked += (c.node_gain - 1.0) * (1.0 - mask) * (self.links @ (a * mask))
         drive = (
             external
             + c.arousal
-            + c.link_gain * (self.links @ a)
+            + c.link_gain * linked
             + (c.successor_gain * (self.adaptation @ self._successor_weights()) if self.recalling else 0.0)
             - c.adaptation_strength * self.adaptation
             + self.rng.normal(0, c.noise, self.n_units)
@@ -238,15 +329,23 @@ class Mesh:
         share = np.divide(successors, strongest, out=np.zeros_like(successors), where=strongest > 0)
         return share ** self.config.successor_share_power * learned / self.config.replication
 
-    def reinforce(self, rate: float = 1.0) -> None:
+    def reinforce(self, rate: float = 1.0, concept_rate: float | None = None) -> None:
         """Units active together strengthen their link (§2, step 2), and units out of step weaken it.
 
-        `rate` scales the whole change (residual plasticity, §2).
+        `rate` scales the whole change (residual plasticity, §2). With `concept_rate`, links that touch a
+        concept unit change at that rate instead (§9.7).
         """
         c = self.config
         a = self.activation
         links = self.links
         mismatch = np.abs(a[:, None] - a[None, :])
+        if concept_rate is not None:
+            mask = self.concept_units()
+            touches = np.maximum(mask[:, None], mask[None, :])
+            rate = rate + (concept_rate - rate) * touches
+        if self.nodes:  # a node's links are set when it is made, and stay
+            mask = self.node_units()
+            rate = rate * (1.0 - np.maximum(mask[:, None], mask[None, :]))
         links += rate * (c.hebbian_lr * np.outer(a, a) - c.link_depression * mismatch - c.link_decay * links)
         np.clip(links, 0, 1, out=links)
         np.fill_diagonal(links, 0)

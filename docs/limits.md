@@ -153,3 +153,10 @@
     relation, two roles and six facts in a cycle, each object the source of one fact. Two parameters were
     changed for it (`successor_lr` 0.15, `successor_repeats` off): at the default rate, under residual
     plasticity, successor links stop growing before they can be recalled.
+21. **A hierarchy binds or moves on, not both.** In experiment 19 nodes over the facts make them
+    answerable both ways, and concepts over the copies make them chain, but with both a completed fact
+    holds recall and the chain is lost; with inhibition by area the chain returns by time and the nodes
+    no longer complete a fact. The identity pathway (its own input module and inhibition, one object at
+    a time, silent in perception), the node's gain in thought and the conjunction rule are given by hand,
+    found on 1 to 4 seeds. Three objects at once are not held by perception, so a relation as a third
+    role is untested.

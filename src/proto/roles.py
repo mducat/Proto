@@ -41,7 +41,8 @@ from .senses import SensoryWorld
 from .system import CognitiveSystem, Stimulus
 
 FORMATS = ("place", "time")
-SOURCE, TARGET = 0, 1
+SOURCE, TARGET, RELATION = 0, 1, 2
+CONCEPT = -1  # the area label of a concept group, seen through the identity pathway (`concept_area`)
 WORLDS = {"mixed": FORMATS, "place": ("place",), "time": ("time",)}
 # The conditions of experiment 18: changes to `role_config()`, and the design.
 CONDITIONS = {
@@ -72,29 +73,73 @@ def condition(name: str) -> tuple[Config, str]:
     return replace(role_config(), **changes), design
 
 
+# The conditions of experiment 19 (§9.7, hierarchy): changes to `hierarchy_config()`. All use areas.
+HIERARCHY = {
+    "flat": {},
+    "concepts": {"concept_area": True},
+    "nodes": {"conjunction_nodes": True},
+    "concepts and nodes": {"concept_area": True, "conjunction_nodes": True},
+    "both, area inhibition": {"concept_area": True, "conjunction_nodes": True, "node_gain": 1.0,
+                              "area_inhibition": True, "inhibition_across": 0.5},
+}
+
+
+def hierarchy_config(crossed: bool = False) -> Config:
+    """Experiment 19's settings: experiment 18's with areas, room in the workspace for five groups (two
+    copies, two concepts and a node), and a node that doubles its drive in thought. The crossed world has
+    eight objects, two of them relations, and a third area for the relation."""
+    config = replace(role_config(), role_areas=2, workspace_capacity=15, node_gain=2.0)
+    if crossed:
+        config = replace(config, role_areas=3, objects=8, part_pool=24)
+    return config
+
+
+def hierarchy_condition(name: str, crossed: bool = False) -> Config:
+    return replace(hierarchy_config(crossed), **HIERARCHY[name])
+
+
 @dataclass(frozen=True)
 class Fact:
     source: int
     target: int
     format: str
+    relation: int | None = None  # in the crossed world, the object that names the relation
 
 
 class RoleWorld:
     """Objects from the sensory layer, facts that link them in one cycle, and the areas of input."""
 
-    def __init__(self, config: Config, seed: int, formats: tuple[str, ...] = FORMATS):
+    def __init__(self, config: Config, seed: int, formats: tuple[str, ...] = FORMATS, crossed: bool = False):
+        """With `crossed`, the last two objects name two relations, and six others are three sources and
+        three targets: source i under relation j acts on target (i + j) mod 3, by place only. Given a source
+        and a relation, the source alone points to two targets and the relation to all three: only the two
+        together tell the target (experiment 19). Otherwise the facts form one cycle.
+        """
         self.config = config
         self.senses = SensoryWorld(config, seed)
         rng = np.random.default_rng((seed, 9_7))
-        k = config.objects
-        order = [int(i) for i in rng.permutation(k)]
-        kinds = [formats[i % len(formats)] for i in rng.permutation(k)]
-        self.facts = [Fact(order[i], order[(i + 1) % k], kinds[i]) for i in range(k)]
+        self.crossed = crossed
+        if crossed:
+            k = config.objects - 2
+            order = [int(i) for i in rng.permutation(k)]
+            sources, targets = order[:3], order[3:6]
+            self.relations = [k, k + 1]
+            self.facts = [Fact(sources[i], targets[(i + j) % 3], formats[0], self.relations[j])
+                          for i in range(3) for j in range(2)]
+        else:
+            k = config.objects
+            order = [int(i) for i in rng.permutation(k)]
+            kinds = [formats[i % len(formats)] for i in rng.permutation(k)]
+            self.relations = []
+            self.facts = [Fact(order[i], order[(i + 1) % k], kinds[i]) for i in range(k)]
         self.novel = self.facts[0].source  # never seen alone where a source is seen, before the facts
         self.areas = [np.eye(config.dim)]
         for _ in range(config.role_areas - 1):
             rotation, _ = np.linalg.qr(rng.normal(size=(config.dim, config.dim)))
             self.areas.append(rotation)
+        self.invariant = None
+        if config.concept_area:  # the identity pathway: one more rotation, the same whatever the role
+            self.invariant, _ = np.linalg.qr(rng.normal(size=(config.dim, config.dim)))
 
     def area(self, role: int) -> int:
         return role if self.config.role_areas > 1 else 0
@@ -103,11 +148,26 @@ class RoleWorld:
         """A noisy observation of object k, through the first sense, in an area of input."""
         return normalize(self.areas[area] @ self.senses.sample(k, 0).pattern)
 
+    def stimuli(self, k: int, area: int, strength: float = 1.0, alone: bool = True) -> list[Stimulus]:
+        """Object k seen in an area: one observation, and with `concept_area` the same one through the
+        identity pathway too, if the object is `alone` in view. The identity pathway sees one object at a
+        time: with two in view, which identity goes with which area would be ambiguous."""
+        if self.invariant is None or not alone:
+            return [Stimulus(self.view(k, area), strength, area=area)]
+        pattern = self.senses.sample(k, 0).pattern
+        return [Stimulus(normalize(self.areas[area] @ pattern), strength, area=area),
+                Stimulus(normalize(self.invariant @ pattern), strength, concept=True)]
+
     def prototype(self, k: int, area: int = 0) -> np.ndarray:
-        """Object k as the sense sees it without noise, in an area."""
+        """Object k as the sense sees it without noise, in an area (CONCEPT: through the identity pathway)."""
         sense = self.senses.senses[0]
         latent = self.senses.objects.latents[k]
-        return normalize(self.areas[area] @ sense.encode(sense.basis.T @ latent))
+        rotation = self.invariant if area == CONCEPT else self.areas[area]
+        return normalize(rotation @ sense.encode(sense.basis.T @ latent))
+
+    def roles_of(self, k: int) -> list[int]:
+        """The roles object k takes in facts: the relation, or source and target."""
+        return [RELATION] if k in self.relations else [SOURCE, TARGET]
 
     def after(self, k: int) -> int:
         """The target of the fact whose source is k."""
@@ -127,27 +187,44 @@ class RoleLearner:
         self.config = config
         self.world = world
         self.design = design
+        self.seed = seed
         self.system = CognitiveSystem(config, seed)
         self.system.mesh.recalling = False  # successor links drive activity only while recalling (`ask`)
         self.attention = Attention(config, 2, seed)
         self.first_looks: list[int] = []  # the region of the first fixation of each place scene
         self.perceived: list[list[tuple[int, ...]]] = []  # the states held during each presentation
+        self.presented: list[Fact] = []  # the fact of each presentation, in order
 
-    def learn_concepts(self, views: int) -> None:
-        """Each object alone, as `views` noisy observations imprinted on the mesh, in both regions.
+    def learn_concepts(self, views: int, rounds: int = 2, gap: int = 400) -> None:
+        """Each object alone, as `views` noisy observations imprinted on the mesh, in the area of each role.
 
         With areas, a region is an area, and the world's novel object is seen alone only where targets
         are seen: it has no units in the source's area before the facts. Without areas it is seen as
-        often as the others, since nothing tells the regions apart.
+        often as the others, since nothing tells the regions apart. With `concept_area` each object is
+        also imprinted through the identity pathway, then seen alone in each area for `rounds`
+        presentations with learning, so that its concept and its copies get linked.
         """
         w = self.world
         for _ in range(views):
             for k in range(self.config.objects):
-                for role in (SOURCE, TARGET):
-                    if role == SOURCE and k == w.novel and len(w.areas) > 1:
-                        self.system.mesh.imprint(w.view(k, w.area(TARGET)))
-                    else:
-                        self.system.mesh.imprint(w.view(k, w.area(role)))
+                for role in w.roles_of(k):
+                    area = w.area(TARGET) if role == SOURCE and k == w.novel and len(w.areas) > 1 else w.area(role)
+                    units = self.system.mesh.imprint(w.view(k, area))
+                    if area:
+                        self.system.mesh.mark_area(units, area)
+                if w.invariant is not None:
+                    self.system.mesh.mark_concept(self.system.mesh.imprint(w.stimuli(k, 0)[1].pattern))
+        if w.invariant is None:
+            return
+        rng = np.random.default_rng((self.seed, 19))
+        shown = [(k, role) for k in range(self.config.objects) for role in w.roles_of(k)
+                 if not (role == SOURCE and k == w.novel and len(w.areas) > 1)]
+        for _ in range(rounds):
+            for i in rng.permutation(len(shown)):
+                k, role = shown[i]
+                self.system.mesh.presentation_over()
+                self.system.run(self.config.fixation_steps, w.stimuli(k, w.area(role), self.config.role_strength))
+                self.system.run(gap, learn=False)
 
     def learn_facts(self, repeats: int, gap: int, seed: int, after_round=None) -> None:
         """Present every fact `repeats` times, shuffled in each round; `after_round(r)` is called after each."""
@@ -163,6 +240,7 @@ class RoleLearner:
         c, w, system = self.config, self.world, self.system
         steps = c.fixation_steps
         start = len(system.recorder.states)
+        self.presented.append(fact)
         if self.design == "order":
             if fact.format == "place":
                 self.attention.reset()
@@ -176,15 +254,20 @@ class RoleLearner:
                 system.run(c.role_blank, learn=True)
                 system.run(steps, [Stimulus(w.view(fact.target), c.role_strength)])
         else:
-            source = Stimulus(w.view(fact.source, w.area(SOURCE)), c.role_strength)
-            target = Stimulus(w.view(fact.target, w.area(TARGET)), c.role_strength)
+            alone = fact.format != "place"
+            source = w.stimuli(fact.source, w.area(SOURCE), c.role_strength, alone)
+            target = w.stimuli(fact.target, w.area(TARGET), c.role_strength, alone)
+            relation = ([] if fact.relation is None
+                        else w.stimuli(fact.relation, w.area(RELATION), c.role_strength, alone))
             system.mesh.presentation_over()
             if fact.format == "place":
-                system.run(2 * steps + c.role_blank, [source, target])
+                system.run(2 * steps + c.role_blank, source + relation + target)
+            elif relation:
+                raise ValueError("a fact with a relation is given by place only")
             else:
-                system.run(steps, [source])
+                system.run(steps, source)
                 system.run(c.role_blank, learn=True)
-                system.run(steps, [target])
+                system.run(steps, target)
         held = [system.workspace.units] if system.workspace.ignited else []
         self.perceived.append([state.units for state in system.recorder.states[start:]] + held)
         system.run(gap, learn=False)  # a rest without recall, so that the stream dies out
@@ -192,7 +275,8 @@ class RoleLearner:
     def labels(self) -> list[tuple[int, int] | None]:
         """Each group of units read as (object, area), by its best match among the prototypes."""
         w = self.world
-        keys = [(k, a) for a in range(len(w.areas)) for k in range(self.config.objects)]
+        areas = list(range(len(w.areas))) + ([CONCEPT] if w.invariant is not None else [])
+        keys = [(k, a) for a in areas for k in range(self.config.objects)]
         prototypes = np.array([w.prototype(k, a) for k, a in keys])
         out = []
         for g in range(len(self.system.mesh.groups)):
@@ -200,24 +284,29 @@ class RoleLearner:
             out.append(keys[int(match.argmax())] if match.max() >= 0.5 else None)
         return out
 
-    def ask(self, cue: int, role: int, cue_steps: int, free_steps: int, gap: int) -> list[tuple[int, int]]:
+    def ask(self, cue: int, role: int, cue_steps: int, free_steps: int, gap: int,
+            also: tuple[tuple[int, int], ...] = ()) -> list[tuple[int, int]]:
         """Show an object alone as a cue, in the area of its role, then let the stream run.
 
-        Returns the objects that came up, as (object, area), in the order they first joined a state,
-        without the cue itself. Nothing is learned.
+        `also` adds more objects to the cue, as (object, role), shown at the same time. Returns the objects
+        that came up, as (object, area), in the order they first joined a state, without the cued objects.
+        Nothing is learned.
         """
         system, w = self.system, self.world
         unit_label = self.unit_labels()
         start = len(system.recorder.states)
+        cues = [(cue, role), *also]
+        stimuli = [s for k, r in cues for s in w.stimuli(k, w.area(r), alone=len(cues) == 1)]
         system.mesh.presentation_over()
         system.mesh.recalling = True
-        system.run(cue_steps, [Stimulus(w.view(cue, w.area(role)))], learn=False)
+        system.run(cue_steps, stimuli, learn=False)
         system.run(free_steps, learn=False)
         system.mesh.recalling = False
         states = [s.units for s in system.recorder.states[start:]]
         if system.workspace.ignited:
             states.append(system.workspace.units)
-        came = [label for label in self.read(states, unit_label) if label[0] != cue]
+        cued = {k for k, _ in cues}
+        came = [label for label in self.read(states, unit_label) if label[0] not in cued]
         system.run(gap, learn=False)
         return came
 

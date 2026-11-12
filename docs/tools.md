@@ -24,6 +24,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `e16_specialisation.py` | 2.9 min |
 | `e17_attention.py` | 3.4 min |
 | `e18_roles.py` | 3.6 min |
+| `e19_hierarchy.py` | 20 min |
 | `l01_lif_workspace.py` | 1 min |
 | `l02_lif_chains.py` | 8 min |
 | `l03_lif_end_cells.py` | 52 min |

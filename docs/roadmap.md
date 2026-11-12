@@ -62,11 +62,15 @@ experiment with its lesioned control, its own file and a line in the README's ta
      order design loses the roles without its scan origin. Order chains facts through a shared object
      (1.00) but can't be asked backward; areas answer backward (0.98) but never chain (0.00), since an
      object is other units in each area.
-   - [ ] **Next: both at once.** An object's copies in each area linked to one concept group, so that a
-     role can be asked both ways and an object keeps its identity across roles. Done when the chain and
-     the backward question both hold, with the link to the shared concept lesioned as control. Then
-     facts with branching (an object as the source of two facts) and the conventions learned instead
-     of given.
+   - [ ] **Both at once (experiment 19, a hierarchy).** Concepts over an object's copies (an identity
+     pathway) and a node per fact (a conjunction of copies), each lesioned. Done when the chain and the
+     backward question both hold. Not met: nodes give backward 1.00 in every format, concepts give the
+     first chain in the areas design (0.40 by place), but together a completed fact holds recall
+     (chain 0.00). Inhibition by area restores the chain by time (0.83) and loses backward (0.09).
+   - [ ] **Next: releasing a fact.** A way for recall to leave a completed fact through a shared object,
+     such as a node that tires faster than the copies, or a control signal that moves on; then three
+     objects held at once, so that the crossed world (a relation as a third role) can test nodes against
+     pairwise links. Then the conventions learned instead of given.
 
 Two cheap tests the essay names can be done at any time, both on the rate model:
 

@@ -115,14 +115,25 @@ class Workspace:
         return self._release(t)
 
     def _admit_linked(self, mesh: Mesh) -> None:
-        """Let active units linked to the coalition join it, such as a recalled partner."""
+        """Let active units linked to the coalition join it, such as a recalled partner.
+
+        With concepts (§9.7) a unit's link is taken to the coalition's units of its own area, concepts or
+        the others, so that a recalled partner isn't kept out by the concepts held with the cue. A unit with
+        none of its area in the coalition is judged by all of it.
+        """
         c = self.config
         a = mesh.activation
         coalition = list(self.units)
+        pool = mesh.concept_units() if mesh.concepts else None
         for unit in np.flatnonzero(a >= c.active_threshold):
             if len(coalition) >= c.workspace_capacity:
                 break
-            if unit not in self.units and mesh.links[unit, list(self.units)].mean() >= c.join_link:
+            if unit in self.units:
+                continue
+            members = list(self.units)
+            if pool is not None:  # with concepts, a unit is judged by the coalition's concepts, or its other units
+                members = [u for u in members if pool[u] == pool[unit]] or members
+            if mesh.links[unit, members].mean() >= c.join_link:
                 coalition.append(int(unit))
         if len(coalition) > len(self.units):
             self.units = tuple(coalition)

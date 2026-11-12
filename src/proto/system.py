@@ -23,6 +23,8 @@ class Stimulus:
     pattern: np.ndarray
     strength: float = 1.0
     restricted: bool = False  # a view attention restricts to one region (§3)
+    concept: bool = False  # through the identity pathway (`concept_area`): its groups are concepts (§9.7)
+    area: int = 0  # the area of input it comes through (§9.7, `area_inhibition`)
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,8 @@ class CognitiveSystem:
         self._surprise = 0.0  # the most surprise since the last state ignited
         self._state_surprise = 0.0  # what led to the state held now
         self.surprise_trace = 0.0  # a surprise, held and fading, that keeps symmetric links plastic
+        self.concept_residual = 0.0  # the residual of the identity pathway, when there is one (§9.7)
+        self.concept_trace = 0.0  # its surprise, held and fading: links that touch a concept follow it
         self.history: list[StepRecord] = []
         # Called with each step's record, after the step. They must only observe (see viewer.py).
         self.observers: list[Callable[[StepRecord], None]] = []
@@ -59,18 +63,27 @@ class CognitiveSystem:
             for stimulus in stimuli:
                 if stimulus.restricted:
                     self.mesh.imprint(stimulus.pattern, restricted=True)
+                elif stimulus.concept:
+                    self.mesh.mark_concept(self.mesh.imprint(stimulus.pattern))
+                elif stimulus.area:
+                    self.mesh.mark_area(self.mesh.imprint(stimulus.pattern), stimulus.area)
                 else:
                     self.mesh.imprint(stimulus.pattern)
         if not stimuli:
             self.mesh.presentation_over()
+        self.mesh.perceiving = bool(stimuli)
 
         external = (
             self.workspace.broadcast(self.mesh)
             + self.recorder.feedback(self.mesh)
-            - self.inhibition(self.mesh.activation)
+            - self.inhibition(self.mesh.activation, self.mesh.areas(), self.config.inhibition_across)
         )
         # The size of the input's residual this step (§5.2), 0 with no input.
-        self.residual = channels.add_drive(self.config, self.mesh, stimuli, external) if stimuli else 0.0
+        self.concept_residual = 0.0
+        if self.mesh.concepts and stimuli:  # concepts predict only the identity pathway's input
+            self.residual, self.concept_residual = channels.add_drive_modules(self.config, self.mesh, stimuli, external)
+        else:
+            self.residual = channels.add_drive(self.config, self.mesh, stimuli, external) if stimuli else 0.0
         self.mesh.update(external)
         residual_plasticity = self.config.plasticity == "residual"
         if residual_plasticity:
@@ -78,8 +91,16 @@ class CognitiveSystem:
             self._surprise = max(self._surprise, surprise)
             tau = self.config.surprise_tau
             self.surprise_trace = max(surprise, self.surprise_trace * np.exp(-1 / tau) if tau > 0 else 0.0)
+            if self.mesh.concepts:
+                concept = channels.surprise(self.config, self.concept_residual)
+                self.concept_trace = max(concept, self.concept_trace * np.exp(-1 / tau) if tau > 0 else 0.0)
         rate = self.plasticity()
-        if learn and rate > 0:
+        if self.mesh.concepts and residual_plasticity:
+            # each area learns at its own surprise: a link that touches a concept follows the identity pathway
+            concept_rate = self.config.plasticity_gain * self.concept_trace
+            if learn and (rate > 0 or concept_rate > 0):
+                self.mesh.reinforce(rate, concept_rate)
+        elif learn and rate > 0:
             if rate == 1.0:
                 self.mesh.reinforce()
             else:
@@ -96,6 +117,8 @@ class CognitiveSystem:
                 self._state_surprise, self._surprise = self._surprise, 0.0
             if learn:
                 self._link_to_previous_state()
+                if self.config.conjunction_nodes:
+                    self._bind_conjunction()
         self.recorder.step()
         self.goals.update(self.workspace.content)
 
@@ -127,6 +150,40 @@ class CognitiveSystem:
                 self.mesh.link_successors(previous.units, self.workspace.units, rate)
         else:
             self.mesh.link_successors(previous.units, self.workspace.units)
+
+    def _bind_conjunction(self) -> None:
+        """A state just ignited under input: bind its groups, with those of the state just before, by a node.
+
+        Nothing happens if a node already binds them all (the conjunction is known). A node made within
+        `successor_window` steps that binds part of them is extended to the rest: the conjunction is still
+        being perceived. Otherwise a new node is allocated. Nodes and concepts are not bound: a node binds the
+        copies of objects in their areas, which carry the roles.
+        """
+        c, mesh = self.config, self.mesh
+        if c.plasticity == "residual" and self._state_surprise <= c.node_min_surprise:
+            return
+        group_of = {int(u): g for g, units in enumerate(mesh.groups) for u in units}
+        groups = {group_of[u] for u in self.workspace.units}
+        if self.recorder.states:
+            previous = self.recorder.states[-1]
+            recent = self.t - previous.offset <= c.successor_window
+            if recent and (c.plasticity != "residual" or previous.surprise > c.node_min_surprise):
+                groups |= {group_of[int(u)] for u in previous.units}
+        groups = sorted(g for g in groups if g not in mesh.nodes and g not in mesh.concepts)
+        if len(groups) < 2:
+            return
+        for node in mesh.nodes:
+            if all(mesh.bound(node, g) for g in groups):
+                return
+        for node, born in mesh.nodes.items():
+            if self.t - born > c.successor_window:
+                continue
+            binds = {g for g in range(len(mesh.groups)) if g not in mesh.nodes and g not in mesh.concepts
+                     and mesh.bound(node, g)}
+            if len(binds) >= 2 and binds <= set(groups):  # it binds part of this conjunction, and nothing else
+                mesh.extend(node, sorted(set(groups) - binds))
+                return
+        mesh.bind(groups, self.t)
 
     def plasticity(self) -> float:
         """How fast links may change now: 0 or 1 under the gate, the input's surprise under residual plasticity."""

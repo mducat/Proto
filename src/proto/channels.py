@@ -30,10 +30,11 @@ class Split:
     residual: np.ndarray
 
 
-def split(config: Config, mesh: Mesh, stimulus: np.ndarray) -> Split:
-    """The input against the mesh's prediction of it."""
+def split(config: Config, mesh: Mesh, stimulus: np.ndarray, units: np.ndarray | None = None) -> Split:
+    """The input against the mesh's prediction of it (made by `units` only, a mask, if given)."""
     x = normalize(stimulus)
-    prediction = mesh.activation @ mesh.patterns if mesh.n_units else np.zeros_like(x)
+    activation = mesh.activation if units is None else mesh.activation * units
+    prediction = activation @ mesh.patterns if mesh.n_units else np.zeros_like(x)
     size = np.linalg.norm(prediction)
     if size == 0:
         return Split(np.zeros_like(x), x)
@@ -48,12 +49,13 @@ def surprise(config: Config, residual: float) -> float:
     return max(0.0, residual - config.reset_floor) / (1 - config.reset_floor)
 
 
-def add_drive(config: Config, mesh: Mesh, stimuli, external: np.ndarray) -> float:
+def add_drive(config: Config, mesh: Mesh, stimuli, external: np.ndarray, units: np.ndarray | None = None) -> float:
     """Add the input of the stimuli to each unit's drive, and return the size of the residual.
 
     With one channel each stimulus is added by itself, as before, and the residual is 1. With two, the
     stimuli are one input, the sum of their patterns weighted by strength, split against the prediction
-    once: two familiar concepts seen together are predicted together.
+    once: two familiar concepts seen together are predicted together. With `units` (a mask) only those
+    units predict the input and are reset by its residual.
     """
     c = config
     if c.input_channels == "one":
@@ -66,15 +68,30 @@ def add_drive(config: Config, mesh: Mesh, stimuli, external: np.ndarray) -> floa
     strength = float(np.linalg.norm(x))
     if strength == 0:
         return 0.0
-    parts = split(c, mesh, x)
+    parts = split(c, mesh, x, units)
     matched = np.linalg.norm(parts.match)
     residual = float(np.linalg.norm(parts.residual))
     if matched > 0:
         external += c.match_gain * mesh.input_drive(parts.match, strength * matched)
     if residual > 0:
         external += c.residual_gain * mesh.input_drive(parts.residual, strength * residual)
-        external -= c.residual_reset * strength * surprise(c, residual) * mesh.activation
+        active = mesh.activation if units is None else mesh.activation * units
+        external -= c.residual_reset * strength * surprise(c, residual) * active
     return residual
+
+
+def add_drive_modules(config: Config, mesh: Mesh, stimuli, external: np.ndarray) -> tuple[float, float]:
+    """Two input modules (§9.7): the stimuli of the identity pathway (`Stimulus.concept`) and the others.
+
+    Each module's input is split against the prediction of its own units, concepts or the others, and its
+    residual resets only them. Returns the residual of the others and that of the identity pathway.
+    """
+    mask = mesh.concept_units()
+    roles = [s for s in stimuli if not s.concept]
+    concepts = [s for s in stimuli if s.concept]
+    residual = add_drive(config, mesh, roles, external, 1.0 - mask) if roles else 0.0
+    concept = add_drive(config, mesh, concepts, external, mask) if concepts else 0.0
+    return residual, concept
 
 
 def drive(config: Config, mesh: Mesh, stimulus: np.ndarray, strength: float) -> tuple[np.ndarray, float]:
