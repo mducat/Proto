@@ -8,19 +8,19 @@
 :root {
   --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #d9d7cf; --grid: #ecebe5;
   --accent: #2f5fd0; --succ: #d9822b; --fact: #8a8980; --good: #2e9d5b; --bad: #cf3f3f; --warn: #c9a227;
-  --heat: 47, 95, 208; --input: 217, 130, 43; --look: #8e3fbf;
+  --heat: 47, 95, 208; --input: 217, 130, 43; --look: #8e3fbf; --node: #2e9d5b; --conceptbg: #eef1e4;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
     --accent: #7ea2ff; --succ: #f0a050; --fact: #77766e; --good: #5cc98a; --bad: #f07272; --warn: #e6c34f;
-    --heat: 126, 162, 255; --input: 240, 160, 80; --look: #c07ae8;
+    --heat: 126, 162, 255; --input: 240, 160, 80; --look: #c07ae8; --node: #5cc98a; --conceptbg: #2a2e22;
   }
 }
 :root[data-theme="dark"] {
   --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
   --accent: #7ea2ff; --succ: #f0a050; --fact: #77766e; --good: #5cc98a; --bad: #f07272; --warn: #e6c34f;
-  --heat: 126, 162, 255; --input: 240, 160, 80; --look: #c07ae8;
+  --heat: 126, 162, 255; --input: 240, 160, 80; --look: #c07ae8; --node: #5cc98a; --conceptbg: #2a2e22;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -68,7 +68,7 @@ input[type=range] { width: 220px; vertical-align: middle; }
 </head>
 <body>
 <header>
-  <h1>Role binding: where the roles live, and what each design can do with them</h1>
+  <h1 id="title">Role binding: where the roles live, and what each design can do with them</h1>
   <div class="meta" id="meta"></div>
   <div class="controls" id="tabs"></div>
 </header>
@@ -85,7 +85,8 @@ input[type=range] { width: 220px; vertical-align: middle; }
       <span><i class="sw" style="background:var(--fact);border-top:1px dashed"></i>the facts (source → target)</span>
       <span><i class="sw" style="background:var(--succ)"></i>successor link (one way)</span>
       <span><i class="sw" style="background:var(--accent)"></i>symmetric link (both ways)</span>
-      <span>Width: strength. With areas, an object has two groups: A·s in the source's area (inner ring: left, or seen first) and A·t in the target's (outer ring: right, or seen second).</span>
+      <span><i class="sw" style="background:var(--node)"></i>a node's link to a copy it binds</span>
+      <span id="ringsLegend">Width: strength. With areas, an object has two groups: A·s in the source's area (inner ring: left, or seen first) and A·t in the target's (outer ring: right, or seen second).</span>
     </div>
   </section>
   <section class="card">
@@ -128,17 +129,33 @@ const css = name => getComputedStyle(document.documentElement).getPropertyValue(
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const L = k => "ABCDEFGHIJ"[k];
 const AREA = ["s", "t"];
-const SUB = { order: "the roles are the order of states: a scan from the left, then a successor link",
+const areaName = a => a < 0 ? "c" : AREA[a];
+const E19 = M.experiment === 19;
+const SUB = {
+  flat: "experiment 18's areas design: one group per object and area, nothing above them",
+  concepts: "level 1: a concept per object (inner ring), linked to its copies; the lesion of the nodes",
+  nodes: "level 2: a node per fact (squares), bound at once to its copies; the lesion of the concepts",
+  "concepts and nodes": "both levels: a concept per object and a node per fact",
+  "both, area inhibition": "both, nodes at gain 1, each area inhibited mostly by itself", order: "the roles are the order of states: a scan from the left, then a successor link",
   "order, no origin": "the lesion: the scan starts wherever attention goes",
   areas: "the roles are areas of input: one group per object and area",
   "one area": "the control: seen at once, two objects linked with nothing to tell them apart" };
 
-let current = NAMES.includes("order") ? "order" : NAMES[0];
+let current = NAMES.includes("order") ? "order" : NAMES.includes("concepts and nodes") ? "concepts and nodes" : NAMES[0];
 let segIndex = null, roundShown = M.repeats;
 
 function cond() { return D.conditions[current]; }
-function label(c, g) { const l = c.groups[g] && c.groups[g].label; return l ? (c.areas > 1 ? `${L(l[0])}·${AREA[l[1]]}` : L(l[0])) : `g${g}`; }
-function objName(k, area, c) { return c.areas > 1 ? `${L(k)}·${AREA[area]}` : L(k); }
+function isNode(c, g) { return (c.nodes || []).includes(g); }
+function label(c, g) {
+  if (isNode(c, g)) return `N${c.nodes.indexOf(g) + 1}`;
+  const l = c.groups[g] && c.groups[g].label;
+  return l ? (c.areas > 1 || l[1] < 0 ? `${L(l[0])}·${areaName(l[1])}` : L(l[0])) : `g${g}`;
+}
+function objName(k, area, c) { return c.areas > 1 || area < 0 ? `${L(k)}·${areaName(area)}` : L(k); }
+// the groups a node binds, after a snapshot: links of at least 0.5
+function boundBy(c, snap, n) {
+  return snap.links.filter(([i, j, w]) => w >= 0.5 && (i === n || j === n)).map(([i, j]) => i === n ? j : i).filter(g => !isNode(c, g));
+}
 
 // The cycle of facts gives each object its place on the ring.
 function cycleOrder(c) {
@@ -149,8 +166,12 @@ function cycleOrder(c) {
 }
 
 // ---------- Header ----------
+if (E19) {
+  document.getElementById("title").textContent = "Role binding with a hierarchy: concepts over the copies, a node over each fact";
+  document.getElementById("ringsLegend").textContent = "Width: strength. Each object has a copy in the source's area (A·s, middle ring), one in the target's (A·t, outer ring) and, with concepts, a concept (A·c, inner ring, shaded). Squares are nodes, linked to the copies they bind.";
+}
 document.getElementById("meta").textContent =
-  `World: ${M.world} · seed ${M.seed} · each fact presented ${M.repeats} times · ` +
+  `${E19 ? "Experiment 19 · " : ""}World: ${M.world} · seed ${M.seed} · each fact presented ${M.repeats} times · ` +
   `${D.conditions[NAMES[0]].facts.length} facts in one cycle, every object a source once and a target once · ` +
   `novel object (never seen alone in the source's place): ${L(D.conditions[NAMES[0]].novel)}`;
 const tabs = document.getElementById("tabs");
@@ -177,14 +198,29 @@ function head(p, color, width) {
 function graphSVG(name, round) {
   const c = D.conditions[name], snap = c.snapshots[Math.min(round, c.snapshots.length - 1)];
   const order = cycleOrder(c), n = order.length, W = 260, H = 250, cx = W / 2, cy = H / 2;
-  const rings = c.areas > 1 ? [62, 104] : [92];
+  const hasConcepts = (c.concepts || []).length > 0;
+  const rings = c.areas > 1 ? (E19 ? [74, 110] : [62, 104]) : [92];
   const pos = {}; // "k,a" -> [x, y]
   order.forEach((k, i) => {
     const ang = -Math.PI / 2 + 2 * Math.PI * i / n;
     rings.forEach((r, a) => { pos[`${k},${a}`] = [cx + r * Math.cos(ang), cy + r * Math.sin(ang)]; });
   });
-  const at = g => { const l = c.groups[g] && c.groups[g].label; return l && g < snap.groups ? pos[`${l[0]},${c.areas > 1 ? l[1] : 0}`] : null; };
-  const nodeR = c.areas > 1 ? 12 : 11;
+  if (hasConcepts) order.forEach((k, i) => {
+    const ang = -Math.PI / 2 + 2 * Math.PI * i / n; pos[`${k},-1`] = [cx + 36 * Math.cos(ang), cy + 36 * Math.sin(ang)];
+  });
+  const nodePos = {};
+  (c.nodes || []).filter(g => g < snap.groups).forEach(g => {
+    const bound = boundBy(c, snap, g).map(b => c.groups[b].label).filter(l => l && l[1] >= 0).map(l => pos[`${l[0]},${l[1]}`]).filter(Boolean);
+    if (!bound.length) return;
+    const mx = bound.reduce((a, p) => a + p[0], 0) / bound.length, my = bound.reduce((a, p) => a + p[1], 0) / bound.length;
+    nodePos[g] = [mx + (cx - mx) * 0.08, my + (cy - my) * 0.08];
+  });
+  const at = g => {
+    if (isNode(c, g)) return nodePos[g] || null;
+    const l = c.groups[g] && c.groups[g].label;
+    return l && g < snap.groups ? pos[`${l[0]},${c.areas > 1 || l[1] < 0 ? l[1] : 0}`] : null;
+  };
+  const nodeR = c.areas > 1 ? (E19 ? 10 : 12) : 11;
   let s = `<svg viewBox="0 0 ${W} ${H}">`;
   const factColor = css("--fact"), succ = css("--succ"), link = css("--accent");
   c.facts.forEach(([a, b]) => {
@@ -194,7 +230,9 @@ function graphSVG(name, round) {
   });
   snap.links.forEach(([i, j, w]) => {
     const p1 = at(i), p2 = at(j); if (!p1 || !p2) return;
-    s += `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${link}" stroke-width="${0.6 + 5 * w}" stroke-opacity="0.8"><title>${label(c, i)} – ${label(c, j)}: ${w.toFixed(2)}</title></line>`;
+    const viaNode = isNode(c, i) || isNode(c, j);
+    const color = viaNode ? css("--node") : link, width = viaNode ? 1.4 : 0.6 + 5 * w;
+    s += `<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="${color}" stroke-width="${width}" stroke-opacity="0.8"><title>${label(c, i)} – ${label(c, j)}: ${w.toFixed(2)}</title></line>`;
   });
   snap.successors.forEach(([i, j, w]) => {
     const p1 = at(i), p2 = at(j); if (!p1 || !p2) return;
@@ -202,12 +240,18 @@ function graphSVG(name, round) {
     const p = arrowPath(p1[0], p1[1], p2[0], p2[1], nodeR, 12);
     s += `<g><title>${label(c, i)} → ${label(c, j)}: ${w.toFixed(2)}</title><path d="${p.d}" fill="none" stroke="${succ}" stroke-width="${width}" stroke-opacity="0.9"/>${head(p, succ, width / 2)}</g>`;
   });
-  order.forEach(k => rings.forEach((r, a) => {
+  const areasShown = rings.map((r, a) => a).concat(hasConcepts ? [-1] : []);
+  order.forEach(k => areasShown.forEach(a => {
     const [x, y] = pos[`${k},${a}`];
-    const exists = c.groups.some((g, gi) => g.label && g.label[0] === k && (c.areas > 1 ? g.label[1] === a : true) && gi < snap.groups);
-    s += `<circle cx="${x}" cy="${y}" r="${nodeR}" fill="${css("--panel")}" stroke="${exists ? css("--ink") : css("--line")}" stroke-dasharray="${exists ? "" : "2 2"}"/>`;
-    s += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${c.areas > 1 ? 10 : 11}" fill="${exists ? css("--ink") : css("--muted")}">${objName(k, a, c)}</text>`;
+    const exists = c.groups.some((g, gi) => g.label && g.label[0] === k && (c.areas > 1 || a < 0 ? g.label[1] === a : true) && gi < snap.groups);
+    const fill = a < 0 ? css("--conceptbg") : css("--panel");
+    s += `<circle cx="${x}" cy="${y}" r="${nodeR}" fill="${fill}" stroke="${exists ? css("--ink") : css("--line")}" stroke-dasharray="${exists ? "" : "2 2"}"/>`;
+    s += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${c.areas > 1 ? (E19 ? 9 : 10) : 11}" fill="${exists ? css("--ink") : css("--muted")}">${objName(k, a, c)}</text>`;
   }));
+  Object.entries(nodePos).forEach(([g, [x, y]]) => {
+    const n = +g, names = boundBy(c, snap, n).map(b => label(c, b)).join(" + ");
+    s += `<g><title>${label(c, n)} binds ${names}</title><rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="${css("--node")}"/></g>`;
+  });
   return s + "</svg>";
 }
 function rate(c, kind) {
@@ -274,15 +318,31 @@ function best(list, as, bs, symmetric) {
 function drawWhy() {
   const c = cond(), snap = c.snapshots[Math.min(roundShown, c.snapshots.length - 1)];
   const areas = c.areas > 1, tgtArea = areas ? 1 : 0;
+  const nodesOf = (S, T) => (c.nodes || []).filter(n => n < snap.groups).filter(n => {
+    const b = boundBy(c, snap, n); return S.some(g => b.includes(g)) && T.some(g => b.includes(g));
+  });
   const rows = c.facts.map(([s, t, f]) => {
-    const S = groupOf(c, s, 0, snap), T = groupOf(c, t, tgtArea, snap);
+    const S = groupOf(c, s, 0, snap), T = groupOf(c, t, tgtArea, snap), Tc = groupOf(c, t, -1, snap), Ts = groupOf(c, t, 0, snap);
     return { s, t, f, fwd: best(snap.successors, S, T), back: best(snap.successors, T, S), link: best(snap.links, S, T, true),
-      copies: areas ? best(snap.links, groupOf(c, t, 1, snap), groupOf(c, t, 0, snap), true) : null };
+      copies: areas ? best(snap.links, groupOf(c, t, 1, snap), Ts, true) : null,
+      node: nodesOf(S, T).length, up: best(snap.links, T, Tc, true), down: best(snap.links, Tc, Ts, true) };
   });
   const f2 = x => x.toFixed(2);
   let p = "";
   const looks = c.first_looks.length ? c.first_looks.filter(x => x === 0).length / c.first_looks.length : null;
-  if (c.design === "order") {
+  const hasC = (c.concepts || []).length > 0, hasN = (c.nodes || []).length > 0;
+  if (E19) {
+    if (!hasC && !hasN)
+      p += `<p>Experiment 18's areas design: each object has <b>one group per area</b>, and a fact is a symmetric link between the source's copy and the target's (seen at once) or a successor link (seen in turn, so only forward works). The two copies of an object are <b>never linked</b> (column T·s – T·t): a target never goes on to act, so no chain.</p>`;
+    if (hasC)
+      p += `<p><b>Concepts</b> (inner ring) come from an identity pathway that sees an object the same way in every role. Seen alone, an object links its copy to its concept (columns T·t – T·c and T·c – T·s). In thought a concept brings up its copies, so from the target recall can reach the target's copy in the source's area, and its own fact: the chain. By place nothing says which way a fact goes, so the walk runs backward as often as forward.</p>`;
+    if (hasN)
+      p += `<p><b>Nodes</b> (squares) are allocated when a state binds copies no node binds yet, with the state just before it, and linked to them at once: one per fact (column node). A node completes a fact from one of its parts, so the source comes back from the target, even for a fact seen in turn: backward.</p>`;
+    if (hasC && hasN && current !== "both, area inhibition")
+      p += `<p>With both, no chain. By place the node <b>holds</b> the completed fact: in a forward trace the cue's fact stays held, or ignites again, and the target's concept can't bring up its other copy against it. By time the stream <b>moves on but never settles</b>: activity runs along the cycle, blurred over several groups, and no state ignites to be read as an answer (compare the activity rows with the states held).</p>`;
+    if (current === "both, area inhibition")
+      p += `<p>With each area inhibited mostly by itself and nodes at gain 1, the stream moves on (by time, along the successor links), but nodes no longer complete a fact; by place, objects held in areas of their own sustain each other and perception fails.</p>`;
+  } else if (c.design === "order") {
     p += `<p>A fact is held as a <b>successor link</b>, from the state that came first to the one that came next. `;
     p += looks !== null ? `In this world, attention's first fixation fell on the source in <b>${f2(looks)}</b> of the place scenes${c.scan_origin ? " (the scan starts on the left, where the source is)" : " (nothing tells it where to start)"}. ` : "";
     p += `Each object is one group, the same in both roles, so recall can run on from a target to its own target: that is the chain.</p>`;
@@ -293,9 +353,11 @@ function drawWhy() {
   } else {
     p += `<p>One group per object, and a fact seen at once becomes a <b>symmetric link</b> between the two, with nothing to say which acted. From B, the link to A (B is A's target) and the link to C (B is C's source) are alike, so the answer is a toss-up, and the reverse of a fact is held as well as the fact. A fact seen in turn is a successor link, as in the order design.</p>`;
   }
-  let h = p + `<table><tr><th>fact</th><th>successor S → T</th><th>successor T → S</th><th>symmetric S – T</th>${areas ? "<th>T·s – T·t</th>" : ""}</tr>`;
+  const extra = E19 ? "<th>node</th><th>T·t – T·c</th><th>T·c – T·s</th>" : "";
+  let h = p + `<table><tr><th>fact</th><th>successor S → T</th><th>successor T → S</th><th>symmetric S – T</th>${areas ? "<th>T·s – T·t</th>" : ""}${extra}</tr>`;
   rows.forEach(r => {
-    h += `<tr><td>${L(r.s)} → ${L(r.t)} <span class="kv">${r.f}</span></td><td>${f2(r.fwd)}</td><td class="${r.back > 0.01 ? "ko" : ""}">${f2(r.back)}</td><td>${f2(r.link)}</td>${areas ? `<td class="${r.copies < 0.02 ? "ko" : ""}">${f2(r.copies)}</td>` : ""}</tr>`;
+    const more = E19 ? `<td class="${r.node ? "" : "ko"}">${r.node}</td><td class="${r.up < 0.02 ? "ko" : ""}">${f2(r.up)}</td><td class="${r.down < 0.02 ? "ko" : ""}">${f2(r.down)}</td>` : "";
+    h += `<tr><td>${L(r.s)} → ${L(r.t)} <span class="kv">${r.f}</span></td><td>${f2(r.fwd)}</td><td class="${r.back > 0.01 ? "ko" : ""}">${f2(r.back)}</td><td>${f2(r.link)}</td>${areas ? `<td class="${r.copies < 0.02 ? "ko" : ""}">${f2(r.copies)}</td>` : ""}${more}</tr>`;
   });
   document.getElementById("why").innerHTML = h + `</table><p class="kv" style="margin-top:6px">Mean weights between the groups, after round ${roundShown}.</p>`;
 }
@@ -319,18 +381,20 @@ function drawPresentations() {
 const canvas = document.getElementById("trace");
 let layout = null;
 function setupCanvas(cv) {
-  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  cv.width = Math.round(r.width * dpr); cv.height = Math.round(+cv.getAttribute("height") * dpr);
-  cv.style.height = cv.getAttribute("height") + "px";
-  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, +cv.getAttribute("height")];
+  // the height wanted, in CSS pixels, is read before setting the backing store (which rewrites the attribute)
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, h = +cv.dataset.h;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(h * dpr);
+  cv.style.height = h + "px";
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, h];
 }
 function rowOrder(c) {
   const order = cycleOrder(c);
-  const idx = c.groups.map((g, i) => i).filter(i => c.groups[i].label);
+  const idx = c.groups.map((g, i) => i).filter(i => c.groups[i].label && !isNode(c, i));
+  const rank = a => a < 0 ? 9 : a;  // copies by area, then concepts, then nodes
   return idx.sort((a, b) => {
     const la = c.groups[a].label, lb = c.groups[b].label;
-    return (la[1] - lb[1]) || (order.indexOf(la[0]) - order.indexOf(lb[0]));
-  });
+    return (rank(la[1]) - rank(lb[1])) || (order.indexOf(la[0]) - order.indexOf(lb[0]));
+  }).concat(c.nodes || []);
 }
 function samplesIn(c, t0, t1) {
   const out = []; for (const s of c.samples) { if (s[0] >= t0 && s[0] < t1) out.push(s); } return out;
@@ -350,7 +414,7 @@ function showSegment(i) {
 }
 function drawTrace() {
   const c = cond();
-  canvas.setAttribute("height", String(4 + 18 + 16 + 2 * (16 + rowOrder(c).length * 12) + 20 + 80 + 18));
+  canvas.dataset.h = String(4 + 18 + 16 + 2 * (16 + rowOrder(c).length * 12) + 20 + 80 + 18);
   const [ctx, W, H] = setupCanvas(canvas);
   ctx.clearRect(0, 0, W, H);
   if (segIndex === null || !c.segments[segIndex]) {

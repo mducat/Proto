@@ -1,6 +1,8 @@
-"""Record experiment 18's four learners on one seed and write a page to inspect them (§9.7, §8).
+"""Record experiment 18's four learners, or experiment 19's five, on one seed and write a page to inspect
+them (§9.7, §8).
 
-For each condition (order, order without its scan origin, areas, one area) the page shows:
+For each condition (experiment 18: order, order without its scan origin, areas, one area; experiment 19,
+`--experiment 19`: flat, concepts, nodes, both, both with area inhibition) the page shows:
 
 - the links learned between the groups of units, after each round of facts: symmetric links and
   successor links, against the facts themselves;
@@ -17,6 +19,7 @@ changed, and the learners are the experiment's.
 Run from the project root:
 
     .venv\\Scripts\\python -m proto.roles_viewer --world place --seed 0
+    .venv\\Scripts\\python -m proto.roles_viewer --experiment 19 --world time --seed 0
 
 and open the page it writes (in results/traces/).
 """
@@ -30,7 +33,8 @@ from pathlib import Path
 import numpy as np
 
 from .mesh import normalize
-from .roles import CONDITIONS, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, condition
+from .roles import (CONDITIONS, HIERARCHY, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, condition,
+                    hierarchy_condition)
 
 VIEWS, GAP, CUE, FREE = 5, 400, 100, 1500  # as in experiment 18
 
@@ -121,8 +125,8 @@ def blocks(learner: RoleLearner) -> dict:
     return out
 
 
-def record_condition(name: str, world_name: str, seed: int, repeats: int, every: int) -> dict:
-    config, design = condition(name)
+def record_condition(name: str, world_name: str, seed: int, repeats: int, every: int, experiment: int = 18) -> dict:
+    config, design = condition(name) if experiment == 18 else (hierarchy_condition(name), "areas")
     world = RoleWorld(config, seed, WORLDS[world_name])
     learner = RoleLearner(config, world, seed, design)
     tracer = Tracer(learner, every)
@@ -177,6 +181,7 @@ def record_condition(name: str, world_name: str, seed: int, repeats: int, every:
         ask("reversed", fact, fact.target, SOURCE, world.area(TARGET), fact.source)
 
     labels = learner.labels()
+    mesh = learner.system.mesh
     born = {}
     for sample in tracer.samples:
         for g in range(len(sample[1])):
@@ -189,6 +194,8 @@ def record_condition(name: str, world_name: str, seed: int, repeats: int, every:
         "snapshots": snapshots, "questions": questions, "segments": tracer.segments,
         "samples": tracer.samples, "states": tracer.states,
         "first_looks": learner.first_looks,
+        "concepts": sorted(int(g) for g in mesh.concepts),
+        "nodes": sorted(int(g) for g in mesh.nodes),
     }
 
 
@@ -228,17 +235,20 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--repeats", type=int, default=10, help="presentations of each fact")
     parser.add_argument("--every", type=int, default=5, help="steps between samples")
+    parser.add_argument("--experiment", type=int, choices=(18, 19), default=18,
+                        help="18: the designs of experiment 18; 19: the hierarchy (concepts and nodes)")
     parser.add_argument("--out", help="page to write (default under results/traces/)")
     args = parser.parse_args(argv)
-    out = Path(args.out or Path("results") / "traces" / f"roles_{args.world}_s{args.seed}.html")
+    stem = "roles" if args.experiment == 18 else "roles19"
+    out = Path(args.out or Path("results") / "traces" / f"{stem}_{args.world}_s{args.seed}.html")
     began = time.perf_counter()
     conditions = {}
-    for name in CONDITIONS:
+    for name in (CONDITIONS if args.experiment == 18 else HIERARCHY):
         print(f"Recording {name}...", flush=True)
-        conditions[name] = record_condition(name, args.world, args.seed, args.repeats, args.every)
+        conditions[name] = record_condition(name, args.world, args.seed, args.repeats, args.every, args.experiment)
     data = {
         "meta": {"world": args.world, "seed": args.seed, "repeats": args.repeats, "every": args.every,
-                 "gap": GAP, "cue": CUE, "free": FREE},
+                 "gap": GAP, "cue": CUE, "free": FREE, "experiment": args.experiment},
         "senses": senses_data(args.world, args.seed),
         "conditions": conditions,
     }

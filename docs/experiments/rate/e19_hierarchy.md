@@ -130,10 +130,16 @@ the relation's to all three: pairwise links can't tell the target, a node bindin
   that shares an object, through the object's concept. In the traces it runs as often backward along the
   cycle as forward: by place nothing in the links says which way a fact goes, so the walk is undirected.
   In the mixed world concepts alone cost forward answers (0.61), where facts of the two formats compete.
-- **Together they don't add up: a node that completes a fact holds recall in it.** With both levels, the
-  chain falls back to 0.00 by place and by time. In the traces the cue's fact is completed and held, and
-  the target's concept can't bring up its other copy against it. A node strong enough to bring back a
-  fact from one part (backward) is strong enough to keep the stream there (chain).
+- **Together they don't add up.** With both levels, the chain falls back to 0.00 by place and by time,
+  for two different reasons, seen in the role viewer (`--experiment 19`, seed 0):
+  - **by place, a node holds recall in the fact.** The cue's fact (source, target, the source's concept
+    and the node) is completed and held for the whole 1500 steps, or ignites again and again. The
+    target's concept can't bring up its other copy against it. A node strong enough to bring back a fact
+    from one part (backward) is strong enough to keep the stream there;
+  - **by time, the stream moves on but no state forms.** After the cue's fact and the target with its
+    concept, activity runs along the cycle through the other targets and their concepts, as with
+    concepts alone, but blurred over several groups at once: no state ignites, so nothing is read as an
+    answer.
 - **Inhibition by area shows the other side of the trade-off.** With nodes at gain 1 and each area
   inhibited mostly by itself, the stream goes from fact to fact along the successor links of the time
   world (chain 0.83 ± 0.04), but nodes no longer complete a fact (backward 0.09). By place,

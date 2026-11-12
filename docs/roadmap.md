@@ -65,8 +65,8 @@ experiment with its lesioned control, its own file and a line in the README's ta
    - [ ] **Both at once (experiment 19, a hierarchy).** Concepts over an object's copies (an identity
      pathway) and a node per fact (a conjunction of copies), each lesioned. Done when the chain and the
      backward question both hold. Not met: nodes give backward 1.00 in every format, concepts give the
-     first chain in the areas design (0.40 by place), but together a completed fact holds recall
-     (chain 0.00). Inhibition by area restores the chain by time (0.83) and loses backward (0.09).
+     first chain in the areas design (0.40 by place), but together the chain is 0.00 (by place a
+     completed fact holds recall, by time recall moves on without forming states). Inhibition by area restores the chain by time (0.83) and loses backward (0.09).
    - [ ] **Next: releasing a fact.** A way for recall to leave a completed fact through a shared object,
      such as a node that tires faster than the copies, or a control signal that moves on; then three
      objects held at once, so that the crossed world (a relation as a third role) can test nodes against

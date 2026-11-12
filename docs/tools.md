@@ -118,7 +118,8 @@ subclass that logs, and `CognitiveSystem.observers` sees each step after it happ
 
 ## Inspecting role binding by hand
 
-`proto.roles_viewer` records experiment 18's four conditions on one seed and writes a page to see where
+`proto.roles_viewer` records experiment 18's four conditions (or experiment 19's five, with
+`--experiment 19`, pages `roles19_<world>_s<seed>.html`) on one seed and writes a page to see where
 each design holds the roles, and why it answers as it does (`results/traces/roles_<world>_s<seed>.html`):
 
 ```bash

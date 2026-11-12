@@ -676,8 +676,9 @@ units with no pattern that no input reaches, is allocated when a state binds cop
 yet, with the state just before it, and linked to them at once, as an index binds the cortical parts
 of an episode. Each level does what it was built for: nodes make every fact answerable both ways in
 both formats, concepts make facts chain through a shared object. Together they don't: a node strong
-enough to bring back a fact from one of its parts holds the stream in that fact, and the concept can't
-move it on; weaken the node and the stream moves on but the fact is no longer completed. Binding and
+enough to bring back a fact from one of its parts holds the stream in that fact (by place), or the
+stream moves on as a blur that never settles into a state (by time); weaken the node and the stream
+moves on but the fact is no longer completed. Binding and
 moving on pull against each other, and the free stream settles one or the other. Something has to
 release a completed fact, which is a control over the stream rather than a link.
 
