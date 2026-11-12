@@ -679,8 +679,16 @@ both formats, concepts make facts chain through a shared object. Together they d
 enough to bring back a fact from one of its parts holds the stream in that fact (by place), or the
 stream moves on as a blur that never settles into a state (by time); weaken the node and the stream
 moves on but the fact is no longer completed. Binding and
-moving on pull against each other, and the free stream settles one or the other. Something has to
-release a completed fact, which is a control over the stream rather than a link.
+moving on pull against each other, and the free stream settles one or the other.
+
+A third test released the fact where it could. When the stream's coherence is measured on what it holds
+(the copies and their nodes) rather than on the concepts that steer it, and concepts compete harder, recall
+settles into one object at a time. Then facts seen in turn chain through their shared objects and still
+answer backward, in one system: the blur was a failure to settle, not a missing part. A dedicated recall
+area with links from source to target added nothing, and nodes that tire let go before completing a
+fact. Facts seen at once still hold the stream: their parts are bound by the very co-activation that
+makes them perceived, and nothing in the dynamics lets go. Releasing them seems to need an act on the
+stream, a control, rather than one more link.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
@@ -726,9 +734,9 @@ probes, and a residual that persists grows the mesh by subcategories. Attention,
 on regions of the input, is moved by the residual, habit and the vote, each needed somewhere, and the
 views it restricts give the mesh parts it reuses across wholes. A fact can be held with its roles,
 either as an order of states read by a scan or as areas of input, and each way lacks what the other
-has. A hierarchy over them, concepts for identity and a node per fact, gives each half alone, but a
-fact completed by its node holds the stream, so binding and moving on still exclude each other.
-Curiosity and the motor gate are designed and not built. A way to release a bound fact, and then
+has. A hierarchy over them, concepts for identity and a node per fact, gives both at once for facts seen
+in turn, once recall settles into one object at a time; a fact seen at once still holds the stream.
+Curiosity and the motor gate are designed and not built. A control that releases such a fact, and then
 operations on bound facts, is where the work goes next.
 
 ---
@@ -737,8 +745,8 @@ operations on bound facts, is where the work goes next.
 The order of work, with what each step must show, is kept in [roadmap.md](roadmap.md). Done: a
 lesion of the recorder (C9), a minimal sensory layer, the residual channel (C11), plasticity driven
 by the residual (C16), a world where wandering fails (C10), specialisation, attention and
-partitioning (C12, C14), and two tests of role binding (§9.7). Next: releasing a bound fact, so that
-roles can be asked both ways and an object keeps its identity across them in one system.
+partitioning (C12, C14), and three tests of role binding (§9.7), the last of which chains and answers
+backward in one system for facts seen in turn. Next: releasing a fact seen at once.
 
 ---
 

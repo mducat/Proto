@@ -20,6 +20,7 @@ Run from the project root:
 
     .venv\\Scripts\\python -m proto.roles_viewer --world place --seed 0
     .venv\\Scripts\\python -m proto.roles_viewer --experiment 19 --world time --seed 0
+    .venv\\Scripts\\python -m proto.roles_viewer --experiment 20 --world time --seed 0
 
 and open the page it writes (in results/traces/).
 """
@@ -33,8 +34,8 @@ from pathlib import Path
 import numpy as np
 
 from .mesh import normalize
-from .roles import (CONDITIONS, HIERARCHY, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, condition,
-                    hierarchy_condition)
+from .roles import (CONDITIONS, HIERARCHY, RELEASE, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, condition,
+                    hierarchy_condition, release_condition)
 
 VIEWS, GAP, CUE, FREE = 5, 400, 100, 1500  # as in experiment 18
 
@@ -126,7 +127,10 @@ def blocks(learner: RoleLearner) -> dict:
 
 
 def record_condition(name: str, world_name: str, seed: int, repeats: int, every: int, experiment: int = 18) -> dict:
-    config, design = condition(name) if experiment == 18 else (hierarchy_condition(name), "areas")
+    if experiment == 18:
+        config, design = condition(name)
+    else:
+        config, design = (hierarchy_condition(name) if experiment == 19 else release_condition(name)), "areas"
     world = RoleWorld(config, seed, WORLDS[world_name])
     learner = RoleLearner(config, world, seed, design)
     tracer = Tracer(learner, every)
@@ -196,6 +200,7 @@ def record_condition(name: str, world_name: str, seed: int, repeats: int, every:
         "first_looks": learner.first_looks,
         "concepts": sorted(int(g) for g in mesh.concepts),
         "nodes": sorted(int(g) for g in mesh.nodes),
+        "recall": {str(int(r)): int(k) for k, r in mesh.recall.items()},  # recall group -> its concept
     }
 
 
@@ -235,15 +240,16 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--repeats", type=int, default=10, help="presentations of each fact")
     parser.add_argument("--every", type=int, default=5, help="steps between samples")
-    parser.add_argument("--experiment", type=int, choices=(18, 19), default=18,
-                        help="18: the designs of experiment 18; 19: the hierarchy (concepts and nodes)")
+    parser.add_argument("--experiment", type=int, choices=(18, 19, 20), default=18,
+                        help="18: the designs of experiment 18; 19: the hierarchy (concepts and nodes); "
+                             "20: releasing a fact (settled states, tiring nodes, a recall area)")
     parser.add_argument("--out", help="page to write (default under results/traces/)")
     args = parser.parse_args(argv)
-    stem = "roles" if args.experiment == 18 else "roles19"
+    stem = "roles" if args.experiment == 18 else f"roles{args.experiment}"
     out = Path(args.out or Path("results") / "traces" / f"{stem}_{args.world}_s{args.seed}.html")
     began = time.perf_counter()
     conditions = {}
-    for name in (CONDITIONS if args.experiment == 18 else HIERARCHY):
+    for name in {18: CONDITIONS, 19: HIERARCHY, 20: RELEASE}[args.experiment]:
         print(f"Recording {name}...", flush=True)
         conditions[name] = record_condition(name, args.world, args.seed, args.repeats, args.every, args.experiment)
     data = {

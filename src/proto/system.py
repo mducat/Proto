@@ -78,6 +78,12 @@ class CognitiveSystem:
             + self.recorder.feedback(self.mesh)
             - self.inhibition(self.mesh.activation, self.mesh.areas(), self.config.inhibition_across)
         )
+        for gain, area in ((self.config.recall_inhibition, self.mesh.recall_units),
+                           (self.config.concept_inhibition, self.mesh.concept_units)):
+            if gain != 1.0 and self.mesh.concepts:  # a sharper competition within an area (§9.7)
+                mask = area()
+                a = self.mesh.activation
+                external -= (gain - 1.0) * self.config.inhibition * mask * ((a * mask).sum() - a)
         # The size of the input's residual this step (§5.2), 0 with no input.
         self.concept_residual = 0.0
         if self.mesh.concepts and stimuli:  # concepts predict only the identity pathway's input
@@ -169,9 +175,12 @@ class CognitiveSystem:
             recent = self.t - previous.offset <= c.successor_window
             if recent and (c.plasticity != "residual" or previous.surprise > c.node_min_surprise):
                 groups |= {group_of[int(u)] for u in previous.units}
-        groups = sorted(g for g in groups if g not in mesh.nodes and g not in mesh.concepts)
+        recall = set(mesh.recall.values())
+        groups = sorted(g for g in groups if g not in mesh.nodes and g not in mesh.concepts and g not in recall)
         if len(groups) < 2:
             return
+        if c.recall_area:
+            self._link_recall(groups)
         for node in mesh.nodes:
             if all(mesh.bound(node, g) for g in groups):
                 return
@@ -184,6 +193,31 @@ class CognitiveSystem:
                 mesh.extend(node, sorted(set(groups) - binds))
                 return
         mesh.bind(groups, self.t)
+
+    def _link_recall(self, groups: list[int]) -> None:
+        """Copies bound together, one in the source's area (0) and one in the target's (1): set the successor
+        link from the first object's recall group to the second's (both ways without `recall_directed`). An
+        object is read from its copy by the concept it is most linked to."""
+        mesh = self.mesh
+
+        def recall_of(g: int) -> int | None:
+            concepts = list(mesh.recall)
+            if not concepts:
+                return None
+            weights = [float(mesh.links[np.ix_(mesh.groups[g], mesh.groups[k])].mean()) for k in concepts]
+            best = int(np.argmax(weights))
+            return mesh.recall[concepts[best]] if weights[best] >= 0.3 else None
+
+        sources = [g for g in groups if mesh.group_area.get(g, 0) == 0]
+        targets = [g for g in groups if mesh.group_area.get(g, 0) == 1]
+        for s in sources:
+            for t in targets:
+                rs, rt = recall_of(s), recall_of(t)
+                if rs is None or rt is None or rs == rt:
+                    continue
+                mesh.link_recall(rs, rt)
+                if not self.config.recall_directed:
+                    mesh.link_recall(rt, rs)
 
     def plasticity(self) -> float:
         """How fast links may change now: 0 or 1 under the gate, the input's surprise under residual plasticity."""

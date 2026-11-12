@@ -67,10 +67,15 @@ experiment with its lesioned control, its own file and a line in the README's ta
      backward question both hold. Not met: nodes give backward 1.00 in every format, concepts give the
      first chain in the areas design (0.40 by place), but together the chain is 0.00 (by place a
      completed fact holds recall, by time recall moves on without forming states). Inhibition by area restores the chain by time (0.83) and loses backward (0.09).
-   - [ ] **Next: releasing a fact.** A way for recall to leave a completed fact through a shared object,
-     such as a node that tires faster than the copies, or a control signal that moves on; then three
-     objects held at once, so that the crossed world (a relation as a third role) can test nodes against
-     pairwise links. Then the conventions learned instead of given.
+   - [x] **Releasing a fact (experiment 20).** With recall settled into one state per object (coherence
+     measured on the content, sharper competition among concepts), facts seen in turn chain and answer
+     backward (1.00 and 1.00, reversed 0.00): the criterion of "both at once" is met by time. A recall
+     area with directed links adds nothing; tiring nodes lose backward. By place the cue's fact still
+     holds recall (chain 0.00).
+   - [ ] **Next: releasing a fact seen at once.** Something that acts on the stream to let go of a
+     completed fact (a control), since one more link didn't; then three objects held at once, so that the
+     crossed world (a relation as a third role) can test nodes against pairwise links. Then the
+     conventions learned instead of given.
 
 Two cheap tests the essay names can be done at any time, both on the rate model:
 

@@ -4,7 +4,7 @@ import numpy as np
 
 from proto import CognitiveSystem, Config, Stimulus
 from proto.inhibition import InhibitoryLayer
-from proto.roles import RELATION, SOURCE, TARGET, RoleWorld, hierarchy_config
+from proto.roles import RELATION, SOURCE, TARGET, RoleLearner, RoleWorld, hierarchy_config
 
 
 def rng_pattern(seed: int, dim: int = 64) -> np.ndarray:
@@ -109,3 +109,58 @@ def test_in_the_crossed_world_only_source_and_relation_together_tell_the_target(
         both = {f.target for f in world.facts if f.source == fact.source and f.relation == fact.relation}
         assert both == {fact.target}
     assert world.area(SOURCE) != world.area(TARGET) != world.area(RELATION)
+
+
+def test_a_recall_group_follows_each_concept_and_is_linked_one_way_from_source_to_target():
+    from proto.roles import release_condition
+
+    config = release_condition("settled, recall area")
+    world = RoleWorld(config, 0, ("time",))
+    learner = RoleLearner(config, world, 0, "areas")
+    learner.learn_concepts(5)
+    mesh = learner.system.mesh
+    assert set(mesh.recall) == mesh.concepts
+    recall = mesh.recall_units()
+    assert np.allclose(mesh.patterns[recall > 0], 0)
+    fact = world.facts[1]
+    for _ in range(2):
+        learner.present(fact, 400)
+    labels = learner.labels()
+    concept_of = {labels[g][0]: g for g in mesh.concepts}
+    rs, rt = mesh.groups[mesh.recall[concept_of[fact.source]]], mesh.groups[mesh.recall[concept_of[fact.target]]]
+    assert mesh.successors[np.ix_(rs, rt)].sum() > 0.5
+    assert mesh.successors[np.ix_(rt, rs)].sum() == 0
+
+
+def test_tiring_nodes_adapt_faster():
+    config = replace(Config(), conjunction_nodes=True, node_adaptation=3.0)
+    system = CognitiveSystem(config, seed=0)
+    mesh = system.mesh
+    mesh.imprint(rng_pattern(1))
+    mesh.imprint(rng_pattern(2))
+    node = mesh.bind([0, 1], t=0)
+    gain = mesh._adaptation_gain()
+    assert np.allclose(gain[mesh.groups[node]], 3.0) and np.allclose(gain[mesh.groups[0]], 1.0)
+
+
+def test_content_coherence_leaves_out_concepts():
+    from proto.workspace import Workspace
+
+    coherences = {}
+    for content in (False, True):
+        config = replace(hierarchy_config(), concept_area=True, content_coherence=content)
+        world = RoleWorld(config, 0, ("place",))
+        system = CognitiveSystem(config, 0)
+        system.run(300, world.stimuli(0, world.area(SOURCE), 1.5))  # object 0: a copy and its concept
+        system.run(300, world.stimuli(1, world.area(SOURCE), 1.5))  # object 1: another copy and concept
+        mesh = system.mesh
+        copy0 = next(g for g in range(len(mesh.groups)) if g not in mesh.concepts)
+        concept1 = max(mesh.concepts)  # the second object's concept, unlinked to the first's copy
+        mesh.activation[:] = 0.0
+        mesh.activation[mesh.groups[copy0]] = 1.0
+        mesh.activation[mesh.groups[concept1]] = 1.0
+        workspace = Workspace(config)
+        workspace.update(0, mesh)
+        workspace.update(1, mesh)
+        coherences[content] = workspace.coherence
+    assert coherences[False] < 0.8 < coherences[True]

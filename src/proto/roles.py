@@ -84,6 +84,26 @@ HIERARCHY = {
 }
 
 
+# The conditions of experiment 20 (§9.7, releasing a fact): changes to `hierarchy_config()`, all with concepts
+# and nodes. "settled" makes recall settle into states: coherence measured on the content (copies and nodes)
+# and a sharper competition among concepts.
+SETTLED = {"content_coherence": True, "concept_inhibition": 4.0}
+RELEASE = {
+    "e19": {},
+    "content coherence": {"content_coherence": True},
+    "concept competition": {"concept_inhibition": 4.0},
+    "settled": SETTLED,
+    "settled, tiring nodes": {**SETTLED, "node_adaptation": 3.0},
+    "settled, recall area": {**SETTLED, "recall_area": True, "recall_inhibition": 4.0},
+    "settled, recall area, undirected": {**SETTLED, "recall_area": True, "recall_inhibition": 4.0,
+                                         "recall_directed": False},
+}
+
+
+def release_condition(name: str) -> Config:
+    return replace(hierarchy_config(), concept_area=True, conjunction_nodes=True, **RELEASE[name])
+
+
 def hierarchy_config(crossed: bool = False) -> Config:
     """Experiment 19's settings: experiment 18's with areas, room in the workspace for five groups (two
     copies, two concepts and a node), and a node that doubles its drive in thought. The crossed world has

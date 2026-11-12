@@ -149,3 +149,17 @@ class Config:
     node_link: float = 1.0  # weight of a node's links to the units it binds, set at once and not learned
     node_min_surprise: float = 0.0  # a state needs more surprise than this to make or extend a node
     node_gain: float = 1.0  # multiplies a node's drive to the units it binds
+    node_adaptation: float = 1.0  # multiplies a node's adaptation: above 1 a node tires faster than its copies
+
+    # A recall area (§9.7, experiment 20): with concepts, each concept gets a recall group, units with no pattern
+    # and an area of their own, driven by the concept and feeding it back weakly. Whenever a state binds an
+    # object's copy in the source's area with another's in the target's area, a successor link is set from the
+    # first's recall group to the second's: recall can then run from object to object, one at a time.
+    recall_area: bool = False
+    recall_up: float = 1.0  # a concept's link to its recall group
+    recall_down: float = 0.5  # a recall group's link back to its concept
+    recall_link: float = 1.0  # the successor weight set from one recall group to the next
+    recall_directed: bool = True  # False: the successor link is set both ways (the lesion of direction)
+    recall_inhibition: float = 1.0  # multiplies inhibition within the recall area: above 1, one object at a time
+    concept_inhibition: float = 1.0  # multiplies inhibition within the concepts' area
+    content_coherence: bool = False  # with concepts, coherence is measured on the copies and nodes only

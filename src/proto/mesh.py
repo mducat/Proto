@@ -33,7 +33,8 @@ class Mesh:
         self.part_of: dict[int, int] = {}  # group -> the whole it was partitioned from
         self.concepts: set[int] = set()  # groups imprinted through the identity pathway (§9.7)
         self.group_area: dict[int, int] = {}  # group -> its area of input, when not the first (§9.7)
-        self.nodes: dict[int, int] = {}  # group -> step it was made, for conjunction nodes (no pattern)
+        self.nodes: dict[int, int] = {}
+        self.recall: dict[int, int] = {}  # concept group -> its recall group (§9.7, `recall_area`)  # group -> step it was made, for conjunction nodes (no pattern)
         self._fresh = True  # the next input starts a presentation
 
     # The public views cover allocated units only, so an empty mesh is size 0.
@@ -206,9 +207,48 @@ class Mesh:
         return units
 
     def mark_concept(self, units: np.ndarray) -> None:
-        """The groups holding these units came through the identity pathway: they are concepts."""
+        """The groups holding these units came through the identity pathway: they are concepts.
+
+        With `recall_area`, a new concept gets its recall group.
+        """
         units = set(int(u) for u in units)
-        self.concepts.update(g for g, members in enumerate(self.groups) if units & set(members.tolist()))
+        new = [g for g, members in enumerate(self.groups) if units & set(members.tolist()) and g not in self.concepts]
+        self.concepts.update(new)
+        if self.config.recall_area:
+            for g in new:
+                self._add_recall(g)
+
+    def _add_recall(self, concept: int) -> None:
+        """A recall group for a concept: units with no pattern, driven by it and feeding it back weakly."""
+        c = self.config
+        count = min(c.replication, c.capacity - self.n_units)
+        if count == 0:
+            return
+        units = np.arange(self.n_units, self.n_units + count)
+        self._patterns[units] = 0.0
+        self.n_units += count
+        self.groups.append(units)
+        self._links[np.ix_(units, units)] = c.replica_link
+        self._links[units, units] = 0.0
+        members = self.groups[concept]
+        self._links[np.ix_(units, members)] = c.recall_up  # row: drive to the recall group from the concept
+        self._links[np.ix_(members, units)] = c.recall_down
+        self.recall[concept] = len(self.groups) - 1
+
+    def recall_units(self) -> np.ndarray:
+        """1 for the units of recall groups, 0 for the others."""
+        mask = np.zeros(self.n_units)
+        for g in self.recall.values():
+            mask[self.groups[g]] = 1.0
+        return mask
+
+    def link_recall(self, earlier: int, later: int) -> None:
+        """Set the successor link from one recall group to another at `recall_link`, within the budget."""
+        successors = self.successors
+        a, b = self.groups[earlier], self.groups[later]
+        successors[np.ix_(a, b)] = np.maximum(successors[np.ix_(a, b)], self.config.recall_link / len(b))
+        outgoing = successors[a].sum(axis=1, keepdims=True)
+        successors[a] /= np.maximum(outgoing, 1.0)
 
     def concept_units(self) -> np.ndarray:
         """1 for the units of concept groups, 0 for the others."""
@@ -234,11 +274,18 @@ class Mesh:
     def areas(self) -> np.ndarray | None:
         """The area of each unit, for inhibition (§9.7), or None while the mesh is one area.
 
-        Concepts are an area of their own (-2). With `area_inhibition` each area of input is one too, and
-        so are nodes (-3). Without it, copies and nodes share area 0.
+        Concepts are an area of their own (-2), and so are recall groups (4). With `area_inhibition` each area
+        of input is one too, and so are nodes (-3). Without it, copies and nodes share area 0.
         """
         if not self.concepts and not (self.config.area_inhibition and (self.group_area or self.nodes)):
             return None
+        if self.recall:  # the recall groups are an area of their own (4)
+            labels = self.areas_without_recall()
+            labels[self.recall_units() > 0] = 4
+            return labels
+        return self.areas_without_recall()
+
+    def areas_without_recall(self) -> np.ndarray:
         labels = np.zeros(self.n_units)
         if self.config.area_inhibition:
             for g, area in self.group_area.items():
@@ -307,12 +354,18 @@ class Mesh:
             + c.arousal
             + c.link_gain * linked
             + (c.successor_gain * (self.adaptation @ self._successor_weights()) if self.recalling else 0.0)
-            - c.adaptation_strength * self.adaptation
+            - c.adaptation_strength * self.adaptation * (self._adaptation_gain() if self.nodes else 1.0)
             + self.rng.normal(0, c.noise, self.n_units)
         )
         target = 1 / (1 + np.exp(-c.gain * (drive - c.threshold)))
         self.activation[:] = a + (target - a) / c.tau
         self.adaptation[:] += (a - self.adaptation) / c.tau_adaptation
+
+    def _adaptation_gain(self) -> np.ndarray | float:
+        """`node_adaptation` for the units of nodes, 1 for the others."""
+        if self.config.node_adaptation == 1.0:
+            return 1.0
+        return 1.0 + (self.config.node_adaptation - 1.0) * self.node_units()
 
     def _successor_weights(self) -> np.ndarray:
         """How strongly each unit drives each of its successors.
@@ -343,8 +396,8 @@ class Mesh:
             mask = self.concept_units()
             touches = np.maximum(mask[:, None], mask[None, :])
             rate = rate + (concept_rate - rate) * touches
-        if self.nodes:  # a node's links are set when it is made, and stay
-            mask = self.node_units()
+        if self.nodes or self.recall:  # the links of nodes and recall groups are set when made, and stay
+            mask = self.node_units() + self.recall_units()
             rate = rate * (1.0 - np.maximum(mask[:, None], mask[None, :]))
         links += rate * (c.hebbian_lr * np.outer(a, a) - c.link_depression * mismatch - c.link_decay * links)
         np.clip(links, 0, 1, out=links)

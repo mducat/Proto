@@ -96,7 +96,13 @@ class Workspace:
         self._previous = a.copy()
 
         links = mesh.links if c.bind_by_links else None
-        self.coherence = coherence(mesh.patterns, links, a, previous)
+        if c.content_coherence and mesh.concepts:
+            # coherence of the content only: concepts and recall groups are areas that steer it (§9.7)
+            content = (1.0 - mesh.concept_units() - mesh.recall_units()) > 0
+            self.coherence = coherence(mesh.patterns[content], None if links is None else links[np.ix_(content, content)],
+                                       a[content], previous[content])
+        else:
+            self.coherence = coherence(mesh.patterns, links, a, previous)
         active = a.size > 0 and a.max() >= c.active_threshold
 
         if not self.ignited:
