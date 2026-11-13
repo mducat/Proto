@@ -176,5 +176,8 @@
 24. **The motifs are wired by hand and tested alone.** In experiments L19 and L20 an AND, a latch, a
     selector and a gated register work in the spiking core, each with its lesions, but their weights were
     found by hand, their inputs are steady, and they run without background activity or other motifs
-    around them. Nothing is learned, and none is used in a task yet. The selector doesn't break ties, and
-    the version that does keeps its first choice: no setting tested both chooses and follows.
+    around them. Nothing is learned. The selector doesn't break ties, and the version that does keeps its
+    first choice: no setting tested both chooses and follows. Composed into a position register (L21), a
+    step is right 0.90 of the time: an AND leaves its band of selectivity when the rates of a composition
+    rise, and the composition is fragile to the random connections. Its phases are a clock given from
+    outside.

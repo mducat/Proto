@@ -77,3 +77,22 @@ def test_a_register_is_written_only_through_its_gate_and_holds_the_last_item():
     assert held[0] > 15 and held[1] < 2
     assert ungated[1] < 2 and ungated[0] > 15
     assert last[1] > 15 and last[0] < 2
+
+
+def test_the_position_register_takes_one_move_and_only_one():
+    from proto.lif.motifs import position_register
+
+    c = LIFConfig()
+    transitions = [(0, 0, 1), (1, 0, 2)]  # a line of three places, one move: 0 -> 1 -> 2
+    circuit = source(c, "copy") + source(c, "m0")
+    for q in range(3):
+        circuit = circuit + source(c, f"h{q}")
+    circuit = circuit + position_register(c, "pos", 3, ["m0"], [f"h{q}" for q in range(3)], "copy", transitions)
+    bench = Bench(circuit, c, seed=0)
+    for name, on, duration in (("h0", True, 200), ("h0", False, 300), ("m0", True, 200), ("m0", False, 200),
+                               ("copy", True, 200), ("copy", False, 300)):
+        bench.set(name, on)
+        bench.run(duration)
+    t = bench.t
+    rates = [bench.rate(f"pos_{q}", t - 150, t) for q in range(3)]
+    assert rates[1] > 15 and rates[0] < 2 and rates[2] < 2  # one step, not two

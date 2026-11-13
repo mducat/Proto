@@ -49,6 +49,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l18_lif_need_rivalry.py` | 122 min (Cython, three explorations per agent) |
 | `l19_lif_motifs.py` | 5 min (Cython) |
 | `l20_lif_select_register.py` | 12 min (Cython) |
+| `l21_lif_position.py` | 32 min (Cython) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -150,3 +151,18 @@ The page has four parts.
 Options: `--world place|time|mixed`, `--seed`, `--repeats`, `--every` (steps between samples). Recording
 the four conditions takes about 40 s. Recording only observes: the system's steps and attention's
 fixations are wrapped, and the learners are the experiment's.
+
+## The motif viewer
+
+`proto.viewers.motifs` replays the motifs of experiments L19 to L21 on one seed, each with a lesion beside it
+(the AND, the latch, the selector, the gated register, the position register), and writes
+`results/traces/motifs_s<seed>.html`:
+
+```
+.venv\Scripts\python -m proto.viewers.motifs --seed 0
+```
+
+The page shows, for each run, the rate of every population over time (inputs in orange, the motif's
+populations in blue), the phases (which inputs were on), what the motif should do, and the circuit as data.
+For the position register it also shows the walk: the place held after each step, against the place on the
+path and against where the move leads from the place held before. It takes about 10 minutes (Cython).

@@ -716,8 +716,12 @@ inputs and barely with one, and a latch that, once set, fires on through its own
 by its own inhibition, until it is reset. A selector lets the strongest of several inputs through, and a
 register made of gated ANDs and competing latches holds one item, takes a new one only while its gate is
 open, and erases the one before. One tension came back: a selector that breaks a tie keeps its first
-choice when the inputs change, as a node that completed a fact kept the stream. They are wired by hand,
-and nothing yet uses them.
+choice when the inputs change, as a node that completed a fact kept the stream. Composed, they make a
+register of the place one is at that the moves update by themselves: a node per transition, an AND of the
+place held and the move, writes the place reached into a second register, copied into the first on the next
+beat of a clock given from outside, so that a move is never taken twice. It follows a random walk with a
+step right nine times out of ten. Its errors come from the composition, not the parts: an AND that is
+selective alone fires on one input when the rates around it rise. They are wired by hand.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
@@ -780,7 +784,8 @@ by the residual (C16), a world where wandering fails (C10), specialisation, atte
 partitioning (C12, C14), and six tests of role binding (§9.7): the fourth chains and answers backward
 in one system for facts of every format, with a scan given by hand; planning on a grid fails, with or
 without a held position. The first motifs of a library of small circuits hold (an AND, a latch, a selector, a
-gated register). Next: composing them, then goals that steer recall through them.
+gated register), and a first composition of them follows moves on a grid. Next: choosing the move toward a
+goal with them.
 
 ---
 

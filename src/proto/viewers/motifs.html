@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motif Viewer</title>
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #d9d7cf; --grid: #ecebe5;
+  --accent: #2f5fd0; --good: #2e9d5b; --bad: #cf3f3f; --heat: 47, 95, 208; --input: 217, 130, 43;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
+    --accent: #7ea2ff; --good: #5cc98a; --bad: #f07272; --heat: 126, 162, 255; --input: 240, 160, 80;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
+  --accent: #7ea2ff; --good: #5cc98a; --bad: #f07272; --heat: 126, 162, 255; --input: 240, 160, 80;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 12px 16px 8px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+h1 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
+.meta { color: var(--muted); font-size: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.group { color: var(--muted); font-size: 11px; margin-right: 2px; }
+button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 16px; max-width: 1400px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+canvas { width: 100%; display: block; }
+pre { margin: 0; font-size: 11px; color: var(--muted); white-space: pre-wrap; }
+table { border-collapse: collapse; font-size: 12px; }
+th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+th { color: var(--muted); font-weight: 600; }
+.ok { color: var(--good); font-weight: 600; }
+.ko { color: var(--bad); font-weight: 600; }
+#readout { color: var(--muted); font-size: 12px; min-height: 1.4em; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.sw { display: inline-block; width: 14px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+.walkrow { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+svg { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Motifs of the spiking core: what each one does, step by step</h1>
+  <div class="meta" id="meta"></div>
+  <div class="controls" id="tabs"></div>
+</header>
+<main>
+  <section class="card">
+    <h2 id="title"></h2>
+    <div id="expect" class="meta" style="margin-bottom:6px"></div>
+    <canvas id="trace" height="300"></canvas>
+    <div id="readout"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:rgb(var(--input))"></i>an input population (driven from outside)</span>
+      <span><i class="sw" style="background:rgb(var(--heat))"></i>a population of the motif (rate, darker is higher; 100 Hz and above is full)</span>
+    </div>
+  </section>
+  <section class="card" id="walkCard" style="display:none">
+    <h2>The walk: place held after each step, against the place expected</h2>
+    <div class="walkrow"><div id="walkTable"></div><div id="walkGrid"></div></div>
+  </section>
+  <section class="card">
+    <h2>The circuit (populations and projections, as data)</h2>
+    <pre id="summary"></pre>
+  </section>
+</main>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+let current = 0, layout = null;
+document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L21), with a lesion beside it`;
+const tabs = document.getElementById("tabs");
+let lastGroup = null;
+D.runs.forEach((r, i) => {
+  if (r.group !== lastGroup) { const g = document.createElement("span"); g.className = "group"; g.textContent = r.group; tabs.appendChild(g); lastGroup = r.group; }
+  const b = document.createElement("button"); b.textContent = r.name; b.onclick = () => select(i); tabs.appendChild(b);
+});
+const isInput = name => /^(a|b|s|r|g|i\d|x\d|m\d|h\d|copy|clear)$/.test(name);
+const canvas = document.getElementById("trace");
+function draw() {
+  const r = D.runs[current], names = Object.keys(r.rates);
+  const rowH = 16, top = 22, left = 92, right = 8;
+  const H = top + names.length * rowH + 22;
+  canvas.style.height = H + "px";
+  const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, plotW = W - left - right, x = t => left + t / r.end * plotW;
+  ctx.clearRect(0, 0, W, H); ctx.font = "11px system-ui, sans-serif";
+  // phases
+  r.phases.forEach((p, k) => {
+    ctx.fillStyle = k % 2 ? css("--grid") : css("--bg"); ctx.fillRect(x(p.start), 0, Math.max(1, x(p.end) - x(p.start)), H - 20);
+    ctx.fillStyle = css("--ink"); ctx.save(); ctx.beginPath(); ctx.rect(x(p.start), 0, x(p.end) - x(p.start), 18); ctx.clip();
+    ctx.fillText(p.label, x(p.start) + 3, 13); ctx.restore();
+  });
+  names.forEach((name, row) => {
+    const y = top + row * rowH, rgb = isInput(name) ? css("--input") : css("--heat");
+    ctx.fillStyle = css("--ink"); ctx.fillText(name, 4, y + rowH - 4);
+    r.rates[name].forEach((v, i) => {
+      if (v <= 0) return;
+      ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, 0.08 + v / 100)})`;
+      ctx.fillRect(x(i * r.bin), y + 1, Math.max(1, x(r.bin) - x(0)), rowH - 2);
+    });
+  });
+  ctx.fillStyle = css("--muted");
+  const step = [200, 500, 1000, 2000, 5000].find(s => s / r.end * plotW >= 70) || 10000;
+  for (let t = 0; t <= r.end; t += step) ctx.fillText(t === 0 ? "0 ms" : `${t}`, x(t) - 8, H - 4);
+  layout = { left, plotW, top, rowH, names, r };
+}
+canvas.addEventListener("mousemove", ev => {
+  if (!layout) return;
+  const rect = canvas.getBoundingClientRect(), px = ev.clientX - rect.left, py = ev.clientY - rect.top;
+  if (px < layout.left) return;
+  const t = (px - layout.left) / layout.plotW * layout.r.end, i = Math.floor(t / layout.r.bin);
+  const phase = layout.r.phases.find(p => t >= p.start && t < p.end);
+  const top = layout.names.map(n => [n, layout.r.rates[n][i] || 0]).filter(([, v]) => v >= 5).sort((a, b) => b[1] - a[1]);
+  document.getElementById("readout").textContent = `${Math.round(t)} ms · phase: ${phase ? phase.label : ""} · firing: ` +
+    (top.map(([n, v]) => `${n} ${Math.round(v)} Hz`).join(", ") || "nothing");
+});
+function walk(r) {
+  const card = document.getElementById("walkCard");
+  if (!r.walk) { card.style.display = "none"; return; }
+  card.style.display = "";
+  const w = r.walk;
+  let h = `<table><tr><th>step</th><th>move</th><th>on the path</th><th>from the place held</th><th>held</th><th title="held = the place on the path">path</th><th title="held = where the move leads from the place held before">step</th></tr><tr><td>start</td><td></td><td>${w.start}</td><td></td><td></td><td></td><td></td></tr>`;
+  const mark = ok => `<td class="${ok ? "ok" : "ko"}">${ok ? "✓" : "✗"}</td>`;
+  w.moves.forEach((m, k) => {
+    const fh = w.from_held ? w.from_held[k] : null;
+    h += `<tr><td>${k + 1}</td><td>${m}</td><td>${w.expected[k]}</td><td>${fh === null ? "" : fh}</td><td>${w.held[k] === null ? "nothing" : w.held[k]}</td>${mark(w.held[k] === w.expected[k])}${fh === null ? "<td></td>" : mark(w.held[k] === fh)}</tr>`;
+  });
+  document.getElementById("walkTable").innerHTML = h + "</table>";
+  const cell = 52, pad = 10, Wd = w.cols * cell + 2 * pad, Hd = w.rows * cell + 2 * pad;
+  const at = q => [pad + (q % w.cols) * cell + cell / 2, pad + Math.floor(q / w.cols) * cell + cell / 2];
+  let s = `<svg width="${Wd}" height="${Hd}">`;
+  for (let q = 0; q < w.rows * w.cols; q++) {
+    const [cx, cy] = at(q);
+    s += `<rect x="${cx - cell / 2 + 2}" y="${cy - cell / 2 + 2}" width="${cell - 4}" height="${cell - 4}" rx="6" fill="${css("--bg")}" stroke="${css("--line")}"/>`;
+    s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" fill="${css("--muted")}">${q}</text>`;
+  }
+  const path = [w.start, ...w.expected], held = [w.start, ...w.held];
+  const line = (pts, color, dash, off) => {
+    const valid = pts.map(q => q === null ? null : at(q).map(v => v + off));
+    let d = ""; valid.forEach((p, k) => { if (!p) return; d += (d && valid[k - 1] ? "L" : "M") + p[0] + "," + p[1]; });
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}"/>`;
+  };
+  s += line(path, css("--good"), "", -4) + line(held, css("--accent"), "4 3", 4);
+  document.getElementById("walkGrid").innerHTML = s + `</svg><div class="legend"><span><i class="sw" style="background:${css("--good")};height:3px"></i>expected</span><span><i class="sw" style="background:${css("--accent")};height:3px"></i>held</span></div>`;
+}
+function select(i) {
+  current = i;
+  [...tabs.querySelectorAll("button")].forEach((b, k) => b.classList.toggle("on", k === i));
+  const r = D.runs[i];
+  document.getElementById("title").textContent = r.name;
+  document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
+  document.getElementById("summary").textContent = r.summary;
+  draw(); walk(r);
+}
+window.addEventListener("resize", draw);
+select(0);
+</script>
+</body>
+</html>
