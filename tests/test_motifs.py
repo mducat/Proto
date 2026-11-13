@@ -38,3 +38,42 @@ def test_a_latch_holds_after_its_set_and_stops_at_its_reset():
     before, set_, held, reset, after = rates(circuit, c, "m", ("s", "r"),
                                              [((0, 0), 300), ((1, 0), 200), ((0, 0), 800), ((0, 1), 200), ((0, 0), 600)])
     assert before == 0 and held > 20 and after < 2
+
+
+def test_a_selector_lets_the_strongest_input_through():
+    from proto.lif.motifs import selector
+
+    c = LIFConfig()
+    circuit = source(c, "i0") + source(c, "i1") + selector(c, "s", ["i0", "i1"], w_in=6.0, w_self=0.4, w_ei=4.0, w_ie=8.0)
+    bench = Bench(circuit, c, seed=0)
+    bench.set("i0", True, 22.0)
+    bench.set("i1", True, 25.0)
+    bench.run(500)
+    weak, strong = bench.rate("s_0", 100, 500), bench.rate("s_1", 100, 500)
+    assert strong > 10 and weak < strong / 5
+
+
+def test_a_register_is_written_only_through_its_gate_and_holds_the_last_item():
+    from proto.lif.motifs import register
+
+    c = LIFConfig()
+    circuit = source(c, "x0") + source(c, "x1") + source(c, "g")
+    circuit = circuit + register(c, "r", ["x0", "x1"], "g", w_gate=4.0, w_write=32.0, w_self=0.6, w_ei=4.0, w_ie=8.0)
+    bench = Bench(circuit, c, seed=0)
+
+    def phase(gate, on, duration):
+        bench.set("g", gate)
+        bench.set("x0", on == 0)
+        bench.set("x1", on == 1)
+        start = bench.t
+        bench.run(duration)
+        return [bench.rate(f"r_{k}", start + 100, start + duration) for k in range(2)]
+
+    phase(1, 0, 200)
+    held = phase(0, None, 500)
+    ungated = phase(0, 1, 300)
+    phase(1, 1, 200)
+    last = phase(0, None, 500)
+    assert held[0] > 15 and held[1] < 2
+    assert ungated[1] < 2 and ungated[0] > 15
+    assert last[1] > 15 and last[0] < 2

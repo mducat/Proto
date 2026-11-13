@@ -69,6 +69,45 @@ def latch(c: LIFConfig, name: str, set_: str, reset: str, w_recurrent: float, sl
     return Circuit(tuple(populations), tuple(projections))
 
 
+def selector(c: LIFConfig, name: str, inputs: list[str], w_in: float, w_self: float, w_ei: float, w_ie: float,
+             size: int = 40, p: float = 0.5) -> Circuit:
+    """One candidate out of several: an output per input (`{name}_{k}`), each excited by its input and by
+    itself (slow), all exciting one inhibitory population that inhibits them all. The output with the most
+    input wins and silences the others; its self-excitation keeps it ahead (a winner-take-all). `w_ie` 0
+    removes the competition (the lesion)."""
+    outputs = [f"{name}_{k}" for k in range(len(inputs))]
+    populations = [Population(o, equations(MOTIF, c), size, per="shared", monitor=f"{o}_spikes") for o in outputs]
+    populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 2, per="shared"))
+    projections = []
+    for source_, out in zip(inputs, outputs):
+        projections += [excite(f"{out}_input", source_, out, w_in, p=p),
+                        excite(f"{out}_self", out, out, w_self, slow=True, p=p),
+                        excite(f"{out}_to_inh", out, f"{name}_inh", w_ei, p=p)]
+        if w_ie:
+            projections.append(inhibit(f"{out}_inhibited", f"{name}_inh", out, w_ie, p=p))
+    return Circuit(tuple(populations), tuple(projections))
+
+
+def register(c: LIFConfig, name: str, sources: list[str], gate: str, w_gate: float, w_write: float, w_self: float,
+             w_ei: float, w_ie: float, w_clear: float = 0.0, size: int = 40, p: float = 0.5) -> Circuit:
+    """A register of one item out of several, written only while a gate is on.
+
+    Each source has a gated write (`{name}_write_{k}`): an AND of the source and the gate (fast synapses). The
+    writes set the items (`{name}_{k}`), which hold through slow self-excitation and compete through one
+    inhibitory population: an item written silences the one held before, and once the gate is off nothing
+    is written, whatever the sources do. With `w_clear`, the gate also excites the inhibitory population, so
+    that opening it weakens the item held while the new one is written.
+    """
+    writes = [f"{name}_write_{k}" for k in range(len(sources))]
+    circuit = Circuit((), ())
+    for source_, write in zip(sources, writes):
+        circuit = circuit + and_gate(c, write, source_, gate, w_gate, slow=False, p=p)
+    circuit = circuit + selector(c, name, writes, w_write, w_self, w_ei, w_ie, size, p)
+    if w_clear:
+        circuit = circuit + Circuit((), (excite(f"{name}_clear", gate, f"{name}_inh", w_clear, p=p),))
+    return circuit
+
+
 class Bench:
     """A circuit of motifs on its own: inputs set on and off, rates read from spikes."""
 

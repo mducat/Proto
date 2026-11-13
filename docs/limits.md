@@ -173,7 +173,8 @@
     trust (a lower inhibitory weight) doesn't steer them. A goal acting on what is recalled, and a cue that
     keeps recall out of hubs, are not built. A position register made of a held drive (experiment 23)
     doesn't hold against the copies recall brings up, and doesn't help.
-24. **The motifs are wired by hand and tested alone.** In experiment L19 an AND and a latch work in the
-    spiking core, each with its lesions, but their weights were found by hand, their inputs are steady,
-    and they run without background activity or other motifs around them. Nothing is learned, and none
-    is used in a task yet.
+24. **The motifs are wired by hand and tested alone.** In experiments L19 and L20 an AND, a latch, a
+    selector and a gated register work in the spiking core, each with its lesions, but their weights were
+    found by hand, their inputs are steady, and they run without background activity or other motifs
+    around them. Nothing is learned, and none is used in a task yet. The selector doesn't break ties, and
+    the version that does keeps its first choice: no setting tested both chooses and follows.

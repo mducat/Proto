@@ -121,9 +121,14 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   their lesions and composed with `+` (`proto.lif.motifs`): an AND (selective at 25 to 50 Hz, with fast or
   slow synapses) and a latch (slow recurrence and its own inhibition: it holds after its set and stops at
   its reset).
-- [ ] **Next motifs:** a gated write (a content copied from one population to another only while a gate
-  is on) and a selector (one candidate out of several); then a composition, such as a position register
-  that updates itself from the transitions it reads, on the grid of experiment 22.
+- [x] **A selector and a gated register (L20).** The selector lets the strongest input through and
+  follows a change, but doesn't break ties; more self-excitation breaks ties and keeps the first choice.
+  The register is written only through its gate (gated ANDs), holds the last item and erases the one
+  before.
+- [ ] **Next: a composition.** A position register that updates itself from the transitions it reads, on
+  the grid of experiment 22: the place held and a move select a transition (AND), whose target is written
+  into the register through a gate. Done when the register follows a sequence of moves without Python
+  between the steps, with each motif lesioned in turn.
 
 This track goes on, with a lower priority than the steps above. Moving a hand-written rule into the
 network is not a new mechanism; a new mechanism is ported only once it holds on the rate model.
