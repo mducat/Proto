@@ -151,6 +151,9 @@ class Config:
     node_min_surprise: float = 0.0  # a state needs more surprise than this to make or extend a node
     node_gain: float = 1.0  # multiplies a node's drive to the units it binds
     node_adaptation: float = 1.0  # multiplies a node's adaptation: above 1 a node tires faster than its copies
+    conjunction_states: int = 2  # states a conjunction spans: the one igniting and those just before it (each
+    # ending within `successor_window` of the next). Above 2, a node made or extended at the state just before
+    # is extended rather than a new one made, so a fact seen in three steps gets one node (experiment 22)
 
     # A recall area (§9.7, experiment 20): with concepts, each concept gets a recall group, units with no pattern
     # and an area of their own, driven by the concept and feeding it back weakly. Whenever a state binds an

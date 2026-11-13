@@ -77,11 +77,14 @@ experiment with its lesioned control, its own file and a line in the README's ta
      the left (1.00 and 1.00, reversed 0.00): "both at once" holds in every format. Scanned from anywhere,
      successor links are learned both ways and the chain is lost (0.00); the recall area doesn't restore
      it.
-   - [ ] **Next: a direction that comes from the roles.** The chain follows the order of fixations, given
-     by hand. A recall area that can drive the content, or a scan whose direction is learned, so that the
-     chain holds whatever the order; then three objects through three fixations, so that the crossed
-     world (a relation as a third role) can test nodes against pairwise links. Then operations on bound
-     facts.
+   - [x] **Planning on a grid (experiment 22).** Transitions (place, move, place) lived in turn, each
+     bound by one node over its three parts, and plans read from recall with the goal held as trust.
+     Recall falls into hubs made by the shared moves (a place and a move recall where they lead 0.46 of
+     the time, 0.27 without nodes) and plans reach the goal less often than random walks (0.17 against
+     0.29), goal held or not. The recitation of experiments 18 to 21 doesn't carry over to use.
+   - [ ] **Next: goals that steer recall.** A goal that acts on which transition is recalled at each step,
+     and a cue that keeps recall out of hubs, tested on the grid of experiment 22. Still open: a direction
+     of the chain that comes from the roles rather than the order of fixations (experiment 21).
 
 Two cheap tests the essay names can be done at any time, both on the rate model:
 

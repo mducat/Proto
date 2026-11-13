@@ -166,3 +166,9 @@
     the direction of the chain comes from the order of fixations, given by hand (`scan_origin`), not from
     the roles. A recall area whose links follow the roles adds nothing, as built: it can't drive the
     content. What counts as content for coherence and how hard concepts compete are hand choices.
+23. **Nothing plans yet, and shared content captures recall.** In experiment 22 a grid's transitions are
+    each bound by a node, but recall from a place and a move reaches the right place only 0.46 of the time:
+    moves shared by several transitions make hubs, and the stream falls into the same state from most
+    cues. Plans read from the stream reach the goal less often than random walks, and holding the goal as
+    trust (a lower inhibitory weight) doesn't steer them. A goal acting on what is recalled, and a cue that
+    keeps recall out of hubs, are not built.

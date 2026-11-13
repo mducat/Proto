@@ -698,6 +698,14 @@ order is still given by hand, as a direction of reading: scanned from anywhere, 
 point both ways and the chain is lost, and a recall area whose links follow the roles, as built, does not
 restore it.
 
+Reciting a cycle of facts is not using them. A fifth test asks for a plan: on a small grid, transitions
+(a place, a move, the place it leads to) are lived apart, each bound by a node over its three parts, and
+the system must think from a place to a goal. It doesn't. The moves are shared by several transitions,
+and the most shared content captures the stream: from most cues recall falls into the same state. A goal
+held as lowered inhibition doesn't steer it, and plans reach the goal less often than chance. What binds
+is learned; what recalls is not under control. This is where the goals of §4 have to act on thought, not
+only judge it.
+
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
 by comparison, not located by the system. Thinking has no sense of its own cost: a failing
@@ -744,8 +752,9 @@ views it restricts give the mesh parts it reuses across wholes. A fact can be he
 either as an order of states read by a scan or as areas of input, and each way lacks what the other
 has. A hierarchy over them, concepts for identity and a node per fact, gives both at once once recall
 settles into one object at a time and a scene is seen through fixations; the direction of the chain still
-comes from a scan given by hand. Curiosity and the motor gate are designed and not built. A direction
-that comes from the roles, and then operations on bound facts, is where the work goes next.
+comes from a scan given by hand, and using the bound facts to plan fails: recall falls into the most
+shared content and a held goal doesn't steer it. Curiosity and the motor gate are designed and not built.
+Goals that steer recall, and then operations on bound facts, are where the work goes next.
 
 ---
 
@@ -753,9 +762,9 @@ that comes from the roles, and then operations on bound facts, is where the work
 The order of work, with what each step must show, is kept in [roadmap.md](roadmap.md). Done: a
 lesion of the recorder (C9), a minimal sensory layer, the residual channel (C11), plasticity driven
 by the residual (C16), a world where wandering fails (C10), specialisation, attention and
-partitioning (C12, C14), and four tests of role binding (§9.7), the last of which chains and answers
-backward in one system for facts of every format, with a scan given by hand. Next: a direction that comes
-from the roles.
+partitioning (C12, C14), and five tests of role binding (§9.7): the fourth chains and answers backward
+in one system for facts of every format, with a scan given by hand; the fifth, planning on a grid, fails.
+Next: goals that steer recall.
 
 ---
 

@@ -37,7 +37,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 
 | File | What it holds |
 |---|---|
-| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e21), `lif/` for the spiking core (L01 on) |
+| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e22), `lif/` for the spiking core (L01 on) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
@@ -72,6 +72,7 @@ and the conditions under which it holds.
 | [e19 Hierarchy](docs/experiments/rate/e19_hierarchy.md) | Concepts over an object's copies and a node per fact: nodes make every fact answerable backward whatever its format (1.00 ± 0.00 by time, against 0.00), concepts make facts chain in the areas design (0.40 ± 0.04 by place, against 0.00), but together the chain falls to 0.00 (by place a completed fact holds recall, by time recall moves on without forming states); three objects at once are not perceived (0.01 to 0.10), so the crossed world measures nothing yet |
 | [e20 Release](docs/experiments/rate/e20_release.md) | Releasing a bound fact: with recall settled into one state per object (coherence on the content, sharper competition among concepts), facts seen in turn chain and answer backward in one system (chain 1.00 ± 0.00, backward 1.00 ± 0.00, reversed 0.00 ± 0.00); a recall area and its direction add nothing, tiring nodes lose backward, and facts seen at once still hold recall (chain 0.00 ± 0.00) |
 | [e21 Scan](docs/experiments/rate/e21_scan.md) | A place scene seen through two fixations instead of at once, each object entering the area of its region: scanned from the left, facts seen in a scene chain and answer backward (chain 1.00 ± 0.00, against 0.00 at once; backward 1.00 ± 0.00, reversed 0.00 ± 0.00), so every fact of the mixed world chains; scanned from anywhere, successor links are learned both ways and the chain is lost (0.00 ± 0.00), and the recall area doesn't restore it |
+| [e22 Planning](docs/experiments/rate/e22_planning.md) | Planning moves toward a goal on a grid of six places, from 14 transitions (place, move, place) learned apart: each gets one node over its three parts, but recall falls into hubs made by the shared moves (the same final state ends 0.54 ± 0.08 of the questions), a place and a move recall where they lead 0.46 ± 0.03 of the time (0.27 ± 0.01 without nodes), and plans reach the goal less often than random walks (0.17 ± 0.02 against 0.29 ± 0.03), with the goal held as trust or not |
 | [L01 Spiking workspace](docs/experiments/lif/l01_lif_workspace.md) | LIF assemblies show selection and succession, with variable durations |
 | [L02 STDP chains](docs/experiments/lif/l02_lif_chains.md) | STDP learns chains (exact in 0.85 of runs after 10 trials), but holding a state and passing it on conflict |
 | [L03 End cells](docs/experiments/lif/l03_lif_end_cells.md) | End cells resolve that conflict: exact chains from the first trial, if steps are 200 ms apart |

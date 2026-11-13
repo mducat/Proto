@@ -189,3 +189,33 @@ def overlap_during_a_place_fact(scan: bool) -> float:
 def test_a_scanned_scene_never_holds_source_and_target_together():
     assert overlap_during_a_place_fact(False) > 0.5
     assert overlap_during_a_place_fact(True) < 0.1
+
+
+def test_the_grid_world_has_a_transition_for_every_move_that_stays_on_the_grid():
+    from proto.roles import GRID, MOVES, planning_config
+
+    world = RoleWorld(planning_config(), 0, grid=GRID)
+    assert len(world.facts) == 14 and len(world.relations) == len(MOVES)
+    up, down, left, right = world.relations
+    assert world.move(0, right) == 1 and world.move(0, down) == 3
+    assert world.move(0, up) is None and world.move(2, right) is None
+    assert world.novel is None
+
+
+def test_a_transition_lived_in_three_steps_gets_one_node_over_its_three_copies():
+    from proto.roles import GRID, planning_config
+
+    config = planning_config()
+    world = RoleWorld(config, 0, grid=GRID)
+    learner = RoleLearner(config, world, 0, "areas")
+    learner.learn_concepts(5)
+    fact = world.facts[0]
+    learner.present(fact, 400)
+    mesh = learner.system.mesh
+    labels = learner.labels()
+    assert len(mesh.nodes) == 1
+    (node,) = mesh.nodes
+    bound = {labels[g] for g in range(len(mesh.groups))
+             if g not in mesh.nodes and g not in mesh.concepts and mesh.bound(node, g)}
+    assert bound == {(fact.source, world.area(SOURCE)), (fact.relation, world.area(RELATION)),
+                     (fact.target, world.area(TARGET))}

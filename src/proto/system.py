@@ -158,10 +158,12 @@ class CognitiveSystem:
             self.mesh.link_successors(previous.units, self.workspace.units)
 
     def _bind_conjunction(self) -> None:
-        """A state just ignited under input: bind its groups, with those of the state just before, by a node.
+        """A state just ignited under input: bind its groups, with those of the states just before, by a node.
 
-        Nothing happens if a node already binds them all (the conjunction is known). A node made within
-        `successor_window` steps that binds part of them is extended to the rest: the conjunction is still
+        The conjunction spans `conjunction_states` states, each ending within `successor_window` of the next.
+        Nothing happens if a node already binds them all (the conjunction is known). A node that binds part of
+        them and nothing else, made within `successor_window` steps (or, above 2 states, made or extended
+        since the conjunction's oldest state ignited), is extended to the rest: the conjunction is still
         being perceived. Otherwise a new node is allocated. Nodes and concepts are not bound: a node binds the
         copies of objects in their areas, which carry the roles.
         """
@@ -170,11 +172,15 @@ class CognitiveSystem:
             return
         group_of = {int(u): g for g, units in enumerate(mesh.groups) for u in units}
         groups = {group_of[u] for u in self.workspace.units}
-        if self.recorder.states:
-            previous = self.recorder.states[-1]
-            recent = self.t - previous.offset <= c.successor_window
-            if recent and (c.plasticity != "residual" or previous.surprise > c.node_min_surprise):
-                groups |= {group_of[int(u)] for u in previous.units}
+        later = self.t
+        earliest = None
+        for previous in reversed(self.recorder.states[-(c.conjunction_states - 1):] if c.conjunction_states > 1 else []):
+            recent = later - previous.offset <= c.successor_window
+            if not recent or (c.plasticity == "residual" and previous.surprise <= c.node_min_surprise):
+                break
+            groups |= {group_of[int(u)] for u in previous.units}
+            earliest = previous.onset  # the onset of the oldest state in the conjunction
+            later = previous.onset
         recall = set(mesh.recall.values())
         groups = sorted(g for g in groups if g not in mesh.nodes and g not in mesh.concepts and g not in recall)
         if len(groups) < 2:
@@ -185,12 +191,18 @@ class CognitiveSystem:
             if all(mesh.bound(node, g) for g in groups):
                 return
         for node, born in mesh.nodes.items():
-            if self.t - born > c.successor_window:
+            if c.conjunction_states > 2:
+                # still being perceived: made or extended since the oldest state of this conjunction ignited
+                if earliest is None or born < earliest:
+                    continue
+            elif self.t - born > c.successor_window:
                 continue
             binds = {g for g in range(len(mesh.groups)) if g not in mesh.nodes and g not in mesh.concepts
                      and mesh.bound(node, g)}
             if len(binds) >= 2 and binds <= set(groups):  # it binds part of this conjunction, and nothing else
                 mesh.extend(node, sorted(set(groups) - binds))
+                if c.conjunction_states > 2:
+                    mesh.nodes[node] = self.t
                 return
         mesh.bind(groups, self.t)
 

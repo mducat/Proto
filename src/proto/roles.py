@@ -41,6 +41,7 @@ from .senses import SensoryWorld
 from .system import CognitiveSystem, Stimulus
 
 FORMATS = ("place", "time")
+MOVES = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}  # the moves of the grid world
 SOURCE, TARGET, RELATION = 0, 1, 2
 CONCEPT = -1  # the area label of a concept group, seen through the identity pathway (`concept_area`)
 WORLDS = {"mixed": FORMATS, "place": ("place",), "time": ("time",)}
@@ -111,6 +112,33 @@ SCAN = {
 }
 
 
+# The conditions of experiment 22 (planning on a grid): changes to `planning_config()`; `trust` is the
+# inhibitory weight of the goal while thinking (1: the goal is not held).
+PLANNING = {
+    "concepts and nodes": {},
+    "goal not held": {"trust": 1.0},
+    "no nodes": {"conjunction_nodes": False},
+    "no concepts": {"concept_area": False},
+}
+GRID = (2, 3)
+GOAL_TRUST = 0.5
+
+
+def planning_config() -> Config:
+    """Experiment 22's settings: experiment 20's settled recall, with concepts and nodes, on a grid of six
+    places and four moves (a third area for the moves), a node over the three states of a transition, and
+    room in the mesh for them."""
+    rows, cols = GRID
+    return replace(release_condition("settled"), role_areas=3, objects=rows * cols + len(MOVES),
+                   part_pool=3 * (rows * cols + len(MOVES)), capacity=192, conjunction_states=4)
+
+
+def planning_condition(name: str) -> tuple[Config, float]:
+    changes = dict(PLANNING[name])
+    trust = changes.pop("trust", GOAL_TRUST)
+    return replace(planning_config(), **changes), trust
+
+
 def scan_condition(name: str) -> Config:
     return replace(release_condition("settled"), **SCAN[name])
 
@@ -144,7 +172,8 @@ class Fact:
 class RoleWorld:
     """Objects from the sensory layer, facts that link them in one cycle, and the areas of input."""
 
-    def __init__(self, config: Config, seed: int, formats: tuple[str, ...] = FORMATS, crossed: bool = False):
+    def __init__(self, config: Config, seed: int, formats: tuple[str, ...] = FORMATS, crossed: bool = False,
+                 grid: tuple[int, int] | None = None):
         """With `crossed`, the last two objects name two relations, and six others are three sources and
         three targets: source i under relation j acts on target (i + j) mod 3, by place only. Given a source
         and a relation, the source alone points to two targets and the relation to all three: only the two
@@ -154,7 +183,18 @@ class RoleWorld:
         self.senses = SensoryWorld(config, seed)
         rng = np.random.default_rng((seed, 9_7))
         self.crossed = crossed
-        if crossed:
+        self.grid = grid
+        if grid is not None:  # places on a grid, and four moves between them (experiment 22)
+            rows, cols = grid
+            places = rows * cols
+            self.relations = list(range(places, places + len(MOVES)))
+            self.facts = []
+            for p in range(places):
+                for m, (dr, dc) in enumerate(MOVES.values()):
+                    r, c_ = divmod(p, cols)
+                    if 0 <= r + dr < rows and 0 <= c_ + dc < cols:
+                        self.facts.append(Fact(p, (r + dr) * cols + c_ + dc, "time", self.relations[m]))
+        elif crossed:
             k = config.objects - 2
             order = [int(i) for i in rng.permutation(k)]
             sources, targets = order[:3], order[3:6]
@@ -167,7 +207,8 @@ class RoleWorld:
             kinds = [formats[i % len(formats)] for i in rng.permutation(k)]
             self.relations = []
             self.facts = [Fact(order[i], order[(i + 1) % k], kinds[i]) for i in range(k)]
-        self.novel = self.facts[0].source  # never seen alone where a source is seen, before the facts
+        # never seen alone where a source is seen, before the facts; none in the grid world
+        self.novel = None if grid is not None else self.facts[0].source
         self.areas = [np.eye(config.dim)]
         for _ in range(config.role_areas - 1):
             rotation, _ = np.linalg.qr(rng.normal(size=(config.dim, config.dim)))
@@ -199,6 +240,10 @@ class RoleWorld:
         latent = self.senses.objects.latents[k]
         rotation = self.invariant if area == CONCEPT else self.areas[area]
         return normalize(rotation @ sense.encode(sense.basis.T @ latent))
+
+    def move(self, place: int, move: int) -> int | None:
+        """Where a move leads from a place in the grid world, or None if it leads off the grid."""
+        return next((f.target for f in self.facts if f.source == place and f.relation == move), None)
 
     def roles_of(self, k: int) -> list[int]:
         """The roles object k takes in facts: the relation, or source and target."""
@@ -299,8 +344,14 @@ class RoleLearner:
             system.mesh.presentation_over()
             if fact.format == "place":
                 system.run(2 * steps + c.role_blank, source + relation + target)
-            elif relation:
-                raise ValueError("a fact with a relation is given by place only")
+            elif relation:  # a transition lived in turn: where one is, the move, where it leads
+                system.run(steps, source)
+                system.run(c.role_blank, learn=True)
+                system.mesh.presentation_over()
+                system.run(steps, relation)
+                system.run(c.role_blank, learn=True)
+                system.mesh.presentation_over()
+                system.run(steps, target)
             else:
                 system.run(steps, source)
                 system.run(c.role_blank, learn=True)
@@ -373,6 +424,44 @@ class RoleLearner:
         came = [label for label in self.read(states, unit_label) if label[0] not in cued]
         system.run(gap, learn=False)
         return came
+
+    def plan(self, start: int, goal: int | None, cue_steps: int, free_steps: int, gap: int,
+             trust: float = 1.0) -> list[list[tuple[int, int]]]:
+        """Think from a place toward a goal: the start is shown as a source for a moment, then the stream runs.
+
+        The goal is held as trust (§3): the inhibitory weight of its copy in the target's area and of its
+        concept is `trust` while the stream runs (1: not held). Returns, for each state after the cue, the
+        objects it holds, as (object, area). Nothing is learned.
+        """
+        system, w = self.system, self.world
+        unit_label = self.unit_labels()
+        held = []
+        if goal is not None and trust != 1.0:
+            for u, label in unit_label.items():
+                if label is not None and label[0] == goal and label[1] in (w.area(TARGET), CONCEPT):
+                    held.append(u)
+            system.inhibition.set_weight(np.array(held, dtype=int), trust)
+        start_state = len(system.recorder.states)
+        system.mesh.presentation_over()
+        system.mesh.recalling = True
+        system.run(cue_steps, w.stimuli(start, w.area(SOURCE)), learn=False)
+        system.run(free_steps, learn=False)
+        system.mesh.recalling = False
+        states = [s.units for s in system.recorder.states[start_state:]]
+        if system.workspace.ignited:
+            states.append(system.workspace.units)
+        if held:
+            system.inhibition.set_weight(np.array(held, dtype=int), 1.0)
+        system.run(gap, learn=False)
+        out = []
+        for units in states:
+            labels = []
+            for u in units:
+                label = unit_label.get(int(u))
+                if label is not None and label not in labels:
+                    labels.append(label)
+            out.append(labels)
+        return out
 
     def unit_labels(self) -> dict[int, tuple[int, int] | None]:
         labels = self.labels()
