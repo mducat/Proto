@@ -219,3 +219,21 @@ def test_a_transition_lived_in_three_steps_gets_one_node_over_its_three_copies()
              if g not in mesh.nodes and g not in mesh.concepts and mesh.bound(node, g)}
     assert bound == {(fact.source, world.area(SOURCE)), (fact.relation, world.area(RELATION)),
                      (fact.target, world.area(TARGET))}
+
+
+def test_the_position_register_drives_only_the_source_copy_of_the_place_held():
+    from proto.roles import GRID, position_condition
+
+    config, _ = position_condition("position updated")
+    world = RoleWorld(config, 0, grid=GRID)
+    learner = RoleLearner(config, world, 0, "areas")
+    learner.learn_concepts(5)
+    labels = learner.unit_labels()
+    learner._hold(2, labels)
+    held = np.flatnonzero(learner.system.held > 0)
+    assert held.size and all(labels[int(u)] == (2, world.area(SOURCE)) for u in held)
+    mesh = learner.system.mesh
+    mesh.activation[:] = 0.0
+    learner.system.mesh.recalling = True
+    learner.system.run(100, learn=False)
+    assert mesh.activation[held].mean() > mesh.activation[np.setdiff1d(np.arange(mesh.n_units), held)].mean()

@@ -57,6 +57,14 @@ class LIFConfig:
     bounded_adaptation: bool = False
     E_adaptation: float = -85.0  # mV
 
+    # Motifs (proto.lif.motifs): small circuits built from neurons of their own, with fast (AMPA-like) and slow
+    # (NMDA-like) excitatory synapses. A slow synapse is blocked by magnesium at rest and opens with
+    # depolarisation (Jahr and Stevens 1990), scaled so that a weight still means mV at threshold; `mg` 0 removes
+    # the block (the lesion).
+    tau_ampa: float = 5.0  # ms
+    tau_nmda: float = 100.0  # ms
+    mg: float = 1.0  # mM
+
     # Associations between the cores of different assemblies, learned by the triplet rule (core.py).
     # 0 means none. association_rate scales both terms of the rule, so it sets how fast, not where
     # potentiation turns to depression.

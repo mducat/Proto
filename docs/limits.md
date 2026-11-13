@@ -171,4 +171,9 @@
     moves shared by several transitions make hubs, and the stream falls into the same state from most
     cues. Plans read from the stream reach the goal less often than random walks, and holding the goal as
     trust (a lower inhibitory weight) doesn't steer them. A goal acting on what is recalled, and a cue that
-    keeps recall out of hubs, are not built.
+    keeps recall out of hubs, are not built. A position register made of a held drive (experiment 23)
+    doesn't hold against the copies recall brings up, and doesn't help.
+24. **The motifs are wired by hand and tested alone.** In experiment L19 an AND and a latch work in the
+    spiking core, each with its lesions, but their weights were found by hand, their inputs are steady,
+    and they run without background activity or other motifs around them. Nothing is learned, and none
+    is used in a task yet.

@@ -82,9 +82,13 @@ experiment with its lesioned control, its own file and a line in the README's ta
      Recall falls into hubs made by the shared moves (a place and a move recall where they lead 0.46 of
      the time, 0.27 without nodes) and plans reach the goal less often than random walks (0.17 against
      0.29), goal held or not. The recitation of experiments 18 to 21 doesn't carry over to use.
-   - [ ] **Next: goals that steer recall.** A goal that acts on which transition is recalled at each step,
-     and a cue that keeps recall out of hubs, tested on the grid of experiment 22. Still open: a direction
-     of the chain that comes from the roles rather than the order of fixations (experiment 21).
+   - [x] **A position register (experiment 23).** A drive held on the place one is at and moved to each
+     place reached: it holds the place at a fifth of full activity, makes the transition question worse
+     (0.38 against 0.46) and doesn't help planning. A drive is not a register.
+   - [ ] **Next: goals that steer recall, with motifs.** The operations recall lacks (a node that needs all
+     its parts, a register, a gated write, a selector) are built first as motifs of the spiking core, each
+     tested alone (L19 onward), then composed into a planner on the grid of experiment 22. Still open: a
+     direction of the chain that comes from the roles rather than the order of fixations (experiment 21).
 
 Two cheap tests the essay names can be done at any time, both on the rate model:
 
@@ -112,6 +116,14 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
     Relays in a winner-take-all, with depressing synapses onto the goals: the strongest need is served
     1.00 and 0.94 of the time (0.90 and 0.86 lesioned), and 0.79 and 0.72 of deliberations accept,
     against 0.91 and 0.84 by hand on the same agents. The gap in acceptance is left to the next rule.
+
+- [x] **A library of motifs (L19).** Small circuits, each doing one operation, tested alone with
+  their lesions and composed with `+` (`proto.lif.motifs`): an AND (selective at 25 to 50 Hz, with fast or
+  slow synapses) and a latch (slow recurrence and its own inhibition: it holds after its set and stops at
+  its reset).
+- [ ] **Next motifs:** a gated write (a content copied from one population to another only while a gate
+  is on) and a selector (one candidate out of several); then a composition, such as a position register
+  that updates itself from the transitions it reads, on the grid of experiment 22.
 
 This track goes on, with a lower priority than the steps above. Moving a hand-written rule into the
 network is not a new mechanism; a new mechanism is ported only once it holds on the rate model.

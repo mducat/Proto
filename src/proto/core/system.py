@@ -54,6 +54,7 @@ class CognitiveSystem:
         self.surprise_trace = 0.0  # a surprise, held and fading, that keeps symmetric links plastic
         self.concept_residual = 0.0  # the residual of the identity pathway, when there is one (§9.7)
         self.concept_trace = 0.0  # its surprise, held and fading: links that touch a concept follow it
+        self.held: np.ndarray | None = None  # a drive held on some units, a working memory (§2); set from outside
         self.history: list[StepRecord] = []
         # Called with each step's record, after the step. They must only observe (see viewers/agent.py).
         self.observers: list[Callable[[StepRecord], None]] = []
@@ -78,6 +79,8 @@ class CognitiveSystem:
             + self.recorder.feedback(self.mesh)
             - self.inhibition(self.mesh.activation, self.mesh.areas(), self.config.inhibition_across)
         )
+        if self.held is not None:
+            external += self.held[: self.mesh.n_units]
         for gain, area in ((self.config.recall_inhibition, self.mesh.recall_units),
                            (self.config.concept_inhibition, self.mesh.concept_units)):
             if gain != 1.0 and self.mesh.concepts:  # a sharper competition within an area (§9.7)

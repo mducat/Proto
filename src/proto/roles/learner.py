@@ -161,11 +161,15 @@ class RoleLearner:
         unit_label = self.unit_labels()
         start = len(system.recorder.states)
         cues = [(cue, role), *also]
+        hold = self.config.position_hold > 0 and role == SOURCE
         stimuli = [s for k, r in cues for s in w.stimuli(k, w.area(r), alone=len(cues) == 1)]
         system.mesh.presentation_over()
         system.mesh.recalling = True
         system.run(cue_steps, stimuli, learn=False)
+        if hold:  # the cue is where one is: the position register holds it (experiment 23)
+            self._hold(cue, unit_label)
         system.run(free_steps, learn=False)
+        system.held = None
         system.mesh.recalling = False
         states = [s.units for s in system.recorder.states[start:]]
         if system.workspace.ignited:
@@ -195,7 +199,11 @@ class RoleLearner:
         system.mesh.presentation_over()
         system.mesh.recalling = True
         system.run(cue_steps, w.stimuli(start, w.area(SOURCE)), learn=False)
-        system.run(free_steps, learn=False)
+        if self.config.position_hold > 0:
+            self._think_from(start, free_steps, unit_label)
+        else:
+            system.run(free_steps, learn=False)
+        system.held = None
         system.mesh.recalling = False
         states = [s.units for s in system.recorder.states[start_state:]]
         if system.workspace.ignited:
@@ -212,6 +220,32 @@ class RoleLearner:
                     labels.append(label)
             out.append(labels)
         return out
+
+    def _hold(self, place: int, unit_label: dict) -> None:
+        """The position register: a drive of `position_hold` on the source's copy of a place, nothing else."""
+        system = self.system
+        held = np.zeros(self.config.capacity)
+        units = [u for u, label in unit_label.items() if label == (place, self.world.area(SOURCE))]
+        held[units] = self.config.position_hold
+        system.held = held
+
+    def _think_from(self, start: int, steps: int, unit_label: dict) -> None:
+        """Let the stream run with the position held: each state that ignites with a place in the target's area
+        other than the one held moves the register there (with `position_update`): a place reached is now
+        where one is."""
+        system, w = self.system, self.world
+        position = start
+        self._hold(position, unit_label)
+        for _ in range(steps):
+            was = system.workspace.ignited
+            system.step(learn=False)
+            if not self.config.position_update or was or not system.workspace.ignited:
+                continue
+            reached = [label[0] for label in (unit_label.get(int(u)) for u in system.workspace.units)
+                       if label is not None and label[1] == w.area(TARGET) and label[0] not in w.relations]
+            if reached and reached[0] != position:
+                position = reached[0]
+                self._hold(position, unit_label)
 
     def unit_labels(self) -> dict[int, tuple[int, int] | None]:
         labels = self.labels()

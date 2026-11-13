@@ -704,7 +704,16 @@ the system must think from a place to a goal. It doesn't. The moves are shared b
 and the most shared content captures the stream: from most cues recall falls into the same state. A goal
 held as lowered inhibition doesn't steer it, and plans reach the goal less often than chance. What binds
 is learned; what recalls is not under control. This is where the goals of §4 have to act on thought, not
-only judge it.
+only judge it. Holding the place one is at with a steady drive doesn't help either: a drive holds nothing
+against what recall brings up.
+
+Each of these failures lacks one operation: a conjunction that needs all its parts, a value held until
+replaced, a content written only when a gate is open, one candidate chosen out of several. These are the
+gates and registers of a computer, and a network can make them; McCulloch and Pitts (1943) showed it for
+gates. The work turns to building them one at a time, as small circuits of the spiking core, each tested
+alone with its lesions before any is composed. The first two hold: an AND that fires with both of its
+inputs and barely with one, and a latch that, once set, fires on through its own slow recurrence, bounded
+by its own inhibition, until it is reset. They are wired by hand, and nothing yet uses them.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
@@ -754,7 +763,9 @@ has. A hierarchy over them, concepts for identity and a node per fact, gives bot
 settles into one object at a time and a scene is seen through fixations; the direction of the chain still
 comes from a scan given by hand, and using the bound facts to plan fails: recall falls into the most
 shared content and a held goal doesn't steer it. Curiosity and the motor gate are designed and not built.
-Goals that steer recall, and then operations on bound facts, are where the work goes next.
+The operations recall lacks are being built as small circuits of the spiking core, an AND and a latch so
+far; composing them into goals that steer recall, and then operations on bound facts, is where the work
+goes next.
 
 ---
 
@@ -762,9 +773,10 @@ Goals that steer recall, and then operations on bound facts, are where the work 
 The order of work, with what each step must show, is kept in [roadmap.md](roadmap.md). Done: a
 lesion of the recorder (C9), a minimal sensory layer, the residual channel (C11), plasticity driven
 by the residual (C16), a world where wandering fails (C10), specialisation, attention and
-partitioning (C12, C14), and five tests of role binding (§9.7): the fourth chains and answers backward
-in one system for facts of every format, with a scan given by hand; the fifth, planning on a grid, fails.
-Next: goals that steer recall.
+partitioning (C12, C14), and six tests of role binding (§9.7): the fourth chains and answers backward
+in one system for facts of every format, with a scan given by hand; planning on a grid fails, with or
+without a held position. The first motifs of a library of small circuits hold (an AND, a latch). Next: the
+other motifs, then goals that steer recall through them.
 
 ---
 
@@ -796,6 +808,8 @@ Next: goals that steer recall.
 - Hebb, D. O. (1949). *The Organization of Behavior*. Wiley.
 - Hofstadter, D. R. (2007). *I Am a Strange Loop*. Basic Books.
 - LeCun, Y. (2022). *A Path Towards Autonomous Machine Intelligence*. OpenReview.
+- McCulloch, W. S., and Pitts, W. (1943). A logical calculus of the ideas immanent in nervous activity.
+  *Bulletin of Mathematical Biophysics*, 5(4), 115–133.
 - Minsky, M. (1974). *A Framework for Representing Knowledge*. MIT AI Laboratory Memo 306.
 - Minsky, M. (1986). *The Society of Mind*. Simon and Schuster.
 - Oudeyer, P.-Y., Kaplan, F., and Hafner, V. V. (2007). Intrinsic motivation systems for autonomous

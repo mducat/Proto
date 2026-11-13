@@ -33,8 +33,8 @@ The package holds the world of facts (`world`), the learner and its questions (`
 settings of experiments 18 to 22 (`conditions`).
 """
 
-from .conditions import (CONDITIONS, GOAL_TRUST, GRID, HIERARCHY, PLANNING, RELEASE, SCAN, SETTLED, condition,
-                         hierarchy_condition, hierarchy_config, planning_condition, planning_config,
-                         release_condition, role_config, scan_condition)
+from .conditions import (CONDITIONS, GOAL_TRUST, GRID, HIERARCHY, PLANNING, POSITION, RELEASE, SCAN, SETTLED,
+                         condition, hierarchy_condition, hierarchy_config, planning_condition, planning_config,
+                         position_condition, release_condition, role_config, scan_condition)
 from .learner import RoleLearner, answer
 from .world import CONCEPT, FORMATS, MOVES, RELATION, SOURCE, TARGET, WORLDS, Fact, RoleWorld

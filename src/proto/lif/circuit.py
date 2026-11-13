@@ -84,6 +84,17 @@ need : integer (constant)
 replica : integer (constant)
 """
 
+# A neuron of a motif (proto.lif.motifs): fast and slow excitation, inhibition, and a drive set from outside
+# for the motif's inputs. BLOCK is the magnesium block of the slow synapses, 1 at threshold.
+MOTIF = """
+dv/dt = (rest - v + (ga + gn * BLOCK) * EXC - gi * INH + drive) / tau_m + noise * sqrt(2 / tau_m) * xi : volt (unless refractory)
+dga/dt = -ga / tau_ampa : volt
+dgn/dt = -gn / tau_nmda : volt
+dgi/dt = -gi / tau_inh : volt
+drive : volt
+replica : integer (constant)
+"""
+
 STDP_MODEL = """
 w : volt
 learning : 1 (shared)
@@ -144,8 +155,9 @@ def equations(template: str, config: LIFConfig) -> str:
     else:
         recurrent, total = "0*mV", ""
     adapt = "(v - E_adaptation) / adaptation_span" if config.bounded_adaptation else "1"
+    block = f"(1 + mg / 3.57 * exp(-0.062 * {config.threshold})) / (1 + mg / 3.57 * exp(-0.062 * v / mV))"
     return (template.replace("EXC", exc).replace("INH", inh).replace("ADAPT", adapt)
-            .replace("RECURRENT", recurrent).replace("TOTAL", total))
+            .replace("RECURRENT", recurrent).replace("TOTAL", total).replace("BLOCK", block))
 
 
 @dataclass(frozen=True)
@@ -188,6 +200,15 @@ class Circuit:
         if unknown:
             raise ValueError(f"no projection named {sorted(unknown)}")
         return replace(self, projections=tuple(p for p in self.projections if p.name not in names))
+
+    def __add__(self, other: "Circuit") -> "Circuit":
+        """Two circuits side by side, joined by whatever projections name populations of both."""
+        joined = Circuit(self.populations + other.populations, self.projections + other.projections)
+        names = [p.name for p in joined.populations] + [p.name for p in joined.projections]
+        repeated = sorted({n for n in names if names.count(n) > 1})
+        if repeated:
+            raise ValueError(f"names used twice: {repeated}")
+        return joined
 
     def summary(self) -> str:
         lines = ["Populations:"]
@@ -311,6 +332,7 @@ def namespace(c: LIFConfig) -> dict:
         "exc_span": (c.E_exc - c.threshold) * b2.mV, "inh_span": (c.threshold - c.E_inh) * b2.mV,
         "E_adaptation": c.E_adaptation * b2.mV, "adaptation_span": (c.threshold - c.E_adaptation) * b2.mV,
         "w_recurrent": c.within_max / (c.per_concept - 1) * b2.mV,
+        "tau_ampa": c.tau_ampa * b2.ms, "tau_nmda": c.tau_nmda * b2.ms, "mg": c.mg,
         "tau_triplet_plus": 16.8 * b2.ms, "tau_triplet_minus": 33.7 * b2.ms, "tau_triplet_y": 114.0 * b2.ms,
         "association_max": c.association_max * b2.mV, "association_ceiling": c.association_ceiling * b2.mV,
         "triplet_minus": c.association_rate * c.association_depression * 7.0e-3 * c.association_max * b2.mV,

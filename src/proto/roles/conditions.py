@@ -84,6 +84,22 @@ GRID = (2, 3)
 GOAL_TRUST = 0.5
 
 
+# The conditions of experiment 23 (a position register): changes to `planning_config()`, and the goal's trust.
+POSITION_HOLD = 1.0
+POSITION = {
+    "no register": {},
+    "position held": {"position_hold": POSITION_HOLD, "position_update": False},
+    "position updated": {"position_hold": POSITION_HOLD},
+    "position updated, goal not held": {"position_hold": POSITION_HOLD, "trust": 1.0},
+}
+
+
+def position_condition(name: str) -> tuple[Config, float]:
+    changes = dict(POSITION[name])
+    trust = changes.pop("trust", GOAL_TRUST)
+    return replace(planning_config(), **changes), trust
+
+
 def planning_config() -> Config:
     """Experiment 22's settings: experiment 20's settled recall, with concepts and nodes, on a grid of six
     places and four moves (a third area for the moves), a node over the three states of a transition, and
