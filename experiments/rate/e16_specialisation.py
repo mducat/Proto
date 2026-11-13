@@ -40,8 +40,9 @@ from functools import partial
 import numpy as np
 
 from proto import CognitiveSystem, Config, Stimulus, parallel_map
-from proto.mesh import normalize
-from proto.senses import SensoryWorld
+from proto.core.mesh import normalize
+from proto.perception.senses import SensoryWorld
+from proto.report import cell
 
 SEEDS = range(20)
 PRESENTATIONS = 240
@@ -91,11 +92,7 @@ def run(config: Config, seed: int) -> dict:
 
 
 def summary(rows: list[dict], key: str) -> str:
-    values = np.array([r[key] for r in rows], dtype=float)
-    values = values[~np.isnan(values)]
-    if values.size < 2:
-        return "-"
-    return f"{values.mean():.3f} ± {values.std(ddof=1) / np.sqrt(values.size):.3f}"
+    return cell(rows, key, digits=3, empty="-", fewest=2)
 
 
 def main() -> None:

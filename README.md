@@ -96,26 +96,24 @@ and the conditions under which it holds.
 
 | Path | Essay | What it holds |
 |---|---|---|
-| `src/proto/mesh.py` | §2 | Units with latent patterns, replicas, links, rate dynamics, Hebbian learning |
-| `src/proto/inhibition.py` | §3 | Global inhibition with a weight per unit |
-| `src/proto/workspace.py` | §5.1, §5.2 | Coherence measure, ignition, broadcast, `CoherentState` |
-| `src/proto/recorder.py` | §5.3 | Log of states and a decaying trace fed back to every unit |
-| `src/proto/goals.py` | §4 | Goal units: outside the mesh, each voices how well the held content matches it |
-| `src/proto/deliberation.py` | §4 | Draft a plan, let goals vote, move trust through inhibitory weights, retry |
-| `src/proto/world.py` | | A world of places joined by paths, some holding a resource |
-| `src/proto/agent.py` | §4 | An agent in that world: needs set goal priorities, and it walks accepted plans |
-| `src/proto/system.py` | §5.5 | `CognitiveSystem`: one step of the whole loop |
-| `src/proto/senses.py` | §9.11 | Latent objects made of parts, seen through noisy senses that each see a subspace |
-| `src/proto/channels.py` | §5.2 | The input split into a match with the mesh's prediction and a residual |
-| `src/proto/attention.py` | §3 | Inhibitory weights over the regions of a scene, moved by fixations |
-| `src/proto/roles.py` | §9.7 | Facts with a source and a target, the two designs of experiment 18 and the hierarchy of experiment 19 |
-| `src/proto/viewer.py`, `viewer.html` | §8 | Record one agent's life and write a page to replay it |
-| `src/proto/lif/viewer.py`, `viewer.html` | §8 | The same for the spiking agent, with spikes, voices, a neuron's variables and learned weights |
-| `src/proto/roles_viewer.py`, `roles_viewer.html` | §9.7 | Record experiment 18's designs on one seed and write a page that shows what each learned, its answers and their traces |
-| `src/proto/lif/circuit.py` | §4 | The spiking network described as data (populations and projections, with no control flow), and lesions; `python -m proto.lif` prints it |
+| `src/proto/core/` | §2, §3, §5 | The rate model's loop |
+| `core/mesh.py` | §2, §9.7 | Units with latent patterns, replicas, links, rate dynamics, Hebbian learning; concepts, conjunction nodes and recall groups |
+| `core/inhibition.py` | §3 | Inhibition with a weight per unit, global or by area |
+| `core/workspace.py` | §5.1, §5.2 | Coherence measure, ignition, broadcast, `CoherentState` |
+| `core/recorder.py` | §5.3 | Log of states and a decaying trace fed back to every unit |
+| `core/channels.py` | §5.2 | The input split into a match with the mesh's prediction and a residual |
+| `core/system.py` | §5.5 | `CognitiveSystem`: one step of the whole loop |
+| `src/proto/perception/` | §3, §9.11 | `senses.py`: latent objects made of parts, seen through noisy senses that each see a subspace; `attention.py`: inhibitory weights over the regions of a scene, moved by fixations |
+| `src/proto/goals/` | §4 | `units.py`: goal units outside the mesh, each voicing how well the held content matches it; `deliberation.py`: draft a plan, let goals vote, move trust through inhibitory weights, retry |
+| `src/proto/worlds/` | §4 | `places.py`: a world of places joined by paths, some holding a resource; `agent.py`: an agent in it, whose needs set goal priorities and who walks accepted plans |
+| `src/proto/roles/` | §9.7 | Role binding: `world.py`, facts with a source, a target and a relation (a cycle, a crossed set, a grid's transitions); `learner.py`, the designs, presentations and questions; `conditions.py`, the settings of experiments 18 to 22 |
+| `src/proto/viewers/` | §8, §9.7 | `agent.py`, `agent.html`: record one agent's life and write a page to replay it; `roles.py`, `roles.html`: record the conditions of experiments 18 to 21 on one seed and show what each learned, its answers and their traces |
 | `src/proto/lif/` | §2, §3, §4, §5.1 | The spiking core in Brian2: LIF assemblies, shared inhibition, adaptation, STDP links, end cells, onset transients of inputs, saturating recurrence, associations by the triplet rule, goal units, arousal, replicas, and an agent in a world of places (`agent.py`) |
-| `src/proto/config.py` | | Every parameter |
+| `lif/circuit.py` | §4 | The spiking network described as data (populations and projections, with no control flow), and lesions; `python -m proto.lif` prints it |
+| `lif/viewer.py`, `viewer.html` | §8 | The agent viewer for the spiking agent, with spikes, voices, a neuron's variables and learned weights |
+| `src/proto/config.py` | | Every parameter of the rate model (`lif/config.py` for the spiking core) |
+| `src/proto/report.py` | | Means with standard errors, for the experiments' tables |
 | `src/proto/parallel.py` | | `parallel_map` over seeds, and the request for fast cores on Windows |
-| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e19) and `lif/` (L01 on) |
+| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e22) and `lif/` (L01 on) |
 | `results/` | | Their figures, and pages written by the viewer (`traces/`) |
 | `docs/` | | The essay, and the documentation above |

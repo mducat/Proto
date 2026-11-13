@@ -26,8 +26,8 @@ from functools import partial
 import numpy as np
 
 from proto import parallel_map
-from proto.agent import RESOURCES, Agent, world_config
-from proto.world import PlaceWorld, hub_world
+from proto.worlds.agent import RESOURCES, Agent, world_config
+from proto.worlds.places import PlaceWorld, hub_world
 
 SEEDS = range(100, 120)
 EXPLORE = 1000

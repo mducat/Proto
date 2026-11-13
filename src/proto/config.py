@@ -104,7 +104,8 @@ class Config:
     reset_floor: float = 0.7  # residual below this resets nothing: what noise leaves of a familiar input
     prediction_full: float = 0.5  # activity at which a unit counts as predicting its pattern fully
 
-    # Attention (§3): inhibitory weights over the regions of the input, moved by fixations (proto.attention).
+    # Attention (§3): inhibitory weights over the regions of the input, moved by fixations
+    # (proto.perception.attention).
     fixation_steps: int = 300
     attention_sharpness: float = 3.0  # how sharply a region's gain falls with its weight above the least
     restricted_share: float = 0.8  # share of the view from one region for it to count as restricted

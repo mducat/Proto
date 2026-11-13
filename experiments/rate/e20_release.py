@@ -29,6 +29,7 @@ from functools import partial
 import numpy as np
 
 from proto import parallel_map
+from proto.report import cell
 from proto.roles import RELEASE, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, release_condition
 
 SEEDS = range(20)
@@ -69,13 +70,6 @@ def run(name: str, world_name: str, seed: int) -> dict:
         swapped = learner.ask(fact.target, SOURCE, CUE, FREE, GAP)
         out["reversed"].append(answer(swapped, world.area(TARGET)) == fact.source)
     return {k: float(np.mean(v)) if v else np.nan for k, v in out.items()}
-
-
-def cell(rows: list[dict], key: str) -> str:
-    values = np.array([r[key] for r in rows if not np.isnan(r[key])])
-    if not values.size:
-        return ""
-    return f"{values.mean():.2f} ± {values.std(ddof=1) / np.sqrt(values.size):.2f}"
 
 
 def main() -> None:

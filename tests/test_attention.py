@@ -3,8 +3,8 @@ from dataclasses import replace
 import numpy as np
 
 from proto import CognitiveSystem, Config
-from proto.attention import Attention
-from proto.mesh import Mesh, normalize
+from proto.perception.attention import Attention
+from proto.core.mesh import Mesh, normalize
 
 
 def parts(n=3, dim=64, seed=0):

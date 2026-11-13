@@ -9,11 +9,11 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .config import Config
-from .deliberation import Deliberation, deliberate
-from .goals import GoalUnits
-from .system import CognitiveSystem, Stimulus
-from .world import PlaceWorld
+from ..config import Config
+from ..goals.deliberation import Deliberation, deliberate
+from ..goals.units import GoalUnits
+from ..core.system import CognitiveSystem, Stimulus
+from .places import PlaceWorld
 
 RESOURCES = ("food", "water")
 PLACE_STEPS = 100

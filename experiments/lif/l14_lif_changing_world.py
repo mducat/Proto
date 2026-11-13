@@ -24,7 +24,7 @@ import numpy as np
 from proto import parallel_map
 from proto.lif import binding_config
 from proto.lif.agent import LIFAgent
-from proto.world import branching_world
+from proto.worlds.places import branching_world
 
 SEEDS = range(1400, 1420)
 MOVES = 1500

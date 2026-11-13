@@ -3,7 +3,7 @@ from dataclasses import replace
 import numpy as np
 
 from proto import CognitiveSystem, Config, Stimulus
-from proto.inhibition import InhibitoryLayer
+from proto.core.inhibition import InhibitoryLayer
 from proto.roles import RELATION, SOURCE, TARGET, RoleLearner, RoleWorld, hierarchy_config
 
 
@@ -144,7 +144,7 @@ def test_tiring_nodes_adapt_faster():
 
 
 def test_content_coherence_leaves_out_concepts():
-    from proto.workspace import Workspace
+    from proto.core.workspace import Workspace
 
     coherences = {}
     for content in (False, True):

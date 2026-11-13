@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from proto import CognitiveSystem, Config, Stimulus, parallel_map
-from proto.workspace import binding
+from proto.core.workspace import binding
 
 SEEDS = range(20)
 RESULTS = Path(__file__).resolve().parents[2] / "results"

@@ -17,7 +17,8 @@ dev = ["pytest>=8", "matplotlib>=3.8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-proto = ["viewer.html", "roles_viewer.html"]
+"proto.viewers" = ["*.html"]
+"proto.lif" = ["viewer.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,6 +1,6 @@
 """Experiment 17: attention as inhibitory weights over regions, and partitioning (C14, C12; step 7).
 
-Attention (`proto.attention`) holds one inhibitory weight per region of the input, one region per part
+Attention (`proto.perception.attention`) holds one inhibitory weight per region of the input, one region per part
 of the object in view, and moves by fixations of 300 steps. Three sources move the weights (§3): the
 residual (unpredicted content), habit (what successor links predict next) and the vote of goals. C14
 says each is needed: a source whose removal changes nothing counts against it. Each task is run intact
@@ -44,9 +44,10 @@ from functools import partial
 import numpy as np
 
 from proto import CognitiveSystem, Config, Stimulus, parallel_map
-from proto.attention import Attention
-from proto.mesh import normalize
-from proto.senses import SensoryWorld
+from proto.perception.attention import Attention
+from proto.core.mesh import normalize
+from proto.perception.senses import SensoryWorld
+from proto.report import cell
 
 SEEDS = range(20)
 BASE = replace(Config(), senses=1, sense_dim=64, sense_noise=0.3, pattern_lr=0.02 / 300)
@@ -159,11 +160,7 @@ def task(probe, name: str, config: Config, seed: int) -> dict:
 
 
 def summary(rows: list[dict], key: str) -> str:
-    values = np.array([r[key] for r in rows], dtype=float)
-    values = values[~np.isnan(values)]
-    if values.size < 2:
-        return "-"
-    return f"{values.mean():.2f} ± {values.std(ddof=1) / np.sqrt(values.size):.2f}"
+    return cell(rows, key, empty="-", fewest=2)
 
 
 def main() -> None:

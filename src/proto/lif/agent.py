@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from ..world import PlaceWorld
+from ..worlds.places import PlaceWorld
 from .circuit import describe
 from .config import LIFConfig
 from .core import LIFCore, Stimulus

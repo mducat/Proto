@@ -10,7 +10,7 @@ C. Controls: no goals, goals that can't read the workspace, a shuffled goal, no 
 D. Limit: how strong can a habit be before the alternative can't be reached?
 E. Middle step: can a goal be served by a step inside a plan, when both plans end the same way?
 
-The vote, the retry and the weight rule are written by hand (`deliberation.py`), so this shows that
+The vote, the retry and the weight rule are written by hand (`goals/deliberation.py`), so this shows that
 the parts can work together. It does not show that deliberation emerges from them. These are
 functional markers only (§9.3, §9.4).
 
@@ -25,7 +25,7 @@ import numpy as np
 
 from e04_chains import LETTERS, make_system, show
 from proto import Config, parallel_map
-from proto.deliberation import deliberate
+from proto.goals.deliberation import deliberate
 
 SEEDS = range(20)
 TRIALS = 40

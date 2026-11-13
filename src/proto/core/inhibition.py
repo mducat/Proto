@@ -2,14 +2,14 @@
 
 import numpy as np
 
-from .config import Config
+from ..config import Config
 
 
 class InhibitoryLayer:
     """Global feedback inhibition with a weight on each unit's inhibitory synapse.
 
     A weight near 0 protects a unit (the system "trusts" it). A large weight
-    silences it. Only deliberation updates the weights so far (`deliberation.py`); the
+    silences it. Only deliberation updates the weights so far (`goals/deliberation.py`); the
     meta-order is another intended caller.
     """
 

@@ -6,7 +6,7 @@ key at the end of the third arm (`proto.world.key_world`). A key opens one door 
 every meal needs a trip to the key first.
 
 Three walkers, simulated on the graph with the agent's timing (a move is 300 steps: travel and
-perception, `proto.agent`), lives of at most 200 000 steps, needs rising together from 0 and fatal at 1,
+perception, `proto.worlds.agent`), lives of at most 200 000 steps, needs rising together from 0 and fatal at 1,
 a resource resetting its need, as in experiment 08:
 
   wanders    a random walk, in the hub world and in the key world
@@ -24,8 +24,8 @@ from collections import deque
 
 import numpy as np
 
-from proto.agent import DECIDE_AT, PLACE_STEPS, RESOURCES, TRAVEL_STEPS
-from proto.world import KeyWorld, PlaceWorld, hub_world, key_world
+from proto.worlds.agent import DECIDE_AT, PLACE_STEPS, RESOURCES, TRAVEL_STEPS
+from proto.worlds.places import KeyWorld, PlaceWorld, hub_world, key_world
 
 WALKERS = range(100)
 LIFE = 200_000

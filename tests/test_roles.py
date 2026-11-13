@@ -3,7 +3,7 @@ from dataclasses import replace
 import numpy as np
 
 from proto import CognitiveSystem, Config, Stimulus
-from proto.attention import Attention
+from proto.perception.attention import Attention
 from proto.roles import SOURCE, TARGET, RoleLearner, RoleWorld, answer
 
 BASE = replace(

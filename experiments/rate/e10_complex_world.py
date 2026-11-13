@@ -32,9 +32,9 @@ from functools import partial
 import numpy as np
 
 from proto import parallel_map
-from proto.agent import RESOURCES, Agent, large_world_config
+from proto.worlds.agent import RESOURCES, Agent, large_world_config
 from proto.config import Config
-from proto.world import PlaceWorld, branching_world
+from proto.worlds.places import PlaceWorld, branching_world
 
 SEEDS = range(600, 620)
 EARLY = 1500

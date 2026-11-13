@@ -4,7 +4,7 @@ Roadmap step 5, for claim C10 (§9.10). In the hub world a random walk finds foo
 to live, and in the spiking core it outlives deliberating (L12 to L14, L16). Until the task requires
 plans, progress in deliberation can't be measured by survival.
 
-**The world** (`proto.world.key_world`). The same hub, with food and water behind doors and a key at
+**The world** (`proto.worlds.places.key_world`). The same hub, with food and water behind doors and a key at
 the end of the third arm:
 
 ```

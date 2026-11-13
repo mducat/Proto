@@ -3,7 +3,7 @@
 Roadmap step 2 (§9.11, §9.5). Until now an input named a concept: the experiment handed the mesh the
 concept's own vector. Here the mesh starts empty and sees only what senses make of a few latent objects.
 
-**The sensory layer** (`proto.senses`, parameters in `Config` under "Senses"):
+**The sensory layer** (`proto.perception.senses`, parameters in `Config` under "Senses"):
 
 - **Objects.** 4 objects, each the normalised sum of 3 parts drawn from a pool of 12 random unit
   vectors in the mesh's 64-dimensional space. With a smaller pool, objects share parts (for step 7).

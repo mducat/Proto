@@ -37,6 +37,7 @@ from functools import partial
 import numpy as np
 
 from proto import parallel_map
+from proto.report import cell
 from proto.roles import (GRID, PLANNING, RELATION, SOURCE, TARGET, RoleLearner, RoleWorld, answer,
                          planning_condition)
 
@@ -114,15 +115,6 @@ def run(name: str, seed: int) -> dict:
             if reached:
                 out["steps"].append(n / distance(world, start, goal))
     return {k: float(np.mean(v)) if v else np.nan for k, v in out.items()}
-
-
-def cell(rows: list[dict], key: str) -> str:
-    values = np.array([r[key] for r in rows if not np.isnan(r[key])])
-    if not values.size:
-        return ""
-    if values.size == 1:
-        return f"{values.mean():.2f}"
-    return f"{values.mean():.2f} ± {values.std(ddof=1) / np.sqrt(values.size):.2f}"
 
 
 def main(seeds=SEEDS) -> None:

@@ -3,8 +3,8 @@ from dataclasses import replace
 import numpy as np
 
 from proto import Config
-from proto.channels import drive, split
-from proto.mesh import Mesh
+from proto.core.channels import drive, split
+from proto.core.mesh import Mesh
 
 TWO = replace(Config(), input_channels="two")
 

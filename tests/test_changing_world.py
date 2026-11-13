@@ -1,7 +1,7 @@
 import numpy as np
 
-from proto.agent import DANGER_HARM, Agent, world_config
-from proto.world import PlaceWorld, make_paths
+from proto.worlds.agent import DANGER_HARM, Agent, world_config
+from proto.worlds.places import PlaceWorld, make_paths
 
 
 def make_world(danger=False):

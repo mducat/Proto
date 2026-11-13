@@ -1,6 +1,6 @@
 """Attention: inhibitory weights over the regions of the input (essay §3, claim C14).
 
-A scene is a set of regions, one per part of the object in view (`proto.senses`). Attention holds one
+A scene is a set of regions, one per part of the object in view (`proto.perception.senses`). Attention holds one
 inhibitory weight per region. The view the input module sends to the mesh is the sum of the regions,
 each weighted by how far its inhibition is lifted relative to the least inhibited one:
 exp(-sharpness * (w - min w)). Equal weights give the whole object; one region far less inhibited than
@@ -25,9 +25,9 @@ Goals act on nothing else: they reach attention only through the weight the vote
 
 import numpy as np
 
-from .config import Config
-from .mesh import normalize
-from .system import CognitiveSystem, Stimulus
+from ..config import Config
+from ..core.mesh import normalize
+from ..core.system import CognitiveSystem, Stimulus
 
 
 class Attention:

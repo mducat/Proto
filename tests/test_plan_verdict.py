@@ -3,10 +3,10 @@ from dataclasses import replace
 import numpy as np
 
 from proto import CognitiveSystem, Config
-from proto.agent import Agent, world_config
-from proto.deliberation import reached_verdict
-from proto.mesh import Mesh
-from proto.world import PlaceWorld, make_paths
+from proto.worlds.agent import Agent, world_config
+from proto.goals.deliberation import reached_verdict
+from proto.core.mesh import Mesh
+from proto.worlds.places import PlaceWorld, make_paths
 
 
 def system_with_goals(priorities, voices, peaks=None):

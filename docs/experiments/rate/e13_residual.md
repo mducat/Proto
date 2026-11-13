@@ -2,7 +2,7 @@
 
 Roadmap step 3, for claim C11 (§5.2): the match of a prediction holds a state and its residual
 displaces it. Until now an input excited units by resemblance alone. With `input_channels="two"`
-(`proto.channels`) the input is split against the mesh's prediction:
+(`proto.core.channels`) the input is split against the mesh's prediction:
 
 - **the prediction** is the sum of the patterns of the active units, weighted by their activity;
 - **the match** is the part of the input along the prediction, at most as much as is predicted (3

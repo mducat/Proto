@@ -1,7 +1,7 @@
 """Experiment 12: allocation from a minimal sensory layer (essay §9.11, §9.5; roadmap step 2).
 
 Until now an input named a concept. Here the mesh starts empty and sees only noisy observations of a few
-latent objects (`proto.senses`), each through one of two senses that see different subspaces of the
+latent objects (`proto.perception.senses`), each through one of two senses that see different subspaces of the
 latent space. The question is whether the units it forms are the objects that exist: one group of
 replicas per object, or several (split by noise or by sense), or groups that mix objects.
 
@@ -33,7 +33,8 @@ from functools import partial
 import numpy as np
 
 from proto import CognitiveSystem, Config, Stimulus, parallel_map
-from proto.senses import SensoryWorld
+from proto.perception.senses import SensoryWorld
+from proto.report import cell
 
 SEEDS = range(20)
 PRESENTATIONS = 80
@@ -90,11 +91,7 @@ def run(config: Config, seed: int, no_objects: bool = False) -> dict:
 
 
 def summary(rows: list[dict], key: str) -> str:
-    values = np.array([r[key] for r in rows], dtype=float)
-    values = values[~np.isnan(values)]
-    if values.size < 2:
-        return "-"
-    return f"{values.mean():.2f} ± {values.std(ddof=1) / np.sqrt(values.size):.2f}"
+    return cell(rows, key, empty="-", fewest=2)
 
 
 def table(title: str, conditions: dict) -> None:

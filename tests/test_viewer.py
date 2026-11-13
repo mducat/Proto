@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 
 from proto import Config
-from proto.agent import Agent, world_config
-from proto.viewer import RecordingAgent, Sampler, apply_settings, main
-from proto.world import PlaceWorld, make_paths
+from proto.worlds.agent import Agent, world_config
+from proto.viewers.agent import RecordingAgent, Sampler, apply_settings, main
+from proto.worlds.places import PlaceWorld, make_paths
 
 
 def small_world():

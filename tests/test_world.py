@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 
 from proto import Config
-from proto.agent import Agent, world_config
-from proto.world import PlaceWorld, make_paths
+from proto.worlds.agent import Agent, world_config
+from proto.worlds.places import PlaceWorld, make_paths
 
 
 def make_world():
@@ -94,7 +94,7 @@ def test_default_config_keeps_trained_chains_as_they_were():
 
 
 def test_a_door_opens_once_per_key_and_lets_the_agent_back():
-    from proto.world import key_world
+    from proto.worlds.places import key_world
 
     world = key_world()
     assert 3 not in world.neighbours(2) and 2 in world.neighbours(3)

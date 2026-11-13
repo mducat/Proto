@@ -3,7 +3,7 @@
 A and B are co-presented during training. C and D never are.
 
 - **Learning needs a state.** Links form only while a state is ignited (`plasticity_open` in
-  `system.py`). This still allows a first binding, in two ways:
+  `core/system.py`). This still allows a first binding, in two ways:
   - *Simultaneous input* works only in a window. After 2000 steps the A-B link is 0.43 at
     strength 0.8, 0.68 at 1.0, 1.00 at 1.2 to 1.75, and 0.00 at 2.0 and 3.0. Very strong
     simultaneous input never ignites, so it never binds. Without the gate, every strength

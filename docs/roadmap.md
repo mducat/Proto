@@ -22,11 +22,11 @@ experiment with its lesioned control, its own file and a line in the README's ta
    from a few latent objects, in place of an input that names a concept. Done when allocation from
    those inputs is measured: units formed against the objects that exist. This is also the
    experiment "mesh initialisation from random stimuli" never had. It unblocks C11 to C14 and C16;
-   C15 also needs motor modules. Experiment 12 (`proto.senses`): units match the objects, never mixed,
+   C15 also needs motor modules. Experiment 12 (`proto.perception.senses`): units match the objects, never mixed,
    but about one group per sense, and noise splits them further.
 3. [x] **The residual channel (C11, §5.2).** The module returns a match and a residual. Done when
    both lesions are run: without the residual an unexpected input doesn't displace a held state,
-   without the match a familiar one isn't held. Experiment 13 (`proto.channels`): both lesions fail
+   without the match a familiar one isn't held. Experiment 13 (`proto.core.channels`): both lesions fail
    as predicted, and under noise a new view of a held object no longer interrupts it.
 4. [x] **Plasticity driven by the residual (C16, §2), without attention yet.** In place of
    `plasticity_open` and of the hand-written switches between perceiving and thinking (known
@@ -48,7 +48,7 @@ experiment with its lesioned control, its own file and a line in the README's ta
 7. [x] **Regions and attention (C14, §3), then partitioning (C12, second half).** Needs steps 2 to
    4. Attention as inhibitory weights over input regions, with a lesion of each of its three
    sources. Done when a part learned in one object is reused in another. Experiment 17
-   (`proto.attention`): each source brings its own task to chance when removed and changes nothing in
+   (`proto.perception.attention`): each source brings its own task to chance when removed and changes nothing in
    the others; parts form under restricted views and a shared part is learned once, but plain
    allocation does as well as the residual. Still to do: a part linked to its whole, and frames.
 8. [ ] **Role-filler binding (§9.7).** The ultimate aim, and the least certain step. Candidates:
@@ -137,7 +137,7 @@ After step 8, or with no date:
 - [ ] A second agent and a social module (§7.2).
 - [ ] Bidirectional, then N-directional loss (§7.4; will probably need PyTorch for gradients).
 - [ ] Explainability panel with outcome distributions (§8). `CognitiveSystem.history` records the raw
-      data and `proto.viewer` replays an agent's life, for a person to read, not for the system
+      data and `proto.viewers.agent` replays an agent's life, for a person to read, not for the system
       itself.
 - [ ] On the spiking core: a neuromodulator for the plasticity gate, and reward-modulated STDP in
       place of the vote and blame. To be reconsidered once step 4 has a result on the rate model.

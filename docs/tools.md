@@ -98,11 +98,11 @@ Recording only observes (tested on a short life: the same spikes with and withou
 
 ## Inspecting an agent by hand
 
-`proto.viewer` lets one agent live, records everything it does, and writes a page that replays the
+`proto.viewers.agent` lets one agent live, records everything it does, and writes a page that replays the
 life (`results/traces/`, opened in any browser, no server needed):
 
 ```bash
-.venv\Scripts\python -m proto.viewer --world branching --seed 500
+.venv\Scripts\python -m proto.viewers.agent --world branching --seed 500
 ```
 
 The page shows the world with the map the agent has learned (successor links by share, impossible
@@ -121,12 +121,12 @@ subclass that logs, and `CognitiveSystem.observers` sees each step after it happ
 
 ## Inspecting role binding by hand
 
-`proto.roles_viewer` records experiment 18's four conditions (or experiment 19's five, with
+`proto.viewers.roles` records experiment 18's four conditions (or experiment 19's five, with
 `--experiment 19`, pages `roles19_<world>_s<seed>.html`, experiment 20's seven with `--experiment 20`, or experiment 21's five with `--experiment 21`) on one seed and writes a page to see where
 each design holds the roles, and why it answers as it does (`results/traces/roles_<world>_s<seed>.html`):
 
 ```bash
-.venv\Scripts\python -m proto.roles_viewer --world place --seed 0
+.venv\Scripts\python -m proto.viewers.roles --world place --seed 0
 ```
 
 The page has four parts.

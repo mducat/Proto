@@ -2,8 +2,8 @@ import numpy as np
 from dataclasses import replace
 
 from proto.config import Config
-from proto.inhibition import InhibitoryLayer
-from proto.mesh import Mesh, normalize
+from proto.core.inhibition import InhibitoryLayer
+from proto.core.mesh import Mesh, normalize
 
 
 def make_mesh(**overrides) -> Mesh:

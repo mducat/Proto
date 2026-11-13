@@ -6,10 +6,10 @@ the workspace. Nothing here changes what the agent does: recording only observes
 
 Run from the project root, for example:
 
-    .venv\\Scripts\\python -m proto.viewer --world branching --seed 500
-    .venv\\Scripts\\python -m proto.viewer --world branching --danger --aversion 0.3
-    .venv\\Scripts\\python -m proto.viewer --world branching --cut 5-6 --set plan_stops_at_verdict=False
-    .venv\\Scripts\\python -m proto.viewer --world hub --mode wanders --fatal 20000
+    .venv\\Scripts\\python -m proto.viewers.agent --world branching --seed 500
+    .venv\\Scripts\\python -m proto.viewers.agent --world branching --danger --aversion 0.3
+    .venv\\Scripts\\python -m proto.viewers.agent --world branching --cut 5-6 --set plan_stops_at_verdict=False
+    .venv\\Scripts\\python -m proto.viewers.agent --world hub --mode wanders --fatal 20000
 
 and open the page it writes (in results/traces/). Exploring is cached, so a second run with the
 same world, seed, exploration and parameters starts at once.
@@ -26,11 +26,11 @@ from pathlib import Path
 
 import numpy as np
 
-from .agent import (DECIDE_AT, PLACE_STEPS, RESOURCES, TRAVEL_STEPS, Agent, large_world_config,
+from ..worlds.agent import (DECIDE_AT, PLACE_STEPS, RESOURCES, TRAVEL_STEPS, Agent, large_world_config,
                     world_config)
-from .config import Config
-from .system import StepRecord
-from .world import PlaceWorld, branching_world, hub_world
+from ..config import Config
+from ..core.system import StepRecord
+from ..worlds.places import PlaceWorld, branching_world, hub_world
 
 
 def _hub_layout() -> dict[int, tuple[float, float]]:
@@ -279,7 +279,7 @@ def record_life(args) -> dict:
 
 
 def write_page(data: dict, out: Path) -> None:
-    template = resources.files("proto").joinpath("viewer.html").read_text(encoding="utf-8")
+    template = resources.files("proto.viewers").joinpath("agent.html").read_text(encoding="utf-8")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(template.replace("/*DATA*/null", payload), encoding="utf-8")

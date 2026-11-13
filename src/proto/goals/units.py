@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from .config import Config
-from .mesh import normalize
+from ..config import Config
+from ..core.mesh import normalize
 
 
 class GoalUnits:

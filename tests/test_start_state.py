@@ -3,9 +3,9 @@
 import numpy as np
 
 from proto import Config
-from proto.agent import RESOURCES, Agent, large_world_config
-from proto.goals import GoalUnits
-from proto.world import PlaceWorld, make_paths
+from proto.worlds.agent import RESOURCES, Agent, large_world_config
+from proto.goals.units import GoalUnits
+from proto.worlds.places import PlaceWorld, make_paths
 
 
 def test_silence_forgets_voices_and_peaks():

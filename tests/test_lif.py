@@ -269,7 +269,7 @@ def test_groups_keep_associations_between_and_links_within():
 
 def test_an_accepted_plan_is_read_back_from_its_goal():
     from proto.lif.agent import LIFAgent
-    from proto.world import hub_world
+    from proto.worlds.places import hub_world
     agent = LIFAgent(competitive_config(), hub_world(), 0)
     agent.place = 0
     assert agent.route_to_goal((0, 1, 4, 1, 4, 5, 6)) == (0, 4, 5, 6)
@@ -280,7 +280,7 @@ def test_an_accepted_plan_is_read_back_from_its_goal():
 
 def test_a_rolled_back_agent_lives_the_same_life_again():
     from proto.lif.agent import LIFAgent
-    from proto.world import hub_world
+    from proto.worlds.places import hub_world
     agent = LIFAgent(binding_config(), hub_world(), 0)
     agent.explore(15)
     agent.snapshot()
@@ -305,7 +305,7 @@ def test_plan_judged_on_its_last_state_ignores_earlier_bins():
 
 
 def test_forgetting_a_path_and_a_resource_zeroes_them():
-    from proto.world import branching_world
+    from proto.worlds.places import branching_world
     agent = LIFAgent(binding_config(), branching_world(), 0)
     core = agent.core
     core.links.w = 0.1 * b2.mV
@@ -319,7 +319,7 @@ def test_forgetting_a_path_and_a_resource_zeroes_them():
 
 
 def test_routes_are_read_from_the_learned_map_not_the_world():
-    from proto.world import hub_world
+    from proto.worlds.places import hub_world
     agent = LIFAgent(binding_config(), hub_world(), 0, reads_map=True)
     agent.place = 0
     agent._map = {0: {1}, 1: {2}, 2: set(), 3: set()}  # the agent believes in 0-1-2 and doesn't know 2-3
@@ -329,7 +329,7 @@ def test_routes_are_read_from_the_learned_map_not_the_world():
 
 
 def _short_life(agent_class, record):
-    from proto.world import hub_world
+    from proto.worlds.places import hub_world
     agent = agent_class(binding_config(), hub_world(), 3, stops_at_verdict=True)
     agent.explore(20)
     if record:
@@ -396,7 +396,7 @@ def test_conductances_and_bounded_adaptation_keep_the_potential_near_its_reversa
 
 
 def _hub_life(**options):
-    from proto.world import hub_world
+    from proto.worlds.places import hub_world
     agent = LIFAgent(binding_config(), hub_world(), 3, stops_at_verdict=True, **options)
     agent.explore(15)
     lived = agent.live(3000.0, 1200.0)
