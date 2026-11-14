@@ -27,21 +27,21 @@ strongest (22, 25, 20); three equal (25, 25, 25).
 
 | Condition | Trial | Output 0 | Output 1 | Output 2 | Winner | Decided |
 |---|---|---:|---:|---:|---:|---:|
-| selector | one | 35.8 ± 0.5 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
-| | two | 34.1 ± 0.8 | 1.1 ± 0.2 | 0.0 ± 0.0 | 0.97 ± 0.01 | |
-| | three | 33.3 ± 0.6 | 1.2 ± 0.1 | 0.3 ± 0.0 | 0.96 ± 0.00 | |
-| | three, second strongest | 1.4 ± 0.2 | 32.1 ± 0.7 | 0.3 ± 0.0 | 0.95 ± 0.01 | |
-| | equal | 11.3 ± 1.5 | 11.1 ± 1.5 | 9.8 ± 1.5 | 0.35 ± 0.04 | 0.30 ± 0.11 |
-| no competition | one | 173.4 ± 4.6 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
-| | two | 331.1 ± 0.9 | 35.7 ± 4.7 | 0.0 ± 0.0 | 0.91 ± 0.01 | |
-| | three | 331.3 ± 0.9 | 235.8 ± 32.8 | 2.6 ± 0.2 | 0.63 ± 0.05 | |
-| | three, second strongest | 328.1 ± 1.0 | 299.6 ± 15.9 | 2.6 ± 0.3 | 0.47 ± 0.02 | |
-| | equal | 331.1 ± 0.9 | 333.7 ± 1.1 | 169.8 ± 4.7 | 0.40 ± 0.00 | 0.00 ± 0.00 |
-| sticky | one | 48.6 ± 0.7 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
-| | two | 57.1 ± 0.9 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
-| | three | 57.0 ± 1.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
-| | three, second strongest | 52.4 ± 1.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.00 ± 0.00 | |
-| | equal | 56.9 ± 0.9 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| selector | one | 34.4 ± 0.6 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
+| | two | 33.0 ± 0.8 | 1.5 ± 0.3 | 0.0 ± 0.0 | 0.95 ± 0.01 | |
+| | three | 32.5 ± 0.5 | 1.4 ± 0.2 | 0.3 ± 0.0 | 0.95 ± 0.01 | |
+| | three, second strongest | 1.6 ± 0.3 | 31.9 ± 0.9 | 0.3 ± 0.1 | 0.94 ± 0.01 | |
+| | equal | 10.4 ± 1.5 | 12.4 ± 1.7 | 10.0 ± 1.5 | 0.32 ± 0.05 | 0.35 ± 0.11 |
+| no competition | one | 167.8 ± 5.6 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
+| | two | 331.3 ± 1.1 | 34.2 ± 5.6 | 0.0 ± 0.0 | 0.91 ± 0.01 | |
+| | three | 331.6 ± 1.0 | 238.6 ± 30.8 | 2.1 ± 0.2 | 0.62 ± 0.04 | |
+| | three, second strongest | 328.7 ± 1.1 | 304.0 ± 14.6 | 2.7 ± 0.2 | 0.47 ± 0.02 | |
+| | equal | 331.6 ± 1.1 | 331.2 ± 1.1 | 165.1 ± 5.1 | 0.40 ± 0.00 | 0.00 ± 0.00 |
+| sticky | one | 47.9 ± 0.7 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
+| | two | 56.8 ± 0.8 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
+| | three | 57.3 ± 0.8 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | |
+| | three, second strongest | 52.5 ± 0.8 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.00 ± 0.00 | |
+| | equal | 57.2 ± 0.8 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.00 ± 0.00 | 1.00 ± 0.00 |
 
 ## B. Register
 
@@ -67,27 +67,29 @@ Rates after the first 100 ms of each phase:
 
 | Condition | 0 held | 1, gate off | 0 kept | 1 written | 0 erased |
 |---|---:|---:|---:|---:|---:|
-| register | 37.5 ± 0.8 | 0.1 ± 0.1 | 33.0 ± 0.9 | 33.6 ± 2.0 | 0.0 ± 0.0 |
-| no self-excitation | 0.0 ± 0.0 | 0.9 ± 0.5 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
-| no competition | 379.1 ± 0.7 | 2.8 ± 2.2 | 386.9 ± 0.7 | 377.8 ± 1.2 | 386.9 ± 0.7 |
-| no gate | 0.0 ± 0.0 | 2.1 ± 1.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| register | 36.2 ± 0.9 | 0.1 ± 0.0 | 29.4 ± 2.3 | 34.6 ± 1.6 | 0.0 ± 0.0 |
+| no self-excitation | 0.0 ± 0.0 | 0.5 ± 0.1 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| no competition | 376.3 ± 1.1 | 0.7 ± 0.2 | 384.2 ± 1.0 | 376.6 ± 0.8 | 384.4 ± 0.9 |
+| no gate | 0.0 ± 0.0 | 1.0 ± 0.3 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+
+Numbers from the merged build of the circuits (`motifs.build_merged`, the default of `Bench`). The first build (one Brian2 object per population and projection, other random connections) gave the same picture, with differences of one to two standard errors.
 
 ## What it shows
 
 - **The selector chooses the strongest input, and follows it.** With inputs of 25, 22 and 20 mV, the
-  strongest output takes 0.95 to 0.97 of the activity, and when the second input becomes the strongest the
-  winner changes with it (32.1 against 1.4 Hz). Without the competition every output fires near the ceiling
-  and the strongest takes 0.47 to 0.63.
+  strongest output takes 0.94 to 0.95 of the activity, and when the second input becomes the strongest the
+  winner changes with it (31.9 against 1.6 Hz). Without the competition every output fires near the ceiling
+  and the strongest takes 0.47 to 0.62.
 - **It doesn't decide between equal inputs.** With three equal inputs, the three outputs share the
-  activity (about 10 Hz each), and one output dominates in only 0.30 of the seeds. A selector that breaks a
+  activity (about 10 Hz each), and one output dominates in only 0.35 of the seeds. A selector that breaks a
   tie needs more self-excitation.
 - **With more self-excitation, it remembers instead.** The sticky selector decides every tie (1.00), but it
   keeps the first output it chose through every later trial, even when another input is the strongest
   (winner 0.00): the self-excitation that breaks a tie also holds the choice. Choosing and remembering pull
   against each other, as binding and moving on did in experiment 19.
 - **The register is written only through its gate, and holds the last item.** Item 0, written, holds at
-  37.5 Hz for 500 ms without input. Source 1 alone, with the gate closed, writes nothing (0.1 Hz) and item 0
-  keeps its value (33.0). Opening the gate with source 1 writes item 1 (33.6 Hz in the hold after) and erases
+  36.2 Hz for 500 ms without input. Source 1 alone, with the gate closed, writes nothing (0.1 Hz) and item 0
+  keeps its value (29.4). Opening the gate with source 1 writes item 1 (34.6 Hz in the hold after) and erases
   item 0 (0.0). Each part is needed:
   - without self-excitation nothing is held;
   - without competition the items run away to the ceiling and both are held;

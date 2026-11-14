@@ -156,8 +156,8 @@ def test_the_move_chooser_picks_the_move_toward_more_value_and_stays_at_the_goal
         circuit = circuit + source(c, f"p{q}", size=40) + source(c, f"f{q}")
     circuit = circuit + source(c, "go") + move_chooser(c, "ch", [f"p{q}" for q in range(3)], [f"f{q}" for q in range(3)],
                                                       transitions, 2, "go")
-    # seed 1: at the goal, stay beats the move back by one step of value only, and on seed 0 the move wins
-    # (docs/experiments/lif/l23_lif_choose.md); the move toward the goal wins on every seed tried
+    # at the goal, stay beats the move back by one step of value only: it won on seeds 0 to 3, but with one
+    # Brian2 object per population the move back won on seed 0 (docs/experiments/lif/l23_lif_choose.md)
     bench = Bench(circuit, c, seed=1)
     for q, drive in enumerate((26.0, 29.0, 32.0)):  # the goal is place 2
         bench.set(f"f{q}", True, drive)
@@ -175,3 +175,19 @@ def test_the_move_chooser_picks_the_move_toward_more_value_and_stays_at_the_goal
     (left, right, stay), (left2, right2, stay2) = out
     assert right > 10 and right > 4 * left and stay < 5
     assert stay2 > 10 and 4 * max(left2, right2) < stay2
+
+
+@pytest.mark.parametrize("merged", [True, False])
+def test_both_builds_of_a_bench_give_an_and_gate(merged):
+    c = LIFConfig()
+    circuit = source(c, "a") + source(c, "b") + and_gate(c, "y", "a", "b", 4.0, slow=False)
+    bench = Bench(circuit, c, seed=0, merged=merged)
+    out = []
+    for a, b in ((1, 0), (1, 1)):
+        bench.set("a", a)
+        bench.set("b", b)
+        start = bench.t
+        bench.run(400)
+        out.append(bench.rate("y", start + 100, start + 400))
+    one, both = out
+    assert both > 10 and both > 4 * one

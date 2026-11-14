@@ -127,15 +127,15 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   before.
 - [x] **A composition: a position register (L21).** The place held and a move select a transition (an
   AND), whose target is written into a next register, then copied into the current one (master-slave, with
-  phases given as a clock). Without Python between steps, a step is right 0.90 of the time (0.59 with one
+  phases given as a clock). Without Python between steps, a step is right 0.93 of the time (0.44 with one
   register); errors come from nodes firing on one input, and the composition is fragile.
 - [x] **An AND that doesn't leak (L22).** A gate by disinhibition (the place excites the node, a hold of
   its own inhibits it, the move inhibits the hold) doesn't fire on one input, however strong; depressing
   synapses bound a held input but leak at its onset. In the register, steps are right 0.94 with gates
-  against 0.89 with threshold ANDs.
+  against 0.88 with threshold ANDs.
 - [x] **Choosing the move, with a value field given (L23 A).** A preview node per transition (a gate
   released by the place held) passes the value of where each move leads; a selector picks the best move,
-  or stays at the goal; the position register takes it. 0.95 of the walks reach the goal, in 1.07 times the
+  or stays at the goal; the position register takes it. Every walk reaches the goal, in 1.02 times the
   fewest steps, and stay there.
 - [ ] **Next: the value field built in the network (L23 B).** The goal activates its place, and the
   activity spreads to the neighbours through links that follow the transitions backward, weakening with

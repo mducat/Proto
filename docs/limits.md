@@ -178,9 +178,9 @@
     found by hand, their inputs are steady, and they run without background activity or other motifs
     around them. Nothing is learned. The selector doesn't break ties, and the version that does keeps its
     first choice: no setting tested both chooses and follows. Composed into a position register (L21), a
-    step is right 0.90 of the time: an AND leaves its band of selectivity when the rates of a composition
+    step is right 0.93 of the time: an AND leaves its band of selectivity when the rates of a composition
     rise, and the composition is fragile to the random connections. Its phases are a clock given from
-    outside. Gates by disinhibition instead of ANDs (L22) don't leak, and lift the steps to 0.94, but
+    outside. Gates by disinhibition instead of ANDs (L22) don't leak, and lift the steps to 0.94 (against 0.88 without the clear), but
     6 % of the steps stay wrong for reasons not traced, the weights still depend on the seeds, and each gate
     needs a population and a tonic drive of its own. A chooser of the move built from these motifs (L23)
     reaches a goal on a grid of 3 by 3, but the value of each place is given from outside, and the grid

@@ -23,6 +23,7 @@ from pathlib import Path
 import brian2 as b2
 import numpy as np
 
+from .. import parallel_map
 from ..lif import LIFConfig
 from ..lif.motifs import Bench, and_gate, gated, latch, move_chooser, position_register, register, selector, source
 
@@ -50,7 +51,7 @@ def record(bench: Bench, populations: list[str], schedule: list[tuple[str, dict,
     edges = np.arange(0.0, end + bin_ms, bin_ms)
     rates = {}
     for name in populations:
-        times = np.asarray(bench.objects[f"{name}_spikes"].t / b2.ms)
+        times = bench.spike_times(name)
         counts, _ = np.histogram(times, edges)
         rates[name] = np.round(counts / bench.sizes[name] / (bin_ms / 1000.0), 1).tolist()
     return {"bin": bin_ms, "end": end, "phases": phases, "rates": rates}
@@ -258,6 +259,11 @@ SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register,
              scenario_choose)
 
 
+def _record(args) -> list[dict]:
+    scenario, seed, bin_ms = args
+    return scenario(seed, bin_ms)
+
+
 def write_page(data: dict, out: Path) -> None:
     template = resources.files("proto.viewers").joinpath("motifs.html").read_text(encoding="utf-8")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
@@ -273,10 +279,8 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     out = Path(args.out or Path("results") / "traces" / f"motifs_s{args.seed}.html")
     began = time.perf_counter()
-    runs = []
-    for scenario in SCENARIOS:
-        print(f"Recording {scenario.__name__.removeprefix('scenario_')}...", flush=True)
-        runs += scenario(args.seed, args.bin)
+    print(f"Recording {', '.join(s.__name__.removeprefix('scenario_') for s in SCENARIOS)}, in parallel...", flush=True)
+    runs = [run for runs in parallel_map(_record, [(s, args.seed, args.bin) for s in SCENARIOS]) for run in runs]
     write_page({"seed": args.seed, "runs": runs}, out)
     print(f"Wrote {out} in {time.perf_counter() - began:.0f} s")
 

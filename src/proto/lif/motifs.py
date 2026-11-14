@@ -254,16 +254,73 @@ def move_chooser(c: LIFConfig, name: str, places: list[str], field: list[str], t
     return circuit
 
 
-class Bench:
-    """A circuit of motifs on its own: inputs set on and off, rates read from spikes."""
+def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, rng: np.random.Generator) -> tuple[dict, dict]:
+    """The Brian2 objects of a circuit of motifs, merged: one group of neurons for every population, one set of
+    synapses for every kind of projection (same model and same effect of a spike), one monitor.
 
-    def __init__(self, circuit: Circuit, config: LIFConfig, seed: int = 0):
+    The circuit is the same as `circuit.build` makes, population for population and projection for projection;
+    only the Brian2 objects differ. Brian2 spends a fixed time per object at every step, which in a circuit of
+    hundreds of small populations is most of the time. Random connections are drawn here from `rng`, in the
+    order of the projections, so they differ from those `circuit.build` draws.
+
+    Returns the objects (`neurons`, `synapses_{k}`, `spikes`) and the slice of each population in the group.
+    """
+    equation = circuit.populations[0].equations
+    for p in circuit.populations:
+        if p.equations != equation or p.per != "shared" or not p.spiking or p.on_spike:
+            raise ValueError(f"{p.name} is not a population of motifs")
+    slices, start = {}, 0
+    for p in circuit.populations:
+        slices[p.name] = slice(start, start + p.size)
+        start += p.size
+    group = b2.NeuronGroup(start, equation, threshold=f"v > {c.threshold}*mV", reset=f"v = {c.reset}*mV",
+                           refractory=c.refractory * b2.ms, method="euler", namespace=constants, name="neurons")
+    group.v = c.rest * b2.mV
+    for p in circuit.populations:
+        for name, value in p.initial.items():
+            getattr(group, name)[slices[p.name]] = value
+    kinds: dict[tuple, list] = {}
+    for p in circuit.projections:
+        if p.connect not in ("random", "all") or p.on_post:
+            raise ValueError(f"{p.name} is not a projection of motifs")
+        source, target = slices[p.source], slices[p.target]
+        n_pre, n_post = source.stop - source.start, target.stop - target.start
+        keep = rng.random((n_pre, n_post)) < p.p if p.connect == "random" else np.ones((n_pre, n_post), bool)
+        pre, post = np.nonzero(keep)
+        entry = kinds.setdefault((p.model, p.on_pre, p.switches), [[], [], []])
+        entry[0].append(pre + source.start)
+        entry[1].append(post + target.start)
+        entry[2].append(np.full(len(pre), p.weight if p.weight is not None else 0.0))
+    objects = {"neurons": group, "spikes": b2.SpikeMonitor(group, name="spikes")}
+    for k, ((model, on_pre, switches), (pre, post, w)) in enumerate(kinds.items()):
+        synapses = b2.Synapses(group, group, model=model, on_pre=on_pre or None, namespace=constants,
+                               name=f"synapses_{k}")
+        synapses.connect(i=np.concatenate(pre), j=np.concatenate(post))
+        synapses.w = np.concatenate(w) * b2.mV
+        for switch in switches:
+            setattr(synapses, switch, 1.0)
+        objects[synapses.name] = synapses
+    return objects, slices
+
+
+class Bench:
+    """A circuit of motifs on its own: inputs set on and off, rates read from spikes.
+
+    `merged` (the default since experiment L23's viewer) builds the circuit as a few large Brian2 objects
+    (`build_merged`), many times faster; False builds one object per population and projection
+    (`circuit.build`), as experiments L19 to L23 first ran. The two draw different random connections.
+    """
+
+    def __init__(self, circuit: Circuit, config: LIFConfig, seed: int = 0, merged: bool = True):
         self.config = c = config
         b2.seed(seed)
         b2.defaultclock.dt = c.dt * b2.ms
-        objects, _ = build(circuit, c, 1, namespace(c))
-        self.objects = objects
-        self.network = b2.Network(*objects.values())
+        if merged:
+            self.objects, self.slices = build_merged(circuit, c, namespace(c), np.random.default_rng((seed, 1)))
+        else:
+            self.objects, _ = build(circuit, c, 1, namespace(c))
+            self.slices = None
+        self.network = b2.Network(*self.objects.values())
         self.sizes = {p.name: p.size for p in circuit.populations}
 
     @property
@@ -271,13 +328,25 @@ class Bench:
         return float(self.network.t / b2.ms)
 
     def set(self, name: str, on: bool, strength: float = INPUT_DRIVE) -> None:
-        self.objects[name].drive = (strength if on else 0.0) * b2.mV
+        drive = (strength if on else 0.0) * b2.mV
+        if self.slices is None:
+            self.objects[name].drive = drive
+        else:
+            self.objects["neurons"].drive[self.slices[name]] = drive
 
     def run(self, duration: float) -> None:
         self.network.run(duration * b2.ms)
 
+    def spike_times(self, name: str) -> np.ndarray:
+        """The times (ms) of the spikes of a population."""
+        if self.slices is None:
+            return np.asarray(self.objects[f"{name}_spikes"].t / b2.ms)
+        monitor, where = self.objects["spikes"], self.slices[name]
+        index = np.asarray(monitor.i)
+        return np.asarray(monitor.t / b2.ms)[(index >= where.start) & (index < where.stop)]
+
     def rate(self, name: str, start: float, end: float) -> float:
         """Mean rate of a population between two times (ms), in Hz."""
-        times = np.asarray(self.objects[f"{name}_spikes"].t / b2.ms)
+        times = self.spike_times(name)
         count = np.count_nonzero((times >= start) & (times < end))
         return count / self.sizes[name] / ((end - start) / 1000.0)

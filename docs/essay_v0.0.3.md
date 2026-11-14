@@ -720,16 +720,16 @@ choice when the inputs change, as a node that completed a fact kept the stream. 
 register of the place one is at that the moves update by themselves: a node per transition, an AND of the
 place held and the move, writes the place reached into a second register, copied into the first on the next
 beat of a clock given from outside, so that a move is never taken twice. It follows a random walk with a
-step right nine times out of ten. Its errors come from the composition, not the parts: an AND that is
+step right more than nine times out of ten. Its errors come from the composition, not the parts: an AND that is
 selective alone fires on one input when the rates around it rise. A sum under a threshold always leaks
 once one input is strong enough; a gate made by disinhibition doesn't. There the place excites the node, a
 population of the node's own keeps it inhibited, and the move only silences that population, so the move
 alone brings nothing and the place alone meets the inhibition however fast it fires. With such gates the
-register's steps are right a little more often (0.94 against 0.89). The same gates then choose the move.
+register's steps are right a little more often (0.94 against 0.88). The same gates then choose the move.
 Given a value per place, higher closer to the goal, a gate per transition, opened by the place held, passes
 the value of where the move leads; a selector lets the best move through, or the choice to stay when none
-leads anywhere better, and the register takes it. Nineteen walks out of twenty reach the goal by about the
-shortest path and stay there, where the rate model's planner (experiment 22) didn't. The values are still
+leads anywhere better, and the register takes it. Every walk reaches the goal by about the shortest path,
+and most stay there, where the rate model's planner (experiment 22) didn't. The values are still
 given from outside. They are wired by hand.
 
 ### 9.8 Evaluation and the cost of thinking

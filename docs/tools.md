@@ -47,11 +47,11 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l16_lif_gate.py` | 119 min (Cython, three explorations per agent) |
 | `l17_lif_need_weighted_goals.py` | 127 min (Cython, three explorations per agent) |
 | `l18_lif_need_rivalry.py` | 122 min (Cython, three explorations per agent) |
-| `l19_lif_motifs.py` | 5 min (Cython) |
-| `l20_lif_select_register.py` | 12 min (Cython) |
-| `l21_lif_position.py` | 32 min (Cython) |
-| `l22_lif_gates.py` | about 30 min (Cython) |
-| `l23_lif_choose.py` | 2 h 20 min (Cython) |
+| `l19_lif_motifs.py` | 1 min (Cython; 5 min with one Brian2 object per population) |
+| `l20_lif_select_register.py` | 1 min (Cython; 12 min with one object per population) |
+| `l21_lif_position.py` | 2 min (Cython; 32 min with one object per population) |
+| `l22_lif_gates.py` | 3 min (Cython; about 30 min with one object per population) |
+| `l23_lif_choose.py` | 3 min (Cython; 2 h 20 min with one object per population) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -169,5 +169,5 @@ The page shows, for each run, the rate of every population over time (inputs in 
 populations in blue), the phases (which inputs were on), what the motif should do, and the circuit as data.
 For the position register it also shows the walk: the place held after each step, against the place on the
 path and against where the move leads from the place held before. For the move chooser, the walk is judged
-against a place one step closer to the goal, which is marked on the grid. It takes about 28 minutes (Cython),
-most of it for the chooser.
+against a place one step closer to the goal, which is marked on the grid. The scenarios run in parallel; it takes
+about 30 s (Cython).

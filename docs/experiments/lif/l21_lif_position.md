@@ -59,30 +59,33 @@ The register is read in the last 150 ms of each step: the place held is the item
 
 | Condition | Path | Step | Lost | Walls | Held (Hz) |
 |---|---:|---:|---:|---:|---:|
-| register | 0.72 ± 0.08 | 0.90 ± 0.03 | 0.01 ± 0.01 | 0.78 ± 0.06 | 42.7 ± 0.7 |
-| no clear | 0.82 ± 0.06 | 0.89 ± 0.03 | 0.02 ± 0.01 | 0.80 ± 0.05 | 44.0 ± 0.6 |
-| one phase | 0.39 ± 0.06 | 0.59 ± 0.06 | 0.51 ± 0.06 | 1.00 ± 0.00 | 41.9 ± 0.9 |
-| no copy gate | 0.23 ± 0.05 | 0.38 ± 0.05 | 0.21 ± 0.08 | 1.00 ± 0.00 | 39.8 ± 1.6 |
-| no competition | 0.22 ± 0.03 | 0.35 ± 0.04 | 0.00 ± 0.00 | 0.75 ± 0.06 | 443.7 ± 0.2 |
+| register | 0.74 ± 0.08 | 0.93 ± 0.01 | 0.00 ± 0.00 | 0.82 ± 0.04 | 41.9 ± 0.6 |
+| no clear | 0.71 ± 0.07 | 0.88 ± 0.03 | 0.03 ± 0.02 | 0.74 ± 0.06 | 42.5 ± 0.8 |
+| one phase | 0.21 ± 0.05 | 0.44 ± 0.06 | 0.66 ± 0.06 | 1.00 ± 0.00 | 39.5 ± 1.1 |
+| no copy gate | 0.25 ± 0.04 | 0.39 ± 0.05 | 0.06 ± 0.04 | 1.00 ± 0.00 | 39.6 ± 1.2 |
+| no competition | 0.19 ± 0.04 | 0.34 ± 0.04 | 0.00 ± 0.00 | 0.69 ± 0.07 | 443.9 ± 0.3 |
 | no self-excitation | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | |
+
+Numbers from the merged build of the circuits (`motifs.build_merged`, the default of `Bench`). The first build (one Brian2 object per population and projection, other random connections) gave the same picture, with differences of one to two standard errors. With the first build, a step was right 0.90 ± 0.03 of the time with the clear and 0.89 ± 0.03 without it, and 0.59 ± 0.06 with one phase.
 
 ## What it shows
 
-- **The register follows the moves, without Python between the steps.** A step is right 0.90 of the time,
-  and the place is almost never lost (0.01). The place held fires at a steady 43 Hz. After 8 moves, 0.72 of
+- **The register follows the moves, without Python between the steps.** A step is right 0.93 of the time,
+  and the place is never lost (0.00). The place held fires at a steady 42 Hz. After 8 moves, 0.74 of
   the steps are still on the path: an error is kept, since the next steps start from the place held.
 - **Two phases are needed.** With one register (the nodes writing the current place directly) a step is right
-  0.59 of the time and the place is lost after half the steps: the place reached and the place the node reads
+  0.44 of the time and the place is lost after two thirds of the steps: the place reached and the place the node reads
   compete while the move is on, and both often lose. The lesions of the copy gate (the place never moves),
   of the competition (every item runs away to the ceiling, 444 Hz) and of the self-excitation (nothing is
   held) each break it.
 - **The errors come from nodes that fire on one input.** In traces on seed 0, a node fired without its move
   when the current place fired strongly just after being written (60 to 80 Hz), or without its place when the
   move's weight was high. The AND of L19 is selective in a band of input rates, and in a composition the
-  rates leave that band. Moves into a wall are the most affected (0.78), since a spurious write is then the
+  rates leave that band. Moves into a wall are the most affected (0.82), since a spurious write is then the
   only write.
-- **The clear doesn't help.** Emptying the next register before each move was meant to stop a wall from
-  copying a stale place; with and without it, steps are right 0.90 and 0.89 of the time.
+- **The clear helps little, if at all.** Emptying the next register before each move was meant to stop a wall
+  from copying a stale place; with and without it, steps are right 0.93 and 0.88 of the time (0.90 and 0.89
+  with the first build): a gap of one to two standard errors.
 - **The composition is fragile.** The same weights gave 0.94 and 0.73 right on the path on the same 6 seeds,
   in probes that differed only by one more input population (which changes the random connections) and the
   clear phase. Weights balanced so that neither input alone could fire a node (1.4 to 1.6 and 4.5 to 5 mV)

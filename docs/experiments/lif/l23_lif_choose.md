@@ -61,34 +61,41 @@ a value without a standard error comes from a single walk.
 
 | Condition | Reached | Steps | Toward | Step | Lost | Stays |
 |---|---:|---:|---:|---:|---:|---:|
-| chooser | 0.95 ± 0.05 | 1.07 ± 0.05 | 0.96 ± 0.04 | 0.96 ± 0.02 | 0.00 ± 0.00 | 0.94 ± 0.04 |
-| flat field | 0.30 ± 0.11 | 1.75 ± 0.23 | 0.31 ± 0.07 | 0.85 ± 0.03 | 0.04 ± 0.03 | 0.57 ± 0.17 |
-| no stay | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.94 ± 0.03 | 0.03 ± 0.02 | 0.44 ± 0.02 |
-| no hold | 0.00 ± 0.00 | | 0.12 ± 0.05 | 0.80 ± 0.06 | 0.01 ± 0.01 | |
-| no competition | 0.05 ± 0.05 | 1.00 | 0.90 ± 0.07 | 0.05 ± 0.04 | 0.97 ± 0.02 | 0.00 |
+| chooser | 1.00 ± 0.00 | 1.02 ± 0.02 | 1.00 ± 0.00 | 0.99 ± 0.01 | 0.01 ± 0.01 | 0.86 ± 0.06 |
+| flat field | 0.10 ± 0.07 | 1.00 ± 0.00 | 0.24 ± 0.07 | 0.91 ± 0.03 | 0.00 ± 0.00 | 0.33 ± 0.17 |
+| no stay | 1.00 ± 0.00 | 1.06 ± 0.03 | 1.00 ± 0.00 | 0.96 ± 0.02 | 0.00 ± 0.00 | 0.45 ± 0.02 |
+| no hold | 0.00 ± 0.00 | | 0.26 ± 0.08 | 0.75 ± 0.07 | 0.00 ± 0.00 | |
+| no competition | 0.00 ± 0.00 | | 0.90 ± 0.07 | 0.02 ± 0.02 | 0.96 ± 0.02 | |
+
+With the first build of the circuits (one Brian2 object per population and projection, other random
+connections), the chooser reached the goal in 0.95 ± 0.05 of the walks, in 1.07 ± 0.05 times the fewest
+steps, with moves toward it 0.96 ± 0.04 of the time, and stayed there 0.94 ± 0.04 of the time; the
+lesions gave the same picture.
 
 ## What it shows
 
-- **The network goes to the goal and stops there.** In 19 walks out of 20 the place held reaches the goal,
-  in 1.07 times the fewest steps; 0.96 of the moves before it go one place closer, and once there the
-  place held stays the goal 0.94 of the time. The moves, the place and the stop are all in the network;
+- **The network goes to the goal and stops there.** In every walk the place held reaches the goal, in
+  1.02 times the fewest steps; every move before it goes one place closer, and once there the place held
+  stays the goal 0.86 of the time. The moves, the place and the stop are all in the network;
   Python gives the field, the start and the clock.
-- **The errors left are of two kinds** (traces of seeds 12 to 19). The register sometimes misses a move that
-  the selector chose (step 0.96): the go gate fires but the place doesn't change, and the walk takes a
-  step more. And in the one walk that failed (seed 19, two places from the goal), the first move went
-  sideways at a rate too low to be read, came back, and the network then stayed where it was for the rest
-  of the walk: the stay candidate won away from the goal, where it should lose by one step of value.
+- **The errors left are of two kinds** (traces of seeds 12 to 19, first build). The register sometimes
+  misses a move that the selector chose: the go gate fires but the place doesn't change, and the walk
+  takes a step more. And in the one walk that failed then (seed 19, two places from the goal), the first
+  move went sideways at a rate too low to be read, came back, and the network then stayed where it was for
+  the rest of the walk: the stay candidate won away from the goal, where it should lose by one step of
+  value. Leaving the goal after reaching it (stays 0.86) is the same margin seen from the other side.
 - **The choice depends on where one is, through the gates.** Without the holds of the preview nodes, every
   node passes its value wherever one is, and each move sums the values of all the places it leads to from
-  anywhere: the same move wins at every step, only 0.12 of the moves go toward the goal, and no walk
-  reaches it. The gate by disinhibition of L22 is what reads the field from the current place.
+  anywhere: the same move tends to win at every step, only 0.26 of the moves go toward the goal, and no
+  walk reaches it. The gate by disinhibition of L22 is what reads the field from the current place.
 - **The field is what points to the goal.** With every place at the same value, the moves go toward the goal
-  0.31 of the time, about chance, and 0.30 of the walks reach it, in 1.75 times the fewest steps.
+  0.24 of the time, and 0.10 of the walks reach it: with five equal candidates, stay often wins and nothing
+  moves.
 - **Stopping needs the stay candidate.** Without it, the walks reach the goal as often, but then the best
-  move leads away from it and the next one back: the goal is held after only 0.44 of the steps that follow.
+  move leads away from it and the next one back: the goal is held after only 0.45 of the steps that follow.
 - **One move at a time needs the competition.** Without the selector's inhibition, the move toward the
   goal still fires most (0.90), but the other moves with value go too; several nodes write the next
-  register at once, and the place is lost after 0.97 of the steps.
+  register at once, and the place is lost after 0.96 of the steps.
 - **The field has to stay above the gates' threshold.** A first field (30 to 14 mV, 65 to 8 Hz)
   failed far from the goal: the gate's output has a threshold, and the values at distances 3 and 4 passed at
   about 3 Hz, too little for the selector. With the field raised (32 to 20 mV), every distance passes. A
@@ -103,7 +110,8 @@ a value without a standard error comes from a single walk.
 
 - The field is given from outside, computed from the distances; part B builds it in the network.
 - Stopping holds by one step of value. On a bench of three places in a line (the unit test), the chooser at
-  the goal let stay win on 3 seeds out of 4; on the fourth the move back won and kept winning.
+  the goal let stay win on 4 seeds out of 4, but on 3 out of 4 with the first build, where on the fourth the
+  move back won and kept winning; in the walks, the goal is left after 0.14 of the steps that follow it.
 - The weights were found by hand on 4 to 12 seeds (the relay 10 mV, the value 8 mV, the field), then run on
   20.
 - The grid is small (nine places, distances up to 4); a larger one needs a field that stays above the

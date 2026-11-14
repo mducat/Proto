@@ -38,11 +38,11 @@ hold (no release).
 
 | Condition | Place 47 | Place 83 | Place onset 83 | Move | Both 47 | Both 83 |
 |---|---:|---:|---:|---:|---:|---:|
-| threshold | 1.4 ± 0.2 | 17.1 ± 0.6 | 13.9 ± 0.4 | 7.9 ± 0.5 | 36.2 ± 0.6 | 62.2 ± 1.0 |
-| depressing | 0.7 ± 0.1 | 1.3 ± 0.1 | 25.5 ± 0.4 | 1.5 ± 0.1 | 17.6 ± 0.5 | 19.4 ± 0.6 |
-| gate | 0.0 ± 0.0 | 1.5 ± 0.4 | 1.2 ± 0.4 | 0.0 ± 0.0 | 41.1 ± 0.9 | 102.7 ± 1.2 |
-| gate, no hold | 59.0 ± 1.3 | 128.7 ± 1.2 | 115.2 ± 1.2 | 0.0 ± 0.0 | 59.8 ± 1.0 | 129.1 ± 1.1 |
-| gate, no release | 0.0 ± 0.0 | 1.5 ± 0.4 | 1.2 ± 0.4 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.6 ± 0.4 |
+| threshold | 1.3 ± 0.1 | 16.7 ± 0.5 | 14.2 ± 0.5 | 8.2 ± 0.3 | 35.8 ± 0.7 | 61.7 ± 0.8 |
+| depressing | 0.6 ± 0.1 | 1.3 ± 0.1 | 25.5 ± 0.5 | 1.3 ± 0.1 | 17.5 ± 0.5 | 18.6 ± 0.5 |
+| gate | 0.0 ± 0.0 | 1.5 ± 0.4 | 1.1 ± 0.3 | 0.0 ± 0.0 | 40.6 ± 0.6 | 102.4 ± 1.4 |
+| gate, no hold | 58.3 ± 0.8 | 127.5 ± 1.1 | 114.8 ± 1.2 | 0.0 ± 0.0 | 58.3 ± 0.7 | 129.0 ± 1.3 |
+| gate, no release | 0.0 ± 0.0 | 1.5 ± 0.4 | 1.1 ± 0.3 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.4 ± 0.4 |
 
 ## B. The position register
 
@@ -58,33 +58,34 @@ gates are, in turn:
 
 | Condition | Path | Step | Lost | Walls | Held (Hz) |
 |---|---:|---:|---:|---:|---:|
-| threshold | 0.82 ± 0.06 | 0.89 ± 0.03 | 0.02 ± 0.01 | 0.80 ± 0.05 | 44.0 ± 0.6 |
-| depressing | 0.15 ± 0.02 | 0.25 ± 0.03 | 0.25 ± 0.05 | 0.75 ± 0.08 | 38.9 ± 1.6 |
-| gate | 0.88 ± 0.05 | 0.94 ± 0.01 | 0.01 ± 0.01 | 0.88 ± 0.04 | 45.5 ± 0.8 |
-| gate, no hold | 0.04 ± 0.02 | 0.09 ± 0.04 | 0.82 ± 0.08 | 0.28 ± 0.12 | 46.1 ± 6.3 |
-| gate, no release | 0.25 ± 0.04 | 0.37 ± 0.05 | 0.00 ± 0.00 | 1.00 ± 0.00 | 39.9 ± 1.5 |
+| threshold | 0.71 ± 0.07 | 0.88 ± 0.03 | 0.03 ± 0.02 | 0.74 ± 0.06 | 42.5 ± 0.8 |
+| depressing | 0.21 ± 0.04 | 0.29 ± 0.04 | 0.18 ± 0.04 | 0.83 ± 0.05 | 37.0 ± 1.9 |
+| gate | 0.89 ± 0.05 | 0.94 ± 0.01 | 0.00 ± 0.00 | 0.88 ± 0.04 | 44.1 ± 0.7 |
+| gate, no hold | 0.04 ± 0.03 | 0.09 ± 0.04 | 0.84 ± 0.08 | 0.23 ± 0.12 | 51.4 ± 5.2 |
+| gate, no release | 0.25 ± 0.04 | 0.37 ± 0.05 | 0.00 ± 0.00 | 1.00 ± 0.00 | 39.8 ± 1.5 |
 
 ## What it shows
 
 - **The threshold AND leaks as its inputs get strong.** A place held at 47 Hz alone fires the node at
-  1.4 Hz, at 83 Hz at 17.1 Hz, half of what both inputs give at 47 Hz (36.2); the move alone gives 7.9 Hz.
+  1.3 Hz, at 83 Hz at 16.7 Hz, half of what both inputs give at 47 Hz (35.8); the move alone gives 8.2 Hz.
   No weight removes this: a sum under a threshold passes as soon as one term is large enough.
 - **Depressing synapses bound a held input, but not its onset.** Held for a second, the place fires the
-  node at 0.7 and 1.3 Hz whatever its rate, and with the move the node's rate barely depends on the place's
-  (17.6 and 19.4 Hz). But in its first 200 ms, with its resources full, the place alone fires the node at
+  node at 0.6 and 1.3 Hz whatever its rate, and with the move the node's rate barely depends on the place's
+  (17.5 and 18.6 Hz). But in its first 200 ms, with its resources full, the place alone fires the node at
   25.5 Hz, more than with both inputs. In the register, where a place is written anew at each step, this
-  onset is the moment that counts: steps are right 0.25 of the time, and the place is lost after a quarter
+  onset is the moment that counts: steps are right 0.29 of the time, and the place is lost after a fifth
   of them.
 - **The gate by disinhibition doesn't leak.** The place alone fires the node at 1.5 Hz at most, even at
   83 Hz and at its onset, and the move alone never fires it (0.0): it brings no excitation. With both, the
-  node fires at 41 and 103 Hz. Each part is needed: without the hold the place alone fires the node
-  (59 to 129 Hz), and without the release nothing does (1.6 Hz with both).
+  node fires at 41 and 102 Hz. Each part is needed: without the hold the place alone fires the node
+  (58 to 128 Hz), and without the release nothing does (1.4 Hz with both).
 - **In the register, the gate does better than the threshold, by a little.** A step is right 0.94 ± 0.01
-  of the time against 0.89 ± 0.03, a move into a wall 0.88 against 0.80, and after 8 moves 0.88 of the
-  steps are on the path against 0.82. The gaps are about one and a half standard errors: on 20 seeds, the
-  gate is at least as good and less variable across seeds, not clearly better. Without the hold the nodes
-  write on every place and the register loses it (lost 0.82); without the release nothing moves (walls
-  1.00, since staying put is right there, and steps 0.37).
+  of the time against 0.88 ± 0.03, a move into a wall 0.88 against 0.74, and after 8 moves 0.89 of the
+  steps are on the path against 0.71. The gap in steps is about two standard errors: on 20 seeds, the gate
+  is better and less variable across seeds, by a small margin. With the first build of the circuits (one
+  Brian2 object per population, other random connections), the same comparison gave 0.94 ± 0.01 against
+  0.89 ± 0.03. Without the hold the nodes write on every place and the register loses it (lost 0.84);
+  without the release nothing moves (walls 1.00, since staying put is right there, and steps 0.37).
 - **A leak of the AND explained part of L21's errors, not all.** With nodes that don't fire on one input,
   6 % of the steps are still wrong. Where they come from was not traced.
 
