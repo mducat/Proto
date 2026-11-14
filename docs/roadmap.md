@@ -133,8 +133,13 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   its own inhibits it, the move inhibits the hold) doesn't fire on one input, however strong; depressing
   synapses bound a held input but leak at its onset. In the register, steps are right 0.94 with gates
   against 0.89 with threshold ANDs.
-- [ ] **Next: choosing the move.** A selector that picks the move whose transition leads toward a goal,
-  feeding the position register (with gates): the planner of experiment 22 built from motifs.
+- [x] **Choosing the move, with a value field given (L23 A).** A preview node per transition (a gate
+  released by the place held) passes the value of where each move leads; a selector picks the best move,
+  or stays at the goal; the position register takes it. 0.95 of the walks reach the goal, in 1.07 times the
+  fewest steps, and stay there.
+- [ ] **Next: the value field built in the network (L23 B).** The goal activates its place, and the
+  activity spreads to the neighbours through links that follow the transitions backward, weakening with
+  each one, bounded by inhibition. Then walls, where a field of straight distances would mislead.
 
 This track goes on, with a lower priority than the steps above. Moving a hand-written rule into the
 network is not a new mechanism; a new mechanism is ported only once it holds on the rate model.

@@ -182,4 +182,6 @@
     rise, and the composition is fragile to the random connections. Its phases are a clock given from
     outside. Gates by disinhibition instead of ANDs (L22) don't leak, and lift the steps to 0.94, but
     6 % of the steps stay wrong for reasons not traced, the weights still depend on the seeds, and each gate
-    needs a population and a tonic drive of its own.
+    needs a population and a tonic drive of its own. A chooser of the move built from these motifs (L23)
+    reaches a goal on a grid of 3 by 3, but the value of each place is given from outside, and the grid
+    has no walls.

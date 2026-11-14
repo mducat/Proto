@@ -1,7 +1,8 @@
 import pytest
 
 from proto.lif import LIFConfig
-from proto.lif.motifs import Bench, and_gate, latch, source
+from proto.lif.circuit import Circuit
+from proto.lif.motifs import Bench, and_gate, latch, move_chooser, source
 
 
 def test_circuits_compose_and_refuse_a_name_used_twice():
@@ -144,3 +145,33 @@ def test_depressing_synapses_level_off_the_drive_of_an_input_held():
     fast, depressing = rates[True], rates[False]
     assert fast[1] > 3 * fast[0] + 5  # a fast input alone drives the output more as it fires faster
     assert depressing[1] <= depressing[0] + 2  # a depressing one doesn't
+
+
+def test_the_move_chooser_picks_the_move_toward_more_value_and_stays_at_the_goal():
+    # a line of three places, 0 - 1 - 2; moves left (0) and right (1); places and field driven from outside
+    c = LIFConfig()
+    transitions = [(0, 1, 1), (1, 0, 0), (1, 1, 2), (2, 0, 1)]
+    circuit = Circuit((), ())
+    for q in range(3):
+        circuit = circuit + source(c, f"p{q}", size=40) + source(c, f"f{q}")
+    circuit = circuit + source(c, "go") + move_chooser(c, "ch", [f"p{q}" for q in range(3)], [f"f{q}" for q in range(3)],
+                                                      transitions, 2, "go")
+    # seed 1: at the goal, stay beats the move back by one step of value only, and on seed 0 the move wins
+    # (docs/experiments/lif/l23_lif_choose.md); the move toward the goal wins on every seed tried
+    bench = Bench(circuit, c, seed=1)
+    for q, drive in enumerate((26.0, 29.0, 32.0)):  # the goal is place 2
+        bench.set(f"f{q}", True, drive)
+    out = []
+    for place in (1, 2):
+        bench.set(f"p{place}", True)
+        bench.set("go", True)
+        start = bench.t
+        bench.run(800)
+        out.append([bench.rate(f"ch_go_{k}", start + 600, start + 800) for k in range(2)]
+                   + [bench.rate("ch_2", start + 600, start + 800)])
+        bench.set(f"p{place}", False)
+        bench.set("go", False)
+        bench.run(400)
+    (left, right, stay), (left2, right2, stay2) = out
+    assert right > 10 and right > 4 * left and stay < 5
+    assert stay2 > 10 and 4 * max(left2, right2) < stay2

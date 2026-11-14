@@ -105,19 +105,23 @@ def latch(c: LIFConfig, name: str, set_: str, reset: str, w_recurrent: float, sl
     return Circuit(tuple(populations), tuple(projections))
 
 
-def selector(c: LIFConfig, name: str, inputs: list[str], w_in: float, w_self: float, w_ei: float, w_ie: float,
+def selector(c: LIFConfig, name: str, inputs: list[str | list[str]], w_in: float, w_self: float, w_ei: float, w_ie: float,
              size: int = 40, p: float = 0.5) -> Circuit:
     """One candidate out of several: an output per input (`{name}_{k}`), each excited by its input and by
     itself (slow), all exciting one inhibitory population that inhibits them all. The output with the most
     input wins and silences the others; its self-excitation keeps it ahead (a winner-take-all). `w_ie` 0
-    removes the competition (the lesion)."""
+    removes the competition (the lesion). An input may be a list of populations, which all excite its
+    output."""
     outputs = [f"{name}_{k}" for k in range(len(inputs))]
     populations = [Population(o, equations(MOTIF, c), size, per="shared", monitor=f"{o}_spikes") for o in outputs]
     populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 2, per="shared"))
     projections = []
     for source_, out in zip(inputs, outputs):
-        projections += [excite(f"{out}_input", source_, out, w_in, p=p),
-                        excite(f"{out}_self", out, out, w_self, slow=True, p=p),
+        if isinstance(source_, str):
+            projections.append(excite(f"{out}_input", source_, out, w_in, p=p))
+        else:
+            projections += [excite(f"{out}_from_{s}", s, out, w_in, p=p) for s in source_]
+        projections += [excite(f"{out}_self", out, out, w_self, slow=True, p=p),
                         excite(f"{out}_to_inh", out, f"{name}_inh", w_ei, p=p)]
         if w_ie:
             projections.append(inhibit(f"{out}_inhibited", f"{name}_inh", out, w_ie, p=p))
@@ -213,6 +217,40 @@ def position_register(c: LIFConfig, name: str, places: int, moves: list[str], he
             circuit = circuit + and_gate(c, node, f"{now}_{place}", moves[move], w_item, slow=False, p=p, w_b=w_input,
                                          depress=depress, depress_b=None)
         circuit = circuit + Circuit((), (excite(f"{node}_writes", node, f"{nxt}_{reached}", w_write, p=p),))
+    return circuit
+
+
+def move_chooser(c: LIFConfig, name: str, places: list[str], field: list[str], transitions: list[tuple[int, int, int]],
+                 moves: int, go: str, w_relay: float = 10.0, w_hold: float = 10.0, w_release: float = 10.0,
+                 w_value: float = 8.0, w_self: float = 0.4, w_ei: float = 4.0, w_ie: float = 8.0, w_go: float = 6.0,
+                 size: int = 40, p: float = 0.5, stay: bool = True) -> Circuit:
+    """Choose the move toward a goal, from where one is: a composition of gates and a selector.
+
+    `field` holds one population per place, firing faster the closer the place is to the goal (a value).
+    Each transition (place, move, place reached) has a preview node `{name}_v{place}_{move}`, a gate by
+    disinhibition (`gated`) through which the value of the place reached passes only while `places[place]`
+    (the current place, held) releases it: from where one is, what each move leads to is worth. The nodes of a
+    move excite its output in a selector (`{name}_{move}`), which lets the most valuable move through. A go
+    gate per move (`{name}_go_{move}`, a gate released by `go`) passes the chosen move on only while the clock
+    says to move, so that the move it drives (into a position register) comes in phases. With `stay`, the
+    selector has one more candidate (`{name}_{moves}`), excited by the value of the current place itself
+    (`{name}_v{place}_stay`) and with no go gate: where no move leads to a better place (at the goal), it wins
+    and nothing moves.
+    """
+    circuit = Circuit((), ())
+    by_move: list[list[str]] = [[] for _ in range(moves + stay)]
+    for place, move, reached in transitions:
+        node = f"{name}_v{place}_{move}"
+        circuit = circuit + gated(c, node, field[reached], places[place], w_relay, w_hold, w_release, p=p)
+        by_move[move].append(node)
+    if stay:
+        for place in range(len(places)):
+            node = f"{name}_v{place}_stay"
+            circuit = circuit + gated(c, node, field[place], places[place], w_relay, w_hold, w_release, p=p)
+            by_move[moves].append(node)
+    circuit = circuit + selector(c, name, by_move, w_value, w_self, w_ei, w_ie, size, p)
+    for move in range(moves):
+        circuit = circuit + gated(c, f"{name}_go_{move}", f"{name}_{move}", go, w_go, w_hold, w_release, p=p)
     return circuit
 
 

@@ -725,7 +725,12 @@ selective alone fires on one input when the rates around it rise. A sum under a 
 once one input is strong enough; a gate made by disinhibition doesn't. There the place excites the node, a
 population of the node's own keeps it inhibited, and the move only silences that population, so the move
 alone brings nothing and the place alone meets the inhibition however fast it fires. With such gates the
-register's steps are right a little more often (0.94 against 0.89). They are wired by hand.
+register's steps are right a little more often (0.94 against 0.89). The same gates then choose the move.
+Given a value per place, higher closer to the goal, a gate per transition, opened by the place held, passes
+the value of where the move leads; a selector lets the best move through, or the choice to stay when none
+leads anywhere better, and the register takes it. Nineteen walks out of twenty reach the goal by about the
+shortest path and stay there, where the rate model's planner (experiment 22) didn't. The values are still
+given from outside. They are wired by hand.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
@@ -788,8 +793,8 @@ by the residual (C16), a world where wandering fails (C10), specialisation, atte
 partitioning (C12, C14), and six tests of role binding (§9.7): the fourth chains and answers backward
 in one system for facts of every format, with a scan given by hand; planning on a grid fails, with or
 without a held position. The first motifs of a library of small circuits hold (an AND, a latch, a selector, a
-gated register), and a first composition of them follows moves on a grid. Next: choosing the move toward a
-goal with them.
+gated register), a composition of them follows moves on a grid, and another chooses the move toward a goal
+when the value of each place is given. Next: building those values in the network.
 
 ---
 

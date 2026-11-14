@@ -51,6 +51,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l20_lif_select_register.py` | 12 min (Cython) |
 | `l21_lif_position.py` | 32 min (Cython) |
 | `l22_lif_gates.py` | about 30 min (Cython) |
+| `l23_lif_choose.py` | 2 h 20 min (Cython) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
