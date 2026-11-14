@@ -25,7 +25,7 @@ import numpy as np
 
 from .. import parallel_map
 from ..lif import LIFConfig
-from ..lif.motifs import Bench, and_gate, gated, latch, move_chooser, position_register, register, selector, source
+from ..lif.motifs import Bench, and_gate, gated, latch, move_chooser, position_register, value_field, register, selector, source
 
 ROWS, COLS = 2, 3
 MOVES = ((-1, 0), (1, 0), (0, -1), (0, 1))
@@ -201,7 +201,8 @@ FIELD = (32.0, 29.0, 26.0, 23.0, 20.0)  # mV by distance to the goal, as in L23
 
 
 def scenario_choose(seed: int, bin_ms: float) -> list[dict]:
-    """The move chooser of L23 on the 3 by 3 grid, with its value field given, and without its stay candidate."""
+    """The move chooser of L23 on the 3 by 3 grid: its value field given, without its stay candidate, and the
+    field built in the network from the goal."""
     places = GRID * GRID
     dist = lambda a, b: abs(a // GRID - b // GRID) + abs(a % GRID - b % GRID)
     lead = lambda q, m: next((r for p, mm, r in GRID_MOVES if p == q and mm == m), q)
@@ -209,17 +210,20 @@ def scenario_choose(seed: int, bin_ms: float) -> list[dict]:
     start = int(rng.integers(places))
     goal = int(rng.choice([q for q in range(places) if dist(start, q) >= 2]))
     out = []
-    for label, stay in (("move chooser", True), ("move chooser, no stay", False)):
+    for label, stay, built in (("move chooser", True, False), ("move chooser, no stay", False, False),
+                               ("move chooser, field built", True, True)):
         c = LIFConfig()
         circuit = source(c, "copy") + source(c, "go")
         for q in range(places):
-            circuit = circuit + source(c, f"h{q}") + source(c, f"f{q}")
+            circuit = circuit + source(c, f"h{q}") + source(c, f"g{q}" if built else f"f{q}")
+        if built:
+            circuit = circuit + value_field(c, "f", [f"g{q}" for q in range(places)], GRID_MOVES)
         circuit = circuit + position_register(c, "pos", places, [f"ch_go_{k}" for k in range(len(MOVES))],
                                               [f"h{q}" for q in range(places)], "copy", GRID_MOVES,
-                                              clear=None, disinhibit=True, w_relay=6.0)
+                                              clear=None, disinhibit=True, w_relay=7.0)
         circuit = circuit + move_chooser(c, "ch", [f"pos_{q}" for q in range(places)], [f"f{q}" for q in range(places)],
-                                         GRID_MOVES, len(MOVES), "go", stay=stay)
-        field = {f"f{q}": FIELD[dist(q, goal)] for q in range(places)}
+                                         GRID_MOVES, len(MOVES), "go", stay=stay, w_go_hold=18.0)
+        field = {f"g{goal}": 25.0} if built else {f"f{q}": FIELD[dist(q, goal)] for q in range(places)}
         schedule = [(f"here {start}", field | {f"h{start}": 25.0}, 200), ("rest", field, 500)]
         for _ in range(8):
             schedule += [("go", field | {"go": 25.0}, 200), ("rest", field, 200), ("copy", field | {"copy": 25.0}, 200),
@@ -247,8 +251,10 @@ def scenario_choose(seed: int, bin_ms: float) -> list[dict]:
                 from_held.append(before if move is None else chosen)
             held.append(int(np.argmax(item)) if max(item) > 5 else None)
             before = held[-1]
-        out.append({"name": label, "group": "L23 choose", "summary": circuit.summary(),
-                    "expect": f"from {start}, the moves go one place closer to the goal ({goal}) at each step, then stay there",
+        inputs = ["go", "copy"] + ([] if built else [f"f{q}" for q in range(places)])
+        out.append({"name": label, "group": "L23 choose", "summary": circuit.summary(), "inputs": inputs,
+                    "expect": f"from {start}, the moves go one place closer to the goal ({goal}) at each step, then stay there"
+                              + (f"; the field (f) is built from the goal input at {goal}" if built else ""),
                     "walk": {"rows": GRID, "cols": GRID, "start": start, "goal": goal, "moves": moves,
                              "expected": expected, "held": held, "from_held": from_held,
                              "expected_label": "toward the goal"}, **data})

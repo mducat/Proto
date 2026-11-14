@@ -104,7 +104,7 @@ function draw() {
     ctx.fillText(p.label, x(p.start) + 3, 13); ctx.restore();
   });
   names.forEach((name, row) => {
-    const y = top + row * rowH, rgb = isInput(name) ? css("--input") : css("--heat");
+    const y = top + row * rowH, rgb = (r.inputs ? r.inputs.includes(name) : isInput(name)) ? css("--input") : css("--heat");
     ctx.fillStyle = css("--ink"); ctx.fillText(name, 4, y + rowH - 4);
     r.rates[name].forEach((v, i) => {
       if (v <= 0) return;

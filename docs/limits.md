@@ -183,5 +183,7 @@
     outside. Gates by disinhibition instead of ANDs (L22) don't leak, and lift the steps to 0.94 (against 0.88 without the clear), but
     6 % of the steps stay wrong for reasons not traced, the weights still depend on the seeds, and each gate
     needs a population and a tonic drive of its own. A chooser of the move built from these motifs (L23)
-    reaches a goal on a grid of 3 by 3, but the value of each place is given from outside, and the grid
-    has no walls.
+    reaches a goal on a grid of 3 by 3, given the value of each place or building it from the goal; but
+    the grid has no walls, the built field drops geometrically (a larger grid would leave far places too
+    alike), and the weights of the composition had to be raised so that strong values near the goal didn't
+    push the gates out of their band.

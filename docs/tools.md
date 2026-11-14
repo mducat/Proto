@@ -51,7 +51,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l20_lif_select_register.py` | 1 min (Cython; 12 min with one object per population) |
 | `l21_lif_position.py` | 2 min (Cython; 32 min with one object per population) |
 | `l22_lif_gates.py` | 3 min (Cython; about 30 min with one object per population) |
-| `l23_lif_choose.py` | 3 min (Cython; 2 h 20 min with one object per population) |
+| `l23_lif_choose.py` | 5 min (Cython; part A took 2 h 20 min with one object per population) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -158,7 +158,7 @@ fixations are wrapped, and the learners are the experiment's.
 
 `proto.viewers.motifs` replays the motifs of experiments L19 to L23 on one seed, each with a lesion beside it
 (the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
-the position register with ANDs and with gates, the move chooser with and without its stay candidate), and writes
+the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal), and writes
 `results/traces/motifs_s<seed>.html`:
 
 ```

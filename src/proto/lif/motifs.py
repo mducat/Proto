@@ -223,7 +223,8 @@ def position_register(c: LIFConfig, name: str, places: int, moves: list[str], he
 def move_chooser(c: LIFConfig, name: str, places: list[str], field: list[str], transitions: list[tuple[int, int, int]],
                  moves: int, go: str, w_relay: float = 10.0, w_hold: float = 10.0, w_release: float = 10.0,
                  w_value: float = 8.0, w_self: float = 0.4, w_ei: float = 4.0, w_ie: float = 8.0, w_go: float = 6.0,
-                 size: int = 40, p: float = 0.5, stay: bool = True) -> Circuit:
+                 size: int = 40, p: float = 0.5, stay: bool = True, w_stay: float | None = None,
+                 w_go_hold: float | None = None) -> Circuit:
     """Choose the move toward a goal, from where one is: a composition of gates and a selector.
 
     `field` holds one population per place, firing faster the closer the place is to the goal (a value).
@@ -235,7 +236,10 @@ def move_chooser(c: LIFConfig, name: str, places: list[str], field: list[str], t
     says to move, so that the move it drives (into a position register) comes in phases. With `stay`, the
     selector has one more candidate (`{name}_{moves}`), excited by the value of the current place itself
     (`{name}_v{place}_stay`) and with no go gate: where no move leads to a better place (at the goal), it wins
-    and nothing moves.
+    and nothing moves. `w_stay` (default `w_relay`) weighs the value of the current place on its way to
+    stay: below `w_relay`, a place must be worth clearly more than its best neighbour for stay to win.
+    `w_go_hold` (default `w_hold`) is the hold of the go gates: a move chosen strongly (a selector output
+    firing fast) leaks through a weak one when the clock says not to move.
     """
     circuit = Circuit((), ())
     by_move: list[list[str]] = [[] for _ in range(moves + stay)]
@@ -246,12 +250,38 @@ def move_chooser(c: LIFConfig, name: str, places: list[str], field: list[str], t
     if stay:
         for place in range(len(places)):
             node = f"{name}_v{place}_stay"
-            circuit = circuit + gated(c, node, field[place], places[place], w_relay, w_hold, w_release, p=p)
+            circuit = circuit + gated(c, node, field[place], places[place], w_relay if w_stay is None else w_stay,
+                                      w_hold, w_release, p=p)
             by_move[moves].append(node)
     circuit = circuit + selector(c, name, by_move, w_value, w_self, w_ei, w_ie, size, p)
     for move in range(moves):
-        circuit = circuit + gated(c, f"{name}_go_{move}", f"{name}_{move}", go, w_go, w_hold, w_release, p=p)
+        circuit = circuit + gated(c, f"{name}_go_{move}", f"{name}_{move}", go, w_go,
+                                  w_hold if w_go_hold is None else w_go_hold, w_release, p=p)
     return circuit
+
+
+def value_field(c: LIFConfig, name: str, goals: list[str], transitions: list[tuple[int, int, int]],
+                base: float = 14.0, w_goal: float = 14.0, w_spread: float = 1.3, size: int = 20,
+                p: float = 0.5, normalise: bool = True) -> Circuit:
+    """A value per place, built from the goal: activity spread backward along the transitions.
+
+    One population per place (`{name}{place}`), held near threshold by a tonic drive (`base`, mV), excited
+    strongly by the goal at that place (`goals[place]`, an input) and weakly by the places it leads to
+    (`w_spread`): each transition (place, move, place reached) carries the value of the place reached back to
+    the place. The goal fires fastest, its neighbours less, and so on, falling with the distance. A place
+    with more neighbours would sum more of them and seem closer; each place's spread is divided by its number
+    of neighbours over 3, as a scaling of its total input (`normalise` False: `w_spread` for every place).
+    The drop is geometric, so places far from the goal differ little.
+    """
+    places = sorted({t[0] for t in transitions} | {t[2] for t in transitions})
+    degree = {q: sum(1 for t in transitions if t[0] == q) for q in places}
+    populations = tuple(Population(f"{name}{q}", equations(MOTIF, c), size, per="shared", monitor=f"{name}{q}_spikes",
+                                   initial={"drive": f"{base}*mV"}) for q in places)
+    projections = [excite(f"{name}{q}_goal", goals[q], f"{name}{q}", w_goal, p=p) for q in places]
+    for place, _, reached in transitions:
+        projections.append(excite(f"{name}{place}_from_{reached}", f"{name}{reached}", f"{name}{place}",
+                                  w_spread * 3 / degree[place] if normalise else w_spread, p=p))
+    return Circuit(populations, tuple(projections))
 
 
 def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, rng: np.random.Generator) -> tuple[dict, dict]:

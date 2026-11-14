@@ -2,7 +2,7 @@ import pytest
 
 from proto.lif import LIFConfig
 from proto.lif.circuit import Circuit
-from proto.lif.motifs import Bench, and_gate, latch, move_chooser, source
+from proto.lif.motifs import Bench, and_gate, latch, move_chooser, source, value_field
 
 
 def test_circuits_compose_and_refuse_a_name_used_twice():
@@ -191,3 +191,23 @@ def test_both_builds_of_a_bench_give_an_and_gate(merged):
         out.append(bench.rate("y", start + 100, start + 400))
     one, both = out
     assert both > 10 and both > 4 * one
+
+
+def test_a_value_field_falls_with_the_distance_to_the_goal():
+    # a line of four places, 0 - 1 - 2 - 3, the goal at 0: the activity spreads backward from it
+    c = LIFConfig()
+    transitions = [(0, 1, 1), (1, 0, 0), (1, 1, 2), (2, 0, 1), (2, 1, 3), (3, 0, 2)]
+    circuit = Circuit((), ())
+    for q in range(4):
+        circuit = circuit + source(c, f"g{q}")
+    circuit = circuit + value_field(c, "f", [f"g{q}" for q in range(4)], transitions)
+    bench = Bench(circuit, c, seed=0)
+    bench.set("g0", True)
+    bench.run(600)
+    rates = [bench.rate(f"f{q}", 300, 600) for q in range(4)]
+    assert rates[0] > rates[1] > rates[2] > rates[3] > 5
+    lesioned = Bench(circuit.without(*[f"f{p}_from_{r}" for p, _, r in transitions]), c, seed=0)
+    lesioned.set("g0", True)
+    lesioned.run(600)
+    flat = [lesioned.rate(f"f{q}", 300, 600) for q in range(4)]
+    assert flat[0] > 2 * max(flat[1:]) and max(flat[1:]) - min(flat[1:]) < 5

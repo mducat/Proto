@@ -137,9 +137,11 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   released by the place held) passes the value of where each move leads; a selector picks the best move,
   or stays at the goal; the position register takes it. Every walk reaches the goal, in 1.02 times the
   fewest steps, and stay there.
-- [ ] **Next: the value field built in the network (L23 B).** The goal activates its place, and the
-  activity spreads to the neighbours through links that follow the transitions backward, weakening with
-  each one, bounded by inhibition. Then walls, where a field of straight distances would mislead.
+- [x] **The value field built in the network (L23 B).** The goal excites its place, and the activity
+  spreads backward along the transitions over a tonic drive, falling with the distance. Given only the goal,
+  every walk reaches it by about the shortest path and stays there (0.25 without the spread).
+- [ ] **Next: walls, and a larger grid.** With walls the spread follows the transitions that exist, and
+  should lead around them; on a larger grid the geometric drop of the field leaves far places too alike.
 
 This track goes on, with a lower priority than the steps above. Moving a hand-written rule into the
 network is not a new mechanism; a new mechanism is ported only once it holds on the rate model.

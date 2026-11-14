@@ -729,8 +729,10 @@ register's steps are right a little more often (0.94 against 0.88). The same gat
 Given a value per place, higher closer to the goal, a gate per transition, opened by the place held, passes
 the value of where the move leads; a selector lets the best move through, or the choice to stay when none
 leads anywhere better, and the register takes it. Every walk reaches the goal by about the shortest path,
-and most stay there, where the rate model's planner (experiment 22) didn't. The values are still
-given from outside. They are wired by hand.
+and most stay there, where the rate model's planner (experiment 22) didn't. The values can come from the
+network itself: the goal excites its place, and the activity spreads backward along the transitions, so
+that each place fires the faster the fewer moves separate it from the goal. Given only the goal, every walk
+reaches it and stays. They are wired by hand.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
@@ -794,7 +796,7 @@ partitioning (C12, C14), and six tests of role binding (§9.7): the fourth chain
 in one system for facts of every format, with a scan given by hand; planning on a grid fails, with or
 without a held position. The first motifs of a library of small circuits hold (an AND, a latch, a selector, a
 gated register), a composition of them follows moves on a grid, and another chooses the move toward a goal
-when the value of each place is given. Next: building those values in the network.
+from values the network builds from the goal. Next: walls, and larger worlds.
 
 ---
 
