@@ -1,8 +1,9 @@
-"""Record the motifs of the spiking core (experiments L19 to L22) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L23) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
 truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
-the AND it replaces, and the position register's walk on the grid (with ANDs and with gates). For each, the page shows the rate of every population over time (in bins of `--bin` ms),
+the AND it replaces, the position register's walk on the grid (with ANDs and with gates),
+and the walk toward a goal of the move chooser. For each, the page shows the rate of every population over time (in bins of `--bin` ms),
 the phases (which inputs were on), and what the motif was supposed to do. For the walk, it also shows the
 place held after each step against the place expected.
 
@@ -23,7 +24,7 @@ import brian2 as b2
 import numpy as np
 
 from ..lif import LIFConfig
-from ..lif.motifs import Bench, and_gate, gated, latch, position_register, register, selector, source
+from ..lif.motifs import Bench, and_gate, gated, latch, move_chooser, position_register, register, selector, source
 
 ROWS, COLS = 2, 3
 MOVES = ((-1, 0), (1, 0), (0, -1), (0, 1))
@@ -192,7 +193,69 @@ def scenario_gate(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
-SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position)
+GRID = 3  # the chooser's grid, 3 by 3 (L23)
+GRID_MOVES = [(p, m, (p // GRID + dr) * GRID + p % GRID + dc) for p in range(GRID * GRID)
+              for m, (dr, dc) in enumerate(MOVES) if 0 <= p // GRID + dr < GRID and 0 <= p % GRID + dc < GRID]
+FIELD = (32.0, 29.0, 26.0, 23.0, 20.0)  # mV by distance to the goal, as in L23
+
+
+def scenario_choose(seed: int, bin_ms: float) -> list[dict]:
+    """The move chooser of L23 on the 3 by 3 grid, with its value field given, and without its stay candidate."""
+    places = GRID * GRID
+    dist = lambda a, b: abs(a // GRID - b // GRID) + abs(a % GRID - b % GRID)
+    lead = lambda q, m: next((r for p, mm, r in GRID_MOVES if p == q and mm == m), q)
+    rng = np.random.default_rng((seed, 23))
+    start = int(rng.integers(places))
+    goal = int(rng.choice([q for q in range(places) if dist(start, q) >= 2]))
+    out = []
+    for label, stay in (("move chooser", True), ("move chooser, no stay", False)):
+        c = LIFConfig()
+        circuit = source(c, "copy") + source(c, "go")
+        for q in range(places):
+            circuit = circuit + source(c, f"h{q}") + source(c, f"f{q}")
+        circuit = circuit + position_register(c, "pos", places, [f"ch_go_{k}" for k in range(len(MOVES))],
+                                              [f"h{q}" for q in range(places)], "copy", GRID_MOVES,
+                                              clear=None, disinhibit=True, w_relay=6.0)
+        circuit = circuit + move_chooser(c, "ch", [f"pos_{q}" for q in range(places)], [f"f{q}" for q in range(places)],
+                                         GRID_MOVES, len(MOVES), "go", stay=stay)
+        field = {f"f{q}": FIELD[dist(q, goal)] for q in range(places)}
+        schedule = [(f"here {start}", field | {f"h{start}": 25.0}, 200), ("rest", field, 500)]
+        for _ in range(8):
+            schedule += [("go", field | {"go": 25.0}, 200), ("rest", field, 200), ("copy", field | {"copy": 25.0}, 200),
+                         ("rest", field, 300)]
+        names = ([f"f{q}" for q in range(places)] + ["go", "copy"] + [f"ch_{k}" for k in range(len(MOVES) + stay)]
+                 + [f"ch_go_{k}" for k in range(len(MOVES))] + [f"pos_{q}" for q in range(places)]
+                 + [f"pos_next_{q}" for q in range(places)])
+        bench = Bench(circuit, c, seed)
+        data = record(bench, names, schedule, bin_ms)
+        moves, held, expected, from_held, before = [], [], [], [], start
+        for step in range(8):
+            go = data["phases"][2 + 4 * step]
+            rates = [bench.rate(f"ch_go_{k}", go["start"] + 50, go["end"]) for k in range(len(MOVES))]
+            move = int(np.argmax(rates)) if max(rates) > 5 else None
+            end = data["phases"][2 + 4 * step + 3]["end"]
+            item = [bench.rate(f"pos_{q}", end - 150, end) for q in range(places)]
+            moves.append("stay" if move is None else MOVE_NAMES[move])
+            if before is None:
+                expected.append(None)
+                from_held.append(None)
+            else:
+                closer = [lead(before, m) for m in range(len(MOVES)) if dist(lead(before, m), goal) < dist(before, goal)]
+                chosen = None if move is None else lead(before, move)
+                expected.append(chosen if chosen in closer else (closer[0] if closer else before))
+                from_held.append(before if move is None else chosen)
+            held.append(int(np.argmax(item)) if max(item) > 5 else None)
+            before = held[-1]
+        out.append({"name": label, "group": "L23 choose", "summary": circuit.summary(),
+                    "expect": f"from {start}, the moves go one place closer to the goal ({goal}) at each step, then stay there",
+                    "walk": {"rows": GRID, "cols": GRID, "start": start, "goal": goal, "moves": moves,
+                             "expected": expected, "held": held, "from_held": from_held,
+                             "expected_label": "toward the goal"}, **data})
+    return out
+
+
+SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
+             scenario_choose)
 
 
 def write_page(data: dict, out: Path) -> None:

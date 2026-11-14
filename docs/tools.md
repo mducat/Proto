@@ -156,9 +156,9 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L22 on one seed, each with a lesion beside it
+`proto.viewers.motifs` replays the motifs of experiments L19 to L23 on one seed, each with a lesion beside it
 (the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
-the position register with ANDs and with gates), and writes
+the position register with ANDs and with gates, the move chooser with and without its stay candidate), and writes
 `results/traces/motifs_s<seed>.html`:
 
 ```
@@ -168,4 +168,6 @@ the position register with ANDs and with gates), and writes
 The page shows, for each run, the rate of every population over time (inputs in orange, the motif's
 populations in blue), the phases (which inputs were on), what the motif should do, and the circuit as data.
 For the position register it also shows the walk: the place held after each step, against the place on the
-path and against where the move leads from the place held before. It takes about 8 minutes (Cython).
+path and against where the move leads from the place held before. For the move chooser, the walk is judged
+against a place one step closer to the goal, which is marked on the grid. It takes about 28 minutes (Cython),
+most of it for the chooser.

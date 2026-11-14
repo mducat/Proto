@@ -78,14 +78,14 @@ svg { display: block; }
 const D = JSON.parse(document.getElementById("data").textContent);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 let current = 0, layout = null;
-document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L22), with a lesion beside it`;
+document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L23), with a lesion beside it`;
 const tabs = document.getElementById("tabs");
 let lastGroup = null;
 D.runs.forEach((r, i) => {
   if (r.group !== lastGroup) { const g = document.createElement("span"); g.className = "group"; g.textContent = r.group; tabs.appendChild(g); lastGroup = r.group; }
   const b = document.createElement("button"); b.textContent = r.name; b.onclick = () => select(i); tabs.appendChild(b);
 });
-const isInput = name => /^(a|b|s|r|g|i\d|x\d|m\d|h\d|copy|clear|place|move)$/.test(name);
+const isInput = name => /^(a|b|s|r|g|i\d|x\d|m\d|h\d|copy|clear|place|move|go|f\d)$/.test(name);
 const canvas = document.getElementById("trace");
 function draw() {
   const r = D.runs[current], names = Object.keys(r.rates);
@@ -132,11 +132,11 @@ function walk(r) {
   if (!r.walk) { card.style.display = "none"; return; }
   card.style.display = "";
   const w = r.walk;
-  let h = `<table><tr><th>step</th><th>move</th><th>on the path</th><th>from the place held</th><th>held</th><th title="held = the place on the path">path</th><th title="held = where the move leads from the place held before">step</th></tr><tr><td>start</td><td></td><td>${w.start}</td><td></td><td></td><td></td><td></td></tr>`;
+  let h = `<table><tr><th>step</th><th>move</th><th>${w.expected_label || "on the path"}</th><th>from the place held</th><th>held</th><th title="held = the place on the path">path</th><th title="held = where the move leads from the place held before">step</th></tr><tr><td>start</td><td></td><td>${w.start}</td><td></td><td></td><td></td><td></td></tr>`;
   const mark = ok => `<td class="${ok ? "ok" : "ko"}">${ok ? "✓" : "✗"}</td>`;
   w.moves.forEach((m, k) => {
     const fh = w.from_held ? w.from_held[k] : null;
-    h += `<tr><td>${k + 1}</td><td>${m}</td><td>${w.expected[k]}</td><td>${fh === null ? "" : fh}</td><td>${w.held[k] === null ? "nothing" : w.held[k]}</td>${mark(w.held[k] === w.expected[k])}${fh === null ? "<td></td>" : mark(w.held[k] === fh)}</tr>`;
+    h += `<tr><td>${k + 1}</td><td>${m}</td><td>${w.expected[k] === null ? "" : w.expected[k]}</td><td>${fh === null ? "" : fh}</td><td>${w.held[k] === null ? "nothing" : w.held[k]}</td>${mark(w.held[k] === w.expected[k])}${fh === null ? "<td></td>" : mark(w.held[k] === fh)}</tr>`;
   });
   document.getElementById("walkTable").innerHTML = h + "</table>";
   const cell = 52, pad = 10, Wd = w.cols * cell + 2 * pad, Hd = w.rows * cell + 2 * pad;
@@ -145,7 +145,8 @@ function walk(r) {
   for (let q = 0; q < w.rows * w.cols; q++) {
     const [cx, cy] = at(q);
     s += `<rect x="${cx - cell / 2 + 2}" y="${cy - cell / 2 + 2}" width="${cell - 4}" height="${cell - 4}" rx="6" fill="${css("--bg")}" stroke="${css("--line")}"/>`;
-    s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" fill="${css("--muted")}">${q}</text>`;
+    if (q === w.goal) s += `<rect x="${cx - cell / 2 + 5}" y="${cy - cell / 2 + 5}" width="${cell - 10}" height="${cell - 10}" rx="4" fill="none" stroke="${css("--good")}" stroke-width="2"/>`;
+    s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" fill="${css("--muted")}">${q === w.goal ? "goal " + q : q}</text>`;
   }
   const path = [w.start, ...w.expected], held = [w.start, ...w.held];
   const line = (pts, color, dash, off) => {
