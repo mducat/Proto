@@ -78,14 +78,14 @@ svg { display: block; }
 const D = JSON.parse(document.getElementById("data").textContent);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 let current = 0, layout = null;
-document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L21), with a lesion beside it`;
+document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L22), with a lesion beside it`;
 const tabs = document.getElementById("tabs");
 let lastGroup = null;
 D.runs.forEach((r, i) => {
   if (r.group !== lastGroup) { const g = document.createElement("span"); g.className = "group"; g.textContent = r.group; tabs.appendChild(g); lastGroup = r.group; }
   const b = document.createElement("button"); b.textContent = r.name; b.onclick = () => select(i); tabs.appendChild(b);
 });
-const isInput = name => /^(a|b|s|r|g|i\d|x\d|m\d|h\d|copy|clear)$/.test(name);
+const isInput = name => /^(a|b|s|r|g|i\d|x\d|m\d|h\d|copy|clear|place|move)$/.test(name);
 const canvas = document.getElementById("trace");
 function draw() {
   const r = D.runs[current], names = Object.keys(r.rates);

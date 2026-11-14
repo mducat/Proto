@@ -1,8 +1,8 @@
-"""Record the motifs of the spiking core (experiments L19 to L21) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L22) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
-truth table, the latch's phases, the selector's trials, the register's writes, and the position register's
-walk on the grid. For each, the page shows the rate of every population over time (in bins of `--bin` ms),
+truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
+the AND it replaces, and the position register's walk on the grid (with ANDs and with gates). For each, the page shows the rate of every population over time (in bins of `--bin` ms),
 the phases (which inputs were on), and what the motif was supposed to do. For the walk, it also shows the
 place held after each step against the place expected.
 
@@ -23,7 +23,7 @@ import brian2 as b2
 import numpy as np
 
 from ..lif import LIFConfig
-from ..lif.motifs import Bench, and_gate, latch, position_register, register, selector, source
+from ..lif.motifs import Bench, and_gate, gated, latch, position_register, register, selector, source
 
 ROWS, COLS = 2, 3
 MOVES = ((-1, 0), (1, 0), (0, -1), (0, 1))
@@ -128,7 +128,8 @@ def scenario_position(seed: int, bin_ms: float) -> list[dict]:
     start = int(rng.integers(ROWS * COLS))
     moves = [int(m) for m in rng.integers(len(MOVES), size=8)]
     out = []
-    for label, changes in (("position register", {}), ("position register, one phase", {"two_phase": False})):
+    for label, changes in (("position register", {}), ("position register, one phase", {"two_phase": False}),
+                           ("position register, gates (L22)", {"clear": None, "disinhibit": True, "w_relay": 6.0})):
         c = LIFConfig()
         circuit = source(c, "copy") + source(c, "clear")
         for k in range(len(MOVES)):
@@ -140,8 +141,9 @@ def scenario_position(seed: int, bin_ms: float) -> list[dict]:
                                               **({"clear": "clear"} | changes))
         schedule = [(f"here {start}", {f"h{start}": 25.0}, 200), ("rest", {}, 300)]
         expected, place = [], start
+        clear = {"clear": 25.0} if changes.get("clear", "clear") else {}
         for m in moves:
-            schedule += [("clear", {"clear": 25.0}, 100), ("rest", {}, 50), (MOVE_NAMES[m], {f"m{m}": 25.0}, 200),
+            schedule += [("clear", clear, 100), ("rest", {}, 50), (MOVE_NAMES[m], {f"m{m}": 25.0}, 200),
                          ("rest", {}, 200), ("copy", {"copy": 25.0}, 200), ("rest", {}, 300)]
             place = next((q for p, mm, q in TRANSITIONS if p == place and mm == m), place)
             expected.append(place)
@@ -165,7 +167,32 @@ def scenario_position(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
-SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_position)
+def scenario_gate(seed: int, bin_ms: float) -> list[dict]:
+    """A node of the position register on a bench (L22): a threshold AND against a gate by disinhibition."""
+    out = []
+    for label, kind, lesion in (("threshold AND (2 and 6 mV)", "and", None), ("gate by disinhibition", "gate", None),
+                                ("gate, no hold", "gate", "y_held")):
+        c = LIFConfig()
+        circuit = source(c, "place", size=40) + source(c, "move")
+        if kind == "and":
+            circuit = circuit + and_gate(c, "y", "place", "move", 2.0, False, w_b=6.0)
+        else:
+            circuit = circuit + gated(c, "y", "place", "move", 6.0, 10.0, 10.0)
+        if lesion:
+            circuit = circuit.without(lesion)
+        schedule = [("idle", {}, 300), ("place 47", {"place": 25.0}, 1200), ("rest", {}, 500),
+                    ("place 83", {"place": 35.0}, 1200), ("rest", {}, 500), ("move", {"move": 25.0}, 200),
+                    ("rest", {}, 500), ("place 47", {"place": 25.0}, 1000), ("both", {"place": 25.0, "move": 25.0}, 200),
+                    ("rest", {}, 500)]
+        names = ["place", "move", "y"] + (["y_hold"] if kind == "gate" else [])
+        data = record(Bench(circuit, c, seed), names, schedule, bin_ms)
+        out.append({"name": label, "group": "L22 gate", "summary": circuit.summary(),
+                    "expect": "y fires only in both, never on the place alone however fast, nor on the move alone",
+                    **data})
+    return out
+
+
+SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position)
 
 
 def write_page(data: dict, out: Path) -> None:
