@@ -2,7 +2,7 @@
 
 The library of motifs (`proto.lif.motifs`, experiment L19) gets two more: one candidate out of several,
 and a register written only while a gate is open. Inputs are populations of 20 neurons driven from outside
-(25 mV is about 30 Hz). Every pair of neurons between two populations is joined with probability 0.5.
+(25 mV is about 47 Hz). Every pair of neurons between two populations is joined with probability 0.5.
 
 ## A. Selector
 

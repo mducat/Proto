@@ -16,7 +16,7 @@ its first two motifs.
   - the slow one blocked by magnesium at rest and opened by depolarisation (Jahr and Stevens 1990), scaled
     so that a weight still means mV at threshold; `mg` 0 removes the block;
   - inhibition, and a drive set from outside for the inputs.
-- **A bench** (`Bench`) runs a circuit alone, turns inputs on (25 mV of drive, about 30 Hz) or off, and
+- **A bench** (`Bench`) runs a circuit alone, turns inputs on (25 mV of drive, about 47 Hz) or off, and
   reads each population's rate from its spikes.
 
 Two inputs of 20 neurons are used throughout. Every pair of neurons between two populations is joined with

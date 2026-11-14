@@ -96,3 +96,51 @@ def test_the_position_register_takes_one_move_and_only_one():
     t = bench.t
     rates = [bench.rate(f"pos_{q}", t - 150, t) for q in range(3)]
     assert rates[1] > 15 and rates[0] < 2 and rates[2] < 2  # one step, not two
+
+
+def node_rates(circuit, c):
+    """A node's rate with the place alone (held at 83 Hz), the move alone, and both."""
+    bench = Bench(circuit, c, seed=0)
+    out = []
+    for place, move in ((35.0, False), (None, True), (25.0, True)):
+        if place:
+            bench.set("place", True, place)
+            bench.run(1000)
+        bench.set("move", move)
+        start = bench.t
+        bench.run(200)
+        out.append(bench.rate("y", start, start + 200))
+        bench.set("place", False)
+        bench.set("move", False)
+        bench.run(500)
+    return out
+
+
+def test_a_gate_by_disinhibition_passes_its_input_only_while_released():
+    from proto.lif.motifs import gated
+
+    c = LIFConfig()
+    circuit = source(c, "place", size=40) + source(c, "move") + gated(c, "y", "place", "move", 6.0, 10.0, 10.0)
+    place, move, both = node_rates(circuit, c)
+    assert move == 0 and place < 3 and both > 15
+
+
+def test_depressing_synapses_level_off_the_drive_of_an_input_held():
+    c = LIFConfig()
+    rates = {}
+    for depress in (None, (0.3, 300.0)):
+        w = 6.0 if depress is None else 70.0
+        circuit = source(c, "a") + source(c, "b") + and_gate(c, "y", "a", "b", w, False, depress=depress)
+        bench = Bench(circuit, c, seed=0)
+        out = []
+        for drive in (25.0, 50.0):  # about 47 and 129 Hz
+            bench.set("a", True, drive)
+            start = bench.t
+            bench.run(500)
+            out.append(bench.rate("y", start + 100, start + 500))
+            bench.set("a", False)
+            bench.run(300)
+        rates[depress is None] = out
+    fast, depressing = rates[True], rates[False]
+    assert fast[1] > 3 * fast[0] + 5  # a fast input alone drives the output more as it fires faster
+    assert depressing[1] <= depressing[0] + 2  # a depressing one doesn't

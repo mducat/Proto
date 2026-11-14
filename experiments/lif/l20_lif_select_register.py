@@ -1,7 +1,7 @@
 """Experiment L20: two more motifs, a selector and a gated register (proto.lif.motifs).
 
 After the AND and the latch of L19. Inputs are populations of 20 neurons driven from outside (25 mV is about
-30 Hz); every pair of neurons between two populations is joined with probability 0.5.
+47 Hz); every pair of neurons between two populations is joined with probability 0.5.
 
 A. Selector: three inputs, an output of 40 neurons for each, excited by its input (6 mV) and by itself
    (slow), all exciting one inhibitory population (20 neurons) that inhibits them all.

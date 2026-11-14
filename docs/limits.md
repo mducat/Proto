@@ -180,4 +180,6 @@
     first choice: no setting tested both chooses and follows. Composed into a position register (L21), a
     step is right 0.90 of the time: an AND leaves its band of selectivity when the rates of a composition
     rise, and the composition is fragile to the random connections. Its phases are a clock given from
-    outside.
+    outside. Gates by disinhibition instead of ANDs (L22) don't leak, and lift the steps to 0.94, but
+    6 % of the steps stay wrong for reasons not traced, the weights still depend on the seeds, and each gate
+    needs a population and a tonic drive of its own.

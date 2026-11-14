@@ -2,7 +2,7 @@
 
 The rate model's failures in experiments 19 to 23 each lacked one operation. Two are tested here, built
 from neurons of the motifs' kind (fast AMPA-like and slow NMDA-like excitation, the slow one blocked by
-magnesium at rest) and two inputs of 20 neurons, each on at about 30 Hz or off.
+magnesium at rest) and two inputs of 20 neurons, each on at about 47 Hz or off.
 
 A. AND: an output of 20 neurons that both inputs excite (each pair joined with probability 0.5).
    fast              fast synapses: the AND is a threshold on the sum

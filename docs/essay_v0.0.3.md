@@ -721,7 +721,11 @@ register of the place one is at that the moves update by themselves: a node per 
 place held and the move, writes the place reached into a second register, copied into the first on the next
 beat of a clock given from outside, so that a move is never taken twice. It follows a random walk with a
 step right nine times out of ten. Its errors come from the composition, not the parts: an AND that is
-selective alone fires on one input when the rates around it rise. They are wired by hand.
+selective alone fires on one input when the rates around it rise. A sum under a threshold always leaks
+once one input is strong enough; a gate made by disinhibition doesn't. There the place excites the node, a
+population of the node's own keeps it inhibited, and the move only silences that population, so the move
+alone brings nothing and the place alone meets the inhibition however fast it fires. With such gates the
+register's steps are right a little more often (0.94 against 0.89). They are wired by hand.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked

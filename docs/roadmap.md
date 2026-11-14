@@ -129,9 +129,12 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   AND), whose target is written into a next register, then copied into the current one (master-slave, with
   phases given as a clock). Without Python between steps, a step is right 0.90 of the time (0.59 with one
   register); errors come from nodes firing on one input, and the composition is fragile.
+- [x] **An AND that doesn't leak (L22).** A gate by disinhibition (the place excites the node, a hold of
+  its own inhibits it, the move inhibits the hold) doesn't fire on one input, however strong; depressing
+  synapses bound a held input but leak at its onset. In the register, steps are right 0.94 with gates
+  against 0.89 with threshold ANDs.
 - [ ] **Next: choosing the move.** A selector that picks the move whose transition leads toward a goal,
-  feeding the position register: the planner of experiment 22 built from motifs. Before it, ANDs that keep
-  their selectivity when the rates of a composition rise (for instance with feedforward inhibition).
+  feeding the position register (with gates): the planner of experiment 22 built from motifs.
 
 This track goes on, with a lower priority than the steps above. Moving a hand-written rule into the
 network is not a new mechanism; a new mechanism is ported only once it holds on the rate model.
