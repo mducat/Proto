@@ -8,11 +8,41 @@ is where it would happen. Nothing here does it yet. A bound coalition such as `A
 with no roles, so "A acts on B" and "B acts on A" are the same state, and the deliberation that
 composes steps into a plan is written by hand.
 
+## Where things stand
+
+- The rate model's steps 1 to 7 are done. Step 8, role binding, is where the work is: the rate model
+  recites bound facts (experiments 18 to 21) but can't use them to act (22, 23), and lacked the operations
+  a use needs.
+- Since L19 those operations are built as motifs of the spiking core, and new mechanisms start there:
+  a composition of motifs runs in minutes since circuits are built as a few large Brian2 objects (as fast
+  as the rate model), and a motif is tested alone with its lesions before it is composed. The planner that
+  failed in the rate model (experiment 22) works as motifs (L23), from the goal alone, and around walls on
+  a larger grid (L24).
+- The two tracks don't meet yet. The motifs' transitions are wired by hand, where the rate model learned
+  them; and the planner chooses moves, it doesn't bind roles. The order below closes those gaps.
+
 ## Next, in order
 
-The order puts first what is cheap and settles a claim. New mechanisms are built on the rate model
-(minutes of computing) before the spiking core (hours, and a new tuning each time). Each step is an
-experiment with its lesioned control, its own file and a line in the README's table.
+The order puts first what is cheap and settles a claim. Each step is an experiment with its lesioned
+control, its own file and a line in the README's table.
+
+1. [x] **Walls and a larger grid (L24).** On a grid of 5 by 5 with walls, the spread field of L23 fades
+   (0.10 of walks reach the goal). A wave of latches from the goal doesn't fade, and a comparator per
+   transition sets a pointer where the wave came from: every walk reaches the goal, around the walls, in
+   1.01 times the fewest steps. The pointers had to be read through depressing synapses, and many settings
+   sit between failures.
+2. [ ] **Learning the transitions.** The nodes of the position register and the preview nodes are wired
+   by hand. Done when they form from lived transitions (place, move, place reached), in the spiking core
+   (STDP between the populations of the motifs, or a node allocated per new conjunction, as the rate
+   model's conjunction nodes), and the planner of L23 works on what was learned. This is where the two
+   tracks meet: experiment 22 failed with learned transitions and no operations, L23 works with operations
+   and no learning.
+3. [ ] **Roles with motifs (step 8's criterion).** With registers, gated writes, selectors and strict
+   ANDs, a fact as roles held in registers (who, what, on whom) and read through gates. Done when "A acts
+   on B" and "B acts on A" are told apart and unbound for combinations never seen, and a question is
+   answered from the roles rather than the order of presentation (the open point of experiment 21).
+
+The rate model's steps, in their first order:
 
 1. [x] **Lesion of the recorder's feedback (C9).** The only early claim never tested, on code that
    exists. Done when experiments 01, 03 and 04 have been run again with the feedback removed and the
@@ -85,10 +115,12 @@ experiment with its lesioned control, its own file and a line in the README's ta
    - [x] **A position register (experiment 23).** A drive held on the place one is at and moved to each
      place reached: it holds the place at a fifth of full activity, makes the transition question worse
      (0.38 against 0.46) and doesn't help planning. A drive is not a register.
-   - [ ] **Next: goals that steer recall, with motifs.** The operations recall lacks (a node that needs all
-     its parts, a register, a gated write, a selector) are built first as motifs of the spiking core, each
-     tested alone (L19 onward), then composed into a planner on the grid of experiment 22. Still open: a
-     direction of the chain that comes from the roles rather than the order of fixations (experiment 21).
+   - [x] **Goals that steer recall, with motifs.** The operations recall lacks (a node that needs all
+     its parts, a register, a gated write, a selector) were built as motifs of the spiking core, each
+     tested alone (L19 to L22), then composed into a planner on the grid of experiment 22 (L23): see the
+     spiking track. Still open: learning what the motifs are wired with, and roles (steps 2 and 3 above),
+     and a direction of the chain that comes from the roles rather than the order of fixations
+     (experiment 21).
 
 Two cheap tests the essay names can be done at any time, both on the rate model:
 
@@ -98,7 +130,7 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
       duration of states and the looseness of the associations that follow. Done when it is known
       whether the two move together.
 
-## The spiking core: one track, behind the rate model
+## The spiking core
 
 - [ ] **Deliberation inside the network (C8, §9.1)**, in place of `LIFAgent.decide`, one rule at a
   time with the hand-written loop as the reference. The network is described as data
@@ -135,17 +167,18 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   against 0.88 with threshold ANDs.
 - [x] **Choosing the move, with a value field given (L23 A).** A preview node per transition (a gate
   released by the place held) passes the value of where each move leads; a selector picks the best move,
-  or stays at the goal; the position register takes it. Every walk reaches the goal, in 1.02 times the
-  fewest steps, and stay there.
+  or stays at the goal; the position register takes it. Every walk reaches the goal, in 1.00 times the
+  fewest steps, and stays there 0.84 of the time.
 - [x] **The value field built in the network (L23 B).** The goal excites its place, and the activity
   spreads backward along the transitions over a tonic drive, falling with the distance. Given only the goal,
   every walk reaches it by about the shortest path and stays there (0.25 without the spread).
-- [ ] **Next: walls, and a larger grid.** With walls the spread follows the transitions that exist, and
-  should lead around them; on a larger grid the geometric drop of the field leaves far places too alike.
+- [x] **Walls and a larger grid (L24).** A wave of latches from the goal, and pointers set where it came
+  from, guide the chooser around walls on a grid of 5 by 5 (every walk reaches the goal, in 1.01 times the
+  fewest steps); L23's spread field fades there (0.10).
+- [ ] **Next: learning the transitions, then roles with motifs:** steps 2 and 3 of "Next, in order".
 
-This track goes on, with a lower priority than the steps above. Moving a hand-written rule into the
-network is not a new mechanism; a new mechanism is ported only once it holds on the rate model.
-Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need
+Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
+than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need
 served, the resource reached), not on survival, since in the hub world a walk outlives a decision
 (L12 to L14, L16). Survival is still reported. Two known debts stay open: potentials are unbounded
 and bounding them needs a new tuning (L15), and staggered binding fails (L07).

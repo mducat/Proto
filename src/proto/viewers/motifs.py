@@ -1,9 +1,9 @@
-"""Record the motifs of the spiking core (experiments L19 to L23) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L24) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
 truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
 the AND it replaces, the position register's walk on the grid (with ANDs and with gates),
-and the walk toward a goal of the move chooser. For each, the page shows the rate of every population over time (in bins of `--bin` ms),
+the walk toward a goal of the move chooser, and its walk around walls guided by a wave (L24). For each, the page shows the rate of every population over time (in bins of `--bin` ms),
 the phases (which inputs were on), and what the motif was supposed to do. For the walk, it also shows the
 place held after each step against the place expected.
 
@@ -25,7 +25,7 @@ import numpy as np
 
 from .. import parallel_map
 from ..lif import LIFConfig
-from ..lif.motifs import Bench, and_gate, gated, latch, move_chooser, position_register, value_field, register, selector, source
+from ..lif.motifs import Bench, and_gate, gated, latch, move_chooser, position_register, value_field, wave_pointers, register, selector, source
 
 ROWS, COLS = 2, 3
 MOVES = ((-1, 0), (1, 0), (0, -1), (0, 1))
@@ -261,8 +261,92 @@ def scenario_choose(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
+WALL_SIZE = 5  # L24's grid, with its walls (pairs of places a wall separates)
+WALLS = [(1, 2), (6, 7), (11, 12), (16, 17), (12, 17), (13, 18)]
+WALL_MOVES = [(p, m, (p // WALL_SIZE + dr) * WALL_SIZE + p % WALL_SIZE + dc) for p in range(WALL_SIZE * WALL_SIZE)
+              for m, (dr, dc) in enumerate(MOVES)
+              if 0 <= p // WALL_SIZE + dr < WALL_SIZE and 0 <= p % WALL_SIZE + dc < WALL_SIZE
+              and frozenset((p, (p // WALL_SIZE + dr) * WALL_SIZE + p % WALL_SIZE + dc)) not in {frozenset(w) for w in WALLS}]
+
+
+def scenario_walls(seed: int, bin_ms: float) -> list[dict]:
+    """The chooser of L24 on the 5 by 5 grid with walls: guided by a wave from the goal, and by L23's field."""
+    places = WALL_SIZE * WALL_SIZE
+
+    def distances(goal):
+        d, todo = {goal: 0}, [goal]
+        while todo:
+            q = todo.pop(0)
+            for p, _, r in WALL_MOVES:
+                if r == q and p not in d:
+                    d[p] = d[q] + 1
+                    todo.append(p)
+        return d
+
+    lead = lambda q, m: next((r for p, mm, r in WALL_MOVES if p == q and mm == m), q)
+    rng = np.random.default_rng((seed, 24))
+    start = int(rng.integers(places))
+    goal = int(rng.choice([q for q in range(places) if distances(q)[start] >= 4]))
+    dist = distances(goal)
+    out = []
+    for label, wave in (("wave from the goal", True), ("spread field (L23)", False)):
+        c = LIFConfig()
+        circuit = source(c, "copy") + source(c, "go") + source(c, "clear")
+        for q in range(places):
+            circuit = circuit + source(c, f"h{q}") + source(c, f"g{q}")
+        goals = [f"g{q}" for q in range(places)]
+        if wave:
+            circuit = circuit + wave_pointers(c, "w", goals, WALL_MOVES, "clear")
+            values = {(p, m): f"wk{p}_{m}" for p, m, _ in WALL_MOVES}
+            extra = {"stay_values": goals, "depress": (0.3, 300.0), "w_relay": 120.0, "w_value": 12.0, "w_stay": 10.0}
+        else:
+            circuit = circuit + value_field(c, "f", goals, WALL_MOVES)
+            values, extra = [f"f{q}" for q in range(places)], {}
+        circuit = circuit + position_register(c, "pos", places, [f"ch_go_{k}" for k in range(len(MOVES))],
+                                              [f"h{q}" for q in range(places)], "copy", WALL_MOVES,
+                                              clear=None, disinhibit=True, w_relay=7.0)
+        circuit = circuit + move_chooser(c, "ch", [f"pos_{q}" for q in range(places)], values, WALL_MOVES, len(MOVES),
+                                         "go", w_go_hold=18.0, **extra)
+        on = {f"g{goal}": 25.0}
+        schedule = [(f"here {start}", on | {f"h{start}": 25.0}, 200), ("wave" if wave else "field", on, 1200)]
+        for _ in range(16):
+            schedule += [("go", on | {"go": 25.0}, 200), ("rest", on, 200), ("copy", on | {"copy": 25.0}, 200),
+                         ("rest", on, 300)]
+        guide = [f"w{q}" for q in range(places)] if wave else [f"f{q}" for q in range(places)]
+        names = (guide + ["go", "copy"] + [f"ch_{k}" for k in range(len(MOVES) + 1)]
+                 + [f"ch_go_{k}" for k in range(len(MOVES))] + [f"pos_{q}" for q in range(places)])
+        bench = Bench(circuit, c, seed)
+        data = record(bench, names, schedule, bin_ms)
+        moves, held, expected, from_held, before = [], [], [], [], start
+        for step in range(16):
+            go = data["phases"][2 + 4 * step]
+            rates = [bench.rate(f"ch_go_{k}", go["start"] + 50, go["end"]) for k in range(len(MOVES))]
+            move = int(np.argmax(rates)) if max(rates) > 5 else None
+            end = data["phases"][2 + 4 * step + 3]["end"]
+            item = [bench.rate(f"pos_{q}", end - 150, end) for q in range(places)]
+            moves.append("stay" if move is None else MOVE_NAMES[move])
+            if before is None:
+                expected.append(None)
+                from_held.append(None)
+            else:
+                closer = [lead(before, m) for m in range(len(MOVES)) if dist[lead(before, m)] < dist[before]]
+                chosen = None if move is None else lead(before, move)
+                expected.append(chosen if chosen in closer else (closer[0] if closer else before))
+                from_held.append(before if move is None else chosen)
+            held.append(int(np.argmax(item)) if max(item) > 5 else None)
+            before = held[-1]
+        out.append({"name": label, "group": "L24 walls", "summary": circuit.summary(), "inputs": ["go", "copy"],
+                    "expect": f"from {start}, the moves go one place closer to the goal ({goal}, {dist[start]} moves "
+                              "away around the walls) at each step, then stay there"
+                              + ("; w are the places of the wave, latched in the order it reached them" if wave else ""),
+                    "walk": {"rows": WALL_SIZE, "cols": WALL_SIZE, "start": start, "goal": goal, "moves": moves,
+                             "expected": expected, "held": held, "from_held": from_held, "walls": WALLS,
+                             "expected_label": "toward the goal"}, **data})
+    return out
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
-             scenario_choose)
+             scenario_choose, scenario_walls)
 
 
 def _record(args) -> list[dict]:

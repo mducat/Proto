@@ -184,6 +184,7 @@
     6 % of the steps stay wrong for reasons not traced, the weights still depend on the seeds, and each gate
     needs a population and a tonic drive of its own. A chooser of the move built from these motifs (L23)
     reaches a goal on a grid of 3 by 3, given the value of each place or building it from the goal; but
-    the grid has no walls, the built field drops geometrically (a larger grid would leave far places too
-    alike), and the weights of the composition had to be raised so that strong values near the goal didn't
-    push the gates out of their band.
+    the built field drops geometrically, and the weights of the composition had to be raised so that
+    strong values near the goal didn't push the gates out of their band. A wave from the goal that sets
+    pointers (L24) guides it around walls on a grid of 5 by 5, but its places latch at about 300 Hz, a
+    second goal can't be set since clearing fails, and its settings sit between failures found in probes.

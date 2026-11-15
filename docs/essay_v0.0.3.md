@@ -732,7 +732,12 @@ leads anywhere better, and the register takes it. Every walk reaches the goal by
 and most stay there, where the rate model's planner (experiment 22) didn't. The values can come from the
 network itself: the goal excites its place, and the activity spreads backward along the transitions, so
 that each place fires the faster the fewer moves separate it from the goal. Given only the goal, every walk
-reaches it and stays. They are wired by hand.
+reaches it and stays. A value carried by a rate fades with the distance, though; on a larger grid with
+walls it no longer points the way. The order of events doesn't fade: a wave of latches spreads from the
+goal, one place after another, and at each transition a comparator notes whether the wave reached the place
+the move leads to first, and keeps it as a pointer. Read from the place one is at, the pointers lead around
+the walls by a shortest path, as in wave-based accounts of planning (Ponulak and Hopfield, 2013). They are
+wired by hand.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
@@ -796,7 +801,8 @@ partitioning (C12, C14), and six tests of role binding (§9.7): the fourth chain
 in one system for facts of every format, with a scan given by hand; planning on a grid fails, with or
 without a held position. The first motifs of a library of small circuits hold (an AND, a latch, a selector, a
 gated register), a composition of them follows moves on a grid, and another chooses the move toward a goal
-from values the network builds from the goal. Next: walls, and larger worlds.
+from values the network builds from the goal, around walls. Next: learning what these circuits are wired
+with, then roles.
 
 ---
 
@@ -840,6 +846,8 @@ from values the network builds from the goal. Next: walls, and larger worlds.
   plasticity. *Journal of Neuroscience*, 26(38), 9673–9682.
 - Plate, T. A. (1995). Holographic reduced representations. *IEEE Transactions on Neural Networks*,
   6(3), 623–641.
+- Ponulak, F., and Hopfield, J. J. (2013). Rapid, parallel path planning by propagating wavefronts of
+  spiking neural activity. *Frontiers in Computational Neuroscience*, 7, 98.
 - Rao, R. P. N., and Ballard, D. H. (1999). Predictive coding in the visual cortex: a functional
   interpretation of some extra-classical receptive-field effects. *Nature Neuroscience*, 2(1),
   79–87.

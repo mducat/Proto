@@ -69,18 +69,21 @@ def and_gate(c: LIFConfig, name: str, a: str, b: str, w: float, slow: bool, size
 
 
 def gated(c: LIFConfig, name: str, a: str, gate: str, w: float, w_hold: float = 4.0, w_release: float = 8.0,
-          hold_drive: float = 30.0, size: int = 20, hold_size: int = 20, p: float = 0.5) -> Circuit:
+          hold_drive: float = 30.0, size: int = 20, hold_size: int = 20, p: float = 0.5,
+          depress: tuple[float, float] | None = None) -> Circuit:
     """An AND by disinhibition: `a` excites the output, which a population of its own (`{name}_hold`, driven
     tonically by `hold_drive`) keeps inhibited; the gate inhibits that population, and so releases the output.
 
     The gate brings no excitation, so it can't fire the output alone; and while the gate is off, the hold's
     inhibition stands against `a` whatever its rate (as long as it is stronger than `a`'s strongest drive).
-    The hold's drive is set from outside by `Bench`, as a tonic input (`hold_drive` mV).
+    The hold's drive is set from outside by `Bench`, as a tonic input (`hold_drive` mV). With `depress`, `a`
+    reaches the output through depressing synapses (`excite`): an input held on drives it about as much
+    whatever its rate.
     """
     out = Population(name, equations(MOTIF, c), size, per="shared", monitor=f"{name}_spikes")
     hold = Population(f"{name}_hold", equations(MOTIF, c), hold_size, per="shared", monitor=f"{name}_hold_spikes",
                       initial={"drive": f"{hold_drive}*mV"})
-    return Circuit((out, hold), (excite(f"{name}_from_{a}", a, name, w, p=p),
+    return Circuit((out, hold), (excite(f"{name}_from_{a}", a, name, w, p=p, depress=depress),
                                  inhibit(f"{name}_held", f"{name}_hold", name, w_hold, p=p),
                                  inhibit(f"{name}_release", gate, f"{name}_hold", w_release, p=p)))
 
@@ -220,11 +223,13 @@ def position_register(c: LIFConfig, name: str, places: int, moves: list[str], he
     return circuit
 
 
-def move_chooser(c: LIFConfig, name: str, places: list[str], field: list[str], transitions: list[tuple[int, int, int]],
+def move_chooser(c: LIFConfig, name: str, places: list[str], field: list[str] | dict[tuple[int, int], str],
+                 transitions: list[tuple[int, int, int]],
                  moves: int, go: str, w_relay: float = 10.0, w_hold: float = 10.0, w_release: float = 10.0,
                  w_value: float = 8.0, w_self: float = 0.4, w_ei: float = 4.0, w_ie: float = 8.0, w_go: float = 6.0,
                  size: int = 40, p: float = 0.5, stay: bool = True, w_stay: float | None = None,
-                 w_go_hold: float | None = None) -> Circuit:
+                 w_go_hold: float | None = None, stay_values: list[str] | None = None,
+                 depress: tuple[float, float] | None = None) -> Circuit:
     """Choose the move toward a goal, from where one is: a composition of gates and a selector.
 
     `field` holds one population per place, firing faster the closer the place is to the goal (a value).
@@ -240,17 +245,26 @@ def move_chooser(c: LIFConfig, name: str, places: list[str], field: list[str], t
     stay: below `w_relay`, a place must be worth clearly more than its best neighbour for stay to win.
     `w_go_hold` (default `w_hold`) is the hold of the go gates: a move chosen strongly (a selector output
     firing fast) leaks through a weak one when the clock says not to move.
+
+    `field` may instead give a population per transition, `{(place, move): population}`, whose activity says
+    that the move is worth taking from the place (the pointers of `wave_pointers`); the stay candidate then
+    reads `stay_values`, one population per place (the goal input at that place, say). With `depress`, the
+    preview nodes read their values through depressing synapses (`gated`): a value held on, such as a
+    pointer, then drives a node about as much whatever its rate.
     """
     circuit = Circuit((), ())
+    per_transition = isinstance(field, dict)
     by_move: list[list[str]] = [[] for _ in range(moves + stay)]
     for place, move, reached in transitions:
         node = f"{name}_v{place}_{move}"
-        circuit = circuit + gated(c, node, field[reached], places[place], w_relay, w_hold, w_release, p=p)
+        value = field[(place, move)] if per_transition else field[reached]
+        circuit = circuit + gated(c, node, value, places[place], w_relay, w_hold, w_release, p=p, depress=depress)
         by_move[move].append(node)
     if stay:
         for place in range(len(places)):
             node = f"{name}_v{place}_stay"
-            circuit = circuit + gated(c, node, field[place], places[place], w_relay if w_stay is None else w_stay,
+            value = stay_values[place] if stay_values is not None else field[place]
+            circuit = circuit + gated(c, node, value, places[place], w_relay if w_stay is None else w_stay,
                                       w_hold, w_release, p=p)
             by_move[moves].append(node)
     circuit = circuit + selector(c, name, by_move, w_value, w_self, w_ei, w_ie, size, p)
@@ -282,6 +296,42 @@ def value_field(c: LIFConfig, name: str, goals: list[str], transitions: list[tup
         projections.append(excite(f"{name}{place}_from_{reached}", f"{name}{reached}", f"{name}{place}",
                                   w_spread * 3 / degree[place] if normalise else w_spread, p=p))
     return Circuit(populations, tuple(projections))
+
+
+def wave_pointers(c: LIFConfig, name: str, goals: list[str], transitions: list[tuple[int, int, int]], reset: str,
+                  w_place_set: float = 10.0, w_place_rec: float = 0.45, w_wave: float = 0.25, w_up: float = 12.0,
+                  w_down: float = 30.0, w_point: float = 20.0, w_point_rec: float = 0.7, point_size: int = 40,
+                  w_place_ie: float = 8.0, w_point_ie: float = 12.0, p: float = 0.5) -> Circuit:
+    """Where to go from each place, toward a goal: a wave from the goal, and pointers set where it came from.
+
+    Each place is a latch (`{name}{place}`, L19's) set by the goal at that place (`goals[place]`) and by the
+    places it leads to (`w_wave`, slow synapses): once the goal is on, a wave of latches turning on spreads
+    backward along the transitions, one place after another, without fading, and around whatever transitions
+    don't exist (walls). It reaches each place first from a neighbour one step closer to the goal.
+
+    Each transition (place, move, place reached) has a comparator (`{name}x{place}_{move}`, a population with
+    no drive of its own), excited by the place reached (`w_up`) and inhibited by the place (`w_down`): it
+    fires only in the time between the wave reaching the place reached and its reaching the place, that is
+    when the move leads one step closer. It sets a pointer (`{name}k{place}_{move}`, a latch, `w_point`) that
+    holds after the wave has passed. The pointers that hold say, from each place, which moves are on a
+    shortest path to the goal; `reset` clears the places and the pointers. The distance is in the order of
+    the wave, not in a rate, so it doesn't fade with the distance (as `value_field`'s does).
+    """
+    places = sorted({t[0] for t in transitions} | {t[2] for t in transitions})
+    circuit = Circuit((), ())
+    for q in places:
+        circuit = circuit + latch(c, f"{name}{q}", goals[q], reset, w_place_rec, slow=True, w_set=w_place_set,
+                                  w_ei=4.0, w_ie=w_place_ie, p=p)
+    for place, move, reached in transitions:
+        x, k = f"{name}x{place}_{move}", f"{name}k{place}_{move}"
+        circuit = circuit + Circuit(
+            (Population(x, equations(MOTIF, c), 20, per="shared", monitor=f"{x}_spikes"),),
+            (excite(f"{name}{place}_from_{reached}", f"{name}{reached}", f"{name}{place}", w_wave, slow=True, p=p),
+             excite(f"{x}_up", f"{name}{reached}", x, w_up, p=p),
+             inhibit(f"{x}_down", f"{name}{place}", x, w_down, p=p)))
+        circuit = circuit + latch(c, k, x, reset, w_point_rec, slow=True, size=point_size, w_set=w_point, w_ei=4.0,
+                                  w_ie=w_point_ie, p=p)
+    return circuit
 
 
 def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, rng: np.random.Generator) -> tuple[dict, dict]:

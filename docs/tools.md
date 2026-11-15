@@ -52,6 +52,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l21_lif_position.py` | 2 min (Cython; 32 min with one object per population) |
 | `l22_lif_gates.py` | 3 min (Cython; about 30 min with one object per population) |
 | `l23_lif_choose.py` | 5 min (Cython; part A took 2 h 20 min with one object per population) |
+| `l24_lif_walls.py` | 28 min (Cython) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -156,9 +157,9 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L23 on one seed, each with a lesion beside it
+`proto.viewers.motifs` replays the motifs of experiments L19 to L24 on one seed, each with a lesion beside it
 (the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
-the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal), and writes
+the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal; the walk around walls of L24, guided by the wave and by the spread field), and writes
 `results/traces/motifs_s<seed>.html`:
 
 ```
@@ -169,5 +170,5 @@ The page shows, for each run, the rate of every population over time (inputs in 
 populations in blue), the phases (which inputs were on), what the motif should do, and the circuit as data.
 For the position register it also shows the walk: the place held after each step, against the place on the
 path and against where the move leads from the place held before. For the move chooser, the walk is judged
-against a place one step closer to the goal, which is marked on the grid. The scenarios run in parallel; it takes
-about 30 s (Cython).
+against a place one step closer to the goal, which is marked on the grid. The walls are drawn on the grid. The scenarios run in
+parallel; it takes about 3 minutes (Cython), most of it for L24.

@@ -78,7 +78,7 @@ svg { display: block; }
 const D = JSON.parse(document.getElementById("data").textContent);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 let current = 0, layout = null;
-document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L23), with a lesion beside it`;
+document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L24), with a lesion beside it`;
 const tabs = document.getElementById("tabs");
 let lastGroup = null;
 D.runs.forEach((r, i) => {
@@ -154,6 +154,11 @@ function walk(r) {
     let d = ""; valid.forEach((p, k) => { if (!p) return; d += (d && valid[k - 1] ? "L" : "M") + p[0] + "," + p[1]; });
     return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="${dash}"/>`;
   };
+  (w.walls || []).forEach(([a, b]) => {
+    const [ax, ay] = at(a), [bx, by] = at(b), mx = (ax + bx) / 2, my = (ay + by) / 2;
+    const [dx, dy] = ax === bx ? [cell / 2, 0] : [0, cell / 2];
+    s += `<line x1="${mx - dx}" y1="${my - dy}" x2="${mx + dx}" y2="${my + dy}" stroke="${css("--ink")}" stroke-width="4" stroke-linecap="round"/>`;
+  });
   s += line(path, css("--good"), "", -4) + line(held, css("--accent"), "4 3", 4);
   document.getElementById("walkGrid").innerHTML = s + `</svg><div class="legend"><span><i class="sw" style="background:${css("--good")};height:3px"></i>expected</span><span><i class="sw" style="background:${css("--accent")};height:3px"></i>held</span></div>`;
 }
