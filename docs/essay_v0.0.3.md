@@ -737,7 +737,12 @@ walls it no longer points the way. The order of events doesn't fade: a wave of l
 goal, one place after another, and at each transition a comparator notes whether the wave reached the place
 the move leads to first, and keeps it as a pointer. Read from the place one is at, the pointers lead around
 the walls by a shortest path, as in wave-based accounts of planning (Ponulak and Hopfield, 2013). They are
-wired by hand.
+wired by hand. Where a move leads can be learned, though. Give the register a node for each pair of a
+place and a move, with no projections, and let it explore: while a move is on, the place reached is
+perceived, and a spike-timing rule (Pfister and Gerstner, 2006) binds the node that fired to it. After 400
+random moves the register follows moves it was never wired for, as well as the wired one where it has been,
+and not where it hasn't. It had to read its places through depressing synapses: otherwise a place firing
+fast learned to feed itself. It is shown where it arrives, so this is learning from a teacher, the world.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
@@ -801,8 +806,8 @@ partitioning (C12, C14), and six tests of role binding (§9.7): the fourth chain
 in one system for facts of every format, with a scan given by hand; planning on a grid fails, with or
 without a held position. The first motifs of a library of small circuits hold (an AND, a latch, a selector, a
 gated register), a composition of them follows moves on a grid, and another chooses the move toward a goal
-from values the network builds from the goal, around walls. Next: learning what these circuits are wired
-with, then roles.
+from values the network builds from the goal, around walls; the register learns its transitions by
+exploring. Next: learning the planner's transitions, then roles.
 
 ---
 

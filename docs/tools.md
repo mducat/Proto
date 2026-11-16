@@ -53,6 +53,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l22_lif_gates.py` | 3 min (Cython; about 30 min with one object per population) |
 | `l23_lif_choose.py` | 5 min (Cython; part A took 2 h 20 min with one object per population) |
 | `l24_lif_walls.py` | 28 min (Cython) |
+| `l25_lif_learned_transitions.py` | 3 h 55 min (Cython, 10 seeds; most of it the neurons' own updates over 340 s of exploration per seed) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:

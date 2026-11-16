@@ -188,3 +188,7 @@
     strong values near the goal didn't push the gates out of their band. A wave from the goal that sets
     pointers (L24) guides it around walls on a grid of 5 by 5, but its places latch at about 300 Hz, a
     second goal can't be set since clearing fails, and its settings sit between failures found in probes.
+    The register's transitions can be learned by exploring (L25, 0.96 of steps right), but the place reached
+    is shown to the network while it learns, a node waits for each pair in advance, the clock gates the
+    plasticity, and the gates had to read the places through depressing synapses so that a place didn't
+    learn to feed itself; the planner's own transitions are still wired.

@@ -17,9 +17,10 @@ composes steps into a plan is written by hand.
   a composition of motifs runs in minutes since circuits are built as a few large Brian2 objects (as fast
   as the rate model), and a motif is tested alone with its lesions before it is composed. The planner that
   failed in the rate model (experiment 22) works as motifs (L23), from the goal alone, and around walls on
-  a larger grid (L24).
-- The two tracks don't meet yet. The motifs' transitions are wired by hand, where the rate model learned
-  them; and the planner chooses moves, it doesn't bind roles. The order below closes those gaps.
+  a larger grid (L24). The position register's transitions are learned by exploring (L25).
+- The two tracks don't meet yet. The planner's transitions (the wave's links, its comparators, the preview
+  nodes) are wired by hand, where the rate model learned them; and the planner chooses moves, it doesn't
+  bind roles. The order below closes those gaps.
 
 ## Next, in order
 
@@ -32,7 +33,10 @@ control, its own file and a line in the README's table.
    1.01 times the fewest steps. The pointers had to be read through depressing synapses, and many settings
    sit between failures.
 2. [ ] **Learning the transitions.** The nodes of the position register and the preview nodes are wired
-   by hand. Done when they form from lived transitions (place, move, place reached), in the spiking core
+   by hand. L25 learns the register's: a node per pair (place, move) binds to the place reached by a
+   triplet rule while the network explores, shown where it arrives; 0.96 of steps go right after 400
+   moves (0.99 wired), once the gates read the places through depressing synapses. Next (L26): the wave's
+   links, the comparators and the preview nodes from the same exploration, and the planner on them. Done when they form from lived transitions (place, move, place reached), in the spiking core
    (STDP between the populations of the motifs, or a node allocated per new conjunction, as the rate
    model's conjunction nodes), and the planner of L23 works on what was learned. This is where the two
    tracks meet: experiment 22 failed with learned transitions and no operations, L23 works with operations
@@ -175,7 +179,10 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [x] **Walls and a larger grid (L24).** A wave of latches from the goal, and pointers set where it came
   from, guide the chooser around walls on a grid of 5 by 5 (every walk reaches the goal, in 1.01 times the
   fewest steps); L23's spread field fades there (0.10).
-- [ ] **Next: learning the transitions, then roles with motifs:** steps 2 and 3 of "Next, in order".
+- [x] **The register's transitions learned (L25).** A node per pair (place, move) learns where the move
+  leads by a triplet rule while exploring; 0.96 of steps go right (0.99 wired by hand).
+- [ ] **Next: the planner's transitions learned (L26), then roles with motifs:** steps 2 and 3 of "Next,
+  in order".
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

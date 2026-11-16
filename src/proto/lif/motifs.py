@@ -334,6 +334,62 @@ def wave_pointers(c: LIFConfig, name: str, goals: list[str], transitions: list[t
     return circuit
 
 
+def plastic(name: str, source_: str, target: str, w_max: float, a_plus: float, a_minus: float,
+            p: float = 0.5) -> Projection:
+    """Excitation (fast) whose weight is learned, from 0, by the minimal triplet rule (Pfister and Gerstner 2006;
+    the time constants of the core's associations): a postsynaptic spike potentiates in proportion to recent
+    presynaptic spikes times its own slower trace, a presynaptic spike depresses in proportion to recent
+    postsynaptic spikes. Two populations that fire together bind; one that fires while the other is silent
+    leaves the weight as it is. The weight stays between 0 and `w_max` (mV); `Bench.learning` turns the rule on
+    and off."""
+    model = "\n".join(("w : volt", "learning : 1 (shared)", "dr1/dt = -r1 / (16.8*ms) : 1 (event-driven)",
+                       "do1/dt = -o1 / (33.7*ms) : 1 (event-driven)", "do2/dt = -o2 / (114.0*ms) : 1 (event-driven)"))
+    on_pre = "\n".join(("ga_post += w", "r1 += 1", f"w = clip(w - learning * {a_minus}*mV * o1, 0*mV, {w_max}*mV)"))
+    on_post = "\n".join((f"w = clip(w + learning * {a_plus}*mV * r1 * o2, 0*mV, {w_max}*mV)", "o1 += 1", "o2 += 1"))
+    return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model=model, on_pre=on_pre,
+                      on_post=on_post, weight=0.0, switches=("learning",))
+
+
+def learning_position_register(c: LIFConfig, name: str, places: int, moves: list[str], here: list[str],
+                               see: list[str], copy: str, clear: str, w_max: float = 24.0, a_plus: float = 0.05,
+                               a_minus: float = 0.1, w_relay: float = 7.0, w_hold: float = 16.0,
+                               w_release: float = 16.0, w_here: float = 32.0, w_see: float = 32.0,
+                               w_write: float = 20.0, w_self: float = 0.65, w_ei: float = 4.0, w_ie: float = 8.0,
+                               w_clear: float = 15.0, size: int = 40, p: float = 0.5,
+                               depress: tuple[float, float] | None = None) -> Circuit:
+    """The position register of L21 (master-slave, with gates and a clear), whose transitions are learned.
+
+    A node per place and move (`{name}_t{place}_{move}`, a gate released by the move), for every pair, walls
+    included, as if the network had a node ready for each conjunction it could meet. Each node projects to
+    every item of the next register through plastic synapses (`plastic`), all at 0: nothing is known of
+    where a move leads. While exploring, `see` (perceiving the place reached) drives the next register's item
+    while the move is on, and the node of the place left and the move binds to it; `here` (perceiving the
+    place one is at) drives the current register. Into a wall nothing new is seen and the node learns nothing:
+    it stays silent, and the register keeps its place (a learned "stay" would close a loop through the copy). Once learned, the moves update the register without perception, as in L21.
+
+    The gates' holds are stronger than in L21 (16 mV, released by 16) and the copy's write weaker (20 mV):
+    once a node has learned, a place firing fast leaks through its nodes into the next register, and back
+    through the copy, a loop that the learned weights make run away.
+    """
+    now, nxt = name, f"{name}_next"
+    circuit = _items(c, now, places, w_self, w_ei, w_ie, size, p) + _items(c, nxt, places, w_self, w_ei, w_ie, size, p)
+    for q in range(places):
+        gate = f"{name}_copy_{q}"
+        circuit = circuit + Circuit((), (excite(f"{now}_{q}_here", here[q], f"{now}_{q}", w_here, p=p),
+                                         excite(f"{nxt}_{q}_see", see[q], f"{nxt}_{q}", w_see, p=p),
+                                         inhibit(f"{nxt}_{q}_clear", clear, f"{nxt}_{q}", w_clear, p=p)))
+        circuit = circuit + gated(c, gate, f"{nxt}_{q}", copy, w_relay, w_hold, w_release, p=p, depress=depress)
+        circuit = circuit + Circuit((), (excite(f"{gate}_writes", gate, f"{now}_{q}", w_write, p=p),))
+    for place in range(places):
+        for move, move_input in enumerate(moves):
+            node = f"{name}_t{place}_{move}"
+            circuit = circuit + gated(c, node, f"{now}_{place}", move_input, w_relay, w_hold, w_release, p=p,
+                                      depress=depress)
+            circuit = circuit + Circuit((), tuple(plastic(f"{node}_to_{q}", node, f"{nxt}_{q}", w_max, a_plus, a_minus, p)
+                                                  for q in range(places)))
+    return circuit
+
+
 def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, rng: np.random.Generator) -> tuple[dict, dict]:
     """The Brian2 objects of a circuit of motifs, merged: one group of neurons for every population, one set of
     synapses for every kind of projection (same model and same effect of a spike), one monitor.
@@ -361,20 +417,20 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, rng: np.random
             getattr(group, name)[slices[p.name]] = value
     kinds: dict[tuple, list] = {}
     for p in circuit.projections:
-        if p.connect not in ("random", "all") or p.on_post:
+        if p.connect not in ("random", "all"):
             raise ValueError(f"{p.name} is not a projection of motifs")
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start
         keep = rng.random((n_pre, n_post)) < p.p if p.connect == "random" else np.ones((n_pre, n_post), bool)
         pre, post = np.nonzero(keep)
-        entry = kinds.setdefault((p.model, p.on_pre, p.switches), [[], [], []])
+        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], []])
         entry[0].append(pre + source.start)
         entry[1].append(post + target.start)
         entry[2].append(np.full(len(pre), p.weight if p.weight is not None else 0.0))
     objects = {"neurons": group, "spikes": b2.SpikeMonitor(group, name="spikes")}
-    for k, ((model, on_pre, switches), (pre, post, w)) in enumerate(kinds.items()):
-        synapses = b2.Synapses(group, group, model=model, on_pre=on_pre or None, namespace=constants,
-                               name=f"synapses_{k}")
+    for k, ((model, on_pre, on_post, switches), (pre, post, w)) in enumerate(kinds.items()):
+        synapses = b2.Synapses(group, group, model=model, on_pre=on_pre or None, on_post=on_post or None,
+                               namespace=constants, name=f"synapses_{k}")
         synapses.connect(i=np.concatenate(pre), j=np.concatenate(post))
         synapses.w = np.concatenate(w) * b2.mV
         for switch in switches:
@@ -416,6 +472,69 @@ class Bench:
 
     def run(self, duration: float) -> None:
         self.network.run(duration * b2.ms)
+
+    def play(self, events: list[tuple[float, str, bool]], duration: float, every: float = 50.0) -> None:
+        """Run for `duration` (ms) in one go, with the inputs set on and off at given times (ms from now): each
+        event is (time, input, on), or (time, "learning", on). Times are on a grid of `every` ms. The same as
+        `set`, `learning` and `run` in turn, without the fixed time Brian2 spends at the start of every run.
+        Brian2 fixes which objects run at the start of a run, so the postsynaptic side of the plastic synapses
+        (see `learning`) stays on throughout if learning turns on at all; only the rule's switch turns."""
+        start, pending = self.t, sorted(events, key=lambda e: e[0])
+        if any(name == "learning" and on for _, name, on in events):
+            self.learning(False)
+            for obj in self.objects.values():
+                if isinstance(obj, b2.Synapses) and "learning" in obj.variables and hasattr(obj, "post"):
+                    obj.post.active = True
+
+        @b2.network_operation(dt=every * b2.ms, when="start")
+        def apply(t):
+            now = float(t / b2.ms) - start
+            while pending and pending[0][0] <= now + 1e-6:
+                _, name, on = pending.pop(0)
+                self.learning(on, pathway=False) if name == "learning" else self.set(name, on)
+
+        self.network.add(apply)
+        self.network.run(duration * b2.ms)
+        self.network.remove(apply)
+
+    def learning(self, on: bool, pathway: bool = True) -> None:
+        """Turn on or off every plastic synapse (those with a `learning` switch).
+
+        Off, the postsynaptic side of the rule doesn't run at all: its only effects are the potentiation and
+        the postsynaptic traces, and a trace left from before learning turned on has decayed within about
+        100 ms (the slowest, 114 ms). Each postsynaptic spike updates every plastic synapse onto its neuron,
+        thousands in L25, most of the time of a run."""
+        for obj in self.objects.values():
+            if isinstance(obj, b2.Synapses) and "learning" in obj.variables:
+                obj.learning = 1.0 if on else 0.0
+                if pathway and hasattr(obj, "post"):
+                    obj.post.active = on
+
+    def recording(self, on: bool) -> None:
+        """Turn the spike monitors on or off: off, a long stretch (an exploration) keeps no spikes in memory."""
+        for obj in self.objects.values():
+            if isinstance(obj, b2.SpikeMonitor):
+                obj.active = on
+
+    def weights(self, sources: list[str], targets: list[str]) -> np.ndarray:
+        """Mean weight (mV) of the synapses from each source population to each target (merged build only),
+        as a matrix sources by targets; 0 where there are none."""
+        population = np.full(sum(self.sizes.values()), -1)
+        for k, name in enumerate(sources):
+            population[self.slices[name]] = k
+        target_of = np.full(len(population), -1)
+        for k, name in enumerate(targets):
+            target_of[self.slices[name]] = k
+        total = np.zeros((len(sources), len(targets)))
+        count = np.zeros((len(sources), len(targets)))
+        for obj in self.objects.values():
+            if isinstance(obj, b2.Synapses):
+                a, b = population[np.asarray(obj.i)], target_of[np.asarray(obj.j)]
+                keep = (a >= 0) & (b >= 0)
+                if keep.any():
+                    np.add.at(total, (a[keep], b[keep]), np.asarray(obj.w / b2.mV)[keep])
+                    np.add.at(count, (a[keep], b[keep]), 1)
+        return np.divide(total, count, out=np.zeros_like(total), where=count > 0)
 
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population."""

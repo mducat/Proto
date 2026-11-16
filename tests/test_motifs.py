@@ -2,7 +2,7 @@ import pytest
 
 from proto.lif import LIFConfig
 from proto.lif.circuit import Circuit
-from proto.lif.motifs import Bench, and_gate, latch, move_chooser, source, value_field, wave_pointers
+from proto.lif.motifs import Bench, and_gate, excite, latch, move_chooser, plastic, source, value_field, wave_pointers
 
 
 def test_circuits_compose_and_refuse_a_name_used_twice():
@@ -229,3 +229,20 @@ def test_a_wave_from_the_goal_sets_pointers_toward_it_only():
     pointers = {(p, m): bench.rate(f"wk{p}_{m}", 700, 1000) for p, m, _ in transitions}
     assert all(pointers[(p, 0)] > 10 for p in (1, 2, 3))
     assert all(pointers[(p, 1)] < 5 for p in (0, 1, 2))
+
+
+def test_a_plastic_projection_binds_populations_that_fire_together_only():
+    # a excites y through a plastic projection from 0; b drives y. Learning while a fires alone, then with b.
+    c = LIFConfig()
+    circuit = source(c, "a") + source(c, "b") + source(c, "y")
+    circuit = circuit + Circuit((), (plastic("a_to_y", "a", "y", w_max=24.0, a_plus=0.05, a_minus=0.1),
+                                     excite("b_to_y", "b", "y", 32.0, p=0.5)))
+    bench = Bench(circuit, c, seed=0)
+    bench.learning(True)
+    bench.set("a", True)
+    bench.run(300)
+    alone = bench.weights(["a"], ["y"])[0, 0]
+    bench.set("b", True)
+    bench.run(300)
+    together = bench.weights(["a"], ["y"])[0, 0]
+    assert alone < 0.5 and together > 2.0
