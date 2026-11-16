@@ -1,9 +1,11 @@
-"""Record the motifs of the spiking core (experiments L19 to L24) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L25) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
 truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
 the AND it replaces, the position register's walk on the grid (with ANDs and with gates),
-the walk toward a goal of the move chooser, and its walk around walls guided by a wave (L24). For each, the page shows the rate of every population over time (in bins of `--bin` ms),
+the walk toward a goal of the move chooser, its walk around walls guided by a wave (L24), and the position
+register's transitions learned by exploring, then walked on (L25: the first moves of the exploration are shown,
+the rest is played unseen). For each, the page shows the rate of every population over time (in bins of `--bin` ms),
 the phases (which inputs were on), and what the motif was supposed to do. For the walk, it also shows the
 place held after each step against the place expected.
 
@@ -25,7 +27,7 @@ import numpy as np
 
 from .. import parallel_map
 from ..lif import LIFConfig
-from ..lif.motifs import Bench, and_gate, gated, latch, move_chooser, position_register, value_field, wave_pointers, register, selector, source
+from ..lif.motifs import Bench, and_gate, gated, latch, learning_position_register, move_chooser, position_register, value_field, wave_pointers, register, selector, source
 
 ROWS, COLS = 2, 3
 MOVES = ((-1, 0), (1, 0), (0, -1), (0, 1))
@@ -35,24 +37,35 @@ TRANSITIONS = [(p, m, (p // COLS + dr) * COLS + p % COLS + dc) for p in range(RO
 
 
 def record(bench: Bench, populations: list[str], schedule: list[tuple[str, dict, float]], bin_ms: float) -> dict:
-    """Run a schedule of (label, inputs on with their drive, duration) and bin every population's spikes."""
+    """Run a schedule of (label, inputs on with their drive, duration) and bin every population's spikes, from
+    the bench's time at the start (times on the page count from there). An input named "learning" turns the
+    rule of the plastic synapses on (`Bench.learning`) for its phase."""
     phases = []
     on: set[str] = set()
+    since, learning = bench.t, False
     for label, inputs, duration in schedule:
+        inputs = dict(inputs)
+        learn = inputs.pop("learning", None) is not None
         for name in on - set(inputs):
             bench.set(name, False)
         for name, drive in inputs.items():
             bench.set(name, True, drive)
+        if learn != learning:
+            bench.learning(learn)
+            learning = learn
         on = set(inputs)
         start = bench.t
         bench.run(duration)
-        phases.append({"label": label, "start": start, "end": bench.t, "inputs": sorted(inputs)})
-    end = bench.t
+        phases.append({"label": label, "start": start - since, "end": bench.t - since,
+                       "inputs": sorted(on | ({"learning"} if learn else set()))})
+    if learning:
+        bench.learning(False)
+    end = bench.t - since
     edges = np.arange(0.0, end + bin_ms, bin_ms)
     rates = {}
     for name in populations:
-        times = bench.spike_times(name)
-        counts, _ = np.histogram(times, edges)
+        times = bench.spike_times(name) - since
+        counts, _ = np.histogram(times[times >= 0], edges)
         rates[name] = np.round(counts / bench.sizes[name] / (bin_ms / 1000.0), 1).tolist()
     return {"bin": bin_ms, "end": end, "phases": phases, "rates": rates}
 
@@ -345,8 +358,132 @@ def scenario_walls(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
+EXPLORE = 400  # moves explored before the test walk, as in L25
+SHOWN = 6  # the first moves of the exploration, shown
+L25_GATES = {"depress": (0.2, 50.0), "w_relay": 62.0}  # L25's gates read the places through depressing synapses
+
+
+def _learned(seed: int, bin_ms: float, depress: bool) -> list[dict]:
+    """The register of L25 on L24's grid: its transitions learned while exploring random moves (the place reached
+    seen during the move, then perceived), then a walk of 16 random moves with nothing perceived."""
+    places = WALL_SIZE * WALL_SIZE
+    lead = lambda q, m: next((r for p, mm, r in WALL_MOVES if p == q and mm == m), q)
+    c = LIFConfig()
+    circuit = source(c, "copy") + source(c, "clear")
+    for k in range(len(MOVES)):
+        circuit = circuit + source(c, f"m{k}")
+    for q in range(places):
+        circuit = circuit + source(c, f"h{q}") + source(c, f"s{q}")
+    circuit = circuit + learning_position_register(c, "pos", places, [f"m{k}" for k in range(len(MOVES))],
+                                                   [f"h{q}" for q in range(places)], [f"s{q}" for q in range(places)],
+                                                   "copy", "clear", **(L25_GATES if depress else {}))
+    bench = Bench(circuit, c, seed)
+    bench.learning(False)
+    rng = np.random.default_rng((seed, 25))
+    place = first = int(rng.integers(places))
+    walk = []
+    for _ in range(EXPLORE):
+        move = int(rng.integers(len(MOVES)))
+        walk.append((place, move, lead(place, move)))
+        place = lead(place, move)
+    out = []
+    if depress:  # the first moves, shown, with the clock of L25 while exploring
+        shown, schedule = walk[:SHOWN], [(f"here {first}", {f"h{first}": 25.0}, 200), ("rest", {}, 300)]
+        for p, m, r in shown:
+            move, seen = {f"m{m}": 25.0, "learning": True}, ({f"s{r}": 25.0} if r != p else {})
+            schedule += [("clear", {"clear": 25.0}, 100), ("rest", {}, 50), (MOVE_NAMES[m], move, 50),
+                         (f"{MOVE_NAMES[m]}, see {r}" if seen else f"{MOVE_NAMES[m]}, a wall", move | seen, 150),
+                         ("rest", {"learning": True}, 100),
+                         (f"here {r}", {f"h{r}": 25.0}, 200) if seen else ("rest", {}, 200), ("rest", {}, 200)]
+        met = sorted({q for p, _, r in shown for q in (p, r)})
+        names = (["clear"] + [f"m{k}" for k in range(len(MOVES))] + [f"s{q}" for q in met] + [f"h{q}" for q in met]
+                 + [f"pos_t{p}_{m}" for p, m in dict.fromkeys((p, m) for p, m, _ in shown)]
+                 + [f"pos_next_{q}" for q in met] + [f"pos_{q}" for q in met])
+        data = record(bench, names, schedule, bin_ms)
+        w = bench.weights([f"pos_t{p}_{m}" for p, m, _ in shown], [f"pos_next_{q}" for q in range(places)],
+                          plastic=True)
+        learned = "; ".join(f"{p} {MOVE_NAMES[m]}, to {r} {w[k, r]:.1f} mV (elsewhere at most "
+                            f"{np.delete(w[k], r).max():.1f})" if r != p else
+                            f"{p} {MOVE_NAMES[m]}, a wall: at most {w[k].max():.1f} mV"
+                            for k, (p, m, r) in enumerate(shown))
+        out.append({"name": f"exploring, the first {SHOWN} moves", "group": "L25 learned transitions",
+                    "summary": circuit.summary(),
+                    "inputs": ["clear"] + [n for n in names if n[0] in "msh" and n[1:].isdigit()],
+                    "expect": "while a move is on, its node from the place held (pos_t) binds to the place seen (s, "
+                              "which drives pos_next); the rule learns from the move on to 100 ms after it. The place "
+                              "reached is then perceived (h) and set in pos. Into a wall nothing is seen and the node "
+                              "learns nothing. Learned after these moves, place and move: " + learned, **data})
+        rest = walk[SHOWN:]
+    else:
+        bench.set(f"h{first}", True)
+        bench.run(200)
+        bench.set(f"h{first}", False)
+        bench.run(300)
+        rest = walk
+    events = []  # the rest of the exploration, unseen, as L25 plays it
+    for k, (p, m, r) in enumerate(rest):
+        at = k * 850.0
+        events += [(at, "clear", True), (at + 100, "clear", False), (at + 150, f"m{m}", True),
+                   (at + 350, f"m{m}", False), (at + 150, "learning", True), (at + 450, "learning", False)]
+        if r != p:
+            events += [(at + 200, f"s{r}", True), (at + 350, f"s{r}", False),
+                       (at + 450, f"h{r}", True), (at + 650, f"h{r}", False)]
+    bench.recording(False)
+    bench.play(events, len(rest) * 850.0)
+    bench.learning(False)
+    bench.recording(True)
+    pairs = [(p, m) for p in range(places) for m in range(len(MOVES))]
+    w = bench.weights([f"pos_t{p}_{m}" for p, m in pairs], [f"pos_next_{q}" for q in range(places)], plastic=True)
+    mapped = np.mean([w[k].max() < 1.0 if lead(p, m) == p else
+                      (w[k].max() >= 1.0 and int(np.argmax(w[k])) == lead(p, m)) for k, (p, m) in enumerate(pairs)])
+    # the test walk, from a place drawn anew and perceived, then with nothing perceived: the clock of L21
+    start = int(rng.integers(places))
+    test = [int(rng.integers(len(MOVES))) for _ in range(16)]
+    schedule = [(f"here {start}", {f"h{start}": 25.0}, 200), ("rest", {}, 300)]
+    for m in test:
+        schedule += [("clear", {"clear": 25.0}, 100), ("rest", {}, 50), (MOVE_NAMES[m], {f"m{m}": 25.0}, 200),
+                     ("rest", {}, 100), ("copy", {"copy": 25.0}, 200), ("rest", {}, 200)]
+    names = (["clear", "copy"] + [f"m{k}" for k in range(len(MOVES))] + [f"pos_next_{q}" for q in range(places)]
+             + [f"pos_{q}" for q in range(places)])
+    began = bench.t
+    data = record(bench, names, schedule, bin_ms)
+    moves, held, expected, from_held, place, before = [], [], [], [], start, start
+    for k, m in enumerate(test):
+        end = began + data["phases"][2 + 6 * k + 5]["end"]
+        item = [bench.rate(f"pos_{q}", end - 150, end) for q in range(places)]
+        place = lead(place, m)
+        moves.append(MOVE_NAMES[m])
+        expected.append(place)
+        from_held.append(None if before is None else lead(before, m))
+        held.append(int(np.argmax(item)) if max(item) > 5 else None)
+        before = held[-1]
+    expect = (f"after {EXPLORE} moves explored ({mapped:.2f} of the 100 pairs, place and move, learned right, "
+              "walls included), the register follows 16 random moves with nothing perceived: clear, the move "
+              "(its node writes pos_next), the copy (pos_next into pos)")
+    if not depress:
+        expect += ("; the lesion: the gates read the places through plain synapses, as in L21, so a place firing "
+                   "fast can leak through its nodes into pos_next and back through the copy")
+    out.append({"name": f"walk after {EXPLORE} moves" + ("" if depress else ", no depression (lesion)"),
+                "group": "L25 learned transitions", "summary": circuit.summary(),
+                "inputs": ["clear", "copy"] + [f"m{k}" for k in range(len(MOVES))], "expect": expect,
+                "walk": {"rows": WALL_SIZE, "cols": WALL_SIZE, "start": start, "goal": None, "moves": moves,
+                         "expected": expected, "held": held, "from_held": from_held, "walls": WALLS,
+                         "expected_label": "on the path"}, **data})
+    return out
+
+
+def scenario_learned(seed: int, bin_ms: float) -> list[dict]:
+    """L25: the first moves of the exploration, then the walk on the transitions learned."""
+    return _learned(seed, bin_ms, depress=True)
+
+
+def scenario_learned_lesion(seed: int, bin_ms: float) -> list[dict]:
+    """L25's lesion: the gates without depressing synapses, explored and walked the same way."""
+    return _learned(seed, bin_ms, depress=False)
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
-             scenario_choose, scenario_walls)
+             scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion)
 
 
 def _record(args) -> list[dict]:

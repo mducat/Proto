@@ -743,6 +743,11 @@ perceived, and a spike-timing rule (Pfister and Gerstner, 2006) binds the node t
 random moves the register follows moves it was never wired for, as well as the wired one where it has been,
 and not where it hasn't. It had to read its places through depressing synapses: otherwise a place firing
 fast learned to feed itself. It is shown where it arrives, so this is learning from a teacher, the world.
+The wave's links can be learned the same way and in the same exploration: while a move is taken, the
+register's node for the pair fires its comparator, the place reached is seen, and the rule binds the one to
+the other. Planning on what it learned, the network reaches the goal on 7 seeds out of 10. On the other
+three, the pairs it would need were never met while exploring, at the start or at the goal: a random
+exploration leaves holes, and the planner can't go where it hasn't been.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
@@ -806,8 +811,8 @@ partitioning (C12, C14), and six tests of role binding (§9.7): the fourth chain
 in one system for facts of every format, with a scan given by hand; planning on a grid fails, with or
 without a held position. The first motifs of a library of small circuits hold (an AND, a latch, a selector, a
 gated register), a composition of them follows moves on a grid, and another chooses the move toward a goal
-from values the network builds from the goal, around walls; the register learns its transitions by
-exploring. Next: learning the planner's transitions, then roles.
+from values the network builds from the goal, around walls; the register and the planner learn their
+transitions by exploring, the planner reaching the goal where it has explored. Next: roles.
 
 ---
 

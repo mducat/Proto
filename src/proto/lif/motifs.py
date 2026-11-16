@@ -390,6 +390,56 @@ def learning_position_register(c: LIFConfig, name: str, places: int, moves: list
     return circuit
 
 
+def learning_wave(c: LIFConfig, name: str, places: int, moves: int, goals: list[str], see: list[str],
+                  teachers: dict[tuple[int, int], str], reset: str, explore: str, w_max: float = 24.0,
+                  a_plus: float = 0.05, a_minus: float = 0.1, w_place_set: float = 10.0, w_place_rec: float = 0.45,
+                  w_place_ie: float = 8.0, w_see: float = 32.0, w_explore: float = 15.0, w_teach: float = 10.0,
+                  w_explore_x: float = 0.0, w_spread: float = 1.0, w_down: float = 30.0, p: float = 0.5) -> Circuit:
+    """The wave of `wave_pointers`, whose links are learned: a place latch per place (`{name}{q}`) and a
+    comparator per pair (place, move) (`{name}x{place}_{move}`), walls included.
+
+    The wave spreads through the comparators: a comparator excites its own place (`w_spread`, slow) and is
+    inhibited by it (`w_down`), and is excited by the place its move leads to through plastic synapses, from
+    every place, that start at 0 (`plastic`). Once learned, a place the wave has reached fires the comparators of
+    the pairs that lead to it, whose places then turn on, and so on backward from the goal; a comparator fires
+    only until its own place is on, when its move leads one step closer (it can then set a pointer, `pointers`).
+
+    Learning: while exploring, the pair's node in the position register (`teachers[(place, move)]`, active
+    while the move is taken from the place) fires the comparator (`w_teach`), and the place reached is seen
+    (`see`, `w_see`): the place reached binds to the comparator, the backward image of the register's
+    transition. `explore`, on while exploring, inhibits the places (`w_explore`) so that seeing a place sets no
+    latch and starts no wave. With `w_explore_x`, `explore` also excites the comparators, and the teacher fires
+    one only with it (an AND by summation): outside exploration a node of the register that leaks sets no
+    pointer."""
+    circuit = Circuit((), ())
+    for q in range(places):
+        circuit = circuit + latch(c, f"{name}{q}", goals[q], reset, w_place_rec, slow=True, w_set=w_place_set,
+                                  w_ei=4.0, w_ie=w_place_ie, p=p)
+        circuit = circuit + Circuit((), (excite(f"{name}{q}_see", see[q], f"{name}{q}", w_see, p=p),
+                                         inhibit(f"{name}{q}_explore", explore, f"{name}{q}", w_explore, p=p)))
+    for place in range(places):
+        for move in range(moves):
+            x = f"{name}x{place}_{move}"
+            circuit = circuit + Circuit(
+                (Population(x, equations(MOTIF, c), 20, per="shared", monitor=f"{x}_spikes"),),
+                (excite(f"{x}_spreads", x, f"{name}{place}", w_spread, slow=True, p=p),
+                 inhibit(f"{x}_down", f"{name}{place}", x, w_down, p=p),
+                 excite(f"{x}_taught", teachers[(place, move)], x, w_teach, p=p))
+                + ((excite(f"{x}_exploring", explore, x, w_explore_x, p=p),) if w_explore_x else ())
+                + tuple(plastic(f"{x}_from_{q}", f"{name}{q}", x, w_max, a_plus, a_minus, p) for q in range(places)))
+    return circuit
+
+
+def pointers(c: LIFConfig, name: str, comparators: dict[tuple[int, int], str], reset: str, w_point: float = 20.0,
+             w_point_rec: float = 0.7, point_size: int = 40, w_point_ie: float = 12.0, p: float = 0.5) -> Circuit:
+    """A pointer per pair (`{name}{place}_{move}`), a latch set by its comparator, as in `wave_pointers`."""
+    circuit = Circuit((), ())
+    for (place, move), x in comparators.items():
+        circuit = circuit + latch(c, f"{name}{place}_{move}", x, reset, w_point_rec, slow=True, size=point_size,
+                                  w_set=w_point, w_ei=4.0, w_ie=w_point_ie, p=p)
+    return circuit
+
+
 def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, rng: np.random.Generator) -> tuple[dict, dict]:
     """The Brian2 objects of a circuit of motifs, merged: one group of neurons for every population, one set of
     synapses for every kind of projection (same model and same effect of a spike), one monitor.
@@ -516,9 +566,9 @@ class Bench:
             if isinstance(obj, b2.SpikeMonitor):
                 obj.active = on
 
-    def weights(self, sources: list[str], targets: list[str]) -> np.ndarray:
+    def weights(self, sources: list[str], targets: list[str], plastic: bool = False) -> np.ndarray:
         """Mean weight (mV) of the synapses from each source population to each target (merged build only),
-        as a matrix sources by targets; 0 where there are none."""
+        as a matrix sources by targets; 0 where there are none. With `plastic`, only the plastic synapses."""
         population = np.full(sum(self.sizes.values()), -1)
         for k, name in enumerate(sources):
             population[self.slices[name]] = k
@@ -528,13 +578,46 @@ class Bench:
         total = np.zeros((len(sources), len(targets)))
         count = np.zeros((len(sources), len(targets)))
         for obj in self.objects.values():
-            if isinstance(obj, b2.Synapses):
+            if isinstance(obj, b2.Synapses) and (not plastic or "learning" in obj.variables):
                 a, b = population[np.asarray(obj.i)], target_of[np.asarray(obj.j)]
                 keep = (a >= 0) & (b >= 0)
                 if keep.any():
                     np.add.at(total, (a[keep], b[keep]), np.asarray(obj.w / b2.mV)[keep])
                     np.add.at(count, (a[keep], b[keep]), 1)
         return np.divide(total, count, out=np.zeros_like(total), where=count > 0)
+
+    def plastic_state(self) -> list[np.ndarray]:
+        """The weights (mV) of the plastic synapses, one array per Brian2 object that has them (merged build)."""
+        return [np.asarray(obj.w / b2.mV).copy() for obj in self.objects.values()
+                if isinstance(obj, b2.Synapses) and "learning" in obj.variables]
+
+    def load_plastic(self, state: list[np.ndarray]) -> None:
+        """Set the plastic weights from `plastic_state` of another bench. Its circuit must be a first part of
+        this one (`circuit + more`, with no plastic projection in `more`, and the same seed): the merged build
+        then draws the same synapses for that part, in the same order."""
+        objects = [obj for obj in self.objects.values() if isinstance(obj, b2.Synapses) and "learning" in obj.variables]
+        for obj, w in zip(objects, state, strict=True):
+            obj.w = w * b2.mV
+
+    def set_weights(self, links: list[tuple[str, str, float]]) -> None:
+        """Set every synapse from a population to another to a weight (mV), for each (source, target, weight)
+        (merged build only)."""
+        index = {name: k for k, name in enumerate(self.slices)}
+        population = np.empty(sum(self.sizes.values()), int)
+        for name, where in self.slices.items():
+            population[where] = index[name]
+        wanted = {(index[s], index[t]): w for s, t, w in links}
+        for obj in self.objects.values():
+            if isinstance(obj, b2.Synapses):
+                a, b = population[np.asarray(obj.i)], population[np.asarray(obj.j)]
+                key = a * len(index) + b
+                codes = np.array([s * len(index) + t for s, t in wanted])
+                hit = np.isin(key, codes)
+                if hit.any():
+                    lookup = dict(zip(codes.tolist(), wanted.values()))
+                    weights = np.asarray(obj.w / b2.mV).copy()
+                    weights[hit] = [lookup[k] for k in key[hit].tolist()]
+                    obj.w = weights * b2.mV
 
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population."""

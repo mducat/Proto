@@ -191,4 +191,6 @@
     The register's transitions can be learned by exploring (L25, 0.96 of steps right), but the place reached
     is shown to the network while it learns, a node waits for each pair in advance, the clock gates the
     plasticity, and the gates had to read the places through depressing synapses so that a place didn't
-    learn to feed itself; the planner's own transitions are still wired.
+    learn to feed itself. The planner's wave links can be learned in the same exploration (L26), but only
+    0.70 of walks then reach the goal (1.00 wired): a random exploration of 400 moves leaves pairs never
+    met, and a walk that needs one doesn't move; a few places also hold pointers that don't lead closer.

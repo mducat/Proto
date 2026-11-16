@@ -54,6 +54,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l23_lif_choose.py` | 5 min (Cython; part A took 2 h 20 min with one object per population) |
 | `l24_lif_walls.py` | 28 min (Cython) |
 | `l25_lif_learned_transitions.py` | 3 h 55 min (Cython, 10 seeds; most of it the neurons' own updates over 340 s of exploration per seed) |
+| `l26_lif_learned_planner.py` | 4 h 54 min (Cython, 6 conditions of 10 seeds in one batch; "learned" alone 81 min) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -158,9 +159,11 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L24 on one seed, each with a lesion beside it
+`proto.viewers.motifs` replays the motifs of experiments L19 to L25 on one seed, each with a lesion beside it
 (the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
-the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal; the walk around walls of L24, guided by the wave and by the spread field), and writes
+the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal; the walk around walls of L24, guided by the wave and by the spread field; the register of L25, whose transitions
+are learned by exploring: its first six moves shown, the other 394 played unseen, then its walk, and the same
+without depressing gates), and writes
 `results/traces/motifs_s<seed>.html`:
 
 ```
@@ -172,4 +175,5 @@ populations in blue), the phases (which inputs were on), what the motif should d
 For the position register it also shows the walk: the place held after each step, against the place on the
 path and against where the move leads from the place held before. For the move chooser, the walk is judged
 against a place one step closer to the goal, which is marked on the grid. The walls are drawn on the grid. The scenarios run in
-parallel; it takes about 3 minutes (Cython), most of it for L24.
+parallel; without L25 it takes about 3 minutes (Cython), most of it for L24. L25's two explorations of 400 moves
+take far longer: the whole page took 101 minutes on seed 0, while L26 ran on the same machine.

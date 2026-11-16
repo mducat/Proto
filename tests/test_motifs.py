@@ -246,3 +246,24 @@ def test_a_plastic_projection_binds_populations_that_fire_together_only():
     bench.run(300)
     together = bench.weights(["a"], ["y"])[0, 0]
     assert alone < 0.5 and together > 2.0
+
+
+def test_learned_weights_carry_over_to_a_larger_circuit_built_from_the_same_seed():
+    # learn a_to_y on one bench, then load its weights into the same circuit plus more: they land on the same
+    # synapses, and set_weights sets a projection by name
+    c = LIFConfig()
+    circuit = source(c, "a") + source(c, "b") + source(c, "y")
+    circuit = circuit + Circuit((), (plastic("a_to_y", "a", "y", w_max=24.0, a_plus=0.05, a_minus=0.1),
+                                     excite("b_to_y", "b", "y", 32.0, p=0.5)))
+    bench = Bench(circuit, c, seed=0)
+    bench.learning(True)
+    bench.set("a", True)
+    bench.set("b", True)
+    bench.run(300)
+    state, learned = bench.plastic_state(), bench.weights(["a"], ["y"], plastic=True)[0, 0]
+    larger = Bench(circuit + source(c, "z") + latch(c, "x", "z", "b", 0.6), c, seed=0)
+    assert larger.weights(["a"], ["y"], plastic=True)[0, 0] == 0.0
+    larger.load_plastic(state)
+    assert learned > 2.0 and larger.weights(["a"], ["y"], plastic=True)[0, 0] == pytest.approx(learned)
+    larger.set_weights([("a", "y", 5.0)])
+    assert larger.weights(["a"], ["y"], plastic=True)[0, 0] == pytest.approx(5.0)
