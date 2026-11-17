@@ -48,6 +48,9 @@ control, its own file and a line in the README's table.
    ANDs, a fact as roles held in registers (who, what, on whom) and read through gates. Done when "A acts
    on B" and "B acts on A" are told apart and unbound for combinations never seen, and a question is
    answered from the roles rather than the order of presentation (the open point of experiment 21).
+   L27 does it for one fact at a time, the roles given by cues from outside: a register per role, written
+   and read through gates, tells a fact from its reverse whichever role is presented first. Left: several
+   facts at once, each pair of roles bound to its fact, and questions by filler ("whom did A act on?").
 
 The rate model's steps, in their first order:
 
@@ -186,7 +189,10 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   leads by a triplet rule while exploring; 0.96 of steps go right (0.99 wired by hand).
 - [x] **The planner's transitions learned (L26).** The wave's links learned in the same exploration; 0.70
   of walks reach the goal (1.00 wired), the others stopped by pairs never met.
-- [ ] **Next: roles with motifs:** step 3 of "Next, in order"; exploring for the pairs not met is open.
+- [x] **One fact as roles (L27).** A register per role, written through gates the role's cue opens, read
+  through gates a question opens: "A acts on B" and "B acts on A" told apart (0.98 of pairs, every
+  answer right in either order); without the role gates the answer is the object presented last.
+- [ ] **Next: several facts as roles:** step 3 of "Next, in order"; exploring for the pairs not met is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

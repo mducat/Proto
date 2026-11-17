@@ -275,3 +275,36 @@ def test_learned_weights_carry_over_to_a_larger_circuit_built_from_the_same_seed
     assert learned > 2.0 and larger.weights(["a"], ["y"], plastic=True)[0, 0] == pytest.approx(learned)
     larger.set_weights([("a", "y", 5.0)])
     assert larger.weights(["a"], ["y"], plastic=True)[0, 0] == pytest.approx(5.0)
+
+
+def test_a_role_register_holds_who_did_what_to_whom_and_answers_by_role():
+    from proto.lif.motifs import role_register
+
+    c = LIFConfig()
+    names = ("clear", "agent", "patient", "who", "whom", "o0", "o1", "o2")
+    circuit = Circuit((), ())
+    for name in names:
+        circuit = circuit + source(c, name)
+    circuit = circuit + role_register(c, "f", ["o0", "o1", "o2"], ["agent", "patient"], ["who", "whom"], "clear")
+    bench = Bench(circuit, c, seed=0)
+
+    def phase(on, ms):
+        for name in names:
+            bench.set(name, name in on)
+        bench.run(ms)
+        return [bench.rate(f"f_ans_{k}", bench.t - 150, bench.t) for k in range(3)]
+
+    answers = []
+    for agent, patient in ((0, 1), (1, 0)):  # "o0 acts on o1", then the reverse, the patient given first
+        phase({"clear"}, 100)
+        phase(set(), 50)
+        for role, obj in (("patient", patient), ("agent", agent)):
+            phase({role, f"o{obj}"}, 200)
+            phase(set(), 100)
+        phase({"o2"}, 200)  # an object with no role: not written
+        phase(set(), 100)
+        for ask in ("who", "whom"):
+            rates = phase({ask}, 200)
+            answers.append(max(range(3), key=lambda k: rates[k]) if max(rates) > 5 else None)
+            phase(set(), 200)
+    assert answers == [0, 1, 1, 0]

@@ -1,4 +1,4 @@
-"""Record the motifs of the spiking core (experiments L19 to L26) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L27) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
 truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
@@ -7,7 +7,8 @@ the walk toward a goal of the move chooser, its walk around walls guided by a wa
 register's transitions learned by exploring, then walked on (L25: the first moves of the exploration are shown,
 with the weights of their pairs as they learn; the rest is played unseen, and the map learned is drawn on the
 grid), and the planner's wave links learned in the same exploration, then a walk planned on them (L26: the
-pointers set by the wave are drawn on the grid; its circuits come from experiments/lif/l26_lif_learned_planner.py).
+pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27).
+L26's and L27's circuits come from their experiments, in experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -585,12 +586,17 @@ def scenario_learned_lesion(seed: int, bin_ms: float, gpu: bool = False) -> list
 
 def _l26():
     """Experiment L26's module, for its circuits and settings (run from the project root)."""
+    return _experiment("l26_lif_learned_planner")
+
+
+def _experiment(name: str):
+    """An experiment's module of experiments/lif, for its circuits and settings (run from the project root)."""
     import importlib.util
 
-    path = Path("experiments") / "lif" / "l26_lif_learned_planner.py"
+    path = Path("experiments") / "lif" / f"{name}.py"
     if not path.exists():
         raise FileNotFoundError(f"{path} not found: run the viewer from the project root")
-    spec = importlib.util.spec_from_file_location("l26_lif_learned_planner", path)
+    spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -778,9 +784,51 @@ def scenario_planner_lesion(seed: int, bin_ms: float, gpu: bool = False) -> list
     return _planner(seed, bin_ms, lesion=True, gpu=gpu)
 
 
+def scenario_roles(seed: int, bin_ms: float) -> list[dict]:
+    """L27: facts held as roles, a fact and its reverse, then the same with the role gates lesioned."""
+    e = _experiment("l27_lif_roles")
+    facts = [(0, 1, 0), (1, 0, 1), (2, 2, 0)]  # (agent, patient, the role presented first)
+    out = []
+    for condition in ("roles", "no role gates"):
+        c, circuit = e.build(condition)
+        bench = Bench(circuit, c, seed)
+        schedule, asked = [], []
+        for n, (a, b, first) in enumerate(facts):
+            fact = (a, b)
+            schedule += [("clear", {"clear": 25.0}, 100), ("rest", {}, 50)]
+            for role in (first, 1 - first):
+                schedule += [(f"{e.ROLES[role]} o{fact[role]}", {e.ROLES[role]: 25.0, f"o{fact[role]}": 25.0}, 200),
+                             ("rest", {}, 100)]
+            intruder = min(set(range(e.OBJECTS)) - {a, b})
+            schedule += [(f"o{intruder}, no cue", {f"o{intruder}": 25.0}, 200), ("rest", {}, 100)]
+            for q in ((0, 1) if n % 2 == 0 else (1, 0)):
+                schedule += [(f"{e.ASKS[q]}?", {e.ASKS[q]: 25.0}, 200), ("rest", {}, 200)]
+                asked.append((n, q, fact[q]))
+        names = (list(e.INPUTS) + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)])
+        data = record(bench, names, schedule, bin_ms)
+        questions = [ph for ph in data["phases"] if ph["label"].endswith("?")]
+        told = []
+        for ph, (n, q, want) in zip(questions, asked):
+            rates = [bench.rate(f"f_ans_{k}", ph["end"] - 150, ph["end"]) for k in range(e.OBJECTS)]
+            got = int(np.argmax(rates)) if max(rates) > 5 else None
+            told.append(f"fact {n + 1}, {e.ASKS[q]}? o{got} " + ("(right)" if got == want else f"(wrong: o{want})"))
+        expect = ("three facts: o0 acts on o1 (agent first), o1 acts on o0 (patient first), o2 acts on itself; "
+                  "each object is written into the role whose cue is on (f_0: agent, f_1: patient), an object "
+                  "with no cue nowhere; a question (who: the agent, whom: the patient) reads its role into the "
+                  "answer (f_ans). Answers: " + "; ".join(told))
+        if condition != "roles":
+            expect += ("; the lesion: each cue opens the writes of both roles, so the second object replaces the "
+                       "first in each, and every answer is the object presented last")
+        out.append({"name": "a fact and its reverse" + ("" if condition == "roles" else ", no role gates (lesion)"),
+                    "group": "L27 roles", "summary": circuit.summary(), "inputs": list(e.INPUTS),
+                    "expect": expect, **data})
+    return out
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
-             scenario_planner_lesion)
+             scenario_planner_lesion, scenario_roles)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion)  # with --gpu
 
 

@@ -749,6 +749,15 @@ the other. Planning on what it learned, the network reaches the goal on 7 seeds 
 three, the pairs it would need were never met while exploring, at the start or at the goal: a random
 exploration leaves holes, and the planner can't go where it hasn't been.
 
+The same parts hold roles. A register per role, the agent and the patient, each holding one object under a
+competition of its own, takes an object only while the cue of its role is on, through gates by
+disinhibition, and a question for a role opens the gates that read that register into a selector. "A acts
+on B" and "B acts on A" then give different answers, whichever role is presented first, and the same
+object can fill both roles; without the role gates the answer is the object presented last, as it was in
+the rate model. This is the smallest test of roles, met with parts built before: one fact at a time, the
+cue of each role given from outside, nothing learned. Several facts at once need each pair of roles bound
+to its own fact, which is the binding problem proper.
+
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
 by comparison, not located by the system. Thinking has no sense of its own cost: a failing

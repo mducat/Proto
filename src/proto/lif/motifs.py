@@ -168,6 +168,38 @@ def _items(c: LIFConfig, name: str, count: int, w_self: float, w_ei: float, w_ie
     return Circuit(tuple(populations), tuple(projections))
 
 
+def role_register(c: LIFConfig, name: str, objects: list[str], roles: list[str], asks: list[str], clear: str,
+                  w_relay: float = 10.0, w_hold: float = 10.0, w_release: float = 10.0, w_write: float = 32.0,
+                  w_self: float = 0.65, w_ei: float = 4.0, w_ie: float = 8.0, w_clear: float = 15.0,
+                  w_read: float = 6.0, w_answer_self: float = 0.4, size: int = 40,
+                  p: float = 0.5) -> Circuit:
+    """A fact held as roles (who, on whom, ...): a register of one object per role, written and read through
+    gates by disinhibition (`gated`).
+
+    Per role r, the items `{name}_{role}_{k}` hold an object by slow self-excitation and compete through an
+    inhibitory population of the role's own, so that each role holds one object and the roles don't compete
+    with each other: the same object can fill two roles. An object is written into a role only while that
+    role's cue (`roles[r]`) is on: object k excites the write `{name}_{role}_w{k}` (`w_relay`), which a hold
+    of its own inhibits, and the cue silences the holds of its role's writes. `clear` inhibits every item.
+    A question asks for a role (`asks[r]`): it releases the reads `{name}_{role}_r{k}`, relays of the role's
+    items, into an answer, a selector `{name}_ans_{k}` over the objects (`selector`): the object held in the
+    role asked wins, whatever the other roles hold.
+    """
+    role_names = [f"{name}_{role}" for role in range(len(roles))]
+    circuit = Circuit((), ())
+    reads = [[] for _ in objects]
+    for role, (held, cue, ask) in enumerate(zip(role_names, roles, asks)):
+        circuit = circuit + _items(c, held, len(objects), w_self, w_ei, w_ie, size, p)
+        for k, obj in enumerate(objects):
+            write, read = f"{held}_w{k}", f"{held}_r{k}"
+            circuit = circuit + gated(c, write, obj, cue, w_relay, w_hold, w_release, p=p)
+            circuit = circuit + gated(c, read, f"{held}_{k}", ask, w_relay, w_hold, w_release, p=p)
+            circuit = circuit + Circuit((), (excite(f"{write}_writes", write, f"{held}_{k}", w_write, p=p),
+                                             inhibit(f"{held}_{k}_clear", clear, f"{held}_{k}", w_clear, p=p)))
+            reads[k].append(read)
+    return circuit + selector(c, f"{name}_ans", reads, w_read, w_answer_self, w_ei, w_ie, size, p)
+
+
 def position_register(c: LIFConfig, name: str, places: int, moves: list[str], here: list[str], copy: str,
                       transitions: list[tuple[int, int, int]], w_item: float = 2.0, w_input: float = 6.0,
                       w_write: float = 24.0, w_here: float = 32.0, w_self: float = 0.65, w_ei: float = 4.0,

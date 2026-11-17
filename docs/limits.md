@@ -194,3 +194,7 @@
     learn to feed itself. The planner's wave links can be learned in the same exploration (L26), but only
     0.70 of walks then reach the goal (1.00 wired): a random exploration of 400 moves leaves pairs never
     met, and a walk that needs one doesn't move; a few places also hold pointers that don't lead closer.
+    A fact can be held as roles (L27): a register per role, written while the role's cue is on and read by
+    a question, tells "A acts on B" from "B acts on A". But it holds one fact at a time, the cues that
+    say which role an object fills are given from outside, and a question can ask for a role but not for
+    the role of an object.
