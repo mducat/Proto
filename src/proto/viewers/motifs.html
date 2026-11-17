@@ -67,6 +67,27 @@ svg { display: block; }
     <h2>The walk: place held after each step, against the place expected</h2>
     <div class="walkrow"><div id="walkTable"></div><div id="walkGrid"></div></div>
   </section>
+  <section class="card" id="learnCard" style="display:none">
+    <h2>How a link is learned: one pair (place, move)</h2>
+    <div class="meta" style="margin-bottom:6px">Below, the one step of the pair chosen, zoomed in. Each node (pos_t, a pair place and move) projects to every place of the next register (pos_next) through plastic synapses that start at 0 mV. The rule (minimal triplet, Pfister and Gerstner 2006) strengthens a synapse when its target fires shortly after its source, more so if the target has fired in the last ~100 ms, and weakens it a little when the source fires shortly after the target. It runs only while learning is on (shaded). While the move is on, the node fires because the place is held and the move given; the place reached is seen and drives its pos_next; both fire together, so the node's synapses to that place grow, and those to the other places, whose targets stay silent, don't.</div>
+    <div class="controls" id="learnPairs"></div>
+    <canvas id="learnTrace" height="200"></canvas>
+    <div id="learnReadout" class="meta"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--good);height:3px"></i>mean weight to the place the move leads to</span>
+      <span><i class="sw" style="background:var(--bad);height:3px"></i>mean weight to every other place</span>
+      <span><i class="sw" style="background:var(--grid)"></i>learning on</span>
+    </div>
+    <h2 style="margin-top:14px">The same pair over the whole exploration</h2>
+    <div class="meta">Its weights after each move explored (most of them not shown above). Ticks: the moves where this pair was taken again; each visit adds to the weight, other moves leave it as it is.</div>
+    <canvas id="learnAcross" height="170"></canvas>
+  </section>
+  <section class="card" id="mapCard" style="display:none">
+    <h2>The map learned while exploring</h2>
+    <div class="meta" id="mapMeta" style="margin-bottom:6px"></div>
+    <div class="walkrow"><div id="mapGrid"></div><div style="flex:1;min-width:260px"><canvas id="mapCurve" height="200"></canvas>
+    <div class="meta">Share of the 100 pairs learned right, against the moves explored.</div></div></div>
+  </section>
   <section class="card">
     <h2>The circuit (populations and projections, as data)</h2>
     <pre id="summary"></pre>
@@ -169,9 +190,144 @@ function select(i) {
   document.getElementById("title").textContent = r.name;
   document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
   document.getElementById("summary").textContent = r.summary;
-  draw(); walk(r);
+  draw(); walk(r); learnPair = 0; learn(r); learnedMap(r);
 }
-window.addEventListener("resize", draw);
+// a pair learning: its node, the place seen and the place it drives, and the weights, on the run's time axis
+let learnPair = 0, learnLayout = null;
+function sizeCanvas(cv, H) {
+  cv.style.height = H + "px";
+  const rect = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(rect.width * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = "11px system-ui, sans-serif";
+  return [ctx, rect.width];
+}
+function lineChart(ctx, x0, y0, w, h, xmax, ymax, series, xlabel) {
+  ctx.strokeStyle = css("--line"); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + h); ctx.lineTo(x0 + w, y0 + h); ctx.stroke();
+  ctx.fillStyle = css("--muted");
+  [0, ymax / 2, ymax].forEach(v => ctx.fillText(`${+v.toFixed(1)} mV`, 4, y0 + h - v / ymax * h + 4));
+  ctx.fillText(xlabel, x0 + w - ctx.measureText(xlabel).width, y0 + h + 14);
+  series.forEach(([xs, ys, color]) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+    ys.forEach((v, k) => { const px = x0 + xs[k] / xmax * w, py = y0 + h - Math.min(v, ymax) / ymax * h; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.stroke(); ctx.lineWidth = 1;
+  });
+}
+function learn(r) {
+  const card = document.getElementById("learnCard");
+  if (!r.learn) { card.style.display = "none"; learnLayout = null; return; }
+  card.style.display = "";
+  const box = document.getElementById("learnPairs"); box.innerHTML = "";
+  r.learn.pairs.forEach((p, k) => {
+    const b = document.createElement("button"); b.textContent = p.label + (p.post ? ` → ${p.reached}` : " (a wall)");
+    b.className = k === learnPair ? "on" : ""; b.onclick = () => { learnPair = k; learn(r); }; box.appendChild(b);
+  });
+  const p = r.learn.pairs[learnPair], wts = r.weights;
+  const rows = [[p.move, "the move (input)", css("--input")], [p.node, "the node (source)", css("--heat")]];
+  if (p.seen) rows.push([p.seen, "the place seen (input)", css("--input")], [p.post, "the place it drives (target)", css("--heat")]);
+  const left = 150, right = 8, rowH = 16, top = 22, chartH = 110;
+  const H = top + rows.length * rowH + 14 + chartH + 22;
+  const cv = document.getElementById("learnTrace"), [ctx, W] = sizeCanvas(cv, H);
+  const [t0, t1] = p.window, plotW = W - left - right, x = t => left + (t - t0) / (t1 - t0) * plotW;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save(); ctx.beginPath(); ctx.rect(left, 0, plotW, H); ctx.clip();
+  r.phases.forEach((ph, k) => {
+    if (ph.end <= t0 || ph.start >= t1) return;
+    if (ph.inputs.includes("learning")) { ctx.fillStyle = css("--grid"); ctx.fillRect(x(ph.start), 0, x(ph.end) - x(ph.start), H - 20); }
+    ctx.strokeStyle = css("--line"); ctx.beginPath(); ctx.moveTo(x(ph.start), 0); ctx.lineTo(x(ph.start), H - 20); ctx.stroke();
+    ctx.fillStyle = css("--muted"); ctx.fillText(ph.label, x(ph.start) + 3, 13);
+  });
+  ctx.restore();
+  rows.forEach(([name, label, rgb], k) => {
+    const y = top + k * rowH; ctx.fillStyle = css("--ink"); ctx.fillText(`${label}`, 4, y + rowH - 4);
+    (r.rates[name] || []).forEach((v, i) => {
+      if (v <= 0 || i * r.bin < t0 || i * r.bin >= t1) return;
+      ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, 0.08 + v / 100)})`;
+      ctx.fillRect(x(i * r.bin), y + 1, Math.max(1, x(t0 + r.bin) - x(t0)), rowH - 2);
+    });
+  });
+  const cy = top + rows.length * rowH + 14, ts = wts.times;
+  const series = [[ts, wts.series[p.elsewhere], css("--bad")]];
+  if (p.to) series.unshift([ts, wts.series[p.to], css("--good")]);
+  const ymax = Math.max(2, ...series.flatMap(s => s[1].filter((_, k) => ts[k] >= t0 && ts[k] <= t1))) * 1.1;
+  // the time axis of the chart is the run's: draw it under the rows
+  const chartX0 = left, chartW = plotW;
+  ctx.strokeStyle = css("--line"); ctx.beginPath(); ctx.moveTo(chartX0, cy); ctx.lineTo(chartX0, cy + chartH); ctx.lineTo(chartX0 + chartW, cy + chartH); ctx.stroke();
+  ctx.fillStyle = css("--muted");
+  [0, ymax / 2, ymax].forEach(v => ctx.fillText(`${v.toFixed(1)} mV`, left - 46, cy + chartH - v / ymax * chartH + 4));
+  ctx.fillText("weight", 4, cy + chartH / 2);
+  series.forEach(([xs, ys, color]) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+    let first = true;
+    ys.forEach((v, k) => { if (xs[k] < t0 || xs[k] > t1) return; const px = x(xs[k]), py = cy + chartH - v / ymax * chartH; first ? ctx.moveTo(px, py) : ctx.lineTo(px, py); first = false; });
+    ctx.stroke(); ctx.lineWidth = 1;
+  });
+  ctx.fillStyle = css("--muted");
+  for (let t = 0; t <= t1 - t0; t += 100) ctx.fillText(t === 0 ? "0 ms" : `${t}`, x(t0 + t) - 8, H - 4);
+  const last = k => wts.series[k][wts.series[k].length - 1];
+  learnLayout = { left, plotW, r, p };
+  document.getElementById("learnReadout").textContent = p.to
+    ? `The step of this pair (it starts ${Math.round(t0)} ms into the run above). After the ${r.learn.pairs.length} moves shown: to ${p.reached} ${last(p.to).toFixed(2)} mV, to the other places ${last(p.elsewhere).toFixed(2)} mV on average.`
+    : `A wall: nothing is seen, the node has no target firing with it, and its weights stay at ${last(p.elsewhere).toFixed(2)} mV on average.`;
+  // across the exploration
+  const ac = r.learn.across, cv2 = document.getElementById("learnAcross"), [c2, W2] = sizeCanvas(cv2, 170);
+  c2.clearRect(0, 0, W2, 170);
+  if (!ac) return;
+  const n = ac.from + ac.series[p.elsewhere].length, xs = ac.series[p.elsewhere].map((_, k) => ac.from + k + 1);
+  const ser = [[xs, ac.series[p.elsewhere], css("--bad")]];
+  if (p.to) ser.unshift([xs, ac.series[p.to], css("--good")]);
+  const ym = Math.max(2, ...ser.flatMap(s => s[1])) * 1.1, x0 = 60, w0 = W2 - x0 - 10, h0 = 130;
+  c2.strokeStyle = css("--muted");
+  (ac.visits[p.label] || []).forEach(v => { const px = x0 + v / n * w0; c2.beginPath(); c2.moveTo(px, 10 + h0); c2.lineTo(px, 10 + h0 + 6); c2.stroke(); });
+  lineChart(c2, x0, 10, w0, h0, n, ym, ser, `moves explored (${n})`);
+}
+// the map learned: an arrow per pair, from its place in the direction of its move
+const STEPS_RC = [[-1, 0], [1, 0], [0, -1], [0, 1]], MOVE_LABEL = ["up", "down", "left", "right"];
+function learnedMap(r) {
+  const card = document.getElementById("mapCard");
+  if (!r.map) { card.style.display = "none"; return; }
+  card.style.display = "";
+  const m = r.map, cell = 64, pad = 10, Wd = m.cols * cell + 2 * pad, Hd = m.rows * cell + 2 * pad;
+  const at = q => [pad + (q % m.cols) * cell + cell / 2, pad + Math.floor(q / m.cols) * cell + cell / 2];
+  const count = { right: 0, wrong: 0, unknown: 0, wallRight: 0, wallWrong: 0 };
+  let s = `<svg width="${Wd}" height="${Hd}">`;
+  for (let q = 0; q < m.rows * m.cols; q++) {
+    const [cx, cy] = at(q);
+    s += `<rect x="${cx - cell / 2 + 2}" y="${cy - cell / 2 + 2}" width="${cell - 4}" height="${cell - 4}" rx="6" fill="${css("--bg")}" stroke="${css("--line")}"/>`;
+    s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" fill="${css("--muted")}">${q}</text>`;
+  }
+  (m.walls || []).forEach(([a, b]) => {
+    const [ax, ay] = at(a), [bx, by] = at(b), mx = (ax + bx) / 2, my = (ay + by) / 2;
+    const [dx, dy] = ax === bx ? [cell / 2, 0] : [0, cell / 2];
+    s += `<line x1="${mx - dx}" y1="${my - dy}" x2="${mx + dx}" y2="${my + dy}" stroke="${css("--ink")}" stroke-width="4" stroke-linecap="round"/>`;
+  });
+  m.pairs.forEach(p => {
+    const [cx, cy] = at(p.place), [dr, dc] = STEPS_RC[p.move], wall = p.leads === p.place, known = p.max >= 1;
+    let color, kind;
+    if (wall) { kind = known ? "wallWrong" : "wallRight"; if (!known) { count.wallRight++; return; } color = css("--bad"); }
+    else if (!known) { kind = "unknown"; color = css("--muted"); }
+    else if (p.strongest === p.leads) { kind = "right"; color = css("--good"); }
+    else { kind = "wrong"; color = css("--bad"); }
+    count[kind]++;
+    const len = wall ? cell * 0.22 : cell * 0.42, x1 = cx + dc * 10 + (dr ? (p.move === 0 ? -6 : 6) : 0), y1 = cy + dr * 10 + (dc ? (p.move === 2 ? -6 : 6) : 0);
+    const x2 = x1 + dc * len, y2 = y1 + dr * len, op = known ? Math.min(1, 0.35 + (p.to || p.max) / 12) : 0.6;
+    const head = `${x2},${y2} ${x2 - dc * 6 - dr * 4},${y2 - dr * 6 - dc * 4} ${x2 - dc * 6 + dr * 4},${y2 - dr * 6 + dc * 4}`;
+    const tip = `${p.place} ${MOVE_LABEL[p.move]}: ${wall ? "into a wall or an edge" : "leads to " + p.leads}; taken ${p.visits} times; ` +
+      (wall ? `strongest weight ${p.max} mV (to ${p.strongest})` : `weight to ${p.leads} ${p.to} mV, strongest to ${p.strongest} (${p.max} mV)`);
+    s += `<g opacity="${op}"><title>${tip}</title><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.5" ${known ? "" : 'stroke-dasharray="3 3"'}/><polygon points="${head}" fill="${color}"/></g>`;
+  });
+  document.getElementById("mapGrid").innerHTML = s + `</svg><div class="legend"><span><i class="sw" style="background:${css("--good")};height:3px"></i>learned right (${count.right})</span><span><i class="sw" style="background:${css("--bad")};height:3px"></i>learned wrong (${count.wrong + count.wallWrong})</span><span><i class="sw" style="background:${css("--muted")};height:3px"></i>not learned: below 1 mV (${count.unknown})</span><span>into a wall or an edge, right: no arrow (${count.wallRight})</span></div>`;
+  document.getElementById("mapMeta").textContent = `After ${m.explored} random moves. An arrow per pair (place, move) that leads somewhere, from the place toward where the move leads: green if its strongest learned link goes to that place (above 1 mV), red if it goes elsewhere, dashed grey if nothing reached 1 mV (most of these pairs were never taken). Darker is stronger. Hover an arrow for its weights and how often it was taken.`;
+  const cv = document.getElementById("mapCurve"), [ctx, W] = sizeCanvas(cv, 200);
+  ctx.clearRect(0, 0, W, 200);
+  const x0 = 40, w0 = W - x0 - 10, h0 = 160, xs = m.curve.map(c => c[0]), ys = m.curve.map(c => c[1]);
+  ctx.strokeStyle = css("--line"); ctx.beginPath(); ctx.moveTo(x0, 10); ctx.lineTo(x0, 10 + h0); ctx.lineTo(x0 + w0, 10 + h0); ctx.stroke();
+  ctx.fillStyle = css("--muted"); [0, 0.5, 1].forEach(v => ctx.fillText(v.toFixed(1), 8, 10 + h0 - v * h0 + 4));
+  ctx.fillText(`moves explored (${m.explored})`, x0 + w0 - 110, 10 + h0 + 14);
+  ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2; ctx.beginPath();
+  xs.forEach((v, k) => { const px = x0 + v / m.explored * w0, py = 10 + h0 - ys[k] * h0; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+  ctx.stroke(); ctx.lineWidth = 1;
+}
+window.addEventListener("resize", () => { draw(); learn(D.runs[current]); learnedMap(D.runs[current]); });
 select(0);
 </script>
 </body>

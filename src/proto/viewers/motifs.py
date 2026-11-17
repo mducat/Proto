@@ -5,7 +5,8 @@ truth table, the latch's phases, the selector's trials, the register's writes, t
 the AND it replaces, the position register's walk on the grid (with ANDs and with gates),
 the walk toward a goal of the move chooser, its walk around walls guided by a wave (L24), and the position
 register's transitions learned by exploring, then walked on (L25: the first moves of the exploration are shown,
-the rest is played unseen). For each, the page shows the rate of every population over time (in bins of `--bin` ms),
+with the weights of their pairs as they learn; the rest is played unseen, and the map learned is drawn on the
+grid). For each, the page shows the rate of every population over time (in bins of `--bin` ms),
 the phases (which inputs were on), and what the motif was supposed to do. For the walk, it also shows the
 place held after each step against the place expected.
 
@@ -36,13 +37,49 @@ TRANSITIONS = [(p, m, (p // COLS + dr) * COLS + p % COLS + dc) for p in range(RO
                for m, (dr, dc) in enumerate(MOVES) if 0 <= p // COLS + dr < ROWS and 0 <= p % COLS + dc < COLS]
 
 
-def record(bench: Bench, populations: list[str], schedule: list[tuple[str, dict, float]], bin_ms: float) -> dict:
+def synapses_of(bench: Bench, source_: str, targets: list[str]) -> list[tuple]:
+    """The plastic synapses from a population to some others: (Brian2 object, indices), to read them fast."""
+    src = bench.slices[source_]
+    out = []
+    for obj in bench.objects.values():
+        if isinstance(obj, b2.Synapses) and "learning" in obj.variables:
+            i, j = np.asarray(obj.i), np.asarray(obj.j)
+            to = np.zeros(len(j), bool)
+            for name in targets:
+                tgt = bench.slices[name]
+                to |= (j >= tgt.start) & (j < tgt.stop)
+            idx = np.flatnonzero((i >= src.start) & (i < src.stop) & to)
+            if len(idx):
+                out.append((obj, idx))
+    return out
+
+
+def mean_weights(track: dict[str, list[tuple]]) -> dict[str, float]:
+    """Mean weight (mV) of each set of synapses found by `synapses_of`, reading each Brian2 object once."""
+    read = {}
+    out = {}
+    for label, found in track.items():
+        parts = []
+        for obj, idx in found:
+            if id(obj) not in read:
+                read[id(obj)] = np.asarray(obj.w[:] / b2.mV)
+            parts.append(read[id(obj)][idx])
+        out[label] = round(float(np.concatenate(parts).mean()), 3)
+    return out
+
+
+def record(bench: Bench, populations: list[str], schedule: list[tuple[str, dict, float]], bin_ms: float,
+           track: dict[str, list[tuple]] | None = None, every: float = 20.0) -> dict:
     """Run a schedule of (label, inputs on with their drive, duration) and bin every population's spikes, from
     the bench's time at the start (times on the page count from there). An input named "learning" turns the
-    rule of the plastic synapses on (`Bench.learning`) for its phase."""
+    rule of the plastic synapses on (`Bench.learning`) for its phase. With `track` ({label: synapses from
+    `synapses_of`}), their mean weight is sampled every `every` ms (and at the end of each phase), under
+    "weights", with the times of the samples."""
     phases = []
     on: set[str] = set()
     since, learning = bench.t, False
+    weights = {label: [w] for label, w in mean_weights(track or {}).items()}
+    sampled = [0.0]
     for label, inputs, duration in schedule:
         inputs = dict(inputs)
         learn = inputs.pop("learning", None) is not None
@@ -55,7 +92,16 @@ def record(bench: Bench, populations: list[str], schedule: list[tuple[str, dict,
             learning = learn
         on = set(inputs)
         start = bench.t
-        bench.run(duration)
+        if track:  # in pieces of `every` ms (the last one shorter), the weights read after each
+            left = duration
+            while left > 1e-6:
+                bench.run(min(every, left))
+                left -= every
+                for name, w in mean_weights(track).items():
+                    weights[name].append(w)
+                sampled.append(round(bench.t - since, 1))
+        else:
+            bench.run(duration)
         phases.append({"label": label, "start": start - since, "end": bench.t - since,
                        "inputs": sorted(on | ({"learning"} if learn else set()))})
     if learning:
@@ -67,7 +113,10 @@ def record(bench: Bench, populations: list[str], schedule: list[tuple[str, dict,
         times = bench.spike_times(name) - since
         counts, _ = np.histogram(times[times >= 0], edges)
         rates[name] = np.round(counts / bench.sizes[name] / (bin_ms / 1000.0), 1).tolist()
-    return {"bin": bin_ms, "end": end, "phases": phases, "rates": rates}
+    data = {"bin": bin_ms, "end": end, "phases": phases, "rates": rates}
+    if track:
+        data["weights"] = {"times": sampled, "series": weights}
+    return data
 
 
 def scenario_and(seed: int, bin_ms: float) -> list[dict]:
@@ -360,6 +409,7 @@ def scenario_walls(seed: int, bin_ms: float) -> list[dict]:
 
 EXPLORE = 400  # moves explored before the test walk, as in L25
 SHOWN = 6  # the first moves of the exploration, shown
+MAP_EVERY = 10  # moves between two readings of the map while exploring
 L25_GATES = {"depress": (0.2, 50.0), "w_relay": 62.0}  # L25's gates read the places through depressing synapses
 
 
@@ -386,56 +436,90 @@ def _learned(seed: int, bin_ms: float, depress: bool) -> list[dict]:
         move = int(rng.integers(len(MOVES)))
         walk.append((place, move, lead(place, move)))
         place = lead(place, move)
+    pairs = [(p, m) for p in range(places) for m in range(len(MOVES))]
+    visits = {pair: 0 for pair in pairs}
+
+    def map_now() -> tuple[float, np.ndarray]:
+        w = bench.weights([f"pos_t{p}_{m}" for p, m in pairs], [f"pos_next_{q}" for q in range(places)], plastic=True)
+        right = [w[k].max() < 1.0 if lead(p, m) == p else (w[k].max() >= 1.0 and int(np.argmax(w[k])) == lead(p, m))
+                 for k, (p, m) in enumerate(pairs)]
+        return float(np.mean(right)), w
+
+    curve = [[0, map_now()[0]]]
     out = []
+    shown = list(dict.fromkeys((p, m, r) for p, m, r in walk[:SHOWN])) if depress else []
+    # each pair shown is followed: its mean weight to the place its move leads to, and to every other place
+    track = {}
+    for p, m, r in shown:
+        others = [f"pos_next_{q}" for q in range(places) if q != r or r == p]
+        track[f"{p} {MOVE_NAMES[m]}: to {r}" if r != p else f"{p} {MOVE_NAMES[m]}: (a wall)"] =             synapses_of(bench, f"pos_t{p}_{m}", [f"pos_next_{r}"]) if r != p else []
+        track[f"{p} {MOVE_NAMES[m]}: elsewhere"] = synapses_of(bench, f"pos_t{p}_{m}", others)
+    track = {k: v for k, v in track.items() if v}
     if depress:  # the first moves, shown, with the clock of L25 while exploring
-        shown, schedule = walk[:SHOWN], [(f"here {first}", {f"h{first}": 25.0}, 200), ("rest", {}, 300)]
-        for p, m, r in shown:
+        schedule = [(f"here {first}", {f"h{first}": 25.0}, 200), ("rest", {}, 300)]
+        for p, m, r in walk[:SHOWN]:
+            visits[(p, m)] += 1
             move, seen = {f"m{m}": 25.0, "learning": True}, ({f"s{r}": 25.0} if r != p else {})
             schedule += [("clear", {"clear": 25.0}, 100), ("rest", {}, 50), (MOVE_NAMES[m], move, 50),
                          (f"{MOVE_NAMES[m]}, see {r}" if seen else f"{MOVE_NAMES[m]}, a wall", move | seen, 150),
                          ("rest", {"learning": True}, 100),
                          (f"here {r}", {f"h{r}": 25.0}, 200) if seen else ("rest", {}, 200), ("rest", {}, 200)]
-        met = sorted({q for p, _, r in shown for q in (p, r)})
+        met = sorted({q for p, _, r in walk[:SHOWN] for q in (p, r)})
         names = (["clear"] + [f"m{k}" for k in range(len(MOVES))] + [f"s{q}" for q in met] + [f"h{q}" for q in met]
-                 + [f"pos_t{p}_{m}" for p, m in dict.fromkeys((p, m) for p, m, _ in shown)]
-                 + [f"pos_next_{q}" for q in met] + [f"pos_{q}" for q in met])
-        data = record(bench, names, schedule, bin_ms)
-        w = bench.weights([f"pos_t{p}_{m}" for p, m, _ in shown], [f"pos_next_{q}" for q in range(places)],
-                          plastic=True)
-        learned = "; ".join(f"{p} {MOVE_NAMES[m]}, to {r} {w[k, r]:.1f} mV (elsewhere at most "
-                            f"{np.delete(w[k], r).max():.1f})" if r != p else
-                            f"{p} {MOVE_NAMES[m]}, a wall: at most {w[k].max():.1f} mV"
-                            for k, (p, m, r) in enumerate(shown))
-        out.append({"name": f"exploring, the first {SHOWN} moves", "group": "L25 learned transitions",
-                    "summary": circuit.summary(),
-                    "inputs": ["clear"] + [n for n in names if n[0] in "msh" and n[1:].isdigit()],
-                    "expect": "while a move is on, its node from the place held (pos_t) binds to the place seen (s, "
-                              "which drives pos_next); the rule learns from the move on to 100 ms after it. The place "
-                              "reached is then perceived (h) and set in pos. Into a wall nothing is seen and the node "
-                              "learns nothing. Learned after these moves, place and move: " + learned, **data})
-        rest = walk[SHOWN:]
+                 + [f"pos_t{p}_{m}" for p, m, _ in shown] + [f"pos_next_{q}" for q in met] + [f"pos_{q}" for q in met])
+        data = record(bench, names, schedule, bin_ms, track=track)
+        data["learn"] = {"pairs": [{"label": f"{p} {MOVE_NAMES[m]}", "node": f"pos_t{p}_{m}", "move": f"m{m}",
+                                    "seen": f"s{r}" if r != p else None, "post": f"pos_next_{r}" if r != p else None,
+                                    "to": f"{p} {MOVE_NAMES[m]}: to {r}" if r != p else None,
+                                    "elsewhere": f"{p} {MOVE_NAMES[m]}: elsewhere", "place": p, "reached": r,
+                                    # its first step shown: from its clear to the end of the step
+                                    "window": [data["phases"][2 + 7 * k]["start"], data["phases"][2 + 7 * k + 6]["end"]]}
+                                   for p, m, r in shown
+                                   for k in [next(k for k, step in enumerate(walk[:SHOWN]) if step == (p, m, r))]]}
+        curve.append([SHOWN, map_now()[0]])
+        exploring = {"name": f"exploring, the first {SHOWN} moves", "group": "L25 learned transitions",
+                     "summary": circuit.summary(),
+                     "inputs": ["clear"] + [n for n in names if n[0] in "msh" and n[1:].isdigit()],
+                     "expect": "while a move is on, its node from the place held (pos_t) binds to the place seen (s, "
+                               "which drives pos_next); the rule learns from the move on to 100 ms after it. The "
+                               "place reached is then perceived (h) and set in pos. Into a wall nothing is seen and "
+                               "the node learns nothing. The card below follows one pair as it learns", **data}
+        out.append(exploring)
+        rest, done = walk[SHOWN:], SHOWN
     else:
         bench.set(f"h{first}", True)
         bench.run(200)
         bench.set(f"h{first}", False)
         bench.run(300)
-        rest = walk
-    events = []  # the rest of the exploration, unseen, as L25 plays it
-    for k, (p, m, r) in enumerate(rest):
-        at = k * 850.0
-        events += [(at, "clear", True), (at + 100, "clear", False), (at + 150, f"m{m}", True),
-                   (at + 350, f"m{m}", False), (at + 150, "learning", True), (at + 450, "learning", False)]
-        if r != p:
-            events += [(at + 200, f"s{r}", True), (at + 350, f"s{r}", False),
-                       (at + 450, f"h{r}", True), (at + 650, f"h{r}", False)]
+        rest, done = walk, 0
+    # the rest of the exploration, unseen, as L25 plays it, one move at a time so that the pairs followed and the
+    # map can be read between moves
+    across = {label: [] for label in track}
     bench.recording(False)
-    bench.play(events, len(rest) * 850.0)
+    for k, (p, m, r) in enumerate(rest):
+        visits[(p, m)] += 1
+        events = [(0, "clear", True), (100, "clear", False), (150, f"m{m}", True), (350, f"m{m}", False),
+                  (150, "learning", True), (450, "learning", False)]
+        if r != p:
+            events += [(200, f"s{r}", True), (350, f"s{r}", False), (450, f"h{r}", True), (650, f"h{r}", False)]
+        bench.play(events, 850.0)
+        for label, w in mean_weights(track).items():
+            across[label].append(round(w, 2))
+        if (done + k + 1) % MAP_EVERY == 0:
+            curve.append([done + k + 1, map_now()[0]])
     bench.learning(False)
     bench.recording(True)
-    pairs = [(p, m) for p in range(places) for m in range(len(MOVES))]
-    w = bench.weights([f"pos_t{p}_{m}" for p, m in pairs], [f"pos_next_{q}" for q in range(places)], plastic=True)
-    mapped = np.mean([w[k].max() < 1.0 if lead(p, m) == p else
-                      (w[k].max() >= 1.0 and int(np.argmax(w[k])) == lead(p, m)) for k, (p, m) in enumerate(pairs)])
+    if depress:
+        exploring["learn"]["across"] = {"from": done, "series": across,
+                                        "visits": {f"{p} {MOVE_NAMES[m]}": [done + k + 1 for k, (pp, mm, _)
+                                                                            in enumerate(rest) if (pp, mm) == (p, m)]
+                                                   for p, m, _ in shown}}
+    mapped, w = map_now()
+    learned_map = {"rows": WALL_SIZE, "cols": WALL_SIZE, "walls": WALLS, "curve": curve, "explored": EXPLORE,
+                   "pairs": [{"place": p, "move": m, "leads": lead(p, m), "visits": visits[(p, m)],
+                              "to": round(float(w[k, lead(p, m)]), 2) if lead(p, m) != p else None,
+                              "strongest": int(np.argmax(w[k])), "max": round(float(w[k].max()), 2)}
+                             for k, (p, m) in enumerate(pairs)]}
     # the test walk, from a place drawn anew and perceived, then with nothing perceived: the clock of L21
     start = int(rng.integers(places))
     test = [int(rng.integers(len(MOVES))) for _ in range(16)]
@@ -468,7 +552,7 @@ def _learned(seed: int, bin_ms: float, depress: bool) -> list[dict]:
                 "inputs": ["clear", "copy"] + [f"m{k}" for k in range(len(MOVES))], "expect": expect,
                 "walk": {"rows": WALL_SIZE, "cols": WALL_SIZE, "start": start, "goal": None, "moves": moves,
                          "expected": expected, "held": held, "from_held": from_held, "walls": WALLS,
-                         "expected_label": "on the path"}, **data})
+                         "expected_label": "on the path"}, "map": learned_map, **data})
     return out
 
 
@@ -503,11 +587,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--bin", type=float, default=10.0, help="ms per bin of the rates")
     parser.add_argument("--out", help="page to write (default under results/traces/)")
+    parser.add_argument("--no-l25-lesion", action="store_true",
+                        help="leave out L25's lesion, which explores 400 moves of its own (about half the time)")
     args = parser.parse_args(argv)
+    scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)]
     out = Path(args.out or Path("results") / "traces" / f"motifs_s{args.seed}.html")
     began = time.perf_counter()
-    print(f"Recording {', '.join(s.__name__.removeprefix('scenario_') for s in SCENARIOS)}, in parallel...", flush=True)
-    runs = [run for runs in parallel_map(_record, [(s, args.seed, args.bin) for s in SCENARIOS]) for run in runs]
+    print(f"Recording {', '.join(s.__name__.removeprefix('scenario_') for s in scenarios)}, in parallel...", flush=True)
+    runs = [run for runs in parallel_map(_record, [(s, args.seed, args.bin) for s in scenarios]) for run in runs]
     write_page({"seed": args.seed, "runs": runs}, out)
     print(f"Wrote {out} in {time.perf_counter() - began:.0f} s")
 

@@ -174,6 +174,12 @@ The page shows, for each run, the rate of every population over time (inputs in 
 populations in blue), the phases (which inputs were on), what the motif should do, and the circuit as data.
 For the position register it also shows the walk: the place held after each step, against the place on the
 path and against where the move leads from the place held before. For the move chooser, the walk is judged
-against a place one step closer to the goal, which is marked on the grid. The walls are drawn on the grid. The scenarios run in
+against a place one step closer to the goal, which is marked on the grid. The walls are drawn on the grid.
+For L25 two more cards: one pair (place, move) as it learns, its step zoomed in (the move, the node, the
+place seen and the place it drives, with the mean weight of the node's synapses to that place and to the
+others, sampled every 20 ms), and its weights after each of the 400 moves explored; and the map learned, an
+arrow per pair on the grid (right, wrong, or not learned), with the share of pairs right against the moves
+explored. `--no-l25-lesion` leaves out L25's lesion, which explores 400 moves of its own. The scenarios run in
 parallel; without L25 it takes about 3 minutes (Cython), most of it for L24. L25's two explorations of 400 moves
-take far longer: the whole page took 101 minutes on seed 0, while L26 ran on the same machine.
+take far longer: the whole page takes about 34 minutes on seed 0 (101 while L26 ran on the same machine);
+with `--no-l25-lesion`, about half.
