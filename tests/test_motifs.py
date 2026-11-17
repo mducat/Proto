@@ -1,8 +1,15 @@
+import os
+
 import pytest
 
 from proto.lif import LIFConfig
 from proto.lif.circuit import Circuit
 from proto.lif.motifs import Bench, and_gate, excite, latch, move_chooser, plastic, source, value_field, wave_pointers
+
+# PROTO_GPU=1 runs every test on the GPU simulator (proto.lif.gpu) in place of Brian2, against the same thresholds
+GPU = bool(os.environ.get("PROTO_GPU"))
+if GPU:
+    from proto.lif.gpu import GpuBench as Bench  # noqa: F811
 
 
 def test_circuits_compose_and_refuse_a_name_used_twice():
@@ -177,7 +184,8 @@ def test_the_move_chooser_picks_the_move_toward_more_value_and_stays_at_the_goal
     assert stay2 > 10 and 4 * max(left2, right2) < stay2
 
 
-@pytest.mark.parametrize("merged", [True, False])
+@pytest.mark.parametrize("merged", [True, pytest.param(False, marks=pytest.mark.skipif(
+    GPU, reason="the GPU simulator has the merged build only"))])
 def test_both_builds_of_a_bench_give_an_and_gate(merged):
     c = LIFConfig()
     circuit = source(c, "a") + source(c, "b") + and_gate(c, "y", "a", "b", 4.0, slow=False)

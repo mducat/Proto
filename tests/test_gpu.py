@@ -1,0 +1,56 @@
+"""The GPU simulator (proto.lif.gpu) against Brian2's bench: the same synapses, and runs reproducible to the bit.
+The motifs' own tests run on it with PROTO_GPU=1 (tests/test_motifs.py)."""
+
+import numpy as np
+import pytest
+
+cp = pytest.importorskip("cupy")
+try:
+    cp.cuda.runtime.getDeviceCount()
+except cp.cuda.runtime.CUDARuntimeError:
+    pytest.skip("no CUDA device", allow_module_level=True)
+
+from proto.lif import LIFConfig  # noqa: E402
+from proto.lif.circuit import Circuit  # noqa: E402
+from proto.lif.gpu import GpuBench  # noqa: E402
+from proto.lif.motifs import Bench, and_gate, excite, gated, latch, plastic, source  # noqa: E402
+
+
+def circuit_of_every_synapse(c):
+    # plain fast and slow, inhibitory (inside the latch and the gate), depressing, and plastic synapses
+    circuit = source(c, "a") + source(c, "b") + source(c, "y") + and_gate(c, "and", "a", "b", 4.0, slow=True)
+    circuit = circuit + latch(c, "hold", "a", "b", 0.6) + gated(c, "g", "a", "b", 7.0, 16.0, 16.0, depress=(0.2, 50.0))
+    return circuit + Circuit((), (plastic("a_to_y", "a", "y", 24.0, 0.05, 0.1), plastic("b_to_y", "b", "y", 12.0, 0.05, 0.1),
+                                  excite("a_dep", "a", "y", 3.0, depress=(0.3, 300.0), p=0.5)))
+
+
+def test_the_gpu_draws_the_synapses_brian2_draws():
+    c = LIFConfig()
+    circuit = circuit_of_every_synapse(c)
+    brian, gpu = Bench(circuit, c, seed=3), GpuBench(circuit, c, seed=3)
+    names = [p.name for p in circuit.populations]
+    assert np.allclose(brian.weights(names, names), gpu.weights(names, names))
+    assert [len(w) for w in brian.plastic_state()] == [len(w) for w in gpu.plastic_state()]
+
+
+def test_a_seed_gives_the_same_run_twice_and_learns_as_brian2_does():
+    c = LIFConfig()
+    circuit = circuit_of_every_synapse(c)
+    runs = []
+    for _ in range(2):
+        bench = GpuBench(circuit, c, seed=1)
+        bench.set("a", True)
+        bench.set("b", True)
+        bench.set("y", True)
+        bench.run(300)
+        runs.append((bench.spike_times("y"), bench.spike_times("and"), bench.plastic_state()))
+    (y1, and1, w1), (y2, and2, w2) = runs
+    assert np.array_equal(y1, y2) and np.array_equal(and1, and2)
+    assert all(np.array_equal(a, b) for a, b in zip(w1, w2))
+    # a and b fire with y: both links bind, about as much as on Brian2 (the noise differs)
+    brian = Bench(circuit, c, seed=1)
+    for name in ("a", "b", "y"):
+        brian.set(name, True)
+    brian.run(300)
+    for gpu_w, brian_w in zip(w1, brian.plastic_state()):
+        assert gpu_w.mean() > 0.2 and abs(gpu_w.mean() - brian_w.mean()) < 0.25 * brian_w.mean()

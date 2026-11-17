@@ -183,3 +183,29 @@ explored. `--no-l25-lesion` leaves out L25's lesion, which explores 400 moves of
 parallel; without L25 it takes about 3 minutes (Cython), most of it for L24. L25's two explorations of 400 moves
 take far longer: the whole page takes about 34 minutes on seed 0 (101 while L26 ran on the same machine);
 with `--no-l25-lesion`, about half.
+
+## The motifs on a GPU
+
+`proto.lif.gpu.GpuBench` runs the circuits of `proto.lif.motifs` on an NVIDIA GPU, with the methods of
+`motifs.Bench` the experiments call. Brian2 stays the reference; the GPU simulator is written for the motifs
+alone (one neuron, plain, depressing and plastic synapses), and does each step as Brian2 does it (see the
+module's docstring). It draws the same synapses as `Bench` for the same seed; only the noise differs. It
+computes in single precision, and sums the inputs of a step in fixed point, so that a run is reproducible to
+the bit. It needs CuPy:
+
+```
+.venv\Scripts\python -m pip install -e .[gpu]
+```
+
+Checks so far (RTX 4070 Laptop):
+- the motifs' tests pass on it (`PROTO_GPU=1`, in PowerShell `$env:PROTO_GPU = "1"`, then
+  `.venv\Scripts\python -m pytest tests/test_motifs.py`), and `tests/test_gpu.py` checks the synapses
+  against Brian2's and that a seed gives the same run twice;
+- L19's tables on 20 seeds fall within one or two standard errors of Brian2's, every condition (the AND's
+  rates and selectivity, the latch's phases, the lesions);
+- L26's exploring circuit (11 950 neurons, 2.4 M synapses) runs at 0.28 s per simulated second on one network,
+  against 3.2 s with Brian2 (Cython) on one core, at the same mean rate (13.6 against 13.7 Hz).
+
+Small circuits leave the GPU idle: L19 takes 173 s on it, one seed after another, against about a minute
+for Brian2 on 24 cores. The experiments don't use it yet.
+
