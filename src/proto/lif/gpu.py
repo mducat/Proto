@@ -457,6 +457,23 @@ class _Copy:
             pre, post = self.net.host[name][:2]
             yield arrays, a, b, pre[a:b] - self.offset, post[a:b] - self.offset
 
+    def plastic_synapses(self, sources: list[str], targets: list[str]) -> np.ndarray:
+        """Where the plastic synapses from some populations to others lie in `plastic_weights()`."""
+        first, last = self._range("plastic")
+        pre, post = self.net.host["plastic"][0][first:last] - self.offset, self.net.host["plastic"][1][first:last] - self.offset
+        n = self.net.copies[self.k]["n"]
+        is_source, is_target = np.zeros(n, bool), np.zeros(n, bool)
+        for name in sources:
+            is_source[self.slices[name]] = True
+        for name in targets:
+            is_target[self.slices[name]] = True
+        return np.flatnonzero(is_source[pre] & is_target[post])
+
+    def plastic_weights(self) -> np.ndarray:
+        """This copy's plastic weights (mV), in the order `plastic_synapses` indexes."""
+        first, last = self._range("plastic")
+        return self.net.p["w"][first:last].get()
+
     def weights(self, sources: list[str], targets: list[str], plastic: bool = False) -> np.ndarray:
         """As `Bench.weights`: the mean weight (mV) from each source population to each target."""
         n = self.net.copies[self.k]["n"]

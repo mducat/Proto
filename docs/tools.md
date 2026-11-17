@@ -159,15 +159,15 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L25 on one seed, each with a lesion beside it
+`proto.viewers.motifs` replays the motifs of experiments L19 to L26 on one seed, each with a lesion beside it
 (the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
 the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal; the walk around walls of L24, guided by the wave and by the spread field; the register of L25, whose transitions
 are learned by exploring: its first six moves shown, the other 394 played unseen, then its walk, and the same
-without depressing gates), and writes
-`results/traces/motifs_s<seed>.html`:
+without depressing gates; the planner of L26, whose wave links are learned in the same exploration, then a
+walk planned on them, and the same without the teacher), and writes `results/traces/motifs_s<seed>.html`:
 
 ```
-.venv\Scripts\python -m proto.viewers.motifs --seed 0
+.venv\Scripts\python -m proto.viewers.motifs --seed 0 --gpu
 ```
 
 The page shows, for each run, the rate of every population over time (inputs in orange, the motif's
@@ -179,10 +179,15 @@ For L25 two more cards: one pair (place, move) as it learns, its step zoomed in 
 place seen and the place it drives, with the mean weight of the node's synapses to that place and to the
 others, sampled every 20 ms), and its weights after each of the 400 moves explored; and the map learned, an
 arrow per pair on the grid (right, wrong, or not learned), with the share of pairs right against the moves
-explored. `--no-l25-lesion` leaves out L25's lesion, which explores 400 moves of its own. The scenarios run in
-parallel; without L25 it takes about 3 minutes (Cython), most of it for L24. L25's two explorations of 400 moves
-take far longer: the whole page takes about 34 minutes on seed 0 (101 while L26 ran on the same machine);
-with `--no-l25-lesion`, about half.
+explored. For L26 the same two cards, for the wave's links: a pair's comparator as it learns from the place its
+move leads to (the move, the register's node that teaches it, the comparator, the place seen and its place in
+the wave), and the map the comparators learned; the walk's grid also shows the pointers the wave set (green
+toward the goal, red not). L26's circuits come from `experiments/lif/l26_lif_learned_planner.py`, so the viewer
+runs from the project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
+400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
+without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400
+moves take far longer on Brian2 (the page took about 34 minutes on seed 0 with L25 alone); with `--gpu` they
+run on the GPU (`proto.lif.gpu`): L26's two scenes take 200 s, and the whole page, L25 and L26 with their lesions, 6.5 minutes on seed 0.
 
 ## The motifs on a GPU
 
