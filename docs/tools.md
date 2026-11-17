@@ -54,7 +54,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l23_lif_choose.py` | 5 min (Cython; part A took 2 h 20 min with one object per population) |
 | `l24_lif_walls.py` | 28 min (Cython) |
 | `l25_lif_learned_transitions.py` | 3 h 55 min (Cython, 10 seeds; most of it the neurons' own updates over 340 s of exploration per seed); 30.5 min on the GPU (`L25_GPU=1`, RTX 4070 Laptop) |
-| `l26_lif_learned_planner.py` | 4 h 54 min (Cython, 6 conditions of 10 seeds in one batch; "learned" alone 81 min) |
+| `l26_lif_learned_planner.py` | 4 h 54 min (Cython, 6 conditions of 10 seeds in one batch; "learned" alone 81 min); 29.8 min on the GPU (`L26_GPU=1`) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -214,5 +214,8 @@ it gives alone, to the bit (`tests/test_gpu.py`). An experiment then states each
 start and reads its measures afterwards. L25 does (`L25_GPU=1`; `L25_GPU=30` for 30 copies at a time): its 6
 conditions and 10 seeds as one network of 60 copies (490 000 neurons, 73 M synapses, 1.8 GB on the GPU) take
 30.5 minutes against 3 hours 55 with Brian2, and every measure falls within Brian2's standard errors
-(`docs/experiments/lif/l25_lif_learned_transitions.md`). The other experiments still run on Brian2 only.
+(`docs/experiments/lif/l25_lif_learned_transitions.md`). L26 does too (`L26_GPU=1`): its 50 explorations as
+one network (600 000 neurons, 120 M synapses), then its 60 walks as another, each copy's learned weights
+carried over synapse for synapse; 29.8 minutes against 4 hours 54, every measure within Brian2's standard
+errors (`docs/experiments/lif/l26_lif_learned_planner.md`). The other experiments still run on Brian2 only.
 

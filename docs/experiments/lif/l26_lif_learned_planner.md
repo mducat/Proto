@@ -100,6 +100,28 @@ those of the weights set by hand.
 A map of 0.32 is what nothing learned gives: the 32 pairs into a wall or an edge are right, and no transition
 is.
 
+### On the GPU
+
+The same experiment on the GPU simulator (`proto.lif.gpu`, `L26_GPU=1`): the 50 explorations as one network,
+then the 60 walks as another, each copy with the synapses Brian2 draws for its seed and its own noise, the
+learned weights carried over synapse for synapse. It takes 29.8 minutes against 4 hours 54. Every measure
+falls within the standard errors of Brian2's table; the maps and the guide are the same to two decimals.
+
+| Condition | Reached | Steps | Toward | Step | Lost | Stays | Guide | Map | Register |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| learned | 0.60 ± 0.16 | 1.10 ± 0.05 | 0.64 ± 0.14 | 0.98 ± 0.01 | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.75 ± 0.09 | 0.91 ± 0.03 | 0.91 ± 0.03 |
+| wired | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| no learning | 0.00 ± 0.00 | | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | | 0.04 ± 0.00 | 0.32 ± 0.00 | 0.32 ± 0.00 |
+| no teacher | 0.00 ± 0.00 | | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | | 0.04 ± 0.00 | 0.32 ± 0.00 | 0.91 ± 0.03 |
+| no explore inhibition | 0.00 ± 0.00 | | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | | 0.05 ± 0.01 | 0.33 ± 0.00 | 0.91 ± 0.03 |
+| short exploration | 0.30 ± 0.15 | 1.08 ± 0.08 | 0.29 ± 0.15 | 1.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.36 ± 0.10 | 0.62 ± 0.02 | 0.62 ± 0.02 |
+
+On "learned", 6 walks of 10 reach the goal against 7. Three of the failures are those of Brian2's run, pairs
+never met: on seed 4 neither pair into the goal (traced: both weights 0), on seeds 5 and 9 neither move toward
+the goal from the start. The fourth, seed 7, comes from a pointer too many: at place 17 the pair moving right
+holds a pointer beside the one moving down, and the walk goes back and forth between 17 and 18.
+
+
 ## What it shows
 
 - **The network plans on links it learned by exploring.**
@@ -157,4 +179,5 @@ is.
   nodes. One rule serves both, with two settings.
 - **The settings were found by hand** on 4 to 6 seeds, all of which reached the goal. On 10 seeds, 3 did not:
   probes on so few seeds overestimate.
-- **The full run takes about 5 hours** (see `docs/tools.md`), which is why it has 10 seeds.
+- **The full run takes about 5 hours** with Brian2, 30 minutes on the GPU (see `docs/tools.md`); it has 10
+  seeds.

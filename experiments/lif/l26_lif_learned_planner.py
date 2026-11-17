@@ -46,6 +46,7 @@ Means over 10 seeds with standard errors. Functional markers only (§9.3, §9.4)
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/l26_lif_learned_planner.py
 """
 
+import functools
 import gc
 import os
 from collections import deque
@@ -123,6 +124,7 @@ def distances(goal: int) -> list[int]:
     return [d[q] for q in range(PLACES)]
 
 
+@functools.lru_cache(maxsize=None)  # a circuit is the same for every seed (and immutable)
 def build_explore(lesions: tuple[str, ...]):
     c = LIFConfig()
     circuit = source(c, "copy") + source(c, "clear") + source(c, "reset") + source(c, "explore")
@@ -138,6 +140,7 @@ def build_explore(lesions: tuple[str, ...]):
     return c, circuit.without(*lesions) if lesions else circuit
 
 
+@functools.lru_cache(maxsize=None)
 def build_plan(lesions: tuple[str, ...]):
     c, circuit = build_explore(lesions)
     circuit = circuit + source(c, "go")
@@ -277,6 +280,114 @@ def run(args) -> dict:
     return result
 
 
+def schedule(args) -> dict:
+    """`run` as two schedules for the GPU (`proto.lif.gpu.GpuBatch`), drawn from the same generator in the same
+    order: the exploration (if any), every event from its start, and the walk, every event from the start of
+    the planning circuit. Every event falls on a multiple of 50 ms, so that playing them is running them. The
+    walk's events don't depend on what the network does (the chooser and the register decide): its measures
+    are read afterwards (`walked`)."""
+    explore, learn, wired, lesions, seed = args
+    rng = np.random.default_rng((seed, 26))
+    out = {"met": set(), "explore": None}
+    if explore:
+        place = int(rng.integers(PLACES))
+        events = [(0.0, "recording", False), (0.0, "explore", True), (0.0, f"h{place}", True),
+                  (200.0, f"h{place}", False)]
+        for k in range(explore):
+            move = int(rng.integers(len(MOVES)))
+            out["met"].add((place, move))
+            moved = lead(place, move) != place
+            place = lead(place, move)
+            events += [(500.0 + t, name, on)
+                       for t, name, on in explore_events(k * STEP, move, place if moved else None, learn)]
+        out["explore"] = (events, 500.0 + explore * STEP)
+    start = int(rng.integers(PLACES))
+    goal = int(rng.choice([q for q in range(PLACES) if distances(q)[start] >= 4]))
+    events = [(0.0, f"g{goal}", True), (WAVE_TIME, f"h{start}", True), (WAVE_TIME + 200, f"h{start}", False)]
+    begin = WAVE_TIME + 500
+    for k in range(STEPS):
+        at = begin + k * STEP
+        events += [(at, "clear", True), (at + 100, "clear", False), (at + 150, "go", True), (at + 350, "go", False),
+                   (at + 450, "copy", True), (at + 650, "copy", False)]
+    out["walk"] = (events, begin + STEPS * STEP)
+    return out | {"start": start, "goal": goal, "begin": begin}
+
+
+def walked(bench, plan: dict, result: dict) -> dict:
+    """`run`'s measures of the walk, read after its whole schedule from a bench (or a copy of a GpuBatch)."""
+    start, goal, begin = plan["start"], plan["goal"], plan["begin"]
+    dist = distances(goal)
+    result["guide"], wrong = guide_right(bench, goal, dist, begin - 300, begin)
+    result["wrong"] = {q: (armed, [(m, (q, m) in plan["met"]) for m in range(len(MOVES)) if dist[lead(q, m)] < dist[q]])
+                       for q, armed in wrong.items()}
+    out = {k: [] for k in ("toward", "step", "lost", "stays")}
+    before, arrived, trace = start, None, []
+    for step in range(STEPS):
+        t0 = begin + step * STEP + 150  # go
+        rates = [bench.rate(f"ch_go_{k}", t0 + 50, t0 + 200) for k in range(len(MOVES))]
+        move = int(np.argmax(rates)) if max(rates) > 5 else None
+        t = begin + (step + 1) * STEP
+        held_rates = [bench.rate(f"pos_{q}", t - 150, t) for q in range(PLACES)]
+        held = int(np.argmax(held_rates)) if max(held_rates) > 5 else None
+        out["lost"].append(held is None)
+        if before is not None and arrived is None:
+            out["toward"].append(move is not None and dist[lead(before, move)] < dist[before])
+        if before is not None:
+            out["step"].append(held == (before if move is None else lead(before, move)))
+        if arrived is not None:
+            out["stays"].append(held == goal)
+        trace.append((move, held))
+        if held == goal and arrived is None:
+            arrived = step + 1
+        before = held
+    result |= {k: float(np.mean(v)) if v else np.nan for k, v in out.items()}
+    result["reached"] = float(arrived is not None)
+    result["steps"] = arrived / dist[start] if arrived else np.nan
+    result["trace"] = (start, goal, dist[start], trace)
+    return result
+
+
+def run_gpu(jobs: list[tuple]) -> list[dict]:
+    """Every job on the GPU, `L26_GPU` copies at a time (all of them by default): the explorations as one
+    network, then the walks as another, each copy's learned weights carried over synapse for synapse."""
+    from proto.lif.gpu import GpuBatch
+
+    per = int(os.environ.get("L26_GPU")) if os.environ.get("L26_GPU", "1") != "1" else len(jobs)
+    plans = [schedule(job) for job in jobs]
+    results = [{"map": np.nan, "register": np.nan} for _ in jobs]
+    states = [None] * len(jobs)
+    exploring = [k for k, plan in enumerate(plans) if plan["explore"]]
+    for first in range(0, len(exploring), per):
+        mine = exploring[first:first + per]
+        batch = GpuBatch([(build_explore(jobs[k][3])[1], jobs[k][-1]) for k in mine], build_explore(())[0])
+        for copy in batch.copies:
+            copy.learning(False)
+        batch.play([plans[k]["explore"][0] for k in mine], max(plans[k]["explore"][1] for k in mine))
+        for copy, k in zip(batch.copies, mine):
+            copy.learning(False)
+            results[k]["map"], results[k]["register"] = maps(copy)
+            states[k] = copy.plastic_state()
+        del batch
+        gc.collect()
+    for first in range(0, len(jobs), per):
+        mine = list(range(first, min(first + per, len(jobs))))
+        batch = GpuBatch([(build_plan(jobs[k][3])[1], jobs[k][-1]) for k in mine], build_plan(())[0])
+        for copy, k in zip(batch.copies, mine):
+            copy.learning(False)
+            if states[k] is not None:
+                copy.load_plastic(states[k])
+            if jobs[k][2]:  # wired
+                copy.set_weights([(f"pos_t{p}_{m}", f"pos_next_{r}", WIRED) for p, m, r in TRANSITIONS]
+                                 + [(f"w{r}", f"wx{p}_{m}", WIRED) for p, m, r in TRANSITIONS])
+                results[k]["map"], results[k]["register"] = maps(copy)
+        batch.play([plans[k]["walk"][0] for k in mine], max(plans[k]["walk"][1] for k in mine))
+        for copy, k in zip(batch.copies, mine):
+            walked(copy, plans[k], results[k])
+        del batch
+        gc.collect()
+    return results
+
+
 def main() -> None:
     print(f"{len(SEEDS)} seeds, {STEPS} steps each on a grid of {SIZE} by {SIZE} with walls.\n")
     print(f"  {'condition':<22}" + "".join(f"{k:>14}" for k in KEYS))
@@ -285,7 +396,8 @@ def main() -> None:
     for name in names:  # all conditions in one batch, so that the workers stay busy
         moves = int(os.environ.get("L26_MOVES", 0)) or CONDITIONS[name][0]
         jobs += [(moves if CONDITIONS[name][0] else 0, *CONDITIONS[name][1:], s) for s in SEEDS]
-    results = parallel_map(run, jobs)
+    # with L26_GPU, on the GPU (proto.lif.gpu): every condition and seed in one network, or L26_GPU at a time
+    results = run_gpu(jobs) if os.environ.get("L26_GPU") else parallel_map(run, jobs)
     for k, name in enumerate(names):
         rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]
         print(f"  {name:<22}" + "".join(f"{mean_se([r[k] for r in rows], 2):>14}" for k in KEYS), flush=True)

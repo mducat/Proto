@@ -394,6 +394,7 @@ class _Copy:
         self.slices, self.sizes, self.offset, self.config = entry["slices"], entry["sizes"], entry["offset"], net.config
         self._spikes: np.ndarray | None = None
         self._seen = -1
+        self._times: dict[str, np.ndarray] = {}
 
     @property
     def t(self) -> float:
@@ -424,13 +425,17 @@ class _Copy:
             keep = (spikes[:, 1] >= self.offset) & (spikes[:, 1] < self.offset + n)
             self._spikes = spikes[keep] - np.array([0, self.offset], np.int32)
             self._seen = len(spikes)
+            self._times = {}
         return self._spikes
 
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population, in order."""
-        where, spikes = self.slices[name], self._mine()
-        mine = spikes[(spikes[:, 1] >= where.start) & (spikes[:, 1] < where.stop), 0]
-        return np.sort(mine) * self.config.dt
+        spikes = self._mine()
+        if name not in self._times:  # emptied by _mine when new spikes come in
+            where = self.slices[name]
+            mine = spikes[(spikes[:, 1] >= where.start) & (spikes[:, 1] < where.stop), 0]
+            self._times[name] = np.sort(mine) * self.config.dt
+        return self._times[name]
 
     def rate(self, name: str, start: float, end: float) -> float:
         """Mean rate of a population between two times (ms), in Hz."""
