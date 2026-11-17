@@ -76,9 +76,9 @@ __device__ __forceinline__ float normal(unsigned int seed, unsigned int neuron, 
 
 // one step of the neurons: the inputs of the last step's synapses, the state update, the threshold, the reset
 extern "C" __global__ void neurons(
-        int n, unsigned int step, unsigned int seed, float* v, float* ga, float* gn, float* gi,
-        const float* drive, int* last, long long* inputs, int* spikes, int* counts,
-        int recording, int* record, int* recorded, int capacity) {
+        int n, unsigned int step, const unsigned int* seed_of, const int* local, const int* copy_of,
+        float* v, float* ga, float* gn, float* gi, const float* drive, int* last, long long* inputs, int* spikes,
+        int* counts, const int* recording, int* record, int* recorded, int capacity) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i == 0) counts[(step + 1) & 1] = 0;  // the next step's spikes; this buffer was read last step
     if (i >= n) return;
@@ -90,7 +90,7 @@ extern "C" __global__ void neurons(
     float x = v[i];
     if (free) {
         float block = BLOCK_TOP / (1.0f + MG / 3.57f * expf(-0.062f * x));
-        x = x + DT * (REST - x + a + s * block - h + drive[i]) / TAU_M + NOISE_STEP * normal(seed, i, step);
+        x = x + DT * (REST - x + a + s * block - h + drive[i]) / TAU_M + NOISE_STEP * normal(seed_of[i], local[i], step);
     }
     ga[i] = a - DT * a / TAU_AMPA;
     gn[i] = s - DT * s / TAU_NMDA;
@@ -98,7 +98,7 @@ extern "C" __global__ void neurons(
     if (free && x > THRESHOLD) {
         last[i] = step;
         spikes[atomicAdd(&counts[step & 1], 1)] = i;
-        if (recording) {
+        if (recording[copy_of[i]]) {
             int k = atomicAdd(recorded, 1);
             if (k < capacity) { record[2 * k] = step; record[2 * k + 1] = i; }
         }
@@ -118,7 +118,8 @@ extern "C" __global__ void pre(
         const int* d_start, const int* d_post, const float* d_w, const unsigned char* d_target,
         const float* d_use, const float* d_recovery, float* d_x, int* d_last,
         const int* p_start, const int* p_post, float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last,
-        const unsigned char* p_kind, const float* minus, const float* wmax, float learning) {
+        const unsigned char* p_kind, const float* minus, const float* wmax, const float* learning,
+        const unsigned short* p_copy) {
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
     for (int k = warp; k < count; k += warps) {
@@ -136,7 +137,7 @@ extern "C" __global__ void pre(
             float r1 = p_r1[s] * expf(-d / 16.8f), o1 = p_o1[s] * expf(-d / 33.7f), o2 = p_o2[s] * expf(-d / 114.0f);
             add(inputs, n, 0, p_post[s], p_w[s]);
             int q = p_kind[s];
-            p_w[s] = fminf(fmaxf(p_w[s] - learning * minus[q] * o1, 0.0f), wmax[q]);
+            p_w[s] = fminf(fmaxf(p_w[s] - learning[p_copy[s]] * minus[q] * o1, 0.0f), wmax[q]);
             p_r1[s] = r1 + 1.0f; p_o1[s] = o1; p_o2[s] = o2; p_last[s] = step;
         }
     }
@@ -146,17 +147,19 @@ extern "C" __global__ void pre(
 extern "C" __global__ void post(
         unsigned int step, const int* spikes, const int* counts, const int* c_start, const int* c_synapse,
         float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last, const unsigned char* p_kind,
-        const float* plus, const float* wmax, float learning) {
+        const float* plus, const float* wmax, const float* learning, const unsigned short* p_copy,
+        const int* copy_of, const int* post_active) {
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
     for (int k = warp; k < count; k += warps) {
         int j = spikes[k];
+        if (!post_active[copy_of[j]]) continue;
         for (int c = c_start[j] + lane; c < c_start[j + 1]; c += 32) {
             int s = c_synapse[c];
             float d = (float)(step - p_last[s]) * DT;
             float r1 = p_r1[s] * expf(-d / 16.8f), o1 = p_o1[s] * expf(-d / 33.7f), o2 = p_o2[s] * expf(-d / 114.0f);
             int q = p_kind[s];
-            p_w[s] = fminf(fmaxf(p_w[s] + learning * plus[q] * r1 * o2, 0.0f), wmax[q]);
+            p_w[s] = fminf(fmaxf(p_w[s] + learning[p_copy[s]] * plus[q] * r1 * o2, 0.0f), wmax[q]);
             p_r1[s] = r1; p_o1[s] = o1 + 1.0f; p_o2[s] = o2 + 1.0f; p_last[s] = step;
         }
     }
@@ -194,64 +197,81 @@ def _by_source(pre: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
     return order, np.cumsum(start).astype(np.int32)
 
 
-class GpuBench:
-    """A circuit of motifs on the GPU, with the methods of `motifs.Bench` that the experiments call: `set`,
-    `run`, `play`, `learning`, `recording`, `rate`, `spike_times`, `weights`, `plastic_state`, `load_plastic`,
-    `set_weights` and `t`. The synapses are those `motifs.build_merged` draws for the same seed."""
+def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
+    """One copy's neurons and synapses, drawn as `motifs.build_merged` draws them for its seed, its neurons
+    numbered from `offset` in the network."""
+    equation = circuit.populations[0].equations
+    slices, start, drive = {}, 0, []
+    for p in circuit.populations:
+        if p.equations != equation or p.per != "shared" or not p.spiking or p.on_spike:
+            raise ValueError(f"{p.name} is not a population of motifs")
+        if set(p.initial) - {"drive"}:
+            raise ValueError(f"{p.name}: only a drive can be given at the start")
+        slices[p.name] = slice(start, start + p.size)
+        start += p.size
+        drive.append(np.full(p.size, float(str(p.initial.get("drive", 0.0)).replace("*mV", "")), np.float32))
+    rng = np.random.default_rng((seed, 1))  # as build_merged: the same synapses for the same seed
+    groups = {"fixed": [], "depress": [], "plastic": []}
+    kinds: dict[tuple, int] = {}  # the Brian2 objects build_merged would make, in its order
+    for p in circuit.projections:
+        if p.connect not in ("random", "all"):
+            raise ValueError(f"{p.name} is not a projection of motifs")
+        source, target = slices[p.source], slices[p.target]
+        n_pre, n_post = source.stop - source.start, target.stop - target.start
+        keep = rng.random((n_pre, n_post)) < p.p if p.connect == "random" else np.ones((n_pre, n_post), bool)
+        pre, post = np.nonzero(keep)
+        kind = _kind(p)
+        key = (p.model, p.on_pre, p.on_post, p.switches)
+        kinds.setdefault(key, len(kinds))
+        groups[kind[0]].append((pre + source.start + offset, post + target.start + offset,
+                                p.weight if p.weight is not None else 0.0, kind, kinds[key]))
+    return {"n": start, "slices": slices, "sizes": {p.name: p.size for p in circuit.populations},
+            "drive": np.concatenate(drive) if drive else np.zeros(0, np.float32), "groups": groups}
 
-    def __init__(self, circuit: Circuit, config: LIFConfig, seed: int = 0, merged: bool = True):
-        if not merged:
-            raise ValueError("the GPU simulator builds the circuit as one network, as Bench(merged=True) does")
+
+class _Network:
+    """Copies of circuits of motifs, each with its own seed, simulated together as one network on the GPU; they
+    share nothing but the clock. A copy's synapses and noise depend on its seed alone, so that a copy run with
+    others gives the run it gives alone, to the bit."""
+
+    def __init__(self, copies: list[tuple[Circuit, int]], config: LIFConfig):
         c = self.config = config
         if c.synapses != "current":
             raise ValueError("the GPU simulator has current synapses only, as the motifs use")
-        equation = circuit.populations[0].equations
-        self.slices, start = {}, 0
-        drive = []
-        for p in circuit.populations:
-            if p.equations != equation or p.per != "shared" or not p.spiking or p.on_spike:
-                raise ValueError(f"{p.name} is not a population of motifs")
-            if set(p.initial) - {"drive"}:
-                raise ValueError(f"{p.name}: only a drive can be given at the start")
-            self.slices[p.name] = slice(start, start + p.size)
-            start += p.size
-            value = p.initial.get("drive", 0.0)
-            drive.append(np.full(p.size, float(str(value).replace("*mV", "")), np.float32))
-        n = self.n = start
-        self.sizes = {p.name: p.size for p in circuit.populations}
-        self.seed, self.step = seed, 0
-        rng = np.random.default_rng((seed, 1))  # as build_merged: the same synapses for the same seed
-        groups = {"fixed": [], "depress": [], "plastic": []}
-        kinds: dict[tuple, int] = {}  # the Brian2 objects build_merged would make, in its order
+        if len(copies) > 65535:
+            raise ValueError("at most 65 535 copies")
+        self.step = 0
+        built, offset = [], 0
+        for circuit, seed in copies:
+            built.append(_copy_of_circuit(circuit, seed, offset))
+            offset += built[-1]["n"]
+        n = self.n = offset
+        sizes = [b["n"] for b in built]
+        offsets = np.cumsum([0] + sizes)[:-1]
+        self.copies = [{"slices": b["slices"], "sizes": b["sizes"], "offset": int(o), "n": b["n"]}
+                       for b, o in zip(built, offsets)]
+        self.copy_of = cp.asarray(np.repeat(np.arange(len(built), dtype=np.int32), sizes))
+        self.local = cp.asarray((np.arange(n) - np.repeat(offsets, sizes)).astype(np.int32))
+        self.seed_of = cp.asarray(np.repeat(np.array([s for _, s in copies], np.uint32), sizes))
         plastic_kinds: list[tuple] = []
-        for p in circuit.projections:
-            if p.connect not in ("random", "all"):
-                raise ValueError(f"{p.name} is not a projection of motifs")
-            source, target = self.slices[p.source], self.slices[p.target]
-            n_pre, n_post = source.stop - source.start, target.stop - target.start
-            keep = rng.random((n_pre, n_post)) < p.p if p.connect == "random" else np.ones((n_pre, n_post), bool)
-            pre, post = np.nonzero(keep)
-            kind = _kind(p)
-            key = (p.model, p.on_pre, p.on_post, p.switches)
-            kinds.setdefault(key, len(kinds))
-            if kind[0] == "plastic" and kind[1:] not in plastic_kinds:
-                plastic_kinds.append(kind[1:])
-            groups[kind[0]].append((pre + source.start, post + target.start,
-                                    p.weight if p.weight is not None else 0.0, kind, kinds[key]))
-        self.plastic_params = plastic_kinds
-        self._build(groups, plastic_kinds)
+        for b in built:
+            for part in b["groups"]["plastic"]:
+                if part[3][1:] not in plastic_kinds:
+                    plastic_kinds.append(part[3][1:])
+        self._build(built, plastic_kinds)
         self.v = cp.full(n, c.rest, cp.float32)
         self.ga, self.gn, self.gi = (cp.zeros(n, cp.float32) for _ in range(3))
-        self.drive = cp.asarray(np.concatenate(drive)) if drive else cp.zeros(0, cp.float32)
+        self.drive = cp.asarray(np.concatenate([b["drive"] for b in built]).astype(np.float32))
         self.last = cp.full(n, -(2 ** 30), cp.int32)
         self.inputs = cp.zeros(3 * n, cp.int64)
         self.spikes = cp.zeros(max(n, 1), cp.int32)
         self.counts = cp.zeros(2, cp.int32)
         self.record = cp.zeros(2 * RECORD, cp.int32)
         self.recorded = cp.zeros(1, cp.int32)
-        self.is_recording, self.learning_on, self.post_active = True, 1.0, True  # as build_merged: learning on
+        k = len(built)  # per copy, as build_merged leaves a bench: recording, learning on, its pathway on
+        self.recording_on, self.learning_on = cp.ones(k, cp.int32), cp.ones(k, cp.float32)
+        self.post_active = cp.ones(k, cp.int32)
         self._recorded_host: list[np.ndarray] = []
-        self._times: dict[str, np.ndarray] | None = None
         block = 1.0 + c.mg / 3.57 * np.exp(-0.062 * c.threshold)
         defines = {"SCALE_F": f"{SCALE:.1f}f", "REFRACTORY_STEPS": str(int((c.refractory + 1e-3 * c.dt) / c.dt)),
                    "MG": _f(c.mg), "BLOCK_TOP": _f(block), "DT": _f(c.dt), "REST": _f(c.rest),
@@ -262,99 +282,85 @@ class GpuBench:
         module = cp.RawModule(code=code, options=("--std=c++14",))
         self._neurons, self._pre, self._post = (module.get_function(f) for f in ("neurons", "pre", "post"))
 
-    def _build(self, groups: dict, plastic_kinds: list[tuple]) -> None:
+    def _build(self, built: list[dict], plastic_kinds: list[tuple]) -> None:
         n = self.n
-        empty_i, empty_f = np.zeros(0, np.int32), np.zeros(0, np.float32)
-        self.host = {}  # per group: source, target, the Brian2 object (kind) of each synapse, in CSR order
+        self.host = {}  # per group, in CSR order: source, target, copy, Brian2 object (within its copy), and
+        # where each neuron's synapses start: a copy's synapses are a contiguous range, its neurons being one
 
         def gather(name, code, dtype):
-            """Source, target, weight, Brian2 object and `code(kind)` of each synapse of a group, in build order."""
-            parts = groups[name]
+            parts = [(k, part) for k, b in enumerate(built) for part in b["groups"][name]]
             if not parts:
-                return empty_i, empty_i, empty_f, np.zeros(0, np.int32), np.zeros((0, 1), dtype)
-            pre = np.concatenate([q[0] for q in parts]).astype(np.int32)
-            post = np.concatenate([q[1] for q in parts]).astype(np.int32)
-            w = np.concatenate([np.full(len(q[0]), q[2], np.float32) for q in parts])
-            obj = np.concatenate([np.full(len(q[0]), q[4], np.int32) for q in parts])
-            codes = np.concatenate([np.tile(np.asarray(code(q[3]), dtype), (len(q[0]), 1)) for q in parts])
-            return pre, post, w, obj, codes
+                z = np.zeros(0, np.int32)
+                return z, z, np.zeros(0, np.float32), z, z, np.zeros((0, 1), dtype)
+            pre = np.concatenate([q[0] for _, q in parts]).astype(np.int32)
+            post = np.concatenate([q[1] for _, q in parts]).astype(np.int32)
+            w = np.concatenate([np.full(len(q[0]), q[2], np.float32) for _, q in parts])
+            obj = np.concatenate([np.full(len(q[0]), q[4], np.int32) for _, q in parts])
+            copy = np.concatenate([np.full(len(q[0]), k, np.int32) for k, q in parts])
+            codes = np.concatenate([np.tile(np.asarray(code(q[3]), dtype), (len(q[0]), 1)) for _, q in parts])
+            return pre, post, w, obj, copy, codes
 
-        # plain: the target variable of each synapse
-        pre, post, w, obj, codes = gather("fixed", lambda k: [k[1]], np.uint8)
+        pre, post, w, obj, copy, codes = gather("fixed", lambda k: [k[1]], np.uint8)
         order, start = _by_source(pre, n)
         self.f = dict(start=cp.asarray(start), post=cp.asarray(post[order]), w=cp.asarray(w[order]),
-                      target=cp.asarray(codes.reshape(-1)[order] if len(codes) else codes.reshape(-1)))
-        self.host["fixed"] = (pre[order], post[order], obj[order])
-        # depressing: target, use, recovery, and the resource x of each synapse (1 to start, as build_merged)
-        pre, post, w, obj, codes = gather("depress", lambda k: list(k[1:]), np.float32)
+                      target=cp.asarray(codes.reshape(-1)[order]))
+        self.host["fixed"] = (pre[order], post[order], copy[order], obj[order], start)
+        pre, post, w, obj, copy, codes = gather("depress", lambda k: list(k[1:]), np.float32)
         order, start = _by_source(pre, n)
         params = codes.reshape(-1, 3)[order]
         self.d = dict(start=cp.asarray(start), post=cp.asarray(post[order]), w=cp.asarray(w[order]),
                       target=cp.asarray(params[:, 0].astype(np.uint8)), use=cp.asarray(params[:, 1].copy()),
                       recovery=cp.asarray(params[:, 2].copy()), x=cp.ones(len(pre), cp.float32),
                       last=cp.zeros(len(pre), cp.int32))
-        self.host["depress"] = (pre[order], post[order], obj[order])
-        # plastic: the rule's traces, its parameters by kind, and each target's synapses (for the post pathway)
-        pre, post, w, obj, codes = gather("plastic", lambda k: [plastic_kinds.index(k[1:])], np.uint8)
+        self.host["depress"] = (pre[order], post[order], copy[order], obj[order], start)
+        pre, post, w, obj, copy, codes = gather("plastic", lambda k: [plastic_kinds.index(k[1:])], np.uint8)
         order, start = _by_source(pre, n)
-        kind = codes.reshape(-1)[order]
         incoming, c_start = _by_source(post[order], n)
         m = len(pre)
         self.p = dict(start=cp.asarray(start), post=cp.asarray(post[order]), w=cp.asarray(w[order]),
                       r1=cp.zeros(m, cp.float32), o1=cp.zeros(m, cp.float32), o2=cp.zeros(m, cp.float32),
-                      last=cp.zeros(m, cp.int32), kind=cp.asarray(kind), c_start=cp.asarray(c_start),
+                      last=cp.zeros(m, cp.int32), kind=cp.asarray(codes.reshape(-1)[order]),
+                      copy=cp.asarray(copy[order].astype(np.uint16)), c_start=cp.asarray(c_start),
                       c_synapse=cp.asarray(incoming.astype(np.int32)),
                       minus=cp.asarray(np.array([k[0] for k in plastic_kinds] or [0], np.float32)),
                       plus=cp.asarray(np.array([k[1] for k in plastic_kinds] or [0], np.float32)),
                       wmax=cp.asarray(np.array([k[2] for k in plastic_kinds] or [0], np.float32)))
-        self.host["plastic"] = (pre[order], post[order], obj[order])
-        # plastic_state's arrays: one per Brian2 object with plastic synapses, each in build_merged's order
+        self.host["plastic"] = (pre[order], post[order], copy[order], obj[order], start)
+        # for plastic_state: per copy, one array per Brian2 object with plastic synapses, in build_merged's order
         positions = np.empty(m, np.int64)
         positions[order] = np.arange(m)  # where each synapse, in build order, sits in CSR order
-        build_obj = obj
-        self._plastic_objects = [positions[build_obj == k] for k in sorted(set(build_obj.tolist()))]
-
-    # --- the methods of motifs.Bench ---
+        for k, entry in enumerate(self.copies):  # relative to the start of the copy's plastic synapses
+            first = start[entry["offset"]]
+            mine = copy == k
+            entry["plastic_objects"] = [positions[mine & (obj == q)] - first for q in sorted(set(obj[mine].tolist()))]
 
     @property
     def t(self) -> float:
         return self.step * self.config.dt
 
-    def set(self, name: str, on: bool, strength: float = INPUT_DRIVE) -> None:
-        self.drive[self.slices[name]] = strength if on else 0.0
-
-    def learning(self, on: bool, pathway: bool = True) -> None:
-        """Turn the rule of every plastic synapse on or off; with `pathway`, the postsynaptic pathway too, as
-        `Bench.learning` does (off, the postsynaptic traces aren't bumped)."""
-        self.learning_on = 1.0 if on else 0.0
-        if pathway:
-            self.post_active = on
-
-    def recording(self, on: bool) -> None:
-        self.is_recording = on
-
     def run(self, duration: float) -> None:
         steps = int(round(duration / self.config.dt))
         n, f, d, p = self.n, self.f, self.d, self.p
-        grid_n, threads = (n + 255) // 256, 256
-        grid_s = WARPS * 32 // threads
+        threads = 256
+        grid_n, grid_s = (n + threads - 1) // threads, WARPS * 32 // threads
         plastic = len(p["w"]) > 0
         for k in range(steps):
             step = np.uint32(self.step)
             self._neurons((grid_n,), (threads,), (
-                np.int32(n), step, np.uint32(self.seed), self.v, self.ga, self.gn, self.gi, self.drive, self.last,
-                self.inputs, self.spikes, self.counts, np.int32(self.is_recording), self.record, self.recorded,
-                np.int32(RECORD)))
+                np.int32(n), step, self.seed_of, self.local, self.copy_of, self.v, self.ga, self.gn, self.gi,
+                self.drive, self.last, self.inputs, self.spikes, self.counts, self.recording_on, self.record,
+                self.recorded, np.int32(RECORD)))
             self._pre((grid_s,), (threads,), (
                 np.int32(n), step, self.spikes, self.counts, self.inputs,
                 f["start"], f["post"], f["w"], f["target"],
                 d["start"], d["post"], d["w"], d["target"], d["use"], d["recovery"], d["x"], d["last"],
                 p["start"], p["post"], p["w"], p["r1"], p["o1"], p["o2"], p["last"], p["kind"], p["minus"],
-                p["wmax"], np.float32(self.learning_on)))
-            if plastic and self.post_active:
+                p["wmax"], self.learning_on, p["copy"]))
+            if plastic:
                 self._post((grid_s,), (threads,), (
                     step, self.spikes, self.counts, p["c_start"], p["c_synapse"], p["w"], p["r1"], p["o1"], p["o2"],
-                    p["last"], p["kind"], p["plus"], p["wmax"], np.float32(self.learning_on)))
+                    p["last"], p["kind"], p["plus"], p["wmax"], self.learning_on, p["copy"], self.copy_of,
+                    self.post_active))
             self.step += 1
             if (k + 1) % FLUSH == 0:
                 self._flush(only_if_full=True)
@@ -368,93 +374,198 @@ class GpuBench:
             return
         self._recorded_host.append(self.record[:2 * count].get().reshape(-1, 2))
         self.recorded.fill(0)
-        self._times = None
 
-    def play(self, events: list[tuple[float, str, bool]], duration: float, every: float = 50.0) -> None:
-        """As `Bench.play`: the inputs (and "learning") set on and off at times (ms from now), applied at the
-        start of every `every` ms, with the postsynaptic pathway on throughout if learning turns on at all."""
-        pending = sorted(events, key=lambda e: e[0])
-        if any(name == "learning" and on for _, name, on in events):
-            self.learning(False)
-            self.post_active = True
-        done = 0.0  # ms from the start, always on a tick (a multiple of `every`) or at the end
-        while done < duration - 1e-9:
-            while pending and pending[0][0] <= done + 1e-6:
-                _, name, on = pending.pop(0)
-                self.learning(on, pathway=False) if name == "learning" else self.set(name, on)
-            # the next tick at which an event is applied, or the end
-            ahead = np.ceil((pending[0][0] - 1e-6) / every) * every if pending else duration
-            ahead = min(ahead, duration)
-            self.run(ahead - done)
-            done = ahead
-
-    def _all_spikes(self) -> np.ndarray:
+    def all_spikes(self) -> np.ndarray:
+        """Every spike recorded, (step, neuron), in no particular order within a step."""
         if not self._recorded_host:
             return np.zeros((0, 2), np.int32)
         if len(self._recorded_host) > 1:
             self._recorded_host = [np.concatenate(self._recorded_host)]
         return self._recorded_host[0]
 
+
+class _Copy:
+    """One copy of a network, with the methods of `motifs.Bench` that act on a circuit: `set`, `learning`,
+    `recording`, `rate`, `spike_times`, `weights`, `plastic_state`, `load_plastic`, `set_weights` and `t`."""
+
+    def __init__(self, net: _Network, k: int):
+        self.net, self.k = net, k
+        entry = net.copies[k]
+        self.slices, self.sizes, self.offset, self.config = entry["slices"], entry["sizes"], entry["offset"], net.config
+        self._spikes: np.ndarray | None = None
+        self._seen = -1
+
+    @property
+    def t(self) -> float:
+        return self.net.t
+
+    def _global(self, name: str) -> slice:
+        where = self.slices[name]
+        return slice(where.start + self.offset, where.stop + self.offset)
+
+    def set(self, name: str, on: bool, strength: float = INPUT_DRIVE) -> None:
+        self.net.drive[self._global(name)] = strength if on else 0.0
+
+    def learning(self, on: bool, pathway: bool = True) -> None:
+        """Turn the rule of this copy's plastic synapses on or off; with `pathway`, their postsynaptic pathway
+        too, as `Bench.learning` does (off, the postsynaptic traces aren't bumped)."""
+        self.net.learning_on[self.k] = 1.0 if on else 0.0
+        if pathway:
+            self.net.post_active[self.k] = int(on)
+
+    def recording(self, on: bool) -> None:
+        self.net.recording_on[self.k] = int(on)
+
+    def _mine(self) -> np.ndarray:
+        """This copy's spikes, (step, neuron within the copy)."""
+        spikes = self.net.all_spikes()
+        if self._spikes is None or self._seen != len(spikes):
+            n = self.net.copies[self.k]["n"]
+            keep = (spikes[:, 1] >= self.offset) & (spikes[:, 1] < self.offset + n)
+            self._spikes = spikes[keep] - np.array([0, self.offset], np.int32)
+            self._seen = len(spikes)
+        return self._spikes
+
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population, in order."""
-        where, spikes = self.slices[name], self._all_spikes()
+        where, spikes = self.slices[name], self._mine()
         mine = spikes[(spikes[:, 1] >= where.start) & (spikes[:, 1] < where.stop), 0]
         return np.sort(mine) * self.config.dt
 
     def rate(self, name: str, start: float, end: float) -> float:
+        """Mean rate of a population between two times (ms), in Hz."""
         times = self.spike_times(name)
         count = np.count_nonzero((times >= start - 1e-9) & (times < end - 1e-9))
         return count / self.sizes[name] / ((end - start) / 1000.0)
 
+    def _range(self, name: str) -> tuple[int, int]:
+        """Where this copy's synapses of a group lie: its neurons are contiguous, and the synapses sorted by source."""
+        start = self.net.host[name][4]
+        return int(start[self.offset]), int(start[self.offset + self.net.copies[self.k]["n"]])
+
     def _groups(self, plastic: bool):
-        for name, arrays in (("fixed", self.f), ("depress", self.d), ("plastic", self.p)):
+        """Per group: its arrays, and this copy's range, sources and targets (numbered within the copy)."""
+        for name, arrays in (("fixed", self.net.f), ("depress", self.net.d), ("plastic", self.net.p)):
             if plastic and name != "plastic":
                 continue
-            pre, post, _ = self.host[name]
-            yield arrays, pre, post
+            a, b = self._range(name)
+            pre, post = self.net.host[name][:2]
+            yield arrays, a, b, pre[a:b] - self.offset, post[a:b] - self.offset
 
     def weights(self, sources: list[str], targets: list[str], plastic: bool = False) -> np.ndarray:
         """As `Bench.weights`: the mean weight (mV) from each source population to each target."""
-        source_of = np.full(self.n, -1)
+        n = self.net.copies[self.k]["n"]
+        source_of, target_of = np.full(n, -1), np.full(n, -1)
         for k, name in enumerate(sources):
             source_of[self.slices[name]] = k
-        target_of = np.full(self.n, -1)
         for k, name in enumerate(targets):
             target_of[self.slices[name]] = k
         total = np.zeros((len(sources), len(targets)))
         count = np.zeros((len(sources), len(targets)))
-        for arrays, pre, post in self._groups(plastic):
+        for arrays, first, last, pre, post in self._groups(plastic):
             a, b = source_of[pre], target_of[post]
             keep = (a >= 0) & (b >= 0)
             if keep.any():
-                np.add.at(total, (a[keep], b[keep]), arrays["w"].get()[keep])
+                np.add.at(total, (a[keep], b[keep]), arrays["w"][first:last].get()[keep])
                 np.add.at(count, (a[keep], b[keep]), 1)
         return np.divide(total, count, out=np.zeros_like(total), where=count > 0)
 
     def plastic_state(self) -> list[np.ndarray]:
         """As `Bench.plastic_state`: the plastic weights (mV), one array per Brian2 object build_merged would make,
         in its order."""
-        w = self.p["w"].get()
-        return [w[where].astype(np.float64) for where in self._plastic_objects]
+        first, last = self._range("plastic")
+        w = self.net.p["w"][first:last].get()
+        return [w[where].astype(np.float64) for where in self.net.copies[self.k]["plastic_objects"]]
 
     def load_plastic(self, state: list[np.ndarray]) -> None:
-        w = self.p["w"].get()
-        for where, values in zip(self._plastic_objects, state, strict=True):
+        first, last = self._range("plastic")
+        w = self.net.p["w"][first:last].get()
+        for where, values in zip(self.net.copies[self.k]["plastic_objects"], state, strict=True):
             w[where] = values
-        self.p["w"] = cp.asarray(w)
+        self.net.p["w"][first:last] = cp.asarray(w)
 
     def set_weights(self, links: list[tuple[str, str, float]]) -> None:
         """As `Bench.set_weights`: every synapse from a population to another set to a weight (mV)."""
         index = {name: k for k, name in enumerate(self.slices)}
-        population = np.empty(self.n, np.int64)
+        population = np.empty(self.net.copies[self.k]["n"], np.int64)
         for name, where in self.slices.items():
             population[where] = index[name]
         lookup = {index[s] * len(index) + index[t]: w for s, t, w in links}
         codes = np.array(list(lookup))
-        for arrays, pre, post in self._groups(False):
+        for arrays, first, last, pre, post in self._groups(False):
             key = population[pre] * len(index) + population[post]
             hit = np.isin(key, codes)
             if hit.any():
-                w = arrays["w"].get()
+                w = arrays["w"][first:last].get()
                 w[hit] = [lookup[k] for k in key[hit].tolist()]
-                arrays["w"] = cp.asarray(w)
+                arrays["w"][first:last] = cp.asarray(w)
+
+
+def _play(net: _Network, copies: list[_Copy], events: list[list[tuple[float, str, bool]]], duration: float,
+          every: float) -> None:
+    """Run the network for `duration` (ms), each copy with its own events (ms from now): (time, input, on),
+    (time, "learning", on) or (time, "recording", on), applied at the start of every `every` ms, as `Bench.play`
+    applies them. A copy whose learning turns on at all keeps its postsynaptic pathway on throughout."""
+    pending = sorted(((t, k, name, on) for k, mine in enumerate(events) for t, name, on in mine), key=lambda e: e[0])
+    for k, mine in enumerate(events):
+        if any(name == "learning" and on for _, name, on in mine):
+            copies[k].learning(False)
+            net.post_active[k] = 1
+    done, next_event = 0.0, 0  # ms from the start, always on a tick (a multiple of `every`) or at the end
+    while done < duration - 1e-9:
+        while next_event < len(pending) and pending[next_event][0] <= done + 1e-6:
+            _, k, name, on = pending[next_event]
+            next_event += 1
+            if name == "learning":
+                copies[k].learning(on, pathway=False)
+            elif name == "recording":
+                copies[k].recording(on)
+            else:
+                copies[k].set(name, on)
+        ahead = duration if next_event == len(pending) else np.ceil((pending[next_event][0] - 1e-6) / every) * every
+        ahead = min(ahead, duration)
+        net.run(ahead - done)
+        done = ahead
+
+
+class GpuBench(_Copy):
+    """A circuit of motifs on the GPU, with the methods of `motifs.Bench` that the experiments call: `set`,
+    `run`, `play`, `learning`, `recording`, `rate`, `spike_times`, `weights`, `plastic_state`, `load_plastic`,
+    `set_weights` and `t`. The synapses are those `motifs.build_merged` draws for the same seed."""
+
+    def __init__(self, circuit: Circuit, config: LIFConfig, seed: int = 0, merged: bool = True):
+        if not merged:
+            raise ValueError("the GPU simulator builds the circuit as one network, as Bench(merged=True) does")
+        super().__init__(_Network([(circuit, seed)], config), 0)
+
+    def run(self, duration: float) -> None:
+        self.net.run(duration)
+
+    def play(self, events: list[tuple[float, str, bool]], duration: float, every: float = 50.0) -> None:
+        """As `Bench.play`: the inputs (and "learning") set on and off at times (ms from now), applied at the
+        start of every `every` ms, with the postsynaptic pathway on throughout if learning turns on at all."""
+        _play(self.net, [self], [events], duration, every)
+
+
+class GpuBatch:
+    """Many circuits of motifs, each with its seed, run together on the GPU: the seeds and conditions of an
+    experiment at once. `copies[k]` has the methods of `motifs.Bench` that act on one circuit (`set`, `learning`,
+    `recording`, `rate`, `spike_times`, `weights`, ...); `run` and `play` advance them all. A copy gives the run
+    it gives alone in a `GpuBench` of the same seed, to the bit."""
+
+    def __init__(self, circuits: list[tuple[Circuit, int]], config: LIFConfig):
+        self.net = _Network(circuits, config)
+        self.copies = [_Copy(self.net, k) for k in range(len(circuits))]
+
+    @property
+    def t(self) -> float:
+        return self.net.t
+
+    def run(self, duration: float) -> None:
+        self.net.run(duration)
+
+    def play(self, events: list[list[tuple[float, str, bool]]], duration: float, every: float = 50.0) -> None:
+        """Each copy's events, as `GpuBench.play` takes them (and "recording"), all over the same `duration`."""
+        _play(self.net, self.copies, events, duration, every)
+
+

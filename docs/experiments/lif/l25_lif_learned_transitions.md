@@ -87,6 +87,22 @@ Nothing in Python reads the network between steps.
 | no depression | 0.49 ± 0.14 | 0.74 ± 0.09 | 0.78 ± 0.11 | 0.13 ± 0.09 | 0.97 ± 0.02 | 0.84 ± 0.04 | 0.87 ± 0.04 |
 | short exploration | 0.38 ± 0.13 | 0.59 ± 0.11 | 1.00 ± 0.00 | 0.04 ± 0.04 | 0.90 ± 0.10 | 0.62 ± 0.02 | 0.43 ± 0.03 |
 
+### On the GPU
+
+The same experiment on the GPU simulator (`proto.lif.gpu`, `L25_GPU=1`): every condition and seed as one
+network of 60 copies, each with the synapses Brian2 draws for its seed and its own noise. It takes 30.5
+minutes against 3 hours 55. Every measure falls within the standard errors of Brian2's table; on one seed of
+"learned" the register lost its place during the walk (lost 0.07 ± 0.07, against 0.00 ± 0.00).
+
+| Condition | Path | Step | Known | Lost | Walls | Map | Seen |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| learned | 0.80 ± 0.10 | 0.94 ± 0.03 | 0.95 ± 0.05 | 0.07 ± 0.07 | 1.00 ± 0.00 | 0.93 ± 0.03 | 0.87 ± 0.04 |
+| wired | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | | 0.00 ± 0.00 |
+| no learning | 0.17 ± 0.03 | 0.25 ± 0.06 | | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.32 ± 0.00 | 0.87 ± 0.04 |
+| no clear | 0.87 ± 0.09 | 0.96 ± 0.03 | 1.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.67 ± 0.02 | 0.87 ± 0.04 |
+| no depression | 0.52 ± 0.15 | 0.73 ± 0.10 | 0.77 ± 0.13 | 0.09 ± 0.09 | 0.97 ± 0.02 | 0.81 ± 0.05 | 0.87 ± 0.04 |
+| short exploration | 0.38 ± 0.13 | 0.62 ± 0.10 | 1.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.62 ± 0.02 | 0.43 ± 0.03 |
+
 ## What it shows
 
 - **The register learns where the moves lead, from exploring.**

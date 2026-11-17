@@ -36,6 +36,7 @@ Means over 10 seeds with standard errors. Functional markers only (§9.3, §9.4)
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/l25_lif_learned_transitions.py
 """
 
+import functools
 import os
 
 import numpy as np
@@ -78,6 +79,7 @@ CONDITIONS = {  # name: (wired, moves explored, learning, clear while exploring,
 KEYS = ("path", "step", "known", "lost", "walls", "map", "seen")
 
 
+@functools.lru_cache(maxsize=None)  # a circuit is the same for every seed (and immutable)
 def build(wired: bool, depress: bool = True):
     c = LIFConfig()
     circuit = source(c, "copy") + source(c, "clear")
@@ -214,10 +216,105 @@ def run(args) -> dict:
     return result
 
 
+def plan(args) -> tuple:
+    """`run` as a schedule for the GPU (`proto.lif.gpu.GpuBatch`): the circuit, every event from the start (the
+    same as `run` sets and runs, drawn from the same generator in the same order) and what `measure` needs.
+    Every event falls on a multiple of 50 ms, so that playing them is running them."""
+    wired, explore, learn, clear, depress, seed = args
+    rng = np.random.default_rng((seed, 25))
+    c, circuit = build(wired, depress)
+    place = int(rng.integers(PLACES))
+    events = [(0.0, "recording", False), (0.0, f"h{place}", True), (200.0, f"h{place}", False)]
+    met = set()
+    for k in range(explore):
+        move = int(rng.integers(len(MOVES)))
+        met.add((place, move))
+        moved = lead(place, move) != place
+        place = lead(place, move)
+        events += [(500.0 + t, name, on) for t, name, on in explore_events(k * STEP, move, clear,
+                                                                           place if moved else None, learn)]
+    begin = 500.0 + explore * STEP  # the test: its start drawn anew and perceived, then the clock of L21
+    start = int(rng.integers(PLACES))
+    events += [(begin, "recording", True), (begin, f"h{start}", True), (begin + 200, f"h{start}", False)]
+    moves = []
+    for k in range(TEST_STEPS):
+        move = int(rng.integers(len(MOVES)))
+        at = begin + 500 + k * STEP
+        events += [(at, "clear", True), (at + 100, "clear", False), (at + 150, f"m{move}", True),
+                   (at + 350, f"m{move}", False), (at + 450, "copy", True), (at + 650, "copy", False)]
+        moves.append(move)
+    return c, circuit, events, begin + 500 + TEST_STEPS * STEP, (wired, explore, met, begin, start, moves)
+
+
+def measure(bench, info) -> dict:
+    """`run`'s measures, read after the whole schedule from a bench (or a copy of a GpuBatch) that played it."""
+    wired, explore, met, begin, start, moves = info
+    result = {"seen": len(met) / (PLACES * len(MOVES))}
+    pairs = [(p, m) for p in range(PLACES) for m in range(len(MOVES))]
+    if wired:
+        result["map"] = np.nan
+        mapped = {pair: True for pair in pairs}
+    else:
+        w = bench.weights([f"pos_t{p}_{m}" for p, m in pairs], [f"pos_next_{q}" for q in range(PLACES)])
+        mapped = {(p, m): bool(w[k].max() < 1.0 if lead(p, m) == p else
+                              (w[k].max() >= 1.0 and int(np.argmax(w[k])) == lead(p, m)))
+                 for k, (p, m) in enumerate(pairs)}
+        result["map"] = float(np.mean(list(mapped.values())))
+    out = {k: [] for k in ("path", "step", "lost", "walls", "known")}
+    place, before, trace = start, start, []
+    for k, move in enumerate(moves):
+        place = lead(place, move)
+        t = begin + 500 + (k + 1) * STEP
+        rates = [bench.rate(f"pos_{q}", t - 150, t) for q in range(PLACES)]
+        held = int(np.argmax(rates)) if max(rates) > 5 else None
+        out["path"].append(held == place)
+        out["lost"].append(held is None)
+        if before is not None:
+            right = held == lead(before, move)
+            out["step"].append(right)
+            if lead(before, move) == before:
+                out["walls"].append(right)
+            elif mapped[(before, move)]:
+                out["known"].append(right)
+        trace.append((move, held, mapped.get((before, move)) if before is not None else None))
+        before = held
+    result |= {k: float(np.mean(v)) if v else np.nan for k, v in out.items()}
+    result["trace"] = (start, trace)
+    return result
+
+
+def run_gpu(jobs: list[tuple]) -> list[dict]:
+    """Every job on the GPU, `L25_GPU` copies at a time (all of them by default), one network per batch."""
+    from proto.lif.gpu import GpuBatch
+
+    per = int(os.environ.get("L25_GPU")) if os.environ.get("L25_GPU", "1") != "1" else len(jobs)
+    results = []
+    for first in range(0, len(jobs), per):
+        plans = [plan(job) for job in jobs[first:first + per]]
+        batch = GpuBatch([(circuit, job[-1]) for (_, circuit, _, _, _), job in zip(plans, jobs[first:])],
+                         plans[0][0])
+        for copy in batch.copies:
+            copy.learning(False)
+        batch.play([events for _, _, events, _, _ in plans], max(end for _, _, _, end, _ in plans))
+        results += [measure(copy, info) for copy, (_, _, _, _, info) in zip(batch.copies, plans)]
+        del batch
+    return results
+
+
 def main() -> None:
     print(f"{len(SEEDS)} seeds, a grid of {SIZE} by {SIZE} with walls; test walks of {TEST_STEPS} moves.\n")
     print(f"  {'condition':<20}" + "".join(f"{k:>14}" for k in KEYS))
     names = os.environ.get("L25_ONLY", ",".join(CONDITIONS)).split(",")
+    if os.environ.get("L25_GPU"):  # on the GPU (proto.lif.gpu): every condition and seed in one network
+        jobs = [(*CONDITIONS[name], s) for name in names for s in SEEDS]
+        results = run_gpu(jobs)
+        for k, name in enumerate(names):
+            rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]
+            print(f"  {name:<20}" + "".join(f"{mean_se([r[k] for r in rows], 2):>14}" for k in KEYS), flush=True)
+            if os.environ.get("L25_TRACE"):
+                for r in rows:
+                    print("    ", r["trace"])
+        return
     for name in names:
         rows = parallel_map(run, [(*CONDITIONS[name], s) for s in SEEDS])
         print(f"  {name:<20}" + "".join(f"{mean_se([r[k] for r in rows], 2):>14}" for k in KEYS), flush=True)

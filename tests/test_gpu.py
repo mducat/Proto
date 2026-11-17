@@ -54,3 +54,26 @@ def test_a_seed_gives_the_same_run_twice_and_learns_as_brian2_does():
     brian.run(300)
     for gpu_w, brian_w in zip(w1, brian.plastic_state()):
         assert gpu_w.mean() > 0.2 and abs(gpu_w.mean() - brian_w.mean()) < 0.25 * brian_w.mean()
+
+
+def test_a_copy_in_a_batch_gives_the_run_it_gives_alone():
+    # three copies: two seeds of one circuit, one lesioned circuit; each with its own inputs and learning
+    from proto.lif.gpu import GpuBatch
+
+    c = LIFConfig()
+    full = circuit_of_every_synapse(c)
+    lesioned = full.without("a_dep")
+    plans = [(full, 1, ("a", "y"), True), (full, 2, ("a", "b", "y"), False), (lesioned, 1, ("b", "y"), True)]
+    batch = GpuBatch([(circuit, seed) for circuit, seed, _, _ in plans], c)
+    events = [[(0.0, name, True) for name in on] + [(0.0, "learning", learn), (150.0, "learning", False)]
+              for _, _, on, learn in plans]
+    batch.play(events, 300.0)
+    for copy, (circuit, seed, on, learn) in zip(batch.copies, plans):
+        alone = GpuBench(circuit, c, seed=seed)
+        alone.play([(0.0, name, True) for name in on] + [(0.0, "learning", learn), (150.0, "learning", False)],
+                   300.0)
+        for name in ("y", "and", "hold"):
+            assert np.array_equal(copy.spike_times(name), alone.spike_times(name))
+        assert all(np.array_equal(a, b) for a, b in zip(copy.plastic_state(), alone.plastic_state()))
+        names = [p.name for p in circuit.populations]
+        assert np.array_equal(copy.weights(names, names), alone.weights(names, names))
