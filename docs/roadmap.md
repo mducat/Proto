@@ -52,8 +52,9 @@ control, its own file and a line in the README's table.
    and read through gates, tells a fact from its reverse whichever role is presented first. Left: several
    facts at once, each pair of roles bound to its fact, and questions by filler ("whom did A act on?").
    L28 does both, with one relation: the facts kept in two associations learned in one presentation
-   (agent to patient, patient to agent), recalled by a filler both ways. Left: composing recalls (a
-   chain of facts) and several relations.
+   (agent to patient, patient to agent), recalled by a filler both ways. L29 chains the recalls: an answer
+   kept, copied into a role and asked about again, on a clock and with a program of questions given from
+   outside. Left: several relations, and the program chosen by the network.
 
 The rate model's steps, in their first order:
 
@@ -197,8 +198,10 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   answer right in either order); without the role gates the answer is the object presented last.
 - [x] **Several facts, recalled by a filler (L28).** L27's registers as the working memory, two
   associations learned in one presentation: six facts recalled both ways, a fact and its reverse apart.
-- [ ] **Next: chaining recalls (L29):** a recall written back into a role and asked again, a first
-  inference composed from learned facts; several relations; exploring for the pairs not met is open.
+- [x] **Chaining recalls (L29).** An answer kept in a result register, copied into a role and asked about
+  again, on a clock given from outside: every chain of two or three steps right.
+- [ ] **Next: several relations, and the program of questions inside the network;** exploring for the
+  pairs not met is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

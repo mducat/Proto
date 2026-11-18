@@ -384,6 +384,23 @@ def plastic(name: str, source_: str, target: str, w_max: float, a_plus: float, a
                       on_post=on_post, weight=0.0, switches=("learning",))
 
 
+def held_register(c: LIFConfig, name: str, sources: list[str], gate: str, clear: str, w_relay: float = 10.0,
+                  w_hold: float = 20.0, w_release: float = 10.0, w_write: float = 32.0, w_self: float = 0.65,
+                  w_ei: float = 4.0, w_ie: float = 8.0, w_clear: float = 15.0, size: int = 40,
+                  depress: tuple[float, float] | None = None, p: float = 0.5) -> Circuit:
+    """A register of one item out of several (`{name}_{k}`), written from its sources only while a gate is on,
+    through gates by disinhibition (`{name}_w{k}`, as `role_register`'s writes), and emptied by `clear`: it keeps
+    what its sources said when the gate was last open, after they have changed. With `depress`, the gates take
+    their sources through depressing synapses (`gated`), so that a source firing fast can't leak through."""
+    circuit = _items(c, name, len(sources), w_self, w_ei, w_ie, size, p)
+    for k, source_ in enumerate(sources):
+        write = f"{name}_w{k}"
+        circuit = circuit + gated(c, write, source_, gate, w_relay, w_hold, w_release, p=p, depress=depress)
+        circuit = circuit + Circuit((), (excite(f"{write}_writes", write, f"{name}_{k}", w_write, p=p),
+                                         inhibit(f"{name}_{k}_clear", clear, f"{name}_{k}", w_clear, p=p)))
+    return circuit
+
+
 def association(c: LIFConfig, name: str, sources: list[str], teachers: list[str], w_teach: float = 10.0,
                 w_max: float = 16.0, a_plus: float = 0.5, a_minus: float = 0.1, size: int = 20,
                 p: float = 0.5) -> Circuit:

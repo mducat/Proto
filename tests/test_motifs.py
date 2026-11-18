@@ -336,3 +336,30 @@ def test_an_association_binds_a_pair_in_one_presentation_and_recalls_it_from_the
     assert before == [0, 0]
     assert after_a[1] > 10 and after_a[0] < 2  # a recalls x_1, not x_0
     assert max(after_b) < 2  # b was never bound
+
+
+def test_a_held_register_keeps_what_its_sources_said_while_its_gate_was_open():
+    from proto.lif.motifs import held_register
+
+    c = LIFConfig()
+    names = ("s0", "s1", "take", "clear")
+    circuit = Circuit((), ())
+    for name in names:
+        circuit = circuit + source(c, name)
+    circuit = circuit + held_register(c, "r", ["s0", "s1"], "take", "clear", w_relay=62.0, depress=(0.2, 50.0))
+    bench = Bench(circuit, c, seed=0)
+
+    def phase(on, ms):
+        for name in names:
+            bench.set(name, name in on)
+        bench.run(ms)
+        return [bench.rate(f"r_{k}", bench.t - 150, bench.t) for k in range(2)]
+
+    shut = phase({"s1"}, 300)  # a source with the gate shut: nothing written
+    phase({"s0", "take"}, 200)
+    kept = phase({"s1"}, 300)  # s0 written, then the source changes with the gate shut
+    phase({"clear"}, 100)
+    cleared = phase(set(), 200)
+    assert max(shut) < 2
+    assert kept[0] > 10 and kept[1] < 2
+    assert max(cleared) < 2

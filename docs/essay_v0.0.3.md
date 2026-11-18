@@ -767,6 +767,15 @@ for an object it never stored. These are two directed weight matrices, the simpl
 products of roles and fillers (Smolensky, 1990), with no relation among the fillers yet; and recall is
 not yet fed back, so facts aren't chained.
 
+Fed back, they are. An answer is kept in a register of its own while the question is on, then copied into
+the role the next question asks about, and asked about again: the network answers whom the one A acted on
+acted on, three steps along, backward, or there and back, with the same two associations at each step and
+nothing new learned. The answer has to be kept apart before it is copied, as the place reached had to be
+in the register of the place one is at: copied at once, it changes what is asked while it is copied, and
+the chain runs on and is lost. This is a composition of operations on facts learned, the first here. But
+the program, which question at each step and where each answer goes, is given from outside on a clock, as
+the moves were: the network carries out an inference, it doesn't choose one.
+
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
 by comparison, not located by the system. Thinking has no sense of its own cost: a failing

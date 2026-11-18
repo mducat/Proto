@@ -1,4 +1,4 @@
-"""Record the motifs of the spiking core (experiments L19 to L28) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L29) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
 truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
@@ -8,8 +8,8 @@ register's transitions learned by exploring, then walked on (L25: the first move
 with the weights of their pairs as they learn; the rest is played unseen, and the map learned is drawn on the
 grid), and the planner's wave links learned in the same exploration, then a walk planned on them (L26: the
 pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27),
-and six facts learned in one presentation, asked by a filler (L28). L26's to L28's circuits come from
-their experiments, in experiments/lif/.
+six facts learned in one presentation, asked by a filler (L28), and recalls chained on them (L29). L26's
+to L29's circuits come from their experiments, in experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -886,9 +886,87 @@ def scenario_facts(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
+def scenario_chains(seed: int, bin_ms: float) -> list[dict]:
+    """L29: six facts stored, then recalls chained (an answer kept, copied into a role, asked about again); and
+    without the result register."""
+    e = _experiment("l29_lif_chains")
+    out = []
+    for condition in ("chains", "no result"):
+        rng = np.random.default_rng((seed, 29))  # as the experiment draws the facts
+        while True:
+            patient_of = rng.permutation(e.l28.IN_FACTS)
+            if all(patient_of[a] != a for a in range(e.l28.IN_FACTS)):
+                break
+        facts = [(int(a), int(patient_of[a])) for a in rng.permutation(e.l28.IN_FACTS)]
+        other = [dict(facts), {b: a for a, b in facts}]
+        c, circuit = e.build(condition)
+        bench = Bench(circuit, c, seed)
+        bench.learning(False)
+        schedule = []
+        for a, b in facts:
+            order = [(0, a), (1, b)] if rng.random() < 0.5 else [(1, b), (0, a)]
+            (r1, o1), (r2, o2) = order
+            schedule += [("clear", {"clear": 25.0, "clear_res": 25.0}, 100), ("rest", {}, 50),
+                         (f"{e.ROLES[r1]} o{o1}", {e.ROLES[r1]: 25.0, f"o{o1}": 25.0}, 200), ("rest", {}, 100),
+                         (f"{e.ROLES[r2]} o{o2}, learn", {e.ROLES[r2]: 25.0, f"o{o2}": 25.0, "learning": True}, 200),
+                         ("hold, learn", {"learning": True}, 300)]
+        chains = [("forward 3", 0), ("backward 2", 0), ("there and back", 1)]
+        asked = []
+        op_name = ("patient of", "agent of")
+        for name, start in chains:
+            ops = e.CHAINS[name]
+            schedule += [("clear", {"clear": 25.0, "clear_res": 25.0}, 100), ("rest", {}, 50),
+                         (f"{e.ROLES[ops[0]]} o{start}", {e.ROLES[ops[0]]: 25.0, f"o{start}": 25.0}, 200), ("rest", {}, 100)]
+            given = start
+            for k, op in enumerate(ops):
+                given = other[op][given]
+                asked.append((name, k, op, given))
+                schedule += [("clear res", {"clear_res": 25.0}, 100), ("rest", {}, 50),
+                             (f"{op_name[op]}?", {e.ASKS[op]: 25.0}, 100)]
+                last = k == len(ops) - 1
+                if condition == "no result" and not last:
+                    nxt = ops[k + 1]
+                    copy = {("copy_agent", "copy_patient")[nxt]: 25.0, ("clear_patient", "clear_agent")[nxt]: 25.0}
+                    schedule += [(f"{op_name[op]}? copy", {e.ASKS[op]: 25.0} | copy, 100)]
+                else:
+                    schedule += [(f"{op_name[op]}? take", {e.ASKS[op]: 25.0, "take": 25.0}, 100)]
+                if last:
+                    continue
+                schedule += [("rest", {}, 100)]
+                if condition != "no result":
+                    nxt = ops[k + 1]
+                    copy = {("copy_agent", "copy_patient")[nxt]: 25.0, ("clear_patient", "clear_agent")[nxt]: 25.0}
+                    schedule += [(f"copy to the {e.ROLES[nxt]}", copy, 200), ("rest", {}, 150)]
+        names = (["clear", "agent", "patient", *e.ASKS, *e.CONTROL] + [f"o{k}" for k in range(e.OBJECTS)]
+                 + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)] + [f"res_{k}" for k in range(e.OBJECTS)])
+        data = record(bench, names, schedule, bin_ms)
+        ends = [ph for ph in data["phases"] if ph["label"].endswith(("? take", "? copy"))]
+        told = []
+        for ph, (name, k, op, want) in zip(ends, asked):
+            rates = [bench.rate(f"f_ans_{j}", ph["end"] - 150, ph["end"]) for j in range(e.OBJECTS)]
+            got = int(np.argmax(rates)) if max(rates) > 5 else None
+            told.append(f"{name} step {k + 1} ({op_name[op]}): {'nothing' if got is None else f'o{got}'} "
+                        + ("(right)" if got == want else f"(wrong: o{want})"))
+        expect = ("six facts stored once each (" + ", ".join(f"o{a} on o{b}" for a, b in facts) + "), then three "
+                  "chains: three steps of \"patient of\" from o0, two of \"agent of\" from o0, and \"patient of\" then "
+                  "\"agent of\" from o1 (o1 back). At each step the answer (f_ans) is kept in the result register "
+                  "(res, while take is on), then copied into the role the next question gives (the other role "
+                  "cleared), and asked about again. Answers: " + "; ".join(told))
+        if condition != "chains":
+            expect += ("; the lesion: no result register, the copy reads the answer itself while the question is on, "
+                       "so the object copied changes the answer while it is copied")
+        out.append({"name": "chained recalls" + ("" if condition == "chains" else ", no result register (lesion)"),
+                    "group": "L29 chains", "summary": circuit.summary(),
+                    "inputs": names[:5 + len(e.CONTROL) + e.OBJECTS], "expect": expect, **data})
+    return out
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
-             scenario_planner_lesion, scenario_roles, scenario_facts)
+             scenario_planner_lesion, scenario_roles, scenario_facts,
+             scenario_chains)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion)  # with --gpu
 
 
