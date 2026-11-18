@@ -308,3 +308,31 @@ def test_a_role_register_holds_who_did_what_to_whom_and_answers_by_role():
             answers.append(max(range(3), key=lambda k: rates[k]) if max(rates) > 5 else None)
             phase(set(), 200)
     assert answers == [0, 1, 1, 0]
+
+
+def test_an_association_binds_a_pair_in_one_presentation_and_recalls_it_from_the_source():
+    from proto.lif.motifs import association
+
+    c = LIFConfig()
+    names = ("a", "b", "ta", "tb")
+    circuit = Circuit((), ())
+    for name in names:
+        circuit = circuit + source(c, name)
+    circuit = circuit + association(c, "x", ["a", "b"], ["ta", "tb"])  # x_k taught by t_k, from a and b
+    bench = Bench(circuit, c, seed=0)
+
+    def phase(on, ms, learn=False):
+        for name in names:
+            bench.set(name, name in on)
+        bench.learning(learn)
+        bench.run(ms)
+        return [bench.rate(f"x_{k}", bench.t - 150, bench.t) for k in range(2)]
+
+    before = phase({"a"}, 200)
+    phase(set(), 200)
+    phase({"a", "tb"}, 300, learn=True)  # a once with the teacher of x_1
+    phase(set(), 300)
+    after_a, after_b = phase({"a"}, 200), (phase(set(), 300), phase({"b"}, 200))[1]
+    assert before == [0, 0]
+    assert after_a[1] > 10 and after_a[0] < 2  # a recalls x_1, not x_0
+    assert max(after_b) < 2  # b was never bound

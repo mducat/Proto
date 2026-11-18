@@ -1,4 +1,4 @@
-"""Record the motifs of the spiking core (experiments L19 to L27) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L28) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
 truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
@@ -7,8 +7,9 @@ the walk toward a goal of the move chooser, its walk around walls guided by a wa
 register's transitions learned by exploring, then walked on (L25: the first moves of the exploration are shown,
 with the weights of their pairs as they learn; the rest is played unseen, and the map learned is drawn on the
 grid), and the planner's wave links learned in the same exploration, then a walk planned on them (L26: the
-pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27).
-L26's and L27's circuits come from their experiments, in experiments/lif/.
+pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27),
+and six facts learned in one presentation, asked by a filler (L28). L26's to L28's circuits come from
+their experiments, in experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -826,9 +827,68 @@ def scenario_roles(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
+def scenario_facts(seed: int, bin_ms: float) -> list[dict]:
+    """L28: six facts stored once each into two associations, then asked by a filler; and without the role gates."""
+    e = _experiment("l28_lif_facts")
+    out = []
+    for condition in ("facts", "no role gates"):
+        rng = np.random.default_rng((seed, 28))  # as the experiment draws: the facts, the orders, the questions
+        while True:
+            patient_of = rng.permutation(e.IN_FACTS)
+            if all(patient_of[a] != a for a in range(e.IN_FACTS)):
+                break
+        facts = [(int(a), int(patient_of[a])) for a in rng.permutation(e.IN_FACTS)]
+        c, circuit = e.build(condition)
+        bench = Bench(circuit, c, seed)
+        bench.learning(False)
+        schedule = []
+        for a, b in facts:
+            order = [(0, a), (1, b)] if rng.random() < 0.5 else [(1, b), (0, a)]
+            (r1, o1), (r2, o2) = order
+            schedule += [("clear", {"clear": 25.0}, 100), ("rest", {}, 50),
+                         (f"{e.ROLES[r1]} o{o1}", {e.ROLES[r1]: 25.0, f"o{o1}": 25.0}, 200), ("rest", {}, 100),
+                         (f"{e.ROLES[r2]} o{o2}, learn", {e.ROLES[r2]: 25.0, f"o{o2}": 25.0, "learning": True}, 200),
+                         ("hold, learn", {"learning": True}, 300)]
+        questions = []
+        for role in range(2):
+            for given in sorted({fact[role] for fact in facts}):
+                questions.append((given, role, {fact[1 - role] for fact in facts if fact[role] == given}))
+            questions.append((e.OBJECTS - 1, role, set()))
+        asked = [questions[n] for n in rng.permutation(len(questions))]
+        for given, role, _ in asked:
+            ask = ("whom did", "who acted on")[role]
+            schedule += [("clear", {"clear": 25.0}, 100), ("rest", {}, 50),
+                         (f"{e.ROLES[role]} o{given}", {e.ROLES[role]: 25.0, f"o{given}": 25.0}, 200), ("rest", {}, 100),
+                         (f"{ask} o{given}?", {e.ASKS[role]: 25.0}, 200), ("rest", {}, 200)]
+        names = (["clear", "agent", "patient", *e.ASKS] + [f"o{k}" for k in range(e.OBJECTS)]
+                 + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)])
+        data = record(bench, names, schedule, bin_ms)
+        told = []
+        for ph, (given, role, want) in zip([ph for ph in data["phases"] if ph["label"].endswith("?")], asked):
+            rates = [bench.rate(f"f_ans_{k}", ph["end"] - 150, ph["end"]) for k in range(e.OBJECTS)]
+            got = int(np.argmax(rates)) if max(rates) > 5 else None
+            right = (got is None) if not want else got in want
+            told.append(f"{ph['label']} {'nothing' if got is None else f'o{got}'} ({'right' if right else 'wrong'})")
+        expect = ("six facts, each presented once with learning on (agent acts on patient: "
+                  + ", ".join(f"o{a} on o{b}" for a, b in facts) + "): the agent held (f_0) binds to the patient's "
+                  "item in pa, which the patient held (f_1) teaches, and the patient to the agent's in ag. Then "
+                  "each object asked in its role: \"whom did\" reads pa, \"who acted on\" reads ag, into the "
+                  f"answer (f_ans); o{e.OBJECTS - 1} was never stored and should get nothing. Answers: "
+                  + "; ".join(told))
+        if condition != "facts":
+            expect += ("; the lesion: each cue opens the writes of both roles, so both registers hold the second "
+                       "object of a fact while it is stored, and a question writes the object asked about into both roles, where it teaches the association the question reads: every answer is the object given, o6 included")
+        out.append({"name": "six facts, asked by a filler" + ("" if condition == "facts" else ", no role gates (lesion)"),
+                    "group": "L28 facts", "summary": circuit.summary(), "inputs": names[:5 + e.OBJECTS],
+                    "expect": expect, **data})
+    return out
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
-             scenario_planner_lesion, scenario_roles)
+             scenario_planner_lesion, scenario_roles, scenario_facts)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion)  # with --gpu
 
 

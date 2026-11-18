@@ -197,4 +197,7 @@
     A fact can be held as roles (L27): a register per role, written while the role's cue is on and read by
     a question, tells "A acts on B" from "B acts on A". But it holds one fact at a time, the cues that
     say which role an object fills are given from outside, and a question can ask for a role but not for
-    the role of an object.
+    the role of an object. Several facts can be kept in synapses (L28): two associations, learned in one
+    presentation, recall the patient of an agent and the agent of a patient; but there is one relation and
+    no relation in the binding, how many facts fit isn't measured, a recall isn't fed back to chain facts,
+    and the read gates had to be raised so that the object asked about didn't answer itself.

@@ -758,6 +758,15 @@ the rate model. This is the smallest test of roles, met with parts built before:
 cue of each role given from outside, nothing learned. Several facts at once need each pair of roles bound
 to its own fact, which is the binding problem proper.
 
+With one relation, synapses can do it. The registers of roles become a working memory that holds the fact
+being stored, or the question being asked, and two associations keep the facts: one learns, from each
+object held as agent, the object held as patient, which teaches it; the other the reverse. Each fact is
+presented once and learned by the same spike-timing rule. Asked whom an object acted on, or who acted on
+it, the network answers for six facts on seven objects, a fact and its reverse apart, and gives nothing
+for an object it never stored. These are two directed weight matrices, the simplest case of a binding by
+products of roles and fillers (Smolensky, 1990), with no relation among the fillers yet; and recall is
+not yet fed back, so facts aren't chained.
+
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
 by comparison, not located by the system. Thinking has no sense of its own cost: a failing

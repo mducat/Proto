@@ -172,7 +172,7 @@ def role_register(c: LIFConfig, name: str, objects: list[str], roles: list[str],
                   w_relay: float = 10.0, w_hold: float = 10.0, w_release: float = 10.0, w_write: float = 32.0,
                   w_self: float = 0.65, w_ei: float = 4.0, w_ie: float = 8.0, w_clear: float = 15.0,
                   w_read: float = 6.0, w_answer_self: float = 0.4, size: int = 40,
-                  p: float = 0.5) -> Circuit:
+                  w_read_hold: float | None = None, p: float = 0.5) -> Circuit:
     """A fact held as roles (who, on whom, ...): a register of one object per role, written and read through
     gates by disinhibition (`gated`).
 
@@ -183,7 +183,8 @@ def role_register(c: LIFConfig, name: str, objects: list[str], roles: list[str],
     of its own inhibits, and the cue silences the holds of its role's writes. `clear` inhibits every item.
     A question asks for a role (`asks[r]`): it releases the reads `{name}_{role}_r{k}`, relays of the role's
     items, into an answer, a selector `{name}_ans_{k}` over the objects (`selector`): the object held in the
-    role asked wins, whatever the other roles hold.
+    role asked wins, whatever the other roles hold. `w_read_hold` sets the reads' holds apart (by default
+    `w_hold`): an item just written fires fast, and can leak through a hold as strong as the writes'.
     """
     role_names = [f"{name}_{role}" for role in range(len(roles))]
     circuit = Circuit((), ())
@@ -193,7 +194,8 @@ def role_register(c: LIFConfig, name: str, objects: list[str], roles: list[str],
         for k, obj in enumerate(objects):
             write, read = f"{held}_w{k}", f"{held}_r{k}"
             circuit = circuit + gated(c, write, obj, cue, w_relay, w_hold, w_release, p=p)
-            circuit = circuit + gated(c, read, f"{held}_{k}", ask, w_relay, w_hold, w_release, p=p)
+            circuit = circuit + gated(c, read, f"{held}_{k}", ask, w_relay, w_hold if w_read_hold is None else w_read_hold,
+                                      w_release, p=p)
             circuit = circuit + Circuit((), (excite(f"{write}_writes", write, f"{held}_{k}", w_write, p=p),
                                              inhibit(f"{held}_{k}_clear", clear, f"{held}_{k}", w_clear, p=p)))
             reads[k].append(read)
@@ -380,6 +382,24 @@ def plastic(name: str, source_: str, target: str, w_max: float, a_plus: float, a
     on_post = "\n".join((f"w = clip(w + learning * {a_plus}*mV * r1 * o2, 0*mV, {w_max}*mV)", "o1 += 1", "o2 += 1"))
     return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model=model, on_pre=on_pre,
                       on_post=on_post, weight=0.0, switches=("learning",))
+
+
+def association(c: LIFConfig, name: str, sources: list[str], teachers: list[str], w_teach: float = 10.0,
+                w_max: float = 16.0, a_plus: float = 0.5, a_minus: float = 0.1, size: int = 20,
+                p: float = 0.5) -> Circuit:
+    """Pairs learned in one go: a population per item (`{name}_{k}`), excited by every source through plastic
+    synapses that start at 0 (`plastic`), and fired while learning by its teacher (`teachers[k]`, `w_teach`).
+    A source active while a teacher is binds to that teacher's item; once learned, the source alone fires it.
+    The items are apart from the sources and the teachers, so that what is learned is read without being
+    written back: an association, as in L26 the register's node teaches the comparator."""
+    circuit = Circuit((), ())
+    for k, teacher in enumerate(teachers):
+        item = f"{name}_{k}"
+        circuit = circuit + Circuit(
+            (Population(item, equations(MOTIF, c), size, per="shared", monitor=f"{item}_spikes"),),
+            (excite(f"{item}_taught", teacher, item, w_teach, p=p),)
+            + tuple(plastic(f"{item}_from_{j}", s, item, w_max, a_plus, a_minus, p) for j, s in enumerate(sources)))
+    return circuit
 
 
 def learning_position_register(c: LIFConfig, name: str, places: int, moves: list[str], here: list[str],
