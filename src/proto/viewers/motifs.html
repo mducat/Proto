@@ -113,7 +113,7 @@ svg { display: block; }
 const D = JSON.parse(document.getElementById("data").textContent);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 let current = 0, layout = null;
-document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L30), with a lesion beside it`;
+document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L31), with a lesion beside it`;
 const tabs = document.getElementById("tabs");
 let lastGroup = null;
 D.runs.forEach((r, i) => {
@@ -375,7 +375,7 @@ function rateAt(r, name, t) {
   for (let k = i - 1; k <= i + 1; k++) if (k >= 0 && k < v.length) { s += v[k]; n++; }
   return n ? s / n : 0;
 }
-const isAsk = ph => /\?$/.test(ph.label);
+const isAsk = ph => /\?( take)?$/.test(ph.label);
 function bindStop() {
   if (bindTimer) { clearInterval(bindTimer); bindTimer = null; }
   document.getElementById("bindPlay").textContent = "play";
@@ -409,7 +409,8 @@ function binding(r) {
   const cw = 46, gap = 70, relX = 34, x0 = [110, 110 + N * cw + gap];
   const yItem = 64, yConj = [], yAssoc = b.conjunctions ? 140 + 38 * R + 46 : 230, yAns = yAssoc + 92;
   for (let q = 0; q < R; q++) yConj.push(140 + 38 * q);
-  const W = x0[1] + N * cw + 20, H = yAns + 40;
+  const hasRes = "res_0" in r.rates, yRes = yAns + 70;
+  const W = x0[1] + N * cw + 20, H = (hasRes ? yRes : yAns) + 40;
   const colX = (side, k) => x0[side] + k * cw + cw / 2;
   const pos = {};
   for (let side = 0; side < 2; side++) for (let k = 0; k < N; k++) {
@@ -420,6 +421,7 @@ function binding(r) {
   for (let q = 0; q < R; q++) pos[`rel_${q}`] = [relX, yConj[q]];
   const ansX0 = (W - N * cw) / 2;
   for (let k = 0; k < N; k++) pos[`f_ans_${k}`] = [ansX0 + k * cw + cw / 2, yAns];
+  if (hasRes) for (let k = 0; k < N; k++) pos[`res_${k}`] = [ansX0 + k * cw + cw / 2, yRes];
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="system-ui, sans-serif">`;
   const head = (x, y, text, anchor = "start") => `<text x="${x}" y="${y}" font-size="11" fill="${muted}" text-anchor="${anchor}">${text}</text>`;
   s += head(x0[0], 30, "agent items (f_0): the object held as agent") + head(x0[1], 30, "patient items (f_1): the object held as patient");
@@ -427,6 +429,7 @@ function binding(r) {
   if (b.conjunctions) s += head(x0[0], yConj[0] - 26, "conjunctions pcj (relation · agent)") + head(x0[1], yConj[0] - 26, "conjunctions acj (relation · patient)");
   s += head(x0[0], yAssoc - 26, "pa: the patient of (taught by f_1)") + head(x0[1], yAssoc - 26, "ag: the agent of (taught by f_0)");
   s += head(W / 2, yAns - 26, "the answer (f_ans): read from pa by ask_pa, from ag by ask_ag", "middle");
+  if (hasRes) s += head(W / 2, yRes - 22, "the result (res): the answer kept while take is on, copied into a role by copy_agent or copy_patient", "middle");
   // wiring, faint: the items down their column, the relation along its row (the gates it opens), the reads
   const wire = (a, c, extra = "") => `<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="${line}" stroke-width="1" ${extra}/>`;
   if (b.conjunctions) {
@@ -455,6 +458,7 @@ function binding(r) {
     if (b.conjunctions) for (let q = 0; q < R; q++) s += node(`${["pcj", "acj"][side]}_${q}_${k}`, `r${q}·o${k}`, true);
   }
   for (let k = 0; k < N; k++) s += node(`f_ans_${k}`, `o${k}`);
+  if (hasRes) for (let k = 0; k < N; k++) s += wire(pos[`f_ans_${k}`], pos[`res_${k}`], 'stroke-dasharray="2 4"') + node(`res_${k}`, `o${k}`);
   document.getElementById("bindSvg").innerHTML = s + "</svg>";
   document.getElementById("bindText").textContent = (b.conjunctions
     ? "Storing a fact, the relation held (rel) opens its row of conjunctions: a unit r·o fires only while object o is held in its role under relation r. The unit in the agent's column binds to the patient's item in pa, which the patient teaches; the unit in the patient's column to the agent's item in ag. A question holds a relation and an object: one unit fires, and its learned link fires the answer's item. "

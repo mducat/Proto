@@ -59,6 +59,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l28_lif_facts.py` | 6.7 min (Cython, 6 conditions of 20 seeds) |
 | `l29_lif_chains.py` | 18 min (Cython, 4 conditions of 20 seeds) |
 | `l30_lif_relations.py` | 26 min (Cython, 4 conditions of 20 seeds) |
+| `l31_lif_cross_chains.py` | 64 min (Cython, 4 conditions of 20 seeds) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -163,7 +164,7 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L30 on one seed, each with a lesion beside it
+`proto.viewers.motifs` replays the motifs of experiments L19 to L31 on one seed, each with a lesion beside it
 (the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
 the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal; the walk around walls of L24, guided by the wave and by the spread field; the register of L25, whose transitions
 are learned by exploring: its first six moves shown, the other 394 played unseen, then its walk, and the same
@@ -172,7 +173,8 @@ walk planned on them, and the same without the teacher; three facts held as role
 and one object in both roles, with the answers to each question, and the same without the role gates; six
 facts stored once each and asked by a filler, with their answers, and the same without the role gates; recalls
 chained on them, and the same without the result register; twelve facts of two relations bound by
-conjunctions and asked with a relation, and the same with the relation and the object adding up), and writes `results/traces/motifs_s<seed>.html`:
+conjunctions and asked with a relation, and the same with the relation and the object adding up; four
+chains across relations on them, a dead end among them, and the same with the relation never changed), and writes `results/traces/motifs_s<seed>.html`:
 
 ```
 .venv\Scripts\python -m proto.viewers.motifs --seed 0 --gpu
@@ -193,7 +195,8 @@ the wave), and the map the comparators learned; the walk's grid also shows the p
 toward the goal, red not). For L30 a card draws the circuit: the relation register, the role items, the
 conjunctions (a square per relation and object), the associations and the answer, each lit by its rate at the
 time chosen (a slider, the phases, the next question, play, or a click on the trace), with the links learned
-drawn from their source to their item and lit as their source fires. L26's to L30's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+drawn from their source to their item and lit as their source fires; for L31 the same card, with the result
+register below the answer. L26's to L31's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400

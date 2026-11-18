@@ -785,6 +785,13 @@ relations on the same objects, each by its relation, and gives nothing for a rel
 a conjunctive code, the third order of a binding by products (Smolensky, 1990), and it pays for itself in
 units, as many as pairs; a cheaper code, units of mixed selectivity drawn at random, is left to test.
 
+The two compose. Between the steps of a chain the relation held is cleared and replaced while the object
+copied stays in its role, so that the network answers who hit the one A helped, steps under relations of
+their own, once or twice in a row, and gives nothing at a step under a relation never stored. Kept
+unchanged, the relation held answers each step after a change as the relation before would. Nothing was tuned
+for this; one input was added. But the program now holds a relation per step as well as a question, and
+it is still given from outside; nor does anything read the silence of a dead end.
+
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
 by comparison, not located by the system. Thinking has no sense of its own cost: a failing

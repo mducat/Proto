@@ -1,4 +1,4 @@
-"""Record the motifs of the spiking core (experiments L19 to L30) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L31) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
 truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
@@ -10,7 +10,8 @@ grid), and the planner's wave links learned in the same exploration, then a walk
 pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27),
 six facts learned in one presentation, asked by a filler (L28), recalls chained on them (L29), and facts of
 several relations bound by conjunctions (L30: the items, the conjunctions and the associations drawn as a
-circuit, lit by their rates at a time chosen). L26's to L30's circuits come from their experiments, in
+circuit, lit by their rates at a time chosen), and recalls chained across relations (L31). L26's to L31's
+circuits come from their experiments, in
 experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
@@ -965,6 +966,26 @@ def scenario_chains(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
+def binding_of(bench, e, facts, conjunctions: bool = True) -> dict:
+    """For the card that draws L30's circuit lit by the rates: its sizes, and the links learned (1 mV and
+    above) from each source of the associations (the conjunctions, or without them the role and relation
+    items) to their items."""
+    relations = [f"rel_{r}" for r in range(e.RELATIONS)]
+    if conjunctions:
+        sources = {layer: [f"{cj}_{r}_{k}" for r in range(e.RELATIONS) for k in range(e.OBJECTS)]
+                   for layer, cj in (("pa", "pcj"), ("ag", "acj"))}
+    else:
+        sources = {"pa": [f"f_0_{k}" for k in range(e.OBJECTS)] + relations,
+                   "ag": [f"f_1_{k}" for k in range(e.OBJECTS)] + relations}
+    links = []
+    for layer, srcs in sources.items():
+        for s in srcs:
+            w = mean_weights({j: synapses_of(bench, s, [f"{layer}_{j}"]) for j in range(e.OBJECTS)})
+            links += [[s, f"{layer}_{j}", v] for j, v in w.items() if v >= 1.0]
+    return {"relations": e.RELATIONS, "objects": e.OBJECTS, "conjunctions": conjunctions, "links": links,
+            "facts": [list(f) for f in facts]}
+
+
 def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
     """L30: twelve facts of two relations, bound by conjunctions (relation x object), then asked with a relation;
     and the same with the relation and the object adding up instead (no conjunctions)."""
@@ -1001,22 +1022,7 @@ def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
                  + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
                  + [f"f_ans_{k}" for k in range(e.OBJECTS)])
         data = record(bench, names, schedule, bin_ms)
-        # the links learned (above 1 mV), from each source of the associations to their items: for the card
-        # where the items, the conjunctions and the associations are lit by their rates
-        relations = [f"rel_{r}" for r in range(e.RELATIONS)]
-        if condition == "additive":
-            sources = {"pa": [f"f_0_{k}" for k in range(e.OBJECTS)] + relations,
-                       "ag": [f"f_1_{k}" for k in range(e.OBJECTS)] + relations}
-        else:
-            sources = {layer: [f"{cj}_{r}_{k}" for r in range(e.RELATIONS) for k in range(e.OBJECTS)]
-                       for layer, cj in (("pa", "pcj"), ("ag", "acj"))}
-        links = []
-        for layer, srcs in sources.items():
-            for s in srcs:
-                w = mean_weights({j: synapses_of(bench, s, [f"{layer}_{j}"]) for j in range(e.OBJECTS)})
-                links += [[s, f"{layer}_{j}", v] for j, v in w.items() if v >= 1.0]
-        data["binding"] = {"relations": e.RELATIONS, "objects": e.OBJECTS, "conjunctions": condition != "additive",
-                           "links": links, "facts": [list(f) for f in facts]}
+        data["binding"] = binding_of(bench, e, facts, conjunctions=condition != "additive")
         data["hide"] = [n for n in names if n.startswith("acj_")]  # in the card only, to keep the trace short
         told = []
         for ph, (r, given, role) in zip([ph for ph in data["phases"] if ph["label"].endswith("?")], asked):
@@ -1040,10 +1046,85 @@ def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
+def scenario_cross_chains(seed: int, bin_ms: float) -> list[dict]:
+    """L31: L30's facts, then recalls chained across relations (the relation changed between steps); and the
+    same with the relation never changed."""
+    e = _experiment("l31_lif_cross_chains")
+    e30 = e.l30
+    out = []
+    for condition in ("chains", "relation kept"):
+        rng = np.random.default_rng((seed, 31))  # as the experiment draws the facts and the orders
+        facts = e30.draw(rng)
+        c, circuit = e.build(condition)
+        bench = Bench(circuit, c, seed)
+        bench.learning(False)
+        schedule = []
+        for r, a, b in facts:
+            order = [(0, a), (1, b)] if rng.random() < 0.5 else [(1, b), (0, a)]
+            (r1, o1), (r2, o2) = order
+            schedule += [("clear", {"clear": 25.0, "clear_res": 25.0}, 100), ("rest", {}, 50),
+                         (f"relation r{r}", {"relation": 25.0, f"r{r}": 25.0}, 200), ("rest", {}, 100),
+                         (f"{e.ROLES[r1]} o{o1}", {e.ROLES[r1]: 25.0, f"o{o1}": 25.0}, 200), ("rest", {}, 100),
+                         (f"{e.ROLES[r2]} o{o2}, learn", {e.ROLES[r2]: 25.0, f"o{o2}": 25.0, "learning": True}, 200),
+                         ("hold, learn", {"learning": True}, 300)]
+        shown = [("mixed 2", 0), ("alternating 3", 1), ("mixed there and back", 2), ("dead end", 3)]
+        op_name = ("patient of", "agent of")
+        asked = []
+        for name, start in shown:
+            steps = e.CHAINS[name]
+            expected, _ = e.expected_of(facts, steps, start)
+            schedule += [("clear", {"clear": 25.0, "clear_res": 25.0}, 100), ("rest", {}, 50),
+                         (f"relation r{steps[0][1]}", {"relation": 25.0, f"r{steps[0][1]}": 25.0}, 200), ("rest", {}, 50),
+                         (f"{e.ROLES[steps[0][0]]} o{start}", {e.ROLES[steps[0][0]]: 25.0, f"o{start}": 25.0}, 200),
+                         ("rest", {}, 100)]
+            for k, (op, r) in enumerate(steps):
+                asked.append((name, k, op, r, expected[k]))
+                q = f"r{r}: {op_name[op]}"
+                schedule += [("clear res", {"clear_res": 25.0}, 100), ("rest", {}, 50), (q, {e.ASKS[op]: 25.0}, 100),
+                             (f"{q}? take", {e.ASKS[op]: 25.0, "take": 25.0}, 100)]
+                if k == len(steps) - 1:
+                    continue
+                nxt = steps[k + 1]
+                copy = {("copy_agent", "copy_patient")[nxt[0]]: 25.0, ("clear_patient", "clear_agent")[nxt[0]]: 25.0}
+                switch = condition != "relation kept"
+                schedule += [("rest", {}, 100), (f"copy to the {e.ROLES[nxt[0]]}", copy, 200), ("rest", {}, 100),
+                             ("clear relation" if switch else "(relation kept)", {"clear_rel": 25.0} if switch else {}, 100),
+                             (f"relation r{nxt[1]}" if switch else "(relation kept)",
+                              {"relation": 25.0, f"r{nxt[1]}": 25.0} if switch else {}, 200), ("rest", {}, 100)]
+        names = (["clear", "relation", *[f"r{r}" for r in range(e.RELATIONS)], "agent", "patient", *e.ASKS,
+                  "take", "clear_res", "copy_agent", "copy_patient", "clear_rel"]
+                 + [f"o{k}" for k in range(e.OBJECTS)] + [f"rel_{r}" for r in range(e.RELATIONS)]
+                 + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + [f"{cj}_{r}_{k}" for cj in ("pcj", "acj") for r in range(e.RELATIONS) for k in range(e.OBJECTS)]
+                 + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)] + [f"res_{k}" for k in range(e.OBJECTS)])
+        data = record(bench, names, schedule, bin_ms)
+        data["binding"] = binding_of(bench, e30, facts)
+        data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
+        told = []
+        for ph, (name, k, op, r, want) in zip([ph for ph in data["phases"] if ph["label"].endswith("? take")], asked):
+            rates = [bench.rate(f"f_ans_{j}", ph["end"] - 150, ph["end"]) for j in range(e.OBJECTS)]
+            got = int(np.argmax(rates)) if max(rates) > 5 else None
+            told.append(f"{name} step {k + 1} (r{r}: {op_name[op]}): {'nothing' if got is None else f'o{got}'} "
+                        + ("(right)" if got == want else f"(wrong: {'nothing' if want is None else f'o{want}'})"))
+        expect = ("L30's twelve facts (" + ", ".join(f"r{r}: o{a} on o{b}" for r, a, b in facts) + "), then four "
+                  "chains whose steps ask under relations of their own: \"patient of\" under r0 then r1 from o0; under "
+                  "r0, r1, r0 from o1; \"patient of\" under r0 then \"agent of\" under r1 from o2 (not o2 back); "
+                  "and \"patient of\" under r0 then under r2, never stored, from o3 (nothing). At each step the answer "
+                  "is kept (res), copied into the role the next question gives, and the relation is cleared and "
+                  "changed (clear_rel, then the next relation). Answers: " + "; ".join(told))
+        if condition != "chains":
+            expect += "; the lesion: the relation is never changed, so each later step is answered under the first relation"
+        out.append({"name": "chains across relations" + ("" if condition == "chains" else ", relation kept (lesion)"),
+                    "group": "L31 cross chains", "summary": circuit.summary(),
+                    "inputs": names[:14 + e.OBJECTS], "expect": expect, **data})
+    return out
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
              scenario_planner_lesion, scenario_roles, scenario_facts,
-             scenario_chains, scenario_relations)
+             scenario_chains, scenario_relations, scenario_cross_chains)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion)  # with --gpu
 
 

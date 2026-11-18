@@ -206,5 +206,8 @@
     clock are given from outside, as the moves were in L21, and nothing stops a chain or checks its answer. Facts
     of several relations can be bound (L30): a unit per pair (relation, object), from which the associations
     learn, recalls each fact by its relation; but the units grow as relations times objects, the relation is
-    given by a cue, chains don't yet cross relations, and the conjunctions had to relay through depressing
-    synapses so that an item just written didn't teach across relations.
+    given by a cue, and the conjunctions had to relay through depressing synapses so that an item just
+    written didn't teach across relations. Chains cross relations (L31): the relation is cleared and changed
+    between steps while the object stays in its role; but the program, now with a relation per step, is
+    still given from outside, and a step that gets no answer isn't noticed: a longer chain would go on from
+    nothing.
