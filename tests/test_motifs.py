@@ -363,3 +363,26 @@ def test_a_held_register_keeps_what_its_sources_said_while_its_gate_was_open():
     assert max(shut) < 2
     assert kept[0] > 10 and kept[1] < 2
     assert max(cleared) < 2
+
+
+def test_a_conjunction_fires_for_its_pair_only():
+    from proto.lif.motifs import conjunction
+
+    c = LIFConfig()
+    names = ("s0", "s1", "g0", "g1")
+    circuit = Circuit((), ())
+    for name in names:
+        circuit = circuit + source(c, name)
+    circuit = circuit + conjunction(c, "cj", ["s0", "s1"], ["g0", "g1"])
+    bench = Bench(circuit, c, seed=0)
+
+    def phase(on):
+        for name in names:
+            bench.set(name, name in on)
+        bench.run(300)
+        return {(g, k): bench.rate(f"cj_{g}_{k}", bench.t - 200, bench.t) for g in range(2) for k in range(2)}
+
+    alone = phase({"s0"})  # a source with no gate on
+    paired = phase({"s0", "g1"})
+    assert max(alone.values()) < 2
+    assert paired[(1, 0)] > 10 and max(r for key, r in paired.items() if key != (1, 0)) < 2

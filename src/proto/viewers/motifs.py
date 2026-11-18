@@ -963,10 +963,67 @@ def scenario_chains(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
+def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
+    """L30: twelve facts of two relations, bound by conjunctions (relation x object), then asked with a relation;
+    and the same with the relation and the object adding up instead (no conjunctions)."""
+    e = _experiment("l30_lif_relations")
+    out = []
+    for condition in ("relations", "additive"):
+        rng = np.random.default_rng((seed, 30))  # as the experiment draws the facts and the orders
+        facts = e.draw(rng)
+        c, circuit = e.build(condition)
+        bench = Bench(circuit, c, seed)
+        bench.learning(False)
+        schedule = []
+        for r, a, b in facts:
+            order = [(0, a), (1, b)] if rng.random() < 0.5 else [(1, b), (0, a)]
+            (r1, o1), (r2, o2) = order
+            schedule += [("clear", {"clear": 25.0}, 100), ("rest", {}, 50),
+                         (f"relation r{r}", {"relation": 25.0, f"r{r}": 25.0}, 200), ("rest", {}, 100),
+                         (f"{e.ROLES[r1]} o{o1}", {e.ROLES[r1]: 25.0, f"o{o1}": 25.0}, 200), ("rest", {}, 100),
+                         (f"{e.ROLES[r2]} o{o2}, learn", {e.ROLES[r2]: 25.0, f"o{o2}": 25.0, "learning": True}, 200),
+                         ("hold, learn", {"learning": True}, 300)]
+        answer_of = {(f[0], role, f[1 + role]): f[2 - role] for f in facts for role in range(2)}
+        asked = [(r, given, 0) for given in (0, 1, 2) for r in range(e.RELATIONS)] + [(0, 3, 1), (1, 3, 1)]
+        for r, given, role in asked:
+            ask = ("whom did", "who acted on")[role]
+            schedule += [("clear", {"clear": 25.0}, 100), ("rest", {}, 50),
+                         (f"relation r{r}", {"relation": 25.0, f"r{r}": 25.0}, 200), ("rest", {}, 50),
+                         (f"{e.ROLES[role]} o{given}", {e.ROLES[role]: 25.0, f"o{given}": 25.0}, 200), ("rest", {}, 100),
+                         (f"r{r}: {ask} o{given}?", {e.ASKS[role]: 25.0}, 200), ("rest", {}, 200)]
+        names = (["clear", "relation", *[f"r{r}" for r in range(e.RELATIONS)], "agent", "patient", *e.ASKS]
+                 + [f"o{k}" for k in range(e.OBJECTS)] + [f"rel_{r}" for r in range(e.RELATIONS)]
+                 + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + ([f"pcj_{r}_{k}" for r in range(e.RELATIONS) for k in range(e.OBJECTS)] if condition != "additive" else [])
+                 + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)])
+        data = record(bench, names, schedule, bin_ms)
+        told = []
+        for ph, (r, given, role) in zip([ph for ph in data["phases"] if ph["label"].endswith("?")], asked):
+            want = answer_of.get((r, role, given))
+            rates = [bench.rate(f"f_ans_{k}", ph["end"] - 150, ph["end"]) for k in range(e.OBJECTS)]
+            got = int(np.argmax(rates)) if max(rates) > 5 else None
+            told.append(f"{ph['label']} {'nothing' if got is None else f'o{got}'} "
+                        + ("(right)" if got == want else f"(wrong: {'nothing' if want is None else f'o{want}'})"))
+        expect = ("twelve facts, each presented once: the relation held (rel), then its agent and patient ("
+                  + ", ".join(f"r{r}: o{a} on o{b}" for r, a, b in facts) + "). Each object acts on another under "
+                  "r0 than under r1, so a question needs the relation. A conjunction (pcj_r_k: agent k under "
+                  "relation r) fires only for its pair, and binds to the patient's item in pa. Then questions "
+                  "with a relation; r2 was never stored and should get nothing. Answers: " + "; ".join(told))
+        if condition != "relations":
+            expect += ("; the lesion: no conjunctions, the agent's and the relation's items bind to pa apart and "
+                       "add up; each relation binds to every patient, each agent to its two, and the answer can't "
+                       "follow the relation")
+        out.append({"name": "facts of two relations" + ("" if condition == "relations" else ", additive (lesion)"),
+                    "group": "L30 relations", "summary": circuit.summary(), "inputs": names[:7 + e.OBJECTS + 2],
+                    "expect": expect, **data})
+    return out
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
              scenario_planner_lesion, scenario_roles, scenario_facts,
-             scenario_chains)
+             scenario_chains, scenario_relations)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion)  # with --gpu
 
 

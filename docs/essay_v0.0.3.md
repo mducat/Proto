@@ -776,6 +776,15 @@ the chain runs on and is lost. This is a composition of operations on facts lear
 the program, which question at each step and where each answer goes, is given from outside on a clock, as
 the moves were: the network carries out an inference, it doesn't choose one.
 
+Several relations need the relation in the binding. With "A helps B" and "A hits C" both stored, an
+association from agents to patients can't tell which to give; adding a unit for the relation to the agent's
+doesn't either, and here does worse: the relation, held through every fact, binds to all its patients and
+spreads that to the agents. What works is a unit per pair of a relation and an object, a gate the relation
+opens on the object, from which the associations learn: the network then recalls twelve facts of two
+relations on the same objects, each by its relation, and gives nothing for a relation never stored. This is
+a conjunctive code, the third order of a binding by products (Smolensky, 1990), and it pays for itself in
+units, as many as pairs; a cheaper code, units of mixed selectivity drawn at random, is left to test.
+
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
 by comparison, not located by the system. Thinking has no sense of its own cost: a failing

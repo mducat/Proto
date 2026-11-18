@@ -203,4 +203,8 @@
     and the read gates had to be raised so that the object asked about didn't answer itself. Recalls can be
     chained (L29): an answer kept in a result register, copied into a role and asked about again, answers
     questions no single fact settles; but which question to ask at each step, where to put the answer and the
-    clock are given from outside, as the moves were in L21, and nothing stops a chain or checks its answer.
+    clock are given from outside, as the moves were in L21, and nothing stops a chain or checks its answer. Facts
+    of several relations can be bound (L30): a unit per pair (relation, object), from which the associations
+    learn, recalls each fact by its relation; but the units grow as relations times objects, the relation is
+    given by a cue, chains don't yet cross relations, and the conjunctions had to relay through depressing
+    synapses so that an item just written didn't teach across relations.

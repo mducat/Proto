@@ -54,7 +54,9 @@ control, its own file and a line in the README's table.
    L28 does both, with one relation: the facts kept in two associations learned in one presentation
    (agent to patient, patient to agent), recalled by a filler both ways. L29 chains the recalls: an answer
    kept, copied into a role and asked about again, on a clock and with a program of questions given from
-   outside. Left: several relations, and the program chosen by the network.
+   outside. L30 binds facts of several relations: a unit per pair (relation, object), which the associations
+   learn from, recalls each fact by its relation. Left: chains across relations, codes cheaper than a unit
+   per pair, and the program chosen by the network.
 
 The rate model's steps, in their first order:
 
@@ -200,7 +202,10 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   associations learned in one presentation: six facts recalled both ways, a fact and its reverse apart.
 - [x] **Chaining recalls (L29).** An answer kept in a result register, copied into a role and asked about
   again, on a clock given from outside: every chain of two or three steps right.
-- [ ] **Next: several relations, and the program of questions inside the network;** exploring for the
+- [x] **Several relations (L30).** A unit per pair (relation, object), a gate the relation opens, which the
+  associations learn from: twelve facts of two relations recalled by relation; adding the relation to the
+  object instead fails (0.15).
+- [ ] **Next: the program of questions inside the network, and chains across relations;** exploring for the
   pairs not met is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority

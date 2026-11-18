@@ -401,6 +401,20 @@ def held_register(c: LIFConfig, name: str, sources: list[str], gate: str, clear:
     return circuit
 
 
+def conjunction(c: LIFConfig, name: str, sources: list[str], gates: list[str], w_relay: float = 10.0,
+                w_hold: float = 20.0, w_release: float = 10.0, size: int = 20,
+                depress: tuple[float, float] | None = None, p: float = 0.5) -> Circuit:
+    """A unit per pair of a gate and a source (`{name}_{g}_{k}`): source k relayed while gate g is on, through a
+    gate by disinhibition (`gated`). Each unit fires for its pair only, so that what is learned from it depends
+    on both: a conjunctive code, as many units as pairs."""
+    circuit = Circuit((), ())
+    for g, gate in enumerate(gates):
+        for k, source_ in enumerate(sources):
+            circuit = circuit + gated(c, f"{name}_{g}_{k}", source_, gate, w_relay, w_hold, w_release, size=size,
+                                      p=p, depress=depress)
+    return circuit
+
+
 def association(c: LIFConfig, name: str, sources: list[str], teachers: list[str], w_teach: float = 10.0,
                 w_max: float = 16.0, a_plus: float = 0.5, a_minus: float = 0.1, size: int = 20,
                 p: float = 0.5) -> Circuit:
