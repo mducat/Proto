@@ -88,6 +88,20 @@ svg { display: block; }
     <div class="walkrow"><div id="mapGrid"></div><div style="flex:1;min-width:260px"><canvas id="mapCurve" height="200"></canvas>
     <div class="meta">Share of the 100 pairs learned right, against the moves explored.</div></div></div>
   </section>
+  <section class="card" id="bindCard" style="display:none">
+    <h2>The binding as a circuit: each population lit by its rate</h2>
+    <div class="meta" id="bindText" style="margin-bottom:6px"></div>
+    <div class="controls" style="margin-bottom:6px">
+      <button id="bindPrev" title="the phase before">&#9664; phase</button>
+      <button id="bindPlay">play</button>
+      <button id="bindNext" title="the phase after">phase &#9654;</button>
+      <button id="bindAsk" title="the next question, near its end, where the answer is read">next question</button>
+      <input type="range" id="bindTime" min="0" step="10" style="flex:1;min-width:200px" aria-label="time in the run">
+    </div>
+    <div id="bindAt" class="meta" style="margin-bottom:4px"></div>
+    <div id="bindSvg" style="overflow-x:auto"></div>
+    <div class="legend" id="bindLegend"></div>
+  </section>
   <section class="card">
     <h2>The circuit (populations and projections, as data)</h2>
     <pre id="summary"></pre>
@@ -109,7 +123,7 @@ D.runs.forEach((r, i) => {
 const isInput = name => /^(a|b|s|r|g|i\d|x\d|m\d|h\d|copy|clear|place|move|go|f\d)$/.test(name);
 const canvas = document.getElementById("trace");
 function draw() {
-  const r = D.runs[current], names = Object.keys(r.rates);
+  const r = D.runs[current], names = Object.keys(r.rates).filter(n => !(r.hide || []).includes(n));
   const rowH = 16, top = 22, left = 92, right = 8;
   const H = top + names.length * rowH + 22;
   canvas.style.height = H + "px";
@@ -136,8 +150,18 @@ function draw() {
   ctx.fillStyle = css("--muted");
   const step = [200, 500, 1000, 2000, 5000].find(s => s / r.end * plotW >= 70) || 10000;
   for (let t = 0; t <= r.end; t += step) ctx.fillText(t === 0 ? "0 ms" : `${t}`, x(t) - 8, H - 4);
+  if (r.binding) {  // the time shown in the binding card
+    ctx.strokeStyle = css("--bad"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x(bindT), 0); ctx.lineTo(x(bindT), H - 20); ctx.stroke(); ctx.lineWidth = 1;
+  }
   layout = { left, plotW, top, rowH, names, r };
 }
+canvas.addEventListener("click", ev => {  // a click on the trace sets the binding card's time
+  const r = D.runs[current];
+  if (!layout || !r.binding) return;
+  const rect = canvas.getBoundingClientRect(), px = ev.clientX - rect.left;
+  if (px < layout.left) return;
+  setBindT((px - layout.left) / layout.plotW * r.end);
+});
 canvas.addEventListener("mousemove", ev => {
   if (!layout) return;
   const rect = canvas.getBoundingClientRect(), px = ev.clientX - rect.left, py = ev.clientY - rect.top;
@@ -197,7 +221,7 @@ function select(i) {
   document.getElementById("title").textContent = r.name;
   document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
   document.getElementById("summary").textContent = r.summary;
-  draw(); walk(r); learnPair = 0; learn(r); learnedMap(r);
+  bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r);
 }
 // a pair learning: its node, the place seen and the place it drives, and the weights, on the run's time axis
 let learnPair = 0, learnLayout = null, learnDefaults = null;
@@ -341,7 +365,125 @@ function learnedMap(r) {
   xs.forEach((v, k) => { const px = x0 + v / m.explored * w0, py = 10 + h0 - ys[k] * h0; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
   ctx.stroke(); ctx.lineWidth = 1;
 }
-window.addEventListener("resize", () => { draw(); learn(D.runs[current]); learnedMap(D.runs[current]); });
+// the binding card (L30): the relation register, the role items, the conjunctions (a unit per relation and
+// object), the associations and the answer, drawn as a circuit and lit by their rates at the time chosen; the
+// links learned are drawn from their source to their item, lit as their source fires
+let bindT = 0, bindTimer = null;
+function rateAt(r, name, t) {
+  const v = r.rates[name]; if (!v) return 0;
+  const i = Math.floor(t / r.bin); let s = 0, n = 0;
+  for (let k = i - 1; k <= i + 1; k++) if (k >= 0 && k < v.length) { s += v[k]; n++; }
+  return n ? s / n : 0;
+}
+const isAsk = ph => /\?$/.test(ph.label);
+function bindStop() {
+  if (bindTimer) { clearInterval(bindTimer); bindTimer = null; }
+  document.getElementById("bindPlay").textContent = "play";
+}
+function bindStart(r) {
+  bindStop();
+  if (!r.binding) return;
+  const q = r.phases.find(isAsk);
+  bindT = q ? q.end - 60 : 0;
+}
+function setBindT(t) {
+  const r = D.runs[current];
+  bindT = Math.max(0, Math.min(r.end - 1, t)); draw(); binding(r);
+}
+function binding(r) {
+  const card = document.getElementById("bindCard");
+  if (!r.binding) { card.style.display = "none"; return; }
+  card.style.display = "";
+  const b = r.binding, R = b.relations, N = b.objects, t = bindT;
+  const slider = document.getElementById("bindTime"); slider.max = r.end - 1; slider.value = t;
+  const ph = r.phases.find(p => t >= p.start && t < p.end) || r.phases[r.phases.length - 1];
+  const on = ph.inputs.filter(n => n !== "learning");
+  document.getElementById("bindAt").innerHTML = `<b>${Math.round(t)} ms</b> · phase: <b>${ph.label}</b>` +
+    ` · inputs on: ${on.length ? on.join(", ") : "none"}${ph.inputs.includes("learning") ? " · <b>learning on</b>" : ""}`;
+  const heat = css("--heat"), ink = css("--ink"), muted = css("--muted"), line = css("--line"), acc = css("--accent");
+  const lit = v => Math.min(1, v / 80);
+  const fill = v => `rgba(${heat}, ${(0.05 + 0.95 * lit(v)).toFixed(3)})`;
+  const txt = v => lit(v) > 0.55 ? "#fff" : ink;
+  // geometry: the agent side on the left (items, conjunctions, pa), the patient side on the right, the
+  // relation register at the far left, on the rows of the conjunctions it opens; the answer below
+  const cw = 46, gap = 70, relX = 34, x0 = [110, 110 + N * cw + gap];
+  const yItem = 64, yConj = [], yAssoc = b.conjunctions ? 140 + 38 * R + 46 : 230, yAns = yAssoc + 92;
+  for (let q = 0; q < R; q++) yConj.push(140 + 38 * q);
+  const W = x0[1] + N * cw + 20, H = yAns + 40;
+  const colX = (side, k) => x0[side] + k * cw + cw / 2;
+  const pos = {};
+  for (let side = 0; side < 2; side++) for (let k = 0; k < N; k++) {
+    pos[`f_${side}_${k}`] = [colX(side, k), yItem];
+    pos[`${["pa", "ag"][side]}_${k}`] = [colX(side, k), yAssoc];
+    if (b.conjunctions) for (let q = 0; q < R; q++) pos[`${["pcj", "acj"][side]}_${q}_${k}`] = [colX(side, k), yConj[q]];
+  }
+  for (let q = 0; q < R; q++) pos[`rel_${q}`] = [relX, yConj[q]];
+  const ansX0 = (W - N * cw) / 2;
+  for (let k = 0; k < N; k++) pos[`f_ans_${k}`] = [ansX0 + k * cw + cw / 2, yAns];
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="system-ui, sans-serif">`;
+  const head = (x, y, text, anchor = "start") => `<text x="${x}" y="${y}" font-size="11" fill="${muted}" text-anchor="${anchor}">${text}</text>`;
+  s += head(x0[0], 30, "agent items (f_0): the object held as agent") + head(x0[1], 30, "patient items (f_1): the object held as patient");
+  s += head(relX, yConj[0] - 26, "relation", "middle");
+  if (b.conjunctions) s += head(x0[0], yConj[0] - 26, "conjunctions pcj (relation · agent)") + head(x0[1], yConj[0] - 26, "conjunctions acj (relation · patient)");
+  s += head(x0[0], yAssoc - 26, "pa: the patient of (taught by f_1)") + head(x0[1], yAssoc - 26, "ag: the agent of (taught by f_0)");
+  s += head(W / 2, yAns - 26, "the answer (f_ans): read from pa by ask_pa, from ag by ask_ag", "middle");
+  // wiring, faint: the items down their column, the relation along its row (the gates it opens), the reads
+  const wire = (a, c, extra = "") => `<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="${line}" stroke-width="1" ${extra}/>`;
+  if (b.conjunctions) {
+    for (let side = 0; side < 2; side++) for (let k = 0; k < N; k++) s += wire(pos[`f_${side}_${k}`], [colX(side, k), yConj[R - 1]]);
+    for (let q = 0; q < R; q++) s += wire(pos[`rel_${q}`], [x0[1] + N * cw, yConj[q]], 'stroke-dasharray="2 3"');
+  }
+  for (let side = 0; side < 2; side++) for (let k = 0; k < N; k++) s += wire(pos[`${["pa", "ag"][side]}_${k}`], pos[`f_ans_${k}`], 'stroke-dasharray="2 4"');
+  // the links learned: faint by their weight, lit by their source's rate
+  b.links.forEach(([src, tgt, w]) => {
+    const a = pos[src], c = pos[tgt]; if (!a || !c) return;
+    const wt = Math.min(1, w / 16), act = lit(rateAt(r, src, t)), op = 0.07 * wt + 0.9 * wt * act;
+    const midY = (a[1] + c[1]) / 2;
+    s += `<path d="M${a[0]},${a[1] + 13} C${a[0]},${midY} ${c[0]},${midY} ${c[0]},${c[1] - 15}" fill="none" stroke="${acc}" stroke-opacity="${op.toFixed(3)}" stroke-width="${(1 + 2 * act * wt).toFixed(2)}"><title>${src} → ${tgt}: ${w.toFixed(1)} mV learned</title></path>`;
+  });
+  // the populations
+  const node = (name, label, square) => {
+    const [x, y] = pos[name], v = rateAt(r, name, t);
+    const body = square
+      ? `<rect x="${x - 16}" y="${y - 13}" width="32" height="26" rx="5" fill="${fill(v)}" stroke="${line}"/>`
+      : `<circle cx="${x}" cy="${y}" r="15" fill="${fill(v)}" stroke="${line}"/>`;
+    return `<g><title>${name}: ${Math.round(v)} Hz</title>${body}<text x="${x}" y="${y + 4}" font-size="10.5" text-anchor="middle" fill="${txt(v)}">${label}</text></g>`;
+  };
+  for (let q = 0; q < R; q++) s += node(`rel_${q}`, `r${q}`);
+  for (let side = 0; side < 2; side++) for (let k = 0; k < N; k++) {
+    s += node(`f_${side}_${k}`, `o${k}`) + node(`${["pa", "ag"][side]}_${k}`, `o${k}`);
+    if (b.conjunctions) for (let q = 0; q < R; q++) s += node(`${["pcj", "acj"][side]}_${q}_${k}`, `r${q}·o${k}`, true);
+  }
+  for (let k = 0; k < N; k++) s += node(`f_ans_${k}`, `o${k}`);
+  document.getElementById("bindSvg").innerHTML = s + "</svg>";
+  document.getElementById("bindText").textContent = (b.conjunctions
+    ? "Storing a fact, the relation held (rel) opens its row of conjunctions: a unit r·o fires only while object o is held in its role under relation r. The unit in the agent's column binds to the patient's item in pa, which the patient teaches; the unit in the patient's column to the agent's item in ag. A question holds a relation and an object: one unit fires, and its learned link fires the answer's item. "
+    : "The lesion: no conjunctions. The role items and the relation items bind to pa and ag apart, and their drives add up: each relation binds to every object of its relation, and the agents follow. ")
+    + "Curves from a source to an item of pa or ag: the links learned (1 mV and above), lit as their source fires; hover a curve for its weight, a population for its rate. Choose the time with the slider, the buttons, or a click on the trace above (the red line).";
+  document.getElementById("bindLegend").innerHTML = `<span><i class="sw" style="background:rgba(${heat},0.05);border:1px solid ${line}"></i>silent</span><span><i class="sw" style="background:rgba(${heat},0.55)"></i>40 Hz</span><span><i class="sw" style="background:rgb(${heat})"></i>80 Hz and above</span><span><i class="sw" style="background:${acc};height:3px"></i>a link learned, its source firing</span><span>circles: populations · squares: conjunctions (relation·object)</span>`;
+}
+document.getElementById("bindTime").addEventListener("input", ev => setBindT(+ev.target.value));
+const bindJump = dir => {
+  const r = D.runs[current], k = r.phases.findIndex(p => bindT >= p.start && bindT < p.end);
+  const p = r.phases[Math.max(0, Math.min(r.phases.length - 1, k + dir))];
+  setBindT(p.end - Math.min(60, (p.end - p.start) / 2));
+};
+document.getElementById("bindPrev").onclick = () => bindJump(-1);
+document.getElementById("bindNext").onclick = () => bindJump(1);
+document.getElementById("bindAsk").onclick = () => {
+  const r = D.runs[current], q = r.phases.find(p => isAsk(p) && p.end - 60 > bindT + 1) || r.phases.find(isAsk);
+  if (q) setBindT(q.end - 60);
+};
+document.getElementById("bindPlay").onclick = () => {
+  if (bindTimer) { bindStop(); return; }
+  document.getElementById("bindPlay").textContent = "pause";
+  bindTimer = setInterval(() => {
+    const r = D.runs[current];
+    if (bindT + 10 >= r.end) { bindStop(); return; }
+    setBindT(bindT + 10);
+  }, 40);
+};
+window.addEventListener("resize", () => { draw(); learn(D.runs[current]); learnedMap(D.runs[current]); binding(D.runs[current]); });
 select(0);
 </script>
 </body>

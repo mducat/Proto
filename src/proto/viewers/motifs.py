@@ -1,4 +1,4 @@
-"""Record the motifs of the spiking core (experiments L19 to L29) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L30) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
 truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
@@ -8,8 +8,10 @@ register's transitions learned by exploring, then walked on (L25: the first move
 with the weights of their pairs as they learn; the rest is played unseen, and the map learned is drawn on the
 grid), and the planner's wave links learned in the same exploration, then a walk planned on them (L26: the
 pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27),
-six facts learned in one presentation, asked by a filler (L28), and recalls chained on them (L29). L26's
-to L29's circuits come from their experiments, in experiments/lif/.
+six facts learned in one presentation, asked by a filler (L28), recalls chained on them (L29), and facts of
+several relations bound by conjunctions (L30: the items, the conjunctions and the associations drawn as a
+circuit, lit by their rates at a time chosen). L26's to L30's circuits come from their experiments, in
+experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -994,10 +996,28 @@ def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
         names = (["clear", "relation", *[f"r{r}" for r in range(e.RELATIONS)], "agent", "patient", *e.ASKS]
                  + [f"o{k}" for k in range(e.OBJECTS)] + [f"rel_{r}" for r in range(e.RELATIONS)]
                  + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
-                 + ([f"pcj_{r}_{k}" for r in range(e.RELATIONS) for k in range(e.OBJECTS)] if condition != "additive" else [])
+                 + ([f"{cj}_{r}_{k}" for cj in ("pcj", "acj") for r in range(e.RELATIONS) for k in range(e.OBJECTS)]
+                    if condition != "additive" else [])
                  + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
                  + [f"f_ans_{k}" for k in range(e.OBJECTS)])
         data = record(bench, names, schedule, bin_ms)
+        # the links learned (above 1 mV), from each source of the associations to their items: for the card
+        # where the items, the conjunctions and the associations are lit by their rates
+        relations = [f"rel_{r}" for r in range(e.RELATIONS)]
+        if condition == "additive":
+            sources = {"pa": [f"f_0_{k}" for k in range(e.OBJECTS)] + relations,
+                       "ag": [f"f_1_{k}" for k in range(e.OBJECTS)] + relations}
+        else:
+            sources = {layer: [f"{cj}_{r}_{k}" for r in range(e.RELATIONS) for k in range(e.OBJECTS)]
+                       for layer, cj in (("pa", "pcj"), ("ag", "acj"))}
+        links = []
+        for layer, srcs in sources.items():
+            for s in srcs:
+                w = mean_weights({j: synapses_of(bench, s, [f"{layer}_{j}"]) for j in range(e.OBJECTS)})
+                links += [[s, f"{layer}_{j}", v] for j, v in w.items() if v >= 1.0]
+        data["binding"] = {"relations": e.RELATIONS, "objects": e.OBJECTS, "conjunctions": condition != "additive",
+                           "links": links, "facts": [list(f) for f in facts]}
+        data["hide"] = [n for n in names if n.startswith("acj_")]  # in the card only, to keep the trace short
         told = []
         for ph, (r, given, role) in zip([ph for ph in data["phases"] if ph["label"].endswith("?")], asked):
             want = answer_of.get((r, role, given))

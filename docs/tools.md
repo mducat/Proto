@@ -190,7 +190,10 @@ arrow per pair on the grid (right, wrong, or not learned), with the share of pai
 explored. For L26 the same two cards, for the wave's links: a pair's comparator as it learns from the place its
 move leads to (the move, the register's node that teaches it, the comparator, the place seen and its place in
 the wave), and the map the comparators learned; the walk's grid also shows the pointers the wave set (green
-toward the goal, red not). L26's to L30's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+toward the goal, red not). For L30 a card draws the circuit: the relation register, the role items, the
+conjunctions (a square per relation and object), the associations and the answer, each lit by its rate at the
+time chosen (a slider, the phases, the next question, play, or a click on the trace), with the links learned
+drawn from their source to their item and lit as their source fires. L26's to L30's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400
