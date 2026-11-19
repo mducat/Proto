@@ -1,6 +1,7 @@
 /* The blueprint component (blueprint.js), scoped under .bp. It uses the page's --bg, --panel, --ink, --muted,
    --line, --grid, --accent and --bad, and brings its own colours for the kinds of motif. */
 .bp {
+  isolation: isolate;  /* its layers (panel, probes, tips) stack among themselves, under the page's own (a sticky header) */
   --learn: 140, 80, 200;
   --m-input: 217, 130, 43; --m-population: 120, 120, 112; --m-gate: 47, 95, 208; --m-latch: 20, 140, 130;
   --m-register: 46, 140, 80; --m-binding: 140, 80, 200; --m-hand: 120, 120, 112;

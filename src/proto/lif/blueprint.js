@@ -470,15 +470,18 @@ function Blueprint(root, G, options = {}) {
     if (!view || !layers.nodes) return;
     const box = hoveredBox || (selected && selected.includes("::pop::") ? selected : null);
     const [boxNode, boxPop] = box ? box.split("::pop::") : [null, null];
+    // a gate drawn with a lock stands for its hold too: what releases the hold (from other nodes, too) is its link
+    const boxRaw = box && view.nodes.get(boxNode) && view.nodes.get(boxNode).raw;
+    const theBox = new Set(box ? [boxPop, ...(boxRaw && !showHolds ? Object.keys(boxRaw.holds).filter(h => boxRaw.holds[h] === boxPop) : [])] : []);
     const focus = hovered || (selected && selected.split("::pop::")[0]), q = find.value.trim().toLowerCase();
     for (const l of view.links) if (l.el) l.el.style.opacity = box
-      ? ((l.source === boxNode || l.target === boxNode) && l.ends.some(([s, t]) => s === boxPop || t === boxPop) ? "" : .1)
+      ? ((l.source === boxNode || l.target === boxNode) && l.ends.some(([s, t]) => theBox.has(s) || theBox.has(t)) ? "" : .1)
       : !focus || l.source === focus || l.target === focus ? "" : .12;
     // inside the nodes opened: in the population's own node, what touches it; in the others, the links across their
     // border whose far end is the population, and the populations they reach. A node focused (hovered or chosen, not
     // a population of it) does the same with all its populations, in the nodes opened other than itself
     const node = !box && focus && view.nodes.get(focus);
-    const from = box ? new Set([boxPop]) : node ? new Set(node.members.flatMap(m => m.pops)) : null;
+    const from = box ? theBox : node ? new Set(node.members.flatMap(m => m.pops)) : null;
     for (const v of view.nodes.values()) {
       if (!v.innerEls) continue;
       const mine = box ? v.id === boxNode : node && v.id === node.id, lit = from && !(node && mine);
