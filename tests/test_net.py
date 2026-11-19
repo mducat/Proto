@@ -124,3 +124,22 @@ def test_the_graph_counts_every_projection_once():
     by_name = {node["name"]: node for node in graph["nodes"]}
     assert by_name["give_3"]["group"] == "give_#" and by_name["T_ask"]["group"] is None
     assert set(graph["lesions"]) == {"no pointer", "no halt"}
+
+
+def test_inside_a_node_every_projection_has_its_ends_and_each_hold_its_gate():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l32_lif_program as l32
+
+    _, net = l32.net_of("program")
+    graph = net.graph()
+    projections = {p.name: p for p in net.circuit().projections}
+    for node in graph["nodes"]:
+        assert [x["name"] for x in node["inner"]] == node["internal"]
+        for x in node["inner"]:
+            p = projections[x["name"]]
+            assert (x["source"], x["target"]) == (p.source, p.target) and {x["source"], x["target"]} <= set(node["pops"])
+        holds = [pop for pop in node["pops"] if net.kinds[pop] == "gate's hold"]
+        assert sorted(node["holds"]) == sorted(holds)  # every hold, with the gate it holds
+        assert all(gate == hold[: -len("_hold")] for hold, gate in node["holds"].items())
+    for link in graph["links"]:
+        assert [list((projections[n].source, projections[n].target)) for n in link["projections"]] == link["ends"]

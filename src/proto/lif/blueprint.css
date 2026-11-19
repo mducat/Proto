@@ -45,6 +45,8 @@
 .bp-node-title { font-size: 12px; font-weight: 600; fill: var(--ink); }
 .bp-node-motif { font-size: 10px; fill: var(--muted); }
 .bp-port { font-size: 10.5px; fill: var(--ink); }
+.bp-box-title { font-size: 11px; font-weight: 600; fill: var(--ink); }
+.bp-lock { font-size: 10px; cursor: help; }
 .bp-frame-label { font-size: 12px; fill: var(--muted); font-weight: 600; }
 .bp-badge { cursor: pointer; }
 @media (max-width: 760px) { .bp-side { display: none; } }

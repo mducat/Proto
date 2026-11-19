@@ -249,7 +249,14 @@ to `give_6`) are folded into one (×7) and unfold on a click on their badge. Lin
 or are learned (dashed); several projections between the same ports are one link, its count and weights on
 hover. A menu shows what a lesion cuts: links dotted, cuts inside a node on its title. A click on a node lists
 its ports, its populations with their kinds, what it holds inside and its links; nodes drag, the view pans and
-zooms. Any experiment with `net_of(condition)` can be drawn (L30 to L32). The drawing is a component
+zooms. A node of more than one population opens (⤢): its populations become boxes inside it, its own projections
+are drawn between them (self-excitation as a loop over a box), and its ports stay on its border, each joined to
+the populations it really reaches or leaves from. A gate by disinhibition is drawn as one box with a lock: its
+hold is hidden, and what inhibits the hold is drawn as a dotted link to the lock ("opens"); "show holds" draws
+the holds as boxes. A click on a box tells what keeps it shut, what opens it, and its projections inside and
+out. Long chains (the pointer's places) wrap into rows, and each column keeps the motif's order. `graph()` gives
+each node its projections with their ends (`inner`), each link its ends, and each hold its gate (`holds`);
+`tests/test_net.py` checks them. Any experiment with `net_of(condition)` can be drawn (L30 to L32). The drawing is a component
 (`blueprint.js`, `blueprint.css`, `assets()`): the page is a shell around it, and the motif viewer uses it for its
 blueprint card.
 

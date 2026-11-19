@@ -244,18 +244,27 @@ class Net:
         in a link. A link joins a node's output port (the port that holds its source; "inner" if none does) to
         another's input port (the port the source was passed to; else, "{port} (driven)" for the port that holds
         its target, when the wiring drives it). Links of the same ports, sign and plasticity are one link, with
-        their projections listed. Nodes made in a loop (the same kind of motif in the same part, names alike but
-        for their numbers) share a group, which a blueprint can fold into one node."""
+        their projections listed, with their ends (`ends`: source and target populations). Nodes made in a loop (the
+        same kind of motif in the same part, names alike but for their numbers) share a group, which a blueprint can
+        fold into one node. Inside a node, `inner` lists its own projections with their ends, sign, plasticity and
+        weight, so that a blueprint can open it; `holds` maps each hold of a gate by disinhibition to its gate (the
+        population it inhibits), so that a blueprint can draw the pair as one gate with a lock."""
         circuit = self.circuit()
         nodes = [{**node, "id": k, "inputs": {p: list(v) for p, v in node["inputs"].items()},
-                  "outputs": {p: list(v) for p, v in node["outputs"].items()}, "internal": []}
+                  "outputs": {p: list(v) for p, v in node["outputs"].items()}, "internal": [], "inner": [], "holds": {}}
                  for k, node in enumerate(self.nodes)]
         owner = {pop: node["id"] for node in nodes for pop in node["pops"]}
         links: dict[tuple, dict] = {}
         for p in circuit.projections:
             source, target = nodes[owner[p.source]], nodes[owner[p.target]]
+            sign = "-" if "gi_post" in p.on_pre else "+"
+            plastic = "learning" in p.switches
             if source is target:
                 source["internal"].append(p.name)
+                source["inner"].append({"name": p.name, "source": p.source, "target": p.target, "sign": sign,
+                                        "plastic": plastic, "w": p.weight or 0.0})
+                if sign == "-" and self.kinds.get(p.source) == "gate's hold":
+                    source["holds"][p.source] = p.target
                 continue
             out = next((port for port, pops in source["outputs"].items() if p.source in pops), None)
             if out is None:
@@ -268,12 +277,11 @@ class Net:
                 pops = target["inputs"].setdefault(into, [])
                 if p.target not in pops:
                     pops.append(p.target)
-            sign = "-" if "gi_post" in p.on_pre else "+"
-            plastic = "learning" in p.switches
             link = links.setdefault((source["id"], out, target["id"], into, sign, plastic),
                                     {"source": source["id"], "out": out, "target": target["id"], "into": into,
-                                     "sign": sign, "plastic": plastic, "projections": [], "weights": []})
+                                     "sign": sign, "plastic": plastic, "projections": [], "ends": [], "weights": []})
             link["projections"].append(p.name)
+            link["ends"].append([p.source, p.target])
             link["weights"].append(p.weight or 0.0)
         families: dict[tuple, list] = {}
         for node in nodes:
