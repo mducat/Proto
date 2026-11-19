@@ -426,16 +426,20 @@ function Blueprint(root, G, options = {}) {
       ? ((l.source === boxNode || l.target === boxNode) && l.ends.some(([s, t]) => s === boxPop || t === boxPop) ? "" : .1)
       : !focus || l.source === focus || l.target === focus ? "" : .12;
     // inside the nodes opened: in the population's own node, what touches it; in the others, the links across their
-    // border whose far end is the population, and the populations they reach
+    // border whose far end is the population, and the populations they reach. A node focused (hovered or chosen, not
+    // a population of it) does the same with all its populations, in the nodes opened other than itself
+    const node = !box && focus && view.nodes.get(focus);
+    const from = box ? new Set([boxPop]) : node ? new Set(node.members.flatMap(m => m.pops)) : null;
     for (const v of view.nodes.values()) {
       if (!v.innerEls) continue;
-      const mine = box && v.id === boxNode, near = new Set(mine ? [boxPop] : []);
+      const mine = box ? v.id === boxNode : node && v.id === node.id, lit = from && !(node && mine);
+      const near = new Set(box && mine ? [boxPop] : []);
       for (const e of v.innerEls) {
-        const on = !box || (mine ? e.pops.includes(boxPop) : !!(e.far && e.far.has(boxPop)));
+        const on = !lit || (box && mine ? e.pops.includes(boxPop) : !!(e.far && [...e.far].some(p => from.has(p))));
         e.el.style.opacity = on ? "" : .08;
-        if (box && on) e.pops.forEach(p => near.add(p));
+        if (lit && on) e.pops.forEach(p => near.add(p));
       }
-      for (const [pop, bg] of Object.entries(v.boxEls)) bg.style.opacity = !box || near.has(pop) ? "" : .35;
+      for (const [pop, bg] of Object.entries(v.boxEls)) bg.style.opacity = !lit || near.has(pop) ? "" : .35;
     }
     for (const v of view.nodes.values()) {
       if (!v.g) continue;
