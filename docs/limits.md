@@ -208,6 +208,9 @@
     learn, recalls each fact by its relation; but the units grow as relations times objects, the relation is
     given by a cue, and the conjunctions had to relay through depressing synapses so that an item just
     written didn't teach across relations. Chains cross relations (L31): the relation is cleared and changed
-    between steps while the object stays in its role; but the program, now with a relation per step, is
-    still given from outside, and a step that gets no answer isn't noticed: a longer chain would go on from
-    nothing.
+    between steps while the object stays in its role. The program can be held and run by the network (L32):
+    loaded once into slots, stepped through by a pointer, the slot pointed at driving the commands, and the
+    chain stopped when no answer comes; but the clock, though it no longer carries anything about the chain,
+    is given from outside, the program is loaded from outside slot by slot, it has three slots and no
+    branching, and its settings were tuned on probes (the halt as a latch, the program registers' hold and
+    clear).

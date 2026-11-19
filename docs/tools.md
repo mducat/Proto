@@ -59,7 +59,8 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l28_lif_facts.py` | 6.7 min (Cython, 6 conditions of 20 seeds) |
 | `l29_lif_chains.py` | 18 min (Cython, 4 conditions of 20 seeds) |
 | `l30_lif_relations.py` | 26 min (Cython, 4 conditions of 20 seeds) |
-| `l31_lif_cross_chains.py` | 64 min (Cython, 4 conditions of 20 seeds) |
+| `l31_lif_cross_chains.py` | 64 min (Cython, 4 conditions of 20 seeds); 5.0 min on the GPU (`L31_GPU=1`) |
+| `l32_lif_program.py` | 26 min on the GPU (`L32_GPU=1`, 4 conditions of 20 seeds); one seed of one condition on Brian2 37 min |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -164,7 +165,7 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L31 on one seed, each with a lesion beside it
+`proto.viewers.motifs` replays the motifs of experiments L19 to L32 on one seed, each with a lesion beside it
 (the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
 the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal; the walk around walls of L24, guided by the wave and by the spread field; the register of L25, whose transitions
 are learned by exploring: its first six moves shown, the other 394 played unseen, then its walk, and the same
@@ -195,8 +196,8 @@ the wave), and the map the comparators learned; the walk's grid also shows the p
 toward the goal, red not). For L30 a card draws the circuit: the relation register, the role items, the
 conjunctions (a square per relation and object), the associations and the answer, each lit by its rate at the
 time chosen (a slider, the phases, the next question, play, or a click on the trace), with the links learned
-drawn from their source to their item and lit as their source fires; for L31 the same card, with the result
-register below the answer. L26's to L31's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+drawn from their source to their item and lit as their source fires; for L31 and L32 the same card, with the
+result register below the answer. L26's to L32's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400
@@ -236,5 +237,10 @@ conditions and 10 seeds as one network of 60 copies (490 000 neurons, 73 M synap
 (`docs/experiments/lif/l25_lif_learned_transitions.md`). L26 does too (`L26_GPU=1`): its 50 explorations as
 one network (600 000 neurons, 120 M synapses), then its 60 walks as another, each copy's learned weights
 carried over synapse for synapse; 29.8 minutes against 4 hours 54, every measure within Brian2's standard
-errors (`docs/experiments/lif/l26_lif_learned_planner.md`). The other experiments still run on Brian2 only.
+errors (`docs/experiments/lif/l26_lif_learned_planner.md`). L31 does too (`L31_GPU=1`): its 80 runs as one
+network, 5 minutes against 64, every measure within Brian2's standard errors. Its spikes are recorded only
+over the windows its answers are read in: recorded throughout, 80 copies of a few thousand neurons over
+minutes of simulated time fill tens of GB of memory. L32 was written for both (`L32_GPU=1`): its schedule is
+the same events for `Bench.play` and `GpuBatch.play`; its 80 runs take 26 minutes on the GPU. The other
+experiments still run on Brian2 only.
 

@@ -792,6 +792,15 @@ unchanged, the relation held answers each step after a change as the relation be
 for this; one input was added. But the program now holds a relation per step as well as a question, and
 it is still given from outside; nor does anything read the silence of a dead end.
 
+Both can be moved inside. The question is loaded once, into slots that each hold a question and a relation,
+and a pointer, the register of the place one is at with a single move, steps through them; the slot pointed
+at drives what the outside gave before. The clock then carries nothing about the chain: the same pulses at
+every step, and as many steps whatever the program, so that the network has to stop by itself. It does,
+past the last slot, because an empty slot asks nothing; and at a dead end, because a detector fires when a
+question gets no answer and holds the chain off. Without that detector the chain goes on from the object
+still held and gives an answer to a question that has none. The network now carries out a program it holds;
+what it doesn't do is make one, and the beat of its clock still comes from outside.
+
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked
 by comparison, not located by the system. Thinking has no sense of its own cost: a failing

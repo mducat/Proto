@@ -1,4 +1,4 @@
-"""Record the motifs of the spiking core (experiments L19 to L31) on one seed and write a page to inspect them.
+"""Record the motifs of the spiking core (experiments L19 to L32) on one seed and write a page to inspect them.
 
 Each scenario is one motif run as its experiment runs it, with its main condition and a lesion: the AND's
 truth table, the latch's phases, the selector's trials, the register's writes, the gate by disinhibition against
@@ -10,7 +10,7 @@ grid), and the planner's wave links learned in the same exploration, then a walk
 pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27),
 six facts learned in one presentation, asked by a filler (L28), recalls chained on them (L29), and facts of
 several relations bound by conjunctions (L30: the items, the conjunctions and the associations drawn as a
-circuit, lit by their rates at a time chosen), and recalls chained across relations (L31). L26's to L31's
+circuit, lit by their rates at a time chosen), recalls chained across relations (L31), and their program run by the network (L32). L26's to L32's
 circuits come from their experiments, in
 experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
@@ -1121,10 +1121,99 @@ def scenario_cross_chains(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
+def scenario_program(seed: int, bin_ms: float) -> list[dict]:
+    """L32: L30's facts, then programs of chains loaded once and run by the network on a clock that carries no
+    content (the pointer, the program's buses, the commands they drive, the halt); and the same without the halt."""
+    e = _experiment("l32_lif_program")
+    e30 = e.l30
+    shown = [("one step", 0), ("there and back", 1), ("alternating 3", 2), ("dead end", 3)]
+    op_name = ("patient of", "agent of")
+    out = []
+    for condition in ("program", "no halt"):
+        facts, phases, asked = e.phases_of(seed, pick=shown)
+        c, circuit = e.build(condition)
+        bench = Bench(circuit, c, seed)
+        bench.learning(False)
+        schedule, learning, n_fact = [], False, 0
+        for on, ms, learn, read in phases:  # the experiment's phases, labelled
+            learning = learning if learn is None else learn
+            if "s0" in on or any(f"s{k}" in on for k in range(e.SLOTS)):
+                k = next(k for k in range(e.SLOTS) if f"s{k}" in on)
+                op = next(o for o in range(2) if f"op{o}" in on)
+                r = next(r for r in range(e.RELATIONS) if f"pr{r}" in on)
+                label = f"load slot {k}: {op_name[op]} under r{r}"
+            elif "given" in on:
+                label = "given " + next(n for n in on if n.startswith("o"))
+            elif "start" in on:
+                label = "start (pointer on slot 0)"
+            elif "clear_prog" in on:
+                label = "clear, a new chain"
+            elif on & set(e.TICKS):
+                label = " + ".join(sorted(n[2:] for n in on & set(e.TICKS)))
+                if "t_take" in on:
+                    label = "ask? take"
+                elif on == {"t_ask"}:
+                    label = "ask"
+            elif "relation" in on and not on & set(e.TICKS):
+                label = "store: relation " + next(n for n in on if n.startswith("r") and n != "relation")
+            elif on & set(e.ROLES):
+                role = next(n for n in on if n in e.ROLES)
+                label = f"store: {role} " + next(n for n in on if n.startswith("o")) + (", learn" if learning else "")
+            elif "clear" in on:
+                label = "clear"
+            else:
+                label = "rest" + (", learn" if learning else "")
+            inputs = {name: 25.0 for name in on} | ({"learning": True} if learning else {})
+            schedule.append((label, inputs, ms))
+        names = (["clear", "clear_prog", "start", "given", *[f"s{k}" for k in range(e.SLOTS)], "op0", "op1",
+                  *[f"pr{r}" for r in range(e.RELATIONS)], *e.TICKS, "agent", "patient"]
+                 + [f"o{k}" for k in range(e.OBJECTS)]
+                 + ["run", "halt", "halt_dead", "halt_end"] + [f"ptr_{q}" for q in range(e.SLOTS + 1)]
+                 + ["pop_ans_0", "pop_ans_1"] + [f"prl_ans_{r}" for r in range(e.RELATIONS)]
+                 + ["ask_pa", "ask_ag", "take", "clear_res", "copy_agent", "copy_patient", "clear_rel", "relation",
+                    *[f"r{r}" for r in range(e.RELATIONS)]]
+                 + [f"rel_{r}" for r in range(e.RELATIONS)]
+                 + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + [f"{cj}_{r}_{k}" for cj in ("pcj", "acj") for r in range(e.RELATIONS) for k in range(e.OBJECTS)]
+                 + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)] + [f"res_{k}" for k in range(e.OBJECTS)])
+        data = record(bench, names, schedule, bin_ms)
+        data["binding"] = binding_of(bench, e30, facts)
+        data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
+        told, takes = [], [ph for ph in data["phases"] if ph["label"] == "ask? take"]
+        for n, (name, start) in enumerate(asked):
+            expected, _ = e.l31.expected_of(facts, e.PROGRAMS[name], start)
+            got = []
+            for ph in takes[n * e.CYCLES:(n + 1) * e.CYCLES]:
+                t0, t1 = ph["end"] - 150, ph["end"]
+                if max(bench.rate(ask, t0, t1) for ask in e.ASKS) <= 5:
+                    got.append("-")
+                    continue
+                rates = [bench.rate(f"f_ans_{j}", t0, t1) for j in range(e.OBJECTS)]
+                got.append(f"o{int(np.argmax(rates))}" if max(rates) > 5 else "nothing")
+            want = ", ".join("nothing" if x is None else f"o{x}" for x in expected)
+            told.append(f"{name} from o{start} (wanted {want}): " + ", ".join(got))
+        expect = ("L30's twelve facts (" + ", ".join(f"r{r}: o{a} on o{b}" for r, a, b in facts) + "), then four "
+                  "programs, each loaded once (a slot per step: its question and its relation), and run by the network "
+                  "on four cycles of a clock that carries no content: the pointer (ptr) points at a slot, whose question "
+                  "and relation (the buses pop_ans, prl_ans) drive the commands; the answer is kept (res) and copied "
+                  "into the role the next question needs. The chain stops (halt shuts run) when no answer comes (the "
+                  "dead end, at its step under r2) or when the slot pointed at is empty (the end). Per cycle, the answer "
+                  "or - if nothing was asked: " + "; ".join(told))
+        if condition != "program":
+            expect += ("; the lesion: no halt, so the dead end goes on from the object still held and answers its "
+                       "third step")
+        out.append({"name": "program in the network" + ("" if condition == "program" else ", no halt (lesion)"),
+                    "group": "L32 program", "summary": circuit.summary(),
+                    "inputs": names[:14 + len(e.TICKS) + e.OBJECTS], "expect": expect, **data})
+    return out
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
              scenario_planner_lesion, scenario_roles, scenario_facts,
-             scenario_chains, scenario_relations, scenario_cross_chains)
+             scenario_chains, scenario_relations, scenario_cross_chains,
+             scenario_program)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion)  # with --gpu
 
 

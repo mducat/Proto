@@ -166,34 +166,148 @@ def run(args) -> dict:
             phase({"clear_rel"} if switch else set(), 100)
             phase({"relation", f"r{nxt[1]}"} if switch else set(), 200)
             phase(set(), 100)
-        if name == "dead end":
-            out["dead end"].append(got[1] is None)
-        else:
-            out[name].append(all(g == e for g, e in zip(got, expected)))
-        out["step 1"].append(got[0] == expected[0])
-        for k in range(1, len(steps)):
-            if expected[k] is None:
-                continue
-            right = got[k] == expected[k]
-            out["later"].append(right)
-            out["nothing"].append(got[k] is None)
-            out["stuck"].append(got[k] is not None and got[k] == got[k - 1])
-            (op, r), prev = steps[k], steps[k - 1][1]
-            if r != prev:
-                out["after a switch"].append(right)
-                out["old relation"].append(got[k] is not None and got[k] == answer_of.get((prev, op, expected[k - 1])))
-            else:
-                out["after the same"].append(right)
+        tally(out, name, steps, expected, answer_of, got)
         trace.append((name, start, expected, got))
     return {k: float(np.mean(v)) if v else np.nan for k, v in out.items()} | {"trace": (facts, trace)}
 
 
+def tally(out: dict, name: str, steps, expected, answer_of, got) -> None:
+    """A chain's answers into the measures."""
+    if name == "dead end":
+        out["dead end"].append(got[1] is None)
+    else:
+        out[name].append(all(g == e for g, e in zip(got, expected)))
+    out["step 1"].append(got[0] == expected[0])
+    for k in range(1, len(steps)):
+        if expected[k] is None:
+            continue
+        right = got[k] == expected[k]
+        out["later"].append(right)
+        out["nothing"].append(got[k] is None)
+        out["stuck"].append(got[k] is not None and got[k] == got[k - 1])
+        (op, r), prev = steps[k], steps[k - 1][1]
+        if r != prev:
+            out["after a switch"].append(right)
+            out["old relation"].append(got[k] is not None and got[k] == answer_of.get((prev, op, expected[k - 1])))
+        else:
+            out["after the same"].append(right)
+
+
+def schedule(args) -> tuple:
+    """`run` as a schedule for the GPU (`proto.lif.gpu.GpuBatch`): every event from the start, drawn from the
+    same generator in the same order, and what `measure` needs. Every phase lasts a multiple of 50 ms, so that
+    playing the events is running the phases. Spikes are recorded only over the windows the answers are read in."""
+    condition, seed = args
+    rng = np.random.default_rng((seed, 31))
+    facts = l30.draw(rng)
+    phases = []  # (inputs on, ms, learning: True, False or None for unchanged, the answer read at its end)
+
+    def phase(on, ms, learn=None, read=False):
+        phases.append((set(on), ms, learn, read))
+
+    for r, a, b in facts:
+        phase({"clear", "clear_res"}, 100, learn=False)
+        phase(set(), 50)
+        phase({"relation", f"r{r}"}, 200)
+        phase(set(), 100)
+        order = [(0, a), (1, b)] if rng.random() < 0.5 else [(1, b), (0, a)]
+        phase({ROLES[order[0][0]], f"o{order[0][1]}"}, 200)
+        phase(set(), 100)
+        phase({ROLES[order[1][0]], f"o{order[1][1]}"}, 200, learn=True)
+        phase(set(), 300)
+    chains = [(name, start) for name in CHAINS for start in range(l30.IN_FACTS)]
+    asked = []
+    for n in rng.permutation(len(chains)):
+        name, start = chains[n]
+        steps = CHAINS[name]
+        phase({"clear", "clear_res"}, 100, learn=False)
+        phase(set(), 50)
+        phase({"relation", f"r{steps[0][1]}"}, 200)
+        phase(set(), 50)
+        phase({ROLES[steps[0][0]], f"o{start}"}, 200)
+        phase(set(), 100)
+        for k, (op, r) in enumerate(steps):
+            last = k == len(steps) - 1
+            phase({"clear_res"}, 100)
+            phase(set(), 50)
+            phase({ASKS[op]}, 100)
+            nxt = None if last else steps[k + 1]
+            copy = set() if last else {("copy_agent", "copy_patient")[nxt[0]], ("clear_patient", "clear_agent")[nxt[0]]}
+            if condition == "no result" and not last:
+                phase({ASKS[op]} | copy, 100, read=True)
+            else:
+                phase({ASKS[op], "take"}, 100, read=True)
+            if last:
+                break
+            phase(set(), 100)
+            phase(copy if condition != "no result" else set(), 200)
+            phase(set(), 100)
+            switch = condition != "relation kept"
+            phase({"clear_rel"} if switch else set(), 100)
+            phase({"relation", f"r{nxt[1]}"} if switch else set(), 200)
+            phase(set(), 100)
+        asked.append((name, start))
+    events, t, held, reads = [(0.0, "recording", False)], 0.0, set(), []
+    for on, ms, learn, read in phases:
+        events += [(t, name, True) for name in sorted(on - held)] + [(t, name, False) for name in sorted(held - on)]
+        if learn is not None:
+            events.append((t, "learning", learn))
+        held = on
+        t += ms
+        if read:
+            events += [(t - 150, "recording", True), (t, "recording", False)]
+            reads.append(t)
+    return events, t, (facts, asked, reads)
+
+
+def measure(bench, info) -> dict:
+    """`run`'s measures, read after the whole schedule from a copy of a GpuBatch that played it."""
+    facts, asked, reads = info
+    out = {k: [] for k in KEYS}
+    trace, at = [], iter(reads)
+    for name, start in asked:
+        steps = CHAINS[name]
+        expected, answer_of = expected_of(facts, steps, start)
+        got = []
+        for _ in steps:
+            t1 = next(at)
+            rates = np.array([bench.rate(f"f_ans_{j}", t1 - 150, t1) for j in range(OBJECTS)])
+            got.append(int(np.argmax(rates)) if rates.max() > 5 else None)
+        tally(out, name, steps, expected, answer_of, got)
+        trace.append((name, start, expected, got))
+    return {k: float(np.mean(v)) if v else np.nan for k, v in out.items()} | {"trace": (facts, trace)}
+
+
+def run_gpu(jobs: list[tuple]) -> list[dict]:
+    """Every job on the GPU, `L31_GPU` copies at a time (all of them by default), one network per batch."""
+    import gc
+
+    from proto.lif.gpu import GpuBatch
+
+    per = int(os.environ.get("L31_GPU")) if os.environ.get("L31_GPU", "1") != "1" else len(jobs)
+    results = []
+    for first in range(0, len(jobs), per):
+        mine = jobs[first:first + per]
+        plans = [schedule(job) for job in mine]
+        batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build("chains")[0])
+        for copy in batch.copies:
+            copy.learning(False)
+        batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
+        results += [measure(copy, info) for copy, (_, _, info) in zip(batch.copies, plans)]
+        del batch
+        gc.collect()
+    return results
+
+
 def main() -> None:
     print(f"{len(SEEDS)} seeds, {l30.STORED * l30.IN_FACTS} facts of {l30.STORED} relations, "
-          f"{len(CHAINS) * l30.IN_FACTS} chains per seed.\n")
+          f"{len(CHAINS) * l30.IN_FACTS} chains per seed" + (", on the GPU" if os.environ.get("L31_GPU") else "")
+          + ".\n")
     print(f"  {'condition':<18}" + "".join(f"{k:>22}" for k in KEYS))
     names = os.environ.get("L31_ONLY", ",".join(CONDITIONS)).split(",")
-    results = parallel_map(run, [(name, s) for name in names for s in SEEDS])
+    jobs = [(name, s) for name in names for s in SEEDS]
+    # with L31_GPU, on the GPU (proto.lif.gpu): every condition and seed in one network, or L31_GPU at a time
+    results = run_gpu(jobs) if os.environ.get("L31_GPU") else parallel_map(run, jobs)
     for k, name in enumerate(names):
         rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]
         print(f"  {name:<18}" + "".join(f"{mean_se([r[key] for r in rows], 2):>22}" for key in KEYS), flush=True)
