@@ -49,6 +49,7 @@ function Blueprint(root, G, options = {}) {
     </div>
     ${options.activity ? `<div class="bp-timebar">
       <button class="bp-play">play</button>
+      <button class="bp-stop" title="stop: the drawing without its activity; moving the time or playing brings it back">stop</button>
       <select class="bp-speed" title="the speed of play, in the run's time per second" aria-label="speed of play">
         <option value="100">×0.1</option><option value="250">×0.25</option><option value="500" selected>×0.5</option>
         <option value="1000">×1</option><option value="2000">×2</option><option value="4000">×4</option></select>
@@ -70,6 +71,7 @@ function Blueprint(root, G, options = {}) {
   // ---- activity: every population's rate (Hz, a byte per bin), decoded on demand ----
   const A = options.activity || null, phases = options.phases || [], end = options.end || (A ? A.n * A.bin : 0);
   let now = Math.max(0, Math.min(end - 1, options.time || 0)), playing = null;
+  let stopped = false;  // stopped: the drawing as it is without a recording (the time bar or play bring it back)
   const decoded = {};
   function series(pop) {
     if (!(pop in decoded)) {
@@ -732,6 +734,8 @@ function Blueprint(root, G, options = {}) {
   // ---- painting the activity at the time chosen ----
   function paint() {
     if (!A || !view || !layers.nodes) return;
+    root.classList.toggle("bp-stopped", stopped);
+    if (stopped) { const at = $(".bp-at"); if (at) at.textContent = "stopped: no activity shown"; return; }
     for (const l of view.links) if (l.el && !l.gone) l.el.setAttribute("stroke-opacity", (.12 + .83 * lit(maxRate(l.sources))).toFixed(3));
     for (const v of view.nodes.values()) {
       if (!v.band) continue;
@@ -765,12 +769,14 @@ function Blueprint(root, G, options = {}) {
       at.textContent = `${Math.round(now)} ms${ph ? " · " + ph.label : ""}`;
     }
   }
-  const setNow = t => { t = Math.max(0, Math.min(end - 1, t)); if (options.onTime) options.onTime(t); else { now = t; paint(); } };
+  const resume = () => { if (stopped) { stopped = false; render(); } };  // the static drawing again, then painted
+  const setNow = t => { t = Math.max(0, Math.min(end - 1, t)); resume(); if (options.onTime) options.onTime(t); else { now = t; paint(); } };
   function stopPlay() { if (playing) { clearInterval(playing); playing = null; } const b = $(".bp-play"); if (b) b.textContent = "play"; }
   if (A) {
     $(".bp-time").addEventListener("input", ev => setNow(+ev.target.value));
     $(".bp-play").onclick = () => {
       if (playing) { stopPlay(); return; }
+      resume();
       $(".bp-play").textContent = "pause";
       let last = performance.now();
       playing = setInterval(() => {  // the run's time advances by the speed chosen (ms of the run per second)
@@ -780,6 +786,7 @@ function Blueprint(root, G, options = {}) {
         setNow(now + step);
       }, 40);
     };
+    $(".bp-stop").onclick = () => { stopPlay(); if (!stopped) { stopped = true; render(); } };  // render draws it unmodulated
     root.querySelectorAll(".bp-step").forEach(b => b.onclick = () => {
       const k = phases.findIndex(p => now >= p.start && now < p.end), p = phases[Math.max(0, Math.min(phases.length - 1, k + (+b.dataset.dir)))];
       if (p) setNow(p.end - Math.min(60, (p.end - p.start) / 2));
@@ -809,7 +816,7 @@ function Blueprint(root, G, options = {}) {
   layout().then(() => fit());
   return {
     fit: () => fit(),
-    setTime(t) { now = Math.max(0, Math.min(end - 1, t)); paint(); },
+    setTime(t) { now = Math.max(0, Math.min(end - 1, t)); if (stopped) { stopped = false; render(); } else paint(); },
     destroy() {
       destroyed = true; stopPlay(); closeMenu();
       window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);

@@ -82,3 +82,4 @@
 .bp-side { position: relative; z-index: 2; }
 .bp-probe.bp-pinned { z-index: 1; }
 .bp-tip { z-index: 5; }
+.bp.bp-stopped .bp-stop { background: var(--accent); border-color: var(--accent); }
