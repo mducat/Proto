@@ -201,10 +201,11 @@ result register below the answer. For L30 to L32, written with `proto.lif.net`, 
 population's kind beside its name, and a menu shows one kind at a time; and a card draws the run's circuit as a
 blueprint (`proto.lif.blueprint`), its lesion chosen, with a button that puts it on the whole screen. Those runs
 also record every population's rate (20 ms bins, a byte a bin), and the card shows the activity at the time chosen
-(its own time bar, shared with the page's): a node's header by its outputs' rates, its ports by theirs, the
-populations of a node opened by theirs, a link by its sources'; a gate's lock opens (🔓) while what opens it fires.
+(its own time bar, shared with the page's, played at a speed chosen, ×0.1 to ×4 the run's time): a node's header by its outputs' rates, its ports by theirs, the
+populations of a node opened by theirs, a link (outside or inside a node opened) by its sources'; a gate's lock opens (🔓) while what opens it fires.
 A click on a node or a population charts its rate over the run in the side panel; a right click (without dragging)
-offers to track it in a window over the blueprint, moved by its title and resized by its corner, as Nengo's probes.
+offers to track it in a window over the blueprint, moved by its title and resized by its corner, as Nengo's probes;
+a window can be minimized to its title, or pinned to the canvas, so that it moves with the drawing.
 A click in a chart sets the time. The page for L30 to L32 on one seed weighs about 15 MB. L26's to L32's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;

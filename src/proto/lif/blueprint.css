@@ -70,3 +70,10 @@
            box-shadow: 0 4px 14px rgba(0,0,0,.25); display: flex; flex-direction: column; }
 .bp .bp-menu button { border: none; background: none; text-align: left; padding: 4px 8px; }
 .bp .bp-menu button:hover { background: var(--bg); }
+.bp-probe.bp-min { height: auto !important; min-height: 0; resize: none; }
+.bp-probe.bp-min .bp-probe-body { display: none; }
+.bp-probe.bp-min .bp-probe-head { border-bottom: none; }
+.bp-probe.bp-pinned { border-color: var(--accent); }
+.bp-probe.bp-pinned .bp-probe-pin { background: var(--accent); border-color: var(--accent); }
+.bp .bp-probe-head button { padding: 0 7px; line-height: 18px; }
+.bp-speed { padding: 2px 4px; }

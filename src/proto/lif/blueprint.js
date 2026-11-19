@@ -48,7 +48,11 @@ function Blueprint(root, G, options = {}) {
       </span>
     </div>
     ${options.activity ? `<div class="bp-timebar">
-      <button class="bp-play">play</button><button class="bp-step" data-dir="-1" title="the phase before">◀</button>
+      <button class="bp-play">play</button>
+      <select class="bp-speed" title="the speed of play, in the run's time per second" aria-label="speed of play">
+        <option value="100">×0.1</option><option value="250">×0.25</option><option value="500" selected>×0.5</option>
+        <option value="1000">×1</option><option value="2000">×2</option><option value="4000">×4</option></select>
+      <button class="bp-step" data-dir="-1" title="the phase before">◀</button>
       <button class="bp-step" data-dir="1" title="the phase after">▶</button>
       <input type="range" class="bp-time" min="0" step="10" aria-label="time in the run">
       <span class="bp-at bp-meta"></span></div>` : ""}
@@ -411,7 +415,7 @@ function Blueprint(root, G, options = {}) {
       const [x2, y2] = e.kind === "opens" ? lockAt(b) : [b.x, b.y + b.h / 2];
       const path = stroke(edgesG, curve(a.x + a.w, a.y + a.h / 2, x2 + (e.kind === "opens" ? 6 : 0), y2), e.kind, e.projections.length, e.projections.filter(x => cut.has(x)).length);
       titled(path, `${e.from} → ${e.to}: ${kindWord(e)}, ${e.projections.length} projection${e.projections.length > 1 ? "s" : ""}, ${weights(e.w, e.kind === "learned")}`);
-      v.innerEls.push({ el: path, pops: [e.from, e.to] });
+      v.innerEls.push({ el: path, pops: [e.from, e.to], src: [e.from] });
     }
     for (const c of ins.cross) {
       const b = at(c.box), r = portRel[portId(v, c.side, c.port)];
@@ -421,7 +425,7 @@ function Blueprint(root, G, options = {}) {
         : curve(b.x + b.w, b.y + b.h / 2, r[0] + 6, r[1]);
       const path = stroke(edgesG, d, c.kind, c.projections.length, c.projections.filter(x => cut.has(x)).length, c.side === "out" ? { "marker-end": "" } : {});
       titled(path, `${c.side === "in" ? `${c.port} → ${c.box}` : `${c.box} → ${c.port}`}: ${kindWord(c)}, ${c.projections.length} projection${c.projections.length > 1 ? "s" : ""}`);
-      v.innerEls.push({ el: path, pops: [c.box], far: c.far });
+      v.innerEls.push({ el: path, pops: [c.box], far: c.far, src: c.side === "in" ? [...c.far] : [c.box] });
     }
     for (const x of ins.self) {  // self-excitation: a loop over the box
       const b = at(x.source);
@@ -429,7 +433,7 @@ function Blueprint(root, G, options = {}) {
       const path = el("path", { d: `M${b.x + b.w - 26} ${b.y} c0 -14, 18 -14, 18 0`, fill: "none", stroke: STROKE[x.sign], "stroke-width": 1.4,
         "marker-end": `url(#${uid}-${MARK[x.sign]})` }, edgesG);
       titled(path, `${x.source} onto itself: ${x.sign === "-" ? "inhibition" : "excitation"} (${x.w} mV)`);
-      v.innerEls.push({ el: path, pops: [x.source] });
+      v.innerEls.push({ el: path, pops: [x.source], src: [x.source] });
     }
     for (const pop of ins.boxes) {
       const b = at(pop);
@@ -547,7 +551,12 @@ function Blueprint(root, G, options = {}) {
 
   // ---- interaction: drag nodes, pan, zoom ----
   let T = { x: 40, y: 40, k: 1 }, drag = null;
-  const apply = () => world.setAttribute("transform", `translate(${T.x},${T.y}) scale(${T.k})`);
+  const pinned = new Set();  // probe windows pinned to the canvas: their place in the drawing's coordinates
+  const placePinned = w => { w.win.style.left = (T.x + w.wx * T.k) + "px"; w.win.style.top = (T.y + w.wy * T.k) + "px"; };
+  const apply = () => {
+    world.setAttribute("transform", `translate(${T.x},${T.y}) scale(${T.k})`);
+    for (const w of pinned) placePinned(w);
+  };
   function startDrag(ev, v) { ev.stopPropagation(); drag = { node: v, x: ev.clientX, y: ev.clientY, moved: false }; }
   // pan: the left button on the background, or the middle or right button anywhere (over a node too, without moving it)
   svg.addEventListener("mousedown", ev => {
@@ -673,6 +682,8 @@ function Blueprint(root, G, options = {}) {
     const k = probeCount++ % 6;
     win.style.left = Math.max(4, x + 12 + k * 14) + "px"; win.style.top = Math.max(4, y + 12 + k * 14) + "px";
     win.innerHTML = `<div class="bp-probe-head"><b>${esc(name)}</b><span class="bp-meta">${pops.length > 1 ? pops.length + " populations" : "Hz"}</span>
+      <button class="bp-probe-min" title="minimize: the title bar only">–</button>
+      <button class="bp-probe-pin" title="pin to the canvas: it moves with the drawing">📌</button>
       <button class="bp-probe-close" title="stop tracking">×</button></div><div class="bp-probe-body"></div>`;
     probes.appendChild(win);
     const c = chart(win.querySelector(".bp-probe-body"), pops);
@@ -681,12 +692,30 @@ function Blueprint(root, G, options = {}) {
       if (ev.target.closest("button")) return;
       ev.preventDefault(); ev.stopPropagation();
       const x0 = ev.clientX - win.offsetLeft, y0 = ev.clientY - win.offsetTop;
-      const move = e => { win.style.left = (e.clientX - x0) + "px"; win.style.top = (e.clientY - y0) + "px"; };
+      const move = e => {
+        win.style.left = (e.clientX - x0) + "px"; win.style.top = (e.clientY - y0) + "px";
+        if (w.pinned) { w.wx = (win.offsetLeft - T.x) / T.k; w.wy = (win.offsetTop - T.y) / T.k; }
+      };
       const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
       window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
     });
     win.addEventListener("mousedown", ev => ev.stopPropagation());
-    win.querySelector(".bp-probe-close").onclick = () => { charts.delete(c); win.remove(); };
+    const w = { win, pinned: false, wx: 0, wy: 0, height: null };
+    win.querySelector(".bp-probe-close").onclick = () => { charts.delete(c); pinned.delete(w); win.remove(); };
+    win.querySelector(".bp-probe-min").onclick = ev => {
+      const min = !win.classList.contains("bp-min");
+      if (min) w.height = win.style.height || win.offsetHeight + "px";
+      win.classList.toggle("bp-min", min);
+      win.style.height = min ? "" : w.height;
+      ev.target.textContent = min ? "▢" : "–"; ev.target.title = min ? "restore" : "minimize: the title bar only";
+      if (!min) c.draw();
+    };
+    win.querySelector(".bp-probe-pin").onclick = ev => {
+      w.pinned = !w.pinned;
+      if (w.pinned) { w.wx = (win.offsetLeft - T.x) / T.k; w.wy = (win.offsetTop - T.y) / T.k; pinned.add(w); } else pinned.delete(w);
+      win.classList.toggle("bp-pinned", w.pinned);
+      ev.target.title = w.pinned ? "unpin: it stays where it is on the screen" : "pin to the canvas: it moves with the drawing";
+    };
     new ResizeObserver(() => c.draw()).observe(win);  // resized by its corner
   }
 
@@ -702,6 +731,7 @@ function Blueprint(root, G, options = {}) {
         const a = lit(maxRate(p.pops));
         p.dot.setAttribute("fill", p.side === "in" ? `rgba(${v.color}, ${(.9 * a).toFixed(3)})` : `rgba(${v.color}, ${(.2 + .8 * a).toFixed(3)})`);
       }
+      if (v.open && v.innerEls) for (const e of v.innerEls) e.el.setAttribute("stroke-opacity", (.12 + .83 * lit(maxRate(e.src))).toFixed(3));
       if (v.open && v.boxPaint) for (const [pop, b] of Object.entries(v.boxPaint)) {
         b.rect.setAttribute("fill", `rgba(${b.color}, ${(.04 + .7 * lit(rateAt(pop))).toFixed(3)})`);
         // what releases the hold firing: the gate is opened (its hold is weakened, not silenced: the lock shows the opening)
@@ -723,7 +753,13 @@ function Blueprint(root, G, options = {}) {
     $(".bp-play").onclick = () => {
       if (playing) { stopPlay(); return; }
       $(".bp-play").textContent = "pause";
-      playing = setInterval(() => { if (now + 20 >= end) { stopPlay(); return; } setNow(now + 20); }, 40);
+      let last = performance.now();
+      playing = setInterval(() => {  // the run's time advances by the speed chosen (ms of the run per second)
+        const tick = performance.now(), step = (+$(".bp-speed").value) * (tick - last) / 1000;
+        last = tick;
+        if (now + step >= end) { stopPlay(); return; }
+        setNow(now + step);
+      }, 40);
     };
     root.querySelectorAll(".bp-step").forEach(b => b.onclick = () => {
       const k = phases.findIndex(p => now >= p.start && now < p.end), p = phases[Math.max(0, Math.min(phases.length - 1, k + (+b.dataset.dir)))];
