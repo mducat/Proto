@@ -106,6 +106,14 @@ class RoleRegister:
         self.read_holds = [f"{name}_{role}_r{k}_held" for role in range(roles) for k in range(objects)]
 
 
+class HeldRegister:
+    """A `held_register`: `items[k]` holds item k."""
+
+    def __init__(self, net: "Net", name: str, count: int):
+        self.name = name
+        self.items = [net[f"{name}_{k}"] for k in range(count)]
+
+
 class PositionRegister:
     """A `position_register`: `items[q]` holds the place one is at, `next[q]` the place a move leads to."""
 
@@ -118,16 +126,17 @@ class PositionRegister:
 class Net:
     """A circuit of motifs being written: motifs in the order they are added, the wiring between them after."""
 
-    def __init__(self, c: LIFConfig, base: Circuit | None = None):
+    def __init__(self, c: LIFConfig, base: Circuit | None = None, base_name: str = "base"):
+        """`base`: a circuit to start from, written by hand (`base_name` names its block)."""
         self.c = c
         self._motifs = base or Circuit((), ())
         self._wires = []
-        self._part = "base" if base else None
+        self._part = base_name if base else None
         self._lesions: dict[str, list[str]] = {}
         self.parts: dict[str | None, list] = {self._part: []} if base else {}
         self.kinds: dict[str, str] = {}  # every population's kind, in the order they are made
         if base:
-            self.parts["base"].append(f"{len(base.populations)} populations, {len(base.projections)} projections")
+            self.parts[base_name].append(f"{len(base.populations)} populations, {len(base.projections)} projections")
             fed = {p.target for p in base.projections}
             for p in base.populations:
                 self.kinds[p.name] = ("input" if p.name not in fed else "gate's hold" if p.name.endswith("_hold")
@@ -155,6 +164,16 @@ class Net:
             yield
         finally:
             self._part = before
+
+    def extend(self, condition: str | None = None) -> "Net":
+        """A new net that starts from this one's circuit (with `condition`'s lesion), keeping its kinds and its
+        parts: an experiment built on another's. This circuit's wiring stays before what the new net adds, so
+        that the circuit is the one the new experiment got from `build` before."""
+        new = Net(self.c, self.circuit(condition))
+        new.kinds = dict(self.kinds)
+        new.parts = {part: list(entries) for part, entries in self.parts.items()}
+        new._part = None
+        return new
 
     def lesion(self, condition: str, *links: str) -> None:
         """Projections that `condition` removes."""
@@ -237,6 +256,16 @@ class Net:
                   f"latch {name}: set by {set}, reset by {reset}",
                   [(re.escape(name), "latch"), (".*_inh", "latch's inhibition")])
         return Latch(name, self)
+
+    def held_register(self, name: str, sources: list[str], gate: str, clear: str, **kwargs) -> "HeldRegister":
+        """One item out of several, written from its sources while `gate` is on, kept after they change, emptied
+        by `clear` (`motifs.held_register`)."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.held_register, name, sources, gate, clear, **kwargs),
+                  f"register {name}: one of {', '.join(sources)}, written while {gate}, cleared by {clear}",
+                  [(".*_hold", "gate's hold"), (rf"{n}_inh", "competition"), (rf"{n}_w\d+", "register write gate"),
+                   (rf"{n}_\d+", "register item")])
+        return HeldRegister(self, name, len(sources))
 
     def role_register(self, name: str, objects: list[str], roles: list[str], asks: list[str], clear: str,
                       **kwargs) -> RoleRegister:

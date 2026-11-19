@@ -53,8 +53,8 @@ import l29_lif_chains as l29  # noqa: E402  (its result register and copies)
 import l30_lif_relations as l30  # noqa: E402  (its circuit and facts)
 
 from proto import parallel_map  # noqa: E402
-from proto.lif.circuit import Circuit  # noqa: E402
-from proto.lif.motifs import Bench, excite, gated, held_register, inhibit, source  # noqa: E402
+from proto.lif.motifs import Bench  # noqa: E402
+from proto.lif.net import Net  # noqa: E402
 from proto.report import mean_se  # noqa: E402
 
 SEEDS = range(int(os.environ.get("L31_SEEDS", 20)))
@@ -68,28 +68,47 @@ CHAINS = {"same 2": ((0, 0), (0, 0)), "mixed 2": ((0, 0), (0, 1)), "mixed back 2
 WHOLE = [name for name in CHAINS if name != "dead end"]
 CONDITIONS = ("chains", "relation kept", "relation ignored", "no result")
 KEYS = (*WHOLE, "dead end", "step 1", "later", "after a switch", "after the same", "old relation", "nothing", "stuck")
-W_CLEAR_REL = 15.0
+# Settings: a dict per motif, named as its parameters and passed whole; WIRE, the weights of the wiring (mV).
+R, C = l29.RESULT, l29.COPY  # L29's result register and copies, unchanged
+RESULT = {"w_relay": R["w_relay"], "w_hold": R["w_hold"], "w_write": R["w_write"], "depress": (R["use"], R["recovery"])}
+COPY = {"w_relay": C["w_relay"], "w_hold": C["w_hold"], "depress": (C["use"], C["recovery"])}  # the copy gates
+WIRE = {"copy": C["w_write"],  # a copy gate onto the role's item it writes
+        "clear_role": C["w_clear"],  # clear_agent or clear_patient onto the role's items
+        "clear_rel": 15.0,  # clear_rel onto the relation's items, as the other clears
+        }
 
 
 def build(condition: str):
-    c, circuit = l30.build("relation ignored" if condition == "relation ignored" else "relations")
-    for name in CONTROL:
-        circuit = circuit + source(c, name)
-    answers = [f"f_ans_{k}" for k in range(OBJECTS)]
-    R = l29.RESULT
-    circuit = circuit + held_register(c, "res", answers, "take", "clear_res", R["w_relay"], R["w_hold"],
-                                      w_write=R["w_write"], depress=(R["use"], R["recovery"]))
-    held = answers if condition == "no result" else [f"res_{k}" for k in range(OBJECTS)]
-    C = l29.COPY
-    extra = [inhibit(f"rel_{r}_clear_rel", "clear_rel", f"rel_{r}", W_CLEAR_REL, p=0.5) for r in range(RELATIONS)]
-    for role, (copy, clear) in enumerate(zip(("copy_agent", "copy_patient"), ("clear_agent", "clear_patient"))):
-        for k in range(OBJECTS):
-            gate = f"cp{role}_{k}"
-            circuit = circuit + gated(c, gate, held[k], copy, C["w_relay"], C["w_hold"], p=0.5,
-                                      depress=(C["use"], C["recovery"]))
-            extra += [excite(f"{gate}_writes", gate, f"f_{role}_{k}", C["w_write"], p=0.5),
-                      inhibit(f"f_{role}_{k}_{clear}", clear, f"f_{role}_{k}", C["w_clear"], p=0.5)]
-    return c, circuit + Circuit((), tuple(extra))
+    """L30's circuit, and L29's result register and copies, and `clear_rel`. `net_of` gives the same circuit as
+    a `Net` (`proto.lif.net`), its parts named and its populations typed."""
+    c, net = net_of(condition)
+    return c, net.circuit(condition)
+
+
+def net_of(condition: str):
+    c, base = l30.build("relation ignored" if condition == "relation ignored" else "relations")
+    net = Net(c, base, "L30's circuit, written by hand")
+    answer = net.each("f_ans", OBJECTS)
+    roles = [net.each(f"f_{role}", OBJECTS) for role in range(2)]  # the items of L30's agent and patient
+    relation = net.each("rel", RELATIONS)
+
+    with net.part("inputs: the result's, the copies' and the relation's clear"):
+        control = net.sources(*CONTROL)
+
+    with net.part("the result: the answer kept while take is on"):
+        result = net.held_register("res", answer, control.take, control.clear_res, **RESULT)
+
+    with net.part("the copies: the result written into a role, the other role cleared"):
+        # without the result register (the lesion), the copies read the answer itself
+        held = answer if condition == "no result" else result.items
+        for r in range(RELATIONS):
+            control.clear_rel.inhibits(relation[r], WIRE["clear_rel"])
+        for role, (copy, clear) in enumerate(zip(("copy_agent", "copy_patient"), ("clear_agent", "clear_patient"))):
+            for k in range(OBJECTS):
+                gate = net.gate(f"cp{role}_{k}", held[k], by=control[copy], **COPY)
+                gate.excites(roles[role][k], WIRE["copy"])
+                control[clear].inhibits(roles[role][k], WIRE["clear_role"])
+    return c, net
 
 
 def expected_of(facts, steps, start):

@@ -15,19 +15,26 @@ L32 = {"program": "63a5d287800b0582", "pointer stuck": "67989f4c3ba42298", "no p
        "no halt": "73df1772cd4f4d45"}
 
 
+# L31's, the same way (commit a8548c4)
+L31 = {"chains": "42963af1159db147", "relation kept": "42963af1159db147", "relation ignored": "dabac29bcfe35330",
+       "no result": "eb429f2b505046dd"}
+
+
 def fingerprint(circuit) -> str:
     populations = [dataclasses.astuple(p) for p in circuit.populations]
     projections = [dataclasses.astuple(dataclasses.replace(p, name="")) for p in circuit.projections]
     return hashlib.sha256(repr((populations, projections)).encode()).hexdigest()[:16]
 
 
-def test_l32_is_the_circuit_written_by_hand():
+def test_l31_and_l32_are_the_circuits_written_by_hand():
     sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l31_lif_cross_chains as l31
     import l32_lif_program as l32
 
-    for condition, want in L32.items():
-        _, circuit = l32.build(condition)
-        assert fingerprint(circuit) == want, condition
+    for experiment, prints in ((l31, L31), (l32, L32)):
+        for condition, want in prints.items():
+            _, circuit = experiment.build(condition)
+            assert fingerprint(circuit) == want, (experiment.__name__, condition)
 
 
 def test_wiring_comes_after_the_motifs_and_holds_plain_names():
@@ -86,3 +93,5 @@ def test_l32_every_population_typed():
     _, net = l32.net_of("program")
     assert "?" not in net.kinds.values()
     assert net["ptr_t0_0"].kind == "transition gate" and net["take"].kind == "input, driven from inside"
+    assert net["res_0"].kind == "register item" and net["cp1_3"].kind == "gate"  # L31's, kept by extend
+    assert "the copies: the result written into a role, the other role cleared" in net.parts

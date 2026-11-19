@@ -83,7 +83,7 @@ import l31_lif_cross_chains as l31  # noqa: E402  (its circuit)
 
 from proto import parallel_map  # noqa: E402
 from proto.lif.motifs import Bench  # noqa: E402
-from proto.lif.net import Names, Net  # noqa: E402
+from proto.lif.net import Names  # noqa: E402
 from proto.report import mean_se  # noqa: E402
 
 SEEDS = range(int(os.environ.get("L32_SEEDS", 20)))
@@ -133,8 +133,8 @@ def build(condition: str):
 
 
 def net_of(condition: str):
-    c, base = l31.build("chains")
-    net = Net(c, base)
+    c, l31_net = l31.net_of("chains")
+    net = l31_net.extend("chains")  # L31's circuit, its parts and kinds kept
     l31_in = Names({name: net[name] for name in (*l31.INPUTS, "relation")})  # L31's inputs, driven from inside
     answer, result = net.each("f_ans", OBJECTS), net.each("res", OBJECTS)
 

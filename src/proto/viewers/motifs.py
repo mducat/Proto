@@ -1055,7 +1055,8 @@ def scenario_cross_chains(seed: int, bin_ms: float) -> list[dict]:
     for condition in ("chains", "relation kept"):
         rng = np.random.default_rng((seed, 31))  # as the experiment draws the facts and the orders
         facts = e30.draw(rng)
-        c, circuit = e.build(condition)
+        c, net = e.net_of(condition)  # written with proto.lif.net: every population has a kind
+        circuit = net.circuit(condition)
         bench = Bench(circuit, c, seed)
         bench.learning(False)
         schedule = []
@@ -1101,6 +1102,7 @@ def scenario_cross_chains(seed: int, bin_ms: float) -> list[dict]:
         data = record(bench, names, schedule, bin_ms)
         data["binding"] = binding_of(bench, e30, facts)
         data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
+        data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
         told = []
         for ph, (name, k, op, r, want) in zip([ph for ph in data["phases"] if ph["label"].endswith("? take")], asked):
             rates = [bench.rate(f"f_ans_{j}", ph["end"] - 150, ph["end"]) for j in range(e.OBJECTS)]
