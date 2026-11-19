@@ -77,3 +77,7 @@
 .bp-probe.bp-pinned .bp-probe-pin { background: var(--accent); border-color: var(--accent); }
 .bp .bp-probe-head button { padding: 0 7px; line-height: 18px; }
 .bp-speed { padding: 2px 4px; }
+/* layers: pinned probes belong to the drawing, behind the side panel; loose ones float over it */
+.bp-side { position: relative; z-index: 2; }
+.bp-probe.bp-pinned { z-index: 1; }
+.bp-tip { z-index: 5; }
