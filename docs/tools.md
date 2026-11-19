@@ -198,7 +198,8 @@ conjunctions (a square per relation and object), the associations and the answer
 time chosen (a slider, the phases, the next question, play, or a click on the trace), with the links learned
 drawn from their source to their item and lit as their source fires; for L31 and L32 the same card, with the
 result register below the answer. For L30 to L32, written with `proto.lif.net`, each row of the trace shows its
-population's kind beside its name, and a menu shows one kind at a time. L26's to L32's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+population's kind beside its name, and a menu shows one kind at a time; and a card draws the run's circuit as a
+blueprint (`proto.lif.blueprint`), its lesion chosen, with a button that puts it on the whole screen. L26's to L32's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400
@@ -248,7 +249,9 @@ to `give_6`) are folded into one (×7) and unfold on a click on their badge. Lin
 or are learned (dashed); several projections between the same ports are one link, its count and weights on
 hover. A menu shows what a lesion cuts: links dotted, cuts inside a node on its title. A click on a node lists
 its ports, its populations with their kinds, what it holds inside and its links; nodes drag, the view pans and
-zooms. Any experiment with `net_of(condition)` can be drawn (L30 to L32).
+zooms. Any experiment with `net_of(condition)` can be drawn (L30 to L32). The drawing is a component
+(`blueprint.js`, `blueprint.css`, `assets()`): the page is a shell around it, and the motif viewer uses it for its
+blueprint card.
 
 ## The motifs on a GPU
 

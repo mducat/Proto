@@ -44,6 +44,10 @@ th { color: var(--muted); font-weight: 600; }
 .sw { display: inline-block; width: 14px; height: 10px; margin-right: 4px; vertical-align: -1px; }
 .walkrow { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
 svg { display: block; }
+#bpCard.bp-full { position: fixed; inset: 0; z-index: 50; margin: 0; border-radius: 0; padding: 12px 16px;
+                  background: var(--bg); display: flex; flex-direction: column; }
+#bpCard.bp-full #bpRoot { height: auto; flex: 1; min-height: 0; }
+/*BLUEPRINT_CSS*/
 </style>
 </head>
 <body>
@@ -107,11 +111,22 @@ svg { display: block; }
     <div id="bindSvg" style="overflow-x:auto"></div>
     <div class="legend" id="bindLegend"></div>
   </section>
+  <section class="card" id="bpCard" style="display:none">
+    <div style="display:flex;align-items:center;gap:8px">
+      <h2 style="flex:1;margin:0">The circuit as a blueprint: a node per motif, its inputs on the left, its outputs on the right</h2>
+      <button id="bpFull" title="the blueprint on the whole screen (Esc to leave)">full screen</button>
+    </div>
+    <div id="bpRoot" style="height:640px"></div>
+  </section>
   <section class="card">
     <h2>The circuit (populations and projections, as data)</h2>
     <pre id="summary"></pre>
   </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
+<script>
+/*BLUEPRINT_JS*/
+</script>
 <script id="data" type="application/json">/*DATA*/null</script>
 <script>
 "use strict";
@@ -229,8 +244,42 @@ function select(i) {
   document.getElementById("title").textContent = r.name;
   document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
   document.getElementById("summary").textContent = r.summary;
-  kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r);
+  kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r); blueprintCard(r);
 }
+// the blueprint card (runs written with proto.lif.net): the run's circuit drawn by the Blueprint component, the run's
+// lesion chosen; laid out again only when the run changes
+let bpView = null, bpRun = null;
+function blueprintCard(r) {
+  const card = document.getElementById("bpCard");
+  if (!r.blueprint || typeof Blueprint === "undefined") {
+    card.style.display = "none";
+    if (bpView) { bpView.destroy(); bpView = null; bpRun = null; }
+    return;
+  }
+  card.style.display = "";
+  if (bpRun === r) return;
+  if (card.classList.contains("bp-full") && bpRun) blueprintFull(false);
+  if (bpView) bpView.destroy();
+  bpView = Blueprint(document.getElementById("bpRoot"), r.blueprint, { lesion: r.blueprint_lesion });
+  bpRun = r;
+}
+// full screen: the card over the whole window, and the screen itself where the browser grants it (Esc leaves both)
+function blueprintFull(on) {
+  const card = document.getElementById("bpCard");
+  card.classList.toggle("bp-full", on);
+  document.body.style.overflow = on ? "hidden" : "";
+  document.getElementById("bpFull").textContent = on ? "leave full screen" : "full screen";
+  if (on && card.requestFullscreen && !document.fullscreenElement) card.requestFullscreen().catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  setTimeout(() => { if (bpView) bpView.fit(); }, 80);
+}
+document.getElementById("bpFull").onclick = () => blueprintFull(!document.getElementById("bpCard").classList.contains("bp-full"));
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && document.getElementById("bpCard").classList.contains("bp-full")) blueprintFull(false);
+});
+document.addEventListener("fullscreenchange", () => {  // the browser's own exit (Esc) leaves the full window too
+  if (!document.fullscreenElement && document.getElementById("bpCard").classList.contains("bp-full")) blueprintFull(false);
+});
 // the kinds of populations (runs written with proto.lif.net): a menu that shows one kind at a time
 let kindShown = "";
 function kindMenu(r) {

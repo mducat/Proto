@@ -1026,6 +1026,7 @@ def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
         data["binding"] = binding_of(bench, e, facts, conjunctions=condition != "additive")
         data["hide"] = [n for n in names if n.startswith("acj_")]  # in the card only, to keep the trace short
         data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
+        data["blueprint"], data["blueprint_lesion"] = net.graph(), condition  # the blueprint card
         told = []
         for ph, (r, given, role) in zip([ph for ph in data["phases"] if ph["label"].endswith("?")], asked):
             want = answer_of.get((r, role, given))
@@ -1105,6 +1106,7 @@ def scenario_cross_chains(seed: int, bin_ms: float) -> list[dict]:
         data["binding"] = binding_of(bench, e30, facts)
         data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
         data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
+        data["blueprint"], data["blueprint_lesion"] = net.graph(), condition  # the blueprint card
         told = []
         for ph, (name, k, op, r, want) in zip([ph for ph in data["phases"] if ph["label"].endswith("? take")], asked):
             rates = [bench.rate(f"f_ans_{j}", ph["end"] - 150, ph["end"]) for j in range(e.OBJECTS)]
@@ -1186,6 +1188,7 @@ def scenario_program(seed: int, bin_ms: float) -> list[dict]:
         data["binding"] = binding_of(bench, e30, facts)
         data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
         data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
+        data["blueprint"], data["blueprint_lesion"] = net.graph(), condition  # the blueprint card
         told, takes = [], [ph for ph in data["phases"] if ph["label"] == "ask? take"]
         for n, (name, start) in enumerate(asked):
             expected, _ = e.l31.expected_of(facts, e.PROGRAMS[name], start)
@@ -1229,7 +1232,11 @@ def _record(args) -> list[dict]:
 
 
 def write_page(data: dict, out: Path) -> None:
+    from proto.lif.blueprint import assets
+
+    style, script = assets()  # the blueprint card's component
     template = resources.files("proto.viewers").joinpath("motifs.html").read_text(encoding="utf-8")
+    template = template.replace("/*BLUEPRINT_CSS*/", style).replace("/*BLUEPRINT_JS*/", script)
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(template.replace("/*DATA*/null", payload), encoding="utf-8")

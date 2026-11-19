@@ -17,12 +17,21 @@ import json
 import sys
 from pathlib import Path
 
-TEMPLATE = Path(__file__).with_name("blueprint.html")
+HERE = Path(__file__).parent
+TEMPLATE = HERE / "blueprint.html"
+ELK = "https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"  # the layout, loaded by the page
+
+
+def assets() -> tuple[str, str]:
+    """The component's style and script (`blueprint.css`, `blueprint.js`), for a page that embeds blueprints: it
+    calls `Blueprint(element, graph, options)`, and loads `ELK` before."""
+    return (HERE / "blueprint.css").read_text(encoding="utf-8"), (HERE / "blueprint.js").read_text(encoding="utf-8")
 
 
 def write(graph: dict, path, title: str) -> None:
     """The page for `graph` (`Net.graph()`), at `path`."""
-    page = TEMPLATE.read_text(encoding="utf-8")
+    style, script = assets()
+    page = TEMPLATE.read_text(encoding="utf-8").replace("/*BLUEPRINT_CSS*/", style).replace("/*BLUEPRINT_JS*/", script)
     data = json.dumps({"title": title, **graph}, separators=(",", ":")).replace("</", "<\\/")
     page = page.replace("/*DATA*/null", data).replace("<title>Blueprint</title>", f"<title>{title}</title>")
     path = Path(path)
