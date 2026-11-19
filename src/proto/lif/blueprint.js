@@ -54,7 +54,7 @@ function Blueprint(root, G, options = {}) {
   // ---- the view: raw nodes, with folded families merged, and the nodes opened ----
   const unfolded = new Set(), opened = new Set();
   let lesion = options.lesion && G.lesions[options.lesion] ? options.lesion : "", showHolds = false;
-  let view = null, pos = {}, portRel = {}, selected = null, hovered = null, layers = {}, generation = 0, destroyed = false;
+  let view = null, pos = {}, portRel = {}, selected = null, hovered = null, hoveredBox = null, layers = {}, generation = 0, destroyed = false;
   const familyKey = n => n.group ? `${n.part}|${n.group}` : null;
   function buildView() {
     const nodes = new Map(), idOf = {};
@@ -129,7 +129,7 @@ function Blueprint(root, G, options = {}) {
   }
 
   // ---- geometry ----
-  const HEAD = 30, ROW = 17, PAD = 8, PORT_R = 4, BOX_H = 30;
+  const HEAD = 32, ROW = 17, PAD = 8, PORT_R = 4, BOX_H = 30;
   function size(v) {
     const rows = Math.max(v.inputs.size, v.outputs.size, 1);
     const longest = Math.max(10, ...[...v.inputs.keys()].map(p => p.length)) + Math.max(6, ...[...v.outputs.keys()].map(p => p.length));
@@ -305,7 +305,7 @@ function Blueprint(root, G, options = {}) {
       `<br><span class="bp-tag">${l.projections.slice(0, 5).map(esc).join(", ")}${n > 5 ? ", …" : ""}</span>`;
   }
   function header(g, v, w, color) {
-    el("path", { d: `M0 7 a7 7 0 0 1 7 -7 H${w - 7} a7 7 0 0 1 7 7 V${HEAD - 6} H0 z`, fill: `rgba(${color}, .2)` }, g);
+    el("path", { d: `M0 7 a7 7 0 0 1 7 -7 H${w - 7} a7 7 0 0 1 7 7 V${HEAD} H0 z`, fill: `rgba(${color}, .2)` }, g);
     el("text", { x: 9, y: 14, class: "bp-node-title" }, g).textContent = v.name;
     const motif = el("text", { x: 9, y: 25, class: "bp-node-motif" }, g);
     const cutInside = v.internal.filter(x => cutSet().has(x)).length;
@@ -358,12 +358,14 @@ function Blueprint(root, G, options = {}) {
     const at = pop => boxes[boxId(v, pop)];
     const edgesG = el("g", {}, g), boxesG = el("g", {}, g);
     const lockAt = b => [b.x + b.w - 10, b.y + 2];
+    v.innerEls = []; v.boxEls = {};  // each drawn with the populations it touches, for emphasize
     for (const e of ins.edges) {
       const a = at(e.from), b = at(e.to);
       if (!a || !b) continue;
       const [x2, y2] = e.kind === "opens" ? lockAt(b) : [b.x, b.y + b.h / 2];
       const path = stroke(edgesG, curve(a.x + a.w, a.y + a.h / 2, x2 + (e.kind === "opens" ? 6 : 0), y2), e.kind, e.projections.length, e.projections.filter(x => cut.has(x)).length);
       titled(path, `${e.from} → ${e.to}: ${kindWord(e)}, ${e.projections.length} projection${e.projections.length > 1 ? "s" : ""}, ${weights(e.w, e.kind === "learned")}`);
+      v.innerEls.push({ el: path, pops: [e.from, e.to] });
     }
     for (const c of ins.cross) {
       const b = at(c.box), r = portRel[portId(v, c.side, c.port)];
@@ -373,6 +375,7 @@ function Blueprint(root, G, options = {}) {
         : curve(b.x + b.w, b.y + b.h / 2, r[0] + 6, r[1]);
       const path = stroke(edgesG, d, c.kind, c.projections.length, c.projections.filter(x => cut.has(x)).length, c.side === "out" ? { "marker-end": "" } : {});
       titled(path, `${c.side === "in" ? `${c.port} → ${c.box}` : `${c.box} → ${c.port}`}: ${kindWord(c)}, ${c.projections.length} projection${c.projections.length > 1 ? "s" : ""}`);
+      v.innerEls.push({ el: path, pops: [c.box] });
     }
     for (const x of ins.self) {  // self-excitation: a loop over the box
       const b = at(x.source);
@@ -380,6 +383,7 @@ function Blueprint(root, G, options = {}) {
       const path = el("path", { d: `M${b.x + b.w - 26} ${b.y} c0 -14, 18 -14, 18 0`, fill: "none", stroke: STROKE[x.sign], "stroke-width": 1.4,
         "marker-end": `url(#${uid}-${MARK[x.sign]})` }, edgesG);
       titled(path, `${x.source} onto itself: ${x.sign === "-" ? "inhibition" : "excitation"} (${x.w} mV)`);
+      v.innerEls.push({ el: path, pops: [x.source] });
     }
     for (const pop of ins.boxes) {
       const b = at(pop);
@@ -397,16 +401,35 @@ function Blueprint(root, G, options = {}) {
         titled(icon, `a gate by disinhibition: ${lk.hold || "its hold"} keeps it shut` +
           (lk.held ? ` (${lk.held.w} mV)` : "") + `; opened by ${lk.releasers.map(r => r.port ? `${r.from} (port ${r.port})` : r.from).join(", ") || "nothing"}`);
       }
+      v.boxEls[pop] = bg;
       bg.addEventListener("mousedown", ev => {
         ev.stopPropagation();
         drag = { box: true, x: ev.clientX, y: ev.clientY, moved: false, v, pop };
       });
+      bg.addEventListener("mouseenter", () => { hoveredBox = boxId(v, pop); emphasize(); });
+      bg.addEventListener("mouseleave", () => { hoveredBox = null; emphasize(); });
     }
   }
-  function emphasize() {  // the links of the node hovered or chosen, and the nodes found
+  // the links of the node hovered or chosen, and the nodes found; or, for a population of a node opened (hovered
+  // or chosen), its links inside, across the border and outside, and the populations they join
+  function emphasize() {
     if (!view || !layers.nodes) return;
+    const box = hoveredBox || (selected && selected.includes("::pop::") ? selected : null);
+    const [boxNode, boxPop] = box ? box.split("::pop::") : [null, null];
     const focus = hovered || (selected && selected.split("::pop::")[0]), q = find.value.trim().toLowerCase();
-    for (const l of view.links) if (l.el) l.el.style.opacity = !focus || l.source === focus || l.target === focus ? "" : .12;
+    for (const l of view.links) if (l.el) l.el.style.opacity = box
+      ? ((l.source === boxNode || l.target === boxNode) && l.ends.some(([s, t]) => s === boxPop || t === boxPop) ? "" : .1)
+      : !focus || l.source === focus || l.target === focus ? "" : .12;
+    for (const v of view.nodes.values()) {
+      if (!v.innerEls) continue;
+      const mine = box && v.id === boxNode, near = new Set([boxPop]);
+      for (const e of v.innerEls) {
+        const on = !mine || e.pops.includes(boxPop);
+        e.el.style.opacity = on ? "" : .08;
+        if (mine && on) e.pops.forEach(p => near.add(p));
+      }
+      for (const [pop, bg] of Object.entries(v.boxEls)) bg.style.opacity = !mine || near.has(pop) ? "" : .35;
+    }
     for (const v of view.nodes.values()) {
       if (!v.g) continue;
       const match = !q || v.name.toLowerCase().includes(q) || v.members.some(m => m.pops.some(p => p.toLowerCase().includes(q)));
