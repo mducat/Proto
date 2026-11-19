@@ -415,7 +415,7 @@ function Blueprint(root, G, options = {}) {
       const [x2, y2] = e.kind === "opens" ? lockAt(b) : [b.x, b.y + b.h / 2];
       const path = stroke(edgesG, curve(a.x + a.w, a.y + a.h / 2, x2 + (e.kind === "opens" ? 6 : 0), y2), e.kind, e.projections.length, e.projections.filter(x => cut.has(x)).length);
       titled(path, `${e.from} → ${e.to}: ${kindWord(e)}, ${e.projections.length} projection${e.projections.length > 1 ? "s" : ""}, ${weights(e.w, e.kind === "learned")}`);
-      v.innerEls.push({ el: path, pops: [e.from, e.to], src: [e.from] });
+      v.innerEls.push({ el: path, pops: [e.from, e.to], src: [e.from], kind: e.kind });
     }
     for (const c of ins.cross) {
       const b = at(c.box), r = portRel[portId(v, c.side, c.port)];
@@ -425,7 +425,7 @@ function Blueprint(root, G, options = {}) {
         : curve(b.x + b.w, b.y + b.h / 2, r[0] + 6, r[1]);
       const path = stroke(edgesG, d, c.kind, c.projections.length, c.projections.filter(x => cut.has(x)).length, c.side === "out" ? { "marker-end": "" } : {});
       titled(path, `${c.side === "in" ? `${c.port} → ${c.box}` : `${c.box} → ${c.port}`}: ${kindWord(c)}, ${c.projections.length} projection${c.projections.length > 1 ? "s" : ""}`);
-      v.innerEls.push({ el: path, pops: [c.box], far: c.far, src: c.side === "in" ? [...c.far] : [c.box] });
+      v.innerEls.push({ el: path, pops: [c.box], far: c.far, src: c.side === "in" ? [...c.far] : [c.box], kind: c.kind });
     }
     for (const x of ins.self) {  // self-excitation: a loop over the box
       const b = at(x.source);
@@ -451,12 +451,6 @@ function Blueprint(root, G, options = {}) {
         const icon = el("text", { x: b.w - 15, y: 13, class: "bp-lock" }, bg);
         icon.textContent = "🔒";
         v.boxPaint[pop].lock = icon; v.boxPaint[pop].openers = [...new Set(lk.releasers.map(r => r.from))];
-        if (lk.hold) {  // the hold onto its gate: a short inhibition from the right, lit by the hold's rate
-          const held = el("path", { d: `M${b.w + 16} 9 H${b.w + 3}`, fill: "none", stroke: "var(--bad)", "stroke-width": 1.6,
-            "stroke-opacity": .8, "marker-end": `url(#${uid}-bar)` }, bg);
-          titled(held, `${lk.hold} onto ${pop}: inhibition${lk.held ? ` (${lk.held.w} mV)` : ""}, the hold that keeps the gate shut`);
-          v.innerEls.push({ el: held, pops: [pop], src: [lk.hold] });
-        }
         titled(icon, `a gate by disinhibition: ${lk.hold || "its hold"} keeps it shut` +
           (lk.held ? ` (${lk.held.w} mV)` : "") + `; opened by ${lk.releasers.map(r => r.port ? `${r.from} (port ${r.port})` : r.from).join(", ") || "nothing"}`);
       }
@@ -744,7 +738,16 @@ function Blueprint(root, G, options = {}) {
         const a = lit(maxRate(p.pops));
         p.dot.setAttribute("fill", p.side === "in" ? `rgba(${v.color}, ${(.9 * a).toFixed(3)})` : `rgba(${v.color}, ${(.2 + .8 * a).toFixed(3)})`);
       }
-      if (v.open && v.innerEls) for (const e of v.innerEls) e.el.setAttribute("stroke-opacity", (.12 + .83 * lit(maxRate(e.src))).toFixed(3));
+      if (v.open && v.innerEls) for (const e of v.innerEls) {
+        const a = lit(maxRate(e.src));
+        e.el.setAttribute("stroke-opacity", (.12 + .83 * a).toFixed(3));
+        if (e.kind === "opens") {  // what releases a hold (it inhibits it): faint dots at rest, a solid stroke while it fires
+          const on = a > .25;
+          e.el.setAttribute("stroke", on ? "var(--bad)" : "var(--muted)");
+          e.el.setAttribute("stroke-width", on ? (1.2 + 1.8 * a).toFixed(2) : "1.2");
+          e.el.setAttribute("stroke-dasharray", on ? "6 3" : "1 3");
+        }
+      }
       if (v.open && v.boxPaint) for (const [pop, b] of Object.entries(v.boxPaint)) {
         b.rect.setAttribute("fill", `rgba(${b.color}, ${(.04 + .7 * lit(rateAt(pop))).toFixed(3)})`);
         // what releases the hold firing: the gate is opened (its hold is weakened, not silenced: the lock shows the opening)
