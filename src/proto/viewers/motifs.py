@@ -994,7 +994,8 @@ def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
     for condition in ("relations", "additive"):
         rng = np.random.default_rng((seed, 30))  # as the experiment draws the facts and the orders
         facts = e.draw(rng)
-        c, circuit = e.build(condition)
+        c, net = e.net_of(condition)  # written with proto.lif.net: every population has a kind
+        circuit = net.circuit(condition)
         bench = Bench(circuit, c, seed)
         bench.learning(False)
         schedule = []
@@ -1024,6 +1025,7 @@ def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
         data = record(bench, names, schedule, bin_ms)
         data["binding"] = binding_of(bench, e, facts, conjunctions=condition != "additive")
         data["hide"] = [n for n in names if n.startswith("acj_")]  # in the card only, to keep the trace short
+        data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
         told = []
         for ph, (r, given, role) in zip([ph for ph in data["phases"] if ph["label"].endswith("?")], asked):
             want = answer_of.get((r, role, given))

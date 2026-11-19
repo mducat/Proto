@@ -15,6 +15,9 @@ L32 = {"program": "63a5d287800b0582", "pointer stuck": "67989f4c3ba42298", "no p
        "no halt": "73df1772cd4f4d45"}
 
 
+# L30's, the same way (commit 869ba99)
+L30 = {"relations": "65dbf94affcf0a40", "relation ignored": "f192d2605ee3c0aa", "additive": "7b6e82d03697d03a",
+       "no relation register": "c5266ec8afd968a5"}
 # L31's, the same way (commit a8548c4)
 L31 = {"chains": "42963af1159db147", "relation kept": "42963af1159db147", "relation ignored": "dabac29bcfe35330",
        "no result": "eb429f2b505046dd"}
@@ -26,12 +29,13 @@ def fingerprint(circuit) -> str:
     return hashlib.sha256(repr((populations, projections)).encode()).hexdigest()[:16]
 
 
-def test_l31_and_l32_are_the_circuits_written_by_hand():
+def test_l30_to_l32_are_the_circuits_written_by_hand():
     sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l30_lif_relations as l30
     import l31_lif_cross_chains as l31
     import l32_lif_program as l32
 
-    for experiment, prints in ((l31, L31), (l32, L32)):
+    for experiment, prints in ((l30, L30), (l31, L31), (l32, L32)):
         for condition, want in prints.items():
             _, circuit = experiment.build(condition)
             assert fingerprint(circuit) == want, (experiment.__name__, condition)
@@ -56,6 +60,13 @@ def test_wiring_comes_after_the_motifs_and_holds_plain_names():
     assert "gate g = a while b" in net.describe() and "x (population) -| g (gate)  3 mV" in net.describe()
 
 
+def test_names_shadow_nothing():
+    net = Net(LIFConfig())
+    cue = net.sources("clear", "copy", "items", "o1")
+    assert (cue.clear, cue.copy, cue.items, cue["o1"]) == ("clear", "copy", "items", "o1")
+    assert all(isinstance(p, str) for p in (cue.clear, cue.copy)) and list(cue) == ["clear", "copy", "items", "o1"]
+
+
 def test_a_lesion_removes_what_it_declares_and_only_for_its_condition():
     net = Net(LIFConfig())
     a = net.source("a")
@@ -70,7 +81,7 @@ def test_a_lesion_removes_what_it_declares_and_only_for_its_condition():
 
 def test_every_population_has_a_kind_its_motif_gives():
     net = Net(LIFConfig())
-    cue, ask = net.sources("cue", "ask").values()
+    cue, ask = net.sources("cue", "ask")
     net.source("clear")
     reg = net.role_register("reg", [net.source("x"), net.source("y")], [cue], [ask], "clear")
     gate = net.gate("g", reg.answer[0], by=ask)
@@ -94,4 +105,6 @@ def test_l32_every_population_typed():
     assert "?" not in net.kinds.values()
     assert net["ptr_t0_0"].kind == "transition gate" and net["take"].kind == "input, driven from inside"
     assert net["res_0"].kind == "register item" and net["cp1_3"].kind == "gate"  # L31's, kept by extend
+    assert net["pcj_1_4"].kind == "conjunction unit" and net["pa_2"].kind == "association item"  # L30's
+    assert "written by hand" not in net.kinds.values()
     assert "the copies: the result written into a role, the other role cleared" in net.parts

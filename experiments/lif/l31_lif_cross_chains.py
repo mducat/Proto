@@ -54,7 +54,6 @@ import l30_lif_relations as l30  # noqa: E402  (its circuit and facts)
 
 from proto import parallel_map  # noqa: E402
 from proto.lif.motifs import Bench  # noqa: E402
-from proto.lif.net import Net  # noqa: E402
 from proto.report import mean_se  # noqa: E402
 
 SEEDS = range(int(os.environ.get("L31_SEEDS", 20)))
@@ -86,8 +85,9 @@ def build(condition: str):
 
 
 def net_of(condition: str):
-    c, base = l30.build("relation ignored" if condition == "relation ignored" else "relations")
-    net = Net(c, base, "L30's circuit, written by hand")
+    of_l30 = "relation ignored" if condition == "relation ignored" else "relations"
+    c, l30_net = l30.net_of(of_l30)
+    net = l30_net.extend(of_l30)  # L30's circuit (with its lesion), its parts and kinds kept
     answer = net.each("f_ans", OBJECTS)
     roles = [net.each(f"f_{role}", OBJECTS) for role in range(2)]  # the items of L30's agent and patient
     relation = net.each("rel", RELATIONS)

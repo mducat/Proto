@@ -197,7 +197,7 @@ toward the goal, red not). For L30 a card draws the circuit: the relation regist
 conjunctions (a square per relation and object), the associations and the answer, each lit by its rate at the
 time chosen (a slider, the phases, the next question, play, or a click on the trace), with the links learned
 drawn from their source to their item and lit as their source fires; for L31 and L32 the same card, with the
-result register below the answer. For L31 and L32, written with `proto.lif.net`, each row of the trace shows its
+result register below the answer. For L30 to L32, written with `proto.lif.net`, each row of the trace shows its
 population's kind beside its name, and a menu shows one kind at a time. L26's to L32's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
@@ -226,10 +226,10 @@ kinds, then how many populations of each kind:
 Motifs are added in the order they are written and the wiring after them all, in its own order, so a
 circuit written by hand in that order comes out the same: the same populations and projections, the same
 synapses drawn. Only the wiring's projections are named anew, for what they link; projections' names don't
-change how a circuit runs. L31 and L32 are written with it (`net_of`); L32 starts from L31's net
-(`net.extend`), its parts and kinds kept. `tests/test_net.py` checks that their circuits are those written by
-hand before. L30 and the experiments before it are still written by hand: their populations are typed as far
-as the data shows.
+change how a circuit runs. L30, L31 and L32 are written with it (`net_of`); L31 starts from L30's net
+and L32 from L31's (`net.extend`), their parts and kinds kept, so that every population of L32 has the kind its
+motif gives it. `tests/test_net.py` checks that their circuits are those written by hand before. The
+experiments before L30 are still written by hand.
 
 ## The motifs on a GPU
 

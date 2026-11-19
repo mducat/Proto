@@ -53,9 +53,8 @@ import l28_lif_facts as l28  # noqa: E402  (its settings)
 
 from proto import parallel_map  # noqa: E402
 from proto.lif import LIFConfig  # noqa: E402
-from proto.lif.circuit import Circuit  # noqa: E402
-from proto.lif.motifs import (Bench, association, conjunction, excite, gated, held_register,  # noqa: E402
-                              role_register, source)
+from proto.lif.motifs import Bench  # noqa: E402
+from proto.lif.net import Net  # noqa: E402
 from proto.report import mean_se  # noqa: E402
 
 SEEDS = range(int(os.environ.get("L30_SEEDS", 20)))
@@ -65,44 +64,62 @@ INPUTS = ("clear", *ROLES, "who", "whom", *ASKS, "relation", *[f"o{k}" for k in 
           *[f"r{k}" for k in range(RELATIONS)])
 CONDITIONS = ("relations", "relation ignored", "additive", "no relation register")
 KEYS = ("by agent", "by patient", "other", "both", "silent object", "silent relation", "self", "decided")
-CONJ = {"w_relay": 62.0, "w_hold": 20.0, "w_release": 10.0, "use": 0.2, "recovery": 50.0} | l28.settings("L30_CONJ")
-REL = {"w_relay": 10.0, "w_hold": 20.0} | l28.settings("L30_REL")
+# Settings: a dict per motif, named as its parameters and passed whole; WIRE, the weights of the wiring (mV).
+# The conjunctions read through depressing synapses (use, recovery; `L30_CONJ="use=0"` turns that off).
+_CONJ = {"w_relay": 62.0, "w_hold": 20.0, "w_release": 10.0, "use": 0.2, "recovery": 50.0} | l28.settings("L30_CONJ")
+CONJ = {"w_relay": _CONJ["w_relay"], "w_hold": _CONJ["w_hold"], "w_release": _CONJ["w_release"],
+        "depress": (_CONJ["use"], _CONJ["recovery"]) if _CONJ["use"] else None}
+REL = {"w_relay": 10.0, "w_hold": 20.0} | l28.settings("L30_REL")  # the relation register
+READ = {"w_relay": l28.READ["w_relay"], "w_hold": l28.READ["w_hold"]}  # L28's read gates of the associations
+WIRE = {"read": l28.READ["w_read"]}  # a read gate onto the answer's item
 
 
 def build(condition: str):
+    """The roles (L28's register), the relation register, a unit per pair (relation, object) for each role, the
+    associations that learn from the units, and their reads. `net_of` gives the same circuit as a `Net`
+    (`proto.lif.net`), its parts named and its populations typed."""
+    c, net = net_of(condition)
+    return c, net.circuit(condition)
+
+
+def net_of(condition: str):
     c = LIFConfig()
-    circuit = Circuit((), ())
-    for name in INPUTS:
-        circuit = circuit + source(c, name)
-    objects = [f"o{k}" for k in range(OBJECTS)]
-    circuit = circuit + role_register(c, "f", objects, list(ROLES), ["who", "whom"], "clear", **l28.REGISTER)
-    relations = [f"rel_{r}" for r in range(RELATIONS)]
-    circuit = circuit + held_register(c, "rel", [f"r{r}" for r in range(RELATIONS)], "relation", "clear",
-                                      REL["w_relay"], REL["w_hold"])
-    agents, patients = [f"f_0_{k}" for k in range(OBJECTS)], [f"f_1_{k}" for k in range(OBJECTS)]
-    if condition == "additive":
-        sources = {"pa": agents + relations, "ag": patients + relations}
-    else:
-        depress = (CONJ["use"], CONJ["recovery"]) if CONJ["use"] else None
-        circuit = circuit + conjunction(c, "pcj", agents, relations, CONJ["w_relay"], CONJ["w_hold"], CONJ["w_release"], depress=depress)
-        circuit = circuit + conjunction(c, "acj", patients, relations, CONJ["w_relay"], CONJ["w_hold"], CONJ["w_release"], depress=depress)
-        sources = {layer: [f"{cj}_{r}_{k}" for r in range(RELATIONS) for k in range(OBJECTS)]
-                   for layer, cj in (("pa", "pcj"), ("ag", "acj"))}
-    circuit = circuit + association(c, "pa", sources["pa"], patients, **l28.ASSOCIATION)
-    circuit = circuit + association(c, "ag", sources["ag"], agents, **l28.ASSOCIATION)
-    extra = []
-    for ask, layer in zip(ASKS, ("pa", "ag")):
-        for k in range(OBJECTS):
-            read = f"{layer}_r{k}_{ask}"
-            circuit = circuit + gated(c, read, f"{layer}_{k}", ask, l28.READ["w_relay"], l28.READ["w_hold"], p=0.5)
-            extra.append(excite(f"{read}_answers", read, f"f_ans_{k}", l28.READ["w_read"], p=0.5))
-    circuit = circuit + Circuit((), tuple(extra))
-    units = [f"{cj}_{r}_{k}" for cj in ("pcj", "acj") for r in range(RELATIONS) for k in range(OBJECTS)]
-    if condition == "relation ignored":
-        circuit = circuit.without(*[f"{u}_held" for u in units])
-    if condition == "no relation register":
-        circuit = circuit.without(*[f"{u}_release" for u in units])
-    return c, circuit
+    net = Net(c)
+    answer = net.each("f_ans", OBJECTS)  # the roles' answer, made by their register below
+
+    with net.part("inputs: the cues of the roles and the relation, the objects, the relations, the questions"):
+        cue = net.sources(*INPUTS)
+    objects = [cue[f"o{k}"] for k in range(OBJECTS)]
+
+    with net.part("the roles: an object held as agent and one as patient (L28's register)"):
+        roles = net.role_register("f", objects, list(ROLES), [cue.who, cue.whom], cue.clear, **l28.REGISTER)
+    agents, patients = roles.items
+
+    with net.part("the relation: one of the relations, held"):
+        relation = net.held_register("rel", [cue[f"r{r}"] for r in range(RELATIONS)], cue.relation, cue.clear,
+                                     **REL).items
+
+    with net.part("the binding: a unit per pair (relation, object) for each role, which the associations learn from"):
+        if condition == "additive":  # the lesion: the relation and the object, apart, added up
+            sources = {"pa": agents + relation, "ag": patients + relation}
+        else:
+            per_agent = net.conjunction("pcj", agents, relation, **CONJ)
+            per_patient = net.conjunction("acj", patients, relation, **CONJ)
+            sources = {"pa": [u for row in per_agent.units for u in row],
+                       "ag": [u for row in per_patient.units for u in row]}
+            for unit in (per_agent, per_patient):
+                net.lesion("relation ignored", *unit.holds)  # the units open whatever the relation
+                net.lesion("no relation register", *unit.releases)  # the relation never opens them
+        # the patient of an agent, taught by the patient; the agent of a patient, taught by the agent
+        patient_of = net.association("pa", sources["pa"], patients, **l28.ASSOCIATION)
+        agent_of = net.association("ag", sources["ag"], agents, **l28.ASSOCIATION)
+
+    with net.part("the reads: an association's items into the answer, while its question is on"):
+        for ask, layer in zip(ASKS, (patient_of, agent_of)):
+            for k in range(OBJECTS):
+                read = net.gate(f"{layer.name}_r{k}_{ask}", layer.items[k], by=cue[ask], **READ)
+                read.excites(answer[k], WIRE["read"])
+    return c, net
 
 
 def draw(rng) -> list[tuple[int, int, int]]:

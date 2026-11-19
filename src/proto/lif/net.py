@@ -73,14 +73,21 @@ class Pop(str):
         return name
 
 
-class Names(dict):
-    """Populations by name, also as attributes: `ticks.t_ask` or `ticks["t_ask"]`."""
+class Names:
+    """Populations by name, as attributes (`cue.clear`) or items (`cue["clear"]`); iterated, the populations in
+    order. No methods of its own, so that no population's name (`clear`, `copy`, `items`, ...) is shadowed."""
 
-    def __getattr__(self, name: str) -> Pop:
-        try:
-            return self[name]
-        except KeyError:
-            raise AttributeError(name) from None
+    def __init__(self, pops: dict[str, Pop]):
+        self.__dict__.update(pops)
+
+    def __getitem__(self, name: str) -> Pop:
+        return self.__dict__[name]
+
+    def __iter__(self):
+        return iter(self.__dict__.values())
+
+    def __len__(self) -> int:
+        return len(self.__dict__)
 
 
 class Latch(Pop):
@@ -108,6 +115,25 @@ class RoleRegister:
 
 class HeldRegister:
     """A `held_register`: `items[k]` holds item k."""
+
+    def __init__(self, net: "Net", name: str, count: int):
+        self.name = name
+        self.items = [net[f"{name}_{k}"] for k in range(count)]
+
+
+class Conjunction:
+    """A `conjunction`: `units[g][k]` fires for gate g and source k; `holds` and `releases` are each unit's
+    projections from its hold and from its gate (removed: the unit opens whatever the gate, or never)."""
+
+    def __init__(self, net: "Net", name: str, gates: int, sources: int):
+        self.name = name
+        self.units = [[net[f"{name}_{g}_{k}"] for k in range(sources)] for g in range(gates)]
+        self.holds = [f"{u}_held" for row in self.units for u in row]
+        self.releases = [f"{u}_release" for row in self.units for u in row]
+
+
+class Association:
+    """An `association`: `items[k]` is taught by teacher k."""
 
     def __init__(self, net: "Net", name: str, count: int):
         self.name = name
@@ -266,6 +292,22 @@ class Net:
                   [(".*_hold", "gate's hold"), (rf"{n}_inh", "competition"), (rf"{n}_w\d+", "register write gate"),
                    (rf"{n}_\d+", "register item")])
         return HeldRegister(self, name, len(sources))
+
+    def conjunction(self, name: str, sources: list[str], gates: list[str], **kwargs) -> "Conjunction":
+        """A unit per pair of a gate and a source, which fires for its pair only (`motifs.conjunction`)."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.conjunction, name, sources, gates, **kwargs),
+                  f"conjunction {name}: a unit per pair of {', '.join(gates)} and {', '.join(sources)}",
+                  [(".*_hold", "gate's hold"), (rf"{n}_\d+_\d+", "conjunction unit")])
+        return Conjunction(self, name, len(gates), len(sources))
+
+    def association(self, name: str, sources: list[str], teachers: list[str], **kwargs) -> "Association":
+        """An item per teacher, bound by plastic synapses to the sources active while its teacher is
+        (`motifs.association`)."""
+        self._add(self._motif(motifs.association, name, sources, teachers, **kwargs),
+                  f"association {name}: an item per teacher ({', '.join(teachers)}), learned from "
+                  f"{len(sources)} sources", [(rf"{re.escape(name)}_\d+", "association item")])
+        return Association(self, name, len(teachers))
 
     def role_register(self, name: str, objects: list[str], roles: list[str], asks: list[str], clear: str,
                       **kwargs) -> RoleRegister:
