@@ -100,6 +100,11 @@ function Blueprint(root, G, options = {}) {
       if (!map.has(key)) map.set(key, { ...item, projections: [], w: [Infinity, -Infinity] });
       const e = map.get(key); e.projections.push(name); e.w = [Math.min(e.w[0], w), Math.max(e.w[1], w)];
     };
+    const addCross = (key, item, name, w, far) => {  // far: the population at the other end, outside this node
+      add(cross, key, item, name, w);
+      const c = cross.get(key);
+      (c.far ||= new Set()).add(far);
+    };
     const lock = gate => { if (!locks.has(gate)) locks.set(gate, { hold: Object.keys(hidden).find(h => hidden[h] === gate), releasers: [] }); return locks.get(gate); };
     for (const x of raw.inner) {
       if (hidden[x.source] && hidden[x.source] === x.target) { lock(x.target).held = x; continue; }  // the hold on its gate
@@ -117,12 +122,12 @@ function Blueprint(root, G, options = {}) {
         if (l.target === v.id) {
           if (hidden[t]) {
             lock(hidden[t]).releasers.push({ from: s, port: l.into, name, w });
-            add(cross, `in|${l.into}|${hidden[t]}|opens`, { port: l.into, side: "in", box: hidden[t], kind: "opens" }, name, w);
+            addCross(`in|${l.into}|${hidden[t]}|opens`, { port: l.into, side: "in", box: hidden[t], kind: "opens" }, name, w, s);
           } else {
-            add(cross, `in|${l.into}|${t}|${l.sign}|${l.plastic}`, { port: l.into, side: "in", box: t, kind: l.plastic ? "learned" : l.sign }, name, w);
+            addCross(`in|${l.into}|${t}|${l.sign}|${l.plastic}`, { port: l.into, side: "in", box: t, kind: l.plastic ? "learned" : l.sign }, name, w, s);
           }
         }
-        if (l.source === v.id) add(cross, `out|${l.out}|${s}|${l.sign}|${l.plastic}`, { port: l.out, side: "out", box: s, kind: l.plastic ? "learned" : l.sign }, name, w);
+        if (l.source === v.id) addCross(`out|${l.out}|${s}|${l.sign}|${l.plastic}`, { port: l.out, side: "out", box: s, kind: l.plastic ? "learned" : l.sign }, name, w, t);
       });
     }
     return { boxes, locks, edges: [...edges.values()], self, cross: [...cross.values()] };
@@ -375,7 +380,7 @@ function Blueprint(root, G, options = {}) {
         : curve(b.x + b.w, b.y + b.h / 2, r[0] + 6, r[1]);
       const path = stroke(edgesG, d, c.kind, c.projections.length, c.projections.filter(x => cut.has(x)).length, c.side === "out" ? { "marker-end": "" } : {});
       titled(path, `${c.side === "in" ? `${c.port} → ${c.box}` : `${c.box} → ${c.port}`}: ${kindWord(c)}, ${c.projections.length} projection${c.projections.length > 1 ? "s" : ""}`);
-      v.innerEls.push({ el: path, pops: [c.box] });
+      v.innerEls.push({ el: path, pops: [c.box], far: c.far });
     }
     for (const x of ins.self) {  // self-excitation: a loop over the box
       const b = at(x.source);
@@ -420,15 +425,17 @@ function Blueprint(root, G, options = {}) {
     for (const l of view.links) if (l.el) l.el.style.opacity = box
       ? ((l.source === boxNode || l.target === boxNode) && l.ends.some(([s, t]) => s === boxPop || t === boxPop) ? "" : .1)
       : !focus || l.source === focus || l.target === focus ? "" : .12;
+    // inside the nodes opened: in the population's own node, what touches it; in the others, the links across their
+    // border whose far end is the population, and the populations they reach
     for (const v of view.nodes.values()) {
       if (!v.innerEls) continue;
-      const mine = box && v.id === boxNode, near = new Set([boxPop]);
+      const mine = box && v.id === boxNode, near = new Set(mine ? [boxPop] : []);
       for (const e of v.innerEls) {
-        const on = !mine || e.pops.includes(boxPop);
+        const on = !box || (mine ? e.pops.includes(boxPop) : !!(e.far && e.far.has(boxPop)));
         e.el.style.opacity = on ? "" : .08;
-        if (mine && on) e.pops.forEach(p => near.add(p));
+        if (box && on) e.pops.forEach(p => near.add(p));
       }
-      for (const [pop, bg] of Object.entries(v.boxEls)) bg.style.opacity = !mine || near.has(pop) ? "" : .35;
+      for (const [pop, bg] of Object.entries(v.boxEls)) bg.style.opacity = !box || near.has(pop) ? "" : .35;
     }
     for (const v of view.nodes.values()) {
       if (!v.g) continue;
