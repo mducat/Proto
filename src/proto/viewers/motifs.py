@@ -25,6 +25,7 @@ and open the page it writes (in results/traces/).
 """
 
 import argparse
+import base64
 import json
 import time
 from importlib import resources
@@ -139,6 +140,20 @@ def record(bench: Bench, populations: list[str], schedule: list[tuple[str, dict,
     if track:
         data["weights"] = {"times": sampled, "series": weights}
     return data
+
+
+def packed_rates(bench: Bench, populations: list[str], since: float, end: float, bin_ms: float = 20.0) -> dict:
+    """Every population's rate, for the blueprint card's activity: per bin of `bin_ms`, in Hz rounded and capped
+    at 255, one byte a bin, in base64; silent populations are left out (read as 0)."""
+    edges = np.arange(0.0, end + bin_ms, bin_ms)
+    rates = {}
+    for name in populations:
+        times = bench.spike_times(name) - since
+        counts, _ = np.histogram(times[times >= 0], edges)
+        hz = np.minimum(255, np.round(counts / bench.sizes[name] / (bin_ms / 1000.0))).astype(np.uint8)
+        if hz.any():
+            rates[name] = base64.b64encode(hz.tobytes()).decode("ascii")
+    return {"bin": bin_ms, "n": len(edges) - 1, "rates": rates}
 
 
 def scenario_and(seed: int, bin_ms: float) -> list[dict]:
@@ -1022,7 +1037,9 @@ def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
                     if condition != "additive" else [])
                  + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
                  + [f"f_ans_{k}" for k in range(e.OBJECTS)])
+        since = bench.t
         data = record(bench, names, schedule, bin_ms)
+        data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
         data["binding"] = binding_of(bench, e, facts, conjunctions=condition != "additive")
         data["hide"] = [n for n in names if n.startswith("acj_")]  # in the card only, to keep the trace short
         data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
@@ -1102,7 +1119,9 @@ def scenario_cross_chains(seed: int, bin_ms: float) -> list[dict]:
                  + [f"{cj}_{r}_{k}" for cj in ("pcj", "acj") for r in range(e.RELATIONS) for k in range(e.OBJECTS)]
                  + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
                  + [f"f_ans_{k}" for k in range(e.OBJECTS)] + [f"res_{k}" for k in range(e.OBJECTS)])
+        since = bench.t
         data = record(bench, names, schedule, bin_ms)
+        data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
         data["binding"] = binding_of(bench, e30, facts)
         data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
         data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
@@ -1184,7 +1203,9 @@ def scenario_program(seed: int, bin_ms: float) -> list[dict]:
                  + [f"{cj}_{r}_{k}" for cj in ("pcj", "acj") for r in range(e.RELATIONS) for k in range(e.OBJECTS)]
                  + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
                  + [f"f_ans_{k}" for k in range(e.OBJECTS)] + [f"res_{k}" for k in range(e.OBJECTS)])
+        since = bench.t
         data = record(bench, names, schedule, bin_ms)
+        data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
         data["binding"] = binding_of(bench, e30, facts)
         data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
         data["kinds"] = {n: net.kinds.get(n, "?") for n in names}

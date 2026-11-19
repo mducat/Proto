@@ -260,7 +260,8 @@ function blueprintCard(r) {
   if (bpRun === r) return;
   if (card.classList.contains("bp-full") && bpRun) blueprintFull(false);
   if (bpView) bpView.destroy();
-  bpView = Blueprint(document.getElementById("bpRoot"), r.blueprint, { lesion: r.blueprint_lesion });
+  bpView = Blueprint(document.getElementById("bpRoot"), r.blueprint, { lesion: r.blueprint_lesion,
+    activity: r.activity, phases: r.phases, end: r.end, time: bindT, onTime: setBindT });
   bpRun = r;
 }
 // full screen: the card over the whole window, and the screen itself where the browser grants it (Esc leaves both)
@@ -459,6 +460,7 @@ function bindStart(r) {
 function setBindT(t) {
   const r = D.runs[current];
   bindT = Math.max(0, Math.min(r.end - 1, t)); draw(); binding(r);
+  if (bpView) bpView.setTime(bindT);  // the blueprint's activity at the same time
 }
 function binding(r) {
   const card = document.getElementById("bindCard");

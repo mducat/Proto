@@ -199,7 +199,13 @@ time chosen (a slider, the phases, the next question, play, or a click on the tr
 drawn from their source to their item and lit as their source fires; for L31 and L32 the same card, with the
 result register below the answer. For L30 to L32, written with `proto.lif.net`, each row of the trace shows its
 population's kind beside its name, and a menu shows one kind at a time; and a card draws the run's circuit as a
-blueprint (`proto.lif.blueprint`), its lesion chosen, with a button that puts it on the whole screen. L26's to L32's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+blueprint (`proto.lif.blueprint`), its lesion chosen, with a button that puts it on the whole screen. Those runs
+also record every population's rate (20 ms bins, a byte a bin), and the card shows the activity at the time chosen
+(its own time bar, shared with the page's): a node's header by its outputs' rates, its ports by theirs, the
+populations of a node opened by theirs, a link by its sources'; a gate's lock opens (🔓) while what opens it fires.
+A click on a node or a population charts its rate over the run in the side panel; a right click (without dragging)
+offers to track it in a window over the blueprint, moved by its title and resized by its corner, as Nengo's probes.
+A click in a chart sets the time. The page for L30 to L32 on one seed weighs about 15 MB. L26's to L32's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400

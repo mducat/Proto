@@ -5,7 +5,12 @@
 // motif viewer's card. Needs elkjs (window.ELK) for the layout; without it, the parts are laid out in plain columns
 // and nodes don't open.
 //
-//   const bp = Blueprint(element, graph, { title, lesion });  // bp.fit(), bp.destroy()
+// With a recording (options.activity: every population's rate, packed by the motif viewer, with options.phases and
+// options.end), a time bar lights nodes, ports, populations and links by their rates at the time chosen; the time
+// can be shared with a page (options.time, options.onTime, bp.setTime).
+//
+//   const bp = Blueprint(element, graph, { title, lesion, activity, phases, end, time, onTime });
+//   bp.fit(), bp.setTime(t), bp.destroy()
 function Blueprint(root, G, options = {}) {
   const NS = "http://www.w3.org/2000/svg", uid = "bp" + Math.random().toString(36).slice(2, 8);
   const css = name => getComputedStyle(root).getPropertyValue(name).trim();
@@ -20,7 +25,8 @@ function Blueprint(root, G, options = {}) {
     "them (several projections of the same ports are one link). Click a node for its ports, its populations and its " +
     "links; drag it to move it; open it (⤢) to see its own populations and projections. Nodes made in a loop are " +
     "folded (×N): click the badge to unfold them. Drag the background to pan (or anywhere with the middle or right " +
-    "button), scroll to zoom.";
+    "button), scroll to zoom. With a recording, a click on a node or a population charts its activity here, and a " +
+    "right click tracks it in a window over the blueprint (move it by its title, resize it by its corner).";
 
   root.classList.add("bp");
   root.innerHTML = `
@@ -41,16 +47,43 @@ function Blueprint(root, G, options = {}) {
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 3" opacity=".5"/></svg>cut by the lesion</span>
       </span>
     </div>
+    ${options.activity ? `<div class="bp-timebar">
+      <button class="bp-play">play</button><button class="bp-step" data-dir="-1" title="the phase before">◀</button>
+      <button class="bp-step" data-dir="1" title="the phase after">▶</button>
+      <input type="range" class="bp-time" min="0" step="10" aria-label="time in the run">
+      <span class="bp-at bp-meta"></span></div>` : ""}
     <div class="bp-main">
       <div class="bp-view">
         <svg class="bp-canvas" aria-label="the circuit as a blueprint"><g class="bp-world"></g></svg>
-        <div class="bp-tip"></div><div class="bp-loading">laying out…</div>
+        <div class="bp-tip"></div><div class="bp-loading">laying out…</div><div class="bp-probes"></div>
       </div>
       <aside class="bp-side"><p class="bp-meta">${HELP}</p></aside>
     </div>`;
   const $ = sel => root.querySelector(sel);
   const svg = $(".bp-canvas"), world = $(".bp-world"), tip = $(".bp-tip"), side = $(".bp-side"), find = $(".bp-find");
   const loading = $(".bp-loading"), lesionMenu = $(".bp-lesion");
+
+  // ---- activity: every population's rate (Hz, a byte per bin), decoded on demand ----
+  const A = options.activity || null, phases = options.phases || [], end = options.end || (A ? A.n * A.bin : 0);
+  let now = Math.max(0, Math.min(end - 1, options.time || 0)), playing = null;
+  const decoded = {};
+  function series(pop) {
+    if (!(pop in decoded)) {
+      const b64 = A && A.rates[pop];
+      decoded[pop] = b64 ? Uint8Array.from(atob(b64), c => c.charCodeAt(0)) : null;
+    }
+    return decoded[pop];
+  }
+  function rateAt(pop, t = now) {  // the mean over three bins around t
+    const s = series(pop);
+    if (!s) return 0;
+    const i = Math.floor(t / A.bin);
+    let sum = 0, n = 0;
+    for (let k = i - 1; k <= i + 1; k++) if (k >= 0 && k < s.length) { sum += s[k]; n++; }
+    return n ? sum / n : 0;
+  }
+  const maxRate = (pops, t = now) => pops.reduce((m, p) => Math.max(m, rateAt(p, t)), 0);
+  const lit = hz => Math.min(1, hz / 80);
   const elk = typeof ELK !== "undefined" ? new ELK() : null;
 
   // ---- the view: raw nodes, with folded families merged, and the nodes opened ----
@@ -260,7 +293,7 @@ function Blueprint(root, G, options = {}) {
     marker("bar", "M1.5 0 V10", 3, 10, 2, 5, { stroke: "var(--bad)", "stroke-width": 2.5 });
     marker("lock", "M1 1 L7 4 L1 7", 8, 8, 7, 4, { stroke: "var(--muted)", fill: "none", "stroke-width": 1.2 });
     layers = { frames: el("g", {}, world), links: el("g", {}, world), nodes: el("g", {}, world) };
-    drawFrames(); drawLinks(); drawNodes(); emphasize();
+    drawFrames(); drawLinks(); drawNodes(); emphasize(); paint();
   }
   function drawFrames() {
     layers.frames.innerHTML = "";
@@ -295,11 +328,13 @@ function Blueprint(root, G, options = {}) {
     for (const l of view.links) {
       const n = l.projections.length, gone = l.projections.filter(p => cut.has(p)).length;
       l.el = stroke(layers.links, linkPath(l), l.plastic ? "learned" : l.sign, n, gone);
+      l.sources = [...new Set(l.ends.map(([s]) => s))]; l.gone = gone === n;
       const hit = el("path", { d: linkPath(l), fill: "none", stroke: "transparent", "stroke-width": 10, style: "cursor:help" }, layers.links);
       hit.addEventListener("mousemove", ev => showTip(ev, linkTip(l, gone)));
       hit.addEventListener("mouseleave", () => { tip.style.display = "none"; });
       l.hit = hit;
     }
+    paint();
   }
   const kindWord = l => l.plastic || l.kind === "learned" ? "learned excitation" : (l.sign || l.kind) === "-" ? "inhibition"
     : l.kind === "opens" ? "opens a gate (inhibits its hold)" : "excitation";
@@ -312,7 +347,7 @@ function Blueprint(root, G, options = {}) {
       `<br><span class="bp-tag">${l.projections.slice(0, 5).map(esc).join(", ")}${n > 5 ? ", …" : ""}</span>`;
   }
   function header(g, v, w, color) {
-    el("path", { d: `M0 7 a7 7 0 0 1 7 -7 H${w - 7} a7 7 0 0 1 7 7 V${HEAD} H0 z`, fill: `rgba(${color}, .2)` }, g);
+    v.band = el("path", { d: `M0 7 a7 7 0 0 1 7 -7 H${w - 7} a7 7 0 0 1 7 7 V${HEAD} H0 z`, fill: `rgba(${color}, .2)` }, g);
     el("text", { x: 9, y: 14, class: "bp-node-title" }, g).textContent = v.name;
     const motif = el("text", { x: 9, y: 25, class: "bp-node-motif" }, g);
     const cutInside = v.internal.filter(x => cutSet().has(x)).length;
@@ -346,10 +381,12 @@ function Blueprint(root, G, options = {}) {
       el("rect", { width: p.w, height: p.h, rx: 7, fill: v.open ? `rgba(${color}, .05)` : "var(--panel)", stroke: `rgb(${color})`,
         "stroke-width": selected === v.id ? 2.5 : 1.2 }, g);
       header(g, v, p.w, color);
+      v.color = color; v.portEls = [];
       for (const [sideName, ports] of [["in", v.inputs], ["out", v.outputs]]) for (const port of ports.keys()) {
         const r = portRel[portId(v, sideName, port)];
         if (!r) continue;
-        el("circle", { cx: r[0], cy: r[1], r: PORT_R, fill: sideName === "in" ? "var(--panel)" : `rgb(${color})`, stroke: `rgb(${color})`, "stroke-width": 1.5 }, g);
+        const dot = el("circle", { cx: r[0], cy: r[1], r: PORT_R, fill: sideName === "in" ? "var(--panel)" : `rgb(${color})`, stroke: `rgb(${color})`, "stroke-width": 1.5 }, g);
+        v.portEls.push({ dot, pops: ports.get(port), side: sideName });
         const t = el("text", { x: r[0] + (sideName === "in" ? 9 : -9), y: r[1] + 3.5, "text-anchor": sideName === "in" ? "start" : "end", class: "bp-port" }, g);
         titled(t, ports.get(port).join(", ")).insertBefore(document.createTextNode(port), t.firstChild);
       }
@@ -357,7 +394,9 @@ function Blueprint(root, G, options = {}) {
       g.addEventListener("mousedown", ev => startDrag(ev, v));
       g.addEventListener("mouseenter", () => { if (!v.open) { hovered = v.id; emphasize(); } });  // a node opened: on a click only
       g.addEventListener("mouseleave", () => { hovered = null; emphasize(); });
+      g.dataset.node = v.id;
     }
+    paint();
   }
   // inside a node opened, in the node's own coordinates (so that it moves with the node)
   function drawInside(g, v) {
@@ -397,18 +436,22 @@ function Blueprint(root, G, options = {}) {
       if (!b) continue;
       const kind = kinds[pop] || "?", color = css(KIND_COLOR(kind));
       const bg = el("g", { transform: `translate(${b.x},${b.y})`, style: "cursor:pointer" }, boxesG);
-      el("rect", { width: b.w, height: b.h, rx: 5, fill: "var(--panel)", stroke: `rgb(${color})`,
+      const rect = el("rect", { width: b.w, height: b.h, rx: 5, fill: "var(--panel)", stroke: `rgb(${color})`,
         "stroke-width": selected === boxId(v, pop) ? 2.2 : 1 }, bg);
+      v.boxPaint = v.boxPaint || {};
+      v.boxPaint[pop] = { rect, color };
       el("text", { x: 7, y: 13, class: "bp-box-title" }, bg).textContent = pop;
       el("text", { x: 7, y: 24, class: "bp-node-motif" }, bg).textContent = kind;
       const lk = ins.locks.get(pop);
       if (lk) {
         const icon = el("text", { x: b.w - 15, y: 13, class: "bp-lock" }, bg);
         icon.textContent = "🔒";
+        v.boxPaint[pop].lock = icon; v.boxPaint[pop].openers = [...new Set(lk.releasers.map(r => r.from))];
         titled(icon, `a gate by disinhibition: ${lk.hold || "its hold"} keeps it shut` +
           (lk.held ? ` (${lk.held.w} mV)` : "") + `; opened by ${lk.releasers.map(r => r.port ? `${r.from} (port ${r.port})` : r.from).join(", ") || "nothing"}`);
       }
       v.boxEls[pop] = bg;
+      bg.dataset.node = v.id; bg.dataset.pop = pop;
       bg.addEventListener("mousedown", ev => {
         ev.stopPropagation();
         drag = { box: true, x: ev.clientX, y: ev.clientY, moved: false, v, pop };
@@ -458,6 +501,8 @@ function Blueprint(root, G, options = {}) {
   // ---- the side panel: a node's ports, populations and links; or a population of a node opened ----
   const list = (arr, max = 14) => arr.slice(0, max).map(esc).join(", ") + (arr.length > max ? `, … (${arr.length})` : "");
   const none = "<li class='bp-tag'>none</li>";
+  // what a node's activity is read from: its outputs (else all its populations), at most 12
+  const watched = v => (v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops)).slice(0, 12);
   function details(v) {
     const kinds = G.kinds, cut = cutSet();
     const pops = v.members.flatMap(m => m.pops), byKind = {};
@@ -471,6 +516,7 @@ function Blueprint(root, G, options = {}) {
     const cutInside = v.internal.filter(x => cut.has(x));
     side.innerHTML =
       `<h3 class="bp-name">${esc(v.name)}${v.folded ? ` ×${v.members.length}` : ""}</h3><div class="bp-meta">${esc(v.motif)} · ${esc(v.part)}</div>` +
+      (A ? `<h4>activity (${v.outputs.size ? "its outputs" : "its populations"}, Hz)</h4><div class="bp-panel-chart"></div>` : "") +
       (v.folded ? `<h4>members</h4><div>${list(v.members.map(m => m.name), 30)}</div>` : "") +
       `<h4>inputs</h4><ul>${ports(v.inputs) || none}</ul><h4>outputs</h4><ul>${ports(v.outputs) || none}</ul>` +
       `<h4>populations (${pops.length})</h4><ul>${Object.entries(byKind).map(([k, xs]) => `<li><b>${esc(k)}</b> (${xs.length}): ${list(xs, 10)}</li>`).join("")}</ul>` +
@@ -478,6 +524,7 @@ function Blueprint(root, G, options = {}) {
       (cutInside.length ? `; <span style="color:var(--bad)">${cutInside.length} cut by “${esc(lesion)}”: ${list(cutInside, 6)}</span>` : "") +
       (v.openable && !v.open ? ` · open it (⤢) to see them` : "") + `</div>` +
       `<h4>links in</h4><ul>${links("in") || none}</ul><h4>links out</h4><ul>${links("out") || none}</ul>`;
+    panelChart([...watched(v)]);
   }
   function popDetails(v, pop) {
     const raw = v.raw, kind = G.kinds[pop] || "?", cut = cutSet();
@@ -489,11 +536,13 @@ function Blueprint(root, G, options = {}) {
       .map(([s, t], k) => [s, t, l.projections[k], l]).filter(([s, t]) => (dir === "in" ? t : s) === pop))
       .map(([s, t, name, l]) => `<li>${dir === "in" ? esc(s) : esc(t)} <span class="bp-tag">(${l.plastic ? "learned" : l.sign === "-" ? "inhibits" : "excites"}; ${named({ name })})</span></li>`).join("");
     side.innerHTML = `<h3 class="bp-name">${esc(pop)}</h3><div class="bp-meta">${esc(kind)} · in ${esc(raw.name)} (${esc(raw.motif)})</div>` +
+      (A ? `<h4>activity (Hz)</h4><div class="bp-panel-chart"></div>` : "") +
       (hold ? `<h4>its hold</h4><div>${esc(hold)} keeps it shut; what inhibits ${esc(hold)} opens it:</div><ul>${
         raw.inner.filter(x => x.target === hold).map(x => `<li>${esc(x.source)} <span class="bp-tag">(${x.w} mV)</span></li>`).join("") +
         G.links.filter(l => l.target === raw.id).flatMap(l => l.ends.filter(([, t]) => t === hold).map(([s]) => `<li>${esc(s)} <span class="bp-tag">(from outside)</span></li>`)).join("") || none}</ul>` : "") +
       `<h4>from inside the node</h4><ul>${inner("in") || none}</ul><h4>to inside the node</h4><ul>${inner("out") || none}</ul>` +
       `<h4>from outside</h4><ul>${outer("in") || none}</ul><h4>to outside</h4><ul>${outer("out") || none}</ul>`;
+    panelChart([pop]);
   }
 
   // ---- interaction: drag nodes, pan, zoom ----
@@ -504,7 +553,8 @@ function Blueprint(root, G, options = {}) {
   svg.addEventListener("mousedown", ev => {
     if (ev.button === 0) return;
     ev.preventDefault(); ev.stopPropagation();
-    drag = { pan: true, other: true, x: ev.clientX, y: ev.clientY }; svg.classList.add("bp-panning");
+    drag = { pan: true, other: true, x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, target: ev.target };
+    svg.classList.add("bp-panning");
   }, true);
   svg.addEventListener("mousedown", ev => {
     if (ev.button !== 0) return;
@@ -526,7 +576,8 @@ function Blueprint(root, G, options = {}) {
     }
     drawFrames();
   };
-  const onUp = () => {
+  const onUp = ev => {
+    if (drag && drag.other && !drag.moved && ev && ev.button === 2) menu(drag.target, drag.x0, drag.y0);
     if (drag && drag.box && !drag.moved) { selected = boxId(drag.v, drag.pop); popDetails(drag.v, drag.pop); drawNodes(); emphasize(); }
     else if (drag && drag.node && !drag.moved) { selected = drag.node.id; details(drag.node); drawNodes(); emphasize(); }
     else if (drag && drag.pan && !drag.other && !drag.moved && selected) { selected = null; drawNodes(); emphasize(); }
@@ -547,6 +598,137 @@ function Blueprint(root, G, options = {}) {
     const x1 = Math.max(...xs.map(p => p.x + p.w)) + 40, y1 = Math.max(...xs.map(p => p.y + p.h)) + 40;
     T.k = Math.min(1.2, r.width / (x1 - x0), r.height / (y1 - y0));
     T.x = (r.width - (x1 - x0) * T.k) / 2 - x0 * T.k; T.y = (r.height - (y1 - y0) * T.k) / 2 - y0 * T.k; apply();
+  }
+
+  // ---- charts: a population's rate over the run, the phases behind, the time chosen as a line; a click sets it ----
+  const PALETTE = ["#4e79a7", "#f28e2b", "#e15759", "#59a14f", "#b07aa1", "#76b7b2", "#edc948", "#ff9da7", "#9c755f", "#bab0ac", "#2f8fd0", "#d0602f"];
+  const charts = new Set();
+  function chart(host, pops) {
+    const canvas = document.createElement("canvas"), legend = document.createElement("div");
+    canvas.className = "bp-chart"; legend.className = "bp-chart-legend";
+    host.appendChild(canvas); host.appendChild(legend);
+    legend.innerHTML = pops.length > 1 ? pops.map((p, k) => `<span><i style="background:${PALETTE[k % PALETTE.length]}"></i>${esc(p)}</span>`).join("") : "";
+    const c = { host, canvas, pops, draw() {
+      if (!canvas.isConnected) { charts.delete(c); return; }
+      const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+      if (!w || !h) return;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      const left = 30, bottom = 14, pw = w - left - 4, ph = h - bottom - 4, x = tt => left + tt / end * pw;
+      phases.forEach((p, k) => { if (k % 2) { ctx.fillStyle = css("--grid"); ctx.fillRect(x(p.start), 2, x(p.end) - x(p.start), ph); } });
+      const data = pops.map(series), top = Math.max(20, ...data.map(s => s ? Math.max(...s) : 0));
+      ctx.fillStyle = css("--muted"); ctx.font = "10px system-ui, sans-serif";
+      ctx.fillText(`${Math.round(top)}`, 2, 10); ctx.fillText("0", 2, ph + 2); ctx.fillText(`${Math.round(end)} ms`, w - 52, h - 2);
+      data.forEach((s, k) => {
+        if (!s) return;
+        ctx.strokeStyle = PALETTE[k % PALETTE.length]; ctx.lineWidth = 1.3; ctx.beginPath();
+        for (let i = 0; i < s.length; i++) { const xx = x((i + .5) * A.bin), yy = 2 + ph - s[i] / top * ph; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+        ctx.stroke();
+      });
+      ctx.strokeStyle = css("--bad"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(now), 2); ctx.lineTo(x(now), ph + 2); ctx.stroke();
+      ctx.fillStyle = css("--ink");
+      const at = pops.map((p, k) => [k, rateAt(p)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      ctx.fillText(at.map(([k, r]) => `${pops.length > 1 ? pops[k] + " " : ""}${Math.round(r)} Hz`).join(" · "), left + 4, 11);
+    } };
+    canvas.addEventListener("click", ev => {
+      const r = canvas.getBoundingClientRect(), left = 30, pw = r.width - left - 4;
+      setNow((ev.clientX - r.left - left) / pw * end);
+    });
+    charts.add(c); c.draw();
+    return c;
+  }
+  function panelChart(pops) {
+    const host = side.querySelector(".bp-panel-chart");
+    if (A && host) chart(host, pops);
+  }
+
+  // ---- probes: windows over the blueprint, each tracking a node's or a population's activity ----
+  const probes = $(".bp-probes");
+  let menuEl = null, probeCount = 0;
+  function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
+  function menu(target, cx, cy) {
+    closeMenu();
+    const boxEl = target && target.closest && target.closest("[data-pop]"), nodeEl = target && target.closest && target.closest("[data-node]");
+    if (!nodeEl) return;
+    const v = view.nodes.get(nodeEl.dataset.node), pop = boxEl ? boxEl.dataset.pop : null;
+    if (!v) return;
+    const r = $(".bp-view").getBoundingClientRect();
+    menuEl = document.createElement("div");
+    menuEl.className = "bp-menu";
+    menuEl.style.left = (cx - r.left) + "px"; menuEl.style.top = (cy - r.top) + "px";
+    const item = (label, onClick) => {
+      const b = document.createElement("button"); b.textContent = label;
+      b.onclick = () => { closeMenu(); onClick(); }; menuEl.appendChild(b);
+    };
+    if (!A) item("no recording: nothing to track", () => {});
+    else if (pop) item(`track the activity of ${pop}`, () => probe(pop, [pop], cx - r.left, cy - r.top));
+    else item(`track the activity of ${v.name}${v.folded ? ` ×${v.members.length}` : ""} (${v.outputs.size ? "its outputs" : "its populations"})`,
+      () => probe(v.name, watched(v), cx - r.left, cy - r.top));
+    $(".bp-view").appendChild(menuEl);
+  }
+  window.addEventListener("mousedown", ev => { if (menuEl && !menuEl.contains(ev.target)) closeMenu(); });
+  function probe(name, pops, x, y) {
+    const win = document.createElement("div");
+    win.className = "bp-probe";
+    const k = probeCount++ % 6;
+    win.style.left = Math.max(4, x + 12 + k * 14) + "px"; win.style.top = Math.max(4, y + 12 + k * 14) + "px";
+    win.innerHTML = `<div class="bp-probe-head"><b>${esc(name)}</b><span class="bp-meta">${pops.length > 1 ? pops.length + " populations" : "Hz"}</span>
+      <button class="bp-probe-close" title="stop tracking">×</button></div><div class="bp-probe-body"></div>`;
+    probes.appendChild(win);
+    const c = chart(win.querySelector(".bp-probe-body"), pops);
+    const head = win.querySelector(".bp-probe-head");
+    head.addEventListener("mousedown", ev => {  // move the window by its title bar
+      if (ev.target.closest("button")) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const x0 = ev.clientX - win.offsetLeft, y0 = ev.clientY - win.offsetTop;
+      const move = e => { win.style.left = (e.clientX - x0) + "px"; win.style.top = (e.clientY - y0) + "px"; };
+      const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
+      window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
+    });
+    win.addEventListener("mousedown", ev => ev.stopPropagation());
+    win.querySelector(".bp-probe-close").onclick = () => { charts.delete(c); win.remove(); };
+    new ResizeObserver(() => c.draw()).observe(win);  // resized by its corner
+  }
+
+  // ---- painting the activity at the time chosen ----
+  function paint() {
+    if (!A || !view || !layers.nodes) return;
+    for (const l of view.links) if (l.el && !l.gone) l.el.setAttribute("stroke-opacity", (.12 + .83 * lit(maxRate(l.sources))).toFixed(3));
+    for (const v of view.nodes.values()) {
+      if (!v.band) continue;
+      const own = v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops);
+      v.band.setAttribute("fill", `rgba(${v.color}, ${(.1 + .8 * lit(maxRate(own))).toFixed(3)})`);
+      for (const p of v.portEls || []) {
+        const a = lit(maxRate(p.pops));
+        p.dot.setAttribute("fill", p.side === "in" ? `rgba(${v.color}, ${(.9 * a).toFixed(3)})` : `rgba(${v.color}, ${(.2 + .8 * a).toFixed(3)})`);
+      }
+      if (v.open && v.boxPaint) for (const [pop, b] of Object.entries(v.boxPaint)) {
+        b.rect.setAttribute("fill", `rgba(${b.color}, ${(.04 + .7 * lit(rateAt(pop))).toFixed(3)})`);
+        // what releases the hold firing: the gate is opened (its hold is weakened, not silenced: the lock shows the opening)
+        if (b.lock) b.lock.textContent = maxRate(b.openers) > 20 ? "🔓" : "🔒";
+      }
+    }
+    for (const c of charts) c.draw();
+    const bar = $(".bp-time"), at = $(".bp-at");
+    if (bar) {
+      bar.max = Math.max(0, end - 1); bar.value = now;
+      const ph = phases.find(p => now >= p.start && now < p.end);
+      at.textContent = `${Math.round(now)} ms${ph ? " · " + ph.label : ""}`;
+    }
+  }
+  const setNow = t => { t = Math.max(0, Math.min(end - 1, t)); if (options.onTime) options.onTime(t); else { now = t; paint(); } };
+  function stopPlay() { if (playing) { clearInterval(playing); playing = null; } const b = $(".bp-play"); if (b) b.textContent = "play"; }
+  if (A) {
+    $(".bp-time").addEventListener("input", ev => setNow(+ev.target.value));
+    $(".bp-play").onclick = () => {
+      if (playing) { stopPlay(); return; }
+      $(".bp-play").textContent = "pause";
+      playing = setInterval(() => { if (now + 20 >= end) { stopPlay(); return; } setNow(now + 20); }, 40);
+    };
+    root.querySelectorAll(".bp-step").forEach(b => b.onclick = () => {
+      const k = phases.findIndex(p => now >= p.start && now < p.end), p = phases[Math.max(0, Math.min(phases.length - 1, k + (+b.dataset.dir)))];
+      if (p) setNow(p.end - Math.min(60, (p.end - p.start) / 2));
+    });
   }
 
   // ---- controls ----
@@ -572,8 +754,9 @@ function Blueprint(root, G, options = {}) {
   layout().then(() => fit());
   return {
     fit: () => fit(),
+    setTime(t) { now = Math.max(0, Math.min(end - 1, t)); paint(); },
     destroy() {
-      destroyed = true;
+      destroyed = true; stopPlay(); closeMenu();
       window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
       root.innerHTML = ""; root.classList.remove("bp");
     },
