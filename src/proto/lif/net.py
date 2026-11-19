@@ -161,12 +161,17 @@ class Net:
         self._lesions: dict[str, list[str]] = {}
         self.parts: dict[str | None, list] = {self._part: []} if base else {}
         self.kinds: dict[str, str] = {}  # every population's kind, in the order they are made
+        # a node per motif, for `graph`: its kind of motif, name, part, populations, and its ports (inputs: the
+        # populations passed to it; outputs: those of its own that the rest of the circuit reads)
+        self.nodes: list[dict] = []
         if base:
             self.parts[base_name].append(f"{len(base.populations)} populations, {len(base.projections)} projections")
             fed = {p.target for p in base.projections}
             for p in base.populations:
                 self.kinds[p.name] = ("input" if p.name not in fed else "gate's hold" if p.name.endswith("_hold")
                                       else "competition" if p.name.endswith("_inh") else "written by hand")
+            self.nodes.append({"motif": "written by hand", "name": base_name, "part": base_name,
+                               "pops": [p.name for p in base.populations], "inputs": {}, "outputs": {}})
 
     # names
 
@@ -198,6 +203,7 @@ class Net:
         new = Net(self.c, self.circuit(condition))
         new.kinds = dict(self.kinds)
         new.parts = {part: list(entries) for part, entries in self.parts.items()}
+        new.nodes = [dict(node) for node in self.nodes]
         new._part = None
         return new
 
@@ -232,6 +238,61 @@ class Net:
                          + (", ..." if len(links) > 3 else "") + ")")
         return "\n".join(lines)
 
+    def graph(self) -> dict:
+        """The circuit as a graph of motifs, for a blueprint (`proto.lif.blueprint`): a node per motif, with its
+        ports, and links between ports. Each projection is counted once: inside a node (both ends its own), or
+        in a link. A link joins a node's output port (the port that holds its source; "inner" if none does) to
+        another's input port (the port the source was passed to; else, "{port} (driven)" for the port that holds
+        its target, when the wiring drives it). Links of the same ports, sign and plasticity are one link, with
+        their projections listed. Nodes made in a loop (the same kind of motif in the same part, names alike but
+        for their numbers) share a group, which a blueprint can fold into one node."""
+        circuit = self.circuit()
+        nodes = [{**node, "id": k, "inputs": {p: list(v) for p, v in node["inputs"].items()},
+                  "outputs": {p: list(v) for p, v in node["outputs"].items()}, "internal": []}
+                 for k, node in enumerate(self.nodes)]
+        owner = {pop: node["id"] for node in nodes for pop in node["pops"]}
+        links: dict[tuple, dict] = {}
+        for p in circuit.projections:
+            source, target = nodes[owner[p.source]], nodes[owner[p.target]]
+            if source is target:
+                source["internal"].append(p.name)
+                continue
+            out = next((port for port, pops in source["outputs"].items() if p.source in pops), None)
+            if out is None:
+                out = "inner"
+                source["outputs"].setdefault(out, []).append(p.source)
+            into = next((port for port, pops in target["inputs"].items() if p.source in pops), None)
+            if into is None:
+                own = next((port for port, pops in target["outputs"].items() if p.target in pops), "inner")
+                into = f"{own} (driven)"
+                pops = target["inputs"].setdefault(into, [])
+                if p.target not in pops:
+                    pops.append(p.target)
+            sign = "-" if "gi_post" in p.on_pre else "+"
+            plastic = "learning" in p.switches
+            link = links.setdefault((source["id"], out, target["id"], into, sign, plastic),
+                                    {"source": source["id"], "out": out, "target": target["id"], "into": into,
+                                     "sign": sign, "plastic": plastic, "projections": [], "weights": []})
+            link["projections"].append(p.name)
+            link["weights"].append(p.weight or 0.0)
+        families: dict[tuple, list] = {}
+        for node in nodes:
+            families.setdefault((node["part"], node["motif"], re.sub(r"\d+", "#", node["name"])), []).append(node)
+        for (_, _, pattern), members in families.items():
+            for node in members:
+                node["group"] = pattern if len(members) > 1 else None
+        for link in links.values():
+            weights = link.pop("weights")
+            link["w"] = [min(weights), max(weights)]
+        return {"nodes": nodes, "links": list(links.values()), "lesions": dict(self._lesions), "kinds": self.kinds,
+                "parts": [part for part in self.parts if part is not None]}
+
+    def blueprint(self, path, title: str) -> None:
+        """Write the circuit as a blueprint: a page that draws `graph()` (see `proto.lif.blueprint`)."""
+        from .blueprint import write
+
+        write(self.graph(), path, title)
+
     def _note(self, entry: str) -> None:
         self.parts.setdefault(self._part, []).append(entry)
 
@@ -239,13 +300,18 @@ class Net:
         """A motif of `proto.lif.motifs`, its names passed as plain strings."""
         return make(self.c, *_plain(args), **{k: _plain(v) for k, v in kwargs.items()})
 
-    def _add(self, circuit: Circuit, entry: str, kinds: list[tuple[str, str]]) -> None:
+    def _add(self, circuit: Circuit, entry: str, kinds: list[tuple[str, str]], motif: str, name: str,
+             inputs: dict[str, list], outputs: dict[str, list]) -> None:
         """A motif's circuit, noted under the current part; its populations typed by the first pattern of
-        `kinds` (regular expressions on the name, with the kind) that matches."""
+        `kinds` (regular expressions on the name, with the kind) that matches; and its node, for `graph`."""
         self._motifs = self._motifs + circuit
         self._note(entry)
         for p in circuit.populations:
             self.kinds[p.name] = next((k for pattern, k in kinds if re.fullmatch(pattern, p.name)), "?")
+        self.nodes.append({"motif": motif, "name": name, "part": self._part,
+                           "pops": [p.name for p in circuit.populations],
+                           "inputs": {port: list(_plain(pops)) for port, pops in inputs.items()},
+                           "outputs": {port: list(_plain(pops)) for port, pops in outputs.items()}})
 
     def _wire(self, projection, entry) -> None:
         self._wires.append(projection)
@@ -257,12 +323,14 @@ class Net:
 
     def source(self, name: str, size: int = 20) -> Pop:
         """An input, turned on and off from outside."""
-        self._add(self._motif(motifs.source, name, size), f"input {name}", [(".*", "input")])
+        self._add(self._motif(motifs.source, name, size), f"input {name}", [(".*", "input")], "input", name, {},
+                  {"out": [name]})
         return self[name]
 
     def population(self, name: str, size: int = 20) -> Pop:
         """A population of the motifs' neurons driven only by the wiring (the same data as an input)."""
-        self._add(self._motif(motifs.source, name, size), f"population {name}", [(".*", "population")])
+        self._add(self._motif(motifs.source, name, size), f"population {name}", [(".*", "population")],
+                  "population", name, {}, {"out": [name]})
         return self[name]
 
     def sources(self, *names: str) -> Names:
@@ -273,14 +341,16 @@ class Net:
         """`source` relayed while `by` is on: an AND by disinhibition (`motifs.gated`; `w_relay` the relay of
         `source`, `w_hold` the inhibition of the gate's hold, as the registers name them)."""
         self._add(self._motif(motifs.gated, name, source, by, w_relay, w_hold, **kwargs), f"gate {name} = {source} while {by}",
-                  [(re.escape(name), "gate"), (".*_hold", "gate's hold")])
+                  [(re.escape(name), "gate"), (".*_hold", "gate's hold")], "gate", name,
+                  {"source": [source], "by": [by]}, {"out": [name]})
         return self[name]
 
     def latch(self, name: str, set: str, reset: str, w_recurrent: float, slow: bool = True, **kwargs) -> Latch:
         """A population that fires on once set, until reset (`motifs.latch`)."""
         self._add(self._motif(motifs.latch, name, set, reset, w_recurrent, slow, **kwargs),
                   f"latch {name}: set by {set}, reset by {reset}",
-                  [(re.escape(name), "latch"), (".*_inh", "latch's inhibition")])
+                  [(re.escape(name), "latch"), (".*_inh", "latch's inhibition")], "latch", name,
+                  {"set": [set], "reset": [reset]}, {"out": [name]})
         return Latch(name, self)
 
     def held_register(self, name: str, sources: list[str], gate: str, clear: str, **kwargs) -> "HeldRegister":
@@ -290,7 +360,9 @@ class Net:
         self._add(self._motif(motifs.held_register, name, sources, gate, clear, **kwargs),
                   f"register {name}: one of {', '.join(sources)}, written while {gate}, cleared by {clear}",
                   [(".*_hold", "gate's hold"), (rf"{n}_inh", "competition"), (rf"{n}_w\d+", "register write gate"),
-                   (rf"{n}_\d+", "register item")])
+                   (rf"{n}_\d+", "register item")], "held register", name,
+                  {"sources": sources, "gate": [gate], "clear": [clear]},
+                  {"items": [f"{name}_{k}" for k in range(len(sources))]})
         return HeldRegister(self, name, len(sources))
 
     def conjunction(self, name: str, sources: list[str], gates: list[str], **kwargs) -> "Conjunction":
@@ -298,7 +370,9 @@ class Net:
         n = re.escape(name)
         self._add(self._motif(motifs.conjunction, name, sources, gates, **kwargs),
                   f"conjunction {name}: a unit per pair of {', '.join(gates)} and {', '.join(sources)}",
-                  [(".*_hold", "gate's hold"), (rf"{n}_\d+_\d+", "conjunction unit")])
+                  [(".*_hold", "gate's hold"), (rf"{n}_\d+_\d+", "conjunction unit")], "conjunction", name,
+                  {"sources": sources, "gates": gates},
+                  {"units": [f"{name}_{g}_{k}" for g in range(len(gates)) for k in range(len(sources))]})
         return Conjunction(self, name, len(gates), len(sources))
 
     def association(self, name: str, sources: list[str], teachers: list[str], **kwargs) -> "Association":
@@ -306,7 +380,8 @@ class Net:
         (`motifs.association`)."""
         self._add(self._motif(motifs.association, name, sources, teachers, **kwargs),
                   f"association {name}: an item per teacher ({', '.join(teachers)}), learned from "
-                  f"{len(sources)} sources", [(rf"{re.escape(name)}_\d+", "association item")])
+                  f"{len(sources)} sources", [(rf"{re.escape(name)}_\d+", "association item")], "association", name,
+                  {"sources": sources, "teachers": teachers}, {"items": [f"{name}_{k}" for k in range(len(teachers))]})
         return Association(self, name, len(teachers))
 
     def role_register(self, name: str, objects: list[str], roles: list[str], asks: list[str], clear: str,
@@ -319,7 +394,10 @@ class Net:
                   f"role, read into {name}_ans by {', '.join(asks)}, cleared by {clear}",
                   [(".*_hold", "gate's hold"), (rf"{n}_ans_inh", "competition"), (rf"{n}_ans_\d+", "register answer"),
                    (rf"{n}_\d+_w\d+", "register write gate"), (rf"{n}_\d+_r\d+", "register read gate"),
-                   (rf"{n}_\d+_inh", "competition"), (rf"{n}_\d+_\d+", "register item")])
+                   (rf"{n}_\d+_inh", "competition"), (rf"{n}_\d+_\d+", "register item")], "role register", name,
+                  {"objects": objects, "roles": roles, "asks": asks, "clear": [clear]},
+                  {**{f"{role} items": [f"{name}_{r}_{k}" for k in range(len(objects))] for r, role in enumerate(roles)},
+                   "answer": [f"{name}_ans_{k}" for k in range(len(objects))]})
         return RoleRegister(self, name, len(objects), len(roles))
 
     def position_register(self, name: str, places: int, moves: list[str], here: list[str], copy: str,
@@ -331,5 +409,8 @@ class Net:
                   f"{len(transitions)} transitions, the move copied by {copy}",
                   [(".*_hold", "gate's hold"), (rf"{n}(_next)?_inh", "competition"), (rf"{n}_\d+", "position item"),
                    (rf"{n}_next_\d+", "next position item"), (rf"{n}_copy_\d+", "copy gate"),
-                   (rf"{n}_t\d+_\d+", "transition gate")])
+                   (rf"{n}_t\d+_\d+", "transition gate")], "position register", name,
+                  {"moves": moves, "here": here, "copy": [copy], **({"clear": [kwargs["clear"]]} if kwargs.get("clear") else {})},
+                  {"items": [f"{name}_{q}" for q in range(places)],
+                   **({"next": [f"{name}_next_{q}" for q in range(places)]} if kwargs.get("two_phase", True) else {})})
         return PositionRegister(self, name, places, kwargs.get("two_phase", True))

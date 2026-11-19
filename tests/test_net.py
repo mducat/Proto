@@ -108,3 +108,19 @@ def test_l32_every_population_typed():
     assert net["pcj_1_4"].kind == "conjunction unit" and net["pa_2"].kind == "association item"  # L30's
     assert "written by hand" not in net.kinds.values()
     assert "the copies: the result written into a role, the other role cleared" in net.parts
+
+
+def test_the_graph_counts_every_projection_once():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l32_lif_program as l32
+
+    _, net = l32.net_of("program")
+    graph, circuit = net.graph(), net.circuit()
+    counted = [name for node in graph["nodes"] for name in node["internal"]]
+    counted += [name for link in graph["links"] for name in link["projections"]]
+    assert sorted(counted) == sorted(p.name for p in circuit.projections)
+    pops = [pop for node in graph["nodes"] for pop in node["pops"]]
+    assert sorted(pops) == sorted(p.name for p in circuit.populations)  # each population in one node
+    by_name = {node["name"]: node for node in graph["nodes"]}
+    assert by_name["give_3"]["group"] == "give_#" and by_name["T_ask"]["group"] is None
+    assert set(graph["lesions"]) == {"no pointer", "no halt"}

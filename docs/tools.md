@@ -231,6 +231,25 @@ and L32 from L31's (`net.extend`), their parts and kinds kept, so that every pop
 motif gives it. `tests/test_net.py` checks that their circuits are those written by hand before. The
 experiments before L30 are still written by hand.
 
+### A circuit as a blueprint (`proto.lif.blueprint`)
+
+`net.graph()` reads a `Net` as a graph of motifs: a node per motif, its inputs (the populations passed to it)
+on the left, its outputs (its own populations the rest reads) on the right, and links between ports for the
+projections. Each projection is counted once, inside a node or in a link (`tests/test_net.py` checks it).
+`proto.lif.blueprint` draws it as a page:
+
+```
+.venv\Scripts\python -m proto.lif.blueprint l32_lif_program --condition program --out results/blueprints/l32.html
+```
+
+The page lays the graph out left to right with ELK (elkjs, from a CDN: the page needs the network when it is
+opened; offline, it falls back to columns). The blocks of `net.part` are frames; nodes made in a loop (`give_0`
+to `give_6`) are folded into one (×7) and unfold on a click on their badge. Links excite (arrow), inhibit (bar)
+or are learned (dashed); several projections between the same ports are one link, its count and weights on
+hover. A menu shows what a lesion cuts: links dotted, cuts inside a node on its title. A click on a node lists
+its ports, its populations with their kinds, what it holds inside and its links; nodes drag, the view pans and
+zooms. Any experiment with `net_of(condition)` can be drawn (L30 to L32).
+
 ## The motifs on a GPU
 
 `proto.lif.gpu.GpuBench` runs the circuits of `proto.lif.motifs` on an NVIDIA GPU, with the methods of
