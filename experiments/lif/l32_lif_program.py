@@ -132,15 +132,21 @@ def build(condition: str):
     return c, net.circuit(condition)
 
 
-def net_of(condition: str):
+def net_of(condition: str, clock=None, wire: dict | None = None):
+    """The circuit as a `Net`. `clock(net, load)`, if given, makes the pulses instead of the inputs (L33); `wire`
+    changes some of WIRE's weights."""
+    wire = WIRE | (wire or {})
     c, l31_net = l31.net_of("chains")
     net = l31_net.extend("chains")  # L31's circuit, its parts and kinds kept
     l31_in = Names({name: net[name] for name in (*l31.INPUTS, "relation")})  # L31's inputs, driven from inside
     answer, result = net.each("f_ans", OBJECTS), net.each("res", OBJECTS)
 
-    with net.part("inputs: the clock's pulses and the program's loading"):
-        tick = net.sources(*TICKS)
+    with net.part("inputs: the clock's pulses and the program's loading" if clock is None else
+                  "inputs: the program's loading"):
+        tick = net.sources(*TICKS) if clock is None else None
         load = net.sources(*LOAD, *HERE)
+    if clock is not None:  # the pulses made by the network (L33): `clock(net, load)` gives them by name
+        tick = clock(net, load)
     slots = [load[f"s{k}"] for k in range(SLOTS)]
     pointed = [f"ptr_{k}" for k in range(SLOTS)]  # the pointer's places, made below
 
@@ -165,9 +171,9 @@ def net_of(condition: str):
                    for name in TICKS})
 
     with net.part("commands: L31's inputs, driven by a pulse alone, or by a pulse and the slot's bus"):
-        T.t_take.excites(l31_in.take, WIRE["tick"])
-        T.t_clear_rel.excites(l31_in.clear_rel, WIRE["tick"])
-        T.t_rel.excites(l31_in.relation, WIRE["tick"])
+        T.t_take.excites(l31_in.take, wire["tick"])
+        T.t_clear_rel.excites(l31_in.clear_rel, wire["tick"])
+        T.t_rel.excites(l31_in.relation, wire["tick"])
         # per operation of the slot pointed at: (with T_ask) its question; (with T_clear) the result cleared, only
         # before a question, so that it is kept past the end; (with T_copy) the answer copied into the role the
         # question needs, the other role cleared
@@ -177,25 +183,25 @@ def net_of(condition: str):
             for op, commands in enumerate(per_op):
                 gate = net.gate(f"{name}_op{op}", ops.answer[op], by=T[name], **BUS)
                 for command in commands:
-                    gate.excites(l31_in[command], WIRE["bus"])
+                    gate.excites(l31_in[command], wire["bus"])
         for r in range(RELATIONS):  # the slot's relation, with T_rel
             gate = net.gate(f"t_rel_r{r}", rels.answer[r], by=T.t_rel, **BUS)
-            gate.excites(l31_in[f"r{r}"], WIRE["bus"])
+            gate.excites(l31_in[f"r{r}"], wire["bus"])
 
     with net.part("the object given, written into the result as an answer would be"):
         for k in range(OBJECTS):
-            net.gate(f"give_{k}", f"o{k}", by=load.given, **GIVE).excites(result[k], WIRE["give"])
+            net.gate(f"give_{k}", f"o{k}", by=load.given, **GIVE).excites(result[k], wire["give"])
 
     with net.part("the halt: detectors of silence, excited by a pulse, silenced by what should answer it"):
         dead, end = net.population("halt_dead"), net.population("halt_end")
-        T.t_take.excites(dead, WIRE["detect"])  # no answer while take is on: a dead end
-        T.t_copy.excites(end, WIRE["detect"])  # no question in the slot pointed at: the end of the program
-        sets = end.excites(halt, WIRE["sets_halt"])
-        halt.inhibits(run, WIRE["halt"])
+        T.t_take.excites(dead, wire["detect"])  # no answer while take is on: a dead end
+        T.t_copy.excites(end, wire["detect"])  # no question in the slot pointed at: the end of the program
+        sets = end.excites(halt, wire["sets_halt"])
+        halt.inhibits(run, wire["halt"])
         for k in range(OBJECTS):
-            answer[k].inhibits(dead, WIRE["silence"])
+            answer[k].inhibits(dead, wire["silence"])
         for op in range(2):
-            ops.answer[op].inhibits(end, WIRE["silence"])
+            ops.answer[op].inhibits(end, wire["silence"])
         net.lesion("no halt", halt.set_link, sets)
     return c, net
 

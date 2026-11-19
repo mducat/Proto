@@ -799,7 +799,14 @@ every step, and as many steps whatever the program, so that the network has to s
 past the last slot, because an empty slot asks nothing; and at a dead end, because a detector fires when a
 question gets no answer and holds the chain off. Without that detector the chain goes on from the object
 still held and gives an answer to a question that has none. The network now carries out a program it holds;
-what it doesn't do is make one, and the beat of its clock still comes from outside.
+what it doesn't do is make one.
+
+The beat can come from inside too. A ring of phases, one at a time, makes it: each holds by its own
+excitation through synapses that tire, collapses when they run down, and the next, held off until then,
+takes over. How long a phase lasts is set by how hard it holds the next one off; no timer is coded. Every
+clock runs its cycles in order, a phase within a few milliseconds of its length, and the program runs on
+it, a little less well than on the beat from outside, whose square pulses its other settings were tuned
+on. The cycle itself, which phases and how long, is still written in.
 
 ### 9.8 Evaluation and the cost of thinking
 Goals can't judge a step toward them (§4). Which part of a rejected plan to blame is a rule picked

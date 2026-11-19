@@ -210,7 +210,10 @@
     written didn't teach across relations. Chains cross relations (L31): the relation is cleared and changed
     between steps while the object stays in its role. The program can be held and run by the network (L32):
     loaded once into slots, stepped through by a pointer, the slot pointed at driving the commands, and the
-    chain stopped when no answer comes; but the clock, though it no longer carries anything about the chain,
-    is given from outside, the program is loaded from outside slot by slot, it has three slots and no
-    branching, and its settings were tuned on probes (the halt as a latch, the program registers' hold and
-    clear).
+    chain stopped when no answer comes; but the program is loaded from outside slot by slot, it has three
+    slots and no branching, and its settings were tuned on probes (the halt as a latch, the program registers'
+    hold and clear). The clock can be the network's (L33): a ring of phases, each ended by its own depressing
+    synapses, the pulses read from them; but its cycle is L32's, written as the phases' holds, it runs on
+    after the chain stops, its pulses had to be shaped toward the square ones L32 was tuned on (slow synapses,
+    an edge, a cap) with one of L32's weights changed, and chains are right less often than on the outside
+    clock (0.87 to 0.98 against 0.97 to 1.00), mostly stopped early by a detector of silence.

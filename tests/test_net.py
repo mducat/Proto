@@ -143,3 +143,22 @@ def test_inside_a_node_every_projection_has_its_ends_and_each_hold_its_gate():
         assert all(gate == hold[: -len("_hold")] for hold, gate in node["holds"].items())
     for link in graph["links"]:
         assert [list((projections[n].source, projections[n].target)) for n in link["projections"]] == link["ends"]
+
+
+def test_l33_clock_in_l32s_circuit():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l32_lif_program as l32
+    import l33_lif_clock as l33
+
+    _, net = l33.net_of("clock")
+    assert "?" not in net.kinds.values()
+    assert net["clk_3"].kind == "clock phase" and net["clk_3_inh"].kind == "clock phase's inhibition"
+    assert net["t_ask"].kind == "population" and net["T_ask"].kind == "gate"  # a pulse, no longer an input
+    assert "t_ask" not in [p for p in net.kinds if net.kinds[p] == "input"]
+    # L32's circuit apart from the clock: the same populations once the pulses' inputs are taken out
+    l32_pops = {p.name for p in l32.build("program")[1].populations}
+    l33_pops = {p.name for p in net.circuit().populations}
+    assert l32_pops - l33_pops == set() and all(p.startswith(("clk_", "t_")) for p in l33_pops - l32_pops)
+    circuit = net.circuit("clock")
+    assert len(net.circuit("open ring").projections) == len(circuit.projections) - 1
+    assert {p.name for p in circuit.projections} - {p.name for p in net.circuit("no carry-on").projections} ==         {f"clk_{k}_forward" for k in range(len(l33.PHASES))}

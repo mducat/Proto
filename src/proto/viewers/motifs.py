@@ -10,9 +10,8 @@ grid), and the planner's wave links learned in the same exploration, then a walk
 pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27),
 six facts learned in one presentation, asked by a filler (L28), recalls chained on them (L29), and facts of
 several relations bound by conjunctions (L30: the items, the conjunctions and the associations drawn as a
-circuit, lit by their rates at a time chosen), recalls chained across relations (L31), and their program run by the network (L32). L26's to L32's
-circuits come from their experiments, in
-experiments/lif/.
+circuit, lit by their rates at a time chosen), recalls chained across relations (L31), their program run by the network (L32), and on its own clock (L33).
+L26's to L33's circuits come from their experiments, in experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -1239,12 +1238,112 @@ def scenario_program(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
+def scenario_clock(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L33: L32's programs run on the network's own clock, a ring of phases (`phase_ring`) whose phases drive the
+    pulses; and the same with the ring open (one cycle, then the clock stops). The run after `start` is shown as
+    the phases the clock gave, read from its dominant phase."""
+    e = _experiment("l33_lif_clock")
+    shown = [("there and back", 1), ("alternating 3", 2), ("dead end", 3)]
+    op_name = ("patient of", "agent of")
+    out = []
+    for condition in ("clock", "open ring"):
+        facts, phases, asked = e.phases_of(seed, pick=shown)
+        c, net = e.net_of(condition)
+        circuit = net.circuit(condition)
+        bench = make_bench(circuit, c, seed, gpu)
+        bench.learning(False)
+        schedule, learning = [], False
+        for on, ms, learn, chain in phases:
+            learning = learning if learn is None else learn
+            if any(f"s{k}" in on for k in range(e.SLOTS)):
+                k = next(k for k in range(e.SLOTS) if f"s{k}" in on)
+                op = next(o for o in range(2) if f"op{o}" in on)
+                r = next(r for r in range(e.l32.RELATIONS) if f"pr{r}" in on)
+                label = f"load slot {k}: {op_name[op]} under r{r}"
+            elif "given" in on:
+                label = "given " + next(n for n in on if n.startswith("o"))
+            elif "start" in on:
+                label = "start (the clock, run, the pointer on slot 0)"
+            elif "clear_prog" in on:
+                label = "clear, a new chain"
+            elif "relation" in on:
+                label = "store: relation " + next(n for n in on if n.startswith("r") and n != "relation")
+            elif on & set(e.ROLES):
+                role = next(n for n in on if n in e.ROLES)
+                label = f"store: {role} " + next(n for n in on if n.startswith("o")) + (", learn" if learning else "")
+            elif "clear" in on:
+                label = "clear"
+            else:
+                label = "the network runs" if chain is None and ms > 1000 else "rest" + (", learn" if learning else "")
+            schedule.append((label, {name: 25.0 for name in on} | ({"learning": True} if learning else {}), ms))
+        ring = [f"clk_{k}" for k in range(len(e.PHASES))]
+        names = (["clear", "clear_prog", "given", *[f"s{k}" for k in range(e.SLOTS)], "op0", "op1",
+                  *[f"pr{r}" for r in range(e.l32.RELATIONS)], "start", "agent", "patient"]
+                 + [f"o{k}" for k in range(e.OBJECTS)] + ring + list(e.DRIVES)
+                 + ["run", "halt", "halt_dead", "halt_end"] + [f"ptr_{q}" for q in range(e.SLOTS + 1)]
+                 + ["pop_ans_0", "pop_ans_1"] + [f"prl_ans_{r}" for r in range(e.l32.RELATIONS)]
+                 + ["ask_pa", "ask_ag", "take", "clear_res", "copy_agent", "copy_patient", "clear_rel", "relation",
+                    *[f"r{r}" for r in range(e.l32.RELATIONS)]]
+                 + [f"rel_{r}" for r in range(e.l32.RELATIONS)]
+                 + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + [f"{cj}_{r}_{k}" for cj in ("pcj", "acj") for r in range(e.l32.RELATIONS) for k in range(e.OBJECTS)]
+                 + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)] + [f"res_{k}" for k in range(e.OBJECTS)])
+        since = bench.t
+        data = record(bench, names, schedule, bin_ms)
+        data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
+        data["binding"] = binding_of(bench, e.l30, facts)
+        data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
+        data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
+        data["blueprint"], data["blueprint_lesion"] = net.graph(), condition
+        # the network's run, cut into the phases its clock gave
+        split, told = [], []
+        for ph in data["phases"]:
+            if ph["label"] != "the network runs":
+                split.append(ph)
+                continue
+            t0, t1 = ph["start"] - 200 + since, ph["end"] + since  # from start, which sets the first phase
+            seq, _ = e.cycles_of(bench, t0, t1)
+            cursor = ph["start"]
+            for k, a, b in seq:
+                a, b = max(a - since, cursor), min(b - since, ph["end"])
+                if b <= a:
+                    continue
+                if a > cursor:
+                    split.append({"label": "clock: silent", "start": cursor, "end": a, "inputs": []})
+                split.append({"label": f"clock: {e.LABELS[k].split(' ', 1)[1]}", "start": a, "end": b, "inputs": []})
+                cursor = b
+            if cursor < ph["end"]:
+                split.append({"label": "clock: silent", "start": cursor, "end": ph["end"], "inputs": []})
+        data["phases"] = split
+        runs = [(ph["start"] + since, ph["start"] + since + e.RUN_MS) for ph in data["phases"]
+                if ph["label"].startswith("start")]
+        result = e.measure(bench, (facts, asked, runs))
+        for name, start, expected, got, res, ok in result["trace"][1]:
+            want = ", ".join("nothing" if x is None else f"o{x}" for x in expected)
+            told.append(f"{name} from o{start} (wanted {want}): "
+                        + ", ".join("-" if g == "-" else "nothing" if g is None else f"o{g}" for g in got))
+        expect = ("L32's programs, run on the network's own clock: a ring of fourteen phases (clk_0 to clk_13: a rest, "
+                  "copy, a rest, clear the relation, the relation, a rest, clear, a rest, ask, ask and take, a rest, "
+                  "next, a rest, settle), each holding by its own self-excitation until its depressing synapses run "
+                  "down, then handing over to the next; the pulses t_* are read from the phases. start sets the first "
+                  "phase; clear_prog stops the ring. Per cycle, the answer or - if nothing was asked: " + "; ".join(told))
+        if condition != "clock":
+            expect += ("; the lesion: the ring is open (the last phase doesn't carry the first on), so the clock runs "
+                       "one cycle and stops: only the first step is asked")
+        out.append({"name": "program on the network's clock" + ("" if condition == "clock" else ", open ring (lesion)"),
+                    "group": "L33 clock", "summary": circuit.summary(),
+                    "inputs": names[:8 + e.SLOTS + e.l32.RELATIONS + e.OBJECTS], "expect": expect, **data})
+    return out
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
              scenario_planner_lesion, scenario_roles, scenario_facts,
              scenario_chains, scenario_relations, scenario_cross_chains,
-             scenario_program)
-ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion)  # with --gpu
+             scenario_program, scenario_clock)
+ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion,  # with --gpu
+          scenario_clock)
 
 
 def _record(args) -> list[dict]:
@@ -1273,7 +1372,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
     parser.add_argument("--gpu", action="store_true",
-                        help="run L25 and L26, which explore, on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
+                        help="run L25, L26 (which explore) and L33 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
     parser.add_argument("--only", help="the scenarios to record, by name, comma-separated (e.g. planner,walls)")
     args = parser.parse_args(argv)
     scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)

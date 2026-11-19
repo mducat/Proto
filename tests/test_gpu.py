@@ -77,3 +77,16 @@ def test_a_copy_in_a_batch_gives_the_run_it_gives_alone():
         assert all(np.array_equal(a, b) for a, b in zip(copy.plastic_state(), alone.plastic_state()))
         names = [p.name for p in circuit.populations]
         assert np.array_equal(copy.weights(names, names), alone.weights(names, names))
+
+
+def test_a_copy_records_only_the_populations_it_watches():
+    from proto.lif.gpu import GpuBatch
+
+    c = LIFConfig()
+    circuit = circuit_of_every_synapse(c)
+    batch = GpuBatch([(circuit, 1), (circuit, 1)], c)
+    batch.copies[0].watch(["y"])
+    batch.play([[(0.0, name, True) for name in ("a", "b", "y")]] * 2, 200.0)
+    watched, every = batch.copies
+    assert np.array_equal(watched.spike_times("y"), every.spike_times("y")) and len(every.spike_times("y"))
+    assert len(watched.spike_times("and")) == 0 and len(every.spike_times("and"))

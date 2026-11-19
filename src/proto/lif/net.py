@@ -149,6 +149,20 @@ class PositionRegister:
         self.next = [net[f"{name}_next_{q}"] for q in range(places)] if two_phase else self.items
 
 
+
+class PhaseRing:
+    """A `phase_ring`: `phases[k]` fires during phase k; `forward` and `hold` are each phase's projections onto the
+    next (removed: nothing carries the next phase on, or nothing holds it off); `closing` carries the first phase
+    on from the last (removed: the ring runs once)."""
+
+    def __init__(self, net: "Net", name: str, count: int):
+        self.name = name
+        self.phases = [net[f"{name}_{k}"] for k in range(count)]
+        self.forward = [f"{phase}_forward" for phase in self.phases]
+        self.hold = [f"{phase}_hold" for phase in self.phases]
+        self.closing = self.forward[-1]
+
+
 class Net:
     """A circuit of motifs being written: motifs in the order they are added, the wiring between them after."""
 
@@ -411,6 +425,19 @@ class Net:
                   {**{f"{role} items": [f"{name}_{r}_{k}" for k in range(len(objects))] for r, role in enumerate(roles)},
                    "answer": [f"{name}_ans_{k}" for k in range(len(objects))]})
         return RoleRegister(self, name, len(objects), len(roles))
+
+    def phase_ring(self, name: str, holds: list[float], start: str, stop: str, labels: list[str] | None = None,
+                   **kwargs) -> PhaseRing:
+        """A clock of phases that follow one another in a ring, each ended by its own synapses running down
+        (`motifs.phase_ring`); `labels` names the phases in the description."""
+        n = re.escape(name)
+        labels = labels or [str(k) for k in range(len(holds))]
+        self._add(self._motif(motifs.phase_ring, name, holds, start, stop, **kwargs),
+                  f"phase ring {name}: {len(holds)} phases ({', '.join(labels)}), started by {start}, stopped by {stop}",
+                  [(rf"{n}_\d+_inh", "clock phase's inhibition"), (rf"{n}_\d+", "clock phase")], "phase ring", name,
+                  {"start": [start], "stop": [stop]},
+                  {label: [f"{name}_{k}"] for k, label in enumerate(labels)})
+        return PhaseRing(self, name, len(holds))
 
     def position_register(self, name: str, places: int, moves: list[str], here: list[str], copy: str,
                           transitions: list[tuple[int, int, int]], **kwargs) -> PositionRegister:

@@ -523,6 +523,38 @@ def pointers(c: LIFConfig, name: str, comparators: dict[tuple[int, int], str], r
     return circuit
 
 
+def phase_ring(c: LIFConfig, name: str, holds: list[float], start: str, stop: str, w_recurrent: float = 1.2,
+               use: float = 0.15, recovery: float = 500.0, w_forward: float = 0.8, w_others: float = 16.0,
+               w_ei: float = 4.0, w_ie: float = 8.0, w_start: float = 10.0, w_stop: float = 40.0, size: int = 40,
+               p: float = 0.5) -> Circuit:
+    """A clock: phases (`{name}_{k}`, one per entry of `holds`) that follow one another in a ring, one at a time.
+
+    Each phase holds by its slow self-excitation, through depressing synapses (Tsodyks and Markram 1997): as
+    its resources run down it collapses by itself, after a time set by `use`, `recovery` and how long it holds
+    the next phase off. Its inhibitory population (`{name}_{k}_inh`) keeps its rate moderate, holds the next phase
+    off (`holds[k]` mV: the longer the phase lasts) and silences every other phase (`w_others`). It excites the
+    next phase through slow synapses (`w_forward`), which outlast its inhibition when it collapses: the next one
+    is carried on as the inhibition lifts. The last phase carries on the first. `start` sets the first phase;
+    `stop` silences them all. No timer is coded: the resources of each phase's own synapses are its timer."""
+    n = len(holds)
+    phases = [f"{name}_{k}" for k in range(n)]
+    populations, projections = [], [excite(f"{name}_start", start, phases[0], w_start, p=p)]
+    for k, phase in enumerate(phases):
+        nxt, inh = phases[(k + 1) % n], f"{phase}_inh"
+        populations += [Population(phase, equations(MOTIF, c), size, per="shared", monitor=f"{phase}_spikes"),
+                        Population(inh, equations(MOTIF, c), size // 4, per="shared")]
+        projections += [excite(f"{phase}_recurrent", phase, phase, w_recurrent / use, slow=True, p=p,
+                               depress=(use, recovery)),
+                        excite(f"{phase}_to_inh", phase, inh, w_ei, p=p),
+                        inhibit(f"{phase}_feedback", inh, phase, w_ie, p=p),
+                        excite(f"{phase}_forward", phase, nxt, w_forward, slow=True, p=p),
+                        inhibit(f"{phase}_hold", inh, nxt, holds[k], p=p)]
+        projections += [inhibit(f"{phase}_others_{j}", inh, other, w_others, p=p)
+                        for j, other in enumerate(phases) if other not in (phase, nxt)]
+        projections.append(inhibit(f"{phase}_stop", stop, phase, w_stop, p=p))
+    return Circuit(tuple(populations), tuple(projections))
+
+
 def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, rng: np.random.Generator) -> tuple[dict, dict]:
     """The Brian2 objects of a circuit of motifs, merged: one group of neurons for every population, one set of
     synapses for every kind of projection (same model and same effect of a spike), one monitor.

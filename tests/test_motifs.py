@@ -386,3 +386,40 @@ def test_a_conjunction_fires_for_its_pair_only():
     paired = phase({"s0", "g1"})
     assert max(alone.values()) < 2
     assert paired[(1, 0)] > 10 and max(r for key, r in paired.items() if key != (1, 0)) < 2
+
+
+def test_a_phase_ring_runs_its_phases_in_order_one_at_a_time_each_for_its_time():
+    from proto.lif.motifs import inhibit, phase_ring
+
+    c = LIFConfig()
+    holds = [16.0, 4.0, 16.0, 4.0]  # about 200, 100, 200, 100 ms
+    circuit = source(c, "go") + source(c, "stop") + phase_ring(c, "clk", holds, "go", "stop")
+    bench = Bench(circuit, c, seed=0)
+    bench.set("go", True)
+    bench.run(100)
+    bench.set("go", False)
+    bench.run(2400)
+    bins = [(t, t + 10) for t in range(0, 2500, 10)]
+    rates = [[bench.rate(f"clk_{k}", a, b) for a, b in bins] for k in range(4)]
+    leading = [max(range(4), key=lambda k: rates[k][i]) if max(r[i] for r in rates) > 15 else None
+               for i in range(len(bins))]
+    runs = []  # (phase, ms) of each stretch led by one phase
+    for phase in leading:
+        if phase is None:
+            continue
+        if runs and runs[-1][0] == phase:
+            runs[-1][1] += 10
+        elif not runs or phase == (runs[-1][0] + 1) % 4:
+            runs.append([phase, 10])
+        elif phase != (runs[-1][0] - 1) % 4:  # a bin of the phase before, as it hands over, is no step back
+            raise AssertionError(f"phase {phase} after {runs[-1][0]}")
+    assert len(runs) >= 12  # three turns of the ring at least
+    whole = runs[1:-1]
+    long_, short = [ms for k, ms in whole if holds[k] == 16.0], [ms for k, ms in whole if holds[k] == 4.0]
+    assert 150 <= min(long_) and max(long_) <= 280 and 60 <= min(short) and max(short) <= 140
+    # stopped, it stays silent
+    bench.set("stop", True)
+    bench.run(200)
+    bench.set("stop", False)
+    bench.run(500)
+    assert max(bench.rate(f"clk_{k}", bench.t - 400, bench.t) for k in range(4)) < 2

@@ -4,20 +4,20 @@
   isolation: isolate;  /* its layers (panel, probes, tips) stack among themselves, under the page's own (a sticky header) */
   --learn: 140, 80, 200;
   --m-input: 217, 130, 43; --m-population: 120, 120, 112; --m-gate: 47, 95, 208; --m-latch: 20, 140, 130;
-  --m-register: 46, 140, 80; --m-binding: 140, 80, 200; --m-hand: 120, 120, 112;
+  --m-register: 46, 140, 80; --m-binding: 140, 80, 200; --m-hand: 120, 120, 112; --m-clock: 196, 60, 110;
   display: flex; flex-direction: column; min-height: 0; color: var(--ink); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .bp {
     --learn: 190, 140, 250;
     --m-input: 240, 160, 80; --m-population: 160, 160, 150; --m-gate: 126, 162, 255; --m-latch: 80, 200, 185;
-    --m-register: 110, 200, 140; --m-binding: 190, 140, 250; --m-hand: 160, 160, 150;
+    --m-register: 110, 200, 140; --m-binding: 190, 140, 250; --m-hand: 160, 160, 150; --m-clock: 245, 125, 170;
   }
 }
 :root[data-theme="dark"] .bp {
   --learn: 190, 140, 250;
   --m-input: 240, 160, 80; --m-population: 160, 160, 150; --m-gate: 126, 162, 255; --m-latch: 80, 200, 185;
-  --m-register: 110, 200, 140; --m-binding: 190, 140, 250; --m-hand: 160, 160, 150;
+  --m-register: 110, 200, 140; --m-binding: 190, 140, 250; --m-hand: 160, 160, 150; --m-clock: 245, 125, 170;
 }
 .bp * { box-sizing: border-box; }
 .bp-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 0 8px; }

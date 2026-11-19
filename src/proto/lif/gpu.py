@@ -78,7 +78,7 @@ __device__ __forceinline__ float normal(unsigned int seed, unsigned int neuron, 
 extern "C" __global__ void neurons(
         int n, unsigned int step, const unsigned int* seed_of, const int* local, const int* copy_of,
         float* v, float* ga, float* gn, float* gi, const float* drive, int* last, long long* inputs, int* spikes,
-        int* counts, const int* recording, int* record, int* recorded, int capacity) {
+        int* counts, const int* recording, const unsigned char* watched, int* record, int* recorded, int capacity) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i == 0) counts[(step + 1) & 1] = 0;  // the next step's spikes; this buffer was read last step
     if (i >= n) return;
@@ -98,7 +98,7 @@ extern "C" __global__ void neurons(
     if (free && x > THRESHOLD) {
         last[i] = step;
         spikes[atomicAdd(&counts[step & 1], 1)] = i;
-        if (recording[copy_of[i]]) {
+        if (recording[copy_of[i]] && watched[i]) {
             int k = atomicAdd(recorded, 1);
             if (k < capacity) { record[2 * k] = step; record[2 * k + 1] = i; }
         }
@@ -271,6 +271,7 @@ class _Network:
         k = len(built)  # per copy, as build_merged leaves a bench: recording, learning on, its pathway on
         self.recording_on, self.learning_on = cp.ones(k, cp.int32), cp.ones(k, cp.float32)
         self.post_active = cp.ones(k, cp.int32)
+        self.watched = cp.ones(n, cp.uint8)  # the neurons whose spikes are recorded (`_Copy.watch`)
         self._recorded_host: list[np.ndarray] = []
         block = 1.0 + c.mg / 3.57 * np.exp(-0.062 * c.threshold)
         defines = {"SCALE_F": f"{SCALE:.1f}f", "REFRACTORY_STEPS": str(int((c.refractory + 1e-3 * c.dt) / c.dt)),
@@ -348,7 +349,7 @@ class _Network:
             step = np.uint32(self.step)
             self._neurons((grid_n,), (threads,), (
                 np.int32(n), step, self.seed_of, self.local, self.copy_of, self.v, self.ga, self.gn, self.gi,
-                self.drive, self.last, self.inputs, self.spikes, self.counts, self.recording_on, self.record,
+                self.drive, self.last, self.inputs, self.spikes, self.counts, self.recording_on, self.watched, self.record,
                 self.recorded, np.int32(RECORD)))
             self._pre((grid_s,), (threads,), (
                 np.int32(n), step, self.spikes, self.counts, self.inputs,
@@ -416,6 +417,14 @@ class _Copy:
 
     def recording(self, on: bool) -> None:
         self.net.recording_on[self.k] = int(on)
+
+    def watch(self, names) -> None:
+        """Record only these populations' spikes while recording is on (all of them by default): a long
+        recording of a few populations, without the memory of every spike."""
+        n = self.net.copies[self.k]["n"]
+        self.net.watched[self.offset:self.offset + n] = 0
+        for name in names:
+            self.net.watched[self._global(name)] = 1
 
     def _mine(self) -> np.ndarray:
         """This copy's spikes, (step, neuron within the copy)."""

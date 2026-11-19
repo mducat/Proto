@@ -57,8 +57,9 @@ control, its own file and a line in the README's table.
    outside. L30 binds facts of several relations: a unit per pair (relation, object), which the associations
    learn from, recalls each fact by its relation. L31 chains recalls across relations, the relation
    cleared and changed between steps while the object stays in its role. L32 holds the program in the
-   network: loaded once, stepped through by a pointer on a clock without content, stopped on silence. Left:
-   the clock in the network, codes cheaper than a unit per pair, and the program chosen by the network.
+   network: loaded once, stepped through by a pointer on a clock without content, stopped on silence. L33
+   puts the clock in the network: a ring of phases, each ended by its own depressing synapses. Left: codes
+   cheaper than a unit per pair, and the program chosen by the network.
 
 The rate model's steps, in their first order:
 
@@ -213,8 +214,11 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [x] **The program inside the network (L32).** The query loaded once into slots, a pointer stepping
   through them, the slot pointed at driving the commands, a halt on silence: chains right at 0.97 to 1.00,
   dead ends stopped without an answer made up.
-- [ ] **Next: the clock inside the network** (an oscillator whose phases give the pulses); exploring for the
-  pairs not met is open.
+- [x] **The clock inside the network (L33).** A ring of phases, each holding until its depressing synapses
+  run down, the pulses read from them: every clock ran in order (a phase within 9 ms), chains right at 0.87
+  to 0.98 against 0.97 to 1.00 on the outside clock.
+- [ ] **Next:** codes cheaper than a unit per pair (units of mixed selectivity), or the program chosen by
+  the network; exploring for the pairs not met is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need
