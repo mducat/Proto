@@ -1,0 +1,88 @@
+"""The layer over circuits of motifs (`proto.lif.net`): what it writes, and that L32's circuit written with it
+is the one written by hand before (the same populations and projections in the same order, so the same
+synapses drawn; only the names of the wiring's projections differ)."""
+
+import dataclasses
+import hashlib
+import sys
+from pathlib import Path
+
+from proto.lif.config import LIFConfig
+from proto.lif.net import Net
+
+# L32's circuits as written by hand (commit 884633b), projections' names left out
+L32 = {"program": "63a5d287800b0582", "pointer stuck": "67989f4c3ba42298", "no pointer": "1354287c8fd93108",
+       "no halt": "73df1772cd4f4d45"}
+
+
+def fingerprint(circuit) -> str:
+    populations = [dataclasses.astuple(p) for p in circuit.populations]
+    projections = [dataclasses.astuple(dataclasses.replace(p, name="")) for p in circuit.projections]
+    return hashlib.sha256(repr((populations, projections)).encode()).hexdigest()[:16]
+
+
+def test_l32_is_the_circuit_written_by_hand():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l32_lif_program as l32
+
+    for condition, want in L32.items():
+        _, circuit = l32.build(condition)
+        assert fingerprint(circuit) == want, condition
+
+
+def test_wiring_comes_after_the_motifs_and_holds_plain_names():
+    net = Net(LIFConfig())
+    with net.part("inputs"):
+        a, b = net.source("a"), net.source("b")
+    with net.part("gate"):
+        g = net.gate("g", a, by=b, w_relay=10.0, w_hold=20.0)
+        link = g.excites(a, 5.0)
+        net.population("x").inhibits(g, 3.0)
+    circuit = net.circuit()
+    names = [p.name for p in circuit.projections]
+    assert names[-2:] == [link, "x_inhibits_g"]  # the wiring last, in its own order
+    assert names.index("g_held") < names.index(link)
+    assert [p.name for p in circuit.populations] == ["a", "b", "g", "g_hold", "x"]
+    wire = circuit.projections[-2]
+    assert (wire.source, wire.target, wire.weight) == ("g", "a", 5.0)
+    assert all(type(v) is str for p in circuit.projections for v in (p.source, p.target))
+    assert "gate g = a while b" in net.describe() and "x (population) -| g (gate)  3 mV" in net.describe()
+
+
+def test_a_lesion_removes_what_it_declares_and_only_for_its_condition():
+    net = Net(LIFConfig())
+    a = net.source("a")
+    latch = net.latch("m", set=a, reset="r", w_recurrent=0.6, w_ei=4.0, w_ie=8.0)
+    net.source("r")
+    link = a.excites("r", 2.0)
+    net.lesion("cut", latch.set_link, link)
+    whole, cut = net.circuit(), net.circuit("cut")
+    assert {p.name for p in whole.projections} - {p.name for p in cut.projections} == {"m_set", link}
+    assert net.circuit("another") == whole
+
+
+def test_every_population_has_a_kind_its_motif_gives():
+    net = Net(LIFConfig())
+    cue, ask = net.sources("cue", "ask").values()
+    net.source("clear")
+    reg = net.role_register("reg", [net.source("x"), net.source("y")], [cue], [ask], "clear")
+    gate = net.gate("g", reg.answer[0], by=ask)
+    target = net.source("t")
+    gate.excites(target, 5.0)
+    kinds = net.kinds
+    assert kinds["reg_0_1"] == "register item" and kinds["reg_ans_0"] == "register answer"
+    assert kinds["reg_0_w1"] == "register write gate" and kinds["reg_0_r0_hold"] == "gate's hold"
+    assert kinds["reg_0_inh"] == kinds["reg_ans_inh"] == "competition"
+    assert (kinds["g"], kinds["g_hold"], kinds["cue"]) == ("gate", "gate's hold", "input")
+    assert target.kind == "input, driven from inside"  # an input the wiring drives
+    assert "?" not in kinds.values() and set(kinds) == {p.name for p in net.circuit().populations}
+    assert "g (gate) -> t (input, driven from inside)  5 mV" in net.describe()
+
+
+def test_l32_every_population_typed():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l32_lif_program as l32
+
+    _, net = l32.net_of("program")
+    assert "?" not in net.kinds.values()
+    assert net["ptr_t0_0"].kind == "transition gate" and net["take"].kind == "input, driven from inside"

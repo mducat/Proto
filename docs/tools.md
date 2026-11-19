@@ -197,12 +197,37 @@ toward the goal, red not). For L30 a card draws the circuit: the relation regist
 conjunctions (a square per relation and object), the associations and the answer, each lit by its rate at the
 time chosen (a slider, the phases, the next question, play, or a click on the trace), with the links learned
 drawn from their source to their item and lit as their source fires; for L31 and L32 the same card, with the
-result register below the answer. L26's to L32's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+result register below the answer. For L32, written with `proto.lif.net`, each row of the trace shows its population's
+kind beside its name, and a menu shows one kind at a time. L26's to L32's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400
 moves take far longer on Brian2 (the page took about 34 minutes on seed 0 with L25 alone); with `--gpu` they
 run on the GPU (`proto.lif.gpu`): L26's two scenes take 200 s, and the whole page, L25 and L26 with their lesions, 6.5 minutes on seed 0.
+
+## Writing a circuit of motifs (`proto.lif.net`)
+
+`proto.lif.net.Net` writes a circuit of motifs as what it does, over the same `Circuit` data. Motifs return
+handles: a population is a `Pop`, a name that wires itself (`a.excites(b, w)`, `a.inhibits(b, w)`); a
+register gives its items and its answer (`ops.answer[0]`), a latch its links (`halt.set_link`). Blocks are
+named with `with net.part("..."):`, lesions declared next to what they cut (`net.lesion("no halt", ...)`), and
+`net.circuit(condition)` gives the circuit with that condition's lesion. Every population has a kind, in
+plain words, set by the motif that makes it, its inner populations included: "input", "input, driven from
+inside" (an input the wiring drives), "gate", "gate's hold", "latch", "register item", "register answer",
+"register write gate", "position item", "transition gate", "competition", ... (`net.kinds`, `pop.kind`). A base
+circuit written by hand is typed as far as its data shows, else "written by hand". The names stay as the motifs
+make them; the kind is beside them. `net.describe()` lists the circuit block by block, as a netlist with the
+kinds, then how many populations of each kind:
+
+```
+.venv\Scripts\python -c "import sys; sys.path.insert(0, 'experiments/lif'); import l32_lif_program as e; print(e.net_of('program')[1].describe())"
+```
+
+Motifs are added in the order they are written and the wiring after them all, in its own order, so a
+circuit written by hand in that order comes out the same: the same populations and projections, the same
+synapses drawn. Only the wiring's projections are named anew, for what they link; projections' names don't
+change how a circuit runs. L32 is written with it (`net_of`), and `tests/test_net.py` checks that its four
+circuits are those written by hand before. The other experiments are still written by hand.
 
 ## The motifs on a GPU
 

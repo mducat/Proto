@@ -1,0 +1,264 @@
+"""A layer over `Circuit` and `proto.lif.motifs` for writing circuits of motifs that read as what they do.
+
+An experiment's circuit was written as names built by hand (`f"pop_ans_{op}"`), motifs added one by one and
+a list of projections between them, and lesions as lists of projection names. Here:
+
+- a `Net` adds motifs and returns handles on what they contain: a `Pop` is a population's name (a `str`, so
+  it goes wherever a name does) that can wire itself to another (`a.excites(b, w)`, `a.inhibits(b, w)`);
+  a register's handle gives its items and its answer, a latch's its links;
+- `with net.part("..."):` names a block of the circuit; `net.describe()` lists the circuit block by block,
+  as a netlist of what feeds what;
+- `net.lesion(condition, *links)` declares a lesion next to what it cuts; `net.circuit(condition)` gives the
+  circuit with that condition's links removed;
+- every population has a kind, in plain words ("input", "gate", "gate's hold", "register item", ...), set by
+  the motif that makes it, its inner populations included (`net.kinds`, `pop.kind`). A base circuit written
+  by hand is typed as far as its data shows: "input" (nothing projects to it), "gate's hold", "competition",
+  else "written by hand". An input that the wiring drives becomes "input, driven from inside". The names
+  stay as the motifs make them: the kind is beside the name, not in it.
+
+The circuit is the same data as before (`Circuit`), and the same as writing it by hand in the same order:
+motifs are added in the order they are written, and the wiring between them after them all, in its own
+order, as the experiments' lists of extra projections were. Projections are named for what they link
+(`{source}_excites_{target}`, `{source}_inhibits_{target}`); the names of projections don't change how a
+circuit runs (`motifs.build_merged` draws synapses in the order of the projections), those of populations
+are kept.
+"""
+
+import re
+from contextlib import contextmanager
+
+from .circuit import Circuit
+from .config import LIFConfig
+from . import motifs
+
+
+def _plain(value):
+    """Names as plain strings, in lists and tuples too, so that the circuit's data holds no handles."""
+    if isinstance(value, str):
+        return str(value)
+    if isinstance(value, (list, tuple)):
+        return type(value)(_plain(v) for v in value)
+    return value
+
+
+class Pop(str):
+    """A population of a `Net`, by name, with the wiring from it."""
+
+    net: "Net"
+
+    def __new__(cls, name: str, net: "Net") -> "Pop":
+        pop = super().__new__(cls, name)
+        pop.net = net
+        return pop
+
+    def __reduce__(self):  # copied or pickled, a plain name
+        return str, (str(self),)
+
+    @property
+    def kind(self) -> str:
+        """What this population is, in plain words (see `Net.kinds`)."""
+        return self.net.kinds.get(str(self), "not made yet")
+
+    def excites(self, target: str, w: float, slow: bool = False, p: float = 0.5,
+                depress: tuple[float, float] | None = None, name: str | None = None) -> str:
+        """Excitation from this population to `target` (mV per spike): the name of the projection."""
+        name = name or f"{self}_excites_{target}"
+        self.net._wire(motifs.excite(name, str(self), str(target), w, slow, p, depress), (str(self), "->", str(target), w))
+        return name
+
+    def inhibits(self, target: str, w: float, p: float = 0.5, name: str | None = None) -> str:
+        """Inhibition from this population to `target` (mV per spike): the name of the projection."""
+        name = name or f"{self}_inhibits_{target}"
+        self.net._wire(motifs.inhibit(name, str(self), str(target), w, p), (str(self), "-|", str(target), w))
+        return name
+
+
+class Names(dict):
+    """Populations by name, also as attributes: `ticks.t_ask` or `ticks["t_ask"]`."""
+
+    def __getattr__(self, name: str) -> Pop:
+        try:
+            return self[name]
+        except KeyError:
+            raise AttributeError(name) from None
+
+
+class Latch(Pop):
+    """A latch's population; `set_link` and `reset_link` are its projections from its set and its reset."""
+
+    @property
+    def set_link(self) -> str:
+        return f"{self}_set"
+
+    @property
+    def reset_link(self) -> str:
+        return f"{self}_reset"
+
+
+class RoleRegister:
+    """A `role_register`: `items[role][k]` holds object k in a role, `answer[k]` is its read selector's item;
+    `read_holds` are the holds of its reads (removed, every role is read at once)."""
+
+    def __init__(self, net: "Net", name: str, objects: int, roles: int):
+        self.name = name
+        self.items = [[net[f"{name}_{role}_{k}"] for k in range(objects)] for role in range(roles)]
+        self.answer = [net[f"{name}_ans_{k}"] for k in range(objects)]
+        self.read_holds = [f"{name}_{role}_r{k}_held" for role in range(roles) for k in range(objects)]
+
+
+class PositionRegister:
+    """A `position_register`: `items[q]` holds the place one is at, `next[q]` the place a move leads to."""
+
+    def __init__(self, net: "Net", name: str, places: int, two_phase: bool):
+        self.name = name
+        self.items = [net[f"{name}_{q}"] for q in range(places)]
+        self.next = [net[f"{name}_next_{q}"] for q in range(places)] if two_phase else self.items
+
+
+class Net:
+    """A circuit of motifs being written: motifs in the order they are added, the wiring between them after."""
+
+    def __init__(self, c: LIFConfig, base: Circuit | None = None):
+        self.c = c
+        self._motifs = base or Circuit((), ())
+        self._wires = []
+        self._part = "base" if base else None
+        self._lesions: dict[str, list[str]] = {}
+        self.parts: dict[str | None, list] = {self._part: []} if base else {}
+        self.kinds: dict[str, str] = {}  # every population's kind, in the order they are made
+        if base:
+            self.parts["base"].append(f"{len(base.populations)} populations, {len(base.projections)} projections")
+            fed = {p.target for p in base.projections}
+            for p in base.populations:
+                self.kinds[p.name] = ("input" if p.name not in fed else "gate's hold" if p.name.endswith("_hold")
+                                      else "competition" if p.name.endswith("_inh") else "written by hand")
+
+    # names
+
+    def __getitem__(self, name: str) -> Pop:
+        """A population already in the circuit, or one a motif added below will make."""
+        return Pop(name, self)
+
+    def each(self, prefix: str, count: int) -> list[Pop]:
+        """`{prefix}_0` to `{prefix}_{count - 1}`."""
+        return [self[f"{prefix}_{k}"] for k in range(count)]
+
+    # blocks, lesions and the result
+
+    @contextmanager
+    def part(self, name: str):
+        """A named block: what is added inside is listed under it by `describe`."""
+        before = self._part
+        self._part = name
+        self.parts.setdefault(name, [])
+        try:
+            yield
+        finally:
+            self._part = before
+
+    def lesion(self, condition: str, *links: str) -> None:
+        """Projections that `condition` removes."""
+        self._lesions.setdefault(condition, []).extend(links)
+
+    def circuit(self, condition: str | None = None) -> Circuit:
+        """The circuit, with the links of `condition`'s lesion removed (none if it declared none)."""
+        circuit = self._motifs + Circuit((), tuple(self._wires))
+        links = self._lesions.get(condition, [])
+        return circuit.without(*links) if links else circuit
+
+    def describe(self) -> str:
+        """The circuit block by block: the motifs added and what feeds what, each population with its kind; then
+        how many populations of each kind, and the lesions."""
+        kind = lambda name: self.kinds.get(name, "?")  # noqa: E731
+        lines = []
+        for part, entries in self.parts.items():
+            lines.append(f"{part}:")
+            for entry in entries:
+                if isinstance(entry, tuple):  # a wire, written with the kinds of its ends
+                    source, arrow, target, w = entry
+                    entry = f"{source} ({kind(source)}) {arrow} {target} ({kind(target)})  {w:g} mV"
+                lines.append(f"  {entry}")
+        counts: dict[str, int] = {}
+        for k in self.kinds.values():
+            counts[k] = counts.get(k, 0) + 1
+        lines.append("populations by kind: " + ", ".join(f"{k} {n}" for k, n in counts.items()))
+        for condition, links in self._lesions.items():
+            lines.append(f"lesion {condition!r}: removes {len(links)} projections ({', '.join(links[:3])}"
+                         + (", ..." if len(links) > 3 else "") + ")")
+        return "\n".join(lines)
+
+    def _note(self, entry: str) -> None:
+        self.parts.setdefault(self._part, []).append(entry)
+
+    def _motif(self, make, *args, **kwargs) -> Circuit:
+        """A motif of `proto.lif.motifs`, its names passed as plain strings."""
+        return make(self.c, *_plain(args), **{k: _plain(v) for k, v in kwargs.items()})
+
+    def _add(self, circuit: Circuit, entry: str, kinds: list[tuple[str, str]]) -> None:
+        """A motif's circuit, noted under the current part; its populations typed by the first pattern of
+        `kinds` (regular expressions on the name, with the kind) that matches."""
+        self._motifs = self._motifs + circuit
+        self._note(entry)
+        for p in circuit.populations:
+            self.kinds[p.name] = next((k for pattern, k in kinds if re.fullmatch(pattern, p.name)), "?")
+
+    def _wire(self, projection, entry) -> None:
+        self._wires.append(projection)
+        if self.kinds.get(projection.target) == "input":  # an input the circuit drives: a command
+            self.kinds[projection.target] = "input, driven from inside"
+        self._note(entry)
+
+    # motifs
+
+    def source(self, name: str, size: int = 20) -> Pop:
+        """An input, turned on and off from outside."""
+        self._add(self._motif(motifs.source, name, size), f"input {name}", [(".*", "input")])
+        return self[name]
+
+    def population(self, name: str, size: int = 20) -> Pop:
+        """A population of the motifs' neurons driven only by the wiring (the same data as an input)."""
+        self._add(self._motif(motifs.source, name, size), f"population {name}", [(".*", "population")])
+        return self[name]
+
+    def sources(self, *names: str) -> Names:
+        """Several inputs, by name."""
+        return Names({name: self.source(name) for name in names})
+
+    def gate(self, name: str, source: str, by: str, w_relay: float = 10.0, w_hold: float = 4.0, **kwargs) -> Pop:
+        """`source` relayed while `by` is on: an AND by disinhibition (`motifs.gated`; `w_relay` the relay of
+        `source`, `w_hold` the inhibition of the gate's hold, as the registers name them)."""
+        self._add(self._motif(motifs.gated, name, source, by, w_relay, w_hold, **kwargs), f"gate {name} = {source} while {by}",
+                  [(re.escape(name), "gate"), (".*_hold", "gate's hold")])
+        return self[name]
+
+    def latch(self, name: str, set: str, reset: str, w_recurrent: float, slow: bool = True, **kwargs) -> Latch:
+        """A population that fires on once set, until reset (`motifs.latch`)."""
+        self._add(self._motif(motifs.latch, name, set, reset, w_recurrent, slow, **kwargs),
+                  f"latch {name}: set by {set}, reset by {reset}",
+                  [(re.escape(name), "latch"), (".*_inh", "latch's inhibition")])
+        return Latch(name, self)
+
+    def role_register(self, name: str, objects: list[str], roles: list[str], asks: list[str], clear: str,
+                      **kwargs) -> RoleRegister:
+        """An object per role, written while the role's cue is on, read while its question is on
+        (`motifs.role_register`)."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.role_register, name, objects, roles, asks, clear, **kwargs),
+                  f"register {name}: one of {', '.join(objects)} per role ({', '.join(roles)}), written by the "
+                  f"role, read into {name}_ans by {', '.join(asks)}, cleared by {clear}",
+                  [(".*_hold", "gate's hold"), (rf"{n}_ans_inh", "competition"), (rf"{n}_ans_\d+", "register answer"),
+                   (rf"{n}_\d+_w\d+", "register write gate"), (rf"{n}_\d+_r\d+", "register read gate"),
+                   (rf"{n}_\d+_inh", "competition"), (rf"{n}_\d+_\d+", "register item")])
+        return RoleRegister(self, name, len(objects), len(roles))
+
+    def position_register(self, name: str, places: int, moves: list[str], here: list[str], copy: str,
+                          transitions: list[tuple[int, int, int]], **kwargs) -> PositionRegister:
+        """Where one is, moved by the moves along `transitions` (`motifs.position_register`)."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.position_register, name, places, moves, here, copy, transitions, **kwargs),
+                  f"position register {name}: {places} places, moved by {', '.join(moves)} along "
+                  f"{len(transitions)} transitions, the move copied by {copy}",
+                  [(".*_hold", "gate's hold"), (rf"{n}(_next)?_inh", "competition"), (rf"{n}_\d+", "position item"),
+                   (rf"{n}_next_\d+", "next position item"), (rf"{n}_copy_\d+", "copy gate"),
+                   (rf"{n}_t\d+_\d+", "transition gate")])
+        return PositionRegister(self, name, places, kwargs.get("two_phase", True))

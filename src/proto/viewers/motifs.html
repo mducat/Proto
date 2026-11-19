@@ -56,6 +56,11 @@ svg { display: block; }
   <section class="card">
     <h2 id="title"></h2>
     <div id="expect" class="meta" style="margin-bottom:6px"></div>
+    <div class="controls" id="kindBar" style="display:none;margin-bottom:6px">
+      <label for="kindFilter" class="meta">show</label>
+      <select id="kindFilter" aria-label="kind of population shown"></select>
+      <span class="meta">each population's kind is beside its name</span>
+    </div>
     <canvas id="trace" height="300"></canvas>
     <div id="readout"></div>
     <div class="legend">
@@ -123,8 +128,10 @@ D.runs.forEach((r, i) => {
 const isInput = name => /^(a|b|s|r|g|i\d|x\d|m\d|h\d|copy|clear|place|move|go|f\d)$/.test(name);
 const canvas = document.getElementById("trace");
 function draw() {
-  const r = D.runs[current], names = Object.keys(r.rates).filter(n => !(r.hide || []).includes(n));
-  const rowH = 16, top = 22, left = 92, right = 8;
+  const r = D.runs[current], kinds = r.kinds || {};
+  const names = Object.keys(r.rates).filter(n => !(r.hide || []).includes(n))
+    .filter(n => !kindShown || kinds[n] === kindShown);
+  const rowH = 16, top = 22, left = r.kinds ? 250 : 92, right = 8;
   const H = top + names.length * rowH + 22;
   canvas.style.height = H + "px";
   const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -141,6 +148,7 @@ function draw() {
   names.forEach((name, row) => {
     const y = top + row * rowH, rgb = (r.inputs ? r.inputs.includes(name) : isInput(name)) ? css("--input") : css("--heat");
     ctx.fillStyle = css("--ink"); ctx.fillText(name, 4, y + rowH - 4);
+    if (kinds[name]) { ctx.fillStyle = css("--muted"); ctx.fillText(kinds[name], 96, y + rowH - 4); }
     r.rates[name].forEach((v, i) => {
       if (v <= 0) return;
       ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, 0.08 + v / 100)})`;
@@ -170,7 +178,7 @@ canvas.addEventListener("mousemove", ev => {
   const phase = layout.r.phases.find(p => t >= p.start && t < p.end);
   const top = layout.names.map(n => [n, layout.r.rates[n][i] || 0]).filter(([, v]) => v >= 5).sort((a, b) => b[1] - a[1]);
   document.getElementById("readout").textContent = `${Math.round(t)} ms · phase: ${phase ? phase.label : ""} · firing: ` +
-    (top.map(([n, v]) => `${n} ${Math.round(v)} Hz`).join(", ") || "nothing");
+    (top.map(([n, v]) => `${n}${layout.r.kinds ? ` (${layout.r.kinds[n]})` : ""} ${Math.round(v)} Hz`).join(", ") || "nothing");
 });
 function walk(r) {
   const card = document.getElementById("walkCard");
@@ -221,8 +229,21 @@ function select(i) {
   document.getElementById("title").textContent = r.name;
   document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
   document.getElementById("summary").textContent = r.summary;
-  bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r);
+  kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r);
 }
+// the kinds of populations (runs written with proto.lif.net): a menu that shows one kind at a time
+let kindShown = "";
+function kindMenu(r) {
+  const bar = document.getElementById("kindBar"), menu = document.getElementById("kindFilter");
+  kindShown = "";
+  if (!r.kinds) { bar.style.display = "none"; return; }
+  bar.style.display = "";
+  const counts = {};
+  Object.keys(r.rates).filter(n => !(r.hide || []).includes(n)).forEach(n => { counts[r.kinds[n]] = (counts[r.kinds[n]] || 0) + 1; });
+  menu.innerHTML = `<option value="">every kind</option>` +
+    Object.entries(counts).map(([k, n]) => `<option value="${k}">${k} (${n})</option>`).join("");
+}
+document.getElementById("kindFilter").addEventListener("change", ev => { kindShown = ev.target.value; draw(); });
 // a pair learning: its node, the place seen and the place it drives, and the weights, on the run's time axis
 let learnPair = 0, learnLayout = null, learnDefaults = null;
 function sizeCanvas(cv, H) {

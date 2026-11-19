@@ -1131,7 +1131,8 @@ def scenario_program(seed: int, bin_ms: float) -> list[dict]:
     out = []
     for condition in ("program", "no halt"):
         facts, phases, asked = e.phases_of(seed, pick=shown)
-        c, circuit = e.build(condition)
+        c, net = e.net_of(condition)  # written with proto.lif.net: every population has a kind
+        circuit = net.circuit(condition)
         bench = Bench(circuit, c, seed)
         bench.learning(False)
         schedule, learning, n_fact = [], False, 0
@@ -1180,6 +1181,7 @@ def scenario_program(seed: int, bin_ms: float) -> list[dict]:
         data = record(bench, names, schedule, bin_ms)
         data["binding"] = binding_of(bench, e30, facts)
         data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
+        data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
         told, takes = [], [ph for ph in data["phases"] if ph["label"] == "ask? take"]
         for n, (name, start) in enumerate(asked):
             expected, _ = e.l31.expected_of(facts, e.PROGRAMS[name], start)

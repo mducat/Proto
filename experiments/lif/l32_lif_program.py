@@ -82,9 +82,8 @@ import l30_lif_relations as l30  # noqa: E402  (its facts)
 import l31_lif_cross_chains as l31  # noqa: E402  (its circuit)
 
 from proto import parallel_map  # noqa: E402
-from proto.lif.circuit import Circuit  # noqa: E402
-from proto.lif.motifs import (Bench, excite, gated, inhibit, latch, position_register, role_register,  # noqa: E402
-                              source)
+from proto.lif.motifs import Bench  # noqa: E402
+from proto.lif.net import Names, Net  # noqa: E402
 from proto.report import mean_se  # noqa: E402
 
 SEEDS = range(int(os.environ.get("L32_SEEDS", 20)))
@@ -102,76 +101,103 @@ PROGRAMS = {"one step": ((0, 0),), "mixed 2": ((0, 0), (0, 1)), "mixed back 2": 
 WHOLE = [name for name in PROGRAMS if name != "dead end"]
 CONDITIONS = ("program", "pointer stuck", "no pointer", "no halt")
 KEYS = (*WHOLE, "dead end", "step 1", "later", "stopped", "kept", "invented", "nothing")
-CMD = {"w_tick": 20.0, "w_bus": 5.0} | l28.settings("L32_CMD")  # a gate's output onto the input it drives: a pulse alone, a bus and a pulse
-TICK = {"w_relay": 10.0, "w_hold": 20.0} | l28.settings("L32_TICK")  # the pulses through `run`
-BUS = {"w_relay": 10.0, "w_hold": 20.0} | l28.settings("L32_BUS")  # a bus and a pulse
-PTR = {"w_relay": 7.0} | l28.settings("L32_PTR")  # as L25's register, wired
-HALT = {"w_in": 20.0, "w_silence": 8.0, "w_halt": 20.0, "w_reset": 40.0, "w_recurrent": 0.6, "w_ie": 16.0} | l28.settings("L32_HALT")
-RUN = {"w_recurrent": 0.6} | l28.settings("L32_RUN")  # as L19's slow latch
-PROG = {"w_self": 0.75, "w_clear": 35.0} | l28.settings("L32_PROG")  # the program registers: held for seconds before they are read,
-# their items need more self-excitation than L28's roles (0.65, at which some fade on some seeds; 0.85 resists clear_prog),
-# and so a stronger clear (35 mV against 15: a slot left over from the chain before would be run past the end)
-GIVE = {"w_relay": 10.0, "w_hold": 20.0, "w_write": 32.0} | l28.settings("L32_GIVE")
+# Settings. A motif's dict has its parameters' names, and is passed whole (`**TICK`); WIRE holds the weights of
+# the wiring between motifs (mV). Each can be changed for a probe from the environment (`L32_TICK="w_hold=25"`).
+TICK = {"w_relay": 10.0, "w_hold": 20.0} | l28.settings("L32_TICK")  # the gates of the pulses through `run`
+BUS = {"w_relay": 10.0, "w_hold": 20.0} | l28.settings("L32_BUS")  # the gates of a bus and a pulse
+GIVE = {"w_relay": 10.0, "w_hold": 20.0} | l28.settings("L32_GIVE")  # the gates of the object given
+PTR = {"w_relay": 7.0} | l28.settings("L32_PTR")  # the pointer's gates, as L25's register, wired
+RUN = {"w_recurrent": 0.6, "w_ei": 4.0, "w_ie": 8.0} | l28.settings("L32_RUN")  # as L19's slow latch
+# the halt latch: reset harder (40 mV) and with twice run's feedback inhibition, without which it ran away at
+# 150 Hz on one seed and outlived its reset
+HALT = {"w_recurrent": 0.6, "w_reset": 40.0, "w_ei": 4.0, "w_ie": 16.0} | l28.settings("L32_HALT")
+# the program registers: held for seconds before they are read, their items need more self-excitation than
+# L28's roles (0.65, at which some fade on some seeds; 0.85 resists clear_prog), and so a stronger clear (35 mV
+# against 15: a slot left over from the chain before would be run past the end)
+PROG = l28.REGISTER | {"w_self": 0.75, "w_clear": 35.0} | l28.settings("L32_PROG")
+WIRE = {"tick": 20.0,  # a pulse alone onto the input it drives
+        "bus": 5.0,  # a gate of a bus and a pulse onto the input it drives
+        "give": 32.0,  # a gate of the object given onto the result's item
+        "detect": 20.0,  # a pulse onto its detector of silence
+        "silence": 8.0,  # what should answer onto the detector
+        "sets_halt": 10.0,  # the end detector onto the halt latch
+        "halt": 20.0,  # the halt latch onto run
+        } | l28.settings("L32_WIRE")
 
 
 def build(condition: str):
-    c, circuit = l31.build("chains")
-    for name in (*TICKS, *LOAD, *HERE):
-        circuit = circuit + source(c, name)
-    slots, ptrs = [f"s{k}" for k in range(SLOTS)], [f"ptr_{k}" for k in range(SLOTS)]
-    circuit = circuit + role_register(c, "pop", ["op0", "op1"], slots, ptrs, "clear_prog", **(l28.REGISTER | PROG))
-    circuit = circuit + role_register(c, "prl", [f"pr{r}" for r in range(RELATIONS)], slots, ptrs, "clear_prog",
-                                      **(l28.REGISTER | PROG))
-    moves = [] if condition == "pointer stuck" else [(k, 0, k + 1) for k in range(SLOTS)]
-    circuit = circuit + position_register(c, "ptr", SLOTS + 1, ["T_next"], ["start", *HERE], "T_settle", moves,
-                                          clear="T_clear", disinhibit=True, w_relay=PTR["w_relay"])
-    circuit = circuit + latch(c, "run", "start", "halt", RUN["w_recurrent"], True, w_ei=4.0, w_ie=8.0)
-    # halt: a latch of its own, set by either detector and reset as the next chain is loaded, so that `run`, whose slow
-    # recurrence outlasts a brief inhibition, stays off
-    circuit = circuit + latch(c, "halt", "halt_dead", "clear_prog", HALT["w_recurrent"], True, w_reset=HALT["w_reset"],
-                                  w_ei=4.0, w_ie=HALT["w_ie"])
-    extra = []
-    for tick in TICKS:
-        circuit = circuit + gated(c, "T" + tick[1:], tick, "run", TICK["w_relay"], TICK["w_hold"], p=0.5)
-    T = {tick: "T" + tick[1:] for tick in TICKS}
-    alone = {"t_take": ["take"], "t_clear_rel": ["clear_rel"], "t_rel": ["relation"]}
-    for tick, commands in alone.items():
-        extra += [excite(f"{T[tick]}_drives_{cmd}", T[tick], cmd, CMD["w_tick"], p=0.5) for cmd in commands]
-    # the result is cleared only before a question: past the program's end the slot is empty, and the result
-    # is kept however long `run` takes to die
-    by_op = {"t_ask": (["ask_pa"], ["ask_ag"]), "t_clear": (["clear_res"], ["clear_res"]),
-             "t_copy": (["copy_agent", "clear_patient"], ["copy_patient", "clear_agent"])}
-    for tick, per_op in by_op.items():
-        for op, commands in enumerate(per_op):
-            gate = f"{tick}_op{op}"
-            circuit = circuit + gated(c, gate, f"pop_ans_{op}", T[tick], BUS["w_relay"], BUS["w_hold"], p=0.5)
-            extra += [excite(f"{gate}_drives_{cmd}", gate, cmd, CMD["w_bus"], p=0.5) for cmd in commands]
-    for r in range(RELATIONS):
-        gate = f"t_rel_r{r}"
-        circuit = circuit + gated(c, gate, f"prl_ans_{r}", T["t_rel"], BUS["w_relay"], BUS["w_hold"], p=0.5)
-        extra.append(excite(f"{gate}_drives_r{r}", gate, f"r{r}", CMD["w_bus"], p=0.5))
-    for k in range(OBJECTS):  # the object given, written into the result as an answer would be
-        gate = f"give_{k}"
-        circuit = circuit + gated(c, gate, f"o{k}", "given", GIVE["w_relay"], GIVE["w_hold"], p=0.5)
-        extra.append(excite(f"{gate}_writes", gate, f"res_{k}", GIVE["w_write"], p=0.5))
-    # the detectors of silence: a pulse excites them, what should answer it inhibits them
-    circuit = circuit + source(c, "halt_dead") + source(c, "halt_end")
-    extra += [excite("halt_dead_from_take", T["t_take"], "halt_dead", HALT["w_in"], p=0.5),
-              excite("halt_end_from_copy", T["t_copy"], "halt_end", HALT["w_in"], p=0.5),
-              excite("halt_end_sets_halt", "halt_end", "halt", 10.0, p=0.5),
-              inhibit("halt_stops_run", "halt", "run", HALT["w_halt"], p=0.5)]
-    extra += [inhibit(f"halt_dead_silenced_{k}", f"f_ans_{k}", "halt_dead", HALT["w_silence"], p=0.5)
-              for k in range(OBJECTS)]
-    extra += [inhibit(f"halt_end_silenced_{op}", f"pop_ans_{op}", "halt_end", HALT["w_silence"], p=0.5)
-              for op in range(2)]
-    circuit = circuit + Circuit((), tuple(extra))
-    if condition == "no pointer":
-        reads = [f"{reg}_{s}_r{k}_held" for reg, n in (("pop", 2), ("prl", RELATIONS))
-                 for s in range(SLOTS) for k in range(n)]
-        circuit = circuit.without(*reads)
-    if condition == "no halt":
-        circuit = circuit.without("halt_set", "halt_end_sets_halt")
-    return c, circuit
+    """L31's circuit, and the program, its pointer, the clock through `run`, the commands, and the halt (see the
+    module's docstring). `net_of` gives the same circuit as a `Net`, its parts named, for `describe()`."""
+    c, net = net_of(condition)
+    return c, net.circuit(condition)
+
+
+def net_of(condition: str):
+    c, base = l31.build("chains")
+    net = Net(c, base)
+    l31_in = Names({name: net[name] for name in (*l31.INPUTS, "relation")})  # L31's inputs, driven from inside
+    answer, result = net.each("f_ans", OBJECTS), net.each("res", OBJECTS)
+
+    with net.part("inputs: the clock's pulses and the program's loading"):
+        tick = net.sources(*TICKS)
+        load = net.sources(*LOAD, *HERE)
+    slots = [load[f"s{k}"] for k in range(SLOTS)]
+    pointed = [f"ptr_{k}" for k in range(SLOTS)]  # the pointer's places, made below
+
+    with net.part("the program: a question and a relation per slot, read where the pointer points"):
+        ops = net.role_register("pop", [load.op0, load.op1], slots, pointed, load.clear_prog, **PROG)
+        rels = net.role_register("prl", [load[f"pr{r}"] for r in range(RELATIONS)], slots, pointed, load.clear_prog,
+                                 **PROG)
+        net.lesion("no pointer", *ops.read_holds, *rels.read_holds)
+
+    with net.part("the pointer: a slot, moved one on by T_next, the move copied by T_settle"):
+        steps = [] if condition == "pointer stuck" else [(k, 0, k + 1) for k in range(SLOTS)]
+        net.position_register("ptr", SLOTS + 1, ["T_next"], [load.start, *HERE], "T_settle", steps,
+                              clear="T_clear", disinhibit=True, **PTR)
+
+    with net.part("run, which lets the clock through, and halt, which holds it off"):
+        run = net.latch("run", set=load.start, reset="halt", **RUN)
+        # a latch of its own: run's slow recurrence outlasts a brief inhibition
+        halt = net.latch("halt", set="halt_dead", reset=load.clear_prog, **HALT)
+
+    with net.part("the clock through run: T_* fires while its pulse is on and run is"):
+        T = Names({name: net.gate("T" + name[1:], tick[name], by=run, **TICK)
+                   for name in TICKS})
+
+    with net.part("commands: L31's inputs, driven by a pulse alone, or by a pulse and the slot's bus"):
+        T.t_take.excites(l31_in.take, WIRE["tick"])
+        T.t_clear_rel.excites(l31_in.clear_rel, WIRE["tick"])
+        T.t_rel.excites(l31_in.relation, WIRE["tick"])
+        # per operation of the slot pointed at: (with T_ask) its question; (with T_clear) the result cleared, only
+        # before a question, so that it is kept past the end; (with T_copy) the answer copied into the role the
+        # question needs, the other role cleared
+        by_op = {"t_ask": (["ask_pa"], ["ask_ag"]), "t_clear": (["clear_res"], ["clear_res"]),
+                 "t_copy": (["copy_agent", "clear_patient"], ["copy_patient", "clear_agent"])}
+        for name, per_op in by_op.items():
+            for op, commands in enumerate(per_op):
+                gate = net.gate(f"{name}_op{op}", ops.answer[op], by=T[name], **BUS)
+                for command in commands:
+                    gate.excites(l31_in[command], WIRE["bus"])
+        for r in range(RELATIONS):  # the slot's relation, with T_rel
+            gate = net.gate(f"t_rel_r{r}", rels.answer[r], by=T.t_rel, **BUS)
+            gate.excites(l31_in[f"r{r}"], WIRE["bus"])
+
+    with net.part("the object given, written into the result as an answer would be"):
+        for k in range(OBJECTS):
+            net.gate(f"give_{k}", f"o{k}", by=load.given, **GIVE).excites(result[k], WIRE["give"])
+
+    with net.part("the halt: detectors of silence, excited by a pulse, silenced by what should answer it"):
+        dead, end = net.population("halt_dead"), net.population("halt_end")
+        T.t_take.excites(dead, WIRE["detect"])  # no answer while take is on: a dead end
+        T.t_copy.excites(end, WIRE["detect"])  # no question in the slot pointed at: the end of the program
+        sets = end.excites(halt, WIRE["sets_halt"])
+        halt.inhibits(run, WIRE["halt"])
+        for k in range(OBJECTS):
+            answer[k].inhibits(dead, WIRE["silence"])
+        for op in range(2):
+            ops.answer[op].inhibits(end, WIRE["silence"])
+        net.lesion("no halt", halt.set_link, sets)
+    return c, net
 
 
 def phases_of(seed: int, pick: list[tuple[str, int]] | None = None) -> tuple:
