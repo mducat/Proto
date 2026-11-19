@@ -27,6 +27,7 @@ function Blueprint(root, G, options = {}) {
       ${options.title ? `<b class="bp-title">${esc(options.title)}</b>` : ""}
       <label class="bp-meta">lesion <select class="bp-lesion"></select></label>
       <button class="bp-fold">fold all</button><button class="bp-unfold">unfold all</button>
+      <button class="bp-open" title="open every node shown that has more than one population (families folded stay folded: unfold them first to open their members); the layout can take a few seconds">open all</button>
       <button class="bp-close" title="close every node opened">close all</button><button class="bp-fit">fit</button>
       <label class="bp-meta" title="a gate by disinhibition is a gate and its hold: drawn as a lock on the gate, or as two populations">
         <input type="checkbox" class="bp-holds"> show holds</label>
@@ -546,6 +547,11 @@ function Blueprint(root, G, options = {}) {
   });
   $(".bp-fold").onclick = () => { unfolded.clear(); selected = null; layout().then(() => fit()); };
   $(".bp-unfold").onclick = () => { G.nodes.forEach(n => { if (familyKey(n)) unfolded.add(familyKey(n)); }); selected = null; layout().then(() => fit()); };
+  $(".bp-open").onclick = () => {
+    for (const v of view.nodes.values()) if (v.openable) opened.add(v.id);
+    selected = null; loading.textContent = "laying out every node opened…";
+    layout().then(() => { loading.textContent = "laying out…"; fit(); });
+  };
   $(".bp-close").onclick = () => { opened.clear(); selected = null; layout().then(() => fit()); };
   $(".bp-fit").onclick = () => fit();
   $(".bp-holds").addEventListener("change", ev => { showHolds = ev.target.checked; if (opened.size) layout(); });

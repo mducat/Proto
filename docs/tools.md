@@ -249,7 +249,7 @@ to `give_6`) are folded into one (×7) and unfold on a click on their badge. Lin
 or are learned (dashed); several projections between the same ports are one link, its count and weights on
 hover. A menu shows what a lesion cuts: links dotted, cuts inside a node on its title. A click on a node lists
 its ports, its populations with their kinds, what it holds inside and its links; nodes drag, the view pans and
-zooms. A node of more than one population opens (⤢): its populations become boxes inside it, its own projections
+zooms. A node of more than one population opens (⤢; "open all" opens every one shown): its populations become boxes inside it, its own projections
 are drawn between them (self-excitation as a loop over a box), and its ports stay on its border, each joined to
 the populations it really reaches or leaves from. A gate by disinhibition is drawn as one box with a lock: its
 hold is hidden, and what inhibits the hold is drawn as a dotted link to the lock ("opens"); "show holds" draws
