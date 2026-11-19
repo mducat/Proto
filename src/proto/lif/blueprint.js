@@ -19,7 +19,8 @@ function Blueprint(root, G, options = {}) {
   const HELP = "A node per motif: its inputs on the left, its outputs on the right; links for the projections between " +
     "them (several projections of the same ports are one link). Click a node for its ports, its populations and its " +
     "links; drag it to move it; open it (⤢) to see its own populations and projections. Nodes made in a loop are " +
-    "folded (×N): click the badge to unfold them. Drag the background to pan, scroll to zoom.";
+    "folded (×N): click the badge to unfold them. Drag the background to pan (or anywhere with the middle or right " +
+    "button), scroll to zoom.";
 
   root.classList.add("bp");
   root.innerHTML = `
@@ -354,7 +355,7 @@ function Blueprint(root, G, options = {}) {
       }
       if (v.open) drawInside(g, v);
       g.addEventListener("mousedown", ev => startDrag(ev, v));
-      g.addEventListener("mouseenter", () => { hovered = v.id; emphasize(); });
+      g.addEventListener("mouseenter", () => { if (!v.open) { hovered = v.id; emphasize(); } });  // a node opened: on a click only
       g.addEventListener("mouseleave", () => { hovered = null; emphasize(); });
     }
   }
@@ -499,7 +500,18 @@ function Blueprint(root, G, options = {}) {
   let T = { x: 40, y: 40, k: 1 }, drag = null;
   const apply = () => world.setAttribute("transform", `translate(${T.x},${T.y}) scale(${T.k})`);
   function startDrag(ev, v) { ev.stopPropagation(); drag = { node: v, x: ev.clientX, y: ev.clientY, moved: false }; }
-  svg.addEventListener("mousedown", ev => { drag = { pan: true, x: ev.clientX, y: ev.clientY }; svg.classList.add("bp-panning"); });
+  // pan: the left button on the background, or the middle or right button anywhere (over a node too, without moving it)
+  svg.addEventListener("mousedown", ev => {
+    if (ev.button === 0) return;
+    ev.preventDefault(); ev.stopPropagation();
+    drag = { pan: true, other: true, x: ev.clientX, y: ev.clientY }; svg.classList.add("bp-panning");
+  }, true);
+  svg.addEventListener("mousedown", ev => {
+    if (ev.button !== 0) return;
+    drag = { pan: true, x: ev.clientX, y: ev.clientY }; svg.classList.add("bp-panning");
+  });
+  svg.addEventListener("contextmenu", ev => ev.preventDefault());
+  svg.addEventListener("auxclick", ev => ev.preventDefault());
   const onMove = ev => {
     if (!drag) return;
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
@@ -517,7 +529,7 @@ function Blueprint(root, G, options = {}) {
   const onUp = () => {
     if (drag && drag.box && !drag.moved) { selected = boxId(drag.v, drag.pop); popDetails(drag.v, drag.pop); drawNodes(); emphasize(); }
     else if (drag && drag.node && !drag.moved) { selected = drag.node.id; details(drag.node); drawNodes(); emphasize(); }
-    else if (drag && drag.pan && !drag.moved && selected) { selected = null; drawNodes(); emphasize(); }
+    else if (drag && drag.pan && !drag.other && !drag.moved && selected) { selected = null; drawNodes(); emphasize(); }
     drag = null; svg.classList.remove("bp-panning");
   };
   window.addEventListener("mousemove", onMove);

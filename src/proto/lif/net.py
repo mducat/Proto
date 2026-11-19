@@ -244,7 +244,8 @@ class Net:
         in a link. A link joins a node's output port (the port that holds its source; "inner" if none does) to
         another's input port (the port the source was passed to; else, "{port} (driven)" for the port that holds
         its target, when the wiring drives it). Links of the same ports, sign and plasticity are one link, with
-        their projections listed, with their ends (`ends`: source and target populations). Nodes made in a loop (the
+        their projections listed, with their ends (`ends`: source and target populations). An output port that no
+        link leaves from (its populations read only inside the node) is left out. Nodes made in a loop (the
         same kind of motif in the same part, names alike but for their numbers) share a group, which a blueprint can
         fold into one node. Inside a node, `inner` lists its own projections with their ends, sign, plasticity and
         weight, so that a blueprint can open it; `holds` maps each hold of a gate by disinhibition to its gate (the
@@ -292,6 +293,9 @@ class Net:
         for link in links.values():
             weights = link.pop("weights")
             link["w"] = [min(weights), max(weights)]
+        read = {(link["source"], link["out"]) for link in links.values()}
+        for node in nodes:  # an output port only if the rest of the circuit reads it
+            node["outputs"] = {port: pops for port, pops in node["outputs"].items() if (node["id"], port) in read}
         return {"nodes": nodes, "links": list(links.values()), "lesions": dict(self._lesions), "kinds": self.kinds,
                 "parts": [part for part in self.parts if part is not None]}
 
