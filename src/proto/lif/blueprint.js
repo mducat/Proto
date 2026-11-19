@@ -451,6 +451,12 @@ function Blueprint(root, G, options = {}) {
         const icon = el("text", { x: b.w - 15, y: 13, class: "bp-lock" }, bg);
         icon.textContent = "🔒";
         v.boxPaint[pop].lock = icon; v.boxPaint[pop].openers = [...new Set(lk.releasers.map(r => r.from))];
+        if (lk.hold) {  // the hold onto its gate: a short inhibition from the right, lit by the hold's rate
+          const held = el("path", { d: `M${b.w + 16} 9 H${b.w + 3}`, fill: "none", stroke: "var(--bad)", "stroke-width": 1.6,
+            "stroke-opacity": .8, "marker-end": `url(#${uid}-bar)` }, bg);
+          titled(held, `${lk.hold} onto ${pop}: inhibition${lk.held ? ` (${lk.held.w} mV)` : ""}, the hold that keeps the gate shut`);
+          v.innerEls.push({ el: held, pops: [pop], src: [lk.hold] });
+        }
         titled(icon, `a gate by disinhibition: ${lk.hold || "its hold"} keeps it shut` +
           (lk.held ? ` (${lk.held.w} mV)` : "") + `; opened by ${lk.releasers.map(r => r.port ? `${r.from} (port ${r.port})` : r.from).join(", ") || "nothing"}`);
       }
@@ -552,7 +558,12 @@ function Blueprint(root, G, options = {}) {
   // ---- interaction: drag nodes, pan, zoom ----
   let T = { x: 40, y: 40, k: 1 }, drag = null;
   const pinned = new Set();  // probe windows pinned to the canvas: their place in the drawing's coordinates
-  const placePinned = w => { w.win.style.left = (T.x + w.wx * T.k) + "px"; w.win.style.top = (T.y + w.wy * T.k) + "px"; };
+  const placePinned = w => {
+    const s = T.k / w.k0;  // the zoom since the window was pinned
+    w.win.style.left = (T.x + w.wx * T.k) + "px"; w.win.style.top = (T.y + w.wy * T.k) + "px";
+    w.win.style.transformOrigin = "0 0"; w.win.style.transform = `scale(${s})`;
+    if (Math.abs((w.chart.scale || 1) - s) > 1e-3) { w.chart.scale = s; w.chart.draw(); }
+  };
   const apply = () => {
     world.setAttribute("transform", `translate(${T.x},${T.y}) scale(${T.k})`);
     for (const w of pinned) placePinned(w);
@@ -621,8 +632,9 @@ function Blueprint(root, G, options = {}) {
       if (!canvas.isConnected) { charts.delete(c); return; }
       const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
       if (!w || !h) return;
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      const sharp = dpr * Math.min(4, c.scale || 1);  // drawn at the scale it is shown at (a pinned probe zoomed)
+      canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
+      const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.clearRect(0, 0, w, h);
       const left = 30, bottom = 14, pw = w - left - 4, ph = h - bottom - 4, x = tt => left + tt / end * pw;
       phases.forEach((p, k) => { if (k % 2) { ctx.fillStyle = css("--grid"); ctx.fillRect(x(p.start), 2, x(p.end) - x(p.start), ph); } });
       const data = pops.map(series), top = Math.max(20, ...data.map(s => s ? Math.max(...s) : 0));
@@ -700,7 +712,7 @@ function Blueprint(root, G, options = {}) {
       window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
     });
     win.addEventListener("mousedown", ev => ev.stopPropagation());
-    const w = { win, pinned: false, wx: 0, wy: 0, height: null };
+    const w = { win, chart: c, pinned: false, wx: 0, wy: 0, k0: 1, height: null };
     win.querySelector(".bp-probe-close").onclick = () => { charts.delete(c); pinned.delete(w); win.remove(); };
     win.querySelector(".bp-probe-min").onclick = ev => {
       const min = !win.classList.contains("bp-min");
@@ -712,7 +724,8 @@ function Blueprint(root, G, options = {}) {
     };
     win.querySelector(".bp-probe-pin").onclick = ev => {
       w.pinned = !w.pinned;
-      if (w.pinned) { w.wx = (win.offsetLeft - T.x) / T.k; w.wy = (win.offsetTop - T.y) / T.k; pinned.add(w); } else pinned.delete(w);
+      if (w.pinned) { w.wx = (win.offsetLeft - T.x) / T.k; w.wy = (win.offsetTop - T.y) / T.k; w.k0 = T.k; pinned.add(w); placePinned(w); }
+      else { pinned.delete(w); win.style.transform = ""; c.scale = 1; c.draw(); }
       win.classList.toggle("bp-pinned", w.pinned);
       ev.target.title = w.pinned ? "unpin: it stays where it is on the screen" : "pin to the canvas: it moves with the drawing";
     };
