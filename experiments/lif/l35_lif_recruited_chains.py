@@ -51,10 +51,10 @@ POOL = l34.POOL | {"w_commit": 4.0, "w_once": 80.0, "w_first": 80.0} | l34.l28.s
 
 
 def binding_of(condition: str, pool: dict | None = None, bind: bool = False, assoc: dict | None = None,
-               units: int | None = None):
+               units: int | None = None, names: tuple[str, str] = POOLS):
     """For `l30.net_of`: the inputs that cue the recruitment, and the units the associations learn from. `pool`
-    replaces the pools' settings, `assoc` the associations', `units` the pools' size; with `bind`, a cue `bind`
-    and the commitment only while it is on (L36)."""
+    replaces the pools' settings, `assoc` the associations', `units` the pools' size, `names` their names (the
+    agents', the patients'); with `bind`, a cue `bind` and the commitment only while it is on (L36)."""
     pool = POOL if pool is None else pool
     assoc = l34.ASSOCIATION if assoc is None else assoc
     units = UNITS if units is None else units
@@ -68,7 +68,7 @@ def binding_of(condition: str, pool: dict | None = None, bind: bool = False, ass
             return ({"pa": [u for row in per_agent.units for u in row],
                      "ag": [u for row in per_patient.units for u in row]}, l30.l28.ASSOCIATION)
         pools = [net.recruited_pool(name, items, relation, units, store, cue.clear, wipe, **pool, **extra)
-                 for name, items in zip(POOLS, (agents, patients))]
+                 for name, items in zip(names, (agents, patients))]
         return {"pa": pools[0].units, "ag": pools[1].units}, assoc
     return binding
 

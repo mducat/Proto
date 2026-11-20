@@ -257,3 +257,18 @@ def test_l39_path_search_circuit():
     for a, c, programs in questions:  # every program listed reaches C; none reaches an unlinked C
         assert all(step[(l39.PROGRAMS[p][1], step[(l39.PROGRAMS[p][0], a)])] == c for p in programs)
         assert programs or all(step[(s, step[(f, a)])] != c for f, s in l39.PROGRAMS)
+
+
+def test_l40_l39s_search_on_recruited_units():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l39_lif_path_search as l39
+    import l40_lif_recruited_search as l40
+
+    _, net = l40.net_of("recruited")
+    assert "?" not in net.kinds.values()
+    pops = {p.name for p in l40.build("recruited")[1].populations}
+    assert {"pu_0", "au_11", "pu_k3", "pp_4", "found", "store", "bind", "wipe"} <= pops and "pcj_0_0" not in pops
+    conj = {p.name for p in l40.build("conjunctions")[1].populations}
+    assert conj == {p.name for p in l39.build("search")[1].populations} | {"store", "wipe", "bind"}
+    events = l40.schedule(("recruited", 0))[0]
+    assert sum(1 for ev in events if ev[1] == "bind" and ev[2]) == 12

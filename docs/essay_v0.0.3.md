@@ -804,8 +804,9 @@ in turn, compares each answer with the second object, held as a goal, and stops 
 on none. It never keeps a wrong relation. This is the smallest program the network makes for itself: one step,
 chosen among three by trial. A path of two steps is found the same way: the network tries each pair of
 relations, carrying the first answer into the second question, and keeps the pair whose second answer is the
-goal. The search is exhaustive over a list the wiring fixes; a search that orders its tries by what it knows,
-and the question chosen as well as the relation, are left.
+goal. It does so on facts given units as they came, a little less surely than on units wired for every pair.
+The search is exhaustive over a list the wiring fixes; a search that orders its tries by what it knows, and
+the question chosen as well as the relation, are left.
 
 The two compose. Between the steps of a chain the relation held is cleared and replaced while the object
 copied stays in its role, so that the network answers who hit the one A helped, steps under relations of

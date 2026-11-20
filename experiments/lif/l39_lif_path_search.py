@@ -80,8 +80,10 @@ RESTORE = {"w_relay": 10.0, "w_hold": 20.0} | l28.settings("L39_RESTORE")  # A p
 WIRE = l38.WIRE | {"restore": 32.0} | l28.settings("L39_WIRE")  # a restore gate onto the agent's item (a copy's)
 
 
-def net_of(condition: str):
-    c, l31_net = l31.net_of("chains")
+def net_of(condition: str, binding=None):
+    """The circuit as a `Net`; `binding` is passed to L30's (`l30.net_of`): the units the associations learn from
+    (L40: recruited by use)."""
+    c, l31_net = l31.net_of("chains", binding)
     net = l31_net.extend("chains")
     answer, agents = net.each("f_ans", OBJECTS), net.each("f_0", OBJECTS)
     inputs = Names({name: net[name] for name in l31.INPUTS})

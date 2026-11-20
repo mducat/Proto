@@ -12,8 +12,8 @@ six facts learned in one presentation, asked by a filler (L28), recalls chained 
 several relations bound by conjunctions (L30: the items, the conjunctions and the associations drawn as a
 circuit, lit by their rates at a time chosen), recalls chained across relations (L31), their program run by the network (L32), on its own clock (L33), facts bound by units recruited
 by use (L34), the programs on them (L35), on units committed only while bound (L36), on facts
-stored twice (L37), the relation found by trying (L38), and a path of two steps
-(L39). L26's to L39's circuits come from their experiments, in experiments/lif/.
+stored twice (L37), the relation found by trying (L38), a path of two steps
+(L39), and the same on recruited units (L40). L26's to L40's circuits come from their experiments, in experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -1268,27 +1268,35 @@ def scenario_repeated_facts(seed: int, bin_ms: float, gpu: bool = False) -> list
     return scenario_program(seed, bin_ms, gpu, "l37_lif_repeated_facts", ("twice", "no residual"))
 
 
-def scenario_path_search(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+def scenario_path_search(seed: int, bin_ms: float, gpu: bool = False, module: str = "l39_lif_path_search",
+                         conditions: tuple = ("search", "no copy")) -> list[dict]:
     """L39: L30's facts, then the network asked how A is related to C through some B, trying the four programs of
     two relations; three questions (two reached, one not); and the same with no copy, where the second step asks
-    about A again."""
-    e = _experiment("l39_lif_path_search")
+    about A again. With `module` "l40_lif_recruited_search", L40's: the same search on recruited units."""
+    x = _experiment(module)
+    e = x.l39 if hasattr(x, "l39") else x
     out = []
 
     def pick(questions):  # two pairs reached by some program, one by none
         return ([n for n, q in enumerate(questions) if q[2]][:2] + [n for n, q in enumerate(questions) if not q[2]][:1])
 
-    for condition in ("search", "no copy"):
-        facts, phases, questions = e.phases_of(seed, pick)
+    for condition in conditions:
+        facts, phases, questions = x.phases_of(seed, pick)
         asked = [read[1] for *_, read in phases if read and read[0] == "end"]
-        c, net = e.net_of(condition)
+        c, net = x.net_of(condition)
         circuit = net.circuit(condition)
         bench = make_bench(circuit, c, seed, gpu)
         bench.learning(False)
         schedule, learning = [], False
         for on, ms, learn, read in phases:
             learning = learning if learn is None else learn
-            if on & {"origin", "goal"}:
+            if "wipe" in on:
+                label = "wipe: the pools empty"
+            elif "store" in on:
+                label = "recruit"
+            elif "bind" in on:
+                label = "bind (learning on)"
+            elif on & {"origin", "goal"}:
                 label = next(n for n in on if n in ("origin", "goal")) + " " + next(n for n in on if n.startswith("o") and n != "origin")
             elif "start" in on:
                 label = "start the search (pointer on r0 then r0)"
@@ -1333,12 +1341,23 @@ def scenario_path_search(seed: int, bin_ms: float, gpu: bool = False) -> list[di
                   "put back as agent, its patient asked under the first relation and kept (res), copied into the "
                   "agent's role, and asked under the second; a hit at the second step (the answer through the goal) "
                   "sets found, which stops the clock and keeps the program. Found: " + "; ".join(told))
-        if condition != "search":
+        if x is not e:
+            expect += (". The facts are bound by units recruited by use (L36's pools pu and au, the commitment only "
+                       "while bound) instead of L30's conjunctions")
+        if condition == "no copy":
             expect += "; the lesion: no copy, so the second step asks about A again and never reaches C"
-        out.append({"name": "a path of two steps found by trying" + ("" if condition == "search" else ", no copy (lesion)"),
-                    "group": "L39 path search", "summary": circuit.summary(),
+        if condition == "no commitment":
+            expect += "; the lesion: no commitment, so a unit taken is taken again"
+        title, group = getattr(x, "VIEW", ("a path of two steps found by trying", "L39 path search"))
+        out.append({"name": title + ("" if condition in ("search", "recruited") else f", {condition} (lesion)"),
+                    "group": group, "summary": circuit.summary(),
                     "inputs": names[:5 + len(e.TICKS) + e.OBJECTS], "expect": expect, **data})
     return out
+
+
+def scenario_recruited_search(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L40: L39's search on facts bound by recruited units; and the same with no commitment."""
+    return scenario_path_search(seed, bin_ms, gpu, "l40_lif_recruited_search", ("recruited", "no commitment"))
 
 
 def scenario_relation_search(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
@@ -1591,10 +1610,11 @@ SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register,
              scenario_chains, scenario_relations, scenario_cross_chains,
              scenario_program, scenario_clock, scenario_recruited, scenario_recruited_chains,
              scenario_bound_commitment, scenario_repeated_facts, scenario_relation_search,
-             scenario_path_search)
+             scenario_path_search, scenario_recruited_search)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion,  # with --gpu
           scenario_clock, scenario_recruited, scenario_recruited_chains, scenario_bound_commitment,
-          scenario_repeated_facts, scenario_relation_search, scenario_path_search)
+          scenario_repeated_facts, scenario_relation_search, scenario_path_search,
+          scenario_recruited_search)
 
 
 def _record(args) -> list[dict]:
@@ -1623,7 +1643,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
     parser.add_argument("--gpu", action="store_true",
-                        help="run L25, L26 (which explore), L33 to L39 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
+                        help="run L25, L26 (which explore), L33 to L40 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
     parser.add_argument("--only", help="the scenarios to record, by name, comma-separated (e.g. planner,walls)")
     args = parser.parse_args(argv)
     scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)

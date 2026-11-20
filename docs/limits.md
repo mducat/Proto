@@ -229,4 +229,6 @@
     time in ten. The network can find which relation links two objects by trying each (L38: 0.95, never a
     wrong one), and a path of two steps by trying the four programs of two relations (L39: 0.86, never a wrong
     program); but the search is exhaustive over a list fixed by the wiring, in a fixed order, with one question
-    form, on a clock and a loading from outside, and on the conjunctions rather than recruited units.
+    form, on a clock and a loading from outside. On recruited units (L40) the search finds 0.75 of the paths
+    against 0.86 on the conjunctions: a step on a recruited unit is a little less sure, and a search, like a
+    chain, multiplies its steps.
