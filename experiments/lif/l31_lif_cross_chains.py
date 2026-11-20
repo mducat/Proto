@@ -84,9 +84,10 @@ def build(condition: str):
     return c, net.circuit(condition)
 
 
-def net_of(condition: str):
+def net_of(condition: str, binding=None):
+    """The circuit as a `Net`; `binding` is passed to L30's (`l30.net_of`)."""
     of_l30 = "relation ignored" if condition == "relation ignored" else "relations"
-    c, l30_net = l30.net_of(of_l30)
+    c, l30_net = l30.net_of(of_l30, binding)
     net = l30_net.extend(of_l30)  # L30's circuit (with its lesion), its parts and kinds kept
     answer = net.each("f_ans", OBJECTS)
     roles = [net.each(f"f_{role}", OBJECTS) for role in range(2)]  # the items of L30's agent and patient

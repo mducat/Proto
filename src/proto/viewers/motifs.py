@@ -10,8 +10,8 @@ grid), and the planner's wave links learned in the same exploration, then a walk
 pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27),
 six facts learned in one presentation, asked by a filler (L28), recalls chained on them (L29), and facts of
 several relations bound by conjunctions (L30: the items, the conjunctions and the associations drawn as a
-circuit, lit by their rates at a time chosen), recalls chained across relations (L31), their program run by the network (L32), on its own clock (L33), and facts bound by units recruited
-by use (L34). L26's to L34's circuits come from their experiments, in experiments/lif/.
+circuit, lit by their rates at a time chosen), recalls chained across relations (L31), their program run by the network (L32), on its own clock (L33), facts bound by units recruited
+by use (L34), and the programs on them (L35). L26's to L35's circuits come from their experiments, in experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -1145,19 +1145,23 @@ def scenario_cross_chains(seed: int, bin_ms: float) -> list[dict]:
     return out
 
 
-def scenario_program(seed: int, bin_ms: float) -> list[dict]:
+def scenario_program(seed: int, bin_ms: float, gpu: bool = False, module: str = "l32_lif_program",
+                     conditions: tuple = ("program", "no halt")) -> list[dict]:
     """L32: L30's facts, then programs of chains loaded once and run by the network on a clock that carries no
-    content (the pointer, the program's buses, the commands they drive, the halt); and the same without the halt."""
-    e = _experiment("l32_lif_program")
+    content (the pointer, the program's buses, the commands they drive, the halt); and the same without the halt.
+    With `module` "l35_lif_recruited_chains", L35's: the same programs on facts bound by units recruited by use."""
+    x = _experiment(module)  # the experiment run: L32, or L35 (L32's circuit with recruited units)
+    e = x.l32 if hasattr(x, "l32") else x
     e30 = e.l30
     shown = [("one step", 0), ("there and back", 1), ("alternating 3", 2), ("dead end", 3)]
     op_name = ("patient of", "agent of")
     out = []
-    for condition in ("program", "no halt"):
-        facts, phases, asked = e.phases_of(seed, pick=shown)
-        c, net = e.net_of(condition)  # written with proto.lif.net: every population has a kind
+    for condition in conditions:
+        facts, phases, asked = x.phases_of(seed, pick=shown)
+        c, net = x.net_of(condition)  # written with proto.lif.net: every population has a kind
         circuit = net.circuit(condition)
-        bench = Bench(circuit, c, seed)
+        pools = "pp_0" in {p.name for p in circuit.populations}  # L35's recruited units, not L30's conjunctions
+        bench = make_bench(circuit, c, seed, gpu)
         bench.learning(False)
         schedule, learning, n_fact = [], False, 0
         for on, ms, learn, read in phases:  # the experiment's phases, labelled
@@ -1167,6 +1171,10 @@ def scenario_program(seed: int, bin_ms: float) -> list[dict]:
                 op = next(o for o in range(2) if f"op{o}" in on)
                 r = next(r for r in range(e.RELATIONS) if f"pr{r}" in on)
                 label = f"load slot {k}: {op_name[op]} under r{r}"
+            elif "wipe" in on:
+                label = "wipe: the pools empty"
+            elif "store" in on:
+                label = "recruit"
             elif "given" in on:
                 label = "given " + next(n for n in on if n.startswith("o"))
             elif "start" in on:
@@ -1199,14 +1207,16 @@ def scenario_program(seed: int, bin_ms: float) -> list[dict]:
                     *[f"r{r}" for r in range(e.RELATIONS)]]
                  + [f"rel_{r}" for r in range(e.RELATIONS)]
                  + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
-                 + [f"{cj}_{r}_{k}" for cj in ("pcj", "acj") for r in range(e.RELATIONS) for k in range(e.OBJECTS)]
+                 + ([f"{pool}_{j}" for pool in ("pp", "ap") for j in range(x.UNITS)] if pools else
+                    [f"{cj}_{r}_{k}" for cj in ("pcj", "acj") for r in range(e.RELATIONS) for k in range(e.OBJECTS)])
                  + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
                  + [f"f_ans_{k}" for k in range(e.OBJECTS)] + [f"res_{k}" for k in range(e.OBJECTS)])
         since = bench.t
         data = record(bench, names, schedule, bin_ms)
         data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
-        data["binding"] = binding_of(bench, e30, facts)
-        data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
+        if not pools:  # the binding card draws L30's conjunctions
+            data["binding"] = binding_of(bench, e30, facts)
+            data["hide"] = [n for n in names if n.startswith(("acj_", "pcj_"))]
         data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
         data["blueprint"], data["blueprint_lesion"] = net.graph(), condition  # the blueprint card
         told, takes = [], [ph for ph in data["phases"] if ph["label"] == "ask? take"]
@@ -1229,13 +1239,24 @@ def scenario_program(seed: int, bin_ms: float) -> list[dict]:
                   "into the role the next question needs. The chain stops (halt shuts run) when no answer comes (the "
                   "dead end, at its step under r2) or when the slot pointed at is empty (the end). Per cycle, the answer "
                   "or - if nothing was asked: " + "; ".join(told))
-        if condition != "program":
+        if pools:
+            expect += (". The facts are bound by units recruited by use (L34's pools pp and ap): each pair takes the "
+                       "first free unit when its fact is stored (recruit, then learning on)")
+        if condition == "no halt":
             expect += ("; the lesion: no halt, so the dead end goes on from the object still held and answers its "
                        "third step")
-        out.append({"name": "program in the network" + ("" if condition == "program" else ", no halt (lesion)"),
-                    "group": "L32 program", "summary": circuit.summary(),
+        if condition == "no commitment":
+            expect += "; the lesion: no commitment, so a unit taken is taken again"
+        lesion = "" if condition in ("program", "recruited") else f", {condition} (lesion)"
+        out.append({"name": ("program on recruited units" if pools else "program in the network") + lesion,
+                    "group": "L35 recruited chains" if pools else "L32 program", "summary": circuit.summary(),
                     "inputs": names[:14 + len(e.TICKS) + e.OBJECTS], "expect": expect, **data})
     return out
+
+
+def scenario_recruited_chains(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L35: L32's programs on facts bound by units recruited by use; and the same with no commitment."""
+    return scenario_program(seed, bin_ms, gpu, "l35_lif_recruited_chains", ("recruited", "no commitment"))
 
 
 def scenario_clock(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
@@ -1410,9 +1431,9 @@ SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
              scenario_planner_lesion, scenario_roles, scenario_facts,
              scenario_chains, scenario_relations, scenario_cross_chains,
-             scenario_program, scenario_clock, scenario_recruited)
+             scenario_program, scenario_clock, scenario_recruited, scenario_recruited_chains)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion,  # with --gpu
-          scenario_clock, scenario_recruited)
+          scenario_clock, scenario_recruited, scenario_recruited_chains)
 
 
 def _record(args) -> list[dict]:
@@ -1441,7 +1462,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
     parser.add_argument("--gpu", action="store_true",
-                        help="run L25, L26 (which explore), L33 and L34 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
+                        help="run L25, L26 (which explore), L33 to L35 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
     parser.add_argument("--only", help="the scenarios to record, by name, comma-separated (e.g. planner,walls)")
     args = parser.parse_args(argv)
     scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)

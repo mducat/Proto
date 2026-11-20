@@ -220,4 +220,5 @@
     the binding can be recruited by use instead of wired for every pair (L34): a pool, a residual that
     recruits a free unit, two latches; 0.94 units per pair against 1.56, but facts are recalled at 0.81 to
     0.86 against 1.00, a pair stored twice takes a second unit, recruitment is cued from outside in two
-    phases, nothing frees a unit, and the chains still use the conjunctions.
+    phases, nothing frees a unit. In the chains (L35) the control holds, but steps right at 0.70 compound to
+    chains of 0.28 to 0.70 against 0.97 to 0.99, so the chains keep the conjunctions.

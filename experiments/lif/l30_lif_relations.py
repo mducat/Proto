@@ -82,7 +82,9 @@ def build(condition: str):
     return c, net.circuit(condition)
 
 
-def net_of(condition: str):
+def net_of(condition: str, binding=None):
+    """The circuit as a `Net`. `binding(net, agents, patients, relation, cue)`, if given, makes the units the
+    associations learn from in place of the conjunctions (L35), and gives them with the associations' settings."""
     c = LIFConfig()
     net = Net(c)
     answer = net.each("f_ans", OBJECTS)  # the roles' answer, made by their register below
@@ -100,7 +102,10 @@ def net_of(condition: str):
                                      **REL).items
 
     with net.part("the binding: a unit per pair (relation, object) for each role, which the associations learn from"):
-        if condition == "additive":  # the lesion: the relation and the object, apart, added up
+        assoc = l28.ASSOCIATION
+        if binding is not None:  # units made elsewhere (L35: recruited by use)
+            sources, assoc = binding(net, agents, patients, relation, cue)
+        elif condition == "additive":  # the lesion: the relation and the object, apart, added up
             sources = {"pa": agents + relation, "ag": patients + relation}
         else:
             per_agent = net.conjunction("pcj", agents, relation, **CONJ)
@@ -111,8 +116,8 @@ def net_of(condition: str):
                 net.lesion("relation ignored", *unit.holds)  # the units open whatever the relation
                 net.lesion("no relation register", *unit.releases)  # the relation never opens them
         # the patient of an agent, taught by the patient; the agent of a patient, taught by the agent
-        patient_of = net.association("pa", sources["pa"], patients, **l28.ASSOCIATION)
-        agent_of = net.association("ag", sources["ag"], agents, **l28.ASSOCIATION)
+        patient_of = net.association("pa", sources["pa"], patients, **assoc)
+        agent_of = net.association("ag", sources["ag"], agents, **assoc)
 
     with net.part("the reads: an association's items into the answer, while its question is on"):
         for ask, layer in zip(ASKS, (patient_of, agent_of)):

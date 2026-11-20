@@ -789,6 +789,8 @@ its own. What saves is giving units only to the pairs that occur. A pool of free
 fact is stored, a residual fires if no unit answers its pair, the first free unit takes it and keeps it, and
 learns it. The units then grow with the facts stored rather than with every pair that could be, and a
 relation stored later takes units from the same pool; recall is less sure than with a unit wired per pair.
+A chain shows how much that matters: the program runs and stops as before on recruited units, but each step
+is right less often, and a chain of three steps multiplies the doubt into a chain right one time in four.
 
 The two compose. Between the steps of a chain the relation held is cleared and replaced while the object
 copied stays in its role, so that the network answers who hit the one A helped, steps under relations of

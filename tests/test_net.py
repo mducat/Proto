@@ -178,3 +178,19 @@ def test_l34_pools_in_l30s_circuit():
     small = l34.net_of("small pool")[1].circuit("small pool")
     assert "pp_11" in {p.name for p in small.populations} and "pp_12" not in {p.name for p in small.populations}
     assert "pcj_3_6" in {p.name for p in l34.build("conjunctions")[1].populations}
+
+
+def test_l35_l32s_circuit_with_recruited_units():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l32_lif_program as l32
+    import l35_lif_recruited_chains as l35
+
+    _, net = l35.net_of("recruited")
+    assert "?" not in net.kinds.values()
+    pops = {p.name for p in net.circuit("recruited").populations}
+    assert {"pp_0", "ap_11", "store", "wipe", "ptr_0", "run"} <= pops and "pcj_0_0" not in pops
+    gone = {p.name for p in net.circuit("recruited").projections} - {p.name for p in net.circuit("no commitment").projections}
+    assert gone == {f"{pool}_com{j}_holds_{pool}_c{j}" for pool in ("pp", "ap") for j in range(l35.UNITS)}
+    # the reference: L32's circuit, its conjunctions and the two inputs that cue nothing
+    assert {p.name for p in l35.build("conjunctions")[1].populations} == \
+        {p.name for p in l32.build("program")[1].populations} | {"store", "wipe"}

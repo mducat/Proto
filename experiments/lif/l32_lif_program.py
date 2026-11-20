@@ -132,11 +132,11 @@ def build(condition: str):
     return c, net.circuit(condition)
 
 
-def net_of(condition: str, clock=None, wire: dict | None = None):
+def net_of(condition: str, clock=None, wire: dict | None = None, binding=None):
     """The circuit as a `Net`. `clock(net, load)`, if given, makes the pulses instead of the inputs (L33); `wire`
-    changes some of WIRE's weights."""
+    changes some of WIRE's weights; `binding` is passed to L30's (`l30.net_of`)."""
     wire = WIRE | (wire or {})
-    c, l31_net = l31.net_of("chains")
+    c, l31_net = l31.net_of("chains", binding)
     net = l31_net.extend("chains")  # L31's circuit, its parts and kinds kept
     l31_in = Names({name: net[name] for name in (*l31.INPUTS, "relation")})  # L31's inputs, driven from inside
     answer, result = net.each("f_ans", OBJECTS), net.each("res", OBJECTS)
