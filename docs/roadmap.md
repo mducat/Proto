@@ -58,8 +58,9 @@ control, its own file and a line in the README's table.
    learn from, recalls each fact by its relation. L31 chains recalls across relations, the relation
    cleared and changed between steps while the object stays in its role. L32 holds the program in the
    network: loaded once, stepped through by a pointer on a clock without content, stopped on silence. L33
-   puts the clock in the network: a ring of phases, each ended by its own depressing synapses. Left: codes
-   cheaper than a unit per pair, and the program chosen by the network.
+   puts the clock in the network: a ring of phases, each ended by its own depressing synapses. L34 binds
+   facts by units recruited by use rather than a unit per pair wired in advance, at some cost in accuracy.
+   Left: the program chosen by the network, and the recruited units in the chains.
 
 The rate model's steps, in their first order:
 
@@ -217,8 +218,11 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [x] **The clock inside the network (L33).** A ring of phases, each holding until its depressing synapses
   run down, the pulses read from them: every clock ran in order (a phase within 9 ms), chains right at 0.87
   to 0.98 against 0.97 to 1.00 on the outside clock.
-- [ ] **Next:** codes cheaper than a unit per pair (units of mixed selectivity), or the program chosen by
-  the network; exploring for the pairs not met is open.
+- [x] **Units recruited by use (L34).** A pool, a residual that recruits the first free unit, two latches,
+  storing in two phases: 0.94 units per pair against 1.56 wired, facts recalled at 0.81 to 0.86 against
+  1.00. Units drawn at random were ruled out first by a count model.
+- [ ] **Next:** the program chosen by the network, or the recruited units in the chains (L31 to L33);
+  exploring for the pairs not met is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

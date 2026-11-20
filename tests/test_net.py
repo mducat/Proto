@@ -162,3 +162,19 @@ def test_l33_clock_in_l32s_circuit():
     circuit = net.circuit("clock")
     assert len(net.circuit("open ring").projections) == len(circuit.projections) - 1
     assert {p.name for p in circuit.projections} - {p.name for p in net.circuit("no carry-on").projections} ==         {f"clk_{k}_forward" for k in range(len(l33.PHASES))}
+
+
+def test_l34_pools_in_l30s_circuit():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l34_lif_recruited as l34
+
+    _, net = l34.net_of("recruited")
+    assert "?" not in net.kinds.values()
+    assert net["pp_3"].kind == "pool unit" and net["pp_c3"].kind == "candidate" and net["pp_new"].kind == "residual"
+    assert net["pp_fresh3"].kind == net["ap_com3"].kind == "latch"
+    circuit = net.circuit("recruited")
+    gone = {p.name for p in circuit.projections} - {p.name for p in net.circuit("no commitment").projections}
+    assert gone == {f"{pool}_com{j}_holds_{pool}_c{j}" for pool in ("pp", "ap") for j in range(l34.PAIRS)}
+    small = l34.net_of("small pool")[1].circuit("small pool")
+    assert "pp_11" in {p.name for p in small.populations} and "pp_12" not in {p.name for p in small.populations}
+    assert "pcj_3_6" in {p.name for p in l34.build("conjunctions")[1].populations}

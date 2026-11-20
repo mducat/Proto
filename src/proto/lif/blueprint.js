@@ -17,9 +17,9 @@ function Blueprint(root, G, options = {}) {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const MOTIF_COLOR = { "input": "--m-input", "population": "--m-population", "gate": "--m-gate", "latch": "--m-latch",
     "held register": "--m-register", "role register": "--m-register", "position register": "--m-register",
-    "conjunction": "--m-binding", "association": "--m-binding", "phase ring": "--m-clock", "written by hand": "--m-hand" };
+    "conjunction": "--m-binding", "association": "--m-binding", "phase ring": "--m-clock", "recruited pool": "--m-binding", "written by hand": "--m-hand" };
   const KIND_COLOR = kind => /input/.test(kind) ? "--m-input" : /gate/.test(kind) ? "--m-gate" : /latch/.test(kind) ? "--m-latch"
-    : /competition|inhibition/.test(kind) ? "--m-population" : /conjunction|association/.test(kind) ? "--m-binding"
+    : /competition|inhibition/.test(kind) ? "--m-population" : /conjunction|association|pool unit/.test(kind) ? "--m-binding"
     : /register|position/.test(kind) ? "--m-register" : /clock phase/.test(kind) ? "--m-clock" : "--m-hand";
   const HELP = "A node per motif: its inputs on the left, its outputs on the right; links for the projections between " +
     "them (several projections of the same ports are one link). Click a node for its ports, its populations and its " +

@@ -369,16 +369,17 @@ def wave_pointers(c: LIFConfig, name: str, goals: list[str], transitions: list[t
 
 
 def plastic(name: str, source_: str, target: str, w_max: float, a_plus: float, a_minus: float,
-            p: float = 0.5) -> Projection:
+            p: float = 0.5, slow: bool = False) -> Projection:
     """Excitation (fast) whose weight is learned, from 0, by the minimal triplet rule (Pfister and Gerstner 2006;
     the time constants of the core's associations): a postsynaptic spike potentiates in proportion to recent
     presynaptic spikes times its own slower trace, a presynaptic spike depresses in proportion to recent
     postsynaptic spikes. Two populations that fire together bind; one that fires while the other is silent
     leaves the weight as it is. The weight stays between 0 and `w_max` (mV); `Bench.learning` turns the rule on
-    and off."""
+    and off. With `slow`, the learned excitation is slow (NMDA-like, blocked by magnesium at rest): two inputs
+    that come together lift the block and add up more than linearly, one alone barely does."""
     model = "\n".join(("w : volt", "learning : 1 (shared)", "dr1/dt = -r1 / (16.8*ms) : 1 (event-driven)",
                        "do1/dt = -o1 / (33.7*ms) : 1 (event-driven)", "do2/dt = -o2 / (114.0*ms) : 1 (event-driven)"))
-    on_pre = "\n".join(("ga_post += w", "r1 += 1", f"w = clip(w - learning * {a_minus}*mV * o1, 0*mV, {w_max}*mV)"))
+    on_pre = "\n".join((f"{'gn' if slow else 'ga'}_post += w", "r1 += 1", f"w = clip(w - learning * {a_minus}*mV * o1, 0*mV, {w_max}*mV)"))
     on_post = "\n".join((f"w = clip(w + learning * {a_plus}*mV * r1 * o2, 0*mV, {w_max}*mV)", "o1 += 1", "o2 += 1"))
     return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model=model, on_pre=on_pre,
                       on_post=on_post, weight=0.0, switches=("learning",))
@@ -520,6 +521,52 @@ def pointers(c: LIFConfig, name: str, comparators: dict[tuple[int, int], str], r
     for (place, move), x in comparators.items():
         circuit = circuit + latch(c, f"{name}{place}_{move}", x, reset, w_point_rec, slow=True, size=point_size,
                                   w_set=w_point, w_ei=4.0, w_ie=w_point_ie, p=p)
+    return circuit
+
+
+def recruited_pool(c: LIFConfig, name: str, sources: list[str], contexts: list[str], units: int, store: str,
+                   clear: str, wipe: str, w_max: float = 3.0, a_plus: float = 0.5, a_minus: float = 0.1,
+                   w_store: float = 25.0, w_new: float = 15.0, w_first: float = 40.0, w_once: float = 20.0,
+                   w_fresh_set: float = 20.0, w_fresh_recurrent: float = 0.8, w_fresh_ie: float = 24.0,
+                   w_clear: float = 60.0, w_drive: float = 35.0, w_commit: float = 2.0, w_committed: float = 40.0,
+                   w_match: float = 20.0, w_ei: float = 4.0, w_ie: float = 16.0, size: int = 20,
+                   p: float = 0.5) -> Circuit:
+    """Units recruited by use: a pool of `units` units (`{name}_{j}`), none for a pair in advance, each taking the
+    pair (a source and a context, e.g. an object and a relation) it is first needed for, and keeping it.
+
+    Two phases, each cued from outside. While `store` is on (learning off), a residual (`{name}_new`) fires if no
+    unit answers the pair held: `store` excites it, every unit inhibits it. It drives a candidate per unit
+    (`{name}_c{j}`), each holding off the ones after it (`w_first`), so that the first free one wins; it sets a
+    latch (`{name}_fresh{j}`: recruited for this pair), which holds every candidate off (one unit per pair), drives
+    its unit, and sets a second latch (`{name}_com{j}`: committed), which holds its candidate off for good. Then,
+    with learning on and `store` off, the unit driven by its fresh latch fires with the source and the context
+    held, and its plastic synapses from them bind (`plastic`); the other units are silent and learn nothing.
+    `clear` empties the fresh latches; `wipe` empties the committed ones (at the start, as the latches can start
+    lit). The units compete through one inhibitory population (`{name}_inh`), so that a pair answered whole
+    beats a half."""
+    pops = [Population(f"{name}_new", equations(MOTIF, c), 40, per="shared", monitor=f"{name}_new_spikes"),
+            Population(f"{name}_inh", equations(MOTIF, c), 20, per="shared")]
+    circuit = Circuit(tuple(pops), (excite(f"{name}_stored", store, f"{name}_new", w_store, p=1.0),))
+    for j in range(units):
+        u, cand = f"{name}_{j}", f"{name}_c{j}"
+        fresh, com = f"{name}_fresh{j}", f"{name}_com{j}"
+        circuit = circuit + Circuit(
+            (Population(u, equations(MOTIF, c), size, per="shared", monitor=f"{u}_spikes"),
+             Population(cand, equations(MOTIF, c), size, per="shared", monitor=f"{cand}_spikes")), ())
+        circuit = circuit + latch(c, fresh, cand, clear, w_fresh_recurrent, w_set=w_fresh_set, w_reset=w_clear,
+                                  w_ei=4.0, w_ie=w_fresh_ie, p=p)
+        circuit = circuit + latch(c, com, fresh, wipe, 0.6, w_set=w_commit, w_reset=w_clear, w_ei=4.0, w_ie=8.0, p=p)
+        projections = [plastic(f"{u}_from_{x}", x, u, w_max, a_plus, a_minus, p) for x in [*sources, *contexts]]
+        projections += [excite(f"{cand}_from_new", f"{name}_new", cand, w_new, p=p),
+                        *[inhibit(f"{name}_c{k}_before_{j}", f"{name}_c{k}", cand, w_first, p=p) for k in range(j)],
+                        inhibit(f"{com}_holds_{cand}", com, cand, w_committed, p=p),
+                        excite(f"{fresh}_drives_{u}", fresh, u, w_drive, p=p),
+                        *[inhibit(f"{fresh}_once_{k}", f"{fresh}_inh", f"{name}_c{k}", w_once, p=p)
+                          for k in range(units)],
+                        inhibit(f"{u}_matches", u, f"{name}_new", w_match, p=p),
+                        excite(f"{u}_to_inh", u, f"{name}_inh", w_ei, p=p),
+                        inhibit(f"{u}_inhibited", f"{name}_inh", u, w_ie, p=p)]
+        circuit = circuit + Circuit((), tuple(projections))
     return circuit
 
 

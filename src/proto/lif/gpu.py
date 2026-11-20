@@ -44,7 +44,7 @@ _NUMBER = r"([0-9.eE+-]+)"
 _FIXED = re.compile(r"(g[ani])_post \+= w")
 _DEPRESS_MODEL = re.compile(r"w : volt\ndx/dt = \(1 - x\) / \(" + _NUMBER + r"\*ms\) : 1 \(event-driven\)")
 _DEPRESS_PRE = re.compile(r"(g[an])_post \+= w \* " + _NUMBER + r" \* x\nx -= " + _NUMBER + r" \* x")
-_PLASTIC_PRE = re.compile(r"ga_post \+= w\nr1 \+= 1\nw = clip\(w - learning \* " + _NUMBER + r"\*mV \* o1, 0\*mV, "
+_PLASTIC_PRE = re.compile(r"(g[an])_post \+= w\nr1 \+= 1\nw = clip\(w - learning \* " + _NUMBER + r"\*mV \* o1, 0\*mV, "
                           + _NUMBER + r"\*mV\)")
 _PLASTIC_POST = re.compile(r"w = clip\(w \+ learning \* " + _NUMBER + r"\*mV \* r1 \* o2, 0\*mV, " + _NUMBER
                            + r"\*mV\)\no1 \+= 1\no2 \+= 1")
@@ -118,7 +118,8 @@ extern "C" __global__ void pre(
         const int* d_start, const int* d_post, const float* d_w, const unsigned char* d_target,
         const float* d_use, const float* d_recovery, float* d_x, int* d_last,
         const int* p_start, const int* p_post, float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last,
-        const unsigned char* p_kind, const float* minus, const float* wmax, const float* learning,
+        const unsigned char* p_kind, const float* minus, const float* wmax, const unsigned char* p_target,
+        const float* learning,
         const unsigned short* p_copy) {
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
@@ -135,8 +136,8 @@ extern "C" __global__ void pre(
         for (int s = p_start[i] + lane; s < p_start[i + 1]; s += 32) {
             float d = (float)(step - p_last[s]) * DT;
             float r1 = p_r1[s] * expf(-d / 16.8f), o1 = p_o1[s] * expf(-d / 33.7f), o2 = p_o2[s] * expf(-d / 114.0f);
-            add(inputs, n, 0, p_post[s], p_w[s]);
             int q = p_kind[s];
+            add(inputs, n, p_target[q], p_post[s], p_w[s]);
             p_w[s] = fminf(fmaxf(p_w[s] - learning[p_copy[s]] * minus[q] * o1, 0.0f), wmax[q]);
             p_r1[s] = r1 + 1.0f; p_o1[s] = o1; p_o2[s] = o2; p_last[s] = step;
         }
@@ -174,7 +175,7 @@ def _f(value: float) -> str:
 
 def _kind(projection) -> tuple:
     """What a projection's synapses do, from the code it gives Brian2: ("fixed", target), ("depress", target,
-    use, recovery) or ("plastic", a_minus, a_plus, w_max)."""
+    use, recovery) or ("plastic", a_minus, a_plus, w_max, target)."""
     model, on_pre, on_post = projection.model.strip(), projection.on_pre.strip(), projection.on_post.strip()
     if model == "w : volt" and not on_post and (m := _FIXED.fullmatch(on_pre)):
         return ("fixed", TARGET[m.group(1)])
@@ -183,9 +184,9 @@ def _kind(projection) -> tuple:
             raise ValueError(f"{projection.name}: two different uses")
         return ("depress", TARGET[q.group(1)], float(q.group(2)), float(m.group(1)))
     if "dr1/dt" in model and (m := _PLASTIC_PRE.fullmatch(on_pre)) and (q := _PLASTIC_POST.fullmatch(on_post)):
-        if float(m.group(2)) != float(q.group(2)):
+        if float(m.group(3)) != float(q.group(2)):
             raise ValueError(f"{projection.name}: two different maxima")
-        return ("plastic", float(m.group(1)), float(q.group(1)), float(m.group(2)))
+        return ("plastic", float(m.group(2)), float(q.group(1)), float(m.group(3)), TARGET[m.group(1)])
     raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
 
 
@@ -324,6 +325,7 @@ class _Network:
                       copy=cp.asarray(copy[order].astype(np.uint16)), c_start=cp.asarray(c_start),
                       c_synapse=cp.asarray(incoming.astype(np.int32)),
                       minus=cp.asarray(np.array([k[0] for k in plastic_kinds] or [0], np.float32)),
+                      target=cp.asarray(np.array([k[3] for k in plastic_kinds] or [0], np.uint8)),
                       plus=cp.asarray(np.array([k[1] for k in plastic_kinds] or [0], np.float32)),
                       wmax=cp.asarray(np.array([k[2] for k in plastic_kinds] or [0], np.float32)))
         self.host["plastic"] = (pre[order], post[order], copy[order], obj[order], start)
@@ -356,7 +358,7 @@ class _Network:
                 f["start"], f["post"], f["w"], f["target"],
                 d["start"], d["post"], d["w"], d["target"], d["use"], d["recovery"], d["x"], d["last"],
                 p["start"], p["post"], p["w"], p["r1"], p["o1"], p["o2"], p["last"], p["kind"], p["minus"],
-                p["wmax"], self.learning_on, p["copy"]))
+                p["wmax"], p["target"], self.learning_on, p["copy"]))
             if plastic:
                 self._post((grid_s,), (threads,), (
                     step, self.spikes, self.counts, p["c_start"], p["c_synapse"], p["w"], p["r1"], p["o1"], p["o2"],

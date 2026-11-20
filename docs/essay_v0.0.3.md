@@ -783,7 +783,12 @@ spreads that to the agents. What works is a unit per pair of a relation and an o
 opens on the object, from which the associations learn: the network then recalls twelve facts of two
 relations on the same objects, each by its relation, and gives nothing for a relation never stored. This is
 a conjunctive code, the third order of a binding by products (Smolensky, 1990), and it pays for itself in
-units, as many as pairs; a cheaper code, units of mixed selectivity drawn at random, is left to test.
+units, as many as pairs. Units of mixed selectivity drawn at random don't make it cheaper for a table of
+facts: counted, they need about as many units for the same recall, since every pair in use needs units of
+its own. What saves is giving units only to the pairs that occur. A pool of free units does that: while a
+fact is stored, a residual fires if no unit answers its pair, the first free unit takes it and keeps it, and
+learns it. The units then grow with the facts stored rather than with every pair that could be, and a
+relation stored later takes units from the same pool; recall is less sure than with a unit wired per pair.
 
 The two compose. Between the steps of a chain the relation held is cleared and replaced while the object
 copied stays in its role, so that the network answers who hit the one A helped, steps under relations of

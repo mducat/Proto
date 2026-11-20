@@ -216,4 +216,8 @@
     synapses, the pulses read from them; but its cycle is L32's, written as the phases' holds, it runs on
     after the chain stops, its pulses had to be shaped toward the square ones L32 was tuned on (slow synapses,
     an edge, a cap) with one of L32's weights changed, and chains are right less often than on the outside
-    clock (0.87 to 0.98 against 0.97 to 1.00), mostly stopped early by a detector of silence.
+    clock (0.87 to 0.98 against 0.97 to 1.00), mostly stopped early by a detector of silence. The units of
+    the binding can be recruited by use instead of wired for every pair (L34): a pool, a residual that
+    recruits a free unit, two latches; 0.94 units per pair against 1.56, but facts are recalled at 0.81 to
+    0.86 against 1.00, a pair stored twice takes a second unit, recruitment is cued from outside in two
+    phases, nothing frees a unit, and the chains still use the conjunctions.

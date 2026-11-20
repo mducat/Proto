@@ -17,10 +17,11 @@ from proto.lif.motifs import Bench, and_gate, excite, gated, latch, plastic, sou
 
 
 def circuit_of_every_synapse(c):
-    # plain fast and slow, inhibitory (inside the latch and the gate), depressing, and plastic synapses
+    # plain fast and slow, inhibitory (inside the latch and the gate), depressing, and plastic synapses (fast and slow)
     circuit = source(c, "a") + source(c, "b") + source(c, "y") + and_gate(c, "and", "a", "b", 4.0, slow=True)
     circuit = circuit + latch(c, "hold", "a", "b", 0.6) + gated(c, "g", "a", "b", 7.0, 16.0, 16.0, depress=(0.2, 50.0))
     return circuit + Circuit((), (plastic("a_to_y", "a", "y", 24.0, 0.05, 0.1), plastic("b_to_y", "b", "y", 12.0, 0.05, 0.1),
+                                  plastic("b_to_y_slow", "b", "y", 2.0, 0.05, 0.1, slow=True),
                                   excite("a_dep", "a", "y", 3.0, depress=(0.3, 300.0), p=0.5)))
 
 

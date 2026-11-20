@@ -10,8 +10,8 @@ grid), and the planner's wave links learned in the same exploration, then a walk
 pointers set by the wave are drawn on the grid), and facts held as roles, a fact and its reverse (L27),
 six facts learned in one presentation, asked by a filler (L28), recalls chained on them (L29), and facts of
 several relations bound by conjunctions (L30: the items, the conjunctions and the associations drawn as a
-circuit, lit by their rates at a time chosen), recalls chained across relations (L31), their program run by the network (L32), and on its own clock (L33).
-L26's to L33's circuits come from their experiments, in experiments/lif/.
+circuit, lit by their rates at a time chosen), recalls chained across relations (L31), their program run by the network (L32), on its own clock (L33), and facts bound by units recruited
+by use (L34). L26's to L34's circuits come from their experiments, in experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -1337,13 +1337,82 @@ def scenario_clock(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
     return out
 
 
+def scenario_recruited(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L34: L30's facts and then a third relation's, each pair (relation, object) taking a unit of a pool when it
+    is first stored (`recruited_pool`), then eight questions; and the same with no commitment."""
+    e = _experiment("l34_lif_recruited")
+    out = []
+    for condition in ("recruited", "no commitment"):
+        facts, phases, questions = e.phases_of(seed)
+        stored = 2 + 11 * len(facts)
+        phases = phases[:stored + 8 * 8]  # the storing, then eight questions
+        c, net = e.net_of(condition)
+        circuit = net.circuit(condition)
+        bench = make_bench(circuit, c, seed, gpu)
+        bench.learning(False)
+        schedule, learning, fact = [], False, 0
+        for k, (on, ms, learn, read) in enumerate(phases):
+            learning = learning if learn is None else learn
+            if "wipe" in on:
+                label = "wipe: the pools empty"
+            elif "store" in on:
+                r, a, b = facts[fact]
+                label = f"recruit: r{r} o{a} on o{b}"
+            elif learn is True:
+                label = "bind (learning on)"
+                fact += 1
+            elif on & set(e.ASKS):
+                label = f"ask {next(n for n in on if n in e.ASKS)}"
+            elif "relation" in on:
+                label = ("store" if k < stored else "ask") + ": relation " + next(n for n in on if n.startswith("r") and n != "relation")
+            elif on & set(e.ROLES):
+                role = next(n for n in on if n in e.ROLES)
+                label = ("store: " if k < stored else "ask: ") + f"{role} " + next(n for n in on if n.startswith("o"))
+            elif "clear" in on:
+                label = "clear"
+            else:
+                label = "rest" + (", learn" if learning else "")
+            schedule.append((label, {name: 25.0 for name in on} | ({"learning": True} if learning else {}), ms))
+        units = e.UNITS.get(condition, e.PAIRS)
+        names = (["clear", "wipe", "store", *e.ROLES, *e.ASKS, "relation"] + [f"o{k}" for k in range(e.OBJECTS)]
+                 + [f"r{r}" for r in range(e.RELATIONS)] + [f"rel_{r}" for r in range(e.RELATIONS)]
+                 + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + ["pp_new", "ap_new"] + [f"{pool}_{j}" for pool in ("pp", "ap") for j in range(units)]
+                 + [f"{pool}_com{j}" for pool in ("pp", "ap") for j in range(units)]
+                 + [f"{layer}_{k}" for layer in ("pa", "ag") for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)])
+        since = bench.t
+        data = record(bench, names, schedule, bin_ms)
+        data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
+        data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
+        data["blueprint"], data["blueprint_lesion"] = net.graph(), condition
+        told = []
+        for ph, n in zip([ph for ph in data["phases"] if ph["label"].split(" ")[0] == "ask" and ph["label"].count(" ") == 1
+                          and ph["label"].split(" ")[1] in e.ASKS], [read for *_, read in phases if read is not None]):
+            r, given, role, want, _ = questions[n]
+            rates = [bench.rate(f"f_ans_{k}", ph["end"] - 150 + since, ph["end"] + since) for k in range(e.OBJECTS)]
+            got = f"o{int(np.argmax(rates))}" if max(rates) > 5 else "nothing"
+            told.append(f"r{r} {e.ROLES[role]} o{given} (wanted {'nothing' if want is None else f'o{want}'}): {got}")
+        expect = ("L30's twelve facts (r0, r1), then six of r2, each pair (relation, object) taking a unit of a pool "
+                  "(pp for the agents, ap for the patients) when it is first stored: while store is on, the residual "
+                  "(pp_new, ap_new) fires if no unit answers the pair, and recruits the first free unit, which is "
+                  "committed (pp_com, ap_com) and, with learning on, binds to the pair; the associations learn from "
+                  "the units. Then eight questions: " + "; ".join(told))
+        if condition != "recruited":
+            expect += "; the lesion: no commitment, so the first unit is recruited again for every pair"
+        out.append({"name": "units recruited by use" + ("" if condition == "recruited" else ", no commitment (lesion)"),
+                    "group": "L34 recruited", "summary": circuit.summary(),
+                    "inputs": names[:6 + len(e.ASKS) + e.OBJECTS + e.RELATIONS], "expect": expect, **data})
+    return out
+
+
 SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register, scenario_gate, scenario_position,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
              scenario_planner_lesion, scenario_roles, scenario_facts,
              scenario_chains, scenario_relations, scenario_cross_chains,
-             scenario_program, scenario_clock)
+             scenario_program, scenario_clock, scenario_recruited)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion,  # with --gpu
-          scenario_clock)
+          scenario_clock, scenario_recruited)
 
 
 def _record(args) -> list[dict]:
@@ -1372,7 +1441,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
     parser.add_argument("--gpu", action="store_true",
-                        help="run L25, L26 (which explore) and L33 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
+                        help="run L25, L26 (which explore), L33 and L34 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
     parser.add_argument("--only", help="the scenarios to record, by name, comma-separated (e.g. planner,walls)")
     args = parser.parse_args(argv)
     scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)

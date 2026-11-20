@@ -150,6 +150,20 @@ class PositionRegister:
 
 
 
+class RecruitedPool:
+    """A `recruited_pool`: `units[j]` fires for the pair it was recruited for; `commitment` are the committed
+    latches' projections onto their candidates (removed: a unit taken is taken again), `priority` the candidates'
+    holds on the ones after them (removed: the free ones all compete), `match` the units' inhibition of the
+    residual (removed: a pair already answered is recruited again)."""
+
+    def __init__(self, net: "Net", name: str, count: int):
+        self.name = name
+        self.units = [net[f"{name}_{j}"] for j in range(count)]
+        self.commitment = [f"{name}_com{j}_holds_{name}_c{j}" for j in range(count)]
+        self.priority = [f"{name}_c{k}_before_{j}" for j in range(count) for k in range(j)]
+        self.match = [f"{name}_{j}_matches" for j in range(count)]
+
+
 class PhaseRing:
     """A `phase_ring`: `phases[k]` fires during phase k; `forward` and `hold` are each phase's projections onto the
     next (removed: nothing carries the next phase on, or nothing holds it off); `closing` carries the first phase
@@ -425,6 +439,21 @@ class Net:
                   {**{f"{role} items": [f"{name}_{r}_{k}" for k in range(len(objects))] for r, role in enumerate(roles)},
                    "answer": [f"{name}_ans_{k}" for k in range(len(objects))]})
         return RoleRegister(self, name, len(objects), len(roles))
+
+    def recruited_pool(self, name: str, sources: list[str], contexts: list[str], units: int, store: str, clear: str,
+                       wipe: str, **kwargs) -> RecruitedPool:
+        """Units recruited by use, each binding the pair (source, context) it is first needed for
+        (`motifs.recruited_pool`)."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.recruited_pool, name, sources, contexts, units, store, clear, wipe, **kwargs),
+                  f"recruited pool {name}: {units} units, each taking a pair of {', '.join(sources)} and "
+                  f"{', '.join(contexts)}, recruited while {store}, freed by nothing (fresh cleared by {clear})",
+                  [(rf"{n}_new", "residual"), (rf"{n}_c\d+", "candidate"), (rf"{n}_fresh\d+", "latch"),
+                   (rf"{n}_com\d+", "latch"), (rf"{n}_(fresh|com)\d+_inh", "latch's inhibition"),
+                   (rf"{n}_inh", "competition"), (rf"{n}_\d+", "pool unit")], "recruited pool", name,
+                  {"sources": sources, "contexts": contexts, "store": [store], "clear": [clear], "wipe": [wipe]},
+                  {"units": [f"{name}_{j}" for j in range(units)]})
+        return RecruitedPool(self, name, units)
 
     def phase_ring(self, name: str, holds: list[float], start: str, stop: str, labels: list[str] | None = None,
                    **kwargs) -> PhaseRing:
