@@ -65,8 +65,9 @@ control, its own file and a line in the README's table.
    again consolidate (rate-selective learning, a detector of a pair known). L38 takes a first step toward a
    program chosen by the network: the relation linking two objects found by trying each in turn. L39 finds a
    path of two steps the same way, over the four programs of two relations, and L40 on recruited units
-   (0.75 against 0.86). Left: a search that grows or orders its tries, and the question chosen as well as
-   the relation.
+   (0.75 against 0.86). L41 orders the tries by what was learned: the facts also teach L26's wave, and the
+   first try follows the pointers a goal sets (0.99 of the paths, 1.08 tries). Left: the wave on recruited
+   units, and the question chosen as well as the relation.
 
 The rate model's steps, in their first order:
 
@@ -242,9 +243,12 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   pairs.
 - [x] **The search on recruited units (L40).** L39's search on L36's pools: 0.75 of the paths against 0.86
   on the conjunctions, never a wrong program.
-- [ ] **Next:** a search ordered by what was learned (the planner's wave of L26 over facts), the question
-  chosen as well as the relation, and a step on a recruited unit as sure as on a conjunction; exploring for
-  the pairs not met is open.
+- [x] **The search ordered by a wave over the facts (L41).** Storing a fact also teaches L26's wave; a goal
+  sets pointers along the relations one step closer, and the first try follows them: 0.99 of the paths in 1.08
+  tries (0.96 by the guided try), against 3.29 tries in L39's order, never a wrong program.
+- [ ] **Next:** the wave taught by recruited units (L41 runs on the conjunctions), the question chosen as well
+  as the relation, and a step on a recruited unit as sure as on a conjunction; exploring for the pairs not met
+  is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

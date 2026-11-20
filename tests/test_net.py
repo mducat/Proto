@@ -272,3 +272,20 @@ def test_l40_l39s_search_on_recruited_units():
     assert conj == {p.name for p in l39.build("search")[1].populations} | {"store", "wipe", "bind"}
     events = l40.schedule(("recruited", 0))[0]
     assert sum(1 for ev in events if ev[1] == "bind" and ev[2]) == 12
+
+
+def test_l41_ordered_search_circuit():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l39_lif_path_search as l39
+    import l41_lif_ordered_search as l41
+
+    _, net = l41.net_of("ordered")
+    assert "?" not in net.kinds.values()
+    pops = {p.name for p in l41.build("ordered")[1].populations}
+    assert {"w0", "wx5_1", "wk3_0", "guide_2_1", "lead_0", "go_1", "seen_4", "pp_5", "explore", "found"} <= pops
+    ordered = {p.name for p in l41.build("ordered")[1].projections}
+    for lesion in ("no teacher", "no own-place inhibition"):  # a projection per pair (object, relation)
+        assert len(ordered - {p.name for p in l41.build(lesion)[1].projections}) == l41.OBJECTS * l41.STORED
+    facts, phases, questions = l41.phases_of(0)  # L39's draws: the same facts and questions
+    assert (facts, questions) == l39.phases_of(0)[::2]
+    assert all("explore" in on for on, ms, learn, read in phases[:8 * len(facts)])

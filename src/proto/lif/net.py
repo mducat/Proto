@@ -164,6 +164,14 @@ class RecruitedPool:
         self.match = [f"{name}_{j}_matches" for j in range(count)]
 
 
+class LearningWave:
+    """`places`: the wave's place latches; `comparators[place][move]`."""
+
+    def __init__(self, net: "Net", name: str, places: int, moves: int):
+        self.places = [net[f"{name}{q}"] for q in range(places)]
+        self.comparators = [[net[f"{name}x{q}_{m}"] for m in range(moves)] for q in range(places)]
+
+
 class PhaseRing:
     """A `phase_ring`: `phases[k]` fires during phase k; `forward` and `hold` are each phase's projections onto the
     next (removed: nothing carries the next phase on, or nothing holds it off); `closing` carries the first phase
@@ -469,6 +477,33 @@ class Net:
                   {"start": [start], "stop": [stop]},
                   {label: [f"{name}_{k}"] for k, label in enumerate(labels)})
         return PhaseRing(self, name, len(holds))
+
+    def learning_wave(self, name: str, places: int, moves: int, goals: list[str], see: list[str],
+                      teachers: dict[tuple[int, int], str], reset: str, explore: str, **kwargs) -> "LearningWave":
+        """A wave from the goal backward through comparators whose links to the place reached are learned
+        (`motifs.learning_wave`): a place latch per place, a comparator per pair (place, move)."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.learning_wave, name, places, moves, goals, see, teachers, reset, explore, **kwargs),
+                  f"learning wave {name}: {places} places, a comparator per pair (place, move) taught by "
+                  f"{len(teachers)} teachers, the place reached seen while {explore}, reset by {reset}",
+                  [(rf"{n}x\d+_\d+", "comparator"), (rf"{n}\d+_inh", "latch's inhibition"), (rf"{n}\d+", "wave place")],
+                  "learning wave", name,
+                  {"goals": goals, "see": see, "teachers": list(teachers.values()), "reset": [reset],
+                   "explore": [explore]},
+                  {"places": [f"{name}{q}" for q in range(places)],
+                   "comparators": [f"{name}x{q}_{m}" for q in range(places) for m in range(moves)]})
+        return LearningWave(self, name, places, moves)
+
+    def pointers(self, name: str, comparators: dict[tuple[int, int], str], reset: str, **kwargs) -> dict:
+        """A pointer per pair (place, move), a latch set by its comparator (`motifs.pointers`): the pairs on a
+        shortest way to the goal. Returns the pointers by pair."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.pointers, name, comparators, reset, **kwargs),
+                  f"pointers {name}: a latch per pair, set by its comparator, reset by {reset}",
+                  [(rf"{n}\d+_\d+_inh", "latch's inhibition"), (rf"{n}\d+_\d+", "pointer")], "pointers", name,
+                  {"comparators": list(comparators.values()), "reset": [reset]},
+                  {"pointers": [f"{name}{q}_{m}" for q, m in comparators]})
+        return {pair: self[f"{name}{pair[0]}_{pair[1]}"] for pair in comparators}
 
     def position_register(self, name: str, places: int, moves: list[str], here: list[str], copy: str,
                           transitions: list[tuple[int, int, int]], **kwargs) -> PositionRegister:

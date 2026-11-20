@@ -1360,6 +1360,91 @@ def scenario_recruited_search(seed: int, bin_ms: float, gpu: bool = False) -> li
     return scenario_path_search(seed, bin_ms, gpu, "l40_lif_recruited_search", ("recruited", "no commitment"))
 
 
+def scenario_ordered_search(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L41: L30's facts stored while exploring, teaching L26's wave; then the network asked how A is related to C
+    through some B, the first try following the pointers the wave from C set, then L39's four programs; three
+    questions (two reached, one not); and the same with no teacher, where the wave learns nothing."""
+    x = _experiment("l41_lif_ordered_search")
+    out = []
+
+    def pick(questions):  # two pairs reached by some program, one by none
+        return ([n for n, q in enumerate(questions) if q[2]][:2] + [n for n, q in enumerate(questions) if not q[2]][:1])
+
+    for condition in ("ordered", "no teacher"):
+        facts, phases, questions = x.phases_of(seed, pick)
+        asked = [read[1] for *_, read in phases if read and read[0] == "end"]
+        c, net = x.net_of(condition)
+        circuit = net.circuit(condition)
+        bench = make_bench(circuit, c, seed, gpu)
+        bench.learning(False)
+        schedule, learning = [], False
+        for on, ms, learn, read in phases:
+            learning = learning if learn is None else learn
+            if on & {"origin", "goal"}:
+                which = next(n for n in on if n in ("origin", "goal"))
+                label = which + " " + next(n for n in on if n.startswith("o") and n != "origin")
+                label += ": the wave starts" if which == "goal" else ""
+            elif "start" in on:
+                label = "start the search (the guided try)"
+            elif "clear_prog" in on:
+                label = "clear, a new question (the wave held off)"
+            elif on & set(x.TICKS):
+                label = " + ".join(sorted(n[2:] for n in on & set(x.TICKS)))
+            elif "relation" in on:
+                label = "store: relation " + next(n for n in on if n.startswith("r") and n != "relation")
+            elif on & set(x.ROLES):
+                label = "store: " + next(n for n in on if n in x.ROLES) + " " + next(n for n in on if n.startswith("o"))
+            elif "clear" in on:
+                label = "clear"
+            elif on == {"explore"}:
+                label = "rest, exploring" + (", learn" if learning else "")
+            else:
+                label = "rest" + (", the wave spreads" if ms == x.WAVE_MS else ", learn" if learning else "")
+            schedule.append((label, {name: 25.0 for name in on} | ({"learning": True} if learning else {}), ms))
+        pairs = [(q, r) for q in range(x.OBJECTS) for r in range(x.STORED)]
+        names = (["clear", "clear_prog", "explore", "origin", "goal", "start", *x.TICKS]
+                 + [f"o{k}" for k in range(x.OBJECTS)]
+                 + [f"w{q}" for q in range(x.OBJECTS)] + [f"wx{q}_{r}" for q, r in pairs]
+                 + [f"wk{q}_{r}" for q, r in pairs] + [f"lead_{r}" for r in range(x.STORED)]
+                 + [f"go_{r}" for r in range(x.STORED)]
+                 + ["run", "found", "exhausted", "hit_sum", "hit_now"] + [f"pp_{q}" for q in range(x.TRIES)]
+                 + [f"orig_{k}" for k in range(x.OBJECTS)] + [f"goal_{k}" for k in range(x.OBJECTS)]
+                 + ["relation", "ask_pa", "take", "copy_agent", "clear_agent"] + [f"rel_{r}" for r in range(x.l30.RELATIONS)]
+                 + [f"f_{r}_{k}" for r in range(2) for k in range(x.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(x.OBJECTS)] + [f"res_{k}" for k in range(x.OBJECTS)])
+        since = bench.t
+        data = record(bench, names, schedule, bin_ms)
+        data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
+        data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
+        data["blueprint"], data["blueprint_lesion"] = net.graph(), condition
+        told, starts = [], [ph["start"] for ph in data["phases"] if ph["label"].startswith("start the search")]
+        per_try = 2650  # a try's phases, in ms (L39's cycle)
+        for n, s in zip(asked, starts):
+            a, cc, programs = questions[n]
+            t1 = s + 250 + x.TRIES * per_try + since
+            found = max(bench.rate("found", t, t + 100) for t in np.arange(s + since, t1, 100))
+            rates = [bench.rate(f"pp_{q}", t1 - 100, t1) for q in range(x.TRIES - 1)]
+            name = lambda p: "r{}r{}".format(*x.PROGRAMS[p])
+            place = int(np.argmax(rates)) if found > 20 and max(rates) > 5 else None
+            got = "none" if place is None else "the guided try" if place == 0 else name(place - 1)
+            want = ", ".join(name(p) for p in sorted(programs)) or "none"
+            told.append(f"o{a} ... o{cc}? (wanted {want}): {got}")
+        expect = ("L30's twelve facts (" + ", ".join(f"r{r}: o{a} on o{b}" for r, a, b in facts) + "), stored while "
+                  "exploring: each teaches L26's wave, its patient's place (w) binding to the comparator of the pair "
+                  "(agent, relation) (wx). Then the network asked how A is related to C through some B: A held as "
+                  "origin, C as the goal, which starts a wave backward through the facts; each object it reaches "
+                  "holds a pointer (wk) to the relation one step closer to C. The first try follows the pointers at "
+                  "the agent (lead, go); if it doesn't reach C, the pointer pp steps through L39's four programs. "
+                  "Found: " + "; ".join(told))
+        if condition == "no teacher":
+            expect += "; the lesion: no teacher, so the wave learns nothing and the guided try writes no relation"
+        title, group = x.VIEW
+        out.append({"name": title + ("" if condition == "ordered" else f", {condition} (lesion)"),
+                    "group": group, "summary": circuit.summary(),
+                    "inputs": names[:6 + len(x.TICKS) + x.OBJECTS], "expect": expect, **data})
+    return out
+
+
 def scenario_relation_search(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
     """L38: L30's facts, then the network asked how two objects are related, trying the relations in turn until
     the answer is the goal; four questions (an r0 fact, an r1 fact, two unlinked pairs); and the same with no
@@ -1610,11 +1695,11 @@ SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register,
              scenario_chains, scenario_relations, scenario_cross_chains,
              scenario_program, scenario_clock, scenario_recruited, scenario_recruited_chains,
              scenario_bound_commitment, scenario_repeated_facts, scenario_relation_search,
-             scenario_path_search, scenario_recruited_search)
+             scenario_path_search, scenario_recruited_search, scenario_ordered_search)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion,  # with --gpu
           scenario_clock, scenario_recruited, scenario_recruited_chains, scenario_bound_commitment,
           scenario_repeated_facts, scenario_relation_search, scenario_path_search,
-          scenario_recruited_search)
+          scenario_recruited_search, scenario_ordered_search)
 
 
 def _record(args) -> list[dict]:
@@ -1643,7 +1728,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
     parser.add_argument("--gpu", action="store_true",
-                        help="run L25, L26 (which explore), L33 to L40 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
+                        help="run L25, L26 (which explore), L33 to L41 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
     parser.add_argument("--only", help="the scenarios to record, by name, comma-separated (e.g. planner,walls)")
     args = parser.parse_args(argv)
     scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)
