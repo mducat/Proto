@@ -11,8 +11,9 @@ pointers set by the wave are drawn on the grid), and facts held as roles, a fact
 six facts learned in one presentation, asked by a filler (L28), recalls chained on them (L29), and facts of
 several relations bound by conjunctions (L30: the items, the conjunctions and the associations drawn as a
 circuit, lit by their rates at a time chosen), recalls chained across relations (L31), their program run by the network (L32), on its own clock (L33), facts bound by units recruited
-by use (L34), the programs on them (L35), on units committed only while bound (L36), and on facts
-stored twice (L37). L26's to L37's circuits come from their experiments, in experiments/lif/.
+by use (L34), the programs on them (L35), on units committed only while bound (L36), on facts
+stored twice (L37), the relation found by trying (L38), and a path of two steps
+(L39). L26's to L39's circuits come from their experiments, in experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -1267,6 +1268,150 @@ def scenario_repeated_facts(seed: int, bin_ms: float, gpu: bool = False) -> list
     return scenario_program(seed, bin_ms, gpu, "l37_lif_repeated_facts", ("twice", "no residual"))
 
 
+def scenario_path_search(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L39: L30's facts, then the network asked how A is related to C through some B, trying the four programs of
+    two relations; three questions (two reached, one not); and the same with no copy, where the second step asks
+    about A again."""
+    e = _experiment("l39_lif_path_search")
+    out = []
+
+    def pick(questions):  # two pairs reached by some program, one by none
+        return ([n for n, q in enumerate(questions) if q[2]][:2] + [n for n, q in enumerate(questions) if not q[2]][:1])
+
+    for condition in ("search", "no copy"):
+        facts, phases, questions = e.phases_of(seed, pick)
+        asked = [read[1] for *_, read in phases if read and read[0] == "end"]
+        c, net = e.net_of(condition)
+        circuit = net.circuit(condition)
+        bench = make_bench(circuit, c, seed, gpu)
+        bench.learning(False)
+        schedule, learning = [], False
+        for on, ms, learn, read in phases:
+            learning = learning if learn is None else learn
+            if on & {"origin", "goal"}:
+                label = next(n for n in on if n in ("origin", "goal")) + " " + next(n for n in on if n.startswith("o") and n != "origin")
+            elif "start" in on:
+                label = "start the search (pointer on r0 then r0)"
+            elif "clear_prog" in on:
+                label = "clear, a new question"
+            elif on & set(e.TICKS):
+                label = " + ".join(sorted(n[2:] for n in on & set(e.TICKS)))
+            elif "relation" in on:
+                label = "store: relation " + next(n for n in on if n.startswith("r") and n != "relation")
+            elif on & set(e.ROLES):
+                label = "store: " + next(n for n in on if n in e.ROLES) + " " + next(n for n in on if n.startswith("o"))
+            elif "clear" in on:
+                label = "clear"
+            else:
+                label = "rest" + (", learn" if learning else "")
+            schedule.append((label, {name: 25.0 for name in on} | ({"learning": True} if learning else {}), ms))
+        names = (["clear", "clear_prog", "origin", "goal", "start", *e.TICKS] + [f"o{k}" for k in range(e.OBJECTS)]
+                 + ["run", "found", "exhausted", "hit_sum", "hit_now"] + [f"pp_{q}" for q in range(e.TRIES)]
+                 + [f"orig_{k}" for k in range(e.OBJECTS)] + [f"goal_{k}" for k in range(e.OBJECTS)]
+                 + ["relation", "ask_pa", "take", "copy_agent", "clear_agent"] + [f"rel_{r}" for r in range(e.l30.RELATIONS)]
+                 + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)] + [f"res_{k}" for k in range(e.OBJECTS)])
+        since = bench.t
+        data = record(bench, names, schedule, bin_ms)
+        data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
+        data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
+        data["blueprint"], data["blueprint_lesion"] = net.graph(), condition
+        told, starts = [], [ph["start"] for ph in data["phases"] if ph["label"].startswith("start the search")]
+        per_try = 2650  # a try's phases, in ms (L39's cycle)
+        for n, s in zip(asked, starts):
+            a, cc, programs = questions[n]
+            t1 = s + 250 + e.TRIES * per_try + since
+            found = max(bench.rate("found", t, t + 100) for t in np.arange(s + since, t1, 100))
+            rates = [bench.rate(f"pp_{p}", t1 - 100, t1) for p in range(len(e.PROGRAMS))]
+            name = lambda p: "r{}r{}".format(*e.PROGRAMS[p])
+            got = name(int(np.argmax(rates))) if found > 20 and max(rates) > 5 else "none"
+            want = ", ".join(name(p) for p in sorted(programs)) or "none"
+            told.append(f"o{a} ... o{cc}? (wanted {want}): {got}")
+        expect = ("L30's twelve facts (" + ", ".join(f"r{r}: o{a} on o{b}" for r, a, b in facts) + "), then the "
+                  "network asked how A is related to C through some B: A held as origin, C as the goal. On a clock "
+                  "from outside, a pointer (pp) steps through the four programs of two relations; under each, A is "
+                  "put back as agent, its patient asked under the first relation and kept (res), copied into the "
+                  "agent's role, and asked under the second; a hit at the second step (the answer through the goal) "
+                  "sets found, which stops the clock and keeps the program. Found: " + "; ".join(told))
+        if condition != "search":
+            expect += "; the lesion: no copy, so the second step asks about A again and never reaches C"
+        out.append({"name": "a path of two steps found by trying" + ("" if condition == "search" else ", no copy (lesion)"),
+                    "group": "L39 path search", "summary": circuit.summary(),
+                    "inputs": names[:5 + len(e.TICKS) + e.OBJECTS], "expect": expect, **data})
+    return out
+
+
+def scenario_relation_search(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L38: L30's facts, then the network asked how two objects are related, trying the relations in turn until
+    the answer is the goal; four questions (an r0 fact, an r1 fact, two unlinked pairs); and the same with no
+    goal, where the first answer stops the search."""
+    e = _experiment("l38_lif_relation_search")
+    out = []
+    def pick(questions):  # an r0 fact, an r1 fact, two unlinked pairs
+        linked = [n for n, q in enumerate(questions) if q[2] is not None]
+        return ([next(n for n in linked if questions[n][2] == 0), next(n for n in linked if questions[n][2] == 1)]
+                + [n for n, q in enumerate(questions) if q[2] is None][:2])
+
+    for condition in ("search", "no goal"):
+        facts, phases, questions = e.phases_of(seed, pick)
+        asked = [read[1] for *_, read in phases if read and read[0] == "end"]
+        c, net = e.net_of(condition)
+        circuit = net.circuit(condition)
+        bench = make_bench(circuit, c, seed, gpu)
+        bench.learning(False)
+        schedule, learning = [], False
+        for on, ms, learn, read in phases:
+            learning = learning if learn is None else learn
+            if "goal" in on:
+                label = "goal " + next(n for n in on if n.startswith("o"))
+            elif "start" in on:
+                label = "start the search (pointer on r0)"
+            elif "clear_prog" in on:
+                label = "clear, a new question"
+            elif on & set(e.TICKS):
+                label = next(iter(on))[2:]
+            elif "relation" in on:
+                label = "store: relation " + next(n for n in on if n.startswith("r") and n != "relation")
+            elif on & set(e.ROLES):
+                role = next(n for n in on if n in e.ROLES)
+                label = (f"store: {role} " if learning or "patient" in on else f"{role} ") + next(n for n in on if n.startswith("o"))
+            elif "clear" in on:
+                label = "clear"
+            else:
+                label = "rest" + (", learn" if learning else "")
+            schedule.append((label, {name: 25.0 for name in on} | ({"learning": True} if learning else {}), ms))
+        names = (["clear", "clear_prog", "agent", "patient", "goal", "start", "relation", *e.TICKS]
+                 + [f"o{k}" for k in range(e.OBJECTS)] + [f"r{r}" for r in range(e.RELATIONS)]
+                 + ["run", "found", "exhausted", "hit_sum"] + [f"rp_{q}" for q in range(e.RELATIONS + 1)]
+                 + [f"goal_{k}" for k in range(e.OBJECTS)] + ["ask_pa", "clear_rel"]
+                 + [f"rel_{r}" for r in range(e.RELATIONS)] + [f"f_{r}_{k}" for r in range(2) for k in range(e.OBJECTS)]
+                 + [f"f_ans_{k}" for k in range(e.OBJECTS)])
+        since = bench.t
+        data = record(bench, names, schedule, bin_ms)
+        data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
+        data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
+        data["blueprint"], data["blueprint_lesion"] = net.graph(), condition
+        told, starts = [], [ph["start"] for ph in data["phases"] if ph["label"].startswith("start the search")]
+        for n, s in zip(asked, starts):
+            a, b, want = questions[n]
+            t1 = s + 200 + 50 + e.CYCLES * 1400 + since
+            found = max(bench.rate("found", t, t + 100) for t in np.arange(s + since, t1, 100))
+            rates = [bench.rate(f"rel_{r}", t1 - 200, t1) for r in range(e.RELATIONS)]
+            got = f"r{int(np.argmax(rates))}" if found > 20 and max(rates) > 5 else "none"
+            told.append(f"o{a} ... o{b}? (wanted {'none' if want is None else f'r{want}'}): {got}")
+        expect = ("L30's twelve facts (" + ", ".join(f"r{r}: o{a} on o{b}" for r, a, b in facts) + "), then the "
+                  "network asked how two objects are related: the first held as agent, the second as the goal. On a "
+                  "clock from outside, a pointer (rp) steps through the relations; under each the relation register "
+                  "is written and the patient asked, and a hit (the answer's item through the goal's) sets found, "
+                  "which stops the clock and keeps the relation; the pointer's end sets exhausted. Found: " + "; ".join(told))
+        if condition != "search":
+            expect += "; the lesion: no goal, so the hit gates are open and the first answer stops the search"
+        out.append({"name": "the relation found by trying" + ("" if condition == "search" else ", no goal (lesion)"),
+                    "group": "L38 relation search", "summary": circuit.summary(),
+                    "inputs": names[:7 + len(e.TICKS) + e.OBJECTS + e.RELATIONS], "expect": expect, **data})
+    return out
+
+
 def scenario_recruited_chains(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
     """L35: L32's programs on facts bound by units recruited by use; and the same with no commitment."""
     return scenario_program(seed, bin_ms, gpu, "l35_lif_recruited_chains", ("recruited", "no commitment"))
@@ -1445,10 +1590,11 @@ SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register,
              scenario_planner_lesion, scenario_roles, scenario_facts,
              scenario_chains, scenario_relations, scenario_cross_chains,
              scenario_program, scenario_clock, scenario_recruited, scenario_recruited_chains,
-             scenario_bound_commitment, scenario_repeated_facts)
+             scenario_bound_commitment, scenario_repeated_facts, scenario_relation_search,
+             scenario_path_search)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion,  # with --gpu
           scenario_clock, scenario_recruited, scenario_recruited_chains, scenario_bound_commitment,
-          scenario_repeated_facts)
+          scenario_repeated_facts, scenario_relation_search, scenario_path_search)
 
 
 def _record(args) -> list[dict]:
@@ -1477,7 +1623,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
     parser.add_argument("--gpu", action="store_true",
-                        help="run L25, L26 (which explore), L33 to L37 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
+                        help="run L25, L26 (which explore), L33 to L39 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
     parser.add_argument("--only", help="the scenarios to record, by name, comma-separated (e.g. planner,walls)")
     args = parser.parse_args(argv)
     scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)

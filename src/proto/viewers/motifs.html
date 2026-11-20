@@ -133,7 +133,7 @@ svg { display: block; }
 const D = JSON.parse(document.getElementById("data").textContent);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 let current = 0, layout = null;
-document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L37), with a lesion beside it`;
+document.getElementById("meta").textContent = `Seed ${D.seed} · each run as its experiment runs it (L19 to L39), with a lesion beside it`;
 const tabs = document.getElementById("tabs");
 let lastGroup = null;
 D.runs.forEach((r, i) => {

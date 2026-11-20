@@ -224,3 +224,36 @@ def test_l37_known_detector_and_facts_stored_twice():
     assert gone == {f"{pool}_{j}_matches" for pool in ("pp", "ap") for j in range(l37.UNITS)}
     stores = lambda c: sum(1 for ev in l37.schedule((c, 0))[0] if ev[1] == "store" and ev[2])
     assert stores("twice") == 2 * stores("once") == 2 * 12
+
+
+def test_l38_relation_search_circuit():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l38_lif_relation_search as l38
+
+    _, net = l38.net_of("search")
+    assert "?" not in net.kinds.values()
+    pops = {p.name for p in l38.build("search")[1].populations}
+    assert {"goal_0", "rp_3", "found", "exhausted", "hit_sum", "T_rel", "t_rel_r2"} <= pops
+    search = {p.name for p in l38.build("search")[1].projections}
+    assert search - {p.name for p in l38.build("no goal")[1].projections} == {f"hit_{k}_held" for k in range(l38.OBJECTS)}
+    assert len(search - {p.name for p in l38.build("no hit")[1].projections}) == l38.OBJECTS
+    facts, phases, questions = l38.phases_of(0)
+    assert len(questions) == 18 and sum(q[2] is None for q in questions) == 6
+    assert len([r for *_, r in phases if r and r[0] == "end"]) == 18
+
+
+def test_l39_path_search_circuit():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l39_lif_path_search as l39
+
+    _, net = l39.net_of("search")
+    assert "?" not in net.kinds.values()
+    pops = {p.name for p in l39.build("search")[1].populations}
+    assert {"orig_0", "goal_0", "pp_4", "found", "exhausted", "hit_now", "restore_3", "rel2_p3"} <= pops
+    search = {p.name for p in l39.build("search")[1].projections}
+    assert len(search - {p.name for p in l39.build("no copy")[1].projections}) == 1
+    facts, phases, questions = l39.phases_of(0)
+    step = {(r, a): b for r, a, b in facts}
+    for a, c, programs in questions:  # every program listed reaches C; none reaches an unlinked C
+        assert all(step[(l39.PROGRAMS[p][1], step[(l39.PROGRAMS[p][0], a)])] == c for p in programs)
+        assert programs or all(step[(s, step[(f, a)])] != c for f, s in l39.PROGRAMS)

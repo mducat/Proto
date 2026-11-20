@@ -61,8 +61,11 @@ control, its own file and a line in the README's table.
    puts the clock in the network: a ring of phases, each ended by its own depressing synapses. L34 binds
    facts by units recruited by use rather than a unit per pair wired in advance, at some cost in accuracy.
    L35 runs L32's programs on them: the control holds, but steps of 0.70 compound to chains of 0.28 to 0.70.
-   L36 commits a recruited unit only while its pair is bound: chains of 0.82 to 0.99. Left: the program
-   chosen by the network, and facts met more than once.
+   L36 commits a recruited unit only while its pair is bound: chains of 0.82 to 0.99. L37 lets a fact met
+   again consolidate (rate-selective learning, a detector of a pair known). L38 takes a first step toward a
+   program chosen by the network: the relation linking two objects found by trying each in turn. L39 finds a
+   path of two steps the same way, over the four programs of two relations. Left: a search that grows or
+   orders its tries, and the question chosen as well as the relation.
 
 The rate model's steps, in their first order:
 
@@ -229,8 +232,16 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [x] **Commitment while bound (L36).** An audit found half of L35's facts recruiting no unit or two; a cue
   `bind` gating the commitment gives one unit per fact, and chains of 0.82 to 0.99 against L35's 0.28 to
   0.70 (the conjunctions: 0.97 to 0.99).
-- [ ] **Next:** facts met more than once (the residual recruits nothing the second time, but relearning
-  spreads), then the program chosen by the network; exploring for the pairs not met is open.
+- [x] **Facts met more than once (L37).** Rate-selective learning and a detector of a pair known: stored
+  twice, chains of 0.82 to 0.97 and 1.10 units per pair; learning in one go collapses (0.01 to 0.33).
+- [x] **The relation found by trying (L38).** A pointer over the relations, a goal, a hit that stops the
+  search: 0.95 of linked pairs, never a wrong relation, none for unlinked pairs.
+- [x] **A path of two steps found by trying (L39).** Four programs of two relations tried in turn, the answer
+  carried from one step to the next: 0.86 of the paths found, never a wrong program, none for unreachable
+  pairs.
+- [ ] **Next:** a search ordered by what was learned (the planner's wave of L26 over facts), the question
+  chosen as well as the relation, and the recruited units under the search; exploring for the pairs not met
+  is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

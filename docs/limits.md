@@ -224,3 +224,9 @@
     chains of 0.28 to 0.70 against 0.97 to 0.99. That was the commitment set while recruiting (L36): committed
     only while bound, cued by `bind`, each fact takes one unit and chains are right at 0.82 to 0.99; but a fact
     stored twice spreads its relearning through the associations, and both phases are cued from outside.
+    With learning that needs a high rate and a detector of a pair known (L37), a fact met twice consolidates
+    instead (later steps 0.85 against 0.79 stored once), though a repeat still takes a second unit about one
+    time in ten. The network can find which relation links two objects by trying each (L38: 0.95, never a
+    wrong one), and a path of two steps by trying the four programs of two relations (L39: 0.86, never a wrong
+    program); but the search is exhaustive over a list fixed by the wiring, in a fixed order, with one question
+    form, on a clock and a loading from outside, and on the conjunctions rather than recruited units.
