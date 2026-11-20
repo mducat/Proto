@@ -50,35 +50,48 @@ POOLS = ("pp", "ap")
 POOL = l34.POOL | {"w_commit": 4.0, "w_once": 80.0, "w_first": 80.0} | l34.l28.settings("L35_POOL")
 
 
-def binding_of(condition: str):
-    """For `l30.net_of`: the inputs that cue the recruitment, and the units the associations learn from."""
+def binding_of(condition: str, pool: dict | None = None, bind: bool = False, assoc: dict | None = None,
+               units: int | None = None):
+    """For `l30.net_of`: the inputs that cue the recruitment, and the units the associations learn from. `pool`
+    replaces the pools' settings, `assoc` the associations', `units` the pools' size; with `bind`, a cue `bind`
+    and the commitment only while it is on (L36)."""
+    pool = POOL if pool is None else pool
+    assoc = l34.ASSOCIATION if assoc is None else assoc
+    units = UNITS if units is None else units
+
     def binding(net, agents, patients, relation, cue):
         store, wipe = net.source("store"), net.source("wipe")
+        extra = {"bind": net.source("bind")} if bind else {}
         if condition == "conjunctions":
             per_agent = net.conjunction("pcj", agents, relation, **l30.CONJ)
             per_patient = net.conjunction("acj", patients, relation, **l30.CONJ)
             return ({"pa": [u for row in per_agent.units for u in row],
                      "ag": [u for row in per_patient.units for u in row]}, l30.l28.ASSOCIATION)
-        pools = [net.recruited_pool(name, items, relation, UNITS, store, cue.clear, wipe, **POOL)
+        pools = [net.recruited_pool(name, items, relation, units, store, cue.clear, wipe, **pool, **extra)
                  for name, items in zip(POOLS, (agents, patients))]
-        return {"pa": pools[0].units, "ag": pools[1].units}, l34.ASSOCIATION
+        return {"pa": pools[0].units, "ag": pools[1].units}, assoc
     return binding
 
 
-def net_of(condition: str):
-    c, net = l32.net_of("program", binding=binding_of(condition))
+def net_of(condition: str, pool: dict | None = None, bind: bool = False, assoc: dict | None = None,
+           units: int | None = None):
+    units = UNITS if units is None else units
+    c, net = l32.net_of("program", binding=binding_of(condition, pool, bind, assoc, units))
     # declared here: L30's net, which made the pools, is extended by L31's and L32's under their own conditions
-    net.lesion("no commitment", *[f"{pool}_com{j}_holds_{pool}_c{j}" for pool in POOLS for j in range(UNITS)])
+    net.lesion("no commitment", *[f"{pool}_com{j}_holds_{pool}_c{j}" for pool in POOLS for j in range(units)])
+    net.lesion("no residual", *[f"{pool}_{j}_matches" for pool in POOLS for j in range(units)])
     return c, net
 
 
-def build(condition: str):
-    c, net = net_of(condition)
+def build(condition: str, pool: dict | None = None, bind: bool = False, assoc: dict | None = None,
+          units: int | None = None):
+    c, net = net_of(condition, pool, bind, assoc, units)
     return c, net.circuit(condition)
 
 
-def phases_of(seed: int, pick: list[tuple[str, int]] | None = None) -> tuple:
-    """L32's run, the facts stored in two phases (recruit, then bind) after `wipe`."""
+def phases_of(seed: int, pick: list[tuple[str, int]] | None = None, bind: bool = False) -> tuple:
+    """L32's run, the facts stored in two phases (recruit, then bind) after `wipe`; with `bind`, the cue `bind`
+    on while they are bound."""
     facts, phases, asked = l32.phases_of(seed, pick)
     out = [({"clear", "wipe"}, 200, False, None), (set(), 100, None, None)]
     k = 0
@@ -86,7 +99,7 @@ def phases_of(seed: int, pick: list[tuple[str, int]] | None = None) -> tuple:
         on, ms, learn, read = phases[k]
         if learn is True and on & set(ROLES):  # L32's second object, learning on, then its hold (300)
             out += [(on, ms, None, read), (set(), 100, None, None), ({"store"}, 300, None, None),
-                    (set(), 300, True, None), (set(), 200, False, None)]
+                    ({"bind"} if bind else set(), 300, True, None), (set(), 200, False, None)]
             k += 2  # the hold after it is replaced
             continue
         out.append(phases[k])
@@ -94,9 +107,9 @@ def phases_of(seed: int, pick: list[tuple[str, int]] | None = None) -> tuple:
     return facts, out, asked
 
 
-def schedule(args) -> tuple:
+def schedule(args, bind: bool = False) -> tuple:
     """L32's schedule (`l32.schedule`) on these phases."""
-    facts, phases, asked = phases_of(args[1])
+    facts, phases, asked = phases_of(args[1], bind=bind)
     events, t, held, reads = [(0.0, "recording", False)], 0.0, set(), []
     for on, ms, learn, read in phases:
         events += [(t, name, True) for name in sorted(on - held)] + [(t, name, False) for name in sorted(held - on)]

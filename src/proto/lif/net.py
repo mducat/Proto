@@ -448,10 +448,12 @@ class Net:
         self._add(self._motif(motifs.recruited_pool, name, sources, contexts, units, store, clear, wipe, **kwargs),
                   f"recruited pool {name}: {units} units, each taking a pair of {', '.join(sources)} and "
                   f"{', '.join(contexts)}, recruited while {store}, freed by nothing (fresh cleared by {clear})",
-                  [(rf"{n}_new", "residual"), (rf"{n}_c\d+", "candidate"), (rf"{n}_fresh\d+", "latch"),
+                  [(rf"{n}_new", "residual"), (rf"{n}_known", "detector"), (rf"{n}_c\d+", "candidate"), (rf"{n}_fresh\d+", "latch"),
+                   (rf"{n}_k\d+_hold", "gate's hold"), (rf"{n}_k\d+", "gate"),
                    (rf"{n}_com\d+", "latch"), (rf"{n}_(fresh|com)\d+_inh", "latch's inhibition"),
                    (rf"{n}_inh", "competition"), (rf"{n}_\d+", "pool unit")], "recruited pool", name,
-                  {"sources": sources, "contexts": contexts, "store": [store], "clear": [clear], "wipe": [wipe]},
+                  {"sources": sources, "contexts": contexts, "store": [store], "clear": [clear], "wipe": [wipe],
+                   **({"bind": [kwargs["bind"]]} if kwargs.get("bind") else {})},
                   {"units": [f"{name}_{j}" for j in range(units)]})
         return RecruitedPool(self, name, units)
 

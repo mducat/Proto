@@ -61,7 +61,8 @@ control, its own file and a line in the README's table.
    puts the clock in the network: a ring of phases, each ended by its own depressing synapses. L34 binds
    facts by units recruited by use rather than a unit per pair wired in advance, at some cost in accuracy.
    L35 runs L32's programs on them: the control holds, but steps of 0.70 compound to chains of 0.28 to 0.70.
-   Left: the program chosen by the network, and a binding by recruited units as sure as the conjunctions.
+   L36 commits a recruited unit only while its pair is bound: chains of 0.82 to 0.99. Left: the program
+   chosen by the network, and facts met more than once.
 
 The rate model's steps, in their first order:
 
@@ -225,8 +226,11 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [x] **Recruited units in the chains (L35).** L32's programs on L34's pools: the halt as before, but first
   steps 0.70 and later ones 0.43 against 1.00 and 0.99 with the conjunctions; the chains keep the
   conjunctions until recruitment is sharper.
-- [ ] **Next:** the program chosen by the network, or a sharper recruitment (a learned coincidence, a pair
-  stored twice left alone); exploring for the pairs not met is open.
+- [x] **Commitment while bound (L36).** An audit found half of L35's facts recruiting no unit or two; a cue
+  `bind` gating the commitment gives one unit per fact, and chains of 0.82 to 0.99 against L35's 0.28 to
+  0.70 (the conjunctions: 0.97 to 0.99).
+- [ ] **Next:** facts met more than once (the residual recruits nothing the second time, but relearning
+  spreads), then the program chosen by the network; exploring for the pairs not met is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

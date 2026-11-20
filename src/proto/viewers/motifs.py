@@ -11,7 +11,8 @@ pointers set by the wave are drawn on the grid), and facts held as roles, a fact
 six facts learned in one presentation, asked by a filler (L28), recalls chained on them (L29), and facts of
 several relations bound by conjunctions (L30: the items, the conjunctions and the associations drawn as a
 circuit, lit by their rates at a time chosen), recalls chained across relations (L31), their program run by the network (L32), on its own clock (L33), facts bound by units recruited
-by use (L34), and the programs on them (L35). L26's to L35's circuits come from their experiments, in experiments/lif/.
+by use (L34), the programs on them (L35), on units committed only while bound (L36), and on facts
+stored twice (L37). L26's to L37's circuits come from their experiments, in experiments/lif/.
 For each, the page shows the rate of every population over time (in bins of `--bin` ms), the phases (which
 inputs were on), and what the motif was supposed to do. For the walk, it also shows the place held after each
 step against the place expected.
@@ -1247,11 +1248,23 @@ def scenario_program(seed: int, bin_ms: float, gpu: bool = False, module: str = 
                        "third step")
         if condition == "no commitment":
             expect += "; the lesion: no commitment, so a unit taken is taken again"
-        lesion = "" if condition in ("program", "recruited") else f", {condition} (lesion)"
-        out.append({"name": ("program on recruited units" if pools else "program in the network") + lesion,
-                    "group": "L35 recruited chains" if pools else "L32 program", "summary": circuit.summary(),
+        lesion = "" if condition in ("program", "recruited", "bound", "twice") else f", {condition} (lesion)"
+        title, group = getattr(x, "VIEW", ("program on recruited units", "L35 recruited chains") if pools else
+                               ("program in the network", "L32 program"))
+        out.append({"name": title + lesion, "group": group, "summary": circuit.summary(),
                     "inputs": names[:14 + len(e.TICKS) + e.OBJECTS], "expect": expect, **data})
     return out
+
+
+def scenario_bound_commitment(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L36: the same programs on units committed only while bound; and the same with no commitment."""
+    return scenario_program(seed, bin_ms, gpu, "l36_lif_bound_commitment", ("bound", "no commitment"))
+
+
+def scenario_repeated_facts(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L37: the same programs on facts stored twice, the residual recruiting nothing for a pair known; and the
+    same without the residual's path from the units."""
+    return scenario_program(seed, bin_ms, gpu, "l37_lif_repeated_facts", ("twice", "no residual"))
 
 
 def scenario_recruited_chains(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
@@ -1431,9 +1444,11 @@ SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register,
              scenario_choose, scenario_walls, scenario_learned, scenario_learned_lesion, scenario_planner,
              scenario_planner_lesion, scenario_roles, scenario_facts,
              scenario_chains, scenario_relations, scenario_cross_chains,
-             scenario_program, scenario_clock, scenario_recruited, scenario_recruited_chains)
+             scenario_program, scenario_clock, scenario_recruited, scenario_recruited_chains,
+             scenario_bound_commitment, scenario_repeated_facts)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion,  # with --gpu
-          scenario_clock, scenario_recruited, scenario_recruited_chains)
+          scenario_clock, scenario_recruited, scenario_recruited_chains, scenario_bound_commitment,
+          scenario_repeated_facts)
 
 
 def _record(args) -> list[dict]:
@@ -1462,7 +1477,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
     parser.add_argument("--gpu", action="store_true",
-                        help="run L25, L26 (which explore), L33 to L35 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
+                        help="run L25, L26 (which explore), L33 to L37 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
     parser.add_argument("--only", help="the scenarios to record, by name, comma-separated (e.g. planner,walls)")
     args = parser.parse_args(argv)
     scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)

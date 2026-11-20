@@ -194,3 +194,33 @@ def test_l35_l32s_circuit_with_recruited_units():
     # the reference: L32's circuit, its conjunctions and the two inputs that cue nothing
     assert {p.name for p in l35.build("conjunctions")[1].populations} == \
         {p.name for p in l32.build("program")[1].populations} | {"store", "wipe"}
+
+
+def test_l36_commitment_gated_by_bind():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l35_lif_recruited_chains as l35
+    import l36_lif_bound_commitment as l36
+
+    _, net = l36.net_of("bound")
+    assert "?" not in net.kinds.values()
+    assert net["pp_k0"].kind == "gate" and net["pp_k0_hold"].kind == "gate's hold" and net["bind"].kind == "input"
+    bound = {p.name for p in l36.build("bound")[1].populations}
+    storing = {p.name for p in l36.build("storing")[1].populations}
+    assert storing == {p.name for p in l35.build("recruited")[1].populations}  # L35's circuit
+    assert bound - storing == {"bind"} | {f"{pool}_k{j}{x}" for pool in ("pp", "ap") for j in range(l35.UNITS)
+                                          for x in ("", "_hold")}
+    assert sum(1 for ev in l36.schedule(("bound", 0))[0] if ev[1] == "bind") == 2 * 12  # on and off per fact
+
+
+def test_l37_known_detector_and_facts_stored_twice():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l37_lif_repeated_facts as l37
+
+    _, net = l37.net_of("twice")
+    assert "?" not in net.kinds.values() and net["pp_known"].kind == "detector"
+    assert "pp_17" in {p.name for p in l37.build("twice")[1].populations}  # 18 units by pool
+    circuit = l37.build("twice")[1]
+    gone = {p.name for p in circuit.projections} - {p.name for p in l37.build("no residual")[1].projections}
+    assert gone == {f"{pool}_{j}_matches" for pool in ("pp", "ap") for j in range(l37.UNITS)}
+    stores = lambda c: sum(1 for ev in l37.schedule((c, 0))[0] if ev[1] == "store" and ev[2])
+    assert stores("twice") == 2 * stores("once") == 2 * 12

@@ -530,7 +530,8 @@ def recruited_pool(c: LIFConfig, name: str, sources: list[str], contexts: list[s
                    w_fresh_set: float = 20.0, w_fresh_recurrent: float = 0.8, w_fresh_ie: float = 24.0,
                    w_clear: float = 60.0, w_drive: float = 35.0, w_commit: float = 2.0, w_committed: float = 40.0,
                    w_match: float = 20.0, w_ei: float = 4.0, w_ie: float = 16.0, size: int = 20,
-                   p: float = 0.5) -> Circuit:
+                   bind: str | None = None, w_bind_relay: float = 20.0, w_known: float = 0.0,
+                   w_known_shuts: float = 60.0, p: float = 0.5) -> Circuit:
     """Units recruited by use: a pool of `units` units (`{name}_{j}`), none for a pair in advance, each taking the
     pair (a source and a context, e.g. an object and a relation) it is first needed for, and keeping it.
 
@@ -543,10 +544,24 @@ def recruited_pool(c: LIFConfig, name: str, sources: list[str], contexts: list[s
     held, and its plastic synapses from them bind (`plastic`); the other units are silent and learn nothing.
     `clear` empties the fresh latches; `wipe` empties the committed ones (at the start, as the latches can start
     lit). The units compete through one inhibitory population (`{name}_inh`), so that a pair answered whole
-    beats a half."""
+    beats a half.
+
+    With `bind` (a cue on while the pair is bound, learning on), the fresh latch commits its unit only then,
+    through a gate by disinhibition that `bind` opens (`{name}_k{j}`): set while `store` is on, the committed
+    latch held its candidate off before the fresh latch had settled, so that the residual, back, recruited a
+    second unit for the pair.
+
+    With `w_known`, the units reach the residual through a detector of a pair known (`{name}_known`), which they
+    excite (`w_known`) and which shuts the residual (`w_known_shuts`): its threshold tells a unit answering its
+    whole pair (about 30 Hz) from one answering half of it (under 10), which inhibit the residual alike when they
+    reach it directly."""
     pops = [Population(f"{name}_new", equations(MOTIF, c), 40, per="shared", monitor=f"{name}_new_spikes"),
             Population(f"{name}_inh", equations(MOTIF, c), 20, per="shared")]
-    circuit = Circuit(tuple(pops), (excite(f"{name}_stored", store, f"{name}_new", w_store, p=1.0),))
+    projections = [excite(f"{name}_stored", store, f"{name}_new", w_store, p=1.0)]
+    if w_known:
+        pops.append(Population(f"{name}_known", equations(MOTIF, c), 20, per="shared", monitor=f"{name}_known_spikes"))
+        projections.append(inhibit(f"{name}_known_shuts", f"{name}_known", f"{name}_new", w_known_shuts, p=p))
+    circuit = Circuit(tuple(pops), tuple(projections))
     for j in range(units):
         u, cand = f"{name}_{j}", f"{name}_c{j}"
         fresh, com = f"{name}_fresh{j}", f"{name}_com{j}"
@@ -555,7 +570,11 @@ def recruited_pool(c: LIFConfig, name: str, sources: list[str], contexts: list[s
              Population(cand, equations(MOTIF, c), size, per="shared", monitor=f"{cand}_spikes")), ())
         circuit = circuit + latch(c, fresh, cand, clear, w_fresh_recurrent, w_set=w_fresh_set, w_reset=w_clear,
                                   w_ei=4.0, w_ie=w_fresh_ie, p=p)
-        circuit = circuit + latch(c, com, fresh, wipe, 0.6, w_set=w_commit, w_reset=w_clear, w_ei=4.0, w_ie=8.0, p=p)
+        commits = fresh
+        if bind is not None:  # committed only while bound
+            commits = f"{name}_k{j}"
+            circuit = circuit + gated(c, commits, fresh, bind, w_bind_relay, w_hold=20.0, w_release=10.0, p=p)
+        circuit = circuit + latch(c, com, commits, wipe, 0.6, w_set=w_commit, w_reset=w_clear, w_ei=4.0, w_ie=8.0, p=p)
         projections = [plastic(f"{u}_from_{x}", x, u, w_max, a_plus, a_minus, p) for x in [*sources, *contexts]]
         projections += [excite(f"{cand}_from_new", f"{name}_new", cand, w_new, p=p),
                         *[inhibit(f"{name}_c{k}_before_{j}", f"{name}_c{k}", cand, w_first, p=p) for k in range(j)],
@@ -563,7 +582,8 @@ def recruited_pool(c: LIFConfig, name: str, sources: list[str], contexts: list[s
                         excite(f"{fresh}_drives_{u}", fresh, u, w_drive, p=p),
                         *[inhibit(f"{fresh}_once_{k}", f"{fresh}_inh", f"{name}_c{k}", w_once, p=p)
                           for k in range(units)],
-                        inhibit(f"{u}_matches", u, f"{name}_new", w_match, p=p),
+                        (excite(f"{u}_matches", u, f"{name}_known", w_known, p=p) if w_known else
+                         inhibit(f"{u}_matches", u, f"{name}_new", w_match, p=p)),
                         excite(f"{u}_to_inh", u, f"{name}_inh", w_ei, p=p),
                         inhibit(f"{u}_inhibited", f"{name}_inh", u, w_ie, p=p)]
         circuit = circuit + Circuit((), tuple(projections))
