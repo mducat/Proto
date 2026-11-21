@@ -808,8 +808,11 @@ goal. It does so on facts given units as they came, a little less surely than on
 The search can also be ordered by what it knows. Stored facts teach the planner's wave too, each object a place
 and each relation a move: a goal then sends a wave backward through the facts, and each object it reaches points
 to the relation one step closer. The first try follows the pointers and nearly always reaches the goal; the trials
-in a fixed order remain behind it, checked the same way, for when it doesn't. Teaching the wave from units given
-to facts as they came, and the question chosen as well as the relation, are left.
+in a fixed order remain behind it, checked the same way, for when it doesn't. The wave can also be taught by
+units given to facts as they came: while its fact is bound, each unit learns, in three short times, where its
+patient is, which place it climbs to, and what stops it. The first try then reaches the goal less often, and
+sometimes writes a wrong program, but the tries still follow what was stored. The question chosen as well as the
+relation is left.
 
 The two compose. Between the steps of a chain the relation held is cleared and replaced while the object
 copied stays in its role, so that the network answers who hit the one A helped, steps under relations of

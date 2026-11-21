@@ -232,6 +232,8 @@
     form, on a clock and a loading from outside. On recruited units (L40) the search finds 0.75 of the paths
     against 0.86 on the conjunctions: a step on a recruited unit is a little less sure, and a search, like a
     chain, multiplies its steps. Ordered by what was learned (L41: the facts also teach L26's wave, and a goal
-    sets pointers the first try follows), 0.99 of the paths are found in 1.08 tries; but only on the
-    conjunctions, which teach the wave, with a comparator and a pointer wired for every pair, an explore mode
-    and the wave's time given from outside, and ties at the origin left to the relation register.
+    sets pointers the first try follows), 0.99 of the paths are found in 1.08 tries, on the conjunctions,
+    with a comparator and a pointer wired for every pair. On recruited units (L42), each unit learns its
+    comparator's links in three times of binding cued from outside: 0.79 of the paths in 1.46 tries, and the
+    guided try writes a wrong program 19 times in 292, of a cause not traced. Both take an explore mode and
+    the wave's time from outside, and leave ties at the origin to the relation register.

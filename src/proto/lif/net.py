@@ -172,6 +172,16 @@ class LearningWave:
         self.comparators = [[net[f"{name}x{q}_{m}"] for m in range(moves)] for q in range(places)]
 
 
+class RecruitedWave:
+    """`places`, `climbs` (per object); `comparators`, `inhibitions` (per unit)."""
+
+    def __init__(self, net: "Net", name: str, places: int, units: int):
+        self.places = [net[f"{name}{q}"] for q in range(places)]
+        self.climbs = [net[f"{name}u{q}"] for q in range(places)]
+        self.comparators = [net[f"{name}x{j}"] for j in range(units)]
+        self.inhibitions = [net[f"{name}h{j}"] for j in range(units)]
+
+
 class PhaseRing:
     """A `phase_ring`: `phases[k]` fires during phase k; `forward` and `hold` are each phase's projections onto the
     next (removed: nothing carries the next phase on, or nothing holds it off); `closing` carries the first phase
@@ -493,6 +503,26 @@ class Net:
                   {"places": [f"{name}{q}" for q in range(places)],
                    "comparators": [f"{name}x{q}_{m}" for q in range(places) for m in range(moves)]})
         return LearningWave(self, name, places, moves)
+
+    def recruited_wave(self, name: str, teachers: list[str], places: int, goals: list[str], see_patient: list[str],
+                       see_agent: list[str], see_self: list[str], teach: str, teach_self: str, reset: str,
+                       explore: str, **kwargs) -> "RecruitedWave":
+        """The learning wave on recruited units: a comparator and an inhibition per unit, their links to the
+        unit's agent and patient learned while it is bound (`motifs.recruited_wave`)."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.recruited_wave, name, teachers, places, goals, see_patient, see_agent, see_self,
+                              teach, teach_self, reset, explore, **kwargs),
+                  f"recruited wave {name}: {places} places and climbs, a comparator and an inhibition per unit of "
+                  f"{len(teachers)}, taught while {teach} or {teach_self}, the places seen while {explore}, reset by {reset}",
+                  [(rf"{n}[ts]\d+_hold", "gate's hold"), (rf"{n}[ts]\d+", "gate"), (rf"{n}x\d+", "comparator"),
+                   (rf"{n}h\d+", "comparator's inhibition"), (rf"{n}u\d+", "wave climb"),
+                   (rf"{n}\d+_inh", "latch's inhibition"), (rf"{n}\d+", "wave place")],
+                  "recruited wave", name,
+                  {"teachers": teachers, "goals": goals, "see patient": see_patient, "see agent": see_agent,
+                   "see self": see_self, "teach": [teach, teach_self], "reset": [reset], "explore": [explore]},
+                  {"places": [f"{name}{q}" for q in range(places)],
+                   "comparators": [f"{name}x{j}" for j in range(len(teachers))]})
+        return RecruitedWave(self, name, places, len(teachers))
 
     def pointers(self, name: str, comparators: dict[tuple[int, int], str], reset: str, **kwargs) -> dict:
         """A pointer per pair (place, move), a latch set by its comparator (`motifs.pointers`): the pairs on a

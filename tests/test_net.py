@@ -289,3 +289,23 @@ def test_l41_ordered_search_circuit():
     facts, phases, questions = l41.phases_of(0)  # L39's draws: the same facts and questions
     assert (facts, questions) == l39.phases_of(0)[::2]
     assert all("explore" in on for on, ms, learn, read in phases[:8 * len(facts)])
+
+
+def test_l42_recruited_wave_circuit():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l41_lif_ordered_search as l41
+    import l42_lif_recruited_wave as l42
+
+    _, net = l42.net_of("recruited wave")
+    assert "?" not in net.kinds.values()
+    pops = {p.name for p in l42.build("recruited wave")[1].populations}
+    assert {"w0", "wu3", "wx5", "wh2", "wk4_0", "pu_fresh1", "pointed_3", "guide_6", "lead_t1", "go_0",
+            "seen_s4", "pp_5", "found"} <= pops
+    full = {p.name for p in l42.build("recruited wave")[1].projections}
+    for lesion, cut in (("no teacher", l42.UNITS), ("no climb", l42.OBJECTS), ("no inhibition", l42.UNITS)):
+        assert len(full - {p.name for p in l42.build(lesion)[1].projections}) == cut
+    facts, phases, questions = l42.phases_of(0)  # L41's draws: the same facts and questions
+    assert (facts, questions) == l41.phases_of(0)[::2]
+    times = [on for on, ms, learn, read in phases if "bind" in on]
+    assert len(times) == 4 * len(facts)  # the three times, and the agent shown again before the second
+    assert all("explore" in on for on in times)

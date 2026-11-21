@@ -514,6 +514,62 @@ def learning_wave(c: LIFConfig, name: str, places: int, moves: int, goals: list[
     return circuit
 
 
+def recruited_wave(c: LIFConfig, name: str, teachers: list[str], places: int, goals: list[str], see_patient: list[str],
+                   see_agent: list[str], see_self: list[str], teach: str, teach_self: str, reset: str, explore: str,
+                   w_max: float = 24.0, a_plus: float = 0.5, a_minus: float = 0.1, w_place_set: float = 10.0,
+                   w_place_rec: float = 0.6, w_place_ie: float = 8.0, w_see: float = 64.0, w_explore: float = 60.0,
+                   w_explore_climb: float = 0.0, w_teach: float = 10.0, w_spread: float = 1.0, w_down: float = 30.0, w_relay: float = 62.0,
+                   depress: tuple[float, float] | None = (0.2, 50.0), p: float = 0.5) -> Circuit:
+    """`learning_wave` on units recruited by use: a comparator per unit (`{name}x{j}`), not per pair, and every link
+    that depends on the unit's pair (its agent, its patient) learned while the pair is bound.
+
+    A place latch per object (`{name}{q}`, set by `goals[q]`), and a climb per object (`{name}u{q}`, which excites
+    the place, `w_spread`, slow): the wave reaches a place through its climb. Per unit j: a comparator, excited by
+    every place through plastic synapses (the patient's place, learned) and exciting every climb through plastic
+    synapses (the agent's, learned); an inhibition of its own (`{name}h{j}`), excited by every place through plastic
+    synapses (the agent's place, learned), which inhibits the comparator (`w_down`). Once learned, the comparator
+    fires when the wave has reached its patient and until it reaches its agent, as `learning_wave`'s does.
+
+    Learning, while the unit fires (its pair bound) and `explore` inhibits the places (`w_explore`; the climbs too
+    with `w_explore_climb`, else the wiring shuts them when they must be silent), in three times cued from outside,
+    each binding one link, as only its two ends fire together:
+    - `teach` and the patient seen (`see_patient[q]`, onto the place): the unit fires the comparator through a
+      gate (`{name}t{j}`, `w_teach`), and the patient's place binds to it;
+    - `teach` and the agent seen by its climb (`see_agent[q]`, onto the climb): the comparator binds to the
+      agent's climb; the places are silent;
+    - `teach_self` and the agent seen by its place (`see_self[q]`): the unit fires its inhibition through a gate
+      (`{name}s{j}`), and the agent's place binds to it; the comparator is silent."""
+    circuit = Circuit((), ())
+    for q in range(places):
+        place, climb = f"{name}{q}", f"{name}u{q}"
+        circuit = circuit + latch(c, place, goals[q], reset, w_place_rec, slow=True, w_set=w_place_set,
+                                  w_ei=4.0, w_ie=w_place_ie, p=p)
+        circuit = circuit + Circuit(
+            (Population(climb, equations(MOTIF, c), 20, per="shared", monitor=f"{climb}_spikes"),),
+            (excite(f"{place}_sees_patient", see_patient[q], place, w_see, p=p),
+             excite(f"{place}_sees_self", see_self[q], place, w_see, p=p),
+             inhibit(f"{place}_explore", explore, place, w_explore, p=p),
+             excite(f"{climb}_sees_agent", see_agent[q], climb, w_see, p=p),
+             excite(f"{climb}_spreads", climb, place, w_spread, slow=True, p=p))
+            + ((inhibit(f"{climb}_explore", explore, climb, w_explore_climb, p=p),) if w_explore_climb else ()))
+    for j, unit in enumerate(teachers):
+        x, h = f"{name}x{j}", f"{name}h{j}"
+        circuit = circuit + gated(c, f"{name}t{j}", unit, teach, w_relay, w_hold=20.0, w_release=10.0, p=p,
+                                  depress=depress)
+        circuit = circuit + gated(c, f"{name}s{j}", unit, teach_self, w_relay, w_hold=20.0, w_release=10.0, p=p,
+                                  depress=depress)
+        circuit = circuit + Circuit(
+            (Population(x, equations(MOTIF, c), 20, per="shared", monitor=f"{x}_spikes"),
+             Population(h, equations(MOTIF, c), 20, per="shared", monitor=f"{h}_spikes")),
+            (excite(f"{x}_taught", f"{name}t{j}", x, w_teach, p=p),
+             excite(f"{h}_taught", f"{name}s{j}", h, w_teach, p=p),
+             inhibit(f"{x}_down", h, x, w_down, p=p))
+            + tuple(plastic(f"{x}_from_{q}", f"{name}{q}", x, w_max, a_plus, a_minus, p) for q in range(places))
+            + tuple(plastic(f"{x}_climbs_{q}", x, f"{name}u{q}", w_max, a_plus, a_minus, p) for q in range(places))
+            + tuple(plastic(f"{h}_from_{q}", f"{name}{q}", h, w_max, a_plus, a_minus, p) for q in range(places)))
+    return circuit
+
+
 def pointers(c: LIFConfig, name: str, comparators: dict[tuple[int, int], str], reset: str, w_point: float = 20.0,
              w_point_rec: float = 0.7, point_size: int = 40, w_point_ie: float = 12.0, p: float = 0.5) -> Circuit:
     """A pointer per pair (`{name}{place}_{move}`), a latch set by its comparator, as in `wave_pointers`."""

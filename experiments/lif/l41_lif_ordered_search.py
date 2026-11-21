@@ -247,7 +247,8 @@ def wave_map(bench, facts) -> tuple[float, float]:
     return float(np.mean(right)), float(np.mean(crossed))
 
 
-def measure(bench, info) -> dict:
+def measure(bench, info, mapping=None) -> dict:
+    """L39's measures, the guided try's, and the wave's map (`mapping(bench, facts)`, by default L41's)."""
     facts, questions, reads = info
     # the program found: the try pointer's place in the window where `found` first fires (above 20 Hz), the goal
     # reached; after a guided try found, five tries of silence follow, in which `found` and the pointer fade
@@ -281,7 +282,7 @@ def measure(bench, info) -> dict:
             if got in programs:
                 out["tries"].append(sum(tried.get(n, [])))
         trace.append((a, c, sorted(programs), place, got))
-    learned, crossed = wave_map(bench, facts)
+    learned, crossed = (mapping or wave_map)(bench, facts)
     return ({k: float(np.mean(v)) if v else np.nan for k, v in out.items()}
             | {"map": learned, "crossed": crossed, "trace": (facts, trace)})
 
