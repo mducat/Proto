@@ -309,3 +309,19 @@ def test_l42_recruited_wave_circuit():
     times = [on for on, ms, learn, read in phases if "bind" in on]
     assert len(times) == 4 * len(facts)  # the three times, and the agent shown again before the second
     assert all("explore" in on for on in times)
+
+
+def test_l43_held_step_circuit():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l42_lif_recruited_wave as l42
+    import l43_lif_held_step as l43
+
+    _, net = l43.net_of("held step")
+    assert "?" not in net.kinds.values()
+    base = {p.name for p in l42.build("recruited wave")[1].projections}
+    full = {p.name for p in l43.build("held step")[1].projections}
+    assert base - full == {f"T_copy_inhibits_lead_on_{r}" for r in range(l42.STORED)}  # taken while B is copied
+    assert {"cut_rel_t_copy_1", "T_clear_agent_inhibits_go_0"} <= full - base
+    for lesion, cut in (("relation held", 2 * l42.STORED), ("no teacher", l42.UNITS)):
+        assert len(full - {p.name for p in l43.build(lesion)[1].projections}) == cut
+    assert l43.phases_of(0) == l42.phases_of(0)  # L42's facts, storage and questions

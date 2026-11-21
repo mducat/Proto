@@ -236,5 +236,6 @@
     with a comparator and a pointer wired for every pair. On recruited units (L42), each unit learns its
     comparator's links in three times of binding cued from outside: 0.79 of the paths in 1.46 tries, and the
     guided try writes a wrong program 19 times in 292: the first step's relation, still held, drives B's unit
-    for it at the second step. Both take an explore mode and the wave's time from outside, and leave ties at
+    for it at the second step. Emptied before B is copied (L43), 0.85 of the paths in 1.20 tries and 9 wrong
+    guided tries; 32 linked questions of 292 still end on nothing. Both take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.

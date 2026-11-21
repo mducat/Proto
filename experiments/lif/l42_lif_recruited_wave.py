@@ -88,8 +88,9 @@ LEAD = l28.ASSOCIATION | {"w_max": 8.0} | l28.settings("L42_LEAD")  # the relati
 VIEW = ("a path of two steps, the first try guided by a wave learned per recruited unit", "L42 recruited wave")
 
 
-def net_of(condition: str):
-    """The circuit as a `Net` (L41's, on L36's pools, the wave per unit)."""
+def net_of(condition: str, held: dict | None = None):
+    """The circuit as a `Net` (L41's, on L36's pools, the wave per unit); `held`, L43's settings for a guided
+    step held to its own agent (`l43_lif_held_step`)."""
     c, l31_net = l31.net_of("chains", l35.binding_of("recruited", l40.POOL, bind=True, names=POOLS))
     net = l31_net.extend("chains")
     answer, agents, patients = net.each("f_ans", OBJECTS), net.each("f_0", OBJECTS), net.each("f_1", OBJECTS)
@@ -178,9 +179,14 @@ def net_of(condition: str):
         # relation again after T_clear_agent
         for r in range(STORED):
             net.gate(f"lead_on_{r}", f"lead_{r}", by="pp_0", **BUS)
-            for t in (T.t_clear_agent, T.t_copy):
+            # L43: taken while B is copied too, as A while restored: the first step's relation is gone by then
+            for t in ((T.t_clear_agent,) if held else (T.t_clear_agent, T.t_copy)):
                 t.inhibits(f"lead_on_{r}", WIRE["stop_take"])
             net.latch(f"go_{r}", set=f"lead_on_{r}", reset=T.t_clear_agent, **STOP)
+            if held:  # L43: the latches emptied between the steps and between questions, never set while binding
+                T.t_clear_agent.inhibits(f"go_{r}", held["cut_go"])
+                load.clear_prog.inhibits(f"go_{r}", WIRE["clear"])
+                net["bind"].inhibits(f"lead_on_{r}", WIRE["stop_take"])
             for step in (1, 2):
                 net.gate(f"rel{step}_g{r}", f"go_{r}", by=T[f"t_rel{step}"], **BUS).excites(inputs[f"r{r}"], WIRE["bus"])
 
@@ -189,6 +195,11 @@ def net_of(condition: str):
         for k in range(OBJECTS):
             net.gate(f"restore_{k}", orig[k], by=T.t_restore, **RESTORE).excites(agents[k], WIRE["restore"])
         T.t_clear_rel.excites(inputs.clear_rel, WIRE["tick"])
+        if held:  # L43: in the guided try, the first step's relation emptied before B is put in the role
+            for name in ("t_clear_agent", "t_copy"):
+                cut = net.gate(f"cut_rel_{name}", T[name], by="pp_0", **BUS)
+                for r in range(STORED):
+                    cut.inhibits(relation[r], held["cut_rel"], name=f"cut_rel_{name}_{r}")
         T.t_rel1.excites(inputs.relation, WIRE["tick"])
         T.t_rel2.excites(inputs.relation, WIRE["tick"])
         for p, (first, second) in enumerate(PROGRAMS):
