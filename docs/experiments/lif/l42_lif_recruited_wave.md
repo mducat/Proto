@@ -128,8 +128,17 @@ All four turn on the guided try. Why it is decided differently on the two platfo
   0.70 to 0.79.
 - **Less sure than on the conjunctions.** L41 found 0.96 by the guided try, never a wrong program. Here the guided
   try writes a wrong program 19 times in 292 (wrong 0.07), and the unlinked questions end on nothing at 0.96, not
-  1.00. A step on a recruited unit is a little less sure (L40), and the guided try is two such steps. The cause of
-  the wrong guided tries hasn't been traced.
+  1.00. A step on a recruited unit is a little less sure (L40), and the guided try is two such steps.
+- **The guided try's second step leans on the relation of its first.** All 22 wrong programs of the guided try
+  write one relation twice (r0 r0 or r1 r1). The trace of seed 4, "4 ... 5?" (r0 then r1), shows why:
+  - when B is copied into the agent's role, the first step's relation is still held;
+  - B's unit for that relation then has its whole pair and fires (72 Hz), though no pointer is set on it;
+  - it drowns the unit pointed at (9 Hz) and keeps `go_0` on, which T_clear_agent doesn't empty;
+  - r0 is written again, and a weak answer reaching C can count the try as found.
+
+  The same leak finds the programs that repeat their relation. Without it, the unit pointed at for the second
+  step rises when B is copied (96 Hz on seed 0, "3 ... 2?") and fades at T_clear_rel, before `go` is set: the
+  guide alone holds the second step badly.
 - **Each link is needed.**
   - Without the teacher, the comparators learn nothing (map 0.00) and the search is L40's.
   - Without the climb, a comparator never lights the place of its agent, so the wave stops at the goal: only the
@@ -185,8 +194,15 @@ Each setting was found in a probe against a failure, on 4 seeds, the last on 20:
 
 - **Less sure than on the conjunctions:**
   - paths found 0.79 against L41's 0.99;
-  - wrong programs 0.07, nearly all on the guided try, of a cause not traced;
+  - wrong programs 0.07, nearly all on the guided try: its second step writes the first step's relation again;
   - 39 of the 292 linked questions end on nothing.
+- **Two fixes of the second step were tried, on seeds 0 to 3, and dropped.** Seeds 0 to 3 had only one wrong
+  guided try to begin with, so the probes show what each fix costs, not whether it removes the wrong programs.
+  Without a fix, the guided try found 34 paths.
+  - The relation emptied at T_clear_agent and T_copy in the guided try (80 mV): 32 found by the guided try. With
+    the `go` latches emptied too: 24.
+  - The `go` latch set more easily (`w_set` 20, not 10): the halves of pairs set it as well, and the guided try
+    wrote a wrong program 7 times, against 1.
 - **The guided try differs between the platforms** on 4 of seed 0's 18 questions, two of them unlinked questions
   that Brian2's guided try answers.
 - **The three times are cued from outside**, as L36's binding is. The order of the times is wired: `teach`,

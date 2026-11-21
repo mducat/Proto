@@ -251,7 +251,7 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   comparator's links: 0.79 of the paths in 1.46 tries (0.63 by the guided try), against 0.70 in 3.24 tries
   without the teacher; wrong 0.07, nearly all on the guided try.
 - [ ] **Next:** the question chosen as well as the relation, and a guided step on a recruited unit as sure as on
-  a conjunction (L42's wrong guided tries untraced); exploring for the pairs not met is open.
+  a conjunction (L42's second guided step leans on the relation still held from the first); exploring for the pairs not met is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

@@ -235,5 +235,6 @@
     sets pointers the first try follows), 0.99 of the paths are found in 1.08 tries, on the conjunctions,
     with a comparator and a pointer wired for every pair. On recruited units (L42), each unit learns its
     comparator's links in three times of binding cued from outside: 0.79 of the paths in 1.46 tries, and the
-    guided try writes a wrong program 19 times in 292, of a cause not traced. Both take an explore mode and
-    the wave's time from outside, and leave ties at the origin to the relation register.
+    guided try writes a wrong program 19 times in 292: the first step's relation, still held, drives B's unit
+    for it at the second step. Both take an explore mode and the wave's time from outside, and leave ties at
+    the origin to the relation register.
