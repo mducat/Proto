@@ -239,7 +239,8 @@
     for it at the second step. Emptied before B is copied (L43), 0.85 of the paths in 1.20 tries and 9 wrong
     guided tries; 32 linked questions of 292 still ended on nothing. With the patient's role emptied before
     each step and the goal and origin registers held more strongly (L44), 0.94 of the paths, 5 wrong guided
-    tries, and 11 linked questions end on nothing. With each step's unit amplified in the programs (L45), the weak
+    tries, and 11 linked questions end on nothing; on 8 seeds of Brian2 L44 finds as many as on the GPU, but L43
+    finds more there (0.90 against 0.83), so the gain is smaller (+0.022 ± 0.042 against +0.099 ± 0.041). With each step's unit amplified in the programs (L45), the weak
     answers there grow, and the paths found rise by 0.019 ± 0.009 against the lesion, on 40 seeds (by 0.082 ±
     0.022 without the teacher, where the guided try then adds speed but no paths); the clock
     stopping before the programs is not traced. A circuit's draws alone move the paths found by about as much (L45:

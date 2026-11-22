@@ -81,8 +81,21 @@ all 12 paths by the guided try and answers its 6 unlinked questions with nothing
 - 0 ... 4 and 1 ... 3: Brian2 finds the path by a program after the guided try, the GPU by the guided try;
 - 2 ... 1, with two programs that reach C: Brian2 finds it by the second, the GPU by the guided try.
 
-On L43's seed 0, Brian2 found all 12 paths, 10 by the guided try. On this seed, then, Brian2 does a little worse with
-L44's changes than without them, where the GPU does as well. One seed cannot settle it; the 20 seeds are the GPU's.
+On L43's seed 0, Brian2 found all 12 paths, 10 by the guided try.
+
+**Seeds 0 to 7 on Brian2**, "held step" (L43) and "held registers" (L44), against the GPU on the same seeds (the
+statistical check of `docs/tools.md`; 340 minutes for the 14 runs of seeds 1 to 7, four at a time):
+
+| | L43 | L44 | Gain, paired by seed |
+|---|---:|---:|---:|
+| Brian2 | 0.90 ± 0.04 | 0.92 ± 0.05 | +0.022 ± 0.042 |
+| GPU, the same 8 seeds | 0.83 ± 0.06 | 0.93 ± 0.04 | +0.099 ± 0.041 |
+
+- **L44 is the same on both**: Brian2 less the GPU, −0.004 ± 0.029.
+- **L43 does better on Brian2**: +0.073 ± 0.043, most of it on seed 3 (0.93 against 0.57).
+- **So the gain is smaller on Brian2**, by 0.077 ± 0.045: about 1.7 standard errors on 8 seeds, not settled. What
+  L44 repairs, the patient held over from one try to the next and the goal fading, seems to fail less often on
+  Brian2 than on the GPU.
 
 ## What it shows
 
@@ -127,7 +140,8 @@ The rest of the 24, read in the probe, are not traced to a cause:
   - 11 linked questions of 292 end on nothing;
   - 5 wrong guided tries, each one relation twice;
   - 4 of the 61 unlinked questions answered with a path, all by the guided try.
-- **Checked on Brian2 on one seed only**, where it finds 11 paths of 12 against L43's 12 on the same seed.
+- **The gain over L43 may be partly the GPU's**: on 8 seeds of Brian2, +0.022 ± 0.042 against the GPU's +0.099 ±
+  0.041 on the same seeds; L44 itself is the same on both, L43 does better on Brian2.
 - **Two causes not traced:** a weak answer while the patient is recalled, and the clock stopping before the
   programs.
 - **The registers are held harder, not differently.** At 0.7 they hold, but a stronger self-excitation could also
