@@ -813,8 +813,10 @@ units given to facts as they came: while its fact is bound, each unit learns, in
 patient is, which place it climbs to, and what stops it. The first try then reaches the goal less often, and
 sometimes writes a wrong program, but the tries still follow what was stored. Most of those wrong programs came
 from the first step's relation still held when the second began; let go before the second step, the first try
-reaches the goal more often and seldom writes a wrong one. The question chosen as well as the
-relation is left.
+reaches the goal more often and seldom writes a wrong one. Most of the paths still missed came from two things
+held too long or too little: the object of one try left in the patient's role into the next, and the goal fading
+from the register that holds it. With the role emptied before each step and the register held more strongly, the
+search misses a path about once in twenty. The question chosen as well as the relation is left.
 
 The two compose. Between the steps of a chain the relation held is cleared and replaced while the object
 copied stays in its role, so that the network answers who hit the one A helped, steps under relations of

@@ -1438,12 +1438,6 @@ def scenario_ordered_search(seed: int, bin_ms: float, gpu: bool = False) -> list
                   "Found: " + "; ".join(told))
         if condition == "no teacher":
             expect += "; the lesion: no teacher, so the wave learns nothing and the guided try writes no relation"
-        elif condition == "held step":
-            expect += ("; each step of the guided try is held to its own agent: T_clear_agent cuts the guide's loop "
-                       "and empties the latches go, and the first step's relation is emptied before B is copied")
-        elif condition == "relation held":
-            expect += ("; the lesion: the first step's relation is held when B is copied, and B's unit for it, "
-                       "though not pointed at, can write it again")
         title, group = x.VIEW
         out.append({"name": title + ("" if condition == "ordered" else f", {condition} (lesion)"),
                     "group": group, "summary": circuit.summary(),
@@ -1463,8 +1457,14 @@ def scenario_held_step(seed: int, bin_ms: float, gpu: bool = False) -> list[dict
     return _wave_scenes(_experiment("l43_lif_held_step"), ("held step", "relation held"), seed, bin_ms, gpu)
 
 
+def scenario_held_registers(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L44: L43's, the patient's role emptied at each step and the origin and goal
+    held; and the same with the patient held."""
+    return _wave_scenes(_experiment("l44_lif_held_registers"), ("held registers", "patient held"), seed, bin_ms, gpu)
+
+
 def _wave_scenes(x, conditions: tuple[str, str], seed: int, bin_ms: float, gpu: bool) -> list[dict]:
-    """L42's and L43's scenes: the full circuit and one lesion."""
+    """L42's to L44's scenes: the full circuit and one lesion."""
     out = []
 
     def pick(questions):  # two pairs reached by some program, one by none
@@ -1555,11 +1555,18 @@ def _wave_scenes(x, conditions: tuple[str, str], seed: int, bin_ms: float, gpu: 
         if condition == "no teacher":
             expect += "; the lesion: no teacher, so the wave learns nothing and the guided try writes no relation"
         elif condition == "held step":
-            expect += ("; each step of the guided try is held to its own agent: T_clear_agent cuts the guide's loop "
-                       "and empties the latches go, and the first step's relation is emptied before B is copied")
+            expect += ("; each step of the guided try is held to its own agent: T_clear_agent empties the latches go, "
+                       "and the first step's relation is emptied before B is copied")
         elif condition == "relation held":
             expect += ("; the lesion: the first step's relation is held when B is copied, and B's unit for it, "
                        "though not pointed at, can write it again")
+        elif condition == "held registers":
+            expect += ("; L43's guided steps, and two registers held through the search: T_clear_agent empties the "
+                       "patient's role before each step, and the origin and goal registers hold A and C more strongly "
+                       "(self-excitation 0.7)")
+        elif condition == "patient held":
+            expect += ("; the lesion: the patient's role is emptied at each question only, and B, let through at "
+                       "each take, can stay in it while it is the agent")
         title, group = x.VIEW
         out.append({"name": title + ("" if condition == conditions[0] else f", {condition} (lesion)"),
                     "group": group, "summary": circuit.summary(),
@@ -1817,11 +1824,12 @@ SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register,
              scenario_program, scenario_clock, scenario_recruited, scenario_recruited_chains,
              scenario_bound_commitment, scenario_repeated_facts, scenario_relation_search,
              scenario_path_search, scenario_recruited_search, scenario_ordered_search,
-             scenario_recruited_wave, scenario_held_step)
+             scenario_recruited_wave, scenario_held_step, scenario_held_registers)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion,  # with --gpu
           scenario_clock, scenario_recruited, scenario_recruited_chains, scenario_bound_commitment,
           scenario_repeated_facts, scenario_relation_search, scenario_path_search,
-          scenario_recruited_search, scenario_ordered_search, scenario_recruited_wave, scenario_held_step)
+          scenario_recruited_search, scenario_ordered_search, scenario_recruited_wave, scenario_held_step,
+          scenario_held_registers)
 
 
 def _record(args) -> list[dict]:
@@ -1850,7 +1858,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
     parser.add_argument("--gpu", action="store_true",
-                        help="run L25, L26 (which explore), L33 to L43 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
+                        help="run L25, L26 (which explore), L33 to L44 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
     parser.add_argument("--only", help="the scenarios to record, by name, comma-separated (e.g. planner,walls)")
     args = parser.parse_args(argv)
     scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)

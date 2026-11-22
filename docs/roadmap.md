@@ -68,8 +68,9 @@ control, its own file and a line in the README's table.
    (0.75 against 0.86). L41 orders the tries by what was learned: the facts also teach L26's wave, and the
    first try follows the pointers a goal sets (0.99 of the paths, 1.08 tries). L42 runs the wave on recruited
    units, each learning its comparator's links while its pair is bound (0.79 of the paths, 1.46 tries), and L43
-   holds each guided step to its own agent (0.85, 1.20 tries). Left: the question chosen as well as the relation,
-   and the paths a recruited search still misses.
+   holds each guided step to its own agent (0.85, 1.20 tries). L44 empties the patient's role before each step
+   and holds the goal and origin registers more strongly (0.94, 1.34 tries). Left: the question chosen as well as
+   the relation, and the paths a recruited search still misses.
 
 The rate model's steps, in their first order:
 
@@ -254,8 +255,12 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [x] **The guided step held to its own agent (L43).** The first step's relation emptied before B is copied:
   0.85 of the paths in 1.20 tries (0.79 by the guided try), wrong 0.03; the programs that change their relation
   found by the guided try 112 times in 149, against L42's 64.
+- [x] **The patient and the registers held through the search (L44).** The patient's role emptied before each
+  step, the goal and origin registers held at a self-excitation of 0.7: 0.94 of the paths in 1.34 tries (0.82 by
+  the guided try), +0.089 over L43 paired; 11 linked questions of 292 end on nothing, against 32.
 - [ ] **Next:** the question chosen as well as the relation; the paths a search on recruited units still misses
-  (0.85 against 0.99 on the conjunctions); exploring for the pairs not met is open.
+  (0.94 against 0.99 on the conjunctions: a weak answer while the patient is recalled, the clock stopping before
+  the programs); exploring for the pairs not met is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

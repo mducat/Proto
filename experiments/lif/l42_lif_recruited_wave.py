@@ -88,9 +88,10 @@ LEAD = l28.ASSOCIATION | {"w_max": 8.0} | l28.settings("L42_LEAD")  # the relati
 VIEW = ("a path of two steps, the first try guided by a wave learned per recruited unit", "L42 recruited wave")
 
 
-def net_of(condition: str, held: dict | None = None):
+def net_of(condition: str, held: dict | None = None, registers: dict | None = None):
     """The circuit as a `Net` (L41's, on L36's pools, the wave per unit); `held`, L43's settings for a guided
-    step held to its own agent (`l43_lif_held_step`)."""
+    step held to its own agent (`l43_lif_held_step`); `registers`, L44's changes to the settings of the origin and goal registers
+    (`l44_lif_held_registers`)."""
     c, l31_net = l31.net_of("chains", l35.binding_of("recruited", l40.POOL, bind=True, names=POOLS))
     net = l31_net.extend("chains")
     answer, agents, patients = net.each("f_ans", OBJECTS), net.each("f_0", OBJECTS), net.each("f_1", OBJECTS)
@@ -104,8 +105,8 @@ def net_of(condition: str, held: dict | None = None):
         load = net.sources(*LOAD)
 
     with net.part("the origin and the goal: an object each, written by its cue"):
-        orig = net.held_register("orig", objects, load.origin, load.clear_prog, **GOAL).items
-        goal = net.held_register("goal", objects, load.goal, load.clear_prog, **GOAL).items
+        orig = net.held_register("orig", objects, load.origin, load.clear_prog, **(GOAL | (registers or {}))).items
+        goal = net.held_register("goal", objects, load.goal, load.clear_prog, **(GOAL | (registers or {}))).items
 
     with net.part("the wave: a comparator per recruited unit, its links learned in the three times of binding"):
         seen_patient = [net.gate(f"seen_p{q}", patients[q], by=load.see_patient, **SEEN) for q in range(OBJECTS)]

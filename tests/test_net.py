@@ -325,3 +325,24 @@ def test_l43_held_step_circuit():
     for lesion, cut in (("relation held", 2 * l42.STORED), ("no teacher", l42.UNITS)):
         assert len(full - {p.name for p in l43.build(lesion)[1].projections}) == cut
     assert l43.phases_of(0) == l42.phases_of(0)  # L42's facts, storage and questions
+
+
+def test_l44_held_registers_circuit():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l43_lif_held_step as l43
+    import l44_lif_held_registers as l44
+
+    _, net = l44.net_of("held registers")
+    assert "?" not in net.kinds.values()
+
+    def weights(condition, x=l44):
+        return {p.name: p.weight for p in x.build(condition)[1].projections}
+    base, full = weights("held step", l43), weights("held registers")
+    assert set(full) - set(base) == {"T_clear_agent_excites_clear_patient"}  # the patient emptied at each step
+    changed = {name for name in base if full[name] != base[name]}
+    assert changed == {f"{r}_{k}_self" for r in ("orig", "goal") for k in range(l44.OBJECTS)}  # both held
+    assert set(full) - set(weights("patient held")) == {"T_clear_agent_excites_clear_patient"}
+    before = weights("registers as before")
+    assert all(before[name] == base[name] for name in base)
+    assert len(set(full) - set(weights("no teacher"))) == l44.UNITS
+    assert l44.phases_of(0) == l43.phases_of(0)

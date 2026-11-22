@@ -46,9 +46,10 @@ HELD = {"cut_go": 60.0, "cut_rel": 80.0} | l28.settings("L43_HELD")
 VIEW = ("a path of two steps, the guided try's steps each held to their own agent", "L43 held step")
 
 
-def net_of(condition: str):
-    """L42's circuit, each guided step held to its own agent."""
-    c, net = l42.net_of(condition, held=HELD)
+def net_of(condition: str, registers: dict | None = None):
+    """L42's circuit, each guided step held to its own agent; `registers`, L44's changes to the origin and goal
+    registers (`l44_lif_held_registers`)."""
+    c, net = l42.net_of(condition, held=HELD, registers=registers)
     net.lesion("relation held", *[f"cut_rel_{t}_{r}" for t in ("t_clear_agent", "t_copy") for r in range(STORED)])
     return c, net
 

@@ -237,5 +237,8 @@
     comparator's links in three times of binding cued from outside: 0.79 of the paths in 1.46 tries, and the
     guided try writes a wrong program 19 times in 292: the first step's relation, still held, drives B's unit
     for it at the second step. Emptied before B is copied (L43), 0.85 of the paths in 1.20 tries and 9 wrong
-    guided tries; 32 linked questions of 292 still end on nothing. Both take an explore mode and the wave's time from outside, and leave ties at
+    guided tries; 32 linked questions of 292 still ended on nothing. With the patient's role emptied before
+    each step and the goal and origin registers held more strongly (L44), 0.94 of the paths, 5 wrong guided
+    tries, and 11 linked questions end on nothing; a weak answer while the patient is recalled, and the clock
+    stopping before the programs, are not traced. Both take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.
