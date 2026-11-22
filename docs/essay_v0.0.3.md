@@ -816,7 +816,10 @@ from the first step's relation still held when the second began; let go before t
 reaches the goal more often and seldom writes a wrong one. Most of the paths still missed came from two things
 held too long or too little: the object of one try left in the patient's role into the next, and the goal fading
 from the register that holds it. With the role emptied before each step and the register held more strongly, the
-search misses a path about once in twenty. The question chosen as well as the relation is left.
+search misses a path about once in twenty. Amplifying the unit of each step while its question is on, as the first
+try's pointer does, makes each tried program surer: tried in their fixed order, the programs then find as many
+paths as the first try and those after it, and the order learned saves time rather than paths. They also answer a
+little more often where there is no path. The question chosen as well as the relation is left.
 
 The two compose. Between the steps of a chain the relation held is cleared and replaced while the object
 copied stays in its role, so that the network answers who hit the one A helped, steps under relations of

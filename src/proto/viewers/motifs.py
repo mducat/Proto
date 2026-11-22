@@ -1463,8 +1463,14 @@ def scenario_held_registers(seed: int, bin_ms: float, gpu: bool = False) -> list
     return _wave_scenes(_experiment("l44_lif_held_registers"), ("held registers", "patient held"), seed, bin_ms, gpu)
 
 
+def scenario_amplified_steps(seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+    """L45: L44's, each step's unit relayed back onto itself while its question is on, outside the guided try;
+    and the same with the loop lesioned."""
+    return _wave_scenes(_experiment("l45_lif_amplified_steps"), ("amplified", "not amplified"), seed, bin_ms, gpu)
+
+
 def _wave_scenes(x, conditions: tuple[str, str], seed: int, bin_ms: float, gpu: bool) -> list[dict]:
-    """L42's to L44's scenes: the full circuit and one lesion."""
+    """L42's to L45's scenes: the full circuit and one lesion."""
     out = []
 
     def pick(questions):  # two pairs reached by some program, one by none
@@ -1520,6 +1526,7 @@ def _wave_scenes(x, conditions: tuple[str, str], seed: int, bin_ms: float, gpu: 
                  + [f"w{q}" for q in range(x.OBJECTS)] + [f"wu{q}" for q in range(x.OBJECTS)]
                  + [f"wx{j}" for j in units] + [f"wh{j}" for j in units] + [f"wk{j}_0" for j in units]
                  + [f"pu_{j}" for j in units] + [f"pu_fresh{j}" for j in units] + [f"guide_{j}" for j in units]
+                 + ([f"amp_{j}" for j in units] if x.VIEW[1] == "L45 amplified steps" else [])
                  + [f"lead_{r}" for r in range(x.STORED)] + [f"go_{r}" for r in range(x.STORED)]
                  + ["run", "found", "exhausted", "hit_sum", "hit_now"] + [f"pp_{q}" for q in range(x.TRIES)]
                  + [f"orig_{k}" for k in range(x.OBJECTS)] + [f"goal_{k}" for k in range(x.OBJECTS)]
@@ -1567,6 +1574,12 @@ def _wave_scenes(x, conditions: tuple[str, str], seed: int, bin_ms: float, gpu: 
         elif condition == "patient held":
             expect += ("; the lesion: the patient's role is emptied at each question only, and B, let through at "
                        "each take, can stay in it while it is the agent")
+        elif condition == "amplified":
+            expect += ("; L44's circuit, and each unit of the patients' pool relayed back onto itself (amp) while "
+                       "the patient is asked (ask_pa), in the programs: the guided try's pointer (pp_0) shuts the loop, "
+                       "which has its own through guide")
+        elif condition == "not amplified":
+            expect += "; the lesion: no loop, the unit fires from its pair alone in the programs, as in L44"
         title, group = x.VIEW
         out.append({"name": title + ("" if condition == conditions[0] else f", {condition} (lesion)"),
                     "group": group, "summary": circuit.summary(),
@@ -1824,12 +1837,13 @@ SCENARIOS = (scenario_and, scenario_latch, scenario_selector, scenario_register,
              scenario_program, scenario_clock, scenario_recruited, scenario_recruited_chains,
              scenario_bound_commitment, scenario_repeated_facts, scenario_relation_search,
              scenario_path_search, scenario_recruited_search, scenario_ordered_search,
-             scenario_recruited_wave, scenario_held_step, scenario_held_registers)
+             scenario_recruited_wave, scenario_held_step, scenario_held_registers,
+             scenario_amplified_steps)
 ON_GPU = (scenario_learned, scenario_learned_lesion, scenario_planner, scenario_planner_lesion,  # with --gpu
           scenario_clock, scenario_recruited, scenario_recruited_chains, scenario_bound_commitment,
           scenario_repeated_facts, scenario_relation_search, scenario_path_search,
           scenario_recruited_search, scenario_ordered_search, scenario_recruited_wave, scenario_held_step,
-          scenario_held_registers)
+          scenario_held_registers, scenario_amplified_steps)
 
 
 def _record(args) -> list[dict]:
@@ -1858,7 +1872,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
     parser.add_argument("--gpu", action="store_true",
-                        help="run L25, L26 (which explore), L33 to L44 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
+                        help="run L25, L26 (which explore), L33 to L45 on the GPU (proto.lif.gpu; needs CuPy and CUDA)")
     parser.add_argument("--only", help="the scenarios to record, by name, comma-separated (e.g. planner,walls)")
     args = parser.parse_args(argv)
     scenarios = [s for s in SCENARIOS if not (args.no_l25_lesion and s is scenario_learned_lesion)

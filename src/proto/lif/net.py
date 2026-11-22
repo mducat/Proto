@@ -257,6 +257,10 @@ class Net:
         """Projections that `condition` removes."""
         self._lesions.setdefault(condition, []).extend(links)
 
+    def lesions(self, condition: str) -> list[str]:
+        """The projections that `condition` removes, as declared so far."""
+        return list(self._lesions.get(condition, []))
+
     def circuit(self, condition: str | None = None) -> Circuit:
         """The circuit, with the links of `condition`'s lesion removed (none if it declared none)."""
         circuit = self._motifs + Circuit((), tuple(self._wires))

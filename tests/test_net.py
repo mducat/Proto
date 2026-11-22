@@ -346,3 +346,25 @@ def test_l44_held_registers_circuit():
     assert all(before[name] == base[name] for name in base)
     assert len(set(full) - set(weights("no teacher"))) == l44.UNITS
     assert l44.phases_of(0) == l43.phases_of(0)
+
+
+def test_l45_amplified_steps_circuit():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l44_lif_held_registers as l44
+    import l45_lif_amplified_steps as l45
+
+    _, net = l45.net_of("amplified")
+    assert "?" not in net.kinds.values()
+
+    def weights(condition, x=l45):
+        return {p.name: p.weight for p in x.build(condition)[1].projections}
+    base, full = weights("held registers", l44), weights("amplified")
+    assert set(base) <= set(full) and all(full[name] == base[name] for name in base)  # L44's, unchanged
+    loops = {f"amp_{j}_excites_pu_{j}" for j in range(l45.UNITS)}
+    assert loops <= set(full) - set(base)
+    assert set(full) - set(weights("not amplified")) == loops  # the lesion takes the loop only
+    untaught = set(full) - set(weights("no teacher"))
+    assert len(untaught) == l45.UNITS and not untaught & loops
+    assert set(full) - set(weights("neither")) == untaught | loops  # both lesions
+    assert all(f"pp_0_inhibits_amp_{j}" in full for j in range(l45.UNITS))  # shut in the guided try
+    assert l45.phases_of(0) == l44.phases_of(0)

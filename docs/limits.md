@@ -239,6 +239,9 @@
     for it at the second step. Emptied before B is copied (L43), 0.85 of the paths in 1.20 tries and 9 wrong
     guided tries; 32 linked questions of 292 still ended on nothing. With the patient's role emptied before
     each step and the goal and origin registers held more strongly (L44), 0.94 of the paths, 5 wrong guided
-    tries, and 11 linked questions end on nothing; a weak answer while the patient is recalled, and the clock
-    stopping before the programs, are not traced. Both take an explore mode and the wave's time from outside, and leave ties at
+    tries, and 11 linked questions end on nothing. With each step's unit amplified in the programs (L45), the weak
+    answers there grow, and the paths found rise by 0.019 ± 0.009 against the lesion, on 40 seeds (by 0.082 ±
+    0.022 without the teacher, where the guided try then adds speed but no paths); the clock
+    stopping before the programs is not traced. A circuit's draws alone move the paths found by about as much (L45:
+    the lesion, functionally L44, finds 0.92 against 0.94), so a change is judged against its own lesion. Both take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.

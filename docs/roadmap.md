@@ -69,7 +69,8 @@ control, its own file and a line in the README's table.
    first try follows the pointers a goal sets (0.99 of the paths, 1.08 tries). L42 runs the wave on recruited
    units, each learning its comparator's links while its pair is bound (0.79 of the paths, 1.46 tries), and L43
    holds each guided step to its own agent (0.85, 1.20 tries). L44 empties the patient's role before each step
-   and holds the goal and origin registers more strongly (0.94, 1.34 tries). Left: the question chosen as well as
+   and holds the goal and origin registers more strongly (0.94, 1.34 tries). L45 amplifies each step's unit in the
+   programs: +0.019 against its lesion, +0.082 without the teacher, which then buys speed, not paths. Left: the question chosen as well as
    the relation, and the paths a recruited search still misses.
 
 The rate model's steps, in their first order:
@@ -258,9 +259,14 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [x] **The patient and the registers held through the search (L44).** The patient's role emptied before each
   step, the goal and origin registers held at a self-excitation of 0.7: 0.94 of the paths in 1.34 tries (0.82 by
   the guided try), +0.089 over L43 paired; 11 linked questions of 292 end on nothing, against 32.
+- [x] **Each step's unit amplified in the programs (L45).** Each recruited unit relayed back onto itself while its
+  question is on, shut in the guided try: 0.94 of the paths against its lesion's 0.92 (+0.019 ± 0.009 paired, 40
+  seeds); the questions that end on nothing fall from 30 to 17 of 574, the unlinked answered rise from 2 to 5 of 122.
+  Without the teacher the loop gives +0.082 ± 0.022 (0.95 in 3.33 tries): the guided try then adds speed, not paths,
+  and its wrong programs are what is left.
 - [ ] **Next:** the question chosen as well as the relation; the paths a search on recruited units still misses
-  (0.94 against 0.99 on the conjunctions: a weak answer while the patient is recalled, the clock stopping before
-  the programs); exploring for the pairs not met is open.
+  (0.94 against 0.99 on the conjunctions: the guided try's wrong programs, one relation twice; the clock stopping
+  before the programs, not traced); exploring for the pairs not met is open.
 
 Moving the agent's hand-written rules into the network (deliberation, above) goes on with a lower priority
 than the motifs; it is not a new mechanism. Until an agent can use the key world of step 5, a rule moved into the network is judged on decisions (plans accepted, the need

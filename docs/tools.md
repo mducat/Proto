@@ -73,6 +73,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l42_lif_recruited_wave.py` | 68 min on the GPU (`L42_GPU=20`, 4 conditions of 20 seeds, as four networks of 20); one seed of one condition on Brian2 79 min |
 | `l43_lif_held_step.py` | 44 min on the GPU (`L43_GPU=20`, 3 conditions of 20 seeds, as three networks of 20); one seed of one condition on Brian2 71 min |
 | `l44_lif_held_registers.py` | 64 min on the GPU (`L44_GPU=20`, 4 conditions of 20 seeds, as four networks of 20); one seed of one condition on Brian2 74 min |
+| `l45_lif_amplified_steps.py` | 72 min on the GPU for two conditions of 40 seeds (`L45_GPU=20`, as networks of 20, beside four Brian2 runs); about 28 min for each lesion of the teacher (40 seeds) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -177,7 +178,7 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L44 on one seed, each with a lesion beside it
+`proto.viewers.motifs` replays the motifs of experiments L19 to L45 on one seed, each with a lesion beside it
 (the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
 the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal; the walk around walls of L24, guided by the wave and by the spread field; the register of L25, whose transitions
 are learned by exploring: its first six moves shown, the other 394 played unseen, then its walk, and the same
@@ -218,7 +219,7 @@ toward the goal, red not). For L30 a card draws the circuit: the relation regist
 conjunctions (a square per relation and object), the associations and the answer, each lit by its rate at the
 time chosen (a slider, the phases, the next question, play, or a click on the trace), with the links learned
 drawn from their source to their item and lit as their source fires; for L31 to L33 the same card, with the
-result register below the answer. For L30 to L44, written with `proto.lif.net`, each row of the trace shows its
+result register below the answer. For L30 to L45, written with `proto.lif.net`, each row of the trace shows its
 population's kind beside its name, and a menu shows one kind at a time; and a card draws the run's circuit as a
 blueprint (`proto.lif.blueprint`), its lesion chosen, with a button that puts it on the whole screen. Those runs
 also record every population's rate (20 ms bins, a byte a bin), and the card shows the activity at the time chosen
@@ -227,7 +228,7 @@ populations of a node opened by theirs, a link (outside or inside a node opened)
 A click on a node or a population charts its rate over the run in the side panel; a right click (without dragging)
 offers to track it in a window over the blueprint, moved by its title and resized by its corner, as Nengo's probes;
 a window can be minimized to its title, or pinned to the canvas, so that it moves and zooms with the drawing.
-A click in a chart sets the time. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L44's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+A click in a chart sets the time. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400
@@ -255,7 +256,7 @@ kinds, then how many populations of each kind:
 Motifs are added in the order they are written and the wiring after them all, in its own order, so a
 circuit written by hand in that order comes out the same: the same populations and projections, the same
 synapses drawn. Only the wiring's projections are named anew, for what they link; projections' names don't
-change how a circuit runs. L30 to L44 are written with it (`net_of`); L31 starts from L30's net
+change how a circuit runs. L30 to L45 are written with it (`net_of`); L31 starts from L30's net
 and L32 from L31's (`net.extend`), their parts and kinds kept, so that every population of L32 has the kind its
 motif gives it. L33 is L32's net with a clock passed in (`l32.net_of(condition, clock=...)`): the function makes
 the ring and the pulses where L32 made its inputs. L35 passes a binding the same way
@@ -286,7 +287,7 @@ hold is hidden, and what inhibits the hold is drawn as a dotted link to the lock
 the holds as boxes. A click on a box tells what keeps it shut, what opens it, and its projections inside and
 out. Long chains (the pointer's places) wrap into rows, and each column keeps the motif's order. `graph()` gives
 each node its projections with their ends (`inner`), each link its ends, and each hold its gate (`holds`);
-`tests/test_net.py` checks them. Any experiment with `net_of(condition)` can be drawn (L30 to L44). The drawing is a component
+`tests/test_net.py` checks them. Any experiment with `net_of(condition)` can be drawn (L30 to L45). The drawing is a component
 (`blueprint.js`, `blueprint.css`, `assets()`): the page is a shell around it, and the motif viewer uses it for its
 blueprint card.
 
@@ -329,6 +330,6 @@ over the windows its answers are read in: recorded throughout, 80 copies of a fe
 minutes of simulated time fill tens of GB of memory. L32 was written for both (`L32_GPU=1`): its schedule is
 the same events for `Bench.play` and `GpuBatch.play`; its 80 runs take 26 minutes on the GPU. L33 too
 (`L33_GPU`): its chains run 10 s each on the network's clock, and only the populations its measures read are
-recorded throughout (`copy.watch(names)`, a mask on the neurons whose spikes are kept); 16 minutes. L34 too (`L34_GPU`), 7 minutes; L35 (`L35_GPU`), 13; L36 (`L36_GPU`), 30; L37 (`L37_GPU`), 60; L38 (`L38_GPU`), 6; L39 (`L39_GPU`), 11; L40 (`L40_GPU`), 11; L41 (`L41_GPU`), 24; L42 (`L42_GPU`), 68; L43 (`L43_GPU`), 44; L44 (`L44_GPU`), 64. The
+recorded throughout (`copy.watch(names)`, a mask on the neurons whose spikes are kept); 16 minutes. L34 too (`L34_GPU`), 7 minutes; L35 (`L35_GPU`), 13; L36 (`L36_GPU`), 30; L37 (`L37_GPU`), 60; L38 (`L38_GPU`), 6; L39 (`L39_GPU`), 11; L40 (`L40_GPU`), 11; L41 (`L41_GPU`), 24; L42 (`L42_GPU`), 68; L43 (`L43_GPU`), 44; L44 (`L44_GPU`), 64; L45 (`L45_GPU`), 72 for two conditions of 40 seeds. The
 other experiments still run on Brian2 only.
 
