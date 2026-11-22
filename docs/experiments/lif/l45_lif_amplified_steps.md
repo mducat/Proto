@@ -99,8 +99,9 @@ about 0.02 needs more than 20 seeds: on 20, the gain was +0.017 ± 0.012.
   circuit alone move the paths found by about as much.
 - **The guided try no longer adds paths.** Its wrong programs (one relation twice) are what keeps the guided search
   at the exhaustive one's level.
-- **Not checked on Brian2**, which stays the reference: the 40 seeds are the GPU's. On L44, Brian2 found fewer
-  paths than the GPU on two seeds of two checked so far.
+- **Not checked on Brian2**, which stays the reference: the 40 seeds are the GPU's. From L45 on, one seed on
+  Brian2 is no longer run (`docs/tools.md`): the next check is statistical, over about 8 seeds. One is running for
+  L43 against L44.
 - **The loop is the guided try's, opened by the question.** It is wired for every unit of the patients' pool, by
   hand; nothing learns when to amplify.
 - **Shut by the pointer**, from outside the loop: the two loops are not one mechanism.

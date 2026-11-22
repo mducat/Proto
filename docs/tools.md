@@ -313,6 +313,19 @@ Checks so far (RTX 4070 Laptop):
 - L26's exploring circuit (11 950 neurons, 2.4 M synapses) runs at 0.28 s per simulated second on one network,
   against 3.2 s with Brian2 (Cython) on one core, at the same mean rate (13.6 against 13.7 Hz).
 
+How the GPU is checked against Brian2, from L45 on:
+- **When the GPU simulator changes** (a new kind of neuron, synapse or plasticity), an experiment that uses it is
+  run on both over its seeds, and every measure must fall within Brian2's standard errors, as for L19, L25, L26
+  and L31.
+- **An experiment that only composes the motifs** inherits that check. Seed 0 on Brian2, as done for L32 to L44,
+  is no longer run: a seed draws the same synapses on both but not the same noise, and a spiking network soon
+  diverges, so one seed compares two draws of the noise. Even idle populations change 65 linked questions of 292
+  (L45), as much as the differences seen on seed 0.
+- **Every four or five experiments**, a statistical check: about 8 seeds of the latest condition and of the one
+  before it on Brian2, and the gain paired by seed, with its standard error, against the GPU's on the same seeds.
+  The effects of L44 and L45 lift rates just over a threshold, and an effect that holds only on one simulator is
+  fragile.
+
 Small circuits leave the GPU idle: L19 takes 173 s on it, one seed after another, against about a minute
 for Brian2 on 24 cores.
 

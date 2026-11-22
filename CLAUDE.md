@@ -18,5 +18,7 @@ needs.
   experiment's file in `docs/experiments/`, its line in the README's status table, and
   `docs/limits.md` accurate. A new experiment gets its own file and a line in the table.
 - Every table of results gives a standard error with its means, over the agents or seeds it averages.
+- The GPU simulator is checked against Brian2 statistically (about 8 seeds, every four or five experiments, and
+  whenever the GPU simulator changes), not on one seed per experiment; see `docs/tools.md`.
 - The project is a git repository. Commit only when asked.
 - Do not describe outputs as evidence of experience. They are functional markers (essay §9.3, §9.4).
