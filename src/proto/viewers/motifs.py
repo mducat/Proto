@@ -1002,6 +1002,48 @@ def binding_of(bench, e, facts, conjunctions: bool = True) -> dict:
             "facts": [list(f) for f in facts]}
 
 
+FACT_LINKS = {  # the links that hold a fact (r, a, b) on its units: (source, target) by unit j of pu, k of au
+    "recall": lambda j, k, a, b: (f"pu_{j}", f"pa_{b}"),  # the patients' pool: a under r recalls b
+    "back": lambda j, k, a, b: (f"au_{k}", f"ag_{a}"),  # the agents' pool: b under r recalls a
+    "wave_in": lambda j, k, a, b: (f"w{b}", f"wx{j}"),  # the comparator, from the patient's place
+    "wave_out": lambda j, k, a, b: (f"wx{j}", f"wu{a}"),  # the comparator, onto the agent's climb
+    "wave_self": lambda j, k, a, b: (f"w{a}", f"wh{j}"),  # its inhibition, from the agent's place
+}
+
+
+def fact_track(bench, x) -> dict[str, list[tuple]]:
+    """Every link a fact could be held by, for `record`'s `track`: each unit's to each object, by kind."""
+    out = {}
+    for kind, link in FACT_LINKS.items():
+        for j in range(x.UNITS):
+            for q in range(x.OBJECTS):
+                src, tgt = link(j, j, q, q)
+                out[f"{src}>{tgt}"] = synapses_of(bench, src, [tgt])
+    return out
+
+
+def fact_graph(bench, x, facts, shown: dict, data: dict) -> dict:
+    """For the card that draws the facts as a graph (objects as nodes, a fact as an arrow from agent to patient):
+    each fact's units (the strongest learned from its pair, as L42's `wave_map`), the time it was shown, and its
+    links' mean weights (mV) at the end of each phase, from `data["weights"]`, which is dropped."""
+    weights = data.pop("weights")
+    series = weights["series"]
+    objects = range(x.OBJECTS)
+    rels = [f"rel_{r}" for r in range(x.STORED)]
+    of_pu = bench.weights([f"f_0_{q}" for q in objects] + rels, [f"pu_{j}" for j in range(x.UNITS)], plastic=True)
+    of_au = bench.weights([f"f_1_{q}" for q in objects] + rels, [f"au_{j}" for j in range(x.UNITS)], plastic=True)
+    out = []
+    for r, a, b in facts:
+        j = int(np.argmax(of_pu[a] + of_pu[x.OBJECTS + r]))
+        k = int(np.argmax(of_au[b] + of_au[x.OBJECTS + r]))
+        links = {kind: [round(v, 2) for v in series["{}>{}".format(*link(j, k, a, b))]]
+                 for kind, link in FACT_LINKS.items()}
+        out.append({"r": r, "a": a, "b": b, "unit": j, "agent_unit": k, "shown": shown.get((r, a, b)),
+                    "links": links})
+    return {"objects": sorted({q for _, a, b in facts for q in (a, b)}), "relations": x.STORED,
+            "times": weights["times"], "facts": out}
+
+
 def scenario_relations(seed: int, bin_ms: float) -> list[dict]:
     """L30: twelve facts of two relations, bound by conjunctions (relation x object), then asked with a relation;
     and the same with the relation and the object adding up instead (no conjunctions)."""
@@ -1484,7 +1526,15 @@ def _wave_scenes(x, conditions: tuple[str, str], seed: int, bin_ms: float, gpu: 
         bench = make_bench(circuit, c, seed, gpu)
         bench.learning(False)
         schedule, learning = [], False
+        shown, held, t = {}, {}, 0.0  # each fact's time shown: its relation's phase, completed by its store
         for on, ms, learn, read in phases:
+            if "relation" in on:
+                held = {"r": int(next(n for n in on if n.startswith("r") and n != "relation")[1:]), "t": t}
+            for role in on & set(x.ROLES):
+                held[role] = int(next(n for n in on if n.startswith("o") and n != "origin")[1:])
+            if "store" in on and {"r", *x.ROLES} <= set(held):
+                shown.setdefault((held["r"], held[x.ROLES[0]], held[x.ROLES[1]]), held["t"])
+            t += ms
             learning = learning if learn is None else learn
             if on & {"origin", "goal"}:
                 which = next(n for n in on if n in ("origin", "goal"))
@@ -1534,7 +1584,8 @@ def _wave_scenes(x, conditions: tuple[str, str], seed: int, bin_ms: float, gpu: 
                  + [f"f_{r}_{k}" for r in range(2) for k in range(x.OBJECTS)]
                  + [f"f_ans_{k}" for k in range(x.OBJECTS)] + [f"res_{k}" for k in range(x.OBJECTS)])
         since = bench.t
-        data = record(bench, names, schedule, bin_ms)
+        data = record(bench, names, schedule, bin_ms, track=fact_track(bench, x), every=1e9)  # read per phase
+        data["fact_graph"] = fact_graph(bench, x, facts, shown, data)
         data["activity"] = packed_rates(bench, [p.name for p in circuit.populations], since, data["end"])
         data["kinds"] = {n: net.kinds.get(n, "?") for n in names}
         data["blueprint"], data["blueprint_lesion"] = net.graph(), condition

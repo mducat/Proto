@@ -28,6 +28,7 @@ h1 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
 .group { color: var(--muted); font-size: 11px; margin-right: 2px; }
 button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
 button:hover { border-color: var(--accent); }
+select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
 button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 16px; max-width: 1400px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
@@ -111,6 +112,25 @@ svg { display: block; }
     <div id="bindSvg" style="overflow-x:auto"></div>
     <div class="legend" id="bindLegend"></div>
   </section>
+  <section class="card" id="factCard" style="display:none">
+    <h2>The facts as a graph: an object per node, a fact per arrow (agent to patient), as the network holds them</h2>
+    <div class="meta" id="factText" style="margin-bottom:6px"></div>
+    <div class="controls" style="margin-bottom:6px">
+      <button id="factPrev" title="the phase before">&#9664; phase</button>
+      <button id="factPlay">play</button>
+      <button id="factNext" title="the phase after">phase &#9654;</button>
+      <button id="factAsk" title="the next question, near its end, where the answer is read">next question</button>
+      <input type="range" id="factTime" min="0" step="10" style="flex:1;min-width:200px" aria-label="time in the run">
+    </div>
+    <div class="controls" style="margin-bottom:6px">
+      <label class="meta" for="factNode">objects lit by</label><select id="factNode"></select>
+      <label class="meta" for="factEdge">arrows lit by</label><select id="factEdge"></select>
+      <label class="meta" for="factLink">arrows' width</label><select id="factLink"></select>
+    </div>
+    <div id="factAt" class="meta" style="margin-bottom:4px"></div>
+    <div id="factSvg"></div>
+    <div class="legend" id="factLegend"></div>
+  </section>
   <section class="card" id="bpCard" style="display:none">
     <div style="display:flex;align-items:center;gap:8px">
       <h2 style="flex:1;margin:0">The circuit as a blueprint: a node per motif, its inputs on the left, its outputs on the right</h2>
@@ -173,14 +193,14 @@ function draw() {
   ctx.fillStyle = css("--muted");
   const step = [200, 500, 1000, 2000, 5000].find(s => s / r.end * plotW >= 70) || 10000;
   for (let t = 0; t <= r.end; t += step) ctx.fillText(t === 0 ? "0 ms" : `${t}`, x(t) - 8, H - 4);
-  if (r.binding) {  // the time shown in the binding card
+  if (r.binding || r.fact_graph) {  // the time shown in the binding card
     ctx.strokeStyle = css("--bad"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x(bindT), 0); ctx.lineTo(x(bindT), H - 20); ctx.stroke(); ctx.lineWidth = 1;
   }
   layout = { left, plotW, top, rowH, names, r };
 }
 canvas.addEventListener("click", ev => {  // a click on the trace sets the binding card's time
   const r = D.runs[current];
-  if (!layout || !r.binding) return;
+  if (!layout || !(r.binding || r.fact_graph)) return;
   const rect = canvas.getBoundingClientRect(), px = ev.clientX - rect.left;
   if (px < layout.left) return;
   setBindT((px - layout.left) / layout.plotW * r.end);
@@ -244,7 +264,7 @@ function select(i) {
   document.getElementById("title").textContent = r.name;
   document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
   document.getElementById("summary").textContent = r.summary;
-  kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r); blueprintCard(r);
+  kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r); factGraph(r); blueprintCard(r);
 }
 // the blueprint card (runs written with proto.lif.net): the run's circuit drawn by the Blueprint component, the run's
 // lesion chosen; laid out again only when the run changes
@@ -446,20 +466,20 @@ function rateAt(r, name, t) {
   for (let k = i - 1; k <= i + 1; k++) if (k >= 0 && k < v.length) { s += v[k]; n++; }
   return n ? s / n : 0;
 }
-const isAsk = ph => /\?( take)?$/.test(ph.label);
+const isAsk = ph => /\?( take)?$/.test(ph.label) || /^goal o\d+: the wave starts/.test(ph.label);  // L42 on: the goal shown
 function bindStop() {
   if (bindTimer) { clearInterval(bindTimer); bindTimer = null; }
-  document.getElementById("bindPlay").textContent = "play";
+  for (const id of ["bindPlay", "factPlay"]) document.getElementById(id).textContent = "play";
 }
 function bindStart(r) {
   bindStop();
-  if (!r.binding) return;
+  if (!r.binding && !r.fact_graph) return;
   const q = r.phases.find(isAsk);
-  bindT = q ? q.end - 60 : 0;
+  bindT = q && r.binding ? q.end - 60 : 0;  // the fact graph from the start, as the facts come
 }
 function setBindT(t) {
   const r = D.runs[current];
-  bindT = Math.max(0, Math.min(r.end - 1, t)); draw(); binding(r);
+  bindT = Math.max(0, Math.min(r.end - 1, t)); draw(); binding(r); factGraph(r);
   if (bpView) bpView.setTime(bindT);  // the blueprint's activity at the same time
 }
 function binding(r) {
@@ -552,14 +572,119 @@ document.getElementById("bindAsk").onclick = () => {
 };
 document.getElementById("bindPlay").onclick = () => {
   if (bindTimer) { bindStop(); return; }
-  document.getElementById("bindPlay").textContent = "pause";
+  for (const id of ["bindPlay", "factPlay"]) document.getElementById(id).textContent = "pause";
   bindTimer = setInterval(() => {
     const r = D.runs[current];
-    if (bindT + 10 >= r.end) { bindStop(); return; }
-    setBindT(bindT + 10);
+    if (bindT + Math.max(10, r.end / 3000) >= r.end) { bindStop(); return; }
+    setBindT(bindT + Math.max(10, r.end / 3000));
   }, 40);
 };
-window.addEventListener("resize", () => { draw(); learn(D.runs[current]); learnedMap(D.runs[current]); binding(D.runs[current]); });
+// the fact graph card (L42 to L45): the objects shown in facts as nodes, each fact stored as an arrow from its agent
+// to its patient, drawn once shown, as wide as its links learned (read at the end of each phase), lit by the rate
+// of a population of its own (its units, its comparator, its pointer); the nodes lit by the rate of their object's
+// populations, the origin and goal registers as rings
+const actCache = new WeakMap();
+function activityAt(r, name, t) {  // a population's rate (Hz) from the run's packed activity, over three bins
+  const a = r.activity; if (!a) return rateAt(r, name, t);
+  let m = actCache.get(r); if (!m) { m = {}; actCache.set(r, m); }
+  if (!(name in m)) { const s = a.rates[name]; m[name] = s ? Uint8Array.from(atob(s), ch => ch.charCodeAt(0)) : null; }
+  const v = m[name]; if (!v) return 0;
+  const i = Math.floor(t / a.bin); let s = 0, n = 0;
+  for (let k = i - 1; k <= i + 1; k++) if (k >= 0 && k < v.length) { s += v[k]; n++; }
+  return n ? s / n : 0;
+}
+const FACT_NODES = [
+  ["the roles held (f_0, f_1)", q => [`f_0_${q}`, `f_1_${q}`]],
+  ["the patient recalled (pa)", q => [`pa_${q}`]], ["the agent recalled (ag)", q => [`ag_${q}`]],
+  ["the answer (f_ans)", q => [`f_ans_${q}`]], ["the result (res)", q => [`res_${q}`]],
+  ["the wave's places (w)", q => [`w${q}`]], ["the wave's climbs (wu)", q => [`wu${q}`]],
+];
+const FACT_EDGES = [
+  ["its unit, patients' pool (pu)", f => `pu_${f.unit}`], ["its unit, agents' pool (au)", f => `au_${f.agent_unit}`],
+  ["its comparator (wx)", f => `wx${f.unit}`], ["its pointer (wk)", f => `wk${f.unit}_0`],
+  ["its loop's gate (amp, L45)", f => `amp_${f.unit}`],
+];
+const FACT_LINKS = [
+  ["the recall, a → b (pu → pa)", ["recall"]], ["the recall back, b → a (au → ag)", ["back"]],
+  ["the wave (the weakest of its three links)", ["wave_in", "wave_out", "wave_self"]],
+];
+for (const [id, list] of [["factNode", FACT_NODES], ["factEdge", FACT_EDGES], ["factLink", FACT_LINKS]]) {
+  const sel = document.getElementById(id);
+  list.forEach(([label], k) => { const o = document.createElement("option"); o.value = k; o.textContent = label; sel.appendChild(o); });
+  sel.addEventListener("change", () => factGraph(D.runs[current]));
+}
+function factGraph(r) {
+  const card = document.getElementById("factCard");
+  if (!r.fact_graph) { card.style.display = "none"; return; }
+  card.style.display = "";
+  const g = r.fact_graph, t = bindT;
+  const slider = document.getElementById("factTime"); slider.max = r.end - 1; slider.value = t;
+  const ph = r.phases.find(p => t >= p.start && t < p.end) || r.phases[r.phases.length - 1];
+  const on = ph.inputs.filter(n => n !== "learning");
+  document.getElementById("factAt").innerHTML = `<b>${Math.round(t)} ms</b> · phase: <b>${ph.label}</b>` +
+    ` · inputs on: ${on.length ? on.join(", ") : "none"}${ph.inputs.includes("learning") ? " · <b>learning on</b>" : ""}`;
+  const heat = css("--heat"), ink = css("--ink"), muted = css("--muted"), line = css("--line");
+  const colours = [css("--accent"), `rgb(${css("--input")})`, css("--good"), css("--bad")];
+  const lit = v => Math.min(1, v / 80);
+  // the links' weights at t: the last reading at or before it, each kind scaled by its largest over the run
+  let at = 0; while (at + 1 < g.times.length && g.times[at + 1] <= t) at++;
+  const kinds = FACT_LINKS[+document.getElementById("factLink").value][1];
+  const top = {};
+  for (const kind of ["recall", "back", "wave_in", "wave_out", "wave_self"])
+    top[kind] = Math.max(1e-9, ...g.facts.map(f => Math.max(...f.links[kind])));
+  const strength = f => Math.min(...kinds.map(kind => f.links[kind][at] / top[kind]));
+  const nodeOf = FACT_NODES[+document.getElementById("factNode").value][1];
+  const edgeOf = FACT_EDGES[+document.getElementById("factEdge").value][1];
+  // the nodes on a circle, in the order of their objects; an object appears with the first fact that shows it
+  const W = 560, H = 470, cx = W / 2, cy = H / 2 + 6, R = 175, rad = 23;
+  const pos = {};
+  g.objects.forEach((q, k) => { const a = -Math.PI / 2 + 2 * Math.PI * k / g.objects.length; pos[q] = [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+  const shown = g.facts.filter(f => f.shown !== null && f.shown <= t);
+  const present = new Set(shown.flatMap(f => [f.a, f.b]));
+  let s = `<svg width="100%" style="max-width:${W}px" viewBox="0 0 ${W} ${H}" font-family="system-ui, sans-serif">`;
+  s += "<defs>" + colours.map((c, k) => `<marker id="fhead${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("") + "</defs>";
+  g.objects.forEach(q => {  // the places of the objects not yet shown, faint
+    if (present.has(q)) return;
+    const [x, y] = pos[q];
+    s += `<circle cx="${x}" cy="${y}" r="${rad}" fill="none" stroke="${line}" stroke-dasharray="3 4"/>`;
+  });
+  let learned = 0;
+  shown.forEach(f => {  // a fact: a curved arrow from agent to patient, bent to its right, so a → b and b → a part
+    const [x1, y1] = pos[f.a], [x2, y2] = pos[f.b], dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
+    const ux = dx / d, uy = dy / d, bend = 0.2 * d, mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+    const from = [x1 + (mx - x1) / Math.hypot(mx - x1, my - y1) * (rad + 2), y1 + (my - y1) / Math.hypot(mx - x1, my - y1) * (rad + 2)];
+    const to = [x2 + (mx - x2) / Math.hypot(mx - x2, my - y2) * (rad + 4), y2 + (my - y2) / Math.hypot(mx - x2, my - y2) * (rad + 4)];
+    const w = strength(f), act = lit(activityAt(r, edgeOf(f), t)), colour = colours[f.r % colours.length];
+    learned += f.links.recall[at] >= 1;
+    const path = `M${from[0].toFixed(1)},${from[1].toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${to[0].toFixed(1)},${to[1].toFixed(1)}`;
+    const info = `r${f.r}: o${f.a} → o${f.b} · units pu_${f.unit}, au_${f.agent_unit} · ` +
+      ["recall", "back", "wave_in", "wave_out", "wave_self"].map(k => `${k} ${f.links[k][at].toFixed(1)} mV`).join(", ") +
+      ` · ${edgeOf(f)} ${Math.round(activityAt(r, edgeOf(f), t))} Hz`;
+    if (act > 0.05) s += `<path d="${path}" fill="none" stroke="${colour}" stroke-opacity="${(0.35 * act).toFixed(3)}" stroke-width="${(6 + 10 * act).toFixed(1)}" stroke-linecap="round"/>`;
+    s += `<path d="${path}" fill="none" stroke="${colour}" stroke-opacity="${(0.35 + 0.65 * Math.max(w, act)).toFixed(3)}" stroke-width="${(0.8 + 4.5 * w).toFixed(2)}"${w < 0.05 ? ' stroke-dasharray="3 3"' : ""} marker-end="url(#fhead${f.r % colours.length})"><title>${info}</title></path>`;
+  });
+  g.objects.forEach(q => {  // the objects shown, lit by their populations; the origin and goal registers as rings
+    if (!present.has(q)) return;
+    const [x, y] = pos[q], v = Math.max(...nodeOf(q).map(n => activityAt(r, n, t)));
+    const orig = lit(activityAt(r, `orig_${q}`, t)), goal = lit(activityAt(r, `goal_${q}`, t));
+    if (orig > 0.1) s += `<circle cx="${x}" cy="${y}" r="${rad + 5}" fill="none" stroke="rgb(${css("--input")})" stroke-width="${(1 + 3 * orig).toFixed(1)}"/>`;
+    if (goal > 0.1) s += `<circle cx="${x}" cy="${y}" r="${rad + 9}" fill="none" stroke="${css("--good")}" stroke-width="${(1 + 3 * goal).toFixed(1)}"/>`;
+    s += `<g><title>o${q}: ${nodeOf(q).map(n => `${n} ${Math.round(activityAt(r, n, t))} Hz`).join(", ")}</title>` +
+      `<circle cx="${x}" cy="${y}" r="${rad}" fill="rgba(${heat}, ${(0.06 + 0.94 * lit(v)).toFixed(3)})" stroke="${line}"/>` +
+      `<text x="${x}" y="${y + 4}" font-size="12" text-anchor="middle" fill="${lit(v) > 0.55 ? "#fff" : ink}">o${q}</text></g>`;
+  });
+  s += `<text x="10" y="18" font-size="11" fill="${muted}">${shown.length} of ${g.facts.length} facts shown · ${learned} recalled (pu → pa at 1 mV and above)</text>`;
+  document.getElementById("factSvg").innerHTML = s + "</svg>";
+  document.getElementById("factText").textContent = "Only what the network was shown: an object appears with the first fact that names it, a fact when its relation is held. Each arrow's width is read from the synapses of the units recruited for that fact (the unit of the patients' pool learned most strongly from its agent and relation, and the agents' pool's from its patient and relation), at the end of each phase: dashed while nothing is learned, wider as the links grow. Its colour is its relation. An arrow glows while its own population fires, an object fills as its populations fire; rings: the origin register (orange) and the goal's (green). Hover an arrow for its weights, an object for its rates. The time is the binding card's and the trace's (a click on it sets it).";
+  document.getElementById("factLegend").innerHTML = Array.from({ length: g.relations }, (_, k) => `<span><i class="sw" style="background:${colours[k % colours.length]};height:3px"></i>relation r${k}</span>`).join("") +
+    `<span><i class="sw" style="background:rgba(${heat},0.06);border:1px solid ${line}"></i>silent</span><span><i class="sw" style="background:rgb(${heat})"></i>80 Hz and above</span>`;
+}
+document.getElementById("factTime").addEventListener("input", ev => setBindT(+ev.target.value));
+document.getElementById("factPrev").onclick = () => bindJump(-1);
+document.getElementById("factNext").onclick = () => bindJump(1);
+document.getElementById("factAsk").onclick = () => document.getElementById("bindAsk").onclick();
+document.getElementById("factPlay").onclick = () => document.getElementById("bindPlay").onclick();
+window.addEventListener("resize", () => { draw(); learn(D.runs[current]); learnedMap(D.runs[current]); binding(D.runs[current]); factGraph(D.runs[current]); });
 select(0);
 </script>
 </body>

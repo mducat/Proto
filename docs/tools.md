@@ -228,7 +228,17 @@ populations of a node opened by theirs, a link (outside or inside a node opened)
 A click on a node or a population charts its rate over the run in the side panel; a right click (without dragging)
 offers to track it in a window over the blueprint, moved by its title and resized by its corner, as Nengo's probes;
 a window can be minimized to its title, or pinned to the canvas, so that it moves and zooms with the drawing.
-A click in a chart sets the time. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+A click in a chart sets the time.
+For L42 to L45 a card draws the facts as a graph, as the network holds them: an object per node, shown only from
+the first fact that names it, and a fact per arrow from its agent to its patient, coloured by its relation, shown
+from the time its relation is held. An arrow's width is read from the synapses of the units recruited for its fact
+(the unit of the patients' pool learned most strongly from its agent and relation, and the agents' pool's from its
+patient and relation), at the end of each phase (`record`'s `track`, read once a phase): the recall (`pu` → `pa`),
+the recall back (`au` → `ag`) or the wave (the weakest of its three links), each scaled by its largest. An arrow
+glows by the rate of a population of its fact's own (its unit in either pool, its comparator, its pointer, its
+loop's gate), a node fills by its object's (the roles held, the patient or agent recalled, the answer, the result,
+the wave's places or climbs), and rings show the origin and goal registers. Its time is the binding card's.
+L45's two scenes take about 9 minutes on the GPU. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400

@@ -62,3 +62,36 @@ def test_the_page_holds_the_recorded_life(tmp_path):
     assert [0, 1] not in data["world_life"]["paths"] and [0, 1] in data["world_explored"]["paths"]
     assert len(data["samples"][0][3]) == len(data["names"])
     assert list((tmp_path / ".cache").glob("*.pkl"))
+
+
+def test_the_fact_graph_reads_each_fact_from_its_own_units():
+    from types import SimpleNamespace
+
+    from proto.viewers.motifs import FACT_LINKS, fact_graph
+
+    x = SimpleNamespace(UNITS=3, OBJECTS=4, STORED=2)
+    facts = [(0, 0, 1), (1, 1, 2)]  # unit j of pu learned fact n's agent and relation, unit 2 - n of au its patient
+    units = {(0, 0, 1): (0, 2), (1, 1, 2): (1, 1)}
+
+    class Bench:
+        def weights(self, sources, targets, plastic=False):
+            w = np.zeros((len(sources), len(targets)))
+            for (r, a, b), (j, k) in units.items():
+                pool, obj = (j, a) if targets[0].startswith("pu") else (k, b)
+                w[obj, pool] += 5
+                w[x.OBJECTS + r, pool] += 5
+            return w
+
+    series = {}
+    for kind, link in FACT_LINKS.items():
+        for j in range(x.UNITS):
+            for q in range(x.OBJECTS):
+                series["{}>{}".format(*link(j, j, q, q))] = [0.0, 0.0]
+    series["pu_0>pa_1"] = [0.0, 7.0]  # the first fact's recall, learned in the second phase
+    data = {"weights": {"times": [0.0, 500.0], "series": series}}
+    g = fact_graph(Bench(), x, facts, {(0, 0, 1): 100.0}, data)
+    assert "weights" not in data and g["objects"] == [0, 1, 2] and g["times"] == [0.0, 500.0]
+    first, second = g["facts"]
+    assert (first["unit"], first["agent_unit"], second["unit"], second["agent_unit"]) == (0, 2, 1, 1)
+    assert first["links"]["recall"] == [0.0, 7.0] and second["links"]["recall"] == [0.0, 0.0]
+    assert first["shown"] == 100.0 and second["shown"] is None
