@@ -70,8 +70,8 @@ control, its own file and a line in the README's table.
    units, each learning its comparator's links while its pair is bound (0.79 of the paths, 1.46 tries), and L43
    holds each guided step to its own agent (0.85, 1.20 tries). L44 empties the patient's role before each step
    and holds the goal and origin registers more strongly (0.94, 1.34 tries). L45 amplifies each step's unit in the
-   programs: +0.019 against its lesion, +0.082 without the teacher, which then buys speed, not paths. Next: the
-   circuit run as it stands on tasks it was not tuned on (longer paths, more objects, another question form);
+   programs: +0.019 against its lesion, +0.082 without the teacher, which then buys speed, not paths. Next: seeds for tuning apart from
+   seeds for reporting, each projection drawn from its own seed, and the circuit run as it stands on tasks it was not tuned on (longer paths, more objects, another question form);
    then the question chosen as well as the relation, and the paths a recruited search still misses.
 
 The rate model's steps, in their first order:
@@ -265,7 +265,16 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   seeds); the questions that end on nothing fall from 30 to 17 of 574, the unlinked answered rise from 2 to 5 of 122.
   Without the teacher the loop gives +0.082 ± 0.022 (0.95 in 3.33 tries): the guided try then adds speed, not paths,
   and its wrong programs are what is left.
-- [ ] **Next: a test of generalization, with no setting changed.** Since L40 each experiment has traced a failure
+- [ ] **Next, the method: seeds for tuning apart from seeds for reporting.** Settings have been found on the
+  probe's seeds and the first 20, and reported on the same seeds. From now on, settings are tuned on seeds 0 to 19
+  and results reported on seeds never used for tuning (100 to 139). The Brian2 check of L44 may show part of what
+  tuning on the reported seeds costs.
+- [ ] **The method: each projection's synapses drawn from its own seed.** Adding a population changes the
+  synapses drawn elsewhere: idle gates alone change 65 linked questions of 292 (L45). A seed derived from the projection's
+  name and the run's seed would leave the rest of the circuit drawn as before, and an experiment could again be
+  paired with the one before it. Past results would move a little if run again; it applies from the change on, in
+  `proto.lif.motifs` and `proto.lif.gpu` alike (`tests/test_gpu.py` checks they draw the same).
+- [ ] **A test of generalization, with no setting changed.** Since L40 each experiment has traced a failure
   with a probe and added a wire, a register or a loop, set by hand on the GPU. Before going further, L45's circuit
   is run as it stands on tasks it was not tuned on:
   - paths of three steps;
@@ -277,6 +286,16 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   motifs are a mechanism; if it falls apart, they are patches, and that is worth knowing before composition.
   Brian2's 8 seeds of L44 (L43 does better there, so the gain is smaller) say the same: what was tuned on one
   simulator and one set of facts has to be checked off them.
+- [ ] **The settings' margins.** Each weight set by hand (L44's self-excitation of 0.7, L45's loop of 30 mV, L28's
+  read, the clock's ticks) varied by ±10 and ±20 % on the GPU, the paths found reported against it. A result that
+  falls apart at 0.65 does not weigh what a result steady over a range weighs.
+- [ ] **A suite run on every experiment, toward composition.** A small fixed set of tasks (chains, search, unlinked
+  questions, and systematicity: a circuit that answers for o1 on o2 answers for o2 on o1, and for pairs never met
+  together), run on each new circuit with its lesions, so that a fix that breaks another is seen at once. The tasks
+  of the test of generalization are its start.
+- [ ] **A debt from outside paid: the three times of binding.** The clock, `explore` and the three times of binding
+  are still given from outside. The three times come first, being the nearest to how a fact is learned: the unit's
+  fresh latch, or the pair's own arrival, should cue them.
 - [ ] **Then:** the question chosen as well as the relation; the paths a search on recruited units still misses
   (0.94 against 0.99 on the conjunctions: the guided try's wrong programs, one relation twice; the clock stopping
   before the programs, not traced); exploring for the pairs not met is open.
