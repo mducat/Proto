@@ -298,7 +298,22 @@ blueprint card.
 alone (one neuron, plain, depressing and plastic synapses), and does each step as Brian2 does it (see the
 module's docstring). It draws the same synapses as `Bench` for the same seed; only the noise differs. It
 computes in single precision, and sums the inputs of a step in fixed point, so that a run is reproducible to
-the bit. It needs CuPy:
+the bit.
+
+**Draws keyed by name (from L46).** Each projection's synapses come from a generator of its own, keyed by the
+run's seed and the projection's name (`motifs.draw`), on both simulators; on the GPU each neuron's noise is keyed
+by its population's name and its place in it. A population or projection added or taken away then leaves the rest
+of the circuit as it was: L45's "not amplified", L44's circuit with idle gates, gives L44's runs to the bit
+(`tests/test_gpu.py`), where before it differed on 65 linked questions of 292. Brian2's noise still comes from one
+generator for the whole network, so on Brian2 a change to the circuit still changes the noise. L1 to L45 were run
+with one generator for the whole circuit, drawing the projections in order; run again now, they give other
+numbers: L44's "held registers" on its 20 seeds gives 0.95 ± 0.02 of the paths, against 0.94 ± 0.02 (+0.008 ±
+0.032 paired by seed). Their commits give the runs they report.
+
+**Seeds.** From L46, settings are tuned on `TUNING_SEEDS` (0 to 19) and results reported on `REPORT_SEEDS` (100
+to 139), never used for tuning (`proto.lif.config`).
+
+It needs CuPy:
 
 ```
 .venv\Scripts\python -m pip install -e .[gpu]

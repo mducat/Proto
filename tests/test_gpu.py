@@ -91,3 +91,24 @@ def test_a_copy_records_only_the_populations_it_watches():
     watched, every = batch.copies
     assert np.array_equal(watched.spike_times("y"), every.spike_times("y")) and len(every.spike_times("y"))
     assert len(watched.spike_times("and")) == 0 and len(every.spike_times("and"))
+
+
+def test_a_population_added_that_feeds_nothing_leaves_the_run_as_it_was():
+    # each projection drawn from its own generator, each neuron's noise keyed by its population (from L46)
+    c = LIFConfig()
+    circuit = circuit_of_every_synapse(c)
+    more = Circuit(source(c, "idle").populations + source(c, "z").populations,
+                   (excite("a_to_idle", "a", "idle", 5.0), excite("z_to_idle", "z", "idle", 5.0)))
+    runs = []
+    for built in (circuit, more + circuit):  # the new populations first: every neuron's place moves
+        bench = GpuBench(built, c, seed=2)
+        for name in ("a", "b", "y"):
+            bench.set(name, True)
+        bench.run(200)
+        runs.append([bench.spike_times(name) for name in ("y", "and", "hold", "g")])
+        names = [p.name for p in circuit.populations]
+        runs[-1].append(bench.weights(names, names))
+    assert all(np.array_equal(x, y) for x, y in zip(*runs))
+    brian = [Bench(built, c, seed=2) for built in (circuit, more + circuit)]
+    names = [p.name for p in circuit.populations]
+    assert np.array_equal(brian[0].weights(names, names), brian[1].weights(names, names))

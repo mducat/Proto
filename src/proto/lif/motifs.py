@@ -10,6 +10,8 @@ one blocked by magnesium at rest, inhibition, and a drive for the inputs.
 `Bench` runs a motif, sets its inputs on and off, and reads the rates of its populations.
 """
 
+import zlib
+
 import brian2 as b2
 import numpy as np
 
@@ -678,14 +680,29 @@ def phase_ring(c: LIFConfig, name: str, holds: list[float], start: str, stop: st
     return Circuit(tuple(populations), tuple(projections))
 
 
-def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, rng: np.random.Generator) -> tuple[dict, dict]:
+def key(name: str) -> int:
+    """A stable 32-bit key for a population or projection, from its name."""
+    return zlib.crc32(name.encode())
+
+
+def draw(p, seed: int, n_pre: int, n_post: int) -> tuple[np.ndarray, np.ndarray]:
+    """A projection's synapses (pre, post), drawn from a generator of its own, keyed by the seed and its name, so
+    that adding or removing other projections leaves its synapses as they were (from L46; before, one generator
+    for the whole circuit drew the projections in order, and any change to the circuit redrew those after it)."""
+    if p.connect == "all":
+        return np.nonzero(np.ones((n_pre, n_post), bool))
+    rng = np.random.default_rng((seed, 1, key(p.name)))
+    return np.nonzero(rng.random((n_pre, n_post)) < p.p)
+
+
+def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> tuple[dict, dict]:
     """The Brian2 objects of a circuit of motifs, merged: one group of neurons for every population, one set of
     synapses for every kind of projection (same model and same effect of a spike), one monitor.
 
     The circuit is the same as `circuit.build` makes, population for population and projection for projection;
     only the Brian2 objects differ. Brian2 spends a fixed time per object at every step, which in a circuit of
-    hundreds of small populations is most of the time. Random connections are drawn here from `rng`, in the
-    order of the projections, so they differ from those `circuit.build` draws.
+    hundreds of small populations is most of the time. Random connections are drawn here by `draw`, each projection
+    from its own generator, so they differ from those `circuit.build` draws.
 
     Returns the objects (`neurons`, `synapses_{k}`, `spikes`) and the slice of each population in the group.
     """
@@ -709,8 +726,7 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, rng: np.random
             raise ValueError(f"{p.name} is not a projection of motifs")
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start
-        keep = rng.random((n_pre, n_post)) < p.p if p.connect == "random" else np.ones((n_pre, n_post), bool)
-        pre, post = np.nonzero(keep)
+        pre, post = draw(p, seed, n_pre, n_post)
         entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], []])
         entry[0].append(pre + source.start)
         entry[1].append(post + target.start)
@@ -740,7 +756,7 @@ class Bench:
         b2.seed(seed)
         b2.defaultclock.dt = c.dt * b2.ms
         if merged:
-            self.objects, self.slices = build_merged(circuit, c, namespace(c), np.random.default_rng((seed, 1)))
+            self.objects, self.slices = build_merged(circuit, c, namespace(c), seed)
         else:
             self.objects, _ = build(circuit, c, 1, namespace(c))
             self.slices = None

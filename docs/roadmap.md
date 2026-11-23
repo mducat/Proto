@@ -265,16 +265,15 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   seeds); the questions that end on nothing fall from 30 to 17 of 574, the unlinked answered rise from 2 to 5 of 122.
   Without the teacher the loop gives +0.082 ± 0.022 (0.95 in 3.33 tries): the guided try then adds speed, not paths,
   and its wrong programs are what is left.
-- [ ] **Next, the method: seeds for tuning apart from seeds for reporting.** Settings have been found on the
-  probe's seeds and the first 20, and reported on the same seeds. From now on, settings are tuned on seeds 0 to 19
-  and results reported on seeds never used for tuning (100 to 139). The Brian2 check of L44 may show part of what
-  tuning on the reported seeds costs.
-- [ ] **The method: each projection's synapses drawn from its own seed.** Adding a population changes the
-  synapses drawn elsewhere: idle gates alone change 65 linked questions of 292 (L45). A seed derived from the projection's
-  name and the run's seed would leave the rest of the circuit drawn as before, and an experiment could again be
-  paired with the one before it. Past results would move a little if run again; it applies from the change on, in
-  `proto.lif.motifs` and `proto.lif.gpu` alike (`tests/test_gpu.py` checks they draw the same).
-- [ ] **A test of generalization, with no setting changed.** Since L40 each experiment has traced a failure
+- [x] **The method: seeds for tuning apart from seeds for reporting.** Settings were found on the probe's seeds
+  and the first 20, and reported on the same seeds. From L46, settings are tuned on `TUNING_SEEDS` (0 to 19) and
+  results reported on `REPORT_SEEDS` (100 to 139), never used for tuning (`proto.lif.config`).
+- [x] **The method: each projection's synapses drawn from its own seed.** Adding a population changed the synapses
+  drawn elsewhere: idle gates alone changed 65 linked questions of 292 (L45). Each projection now draws from a
+  generator keyed by the seed and its name (`motifs.draw`), and on the GPU each neuron's noise by its population:
+  L45's "not amplified" gives L44's runs to the bit, and an experiment can again be paired with the one before it
+  (`docs/tools.md`). L1 to L45 were run the old way.
+- [ ] **Next: a test of generalization, with no setting changed.** Since L40 each experiment has traced a failure
   with a probe and added a wire, a register or a loop, set by hand on the GPU. Before going further, L45's circuit
   is run as it stands on tasks it was not tuned on:
   - paths of three steps;

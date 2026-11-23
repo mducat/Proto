@@ -12,6 +12,8 @@ needs.
   back to NumPy, about 1.7 times slower.
 - All parameters live in `src/proto/config.py` and `src/proto/lif/config.py`. Experiments vary them
   with `dataclasses.replace`.
+- Settings are tuned on `TUNING_SEEDS` and results reported on `REPORT_SEEDS` (`src/proto/lif/config.py`),
+  never used for tuning.
 - All randomness is seeded: the generator of `CognitiveSystem` in the rate model, `brian2.seed` in
   `LIFCore`, so runs are reproducible.
 - New mechanisms get a lesioned control in their experiment. When numbers change, keep the

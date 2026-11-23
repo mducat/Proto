@@ -2,6 +2,10 @@
 
 from dataclasses import dataclass, replace
 
+# From L46, settings are tuned on some seeds and results reported on others, never used for tuning.
+TUNING_SEEDS = range(20)
+REPORT_SEEDS = range(100, 140)
+
 
 @dataclass(frozen=True)
 class LIFConfig:

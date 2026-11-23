@@ -19,9 +19,9 @@ a list of projections between them, and lesions as lists of projection names. He
 The circuit is the same data as before (`Circuit`), and the same as writing it by hand in the same order:
 motifs are added in the order they are written, and the wiring between them after them all, in its own
 order, as the experiments' lists of extra projections were. Projections are named for what they link
-(`{source}_excites_{target}`, `{source}_inhibits_{target}`); the names of projections don't change how a
-circuit runs (`motifs.build_merged` draws synapses in the order of the projections), those of populations
-are kept.
+(`{source}_excites_{target}`, `{source}_inhibits_{target}`); a projection's synapses are drawn from its
+name and the seed (`motifs.draw`), so renaming one redraws it, and adding one leaves the others as they were;
+the names of populations are kept.
 """
 
 import re

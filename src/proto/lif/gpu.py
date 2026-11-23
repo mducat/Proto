@@ -13,13 +13,15 @@ What it does as Brian2 does (`method="euler"`, the default schedule): each step 
 (Euler, every variable from its value at the start of the step; the noise as sqrt(dt) times a normal; the
 potential frozen while refractory), then the threshold (and the spike recorded), then the synapses (every
 presynaptic pathway, then every postsynaptic one), then the reset. Synaptic traces decay exactly between the
-events that update them. The synapses are drawn as `motifs.build_merged` draws them, from the same generator in
-the same order, so that a circuit on both simulators has the same synapses; only the noise differs.
+events that update them. The synapses are drawn as `motifs.build_merged` draws them (`motifs.draw`, each
+projection from its own generator), so that a circuit on both simulators has the same synapses; only the noise
+differs.
 
 What it does differently:
 - single precision, where Brian2 computes in double;
-- its own noise: Philox4x32-10 counters (seed, neuron, step) and Box-Muller, so that a seed gives the same
-  noise whatever the launch configuration;
+- its own noise: Philox4x32-10 counters (seed, population, neuron, step) and Box-Muller, so that a seed gives
+  the same noise whatever the launch configuration, and a neuron the same noise whatever other populations the
+  circuit has (from L46; before, the neuron's place in the whole circuit);
 - inputs to a neuron within a step are summed in fixed point (1e-6 mV), so that the order in which the GPU's
   threads add them changes nothing: a run is reproducible to the bit.
 
@@ -33,7 +35,8 @@ import numpy as np
 
 from .circuit import Circuit
 from .config import LIFConfig
-from .motifs import INPUT_DRIVE
+from .motifs import INPUT_DRIVE, draw
+from .motifs import key as key_of
 
 SCALE = 1e6  # fixed-point units per mV, for the inputs summed within a step
 WARPS = 2048  # warps of the synaptic kernels: each takes spikes in turn (a grid-stride loop)
@@ -67,8 +70,9 @@ __device__ __forceinline__ uint4 philox(uint4 c, uint2 k) {
     return c;
 }
 
-__device__ __forceinline__ float normal(unsigned int seed, unsigned int neuron, unsigned int step) {
-    uint4 r = philox(make_uint4(neuron, step, 0x6d6f7469u, 0u), make_uint2(seed, 0x50524f54u));
+__device__ __forceinline__ float normal(unsigned int seed, unsigned int population, unsigned int neuron,
+                                       unsigned int step) {
+    uint4 r = philox(make_uint4(neuron, step, 0x6d6f7469u, population), make_uint2(seed, 0x50524f54u));
     float u1 = (r.x + 1.0f) * 2.3283064365386963e-10f;  // (0, 1]
     float u2 = r.y * 2.3283064365386963e-10f;            // [0, 1)
     return sqrtf(-2.0f * logf(u1)) * cospif(2.0f * u2);
@@ -76,7 +80,8 @@ __device__ __forceinline__ float normal(unsigned int seed, unsigned int neuron, 
 
 // one step of the neurons: the inputs of the last step's synapses, the state update, the threshold, the reset
 extern "C" __global__ void neurons(
-        int n, unsigned int step, const unsigned int* seed_of, const int* local, const int* copy_of,
+        int n, unsigned int step, const unsigned int* seed_of, const unsigned int* pop_key, const int* local,
+        const int* copy_of,
         float* v, float* ga, float* gn, float* gi, const float* drive, int* last, long long* inputs, int* spikes,
         int* counts, const int* recording, const unsigned char* watched, int* record, int* recorded, int capacity) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -90,7 +95,7 @@ extern "C" __global__ void neurons(
     float x = v[i];
     if (free) {
         float block = BLOCK_TOP / (1.0f + MG / 3.57f * expf(-0.062f * x));
-        x = x + DT * (REST - x + a + s * block - h + drive[i]) / TAU_M + NOISE_STEP * normal(seed_of[i], local[i], step);
+        x = x + DT * (REST - x + a + s * block - h + drive[i]) / TAU_M + NOISE_STEP * normal(seed_of[i], pop_key[i], local[i], step);
     }
     ga[i] = a - DT * a / TAU_AMPA;
     gn[i] = s - DT * s / TAU_NMDA;
@@ -211,7 +216,6 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
         slices[p.name] = slice(start, start + p.size)
         start += p.size
         drive.append(np.full(p.size, float(str(p.initial.get("drive", 0.0)).replace("*mV", "")), np.float32))
-    rng = np.random.default_rng((seed, 1))  # as build_merged: the same synapses for the same seed
     groups = {"fixed": [], "depress": [], "plastic": []}
     kinds: dict[tuple, int] = {}  # the Brian2 objects build_merged would make, in its order
     for p in circuit.projections:
@@ -219,14 +223,16 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
             raise ValueError(f"{p.name} is not a projection of motifs")
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start
-        keep = rng.random((n_pre, n_post)) < p.p if p.connect == "random" else np.ones((n_pre, n_post), bool)
-        pre, post = np.nonzero(keep)
+        pre, post = draw(p, seed, n_pre, n_post)  # as build_merged: the same synapses for the same seed
         kind = _kind(p)
         key = (p.model, p.on_pre, p.on_post, p.switches)
         kinds.setdefault(key, len(kinds))
         groups[kind[0]].append((pre + source.start + offset, post + target.start + offset,
                                 p.weight if p.weight is not None else 0.0, kind, kinds[key]))
+    keys = np.concatenate([np.full(p.size, key_of(p.name), np.uint32) for p in circuit.populations])
+    index = np.concatenate([np.arange(p.size, dtype=np.int32) for p in circuit.populations])
     return {"n": start, "slices": slices, "sizes": {p.name: p.size for p in circuit.populations},
+            "keys": keys, "index": index,
             "drive": np.concatenate(drive) if drive else np.zeros(0, np.float32), "groups": groups}
 
 
@@ -252,7 +258,10 @@ class _Network:
         self.copies = [{"slices": b["slices"], "sizes": b["sizes"], "offset": int(o), "n": b["n"]}
                        for b, o in zip(built, offsets)]
         self.copy_of = cp.asarray(np.repeat(np.arange(len(built), dtype=np.int32), sizes))
-        self.local = cp.asarray((np.arange(n) - np.repeat(offsets, sizes)).astype(np.int32))
+        # each neuron's noise is keyed by its population and its place in it, so that adding other populations
+        # leaves it as it was
+        self.local = cp.asarray(np.concatenate([b["index"] for b in built]).astype(np.int32))
+        self.pop_key = cp.asarray(np.concatenate([b["keys"] for b in built]).astype(np.uint32))
         self.seed_of = cp.asarray(np.repeat(np.array([s for _, s in copies], np.uint32), sizes))
         plastic_kinds: list[tuple] = []
         for b in built:
@@ -350,7 +359,7 @@ class _Network:
         for k in range(steps):
             step = np.uint32(self.step)
             self._neurons((grid_n,), (threads,), (
-                np.int32(n), step, self.seed_of, self.local, self.copy_of, self.v, self.ga, self.gn, self.gi,
+                np.int32(n), step, self.seed_of, self.pop_key, self.local, self.copy_of, self.v, self.ga, self.gn, self.gi,
                 self.drive, self.last, self.inputs, self.spikes, self.counts, self.recording_on, self.watched, self.record,
                 self.recorded, np.int32(RECORD)))
             self._pre((grid_s,), (threads,), (
