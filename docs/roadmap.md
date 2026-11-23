@@ -70,8 +70,9 @@ control, its own file and a line in the README's table.
    units, each learning its comparator's links while its pair is bound (0.79 of the paths, 1.46 tries), and L43
    holds each guided step to its own agent (0.85, 1.20 tries). L44 empties the patient's role before each step
    and holds the goal and origin registers more strongly (0.94, 1.34 tries). L45 amplifies each step's unit in the
-   programs: +0.019 against its lesion, +0.082 without the teacher, which then buys speed, not paths. Left: the question chosen as well as
-   the relation, and the paths a recruited search still misses.
+   programs: +0.019 against its lesion, +0.082 without the teacher, which then buys speed, not paths. Next: the
+   circuit run as it stands on tasks it was not tuned on (longer paths, more objects, another question form);
+   then the question chosen as well as the relation, and the paths a recruited search still misses.
 
 The rate model's steps, in their first order:
 
@@ -264,7 +265,19 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   seeds); the questions that end on nothing fall from 30 to 17 of 574, the unlinked answered rise from 2 to 5 of 122.
   Without the teacher the loop gives +0.082 ± 0.022 (0.95 in 3.33 tries): the guided try then adds speed, not paths,
   and its wrong programs are what is left.
-- [ ] **Next:** the question chosen as well as the relation; the paths a search on recruited units still misses
+- [ ] **Next: a test of generalization, with no setting changed.** Since L40 each experiment has traced a failure
+  with a probe and added a wire, a register or a loop, set by hand on the GPU. Before going further, L45's circuit
+  is run as it stands on tasks it was not tuned on:
+  - paths of three steps;
+  - more objects and more facts;
+  - another question form.
+
+  Done when each is reported with its lesions and its standard errors, and the failures are read for whether they
+  come from a mechanism that doesn't scale or from a setting tuned to L42's facts. If the circuit holds, the
+  motifs are a mechanism; if it falls apart, they are patches, and that is worth knowing before composition.
+  Brian2's 8 seeds of L44 (L43 does better there, so the gain is smaller) say the same: what was tuned on one
+  simulator and one set of facts has to be checked off them.
+- [ ] **Then:** the question chosen as well as the relation; the paths a search on recruited units still misses
   (0.94 against 0.99 on the conjunctions: the guided try's wrong programs, one relation twice; the clock stopping
   before the programs, not traced); exploring for the pairs not met is open.
 
