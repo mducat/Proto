@@ -296,6 +296,27 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [ ] **A debt from outside paid: the three times of binding.** The clock, `explore` and the three times of binding
   are still given from outside. The three times come first, being the nearest to how a fact is learned: the unit's
   fresh latch, or the pair's own arrival, should cue them.
+- [ ] **The architecture: one step repeated, in place of the programs listed.** The search tries a list of programs
+  wired in advance, four for two relations over two steps; it grows as R^k (eight for three steps). With L45's
+  loop a guided step is sure (0.95 of the paths without the teacher), so one step circuit is applied again and
+  again: take the relation whose unit is pointed at, read B, copy it as the agent, until the goal, with a way back
+  at a dead end. L35's chains already reuse the step. The length is then no longer set by the wiring. The test of
+  generalization on paths of three steps says how soon it is needed.
+- [ ] **The architecture: working memory held by the synapses.** The registers hold by self-excitation set near
+  their floor (the goal at 25 to 35 Hz, 0.65 or 0.7), likely the fragility Brian2 shows. A synaptic working memory
+  (short-term facilitation, Mongillo, Barak and Tsodyks 2008) holds an item in the state of its synapses rather
+  than in sustained firing, and reads it back by a nonspecific pulse. Done when a register built so holds over a
+  range of settings, with its lesion (no facilitation), and on Brian2.
+- [ ] **The architecture: control by selection.** Control now rests on inhibitions the clock fires at fixed times
+  (`clear_agent`, `clear_patient`, the gates shut), and each failure traced adds one. A loop of selection by
+  disinhibition, after the basal ganglia, would open one gate at a time from one mechanism, and a program would be
+  a sequence of selections; later learned by reward-modulated STDP (below, Later).
+- [ ] **The question beneath: distributed codes.** Objects and relations are localist, a population each. For
+  systematicity over objects never met, an object would be a pattern over a shared pool, and binding would act on
+  patterns (the Semantic Pointer Architecture, Eliasmith, is the reference to compare with). It joins the senses:
+  the rate model's sensory layer already gives objects as latent vectors (§2, §9.11, experiment 12), and a
+  distributed code would let the spiking core take its objects from it rather than by name. A large change, to
+  open once the test of generalization shows where the localist code stops.
 - [ ] **Then:** the question chosen as well as the relation; the paths a search on recruited units still misses
   (0.94 against 0.99 on the conjunctions: the guided try's wrong programs, one relation twice; the clock stopping
   before the programs, not traced); exploring for the pairs not met is open.
