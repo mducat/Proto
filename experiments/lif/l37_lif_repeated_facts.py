@@ -108,7 +108,6 @@ def measure(bench, info, condition: str) -> dict:
 
 
 EXPERIMENT = Experiment("L37", build, schedule, measure, CONDITIONS, KEYS, SEEDS, with_condition=True)
-run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:

@@ -212,7 +212,6 @@ def measure(bench, info) -> dict:
 
 
 EXPERIMENT = Experiment("L38", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
-run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:

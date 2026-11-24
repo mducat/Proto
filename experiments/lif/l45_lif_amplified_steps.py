@@ -75,7 +75,6 @@ phases_of, schedule, measure = l44.phases_of, l44.schedule, l44.measure
 
 
 EXPERIMENT = Experiment("L45", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
-run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:

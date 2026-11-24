@@ -391,3 +391,20 @@ def test_l46_tasks_draw_the_circuit_from_their_sizes():
     assert sizes["more objects"][:4] == [18, 18, 4, 9]
     assert sizes["more relations"][:4] == [18, 18, 9, 6] and not sizes["more relations"][5]
     assert sizes["as tuned"][4] < min(sizes["more objects"][4], sizes["more relations"][4])
+
+
+def test_l47_margins_scale_one_setting_and_put_it_back():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l45_lif_amplified_steps as l45
+    import l47_lif_margins as l47
+
+    def weights(x, condition):
+        return {p.name: p.weight for p in x.build(condition)[1].projections}
+    base = weights(l45, "amplified")
+    assert weights(l47, l47.BASE) == base
+    for name in l47.SETTINGS:
+        before = l47.get(name)
+        changed = {n for n, w in weights(l47, f"{name} x1.2").items() if w != base[n]}
+        assert changed, name  # each setting reaches the circuit
+        assert l47.get(name) == before  # and is put back
+    assert weights(l47, l47.BASE) == base

@@ -275,7 +275,6 @@ def measure(bench, info, mapping=None) -> dict:
 
 
 EXPERIMENT = Experiment("L41", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
-run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:

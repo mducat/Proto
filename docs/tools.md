@@ -75,6 +75,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l44_lif_held_registers.py` | 64 min on the GPU (`L44_GPU=20`, 4 conditions of 20 seeds, as four networks of 20); one seed of one condition on Brian2 74 min |
 | `l45_lif_amplified_steps.py` | 72 min on the GPU for two conditions of 40 seeds (`L45_GPU=20`, as networks of 20, beside four Brian2 runs); about 28 min for each lesion of the teacher (40 seeds) |
 | `l46_lif_generalization.py` | 7.5 h on the GPU for three tasks of two conditions on 40 report seeds (`L46_GPU=20`): "as tuned" about 1.5 h, "more objects" about 3.8 h (25.8k neurons, 685 s simulated a seed), "more relations" about 2.2 h (24.4k neurons, 410 s); each task runs in a process of its own (`L46_TASK`) |
+| `l47_lif_margins.py` | 6.0 h on the GPU for 17 conditions on 20 report seeds (`L47_GPU=40`), 2.6 h for 7 more (`L47_LEVELS=0.9,0.95,1.1`, `L47_GPU=35`); a batch of 35 to 40 copies of L45's circuit takes about 40 min |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -364,6 +365,9 @@ How the GPU is checked against Brian2, from L45 on:
   before it on Brian2, and the gain paired by seed, with its standard error, against the GPU's on the same seeds.
   The effects of L44 and L45 lift rates just over a threshold, and an effect that holds only on one simulator is
   fragile.
+  Done for L43 against L44 (seeds 0 to 7: Brian2's gain +0.022 ± 0.042, the GPU's +0.099 ± 0.041, not
+  settled) and for L45 against its lesion (report seeds 100 to 107: +0.037 ± 0.023 against +0.033 ± 0.017, the
+  same; about 5 hours on Brian2 for 16 runs four at a time, 12.5 minutes on the GPU).
 
 Small circuits leave the GPU idle: L19 takes 173 s on it, one seed after another, against about a minute
 for Brian2 on 24 cores.

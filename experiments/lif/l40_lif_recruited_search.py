@@ -80,7 +80,6 @@ def schedule(args) -> tuple:
 
 
 EXPERIMENT = Experiment("L40", build, schedule, l39.measure, CONDITIONS, KEYS, SEEDS)
-run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:

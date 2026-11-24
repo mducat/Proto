@@ -5,7 +5,6 @@ measures (`measure`); the rest is mechanics: a job (condition, seed) played on B
 time, on the GPU (`GpuBatch`), the jobs run in parallel or in batches, and the table of means with standard errors.
 
     EXPERIMENT = Experiment("L45", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
-    run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
     def main():
         EXPERIMENT.main("40 seeds, ...")

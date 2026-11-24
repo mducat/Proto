@@ -112,7 +112,6 @@ def schedule(args, bind: bool = False) -> tuple:
 
 
 EXPERIMENT = Experiment("L35", build, schedule, l32.measure, CONDITIONS, KEYS, SEEDS)
-run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:

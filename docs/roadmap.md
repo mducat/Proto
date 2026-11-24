@@ -280,10 +280,24 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   teacher 0.97, 0.93 and 0.97: the teacher buys speed, not paths, in every task. Paths of three steps and another
   question form could not be run: both are wired. So the motifs hold as a mechanism over the sizes tried, and what
   stops them is the wiring of the programs, which makes "one step repeated" (below) the next change of
-  architecture. Brian2's statistical check is due.
-- [ ] **The settings' margins.** Each weight set by hand (L44's self-excitation of 0.7, L45's loop of 30 mV, L28's
-  read, the clock's ticks) varied by ±10 and ±20 % on the GPU, the paths found reported against it. A result that
-  falls apart at 0.65 does not weigh what a result steady over a range weighs.
+  architecture. On 8 report seeds of Brian2, L45's gain is the GPU's (+0.037 ± 0.023 against +0.033 ± 0.017).
+- [x] **The settings' margins (L47).** Eight weights set by hand from L39 on, each scaled alone in L45's circuit on
+  20 report seeds. Six hold over ±20 % (paths found within 0.03 of 0.96). The registers' self-excitation holds
+  only from −5 % to +10 % (0.14 of the paths lost at ×0.9, nearly all at ×0.8; at ×1.2 the wave sets extra
+  pointers), and the clock gates from −10 % (0.30 lost at ×0.8). The registers are the fragile setting: the
+  working memory held by the synapses (below) is the change it calls for. Joint margins and Brian2's are not
+  measured.
+- [ ] **The GPU simulator: faster steps (profile first, then perhaps CUDA graphs).** A seed of L45 is 271 s
+  simulated at 0.1 ms, 2.7 million steps in sequence, three small kernels each (about 0.25 ms a step: a batch takes
+  about 11 min, and grows little with its copies). While it runs the GPU reads 97 to 100 % busy (`nvidia-smi`), so
+  the kernels, not their launches from Python, likely fill the time, each using a small part of the GPU (the
+  synapses' kernel runs a few warps); and between batches the CPU builds the circuits and draws their synapses
+  while the GPU waits. First profile a step (time per kernel, occupancy) and a batch (building against running);
+  then choose among a step recorded as a CUDA graph (CuPy's stream capture, which cuts the launches), kernels that
+  fill the GPU better, and the circuits of the next batch built while one runs. Done when the runs are identical to the bit to the simulator's before (`tests/test_gpu.py`, and every
+  condition of L32 to L46 on one seed, as for `proto.lif.experiment`), with the time gained in `docs/tools.md`.
+  Later, a batch whose copies skip the silent tries once a question is found would save more, but the schedule
+  would then depend on each copy's state.
 - [ ] **A suite run on every experiment, toward composition.** A small fixed set of tasks (chains, search, unlinked
   questions, and systematicity: a circuit that answers for o1 on o2 answers for o2 on o1, and for pairs never met
   together), run on each new circuit with its lesions, so that a fix that breaks another is seen at once. The tasks

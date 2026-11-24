@@ -241,10 +241,13 @@
     each step and the goal and origin registers held more strongly (L44), 0.94 of the paths, 5 wrong guided
     tries, and 11 linked questions end on nothing; on 8 seeds of Brian2 L44 finds as many as on the GPU, but L43
     finds more there (0.90 against 0.83), so the gain is smaller (+0.022 ± 0.042 against +0.099 ± 0.041). With each step's unit amplified in the programs (L45), the weak
-    answers there grow, and the paths found rise by 0.019 ± 0.009 against the lesion, on 40 seeds (by 0.082 ±
+    answers there grow, and the paths found rise by 0.019 ± 0.009 against the lesion, on 40 seeds (as much on
+    8 seeds of Brian2 as on the GPU: +0.037 ± 0.023 against +0.033 ± 0.017) (by 0.082 ±
     0.022 without the teacher, where the guided try then adds speed but no paths); the clock
     stopping before the programs is not traced. A circuit's draws alone move the paths found by about as much (L45:
     the lesion, functionally L44, finds 0.92 against 0.94), so a change is judged against its own lesion. Run unchanged on seeds never used for tuning (L46), the circuit
     finds as many paths (0.95), as many with three relations, and 0.93 with nine objects; but a path of three
-    steps or another question form cannot be asked of it, since both are wired. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
+    steps or another question form cannot be asked of it, since both are wired. Scaled one at a time (L47), six
+    of the eight settings set by hand hold over ±20 %, but the registers' self-excitation only from −5 % to +10 %
+    (0.14 of the paths lost at ×0.9) and the clock gates from −10 %: the registers hold near their floor. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.

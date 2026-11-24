@@ -256,7 +256,6 @@ def measure(bench, info) -> dict:
 
 
 EXPERIMENT = Experiment("L33", build, schedule, measure, CONDITIONS, KEYS, SEEDS, watch=WATCH)
-run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def phase_lengths(name: str, rows: list[dict]) -> None:
