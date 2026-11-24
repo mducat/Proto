@@ -819,7 +819,10 @@ from the register that holds it. With the role emptied before each step and the 
 search misses a path about once in twenty. Amplifying the unit of each step while its question is on, as the first
 try's pointer does, makes each tried program surer: tried in their fixed order, the programs then find as many
 paths as the first try and those after it, and the order learned saves time rather than paths. They also answer a
-little more often where there is no path. The question chosen as well as the relation is left.
+little more often where there is no path. Run unchanged on seeds and facts it was never set on, the circuit finds
+as many paths as before, with three relations as with two, and slightly fewer with half as many objects again; but
+a path of three steps, or a question of another form, cannot be asked of it at all, since the length of a path and
+the form of a question are wired. The question chosen as well as the relation is left.
 
 The two compose. Between the steps of a chain the relation held is cleared and replaced while the object
 copied stays in its role, so that the network answers who hit the one A helped, steps under relations of

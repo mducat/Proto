@@ -368,3 +368,26 @@ def test_l45_amplified_steps_circuit():
     assert set(full) - set(weights("neither")) == untaught | loops  # both lesions
     assert all(f"pp_0_inhibits_amp_{j}" in full for j in range(l45.UNITS))  # shut in the guided try
     assert l45.phases_of(0) == l44.phases_of(0)
+
+
+def test_l46_tasks_draw_the_circuit_from_their_sizes():
+    """Each task in a process of its own (L30's sizes are read when its module is imported): its facts, units and
+    programs grow with it, and "as tuned" is L45's task."""
+    import json
+    import os
+    import subprocess
+
+    probe = ("import sys; sys.path.insert(0, 'experiments/lif'); import json, l46_lif_generalization as x; "
+             "facts, _, questions = x.l45.phases_of(100); circuit = x.build('amplified')[1]; "
+             "print(json.dumps([len(facts), x.l45.UNITS, len(x.l45.l44.l43.PROGRAMS), "
+             "len({a for _, a, _ in facts}), len(circuit.populations), any(not q[2] for q in questions)]))")
+    root = Path(__file__).parents[1]
+    sizes = {}
+    for task in ("as tuned", "more objects", "more relations"):
+        done = subprocess.run([sys.executable, "-c", probe], cwd=root, capture_output=True, text=True,
+                              env=os.environ | {"L46_TASK": task}, check=True)
+        sizes[task] = json.loads(done.stdout.strip().splitlines()[-1])
+    assert sizes["as tuned"][:4] == [12, 12, 4, 6]
+    assert sizes["more objects"][:4] == [18, 18, 4, 9]
+    assert sizes["more relations"][:4] == [18, 18, 9, 6] and not sizes["more relations"][5]
+    assert sizes["as tuned"][4] < min(sizes["more objects"][4], sizes["more relations"][4])

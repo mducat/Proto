@@ -244,5 +244,7 @@
     answers there grow, and the paths found rise by 0.019 ± 0.009 against the lesion, on 40 seeds (by 0.082 ±
     0.022 without the teacher, where the guided try then adds speed but no paths); the clock
     stopping before the programs is not traced. A circuit's draws alone move the paths found by about as much (L45:
-    the lesion, functionally L44, finds 0.92 against 0.94), so a change is judged against its own lesion. Both take an explore mode and the wave's time from outside, and leave ties at
+    the lesion, functionally L44, finds 0.92 against 0.94), so a change is judged against its own lesion. Run unchanged on seeds never used for tuning (L46), the circuit
+    finds as many paths (0.95), as many with three relations, and 0.93 with nine objects; but a path of three
+    steps or another question form cannot be asked of it, since both are wired. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.

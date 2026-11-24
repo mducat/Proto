@@ -273,18 +273,14 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   generator keyed by the seed and its name (`motifs.draw`), and on the GPU each neuron's noise by its population:
   L45's "not amplified" gives L44's runs to the bit, and an experiment can again be paired with the one before it
   (`docs/tools.md`). L1 to L45 were run the old way.
-- [ ] **Next: a test of generalization, with no setting changed.** Since L40 each experiment has traced a failure
-  with a probe and added a wire, a register or a loop, set by hand on the GPU. Before going further, L45's circuit
-  is run as it stands on tasks it was not tuned on:
-  - paths of three steps;
-  - more objects and more facts;
-  - another question form.
-
-  Done when each is reported with its lesions and its standard errors, and the failures are read for whether they
-  come from a mechanism that doesn't scale or from a setting tuned to L42's facts. If the circuit holds, the
-  motifs are a mechanism; if it falls apart, they are patches, and that is worth knowing before composition.
-  Brian2's 8 seeds of L44 (L43 does better there, so the gain is smaller) say the same: what was tuned on one
-  simulator and one set of facts has to be checked off them.
+- [x] **A test of generalization, with no setting changed (L46).** L45's circuit as it stands, on the 40 report
+  seeds: on L42's task 0.95 of the paths in 1.39 tries (L45: 0.94); with nine objects 0.93, the linked questions
+  ending on nothing doubled per question, most from the roles' holds and clears at fixed times (the guided try's B
+  left as the agent, B not copied), which argues for control by selection (below); with three relations and nine programs 0.95 in 1.34 tries. Without the
+  teacher 0.97, 0.93 and 0.97: the teacher buys speed, not paths, in every task. Paths of three steps and another
+  question form could not be run: both are wired. So the motifs hold as a mechanism over the sizes tried, and what
+  stops them is the wiring of the programs, which makes "one step repeated" (below) the next change of
+  architecture. Brian2's statistical check is due.
 - [ ] **The settings' margins.** Each weight set by hand (L44's self-excitation of 0.7, L45's loop of 30 mV, L28's
   read, the clock's ticks) varied by ±10 and ±20 % on the GPU, the paths found reported against it. A result that
   falls apart at 0.65 does not weigh what a result steady over a range weighs.
