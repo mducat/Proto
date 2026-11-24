@@ -31,7 +31,6 @@ Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/li
 L37_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L37_GPU=n, n copies at a time.
 """
 
-import gc
 import os
 import sys
 from pathlib import Path
@@ -41,9 +40,7 @@ import l32_lif_program as l32  # noqa: E402  (its measures)
 import l35_lif_recruited_chains as l35  # noqa: E402  (its circuit and trials)
 import l36_lif_bound_commitment as l36  # noqa: E402  (its pools)
 
-from proto import parallel_map  # noqa: E402
-from proto.lif.motifs import Bench  # noqa: E402
-from proto.report import mean_se  # noqa: E402
+from proto.lif.experiment import Experiment, events_of  # noqa: E402
 
 SEEDS = range(int(os.environ.get("L37_SEEDS", 20)))
 CONDITIONS = ("twice", "one-shot", "no residual", "once", "conjunctions")
@@ -94,18 +91,9 @@ def phases_of(seed: int, pick: list[tuple[str, int]] | None = None, twice: bool 
 def schedule(args) -> tuple:
     condition, seed = args
     facts, phases, asked = phases_of(seed, twice=setup(condition)[2])
-    events, t, held, reads = [(0.0, "recording", False)], 0.0, set(), []
-    for on, ms, learn, read in phases:
-        events += [(t, n, True) for n in sorted(on - held)] + [(t, n, False) for n in sorted(held - on)]
-        if learn is not None:
-            events.append((t, "learning", learn))
-        held = on
-        t += ms
-        if read:
-            window = 150 if read[0] == "answer" else 50 if read[0] == "result" else 200
-            events += [(t - window, "recording", True), (t, "recording", False)]
-            reads.append((*read, t - window, t))
-    return events, t, (facts, asked, reads)
+    events, end, reads = events_of(phases, lambda read, ms: 150 if read[0] == "answer"
+                                   else 50 if read[0] == "result" else 200)
+    return events, end, (facts, asked, reads)
 
 
 def measure(bench, info, condition: str) -> dict:
@@ -119,47 +107,13 @@ def measure(bench, info, condition: str) -> dict:
     return out
 
 
-def run(args) -> dict:
-    condition, seed = args
-    c, circuit = build(condition)
-    bench = Bench(circuit, c, seed=seed)
-    bench.learning(False)
-    events, end, info = schedule(args)
-    bench.play([e for e in events if e[1] != "recording"], end)
-    return measure(bench, info, condition)
-
-
-def run_gpu(jobs: list[tuple]) -> list[dict]:
-    from proto.lif.gpu import GpuBatch
-
-    per = int(os.environ.get("L37_GPU")) if os.environ.get("L37_GPU", "1") != "1" else len(jobs)
-    results = []
-    for first in range(0, len(jobs), per):
-        mine = jobs[first:first + per]
-        plans = [schedule(job) for job in mine]
-        batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build("twice")[0])
-        for copy in batch.copies:
-            copy.learning(False)
-        batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
-        results += [measure(copy, info, condition) for copy, (_, _, info), (condition, _) in zip(batch.copies, plans, mine)]
-        del batch
-        gc.collect()
-    return results
+EXPERIMENT = Experiment("L37", build, schedule, measure, CONDITIONS, KEYS, SEEDS, with_condition=True)
+run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:
-    print(f"{len(SEEDS)} seeds, {PAIRS} facts stored twice (once in \"once\"), {UNITS} units by pool, "
-          f"{len(l32.PROGRAMS) * l35.l30.IN_FACTS} chains per seed" + (", on the GPU" if os.environ.get("L37_GPU") else "") + ".\n")
-    print(f"  {'condition':<14}" + "".join(f"{k:>15}" for k in KEYS))
-    names = os.environ.get("L37_ONLY", ",".join(CONDITIONS)).split(",")
-    jobs = [(name, s) for name in names for s in SEEDS]
-    results = run_gpu(jobs) if os.environ.get("L37_GPU") else parallel_map(run, jobs)
-    for k, name in enumerate(names):
-        rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]
-        print(f"  {name:<14}" + "".join(f"{mean_se([r[key] for r in rows], 2):>15}" for key in KEYS), flush=True)
-        if os.environ.get("L37_TRACE"):
-            for r in rows:
-                print("    ", r["trace"])
+    EXPERIMENT.main(f"{len(SEEDS)} seeds, {PAIRS} facts stored twice (once in \"once\"), {UNITS} units by pool, "
+                    f"{len(l32.PROGRAMS) * l35.l30.IN_FACTS} chains per seed", width=14, column=15)
 
 
 if __name__ == "__main__":

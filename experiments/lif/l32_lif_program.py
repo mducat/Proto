@@ -82,6 +82,7 @@ import l30_lif_relations as l30  # noqa: E402  (its facts)
 import l31_lif_cross_chains as l31  # noqa: E402  (its circuit)
 
 from proto import parallel_map  # noqa: E402
+from proto.lif.experiment import events_of  # noqa: E402
 from proto.lif.motifs import Bench  # noqa: E402
 from proto.lif.net import Names  # noqa: E402
 from proto.report import mean_se  # noqa: E402
@@ -257,18 +258,8 @@ def schedule(args) -> tuple:
     """The whole run as events from the start, for `Bench.play` and `GpuBatch.play`; every phase lasts a
     multiple of 50 ms. Spikes are recorded over the windows read only."""
     facts, phases, asked = phases_of(args[1])
-    events, t, held, reads = [(0.0, "recording", False)], 0.0, set(), []
-    for on, ms, learn, read in phases:
-        events += [(t, name, True) for name in sorted(on - held)] + [(t, name, False) for name in sorted(held - on)]
-        if learn is not None:
-            events.append((t, "learning", learn))
-        held = on
-        t += ms
-        if read:
-            window = 150 if read[0] == "answer" else 50
-            events += [(t - window, "recording", True), (t, "recording", False)]
-            reads.append((*read, t - window, t))
-    return events, t, (facts, asked, reads)
+    events, end, reads = events_of(phases, lambda read, ms: 150 if read[0] == "answer" else 50)
+    return events, end, (facts, asked, reads)
 
 
 def winner(bench, layer: str, start: float, end: float):

@@ -41,8 +41,8 @@ if _task:  # a task's sizes, set before L30's module reads them
 sys.path.insert(0, str(Path(__file__).parent))
 import l45_lif_amplified_steps as l45  # noqa: E402  (its circuit, trials and measures)
 
-from proto import parallel_map  # noqa: E402
 from proto.lif.config import REPORT_SEEDS  # noqa: E402
+from proto.lif.experiment import Experiment  # noqa: E402
 from proto.report import mean_se  # noqa: E402
 
 SEEDS = REPORT_SEEDS[:int(os.environ.get("L46_SEEDS", len(REPORT_SEEDS)))]
@@ -63,36 +63,8 @@ def measure(bench, info) -> dict:
     return out | {"none": sum(t[3] is None for t in linked)}
 
 
-def run(args) -> dict:
-    from proto.lif.motifs import Bench
-
-    condition, seed = args
-    c, circuit = build(condition)
-    bench = Bench(circuit, c, seed=seed)
-    bench.learning(False)
-    events, end, info = schedule(args)
-    bench.play([e for e in events if e[1] != "recording"], end)
-    return measure(bench, info)
-
-
-def run_gpu(jobs: list[tuple]) -> list[dict]:
-    import gc
-
-    from proto.lif.gpu import GpuBatch
-
-    per = int(os.environ.get("L46_GPU")) if os.environ.get("L46_GPU", "1") != "1" else len(jobs)
-    results = []
-    for first in range(0, len(jobs), per):
-        mine = jobs[first:first + per]
-        plans = [schedule(job) for job in mine]
-        batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build("amplified")[0])
-        for copy in batch.copies:
-            copy.learning(False)
-        batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
-        results += [measure(copy, info) for copy, (_, _, info) in zip(batch.copies, plans)]
-        del batch
-        gc.collect()
-    return results
+EXPERIMENT = Experiment("L46", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
+run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def summary(values) -> str:
@@ -103,7 +75,7 @@ def summary(values) -> str:
 def task() -> None:
     """One task, in a process of its own: its rows, then its results as JSON for the parent."""
     jobs = [(name, s) for name in CONDITIONS for s in SEEDS]
-    results = run_gpu(jobs) if os.environ.get("L46_GPU") else parallel_map(run, jobs)
+    results = EXPERIMENT.results(jobs)
     rows = {name: results[k * len(SEEDS):(k + 1) * len(SEEDS)] for k, name in enumerate(CONDITIONS)}
     print("JSON " + json.dumps({name: [{k: r[k] for k in KEYS} | {"trace": r["trace"]} for r in rs]
                                 for name, rs in rows.items()}), flush=True)

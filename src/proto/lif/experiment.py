@@ -1,0 +1,132 @@
+"""What every experiment of the spiking core repeats (L33 on), written once.
+
+An experiment is its circuit (`build`), its trials (`schedule`, often from phases through `events_of`) and its
+measures (`measure`); the rest is mechanics: a job (condition, seed) played on Brian2 (`Bench`) or, many at a
+time, on the GPU (`GpuBatch`), the jobs run in parallel or in batches, and the table of means with standard errors.
+
+    EXPERIMENT = Experiment("L45", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
+    run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
+
+    def main():
+        EXPERIMENT.main("40 seeds, ...")
+
+Environment, for an experiment named "L45": `L45_GPU=1` runs every job on the GPU as one network, `L45_GPU=n`
+n copies at a time; `L45_ONLY` picks conditions (comma-separated); `L45_TRACE` prints each seed's trace. The seeds
+are the experiment's own (`L45_SEEDS` in the experiments that read it).
+"""
+
+from __future__ import annotations
+
+import gc
+import os
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+
+
+def events_of(phases, window: Callable[[object, float], float]) -> tuple[list, float, list]:
+    """Phases (inputs on, ms, learning on/off or None, read or None) as events for `Bench.play` and
+    `GpuBatch.play`: each input switched on or off where the set held changes, learning where it is given, and
+    spikes recorded over the last `window(read, ms)` ms of each phase whose read is not None. Returns the events,
+    the end, and the reads: (*read, start, end) each, a read that is not a tuple (a name, an index) taken as one
+    item."""
+    events, t, held, reads = [(0.0, "recording", False)], 0.0, set(), []
+    for on, ms, learn, read in phases:
+        events += [(t, x, True) for x in sorted(on - held)] + [(t, x, False) for x in sorted(held - on)]
+        if learn is not None:
+            events.append((t, "learning", learn))
+        held = on
+        t += ms
+        if read is not None:
+            span = window(read, ms)
+            events += [(t - span, "recording", True), (t, "recording", False)]
+            reads.append((*(read if isinstance(read, (tuple, list)) else (read,)), t - span, t))
+    return events, t, reads
+
+
+@dataclass(frozen=True)
+class Experiment:
+    """An experiment's circuit, trials and measures, and how its jobs are run and reported.
+
+    `build(condition)` gives (config, circuit); `schedule((condition, seed))` gives (events, end, info);
+    `measure(bench, info)` gives a dict of measures (with `with_condition`, `measure(bench, info, condition)`).
+    The GPU's batches take their config from the first condition's. `watch` lists populations whose spikes the
+    GPU keeps over the whole run (by default only the recorded windows)."""
+
+    name: str
+    build: Callable
+    schedule: Callable
+    measure: Callable
+    conditions: Sequence[str]
+    keys: Sequence[str]
+    seeds: Sequence[int]
+    with_condition: bool = False
+    watch: Sequence[str] = field(default=())
+
+    def env(self, key: str, default: str | None = None) -> str | None:
+        return os.environ.get(f"{self.name}_{key}", default)
+
+    def _measure(self, bench, info, condition: str) -> dict:
+        return self.measure(bench, info, condition) if self.with_condition else self.measure(bench, info)
+
+    def run(self, job: tuple) -> dict:
+        """One job (condition, seed) on Brian2."""
+        from .motifs import Bench
+
+        condition, seed = job
+        c, circuit = self.build(condition)
+        bench = Bench(circuit, c, seed=seed)
+        bench.learning(False)
+        events, end, info = self.schedule(job)
+        bench.play([e for e in events if e[1] != "recording"], end)
+        return self._measure(bench, info, condition)
+
+    def run_gpu(self, jobs: list[tuple]) -> list[dict]:
+        """Every job on the GPU, `{name}_GPU` copies at a time (all of them with 1), one network per batch."""
+        from .gpu import GpuBatch
+
+        per = int(self.env("GPU")) if self.env("GPU", "1") != "1" else len(jobs)
+        results = []
+        for first in range(0, len(jobs), per):
+            mine = jobs[first:first + per]
+            plans = [self.schedule(job) for job in mine]
+            batch = GpuBatch([(self.build(condition)[1], seed) for condition, seed in mine],
+                             self.build(self.conditions[0])[0])
+            for copy in batch.copies:
+                copy.learning(False)
+                if self.watch:
+                    copy.watch(self.watch)
+            batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
+            results += [self._measure(copy, info, condition)
+                        for copy, (_, _, info), (condition, _) in zip(batch.copies, plans, mine)]
+            del batch
+            gc.collect()
+        return results
+
+    def results(self, jobs: list[tuple]) -> list[dict]:
+        """The jobs on the GPU if `{name}_GPU` is set, else on Brian2 in parallel processes."""
+        from .. import parallel_map
+
+        return self.run_gpu(jobs) if self.env("GPU") else parallel_map(self.run, jobs)
+
+    def main(self, header: str, width: int = 16, column: int = 14, digits: dict[str, int] | None = None,
+             after: Callable[[str, list[dict]], None] | None = None) -> dict[str, list[dict]]:
+        """Run every condition (or `{name}_ONLY`'s) on every seed and print a row of means with standard errors
+        per condition; `after(condition, rows)` prints more below a row. Returns the rows by condition."""
+        from ..report import mean_se
+
+        digits = digits or {}
+        print(header + (", on the GPU" if self.env("GPU") else "") + ".\n")
+        print(f"  {'condition':<{width}}" + "".join(f"{k:>{column}}" for k in self.keys))
+        names = self.env("ONLY", ",".join(self.conditions)).split(",")
+        results = self.results([(name, s) for name in names for s in self.seeds])
+        out = {}
+        for k, name in enumerate(names):
+            rows = out[name] = results[k * len(self.seeds):(k + 1) * len(self.seeds)]
+            print(f"  {name:<{width}}" + "".join(f"{mean_se([r[key] for r in rows], digits.get(key, 2)):>{column}}"
+                                                 for key in self.keys), flush=True)
+            if after:
+                after(name, rows)
+            if self.env("TRACE"):
+                for r in rows:
+                    print("    ", r["trace"])
+        return out

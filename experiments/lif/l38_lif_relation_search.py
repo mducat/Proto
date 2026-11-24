@@ -40,7 +40,6 @@ Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/li
 L38_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L38_GPU=n, n copies at a time.
 """
 
-import gc
 import os
 import sys
 from pathlib import Path
@@ -53,10 +52,8 @@ import l30_lif_relations as l30  # noqa: E402  (its facts)
 import l31_lif_cross_chains as l31  # noqa: E402  (its circuit)
 import l32_lif_program as l32  # noqa: E402  (its settings)
 
-from proto import parallel_map  # noqa: E402
-from proto.lif.motifs import Bench  # noqa: E402
+from proto.lif.experiment import Experiment, events_of  # noqa: E402
 from proto.lif.net import Names  # noqa: E402
-from proto.report import mean_se  # noqa: E402
 
 SEEDS = range(int(os.environ.get("L38_SEEDS", 20)))
 OBJECTS, RELATIONS, ROLES, ASKS = l30.OBJECTS, l30.RELATIONS, l30.ROLES, l30.ASKS
@@ -181,18 +178,9 @@ def phases_of(seed: int, pick=None) -> tuple:
 
 def schedule(args) -> tuple:
     facts, phases, questions = phases_of(args[1])
-    events, t, held, reads = [(0.0, "recording", False)], 0.0, set(), []
-    for on, ms, learn, read in phases:
-        events += [(t, n, True) for n in sorted(on - held)] + [(t, n, False) for n in sorted(held - on)]
-        if learn is not None:
-            events.append((t, "learning", learn))
-        held = on
-        t += ms
-        if read:
-            window = 200 if read[0] == "end" else 300  # a question: its whole phase (found can cut it short)
-            events += [(t - window, "recording", True), (t, "recording", False)]
-            reads.append((*read, t - window, t))
-    return events, t, (facts, questions, reads)
+    # a question: its whole phase (found can cut it short)
+    events, end, reads = events_of(phases, lambda read, ms: 200 if read[0] == "end" else 300)
+    return events, end, (facts, questions, reads)
 
 
 def measure(bench, info) -> dict:
@@ -223,47 +211,13 @@ def measure(bench, info) -> dict:
     return {k: float(np.mean(v)) if v else np.nan for k, v in out.items()} | {"trace": (facts, trace)}
 
 
-def run(args) -> dict:
-    condition, seed = args
-    c, circuit = build(condition)
-    bench = Bench(circuit, c, seed=seed)
-    bench.learning(False)
-    events, end, info = schedule(args)
-    bench.play([e for e in events if e[1] != "recording"], end)
-    return measure(bench, info)
-
-
-def run_gpu(jobs: list[tuple]) -> list[dict]:
-    from proto.lif.gpu import GpuBatch
-
-    per = int(os.environ.get("L38_GPU")) if os.environ.get("L38_GPU", "1") != "1" else len(jobs)
-    results = []
-    for first in range(0, len(jobs), per):
-        mine = jobs[first:first + per]
-        plans = [schedule(job) for job in mine]
-        batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build("search")[0])
-        for copy in batch.copies:
-            copy.learning(False)
-        batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
-        results += [measure(copy, info) for copy, (_, _, info) in zip(batch.copies, plans)]
-        del batch
-        gc.collect()
-    return results
+EXPERIMENT = Experiment("L38", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
+run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:
-    print(f"{len(SEEDS)} seeds, {l30.STORED * l30.IN_FACTS} facts, 18 questions per seed, up to {CYCLES} "
-          f"relations tried" + (", on the GPU" if os.environ.get("L38_GPU") else "") + ".\n")
-    print(f"  {'condition':<14}" + "".join(f"{k:>14}" for k in KEYS))
-    names = os.environ.get("L38_ONLY", ",".join(CONDITIONS)).split(",")
-    jobs = [(name, s) for name in names for s in SEEDS]
-    results = run_gpu(jobs) if os.environ.get("L38_GPU") else parallel_map(run, jobs)
-    for k, name in enumerate(names):
-        rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]
-        print(f"  {name:<14}" + "".join(f"{mean_se([r[key] for r in rows], 2):>14}" for key in KEYS), flush=True)
-        if os.environ.get("L38_TRACE"):
-            for r in rows:
-                print("    ", r["trace"])
+    EXPERIMENT.main(f"{len(SEEDS)} seeds, {l30.STORED * l30.IN_FACTS} facts, 18 questions per seed, up to {CYCLES} "
+                    f"relations tried", width=14)
 
 
 if __name__ == "__main__":

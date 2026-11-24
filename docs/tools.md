@@ -302,6 +302,19 @@ each node its projections with their ends (`inner`), each link its ends, and eac
 (`blueprint.js`, `blueprint.css`, `assets()`): the page is a shell around it, and the motif viewer uses it for its
 blueprint card.
 
+## Running an experiment (`proto.lif.experiment`)
+
+From L33 on, an experiment is its circuit (`build`), its trials (`schedule`) and its measures (`measure`); the
+rest is `proto.lif.experiment.Experiment`: a job (condition, seed) played on Brian2 (`run`) or, many at a time, on
+the GPU (`run_gpu`), the jobs run in parallel processes or in batches (`results`), and the table of means with
+standard errors (`main`, with `width`, `column`, `digits` and an `after` hook for a row's extra lines). The
+environment is read by the experiment's name: `L45_GPU=1` (one network), `L45_GPU=n` (n copies at a time),
+`L45_ONLY`, `L45_TRACE`. `events_of(phases, window)` turns phases (inputs on, ms, learning, read) into the events
+`Bench.play` and `GpuBatch.play` take, each read recorded over the last `window(read, ms)` ms of its phase (L32,
+L34 to L42). Before this, each experiment carried its own copy of them; the migrated experiments were checked to
+give the same results to the bit, on the GPU (every condition, one seed each, L32 to L46) and on Brian2 (L38, one
+job). L33's schedule (a read at the start of a phase) and those before L33 are still their own.
+
 ## The motifs on a GPU
 
 `proto.lif.gpu.GpuBench` runs the circuits of `proto.lif.motifs` on an NVIDIA GPU, with the methods of

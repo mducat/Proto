@@ -10,6 +10,8 @@ needs.
 - Use `.venv\Scripts\python`. `python` is not on PATH in Claude's shells. Run the spiking core's
   experiments from PowerShell: there Brian2 can compile with MSVC (Cython); from Git Bash it falls
   back to NumPy, about 1.7 times slower.
+- A spiking-core experiment gives its circuit, trials and measures to `proto.lif.experiment.Experiment`, which
+  runs the jobs on Brian2 or the GPU and prints the table (`docs/tools.md`); it doesn't copy those runners.
 - All parameters live in `src/proto/config.py` and `src/proto/lif/config.py`. Experiments vary them
   with `dataclasses.replace`.
 - Settings are tuned on `TUNING_SEEDS` and results reported on `REPORT_SEEDS` (`src/proto/lif/config.py`),

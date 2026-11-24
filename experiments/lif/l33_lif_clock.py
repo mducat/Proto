@@ -42,7 +42,6 @@ Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/li
 L33_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L33_GPU=n, n copies at a time.
 """
 
-import gc
 import os
 import sys
 from pathlib import Path
@@ -55,7 +54,7 @@ import l30_lif_relations as l30  # noqa: E402  (its facts)
 import l31_lif_cross_chains as l31  # noqa: E402  (its expected answers)
 import l32_lif_program as l32  # noqa: E402  (its circuit)
 
-from proto import parallel_map  # noqa: E402
+from proto.lif.experiment import Experiment  # noqa: E402
 from proto.lif.motifs import Bench  # noqa: E402
 from proto.lif.net import Names  # noqa: E402
 from proto.report import mean_se  # noqa: E402
@@ -256,57 +255,20 @@ def measure(bench, info) -> dict:
     return res | {"trace": (facts, trace)}
 
 
-def run(args) -> dict:
-    """On Brian2: the schedule played on one bench."""
-    condition, seed = args
-    c, circuit = build(condition)
-    bench = Bench(circuit, c, seed=seed)
-    bench.learning(False)
-    events, end, info = schedule(args)
-    bench.play([e for e in events if e[1] != "recording"], end)
-    return measure(bench, info)
+EXPERIMENT = Experiment("L33", build, schedule, measure, CONDITIONS, KEYS, SEEDS, watch=WATCH)
+run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
-def run_gpu(jobs: list[tuple]) -> list[dict]:
-    """Every job on the GPU, `L33_GPU` copies at a time (all of them by default), one network per batch; only the
-    populations read are recorded."""
-    from proto.lif.gpu import GpuBatch
-
-    per = int(os.environ.get("L33_GPU")) if os.environ.get("L33_GPU", "1") != "1" else len(jobs)
-    results = []
-    for first in range(0, len(jobs), per):
-        mine = jobs[first:first + per]
-        plans = [schedule(job) for job in mine]
-        batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build("clock")[0])
-        for copy in batch.copies:
-            copy.learning(False)
-            copy.watch(WATCH)
-        batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
-        results += [measure(copy, info) for copy, (_, _, info) in zip(batch.copies, plans)]
-        del batch
-        gc.collect()
-    return results
+def phase_lengths(name: str, rows: list[dict]) -> None:
+    if name == "clock":
+        print("    phase ms:", ", ".join(f"{label} {mean_se([r['phase ms'][label] for r in rows], 0)}"
+                                     for label in LABELS), flush=True)
 
 
 def main() -> None:
-    print(f"{len(SEEDS)} seeds, {l30.STORED * l30.IN_FACTS} facts of {l30.STORED} relations, "
-          f"{len(PROGRAMS) * l30.IN_FACTS} chains per seed, {RUN_MS / 1000:.0f} s each on the network's clock"
-          + (", on the GPU" if os.environ.get("L33_GPU") else "") + ".\n")
-    print(f"  {'condition':<14}" + "".join(f"{k:>15}" for k in KEYS))
-    names = os.environ.get("L33_ONLY", ",".join(CONDITIONS)).split(",")
-    jobs = [(name, s) for name in names for s in SEEDS]
-    results = run_gpu(jobs) if os.environ.get("L33_GPU") else parallel_map(run, jobs)
-    for k, name in enumerate(names):
-        rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]
-        digits = {"cycle ms": 0, "jitter ms": 1}
-        print(f"  {name:<14}" + "".join(f"{mean_se([r[key] for r in rows], digits.get(key, 2)):>15}" for key in KEYS),
-              flush=True)
-        if name == "clock":
-            print("    phase ms:", ", ".join(f"{label} {mean_se([r['phase ms'][label] for r in rows], 0)}"
-                                         for label in LABELS), flush=True)
-        if os.environ.get("L33_TRACE"):
-            for r in rows:
-                print("    ", r["trace"])
+    EXPERIMENT.main(f"{len(SEEDS)} seeds, {l30.STORED * l30.IN_FACTS} facts of {l30.STORED} relations, "
+                    f"{len(PROGRAMS) * l30.IN_FACTS} chains per seed, {RUN_MS / 1000:.0f} s each on the network's "
+                    f"clock", width=14, column=15, digits={"cycle ms": 0, "jitter ms": 1}, after=phase_lengths)
 
 
 if __name__ == "__main__":

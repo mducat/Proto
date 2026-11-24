@@ -1,0 +1,35 @@
+from proto.lif.experiment import Experiment, events_of
+
+
+def test_events_switch_inputs_where_the_set_held_changes_and_record_the_reads():
+    phases = [({"a"}, 100, False, None), ({"a", "b"}, 50, None, ("try", 3)), (set(), 200, True, "units"),
+              (set(), 10, None, 0)]
+    events, end, reads = events_of(phases, lambda read, ms: ms if read == ("try", 3) else 100 if read else 10)
+    assert end == 360
+    assert events == [(0.0, "recording", False), (0.0, "a", True), (0.0, "learning", False), (100.0, "b", True),
+                      (100.0, "recording", True), (150.0, "recording", False), (150.0, "a", False),
+                      (150.0, "b", False), (150.0, "learning", True), (250.0, "recording", True),
+                      (350.0, "recording", False), (350.0, "recording", True), (360.0, "recording", False)]
+    # a read that is not a tuple is one item, and a question's index 0 is read
+    assert reads == [("try", 3, 100.0, 150.0), ("units", 250.0, 350.0), (0, 350.0, 360.0)]
+
+
+def test_main_prints_a_row_per_condition_and_returns_the_rows(monkeypatch, capsys):
+    def measure(bench, info, condition):
+        return {"x": float(bench[1]) + (condition == "lesion"), "trace": bench}
+
+    class Fake(Experiment):
+        def results(self, jobs):
+            return [self._measure(job, None, job[0]) for job in jobs]
+
+    e = Fake("LX", None, None, measure, ("full", "lesion"), ("x",), range(3), with_condition=True)
+    monkeypatch.setenv("LX_TRACE", "1")
+    rows = e.main("3 seeds", width=8, column=10, after=lambda name, rs: print("after", name, len(rs)))
+    out = capsys.readouterr().out.splitlines()
+    assert out[0] == "3 seeds."
+    assert out[2] == "  condition         x"
+    assert out[3].startswith("  full") and "1.00" in out[3]
+    assert "after full 3" in out and "after lesion 3" in out
+    assert [r["x"] for r in rows["lesion"]] == [1.0, 2.0, 3.0]
+    monkeypatch.setenv("LX_ONLY", "lesion")
+    assert list(e.main("again")) == ["lesion"]

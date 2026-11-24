@@ -22,7 +22,6 @@ Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/li
 L35_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L35_GPU=n, n copies at a time.
 """
 
-import gc
 import os
 import sys
 from pathlib import Path
@@ -34,9 +33,7 @@ import l30_lif_relations as l30  # noqa: E402  (its facts and conjunctions)
 import l32_lif_program as l32  # noqa: E402  (its circuit, programs and measures)
 import l34_lif_recruited as l34  # noqa: E402  (its pools' settings)
 
-from proto import parallel_map  # noqa: E402
-from proto.lif.motifs import Bench  # noqa: E402
-from proto.report import mean_se  # noqa: E402
+from proto.lif.experiment import Experiment, events_of  # noqa: E402
 
 SEEDS = range(int(os.environ.get("L35_SEEDS", 20)))
 OBJECTS, ROLES, SLOTS, CYCLES, PROGRAMS = l30.OBJECTS, l30.ROLES, l32.SLOTS, l32.CYCLES, l32.PROGRAMS
@@ -110,61 +107,18 @@ def phases_of(seed: int, pick: list[tuple[str, int]] | None = None, bind: bool =
 def schedule(args, bind: bool = False) -> tuple:
     """L32's schedule (`l32.schedule`) on these phases."""
     facts, phases, asked = phases_of(args[1], bind=bind)
-    events, t, held, reads = [(0.0, "recording", False)], 0.0, set(), []
-    for on, ms, learn, read in phases:
-        events += [(t, name, True) for name in sorted(on - held)] + [(t, name, False) for name in sorted(held - on)]
-        if learn is not None:
-            events.append((t, "learning", learn))
-        held = on
-        t += ms
-        if read:
-            window = 150 if read[0] == "answer" else 50
-            events += [(t - window, "recording", True), (t, "recording", False)]
-            reads.append((*read, t - window, t))
-    return events, t, (facts, asked, reads)
+    events, end, reads = events_of(phases, lambda read, ms: 150 if read[0] == "answer" else 50)
+    return events, end, (facts, asked, reads)
 
 
-def run(args) -> dict:
-    condition, seed = args
-    c, circuit = build(condition)
-    bench = Bench(circuit, c, seed=seed)
-    bench.learning(False)
-    events, end, info = schedule(args)
-    bench.play([e for e in events if e[1] != "recording"], end)
-    return l32.measure(bench, info)
-
-
-def run_gpu(jobs: list[tuple]) -> list[dict]:
-    from proto.lif.gpu import GpuBatch
-
-    per = int(os.environ.get("L35_GPU")) if os.environ.get("L35_GPU", "1") != "1" else len(jobs)
-    results = []
-    for first in range(0, len(jobs), per):
-        mine = jobs[first:first + per]
-        plans = [schedule(job) for job in mine]
-        batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build("recruited")[0])
-        for copy in batch.copies:
-            copy.learning(False)
-        batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
-        results += [l32.measure(copy, info) for copy, (_, _, info) in zip(batch.copies, plans)]
-        del batch
-        gc.collect()
-    return results
+EXPERIMENT = Experiment("L35", build, schedule, l32.measure, CONDITIONS, KEYS, SEEDS)
+run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:
-    print(f"{len(SEEDS)} seeds, {UNITS} facts of {l30.STORED} relations, {len(PROGRAMS) * l30.IN_FACTS} chains per "
-          f"seed of {CYCLES} cycles" + (", on the GPU" if os.environ.get("L35_GPU") else "") + ".\n")
-    print(f"  {'condition':<16}" + "".join(f"{k:>16}" for k in KEYS))
-    names = os.environ.get("L35_ONLY", ",".join(CONDITIONS)).split(",")
-    jobs = [(name, s) for name in names for s in SEEDS]
-    results = run_gpu(jobs) if os.environ.get("L35_GPU") else parallel_map(run, jobs)
-    for k, name in enumerate(names):
-        rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]
-        print(f"  {name:<16}" + "".join(f"{mean_se([r[key] for r in rows], 2):>16}" for key in KEYS), flush=True)
-        if os.environ.get("L35_TRACE"):
-            for r in rows:
-                print("    ", r["trace"])
+    EXPERIMENT.main(
+        f"{len(SEEDS)} seeds, {UNITS} facts of {l30.STORED} relations, {len(PROGRAMS) * l30.IN_FACTS} chains per "
+        f"seed of {CYCLES} cycles", width=16, column=16)
 
 
 if __name__ == "__main__":

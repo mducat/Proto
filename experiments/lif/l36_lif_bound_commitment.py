@@ -23,7 +23,6 @@ Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/li
 L36_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L36_GPU=n, n copies at a time.
 """
 
-import gc
 import os
 import sys
 from pathlib import Path
@@ -32,9 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import l32_lif_program as l32  # noqa: E402  (its measures)
 import l35_lif_recruited_chains as l35  # noqa: E402  (its circuit and trials)
 
-from proto import parallel_map  # noqa: E402
-from proto.lif.motifs import Bench  # noqa: E402
-from proto.report import mean_se  # noqa: E402
+from proto.lif.experiment import Experiment  # noqa: E402
 
 SEEDS = range(int(os.environ.get("L36_SEEDS", 20)))
 CONDITIONS = ("bound", "storing", "no commitment", "conjunctions")
@@ -75,47 +72,13 @@ def schedule(args) -> tuple:
     return l35.schedule(args, bind=of(args[0])[1])
 
 
-def run(args) -> dict:
-    condition, seed = args
-    c, circuit = build(condition)
-    bench = Bench(circuit, c, seed=seed)
-    bench.learning(False)
-    events, end, info = schedule(args)
-    bench.play([e for e in events if e[1] != "recording"], end)
-    return l32.measure(bench, info)
-
-
-def run_gpu(jobs: list[tuple]) -> list[dict]:
-    from proto.lif.gpu import GpuBatch
-
-    per = int(os.environ.get("L36_GPU")) if os.environ.get("L36_GPU", "1") != "1" else len(jobs)
-    results = []
-    for first in range(0, len(jobs), per):
-        mine = jobs[first:first + per]
-        plans = [schedule(job) for job in mine]
-        batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build("bound")[0])
-        for copy in batch.copies:
-            copy.learning(False)
-        batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
-        results += [l32.measure(copy, info) for copy, (_, _, info) in zip(batch.copies, plans)]
-        del batch
-        gc.collect()
-    return results
+EXPERIMENT = Experiment("L36", build, schedule, l32.measure, CONDITIONS, KEYS, SEEDS)
+run, run_gpu = EXPERIMENT.run, EXPERIMENT.run_gpu
 
 
 def main() -> None:
-    print(f"{len(SEEDS)} seeds, {l35.UNITS} facts, {len(l32.PROGRAMS) * l35.l30.IN_FACTS} chains per seed"
-          + (", on the GPU" if os.environ.get("L36_GPU") else "") + ".\n")
-    print(f"  {'condition':<16}" + "".join(f"{k:>16}" for k in KEYS))
-    names = os.environ.get("L36_ONLY", ",".join(CONDITIONS)).split(",")
-    jobs = [(name, s) for name in names for s in SEEDS]
-    results = run_gpu(jobs) if os.environ.get("L36_GPU") else parallel_map(run, jobs)
-    for k, name in enumerate(names):
-        rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]
-        print(f"  {name:<16}" + "".join(f"{mean_se([r[key] for r in rows], 2):>16}" for key in KEYS), flush=True)
-        if os.environ.get("L36_TRACE"):
-            for r in rows:
-                print("    ", r["trace"])
+    EXPERIMENT.main(
+        f"{len(SEEDS)} seeds, {l35.UNITS} facts, {len(l32.PROGRAMS) * l35.l30.IN_FACTS} chains per seed", width=16, column=16)
 
 
 if __name__ == "__main__":
