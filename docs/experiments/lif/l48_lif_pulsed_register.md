@@ -8,6 +8,7 @@ alone, not yet in L45's circuit, and on Brian2.
 
 ## The register (`motifs.pulsed_register`)
 
+Written with `proto.lif.net` (`Net.pulsed_register`; L44's register for comparison, `Net.written_register`).
 Four items of 40 neurons and one inhibitory population, as in the circuit's registers. Source k writes item k
 (fast synapses, 20 mV). Each item's self-excitation is fast and **facilitating** (`excite(..., facilitate=...)`): a
 synapse uses u x of its resource at a spike, u = U + z, and z grows at each spike (z += U (1 − u)) and decays back
@@ -55,7 +56,7 @@ any other; another item **takes** the register if the reverse holds.
 
 ## Results
 
-40 report seeds (100 to 139) on Brian2, with standard errors over seeds.
+40 report seeds (100 to 139) on Brian2, the reference, with standard errors over seeds.
 
 | Condition | Won A | Won B | Taken | Held A | Held B | After a gap | Between (Hz) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -79,6 +80,14 @@ The margins, scaled one at a time:
 | self-excitation ×1.1 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 52.15 ± 0.68 |
 | self-excitation ×1.2 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 60.44 ± 0.97 |
 
+### On the GPU
+
+The same 14 conditions and 40 seeds on the GPU (`L48_GPU=1`, 43 s against 4.5 min), with its own noise: none of
+the 57 measures that vary differs from Brian2's by more than two standard errors of the difference; 39 fall within
+Brian2's standard error. For instance, facilitating: won A 0.93 ± 0.02, won B 0.89 ± 0.03, held A 0.90 ± 0.05,
+held B 0.95 ± 0.03 (Brian2 0.93, 0.85, 0.95, 0.82). The GPU's facilitating synapses can then be used for L45's
+circuit (`docs/tools.md`).
+
 ## What it shows
 
 - **The item is held in the synapses.** Between pulses the facilitating register is silent (0 Hz against 45 Hz
@@ -100,8 +109,6 @@ The margins, scaled one at a time:
 - **Alone, not in L45's circuit.** What reads the goal and the origin there (the wave, the comparators, the
   restore) reads a register firing all the time; with this one it would have to read at the pulses. Nothing here
   says how the circuit would fare.
-- **On Brian2 only.** The GPU simulator does not know facilitating synapses (`gpu._kind` refuses them); they must be
-  added, and checked against Brian2, before L45's circuit can use them.
 - **The pulses come from outside**, at a fixed period, like the clock; and a write is a source held for 1.4 s.
 - **One register of four items, on one task.** Holds of more than 6 s, more items, and items written in quick
   succession are not measured.

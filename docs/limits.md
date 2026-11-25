@@ -252,5 +252,5 @@
     (0.14 of the paths lost at ×0.9) and the clock gates from −10 %: the registers hold near their floor. A register held
     in facilitating synapses and read by pulses (L48, alone) holds from ×0.75 to ×1.25 and fails gradually, silent
     between pulses, but holds less surely at its best (0.82 to 0.95 of the seeds against 1.00) and needs 1.4 s to
-    write over an item; it is not yet in the circuit, nor on the GPU. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
+    write over an item; it is not yet in the circuit. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.

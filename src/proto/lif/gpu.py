@@ -5,8 +5,9 @@ experiments too long on the CPU (L25, L26) can run on a GPU. It covers what the 
 
 - one neuron, `circuit.MOTIF` with current synapses: fast (`ga`), slow with the magnesium block (`gn`) and
   inhibitory (`gi`) inputs, a drive, Gaussian membrane noise, a threshold, a reset and a refractory period;
-- four synapses: plain (`excite`, `inhibit`), depressing (`excite(..., depress=...)`) and plastic (`plastic`,
-  the minimal triplet rule), recognised from the code their projections give Brian2;
+- five synapses: plain (`excite`, `inhibit`), depressing (`excite(..., depress=...)`), facilitating
+  (`excite(..., facilitate=...)`, depressing too) and plastic (`plastic`, the minimal triplet rule), recognised
+  from the code their projections give Brian2;
 - `GpuBench`, with the methods of `motifs.Bench` that the experiments call.
 
 What it does as Brian2 does (`method="euler"`, the default schedule): each step of `dt`, the state update
@@ -47,6 +48,10 @@ _NUMBER = r"([0-9.eE+-]+)"
 _FIXED = re.compile(r"(g[ani])_post \+= w")
 _DEPRESS_MODEL = re.compile(r"w : volt\ndx/dt = \(1 - x\) / \(" + _NUMBER + r"\*ms\) : 1 \(event-driven\)")
 _DEPRESS_PRE = re.compile(r"(g[an])_post \+= w \* " + _NUMBER + r" \* x\nx -= " + _NUMBER + r" \* x")
+_FACILITATE_MODEL = re.compile(r"w : volt\ndz/dt = -z / \(" + _NUMBER + r"\*ms\) : 1 \(event-driven\)\n"
+                               r"dx/dt = \(1 - x\) / \(" + _NUMBER + r"\*ms\) : 1 \(event-driven\)")
+_FACILITATE_PRE = re.compile(r"z \+= " + _NUMBER + r" \* \(1 - " + _NUMBER + r" - z\)\n(g[an])_post \+= w \* \("
+                             + _NUMBER + r" \+ z\) \* x\nx -= \(" + _NUMBER + r" \+ z\) \* x")
 _PLASTIC_PRE = re.compile(r"(g[an])_post \+= w\nr1 \+= 1\nw = clip\(w - learning \* " + _NUMBER + r"\*mV \* o1, 0\*mV, "
                           + _NUMBER + r"\*mV\)")
 _PLASTIC_POST = re.compile(r"w = clip\(w \+ learning \* " + _NUMBER + r"\*mV \* r1 \* o2, 0\*mV, " + _NUMBER
@@ -121,7 +126,7 @@ extern "C" __global__ void pre(
         int n, unsigned int step, const int* spikes, const int* counts, long long* inputs,
         const int* f_start, const int* f_post, const float* f_w, const unsigned char* f_target,
         const int* d_start, const int* d_post, const float* d_w, const unsigned char* d_target,
-        const float* d_use, const float* d_recovery, float* d_x, int* d_last,
+        const float* d_use, const float* d_recovery, const float* d_decay, float* d_x, float* d_z, int* d_last,
         const int* p_start, const int* p_post, float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last,
         const unsigned char* p_kind, const float* minus, const float* wmax, const unsigned char* p_target,
         const float* learning,
@@ -134,8 +139,15 @@ extern "C" __global__ void pre(
             add(inputs, n, f_target[s], f_post[s], f_w[s]);
         for (int s = d_start[i] + lane; s < d_start[i + 1]; s += 32) {
             float x = 1.0f + (d_x[s] - 1.0f) * expf(-(float)(step - d_last[s]) * DT / d_recovery[s]);
-            add(inputs, n, d_target[s], d_post[s], d_w[s] * d_use[s] * x);
-            d_x[s] = x - d_use[s] * x;
+            float u = d_use[s];
+            if (d_decay[s] > 0.0f) {  // facilitating: the share used grows at each spike, decays back to use
+                float z = d_z[s] * expf(-(float)(step - d_last[s]) * DT / d_decay[s]);
+                z = z + u * (1.0f - u - z);
+                d_z[s] = z;
+                u = u + z;
+            }
+            add(inputs, n, d_target[s], d_post[s], d_w[s] * u * x);
+            d_x[s] = x - u * x;
             d_last[s] = step;
         }
         for (int s = p_start[i] + lane; s < p_start[i + 1]; s += 32) {
@@ -180,14 +192,19 @@ def _f(value: float) -> str:
 
 def _kind(projection) -> tuple:
     """What a projection's synapses do, from the code it gives Brian2: ("fixed", target), ("depress", target,
-    use, recovery) or ("plastic", a_minus, a_plus, w_max, target)."""
+    use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's) or ("plastic",
+    a_minus, a_plus, w_max, target)."""
     model, on_pre, on_post = projection.model.strip(), projection.on_pre.strip(), projection.on_post.strip()
     if model == "w : volt" and not on_post and (m := _FIXED.fullmatch(on_pre)):
         return ("fixed", TARGET[m.group(1)])
     if (m := _DEPRESS_MODEL.fullmatch(model)) and (q := _DEPRESS_PRE.fullmatch(on_pre)) and not on_post:
         if q.group(2) != q.group(3):
             raise ValueError(f"{projection.name}: two different uses")
-        return ("depress", TARGET[q.group(1)], float(q.group(2)), float(m.group(1)))
+        return ("depress", TARGET[q.group(1)], float(q.group(2)), float(m.group(1)), 0.0)
+    if (m := _FACILITATE_MODEL.fullmatch(model)) and (q := _FACILITATE_PRE.fullmatch(on_pre)) and not on_post:
+        if len({q.group(1), q.group(2), q.group(4), q.group(5)}) > 1:
+            raise ValueError(f"{projection.name}: two different uses")
+        return ("depress", TARGET[q.group(3)], float(q.group(1)), float(m.group(2)), float(m.group(1)))
     if "dr1/dt" in model and (m := _PLASTIC_PRE.fullmatch(on_pre)) and (q := _PLASTIC_POST.fullmatch(on_post)):
         if float(m.group(3)) != float(q.group(2)):
             raise ValueError(f"{projection.name}: two different maxima")
@@ -318,10 +335,11 @@ class _Network:
         self.host["fixed"] = (pre[order], post[order], copy[order], obj[order], start)
         pre, post, w, obj, copy, codes = gather("depress", lambda k: list(k[1:]), np.float32)
         order, start = _by_source(pre, n)
-        params = codes.reshape(-1, 3)[order]
+        params = codes.reshape(-1, 4)[order]
         self.d = dict(start=cp.asarray(start), post=cp.asarray(post[order]), w=cp.asarray(w[order]),
                       target=cp.asarray(params[:, 0].astype(np.uint8)), use=cp.asarray(params[:, 1].copy()),
-                      recovery=cp.asarray(params[:, 2].copy()), x=cp.ones(len(pre), cp.float32),
+                      recovery=cp.asarray(params[:, 2].copy()), decay=cp.asarray(params[:, 3].copy()),
+                      x=cp.ones(len(pre), cp.float32), z=cp.zeros(len(pre), cp.float32),
                       last=cp.zeros(len(pre), cp.int32))
         self.host["depress"] = (pre[order], post[order], copy[order], obj[order], start)
         pre, post, w, obj, copy, codes = gather("plastic", lambda k: [plastic_kinds.index(k[1:])], np.uint8)
@@ -365,7 +383,8 @@ class _Network:
             self._pre((grid_s,), (threads,), (
                 np.int32(n), step, self.spikes, self.counts, self.inputs,
                 f["start"], f["post"], f["w"], f["target"],
-                d["start"], d["post"], d["w"], d["target"], d["use"], d["recovery"], d["x"], d["last"],
+                d["start"], d["post"], d["w"], d["target"], d["use"], d["recovery"], d["decay"], d["x"], d["z"],
+                d["last"],
                 p["start"], p["post"], p["w"], p["r1"], p["o1"], p["o2"], p["last"], p["kind"], p["minus"],
                 p["wmax"], p["target"], self.learning_on, p["copy"]))
             if plastic:

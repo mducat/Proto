@@ -427,6 +427,26 @@ class Net:
                   {"items": [f"{name}_{k}" for k in range(len(sources))]})
         return HeldRegister(self, name, len(sources))
 
+    def written_register(self, name: str, sources: list[str], **kwargs) -> "HeldRegister":
+        """One item out of several, written straight from its sources and held by firing (`motifs.written_register`)."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.written_register, name, sources, **kwargs),
+                  f"register {name}: one of {', '.join(sources)}, held by self-excitation",
+                  [(rf"{n}_inh", "competition"), (rf"{n}_\d+", "register item")], "written register", name,
+                  {"sources": sources}, {"items": [f"{name}_{k}" for k in range(len(sources))]})
+        return HeldRegister(self, name, len(sources))
+
+    def pulsed_register(self, name: str, sources: list[str], pulse: str, **kwargs) -> "HeldRegister":
+        """One item out of several, written straight from its sources, held silent in facilitating synapses and
+        shown at each pulse (`motifs.pulsed_register`; `facilitate=None` its lesion)."""
+        n = re.escape(name)
+        held = "facilitating synapses" if kwargs.get("facilitate", True) is not None else "nothing (no facilitation)"
+        self._add(self._motif(motifs.pulsed_register, name, sources, pulse, **kwargs),
+                  f"register {name}: one of {', '.join(sources)}, held by {held}, read at each {pulse}",
+                  [(rf"{n}_inh", "competition"), (rf"{n}_\d+", "register item")], "pulsed register", name,
+                  {"sources": sources, "pulse": [pulse]}, {"items": [f"{name}_{k}" for k in range(len(sources))]})
+        return HeldRegister(self, name, len(sources))
+
     def conjunction(self, name: str, sources: list[str], gates: list[str], **kwargs) -> "Conjunction":
         """A unit per pair of a gate and a source, which fires for its pair only (`motifs.conjunction`)."""
         n = re.escape(name)

@@ -76,7 +76,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l45_lif_amplified_steps.py` | 72 min on the GPU for two conditions of 40 seeds (`L45_GPU=20`, as networks of 20, beside four Brian2 runs); about 28 min for each lesion of the teacher (40 seeds) |
 | `l46_lif_generalization.py` | 7.5 h on the GPU for three tasks of two conditions on 40 report seeds (`L46_GPU=20`): "as tuned" about 1.5 h, "more objects" about 3.8 h (25.8k neurons, 685 s simulated a seed), "more relations" about 2.2 h (24.4k neurons, 410 s); each task runs in a process of its own (`L46_TASK`) |
 | `l47_lif_margins.py` | 6.0 h on the GPU for 17 conditions on 20 report seeds (`L47_GPU=40`), 2.6 h for 7 more (`L47_LEVELS=0.9,0.95,1.1`, `L47_GPU=35`); a batch of 35 to 40 copies of L45's circuit takes about 40 min |
-| `l48_lif_pulsed_register.py` | 4.5 min on Brian2 for 14 conditions on 40 report seeds (560 runs of 15.8 s simulated, 24 at a time); the facilitating synapses are not on the GPU |
+| `l48_lif_pulsed_register.py` | 4.5 min on Brian2 for 14 conditions on 40 report seeds (560 runs of 15.8 s simulated, 24 at a time); 43 s on the GPU (`L48_GPU=1`, 560 copies as one network) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -181,7 +181,7 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L45 on one seed, each with a lesion beside it
+`proto.viewers.motifs` replays the motifs of experiments L19 to L48 on one seed, each with a lesion beside it
 (the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
 the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal; the walk around walls of L24, guided by the wave and by the spread field; the register of L25, whose transitions
 are learned by exploring: its first six moves shown, the other 394 played unseen, then its walk, and the same
@@ -241,7 +241,7 @@ the recall back (`au` → `ag`) or the wave (the weakest of its three links), ea
 glows by the rate of a population of its fact's own (its unit in either pool, its comparator, its pointer, its
 loop's gate), a node fills by its object's (the roles held, the patient or agent recalled, the answer, the result,
 the wave's places or climbs), and rings show the origin and goal registers. Its time is the binding card's.
-L45's two scenes take about 9 minutes on the GPU. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+L45's two scenes take about 9 minutes on the GPU. L48's three (`--only pulsed_register`: the pulsed register, its lesion, and L44's register held by firing, with the blueprint) take about 25 s on Brian2. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400
@@ -321,10 +321,18 @@ job). L33's schedule (a read at the start of a phase) and those before L33 are s
 
 `proto.lif.gpu.GpuBench` runs the circuits of `proto.lif.motifs` on an NVIDIA GPU, with the methods of
 `motifs.Bench` the experiments call. Brian2 stays the reference; the GPU simulator is written for the motifs
-alone (one neuron, plain, depressing and plastic synapses), and does each step as Brian2 does it (see the
-module's docstring). It draws the same synapses as `Bench` for the same seed; only the noise differs. It
+alone (one neuron, plain, depressing, facilitating and plastic synapses), and does each step as Brian2 does it
+(see the module's docstring). It draws the same synapses as `Bench` for the same seed; only the noise differs. It
 computes in single precision, and sums the inputs of a step in fixed point, so that a run is reproducible to
 the bit.
+
+**Facilitating synapses (L48).** A facilitating synapse is a depressing one whose share used grows at each
+spike (`excite(..., facilitate=...)`); the GPU keeps them with the depressing synapses, a decay of 0 marking those
+that only depress, so that a circuit without facilitation runs as before to the bit (the circuit of
+`tests/test_gpu.py` with every synapse, 1 s; L45 on seeds 100 to 107). Without noise, the GPU and Brian2 give the
+same spikes through them to within 0.15 ms (`tests/test_gpu.py`). On L48's 14 conditions and 40 report seeds,
+none of the 57 measures that vary differs from Brian2's by more than two standard errors of the difference, and
+39 fall within Brian2's own standard error (68 % expected); the mean difference is +0.17 ± 0.09 of them.
 
 **Draws keyed by name (from L46).** Each projection's synapses come from a generator of its own, keyed by the
 run's seed and the projection's name (`motifs.draw`), on both simulators; on the GPU each neuron's noise is keyed

@@ -37,10 +37,9 @@ import os
 
 import numpy as np
 
-from proto.lif.circuit import Circuit
 from proto.lif.config import REPORT_SEEDS, TUNING_SEEDS, LIFConfig
 from proto.lif.experiment import Experiment
-from proto.lif.motifs import _items, excite, pulsed_register, source
+from proto.lif.net import Net
 
 SEEDS = TUNING_SEEDS if os.environ.get("L48_SEEDS") == "tuning" else REPORT_SEEDS
 ITEMS = 4
@@ -48,7 +47,7 @@ PERIOD, PULSE, WRITE = 400.0, 50.0, 1400.0
 FACILITATION = (0.03, 1500.0, 200.0)  # use at rest, facilitation's decay and recovery (ms)
 HOLD_A, HOLD_B, GAP, AFTER = 15, 10, 3, 3  # pulses
 FACILITATING = {"w_self": 80.0, "w_pulse": 6.5, "w_ei": 3.0, "w_ie": 20.0}
-SELF = {"w_self": 0.7, "w_pulse": 0.0}  # L44's register, as `_items` builds it, given the same writes
+SELF = {"w_self": 0.7, "w_pulse": 0.0}  # L44's register (`motifs.written_register`), given the same writes
 KINDS = ("no facilitation", "facilitating", "self-excitation pulsed", "self-excitation")  # longest prefix first
 MARGINS = {"facilitating": [("w_self", 0.5), ("w_self", 0.75), ("w_self", 1.25), ("w_self", 1.5),
                             ("w_pulse", 0.9), ("w_pulse", 1.1)],
@@ -74,25 +73,30 @@ def parse(condition: str) -> tuple[str, dict]:
     raise ValueError(condition)
 
 
-def build(condition: str):
+def net_of(condition: str):
+    """The register of `condition`, its writes and pulses as inputs."""
     c = LIFConfig()
     kind, s = parse(condition)
-    cues = [f"cue_{k}" for k in range(ITEMS)]
-    circuit = source(c, "pulse")
-    for cue in cues:
-        circuit = circuit + source(c, cue)
+    net = Net(c)
+    with net.part("inputs: a pulse to every item, a write per item"):
+        pulse = net.source("pulse")
+        cues = [net.source(f"cue_{k}") for k in range(ITEMS)]
     if kind.startswith("self"):
-        circuit = circuit + _items(c, "r", ITEMS, s["w_self"], 4.0, 8.0, 40, 0.5)
-        circuit = circuit + Circuit((), tuple(excite(f"r_{k}_write", cue, f"r_{k}", WRITE_W, p=0.5)
-                                              for k, cue in enumerate(cues)))
-        if s["w_pulse"]:
-            circuit = circuit + Circuit((), tuple(excite(f"r_{k}_pulsed", "pulse", f"r_{k}", s["w_pulse"], p=0.5)
-                                                  for k in range(ITEMS)))
+        with net.part("L44's register: held by firing"):
+            register = net.written_register("r", cues, w_write=WRITE_W, w_self=s["w_self"])
+            for k, item in enumerate(register.items if s["w_pulse"] else []):
+                pulse.excites(item, s["w_pulse"], name=f"r_{k}_pulsed")
     else:
-        circuit = circuit + pulsed_register(c, "r", cues, "pulse", w_write=WRITE_W, w_self=s["w_self"],
-                                            w_pulse=s["w_pulse"], w_ei=s["w_ei"], w_ie=s["w_ie"],
-                                            facilitate=None if kind == "no facilitation" else FACILITATION)
-    return c, circuit
+        with net.part("L48: held in facilitating synapses, read at each pulse"):
+            net.pulsed_register("r", cues, pulse, w_write=WRITE_W, w_self=s["w_self"], w_pulse=s["w_pulse"],
+                                w_ei=s["w_ei"], w_ie=s["w_ie"],
+                                facilitate=None if kind == "no facilitation" else FACILITATION)
+    return c, net
+
+
+def build(condition: str):
+    c, net = net_of(condition)
+    return c, net.circuit(condition)
 
 
 def items_of(seed: int) -> tuple[int, int]:

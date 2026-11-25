@@ -319,11 +319,19 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   falls from 0.93 at ×0.9 to 0.10 at ×0.8; but it is less sure at its best (self-excitation holds 1.00), and
   writing over an item takes 1.4 s, the facilitation's decay, or it holds both. Found on the tuning seeds: the use
   at rest must be low (0.03; at Mongillo's 0.2 the pulses facilitate every item).
-- [ ] **The pulsed register in L45's circuit.** First the GPU simulator's facilitating synapses, checked against
-  Brian2 on L48. Then the goal and origin registers as pulsed registers, the clock giving the pulses, and what
-  reads them (the wave, the comparators, the restore) reading at the pulses; the writes held for 1.4 s. Done when
-  L45's task is run so on report seeds, with its lesion (L45's registers), and the margin of the registers'
-  setting is measured as in L47.
+- [ ] **The pulsed register in L45's circuit.** The GPU simulator has facilitating synapses, checked against
+  Brian2 on L48 (none of 57 measures off by two standard errors). Where L45 reads its registers, in a question
+  (a try takes 2.65 s): the goal sets the wave's place latches while the wave runs (600 ms, once), and opens the
+  hit gates while `t_ask2` asks the second step (300 ms, each try); the origin restores the agent while
+  `t_restore` runs (200 ms, each try). Each read is a tick of the clock, so the plan: a pulse population per
+  register, driven by refresh pulses every 400 ms and by the ticks that read it (the wave's start and `t_ask2`
+  for the goal, `t_restore` for the origin). Probed alone (L48's register, 20 tuning seeds, Brian2): under a
+  read of 200 to 300 ms at the pulse's 6.5 mV, the item held fires in bursts every 100 ms or so (50, 39, 38, 20
+  Hz by 50 ms) and the others stay near 4 Hz; so a tick can read it, but what it opens (the hit gates, the
+  restore) must hold over the gaps between bursts. Left open: the writes, 200 ms in L45 against the 1.4 s a
+  pulsed register needs to take a new item, so the question's loading lengthens or the old item is cleared by
+  stopping its pulses. Done when L45's task is run so on report seeds, with its lesion (L45's registers), and the
+  margin of the registers' setting is measured as in L47.
 - [ ] **The architecture: control by selection.** Control now rests on inhibitions the clock fires at fixed times
   (`clear_agent`, `clear_patient`, the gates shut), and each failure traced adds one. A loop of selection by
   disinhibition, after the basal ganglia, would open one gate at a time from one mechanism, and a program would be

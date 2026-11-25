@@ -184,6 +184,16 @@ def _items(c: LIFConfig, name: str, count: int, w_self: float, w_ei: float, w_ie
     return Circuit(tuple(populations), tuple(projections))
 
 
+def written_register(c: LIFConfig, name: str, sources: list[str], w_write: float = 20.0, w_self: float = 0.7,
+                     w_ei: float = 4.0, w_ie: float = 8.0, size: int = 40, p: float = 0.5) -> Circuit:
+    """A register of one item out of several (`{name}_{k}`), held by slow self-excitation as the registers of
+    L44 hold theirs (`_items`), written straight from its sources (fast synapses, no gate): the item held fires
+    all along. The counterpart, held by firing, of `pulsed_register`."""
+    circuit = _items(c, name, len(sources), w_self, w_ei, w_ie, size, p)
+    return circuit + Circuit((), tuple(excite(f"{name}_{k}_write", source_, f"{name}_{k}", w_write, p=p)
+                                       for k, source_ in enumerate(sources)))
+
+
 def role_register(c: LIFConfig, name: str, objects: list[str], roles: list[str], asks: list[str], clear: str,
                   w_relay: float = 10.0, w_hold: float = 10.0, w_release: float = 10.0, w_write: float = 32.0,
                   w_self: float = 0.65, w_ei: float = 4.0, w_ie: float = 8.0, w_clear: float = 15.0,

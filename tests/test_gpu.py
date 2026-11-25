@@ -112,3 +112,23 @@ def test_a_population_added_that_feeds_nothing_leaves_the_run_as_it_was():
     brian = [Bench(built, c, seed=2) for built in (circuit, more + circuit)]
     names = [p.name for p in circuit.populations]
     assert np.array_equal(brian[0].weights(names, names), brian[1].weights(names, names))
+
+
+def test_facilitating_synapses_transmit_as_brian2s_do():
+    # without noise both simulators are deterministic: the same spikes, to the step, through synapses that
+    # facilitate (L48); the same synapses at the use at rest, depressing only, never fire y
+    from dataclasses import replace
+
+    c = replace(LIFConfig(), noise=0.0)
+    for facilitate in ((0.1, 500.0, 100.0), None):
+        kind = {"facilitate": facilitate} if facilitate else {"depress": (0.1, 100.0)}
+        circuit = source(c, "a") + source(c, "y") + Circuit((), (excite("a_y", "a", "y", 40.0, p=0.5, **kind),))
+        times = []
+        for make in (Bench, GpuBench):
+            bench = make(circuit, c, seed=0)
+            bench.set("a", True)
+            bench.run(400)
+            times.append(np.sort(bench.spike_times("y")))
+        brian, gpu = times
+        assert len(brian) == len(gpu) and np.allclose(brian, gpu, atol=0.15)
+        assert (len(brian) > 100) == (facilitate is not None)
