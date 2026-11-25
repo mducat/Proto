@@ -76,6 +76,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l45_lif_amplified_steps.py` | 72 min on the GPU for two conditions of 40 seeds (`L45_GPU=20`, as networks of 20, beside four Brian2 runs); about 28 min for each lesion of the teacher (40 seeds) |
 | `l46_lif_generalization.py` | 7.5 h on the GPU for three tasks of two conditions on 40 report seeds (`L46_GPU=20`): "as tuned" about 1.5 h, "more objects" about 3.8 h (25.8k neurons, 685 s simulated a seed), "more relations" about 2.2 h (24.4k neurons, 410 s); each task runs in a process of its own (`L46_TASK`) |
 | `l47_lif_margins.py` | 6.0 h on the GPU for 17 conditions on 20 report seeds (`L47_GPU=40`), 2.6 h for 7 more (`L47_LEVELS=0.9,0.95,1.1`, `L47_GPU=35`); a batch of 35 to 40 copies of L45's circuit takes about 40 min |
+| `l48_lif_pulsed_register.py` | 4.5 min on Brian2 for 14 conditions on 40 report seeds (560 runs of 15.8 s simulated, 24 at a time); the facilitating synapses are not on the GPU |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:

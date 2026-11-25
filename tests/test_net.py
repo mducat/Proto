@@ -408,3 +408,26 @@ def test_l47_margins_scale_one_setting_and_put_it_back():
         assert changed, name  # each setting reaches the circuit
         assert l47.get(name) == before  # and is put back
     assert weights(l47, l47.BASE) == base
+
+
+def test_l48_writes_two_items_over_each_other_and_scales_one_setting():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l48_lif_pulsed_register as l48
+
+    events, end, info = l48.schedule(("facilitating", 101))
+    a, b = info["a"], info["b"]
+    assert a != b
+    pulses = [t for t, name, on in events if name == "pulse" and on]
+    assert len(pulses) == l48.HOLD_A + l48.HOLD_B + l48.AFTER
+    write_b = next(t for t, name, on in events if name == f"cue_{b}" and on)
+    assert info["phases"]["A"][-1] < write_b < info["phases"]["B"][0]
+    assert info["phases"]["gap"][0] - info["phases"]["B"][-1] == l48.PERIOD * (l48.GAP + 1)
+
+    def weights(condition):
+        return {p.name: p.weight for p in l48.build(condition)[1].projections}
+    base, scaled = weights("facilitating"), weights("facilitating w_self x1.25")
+    assert {n for n in base if base[n] != scaled[n]} == {f"r_{k}_self" for k in range(l48.ITEMS)}
+    assert "r_0_pulsed" not in weights("self-excitation") and "r_0_pulsed" in weights("self-excitation pulsed")
+    lesion = {p.name: p.model for p in l48.build("no facilitation")[1].projections}
+    assert "dz/dt" not in lesion["r_0_self"] and "dz/dt" in {p.name: p.model for p in
+                                                             l48.build("facilitating")[1].projections}["r_0_self"]

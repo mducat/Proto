@@ -27,14 +27,28 @@ def source(c: LIFConfig, name: str, size: int = 20) -> Circuit:
 
 
 def excite(name: str, source_: str, target: str, w: float, slow: bool = False, p: float = 1.0,
-           depress: tuple[float, float] | None = None) -> Projection:
+           depress: tuple[float, float] | None = None,
+           facilitate: tuple[float, float, float] | None = None) -> Projection:
     """Excitation from one population to another, fast or slow, each pair with probability p.
 
     With `depress` (use, recovery in ms), the synapses depress (Tsodyks and Markram 1997): a spike uses a
     share `use` of a resource that recovers over `recovery`, and transmits w times what it used. The drive
     of a population then levels off as its rate rises, instead of growing with it.
+
+    With `facilitate` (use at rest U, facilitation's decay, recovery, in ms), the share used grows with each
+    spike and decays back to U (Mongillo, Barak and Tsodyks 2008): u = U + z, z += U (1 - u) at a spike, before
+    the spike uses u x. A synapse that has just carried a burst transmits up to 1/U times more for about the
+    facilitation's decay, with no spikes needed in between: a trace held in the synapses.
     """
     variable = "gn" if slow else "ga"
+    if facilitate is not None:
+        use, decay, recovery = facilitate
+        model = "\n".join(("w : volt", f"dz/dt = -z / ({decay}*ms) : 1 (event-driven)",
+                           f"dx/dt = (1 - x) / ({recovery}*ms) : 1 (event-driven)"))
+        on_pre = "\n".join((f"z += {use} * (1 - {use} - z)", f"{variable}_post += w * ({use} + z) * x",
+                            f"x -= ({use} + z) * x"))
+        return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model=model, on_pre=on_pre,
+                          weight=w, switches=("x",))
     if depress is None:
         return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model="w : volt",
                           on_pre=f"{variable}_post += w", weight=w)
@@ -402,6 +416,36 @@ def held_register(c: LIFConfig, name: str, sources: list[str], gate: str, clear:
         circuit = circuit + Circuit((), (excite(f"{write}_writes", write, f"{name}_{k}", w_write, p=p),
                                          inhibit(f"{name}_{k}_clear", clear, f"{name}_{k}", w_clear, p=p)))
     return circuit
+
+
+def pulsed_register(c: LIFConfig, name: str, sources: list[str], pulse: str, w_write: float = 20.0,
+                    w_self: float = 80.0, w_pulse: float = 6.5, w_ei: float = 3.0, w_ie: float = 20.0,
+                    facilitate: tuple[float, float, float] | None = (0.03, 1500.0, 200.0), size: int = 40,
+                    p: float = 0.5) -> Circuit:
+    """A register of one item out of several (`{name}_{k}`) held in its synapses, silent between reads
+    (Mongillo, Barak and Tsodyks 2008).
+
+    Source k writes item k (fast synapses), whose self-excitation facilitates (`excite(..., facilitate=...)`):
+    the burst of a write leaves its synapses transmitting up to 1/U times more for about the facilitation's
+    decay, though the item falls silent. A pulse (`pulse`) excites every item a little: the item written last
+    ignites, the others stay below threshold, and the item's burst refreshes its synapses and silences the
+    others through one inhibitory population (`{name}_inh`). So the item is read, and held, at each pulse, and
+    fades in a few seconds without them. `facilitate=None` is the lesion: the same synapses, depressing, at the
+    use at rest U, and the burst of a write leaves nothing behind."""
+    use, _, recovery = facilitate or (0.03, 1500.0, 200.0)
+    items = [f"{name}_{k}" for k in range(len(sources))]
+    populations = [Population(item, equations(MOTIF, c), size, per="shared", monitor=f"{item}_spikes")
+                   for item in items]
+    populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 2, per="shared"))
+    projections = []
+    for source_, item in zip(sources, items):
+        projections += [excite(f"{item}_write", source_, item, w_write, p=p),
+                        excite(f"{item}_self", item, item, w_self, p=p,
+                               **({"facilitate": facilitate} if facilitate else {"depress": (use, recovery)})),
+                        excite(f"{item}_to_inh", item, f"{name}_inh", w_ei, p=p),
+                        inhibit(f"{item}_inhibited", f"{name}_inh", item, w_ie, p=p),
+                        excite(f"{item}_pulsed", pulse, item, w_pulse, p=p)]
+    return Circuit(tuple(populations), tuple(projections))
 
 
 def conjunction(c: LIFConfig, name: str, sources: list[str], gates: list[str], w_relay: float = 10.0,

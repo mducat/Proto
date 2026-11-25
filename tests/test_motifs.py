@@ -1,10 +1,12 @@
 import os
 
+import numpy as np
 import pytest
 
 from proto.lif import LIFConfig
 from proto.lif.circuit import Circuit
-from proto.lif.motifs import Bench, and_gate, excite, latch, move_chooser, plastic, source, value_field, wave_pointers
+from proto.lif.motifs import (Bench, and_gate, excite, latch, move_chooser, plastic, pulsed_register, source,
+                               value_field, wave_pointers)
 
 # PROTO_GPU=1 runs every test on the GPU simulator (proto.lif.gpu) in place of Brian2, against the same thresholds
 GPU = bool(os.environ.get("PROTO_GPU"))
@@ -424,3 +426,25 @@ def test_a_phase_ring_runs_its_phases_in_order_one_at_a_time_each_for_its_time()
     bench.set("stop", False)
     bench.run(500)
     assert max(bench.rate(f"clk_{k}", bench.t - 400, bench.t) for k in range(4)) < 2
+
+
+def test_a_pulsed_register_holds_its_item_in_its_synapses_and_shows_it_at_each_pulse():
+    # item 2 written for 1.4 s, then 8 pulses every 400 ms: it ignites at most pulses, silent between them;
+    # without facilitation (the lesion) nothing is left of the write
+    c = LIFConfig()
+    out = {}
+    for facilitate in ((0.03, 1500.0, 200.0), None):
+        cues = [f"cue_{k}" for k in range(4)]
+        circuit = source(c, "pulse")
+        for cue in cues:
+            circuit = circuit + source(c, cue)
+        bench = Bench(circuit + pulsed_register(c, "r", cues, "pulse", facilitate=facilitate), c, seed=0)
+        times = [1400.0 + 400.0 * i for i in range(1, 9)]
+        bench.play([(0.0, "cue_2", True), (1400.0, "cue_2", False)]
+                   + [e for t in times for e in ((t, "pulse", True), (t + 50.0, "pulse", False))], times[-1] + 400)
+        won = [bench.rate("r_2", t, t + 100) > 10 and all(bench.rate(f"r_{j}", t, t + 100) < 5 for j in (0, 1, 3))
+               for t in times]
+        between = np.mean([bench.rate("r_2", t + 100, t + 400) for t in times])
+        out[facilitate is not None] = (sum(won), between)
+    assert out[True][0] >= 6 and out[True][1] < 1
+    assert out[False][0] == 0

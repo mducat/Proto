@@ -249,5 +249,8 @@
     finds as many paths (0.95), as many with three relations, and 0.93 with nine objects; but a path of three
     steps or another question form cannot be asked of it, since both are wired. Scaled one at a time (L47), six
     of the eight settings set by hand hold over ±20 %, but the registers' self-excitation only from −5 % to +10 %
-    (0.14 of the paths lost at ×0.9) and the clock gates from −10 %: the registers hold near their floor. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
+    (0.14 of the paths lost at ×0.9) and the clock gates from −10 %: the registers hold near their floor. A register held
+    in facilitating synapses and read by pulses (L48, alone) holds from ×0.75 to ×1.25 and fails gradually, silent
+    between pulses, but holds less surely at its best (0.82 to 0.95 of the seeds against 1.00) and needs 1.4 s to
+    write over an item; it is not yet in the circuit, nor on the GPU. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.

@@ -311,11 +311,19 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   again: take the relation whose unit is pointed at, read B, copy it as the agent, until the goal, with a way back
   at a dead end. L35's chains already reuse the step. The length is then no longer set by the wiring. The test of
   generalization on paths of three steps says how soon it is needed.
-- [ ] **The architecture: working memory held by the synapses.** The registers hold by self-excitation set near
-  their floor (the goal at 25 to 35 Hz, 0.65 or 0.7), likely the fragility Brian2 shows. A synaptic working memory
-  (short-term facilitation, Mongillo, Barak and Tsodyks 2008) holds an item in the state of its synapses rather
-  than in sustained firing, and reads it back by a nonspecific pulse. Done when a register built so holds over a
-  range of settings, with its lesion (no facilitation), and on Brian2.
+- [x] **The architecture: working memory held by the synapses, alone (L48).** A register of four items whose
+  self-excitation facilitates (`motifs.pulsed_register`, after Mongillo, Barak and Tsodyks 2008), silent between
+  pulses every 400 ms that ignite the item written last. On 40 report seeds of Brian2 it holds A on 0.95 of the
+  seeds and B, written over it, on 0.82, at 0 Hz between pulses (45 Hz for self-excitation); without facilitation,
+  nothing. It holds from ×0.75 to ×1.25 of its self-excitation and fails gradually beyond, where self-excitation
+  falls from 0.93 at ×0.9 to 0.10 at ×0.8; but it is less sure at its best (self-excitation holds 1.00), and
+  writing over an item takes 1.4 s, the facilitation's decay, or it holds both. Found on the tuning seeds: the use
+  at rest must be low (0.03; at Mongillo's 0.2 the pulses facilitate every item).
+- [ ] **The pulsed register in L45's circuit.** First the GPU simulator's facilitating synapses, checked against
+  Brian2 on L48. Then the goal and origin registers as pulsed registers, the clock giving the pulses, and what
+  reads them (the wave, the comparators, the restore) reading at the pulses; the writes held for 1.4 s. Done when
+  L45's task is run so on report seeds, with its lesion (L45's registers), and the margin of the registers'
+  setting is measured as in L47.
 - [ ] **The architecture: control by selection.** Control now rests on inhibitions the clock fires at fixed times
   (`clear_agent`, `clear_patient`, the gates shut), and each failure traced adds one. A loop of selection by
   disinhibition, after the basal ganglia, would open one gate at a time from one mechanism, and a program would be
