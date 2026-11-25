@@ -1,0 +1,179 @@
+"""What every scene uses: the registry of scenes, the benches, the recordings of rates and weights, the page."""
+
+import base64
+import json
+from dataclasses import dataclass
+from importlib import resources
+from pathlib import Path
+from typing import Callable
+
+import brian2 as b2
+import numpy as np
+
+from ...lif import LIFConfig
+from ...lif.motifs import Bench
+
+
+@dataclass(frozen=True)
+class Scene:
+    """A scene of the page: `fn(seed, bin_ms)` (with `gpu`, also `fn(seed, bin_ms, gpu=True)`) gives its runs."""
+
+    name: str
+    experiment: int
+    gpu: bool
+    fn: Callable
+
+    def __call__(self, seed: int, bin_ms: float, gpu: bool = False) -> list[dict]:
+        return self.fn(seed, bin_ms, gpu=True) if gpu and self.gpu else self.fn(seed, bin_ms)
+
+
+SCENES: list[Scene] = []  # in the order they are registered; `scenes()` sorts them by experiment
+
+
+def scene(experiment: int, gpu: bool = False, name: str | None = None):
+    """Register a scene of experiment L`experiment` (`gpu`: it can run on the GPU), named after its function
+    without `scenario_`."""
+    def register_(fn):
+        SCENES.append(Scene(name or fn.__name__.removeprefix("scenario_"), experiment, gpu, fn))
+        return fn
+    return register_
+
+
+def scenes() -> list[Scene]:
+    """Every scene, by experiment (stable within one)."""
+    return sorted(SCENES, key=lambda s: s.experiment)
+
+
+def make_bench(circuit, c: LIFConfig, seed: int, gpu: bool):
+    """A `Bench`, or with `gpu` a `GpuBench` (proto.lif.gpu), which has the methods the scenarios call."""
+    if gpu:
+        from ...lif.gpu import GpuBench
+        return GpuBench(circuit, c, seed)
+    return Bench(circuit, c, seed)
+
+
+def synapses_of(bench, sources: str | list[str], targets: list[str]) -> list[tuple]:
+    """The plastic synapses from some populations to others: (Brian2 object, indices), to read them fast; on a
+    GpuBench, (the bench, indices)."""
+    sources = [sources] if isinstance(sources, str) else sources
+    if hasattr(bench, "plastic_synapses"):
+        idx = bench.plastic_synapses(sources, targets)
+        return [(bench, idx)] if len(idx) else []
+    out = []
+    for obj in bench.objects.values():
+        if isinstance(obj, b2.Synapses) and "learning" in obj.variables:
+            i, j = np.asarray(obj.i), np.asarray(obj.j)
+            to, of = np.zeros(len(j), bool), np.zeros(len(i), bool)
+            for name in targets:
+                tgt = bench.slices[name]
+                to |= (j >= tgt.start) & (j < tgt.stop)
+            for name in sources:
+                src = bench.slices[name]
+                of |= (i >= src.start) & (i < src.stop)
+            idx = np.flatnonzero(of & to)
+            if len(idx):
+                out.append((obj, idx))
+    return out
+
+
+def mean_weights(track: dict[str, list[tuple]]) -> dict[str, float]:
+    """Mean weight (mV) of each set of synapses found by `synapses_of`, reading each object once."""
+    read = {}
+    out = {}
+    for label, found in track.items():
+        parts = []
+        for obj, idx in found:
+            if id(obj) not in read:
+                read[id(obj)] = obj.plastic_weights() if hasattr(obj, "plastic_weights") else np.asarray(obj.w[:] / b2.mV)
+            parts.append(read[id(obj)][idx])
+        out[label] = round(float(np.concatenate(parts).mean()), 3)
+    return out
+
+
+def record(bench: Bench, populations: list[str], schedule: list[tuple[str, dict, float]], bin_ms: float,
+           track: dict[str, list[tuple]] | None = None, every: float = 20.0) -> dict:
+    """Run a schedule of (label, inputs on with their drive, duration) and bin every population's spikes, from
+    the bench's time at the start (times on the page count from there). An input named "learning" turns the
+    rule of the plastic synapses on (`Bench.learning`) for its phase. With `track` ({label: synapses from
+    `synapses_of`}), their mean weight is sampled every `every` ms (and at the end of each phase), under
+    "weights", with the times of the samples."""
+    phases = []
+    on: set[str] = set()
+    since, learning = bench.t, False
+    weights = {label: [w] for label, w in mean_weights(track or {}).items()}
+    sampled = [0.0]
+    for label, inputs, duration in schedule:
+        inputs = dict(inputs)
+        learn = inputs.pop("learning", None) is not None
+        for name in on - set(inputs):
+            bench.set(name, False)
+        for name, drive in inputs.items():
+            bench.set(name, True, drive)
+        if learn != learning:
+            bench.learning(learn)
+            learning = learn
+        on = set(inputs)
+        start = bench.t
+        if track:  # in pieces of `every` ms (the last one shorter), the weights read after each
+            left = duration
+            while left > 1e-6:
+                bench.run(min(every, left))
+                left -= every
+                for name, w in mean_weights(track).items():
+                    weights[name].append(w)
+                sampled.append(round(bench.t - since, 1))
+        else:
+            bench.run(duration)
+        phases.append({"label": label, "start": start - since, "end": bench.t - since,
+                       "inputs": sorted(on | ({"learning"} if learn else set()))})
+    if learning:
+        bench.learning(False)
+    end = bench.t - since
+    edges = np.arange(0.0, end + bin_ms, bin_ms)
+    rates = {}
+    for name in populations:
+        times = bench.spike_times(name) - since
+        counts, _ = np.histogram(times[times >= 0], edges)
+        rates[name] = np.round(counts / bench.sizes[name] / (bin_ms / 1000.0), 1).tolist()
+    data = {"bin": bin_ms, "end": end, "phases": phases, "rates": rates}
+    if track:
+        data["weights"] = {"times": sampled, "series": weights}
+    return data
+
+
+def packed_rates(bench: Bench, populations: list[str], since: float, end: float, bin_ms: float = 20.0) -> dict:
+    """Every population's rate, for the blueprint card's activity: per bin of `bin_ms`, in Hz rounded and capped
+    at 255, one byte a bin, in base64; silent populations are left out (read as 0)."""
+    edges = np.arange(0.0, end + bin_ms, bin_ms)
+    rates = {}
+    for name in populations:
+        times = bench.spike_times(name) - since
+        counts, _ = np.histogram(times[times >= 0], edges)
+        hz = np.minimum(255, np.round(counts / bench.sizes[name] / (bin_ms / 1000.0))).astype(np.uint8)
+        if hz.any():
+            rates[name] = base64.b64encode(hz.tobytes()).decode("ascii")
+    return {"bin": bin_ms, "n": len(edges) - 1, "rates": rates}
+
+
+def _experiment(name: str):
+    """An experiment's module of experiments/lif, for its circuits and settings (run from the project root)."""
+    import importlib.util
+
+    path = Path("experiments") / "lif" / f"{name}.py"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found: run the viewer from the project root")
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def write_page(data: dict, out: Path) -> None:
+    from proto.lif.blueprint import assets
+
+    style, script = assets()  # the blueprint card's component
+    template = resources.files("proto.viewers").joinpath("motifs.html").read_text(encoding="utf-8")
+    template = template.replace("/*BLUEPRINT_CSS*/", style).replace("/*BLUEPRINT_JS*/", script)
+    payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(template.replace("/*DATA*/null", payload), encoding="utf-8")

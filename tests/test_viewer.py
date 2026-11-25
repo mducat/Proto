@@ -95,3 +95,14 @@ def test_the_fact_graph_reads_each_fact_from_its_own_units():
     assert (first["unit"], first["agent_unit"], second["unit"], second["agent_unit"]) == (0, 2, 1, 1)
     assert first["links"]["recall"] == [0.0, 7.0] and second["links"]["recall"] == [0.0, 0.0]
     assert first["shown"] == 100.0 and second["shown"] is None
+
+
+def test_the_motif_scenes_are_registered_once_by_experiment():
+    from proto.viewers.motifs.common import scenes
+
+    every = scenes()
+    names = [s.name for s in every]
+    assert len(names) == len(set(names)) and {"and", "amplified_steps", "pulsed_register"} <= set(names)
+    assert [s.experiment for s in every] == sorted(s.experiment for s in every)
+    assert {s.name for s in every if s.gpu} >= {"learned", "planner", "clock", "held_step", "amplified_steps"}
+    assert not any(s.gpu for s in every if s.experiment < 25)  # the motifs alone run on Brian2

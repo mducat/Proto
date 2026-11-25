@@ -181,30 +181,21 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L48 on one seed, each with a lesion beside it
-(the AND, the latch, the selector, the gated register, the gate by disinhibition beside the threshold AND,
-the position register with ANDs and with gates, the move chooser with and without its stay candidate, and with its field built from the goal; the walk around walls of L24, guided by the wave and by the spread field; the register of L25, whose transitions
-are learned by exploring: its first six moves shown, the other 394 played unseen, then its walk, and the same
-without depressing gates; the planner of L26, whose wave links are learned in the same exploration, then a
-walk planned on them, and the same without the teacher; three facts held as roles, a fact and its reverse
-and one object in both roles, with the answers to each question, and the same without the role gates; six
-facts stored once each and asked by a filler, with their answers, and the same without the role gates; recalls
-chained on them, and the same without the result register; twelve facts of two relations bound by
-conjunctions and asked with a relation, and the same with the relation and the object adding up; four
-chains across relations on them, a dead end among them, and the same with the relation never changed; four
-programs run by the network, and the same without the halt; three programs on the network's own clock, the run cut
-into the phases the clock gave (read from its dominant phase), and the same with the ring open; facts bound by
-units recruited by use, then eight questions, and the same with no commitment; four programs on recruited
-units, and the same with no commitment; the same on units committed only while bound, and the same with no
-commitment; the same on facts stored twice, and the same without the residual; the relation found by
-trying, four questions, and the same with no goal; a path of two steps found by trying, three questions, and
-the same with no copy; the same on recruited units, and the same with no commitment; the path ordered by a
-wave over the facts, and the same with no teacher; that on recruited units, the wave learned per unit, and the
-same with no teacher; that with each guided step held to its own agent, and the same with the relation held), and writes `results/traces/motifs_s<seed>.html`:
+`proto.viewers.motifs` replays the motifs of experiments L19 to L48 on one seed, each run as its experiment runs
+it and with a lesion beside it (each scene's docstring says what it shows; `--help` lists the scenes, and `--only`
+picks some), and writes `results/traces/motifs_s<seed>.html`:
 
 ```
 .venv\Scripts\python -m proto.viewers.motifs --seed 0 --gpu
 ```
+
+The viewer is a package: `common` holds the registry of scenes, the benches, the recordings and the page;
+the scenes live by family of experiments (`basic`: L19 to L24, `learned`: L25 and L26, `facts`: L27 to L31,
+`programs`: L32 to L37, `search`: L38 to L45, `memory`: L48 on). A scene is a function
+`scenario_<name>(seed, bin_ms)` decorated with `@scene(<experiment>)`, or `@scene(<experiment>, gpu=True)` when it
+also takes `gpu=True` (then `--gpu` runs it on the GPU); the page shows the scenes by experiment. A scene that
+replays an earlier one on a later circuit is a line in its module's table (the experiment's module and its two
+conditions), not a function.
 
 The page shows, for each run, the rate of every population over time (inputs in orange, the motif's
 populations in blue), the phases (which inputs were on), what the motif should do, and the circuit as data.
