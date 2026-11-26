@@ -77,7 +77,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l46_lif_generalization.py` | 7.5 h on the GPU for three tasks of two conditions on 40 report seeds (`L46_GPU=20`): "as tuned" about 1.5 h, "more objects" about 3.8 h (25.8k neurons, 685 s simulated a seed), "more relations" about 2.2 h (24.4k neurons, 410 s); each task runs in a process of its own (`L46_TASK`) |
 | `l47_lif_margins.py` | 6.0 h on the GPU for 17 conditions on 20 report seeds (`L47_GPU=40`), 2.6 h for 7 more (`L47_LEVELS=0.9,0.95,1.1`, `L47_GPU=35`); a batch of 35 to 40 copies of L45's circuit takes about 40 min |
 | `l48_lif_pulsed_register.py` | 4.5 min on Brian2 for 14 conditions on 40 report seeds (560 runs of 15.8 s simulated, 24 at a time); 43 s on the GPU (`L48_GPU=1`, 560 copies as one network) |
-| `l49_lif_pulsed_registers.py` | about 47 min per batch of 40 copies of L45's circuit on the GPU (`L49_GPU=40`): 2.2 h for the six margins on 20 report seeds (`L49_SEEDS=20`), 45 min for two conditions on 20; the four main conditions on 40 seeds, about 3 h. A batch of 120 copies needs about 56 GB of host memory (the spikes kept grow during the run) and swaps on 32 GB: it ran 8.6 h; keep batches of L45's circuit to 40 |
+| `l49_lif_pulsed_registers.py` | about 47 min per batch of 40 copies of L45's circuit on the GPU (`L49_GPU=40`): 2.2 h for the six margins on 20 report seeds (`L49_SEEDS=20`), 45 min for two conditions on 20; the four main conditions on 40 seeds, about 3 h. A batch of 120 copies needs about 56 GB of host memory (the spikes kept grow during the run) and swaps on 32 GB: it ran 8.6 h. In batches of 10 the two conditions on 20 seeds take 21.5 min, not 45, and give the same table to the bit: use `L49_GPU=10` (below, the batch's size) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -317,6 +317,18 @@ alone (one neuron, plain, depressing, facilitating and plastic synapses), and do
 (see the module's docstring). It draws the same synapses as `Bench` for the same seed; only the noise differs. It
 computes in single precision, and sums the inputs of a step in fixed point, so that a run is reproducible to
 the bit.
+
+**The batch's size (profiled after L49).** Copies run together share the step, so a batch is faster per copy
+up to a point, then slower. On L45's circuit (18.8k neurons a copy; 20 s of a seed's schedule, `L45`'s first),
+per copy and step: 24 µs alone, 5.4 with 5 copies, 3.8 with 10 and with 15, 4.9 with 20, 7.2 with 25, 9.8 with
+30, 10.7 with 40. Below 10 copies the launches from Python bound the step (three kernels of about 7 µs each to
+launch). Above 15, the neurons' state (about 100 bytes a neuron read or written each step: potential,
+conductances, the inputs in fixed point, the noise's keys) no longer fits the GPU's L2 cache (32 MB on the RTX
+4070 Laptop), and the neurons' kernel runs at the speed of the device's memory: 17 µs a step with 10 copies,
+347 µs with 40. So batches of 10 to 15 copies of a circuit of this size are best (`{name}_GPU=10`): end to end,
+L49's two conditions on 20 seeds took 21.5 min in batches of 10 against 45.5 in batches of 40, with the same table
+to the bit, since a copy's run does not depend on its batch. For another circuit, aim at about 200 to 300k
+neurons a batch. The synaptic kernels' warps (256 to 2048) change nothing.
 
 **Facilitating synapses (L48).** A facilitating synapse is a depressing one whose share used grows at each
 spike (`excite(..., facilitate=...)`); the GPU keeps them with the depressing synapses, a decay of 0 marking those

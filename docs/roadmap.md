@@ -287,18 +287,17 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   pointers), and the clock gates from −10 % (0.30 lost at ×0.8). The registers are the fragile setting: the
   working memory held by the synapses (below) is the change it calls for. Joint margins and Brian2's are not
   measured.
-- [ ] **The GPU simulator: faster steps (profile first, then perhaps CUDA graphs).** A seed of L45 is 271 s
-  simulated at 0.1 ms, 2.7 million steps in sequence, three small kernels each (about 0.25 ms a step: a batch takes
-  about 11 min with few copies, but about 40 to 47 min with 40 (L47, L49), so the GPU is near full there; and the
-  host's memory grows with the spikes kept, about 0.5 GB a copy, so batches of more than 40 swap on 32 GB). While it runs the GPU reads 97 to 100 % busy (`nvidia-smi`), so
-  the kernels, not their launches from Python, likely fill the time, each using a small part of the GPU (the
-  synapses' kernel runs a few warps); and between batches the CPU builds the circuits and draws their synapses
-  while the GPU waits. First profile a step (time per kernel, occupancy) and a batch (building against running);
-  then choose among a step recorded as a CUDA graph (CuPy's stream capture, which cuts the launches), kernels that
-  fill the GPU better, and the circuits of the next batch built while one runs. Done when the runs are identical to the bit to the simulator's before (`tests/test_gpu.py`, and every
-  condition of L32 to L46 on one seed, as for `proto.lif.experiment`), with the time gained in `docs/tools.md`.
-  Later, a batch whose copies skip the silent tries once a question is found would save more, but the schedule
-  would then depend on each copy's state.
+- [x] **The GPU simulator: profiled (after L49).** The size of a batch decides: per copy and step on L45's
+  circuit, 3.8 µs with 10 or 15 copies against 10.7 with 40 (`docs/tools.md`, the batch's size). Above about 15
+  copies the neurons' state outgrows the L2 cache and the neurons' kernel runs at the device memory's speed; below
+  10, the three launches from Python (about 7 µs each) bound the step. End to end, batches of 10 run L49 2.1 times
+  faster than batches of 40, with the same table to the bit.
+- [ ] **The GPU simulator: what is left.** A step replayed from a CUDA graph of 500 steps (the step's number kept
+  on the device), prototyped: the same spikes to the bit (7.5 million on 20 s), the step 1.9 times faster for one
+  copy (the viewer's scenes) but only 7 to 14 % with 10 to 15. A lighter neuron state (the noise's keys per copy
+  and population rather than per neuron) would push the cache's limit further; and building the next batch while
+  one runs would save its 8 s. Later, a batch whose copies skip the silent tries once a question is found would
+  save more, but the schedule would then depend on each copy's state.
 - [ ] **A suite run on every experiment, toward composition.** A small fixed set of tasks (chains, search, unlinked
   questions, and systematicity: a circuit that answers for o1 on o2 answers for o2 on o1, and for pairs never met
   together), run on each new circuit with its lesions, so that a fix that breaks another is seen at once. The tasks
