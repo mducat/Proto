@@ -8,13 +8,12 @@ the network the first time it is opened); nodes can be dragged, the view panned 
 
     .venv\\Scripts\\python -m proto.lif.blueprint l32_lif_program --condition program --out results/blueprints/l32.html
 
-The experiment is a module of `experiments/lif` with `net_of(condition)` (run from the project root).
+The experiment is a module of `experiments/lif/<family>/` with `net_of(condition)`, named without its folder.
 """
 
 import argparse
 import importlib.util
 import json
-import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -41,15 +40,18 @@ def write(graph: dict, path, title: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Draw an experiment's circuit as a blueprint.")
-    parser.add_argument("experiment", help="a module of experiments/lif with net_of(condition), e.g. l32_lif_program")
+    parser.add_argument("experiment", help="a module of experiments/lif/<family>/ with net_of(condition), e.g. l32_lif_program")
     parser.add_argument("--condition", help="the condition to build (by default the experiment's first)")
     parser.add_argument("--out", help="the page to write (by default results/blueprints/<experiment>.html)")
     args = parser.parse_args()
-    folder = Path("experiments") / "lif"
-    if not (folder / f"{args.experiment}.py").exists():
-        raise SystemExit(f"{folder / args.experiment}.py not found: run from the project root")
-    sys.path.insert(0, str(folder))
-    spec = importlib.util.spec_from_file_location(args.experiment, folder / f"{args.experiment}.py")
+    from ..experiments import lif_path, on_path
+
+    try:
+        path = lif_path(args.experiment)
+    except (FileNotFoundError, ValueError, StopIteration) as e:
+        raise SystemExit(f"{args.experiment}: {e}")
+    on_path()
+    spec = importlib.util.spec_from_file_location(args.experiment, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     condition = args.condition or module.CONDITIONS[0]

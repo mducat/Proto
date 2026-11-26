@@ -166,7 +166,7 @@ def test_the_move_chooser_picks_the_move_toward_more_value_and_stays_at_the_goal
     circuit = circuit + source(c, "go") + move_chooser(c, "ch", [f"p{q}" for q in range(3)], [f"f{q}" for q in range(3)],
                                                       transitions, 2, "go")
     # at the goal, stay beats the move back by one step of value only: it won on seeds 0 to 3, but with one
-    # Brian2 object per population the move back won on seed 0 (docs/experiments/lif/l23_lif_choose.md)
+    # Brian2 object per population the move back won on seed 0 (docs/experiments/lif/02_motifs/l23_lif_choose.md)
     bench = Bench(circuit, c, seed=1)
     for q, drive in enumerate((26.0, 29.0, 32.0)):  # the goal is place 2
         bench.set(f"f{q}", True, drive)

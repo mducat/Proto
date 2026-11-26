@@ -156,13 +156,13 @@ def packed_rates(bench: Bench, populations: list[str], since: float, end: float,
 
 
 def _experiment(name: str):
-    """An experiment's module of experiments/lif, for its circuits and settings (run from the project root)."""
+    """An experiment's module of experiments/lif/<family>/, for its circuits and settings."""
     import importlib.util
 
-    path = Path("experiments") / "lif" / f"{name}.py"
-    if not path.exists():
-        raise FileNotFoundError(f"{path} not found: run the viewer from the project root")
-    spec = importlib.util.spec_from_file_location(name, path)
+    from ...experiments import lif_path, on_path
+
+    on_path()  # the experiments it imports, by name
+    spec = importlib.util.spec_from_file_location(name, lif_path(name))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

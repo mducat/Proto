@@ -255,7 +255,7 @@ make them; the kind is beside them. `net.describe()` lists the circuit block by 
 kinds, then how many populations of each kind:
 
 ```
-.venv\Scripts\python -c "import sys; sys.path.insert(0, 'experiments/lif'); import l32_lif_program as e; print(e.net_of('program')[1].describe())"
+.venv\Scripts\python -c "from proto.experiments import on_path; on_path(); import l32_lif_program as e; print(e.net_of('program')[1].describe())"
 ```
 
 Motifs are added in the order they are written and the wiring after them all, in its own order, so a
@@ -378,10 +378,10 @@ it gives alone, to the bit (`tests/test_gpu.py`). An experiment then states each
 start and reads its measures afterwards. L25 does (`L25_GPU=1`; `L25_GPU=30` for 30 copies at a time): its 6
 conditions and 10 seeds as one network of 60 copies (490 000 neurons, 73 M synapses, 1.8 GB on the GPU) take
 30.5 minutes against 3 hours 55 with Brian2, and every measure falls within Brian2's standard errors
-(`docs/experiments/lif/l25_lif_learned_transitions.md`). L26 does too (`L26_GPU=1`): its 50 explorations as
+(`docs/experiments/lif/02_motifs/l25_lif_learned_transitions.md`). L26 does too (`L26_GPU=1`): its 50 explorations as
 one network (600 000 neurons, 120 M synapses), then its 60 walks as another, each copy's learned weights
 carried over synapse for synapse; 29.8 minutes against 4 hours 54, every measure within Brian2's standard
-errors (`docs/experiments/lif/l26_lif_learned_planner.md`). L31 does too (`L31_GPU=1`): its 80 runs as one
+errors (`docs/experiments/lif/02_motifs/l26_lif_learned_planner.md`). L31 does too (`L31_GPU=1`): its 80 runs as one
 network, 5 minutes against 64, every measure within Brian2's standard errors. Its spikes are recorded only
 over the windows its answers are read in: recorded throughout, 80 copies of a few thousand neurons over
 minutes of simulated time fill tens of GB of memory. L32 was written for both (`L32_GPU=1`): its schedule is

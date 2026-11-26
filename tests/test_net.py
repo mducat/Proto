@@ -7,6 +7,7 @@ import hashlib
 import sys
 from pathlib import Path
 
+from proto.experiments import on_path
 from proto.lif.config import LIFConfig
 from proto.lif.net import Net
 
@@ -30,7 +31,7 @@ def fingerprint(circuit) -> str:
 
 
 def test_l30_to_l32_are_the_circuits_written_by_hand():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l30_lif_relations as l30
     import l31_lif_cross_chains as l31
     import l32_lif_program as l32
@@ -98,7 +99,7 @@ def test_every_population_has_a_kind_its_motif_gives():
 
 
 def test_l32_every_population_typed():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l32_lif_program as l32
 
     _, net = l32.net_of("program")
@@ -111,7 +112,7 @@ def test_l32_every_population_typed():
 
 
 def test_the_graph_counts_every_projection_once():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l32_lif_program as l32
 
     _, net = l32.net_of("program")
@@ -127,7 +128,7 @@ def test_the_graph_counts_every_projection_once():
 
 
 def test_inside_a_node_every_projection_has_its_ends_and_each_hold_its_gate():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l32_lif_program as l32
 
     _, net = l32.net_of("program")
@@ -146,7 +147,7 @@ def test_inside_a_node_every_projection_has_its_ends_and_each_hold_its_gate():
 
 
 def test_l33_clock_in_l32s_circuit():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l32_lif_program as l32
     import l33_lif_clock as l33
 
@@ -165,7 +166,7 @@ def test_l33_clock_in_l32s_circuit():
 
 
 def test_l34_pools_in_l30s_circuit():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l34_lif_recruited as l34
 
     _, net = l34.net_of("recruited")
@@ -181,7 +182,7 @@ def test_l34_pools_in_l30s_circuit():
 
 
 def test_l35_l32s_circuit_with_recruited_units():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l32_lif_program as l32
     import l35_lif_recruited_chains as l35
 
@@ -197,7 +198,7 @@ def test_l35_l32s_circuit_with_recruited_units():
 
 
 def test_l36_commitment_gated_by_bind():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l35_lif_recruited_chains as l35
     import l36_lif_bound_commitment as l36
 
@@ -213,7 +214,7 @@ def test_l36_commitment_gated_by_bind():
 
 
 def test_l37_known_detector_and_facts_stored_twice():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l37_lif_repeated_facts as l37
 
     _, net = l37.net_of("twice")
@@ -227,7 +228,7 @@ def test_l37_known_detector_and_facts_stored_twice():
 
 
 def test_l38_relation_search_circuit():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l38_lif_relation_search as l38
 
     _, net = l38.net_of("search")
@@ -243,7 +244,7 @@ def test_l38_relation_search_circuit():
 
 
 def test_l39_path_search_circuit():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l39_lif_path_search as l39
 
     _, net = l39.net_of("search")
@@ -260,7 +261,7 @@ def test_l39_path_search_circuit():
 
 
 def test_l40_l39s_search_on_recruited_units():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l39_lif_path_search as l39
     import l40_lif_recruited_search as l40
 
@@ -275,7 +276,7 @@ def test_l40_l39s_search_on_recruited_units():
 
 
 def test_l41_ordered_search_circuit():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l39_lif_path_search as l39
     import l41_lif_ordered_search as l41
 
@@ -292,7 +293,7 @@ def test_l41_ordered_search_circuit():
 
 
 def test_l42_recruited_wave_circuit():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l41_lif_ordered_search as l41
     import l42_lif_recruited_wave as l42
 
@@ -312,7 +313,7 @@ def test_l42_recruited_wave_circuit():
 
 
 def test_l43_held_step_circuit():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l42_lif_recruited_wave as l42
     import l43_lif_held_step as l43
 
@@ -328,7 +329,7 @@ def test_l43_held_step_circuit():
 
 
 def test_l44_held_registers_circuit():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l43_lif_held_step as l43
     import l44_lif_held_registers as l44
 
@@ -349,7 +350,7 @@ def test_l44_held_registers_circuit():
 
 
 def test_l45_amplified_steps_circuit():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l44_lif_held_registers as l44
     import l45_lif_amplified_steps as l45
 
@@ -377,7 +378,7 @@ def test_l46_tasks_draw_the_circuit_from_their_sizes():
     import os
     import subprocess
 
-    probe = ("import sys; sys.path.insert(0, 'experiments/lif'); import json, l46_lif_generalization as x; "
+    probe = ("from proto.experiments import on_path; on_path(); import json, l46_lif_generalization as x; "
              "facts, _, questions = x.l45.phases_of(100); circuit = x.build('amplified')[1]; "
              "print(json.dumps([len(facts), x.l45.UNITS, len(x.l45.l44.l43.PROGRAMS), "
              "len({a for _, a, _ in facts}), len(circuit.populations), any(not q[2] for q in questions)]))")
@@ -394,7 +395,7 @@ def test_l46_tasks_draw_the_circuit_from_their_sizes():
 
 
 def test_l47_margins_scale_one_setting_and_put_it_back():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l45_lif_amplified_steps as l45
     import l47_lif_margins as l47
 
@@ -411,7 +412,7 @@ def test_l47_margins_scale_one_setting_and_put_it_back():
 
 
 def test_l48_writes_two_items_over_each_other_and_scales_one_setting():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l48_lif_pulsed_register as l48
 
     events, end, info = l48.schedule(("facilitating", 101))
@@ -434,7 +435,7 @@ def test_l48_writes_two_items_over_each_other_and_scales_one_setting():
 
 
 def test_l49_holds_the_origin_and_goal_in_pulsed_registers_written_long_and_read_by_their_ticks():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    on_path()
     import l45_lif_amplified_steps as l45
     import l49_lif_pulsed_registers as l49
 

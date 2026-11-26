@@ -2,7 +2,8 @@
 
 Research code for the essay in `docs/essay_v0.0.3.md`. `README.md` gives the setup, layout and a
 status table with one line per experiment. Details live in `docs/`: one file per experiment in
-`docs/experiments/` (`rate/` for the rate model, `lif/` for the spiking core, as in `experiments/`),
+`docs/experiments/` (`rate/` for the rate model, `lif/` for the spiking core, as in `experiments/`; `lif/` has a folder
+per family, `01_core` to `06_memory`, each with a README, listed in `src/proto/experiments.py`),
 limits and known problems in `docs/limits.md`, open modelling choices in `docs/modelling-choices.md`,
 the order of work in `docs/roadmap.md`, running times in `docs/tools.md`. Read only the files a task
 needs.
