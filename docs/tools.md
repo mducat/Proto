@@ -77,6 +77,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l46_lif_generalization.py` | 7.5 h on the GPU for three tasks of two conditions on 40 report seeds (`L46_GPU=20`): "as tuned" about 1.5 h, "more objects" about 3.8 h (25.8k neurons, 685 s simulated a seed), "more relations" about 2.2 h (24.4k neurons, 410 s); each task runs in a process of its own (`L46_TASK`) |
 | `l47_lif_margins.py` | 6.0 h on the GPU for 17 conditions on 20 report seeds (`L47_GPU=40`), 2.6 h for 7 more (`L47_LEVELS=0.9,0.95,1.1`, `L47_GPU=35`); a batch of 35 to 40 copies of L45's circuit takes about 40 min |
 | `l48_lif_pulsed_register.py` | 4.5 min on Brian2 for 14 conditions on 40 report seeds (560 runs of 15.8 s simulated, 24 at a time); 43 s on the GPU (`L48_GPU=1`, 560 copies as one network) |
+| `l49_lif_pulsed_registers.py` | about 47 min per batch of 40 copies of L45's circuit on the GPU (`L49_GPU=40`): 2.2 h for the six margins on 20 report seeds (`L49_SEEDS=20`), 45 min for two conditions on 20; the four main conditions on 40 seeds, about 3 h. A batch of 120 copies needs about 56 GB of host memory (the spikes kept grow during the run) and swaps on 32 GB: it ran 8.6 h; keep batches of L45's circuit to 40 |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -181,7 +182,7 @@ fixations are wrapped, and the learners are the experiment's.
 
 ## The motif viewer
 
-`proto.viewers.motifs` replays the motifs of experiments L19 to L48 on one seed, each run as its experiment runs
+`proto.viewers.motifs` replays the motifs of experiments L19 to L49 on one seed, each run as its experiment runs
 it and with a lesion beside it (each scene's docstring says what it shows; `--help` lists the scenes, and `--only`
 picks some), and writes `results/traces/motifs_s<seed>.html`:
 
@@ -232,7 +233,7 @@ the recall back (`au` → `ag`) or the wave (the weakest of its three links), ea
 glows by the rate of a population of its fact's own (its unit in either pool, its comparator, its pointer, its
 loop's gate), a node fills by its object's (the roles held, the patient or agent recalled, the answer, the result,
 the wave's places or climbs), and rings show the origin and goal registers. Its time is the binding card's.
-L45's two scenes take about 9 minutes on the GPU. L48's three (`--only pulsed_register`: the pulsed register, its lesion, and L44's register held by firing, with the blueprint) take about 25 s on Brian2. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+L45's two scenes take about 9 minutes on the GPU. L48's three (`--only pulsed_register`: the pulsed register, its lesion, and L44's register held by firing, with the blueprint) take about 25 s on Brian2. L49's two (`--only pulsed_registers`: L45's circuit with its origin and goal held in facilitating synapses, and the lesion without facilitation; the wave scene of L42 to L45, its phases cut at each refresh pulse) take about 43 minutes on Brian2 and weigh about 25 MB. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400

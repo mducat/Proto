@@ -61,6 +61,11 @@ class Experiment:
     with_condition: bool = False
     watch: Sequence[str] = field(default=())
 
+    def __post_init__(self) -> None:
+        commas = [c for c in self.conditions if "," in c]
+        if commas:  # `main` splits `{name}_ONLY` (and so the conditions) on commas
+            raise ValueError(f"{self.name}: condition names may not hold a comma: {commas}")
+
     def env(self, key: str, default: str | None = None) -> str | None:
         return os.environ.get(f"{self.name}_{key}", default)
 

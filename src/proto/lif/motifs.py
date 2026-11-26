@@ -431,6 +431,8 @@ def held_register(c: LIFConfig, name: str, sources: list[str], gate: str, clear:
 def pulsed_register(c: LIFConfig, name: str, sources: list[str], pulse: str, w_write: float = 20.0,
                     w_self: float = 80.0, w_pulse: float = 6.5, w_ei: float = 3.0, w_ie: float = 20.0,
                     facilitate: tuple[float, float, float] | None = (0.03, 1500.0, 200.0), size: int = 40,
+                    gate: str | None = None, clear: str | None = None, w_relay: float = 10.0,
+                    w_hold: float = 20.0, w_release: float = 10.0, w_clear: float = 15.0,
                     p: float = 0.5) -> Circuit:
     """A register of one item out of several (`{name}_{k}`) held in its synapses, silent between reads
     (Mongillo, Barak and Tsodyks 2008).
@@ -440,22 +442,31 @@ def pulsed_register(c: LIFConfig, name: str, sources: list[str], pulse: str, w_w
     decay, though the item falls silent. A pulse (`pulse`) excites every item a little: the item written last
     ignites, the others stay below threshold, and the item's burst refreshes its synapses and silences the
     others through one inhibitory population (`{name}_inh`). So the item is read, and held, at each pulse, and
-    fades in a few seconds without them. `facilitate=None` is the lesion: the same synapses, depressing, at the
-    use at rest U, and the burst of a write leaves nothing behind."""
-    use, _, recovery = facilitate or (0.03, 1500.0, 200.0)
+    fades in a few seconds without them. `facilitate=None` (or a decay of 0) is the lesion: the same synapses,
+    depressing, at the use at rest U, and the burst of a write leaves nothing behind.
+
+    With `gate`, source k writes only while the gate is on, through a gate by disinhibition (`{name}_w{k}`, as
+    `held_register`'s writes); with `clear`, it inhibits the items (`{name}_{k}_clear`), so that they miss the
+    pulses and their facilitation decays."""
+    use, decay, recovery = facilitate or (0.03, 0.0, 200.0)
     items = [f"{name}_{k}" for k in range(len(sources))]
     populations = [Population(item, equations(MOTIF, c), size, per="shared", monitor=f"{item}_spikes")
                    for item in items]
     populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 2, per="shared"))
-    projections = []
-    for source_, item in zip(sources, items):
+    projections, writes = [], Circuit((), ())
+    for k, (source_, item) in enumerate(zip(sources, items)):
+        if gate is not None:
+            writes = writes + gated(c, f"{name}_w{k}", source_, gate, w_relay, w_hold, w_release, p=p)
+            source_ = f"{name}_w{k}"
+        if clear is not None:
+            projections.append(inhibit(f"{item}_clear", clear, item, w_clear, p=p))
         projections += [excite(f"{item}_write", source_, item, w_write, p=p),
                         excite(f"{item}_self", item, item, w_self, p=p,
-                               **({"facilitate": facilitate} if facilitate else {"depress": (use, recovery)})),
+                               **({"facilitate": facilitate} if decay > 0 else {"depress": (use, recovery)})),
                         excite(f"{item}_to_inh", item, f"{name}_inh", w_ei, p=p),
                         inhibit(f"{item}_inhibited", f"{name}_inh", item, w_ie, p=p),
                         excite(f"{item}_pulsed", pulse, item, w_pulse, p=p)]
-    return Circuit(tuple(populations), tuple(projections))
+    return Circuit(tuple(populations), tuple(projections)) + writes
 
 
 def conjunction(c: LIFConfig, name: str, sources: list[str], gates: list[str], w_relay: float = 10.0,

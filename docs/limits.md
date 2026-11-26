@@ -252,5 +252,5 @@
     (0.14 of the paths lost at ×0.9) and the clock gates from −10 %: the registers hold near their floor. A register held
     in facilitating synapses and read by pulses (L48, alone) holds from ×0.75 to ×1.25 and fails gradually, silent
     between pulses, but holds less surely at its best (0.82 to 0.95 of the seeds against 1.00) and needs 1.4 s to
-    write over an item; it is not yet in the circuit. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
+    write over an item. In L45's circuit (L49) such registers find 0.88 of the paths against L45's 0.95, and hold with their self-excitation at ×0.75 (0.93 against 0.94 on 20 seeds) but lose 0.18 at ×1.25: the fragile side moves from too weak to too strong, and writing the question takes 1.4 s against 200 ms. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.

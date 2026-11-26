@@ -50,9 +50,10 @@ W_AMP = float(os.environ.get("L45_W_AMP", l42.WIRE["guide"]))  # the loop back o
 VIEW = ("a path of two steps, each step's unit amplified while its question is on", "L45 amplified steps")
 
 
-def net_of(condition: str):
-    """L44's circuit, each unit of the patients' pool relayed back onto itself while the question is on."""
-    c, net = l44.net_of(condition)
+def net_of(condition: str, pulsed: dict | None = None):
+    """L44's circuit, each unit of the patients' pool relayed back onto itself while the question is on;
+    `pulsed`, L49's (`l42.net_of`)."""
+    c, net = l44.net_of(condition, pulsed=pulsed)
     net.lesion("neither", *net.lesions("no teacher"))
     with net.part("L45: each step's unit amplified while its question is on"):
         for j in range(UNITS):

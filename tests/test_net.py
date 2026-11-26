@@ -431,3 +431,32 @@ def test_l48_writes_two_items_over_each_other_and_scales_one_setting():
     lesion = {p.name: p.model for p in l48.build("no facilitation")[1].projections}
     assert "dz/dt" not in lesion["r_0_self"] and "dz/dt" in {p.name: p.model for p in
                                                              l48.build("facilitating")[1].projections}["r_0_self"]
+
+
+def test_l49_holds_the_origin_and_goal_in_pulsed_registers_written_long_and_read_by_their_ticks():
+    sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "lif"))
+    import l45_lif_amplified_steps as l45
+    import l49_lif_pulsed_registers as l49
+
+    _, phases, _ = l49.phases_of(0)
+    assert all(ms == l49.WRITE for on, ms, _, _ in phases if on & {"origin", "goal"})
+    pulsed = {cond: l49.schedule((cond, 0))[0] for cond in ("pulsed", "held by firing")}
+    t, writes = 0.0, []
+    for on, ms, _, _ in phases:
+        if on & {"origin", "goal"}:  # the goal unpulsed while either register is written
+            writes.append((t, t + ms))
+        t += ms
+    refresh = [t for t, name, on in pulsed["pulsed"] if name == "refresh_goal" and on]
+    assert refresh and all((b - a) % l49.PERIOD == 0 for a, b in zip(refresh, refresh[1:]))
+    assert not any(t0 < t + l49.PULSE and t < t1 for t in refresh for t0, t1 in writes)  # none while written
+    assert any(t0 < t < t1 for t, name, on in pulsed["pulsed"] if name == "refresh_orig" for t0, t1 in writes)
+    assert l49.PULSED["facilitate"] == (0.03, 1500.0, 60.0)  # resources back in 60 ms: a long read fires through
+    lesion = {p.name: p for p in l49.build("no facilitation")[1].projections}
+    assert "dz/dt" not in lesion["goal_0_self"].model  # the lesion only depresses
+    assert not any(name.startswith("refresh") for _, name, _ in pulsed["held by firing"])
+    names = {p.name: p for p in l49.build("pulsed")[1].projections}
+    assert "goal_0_write" in names and "goal_w0_from_o0" in names  # written through its gate
+    assert "T_restore_excites_orig_0" in names and "T_ask2_excites_goal_0" in names  # read by its ticks
+    assert "dz/dt" in names["goal_0_self"].model
+    assert "dz/dt" not in {p.name: p for p in l49.build("no facilitation")[1].projections}["goal_0_self"].model
+    assert l49.build("held by firing")[1] == l45.build("amplified")[1]

@@ -85,10 +85,12 @@ LEAD = l28.ASSOCIATION | {"w_max": 8.0} | l28.settings("L42_LEAD")  # the relati
 VIEW = ("a path of two steps, the first try guided by a wave learned per recruited unit", "L42 recruited wave")
 
 
-def net_of(condition: str, held: dict | None = None, registers: dict | None = None):
+def net_of(condition: str, held: dict | None = None, registers: dict | None = None, pulsed: dict | None = None):
     """The circuit as a `Net` (L41's, on L36's pools, the wave per unit); `held`, L43's settings for a guided
     step held to its own agent (`l43_lif_held_step`); `registers`, L44's changes to the settings of the origin and goal registers
-    (`l44_lif_held_registers`)."""
+    (`l44_lif_held_registers`); `pulsed`, the origin and goal held in facilitating synapses instead, refreshed by
+    `refresh_orig` and `refresh_goal` and read by the ticks that use them (`l49_lif_pulsed_registers`: its `w_read` and
+    `motifs.pulsed_register`'s settings)."""
     c, l31_net = l31.net_of("chains", l35.binding_of("recruited", l40.POOL, bind=True, names=POOLS))
     net = l31_net.extend("chains")
     answer, agents, patients = net.each("f_ans", OBJECTS), net.each("f_0", OBJECTS), net.each("f_1", OBJECTS)
@@ -101,9 +103,18 @@ def net_of(condition: str, held: dict | None = None, registers: dict | None = No
         tick = net.sources(*TICKS)
         load = net.sources(*LOAD)
 
-    with net.part("the origin and the goal: an object each, written by its cue"):
-        orig = net.held_register("orig", objects, load.origin, load.clear_prog, **(GOAL | (registers or {}))).items
-        goal = net.held_register("goal", objects, load.goal, load.clear_prog, **(GOAL | (registers or {}))).items
+    if pulsed is None:
+        with net.part("the origin and the goal: an object each, written by its cue"):
+            orig = net.held_register("orig", objects, load.origin, load.clear_prog, **(GOAL | (registers or {}))).items
+            goal = net.held_register("goal", objects, load.goal, load.clear_prog, **(GOAL | (registers or {}))).items
+    else:
+        with net.part("L49: the origin and the goal, held in facilitating synapses, refreshed by pulses"):
+            refresh = net.sources("refresh_orig", "refresh_goal")  # each off while its register is written
+            settings = {key: value for key, value in pulsed.items() if key != "w_read"}
+            orig = net.pulsed_register("orig", objects, refresh.refresh_orig, gate=load.origin,
+                                       clear=load.clear_prog, **settings).items
+            goal = net.pulsed_register("goal", objects, refresh.refresh_goal, gate=load.goal,
+                                       clear=load.clear_prog, **settings).items
 
     with net.part("the wave: a comparator per recruited unit, its links learned in the three times of binding"):
         seen_patient = [net.gate(f"seen_p{q}", patients[q], by=load.see_patient, **SEEN) for q in range(OBJECTS)]
@@ -214,6 +225,11 @@ def net_of(condition: str, held: dict | None = None, registers: dict | None = No
         for k in range(OBJECTS):
             net.gate(f"hit_{k}", answer[k], by=goal[k], **HIT).excites(hits, WIRE["hit"])
         net.gate("hit_now", hits, by=T.t_ask2, **HIT)
+    if pulsed is not None:
+        with net.part("L49: the registers read by the ticks that use them"):
+            for k in range(OBJECTS):
+                T.t_restore.excites(orig[k], pulsed["w_read"])
+                T.t_ask2.excites(goal[k], pulsed["w_read"])
     return c, net
 
 

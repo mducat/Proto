@@ -47,9 +47,11 @@ REGISTERS = {"w_self": 0.7} | l28.settings("L44_REGISTERS")  # the origin and go
 VIEW = ("a path of two steps, the patient emptied at each step and the origin and goal held", "L44 held registers")
 
 
-def net_of(condition: str):
-    """L43's circuit, the patient's role emptied before each step and the origin and goal held more strongly."""
-    c, net = l43.net_of(condition, registers=None if condition == "registers as before" else REGISTERS)
+def net_of(condition: str, pulsed: dict | None = None):
+    """L43's circuit, the patient's role emptied before each step and the origin and goal held more strongly;
+    `pulsed`, L49's (`l42.net_of`)."""
+    c, net = l43.net_of(condition, registers=None if condition == "registers as before" else REGISTERS,
+                        pulsed=pulsed)
     with net.part("L44: the patient's role emptied before each step"):
         net.lesion("patient held", net["T_clear_agent"].excites("clear_patient", l42.WIRE["tick"]))
     return c, net

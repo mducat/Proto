@@ -255,9 +255,34 @@ def scenario_ordered_search(seed: int, bin_ms: float, gpu: bool = False) -> list
     return out
 
 
+def _pulsed(schedule: list, events: list) -> list:
+    """`schedule`'s phases cut where a pulse of `events` starts or ends, the pulses on in theirs; a cut phase keeps
+    its label in its first piece, the others say which pulses are on."""
+    cuts = sorted({t for t, _, _ in events})
+    out, t = [], 0.0
+    for label, inputs, ms in schedule:
+        edges = [t] + [c for c in cuts if t < c < t + ms] + [t + ms]
+        for k, (a, b) in enumerate(zip(edges, edges[1:])):
+            on = {name for name in ("refresh_orig", "refresh_goal")
+                  if any(s <= a < s2 for s, s2 in _spans(events, name))}
+            piece = label if k == 0 else ("pulse " + " + ".join(n[8:] for n in sorted(on)) if on else "after a pulse")
+            if k == 0 and on:
+                piece += " (pulse " + " + ".join(n[8:] for n in sorted(on)) + ")"
+            out.append((piece, inputs | {n: 25.0 for n in on}, b - a))
+        t += ms
+    return out
+
+
+def _spans(events: list, name: str) -> list[tuple[float, float]]:
+    ons = sorted(t for t, n, on in events if n == name and on)
+    offs = sorted(t for t, n, on in events if n == name and not on)
+    return list(zip(ons, offs))
+
+
 def _wave_scenes(seed: int, bin_ms: float, gpu: bool = False, module: str = "l42_lif_recruited_wave",
                  conditions: tuple[str, str] = ("recruited wave", "no teacher")) -> list[dict]:
-    """L42's to L45's scenes: the full circuit and one lesion."""
+    """L42's to L45's scenes, and L49's: the full circuit and one lesion. A module with `pulses_of(phases, end)`
+    refreshes its registers by pulses: each phase is cut where a pulse starts or ends."""
     x = _experiment(module)
     out = []
 
@@ -315,6 +340,8 @@ def _wave_scenes(seed: int, bin_ms: float, gpu: bool = False, module: str = "l42
             else:
                 label = "rest" + (", the wave spreads" if ms == x.l41.WAVE_MS else ", learn" if learning else "")
             schedule.append((label, {name: 25.0 for name in on} | ({"learning": True} if learning else {}), ms))
+        if hasattr(x, "pulses_of") and condition not in ("held by firing", "L45"):
+            schedule = _pulsed(schedule, x.pulses_of(phases, t))
         units = range(x.UNITS)
         names = (["clear", "clear_prog", "explore", "origin", "goal", "start", *x.TICKS]
                  + [f"o{k}" for k in range(x.OBJECTS)]
@@ -322,7 +349,8 @@ def _wave_scenes(seed: int, bin_ms: float, gpu: bool = False, module: str = "l42
                  + [f"w{q}" for q in range(x.OBJECTS)] + [f"wu{q}" for q in range(x.OBJECTS)]
                  + [f"wx{j}" for j in units] + [f"wh{j}" for j in units] + [f"wk{j}_0" for j in units]
                  + [f"pu_{j}" for j in units] + [f"pu_fresh{j}" for j in units] + [f"guide_{j}" for j in units]
-                 + ([f"amp_{j}" for j in units] if x.VIEW[1] == "L45 amplified steps" else [])
+                 + [f"amp_{j}" for j in units if f"amp_{j}" in {p.name for p in circuit.populations}]
+                 + [n for n in ("refresh_orig", "refresh_goal") if n in net.kinds]
                  + [f"lead_{r}" for r in range(x.STORED)] + [f"go_{r}" for r in range(x.STORED)]
                  + ["run", "found", "exhausted", "hit_sum", "hit_now"] + [f"pp_{q}" for q in range(x.TRIES)]
                  + [f"orig_{k}" for k in range(x.OBJECTS)] + [f"goal_{k}" for k in range(x.OBJECTS)]

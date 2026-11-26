@@ -1,4 +1,4 @@
-"""Record the motifs of the spiking core on one seed and write a page to inspect them.
+r"""Record the motifs of the spiking core on one seed and write a page to inspect them.
 
 Each scene is one experiment's circuit run as the experiment runs it, with its main condition and a lesion (each
 scene's docstring says what it shows). The page shows the rate of every population over time (in bins of `--bin`

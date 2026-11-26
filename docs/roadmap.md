@@ -289,7 +289,8 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   measured.
 - [ ] **The GPU simulator: faster steps (profile first, then perhaps CUDA graphs).** A seed of L45 is 271 s
   simulated at 0.1 ms, 2.7 million steps in sequence, three small kernels each (about 0.25 ms a step: a batch takes
-  about 11 min, and grows little with its copies). While it runs the GPU reads 97 to 100 % busy (`nvidia-smi`), so
+  about 11 min with few copies, but about 40 to 47 min with 40 (L47, L49), so the GPU is near full there; and the
+  host's memory grows with the spikes kept, about 0.5 GB a copy, so batches of more than 40 swap on 32 GB). While it runs the GPU reads 97 to 100 % busy (`nvidia-smi`), so
   the kernels, not their launches from Python, likely fill the time, each using a small part of the GPU (the
   synapses' kernel runs a few warps); and between batches the CPU builds the circuits and draws their synapses
   while the GPU waits. First profile a step (time per kernel, occupancy) and a batch (building against running);
@@ -319,19 +320,14 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   falls from 0.93 at ×0.9 to 0.10 at ×0.8; but it is less sure at its best (self-excitation holds 1.00), and
   writing over an item takes 1.4 s, the facilitation's decay, or it holds both. Found on the tuning seeds: the use
   at rest must be low (0.03; at Mongillo's 0.2 the pulses facilitate every item).
-- [ ] **The pulsed register in L45's circuit.** The GPU simulator has facilitating synapses, checked against
-  Brian2 on L48 (none of 57 measures off by two standard errors). Where L45 reads its registers, in a question
-  (a try takes 2.65 s): the goal sets the wave's place latches while the wave runs (600 ms, once), and opens the
-  hit gates while `t_ask2` asks the second step (300 ms, each try); the origin restores the agent while
-  `t_restore` runs (200 ms, each try). Each read is a tick of the clock, so the plan: a pulse population per
-  register, driven by refresh pulses every 400 ms and by the ticks that read it (the wave's start and `t_ask2`
-  for the goal, `t_restore` for the origin). Probed alone (L48's register, 20 tuning seeds, Brian2): under a
-  read of 200 to 300 ms at the pulse's 6.5 mV, the item held fires in bursts every 100 ms or so (50, 39, 38, 20
-  Hz by 50 ms) and the others stay near 4 Hz; so a tick can read it, but what it opens (the hit gates, the
-  restore) must hold over the gaps between bursts. Left open: the writes, 200 ms in L45 against the 1.4 s a
-  pulsed register needs to take a new item, so the question's loading lengthens or the old item is cleared by
-  stopping its pulses. Done when L45's task is run so on report seeds, with its lesion (L45's registers), and the
-  margin of the registers' setting is measured as in L47.
+- [x] **The pulsed register in L45's circuit (L49).** L45's origin and goal are L48's registers, written
+  through their gates by a cue held for 1.4 s, refreshed by pulses every 400 ms (none during a write, nor in the
+  250 ms before a read), read by the ticks that use them (`t_restore` for the origin, `t_ask2` for the goal), their
+  resources recovering in 60 ms (200 gave one burst per read, too short to restore the agent). On 40 report seeds
+  the search finds 0.88 of the paths against 0.05 without facilitation and L45's 0.95. On 20 seeds the
+  self-excitation holds at ×0.75 (0.93 against 0.94; L45's registers 0.04 at ×0.8), but loses 0.18 at ×1.25, the
+  old item kept; pulses and reads hold over ±10 %. Left: the gap to L45, mostly on seeds 120 to 139, and writes
+  seven times slower.
 - [ ] **The architecture: control by selection.** Control now rests on inhibitions the clock fires at fixed times
   (`clear_agent`, `clear_patient`, the gates shut), and each failure traced adds one. A loop of selection by
   disinhibition, after the basal ganglia, would open one gate at a time from one mechanism, and a program would be

@@ -441,10 +441,15 @@ class Net:
         shown at each pulse (`motifs.pulsed_register`; `facilitate=None` its lesion)."""
         n = re.escape(name)
         held = "facilitating synapses" if kwargs.get("facilitate", True) is not None else "nothing (no facilitation)"
+        gate, clear = kwargs.get("gate"), kwargs.get("clear")
         self._add(self._motif(motifs.pulsed_register, name, sources, pulse, **kwargs),
-                  f"register {name}: one of {', '.join(sources)}, held by {held}, read at each {pulse}",
-                  [(rf"{n}_inh", "competition"), (rf"{n}_\d+", "register item")], "pulsed register", name,
-                  {"sources": sources, "pulse": [pulse]}, {"items": [f"{name}_{k}" for k in range(len(sources))]})
+                  f"register {name}: one of {', '.join(sources)}, held by {held}, read at each {pulse}"
+                  + (f", written while {gate}" if gate else "") + (f", cleared by {clear}" if clear else ""),
+                  [(".*_hold", "gate's hold"), (rf"{n}_inh", "competition"), (rf"{n}_w\d+", "register write gate"),
+                   (rf"{n}_\d+", "register item")], "pulsed register", name,
+                  {"sources": sources, "pulse": [pulse], **({"gate": [gate]} if gate else {}),
+                   **({"clear": [clear]} if clear else {})},
+                  {"items": [f"{name}_{k}" for k in range(len(sources))]})
         return HeldRegister(self, name, len(sources))
 
     def conjunction(self, name: str, sources: list[str], gates: list[str], **kwargs) -> "Conjunction":

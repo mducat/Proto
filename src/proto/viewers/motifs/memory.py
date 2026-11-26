@@ -1,7 +1,10 @@
 """L48 on: working memory held in the synapses."""
 
+from functools import partial
+
 from ...lif.motifs import Bench
 from .common import _experiment, packed_rates, record, scene
+from .search import _wave_scenes
 
 
 @scene(48)
@@ -43,3 +46,8 @@ def scenario_pulsed_register(seed: int, bin_ms: float) -> list[dict]:
                     "group": "L48 pulsed register", "summary": circuit.summary(), "inputs": names[:1 + e.ITEMS],
                     "expect": expect, **data})
     return out
+
+
+# L45's circuit, its origin and goal held in facilitating synapses and read by pulses; the lesion, no facilitation
+scene(49, gpu=True, name="pulsed_registers")(partial(_wave_scenes, module="l49_lif_pulsed_registers",
+                                                      conditions=("pulsed", "no facilitation")))
