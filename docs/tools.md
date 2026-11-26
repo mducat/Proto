@@ -330,6 +330,15 @@ L49's two conditions on 20 seeds took 21.5 min in batches of 10 against 45.5 in 
 to the bit, since a copy's run does not depend on its batch. For another circuit, aim at about 200 to 300k
 neurons a batch. The synaptic kernels' warps (256 to 2048) change nothing.
 
+**CUDA graphs (after L49).** A step is four kernels (the neurons, the two pathways of the synapses, the step's
+number advanced on the device, where the kernels read it). Each whole stretch of 500 steps (`FLUSH`, the 50 ms
+between two events of a schedule) is replayed from a CUDA graph of them, captured once per network, and the rest
+launched one by one (`gpu.GRAPHS`, on by default). The run is the same to the bit: `tests/test_gpu.py` with
+graphs and without, and every condition of L26, L33, L37, L45, L48 and L49 on one seed gives the same measures.
+The time saved is the launches': with all of an experiment's conditions as one batch, L48 (14 small copies)
+7 s → 2 s, L33 (4) 123 → 59 s, L45 (4) 289 → 164 s, L37 (5) 149 → 115 s, L49 (10) 517 → 398 s, L26 (6) 238 →
+216 s. The gain shrinks as the batch grows, where the GPU's work fills the step.
+
 **Facilitating synapses (L48).** A facilitating synapse is a depressing one whose share used grows at each
 spike (`excite(..., facilitate=...)`); the GPU keeps them with the depressing synapses, a decay of 0 marking those
 that only depress, so that a circuit without facilitation runs as before to the bit (the circuit of

@@ -292,9 +292,10 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
   copies the neurons' state outgrows the L2 cache and the neurons' kernel runs at the device memory's speed; below
   10, the three launches from Python (about 7 µs each) bound the step. End to end, batches of 10 run L49 2.1 times
   faster than batches of 40, with the same table to the bit.
-- [ ] **The GPU simulator: what is left.** A step replayed from a CUDA graph of 500 steps (the step's number kept
-  on the device), prototyped: the same spikes to the bit (7.5 million on 20 s), the step 1.9 times faster for one
-  copy (the viewer's scenes) but only 7 to 14 % with 10 to 15. A lighter neuron state (the noise's keys per copy
+- [x] **The GPU simulator: CUDA graphs.** Each stretch of 500 steps replayed from a graph (the step's number
+  kept on the device): the same measures to the bit on every condition of L26, L33, L37, L45, L48 and L49 (one
+  seed), 1.1 to 3.5 times faster, most for small batches (L45's four conditions 289 → 164 s).
+- [ ] **The GPU simulator: what is left.** A lighter neuron state (the noise's keys per copy
   and population rather than per neuron) would push the cache's limit further; and building the next batch while
   one runs would save its 8 s. Later, a batch whose copies skip the silent tries once a question is found would
   save more, but the schedule would then depend on each copy's state.

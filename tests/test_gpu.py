@@ -80,6 +80,30 @@ def test_a_copy_in_a_batch_gives_the_run_it_gives_alone():
         assert np.array_equal(copy.weights(names, names), alone.weights(names, names))
 
 
+def test_steps_replayed_from_cuda_graphs_give_the_run_launched_step_by_step(monkeypatch):
+    # stretches of 500 steps from a graph, the rest launched one by one; inputs and learning changed between runs,
+    # and runs of 5, 73.4 and 126.6 ms, so that steps fall on both sides of a stretch
+    from proto.lif import gpu
+
+    c = LIFConfig()
+    circuit = circuit_of_every_synapse(c)
+    runs = []
+    for graphs in (False, True):
+        monkeypatch.setattr(gpu, "GRAPHS", graphs)
+        bench = GpuBench(circuit, c, seed=4)
+        bench.play([(0.0, "a", True), (0.0, "y", True), (0.0, "learning", True), (100.0, "b", True),
+                    (150.0, "learning", False), (250.0, "a", False)], 300.0, every=50.0)
+        for ms in (5.0, 73.4, 126.6):
+            bench.run(ms)
+        names = [p.name for p in circuit.populations]
+        runs.append(([bench.spike_times(name) for name in names], bench.plastic_state(), bench.t,
+                     bench.weights(names, names)))
+    (s1, w1, t1, m1), (s2, w2, t2, m2) = runs
+    assert t1 == t2 and sum(len(x) for x in s1) > 1000
+    assert all(np.array_equal(a, b) for a, b in zip(s1, s2))
+    assert all(np.array_equal(a, b) for a, b in zip(w1, w2)) and np.array_equal(m1, m2)
+
+
 def test_a_copy_records_only_the_populations_it_watches():
     from proto.lif.gpu import GpuBatch
 

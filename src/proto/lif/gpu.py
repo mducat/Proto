@@ -26,6 +26,10 @@ What it does differently:
 - inputs to a neuron within a step are summed in fixed point (1e-6 mV), so that the order in which the GPU's
   threads add them changes nothing: a run is reproducible to the bit.
 
+A step is four kernels (the neurons, the presynaptic and postsynaptic pathways, the step's number advanced on the
+device); whole stretches of `FLUSH` steps are replayed from a CUDA graph of them (`GRAPHS`), which saves the
+launches from Python and gives the same run to the bit.
+
 Requires CuPy (`pip install -e .[gpu]`).
 """
 
@@ -42,7 +46,8 @@ from .motifs import key as key_of
 SCALE = 1e6  # fixed-point units per mV, for the inputs summed within a step
 WARPS = 2048  # warps of the synaptic kernels: each takes spikes in turn (a grid-stride loop)
 RECORD = 8_000_000  # spikes the device keeps before they are copied to the host
-FLUSH = 500  # steps between two checks of the spikes recorded
+FLUSH = 500  # steps between two checks of the spikes recorded, and the steps of a CUDA graph
+GRAPHS = True  # replay whole stretches of FLUSH steps from a CUDA graph (the same run to the bit, fewer launches)
 
 _NUMBER = r"([0-9.eE+-]+)"
 _FIXED = re.compile(r"(g[ani])_post \+= w")
@@ -85,10 +90,11 @@ __device__ __forceinline__ float normal(unsigned int seed, unsigned int populati
 
 // one step of the neurons: the inputs of the last step's synapses, the state update, the threshold, the reset
 extern "C" __global__ void neurons(
-        int n, unsigned int step, const unsigned int* seed_of, const unsigned int* pop_key, const int* local,
+        int n, const unsigned int* step_p, const unsigned int* seed_of, const unsigned int* pop_key, const int* local,
         const int* copy_of,
         float* v, float* ga, float* gn, float* gi, const float* drive, int* last, long long* inputs, int* spikes,
         int* counts, const int* recording, const unsigned char* watched, int* record, int* recorded, int capacity) {
+    unsigned int step = *step_p;
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i == 0) counts[(step + 1) & 1] = 0;  // the next step's spikes; this buffer was read last step
     if (i >= n) return;
@@ -123,7 +129,7 @@ __device__ __forceinline__ void add(long long* inputs, int n, int target, int po
 
 // the presynaptic pathways of every synapse of the neurons that spiked this step, a warp per spike
 extern "C" __global__ void pre(
-        int n, unsigned int step, const int* spikes, const int* counts, long long* inputs,
+        int n, const unsigned int* step_p, const int* spikes, const int* counts, long long* inputs,
         const int* f_start, const int* f_post, const float* f_w, const unsigned char* f_target,
         const int* d_start, const int* d_post, const float* d_w, const unsigned char* d_target,
         const float* d_use, const float* d_recovery, const float* d_decay, float* d_x, float* d_z, int* d_last,
@@ -131,6 +137,7 @@ extern "C" __global__ void pre(
         const unsigned char* p_kind, const float* minus, const float* wmax, const unsigned char* p_target,
         const float* learning,
         const unsigned short* p_copy) {
+    unsigned int step = *step_p;
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
     for (int k = warp; k < count; k += warps) {
@@ -163,10 +170,11 @@ extern "C" __global__ void pre(
 
 // the postsynaptic pathway of the plastic synapses onto the neurons that spiked this step, a warp per spike
 extern "C" __global__ void post(
-        unsigned int step, const int* spikes, const int* counts, const int* c_start, const int* c_synapse,
+        const unsigned int* step_p, const int* spikes, const int* counts, const int* c_start, const int* c_synapse,
         float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last, const unsigned char* p_kind,
         const float* plus, const float* wmax, const float* learning, const unsigned short* p_copy,
         const int* copy_of, const int* post_active) {
+    unsigned int step = *step_p;
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
     for (int k = warp; k < count; k += warps) {
@@ -182,6 +190,9 @@ extern "C" __global__ void post(
         }
     }
 }
+
+// the step's number, kept on the device so that a CUDA graph can replay steps
+extern "C" __global__ void advance(unsigned int* step_p) { *step_p += 1; }
 """
 
 
@@ -308,7 +319,10 @@ class _Network:
                    "THRESHOLD": _f(c.threshold), "RESET": _f(c.reset)}
         code = "".join(f"#define {k} ({v})\n" for k, v in defines.items()) + _CODE
         module = cp.RawModule(code=code, options=("--std=c++14",))
-        self._neurons, self._pre, self._post = (module.get_function(f) for f in ("neurons", "pre", "post"))
+        self._neurons, self._pre, self._post, self._advance = (module.get_function(f)
+                                                              for f in ("neurons", "pre", "post", "advance"))
+        self.step_d = cp.zeros(1, cp.uint32)  # the step's number, as the kernels read it
+        self._graph, self._stream = None, None
 
     def _build(self, built: list[dict], plastic_kinds: list[tuple]) -> None:
         n = self.n
@@ -368,30 +382,54 @@ class _Network:
     def t(self) -> float:
         return self.step * self.config.dt
 
-    def run(self, duration: float) -> None:
-        steps = int(round(duration / self.config.dt))
+    def _launch(self) -> None:
+        """One step's kernels (on the current stream): the neurons, the presynaptic and postsynaptic pathways, and
+        the step's number advanced."""
         n, f, d, p = self.n, self.f, self.d, self.p
         threads = 256
         grid_n, grid_s = (n + threads - 1) // threads, WARPS * 32 // threads
-        plastic = len(p["w"]) > 0
-        for k in range(steps):
-            step = np.uint32(self.step)
-            self._neurons((grid_n,), (threads,), (
-                np.int32(n), step, self.seed_of, self.pop_key, self.local, self.copy_of, self.v, self.ga, self.gn, self.gi,
-                self.drive, self.last, self.inputs, self.spikes, self.counts, self.recording_on, self.watched, self.record,
-                self.recorded, np.int32(RECORD)))
-            self._pre((grid_s,), (threads,), (
-                np.int32(n), step, self.spikes, self.counts, self.inputs,
-                f["start"], f["post"], f["w"], f["target"],
-                d["start"], d["post"], d["w"], d["target"], d["use"], d["recovery"], d["decay"], d["x"], d["z"],
-                d["last"],
-                p["start"], p["post"], p["w"], p["r1"], p["o1"], p["o2"], p["last"], p["kind"], p["minus"],
-                p["wmax"], p["target"], self.learning_on, p["copy"]))
-            if plastic:
-                self._post((grid_s,), (threads,), (
-                    step, self.spikes, self.counts, p["c_start"], p["c_synapse"], p["w"], p["r1"], p["o1"], p["o2"],
-                    p["last"], p["kind"], p["plus"], p["wmax"], self.learning_on, p["copy"], self.copy_of,
-                    self.post_active))
+        self._neurons((grid_n,), (threads,), (
+            np.int32(n), self.step_d, self.seed_of, self.pop_key, self.local, self.copy_of, self.v, self.ga, self.gn,
+            self.gi, self.drive, self.last, self.inputs, self.spikes, self.counts, self.recording_on, self.watched,
+            self.record, self.recorded, np.int32(RECORD)))
+        self._pre((grid_s,), (threads,), (
+            np.int32(n), self.step_d, self.spikes, self.counts, self.inputs,
+            f["start"], f["post"], f["w"], f["target"],
+            d["start"], d["post"], d["w"], d["target"], d["use"], d["recovery"], d["decay"], d["x"], d["z"],
+            d["last"],
+            p["start"], p["post"], p["w"], p["r1"], p["o1"], p["o2"], p["last"], p["kind"], p["minus"],
+            p["wmax"], p["target"], self.learning_on, p["copy"]))
+        if len(p["w"]) > 0:
+            self._post((grid_s,), (threads,), (
+                self.step_d, self.spikes, self.counts, p["c_start"], p["c_synapse"], p["w"], p["r1"], p["o1"],
+                p["o2"], p["last"], p["kind"], p["plus"], p["wmax"], self.learning_on, p["copy"], self.copy_of,
+                self.post_active))
+        self._advance((1,), (1,), (self.step_d,))
+
+    def run(self, duration: float) -> None:
+        """`duration` ms of steps. With `GRAPHS`, each whole stretch of FLUSH steps is replayed from a CUDA graph
+        of them, captured once (the kernels' arguments are the network's arrays, which change only in place); the
+        rest are launched one by one. Both give the same run to the bit: the same kernels in the same order."""
+        steps = int(round(duration / self.config.dt))
+        self.step_d.fill(self.step)
+        done = 0
+        if GRAPHS and steps >= FLUSH:
+            if self._graph is None:
+                self._stream = cp.cuda.Stream(non_blocking=True)
+                with self._stream:
+                    self._stream.begin_capture()
+                    for _ in range(FLUSH):
+                        self._launch()
+                    self._graph = self._stream.end_capture()
+            cp.cuda.Device().synchronize()  # what the default stream set (inputs, learning) before the graph runs
+            while steps - done >= FLUSH:
+                self._graph.launch(self._stream)
+                self._stream.synchronize()
+                done += FLUSH
+                self.step += FLUSH
+                self._flush(only_if_full=True)
+        for k in range(steps - done):
+            self._launch()
             self.step += 1
             if (k + 1) % FLUSH == 0:
                 self._flush(only_if_full=True)
