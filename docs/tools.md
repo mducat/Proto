@@ -81,6 +81,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l47_lif_margins.py` | 6.0 h on the GPU for 17 conditions on 20 report seeds (`L47_GPU=40`), 2.6 h for 7 more (`L47_LEVELS=0.9,0.95,1.1`, `L47_GPU=35`); a batch of 35 to 40 copies of L45's circuit takes about 40 min |
 | `l48_lif_pulsed_register.py` | 4.5 min on Brian2 for 14 conditions on 40 report seeds (560 runs of 15.8 s simulated, 24 at a time); 43 s on the GPU (`L48_GPU=1`, 560 copies as one network) |
 | `l49_lif_pulsed_registers.py` | about 47 min per batch of 40 copies of L45's circuit on the GPU (`L49_GPU=40`): 2.2 h for the six margins on 20 report seeds (`L49_SEEDS=20`), 45 min for two conditions on 20; the four main conditions on 40 seeds, about 3 h. A batch of 120 copies needs about 56 GB of host memory (the spikes kept grow during the run) and swaps on 32 GB: it ran 8.6 h. In batches of 10 the two conditions on 20 seeds take 21.5 min, not 45, and give the same table to the bit: use `L49_GPU=10` (below, the batch's size) |
+| `l51_lif_selection.py` | about 40 min on Brian2 for four conditions on 40 report seeds (160 runs of 32 s simulated, 4 at a time, a cloud container's 4 cores); 4.7k neurons. Records only each question's window, so it can run on the GPU (`L51_GPU=n`), not yet tried |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:

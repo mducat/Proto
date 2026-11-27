@@ -415,6 +415,17 @@ class Net:
                   {"set": [set], "reset": [reset]}, {"out": [name]})
         return Latch(name, self)
 
+    def selector(self, name: str, inputs: list[str], w_in: float, w_self: float, w_ei: float = 4.0,
+                 w_ie: float = 8.0, **kwargs) -> list[Pop]:
+        """One candidate out of several, a winner-take-all (`motifs.selector`): an output per input. Returns the
+        outputs."""
+        n = re.escape(name)
+        self._add(self._motif(motifs.selector, name, inputs, w_in, w_self, w_ei, w_ie, **kwargs),
+                  f"selector {name}: one of {', '.join(inputs)}",
+                  [(rf"{n}_inh", "competition"), (rf"{n}_\d+", "selector output")], "selector", name,
+                  {"inputs": list(inputs)}, {"outputs": [f"{name}_{k}" for k in range(len(inputs))]})
+        return [self[f"{name}_{k}"] for k in range(len(inputs))]
+
     def held_register(self, name: str, sources: list[str], gate: str, clear: str, **kwargs) -> "HeldRegister":
         """One item out of several, written from its sources while `gate` is on, kept after they change, emptied
         by `clear` (`motifs.held_register`)."""

@@ -253,7 +253,9 @@
     (0.14 of the paths lost at ×0.9) and the clock gates from −10 %: the registers hold near their floor. A register held
     in facilitating synapses and read by pulses (L48, alone) holds from ×0.75 to ×1.25 and fails gradually, silent
     between pulses, but holds less surely at its best (0.82 to 0.95 of the seeds against 1.00) and needs 1.4 s to
-    write over an item. In L45's circuit (L49) such registers find 0.88 of the paths against L45's 0.95, and hold with their self-excitation at ×0.75 (0.93 against 0.94 on 20 seeds) but lose 0.18 at ×1.25: the fragile side moves from too weak to too strong, and writing the question takes 1.4 s against 200 ms. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
+    write over an item. In L45's circuit (L49) such registers find 0.88 of the paths against L45's 0.95, and hold with their self-excitation at ×0.75 (0.93 against 0.94 on 20 seeds) but lose 0.18 at ×1.25: the fragile side moves from too weak to too strong, and writing the question takes 1.4 s against 200 ms. Control by selection (L51a, a bench of one relation) runs a walk with no times given and stops on
+    its own, but finds 0.93 of the paths against the clock's 0.99 there: it is faster (1.3 s against 2.0), not yet surer, and
+    was tuned on four seeds only. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.
 25. **Unity is kept by the coherence measure, and attention's two effects are not one.** With the shared inhibition
     cut (experiment 24) the mesh runs two independent streams, but the one workspace records neither, since two
