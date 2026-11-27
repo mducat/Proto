@@ -37,6 +37,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 
 | File | What it holds |
 |---|---|
+| [docs/synthesis.md](docs/synthesis.md) | A short account for a prospective supervisor: the question, results so far, limits, next steps |
 | [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e26), `lif/` for the spiking core (L01 on), by family (`01_core` to `07_walk`, each with a README) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
