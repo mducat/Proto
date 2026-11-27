@@ -31,6 +31,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `e23_position.py` | 23 min |
 | `e24_two_streams.py` | 33 s (4 cores, Linux) |
 | `e25_loop_inhibition.py` | 4 min (4 cores, Linux) |
+| `e26_workspace_per_half.py` | 20 s (4 cores, Linux) |
 | `l01_lif_workspace.py` | 1 min |
 | `l02_lif_chains.py` | 8 min |
 | `l03_lif_end_cells.py` | 52 min |

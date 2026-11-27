@@ -159,7 +159,8 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [x] **Two streams (§9.2).** Cut the shared inhibition between two halves of the mesh. Done when it
       is measured whether two independent streams of states appear. Experiment 24: cut, each half holds its own
       stream with independent onsets; shared, one. The one workspace then records nothing (two concepts at once
-      don't bind): a workspace per half, which feeds back its own content, is the test left.
+      don't bind). Experiment 26: a workspace per half, broadcasting into it, records both streams; left, the halves
+      with learned links between them.
 - [x] **Inhibition on loops (§6.3).** Vary the strength of inhibition on the loops and measure the
       duration of states and the looseness of the associations that follow. Done when it is known
       whether the two move together. Experiment 25: they don't; inhibition shortens states without loosening the
@@ -178,14 +179,15 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 3. **One step repeated**, in place of the programs listed: L46 says the wiring of the programs is what stops the
    circuit. It can run on the clock as it stands first. Design agreed (`docs/design/one_step_repeated.md`), on L45's
    registers; built as L50, not run yet (it waits on 0).
-4. **Control by selection**, which the repeated step needs to stop or go back at a dead end.
+4. **Control by selection**, which the repeated step needs to stop or go back at a dead end. A design to agree on:
+   `docs/design/control_by_selection.md`.
 5. **The three times of binding** cued by the network, on the selection loop of 4.
 6. **Then:** the question chosen as well as the relation, and the paths a recruited search still misses (on 3 and 4).
 7. **Distributed codes**, once the suite with paths of three steps (1, 3) shows where the localist code stops.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
-(§9.2, §6.3), done (e24, e25); deliberation inside the network, at its lower priority; and Later.
+(§9.2, §6.3), done (e24 to e26); deliberation inside the network, at its lower priority; and Later.
 
 - [ ] **Deliberation inside the network (C8, §9.1)**, in place of `LIFAgent.decide`, one rule at a
   time with the hand-written loop as the reference. The network is described as data

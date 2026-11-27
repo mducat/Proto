@@ -257,6 +257,8 @@
     the origin to the relation register.
 25. **Unity is kept by the coherence measure, and attention's two effects are not one.** With the shared inhibition
     cut (experiment 24) the mesh runs two independent streams, but the one workspace records neither, since two
-    unrelated concepts at once don't reach ignition; a workspace per half was not built. The strength of inhibition
+    unrelated concepts at once don't reach ignition. A workspace per half (experiment 26) records both, each stream
+    through its own concepts and held longer by its own broadcast, but each half's content is its own by
+    construction (no links between the halves), and where the workspaces sit is given. The strength of inhibition
     shortens states without loosening the associations that follow (experiment 25), against §6.3's prediction;
     adaptation does both.
