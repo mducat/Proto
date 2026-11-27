@@ -40,6 +40,7 @@ from dataclasses import replace
 
 import numpy as np
 
+from ..awake import awake
 from ..experiments import ROOT, on_path
 from ..report import mean_se
 
@@ -206,8 +207,9 @@ def main(argv: list[str] | None = None) -> None:
             continue
         command = [sys.executable, "-m", "proto.lif.suite", args.experiment, "--task", task]
         command += [f"--{k}={v}" for k, v in (("only", args.only), ("seeds", args.seeds), ("gpu", args.gpu)) if v]
-        done = subprocess.run(command, env=os.environ | task_env(task), capture_output=True, text=True,
-                              encoding="utf-8")
+        with awake():  # the computer kept from sleeping while a task runs
+            done = subprocess.run(command, env=os.environ | task_env(task), capture_output=True, text=True,
+                                  encoding="utf-8")
         line = next((x for x in done.stdout.splitlines() if x.startswith("JSON ")), None)
         if line is None:
             print(f"\n  {task}: failed\n{done.stderr[-3000:]}", flush=True)

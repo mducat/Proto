@@ -88,3 +88,15 @@ def test_a_run_is_saved_and_compared(tmp_path, monkeypatch):
     assert set(saved["tasks"]) == {"as tuned", "mirror"} and saved["seeds"] == [100, 101, 102, 103]
     assert [r["none"] for r in saved["tasks"]["as tuned"]["lesioned"]] == [0, 1, 0, 1]
     assert "lost 2" in done.stdout  # the lesion misses on seeds 101 and 103 what the whole finds
+
+
+def test_awake_runs_its_block_and_lets_errors_through():
+    import pytest
+
+    from proto.awake import awake
+
+    with awake():
+        ran = True
+    assert ran
+    with pytest.raises(ValueError), awake():
+        raise ValueError

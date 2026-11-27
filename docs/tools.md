@@ -313,6 +313,13 @@ L34 to L42). Before this, each experiment carried its own copy of them; the migr
 give the same results to the bit, on the GPU (every condition, one seed each, L32 to L46) and on Brian2 (L38, one
 job). L33's schedule (a read at the start of a phase) and those before L33 are still their own.
 
+## Sleep during a run
+
+On Windows, `Experiment.results` (every run, Brian2 or the GPU) and each task of the suite keep the computer from
+sleeping while they run (`proto.awake`, `SetThreadExecutionState`). The request belongs to the process and ends
+with the run, killed or not: no power setting is changed, and the screen may still turn off. A run started from
+code older than this is not covered.
+
 ## The suite (`proto.lif.suite`)
 
 A small fixed set of tasks, run on a circuit of the search (L39 on) with its lesions, so that a fix that breaks

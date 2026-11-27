@@ -109,10 +109,13 @@ class Experiment:
         return results
 
     def results(self, jobs: list[tuple]) -> list[dict]:
-        """The jobs on the GPU if `{name}_GPU` is set, else on Brian2 in parallel processes."""
+        """The jobs on the GPU if `{name}_GPU` is set, else on Brian2 in parallel processes; the computer kept
+        from sleeping meanwhile (`proto.awake`)."""
         from .. import parallel_map
+        from ..awake import awake
 
-        return self.run_gpu(jobs) if self.env("GPU") else parallel_map(self.run, jobs)
+        with awake():
+            return self.run_gpu(jobs) if self.env("GPU") else parallel_map(self.run, jobs)
 
     def main(self, header: str, width: int = 16, column: int = 14, digits: dict[str, int] | None = None,
              after: Callable[[str, list[dict]], None] | None = None) -> dict[str, list[dict]]:
