@@ -129,7 +129,8 @@ In the agreed order (`docs/roadmap.md`):
 1. **One step repeated (L50)**, in place of the program list: the guided step (follow the pointer, ask, copy the
    answer in as the new agent) applied until the goal is reached, so that path length is no longer wired. This is
    what lets the circuit answer **three-step questions**, which no earlier circuit can be asked. Built and checked
-   on its questions; **not run yet** (see below).
+   on its questions; a smoke test on one seed of Brian2 found its first three-step paths, but the full runs on
+   report seeds are still to come (see below).
 2. **Control by selection (L51)**, the essay's "inhibition as control" (§3) in the manner of the basal ganglia: each
    command a channel, candidates driven by detectors of the network's state compete in a winner-take-all, the
    winner disinhibits its gate and holds until a detector sees its effect, or a stall detector gives up. The step's
@@ -143,8 +144,11 @@ In the agreed order (`docs/roadmap.md`):
 
 ## Pending at the time of writing
 
-- **L50 has no numbers yet.** It waits on the statistical check of the GPU against Brian2 that the latest GPU
-  changes call for; that check is running. Three-step results will be added here once L50 has run on report seeds.
+- **L50 has no reportable numbers yet.** The statistical check of the GPU against Brian2 it waited on is done
+  (L45 agrees on both simulators; L49's pulsed registers cost more on Brian2, above), so its full runs on report
+  seeds only wait to be launched on the GPU. A smoke test on one seed of Brian2 found 4 of 8 three-step paths with
+  no wrong answer: a check that the pipeline runs, not a result. Three-step results will be added here once L50
+  has run on report seeds.
 - **The control-by-selection design (L51)** awaits agreement before it is built.
 
 ## What a thesis would ask
