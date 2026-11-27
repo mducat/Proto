@@ -13,8 +13,9 @@ runs in a process of its own, since the facts' sizes are read when L30's module 
                    A to C of "as tuned", linked by the program (r1, r2), is here C to A, linked by (r2, r1)
   more objects     9 objects in facts, 2 relations (L46)
   more relations   6 objects in facts, 3 relations, nine programs (L46)
-  three steps      paths of three steps: run only on a circuit whose `PATH_STEPS` is 3 or more; the programs of
-                   L39 to L49 are wired for two, and the suite says so
+  three steps      paths of three steps (`SUITE_STEPS=3`, read by the circuit's questions): run only on a circuit
+                   whose `PATH_STEPS` is 3 or more (L50 on); the programs of L39 to L49 are wired for two, and the
+                   suite says so
 
 "as tuned" and "mirror" run by default (`--tasks` for others). Measures: the experiment's own, and `none` (the
 linked questions per seed that end on nothing); the unlinked questions are among them (`unlinked`). Systematicity,
@@ -92,8 +93,9 @@ def paired(here: list[float], there: list[float], digits: int = 3) -> str:
 
 
 def task_env(task: str) -> dict[str, str]:
-    objects, relations, reverse, _ = TASKS[task]
-    return {"L30_IN_FACTS": str(objects), "L30_STORED": str(relations), "L30_REVERSED": "1" if reverse else "0"}
+    objects, relations, reverse, steps = TASKS[task]
+    return {"L30_IN_FACTS": str(objects), "L30_STORED": str(relations), "L30_REVERSED": "1" if reverse else "0",
+            "SUITE_STEPS": str(steps)}
 
 
 def run_task(name: str, conditions: list[str], seeds: range, per: str | None) -> dict:

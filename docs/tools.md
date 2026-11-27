@@ -326,7 +326,7 @@ out), else on all its conditions:
 | as tuned | L42's facts (6 objects in facts, 2 relations), the paths of two steps between them: L46's first task |
 | mirror | the same draws with every fact stored reversed ("B r A" for "A r B", `L30_REVERSED=1`): the question A to C of "as tuned", linked by (r1, r2), is here C to A, linked by (r2, r1) |
 | more objects, more relations | L46's other two tasks (9 objects; 3 relations and nine programs), by `--tasks` only: hours each |
-| three steps | run only on a circuit whose `PATH_STEPS` is 3 or more; for L39 to L49 the suite prints that the programs are wired for two |
+| three steps | the pairs at a distance of exactly three (`SUITE_STEPS=3`, read by the circuit's questions); run only on a circuit whose `PATH_STEPS` is 3 or more (L50 on); for L39 to L49 the suite prints that the programs are wired for two |
 
 "as tuned" and "mirror" run by default. Each task prints the experiment's measures and `none` (the linked
 questions per seed that end on nothing; the unlinked questions are the measure `unlinked`). Systematicity comes

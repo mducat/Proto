@@ -18,7 +18,8 @@ FAMILIES = {
     "03_facts": (27, 31, "facts held as roles, stored in one presentation, recalled in chains across relations"),
     "04_programs": (32, 37, "programs of chains run by the network on its own clock, on units recruited by use"),
     "05_search": (38, 47, "a path between two objects found by trying, guided by a wave; its generalization, margins"),
-    "06_memory": (48, 99, "working memory held in the synapses, read by pulses"),
+    "06_memory": (48, 49, "working memory held in the synapses, read by pulses"),
+    "07_walk": (50, 99, "a path walked one step at a time, the step repeated in place of the programs listed"),
 }
 
 

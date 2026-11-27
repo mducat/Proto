@@ -247,7 +247,8 @@
     stopping before the programs is not traced. A circuit's draws alone move the paths found by about as much (L45:
     the lesion, functionally L44, finds 0.92 against 0.94), so a change is judged against its own lesion. Run unchanged on seeds never used for tuning (L46), the circuit
     finds as many paths (0.95), as many with three relations, and 0.93 with nine objects; but a path of three
-    steps or another question form cannot be asked of it, since both are wired. Scaled one at a time (L47), six
+    steps or another question form cannot be asked of it, since both are wired (L50, built and not yet run,
+    repeats one step in place of the programs, so that a path of three steps can be asked). Scaled one at a time (L47), six
     of the eight settings set by hand hold over ±20 %, but the registers' self-excitation only from −5 % to +10 %
     (0.14 of the paths lost at ×0.9) and the clock gates from −10 %: the registers hold near their floor. A register held
     in facilitating synapses and read by pulses (L48, alone) holds from ×0.75 to ×1.25 and fails gradually, silent

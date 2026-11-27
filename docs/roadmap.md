@@ -173,10 +173,11 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    new number from the GPU waits on it.
 1. **A suite run on every experiment.** Cheap, its tasks are L46's, and it guards the changes of architecture that
    follow (3 and 4), where a fix can break another unseen.
-2. **L49 or L45 as the circuit to build on.** A short look at L49's gap (0.88 against 0.95, mostly seeds 120 to
-   139) on the tuning seeds, then one circuit chosen for what follows.
+2. **L49 or L45 as the circuit to build on.** Chosen: L45's registers for now. L49's gap (0.88 against 0.95,
+   mostly seeds 120 to 139) is left for later.
 3. **One step repeated**, in place of the programs listed: L46 says the wiring of the programs is what stops the
-   circuit. It can run on the clock as it stands first. A design to agree on: `docs/design/one_step_repeated.md`.
+   circuit. It can run on the clock as it stands first. Design agreed (`docs/design/one_step_repeated.md`), on L45's
+   registers; built as L50, not run yet (it waits on 0).
 4. **Control by selection**, which the repeated step needs to stop or go back at a dead end.
 5. **The three times of binding** cued by the network, on the selection loop of 4.
 6. **Then:** the question chosen as well as the relation, and the paths a recruited search still misses (on 3 and 4).
@@ -336,7 +337,8 @@ grouped with a check against Brian2 already due (each change calls for one); the
   loop a guided step is sure (0.95 of the paths without the teacher), so one step circuit is applied again and
   again: take the relation whose unit is pointed at, read B, copy it as the agent, until the goal, with a way back
   at a dead end. L35's chains already reuse the step. The length is then no longer set by the wiring. The test of
-  generalization on paths of three steps says how soon it is needed.
+  generalization on paths of three steps says how soon it is needed. Built as L50 (`docs/design/one_step_repeated.md`):
+  the guided try's step repeated up to four times, no programs; not run yet, and no way back yet (item 4).
 - [x] **The architecture: working memory held by the synapses, alone (L48).** A register of four items whose
   self-excitation facilitates (`motifs.pulsed_register`, after Mongillo, Barak and Tsodyks 2008), silent between
   pulses every 400 ms that ignite the item written last. On 40 report seeds of Brian2 it holds A on 0.95 of the

@@ -37,7 +37,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 
 | File | What it holds |
 |---|---|
-| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e25), `lif/` for the spiking core (L01 on), by family (`01_core` to `06_memory`, each with a README) |
+| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e25), `lif/` for the spiking core (L01 on), by family (`01_core` to `07_walk`, each with a README) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
@@ -131,6 +131,8 @@ and the conditions under which it holds.
 | **[Memory in the synapses](docs/experiments/lif/06_memory/README.md), L48 to L49** | Working memory held in the synapses, read by pulses |
 | [L48 Pulsed register](docs/experiments/lif/06_memory/l48_lif_pulsed_register.md) | A register of four items held in facilitating synapses (U 0.03, 1.5 s) and read by a pulse every 400 ms, alone, on 40 report seeds: silent between pulses (0 Hz against 45 Hz for self-excitation), item A held on 0.95 of the seeds and B written over it on 0.82; without facilitation, nothing. Holds from ×0.75 to ×1.25 of its self-excitation and fails gradually, where self-excitation drops from 0.93 at ×0.9 to 0.10 at ×0.8; but less sure at its best (1.00 for self-excitation), and writing over an item takes 1.4 s. Not yet in L45's circuit; run on Brian2, and on the GPU as a check (the same within the standard errors) |
 | [L49 Pulsed registers](docs/experiments/lif/06_memory/l49_lif_pulsed_registers.md) | L45's origin and goal registers held in facilitating synapses, written for 1.4 s and read by the ticks that use them, refreshed by pulses every 400 ms, on 40 report seeds: paths found at 0.88 ± 0.02 in 1.42 tries, against 0.05 ± 0.01 without facilitation and L45's 0.95 ± 0.01 (linked questions ending on nothing 1.20 per seed against 0.40). On 20 seeds the floor is gone: the self-excitation at ×0.75 finds 0.93 against 0.94 as set (L45's registers 0.04 at ×0.8), but at ×1.25 0.76 (the old item kept); pulses and reads hold over ±10 %. Writing takes 1.4 s against 200 ms; run on the GPU |
+| **[A path walked](docs/experiments/lif/07_walk/README.md), L50 on** | A path walked one step at a time, the step repeated in place of the programs listed |
+| [L50 Repeated step](docs/experiments/lif/07_walk/l50_lif_repeated_step.md) | L45's circuit with no programs: the try pointer stays on the guided try, whose step (the relation the pointers at the agent lead to, ask, take, copy the answer in as agent) is repeated up to four times, the hit read at every step, the clock stopped on the goal. Lesions: no teacher (no pointer), no copy. Runs the suite's three-step task, which the programs cannot ask. Built and checked for its questions (L45's pair for pair); not run yet: it waits on the check of the GPU against Brian2 |
 
 ## Layout
 
