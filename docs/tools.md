@@ -80,7 +80,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l46_lif_generalization.py` | 7.5 h on the GPU for three tasks of two conditions on 40 report seeds (`L46_GPU=20`): "as tuned" about 1.5 h, "more objects" about 3.8 h (25.8k neurons, 685 s simulated a seed), "more relations" about 2.2 h (24.4k neurons, 410 s); each task runs in a process of its own (`L46_TASK`) |
 | `l47_lif_margins.py` | 6.0 h on the GPU for 17 conditions on 20 report seeds (`L47_GPU=40`), 2.6 h for 7 more (`L47_LEVELS=0.9,0.95,1.1`, `L47_GPU=35`); a batch of 35 to 40 copies of L45's circuit takes about 40 min |
 | `l48_lif_pulsed_register.py` | 4.5 min on Brian2 for 14 conditions on 40 report seeds (560 runs of 15.8 s simulated, 24 at a time); 43 s on the GPU (`L48_GPU=1`, 560 copies as one network) |
-| `l49_lif_pulsed_registers.py` | about 47 min per batch of 40 copies of L45's circuit on the GPU (`L49_GPU=40`): 2.2 h for the six margins on 20 report seeds (`L49_SEEDS=20`), 45 min for two conditions on 20; the four main conditions on 40 seeds, about 3 h. A batch of 120 copies needs about 56 GB of host memory (the spikes kept grow during the run) and swaps on 32 GB: it ran 8.6 h. In batches of 10 the two conditions on 20 seeds take 21.5 min, not 45, and give the same table to the bit: use `L49_GPU=10` (below, the batch's size) |
+| `l49_lif_pulsed_registers.py` | about 47 min per batch of 40 copies of L45's circuit on the GPU (`L49_GPU=40`): 2.2 h for the six margins on 20 report seeds (`L49_SEEDS=20`), 45 min for two conditions on 20; the four main conditions on 40 seeds, about 3 h. A batch of 120 copies needs about 56 GB of host memory (the spikes kept grow during the run) and swaps on 32 GB: it ran 8.6 h. In batches of 10 the two conditions on 20 seeds take 21.5 min, not 45, and give the same table to the bit: use `L49_GPU=10` (below, the batch's size). On Brian2, "pulsed" and L45 on 8 seeds (16 runs at once, spikes kept only in the windows read) took 3 h 20 min |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -423,7 +423,16 @@ How the GPU is checked against Brian2, from L45 on:
   fragile.
   Done for L43 against L44 (seeds 0 to 7: Brian2's gain +0.022 ± 0.042, the GPU's +0.099 ± 0.041, not
   settled) and for L45 against its lesion (report seeds 100 to 107: +0.037 ± 0.023 against +0.033 ± 0.017, the
-  same; about 5 hours on Brian2 for 16 runs four at a time, 12.5 minutes on the GPU).
+  same; about 5 hours on Brian2 for 16 runs four at a time, 12.5 minutes on the GPU), and for L49's "pulsed"
+  against L45 (report seeds 100 to 107, after the CUDA graphs: Brian2's gain −0.083 ± 0.031, the GPU's −0.016 ±
+  0.010, the difference −0.067 ± 0.036; L45 alone the same on both, +0.013 ± 0.037, so the pulsed registers do
+  worse on Brian2; 3 h 20 min on Brian2 for 16 runs at once on 24 cores, 8 minutes on the GPU).
+  `Experiment.run` keeps every spike on Brian2, since a monitor switched inside a run does nothing (Brian2 fixes
+  the objects it runs at the start of a run): a run of L45's circuit grows by about 19 MB a minute and 16 at once
+  do not fit in 32 GB. For L49's check each run was split at its recording events, one `network.run` each with
+  `Bench.play`'s event handling kept across them, and the monitor switched between them: the same spikes in the
+  windows (seed 100, 40 s: 989 570 spikes, against 17.2 M kept by the whole run), 1.3 GB at most a run. That runner
+  is not yet in `proto.lif`.
 
 Small circuits leave the GPU idle: L19 takes 173 s on it, one seed after another, against about a minute
 for Brian2 on 24 cores.
