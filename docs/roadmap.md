@@ -178,7 +178,8 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    139) on the tuning seeds, then one circuit chosen for what follows.
 3. **One step repeated**, in place of the programs listed: L46 says the wiring of the programs is what stops the
    circuit. It can run on the clock as it stands first. A design to agree on: `docs/design/one_step_repeated.md`.
-4. **Control by selection**, which the repeated step needs to stop or go back at a dead end.
+4. **Control by selection**, which the repeated step needs to stop or go back at a dead end. A design to agree on:
+   `docs/design/control_by_selection.md`.
 5. **The three times of binding** cued by the network, on the selection loop of 4.
 6. **Then:** the question chosen as well as the relation, and the paths a recruited search still misses (on 3 and 4).
 7. **Distributed codes**, once the suite with paths of three steps (1, 3) shows where the localist code stops.
