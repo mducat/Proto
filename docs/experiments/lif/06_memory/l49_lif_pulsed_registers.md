@@ -86,13 +86,35 @@ For comparison, L45's registers held by firing on the same seeds (L47): 0.82 at 
 "pulsed" finds 0.94 on seeds 100 to 119 and so about 0.82 on seeds 120 to 139, where L45 finds about 0.94: the
 gap to L45 lies mostly in the second half of the seeds. (Map is 1.00 and crossed 0.08 in every margin.)
 
+### Checked on Brian2 over 8 report seeds
+
+The statistical check of `docs/tools.md`: "pulsed" and L45 on report seeds 100 to 107 on Brian2 (Cython, 16 runs at
+once, 3 h 20 min on 24 cores) and on the GPU (8 min), at commit 71361a1, with the gain paired by seed. Paths found:
+
+| | L45 | pulsed | Gain |
+|---|---:|---:|---:|
+| Brian2 | 0.96 ± 0.03 | 0.88 ± 0.03 | −0.083 ± 0.031 |
+| GPU, the same 8 seeds | 0.95 ± 0.03 | 0.94 ± 0.02 | −0.016 ± 0.010 |
+
+L45 finds as many paths on both (Brian2 less the GPU, +0.013 ± 0.037, paired by seed), but the pulsed registers find
+fewer on Brian2 (−0.054 ± 0.027), so the cost of the pulsed registers is larger there: Brian2's gain less the GPU's,
+−0.067 ± 0.036, just under two standard errors. The other measures of "pulsed" agree within their errors (Brian2
+against the GPU: wrong 0.06 ± 0.03 against 0.03 ± 0.02, tries 1.31 ± 0.09 against 1.47 ± 0.09, first 0.73 ± 0.06
+against 0.70 ± 0.05, linked questions ending on nothing 0.88 ± 0.40 against 0.50 ± 0.19 per seed). These 8 seeds
+are easy ones for "pulsed" on the GPU (0.94, against 0.88 on all 40): Brian2's cost on them is about the GPU's on 40
+seeds (0.88 against 0.95). So the sign holds on both simulators and the size is not settled, as for L44's gain over
+L43.
+
+The Brian2 runs kept spikes only over the windows the measures read, as the GPU does (`docs/tools.md`).
+
 ## What it shows
 
 - **The circuit runs on registers held in their synapses.** With the origin and goal silent between pulses, the
   search finds 0.88 of the paths, in as many tries as L45 (1.42 against 1.39), and guides its first try as often
   (0.70 against 0.78). Without facilitation the same synapses hold nothing and the search fails (0.05): the
   questions are held by the facilitation, not by a weak persistent firing.
-- **It costs some paths.** 0.88 against L45's 0.95, and three times as many linked questions ending on nothing
+- **It costs some paths.** 0.88 against L45's 0.95 (on 8 seeds of Brian2 the cost is larger than on the GPU's same
+  seeds: −0.083 ± 0.031 against −0.016 ± 0.010), and three times as many linked questions ending on nothing
   (1.20 against 0.40 per seed): a register that misses a read leaves the search without its origin or goal. The
   gap is wider than on the tuning seeds (0.93 against 0.97).
 - **L45's registers do not take L49's slower writes.** Held by firing and written for 1.4 s, the goal's wave
@@ -106,8 +128,10 @@ gap to L45 lies mostly in the second half of the seeds. (Map is 1.00 and crossed
 
 ## Limits
 
-- **Run on the GPU only.** The GPU's facilitating synapses were checked against Brian2 on L48; L49 adds no new
-  mechanism to the simulator, but the periodic check on about 8 seeds (`docs/tools.md`) is still to come.
+- **Run on the GPU, checked on 8 seeds of Brian2.** L45 finds as many paths on both, but the pulsed registers find
+  fewer on Brian2 (0.88 against 0.94 on seeds 100 to 107), so the cost of pulsing the registers is larger there
+  (−0.083 ± 0.031 against −0.016 ± 0.010; the difference −0.067 ± 0.036). Its sign holds on both; its size is not
+  settled. The tables above are the GPU's.
 - **The pulses and the writes' length come from outside**, like the clock: a register is written by a cue held for
   1.4 s, and refreshed on a fixed period that the schedule silences around writes and reads. That timing is a
   setting of the trials, not something the circuit does.

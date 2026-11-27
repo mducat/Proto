@@ -81,7 +81,9 @@ class Experiment:
         bench = Bench(circuit, c, seed=seed)
         bench.learning(False)
         events, end, info = self.schedule(job)
-        bench.play([e for e in events if e[1] != "recording"], end)
+        # Brian2 keeps the spikes of the windows recorded only, as the GPU does; with `watch`, every spike (its one
+        # monitor cannot pick populations), where the GPU keeps the watched populations' throughout
+        bench.play([e for e in events if e[1] != "recording"] if self.watch else events, end)
         return self._measure(bench, info, condition)
 
     def run_gpu(self, jobs: list[tuple]) -> list[dict]:

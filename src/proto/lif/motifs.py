@@ -844,11 +844,17 @@ class Bench:
 
     def play(self, events: list[tuple[float, str, bool]], duration: float, every: float = 50.0) -> None:
         """Run for `duration` (ms) in one go, with the inputs set on and off at given times (ms from now): each
-        event is (time, input, on), or (time, "learning", on). Times are on a grid of `every` ms. The same as
-        `set`, `learning` and `run` in turn, without the fixed time Brian2 spends at the start of every run.
-        Brian2 fixes which objects run at the start of a run, so the postsynaptic side of the plastic synapses
-        (see `learning`) stays on throughout if learning turns on at all; only the rule's switch turns."""
-        start, pending = self.t, sorted(events, key=lambda e: e[0])
+        event is (time, input, on), (time, "learning", on) or (time, "recording", on). Times are on a grid of
+        `every` ms. The same as `set`, `learning` and `run` in turn, without the fixed time Brian2 spends at the
+        start of every run. Brian2 fixes which objects run at the start of a run, so the postsynaptic side of the
+        plastic synapses (see `learning`) stays on throughout if learning turns on at all; only the rule's switch
+        turns. For the same reason a spike monitor switched inside a run would stay as it was: the run is split at
+        the "recording" events (each applied at the next tick of `every`, as `GpuBatch.play` does), and the monitor
+        switched between the parts, so that only the spikes of the windows recorded are kept. The monitor does
+        not act on the network: the spikes in those windows are those of an unsplit run."""
+        marks = [(np.ceil((t - 1e-6) / every) * every, on) for t, name, on in events if name == "recording"]
+        marks = sorted(marks, key=lambda m: m[0])
+        start, pending = self.t, sorted([e for e in events if e[1] != "recording"], key=lambda e: e[0])
         if any(name == "learning" and on for _, name, on in events):
             self.learning(False)
             for obj in self.objects.values():
@@ -863,7 +869,14 @@ class Bench:
                 self.learning(on, pathway=False) if name == "learning" else self.set(name, on)
 
         self.network.add(apply)
-        self.network.run(duration * b2.ms)
+        done = 0.0
+        for until, record in [*marks, (duration, None)]:
+            until = min(until, duration)
+            if until > done + 1e-6:
+                self.network.run((until - done) * b2.ms)
+                done = until
+            if record is not None:
+                self.recording(record)
         self.network.remove(apply)
 
     def learning(self, on: bool, pathway: bool = True) -> None:

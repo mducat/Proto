@@ -448,3 +448,24 @@ def test_a_pulsed_register_holds_its_item_in_its_synapses_and_shows_it_at_each_p
         out[facilitate is not None] = (sum(won), between)
     assert out[True][0] >= 6 and out[True][1] < 1
     assert out[False][0] == 0
+
+
+def test_play_keeps_only_the_spikes_of_the_windows_recorded_and_the_same_spikes():
+    """A "recording" event splits Brian2's run (a monitor switched inside a run would stay as it was): the spikes
+    kept are those of an unsplit run inside the windows, an event off the grid applied at the next tick."""
+    c = LIFConfig()
+    circuit = source(c, "a") + source(c, "b") + and_gate(c, "y", "a", "b", 0.3, slow=True)
+    inputs = [(0.0, "a", True), (100.0, "b", True), (300.0, "a", False), (400.0, "a", True)]
+    windows = [(0.0, "recording", False), (100.0, "recording", True), (200.0, "recording", False),
+               (330.0, "recording", True), (500.0, "recording", False)]
+
+    def spikes(events):
+        bench = Bench(circuit, c, seed=3)
+        bench.play(events, 600.0)
+        return {name: bench.spike_times(name) for name in ("a", "b", "y")}
+
+    whole, kept = spikes(inputs), spikes(inputs + windows)
+    for name, times in whole.items():
+        inside = times[((times >= 100.0) & (times < 200.0)) | ((times >= 350.0) & (times < 500.0))]
+        assert len(times) > len(inside) > 0
+        np.testing.assert_allclose(kept[name], inside)
