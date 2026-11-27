@@ -61,6 +61,8 @@ SEEDS = range(int(os.environ.get("L30_SEEDS", 20)))
 # the objects in facts and the relations stored; L46 varies them (L30_IN_FACTS, L30_STORED), one object and one
 # relation more that no fact uses
 IN_FACTS, STORED = int(os.environ.get("L30_IN_FACTS", 6)), int(os.environ.get("L30_STORED", 2))
+# the suite's mirror task (`proto.lif.suite`): every fact stored with its roles swapped, "B r A" for "A r B"
+REVERSED = os.environ.get("L30_REVERSED") == "1"
 OBJECTS, RELATIONS = IN_FACTS + 1, STORED + 1
 ROLES, ASKS = l28.ROLES, l28.ASKS
 INPUTS = ("clear", *ROLES, "who", "whom", *ASKS, "relation", *[f"o{k}" for k in range(OBJECTS)],
@@ -130,15 +132,18 @@ def net_of(condition: str, binding=None):
     return c, net
 
 
-def draw(rng) -> list[tuple[int, int, int]]:
+def draw(rng, reversed_: bool | None = None) -> list[tuple[int, int, int]]:
     """The relations stored (two), each a permutation of the objects in facts (0 to 5) with no fixed point, any
-    two nowhere equal."""
+    two nowhere equal. Reversed (`REVERSED` by default), each relation is its inverse: every fact "A r B" drawn
+    becomes "B r A", in the same place of the order and with the same draws, so the two runs pair fact by fact."""
     while True:
         perms = [rng.permutation(IN_FACTS) for _ in range(STORED)]
         if all(p[a] != a for p in perms for a in range(IN_FACTS)) and all(
                 all(perms[i] != perms[j]) for i in range(STORED) for j in range(i + 1, STORED)):
             break
     facts = [(r, a, int(perms[r][a])) for r in range(STORED) for a in range(IN_FACTS)]
+    if REVERSED if reversed_ is None else reversed_:
+        facts = [(r, b, a) for r, a, b in facts]
     return [facts[k] for k in rng.permutation(len(facts))]
 
 

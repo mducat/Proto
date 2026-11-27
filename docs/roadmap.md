@@ -164,6 +164,25 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 
 ## The spiking core
 
+The open items below, in the order agreed after L49 (each waits on the one before unless said otherwise):
+
+0. The statistical check of the GPU against Brian2 on about 8 seeds, due since the CUDA graphs and for L49: every
+   new number from the GPU waits on it.
+1. **A suite run on every experiment.** Cheap, its tasks are L46's, and it guards the changes of architecture that
+   follow (3 and 4), where a fix can break another unseen.
+2. **L49 or L45 as the circuit to build on.** A short look at L49's gap (0.88 against 0.95, mostly seeds 120 to
+   139) on the tuning seeds, then one circuit chosen for what follows.
+3. **One step repeated**, in place of the programs listed: L46 says the wiring of the programs is what stops the
+   circuit. It can run on the clock as it stands first.
+4. **Control by selection**, which the repeated step needs to stop or go back at a dead end.
+5. **The three times of binding** cued by the network, on the selection loop of 4.
+6. **Then:** the question chosen as well as the relation, and the paths a recruited search still misses (on 3 and 4).
+7. **Distributed codes**, once the suite with paths of three steps (1, 3) shows where the localist code stops.
+
+Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
+grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
+(§9.2, §6.3), while the GPU is busy; deliberation inside the network, at its lower priority; and Later.
+
 - [ ] **Deliberation inside the network (C8, §9.1)**, in place of `LIFAgent.decide`, one rule at a
   time with the hand-written loop as the reference. The network is described as data
   (`proto.lif.circuit`). Initiation has moved to a gate fed by need populations (L16: with a group
@@ -302,7 +321,10 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [ ] **A suite run on every experiment, toward composition.** A small fixed set of tasks (chains, search, unlinked
   questions, and systematicity: a circuit that answers for o1 on o2 answers for o2 on o1, and for pairs never met
   together), run on each new circuit with its lesions, so that a fix that breaks another is seen at once. The tasks
-  of the test of generalization are its start.
+  of the test of generalization are its start. Built (`proto.lif.suite`, `docs/tools.md`): L46's tasks, and a mirror
+  of "as tuned" with every fact reversed, paired question by question with it; each run saved, and compared with
+  another paired by seed. Not run yet: it waits on the check of the GPU against Brian2 (0), then runs on L45 and L49.
+  Chains join it with "one step repeated".
 - [ ] **A debt from outside paid: the three times of binding.** The clock, `explore` and the three times of binding
   are still given from outside. The three times come first, being the nearest to how a fact is learned: the unit's
   fresh latch, or the pair's own arrival, should cue them.

@@ -309,6 +309,37 @@ L34 to L42). Before this, each experiment carried its own copy of them; the migr
 give the same results to the bit, on the GPU (every condition, one seed each, L32 to L46) and on Brian2 (L38, one
 job). L33's schedule (a read at the start of a phase) and those before L33 are still their own.
 
+## The suite (`proto.lif.suite`)
+
+A small fixed set of tasks, run on a circuit of the search (L39 on) with its lesions, so that a fix that breaks
+another is seen at once (roadmap, item 1). The circuit is an experiment's `EXPERIMENT`, run as it stands on the
+report seeds, on its `SUITE_CONDITIONS` if it has them (L49: "pulsed", "no facilitation", "L45", the margins left
+out), else on all its conditions:
+
+    .venv\Scripts\python -m proto.lif.suite l45_lif_amplified_steps --gpu 10
+    .venv\Scripts\python -m proto.lif.suite l49_lif_pulsed_registers --gpu 10 --against l45_lif_amplified_steps:amplified
+
+| Task | What it runs |
+|---|---|
+| as tuned | L42's facts (6 objects in facts, 2 relations), the paths of two steps between them: L46's first task |
+| mirror | the same draws with every fact stored reversed ("B r A" for "A r B", `L30_REVERSED=1`): the question A to C of "as tuned", linked by (r1, r2), is here C to A, linked by (r2, r1) |
+| more objects, more relations | L46's other two tasks (9 objects; 3 relations and nine programs), by `--tasks` only: hours each |
+| three steps | run only on a circuit whose `PATH_STEPS` is 3 or more; for L39 to L49 the suite prints that the programs are wired for two |
+
+"as tuned" and "mirror" run by default. Each task prints the experiment's measures and `none` (the linked
+questions per seed that end on nothing; the unlinked questions are the measure `unlinked`). Systematicity comes
+from the two tasks paired question by question: the paths found in the mirror less those found as tuned (paired by
+seed), and `agree`, the share of linked questions found in both or missed in both, beside `chance`, the agreement
+of independent outcomes with the same shares: a circuit whose misses depend on the order of the roles agrees no
+more than chance. The questions are all on pairs never stored together, as in the search.
+
+Each task runs in a process of its own (the facts' sizes are read when L30's module is imported). A run is saved in
+`results/suite/<experiment>.json`, merged with an earlier run on the same seeds; `--against <experiment>[:<condition>]`
+prints each condition's paths found against a saved run, paired by seed (a seed's draws are the same whatever the
+circuit), and the linked questions found there and lost here, or gained. `--only`, `--seeds` (n, or `tuning`) and
+`--tasks` cut a run down. Chains (L35, L36) are another circuit's task; they join the suite with "one step
+repeated", when the search's circuit can run them.
+
 ## The motifs on a GPU
 
 `proto.lif.gpu.GpuBench` runs the circuits of `proto.lif.motifs` on an NVIDIA GPU, with the methods of

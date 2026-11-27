@@ -50,6 +50,7 @@ MARGINS = tuple(f"pulsed {what} ×{x}" for what, xs in (("self-excitation", (0.7
                                                          ("pulses", (0.9, 1.1)), ("reads", (0.9, 1.1))) for x in xs)
 CONDITIONS = ("pulsed", "no facilitation", "held by firing", "L45", *MARGINS)
 KEYS = (*l45.KEYS, "none")
+SUITE_CONDITIONS = ("pulsed", "no facilitation", "L45")  # the suite's (`proto.lif.suite`): the margins left out
 WRITE, PERIOD, PULSE = 1400.0, 400.0, 50.0  # ms: a register's cue, the refresh's period and pulse
 QUIET = 250.0  # ms without pulses before a tick reads a register
 # L48's register, written through its gate's relay (about 42 Hz, as a tick: 24 mV for L48's 20 from a source at 49);
