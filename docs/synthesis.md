@@ -27,7 +27,7 @@ reported on another.
 
 1. **A rate model** (experiments e01 to e26): the whole loop in a few hundred lines, to test the architecture's
    dynamics quickly.
-2. **A spiking core** in Brian2 with LIF neurons (L01 to L50), which replaces the rate model's hand-written rules
+2. **A spiking core** in Brian2 with LIF neurons (L01 to L51), which replaces the rate model's hand-written rules
    with local mechanisms, one at a time. A CuPy simulator of the same equations runs batches of seeds on one GPU
    (RTX 4070): 16 runs of L49 take 8 minutes there against 3 h 20 min on Brian2 over 24 cores. It is checked
    against Brian2 statistically, on about 8 seeds (`docs/tools.md`).
@@ -104,17 +104,42 @@ Checked against Brian2 on 8 seeds, the cost is larger there: −0.083 ± 0.031 a
 −0.016 ± 0.010 on the GPU for the same seeds, while L45 itself agrees on both simulators. The sign holds on both;
 the size is not settled. L45's registers are kept as the base for now.
 
+**A path walked one step at a time** (L50). The program list replaced by one step repeated: follow the pointer the
+wave set at the current object, ask, copy the answer in as the new agent, until the goal. Path length is no longer
+wired, so a three-step question can be asked for the first time. On 40 report seeds, with no setting changed:
+
+| L50, 40 seeds | Two steps | Three steps | Wrong (three steps) |
+|---|---:|---:|---:|
+| repeated step | 0.80 ± 0.03 | 0.63 ± 0.05 | 0.16 ± 0.04 |
+| without the wave's pointers | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| without the copy | 0.05 ± 0.01 | 0.01 ± 0.01 | 0.13 ± 0.04 |
+
+The lesions are clean: the walk is the pointers', and a path is compounded from steps. On the two-step task the walk
+finds fewer paths than L45 (0.80 against 0.94): it is as sure as L45's guided try alone (0.79), and L45's programs were
+the fallback that found the rest. Three steps fall a little short of compounding a step (0.72 expected): a dead end
+cannot be undone yet, and each step adds a chance of a wrong relation. With every fact reversed (the mirror task) the
+walk finds as many paths (+0.017 ± 0.019), but *which* paths it misses agrees with the original task hardly more than
+chance (0.73 against 0.70): misses depend on the network's random draws, not on the structure of the question.
+
+**Control by selection, on a bench** (L51a). The essay's "inhibition as control" (§3), as in the basal ganglia: each
+command a channel, candidates driven by detectors of the network's state compete in a winner-take-all, and the winner
+releases its command's gate and holds until a detector sees its effect. Alone on a bench (a chain of six objects, one
+relation, 40 report seeds on Brian2), with nothing given after `start`, it finds 0.93 ± 0.02 of the paths in 1.3 s,
+against 0.99 ± 0.01 in 2.0 s for the clock with L50's times; without competition 0.14, without the detector of
+completion 0.03. Selection works as a mechanism and is faster, but is not yet as sure as the clock.
+
 ## Honest limits
 
 - **Much is built in.** Weights are set by hand, circuit by circuit, and many settings sit between failures found
   in probes. The results show that the architecture can be made to work and which parts it needs, not that the
   theory is right. A change is judged against its own lesion, because a circuit's random draws alone move the paths
   found by about as much as some of the gains (L45).
-- **The control is still a clock.** Every command of the search is a gate opened at a fixed time for a fixed time.
+- **The control is still a clock.** Every command of the search is a gate opened at a fixed time for a fixed time
+  (selection replaces it only on a bench so far, L51a).
   In L46, at least 21 of 34 failures on the larger task come from a command ending before its effect, not from
   recall. Loading the question, the explore mode and the three moments of binding are cued from outside.
-- **The programs are wired.** The search tries a fixed list of two-step programs; a three-step path or another
-  question form cannot be asked of it.
+- **The walk cannot go back.** L50 removes the wired programs, but a walk stops on a dead end, the number of steps is
+  the schedule's (four), and only one question form is asked.
 - **The code is localist.** One population per object; systematicity over objects never met is not tested.
 - **Deliberation in the agent is a hand-written loop** (C8 not established). Only when to deliberate and which
   need a plan serves have moved into the network (L16 to L18).
@@ -126,36 +151,28 @@ the size is not settled. L45's registers are kept as the base for now.
 
 In the agreed order (`docs/roadmap.md`):
 
-1. **One step repeated (L50)**, in place of the program list: the guided step (follow the pointer, ask, copy the
-   answer in as the new agent) applied until the goal is reached, so that path length is no longer wired. This is
-   what lets the circuit answer **three-step questions**, which no earlier circuit can be asked. Built and checked
-   on its questions; a smoke test on one seed of Brian2 found its first three-step paths, but the full runs on
-   report seeds are still to come (see below).
-2. **Control by selection (L51)**, the essay's "inhibition as control" (§3) in the manner of the basal ganglia: each
-   command a channel, candidates driven by detectors of the network's state compete in a winner-take-all, the
-   winner disinhibits its gate and holds until a detector sees its effect, or a stall detector gives up. The step's
-   sequence becomes conditions instead of times, which the repeated step needs to stop, or to go back at a dead
-   end. Design written (`docs/design/control_by_selection.md`), under discussion.
-3. **The three moments of binding cued by the network**, on that selection loop, removing the last cues from
+1. **Control by selection on the walk (L51b).** First the failing walks of L51a on the tuning seeds, then the
+   selection loop on L50's step, so that the walk can stop by itself and go back at a dead end, the gap L50 shows.
+   Design agreed (`docs/design/control_by_selection.md`).
+2. **The three moments of binding cued by the network**, on that selection loop, removing the last cues from
    outside in storage.
-4. **The question chosen as well as the relation**, and the paths a recruited search still misses.
-5. **Distributed codes and binding**, once three-step paths show where the localist code stops: objects as
-   patterns over a shared pool, so that role-filler binding can be tested on objects never met (essay §9.7).
+3. **The question chosen as well as the relation**, and the paths a recruited search still misses.
+4. **Distributed codes and binding**, once three-step paths on the selection loop show where the localist code stops. Proposed form:
+   replicated modules, objects held as tokens in identical slots linked in a direction
+   (`docs/design/replicated_modules.md`, under discussion), first tested on a bench of four modules (L52), with
+   patterns inside the modules after, so that role-filler binding can be tested on objects never met (essay §9.7).
 
 ## Pending at the time of writing
 
-- **L50 has no reportable numbers yet.** The statistical check of the GPU against Brian2 it waited on is done
-  (L45 agrees on both simulators; L49's pulsed registers cost more on Brian2, above), so its full runs on report
-  seeds only wait to be launched on the GPU. A smoke test on one seed of Brian2 found 4 of 8 three-step paths with
-  no wrong answer: a check that the pipeline runs, not a result. Three-step results will be added here once L50
-  has run on report seeds.
-- **The control-by-selection design (L51)** awaits agreement before it is built.
+- **L51b**, selection on L50's walk, is not built; L51a's gap to the clock is being traced first.
+- **The replicated-modules design (L52)** awaits agreement.
 
 ## What a thesis would ask
 
 The project so far is a proof of concept of a method (lesioned controls, seeds held out, two simulators) and of a
 first result: a spiking network, made of a handful of circuit motifs, stores facts with roles in one presentation,
-chains them, and searches for a path between two objects, mostly guided right on its first try. The questions it
+chains them, and searches for a path between two objects, mostly guided right on its first try, now over paths
+of three steps that no wired program could ask. The questions it
 opens:
 
 - Can the control of such a network be moved from a clock to selection by disinhibition, and does that make it
