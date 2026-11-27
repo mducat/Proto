@@ -1,6 +1,6 @@
 # Experiment L50: one step repeated in place of the programs listed (`l50_lif_repeated_step.py`)
 
-Built, not run yet. The design agreed is `docs/design/one_step_repeated.md` (roadmap item 3), on L45's circuit
+Run on the GPU on the 40 report seeds through the suite. The design agreed is `docs/design/one_step_repeated.md` (roadmap item 3), on L45's circuit
 (item 2: L45's registers, not L49's, for now).
 
 From L39 to L49 a path is found by trying programs wired in advance. A program is a pair of relations on the try
@@ -80,11 +80,60 @@ of a step's (0.95 per step gives about 0.86 over three), with the lesion of the 
 
 ## Results
 
-Not run. Checked here only: the circuit builds for every condition; the questions of the two-step task are L45's
-pair for pair, their shortest walks L39's programs (`tests/test_l50.py`). A smoke run of one seed on Brian2 is in
-the notes below once it ends. The real runs, on the GPU after the check of the GPU against Brian2 (roadmap item 0):
+The suite on the 40 report seeds (100 to 139), on the GPU in batches of 10, after the check of the GPU against Brian2
+(85 min for the three tasks). Means with standard errors over seeds; `none` is the questions with a walk per seed
+that end on nothing. `unlinked` is left out: on six objects no question is out of reach.
 
-    .venv\Scripts\python -m proto.lif.suite l50_lif_repeated_step --tasks "as tuned,mirror,three steps" --gpu 10 --against l45_lif_amplified_steps:amplified
+**As tuned** (paths of two steps, L45's questions):
+
+| Condition | Linked | Wrong | Farther | Steps | Loops | Map | Crossed | Extra | None |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| repeated step | 0.80 ± 0.03 | 0.07 ± 0.01 | 0.64 ± 0.05 | 0.03 ± 0.01 | 0.08 ± 0.02 | 1.00 ± 0.00 | 0.08 ± 0.01 | 0.01 ± 0.01 | 2.65 ± 0.41 |
+| no teacher | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | – | 0.59 ± 0.07 | 0.00 ± 0.00 | 0.06 ± 0.01 | 0.00 ± 0.00 | 17.62 ± 0.15 |
+| no copy | 0.05 ± 0.01 | 0.08 ± 0.01 | 0.02 ± 0.01 | 0.06 ± 0.05 | 0.57 ± 0.04 | 1.00 ± 0.00 | 0.08 ± 0.01 | 0.01 ± 0.01 | 15.38 ± 0.32 |
+
+**Mirror** (every fact reversed):
+
+| Condition | Linked | Wrong | Farther | Steps | Loops | Map | Crossed | Extra | None |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| repeated step | 0.82 ± 0.02 | 0.08 ± 0.01 | 0.68 ± 0.05 | 0.02 ± 0.01 | 0.07 ± 0.01 | 1.00 ± 0.00 | 0.09 ± 0.01 | 0.02 ± 0.01 | 2.20 ± 0.31 |
+| no teacher | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | – | 0.58 ± 0.08 | 0.00 ± 0.00 | 0.06 ± 0.01 | 0.00 ± 0.00 | 17.57 ± 0.15 |
+| no copy | 0.06 ± 0.01 | 0.08 ± 0.01 | 0.01 ± 0.01 | 0.07 ± 0.05 | 0.57 ± 0.04 | 1.00 ± 0.00 | 0.09 ± 0.01 | 0.02 ± 0.01 | 15.30 ± 0.30 |
+
+**Three steps** (the pairs at a distance of exactly three; 34 seeds have one):
+
+| Condition | Linked | Wrong | Steps | Loops | Map | Crossed | Extra | None |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| repeated step | 0.63 ± 0.05 | 0.16 ± 0.04 | 0.05 ± 0.03 | 0.10 ± 0.04 | 1.00 ± 0.00 | 0.08 ± 0.01 | 0.00 ± 0.00 | 0.70 ± 0.15 |
+| no teacher | 0.00 ± 0.00 | 0.00 ± 0.00 | – | 0.58 ± 0.08 | 0.00 ± 0.00 | 0.06 ± 0.01 | 0.00 ± 0.00 | 3.10 ± 0.31 |
+| no copy | 0.01 ± 0.01 | 0.13 ± 0.04 | 1.00 (one walk) | 0.60 ± 0.06 | 1.00 ± 0.00 | 0.08 ± 0.01 | 0.00 ± 0.00 | 2.65 ± 0.29 |
+
+**Systematicity** (mirror against as tuned, question by question, 692 pairs):
+
+| Condition | Mirror − as tuned | Agree | Chance |
+|---|---:|---:|---:|
+| repeated step | +0.017 ± 0.019 | 0.73 ± 0.03 | 0.70 ± 0.02 |
+| no teacher | 0.000 ± 0.000 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| no copy | +0.001 ± 0.012 | 0.91 ± 0.01 | 0.91 ± 0.01 |
+
+What they say:
+- **A path of three steps is found for the first time** (0.63 ± 0.05), with no setting changed from two, on a task
+  the programs cannot ask. On the two-step task the objects three steps away are found at 0.64 ± 0.05, the same.
+- **The step is the guided try's, and as sure as it.** Paths of two steps are found at 0.80 ± 0.03, near L45's
+  guided try alone (0.79 ± 0.03 of the paths, `first`), and below L45 with its programs (0.94 ± 0.01): the programs
+  were the fallback that found the rest. Wrong walks (0.07) are about as many as L42 found on its guided try.
+- **The done criterion is not met.** 0.80 over two steps is about 0.89 per step, which compounds to 0.72 over
+  three; the three-step walks find 0.63 and are wrong more often (0.16 ± 0.04). A dead end can't be undone, and
+  each step adds a chance of a wrong relation. Both are what item 4 (a way back, by selection) and a surer guided
+  step address.
+- **The lesions are clean.** Without the teacher nothing is found (0.00): the walk is the pointers'. Without the
+  copy 0.05: a walk can't pass its first step, so a path is compounded from steps. (A few walks are found without
+  the copy, likely an answer left in the agent's role; not traced.)
+- **Mirror and as tuned agree hardly more than chance** (0.73 against 0.70): which paths are missed depends on the
+  draws of the network, not on the structure of the question. The mirror finds as many (+0.017 ± 0.019).
+- **Loops** under the lesions (0.58) are not walks that loop: with no relation written, the relation read at each
+  step is the noise's, and the walk rebuilt from it through the facts returns. The measure means something only for
+  walks whose relations were written: 0.07 to 0.10 for the repeated step, an upper bound.
 
 ## Open questions (from the design)
 
@@ -96,6 +145,6 @@ the notes below once it ends. The real runs, on the GPU after the check of the G
 
 ## Limits
 
-Not run yet, so nothing is claimed. With two relations on six objects, every object is within reach, so the
+The two-step paths found (0.80) are fewer than with L45's programs (0.94): the step alone has no fallback. With two relations on six objects, every object is within reach, so the
 answer none is not asked of the intact circuit. The walk stops on the goal or on a dead end, and cannot go back. The number of
 steps is the schedule's (four), not decided by the network. Functional markers only (§9.3, §9.4).

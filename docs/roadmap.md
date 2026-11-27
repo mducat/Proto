@@ -178,7 +178,8 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    mostly seeds 120 to 139) is left for later.
 3. **One step repeated**, in place of the programs listed: L46 says the wiring of the programs is what stops the
    circuit. It can run on the clock as it stands first. Design agreed (`docs/design/one_step_repeated.md`), on L45's
-   registers; built as L50, not run yet (it waits on 0).
+   registers; done as L50: paths of three steps found at 0.63, of two at 0.80 (L45 0.94 with its programs). The gap
+   is the fallback the programs gave: item 4's way back is now what the walk needs.
 4. **Control by selection**, which the repeated step needs to stop or go back at a dead end. Design agreed:
    `docs/design/control_by_selection.md`. L51a (the loop alone on a bench) done: it works, and is faster, but the clock is
    surer there (0.93 against 0.99); next, the failing walks on the tuning seeds, then L51b on L50's step.
@@ -344,7 +345,8 @@ grouped with a check against Brian2 already due (each change calls for one); the
   again: take the relation whose unit is pointed at, read B, copy it as the agent, until the goal, with a way back
   at a dead end. L35's chains already reuse the step. The length is then no longer set by the wiring. The test of
   generalization on paths of three steps says how soon it is needed. Built as L50 (`docs/design/one_step_repeated.md`):
-  the guided try's step repeated up to four times, no programs; not run yet, and no way back yet (item 4).
+  the guided try's step repeated up to four times, no programs: three steps 0.63 ± 0.05, two 0.80 ± 0.03; no way
+  back yet (item 4).
 - [x] **The architecture: working memory held by the synapses, alone (L48).** A register of four items whose
   self-excitation facilitates (`motifs.pulsed_register`, after Mongillo, Barak and Tsodyks 2008), silent between
   pulses every 400 ms that ignite the item written last. On 40 report seeds of Brian2 it holds A on 0.95 of the
