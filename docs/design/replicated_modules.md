@@ -1,0 +1,123 @@
+# Design: replicated modules, objects as tokens (the form of roadmap item 7)
+
+A proposal to agree on, not a plan to build now. It comes after L50 and L51b (paths of three steps on the selection
+loop), and a small bench (L52, below) tests its one new claim before anything of the search is rebuilt. Nothing here
+is run.
+
+## The question
+
+The spiking core is centralised: one register per role (agent, patient, relation, result, goal, origin), each with
+one population per object, and the facts kept in one association (L34's recruited pools, L41's wave). Could the
+architecture be made of *replicated* modules instead: identical "object" modules, each able to hold any object and to
+bind directionally to another, so that a structure (a fact, a path, a program) is a set of modules linked in a
+direction, and a program is a chain of such modules that drive effectors?
+
+## Where it stands against the essay
+
+It is a return to the essay rather than a break with it. §2 says that units are *replicated by default* and built
+from a shared blueprint, and that a frame is a list of pointers to units. The spiking core moved away from that
+because it was built motif by motif, each register made for its role. The current registers are already slots
+holding one localist object each; what differs is that they are specialised by role, and that the facts go through a
+central association. The proposal changes both:
+
+1. **Identical modules**: the role is carried by the directed link between two modules, not by which module holds the
+   object.
+2. **Structure in the links between modules**: a fact or a path held as links between instances, not only as weights
+   of one association.
+
+## Two readings, and the one kept
+
+- **A module per concept** (A, B and C each a module, linked by relation). This is the planner of L23 to L26 made
+  general: facts as directed links between concepts, and search as a local wave. It adds little that is new.
+- **A module per token** (kept): K identical slots, each of which can hold any of the N objects and link to any other
+  slot. The same object can then appear twice in one structure ("A gives B to A", a path that comes back to an
+  object, a program that repeats a move), which a code of one population per concept cannot hold: a chain of types
+  is lost at the second A. Close designs to compare with: the Neural Blackboard Architecture (van der Velde and de
+  Kamps 2006), whose structure assemblies bind to word assemblies and to each other through gated circuits; the
+  stripes of the prefrontal cortex gated one by one by the basal ganglia (PBWM, O'Reilly and Frank 2006) and binding
+  by indirection (Kriete et al. 2013); the operations on assemblies across areas (Papadimitriou et al. 2020).
+
+## Fit with the thesis
+
+The essay's claim is a succession of coherent states in one workspace. Replicated modules fit it if the modules do
+the local, parallel work (hold, bind, propagate) and the workspace selects which module is current and broadcasts one
+coherent state. The risk is that the work is done in the graph of modules alone, as L24's wave plans with no
+workspace. Put well, that becomes a testable question for the thesis: what serial, selected states add to a parallel
+graph of tokens. The control of L51 fits directly: each module has its own gate, and the selection loop chooses which
+one opens, as the basal ganglia gate stripes in PBWM.
+
+## Fit with item 7 (distributed codes)
+
+Two separate axes. Replication says where a structure lives; a distributed code says how an object is coded.
+
+| | Localist objects | Distributed objects |
+|---|---|---|
+| Central registers | the core today | the SPA's buffers (Eliasmith et al. 2012) |
+| Replicated token modules | L52 below; close to the Neural Blackboard | the end point: many buffers of patterns |
+
+With localist objects each module holds N item populations, and the directed links need gates for every ordered
+pair of modules and relation: about K·N populations and K²·R gates. With a distributed code a module's size no longer
+depends on N, and objects never met can fill a slot. The two go together, but doing both at once is too much for one
+step: replication first (it tests tokens, on the localist code that works), then patterns inside the modules.
+
+## What it buys, what it costs
+
+Buys:
+- types and tokens told apart: one object twice in a structure;
+- structures of variable depth held with a fixed number of modules, and programs no longer wired;
+- a natural route to effectors (C15): a program as a chain of tokens, each driving its object's effector when current;
+- a story that scales, which the current 6 to 9 objects lack, and a link to a replicated cortical microcircuit.
+
+Costs:
+- binding does not go away: it moves to the object-to-module and module-to-module links, which must be written in one
+  presentation;
+- each new mechanism so far has called for the earlier ones to be tuned again; rebuilding the search on modules now
+  would delay the first results on paths of three steps, which the synthesis waits on. Hence the order: L50, L51b,
+  then this.
+
+## The bench (L52): tokens in a sequence
+
+The smallest test of the one new claim, tokens, on a bench like L51a's, from existing motifs.
+
+**The circuit.** K = 4 identical modules. Each has an item register (`motifs.register`, L44's, OBJECTS = 6 items), a
+latch `cur_k` (current) and, for every other module j, a directed link k → j through a gate (`motifs.gated`), closed at
+rest. Each object has an effector population, driven by any module's item while that module is current.
+
+**Writing** (one presentation per item): the object is shown; it is written into the first free module (L34's
+recruitment: a residual and candidates, each holding the later ones off); the link from the module written just before
+to this one is opened and held (a latch per link, or facilitating synapses as L48's), with no plasticity across
+trials.
+
+**Running**: the first module is set current; the current module drives its object's effector, and after a fixed
+dwell (or, on L51's loop, when the effector is seen) it hands over through its open link and resets itself. The run
+stops when the current module has no open link.
+
+**Tasks.** Sequences of 3 or 4 objects drawn from 6, half without repeats and half with one (A B A C, A B C B).
+
+**Conditions:**
+- *tokens*: as above;
+- *chain of types* (the reference): the same objects chained by successor links between their populations (L02's
+  STDP rule), learned in the same presentations;
+- *no links between modules* (the lesion of the directed links): the modules fill, but the order after the first is
+  left to competition;
+- *one module* (no replication): each item overwrites the last.
+
+**Measures:** sequences run whole and in order, positions right, and runs that loop or stop early, with and without
+repeats, means with standard errors over seeds. Settings tuned on `TUNING_SEEDS`, reported on `REPORT_SEEDS`.
+
+**Done when** tokens run sequences with a repeat about as well as sequences without, the chain of types fails at the
+repeat (it cannot tell which successor of A follows), and both lesions fail as predicted.
+
+**Then.** Links labelled by relation between modules (a gate per relation on each link), so that a set of facts can be
+held as tokens and L50's step runs on them: follow the link of the asked relation from the current module. That is the
+point where the bench joins the search, and where item 7's patterns can go inside the modules.
+
+## Open questions
+
+- Gates for every ordered pair of modules grow as K²; K stays small (4 to 8, near the capacity of working memory), or
+  the links go through a shared pool of pointers, at the cost of a second binding.
+- How a module reaches every object: in the bench each module has its own item populations, wired to the object
+  inputs; a shared concept layer read by every module, as the essay's copies linked to one concept (§9.7, e19), is the
+  more faithful form and is left for later.
+- Whether tokens are held by firing (L44's registers) or silently in synapses (L48, L49), which would let more of them
+  be held at once.

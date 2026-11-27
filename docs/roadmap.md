@@ -185,6 +185,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 5. **The three times of binding** cued by the network, on the selection loop of 4.
 6. **Then:** the question chosen as well as the relation, and the paths a recruited search still misses (on 3 and 4).
 7. **Distributed codes**, once the suite with paths of three steps (1, 3) shows where the localist code stops.
+   Proposed form, after L50 and L51b: replicated modules, objects held as tokens in identical slots linked in a
+   direction (`docs/design/replicated_modules.md`, under discussion), first tested on a bench of four modules (L52:
+   sequences with a repeated object, against a chain of types), with patterns inside the modules after.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
