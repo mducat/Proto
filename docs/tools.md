@@ -427,12 +427,13 @@ How the GPU is checked against Brian2, from L45 on:
   against L45 (report seeds 100 to 107, after the CUDA graphs: Brian2's gain −0.083 ± 0.031, the GPU's −0.016 ±
   0.010, the difference −0.067 ± 0.036; L45 alone the same on both, +0.013 ± 0.037, so the pulsed registers do
   worse on Brian2; 3 h 20 min on Brian2 for 16 runs at once on 24 cores, 8 minutes on the GPU).
-  `Experiment.run` keeps every spike on Brian2, since a monitor switched inside a run does nothing (Brian2 fixes
-  the objects it runs at the start of a run): a run of L45's circuit grows by about 19 MB a minute and 16 at once
-  do not fit in 32 GB. For L49's check each run was split at its recording events, one `network.run` each with
-  `Bench.play`'s event handling kept across them, and the monitor switched between them: the same spikes in the
-  windows (seed 100, 40 s: 989 570 spikes, against 17.2 M kept by the whole run), 1.3 GB at most a run. That runner
-  is not yet in `proto.lif`.
+  Until then `Experiment.run` kept every spike on Brian2, since a monitor switched inside a run does nothing
+  (Brian2 fixes the objects it runs at the start of a run): a run of L45's circuit grew by about 19 MB a minute and
+  16 at once did not fit in 32 GB. Since L49's check `Bench.play` takes the "recording" events: it splits its run
+  at them (each applied at the next tick, as on the GPU), with its event handling kept across the parts, and
+  switches the monitor between them, so that only the windows' spikes are kept, the same spikes as an unsplit run
+  (seed 100 of L49, 40 s: 989 570 spikes, against 17.2 M kept by the whole run; `tests/test_motifs.py`), 1.3 GB at
+  most a run. `Experiment.run` passes them, except with `watch` (Brian2's one monitor cannot pick populations).
 
 Small circuits leave the GPU idle: L19 takes 173 s on it, one seed after another, against about a minute
 for Brian2 on 24 cores.
