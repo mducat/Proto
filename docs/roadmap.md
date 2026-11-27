@@ -156,11 +156,14 @@ The rate model's steps, in their first order:
 
 Two cheap tests the essay names can be done at any time, both on the rate model:
 
-- [ ] **Two streams (§9.2).** Cut the shared inhibition between two halves of the mesh. Done when it
-      is measured whether two independent streams of states appear.
-- [ ] **Inhibition on loops (§6.3).** Vary the strength of inhibition on the loops and measure the
+- [x] **Two streams (§9.2).** Cut the shared inhibition between two halves of the mesh. Done when it
+      is measured whether two independent streams of states appear. Experiment 24: cut, each half holds its own
+      stream with independent onsets; shared, one. The one workspace then records nothing (two concepts at once
+      don't bind): a workspace per half, which feeds back its own content, is the test left.
+- [x] **Inhibition on loops (§6.3).** Vary the strength of inhibition on the loops and measure the
       duration of states and the looseness of the associations that follow. Done when it is known
-      whether the two move together.
+      whether the two move together. Experiment 25: they don't; inhibition shortens states without loosening the
+      associations, while adaptation (the control) does both.
 
 ## The spiking core
 
@@ -173,7 +176,7 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 2. **L49 or L45 as the circuit to build on.** A short look at L49's gap (0.88 against 0.95, mostly seeds 120 to
    139) on the tuning seeds, then one circuit chosen for what follows.
 3. **One step repeated**, in place of the programs listed: L46 says the wiring of the programs is what stops the
-   circuit. It can run on the clock as it stands first.
+   circuit. It can run on the clock as it stands first. A design to agree on: `docs/design/one_step_repeated.md`.
 4. **Control by selection**, which the repeated step needs to stop or go back at a dead end.
 5. **The three times of binding** cued by the network, on the selection loop of 4.
 6. **Then:** the question chosen as well as the relation, and the paths a recruited search still misses (on 3 and 4).
@@ -181,7 +184,7 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
-(§9.2, §6.3), while the GPU is busy; deliberation inside the network, at its lower priority; and Later.
+(§9.2, §6.3), done (e24, e25); deliberation inside the network, at its lower priority; and Later.
 
 - [ ] **Deliberation inside the network (C8, §9.1)**, in place of `LIFAgent.decide`, one rule at a
   time with the hand-written loop as the reference. The network is described as data
