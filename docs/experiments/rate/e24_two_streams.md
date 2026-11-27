@@ -62,8 +62,8 @@ As in e03, the standard errors near 0 say that the seeds hardly change these run
 
 ## Limits
 
-- The observers broadcast nothing: two streams that each fed back their own content (a workspace per area) were not
-  built, and would be the test of whether the streams are two recorded successions rather than two oscillations.
+- The observers broadcast nothing. Two streams that each feed back their own content, a workspace per half, are
+  experiment 26: they record both streams.
 - The halves are disjoint by construction: no links run between them, so cutting the inhibition removes their only
   coupling. With learned links across the halves the result could differ.
 - Only the stream with no input, at one arousal and noise.

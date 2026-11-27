@@ -159,7 +159,8 @@ Two cheap tests the essay names can be done at any time, both on the rate model:
 - [x] **Two streams (§9.2).** Cut the shared inhibition between two halves of the mesh. Done when it
       is measured whether two independent streams of states appear. Experiment 24: cut, each half holds its own
       stream with independent onsets; shared, one. The one workspace then records nothing (two concepts at once
-      don't bind): a workspace per half, which feeds back its own content, is the test left.
+      don't bind). Experiment 26: a workspace per half, broadcasting into it, records both streams; left, the halves
+      with learned links between them.
 - [x] **Inhibition on loops (§6.3).** Vary the strength of inhibition on the loops and measure the
       duration of states and the looseness of the associations that follow. Done when it is known
       whether the two move together. Experiment 25: they don't; inhibition shortens states without loosening the
@@ -184,7 +185,7 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
-(§9.2, §6.3), done (e24, e25); deliberation inside the network, at its lower priority; and Later.
+(§9.2, §6.3), done (e24 to e26); deliberation inside the network, at its lower priority; and Later.
 
 - [ ] **Deliberation inside the network (C8, §9.1)**, in place of `LIFAgent.decide`, one rule at a
   time with the hand-written loop as the reference. The network is described as data

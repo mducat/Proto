@@ -37,7 +37,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 
 | File | What it holds |
 |---|---|
-| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e25), `lif/` for the spiking core (L01 on), by family (`01_core` to `06_memory`, each with a README) |
+| [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e26), `lif/` for the spiking core (L01 on), by family (`01_core` to `06_memory`, each with a README) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
@@ -76,6 +76,7 @@ and the conditions under which it holds.
 | [e23 Position](docs/experiments/rate/e23_position.md) | A position register (a drive held on the place one is at, moved to each place reached) while planning on experiment 22's grid: the place it drives stays at a fifth of full activity (0.18 ± 0.01 to 0.33 ± 0.03), the transition question gets worse (0.38 ± 0.03 against 0.46 ± 0.03) and plans still reach the goal less often than random walks; a drive is not a register |
 | [e24 Two streams](docs/experiments/rate/e24_two_streams.md) | Cutting the shared inhibition between two halves of the mesh (§9.2) gives two streams in the mesh: each half holds states of its own 0.68 of the time while the other does, through its three concepts, with independent onsets (0.03 ± 0.08 above chance); shared, never both at once. But the one workspace then records nothing (two unrelated concepts bind at about 0.71, below ignition): a second stream is recorded only by an observer of its own half |
 | [e25 Loop inhibition](docs/experiments/rate/e25_loop_inhibition.md) | The strength of inhibition (§6.3) shortens states (184 ± 3 to 138 ± 1 steps from 0.20 to 0.35) but doesn't loosen the associations that follow in step (about 0.2 at every level, 0.44 ± 0.03 at the default); adaptation, the control, shortens states and loosens them together (0.09 ± 0.01 to 0.44 ± 0.01): the prediction is not met in this form |
+| [e26 Workspace per half](docs/experiments/rate/e26_workspace_per_half.md) | A workspace and recorder per half, with the inhibition cut (§9.2), record two streams: about 17 states each (34.50 ± 0.11 in all, against 1.50 ± 0.11 for the one workspace), each through its own three concepts, both held 0.77 of the time with independent onsets (−0.07 ± 0.07); each broadcast lengthens its half's states (198 against 125 steps without it). With the inhibition shared, two workspaces are never on together: the cut makes the two streams, the second workspace records the second |
 | **[The spiking core](docs/experiments/lif/01_core/README.md), L01 to L18** | The spiking workspace, chains, a world with needs: the rate model's results again in spikes |
 | [L01 Spiking workspace](docs/experiments/lif/01_core/l01_lif_workspace.md) | LIF assemblies show selection and succession, with variable durations |
 | [L02 STDP chains](docs/experiments/lif/01_core/l02_lif_chains.md) | STDP learns chains (exact in 0.85 of runs after 10 trials), but holding a state and passing it on conflict |
@@ -157,7 +158,7 @@ and the conditions under which it holds.
 | `src/proto/config.py` | | Every parameter of the rate model (`lif/config.py` for the spiking core) |
 | `src/proto/report.py` | | Means with standard errors, for the experiments' tables |
 | `src/proto/parallel.py` | | `parallel_map` over seeds, and the request for fast cores on Windows |
-| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e25) and `lif/` (L01 on), in a folder per family as their docs |
+| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e26) and `lif/` (L01 on), in a folder per family as their docs |
 | `src/proto/experiments.py` | | The families of the spiking core's experiments; `on_path()` lets an experiment import an earlier one by name, from any family |
 | `results/` | | Their figures, and pages written by the viewer (`traces/`) |
 | `docs/` | | The essay, and the documentation above |
