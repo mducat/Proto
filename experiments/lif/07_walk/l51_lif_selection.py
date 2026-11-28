@@ -46,7 +46,8 @@ and, with L51_WEAK=1, each with "weak clear": the clear's inhibition of the agen
 leave the old item firing (L46's lingering B; on the bench the copy's write silences it anyway).
 
 Measures, per seed, over its questions:
-  linked     share of the questions with a path (C ahead of A within DEPTH) that end on `found`, the result the goal
+  linked     share of the questions with a path (C ahead of A by DEPTH + 1 steps at most) that end on `found` held
+             (above 50 Hz over 100 ms), the result the goal
   none       share of the questions with none (C behind A, or past the dead end) that end without `found`
   time       ms from start to `found`, for the linked found
   overlap    share of the walk's 10 ms bins in which two commands or more fire above 30 Hz
@@ -202,18 +203,21 @@ def net_of(condition: str):
             for veto in (fresh, walk, carry):
                 veto.inhibits(want[x], WIRE["veto"])
         dead.inhibits(want["ask"], WIRE["veto"])
-        net.gate("fresh_held", fresh, by=det["res_on"], **GATE).excites(want["go_on"], WIRE["want"])
+        fresh_held = net.gate("fresh_held", fresh, by=det["res_on"], **GATE)
+        fresh_held.excites(want["go_on"], WIRE["want"])
         for veto in (hit, carry, deep, dead):
             veto.inhibits(want["go_on"], WIRE["veto"])
         dead.excites(want["back"], WIRE["want"])
         # the depth's last place relayed while fresh: read the other way round (fresh released by the depth) the
         # gate leaked fresh's onset burst (400 Hz) with the depth silent, and sent a spurious back at nearly every step
-        # held harder than the other gates: the depth's onset burst (about 200 Hz) leaked through a hold of 30 mV
-        net.gate("deep_fresh", deep, by=fresh, **(GATE | DEEP)).excites(want["back"], WIRE["want"])
+        # fresh (held to a result) relayed while at the last depth: either latch read raw leaked its onset burst
+        # (fresh's, 400 Hz; the depth's, 200 Hz) through the gate's hold and sent spurious backs
+        net.gate("deep_fresh", fresh_held, by=deep, **(GATE | DEEP)).excites(want["back"], WIRE["want"])
         hit.inhibits(want["back"], WIRE["veto"])  # the goal reached at the last depth is a stop, not a back
         walk.inhibits(want["back"], WIRE["veto"])
         for x in CHANNELS:
-            found.inhibits(want[x], WIRE["veto"])
+            if x != "stop":  # found shut its own setter before its slow recurrence took, and never held
+                found.inhibits(want[x], WIRE["veto"])
             exhausted.inhibits(want[x], WIRE["veto"])
 
     with net.part("the selection: one channel at a time, held until done (a winner-take-all)"):
@@ -227,7 +231,8 @@ def net_of(condition: str):
                 net.lesion(condition, chosen)  # the commands at the clock's times; the hit still stops it
             if x in ticks:
                 ticks[x].excites(ch[x], WIRE["want"] * 2)
-            for stop_ in (found, exhausted):
+            prog.inhibits(out, WIRE["prog"])  # stop, which found no longer shuts, ends with the question
+            for stop_ in (found, exhausted) if x != "stop" else (exhausted,):
                 stop_.inhibits(out, WIRE["done"])
                 stop_.inhibits(ch[x], WIRE["done"])
 
@@ -267,6 +272,7 @@ def net_of(condition: str):
         walk.inhibits(f"sel_{CHANNELS.index('back')}", WIRE["done"])
 
     with net.part("the latches set and reset by the channels"):
+        ch["copy"].inhibits("done_restore", WIRE["veto"])  # a restore seen during a copy is not one: it reset the depth
         for target in (walk, dead):
             net["done_restore"].inhibits(target, WIRE["reset"])
         for target in (carry, fresh):
@@ -340,7 +346,8 @@ def measure(bench, info) -> dict:
     for (a, c, linked), t0 in zip(info["questions"], info["starts"]):
         t1 = t0 + WINDOW
         f = bursts(found_t, bench.sizes["found"], t0, t1)
-        hit_bins = np.flatnonzero(f > 20)
+        held = np.convolve(f, np.ones(10) / 10, "valid")  # found held: above 50 Hz over 100 ms, not a flicker
+        hit_bins = np.flatnonzero(held > 50)
         got = None
         if len(hit_bins):
             at = t0 + 10 * hit_bins[0]
