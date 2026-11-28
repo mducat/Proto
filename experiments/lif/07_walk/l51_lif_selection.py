@@ -96,7 +96,8 @@ DETECT = {"on": 8.0,  # each item onto its register's "on" detector
           "tonic": 12.0,  # the tonic input onto an "off" detector
           "silence": 8.0,  # each item onto its register's "off" detector
           } | l28.settings("L51_DETECT")
-TIMER = {"stall": 0.07,  # a timed channel onto its timer (slow): gives up after about 300 to 400 ms
+TIMER = {"stall": 0.07,
+         "idle": 0.3,  # `quiet` onto `idle` (slow): no channel on for about 400 ms  # a timed channel onto its timer (slow): gives up after about 300 to 400 ms
          **{f"clock_{x}": w for x, w in (("clear", 0.25), ("restore", 0.12), ("clear_res", 0.25), ("ask", 0.08),
                                           ("copy", 0.12))},  # the same, timed as the clock's tick
          } | l28.settings("L51_TIMER")
@@ -173,6 +174,8 @@ def net_of(condition: str):
         for pop in (*[f"depth_{q}" for q in range(DEPTH + 1)], *[f"depth_next_{q}" for q in range(DEPTH + 1)],
                     *[f"backs_{q}" for q in range(BACKS + 1)], *[f"backs_next_{q}" for q in range(BACKS + 1)]):
             prog.inhibits(pop, WIRE["prog"])
+        for latch in (fresh, carry, dead, found, exhausted):  # reset by start too: after clear_prog alone, a latch
+            start.inhibits(latch, WIRE["reset"])  # held at 220 Hz came back at 30 to 45 Hz and shut the next question
         deep = net[f"depth_{DEPTH}"]
         _ = depth, backs
 
@@ -198,7 +201,9 @@ def net_of(condition: str):
         for veto in (hit, carry, deep, dead):
             veto.inhibits(want["go_on"], WIRE["veto"])
         dead.excites(want["back"], WIRE["want"])
-        net.gate("deep_fresh", fresh, by=deep, **(GATE | {"w_hold": 50.0})).excites(want["back"], WIRE["want"])
+        # the depth's last place relayed while fresh: read the other way round (fresh released by the depth) the
+        # gate leaked fresh's onset burst (400 Hz) with the depth silent, and sent a spurious back at nearly every step
+        net.gate("deep_fresh", deep, by=fresh, **GATE).excites(want["back"], WIRE["want"])
         walk.inhibits(want["back"], WIRE["veto"])
         for x in CHANNELS:
             found.inhibits(want[x], WIRE["veto"])
@@ -238,6 +243,18 @@ def net_of(condition: str):
                 net.lesion(condition, timed_link)  # a stall is a failure, not an end
             else:
                 net.lesion(condition, seen_link, stall_link)  # done after a fixed time, whatever the registers hold
+        # a walk stuck with no channel on (the agent empty, no latch to say what's next) times out too: `quiet` fires
+        # while no channel does, and a slow input from it sets `dead` after about 400 ms
+        quiet, idle = net.population("quiet"), net.population("idle")
+        tonic.excites(quiet, DETECT["tonic"])
+        for x in CHANNELS:
+            ch[x].inhibits(quiet, WIRE["veto"])
+        for stop_ in (found, exhausted, prog):
+            stop_.inhibits(quiet, WIRE["veto"])
+            stop_.inhibits(idle, WIRE["veto"])
+        quiet.excites(idle, TIMER["idle"], slow=True)
+        net.lesion("no idle", idle.excites(dead, WIRE["set"]))
+        idle.inhibits(quiet, WIRE["veto"])
         # the channels done at once: their latch, set, inhibits them
         carry.inhibits(f"sel_{CHANNELS.index('go_on')}", WIRE["done"])
         walk.inhibits(f"sel_{CHANNELS.index('back')}", WIRE["done"])
