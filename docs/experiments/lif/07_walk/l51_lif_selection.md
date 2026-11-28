@@ -142,8 +142,17 @@ The first settings were found on tuning seeds 0 to 3 (`L51_SEEDS=tuning L51_N=4`
   candidates' inputs) is not tried.
 - **The timers are noisy**: one slow synapse each, so a stall comes after 200 to 400 ms depending on the channel's
   rate and the noise. On the bench no timer fired in "selection"; in "no completion" they are the whole mechanism.
-- **Not yet checked on Brian2** in its final form: the GPU and Brian2 agreed on two tuning seeds of the first version
-  (the same paths, the GPU one cycle slower on three questions of seed 0); the statistical check on about 8 report
-  seeds is due, since the circuit changed.
+- **Checked on Brian2 over 8 report seeds** (100 to 107; the statistical check of `docs/tools.md`, Brian2 with MSVC
+  2 min 28 s, the GPU 20 s), paired by seed, Brian2 less the GPU:
+
+  | Condition | Linked, Brian2 | Linked, GPU | Linked, difference | Time, difference (ms) |
+  |---|---:|---:|---:|---:|
+  | selection | 1.00 ± 0.00 | 1.00 ± 0.00 | +0.000 ± 0.000 | +37 ± 43 |
+  | clock | 1.00 ± 0.00 | 1.00 ± 0.00 | +0.000 ± 0.000 | −1 ± 2 |
+
+  The clock gives the same 48 outcomes on both, to the millisecond or nearly; selection 47 of 48, three questions
+  differing by more than 200 ms with a different number of backs. The one outcome that differs is the known rare
+  fault: on Brian2 seed 103 answers an unlinked question (0 → 5) by a walk of five steps, past the depth, as the GPU
+  did on seed 133. It is the circuit's, not the simulator's: about one unlinked question in 40 to 80.
 - **Tuned on the twenty tuning seeds in four rounds**, after a first version tuned on four that the report seeds
   contradicted (0.93).

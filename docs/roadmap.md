@@ -182,7 +182,7 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    is the fallback the programs gave: item 4's way back is now what the walk needs.
 4. **Control by selection**, which the repeated step needs to stop or go back at a dead end. Design agreed:
    `docs/design/control_by_selection.md`. L51a (the loop alone on a bench) done: as sure as the clock (0.99 and 0.99) and
-   faster (1.2 s against 2.0); next, its check on Brian2, then L51b on L50's step.
+   faster (1.2 s against 2.0), the same on Brian2 (8 seeds); next, L51b on L50's step.
 5. **The three times of binding** cued by the network, on the selection loop of 4.
 6. **Then:** the question chosen as well as the relation, and the paths a recruited search still misses (on 3 and 4).
 7. **Distributed codes**, once the suite with paths of three steps (1, 3) shows where the localist code stops.
