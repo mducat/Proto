@@ -18,7 +18,8 @@ winner-take-all (`motifs.selector`, through the new `Net.selector`), the striatu
 `ch_x`, which releases its command's gate from a tonic hold (`cmd_x`, `motifs.gated` on a tonic input), the
 pallidum's part. The winner holds by its own excitation (`w_self` 1.0) until a detector of its command's effect,
 seen while it is on (`seen_x`, a gate), resets it (`done_x`); a timer per channel (slow synapses from the channel,
-about 300 to 400 ms) gives up on it and sets `dead`.
+about 300 to 400 ms) gives up on it and sets `dead`; an idle timer (`quiet`, fired while no channel is, onto `idle`
+through slow synapses) sets `dead` when no channel has been on for about 400 ms.
 
 | Channel | Wins when | Done when | Drives |
 |---|---|---|---|
@@ -56,7 +57,8 @@ ahead).
 
 ## Measures
 
-- **linked**: share of the questions with a path that end on `found`, the result the goal;
+- **linked**: share of the questions with a path that end on `found` held (above 50 Hz over 100 ms), the result read
+  at its onset the goal;
 - **none**: share of the questions without a path that end without `found`;
 - **time**: ms from `start` to `found`, on the linked questions found;
 - **overlap**: share of the 10 ms bins before `found` in which two commands or more fire above 30 Hz;
@@ -64,27 +66,29 @@ ahead).
 
 ## Results
 
-40 report seeds on Brian2 (`l51_lif_selection.py`, about 40 min on 4 cores of a cloud container), six questions a
+40 report seeds on the GPU (`L51_GPU=10`, 1 min 58 s for the four conditions on an RTX 4070), six questions a
 seed, with standard errors over seeds:
 
 | Condition | Linked | None | Time (ms) | Overlap | Stalls | Backs |
 |---|---:|---:|---:|---:|---:|---:|
-| selection | 0.93 ± 0.02 | 0.96 ± 0.02 | 1331 ± 78 | 0.07 ± 0.00 | 0.02 ± 0.01 | 1.53 ± 0.13 |
-| no competition | 0.14 ± 0.02 | 1.00 ± 0.00 | 576 ± 122 | 0.09 ± 0.01 | 7.74 ± 0.81 | 1.68 ± 0.08 |
-| no completion | 0.03 ± 0.01 | 1.00 ± 0.00 | 2895 ± 505 | 0.18 ± 0.01 | 4.72 ± 0.37 | 0.00 ± 0.00 |
-| clock | 0.99 ± 0.01 | 1.00 ± 0.00 | 1963 ± 67 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| selection | 0.99 ± 0.01 | 0.99 ± 0.01 | 1208 ± 48 | 0.05 ± 0.00 | 0.00 ± 0.00 | 0.88 ± 0.07 |
+| no competition | 0.06 ± 0.02 | 0.90 ± 0.04 | 508 ± 34 | 0.15 ± 0.02 | 16.48 ± 3.92 | 2.02 ± 0.17 |
+| no completion | 0.03 ± 0.01 | 1.00 ± 0.00 | 4002 ± 63 | 0.17 ± 0.01 | 4.76 ± 0.39 | 0.03 ± 0.01 |
+| clock | 0.99 ± 0.01 | 1.00 ± 0.00 | 1959 ± 68 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
 
-Selection against the clock: −0.06 ± 0.02 of the paths (not paired: each condition draws its own synapses), and
-0.68 times the time to the answer. The backs counted include the two each question without a path needs to stop
-(1.53 a question, against at least 0.67 needed): many linked walks went back at least once and found C on a later
-walk, within the 5 s.
+Selection is as sure as the clock (0.99 and 0.99 of the paths; not paired, each condition draws its own synapses)
+and 0.62 times as slow to the answer (1.2 s against 2.0). The backs, 0.88 a question, are about those needed: a
+question without a path (one in three) takes two to stop. Misses: selection one linked question (seed 125, 2 → 5,
+nothing found) and one unlinked answered (seed 133, 0 → 5: a walk of five steps, past the depth, the signature of a
+depth reset during a walk); the clock one linked question answered with the wrong object (seed 134, 1 → 4: 3).
 
-On the 4 tuning seeds the settings were found on, the selection found every path (1.00) and the clock 0.81, with
-six objects; with five, 1.00 and 0.94. The report seeds reverse it: four seeds were too few to tune on.
+**The first version** (00ee911, tuned on four seeds), run on Brian2 on the same 40 report seeds, found 0.93 ± 0.02
+against the clock's 0.99 ± 0.01. Its misses were then traced on the tuning seeds 0 to 19 (below); the report seeds
+were run again only once the tuning seeds gave 0.99 (selection) and 0.97 (clock).
 
 ## On the tuning seeds
 
-The settings were found on tuning seeds 0 to 3 (`L51_SEEDS=tuning L51_N=4`), with a probe of every population in
+The first settings were found on tuning seeds 0 to 3 (`L51_SEEDS=tuning L51_N=4`), with a probe of every population in
 50 ms bins. What had to change from the motifs' defaults:
 
 - **The latches** (`motifs.latch`): set by pulses of 50 ms, at L32's halt settings (self-excitation 0.6, its
@@ -103,22 +107,32 @@ The settings were found on tuning seeds 0 to 3 (`L51_SEEDS=tuning L51_N=4`), wit
   write at 20 to 32 mV wins the agent's own competition and silences the old item. L46's lingering B needs more than
   a short clear: in L45's role register the item is held by its read and write gates as well; it is for L51b to show.
 
+**Four rounds on the twenty tuning seeds** (on the GPU, a minute a round, each miss probed on Brian2):
+
+| Round | Selection, linked | What the probe found | The change |
+|---|---:|---|---|
+| first version | 0.91 ± 0.05 | a spurious back at nearly every step: `fresh`'s onset burst (400 Hz) leaked through the gate meant to pass it only at the last depth; `exhausted` came back at 30 to 45 Hz after `clear_prog` and shut the next question; a walk stuck with no channel on, seen by no timer | the gate read the other way round; the latches reset by `start` too; an idle timer (`quiet`, `idle`) that sets `dead` |
+| 2 | 0.95 ± 0.02 | the misses all at the last depth: the depth's own onset burst leaked through the reversed gate, and one back moved the backs' counter two places | the gate held harder; the hit vetoes `back`; the counters' copies shut while their move is on |
+| 3 | 0.94 ± 0.02 | `found` never latched, on the questions found as on the others: it vetoed its own setter (`want_stop`, the selector's output, `ch_stop`) before its slow recurrence took, and flickered at 20 to 50 Hz, which the measure (one 10 ms bin above 20 Hz) counted or not | `found` shuts every channel but stop, `clear_prog` every selector output; the measure asks `found` held above 50 Hz over 100 ms; the last depth's gate relays `fresh` held to a result, released by the depth |
+| 4 | 0.85 ± 0.04 (clock 0.86) | the measure read the result 90 ms before `found`'s onset, an empty register: most misses "answered 0" | the result read at the onset; the last depth's gate shut by `carry` and `go_on`, while the depth's next place lights early |
+| final | 0.99 ± 0.01 (clock 0.97 ± 0.02) | one linked miss left (seed 7, 0 → 4) | |
+
 ## What it shows
 
-- **The loop runs a walk with no times given.** From `start` alone, with nothing from outside for 5 s, the network
-  clears, restores, asks, checks the hit, copies and asks again until the goal, and stops: 0.93 of the paths of one
-  to four steps found, and 0.96 of the questions without a path left unanswered, after its backs. Each command lasts
-  as long as its effect takes, so a walk is faster than on the clock: 1.3 s to the answer against 2.0.
-- **Both parts are needed.** Without the competition (0.14), several channels open at once, the timers fire (7.7 a
+- **The loop runs a walk with no times given, as surely as the clock.** From `start` alone, with nothing from
+  outside for 5 s, the network clears, restores, asks, checks the hit, copies and asks again until the goal, and stops:
+  0.99 of the paths of one to four steps found, and 0.99 of the questions without a path left unanswered, after its
+  backs. The clock, at L50's times, also finds 0.99.
+- **It is faster**: each command lasts as long as its effect takes, 1.2 s to the answer against 2.0 s.
+- **Both parts are needed.** Without the competition (0.06), several channels open at once, the timers fire (16 a
   question) and walks break. Without completion (0.03), the channels end at the clock's times but nothing marks a
   result as just taken: `fresh` is set only by the end of `ask`, and the conditions themselves switch `ask` to
-  `clear_res` as soon as a result appears, before the timer ends `ask`; the walk loops between the two.
-- **But on the bench the clock is surer** (0.99 against 0.93). The bench has none of L46's failures to fix: one
-  relation, registers that silence an old item when a new one is written (the weak clear changes nothing), times
-  matched to the commands. What selection adds here is speed and the way to stop; what it costs is the noise of a
-  dozen latches and detectors, which sends some walks back.
-- **So L51a doesn't yet say that selection helps**, only that it works as a mechanism and that its lesions break it.
-  The next step is to find where the 7 % of walks fail, on the tuning seeds (0 to 19, not the 4 used), before L51b.
+  `clear_res` as soon as a result appears; the walk loops between the two.
+- **What the bench doesn't test**: none of L46's failures is on it. One relation, registers that silence an old item
+  when a new one is written (the weak clear changes nothing), times matched to the commands. Whether selection
+  removes the misses L46 traced to fixed times is L51b's question, on L50's step.
+- **The loop is fragile in the way L45's circuit was**: four rounds of tuning, each finding a latch or gate that leaked
+  on an onset burst or shut itself. Every fix is a wire set by hand.
 
 ## Limits
 
@@ -128,6 +142,8 @@ The settings were found on tuning seeds 0 to 3 (`L51_SEEDS=tuning L51_N=4`), wit
   candidates' inputs) is not tried.
 - **The timers are noisy**: one slow synapse each, so a stall comes after 200 to 400 ms depending on the channel's
   rate and the noise. On the bench no timer fired in "selection"; in "no completion" they are the whole mechanism.
-- **Run on Brian2 in a cloud container (Linux, Cython)**, not on the GPU; the schedule records only each
-  question's window, so it can run on the GPU (`L51_GPU=n`), not yet tried.
-- **Tuned on four seeds only**, which the report seeds contradict (above).
+- **Not yet checked on Brian2** in its final form: the GPU and Brian2 agreed on two tuning seeds of the first version
+  (the same paths, the GPU one cycle slower on three questions of seed 0); the statistical check on about 8 report
+  seeds is due, since the circuit changed.
+- **Tuned on the twenty tuning seeds in four rounds**, after a first version tuned on four that the report seeds
+  contradicted (0.93).
