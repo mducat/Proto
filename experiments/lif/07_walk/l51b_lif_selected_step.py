@@ -83,6 +83,9 @@ TIMER = {"stall": 0.07, "stall_ask": 0.04, "clear_res": 0.25,  # L51a's; the ask
 WIRE = l51.WIRE | {"tick": 8.0,  # a command onto the tick input it drives (20 drove T gates at 270 Hz, L50's 50)
                    } | l28.settings("L51B_WIRE")
 DETECT = l51.DETECT | l28.settings("L51B_DETECT")
+# the effect seen only while its channel is on: held at 30 mV (L51a's), `ag_on` at 110 to 135 Hz leaked through
+# seen_restore and seen_copy while other channels ran, and the leaks reset `carry` and `fresh` and copied the backs
+SEEN = l51.GATE | {"w_hold": 50.0} | l28.settings("L51B_SEEN")
 # the result's detectors deafer: with the agent and relation held, the patient leaks into the result at 20 to 50 Hz
 # with no ask (L50 too), and held `res_on` on, so that clear_res never ended
 DETECT_RES = {"on": 3.0, "silence": 2.0} | l28.settings("L51B_DETECT_RES")
@@ -151,7 +154,7 @@ def net_of(condition: str):
         for q in range(DEPTH):
             net["done_restore"].inhibits(f"depth_t{q}_0", WIRE["veto"])
         cleaned = net.latch("cleaned", set="done_clear_res", reset=prog, **L)
-        for reset in (start, "done_copy", "ch_back", "done_restore"):
+        for reset in (start, "done_copy", "ch_back", "done_restore", "ch_go_on"):
             net[reset].inhibits(cleaned, WIRE["reset"])
 
     with net.part("L51b: the candidates"):
@@ -212,12 +215,16 @@ def net_of(condition: str):
             cmd = net.gate(f"cmd_{x}", tonic, by=ch[x], **l51.CMD)
             for tick in TICKS_OF.get(x, ()):
                 cmd.excites(tick, WIRE["tick"])
+            # every other tick silenced while a channel is on: T_ask2 and T_take outlived the ask by 80 ms, into
+            # go_on and clear, and a hit read then reset run with no found held
+            for tick in {t for ts in TICKS_OF.values() for t in ts} - set(TICKS_OF.get(x, ())):
+                ch[x].inhibits(tick, WIRE["veto"])
 
     with net.part("L51b: done, each command's effect seen while its channel is on, or its timer"):
         closed = condition != "no completion"
         for x in TIMED:
             done = net.population(f"done_{x}")
-            seen = net.gate(f"seen_{x}", det[EFFECT[x]], by=ch[x], **G)
+            seen = net.gate(f"seen_{x}", det[EFFECT[x]], by=ch[x], **SEEN)
             seen_link = seen.excites(done, WIRE["want"] * 2)
             timer = net.population(f"timer_{x}")
             stall = TIMER["stall_ask"] if x == "ask" else TIMER["stall"]
