@@ -120,14 +120,14 @@ def net_of(condition: str):
         carry = net.latch("carry", set="ch_go_on", reset=prog, **L)
         dead = net.latch("dead", set=nowhere, reset=prog, **L)
         exhausted = net.latch("sel_exhausted", set=f"backs_{BACKS}", reset=prog, **(L | {"w_set": 20.0}))
-        # the loop armed by start only: unarmed, it ran during the wave (the origin held lit `choose`, whose t_rel1
-        # kept the wave from spreading: no pointer learned); disarmed again by found or exhausted
-        armed = net.latch("armed", set=start, reset=prog, **L)
+        # the loop armed by L42's run only (set by start): unarmed, it ran during the wave (the origin held lit
+        # `choose`, whose t_rel1 kept the wave from spreading: no pointer learned). A latch of its own ("armed",
+        # L51a's settings) faded within a second, and the walks still going stopped dead
+        run = net["run"]
         disarmed = net.population("disarmed")
         tonic.excites(disarmed, DETECT["tonic"])
-        armed.inhibits(disarmed, WIRE["veto"])
-        for stop_ in (found, exhausted):
-            stop_.inhibits(armed, WIRE["reset"])
+        run.inhibits(disarmed, WIRE["veto"])
+        prog.inhibits(run, WIRE["reset"])  # L42's run is reset by its found alone
         exhausted.inhibits(net["run"], WIRE["reset"])  # L42's run is reset by its found alone
         net.position_register("depth", DEPTH + 1, ["ch_go_on"], ["done_restore", *[nowhere] * DEPTH], "done_copy",
                               [(q, 0, q + 1) for q in range(DEPTH)], clear="done_restore", disinhibit=True,
@@ -144,6 +144,12 @@ def net_of(condition: str):
         for q in range(BACKS + 1):
             net["ch_back"].inhibits(f"backs_copy_{q}", WIRE["veto"])
         deep = net[f"depth_{DEPTH}"]
+        # the counters' transitions shut while their first place is set: start (backs) and done_restore (depth)
+        # drove it hard enough to leak through the transition's hold, and moved the counter with no move
+        for q in range(BACKS + 1):
+            start.inhibits(f"backs_t{q}_0", WIRE["veto"])
+        for q in range(DEPTH + 1):
+            net["done_restore"].inhibits(f"depth_t{q}_0", WIRE["veto"])
         cleaned = net.latch("cleaned", set="done_clear_res", reset=prog, **L)
         for reset in (start, "done_copy", "ch_back", "done_restore"):
             net[reset].inhibits(cleaned, WIRE["reset"])
