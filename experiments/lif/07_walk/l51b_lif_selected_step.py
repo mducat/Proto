@@ -63,6 +63,7 @@ PATH_STEPS = DEPTH + 1
 STEPS = l50.STEPS
 WALK_MS = float(os.environ.get("L51B_WALK_MS", 9000))  # a question's window after start
 CONDITIONS = ("selection", "no teacher", "no completion")
+CONDITIONS = tuple(os.environ["L51B_ONLY"].split(",")) if os.environ.get("L51B_ONLY") else CONDITIONS
 SUITE_CONDITIONS = CONDITIONS
 KEYS = (*l50.KEYS, "time", "backs")
 OBJECTS, STORED, RELATIONS = l30.OBJECTS, l30.STORED, l30.RELATIONS
@@ -81,6 +82,9 @@ TIMER = {"stall": 0.07, "stall_ask": 0.04, "idle": 0.3,  # L51a's; the ask on re
 WIRE = l51.WIRE | {"tick": 8.0,  # a command onto the tick input it drives (20 drove T gates at 270 Hz, L50's 50)
                    } | l28.settings("L51B_WIRE")
 DETECT = l51.DETECT | l28.settings("L51B_DETECT")
+# the result's detectors deafer: with the agent and relation held, the patient leaks into the result at 20 to 50 Hz
+# with no ask (L50 too), and held `res_on` on, so that clear_res never ended
+DETECT_RES = {"on": 3.0, "silence": 2.0} | l28.settings("L51B_DETECT_RES")
 
 
 def net_of(condition: str):
@@ -97,9 +101,10 @@ def net_of(condition: str):
         for reg in ("ag", "rel", "res"):
             on, off = net.population(f"{reg}_on"), net.population(f"{reg}_off")
             tonic.excites(off, DETECT["tonic"])
+            d = DETECT_RES if reg == "res" else DETECT
             for item in roles[reg]:
-                net[item].excites(on, DETECT["on"])
-                net[item].inhibits(off, DETECT["silence"])
+                net[item].excites(on, d["on"])
+                net[item].inhibits(off, d["silence"])
             det[f"{reg}_on"], det[f"{reg}_off"] = on, off
         roles_off = det["roles_off"] = net.population("roles_off")  # the agent, patient and relation all empty
         tonic.excites(roles_off, DETECT["tonic"])
