@@ -89,6 +89,7 @@ KEYS = ("linked", "none", "time", "overlap", "stalls", "backs")
 REGISTER = {"w_write": 20.0, "w_self": 0.7, "w_ei": 4.0, "w_ie": 8.0} | l28.settings("L51_REGISTER")
 SEL = {"w_in": 10.0, "w_self": 1.0, "w_ei": 4.0, "w_ie": 12.0} | l28.settings("L51_SEL")
 GATE = {"w_relay": 8.0, "w_hold": 30.0} | l28.settings("L51_GATE")
+DEEP = {"w_hold": 60.0, "w_release": 30.0} | l28.settings("L51_DEEP")  # the gate of the last depth while fresh
 COUNTER = {"w_relay": 12.0, "w_hold": 25.0, "w_release": 30.0, "w_self": 0.7} | l28.settings("L51_COUNTER")  # the counters' gates (L32's pointer, 7 mV, moved too weakly)
 CMD = {"w_relay": 20.0, "w_hold": 20.0, "w_release": 15.0} | l28.settings("L51_CMD")  # a command: the tonic drive released
 LATCH = {"w_recurrent": 0.6, "w_set": 60.0, "w_reset": 150.0, "w_ei": 4.0, "w_ie": 16.0} | l28.settings("L51_LATCH")
@@ -176,6 +177,10 @@ def net_of(condition: str):
             prog.inhibits(pop, WIRE["prog"])
         for latch in (fresh, carry, dead, found, exhausted):  # reset by start too: after clear_prog alone, a latch
             start.inhibits(latch, WIRE["reset"])  # held at 220 Hz came back at 30 to 45 Hz and shut the next question
+        for q in range(DEPTH + 1):  # master-slave: no copy while a move is on, or one move counts twice
+            net["ch_go_on"].inhibits(f"depth_copy_{q}", WIRE["veto"])
+        for q in range(BACKS + 1):
+            net["ch_back"].inhibits(f"backs_copy_{q}", WIRE["veto"])
         deep = net[f"depth_{DEPTH}"]
         _ = depth, backs
 
@@ -203,7 +208,9 @@ def net_of(condition: str):
         dead.excites(want["back"], WIRE["want"])
         # the depth's last place relayed while fresh: read the other way round (fresh released by the depth) the
         # gate leaked fresh's onset burst (400 Hz) with the depth silent, and sent a spurious back at nearly every step
-        net.gate("deep_fresh", deep, by=fresh, **GATE).excites(want["back"], WIRE["want"])
+        # held harder than the other gates: the depth's onset burst (about 200 Hz) leaked through a hold of 30 mV
+        net.gate("deep_fresh", deep, by=fresh, **(GATE | DEEP)).excites(want["back"], WIRE["want"])
+        hit.inhibits(want["back"], WIRE["veto"])  # the goal reached at the last depth is a stop, not a back
         walk.inhibits(want["back"], WIRE["veto"])
         for x in CHANNELS:
             found.inhibits(want[x], WIRE["veto"])
