@@ -256,7 +256,12 @@
     between pulses, but holds less surely at its best (0.82 to 0.95 of the seeds against 1.00) and needs 1.4 s to
     write over an item. In L45's circuit (L49) such registers find 0.88 of the paths against L45's 0.95 (on 8 seeds of Brian2 they cost more than on the GPU: −0.083 ± 0.031 against −0.016 ± 0.010, L45 itself the same on both), and hold with their self-excitation at ×0.75 (0.93 against 0.94 on 20 seeds) but lose 0.18 at ×1.25: the fragile side moves from too weak to too strong, and writing the question takes 1.4 s against 200 ms. Control by selection (L51a, a bench of one relation) runs a walk with no times given and stops on
     its own, as surely as the clock (0.99 and 0.99) and faster (1.2 s against 2.0), but after four rounds of wires set by hand
-    against leaks at onset bursts, and on a bench with none of L46's failures. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
+    against leaks at onset bursts, and on a bench with none of L46's failures. On L50's step itself (L51b) it finds as
+    many paths as L50's clock (paired by seed −0.016 ± 0.020, +0.002 ± 0.019 and +0.053 ± 0.057 on as tuned, mirror and
+    three steps), loops less (0.01 against 0.07 to 0.10), but is not faster (1.8 s on two steps), needed eleven rounds
+    of wires against leaks of L45's registers, ends one command (clear_res) on a time since L45's result reads the
+    facts with no ask and is never seen empty, and loses a few walks at the goal, where a hit read before the ask makes
+    L42's `found` flicker and reset `run`. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.
 25. **Unity is kept by the coherence measure, and attention's two effects are not one.** With the shared inhibition
     cut (experiment 24) the mesh runs two independent streams, but the one workspace records neither, since two
