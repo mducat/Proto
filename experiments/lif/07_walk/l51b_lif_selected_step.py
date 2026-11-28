@@ -86,6 +86,9 @@ DETECT = l51.DETECT | l28.settings("L51B_DETECT")
 # the effect seen only while its channel is on: held at 30 mV (L51a's), `ag_on` at 110 to 135 Hz leaked through
 # seen_restore and seen_copy while other channels ran, and the leaks reset `carry` and `fresh` and copied the backs
 SEEN = l51.GATE | {"w_hold": 50.0} | l28.settings("L51B_SEEN")
+# the counters' gates held harder: a next place at 270 Hz leaked through the copy gate before done_restore, and
+# the place then reached through the next transition, two steps for one back
+COUNTER = l51.COUNTER | {"w_hold": 40.0, "w_release": 45.0} | l28.settings("L51B_COUNTER")
 # the result's detectors deafer: with the agent and relation held, the patient leaks into the result at 20 to 50 Hz
 # with no ask (L50 too), and held `res_on` on, so that clear_res never ended
 DETECT_RES = {"on": 3.0, "silence": 2.0} | l28.settings("L51B_DETECT_RES")
@@ -134,9 +137,9 @@ def net_of(condition: str):
         exhausted.inhibits(net["run"], WIRE["reset"])  # L42's run is reset by its found alone
         net.position_register("depth", DEPTH + 1, ["ch_go_on"], ["done_restore", *[nowhere] * DEPTH], "done_copy",
                               [(q, 0, q + 1) for q in range(DEPTH)], clear="done_restore", disinhibit=True,
-                              **l51.COUNTER)
+                              **COUNTER)
         net.position_register("backs", BACKS + 1, ["ch_back"], [start, *[nowhere] * BACKS], "done_restore",
-                              [(q, 0, q + 1) for q in range(BACKS)], clear=start, disinhibit=True, **l51.COUNTER)
+                              [(q, 0, q + 1) for q in range(BACKS)], clear=start, disinhibit=True, **COUNTER)
         for pop in (*[f"depth_{q}" for q in range(DEPTH + 1)], *[f"depth_next_{q}" for q in range(DEPTH + 1)],
                     *[f"backs_{q}" for q in range(BACKS + 1)], *[f"backs_next_{q}" for q in range(BACKS + 1)]):
             prog.inhibits(pop, WIRE["prog"])
@@ -212,6 +215,12 @@ def net_of(condition: str):
             for stop_ in (found, exhausted):
                 stop_.inhibits(out, WIRE["done"])
                 stop_.inhibits(ch[x], WIRE["done"])
+            # a channel held only while still wanted: a selector output came back after clear ended, and asked
+            # with nothing wanting the ask
+            unwanted = net.population(f"unwanted_{x}")
+            tonic.excites(unwanted, DETECT["tonic"])
+            want[x].inhibits(unwanted, DETECT["silence"])
+            unwanted.inhibits(ch[x], WIRE["veto"])
             cmd = net.gate(f"cmd_{x}", tonic, by=ch[x], **l51.CMD)
             for tick in TICKS_OF.get(x, ()):
                 cmd.excites(tick, WIRE["tick"])
