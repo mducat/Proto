@@ -78,7 +78,7 @@ TIMER = {"stall": 0.07, "stall_ask": 0.04, "idle": 0.3,  # L51a's; the ask on re
          **{f"clock_{x}": w for x, w in (("clear", 0.25), ("restore", 0.12), ("choose", 0.12), ("clear_res", 0.25),
                                           ("ask", 0.08), ("copy", 0.12))},
          } | l28.settings("L51B_TIMER")
-WIRE = l51.WIRE | {"tick": 20.0,  # a command onto the tick input it drives
+WIRE = l51.WIRE | {"tick": 8.0,  # a command onto the tick input it drives (20 drove T gates at 270 Hz, L50's 50)
                    } | l28.settings("L51B_WIRE")
 DETECT = l51.DETECT | l28.settings("L51B_DETECT")
 
@@ -114,6 +114,15 @@ def net_of(condition: str):
         carry = net.latch("carry", set="ch_go_on", reset=prog, **L)
         dead = net.latch("dead", set=nowhere, reset=prog, **L)
         exhausted = net.latch("sel_exhausted", set=f"backs_{BACKS}", reset=prog, **(L | {"w_set": 20.0}))
+        # the loop armed by start only: unarmed, it ran during the wave (the origin held lit `choose`, whose t_rel1
+        # kept the wave from spreading: no pointer learned); disarmed again by found or exhausted
+        armed = net.latch("armed", set=start, reset=prog, **L)
+        disarmed = net.population("disarmed")
+        tonic.excites(disarmed, DETECT["tonic"])
+        armed.inhibits(disarmed, WIRE["veto"])
+        for stop_ in (found, exhausted):
+            stop_.inhibits(armed, WIRE["reset"])
+        exhausted.inhibits(net["run"], WIRE["reset"])  # L42's run is reset by its found alone
         net.position_register("depth", DEPTH + 1, ["ch_go_on"], ["done_restore", *[nowhere] * DEPTH], "done_copy",
                               [(q, 0, q + 1) for q in range(DEPTH)], clear="done_restore", disinhibit=True,
                               **l51.COUNTER)
@@ -164,6 +173,7 @@ def net_of(condition: str):
         hit.inhibits(want["back"], WIRE["veto"])
         walk.inhibits(want["back"], WIRE["veto"])
         for x in CHANNELS:
+            disarmed.inhibits(want[x], WIRE["veto"])
             found.inhibits(want[x], WIRE["veto"])
             exhausted.inhibits(want[x], WIRE["veto"])
 
@@ -174,6 +184,8 @@ def net_of(condition: str):
             ch[x] = net.population(f"ch_{x}")
             out.excites(ch[x], WIRE["want"] * 2)
             prog.inhibits(out, WIRE["prog"])
+            disarmed.inhibits(out, WIRE["done"])
+            disarmed.inhibits(ch[x], WIRE["done"])
             for stop_ in (found, exhausted):
                 stop_.inhibits(out, WIRE["done"])
                 stop_.inhibits(ch[x], WIRE["done"])
