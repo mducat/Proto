@@ -15,6 +15,7 @@ def test_every_condition_builds_and_the_channels_drive_the_ticks():
         for tick in ticks:
             assert f"cmd_{x}_excites_{tick}" in names["selection"]
     assert "timer_ask_excites_done_ask" not in names["selection"]
+    assert "timer_clear_res_excites_done_clear_res" in names["selection"]  # its effect cannot be seen
     assert "seen_ask_excites_done_ask" not in names["no completion"]
     assert len(names["no teacher"]) < len(names["selection"])
 

@@ -11,10 +11,10 @@ them, stays as it is. Nothing of the clock is given: after `start`, the network 
   channel     wins when                                              done when            drives (ticks)
   clear       (walk or carry), the roles or the relation not empty  roles_off            t_clear_agent, t_clear_rel
   restore     walk, the roles empty                                  ag_on                t_restore
-  clear_res   agent and a result held, relation empty, not fresh...  res_off              t_clear
-  choose      agent held, relation and result empty, not fresh, ...  rel_on               t_rel1 (the relation the
+  choose      agent held, relation empty, not fresh, walk, carry     rel_on               t_rel1 (the relation the
                                                                                           pointers at the agent lead to)
-  ask         agent and relation held, not fresh, ...                res_on (sets fresh)  t_ask2, t_take
+  clear_res   agent and relation held, not cleaned, not fresh, ...   its timer (cleaned)  t_clear
+  ask         agent and relation held, cleaned, not fresh, ...       res_on (sets fresh)  t_ask2, t_take
   go_on       a fresh result, no hit, depth left, not carry          carry set            carry
   copy        carry, the roles empty                                 ag_on                t_copy
   back        dead, or fresh at the last depth                       walk set             walk
@@ -75,7 +75,8 @@ TICKS_OF = {"clear": ("t_clear_agent", "t_clear_rel"), "restore": ("t_restore",)
             "clear_res": ("t_clear",), "ask": ("t_ask2", "t_take"), "copy": ("t_copy",)}
 VIEW = ("a path walked by L50's step, its ticks chosen by a loop of selection", "L51b selected step")
 
-TIMER = {"stall": 0.07, "stall_ask": 0.04, "idle": 0.3,  # L51a's; the ask on recruited units takes longer
+TIMER = {"stall": 0.07, "stall_ask": 0.04, "clear_res": 0.25,  # L51a's; the ask on recruited units takes longer
+         "idle": 0.6,  # 0.3 (L51a's): after a weak back lost `walk`, every channel quiet and `idle` never fired
          **{f"clock_{x}": w for x, w in (("clear", 0.25), ("restore", 0.12), ("choose", 0.12), ("clear_res", 0.25),
                                           ("ask", 0.08), ("copy", 0.12))},
          } | l28.settings("L51B_TIMER")
@@ -143,6 +144,9 @@ def net_of(condition: str):
         for q in range(BACKS + 1):
             net["ch_back"].inhibits(f"backs_copy_{q}", WIRE["veto"])
         deep = net[f"depth_{DEPTH}"]
+        cleaned = net.latch("cleaned", set="done_clear_res", reset=prog, **L)
+        for reset in (start, "done_copy", "ch_back", "done_restore"):
+            net[reset].inhibits(cleaned, WIRE["reset"])
 
     with net.part("L51b: the candidates"):
         G = l51.GATE
@@ -152,10 +156,11 @@ def net_of(condition: str):
         want = {"clear": net.population("want_clear"),
                 "restore": net.gate("want_restore", walk, by=roles_off, **G),
                 "choose": net.gate("want_choose", det["ag_on"], by=det["rel_off"], **G),
-                # the result emptied before the relation is chosen: once the agent and relation are held, L45's
-                # result reads the facts with no ask (at 40 to 80 Hz), and a clear_res after choose fought it
-                "clear_res": net.gate("want_clear_res", det["ag_on"], by=det["res_on"], **G),
-                "ask": net.gate("want_ask", det["rel_on"], by=det["ag_on"], **G),
+                # L45's result reads the facts with no ask once the agent is held (the agent itself, from the
+                # restore) and once the relation is (its patient), at 40 to 80 Hz: an emptied result is never seen.
+                # clear_res runs once between choose and ask, as L50's t_clear, marked by `cleaned`
+                "clear_res": net.gate("want_clear_res", det["rel_on"], by=det["ag_on"], **G),
+                "ask": net.gate("want_ask", det["rel_on"], by=cleaned, **G),
                 "go_on": net.population("want_go_on"),
                 "copy": net.gate("want_copy", carry, by=roles_off, **G),
                 "back": net.population("want_back")}
@@ -168,8 +173,7 @@ def net_of(condition: str):
             det["ag_off"].inhibits(want[x], WIRE["veto"])
         dead.inhibits(want["ask"], WIRE["veto"])
         dead.inhibits(want["clear_res"], WIRE["veto"])
-        det["rel_on"].inhibits(want["clear_res"], WIRE["veto"])
-        det["res_on"].inhibits(want["choose"], WIRE["veto"])
+        cleaned.inhibits(want["clear_res"], WIRE["veto"])
         dead.inhibits(want["choose"], WIRE["veto"])
         fresh_held = net.gate("fresh_held", fresh, by=det["res_on"], **G)
         fresh_held.excites(want["go_on"], WIRE["want"])
@@ -211,13 +215,17 @@ def net_of(condition: str):
             seen_link = seen.excites(done, WIRE["want"] * 2)
             timer = net.population(f"timer_{x}")
             stall = TIMER["stall_ask"] if x == "ask" else TIMER["stall"]
+            # clear_res's effect cannot be seen (above): it ends on its timer, as the clock's tick did
+            stall = TIMER["clear_res"] if x == "clear_res" else stall
             ch[x].excites(timer, stall if closed else TIMER[f"clock_{x}"], slow=True)
             timed_link = timer.excites(done, WIRE["want"] * 2)
             stall_link = timer.excites(dead, WIRE["set"])
             done.inhibits(f"sel_{CHANNELS.index(x)}", WIRE["done"])
             timer.inhibits(f"sel_{CHANNELS.index(x)}", WIRE["done"])
             prog.inhibits(timer, WIRE["prog"])
-            if closed:
+            if closed and x == "clear_res":
+                net.lesion(condition, stall_link)
+            elif closed:
                 net.lesion(condition, timed_link)
             else:
                 net.lesion(condition, seen_link, stall_link)
