@@ -88,6 +88,7 @@ DETECT = l51.DETECT | l28.settings("L51B_DETECT")
 SEEN = l51.GATE | {"w_hold": 50.0} | l28.settings("L51B_SEEN")
 # the counters' gates held harder: a next place at 270 Hz leaked through the copy gate before done_restore, and
 # the place then reached through the next transition, two steps for one back
+CARRY_IE = float(os.environ.get("L51B_CARRY_IE", 8.0))
 COUNTER = l51.COUNTER | {"w_hold": 40.0, "w_release": 45.0} | l28.settings("L51B_COUNTER")
 # the result's detectors deafer: with the agent and relation held, the patient leaks into the result at 20 to 50 Hz
 # with no ask (L50 too), and held `res_on` on, so that clear_res never ended
@@ -123,7 +124,8 @@ def net_of(condition: str):
         L = l51.LATCH
         walk = net.latch("walk", set=start, reset=prog, **L)
         fresh = net.latch("fresh", set="done_ask", reset=prog, **L)
-        carry = net.latch("carry", set="ch_go_on", reset=prog, **L)
+        # carry's set lasts 20 ms (carry ends go_on at once): at L51a's w_ie its own inhibition killed it
+        carry = net.latch("carry", set="ch_go_on", reset=prog, **(L | {"w_ie": CARRY_IE}))
         dead = net.latch("dead", set=nowhere, reset=prog, **L)
         exhausted = net.latch("sel_exhausted", set=f"backs_{BACKS}", reset=prog, **(L | {"w_set": 20.0}))
         # the loop armed by L42's run only (set by start): unarmed, it ran during the wave (the origin held lit
@@ -221,6 +223,7 @@ def net_of(condition: str):
             tonic.excites(unwanted, DETECT["tonic"])
             want[x].inhibits(unwanted, DETECT["silence"])
             unwanted.inhibits(ch[x], WIRE["veto"])
+            unwanted.inhibits(out, WIRE["done"])  # and its selector output released: the two alternated
             cmd = net.gate(f"cmd_{x}", tonic, by=ch[x], **l51.CMD)
             for tick in TICKS_OF.get(x, ()):
                 cmd.excites(tick, WIRE["tick"])
