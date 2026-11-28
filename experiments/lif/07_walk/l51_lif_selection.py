@@ -212,7 +212,10 @@ def net_of(condition: str):
         # gate leaked fresh's onset burst (400 Hz) with the depth silent, and sent a spurious back at nearly every step
         # fresh (held to a result) relayed while at the last depth: either latch read raw leaked its onset burst
         # (fresh's, 400 Hz; the depth's, 200 Hz) through the gate's hold and sent spurious backs
-        net.gate("deep_fresh", fresh_held, by=deep, **(GATE | DEEP)).excites(want["back"], WIRE["want"])
+        deep_fresh = net.gate("deep_fresh", fresh_held, by=deep, **(GATE | DEEP))
+        deep_fresh.excites(want["back"], WIRE["want"])
+        for veto in (carry, "ch_go_on"):  # while the depth moves on, its next place lights early: not the last depth
+            net[veto].inhibits(deep_fresh, WIRE["veto"])
         hit.inhibits(want["back"], WIRE["veto"])  # the goal reached at the last depth is a stop, not a back
         walk.inhibits(want["back"], WIRE["veto"])
         for x in CHANNELS:
@@ -347,10 +350,12 @@ def measure(bench, info) -> dict:
         t1 = t0 + WINDOW
         f = bursts(found_t, bench.sizes["found"], t0, t1)
         held = np.convolve(f, np.ones(10) / 10, "valid")  # found held: above 50 Hz over 100 ms, not a flicker
-        hit_bins = np.flatnonzero(held > 50)
+        first = np.flatnonzero(held > 50)
+        # its onset: the window's first bin above 50 Hz (the window's start is up to 90 ms before it)
+        hit_bins = first[:1] + np.argmax(f[first[0]:first[0] + 10] > 50) if len(first) else first
         got = None
         if len(hit_bins):
-            at = t0 + 10 * hit_bins[0]
+            at = t0 + 10 * hit_bins[0] + 50  # the result read as found takes, not before it is written
             res = [bench.rate(f"res_{k}", at - 50, at + 20) for k in range(OBJECTS)]
             got = int(np.argmax(res))
         rates = np.array([bursts(cmd_times[x], bench.sizes[f"cmd_{x}"], t0, t1) for x in CHANNELS])
