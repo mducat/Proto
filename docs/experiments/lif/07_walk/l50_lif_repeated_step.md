@@ -116,12 +116,26 @@ that end on nothing. `unlinked` is left out: on six objects no question is out o
 | no teacher | 0.000 ± 0.000 | 1.00 ± 0.00 | 1.00 ± 0.00 |
 | no copy | +0.001 ± 0.012 | 0.91 ± 0.01 | 0.91 ± 0.01 |
 
+**Against L45** (`--against l45_lif_amplified_steps:amplified`; L45's suite run on the same 40 seeds, 153 min: as tuned
+0.95 ± 0.01 of the paths, mirror 0.95 ± 0.01, agree 0.91 against chance 0.91). Paths found, paired by seed;
+"lost" is L45's linked questions found there and missed here, "gained" the questions found here that L45 found
+not or didn't count linked (its unlinked objects three steps away, `farther` here):
+
+| Task | Condition | L50 − L45 | Lost | Gained |
+|---|---|---:|---:|---:|
+| as tuned | repeated step | −0.152 ± 0.025 | 102 | 82 |
+| as tuned | no teacher | −0.950 ± 0.011 | 566 | 0 |
+| as tuned | no copy | −0.896 ± 0.014 | 534 | 3 |
+| mirror | repeated step | −0.136 ± 0.019 | 95 | 87 |
+| mirror | no teacher | −0.951 ± 0.010 | 567 | 0 |
+| mirror | no copy | −0.896 ± 0.014 | 535 | 1 |
+
 What they say:
 - **A path of three steps is found for the first time** (0.63 ± 0.05), with no setting changed from two, on a task
   the programs cannot ask. On the two-step task the objects three steps away are found at 0.64 ± 0.05, the same.
 - **The step is the guided try's, and as sure as it.** Paths of two steps are found at 0.80 ± 0.03, near L45's
-  guided try alone (0.79 ± 0.03 of the paths, `first`), and below L45 with its programs (0.94 ± 0.01): the programs
-  were the fallback that found the rest. Wrong walks (0.07) are about as many as L42 found on its guided try.
+  guided try alone (0.79 ± 0.03 of the paths, `first`), and below L45 with its programs (0.95 ± 0.01 in the suite's run,
+  −0.152 ± 0.025 paired by seed, 102 of L45's paths lost): the programs were the fallback that found the rest. Wrong walks (0.07) are about as many as L42 found on its guided try.
 - **The done criterion is not met.** 0.80 over two steps is about 0.89 per step, which compounds to 0.72 over
   three; the three-step walks find 0.63 and are wrong more often (0.16 ± 0.04). A dead end can't be undone, and
   each step adds a chance of a wrong relation. Both are what item 4 (a way back, by selection) and a surer guided
