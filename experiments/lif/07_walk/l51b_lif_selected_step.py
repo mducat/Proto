@@ -80,7 +80,7 @@ TIMER = {"stall": 0.07, "stall_ask": 0.04, "clear_res": 0.25,  # L51a's; the ask
          **{f"clock_{x}": w for x, w in (("clear", 0.25), ("restore", 0.12), ("choose", 0.12), ("clear_res", 0.25),
                                           ("ask", 0.08), ("copy", 0.12))},
          } | l28.settings("L51B_TIMER")
-WIRE = l51.WIRE | {"tick": 8.0,  # a command onto the tick input it drives (20 drove T gates at 270 Hz, L50's 50)
+WIRE = l51.WIRE | {"stop_run": 30.0, "tick": 8.0,  # a command onto the tick input it drives (20 drove T gates at 270 Hz, L50's 50)
                    } | l28.settings("L51B_WIRE")
 DETECT = l51.DETECT | l28.settings("L51B_DETECT")
 # the effect seen only while its channel is on: held at 30 mV (L51a's), `ag_on` at 110 to 135 Hz leaked through
@@ -136,7 +136,9 @@ def net_of(condition: str):
         tonic.excites(disarmed, DETECT["tonic"])
         run.inhibits(disarmed, WIRE["veto"])
         prog.inhibits(run, WIRE["reset"])  # L42's run is reset by its found alone
-        exhausted.inhibits(net["run"], WIRE["reset"])  # L42's run is reset by its found alone
+        # run reset by exhausted held (about 100 Hz), at a weight its remains (2 to 10 Hz at the next start) don't
+        # keep run from setting: at 150, run never set after a question ended exhausted
+        exhausted.inhibits(net["run"], WIRE["stop_run"])  # L42's run is reset by its found alone
         net.position_register("depth", DEPTH + 1, ["ch_go_on"], ["done_restore", *[nowhere] * DEPTH], "done_copy",
                               [(q, 0, q + 1) for q in range(DEPTH)], clear="done_restore", disinhibit=True,
                               **COUNTER)
