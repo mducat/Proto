@@ -146,9 +146,9 @@ def net_of(condition: str):
         deep = net[f"depth_{DEPTH}"]
         # the counters' transitions shut while their first place is set: start (backs) and done_restore (depth)
         # drove it hard enough to leak through the transition's hold, and moved the counter with no move
-        for q in range(BACKS + 1):
+        for q in range(BACKS):
             start.inhibits(f"backs_t{q}_0", WIRE["veto"])
-        for q in range(DEPTH + 1):
+        for q in range(DEPTH):
             net["done_restore"].inhibits(f"depth_t{q}_0", WIRE["veto"])
         cleaned = net.latch("cleaned", set="done_clear_res", reset=prog, **L)
         for reset in (start, "done_copy", "ch_back", "done_restore"):
