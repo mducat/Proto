@@ -11,10 +11,10 @@ them, stays as it is. Nothing of the clock is given: after `start`, the network 
   channel     wins when                                              done when            drives (ticks)
   clear       (walk or carry), the roles or the relation not empty  roles_off            t_clear_agent, t_clear_rel
   restore     walk, the roles empty                                  ag_on                t_restore
-  choose      agent held, relation empty, not fresh, walk, carry     rel_on               t_rel1 (the relation the
+  clear_res   agent and a result held, relation empty, not fresh...  res_off              t_clear
+  choose      agent held, relation and result empty, not fresh, ...  rel_on               t_rel1 (the relation the
                                                                                           pointers at the agent lead to)
-  clear_res   agent, relation and a result held, not fresh, ...      res_off              t_clear
-  ask         agent and relation held, result empty, not fresh, ...  res_on (sets fresh)  t_ask2, t_take
+  ask         agent and relation held, not fresh, ...                res_on (sets fresh)  t_ask2, t_take
   go_on       a fresh result, no hit, depth left, not carry          carry set            carry
   copy        carry, the roles empty                                 ag_on                t_copy
   back        dead, or fresh at the last depth                       walk set             walk
@@ -152,8 +152,10 @@ def net_of(condition: str):
         want = {"clear": net.population("want_clear"),
                 "restore": net.gate("want_restore", walk, by=roles_off, **G),
                 "choose": net.gate("want_choose", det["ag_on"], by=det["rel_off"], **G),
-                "clear_res": net.gate("want_clear_res", det["rel_on"], by=det["res_on"], **G),
-                "ask": net.gate("want_ask", det["rel_on"], by=det["res_off"], **G),
+                # the result emptied before the relation is chosen: once the agent and relation are held, L45's
+                # result reads the facts with no ask (at 40 to 80 Hz), and a clear_res after choose fought it
+                "clear_res": net.gate("want_clear_res", det["ag_on"], by=det["res_on"], **G),
+                "ask": net.gate("want_ask", det["rel_on"], by=det["ag_on"], **G),
                 "go_on": net.population("want_go_on"),
                 "copy": net.gate("want_copy", carry, by=roles_off, **G),
                 "back": net.population("want_back")}
@@ -165,6 +167,9 @@ def net_of(condition: str):
         for x in ("clear_res", "ask"):
             det["ag_off"].inhibits(want[x], WIRE["veto"])
         dead.inhibits(want["ask"], WIRE["veto"])
+        dead.inhibits(want["clear_res"], WIRE["veto"])
+        det["rel_on"].inhibits(want["clear_res"], WIRE["veto"])
+        det["res_on"].inhibits(want["choose"], WIRE["veto"])
         dead.inhibits(want["choose"], WIRE["veto"])
         fresh_held = net.gate("fresh_held", fresh, by=det["res_on"], **G)
         fresh_held.excites(want["go_on"], WIRE["want"])
