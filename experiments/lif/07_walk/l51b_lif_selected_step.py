@@ -250,6 +250,10 @@ def net_of(condition: str):
             prog.inhibits(timer, WIRE["prog"])
             if closed and x == "clear_res":
                 net.lesion(condition, stall_link)
+            elif closed and x == "clear":
+                # a clear cannot fail, it is slow: with the carry held, the roles took 150 to 180 ms to be seen empty,
+                # its timer set `dead`, and a back undid the step about to be copied
+                net.lesion(condition, timed_link, stall_link)
             elif closed:
                 net.lesion(condition, timed_link)
             else:
