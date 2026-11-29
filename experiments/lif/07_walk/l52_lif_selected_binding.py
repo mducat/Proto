@@ -180,7 +180,9 @@ def net_of(condition: str):
         # opened 90 ms late into bind_agent, and the comparator's link to the agent's climb reached 6 mV
         want["bind_patient"] = net.gate("want_bind_patient", det["fresh_on"], by=storing, **G)
         want["bind_agent"] = net.gate("want_bind_agent", tried["patient"], by=storing, **G)
-        want["check_patient"] = net.gate("want_check_patient", tried["agent"], by=storing, **G)
+        # wanted while its own bind's mark holds too: a failed check_patient resets tried_patient, but with
+        # tried_agent alone it stayed wanted, held the selection, and bind_patient could not come back
+        want["check_patient"] = net.gate("want_check_patient", tried["agent"], by=tried["patient"], **G)
         want["check_agent"] = net.gate("want_check_agent", bound["patient"], by=tried["agent"], **G)
         want["bind_self"] = net.gate("want_bind_self", bound["agent"], by=storing, **G)
         want["check_self"] = net.gate("want_check_self", tried["self"], by=storing, **G)
@@ -223,11 +225,13 @@ def net_of(condition: str):
         # learned in the next times (crossed 0.15, 4 of 5 crossings made before the fact was stored), and stored
         # units fired in later facts' checks. (While driven by the checks only, the hush passed its fresh latch's
         # veto at 30 mV, silenced the fresh comparator in check_agent, and that check always failed.)
-        storing.excites(checking, WIRE["want"] * 2)
+        storing.excites(checking, WIRE["want"])
         for j in range(UNITS):
             hush = net.population(f"hush_{j}")
             checking.excites(hush, WIRE["want"])
-            net[fresh[j]].inhibits(hush, WIRE["done"] * 2)  # at 30 mV (fresh at 35 Hz) it leaked through
+            # at 30 mV (fresh at 35 Hz) it leaked through, and at 80 with storing's 450 Hz behind the hush: the
+            # fresh comparator silent in check_agent, which looped with bind_agent to the window's end
+            net[fresh[j]].inhibits(hush, WIRE["reset"])
             for target in (f"wx{j}", f"wh{j}"):
                 hush.inhibits(target, l42.WIRE["hush"])
         # once stored or given up, every comparator and inhibition hushed for the rest of the window, as L42's rest
@@ -271,7 +275,8 @@ def net_of(condition: str):
             if kind == "check":
                 fail = net.gate(f"fail_{x}", timer, by=ch[x], **l51.GATE)  # the timer while no effect was seen
                 done.inhibits(fail, WIRE["veto"])
-                fail_link = fail.excites(failed, WIRE["want"] * 2)
+                # firmer: a fail at under 20 Hz reset its mark but moved no count, and nothing gave up
+                fail_link = fail.excites(failed, WIRE["done"])
                 # the time bound again: at L51's reset (150 mV) the mark outlived the fail's brief firing, and
                 # the failed check stayed on to the end of the window
                 fail.inhibits(tried[x.split("_")[1]], WIRE["clear_mark"])
