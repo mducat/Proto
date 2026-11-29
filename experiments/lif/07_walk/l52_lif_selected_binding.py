@@ -218,9 +218,12 @@ def net_of(condition: str):
         # them all, the fresh one's too, which its teacher passes), the units of earlier facts fired from the place
         # lit and learned the facts after theirs (learning is on through the window)
         checking = net.population("checking")
-        for t in ("patient", "self"):  # check_agent drives `bind`, which hushes them already: the hush leaked onto
-            # the fresh unit's comparator (hush_0 at 60 to 100 Hz past its fresh latch's veto) and its climb never fired
-            ch[f"check_{t}"].excites(checking, WIRE["want"] * 2)
+        # all through the storing, not only the checks: the patient's place, lit in bind_patient and check_patient,
+        # woke the unit of an earlier fact with the same patient, whose climb (its agent's) the fresh comparator
+        # learned in the next times (crossed 0.15, 4 of 5 crossings made before the fact was stored), and stored
+        # units fired in later facts' checks. (While driven by the checks only, the hush passed its fresh latch's
+        # veto at 30 mV, silenced the fresh comparator in check_agent, and that check always failed.)
+        storing.excites(checking, WIRE["want"] * 2)
         for j in range(UNITS):
             hush = net.population(f"hush_{j}")
             checking.excites(hush, WIRE["want"])
