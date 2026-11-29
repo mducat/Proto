@@ -217,12 +217,13 @@ def net_of(condition: str):
         # them all, the fresh one's too, which its teacher passes), the units of earlier facts fired from the place
         # lit and learned the facts after theirs (learning is on through the window)
         checking = net.population("checking")
-        for t in TIMES:
+        for t in ("patient", "self"):  # check_agent drives `bind`, which hushes them already: the hush leaked onto
+            # the fresh unit's comparator (hush_0 at 60 to 100 Hz past its fresh latch's veto) and its climb never fired
             ch[f"check_{t}"].excites(checking, WIRE["want"] * 2)
         for j in range(UNITS):
             hush = net.population(f"hush_{j}")
             checking.excites(hush, WIRE["want"])
-            net[fresh[j]].inhibits(hush, WIRE["veto"])
+            net[fresh[j]].inhibits(hush, WIRE["done"] * 2)  # at 30 mV (fresh at 35 Hz) it leaked through
             for target in (f"wx{j}", f"wh{j}"):
                 hush.inhibits(target, l42.WIRE["hush"])
         for x in CHANNELS:  # nothing carried into the next fact
@@ -257,7 +258,9 @@ def net_of(condition: str):
                 fail = net.gate(f"fail_{x}", timer, by=ch[x], **l51.GATE)  # the timer while no effect was seen
                 done.inhibits(fail, WIRE["veto"])
                 fail_link = fail.excites(failed, WIRE["want"] * 2)
-                fail.inhibits(tried[x.split("_")[1]], WIRE["reset"])
+                # the time bound again: at L51's reset (150 mV) the mark outlived the fail's brief firing, and
+                # the failed check stayed on to the end of the window
+                fail.inhibits(tried[x.split("_")[1]], WIRE["clear_mark"])
             if checked or kind != "check":
                 net.lesion(condition, timed_link) if closed else net.lesion(condition, seen_link)
                 if not closed and kind == "check":
