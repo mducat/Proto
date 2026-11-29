@@ -182,8 +182,11 @@ def net_of(condition: str):
         want["bind_agent"] = net.gate("want_bind_agent", tried["patient"], by=storing, **G)
         # wanted while its own bind's mark holds too: a failed check_patient resets tried_patient, but with
         # tried_agent alone it stayed wanted, held the selection, and bind_patient could not come back
-        want["check_patient"] = net.gate("want_check_patient", tried["agent"], by=tried["patient"], **G)
-        want["check_agent"] = net.gate("want_check_agent", bound["patient"], by=tried["agent"], **G)
+        # these two read a mark held at 280 to 340 Hz, which at G's hold (30 mV) passed alone: a failed
+        # check_patient stayed wanted with tried_patient reset, and held the selection to the window's end
+        H = G | {"w_hold": 50.0}
+        want["check_patient"] = net.gate("want_check_patient", tried["agent"], by=tried["patient"], **H)
+        want["check_agent"] = net.gate("want_check_agent", bound["patient"], by=tried["agent"], **H)
         want["bind_self"] = net.gate("want_bind_self", bound["agent"], by=storing, **G)
         want["check_self"] = net.gate("want_check_self", tried["self"], by=storing, **G)
         for t in TIMES:
