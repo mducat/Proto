@@ -55,6 +55,9 @@ VIEW = ("facts stored by L52a's loop of selection, then walked by L51b's", "L52b
 def net_of(condition: str):
     """L51b's circuit (its walk loop, selection), with L52a's storage loop on it; `condition` lesions the storage."""
     c, net = l51b.net_of("selection")
+    # L51b's own lesions for its selection (its timers' links), under every condition here: declared under
+    # "selection", they were dropped by net.circuit("given times"), and clear_res's timer set `dead` on every walk
+    net.lesion(condition, *[x for x in net.lesions("selection") if condition != "selection"])
     with net.part("L52b: the storage disarmed while questions are asked"):
         net.latch("asking", set=net["clear_prog"], reset=net["nowhere"], **(l51.LATCH | {"w_ie": 4.0, "w_set": 90.0}))
     return l52.storage(c, net, condition, sel="ssel", shared=("ag", "rel"), stops=("asking",))

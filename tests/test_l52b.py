@@ -14,6 +14,7 @@ def test_both_loops_build_and_the_storage_is_disarmed_while_asking():
         assert {"ssel_0", "sel_0", "asking", "storing", "ch_recruit", "ch_ask"} <= pops
         assert "asking_inhibits_storing" in names
         assert ("storing_set" in names) == (condition == "selection")
+        assert "timer_clear_res_excites_dead" not in names  # L51b's selection lesions kept in every condition
 
 
 def test_the_storage_windows_then_the_walks():
