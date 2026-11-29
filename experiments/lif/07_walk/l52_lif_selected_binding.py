@@ -70,14 +70,16 @@ DRIVES = {"recruit": ("store",),
           "bind_self": ("bind", "teach_self", "see_self"), "check_self": ("see_self",)}
 VIEW = ("a fact's three times of binding cued and checked by a loop of selection", "L52a selected binding")
 
-TIMER = {"stall": 0.07, "check": 0.12,  # a recruit given up after 300 to 400 ms; a check after about 200 ms
-         "bind_patient": 0.08, "bind_agent": 0.12, "bind_self": 0.12,  # L42's 300, 200 and 200 ms (L51a's clock)
+# the channels here fire at 100 to 250 Hz, not L51a's 300: at L51a's weights (0.08 for 300 ms) no timer charged
+TIMER = {"stall": 0.12, "check": 0.15,
+         "bind_patient": 0.2, "bind_agent": 0.25, "bind_self": 0.25,  # for L42's 300, 200 and 200 ms
          "clock_recruit": 0.08, "clock_check": 0.25,  # no completion: the recruit as L42's 300 ms, a check 100 ms
          } | l28.settings("L52_TIMER")
 WIRE = l51.WIRE | {"drive": 20.0,  # a command onto the input it drives
                    "shut": l42.WIRE["shut"],  # check_agent onto the places (as see_agent shuts them)
                    } | l28.settings("L52_WIRE")
-DETECT = l51.DETECT | {"seen": 6.0,  # a fresh unit's comparator or inhibition, or a climb, onto its check's detector
+DETECT = l51.DETECT | {"fresh": 16.0,  # a fresh latch onto fresh_on: at 8 it flickered, and so did bind_patient
+                       "seen": 6.0,  # a fresh unit's comparator or inhibition, or a climb, onto its check's detector
                        } | l28.settings("L52_DETECT")
 SEEN = l51.GATE | {"w_hold": 50.0}  # L51b's: an effect seen only while its channel is on
 
@@ -96,11 +98,12 @@ def net_of(condition: str):
         nowhere = net.source("nowhere")
         det = {}
         for reg, items in (("ag", agents), ("pat", patients), ("rel", rels), ("fresh", fresh)):
+            w_on = DETECT["fresh"] if reg == "fresh" else DETECT["on"]
             on = det[f"{reg}_on"] = net.population(f"{reg}_on")
             off = det[f"{reg}_off"] = net.population(f"{reg}_off")
             tonic.excites(off, DETECT["tonic"])
             for item in items:
-                net[item].excites(on, DETECT["on"])
+                net[item].excites(on, w_on)
                 net[item].inhibits(off, DETECT["silence"])
         # the fresh unit's comparator and inhibition, each read through its fresh latch: other units' comparators
         # fire from a place they learned too
@@ -135,7 +138,7 @@ def net_of(condition: str):
             stop_.excites(stopped, WIRE["want"] * 2)
 
     with net.part("L52a: the candidates"):
-        G = l51.GATE
+        G = l51.GATE | {"w_relay": 12.0}  # the candidates firmer: at 8, want_bind_patient at 20 to 60 Hz chopped its channel
         want = {"recruit": net.gate("want_recruit", storing, by=det["fresh_off"], **G)}
         before = {"patient": det["fresh_on"], "agent": bound["patient"], "self": bound["agent"]}
         for t in TIMES:
