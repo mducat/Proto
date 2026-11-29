@@ -74,10 +74,12 @@ VIEW = ("a fact's three times of binding cued and checked by a loop of selection
 
 # the channels here fire at 100 to 250 Hz, not L51a's 300: at L51a's weights (0.08 for 300 ms) no timer charged
 TIMER = {"stall": 0.12, "check": 0.15,
-         "bind_patient": 0.07, "bind_agent": 0.055, "bind_self": 0.08,  # for L42's 300, 200 and 200 ms (at 0.2 and
+         "bind_patient": 0.07, "bind_agent": 0.075, "bind_self": 0.08,  # for L42's 300, 200 and 200 ms (at 0.2 and
          # 0.25, 120 and 70 ms); bind_agent longer, as its teacher's gate, shut through check_patient, opens 90 ms
          # late (in L42 `teach` stays on from the first time to the second): at 170 ms, the comparator and the
-         # agent's climb overlapped 80 ms and the link reached 6 mV
+         # agent's climb overlapped 80 ms and the link reached 6 mV. With `teach` kept on (bind_agent right after
+         # bind_patient) 0.055 ran 400 to 730 ms, the comparator taught with the places shut, and its link from the
+         # patient's place depressed to 0
          "clock_recruit": 0.08, "clock_check": 0.25,  # no completion: the recruit as L42's 300 ms, a check 100 ms
          } | l28.settings("L52_TIMER")
 WIRE = l51.WIRE | {"drive": 20.0,  # a command onto the input it drives
@@ -150,11 +152,18 @@ def net_of(condition: str):
         failed, failed_end = net.population("failed"), net.population("failed_end")
         failed.excites(failed_end, WIRE["want"], slow=True)
         given_up = net.latch("given_up", set=f"rehearsals_{REHEARSE}", reset=clear, **(L | {"w_set": 20.0}))
-        stopped = net.population("stopped")  # not storing, stored or given up: every candidate vetoed
+        # the count emptied with the marks: the clear's 100 ms left its last place set, and the next fact was given
+        # up 100 ms after its clear
+        empty.inhibits(given_up, WIRE["reset"])
+        for q in range(1, REHEARSE + 1):
+            empty.inhibits(f"rehearsals_{q}", WIRE["reset"])
+        # every candidate and channel vetoed while not storing, and once stored or given up: these two onto them
+        # directly, as through `stopped` (tonic minus storing, plus the two) storing's veto (30 mV) outweighed them
+        # (20 mV), and a fact given up was bound again eight times
+        stopped = net.population("stopped")
         tonic.excites(stopped, DETECT["tonic"])
         storing.inhibits(stopped, WIRE["veto"])
-        for stop_ in (bound["self"], given_up):
-            stop_.excites(stopped, WIRE["want"] * 2)
+        ended = (stopped, bound["self"], given_up)
 
     with net.part("L52a: the candidates"):
         G = l51.GATE | {"w_relay": 12.0}  # the candidates firmer: at 8, want_bind_patient at 20 to 60 Hz chopped its channel
@@ -174,7 +183,9 @@ def net_of(condition: str):
             bound[t].inhibits(want[f"check_{t}"], WIRE["veto"])
         det["fresh_on"].inhibits(want["recruit"], WIRE["veto"])
         for x in CHANNELS:
-            stopped.inhibits(want[x], WIRE["veto"])
+            for stop_ in ended:
+                if not (stop_ is bound["self"] and x.endswith("_self")):  # those two vetoed by it already
+                    stop_.inhibits(want[x], WIRE["veto"])
 
     with net.part("L52a: the selection, and the cues it drives"):
         outputs = net.selector("sel", [want[x] for x in CHANNELS], **l51.SEL)
@@ -188,7 +199,8 @@ def net_of(condition: str):
             unwanted.inhibits(ch[x], WIRE["veto"])
             unwanted.inhibits(out, WIRE["done"])
             for target in (out, ch[x]):
-                stopped.inhibits(target, WIRE["done"])
+                for stop_ in ended:
+                    stop_.inhibits(target, WIRE["done"])
             cmd = net.gate(f"cmd_{x}", tonic, by=ch[x], **l51.CMD)
             for cue in DRIVES[x]:
                 cmd.excites(cue, WIRE["drive"])
