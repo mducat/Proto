@@ -72,11 +72,14 @@ VIEW = ("a fact's three times of binding cued and checked by a loop of selection
 
 # the channels here fire at 100 to 250 Hz, not L51a's 300: at L51a's weights (0.08 for 300 ms) no timer charged
 TIMER = {"stall": 0.12, "check": 0.15,
-         "bind_patient": 0.07, "bind_agent": 0.09, "bind_self": 0.09,  # for L42's 300, 200 and 200 ms (at 0.2 and
-         # 0.25, 120 and 70 ms)
+         "bind_patient": 0.07, "bind_agent": 0.055, "bind_self": 0.08,  # for L42's 300, 200 and 200 ms (at 0.2 and
+         # 0.25, 120 and 70 ms); bind_agent longer, as its teacher's gate, shut through check_patient, opens 90 ms
+         # late (in L42 `teach` stays on from the first time to the second): at 170 ms, the comparator and the
+         # agent's climb overlapped 80 ms and the link reached 6 mV
          "clock_recruit": 0.08, "clock_check": 0.25,  # no completion: the recruit as L42's 300 ms, a check 100 ms
          } | l28.settings("L52_TIMER")
 WIRE = l51.WIRE | {"drive": 20.0,  # a command onto the input it drives
+                   "clear_mark": 400.0,  # the next fact's clear onto the marks of the last
                    "shut": l42.WIRE["shut"],  # check_agent onto the places (as see_agent shuts them)
                    } | l28.settings("L52_WIRE")
 DETECT = l51.DETECT | {"fresh": 16.0,  # a fresh latch onto fresh_on: at 8 it flickered, and so did bind_patient
@@ -132,6 +135,9 @@ def net_of(condition: str):
                               [(q, 0, q + 1) for q in range(REHEARSE)], clear=clear, disinhibit=True, **l51.COUNTER)
         for q in range(REHEARSE):  # L51b's: the transitions shut while the first place is set
             clear.inhibits(f"rehearsals_t{q}_0", WIRE["veto"])
+        # the marks emptied by the next fact's clear: at w_ie 4 the latches outlived L51a's reset (150 mV)
+        for mark in (storing, *tried.values(), *bound.values()):
+            clear.inhibits(mark, WIRE["clear_mark"])
         failed, failed_end = net.population("failed"), net.population("failed_end")
         failed.excites(failed_end, WIRE["want"], slow=True)
         given_up = net.latch("given_up", set=f"rehearsals_{REHEARSE}", reset=clear, **(L | {"w_set": 20.0}))
