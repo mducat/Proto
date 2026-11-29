@@ -73,7 +73,8 @@ DRIVES = {"recruit": ("store",),
 VIEW = ("a fact's three times of binding cued and checked by a loop of selection", "L52a selected binding")
 
 # the channels here fire at 100 to 250 Hz, not L51a's 300: at L51a's weights (0.08 for 300 ms) no timer charged
-TIMER = {"stall": 0.12, "check": 0.15,
+TIMER = {"stall": 0.12, "check": 0.08,  # a check's time: at 0.15 (100 ms) it ran out before its cues were up (about
+         # 100 ms from a channel's onset): every first check_agent failed and was passed only after a rehearsal
          "bind_patient": 0.07, "bind_agent": 0.075, "bind_self": 0.08,  # for L42's 300, 200 and 200 ms (at 0.2 and
          # 0.25, 120 and 70 ms); bind_agent longer, as its teacher's gate, shut through check_patient, opens 90 ms
          # late (in L42 `teach` stays on from the first time to the second): at 170 ms, the comparator and the
