@@ -185,11 +185,15 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    faster (1.2 s against 2.0), the same on Brian2 (8 seeds); L51b (the loop on L50's step) done: as many paths as L50's clock on the three tasks (paired by seed, within their
    errors: −0.016, +0.002, +0.053), fewer loops, not faster (1.8 s), on the GPU. Still to do: marks of what failed (a
    back may walk the same way again), and L42's stop, which a hit read before the ask makes flicker.
-5. **The three times of binding** cued by the network, on the selection loop of 4.
+5. **The three times of binding** cued by the network, on the selection loop of 4. Design agreed
+   (`docs/design/binding_by_selection.md`). L52a (the storage alone) done: map 0.95 against L42's given times 0.99
+   (paired −0.037 ± 0.011), fewer crossed links (0.01 against 0.08), 1.5 s a fact; the checks end the times but
+   seldom fail, and the binds still end on their timers. Still to do: L52b, the storage before L51b's walk through
+   the suite, paired against L51b.
 6. **Then:** the question chosen as well as the relation, and the paths a recruited search still misses (on 3 and 4).
 7. **Distributed codes**, once the suite with paths of three steps (1, 3) shows where the localist code stops.
    Proposed form, after L50 and L51b: replicated modules, objects held as tokens in identical slots linked in a
-   direction (`docs/design/replicated_modules.md`, under discussion), first tested on a bench of four modules (L52:
+   direction (`docs/design/replicated_modules.md`, under discussion), first tested on a bench of four modules (L53:
    sequences with a repeated object, against a chain of types), with patterns inside the modules after.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and

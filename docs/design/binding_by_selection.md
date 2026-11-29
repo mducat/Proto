@@ -119,13 +119,10 @@ evidence of experience).
 
 - L34, L36: recruitment and the commitment while bound. L42: the three times, the map. L51: the loop of selection.
 
-## Status of L52a (tuning, not reported)
+## Status
 
-Built as `experiments/lif/07_walk/l52_lif_selected_binding.py`; the times are run bind_patient, bind_agent, then
-the two checks, then bind_self and check_self (`teach` kept on across the first two binds, as in L42). On 8 tuning
-seeds (GPU), at f2fc52b: map 0.86 ± 0.03, crossed 0.00 (given times 1.00 and 0.06, no check 0.96, no completion 0.96).
-Found on the way: the cues driven at 250 Hz hushed the comparator (now 5.5 mV, 60 to 85 Hz); the marks rebounded after
-the clear (reset while the roles are empty); the other units are hushed through the whole storing, and every unit
-once stored (crossings 0.36 to 0.00). Left: about 15 of 96 facts loop to the window's end, mostly in check_agent,
-where the fresh comparator fires at 1 to 6 Hz (its teacher depressed, and `bind`'s hush); a failed check_patient can
-hold the selection; one seed gives up often. Last change, 4419903 (check_agent without `bind`), not yet run.
+L52a built and reported (`docs/experiments/lif/07_walk/l52_lif_selected_binding.md`): map 0.95 ± 0.01 on the report
+seeds against L42's given times 0.99. Departures from the plan above: the binds of the patient and the agent run back
+to back before their checks (`teach` on through both, as in L42); check_agent drives `teach` alone, without `bind`;
+the learning switch is on through the window, checks included, and the other units are hushed through the storing
+instead (open question 1); the refresh was not built (the map is 0.95 without it). L52b is to come.

@@ -1,7 +1,7 @@
 # Design: replicated modules, objects as tokens (the form of roadmap item 7)
 
 A proposal to agree on, not a plan to build now. It comes after L50 and L51b (paths of three steps on the selection
-loop), and a small bench (L52, below) tests its one new claim before anything of the search is rebuilt. Nothing here
+loop), and a small bench (L53, below) tests its one new claim before anything of the search is rebuilt. Nothing here
 is run.
 
 ## The question
@@ -53,7 +53,7 @@ Two separate axes. Replication says where a structure lives; a distributed code 
 | | Localist objects | Distributed objects |
 |---|---|---|
 | Central registers | the core today | the SPA's buffers (Eliasmith et al. 2012) |
-| Replicated token modules | L52 below; close to the Neural Blackboard | the end point: many buffers of patterns |
+| Replicated token modules | L53 below; close to the Neural Blackboard | the end point: many buffers of patterns |
 
 With localist objects each module holds N item populations, and the directed links need gates for every ordered
 pair of modules and relation: about K·N populations and K²·R gates. With a distributed code a module's size no longer
@@ -75,7 +75,7 @@ Costs:
   would delay the first results on paths of three steps, which the synthesis waits on. Hence the order: L50, L51b,
   then this.
 
-## The bench (L52): tokens in a sequence
+## The bench (L53): tokens in a sequence
 
 The smallest test of the one new claim, tokens, on a bench like L51a's, from existing motifs.
 

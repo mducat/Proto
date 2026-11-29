@@ -261,7 +261,11 @@
     three steps), loops less (0.01 against 0.07 to 0.10), but is not faster (1.8 s on two steps), needed eleven rounds
     of wires against leaks of L45's registers, ends one command (clear_res) on a time since L45's result reads the
     facts with no ask and is never seen empty, and loses a few walks at the goal, where a hit read before the ask makes
-    L42's `found` flicker and reset `run`. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
+    L42's `found` flicker and reset `run`. Storing a fact with its three times cued by the same loop (L52a) gets 0.95
+    of the facts' links right against L42's given times 0.99 (paired −0.037 ± 0.011), with fewer crossed links, but
+    its binds still end on timers set by hand, the learning switch stays outside (one context through a fact), the
+    order of the times is wired, 13 facts of 480 are neither stored nor given up in their window, and its checks so
+    seldom fail that what rehearsal buys is not measured (its count is noisy). L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.
 25. **Unity is kept by the coherence measure, and attention's two effects are not one.** With the shared inhibition
     cut (experiment 24) the mesh runs two independent streams, but the one workspace records neither, since two

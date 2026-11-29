@@ -159,13 +159,13 @@ In the agreed order (`docs/roadmap.md`):
 3. **The question chosen as well as the relation**, and the paths a recruited search still misses.
 4. **Distributed codes and binding**, once three-step paths on the selection loop show where the localist code stops. Proposed form:
    replicated modules, objects held as tokens in identical slots linked in a direction
-   (`docs/design/replicated_modules.md`, under discussion), first tested on a bench of four modules (L52), with
+   (`docs/design/replicated_modules.md`, under discussion), first tested on a bench of four modules (L53), with
    patterns inside the modules after, so that role-filler binding can be tested on objects never met (essay §9.7).
 
 ## Pending at the time of writing
 
 - **L51b**, selection on L50's walk, is not built; L51a's gap to the clock is being traced first.
-- **The replicated-modules design (L52)** awaits agreement.
+- **The replicated-modules design (L53)** awaits agreement.
 
 ## What a thesis would ask
 

@@ -84,6 +84,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l50_lif_repeated_step.py` | 85.5 min on the GPU through the suite for three tasks (as tuned, mirror, three steps) of three conditions on 40 report seeds (`--gpu 10`); L45's suite run on the same seeds (two tasks, four conditions) took 153 min. On Brian2, one seed of one condition on two tasks took 58 min on a cloud container's 4 cores |
 | `l51_lif_selection.py` | 2 min on the GPU (RTX 4070, `L51_GPU=10`) for four conditions on 40 report seeds, 1 min on 20 tuning seeds; about 40 min on Brian2 (160 runs of 32 s simulated, 4 at a time on a cloud container's 4 cores). 4.8k neurons; each question's window recorded only |
 | `l51b_lif_selected_step.py` | 2 h 47 min on the GPU (RTX 4070, `L51B_GPU=8`) through the suite (as tuned, mirror, three steps; three conditions; 40 report seeds), about 65 min a task of two steps; 36 min for three conditions on 20 tuning seeds, 2.5 min for one on 4. Each question's walk window recorded only |
+| `l52_lif_selected_binding.py` | 61 min on the GPU (RTX 4070, `L52_GPU=8`) for four conditions on 40 report seeds, 43 min for three; 30 min for four on 20 tuning seeds, 11 min on 8. 12 facts a seed, each fact's window recorded only |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
