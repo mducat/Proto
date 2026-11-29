@@ -10,10 +10,12 @@ while it runs, each time is followed by a check of the link it bound, tried alon
   channel        wins when                                    drives                       done when
   recruit        storing, no unit fresh                       store                        a fresh latch on
   bind_patient   a unit fresh, not tried_patient               bind, teach, see_patient     its timer (sets tried)
-  check_patient  tried_patient, not patient_bound              see_patient                  the fresh unit's comparator
+  (bind_agent follows bind_patient at once, `teach` on through both as in L42; then the two checks)
+  check_patient  tried_agent, not patient_bound                see_patient                  the fresh unit's comparator
                                                                                            fires (patient_bound)
-  bind_agent     patient_bound, not tried_agent                bind, teach, see_agent       its timer (sets tried)
-  check_agent    tried_agent, not agent_bound                  bind, teach, the places shut  a climb fires (agent_bound)
+  bind_agent     tried_patient, not tried_agent                bind, teach, see_agent       its timer (sets tried)
+  check_agent    patient_bound, tried_agent, not agent_bound   bind, teach, the places shut  the agent's climb fires
+                                                                                           (agent_bound)
   bind_self      agent_bound, not tried_self                   bind, teach_self, see_self   its timer (sets tried)
   check_self     tried_self, not self_bound                    see_self                     the fresh unit's inhibition
                                                                                            fires (self_bound: stored)
@@ -136,8 +138,15 @@ def net_of(condition: str):
         for q in range(REHEARSE):  # L51b's: the transitions shut while the first place is set
             clear.inhibits(f"rehearsals_t{q}_0", WIRE["veto"])
         # the marks emptied by the next fact's clear: at w_ie 4 the latches outlived L51a's reset (150 mV)
+        # and while the roles are empty: after the clear's 100 ms the latches came back by themselves (their slow
+        # recurrence outlasting it), all at once, and the next fact was taken as stored
+        empty = net.population("roles_empty")
+        tonic.excites(empty, DETECT["tonic"])
+        for reg in ("ag", "pat"):
+            det[f"{reg}_on"].inhibits(empty, DETECT["silence"])
         for mark in (storing, *tried.values(), *bound.values()):
             clear.inhibits(mark, WIRE["clear_mark"])
+            empty.inhibits(mark, WIRE["reset"])
         failed, failed_end = net.population("failed"), net.population("failed_end")
         failed.excites(failed_end, WIRE["want"], slow=True)
         given_up = net.latch("given_up", set=f"rehearsals_{REHEARSE}", reset=clear, **(L | {"w_set": 20.0}))
@@ -150,10 +159,16 @@ def net_of(condition: str):
     with net.part("L52a: the candidates"):
         G = l51.GATE | {"w_relay": 12.0}  # the candidates firmer: at 8, want_bind_patient at 20 to 60 Hz chopped its channel
         want = {"recruit": net.gate("want_recruit", storing, by=det["fresh_off"], **G)}
-        before = {"patient": det["fresh_on"], "agent": bound["patient"], "self": bound["agent"]}
+        # L42's order of the times kept for the teacher: bind_patient, then bind_agent at once (`teach` on through
+        # both, as L42's), and only then the two checks. With check_patient between them its teacher's gate shut,
+        # opened 90 ms late into bind_agent, and the comparator's link to the agent's climb reached 6 mV
+        want["bind_patient"] = net.gate("want_bind_patient", det["fresh_on"], by=storing, **G)
+        want["bind_agent"] = net.gate("want_bind_agent", tried["patient"], by=storing, **G)
+        want["check_patient"] = net.gate("want_check_patient", tried["agent"], by=storing, **G)
+        want["check_agent"] = net.gate("want_check_agent", bound["patient"], by=tried["agent"], **G)
+        want["bind_self"] = net.gate("want_bind_self", bound["agent"], by=storing, **G)
+        want["check_self"] = net.gate("want_check_self", tried["self"], by=storing, **G)
         for t in TIMES:
-            want[f"bind_{t}"] = net.gate(f"want_bind_{t}", before[t], by=storing, **G)
-            want[f"check_{t}"] = net.gate(f"want_check_{t}", tried[t], by=storing, **G)
             for veto in (tried[t], bound[t]):
                 veto.inhibits(want[f"bind_{t}"], WIRE["veto"])
             bound[t].inhibits(want[f"check_{t}"], WIRE["veto"])
