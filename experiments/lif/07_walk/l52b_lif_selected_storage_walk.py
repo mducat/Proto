@@ -1,0 +1,98 @@
+"""Experiment L52b: L52a's storage by selection before L51b's walk by selection (§3; roadmap item 5,
+`docs/design/binding_by_selection.md`).
+
+L52a showed that L42's three times of binding can be cued by a loop of selection, on the storage alone. Here that
+loop stores the facts on L51b's circuit itself (L50's step under L51b's loop, on L45's registers), and L51b's
+questions are then asked and walked as in L51b. Nothing of a fact's storage is given but its cues, a window with
+learning on, and nothing of a question's walk but its cues and `start`: what stays outside is the facts, the
+learning context and `explore`.
+
+The storage loop is L52a's (`l52.storage`), its selector `ssel`, its detectors of the agent and the relation L51b's
+own (the same items at the same weights); it is disarmed while questions are asked: `asking`, a latch set by each
+question's `clear_prog`, resets `storing` and vetoes its candidates and channels, as its hush of the other units would
+hold the wave down. L51b's loop is armed by L42's `run` (set by `start`), off through the storage.
+
+  selection    both loops
+  given times  L42's schedule for the storage (L52a's `storing` lesioned), L51b's walk: the control, the storage
+               loop removed (L51b, with the storage loop's circuit present and unarmed)
+
+Tasks: the suite's "as tuned", "mirror" and "three steps", L51b's draws and questions. Measures: L51b's (linked,
+wrong, farther, loops, time, backs, map, crossed, extra) and L52a's per fact (*store ms*, *given up*). Paired by
+seed against L51b's suite run. Functional markers only (§9.3, §9.4).
+
+Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/07_walk/l52b_lif_selected_storage_walk.py
+L52B_GPU=n on the GPU, n copies at a time; L52B_SEEDS=tuning the tuning seeds; L52B_N the first n seeds.
+Through the suite:  .venv\\Scripts\\python -m proto.lif.suite l52b_lif_selected_storage_walk --tasks "as tuned,mirror,three steps"
+    --against l51b_lif_selected_step:selection
+"""
+
+import os
+
+import numpy as np
+
+from proto.experiments import on_path
+
+on_path()  # every family's folder on sys.path: the experiments import each other by name
+import l30_lif_relations as l30  # noqa: E402
+import l42_lif_recruited_wave as l42  # noqa: E402
+import l51_lif_selection as l51  # noqa: E402
+import l51b_lif_selected_step as l51b  # noqa: E402  (the circuit, the walk and its measures)
+import l52_lif_selected_binding as l52  # noqa: E402  (the storage loop, its schedule and measures)
+
+from proto.lif.config import REPORT_SEEDS, TUNING_SEEDS  # noqa: E402
+from proto.lif.experiment import Experiment, events_of  # noqa: E402
+
+SEEDS = TUNING_SEEDS if os.environ.get("L52B_SEEDS") == "tuning" else REPORT_SEEDS
+SEEDS = SEEDS[:int(os.environ["L52B_N"])] if os.environ.get("L52B_N") else SEEDS
+CONDITIONS = ("selection", "given times")
+CONDITIONS = tuple(os.environ["L52B_ONLY"].split(",")) if os.environ.get("L52B_ONLY") else CONDITIONS
+SUITE_CONDITIONS = CONDITIONS
+PATH_STEPS = l51b.PATH_STEPS
+KEYS = (*l51b.KEYS, "store ms", "given up")
+VIEW = ("facts stored by L52a's loop of selection, then walked by L51b's", "L52b selected storage and walk")
+
+
+def net_of(condition: str):
+    """L51b's circuit (its walk loop, selection), with L52a's storage loop on it; `condition` lesions the storage."""
+    c, net = l51b.net_of("selection")
+    with net.part("L52b: the storage disarmed while questions are asked"):
+        net.latch("asking", set=net["clear_prog"], reset=net["nowhere"], **(l51.LATCH | {"w_ie": 4.0, "w_set": 90.0}))
+    return l52.storage(c, net, condition, sel="ssel", shared=("ag", "rel"), stops=("asking",))
+
+
+def build(condition: str):
+    c, net = net_of(condition)
+    return c, net.circuit(condition)
+
+
+def phases_of(seed: int, condition: str, pick=None) -> tuple:
+    """L52a's storage (its windows, or L42's times for given times), then L51b's questions, as L51b asks them."""
+    facts, phases = l52.phases_of(seed, condition)
+    _, walked, questions = l51b.phases_of(seed, pick)
+    stored = len(l42.phases_of(seed, pick=lambda qs: [])[1])  # L51b's storage phases, replaced by L52a's
+    return facts, phases + walked[stored:], questions
+
+
+def schedule(args) -> tuple:
+    facts, phases, questions = phases_of(args[1], args[0])
+    events, end, reads = events_of(phases, lambda read, ms: ms if read[0] in ("walk", "fact") else 100)
+    return events, end, (facts, questions, reads)
+
+
+def measure(bench, info) -> dict:
+    facts, questions, reads = info
+    walked = l51b.measure(bench, info)
+    stored = l52.measure_storage(bench, reads)
+    return walked | {"store ms": stored["ms"], "given up": stored["given up"]}
+
+
+EXPERIMENT = Experiment("L52B", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
+
+
+def main() -> None:
+    EXPERIMENT.main(f"{len(SEEDS)} {'tuning' if SEEDS.start < REPORT_SEEDS.start else 'report'} seeds, L42's facts "
+                    f"stored by L52a's loop, paths walked by L51b's (up to {PATH_STEPS} steps)")
+
+
+if __name__ == "__main__":
+    main()

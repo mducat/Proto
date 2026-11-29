@@ -99,6 +99,13 @@ SEEN = l51.GATE | {"w_hold": 50.0}  # L51b's: an effect seen only while its chan
 def net_of(condition: str):
     """L42's circuit, its storage cues driven by the channels."""
     c, net = l42.net_of(condition)
+    return storage(c, net, condition)
+
+
+def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops: tuple = ()):
+    """The loop of storage on a circuit holding L42's (L52b: on L51b's). `sel` names its selector; `shared` the
+    registers whose detectors (`{reg}_on`, `{reg}_off`), with `tonic` and `nowhere`, the circuit has already; `stops`
+    populations that veto every candidate and channel, as a fact stored does."""
     clear = net["clear"]
     agents = [f"f_0_{k}" for k in range(OBJECTS)]
     patients = [f"f_1_{k}" for k in range(OBJECTS)]
@@ -106,10 +113,13 @@ def net_of(condition: str):
     fresh = [f"{POOLS[0]}_fresh{j}" for j in range(UNITS)]
 
     with net.part("L52a: detectors of the fact held, of a unit fresh, of each link tried alone"):
-        tonic = net.source("tonic")
-        nowhere = net.source("nowhere")
+        tonic = net["tonic"] if shared else net.source("tonic")
+        nowhere = net["nowhere"] if shared else net.source("nowhere")
         det = {}
         for reg, items in (("ag", agents), ("pat", patients), ("rel", rels), ("fresh", fresh)):
+            if reg in shared:  # the same detectors, on the same items at the same weights (L51b's)
+                det[f"{reg}_on"], det[f"{reg}_off"] = net[f"{reg}_on"], net[f"{reg}_off"]
+                continue
             w_on = DETECT["fresh"] if reg == "fresh" else DETECT["on"]
             on = det[f"{reg}_on"] = net.population(f"{reg}_on")
             off = det[f"{reg}_off"] = net.population(f"{reg}_off")
@@ -170,7 +180,9 @@ def net_of(condition: str):
         stopped = net.population("stopped")
         tonic.excites(stopped, DETECT["tonic"])
         storing.inhibits(stopped, WIRE["veto"])
-        ended = (stopped, bound["self"], given_up)
+        ended = (stopped, bound["self"], given_up, *[net[x] for x in stops])
+        for stop_ in stops:  # and no storing at all: its hush of every other unit would hold the wave down
+            net[stop_].inhibits(storing, WIRE["clear_mark"])
 
     with net.part("L52a: the candidates"):
         G = l51.GATE | {"w_relay": 12.0}  # the candidates firmer: at 8, want_bind_patient at 20 to 60 Hz chopped its channel
@@ -200,7 +212,7 @@ def net_of(condition: str):
                     stop_.inhibits(want[x], WIRE["veto"])
 
     with net.part("L52a: the selection, and the cues it drives"):
-        outputs = net.selector("sel", [want[x] for x in CHANNELS], **l51.SEL)
+        outputs = net.selector(sel, [want[x] for x in CHANNELS], **l51.SEL)
         ch = {}
         for x, out in zip(CHANNELS, outputs):
             ch[x] = net.population(f"ch_{x}")
@@ -252,7 +264,7 @@ def net_of(condition: str):
                 rest.inhibits(target, l42.WIRE["hush"])
         for x in CHANNELS:  # nothing carried into the next fact
             clear.inhibits(ch[x], WIRE["prog"])
-            clear.inhibits(f"sel_{CHANNELS.index(x)}", WIRE["prog"])
+            clear.inhibits(f"{sel}_{CHANNELS.index(x)}", WIRE["prog"])
         every = {cue for cues in DRIVES.values() for cue in cues}
         for x in CHANNELS:  # every other cue silenced while a channel is on (L51b's)
             for cue in every - set(DRIVES[x]):
@@ -269,8 +281,8 @@ def net_of(condition: str):
             if not closed:
                 weight = TIMER[x] if kind == "bind" else TIMER[f"clock_{kind}"]
             ch[x].excites(timer, weight, slow=True)
-            timer.inhibits(f"sel_{CHANNELS.index(x)}", WIRE["done"])
-            done.inhibits(f"sel_{CHANNELS.index(x)}", WIRE["done"])
+            timer.inhibits(f"{sel}_{CHANNELS.index(x)}", WIRE["done"])
+            done.inhibits(f"{sel}_{CHANNELS.index(x)}", WIRE["done"])
             clear.inhibits(timer, WIRE["prog"])
             if kind == "bind":
                 timer.excites(done, WIRE["want"] * 2)
@@ -365,6 +377,15 @@ def _sets(rate: np.ndarray, above: float = 30.0, gap: int = 10) -> int:
 
 def measure(bench, info) -> dict:
     facts, reads = info
+    learned, crossed = l42.wave_map(bench, facts)
+    committed = sum(bench.rate(f"{pool}_com{j}", reads[-1][-1] - 100, reads[-1][-1]) > 20
+                    for pool in POOLS for j in range(UNITS))
+    return measure_storage(bench, reads) | {"map": learned, "crossed": crossed,
+                                            "units": committed / len(POOLS) / len(facts)}
+
+
+def measure_storage(bench, reads) -> dict:
+    """Per fact, from its cue and window reads: ms to stored, rehearsals, given up (means)."""
     cue = {n: t0 for kind, n, _, t0, _ in reads if kind == "cue"}
     out = {"ms": [], "rehearsals": [], "given up": []}
     for kind, n, _, t0, t1 in reads:
@@ -382,11 +403,7 @@ def measure(bench, info) -> dict:
         sets = [_sets(_bins(bench, f"tried_{t}", t0, t1)) for t in TIMES]
         out["rehearsals"].append(sum(max(n - 1, 0) for n in sets))
         out["given up"].append(bench.rate("given_up", t1 - 100, t1) > 30)
-    learned, crossed = l42.wave_map(bench, facts)
-    committed = sum(bench.rate(f"{pool}_com{j}", reads[-1][-1] - 100, reads[-1][-1]) > 20
-                    for pool in POOLS for j in range(UNITS))
-    return ({k: float(np.mean(v)) if v else np.nan for k, v in out.items()}
-            | {"map": learned, "crossed": crossed, "units": committed / len(POOLS) / len(facts)})
+    return {k: float(np.mean(v)) if v else np.nan for k, v in out.items()}
 
 
 EXPERIMENT = Experiment("L52", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
