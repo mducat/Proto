@@ -60,7 +60,8 @@ def net_of(condition: str):
     net.lesion(condition, *[x for x in net.lesions("selection") if condition != "selection"])
     with net.part("L52b: the storage disarmed while questions are asked"):
         net.latch("asking", set=net["clear_prog"], reset=net["nowhere"], **(l51.LATCH | {"w_ie": 4.0, "w_set": 90.0}))
-    return l52.storage(c, net, condition, sel="ssel", shared=("ag", "rel"), stops=("asking",))
+    return l52.storage(c, net, condition, sel="ssel", shared=("ag", "rel"), stops=("asking",),
+                       quiet_old=os.environ.get("L52B_QUIET_OLD", "1") == "1")
 
 
 def build(condition: str):

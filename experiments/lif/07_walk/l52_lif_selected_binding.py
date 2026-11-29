@@ -102,10 +102,11 @@ def net_of(condition: str):
     return storage(c, net, condition)
 
 
-def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops: tuple = ()):
+def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops: tuple = (), quiet_old: bool = False):
     """The loop of storage on a circuit holding L42's (L52b: on L51b's). `sel` names its selector; `shared` the
     registers whose detectors (`{reg}_on`, `{reg}_off`), with `tonic` and `nowhere`, the circuit has already; `stops`
-    populations that veto every candidate and channel, as a fact stored does."""
+    populations that veto every candidate and channel, as a fact stored does. `quiet_old` (L52b): the units of the
+    facts stored before silenced while a fact is stored."""
     clear = net["clear"]
     agents = [f"f_0_{k}" for k in range(OBJECTS)]
     patients = [f"f_1_{k}" for k in range(OBJECTS)]
@@ -262,6 +263,16 @@ def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops:
         for j in range(UNITS):
             for target in (f"wx{j}", f"wh{j}"):
                 rest.inhibits(target, l42.WIRE["hush"])
+        if quiet_old:
+            # the units already committed, but the fresh one, silenced through the storing: with learning on through
+            # the window, a stored unit woken by the agent, patient or relation it shares with the fact being stored
+            # learned that fact's roles on its readouts (ag, pa: 2 to 5 objects a role a unit by the last fact), and
+            # in the walk several units answered weakly where one should (L52b, paths 0.57 against L51b's 0.83)
+            for j in range(UNITS):
+                for pool in POOLS:
+                    old = net.gate(f"old_{pool}{j}", f"{pool}_com{j}", by=storing, **l51.GATE)
+                    net[fresh[j]].inhibits(old, WIRE["reset"])
+                    old.inhibits(f"{pool}_{j}", l42.WIRE["hush"])
         for x in CHANNELS:  # nothing carried into the next fact
             clear.inhibits(ch[x], WIRE["prog"])
             clear.inhibits(f"{sel}_{CHANNELS.index(x)}", WIRE["prog"])
