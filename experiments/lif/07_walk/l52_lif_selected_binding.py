@@ -227,6 +227,16 @@ def net_of(condition: str):
             net[fresh[j]].inhibits(hush, WIRE["done"] * 2)  # at 30 mV (fresh at 35 Hz) it leaked through
             for target in (f"wx{j}", f"wh{j}"):
                 hush.inhibits(target, l42.WIRE["hush"])
+        # once stored or given up, every comparator and inhibition hushed for the rest of the window, as L42's rest
+        # has learning off: with it on, the unit's comparator, fired by its patient's place while the wave ran,
+        # bound to other agents' climbs (crossed 0.36 on the out links, against 0.06 with the times given)
+        rest = net.population("rest")
+        for stop_ in (bound["self"], given_up):
+            stop_.excites(rest, WIRE["want"] * 2)
+        clear.inhibits(rest, WIRE["prog"])
+        for j in range(UNITS):
+            for target in (f"wx{j}", f"wh{j}"):
+                rest.inhibits(target, l42.WIRE["hush"])
         for x in CHANNELS:  # nothing carried into the next fact
             clear.inhibits(ch[x], WIRE["prog"])
             clear.inhibits(f"sel_{CHANNELS.index(x)}", WIRE["prog"])
