@@ -14,7 +14,7 @@ while it runs, each time is followed by a check of the link it bound, tried alon
   check_patient  tried_agent, not patient_bound                see_patient                  the fresh unit's comparator
                                                                                            fires (patient_bound)
   bind_agent     tried_patient, not tried_agent                bind, teach, see_agent       its timer (sets tried)
-  check_agent    patient_bound, tried_agent, not agent_bound   bind, teach, the places shut  the agent's climb fires
+  check_agent    patient_bound, tried_agent, not agent_bound   teach, the places shut        the agent's climb fires
                                                                                            (agent_bound)
   bind_self      agent_bound, not tried_self                   bind, teach_self, see_self   its timer (sets tried)
   check_self     tried_self, not self_bound                    see_self                     the fresh unit's inhibition
@@ -68,7 +68,7 @@ TIMES = ("patient", "agent", "self")
 CHANNELS = ("recruit", *[f"{k}_{t}" for t in TIMES for k in ("bind", "check")])
 DRIVES = {"recruit": ("store",),
           "bind_patient": ("bind", "teach", "see_patient"), "check_patient": ("see_patient",),
-          "bind_agent": ("bind", "teach", "see_agent"), "check_agent": ("bind", "teach"),
+          "bind_agent": ("bind", "teach", "see_agent"), "check_agent": ("teach",),
           "bind_self": ("bind", "teach_self", "see_self"), "check_self": ("see_self",)}
 VIEW = ("a fact's three times of binding cued and checked by a loop of selection", "L52a selected binding")
 
@@ -213,6 +213,9 @@ def net_of(condition: str):
             cmd = net.gate(f"cmd_{x}", tonic, by=ch[x], **l51.CMD)
             for cue in DRIVES[x]:
                 cmd.excites(cue, WIRE["drive"])
+            # check_agent without `bind`: its hush (60 mV at 70 Hz) outweighed the teacher, depressed by the
+            # two binds before, and the fresh comparator fired at 1 to 6 Hz (the other units are hushed through the
+            # storing anyway)
             if x == "check_agent":  # the places shut, as see_agent shuts them: the agent's climb spreads to its place
                 for q in range(OBJECTS):
                     cmd.inhibits(f"w{q}", WIRE["shut"])
@@ -275,8 +278,7 @@ def net_of(condition: str):
             if kind == "check":
                 fail = net.gate(f"fail_{x}", timer, by=ch[x], **l51.GATE)  # the timer while no effect was seen
                 done.inhibits(fail, WIRE["veto"])
-                # firmer: a fail at under 20 Hz reset its mark but moved no count, and nothing gave up
-                fail_link = fail.excites(failed, WIRE["done"])
+                fail_link = fail.excites(failed, WIRE["want"] * 2)
                 # the time bound again: at L51's reset (150 mV) the mark outlived the fail's brief firing, and
                 # the failed check stayed on to the end of the window
                 fail.inhibits(tried[x.split("_")[1]], WIRE["clear_mark"])
