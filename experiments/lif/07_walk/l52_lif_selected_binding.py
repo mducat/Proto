@@ -82,7 +82,10 @@ TIMER = {"stall": 0.12, "check": 0.15,
          # patient's place depressed to 0
          "clock_recruit": 0.08, "clock_check": 0.25,  # no completion: the recruit as L42's 300 ms, a check 100 ms
          } | l28.settings("L52_TIMER")
-WIRE = l51.WIRE | {"drive": 20.0,  # a command onto the input it drives
+WIRE = l51.WIRE | {"drive": 5.5,  # a command onto the input it drives: the cues at 60 to 85 Hz, near L42's given
+                   # 50. At 20 they ran at 250 Hz, `bind` hushed the comparator past its teacher (wx0 silent through
+                   # bind_patient, the link from the patient's place never learned); at 8, 120 Hz and wx0 at 30 to 40
+                   # (in 2 mV); at 4 the channels chopped
                    "clear_mark": 400.0,  # the next fact's clear onto the marks of the last
                    "shut": l42.WIRE["shut"],  # check_agent onto the places (as see_agent shuts them)
                    } | l28.settings("L52_WIRE")
@@ -151,6 +154,9 @@ def net_of(condition: str):
             empty.inhibits(mark, WIRE["reset"])
         failed, failed_end = net.population("failed"), net.population("failed_end")
         failed.excites(failed_end, WIRE["want"], slow=True)
+        # the move ended by its copy (L51b's counters had moves of 20 ms): `failed` from a check's timer, 50 to 150
+        # ms at 2 to 16 Hz, was still on when the copy came, and one fail counted three, straight to given up
+        failed_end.inhibits(failed, WIRE["done"])
         given_up = net.latch("given_up", set=f"rehearsals_{REHEARSE}", reset=clear, **(L | {"w_set": 20.0}))
         # the count emptied with the marks: the clear's 100 ms left its last place set, and the next fact was given
         # up 100 ms after its clear
