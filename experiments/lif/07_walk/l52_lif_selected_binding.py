@@ -72,7 +72,8 @@ VIEW = ("a fact's three times of binding cued and checked by a loop of selection
 
 # the channels here fire at 100 to 250 Hz, not L51a's 300: at L51a's weights (0.08 for 300 ms) no timer charged
 TIMER = {"stall": 0.12, "check": 0.15,
-         "bind_patient": 0.2, "bind_agent": 0.25, "bind_self": 0.25,  # for L42's 300, 200 and 200 ms
+         "bind_patient": 0.07, "bind_agent": 0.09, "bind_self": 0.09,  # for L42's 300, 200 and 200 ms (at 0.2 and
+         # 0.25, 120 and 70 ms)
          "clock_recruit": 0.08, "clock_check": 0.25,  # no completion: the recruit as L42's 300 ms, a check 100 ms
          } | l28.settings("L52_TIMER")
 WIRE = l51.WIRE | {"drive": 20.0,  # a command onto the input it drives
@@ -111,13 +112,15 @@ def net_of(condition: str):
         for j in range(UNITS):
             net.gate(f"x_of_{j}", f"wx{j}", by=fresh[j], **l51.GATE).excites(x_seen, DETECT["seen"])
             net.gate(f"h_of_{j}", f"wh{j}", by=fresh[j], **l51.GATE).excites(h_seen, DETECT["seen"])
+        # the agent's own climb: through all of them, a comparator bound to another object's climb passed its check
         climb_on = net.population("climb_on")
         for q in range(OBJECTS):
-            net[f"wu{q}"].excites(climb_on, DETECT["seen"])
+            net.gate(f"climb_of_{q}", f"wu{q}", by=agents[q], **l51.GATE).excites(climb_on, DETECT["seen"])
         effect = {"recruit": det["fresh_on"], "check_patient": x_seen, "check_agent": climb_on, "check_self": h_seen}
 
     with net.part("L52a: storing, the times tried and bound, the rehearsals"):
-        L = l51.LATCH
+        L = l51.LATCH | {"w_ie": 8.0}  # L51b's carry: at 16 the marks of a fact chopped within a second, and the
+        # loop bound the fact again
         present = net.gate("present", det["ag_on"], by=det["pat_on"], **l51.GATE)
         held = net.gate("fact_held", present, by=det["rel_on"], **l51.GATE)
         storing = net.latch("storing", set=held, reset=clear, **L)
