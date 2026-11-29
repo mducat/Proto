@@ -284,13 +284,14 @@ def net_of(condition: str):
                 fail_link = fail.excites(failed, WIRE["want"] * 2)
                 # the time bound again: at L51's reset (150 mV) the mark outlived the fail's brief firing, and
                 # the failed check stayed on to the end of the window
-                fail.inhibits(tried[x.split("_")[1]], WIRE["clear_mark"])
+                reset_link = fail.inhibits(tried[x.split("_")[1]], WIRE["clear_mark"])
             if checked or kind != "check":
                 net.lesion(condition, timed_link) if closed else net.lesion(condition, seen_link)
-                if not closed and kind == "check":
-                    net.lesion(condition, fail_link)
-            else:  # no check: every check passes on its timer
-                net.lesion(condition, seen_link, fail_link)
+                if not closed and kind == "check":  # no completion: no fail either (the timer, which ends the
+                    # check, also fired the fail and reset the mark: a lesioned check bound its time again)
+                    net.lesion(condition, fail_link, reset_link)
+            else:  # no check: every check passes on its timer (and resets nothing, as above)
+                net.lesion(condition, seen_link, fail_link, reset_link)
     return c, net
 
 
@@ -351,6 +352,17 @@ def _onsets(rate: np.ndarray, above: float = 30.0) -> list[int]:
     return [i for i in range(len(on)) if on[i] and (i == 0 or not on[i - 1])]
 
 
+def _sets(rate: np.ndarray, above: float = 30.0, gap: int = 10) -> int:
+    """How many times a mark is set: onsets of its rate smoothed over 50 ms, after at least `gap` bins off."""
+    on = np.convolve(rate, np.ones(5) / 5, "same") > above
+    n, off = 0, gap
+    for x in on:
+        if x and off >= gap:
+            n += 1
+        off = 0 if x else off + 1
+    return n
+
+
 def measure(bench, info) -> dict:
     facts, reads = info
     cue = {n: t0 for kind, n, _, t0, _ in reads if kind == "cue"}
@@ -365,7 +377,9 @@ def measure(bench, info) -> dict:
             out["ms"].append(t0 + 10 * held[0] - (cue[n] + 10 * present[0]))
         # a time bound again: its tried mark set more than once (a failed check resets it). Not the counter's
         # `failed`, whose fails at 1 to 5 Hz reset the mark but seldom reach it
-        sets = [len(_onsets(_bins(bench, f"tried_{t}", t0, t1))) for t in TIMES]
+        # (smoothed over 50 ms and off for 100 ms between two sets: at 10 ms bins a mark's flicker counted 2.8
+        # rehearsals a fact, and as many with no check)
+        sets = [_sets(_bins(bench, f"tried_{t}", t0, t1)) for t in TIMES]
         out["rehearsals"].append(sum(max(n - 1, 0) for n in sets))
         out["given up"].append(bench.rate("given_up", t1 - 100, t1) > 30)
     learned, crossed = l42.wave_map(bench, facts)
