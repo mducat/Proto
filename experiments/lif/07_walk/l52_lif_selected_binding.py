@@ -1,0 +1,296 @@
+"""Experiment L52a: the three times of binding cued by the network (§3, §9.7; roadmap item 5,
+`docs/design/binding_by_selection.md`).
+
+L42 stores a fact "A r B" on a schedule given from outside: after the cues, `store` (300 ms), then three times, each
+with its own inputs (`bind`, `teach`, `see_patient`; `bind`, `teach`, `see_agent`; `bind`, `teach_self`,
+`see_self`), the agent shown again between the first two. Here L51's loop of selection cues them: each time is a
+channel whose command drives those inputs from inside, and since a binding changes weights, which no spike shows
+while it runs, each time is followed by a check of the link it bound, tried alone with its teacher off:
+
+  channel        wins when                                    drives                       done when
+  recruit        storing, no unit fresh                       store                        a fresh latch on
+  bind_patient   a unit fresh, not tried_patient               bind, teach, see_patient     its timer (sets tried)
+  check_patient  tried_patient, not patient_bound              see_patient                  the fresh unit's comparator
+                                                                                           fires (patient_bound)
+  bind_agent     patient_bound, not tried_agent                bind, teach, see_agent       its timer (sets tried)
+  check_agent    tried_agent, not agent_bound                  bind, teach, the places shut  a climb fires (agent_bound)
+  bind_self      agent_bound, not tried_self                   bind, teach_self, see_self   its timer (sets tried)
+  check_self     tried_self, not self_bound                    see_self                     the fresh unit's inhibition
+                                                                                           fires (self_bound: stored)
+A check ended by its timer failed: it resets its time's `tried` (the time is bound again) and moves a counter of
+rehearsals; after REHEARSE fails the fact is given up. `storing` is set by the fact present (the agent, relation
+and patient held: L51's detectors over L42's role registers), reset by `clear` (the next fact's), stored or given
+up. The learning switch is on for the whole of a fact's window (the one context still given, with the facts and
+`explore`): the loop, not the schedule, decides when a check runs, so a check runs with learning on (a time of
+binding with its teacher off).
+
+  selection      as above
+  given times    L42's schedule, the loop never armed (the control)
+  no check       every check passes on its timer: one pass a time, as L42, but cued
+  no completion  every channel on its timer, never ended by its effect
+
+Measures: L42's map (share of the facts whose unit has its three links right) and crossed, units committed per fact
+(`units`, L36: 1 is a unit each, by pool), and per fact *ms* (from the fact present to stored), *rehearsals*,
+*given up*. Means over seeds with standard errors. Functional markers only (§9.3, §9.4).
+
+Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/07_walk/l52_lif_selected_binding.py
+L52_GPU=n on the GPU, n copies at a time; L52_SEEDS=tuning the tuning seeds; L52_N the first n seeds; L52_ONLY the
+conditions. Settings for probes: L52_TIMER, L52_WIRE, L52_DETECT.
+"""
+
+import os
+
+import numpy as np
+
+from proto.experiments import on_path
+
+on_path()  # every family's folder on sys.path: the experiments import each other by name
+import l28_lif_facts as l28  # noqa: E402  (settings from the environment)
+import l30_lif_relations as l30  # noqa: E402
+import l42_lif_recruited_wave as l42  # noqa: E402  (its storage, wave and map)
+import l51_lif_selection as l51  # noqa: E402  (the loop's settings)
+
+from proto.lif.config import REPORT_SEEDS, TUNING_SEEDS  # noqa: E402
+from proto.lif.experiment import Experiment, events_of  # noqa: E402
+
+SEEDS = TUNING_SEEDS if os.environ.get("L52_SEEDS") == "tuning" else REPORT_SEEDS
+SEEDS = SEEDS[:int(os.environ["L52_N"])] if os.environ.get("L52_N") else SEEDS
+CONDITIONS = ("selection", "given times", "no check", "no completion")
+CONDITIONS = tuple(os.environ["L52_ONLY"].split(",")) if os.environ.get("L52_ONLY") else CONDITIONS
+KEYS = ("map", "crossed", "units", "ms", "rehearsals", "given up")
+OBJECTS, STORED, RELATIONS = l30.OBJECTS, l30.STORED, l30.RELATIONS
+UNITS, POOLS = l42.UNITS, l42.POOLS
+REHEARSE = 3
+FACT_MS = float(os.environ.get("L52_FACT_MS", 3000))  # a fact's window after its cues, learning on
+TIMES = ("patient", "agent", "self")
+CHANNELS = ("recruit", *[f"{k}_{t}" for t in TIMES for k in ("bind", "check")])
+DRIVES = {"recruit": ("store",),
+          "bind_patient": ("bind", "teach", "see_patient"), "check_patient": ("see_patient",),
+          "bind_agent": ("bind", "teach", "see_agent"), "check_agent": ("bind", "teach"),
+          "bind_self": ("bind", "teach_self", "see_self"), "check_self": ("see_self",)}
+VIEW = ("a fact's three times of binding cued and checked by a loop of selection", "L52a selected binding")
+
+TIMER = {"stall": 0.07, "check": 0.12,  # a recruit given up after 300 to 400 ms; a check after about 200 ms
+         "bind_patient": 0.08, "bind_agent": 0.12, "bind_self": 0.12,  # L42's 300, 200 and 200 ms (L51a's clock)
+         "clock_recruit": 0.08, "clock_check": 0.25,  # no completion: the recruit as L42's 300 ms, a check 100 ms
+         } | l28.settings("L52_TIMER")
+WIRE = l51.WIRE | {"drive": 20.0,  # a command onto the input it drives
+                   "shut": l42.WIRE["shut"],  # check_agent onto the places (as see_agent shuts them)
+                   } | l28.settings("L52_WIRE")
+DETECT = l51.DETECT | {"seen": 6.0,  # a fresh unit's comparator or inhibition, or a climb, onto its check's detector
+                       } | l28.settings("L52_DETECT")
+SEEN = l51.GATE | {"w_hold": 50.0}  # L51b's: an effect seen only while its channel is on
+
+
+def net_of(condition: str):
+    """L42's circuit, its storage cues driven by the channels."""
+    c, net = l42.net_of(condition)
+    clear = net["clear"]
+    agents = [f"f_0_{k}" for k in range(OBJECTS)]
+    patients = [f"f_1_{k}" for k in range(OBJECTS)]
+    rels = [f"rel_{r}" for r in range(RELATIONS)]
+    fresh = [f"{POOLS[0]}_fresh{j}" for j in range(UNITS)]
+
+    with net.part("L52a: detectors of the fact held, of a unit fresh, of each link tried alone"):
+        tonic = net.source("tonic")
+        nowhere = net.source("nowhere")
+        det = {}
+        for reg, items in (("ag", agents), ("pat", patients), ("rel", rels), ("fresh", fresh)):
+            on = det[f"{reg}_on"] = net.population(f"{reg}_on")
+            off = det[f"{reg}_off"] = net.population(f"{reg}_off")
+            tonic.excites(off, DETECT["tonic"])
+            for item in items:
+                net[item].excites(on, DETECT["on"])
+                net[item].inhibits(off, DETECT["silence"])
+        # the fresh unit's comparator and inhibition, each read through its fresh latch: other units' comparators
+        # fire from a place they learned too
+        x_seen, h_seen = net.population("x_seen"), net.population("h_seen")
+        for j in range(UNITS):
+            net.gate(f"x_of_{j}", f"wx{j}", by=fresh[j], **l51.GATE).excites(x_seen, DETECT["seen"])
+            net.gate(f"h_of_{j}", f"wh{j}", by=fresh[j], **l51.GATE).excites(h_seen, DETECT["seen"])
+        climb_on = net.population("climb_on")
+        for q in range(OBJECTS):
+            net[f"wu{q}"].excites(climb_on, DETECT["seen"])
+        effect = {"recruit": det["fresh_on"], "check_patient": x_seen, "check_agent": climb_on, "check_self": h_seen}
+
+    with net.part("L52a: storing, the times tried and bound, the rehearsals"):
+        L = l51.LATCH
+        present = net.gate("present", det["ag_on"], by=det["pat_on"], **l51.GATE)
+        held = net.gate("fact_held", present, by=det["rel_on"], **l51.GATE)
+        storing = net.latch("storing", set=held, reset=clear, **L)
+        net.lesion("given times", f"{storing}_set")
+        tried = {t: net.latch(f"tried_{t}", set=f"done_bind_{t}", reset=clear, **L) for t in TIMES}
+        bound = {t: net.latch(f"{t}_bound", set=f"done_check_{t}", reset=clear, **L) for t in TIMES}
+        net.position_register("rehearsals", REHEARSE + 1, ["failed"], [clear, *[nowhere] * REHEARSE], "failed_end",
+                              [(q, 0, q + 1) for q in range(REHEARSE)], clear=clear, disinhibit=True, **l51.COUNTER)
+        for q in range(REHEARSE):  # L51b's: the transitions shut while the first place is set
+            clear.inhibits(f"rehearsals_t{q}_0", WIRE["veto"])
+        failed, failed_end = net.population("failed"), net.population("failed_end")
+        failed.excites(failed_end, WIRE["want"], slow=True)
+        given_up = net.latch("given_up", set=f"rehearsals_{REHEARSE}", reset=clear, **(L | {"w_set": 20.0}))
+        stopped = net.population("stopped")  # not storing, stored or given up: every candidate vetoed
+        tonic.excites(stopped, DETECT["tonic"])
+        storing.inhibits(stopped, WIRE["veto"])
+        for stop_ in (bound["self"], given_up):
+            stop_.excites(stopped, WIRE["want"] * 2)
+
+    with net.part("L52a: the candidates"):
+        G = l51.GATE
+        want = {"recruit": net.gate("want_recruit", storing, by=det["fresh_off"], **G)}
+        before = {"patient": det["fresh_on"], "agent": bound["patient"], "self": bound["agent"]}
+        for t in TIMES:
+            want[f"bind_{t}"] = net.gate(f"want_bind_{t}", before[t], by=storing, **G)
+            want[f"check_{t}"] = net.gate(f"want_check_{t}", tried[t], by=storing, **G)
+            for veto in (tried[t], bound[t]):
+                veto.inhibits(want[f"bind_{t}"], WIRE["veto"])
+            bound[t].inhibits(want[f"check_{t}"], WIRE["veto"])
+        det["fresh_on"].inhibits(want["recruit"], WIRE["veto"])
+        for x in CHANNELS:
+            stopped.inhibits(want[x], WIRE["veto"])
+
+    with net.part("L52a: the selection, and the cues it drives"):
+        outputs = net.selector("sel", [want[x] for x in CHANNELS], **l51.SEL)
+        ch = {}
+        for x, out in zip(CHANNELS, outputs):
+            ch[x] = net.population(f"ch_{x}")
+            out.excites(ch[x], WIRE["want"] * 2)
+            unwanted = net.population(f"unwanted_{x}")  # L51b's: a channel held only while wanted
+            tonic.excites(unwanted, DETECT["tonic"])
+            want[x].inhibits(unwanted, DETECT["silence"])
+            unwanted.inhibits(ch[x], WIRE["veto"])
+            unwanted.inhibits(out, WIRE["done"])
+            for target in (out, ch[x]):
+                stopped.inhibits(target, WIRE["done"])
+            cmd = net.gate(f"cmd_{x}", tonic, by=ch[x], **l51.CMD)
+            for cue in DRIVES[x]:
+                cmd.excites(cue, WIRE["drive"])
+            if x == "check_agent":  # the places shut, as see_agent shuts them: the agent's climb spreads to its place
+                for q in range(OBJECTS):
+                    cmd.inhibits(f"w{q}", WIRE["shut"])
+        every = {cue for cues in DRIVES.values() for cue in cues}
+        for x in CHANNELS:  # every other cue silenced while a channel is on (L51b's)
+            for cue in every - set(DRIVES[x]):
+                ch[x].inhibits(cue, WIRE["veto"])
+
+    with net.part("L52a: done: a bind on its timer, a recruit or a check on its effect (a check's timer: failed)"):
+        closed = condition not in ("no completion",)
+        checked = condition not in ("no check", "no completion")
+        for x in CHANNELS:
+            done = net.population(f"done_{x}")
+            timer = net.population(f"timer_{x}")
+            kind = x.split("_")[0]
+            weight = (TIMER[x] if kind == "bind" else TIMER["check"] if kind == "check" else TIMER["stall"])
+            if not closed:
+                weight = TIMER[x] if kind == "bind" else TIMER[f"clock_{kind}"]
+            ch[x].excites(timer, weight, slow=True)
+            timer.inhibits(f"sel_{CHANNELS.index(x)}", WIRE["done"])
+            done.inhibits(f"sel_{CHANNELS.index(x)}", WIRE["done"])
+            clear.inhibits(timer, WIRE["prog"])
+            if kind == "bind":
+                timer.excites(done, WIRE["want"] * 2)
+                continue
+            seen = net.gate(f"seen_{x}", effect[x], by=ch[x], **SEEN)
+            seen_link = seen.excites(done, WIRE["want"] * 2)
+            timed_link = timer.excites(done, WIRE["want"] * 2)
+            if kind == "check":
+                fail = net.gate(f"fail_{x}", timer, by=ch[x], **l51.GATE)  # the timer while no effect was seen
+                done.inhibits(fail, WIRE["veto"])
+                fail_link = fail.excites(failed, WIRE["want"] * 2)
+                fail.inhibits(tried[x.split("_")[1]], WIRE["reset"])
+            if checked or kind != "check":
+                net.lesion(condition, timed_link) if closed else net.lesion(condition, seen_link)
+                if not closed and kind == "check":
+                    net.lesion(condition, fail_link)
+            else:  # no check: every check passes on its timer
+                net.lesion(condition, seen_link, fail_link)
+    return c, net
+
+
+def build(condition: str):
+    c, net = net_of(condition)
+    return c, net.circuit(condition)
+
+
+def phases_of(seed: int, condition: str) -> tuple:
+    """L42's facts (L41's draws); each after its cues given its window with learning on and nothing else (the
+    loop's), or L42's schedule (given times). No questions."""
+    rng = np.random.default_rng((seed, 39))
+    facts = l30.draw(rng)
+    phases = [({"clear", "wipe", "explore", "tonic"}, 200, False, None), ({"explore", "tonic"}, 100, None, None)]
+
+    def phase(on, ms, learn=None, read=None):
+        phases.append((set(on) | {"tonic", "explore"}, ms, learn, read))
+
+    for i, (r, a, b) in enumerate(facts):
+        phase({"clear", "clear_res"}, 100, learn=False)
+        phase(set(), 50)
+        phase({"relation", f"r{r}"}, 200)
+        phase(set(), 100)
+        order = [(0, a), (1, b)] if rng.random() < 0.5 else [(1, b), (0, a)]
+        phase({l42.ROLES[order[0][0]], f"o{order[0][1]}"}, 200)
+        phase(set(), 100)
+        if condition == "given times":  # L42's
+            agent = {l42.ROLES[0], f"o{a}"}
+            phase({l42.ROLES[order[1][0]], f"o{order[1][1]}"}, 200, read=("cue", i, 0))
+            phase(set(), 100)
+            phase({"store"}, 300)
+            phase({"bind", "teach", "see_patient"}, 300, learn=True)
+            phase({"bind"} | agent, 100, learn=False)
+            phase({"bind", "teach", "see_agent"}, 200, learn=True)
+            phase({"bind", "teach_self", "see_self"}, 200)
+            phase(set(), FACT_MS - 1200, learn=False, read=("fact", i, 0))
+        else:
+            phase({l42.ROLES[order[1][0]], f"o{order[1][1]}"}, 200, read=("cue", i, 0))
+            phase(set(), FACT_MS, learn=True, read=("fact", i, 0))
+            phase(set(), 100, learn=False)
+    return facts, phases
+
+
+def schedule(args) -> tuple:
+    condition, seed = args[0], args[1]
+    facts, phases = phases_of(seed, condition)
+    events, end, reads = events_of(phases, lambda read, ms: ms)
+    return events, end, (facts, reads)
+
+
+def _bins(bench, name: str, t0: float, t1: float) -> np.ndarray:
+    edges = np.arange(t0, t1 + 10, 10.0)
+    return np.histogram(bench.spike_times(name), edges)[0] / bench.sizes[name] / 0.01
+
+
+def _onsets(rate: np.ndarray, above: float = 30.0) -> list[int]:
+    on = rate > above
+    return [i for i in range(len(on)) if on[i] and (i == 0 or not on[i - 1])]
+
+
+def measure(bench, info) -> dict:
+    facts, reads = info
+    cue = {n: t0 for kind, n, _, t0, _ in reads if kind == "cue"}
+    out = {"ms": [], "rehearsals": [], "given up": []}
+    for kind, n, _, t0, t1 in reads:
+        if kind != "fact":
+            continue
+        stored = _bins(bench, "self_bound", t0, t1)
+        held = np.flatnonzero(np.convolve(stored, np.ones(5) / 5, "valid") > 30)
+        present = _onsets(_bins(bench, "storing", cue[n], t1))
+        if len(held) and present:
+            out["ms"].append(t0 + 10 * held[0] - (cue[n] + 10 * present[0]))
+        out["rehearsals"].append(len(_onsets(_bins(bench, "failed", t0, t1))))
+        out["given up"].append(bench.rate("given_up", t1 - 100, t1) > 30)
+    learned, crossed = l42.wave_map(bench, facts)
+    committed = sum(bench.rate(f"{pool}_com{j}", reads[-1][-1] - 100, reads[-1][-1]) > 20
+                    for pool in POOLS for j in range(UNITS))
+    return ({k: float(np.mean(v)) if v else np.nan for k, v in out.items()}
+            | {"map": learned, "crossed": crossed, "units": committed / len(POOLS) / len(facts)})
+
+
+EXPERIMENT = Experiment("L52", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
+
+
+def main() -> None:
+    EXPERIMENT.main(f"{len(SEEDS)} {'tuning' if SEEDS.start < REPORT_SEEDS.start else 'report'} seeds, L42's "
+                    f"{l30.STORED * l30.IN_FACTS} facts, each stored by a loop of selection")
+
+
+if __name__ == "__main__":
+    main()
