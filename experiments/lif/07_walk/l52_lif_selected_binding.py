@@ -363,7 +363,10 @@ def measure(bench, info) -> dict:
         present = _onsets(_bins(bench, "storing", cue[n], t1))
         if len(held) and present:
             out["ms"].append(t0 + 10 * held[0] - (cue[n] + 10 * present[0]))
-        out["rehearsals"].append(len(_onsets(_bins(bench, "failed", t0, t1))))
+        # a time bound again: its tried mark set more than once (a failed check resets it). Not the counter's
+        # `failed`, whose fails at 1 to 5 Hz reset the mark but seldom reach it
+        sets = [len(_onsets(_bins(bench, f"tried_{t}", t0, t1))) for t in TIMES]
+        out["rehearsals"].append(sum(max(n - 1, 0) for n in sets))
         out["given up"].append(bench.rate("given_up", t1 - 100, t1) > 30)
     learned, crossed = l42.wave_map(bench, facts)
     committed = sum(bench.rate(f"{pool}_com{j}", reads[-1][-1] - 100, reads[-1][-1]) > 20
