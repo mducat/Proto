@@ -119,8 +119,9 @@ def net_of(condition: str):
         effect = {"recruit": det["fresh_on"], "check_patient": x_seen, "check_agent": climb_on, "check_self": h_seen}
 
     with net.part("L52a: storing, the times tried and bound, the rehearsals"):
-        L = l51.LATCH | {"w_ie": 8.0}  # L51b's carry: at 16 the marks of a fact chopped within a second, and the
-        # loop bound the fact again
+        # a mark set by a done of 10 to 20 ms at 35 Hz: at L51a's w_ie (16) and at 8 its own inhibition put it out
+        # within 20 ms, the check was never wanted, and the time was bound again and again
+        L = l51.LATCH | {"w_ie": 4.0, "w_set": 90.0} | l28.settings("L52_LATCH")
         present = net.gate("present", det["ag_on"], by=det["pat_on"], **l51.GATE)
         held = net.gate("fact_held", present, by=det["rel_on"], **l51.GATE)
         storing = net.latch("storing", set=held, reset=clear, **L)
@@ -173,6 +174,21 @@ def net_of(condition: str):
             if x == "check_agent":  # the places shut, as see_agent shuts them: the agent's climb spreads to its place
                 for q in range(OBJECTS):
                     cmd.inhibits(f"w{q}", WIRE["shut"])
+        # during a check, every comparator and inhibition hushed but the fresh unit's: with no `bind` (which hushes
+        # them all, the fresh one's too, which its teacher passes), the units of earlier facts fired from the place
+        # lit and learned the facts after theirs (learning is on through the window)
+        checking = net.population("checking")
+        for t in TIMES:
+            ch[f"check_{t}"].excites(checking, WIRE["want"] * 2)
+        for j in range(UNITS):
+            hush = net.population(f"hush_{j}")
+            checking.excites(hush, WIRE["want"])
+            net[fresh[j]].inhibits(hush, WIRE["veto"])
+            for target in (f"wx{j}", f"wh{j}"):
+                hush.inhibits(target, l42.WIRE["hush"])
+        for x in CHANNELS:  # nothing carried into the next fact
+            clear.inhibits(ch[x], WIRE["prog"])
+            clear.inhibits(f"sel_{CHANNELS.index(x)}", WIRE["prog"])
         every = {cue for cues in DRIVES.values() for cue in cues}
         for x in CHANNELS:  # every other cue silenced while a channel is on (L51b's)
             for cue in every - set(DRIVES[x]):
