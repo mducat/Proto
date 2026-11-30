@@ -311,6 +311,7 @@ class _Network:
         self.post_active = cp.ones(k, cp.int32)
         self.watched = cp.ones(n, cp.uint8)  # the neurons whose spikes are recorded (`_Copy.watch`)
         self._recorded_host: list[np.ndarray] = []
+        self._sorted_seen, self._sorted = -1, (np.zeros(0, np.int32), np.zeros(0, np.int32))
         block = 1.0 + c.mg / 3.57 * np.exp(-0.062 * c.threshold)
         defines = {"SCALE_F": f"{SCALE:.1f}f", "REFRACTORY_STEPS": str(int((c.refractory + 1e-3 * c.dt) / c.dt)),
                    "MG": _f(c.mg), "BLOCK_TOP": _f(block), "DT": _f(c.dt), "REST": _f(c.rest),
@@ -452,6 +453,20 @@ class _Network:
             self._recorded_host = [np.concatenate(self._recorded_host)]
         return self._recorded_host[0]
 
+    def by_neuron(self) -> tuple[np.ndarray, np.ndarray]:
+        """Every spike recorded, sorted by neuron (stable, so in step order within a neuron), as two contiguous
+        arrays (neurons, steps), shared by the copies: each copy's neurons are contiguous, so a population's spikes
+        are one slice, found by bisection. Sorted once a recording, by two radix passes (the neuron's low 16 bits,
+        then its high), not once a copy by comparison (a copy's argsort took 8.8 s, 105 of a batch's 370)."""
+        spikes = self.all_spikes()
+        if self._sorted_seen != len(spikes):
+            neurons = spikes[:, 1]
+            order = np.argsort((neurons & 0xFFFF).astype(np.uint16), kind="stable")
+            order = order[np.argsort((neurons[order] >> 16).astype(np.uint16), kind="stable")]
+            self._sorted = (np.ascontiguousarray(neurons[order]), np.ascontiguousarray(spikes[order, 0]))
+            self._sorted_seen = len(spikes)
+        return self._sorted
+
 
 class _Copy:
     """One copy of a network, with the methods of `motifs.Bench` that act on a circuit: `set`, `learning`,
@@ -461,7 +476,6 @@ class _Copy:
         self.net, self.k = net, k
         entry = net.copies[k]
         self.slices, self.sizes, self.offset, self.config = entry["slices"], entry["sizes"], entry["offset"], net.config
-        self._spikes: np.ndarray | None = None
         self._seen = -1
         self._times: dict[str, np.ndarray] = {}
 
@@ -494,27 +508,15 @@ class _Copy:
         for name in names:
             self.net.watched[self._global(name)] = 1
 
-    def _mine(self) -> np.ndarray:
-        """This copy's spikes, (step, neuron within the copy), sorted by neuron: a population's are then one
-        slice, found by bisection (a scan of every spike per population took most of a batch's measures)."""
-        spikes = self.net.all_spikes()
-        if self._spikes is None or self._seen != len(spikes):
-            n = self.net.copies[self.k]["n"]
-            keep = (spikes[:, 1] >= self.offset) & (spikes[:, 1] < self.offset + n)
-            mine = spikes[keep] - np.array([0, self.offset], np.int32)
-            self._spikes = mine[np.argsort(mine[:, 1], kind="stable")]
-            self._seen = len(spikes)
-            self._times = {}
-        return self._spikes
-
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population, in order."""
-        spikes = self._mine()
-        if name not in self._times:  # emptied by _mine when new spikes come in
-            where = self.slices[name]
-            lo, hi = np.searchsorted(spikes[:, 1], [where.start, where.stop], side="left")
-            mine = spikes[lo:hi, 0]
-            self._times[name] = np.sort(mine) * self.config.dt
+        neurons, steps = self.net.by_neuron()
+        if self._seen != len(neurons):  # new spikes came in
+            self._times, self._seen = {}, len(neurons)
+        if name not in self._times:
+            where = self._global(name)
+            lo, hi = np.searchsorted(neurons, [where.start, where.stop], side="left")
+            self._times[name] = np.sort(steps[lo:hi]) * self.config.dt
         return self._times[name]
 
     def rate(self, name: str, start: float, end: float) -> float:
