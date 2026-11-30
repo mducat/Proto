@@ -53,7 +53,7 @@ KEYS = (*l51b.KEYS, "store ms", "given up", "leaks")
 # held the fresh comparator under its teacher through much of bind_patient (3 to 34 Hz against 77 to 256), and the
 # link from the patient's place reached 3 to 5 mV on some units (L42's 15): the wave stopped there in the walk
 DRIVE_BIND = float(os.environ.get("L52B_DRIVE_BIND", 4.5))  # at 4.0, 29 Hz: in links stronger, paths no better (8 seeds)
-# the pools' recruitment shut while a fact is bound or checked (L52B_SHUT_RECRUIT=0 for the circuit first reported)
+# the pools' recruitment shut while storing but in the recruit (L52B_SHUT_RECRUIT=0 for the circuit first reported)
 SHUT_RECRUIT = os.environ.get("L52B_SHUT_RECRUIT", "1") == "1"
 # the populations the measures read (L51b's walk, L42's extra pointers, L52a's storage): the GPU records only
 # these, in the windows read (every population, 0.4 GB of host memory each 10 s of a batch of 8)
