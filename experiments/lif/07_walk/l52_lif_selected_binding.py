@@ -108,8 +108,8 @@ def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops:
     registers whose detectors (`{reg}_on`, `{reg}_off`), with `tonic` and `nowhere`, the circuit has already; `stops`
     populations that veto every candidate and channel, as a fact stored does. `quiet_old` (L52b): the units of the
     facts stored before silenced while a fact is stored; `drive_bind` (L52b) the command's weight onto `bind`;
-    `shut_recruit` (L52b) the pools' recruitment (their residuals and candidates) shut while any channel but the
-    recruit is on."""
+    `shut_recruit` (L52b) the pools' recruitment (their residuals and candidates) shut while storing, but in the
+    recruit."""
     clear = net["clear"]
     agents = [f"f_0_{k}" for k in range(OBJECTS)]
     patients = [f"f_1_{k}" for k in range(OBJECTS)]
@@ -289,18 +289,20 @@ def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops:
             for cue in every - set(DRIVES[x]):
                 ch[x].inhibits(cue, WIRE["veto"])
         if shut_recruit:
-            # no unit recruited while a fact is bound or checked (L52b): `store`, driven by the recruit's command,
-            # fades over tens of ms into bind_patient, whose `bind` commits the fresh unit; its candidate held off,
-            # the residual, still driven, lit the next free unit's fresh latch for 10 to 60 ms (at 20 Hz), and that
-            # unit, learning on, took the fact's patient (or agent) onto its readout at full weight (25 to 28 mV
-            # from 5 to 30 spikes): with its own fact stored later, it answered two objects in the walk
-            for x in CHANNELS:
-                if x == "recruit":
-                    continue
-                for pool in POOLS:
-                    ch[x].inhibits(f"{pool}_new", WIRE["reset"])
-                    for j in range(UNITS):
-                        ch[x].inhibits(f"{pool}_c{j}", WIRE["veto"])
+            # no unit recruited while storing but outside the recruit (L52b): `store`, driven by the recruit's
+            # command, runs on 50 to 90 ms after the recruit ends, until bind_patient silences it; the fresh latch,
+            # set by a burst (300 Hz), sags under its own inhibition meanwhile (to 0 to 20 Hz), its unit falls
+            # silent, and the residual, still driven, fired again: the next free unit's candidate and fresh latch lit
+            # for 10 to 20 ms, and that unit, learning on through the window, took the fact's patient (or agent)
+            # onto its readout at full weight (25 to 28 mV from 5 to 30 spikes), to answer two objects once its own
+            # fact was stored. (Shut only while the other channels are on, it came too late: nothing changed.)
+            shut = net.population("recruit_shut")
+            storing.excites(shut, WIRE["want"])
+            ch["recruit"].inhibits(shut, WIRE["reset"])
+            for pool in POOLS:
+                shut.inhibits(f"{pool}_new", WIRE["reset"])
+                for j in range(UNITS):
+                    shut.inhibits(f"{pool}_c{j}", WIRE["veto"])
 
     with net.part("L52a: done: a bind on its timer, a recruit or a check on its effect (a check's timer: failed)"):
         closed = condition not in ("no completion",)
