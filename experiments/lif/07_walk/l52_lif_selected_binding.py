@@ -103,13 +103,11 @@ def net_of(condition: str):
 
 
 def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops: tuple = (), quiet_old: bool = False,
-            drive_bind: float | None = None, shut_recruit: bool = False):
+            drive_bind: float | None = None):
     """The loop of storage on a circuit holding L42's (L52b: on L51b's). `sel` names its selector; `shared` the
     registers whose detectors (`{reg}_on`, `{reg}_off`), with `tonic` and `nowhere`, the circuit has already; `stops`
     populations that veto every candidate and channel, as a fact stored does. `quiet_old` (L52b): the units of the
-    facts stored before silenced while a fact is stored; `drive_bind` (L52b) the command's weight onto `bind`;
-    `shut_recruit` (L52b) the pools' recruitment (their residuals and candidates) shut while `store` runs on
-    after the recruit."""
+    facts stored before silenced while a fact is stored; `drive_bind` (L52b) the command's weight onto `bind`."""
     clear = net["clear"]
     agents = [f"f_0_{k}" for k in range(OBJECTS)]
     patients = [f"f_1_{k}" for k in range(OBJECTS)]
@@ -288,25 +286,6 @@ def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops:
         for x in CHANNELS:  # every other cue silenced while a channel is on (L51b's)
             for cue in every - set(DRIVES[x]):
                 ch[x].inhibits(cue, WIRE["veto"])
-        if shut_recruit:
-            # no unit recruited by `store` once the recruit has ended (L52b): `store`, driven by the recruit's
-            # command, runs on 50 to 90 ms after the recruit ends, until bind_patient silences it; the fresh latch,
-            # set by a burst (300 Hz), sags under its own inhibition meanwhile (to 0 to 20 Hz), its unit falls
-            # silent, and the residual, still driven, fired again: the next free unit's candidate and fresh latch lit
-            # for 10 to 20 ms, and that unit, learning on through the window, took the fact's patient (or agent)
-            # onto its readout at full weight (25 to 28 mV from 5 to 30 spikes), to answer two objects once its own
-            # fact was stored. The shut is driven by `store` itself, vetoed by the recruit: driven by `storing`, it
-            # held the residual and candidates down from the cues to the recruit, whose release lit two candidates
-            # at once (leaks no fewer, extra pointers 0.42 against 0.16, 16 seeds); driven by the channels after
-            # the recruit, it came too late: nothing changed
-            shut = net.population("recruit_shut")
-            net["store"].excites(shut, WIRE["want"])
-            ch["recruit"].inhibits(shut, WIRE["reset"])
-            for pool in POOLS:
-                shut.inhibits(f"{pool}_new", WIRE["reset"])
-                for j in range(UNITS):
-                    shut.inhibits(f"{pool}_c{j}", WIRE["veto"])
-
     with net.part("L52a: done: a bind on its timer, a recruit or a check on its effect (a check's timer: failed)"):
         closed = condition not in ("no completion",)
         checked = condition not in ("no check", "no completion")
