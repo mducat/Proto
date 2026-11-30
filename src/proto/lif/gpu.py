@@ -495,12 +495,14 @@ class _Copy:
             self.net.watched[self._global(name)] = 1
 
     def _mine(self) -> np.ndarray:
-        """This copy's spikes, (step, neuron within the copy)."""
+        """This copy's spikes, (step, neuron within the copy), sorted by neuron: a population's are then one
+        slice, found by bisection (a scan of every spike per population took most of a batch's measures)."""
         spikes = self.net.all_spikes()
         if self._spikes is None or self._seen != len(spikes):
             n = self.net.copies[self.k]["n"]
             keep = (spikes[:, 1] >= self.offset) & (spikes[:, 1] < self.offset + n)
-            self._spikes = spikes[keep] - np.array([0, self.offset], np.int32)
+            mine = spikes[keep] - np.array([0, self.offset], np.int32)
+            self._spikes = mine[np.argsort(mine[:, 1], kind="stable")]
             self._seen = len(spikes)
             self._times = {}
         return self._spikes
@@ -510,7 +512,8 @@ class _Copy:
         spikes = self._mine()
         if name not in self._times:  # emptied by _mine when new spikes come in
             where = self.slices[name]
-            mine = spikes[(spikes[:, 1] >= where.start) & (spikes[:, 1] < where.stop), 0]
+            lo, hi = np.searchsorted(spikes[:, 1], [where.start, where.stop], side="left")
+            mine = spikes[lo:hi, 0]
             self._times[name] = np.sort(mine) * self.config.dt
         return self._times[name]
 
