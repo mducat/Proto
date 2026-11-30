@@ -48,11 +48,14 @@ CONDITIONS = ("selection", "given times")
 CONDITIONS = tuple(os.environ["L52B_ONLY"].split(",")) if os.environ.get("L52B_ONLY") else CONDITIONS
 SUITE_CONDITIONS = CONDITIONS
 PATH_STEPS = l51b.PATH_STEPS
-KEYS = (*l51b.KEYS, "store ms", "given up")
+KEYS = (*l51b.KEYS, "store ms", "given up", "leaks")
 # `bind` driven weaker than the other cues: at L52a's 5.5 mV it ran at 60 to 100 Hz against L42's 33 to 56, its hush
 # held the fresh comparator under its teacher through much of bind_patient (3 to 34 Hz against 77 to 256), and the
 # link from the patient's place reached 3 to 5 mV on some units (L42's 15): the wave stopped there in the walk
 DRIVE_BIND = float(os.environ.get("L52B_DRIVE_BIND", 4.5))  # at 4.0, 29 Hz: in links stronger, paths no better (8 seeds)
+# the units of earlier facts kept silent through the recruit ("free": the recruit lifts the silence from the
+# uncommitted units only; "1": from every unit, as first reported; "0": no silence at all)
+QUIET_OLD = {"free": "free", "1": True, "0": False}[os.environ.get("L52B_QUIET_OLD", "free")]
 # the populations the measures read (L51b's walk, L42's extra pointers, L52a's storage): the GPU records only
 # these, in the windows read (every population, 0.4 GB of host memory each 10 s of a batch of 8)
 WATCH = ("found", "ch_ask", "ch_restore", "ch_back", *(f"rel_{r}" for r in range(l51b.STORED)),
@@ -70,7 +73,7 @@ def net_of(condition: str):
     with net.part("L52b: the storage disarmed while questions are asked"):
         net.latch("asking", set=net["clear_prog"], reset=net["nowhere"], **(l51.LATCH | {"w_ie": 4.0, "w_set": 90.0}))
     return l52.storage(c, net, condition, sel="ssel", shared=("ag", "rel"), stops=("asking",),
-                       quiet_old=os.environ.get("L52B_QUIET_OLD", "1") == "1", drive_bind=DRIVE_BIND)
+                       quiet_old=QUIET_OLD, drive_bind=DRIVE_BIND)
 
 
 def build(condition: str):
@@ -96,7 +99,23 @@ def measure(bench, info) -> dict:
     facts, questions, reads = info
     walked = l51b.measure(bench, info)
     stored = l52.measure_storage(bench, reads)
-    return walked | {"store ms": stored["ms"], "given up": stored["given up"]}
+    return walked | {"store ms": stored["ms"], "given up": stored["given up"], "leaks": readout_leaks(bench, facts)}
+
+
+def readout_leaks(bench, facts) -> float:
+    """Share of the facts whose unit answers a second object on its readout (above 5 mV): the patient's (`pa`,
+    from the unit of the agent and relation) or the agent's (`ag`, from the unit of the patient and relation)."""
+    objects, relations = l42.OBJECTS, [f"rel_{r}" for r in range(l51b.STORED)]
+    out = []
+    for pool, read, role, key in (("pu", "pa", 0, 2), ("au", "ag", 1, 1)):
+        units = [f"{pool}_{j}" for j in range(l42.UNITS)]
+        unit_of = bench.weights([f"f_{role}_{q}" for q in range(objects)] + relations, units, plastic=True)
+        w = bench.weights(units, [f"{read}_{q}" for q in range(objects)], plastic=True)
+        for r, a, b in facts:
+            j = int(np.argmax(unit_of[(a, b)[role]] + unit_of[objects + r]))
+            want = (a, b)[key - 1]
+            out.append(any(w[j, q] > 5 for q in range(objects) if q != want))
+    return float(np.mean(out))
 
 
 EXPERIMENT = Experiment("L52B", build, schedule, measure, CONDITIONS, KEYS, SEEDS,
