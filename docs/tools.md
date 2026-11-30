@@ -232,6 +232,11 @@ A click on a node or a population charts its rate over the run in the side panel
 offers to track it in a window over the blueprint, moved by its title and resized by its corner, as Nengo's probes;
 a window can be minimized to its title, or pinned to the canvas, so that it moves and zooms with the drawing.
 A click in a chart sets the time.
+Drawing stays fast on large circuits: the trace is drawn once per run, kind shown, width and theme, and moving the
+time only copies it and draws its line (L45's trace, 195 rows of 8000 bins, took 150 ms a step before, so the page played
+at about 6 frames a second; now one frame, 16 ms); the blueprint repaints only the attributes whose value changed, moves
+its view at most once a frame, hides the labels under 4 px on screen when zoomed out below 0.4, and tests nothing under
+the pointer while panning.
 For L42 to L45 a card draws the facts as a graph, as the network holds them: an object per node, shown only from
 the first fact that names it, and a fact per arrow from its agent to its patient, coloured by its relation, shown
 from the time its relation is held. An arrow's width is read from the synapses of the units recruited for its fact

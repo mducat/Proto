@@ -83,3 +83,6 @@
 .bp-probe.bp-pinned { z-index: 1; }
 .bp-tip { z-index: 5; }
 .bp.bp-stopped .bp-stop { background: var(--accent); border-color: var(--accent); }
+/* zoomed out (blueprint.js): the labels under 4 px on screen hidden; while panning, nothing under the pointer is tested */
+.bp-far .bp-port, .bp-far :not(.bp-badge) > .bp-node-motif, .bp-far .bp-box-title, .bp-far .bp-lock { display: none; }
+.bp-canvas.bp-panning .bp-world { pointer-events: none; }

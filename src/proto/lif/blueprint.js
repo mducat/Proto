@@ -563,10 +563,16 @@ function Blueprint(root, G, options = {}) {
     w.win.style.transformOrigin = "0 0"; w.win.style.transform = `scale(${s})`;
     if (Math.abs((w.chart.scale || 1) - s) > 1e-3) { w.chart.scale = s; w.chart.draw(); }
   };
-  const apply = () => {
+  // the view moved: at most once a frame (a wheel or a drag sends several events a frame). Zoomed out, the small
+  // labels (ports, kinds, populations, locks: under 4 px on screen) are hidden, so the many nodes draw faster
+  let applying = 0;
+  const applyNow = () => {
+    applying = 0;
     world.setAttribute("transform", `translate(${T.x},${T.y}) scale(${T.k})`);
+    svg.classList.toggle("bp-far", T.k < .4);
     for (const w of pinned) placePinned(w);
   };
+  const apply = () => { if (!applying) applying = requestAnimationFrame(applyNow); };
   function startDrag(ev, v) { ev.stopPropagation(); drag = { node: v, x: ev.clientX, y: ev.clientY, moved: false }; }
   // pan: the left button on the background, or the middle or right button anywhere (over a node too, without moving it)
   svg.addEventListener("mousedown", ev => {
@@ -636,7 +642,9 @@ function Blueprint(root, G, options = {}) {
       const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.clearRect(0, 0, w, h);
       const left = 30, bottom = 14, pw = w - left - 4, ph = h - bottom - 4, x = tt => left + tt / end * pw;
       phases.forEach((p, k) => { if (k % 2) { ctx.fillStyle = css("--grid"); ctx.fillRect(x(p.start), 2, x(p.end) - x(p.start), ph); } });
-      const data = pops.map(series), top = Math.max(20, ...data.map(s => s ? Math.max(...s) : 0));
+      const data = pops.map(series);
+      if (c.top === undefined) c.top = Math.max(20, ...data.map(s => s ? s.reduce((m, v) => Math.max(m, v), 0) : 0));
+      const top = c.top;
       ctx.fillStyle = css("--muted"); ctx.font = "10px system-ui, sans-serif";
       ctx.fillText(`${Math.round(top)}`, 2, 10); ctx.fillText("0", 2, ph + 2); ctx.fillText(`${Math.round(end)} ms`, w - 52, h - 2);
       data.forEach((s, k) => {
@@ -732,33 +740,35 @@ function Blueprint(root, G, options = {}) {
   }
 
   // ---- painting the activity at the time chosen ----
+  // an attribute set only when its value changes: most of the drawing keeps its look from one frame to the next
+  const set = (e, k, v) => { const m = e.bpPainted || (e.bpPainted = {}); if (m[k] !== v) { m[k] = v; e.setAttribute(k, v); } };
   function paint() {
     if (!A || !view || !layers.nodes) return;
     root.classList.toggle("bp-stopped", stopped);
     if (stopped) { const at = $(".bp-at"); if (at) at.textContent = "stopped: no activity shown"; return; }
-    for (const l of view.links) if (l.el && !l.gone) l.el.setAttribute("stroke-opacity", (.12 + .83 * lit(maxRate(l.sources))).toFixed(3));
+    for (const l of view.links) if (l.el && !l.gone) set(l.el, "stroke-opacity", (.12 + .83 * lit(maxRate(l.sources))).toFixed(3));
     for (const v of view.nodes.values()) {
       if (!v.band) continue;
       const own = v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops);
-      v.band.setAttribute("fill", `rgba(${v.color}, ${(.1 + .8 * lit(maxRate(own))).toFixed(3)})`);
+      set(v.band, "fill", `rgba(${v.color}, ${(.1 + .8 * lit(maxRate(own))).toFixed(3)})`);
       for (const p of v.portEls || []) {
         const a = lit(maxRate(p.pops));
-        p.dot.setAttribute("fill", p.side === "in" ? `rgba(${v.color}, ${(.9 * a).toFixed(3)})` : `rgba(${v.color}, ${(.2 + .8 * a).toFixed(3)})`);
+        set(p.dot, "fill", p.side === "in" ? `rgba(${v.color}, ${(.9 * a).toFixed(3)})` : `rgba(${v.color}, ${(.2 + .8 * a).toFixed(3)})`);
       }
       if (v.open && v.innerEls) for (const e of v.innerEls) {
         const a = lit(maxRate(e.src));
-        e.el.setAttribute("stroke-opacity", (.12 + .83 * a).toFixed(3));
+        set(e.el, "stroke-opacity", (.12 + .83 * a).toFixed(3));
         if (e.kind === "opens") {  // what releases a hold (it inhibits it): faint dots at rest, a solid stroke while it fires
           const on = a > .25;
-          e.el.setAttribute("stroke", on ? "var(--bad)" : "var(--muted)");
-          e.el.setAttribute("stroke-width", on ? (1.2 + 1.8 * a).toFixed(2) : "1.2");
-          e.el.setAttribute("stroke-dasharray", on ? "6 3" : "1 3");
+          set(e.el, "stroke", on ? "var(--bad)" : "var(--muted)");
+          set(e.el, "stroke-width", on ? (1.2 + 1.8 * a).toFixed(2) : "1.2");
+          set(e.el, "stroke-dasharray", on ? "6 3" : "1 3");
         }
       }
       if (v.open && v.boxPaint) for (const [pop, b] of Object.entries(v.boxPaint)) {
-        b.rect.setAttribute("fill", `rgba(${b.color}, ${(.04 + .7 * lit(rateAt(pop))).toFixed(3)})`);
+        set(b.rect, "fill", `rgba(${b.color}, ${(.04 + .7 * lit(rateAt(pop))).toFixed(3)})`);
         // what releases the hold firing: the gate is opened (its hold is weakened, not silenced: the lock shows the opening)
-        if (b.lock) b.lock.textContent = maxRate(b.openers) > 20 ? "🔓" : "🔒";
+        if (b.lock) { const icon = maxRate(b.openers) > 20 ? "🔓" : "🔒"; if (b.lock.firstChild.nodeValue !== icon) b.lock.firstChild.nodeValue = icon; }
       }
     }
     for (const c of charts) c.draw();
@@ -818,7 +828,7 @@ function Blueprint(root, G, options = {}) {
     fit: () => fit(),
     setTime(t) { now = Math.max(0, Math.min(end - 1, t)); if (stopped) { stopped = false; render(); } else paint(); },
     destroy() {
-      destroyed = true; stopPlay(); closeMenu();
+      destroyed = true; stopPlay(); closeMenu(); if (applying) cancelAnimationFrame(applying);
       window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
       root.innerHTML = ""; root.classList.remove("bp");
     },
