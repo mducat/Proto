@@ -379,6 +379,11 @@ neurons a batch. The synaptic kernels' warps (256 to 2048) change nothing. On L5
 events, no profiler needed): per copy and step 5.6 µs with 4 copies, 4.6 with 8, 8.2 with 16, the neurons' kernel
 18 µs a step at 217k neurons and 98 at 435k while the synapses' grow 1.4 times; recording every population instead
 of the 24 read costs 3 % of the step, but 17 times the spikes.
+Since e8094e5 a neuron's drive and noise keys are read from a table per population (2 bytes a neuron instead of
+16), the same runs to the bit: back to back at 8 copies 56.4 µs a step against 58.4 before, and per copy 7.0 µs
+with 8, 10, 12 and 16 copies alike (16 copies 110.7 µs a step, 131.4 before). That evening the GPU ran the same
+code half as fast as in the afternoon (the neurons' kernel 33 µs at 8 copies against 18; on mains, high
+performance, other programs open): compare timings only back to back.
 
 **CUDA graphs (after L49).** A step is four kernels (the neurons, the two pathways of the synapses, the step's
 number advanced on the device, where the kernels read it). Each whole stretch of 500 steps (`FLUSH`, the 50 ms
