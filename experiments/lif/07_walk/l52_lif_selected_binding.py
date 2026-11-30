@@ -102,11 +102,12 @@ def net_of(condition: str):
     return storage(c, net, condition)
 
 
-def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops: tuple = (), quiet_old: bool = False):
+def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops: tuple = (), quiet_old: bool = False,
+            drive_bind: float | None = None):
     """The loop of storage on a circuit holding L42's (L52b: on L51b's). `sel` names its selector; `shared` the
     registers whose detectors (`{reg}_on`, `{reg}_off`), with `tonic` and `nowhere`, the circuit has already; `stops`
     populations that veto every candidate and channel, as a fact stored does. `quiet_old` (L52b): the units of the
-    facts stored before silenced while a fact is stored."""
+    facts stored before silenced while a fact is stored; `drive_bind` (L52b) the command's weight onto `bind`."""
     clear = net["clear"]
     agents = [f"f_0_{k}" for k in range(OBJECTS)]
     patients = [f"f_1_{k}" for k in range(OBJECTS)]
@@ -228,7 +229,7 @@ def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops:
                     stop_.inhibits(target, WIRE["done"])
             cmd = net.gate(f"cmd_{x}", tonic, by=ch[x], **l51.CMD)
             for cue in DRIVES[x]:
-                cmd.excites(cue, WIRE["drive"])
+                cmd.excites(cue, drive_bind if cue == "bind" and drive_bind is not None else WIRE["drive"])
             # check_agent without `bind`: its hush (60 mV at 70 Hz) outweighed the teacher, depressed by the
             # two binds before, and the fresh comparator fired at 1 to 6 Hz (the other units are hushed through the
             # storing anyway)

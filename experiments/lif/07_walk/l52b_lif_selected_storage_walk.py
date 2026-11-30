@@ -49,6 +49,10 @@ CONDITIONS = tuple(os.environ["L52B_ONLY"].split(",")) if os.environ.get("L52B_O
 SUITE_CONDITIONS = CONDITIONS
 PATH_STEPS = l51b.PATH_STEPS
 KEYS = (*l51b.KEYS, "store ms", "given up")
+# `bind` driven weaker than the other cues: at L52a's 5.5 mV it ran at 60 to 100 Hz against L42's 33 to 56, its hush
+# held the fresh comparator under its teacher through much of bind_patient (3 to 34 Hz against 77 to 256), and the
+# link from the patient's place reached 3 to 5 mV on some units (L42's 15): the wave stopped there in the walk
+DRIVE_BIND = float(os.environ.get("L52B_DRIVE_BIND", 4.0))
 VIEW = ("facts stored by L52a's loop of selection, then walked by L51b's", "L52b selected storage and walk")
 
 
@@ -61,7 +65,7 @@ def net_of(condition: str):
     with net.part("L52b: the storage disarmed while questions are asked"):
         net.latch("asking", set=net["clear_prog"], reset=net["nowhere"], **(l51.LATCH | {"w_ie": 4.0, "w_set": 90.0}))
     return l52.storage(c, net, condition, sel="ssel", shared=("ag", "rel"), stops=("asking",),
-                       quiet_old=os.environ.get("L52B_QUIET_OLD", "1") == "1")
+                       quiet_old=os.environ.get("L52B_QUIET_OLD", "1") == "1", drive_bind=DRIVE_BIND)
 
 
 def build(condition: str):
