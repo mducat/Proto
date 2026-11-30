@@ -85,7 +85,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l51_lif_selection.py` | 2 min on the GPU (RTX 4070, `L51_GPU=10`) for four conditions on 40 report seeds, 1 min on 20 tuning seeds; about 40 min on Brian2 (160 runs of 32 s simulated, 4 at a time on a cloud container's 4 cores). 4.8k neurons; each question's window recorded only |
 | `l51b_lif_selected_step.py` | 2 h 47 min on the GPU (RTX 4070, `L51B_GPU=8`) through the suite (as tuned, mirror, three steps; three conditions; 40 report seeds), about 65 min a task of two steps; 36 min for three conditions on 20 tuning seeds, 2.5 min for one on 4. Each question's walk window recorded only |
 | `l52_lif_selected_binding.py` | 61 min on the GPU (RTX 4070, `L52_GPU=8`) for four conditions on 40 report seeds, 43 min for three; 30 min for four on 20 tuning seeds, 11 min on 8. 12 facts a seed, each fact's window recorded only |
-| `l52b_lif_selected_storage_walk.py` | 3 h 14 min on the GPU (RTX 4070, `L52B_GPU=8`) through the suite, three tasks and two conditions on 40 report seeds, at 1096b9a: about 7.5 min a batch of 8, most of it building and measuring on the CPU. Since a79de5f (the build's duplicate check in one pass, the spikes sorted by neuron on the GPU as they are copied), 121 s a batch of 8 (110 on the GPU, 2 building, 2 measuring), the same table to the byte, so about 1 h for the report; host memory 5.2 GB a batch of 8 (23.6 before). Batches of 8 are best: on 8 tuning seeds 211 s in batches of 2, 141 in batches of 4, 121 in one of 8; 16 seeds 241 s in two batches of 8, 532 in one of 16. 27,170 neurons and 1.37M synapses a copy, 194 s simulated a seed |
+| `l52b_lif_selected_storage_walk.py` | 3 h 14 min on the GPU (RTX 4070, `L52B_GPU=8`) through the suite, three tasks and two conditions on 40 report seeds, at 1096b9a: about 7.5 min a batch of 8, most of it building and measuring on the CPU. Since a79de5f (the build's duplicate check in one pass, the spikes sorted by neuron on the GPU as they are copied), 121 s a batch of 8 (110 on the GPU, 2 building, 2 measuring), the same table to the byte, so about 1 h for the report; host memory 5.2 GB a batch of 8 (23.6 before). Since 40709c0 only the 24 populations the measures read are recorded (`L52B_WATCH=0` for all, 17 times the spikes): 116 s and 2.6 GB a batch of 8, the same table. Batches of 8 are best: on 8 tuning seeds 211 s in batches of 2, 141 in batches of 4, 121 in one of 8; 16 seeds 241 s in two batches of 8, 532 in one of 16. 27,170 neurons and 1.37M synapses a copy, 194 s simulated a seed |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -374,7 +374,11 @@ conductances, the inputs in fixed point, the noise's keys) no longer fits the GP
 347 µs with 40. So batches of 10 to 15 copies of a circuit of this size are best (`{name}_GPU=10`): end to end,
 L49's two conditions on 20 seeds took 21.5 min in batches of 10 against 45.5 in batches of 40, with the same table
 to the bit, since a copy's run does not depend on its batch. For another circuit, aim at about 200 to 300k
-neurons a batch. The synaptic kernels' warps (256 to 2048) change nothing.
+neurons a batch. The synaptic kernels' warps (256 to 2048) change nothing. On L52b's circuit (27.2k neurons a copy;
+`python -m proto.lif.profile_gpu l52b_lif_selected_storage_walk --copies 8`, which times each kernel with CUDA
+events, no profiler needed): per copy and step 5.6 µs with 4 copies, 4.6 with 8, 8.2 with 16, the neurons' kernel
+18 µs a step at 217k neurons and 98 at 435k while the synapses' grow 1.4 times; recording every population instead
+of the 24 read costs 3 % of the step, but 17 times the spikes.
 
 **CUDA graphs (after L49).** A step is four kernels (the neurons, the two pathways of the synapses, the step's
 number advanced on the device, where the kernels read it). Each whole stretch of 500 steps (`FLUSH`, the 50 ms

@@ -114,7 +114,9 @@ def test_a_copy_records_only_the_populations_it_watches():
     batch.play([[(0.0, name, True) for name in ("a", "b", "y")]] * 2, 200.0)
     watched, every = batch.copies
     assert np.array_equal(watched.spike_times("y"), every.spike_times("y")) and len(every.spike_times("y"))
-    assert len(watched.spike_times("and")) == 0 and len(every.spike_times("and"))
+    assert len(every.spike_times("and"))
+    with pytest.raises(KeyError):  # not recorded: an error, not an empty train a measure would read as silence
+        watched.spike_times("and")
 
 
 def test_a_population_added_that_feeds_nothing_leaves_the_run_as_it_was():
