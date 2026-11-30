@@ -52,7 +52,7 @@ KEYS = (*l51b.KEYS, "store ms", "given up")
 # `bind` driven weaker than the other cues: at L52a's 5.5 mV it ran at 60 to 100 Hz against L42's 33 to 56, its hush
 # held the fresh comparator under its teacher through much of bind_patient (3 to 34 Hz against 77 to 256), and the
 # link from the patient's place reached 3 to 5 mV on some units (L42's 15): the wave stopped there in the walk
-DRIVE_BIND = float(os.environ.get("L52B_DRIVE_BIND", 4.0))
+DRIVE_BIND = float(os.environ.get("L52B_DRIVE_BIND", 4.5))  # at 4.0, 29 Hz: in links stronger, paths no better (8 seeds)
 VIEW = ("facts stored by L52a's loop of selection, then walked by L51b's", "L52b selected storage and walk")
 
 
