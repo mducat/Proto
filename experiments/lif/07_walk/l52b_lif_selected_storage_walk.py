@@ -53,9 +53,8 @@ KEYS = (*l51b.KEYS, "store ms", "given up", "leaks")
 # held the fresh comparator under its teacher through much of bind_patient (3 to 34 Hz against 77 to 256), and the
 # link from the patient's place reached 3 to 5 mV on some units (L42's 15): the wave stopped there in the walk
 DRIVE_BIND = float(os.environ.get("L52B_DRIVE_BIND", 4.5))  # at 4.0, 29 Hz: in links stronger, paths no better (8 seeds)
-# the units of earlier facts kept silent through the recruit ("free": the recruit lifts the silence from the
-# uncommitted units only; "1": from every unit, as first reported; "0": no silence at all)
-QUIET_OLD = {"free": "free", "1": True, "0": False}[os.environ.get("L52B_QUIET_OLD", "free")]
+# the pools' recruitment shut while a fact is bound or checked (L52B_SHUT_RECRUIT=0 for the circuit first reported)
+SHUT_RECRUIT = os.environ.get("L52B_SHUT_RECRUIT", "1") == "1"
 # the populations the measures read (L51b's walk, L42's extra pointers, L52a's storage): the GPU records only
 # these, in the windows read (every population, 0.4 GB of host memory each 10 s of a batch of 8)
 WATCH = ("found", "ch_ask", "ch_restore", "ch_back", *(f"rel_{r}" for r in range(l51b.STORED)),
@@ -73,7 +72,8 @@ def net_of(condition: str):
     with net.part("L52b: the storage disarmed while questions are asked"):
         net.latch("asking", set=net["clear_prog"], reset=net["nowhere"], **(l51.LATCH | {"w_ie": 4.0, "w_set": 90.0}))
     return l52.storage(c, net, condition, sel="ssel", shared=("ag", "rel"), stops=("asking",),
-                       quiet_old=QUIET_OLD, drive_bind=DRIVE_BIND)
+                       quiet_old=os.environ.get("L52B_QUIET_OLD", "1") == "1", drive_bind=DRIVE_BIND,
+                       shut_recruit=SHUT_RECRUIT)
 
 
 def build(condition: str):

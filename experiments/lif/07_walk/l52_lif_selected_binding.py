@@ -102,13 +102,14 @@ def net_of(condition: str):
     return storage(c, net, condition)
 
 
-def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops: tuple = (), quiet_old: bool | str = False,
-            drive_bind: float | None = None):
+def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops: tuple = (), quiet_old: bool = False,
+            drive_bind: float | None = None, shut_recruit: bool = False):
     """The loop of storage on a circuit holding L42's (L52b: on L51b's). `sel` names its selector; `shared` the
     registers whose detectors (`{reg}_on`, `{reg}_off`), with `tonic` and `nowhere`, the circuit has already; `stops`
     populations that veto every candidate and channel, as a fact stored does. `quiet_old` (L52b): the units of the
-    facts stored before silenced while a fact is stored (with "free", through the recruit too, which lifts the
-    silence from the uncommitted units only); `drive_bind` (L52b) the command's weight onto `bind`."""
+    facts stored before silenced while a fact is stored; `drive_bind` (L52b) the command's weight onto `bind`;
+    `shut_recruit` (L52b) the pools' recruitment (their residuals and candidates) shut while any channel but the
+    recruit is on."""
     clear = net["clear"]
     agents = [f"f_0_{k}" for k in range(OBJECTS)]
     patients = [f"f_1_{k}" for k in range(OBJECTS)]
@@ -272,23 +273,11 @@ def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops:
             # readouts (ag, pa: 2 to 5 objects a role a unit by the last fact), and in the walk several units
             # answered weakly where one should (L52b, paths 0.57 against L51b's 0.83). Silencing only the committed
             # ones left 7 units of 12 with a readout too many
-            # The recruit lifts it from the free units only (L52b): lifted from every unit, the units of earlier facts
-            # woken by an object they share with the fact being recruited for learned its patient or agent on their
-            # readouts at full weight (pa, ag: 7 facts of 192 on 16 tuning seeds, none with the times given, where
-            # the recruit has learning off), and those units answered two objects in the walk (paths 0.57 through
-            # them against 0.95, and a seed with one lost 0.22 of its paths against given times, 0.05 without)
             for j in range(UNITS):
                 quiet = net.population(f"quiet_{j}")
                 storing.excites(quiet, WIRE["want"])
                 net[fresh[j]].inhibits(quiet, WIRE["reset"])
-                if quiet_old == "free":
-                    lift = net.population(f"lift_{j}")
-                    ch["recruit"].excites(lift, WIRE["want"])
-                    for pool in POOLS:
-                        net[f"{pool}_com{j}"].inhibits(lift, WIRE["veto"])
-                    lift.inhibits(quiet, WIRE["reset"])
-                else:
-                    ch["recruit"].inhibits(quiet, WIRE["reset"])
+                ch["recruit"].inhibits(quiet, WIRE["reset"])
                 rest.excites(quiet, WIRE["want"] * 2)  # (rest also the fresh one's: it passes the veto)
                 for pool in POOLS:
                     quiet.inhibits(f"{pool}_{j}", l42.WIRE["hush"])
@@ -299,6 +288,19 @@ def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops:
         for x in CHANNELS:  # every other cue silenced while a channel is on (L51b's)
             for cue in every - set(DRIVES[x]):
                 ch[x].inhibits(cue, WIRE["veto"])
+        if shut_recruit:
+            # no unit recruited while a fact is bound or checked (L52b): `store`, driven by the recruit's command,
+            # fades over tens of ms into bind_patient, whose `bind` commits the fresh unit; its candidate held off,
+            # the residual, still driven, lit the next free unit's fresh latch for 10 to 60 ms (at 20 Hz), and that
+            # unit, learning on, took the fact's patient (or agent) onto its readout at full weight (25 to 28 mV
+            # from 5 to 30 spikes): with its own fact stored later, it answered two objects in the walk
+            for x in CHANNELS:
+                if x == "recruit":
+                    continue
+                for pool in POOLS:
+                    ch[x].inhibits(f"{pool}_new", WIRE["reset"])
+                    for j in range(UNITS):
+                        ch[x].inhibits(f"{pool}_c{j}", WIRE["veto"])
 
     with net.part("L52a: done: a bind on its timer, a recruit or a check on its effect (a check's timer: failed)"):
         closed = condition not in ("no completion",)
