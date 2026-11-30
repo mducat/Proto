@@ -145,4 +145,9 @@ equal on 23), no check −0.002 ± 0.010 (9, 8, 23), no completion +0.021 ± 0.0
 - **The rehearsals measure counts the marks' flicker** (0.47 with no check), and the counter seldom moves: whether the
   loop gives up when it should is untested.
 - Two facts recruited onto one unit (s121 and others) cross in every condition: L36's recruitment, not the loop.
+- **The units' readouts are not measured, and they leak.** With learning on through the window, a unit already
+  stored, woken by an object it shares with the fact being stored, and the next unit to be recruited, learn that fact's
+  roles on their readouts (`ag`, `pa`): by the last fact 2 to 5 objects a role a unit. The map, which reads the wave's
+  links only, does not see it; the walk does (L52b, where every unit but the fresh one is silenced through the storing
+  and every unit once stored).
 - Not checked on Brian2.
