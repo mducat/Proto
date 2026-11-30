@@ -9,6 +9,7 @@ The order of `projections` is part of the description: those with random connect
 generator in that order. Every object keeps a fixed name, since Brian2 orders objects by name.
 """
 
+from collections import Counter
 from dataclasses import dataclass, field, replace
 
 import brian2 as b2
@@ -205,7 +206,7 @@ class Circuit:
         """Two circuits side by side, joined by whatever projections name populations of both."""
         joined = Circuit(self.populations + other.populations, self.projections + other.projections)
         names = [p.name for p in joined.populations] + [p.name for p in joined.projections]
-        repeated = sorted({n for n in names if names.count(n) > 1})
+        repeated = sorted(n for n, k in Counter(names).items() if k > 1)  # (list.count here: 29 of L52b's 30 s)
         if repeated:
             raise ValueError(f"names used twice: {repeated}")
         return joined
