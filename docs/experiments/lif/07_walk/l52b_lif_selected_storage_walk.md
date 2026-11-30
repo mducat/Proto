@@ -35,7 +35,8 @@ L51b's circuit (its "selection") with `l52.storage` on it: L52a's channels, dete
 ## Measures
 
 L51b's (linked, wrong, farther, steps, loops, time, backs, map, crossed, extra, from the relations held at each ask
-since the last restore), and L52a's per fact: *store ms* (from `storing` on to `self_bound` held) and *given up*.
+since the last restore), and L52a's per fact: *store ms* (from `storing` on to `self_bound` held) and *given up*. *Leaks*: the share of
+facts whose unit, in either pool, has a second object above 5 mV on its readout (`pa` for `pu`, `ag` for `au`).
 Through the suite on "as tuned", "mirror" and "three steps", paired by seed against L51b's suite run (its selection).
 
 ## On the tuning seeds
@@ -82,6 +83,35 @@ No fact was given up in any task. Extra pointers: selection 0.15 to 0.26, given 
 **Systematicity** (mirror against as tuned, 692 pairs): selection −0.043 ± 0.030, agreement 0.63 ± 0.03 against
 0.59 ± 0.02 by chance; given times +0.003 ± 0.028, 0.70 against 0.67.
 
+## Why the walk loses paths (tuning seeds)
+
+Traced on the 16 tuning seeds, as tuned, on the GPU; paired by seed against the circuit reported above.
+
+- **The readouts leak more after the selection**: 0.073 ± 0.015 of the facts have a unit that answers a second object,
+  against 0.026 ± 0.016 with the given times (linked 0.67 ± 0.04 against 0.80 ± 0.04). The seeds with a leak lose
+  about 0.22 of their paths.
+- **Where**: with the selection, a second fresh latch lights in a fact's recruit 13 times in 192 facts, never with the
+  given times: 6 times in the same millisecond as the first (the candidates' hold-off too late), 7 times 60 to 75 ms
+  after it, while `store`, driven by the recruit's command, runs on until bind_patient silences it and the first
+  fresh latch sags. The unit lit fires for 10 to 20 ms at 2 to 5 Hz and, learning on, takes the fact's patient (or
+  agent) onto its readout at full weight; it is the next free unit, so the next fact's readout answers two objects.
+- **Common to both conditions**: on two seeds (5 and 8) an `au` unit is not committed and is recruited again for two or
+  three later facts.
+
+What was tried, against the reported circuit (linked 0.672, leaks 0.073, extra 0.16):
+
+| change | linked | leaks | extra | map |
+|---|---|---|---|---|
+| bind_self longer (its timer's weight halved) | +0.014 ± 0.034 | | | |
+| recruitment (residuals, candidates) shut while storing, but in the recruit | +0.000 ± 0.050 | +0.008 ± 0.026 | +0.259 ± 0.123 | −0.036 ± 0.013 |
+| shut by `store` after the recruit (vetoed by it) | +0.012 ± 0.012 | +0.000 ± 0.000 | +0.000 ± 0.000 | +0.000 ± 0.000 |
+| fresh latch's hold-off `w_once` 160 (80) | +0.060 ± 0.039 | −0.010 ± 0.007 | +0.264 ± 0.161 | −0.016 ± 0.008 |
+| fresh latch's recurrence 1.2 (0.8) | −0.639 ± 0.036 | +0.898 ± 0.019 | +0.081 ± 0.107 | −0.953 ± 0.017 |
+
+Shut while storing, the recruitment, released at the recruit, lit two candidates at once; shut by `store`, it hardly
+ever engaged on the selection and, with no recruit channel under the given times, shut all their recruitment (linked
+about 0). The fresh latches at 1.2 hold for good and every fact crosses. None was kept: the circuit is the one reported.
+
 ## What it shows
 
 - **Nothing of a question's storage or walk is now timed from outside but the facts' cues, the learning context and
@@ -98,8 +128,9 @@ No fact was given up in any task. Extra pointers: selection 0.15 to 0.26, given 
 
 ## Limits
 
-- **The walk after storage by selection is below L51b's**, by 0.07 to 0.19, with twice the wrong answers; not traced
-  on the report seeds. The map, L42's measure, does not see what is lost.
+- **The walk after storage by selection is below L51b's**, by 0.07 to 0.19, with twice the wrong answers. On the
+  tuning seeds, readouts leak three times as often as with the given times, from a second unit lit in the recruit;
+  no change tried closed it. The map, L42's measure, does not see what is lost.
 - **Learning is on through each fact's window**, the switch outside; what keeps the rest of the circuit from learning
   is silencing (the other units, every unit once stored), which grew with each leak found.
 - `bind` is driven at its own weight (4.5 mV) against the other cues' 5.5, set by hand for L42's rates; the binds still
