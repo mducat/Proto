@@ -310,8 +310,12 @@ class _Network:
         self.recording_on, self.learning_on = cp.ones(k, cp.int32), cp.ones(k, cp.float32)
         self.post_active = cp.ones(k, cp.int32)
         self.watched = cp.ones(n, cp.uint8)  # the neurons whose spikes are recorded (`_Copy.watch`)
-        self._recorded_host: list[np.ndarray] = []
-        self._sorted_seen, self._sorted = -1, (np.zeros(0, np.int32), np.zeros(0, np.int32))
+        # the spikes copied to the host, one stretch at a time: each stretch's steps sorted by neuron (on the
+        # device), and where each neuron's start in it (n + 1 bounds); the neurons themselves are not kept
+        self._steps_host: list[np.ndarray] = []
+        self._bounds_host: list[np.ndarray] = []
+        self._bounds = np.zeros((0, n + 1), np.int32)
+        self._every = cp.arange(n + 1, dtype=cp.int32)  # every neuron, and the end
         block = 1.0 + c.mg / 3.57 * np.exp(-0.062 * c.threshold)
         defines = {"SCALE_F": f"{SCALE:.1f}f", "REFRACTORY_STEPS": str(int((c.refractory + 1e-3 * c.dt) / c.dt)),
                    "MG": _f(c.mg), "BLOCK_TOP": _f(block), "DT": _f(c.dt), "REST": _f(c.rest),
@@ -442,30 +446,21 @@ class _Network:
             raise RuntimeError("more spikes in one stretch than the GPU's record holds; lower FLUSH")
         if count == 0 or (only_if_full and count < RECORD // 2):
             return
-        self._recorded_host.append(self.record[:2 * count].get().reshape(-1, 2))
+        recorded = self.record[:2 * count].reshape(-1, 2)
+        # sorted by neuron here, a stretch at a time: on the host, sorting a batch's every spike at once (about a
+        # billion on L52b) took 105 of its 370 s, once a copy, or over 26 GB of memory, once for all
+        order = cp.argsort(recorded[:, 1])
+        neurons = recorded[order, 1]
+        self._steps_host.append(recorded[order, 0].get())
+        self._bounds_host.append(cp.searchsorted(neurons, self._every).astype(cp.int32).get())
         self.recorded.fill(0)
 
-    def all_spikes(self) -> np.ndarray:
-        """Every spike recorded, (step, neuron), in no particular order within a step."""
-        if not self._recorded_host:
-            return np.zeros((0, 2), np.int32)
-        if len(self._recorded_host) > 1:
-            self._recorded_host = [np.concatenate(self._recorded_host)]
-        return self._recorded_host[0]
-
-    def by_neuron(self) -> tuple[np.ndarray, np.ndarray]:
-        """Every spike recorded, sorted by neuron (stable, so in step order within a neuron), as two contiguous
-        arrays (neurons, steps), shared by the copies: each copy's neurons are contiguous, so a population's spikes
-        are one slice, found by bisection. Sorted once a recording, by two radix passes (the neuron's low 16 bits,
-        then its high), not once a copy by comparison (a copy's argsort took 8.8 s, 105 of a batch's 370)."""
-        spikes = self.all_spikes()
-        if self._sorted_seen != len(spikes):
-            neurons = spikes[:, 1]
-            order = np.argsort((neurons & 0xFFFF).astype(np.uint16), kind="stable")
-            order = order[np.argsort((neurons[order] >> 16).astype(np.uint16), kind="stable")]
-            self._sorted = (np.ascontiguousarray(neurons[order]), np.ascontiguousarray(spikes[order, 0]))
-            self._sorted_seen = len(spikes)
-        return self._sorted
+    def stretches(self) -> tuple[list[np.ndarray], np.ndarray]:
+        """The spikes recorded, per stretch copied: its steps sorted by neuron, and (stretches, n + 1) the bounds
+        of each neuron's in each stretch. A population's spikes are, in each stretch, one slice."""
+        if len(self._bounds) != len(self._bounds_host):
+            self._bounds = np.stack(self._bounds_host) if self._bounds_host else self._bounds
+        return self._steps_host, self._bounds
 
 
 class _Copy:
@@ -510,13 +505,13 @@ class _Copy:
 
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population, in order."""
-        neurons, steps = self.net.by_neuron()
-        if self._seen != len(neurons):  # new spikes came in
-            self._times, self._seen = {}, len(neurons)
+        steps, bounds = self.net.stretches()
+        if self._seen != len(steps):  # new spikes came in
+            self._times, self._seen = {}, len(steps)
         if name not in self._times:
             where = self._global(name)
-            lo, hi = np.searchsorted(neurons, [where.start, where.stop], side="left")
-            self._times[name] = np.sort(steps[lo:hi]) * self.config.dt
+            mine = [s[a:b] for s, a, b in zip(steps, bounds[:, where.start], bounds[:, where.stop]) if b > a]
+            self._times[name] = np.sort(np.concatenate(mine) if mine else np.zeros(0, np.int32)) * self.config.dt
         return self._times[name]
 
     def rate(self, name: str, start: float, end: float) -> float:
