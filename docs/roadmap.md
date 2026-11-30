@@ -188,8 +188,10 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 5. **The three times of binding** cued by the network, on the selection loop of 4. Design agreed
    (`docs/design/binding_by_selection.md`). L52a (the storage alone) done: map 0.95 against L42's given times 0.99
    (paired −0.037 ± 0.011), fewer crossed links (0.01 against 0.08), 1.5 s a fact; the checks end the times but
-   seldom fail, and the binds still end on their timers. Still to do: L52b, the storage before L51b's walk through
-   the suite, paired against L51b.
+   seldom fail, and the binds still end on their timers. L52b (the storage before L51b's walk, through the suite)
+   done: linked 0.71, 0.67 and 0.50, against L51b −0.074 ± 0.031, −0.151 ± 0.036 and −0.189 ± 0.063, wrong twice as
+   often, the map intact (0.98); with the times given, as L51b. Still to do: trace what the walk loses after storage
+   by selection (extra pointers 0.15 to 0.26, against 0.03 to 0.09).
 6. **Then:** the question chosen as well as the relation, and the paths a recruited search still misses (on 3 and 4).
 7. **Distributed codes**, once the suite with paths of three steps (1, 3) shows where the localist code stops.
    Proposed form, after L50 and L51b: replicated modules, objects held as tokens in identical slots linked in a

@@ -85,6 +85,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l51_lif_selection.py` | 2 min on the GPU (RTX 4070, `L51_GPU=10`) for four conditions on 40 report seeds, 1 min on 20 tuning seeds; about 40 min on Brian2 (160 runs of 32 s simulated, 4 at a time on a cloud container's 4 cores). 4.8k neurons; each question's window recorded only |
 | `l51b_lif_selected_step.py` | 2 h 47 min on the GPU (RTX 4070, `L51B_GPU=8`) through the suite (as tuned, mirror, three steps; three conditions; 40 report seeds), about 65 min a task of two steps; 36 min for three conditions on 20 tuning seeds, 2.5 min for one on 4. Each question's walk window recorded only |
 | `l52_lif_selected_binding.py` | 61 min on the GPU (RTX 4070, `L52_GPU=8`) for four conditions on 40 report seeds, 43 min for three; 30 min for four on 20 tuning seeds, 11 min on 8. 12 facts a seed, each fact's window recorded only |
+| `l52b_lif_selected_storage_walk.py` | 3 h 14 min on the GPU (RTX 4070, `L52B_GPU=8`) through the suite, three tasks and two conditions on 40 report seeds, about 7.5 min a batch of 8 (3 min building, 4 on the GPU, 3.5 measuring, before 1f449b8 and 4b65aa2); about 7.5 min a condition on 8 tuning seeds. 27,170 neurons and 1.37M synapses a copy, 194 s simulated a seed; a batch of 8 peaks at 23.6 GB of host memory (32 swapped on 32 GB) |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:

@@ -125,4 +125,10 @@ L52a built and reported (`docs/experiments/lif/07_walk/l52_lif_selected_binding.
 seeds against L42's given times 0.99. Departures from the plan above: the binds of the patient and the agent run back
 to back before their checks (`teach` on through both, as in L42); check_agent drives `teach` alone, without `bind`;
 the learning switch is on through the window, checks included, and the other units are hushed through the storing
-instead (open question 1); the refresh was not built (the map is 0.95 without it). L52b is to come.
+instead (open question 1); the refresh was not built (the map is 0.95 without it).
+
+L52b built and reported (`docs/experiments/lif/07_walk/l52b_lif_selected_storage_walk.md`): through the suite on the
+report seeds, linked 0.71, 0.67 and 0.50 against L51b −0.074, −0.151 and −0.189, the given-times control as L51b.
+Departures: `asking`, a latch set by the questions, disarms the storage; every unit but the fresh one is silenced
+through the storing and every unit once stored (the readouts leaked, which the map does not see); `bind` is driven at
+4.5 mV against the other cues' 5.5.

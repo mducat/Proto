@@ -265,7 +265,11 @@
     of the facts' links right against L42's given times 0.99 (paired −0.037 ± 0.011), with fewer crossed links, but
     its binds still end on timers set by hand, the learning switch stays outside (one context through a fact), the
     order of the times is wired, 13 facts of 480 are neither stored nor given up in their window, and its checks so
-    seldom fail that what rehearsal buys is not measured (its count is noisy). L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
+    seldom fail that what rehearsal buys is not measured (its count is noisy). Walked after such a storage (L52b, through the suite), L51b's questions find fewer
+    paths than after the given times (paired against L51b −0.074, −0.151 and −0.189 on as tuned, mirror and three
+    steps), with twice the wrong answers and more extra pointers, though the map is intact: the learning switch on
+    through each fact's window is held in check only by silencing the other units, and `bind` is driven at its own
+    weight, both set by hand; not traced. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.
 25. **Unity is kept by the coherence measure, and attention's two effects are not one.** With the shared inhibition
     cut (experiment 24) the mesh runs two independent streams, but the one workspace records neither, since two
