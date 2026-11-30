@@ -90,9 +90,9 @@ __device__ __forceinline__ float normal(unsigned int seed, unsigned int populati
 
 // one step of the neurons: the inputs of the last step's synapses, the state update, the threshold, the reset
 extern "C" __global__ void neurons(
-        int n, const unsigned int* step_p, const unsigned int* seed_of, const unsigned int* pop_key, const int* local,
-        const int* copy_of,
-        float* v, float* ga, float* gn, float* gi, const float* drive, int* last, long long* inputs, int* spikes,
+        int n, const unsigned int* step_p, const pop_t* pop, const unsigned int* pop_seed, const unsigned int* pop_key,
+        const int* pop_start, const float* drive, const int* copy_of,
+        float* v, float* ga, float* gn, float* gi, int* last, long long* inputs, int* spikes,
         int* counts, const int* recording, const unsigned char* watched, int* record, int* recorded, int capacity) {
     unsigned int step = *step_p;
     int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -103,10 +103,11 @@ extern "C" __global__ void neurons(
     float h = gi[i] + inputs[2 * n + i] * (1.0f / SCALE_F);
     inputs[i] = 0; inputs[n + i] = 0; inputs[2 * n + i] = 0;
     bool free = (long long)step - (long long)last[i] >= REFRACTORY_STEPS;
+    unsigned int g = pop[i];  // the neuron's population in its copy: its drive and its noise's keys
     float x = v[i];
     if (free) {
         float block = BLOCK_TOP / (1.0f + MG / 3.57f * expf(-0.062f * x));
-        x = x + DT * (REST - x + a + s * block - h + drive[i]) / TAU_M + NOISE_STEP * normal(seed_of[i], pop_key[i], local[i], step);
+        x = x + DT * (REST - x + a + s * block - h + drive[g]) / TAU_M + NOISE_STEP * normal(pop_seed[g], pop_key[g], i - pop_start[g], step);
     }
     ga[i] = a - DT * a / TAU_AMPA;
     gn[i] = s - DT * s / TAU_NMDA;
@@ -257,10 +258,7 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
         kinds.setdefault(key, len(kinds))
         groups[kind[0]].append((pre + source.start + offset, post + target.start + offset,
                                 p.weight if p.weight is not None else 0.0, kind, kinds[key]))
-    keys = np.concatenate([np.full(p.size, key_of(p.name), np.uint32) for p in circuit.populations])
-    index = np.concatenate([np.arange(p.size, dtype=np.int32) for p in circuit.populations])
     return {"n": start, "slices": slices, "sizes": {p.name: p.size for p in circuit.populations},
-            "keys": keys, "index": index,
             "drive": np.concatenate(drive) if drive else np.zeros(0, np.float32), "groups": groups}
 
 
@@ -286,11 +284,24 @@ class _Network:
         self.copies = [{"slices": b["slices"], "sizes": b["sizes"], "offset": int(o), "n": b["n"]}
                        for b, o in zip(built, offsets)]
         self.copy_of = cp.asarray(np.repeat(np.arange(len(built), dtype=np.int32), sizes))
-        # each neuron's noise is keyed by its population and its place in it, so that adding other populations
-        # leaves it as it was
-        self.local = cp.asarray(np.concatenate([b["index"] for b in built]).astype(np.int32))
-        self.pop_key = cp.asarray(np.concatenate([b["keys"] for b in built]).astype(np.uint32))
-        self.seed_of = cp.asarray(np.repeat(np.array([s for _, s in copies], np.uint32), sizes))
+        # per population of each copy (not per neuron, which the neurons' kernel reads every step from the L2
+        # cache, or past it from the device's memory: 2 bytes a neuron instead of 16): its drive, its copy's seed,
+        # and its key and first neuron, by which each neuron's noise is keyed by its population and its place in
+        # it, so that adding other populations leaves it as it was
+        names = [name for b in built for name in b["slices"]]
+        pops = len(names)
+        starts = np.concatenate([[o + where.start for where in b["slices"].values()] for b, o in zip(built, offsets)])
+        counts = np.concatenate([[where.stop - where.start for where in b["slices"].values()] for b in built])
+        first = np.cumsum([0] + [len(b["slices"]) for b in built])
+        for entry, f in zip(self.copies, first):
+            entry["pops"] = {name: int(f) + j for j, name in enumerate(entry["slices"])}
+        self.pop = cp.asarray(np.repeat(np.arange(pops), counts.astype(np.int64)).astype(np.uint16 if pops < 65536
+                                                                                           else np.uint32))
+        self.pop_start = cp.asarray(starts.astype(np.int32))
+        self.pop_key = cp.asarray(np.array([key_of(name) for name in names], np.uint32))
+        self.pop_seed = cp.asarray(np.repeat(np.array([s for _, s in copies], np.uint32), np.diff(first)))
+        self.drive = cp.asarray(np.array([b["drive"][where.start] if where.stop > where.start else 0.0
+                                          for b in built for where in b["slices"].values()], np.float32))
         plastic_kinds: list[tuple] = []
         for b in built:
             for part in b["groups"]["plastic"]:
@@ -299,7 +310,6 @@ class _Network:
         self._build(built, plastic_kinds)
         self.v = cp.full(n, c.rest, cp.float32)
         self.ga, self.gn, self.gi = (cp.zeros(n, cp.float32) for _ in range(3))
-        self.drive = cp.asarray(np.concatenate([b["drive"] for b in built]).astype(np.float32))
         self.last = cp.full(n, -(2 ** 30), cp.int32)
         self.inputs = cp.zeros(3 * n, cp.int64)
         self.spikes = cp.zeros(max(n, 1), cp.int32)
@@ -322,7 +332,8 @@ class _Network:
                    "TAU_M": _f(c.tau_m), "NOISE_STEP": _f(c.noise * np.sqrt(2 * c.dt / c.tau_m)),
                    "TAU_AMPA": _f(c.tau_ampa), "TAU_NMDA": _f(c.tau_nmda), "TAU_INH": _f(c.tau_inh),
                    "THRESHOLD": _f(c.threshold), "RESET": _f(c.reset)}
-        code = "".join(f"#define {k} ({v})\n" for k, v in defines.items()) + _CODE
+        pop_t = "unsigned short" if self.pop.dtype == np.uint16 else "unsigned int"
+        code = "".join(f"#define {k} ({v})\n" for k, v in defines.items()) + f"typedef {pop_t} pop_t;\n" + _CODE
         module = cp.RawModule(code=code, options=("--std=c++14",))
         self._neurons, self._pre, self._post, self._advance = (module.get_function(f)
                                                               for f in ("neurons", "pre", "post", "advance"))
@@ -394,8 +405,8 @@ class _Network:
         threads = 256
         grid_n, grid_s = (n + threads - 1) // threads, WARPS * 32 // threads
         self._neurons((grid_n,), (threads,), (
-            np.int32(n), self.step_d, self.seed_of, self.pop_key, self.local, self.copy_of, self.v, self.ga, self.gn,
-            self.gi, self.drive, self.last, self.inputs, self.spikes, self.counts, self.recording_on, self.watched,
+            np.int32(n), self.step_d, self.pop, self.pop_seed, self.pop_key, self.pop_start, self.drive, self.copy_of,
+            self.v, self.ga, self.gn, self.gi, self.last, self.inputs, self.spikes, self.counts, self.recording_on, self.watched,
             self.record, self.recorded, np.int32(RECORD)))
         self._pre((grid_s,), (threads,), (
             np.int32(n), self.step_d, self.spikes, self.counts, self.inputs,
@@ -484,7 +495,7 @@ class _Copy:
         return slice(where.start + self.offset, where.stop + self.offset)
 
     def set(self, name: str, on: bool, strength: float = INPUT_DRIVE) -> None:
-        self.net.drive[self._global(name)] = strength if on else 0.0
+        self.net.drive[self.net.copies[self.k]["pops"][name]] = strength if on else 0.0
 
     def learning(self, on: bool, pathway: bool = True) -> None:
         """Turn the rule of this copy's plastic synapses on or off; with `pathway`, their postsynaptic pathway
