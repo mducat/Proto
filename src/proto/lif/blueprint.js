@@ -398,8 +398,8 @@ function Blueprint(root, G, options = {}) {
       }
       if (v.open) drawInside(g, v);
       g.addEventListener("mousedown", ev => startDrag(ev, v));
-      g.addEventListener("mouseenter", () => { if (!v.open) { hovered = v.id; emphasize(); } });  // a node opened: on a click only
-      g.addEventListener("mouseleave", () => { hovered = null; emphasize(); });
+      g.addEventListener("mouseenter", () => { if (!v.open) hover(v.id, null); });  // a node opened: on a click only
+      g.addEventListener("mouseleave", unhover);
       g.dataset.node = v.id;
     }
     paint();
@@ -462,10 +462,22 @@ function Blueprint(root, G, options = {}) {
         ev.stopPropagation();
         drag = { box: true, x: ev.clientX, y: ev.clientY, moved: false, v, pop };
       });
-      bg.addEventListener("mouseenter", () => { hoveredBox = boxId(v, pop); emphasize(); });
-      bg.addEventListener("mouseleave", () => { hoveredBox = null; emphasize(); });
+      bg.addEventListener("mouseenter", () => hover(null, boxId(v, pop)));
+      bg.addEventListener("mouseleave", unhover);
     }
   }
+  // hovering: the emphasis follows at most once a frame, and leaving waits a moment, so that going from one node or
+  // population to the next changes only the links of the two (when all is opened, a change over the whole drawing
+  // repaints thousands of elements)
+  let leaving = 0, emphasizing = 0;
+  const emphasizeSoon = () => { if (!emphasizing) emphasizing = requestAnimationFrame(() => { emphasizing = 0; emphasize(); }); };
+  function hover(node, box) { clearTimeout(leaving); leaving = 0; hovered = node; hoveredBox = box; emphasizeSoon(); }
+  function unhover() {
+    clearTimeout(leaving);
+    leaving = setTimeout(() => { leaving = 0; hovered = null; hoveredBox = null; emphasizeSoon(); }, 120);
+  }
+  // an opacity set only when it changes: the elements whose emphasis is the same are not repainted
+  const fade = (e, v) => { if (e.bpFade !== v) { e.bpFade = v; e.style.opacity = v; } };
   // the links of the node hovered or chosen, and the nodes found; or, for a population of a node opened (hovered
   // or chosen), its links inside, across the border and outside, and the populations they join
   function emphasize() {
@@ -476,9 +488,9 @@ function Blueprint(root, G, options = {}) {
     const boxRaw = box && view.nodes.get(boxNode) && view.nodes.get(boxNode).raw;
     const theBox = new Set(box ? [boxPop, ...(boxRaw && !showHolds ? Object.keys(boxRaw.holds).filter(h => boxRaw.holds[h] === boxPop) : [])] : []);
     const focus = hovered || (selected && selected.split("::pop::")[0]), q = find.value.trim().toLowerCase();
-    for (const l of view.links) if (l.el) l.el.style.opacity = box
+    for (const l of view.links) if (l.el) fade(l.el, box
       ? ((l.source === boxNode || l.target === boxNode) && l.ends.some(([s, t]) => theBox.has(s) || theBox.has(t)) ? "" : .1)
-      : !focus || l.source === focus || l.target === focus ? "" : .12;
+      : !focus || l.source === focus || l.target === focus ? "" : .12);
     // inside the nodes opened: in the population's own node, what touches it; in the others, the links across their
     // border whose far end is the population, and the populations they reach. A node focused (hovered or chosen, not
     // a population of it) does the same with all its populations, in the nodes opened other than itself
@@ -490,15 +502,15 @@ function Blueprint(root, G, options = {}) {
       const near = new Set(box && mine ? [boxPop] : []);
       for (const e of v.innerEls) {
         const on = !lit || (box && mine ? e.pops.includes(boxPop) : !!(e.far && [...e.far].some(p => from.has(p))));
-        e.el.style.opacity = on ? "" : .08;
+        fade(e.el, on ? "" : .08);
         if (lit && on) e.pops.forEach(p => near.add(p));
       }
-      for (const [pop, bg] of Object.entries(v.boxEls)) bg.style.opacity = !lit || near.has(pop) ? "" : .35;
+      for (const [pop, bg] of Object.entries(v.boxEls)) fade(bg, !lit || near.has(pop) ? "" : .35);
     }
     for (const v of view.nodes.values()) {
       if (!v.g) continue;
       const match = !q || v.name.toLowerCase().includes(q) || v.members.some(m => m.pops.some(p => p.toLowerCase().includes(q)));
-      v.g.style.opacity = match ? "" : .25;
+      fade(v.g, match ? "" : .25);
     }
   }
   function showTip(ev, html) {
@@ -829,6 +841,7 @@ function Blueprint(root, G, options = {}) {
     setTime(t) { now = Math.max(0, Math.min(end - 1, t)); if (stopped) { stopped = false; render(); } else paint(); },
     destroy() {
       destroyed = true; stopPlay(); closeMenu(); if (applying) cancelAnimationFrame(applying);
+      if (emphasizing) cancelAnimationFrame(emphasizing); clearTimeout(leaving);
       window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
       root.innerHTML = ""; root.classList.remove("bp");
     },
