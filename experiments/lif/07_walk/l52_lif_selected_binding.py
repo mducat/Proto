@@ -264,15 +264,20 @@ def storage(c, net, condition: str, sel: str = "sel", shared: tuple = (), stops:
             for target in (f"wx{j}", f"wh{j}"):
                 rest.inhibits(target, l42.WIRE["hush"])
         if quiet_old:
-            # the units already committed, but the fresh one, silenced through the storing: with learning on through
-            # the window, a stored unit woken by the agent, patient or relation it shares with the fact being stored
-            # learned that fact's roles on its readouts (ag, pa: 2 to 5 objects a role a unit by the last fact), and
-            # in the walk several units answered weakly where one should (L52b, paths 0.57 against L51b's 0.83)
+            # every unit but the fresh one silenced through the storing, outside the recruit, and every unit once
+            # the fact is stored: with learning on through the window, a stored unit woken by an object it shares
+            # with the fact being stored, and the next unit to be recruited, learned that fact's roles on their
+            # readouts (ag, pa: 2 to 5 objects a role a unit by the last fact), and in the walk several units
+            # answered weakly where one should (L52b, paths 0.57 against L51b's 0.83). Silencing only the committed
+            # ones left 7 units of 12 with a readout too many
             for j in range(UNITS):
+                quiet = net.population(f"quiet_{j}")
+                storing.excites(quiet, WIRE["want"])
+                net[fresh[j]].inhibits(quiet, WIRE["reset"])
+                ch["recruit"].inhibits(quiet, WIRE["reset"])
+                rest.excites(quiet, WIRE["want"] * 2)  # (rest also the fresh one's: it passes the veto)
                 for pool in POOLS:
-                    old = net.gate(f"old_{pool}{j}", f"{pool}_com{j}", by=storing, **l51.GATE)
-                    net[fresh[j]].inhibits(old, WIRE["reset"])
-                    old.inhibits(f"{pool}_{j}", l42.WIRE["hush"])
+                    quiet.inhibits(f"{pool}_{j}", l42.WIRE["hush"])
         for x in CHANNELS:  # nothing carried into the next fact
             clear.inhibits(ch[x], WIRE["prog"])
             clear.inhibits(f"{sel}_{CHANNELS.index(x)}", WIRE["prog"])
