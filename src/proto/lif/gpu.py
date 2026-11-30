@@ -472,6 +472,7 @@ class _Copy:
         entry = net.copies[k]
         self.slices, self.sizes, self.offset, self.config = entry["slices"], entry["sizes"], entry["offset"], net.config
         self._seen = -1
+        self._watched: set[str] | None = None  # None: every population recorded
         self._times: dict[str, np.ndarray] = {}
 
     @property
@@ -502,9 +503,12 @@ class _Copy:
         self.net.watched[self.offset:self.offset + n] = 0
         for name in names:
             self.net.watched[self._global(name)] = 1
+        self._watched = set(names)
 
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population, in order."""
+        if self._watched is not None and name not in self._watched:
+            raise KeyError(f"{name} is not watched: its spikes were not recorded (add it to the experiment's watch)")
         steps, bounds = self.net.stretches()
         if self._seen != len(steps):  # new spikes came in
             self._times, self._seen = {}, len(steps)

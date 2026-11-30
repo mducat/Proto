@@ -53,6 +53,11 @@ KEYS = (*l51b.KEYS, "store ms", "given up")
 # held the fresh comparator under its teacher through much of bind_patient (3 to 34 Hz against 77 to 256), and the
 # link from the patient's place reached 3 to 5 mV on some units (L42's 15): the wave stopped there in the walk
 DRIVE_BIND = float(os.environ.get("L52B_DRIVE_BIND", 4.5))  # at 4.0, 29 Hz: in links stronger, paths no better (8 seeds)
+# the populations the measures read (L51b's walk, L42's extra pointers, L52a's storage): the GPU records only
+# these, in the windows read (every population, 0.4 GB of host memory each 10 s of a batch of 8)
+WATCH = ("found", "ch_ask", "ch_restore", "ch_back", *(f"rel_{r}" for r in range(l51b.STORED)),
+         *(f"wk{j}_0" for j in range(l42.UNITS)), "self_bound", "storing", *(f"tried_{t}" for t in l52.TIMES),
+         "given_up")
 VIEW = ("facts stored by L52a's loop of selection, then walked by L51b's", "L52b selected storage and walk")
 
 
@@ -94,7 +99,8 @@ def measure(bench, info) -> dict:
     return walked | {"store ms": stored["ms"], "given up": stored["given up"]}
 
 
-EXPERIMENT = Experiment("L52B", build, schedule, measure, CONDITIONS, KEYS, SEEDS)
+EXPERIMENT = Experiment("L52B", build, schedule, measure, CONDITIONS, KEYS, SEEDS,
+                        watch=WATCH if os.environ.get("L52B_WATCH", "1") == "1" else ())
 
 
 def main() -> None:
