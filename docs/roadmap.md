@@ -202,7 +202,8 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    and three steps 1.00, 0.99, 0.97, as types with labels; without labels 0.45 to 0.51. L55 done: a path where an
    object comes back with the same relation (X r1 A r2 B r3 A r2 C), walked from the token reached: 0.99 and 0.95 at
    the two visits of A, types 0.50 and 0.03, a step by content 0.58 and 0.27. L53 to L55 checked against Brian2
-   on 8 seeds: the gains the same within their errors. Next: the step on L51's loop, modules freed and reused; then patterns inside the modules.
+   on 8 seeds: the gains the same within their errors. L56 done: the token step on L51a's loop, a walk
+   to a goal from the token reached: two and four steps 0.97 and 0.92 along the path, a step by content 0.58. Next: modules freed and reused; then patterns inside the modules.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model

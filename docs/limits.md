@@ -295,4 +295,8 @@
     reached follows the path (0.99 and 0.95 at the two visits of A) where types (0.50, 0.03) and a step by content
     (0.58, 0.27) cannot; but its first step is found by content from an object held once, the path is one structure in
     one presentation. On 8 report seeds L53 to L55's gains are the same on Brian2 as on the GPU within their errors
-(L53's tokens a little lower there, 0.81 against 0.91 on the repeats).
+    (L53's tokens a little lower there, 0.81 against 0.91 on the repeats). Driven by L51a's loop instead of the clock
+    (L56), the token walk finds goals two and four steps away at 0.97 and 0.92 along the path (0.99 followed), but it
+    takes any link out of the current token rather than a relation asked, needed six fixes against leaks (drives
+    turned down, self-excitation added to two registers, gates turned round, latches reset by levels), and a walk to
+    a goal off the path goes on past the path's end, though it never stops on a wrong answer.
