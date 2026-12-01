@@ -6,7 +6,7 @@ ms), the phases (which inputs were on), and what the motif was supposed to do; s
 the circuit drawn with its weights.
 
 The scenes live by family of experiments (`basic`: L19 to L24, `learned`: L25 and L26, `facts`: L27 to L31,
-`programs`: L32 to L37, `search`: L38 to L45, `memory`: L48 on), each registered with `common.scene`, which says
+`programs`: L32 to L37, `search`: L38 to L45, `memory`: L48 and L49, `tokens`: L53 on), each registered with `common.scene`, which says
 its experiment and whether it can run on the GPU. A new scene is a function `scenario_<name>(seed, bin_ms)`
 decorated with `@scene(<experiment>)`.
 
@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 from ... import parallel_map
-from . import basic, facts, learned, memory, programs, search  # noqa: F401  (they register their scenes)
+from . import basic, facts, learned, memory, programs, search, tokens  # noqa: F401  (they register their scenes)
 from .common import Scene, scenes, write_page
 from .facts import FACT_LINKS, fact_graph  # noqa: F401  (for the tests)
 

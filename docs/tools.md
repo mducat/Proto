@@ -205,7 +205,7 @@ picks some), and writes `results/traces/motifs_s<seed>.html`:
 
 The viewer is a package: `common` holds the registry of scenes, the benches, the recordings and the page;
 the scenes live by family of experiments (`basic`: L19 to L24, `learned`: L25 and L26, `facts`: L27 to L31,
-`programs`: L32 to L37, `search`: L38 to L45, `memory`: L48 on). A scene is a function
+`programs`: L32 to L37, `search`: L38 to L45, `memory`: L48 and L49, `tokens`: L53 on). A scene is a function
 `scenario_<name>(seed, bin_ms)` decorated with `@scene(<experiment>)`, or `@scene(<experiment>, gpu=True)` when it
 also takes `gpu=True` (then `--gpu` runs it on the GPU); the page shows the scenes by experiment. A scene that
 replays an earlier one on a later circuit is a line in its module's table (the experiment's module and its two
@@ -253,7 +253,7 @@ the recall back (`au` → `ag`) or the wave (the weakest of its three links), ea
 glows by the rate of a population of its fact's own (its unit in either pool, its comparator, its pointer, its
 loop's gate), a node fills by its object's (the roles held, the patient or agent recalled, the answer, the result,
 the wave's places or climbs), and rings show the origin and goal registers. Its time is the binding card's.
-L45's two scenes take about 9 minutes on the GPU. L48's three (`--only pulsed_register`: the pulsed register, its lesion, and L44's register held by firing, with the blueprint) take about 25 s on Brian2. L49's two (`--only pulsed_registers`: L45's circuit with its origin and goal held in facilitating synapses, and the lesion without facilitation; the wave scene of L42 to L45, its phases cut at each refresh pulse) take about 43 minutes on Brian2 and weigh about 25 MB. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
+L57's two scenes (`--only freed_tokens --gpu`: its first trial, freed and without the freeing, every module's items, tags, links, the current token and the answer, with the blueprint; the expected and given answers under each) take about 10 s on the GPU and weigh 6 MB. L45's two scenes take about 9 minutes on the GPU. L48's three (`--only pulsed_register`: the pulsed register, its lesion, and L44's register held by firing, with the blueprint) take about 25 s on Brian2. L49's two (`--only pulsed_registers`: L45's circuit with its origin and goal held in facilitating synapses, and the lesion without facilitation; the wave scene of L42 to L45, its phases cut at each refresh pulse) take about 43 minutes on Brian2 and weigh about 25 MB. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400
