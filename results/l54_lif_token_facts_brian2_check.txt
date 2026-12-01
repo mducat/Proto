@@ -1,0 +1,14 @@
+﻿L54: tokens against no labels, report seeds 100 to 107; GPU 46 s, Brian2 18 min (16 runs)
+
+  one
+    Brian2  tokens 1.00 ± 0.00   no labels 0.52 ± 0.02   gain 0.479 ± 0.021
+    GPU     tokens 1.00 ± 0.00   no labels 0.46 ± 0.03   gain 0.542 ± 0.027
+    Brian2 - GPU, the gain: -0.063 ± 0.030
+  two
+    Brian2  tokens 1.00 ± 0.00   no labels 0.46 ± 0.11   gain 0.542 ± 0.108
+    GPU     tokens 1.00 ± 0.00   no labels 0.50 ± 0.13   gain 0.500 ± 0.126
+    Brian2 - GPU, the gain: 0.042 ± 0.042
+  three
+    Brian2  tokens 1.00 ± 0.00   no labels 0.46 ± 0.11   gain 0.542 ± 0.108
+    GPU     tokens 1.00 ± 0.00   no labels 0.50 ± 0.09   gain 0.500 ± 0.089
+    Brian2 - GPU, the gain: 0.042 ± 0.042

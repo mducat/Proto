@@ -457,7 +457,12 @@ How the GPU is checked against Brian2, from L45 on:
   same; about 5 hours on Brian2 for 16 runs four at a time, 12.5 minutes on the GPU), and for L49's "pulsed"
   against L45 (report seeds 100 to 107, after the CUDA graphs: Brian2's gain −0.083 ± 0.031, the GPU's −0.016 ±
   0.010, the difference −0.067 ± 0.036; L45 alone the same on both, +0.013 ± 0.037, so the pulsed registers do
-  worse on Brian2; 3 h 20 min on Brian2 for 16 runs at once on 24 cores, 8 minutes on the GPU).
+  worse on Brian2; 3 h 20 min on Brian2 for 16 runs at once on 24 cores, 8 minutes on the GPU), and for L53 to L55
+  (`experiments/lif/08_tokens/crosscheck.py`, report seeds 100 to 107, two conditions each): L53's tokens over types
+  on the repeats, Brian2 +0.812 ± 0.062 against the GPU's +0.906 ± 0.046 (difference −0.094 ± 0.081); L54's tokens
+  over no labels, differences −0.063 ± 0.030, +0.042 ± 0.042, +0.042 ± 0.042 on one, two, three steps; L55's token
+  step over types, +0.583 on both at the first A (0.000 ± 0.063), 1.000 against 0.958 ± 0.042 at the second; 4, 18
+  and 19 min on Brian2 for 16 runs each on 32 cores.
   Until then `Experiment.run` kept every spike on Brian2, since a monitor switched inside a run does nothing
   (Brian2 fixes the objects it runs at the start of a run): a run of L45's circuit grew by about 19 MB a minute and
   16 at once did not fit in 32 GB. Since L49's check `Bench.play` takes the "recording" events: it splits its run

@@ -89,6 +89,12 @@ step whose object has two out-links. The questions of one step answer 0.49. The 
 **None.** The tokens answer something to 4 % of the questions with no fact, against 1 % for types. This was not
 traced.
 
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l54_lif_token_facts_brian2_check.txt`,
+18 min on Brian2 for 16 runs). The tokens answer every question of one, two and three steps on both. The lesion of
+the labels answers 0.52, 0.46 and 0.46 on Brian2 against 0.46, 0.50 and 0.50 on the GPU. The gains differ by
+−0.063 ± 0.030, +0.042 ± 0.042 and +0.042 ± 0.042: the first is just over two errors, from the lesion at chance
+on one step.
+
 ## Limits
 
 - **Tokens bring nothing here that types lack** (L55 tests the case where they do). The facts are consistent (one answer per object and relation), so a
@@ -100,7 +106,6 @@ traced.
 - **The times are given from outside.** The step runs on L50's clock, not on L51's loop. The relations asked, the
   presentations and the clears are timed from outside.
 - **Each module has its own item populations**, wired to the inputs.
-- **Not checked on Brian2.**
 - **Functional markers only** (§9.3, §9.4).
 
 ## Then

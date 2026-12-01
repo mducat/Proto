@@ -125,8 +125,12 @@ hands over to nobody (seed 13 on every sequence), or a module is skipped. That i
 unit's rate, which varies across seeds. It was raised in three rounds (ramp 0.1, 0.13, 0.16) and still misses on
 some seeds.
 
-The run was tuned in about fifteen rounds of probes (`L53_*` settings) on seed 0 and on 8 and 20 tuning seeds. It was
-not checked on Brian2.
+The run was tuned in about fifteen rounds of probes (`L53_*` settings) on seed 0 and on 8 and 20 tuning seeds.
+
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l53_lif_tokens_brian2_check.txt`,
+4 min on Brian2 for 16 runs). The tokens' gain over types on the sequences with a repeat is 0.81 ± 0.06 on Brian2,
+against 0.91 ± 0.05 on the GPU on the same seeds: the difference, −0.094 ± 0.081, is within its error. Tokens
+play the repeats at 0.81 on Brian2 against 0.91, and types fail at every repeat on both.
 
 ## Limits
 

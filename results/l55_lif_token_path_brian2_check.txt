@@ -1,0 +1,14 @@
+﻿L55: token step against types, report seeds 100 to 107; GPU 35 s, Brian2 19 min (16 runs)
+
+  two
+    Brian2  token step 1.00 ± 0.00   types 0.42 ± 0.12   gain 0.583 ± 0.122
+    GPU     token step 1.00 ± 0.00   types 0.42 ± 0.10   gain 0.583 ± 0.104
+    Brian2 - GPU, the gain: -0.000 ± 0.063
+  four
+    Brian2  token step 1.00 ± 0.00   types 0.00 ± 0.00   gain 1.000 ± 0.000
+    GPU     token step 1.00 ± 0.00   types 0.04 ± 0.04   gain 0.958 ± 0.042
+    Brian2 - GPU, the gain: 0.042 ± 0.042
+  one
+    Brian2  token step 1.00 ± 0.00   types 1.00 ± 0.00   gain 0.000 ± 0.000
+    GPU     token step 1.00 ± 0.00   types 1.00 ± 0.00   gain 0.000 ± 0.000
+    Brian2 - GPU, the gain: 0.000 ± 0.000

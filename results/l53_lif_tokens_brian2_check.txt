@@ -1,0 +1,10 @@
+﻿L53: tokens against types, report seeds 100 to 107; GPU 10 s, Brian2 4 min (16 runs)
+
+  repeat
+    Brian2  tokens 0.81 ± 0.06   types 0.00 ± 0.00   gain 0.812 ± 0.062
+    GPU     tokens 0.91 ± 0.05   types 0.00 ± 0.00   gain 0.906 ± 0.046
+    Brian2 - GPU, the gain: -0.094 ± 0.081
+  plain
+    Brian2  tokens 0.88 ± 0.05   types 0.94 ± 0.04   gain -0.062 ± 0.078
+    GPU     tokens 0.94 ± 0.04   types 0.97 ± 0.03   gain -0.031 ± 0.057
+    Brian2 - GPU, the gain: -0.031 ± 0.057

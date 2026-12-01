@@ -73,7 +73,12 @@ then it has met A twice and B once, and either branch can loop or stop.
 where the same object and relation lead to two places. This is the case L54 left out: tokens hold the place in a
 structure, and types cannot.
 
-The run was tuned in two rounds (the strength of `leave`) on 8 tuning seeds. It was not checked on Brian2.
+The run was tuned in two rounds (the strength of `leave`) on 8 tuning seeds.
+
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l55_lif_token_path_brian2_check.txt`,
+19 min on Brian2 for 16 runs). The token step's gain over types is the same on both: at the first A, 0.583 ± 0.122
+on Brian2 and 0.583 ± 0.104 on the GPU (difference 0.000 ± 0.063); at the second A, 1.000 against 0.958 ± 0.042.
+The token step answers every such question on Brian2.
 
 ## Limits
 
@@ -84,11 +89,8 @@ The run was tuned in two rounds (the strength of `leave`) on 8 tuning seeds. It 
 - **The times are given from outside.** The step runs on L50's clock, with the relations asked given from outside.
 - **The tokens cost far more neurons.** 34,980 neurons against 13,880 for the types.
 - **The setting carries over to L54.** The strength of `leave` was tuned here and is now L54's setting too.
-- **Not checked on Brian2**, nor are L53 and L54. Three experiments now run on the GPU alone, so a check against
-  Brian2 is due.
 - **Functional markers only** (§9.3, §9.4).
 
 ## Then
 
-Check L53 to L55 against Brian2 on about 8 seeds. Then run the step on L51's loop instead of the clock, and free and
-reuse modules, so that the links stop following the order in which the modules fill.
+Run the step on L51's loop instead of the clock, and free and reuse modules, so that the links stop following the order in which the modules fill.
