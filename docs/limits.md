@@ -269,7 +269,10 @@
     paths than after the given times (paired against L51b −0.074, −0.151 and −0.189 on as tuned, mirror and three
     steps), with twice the wrong answers and more extra pointers, though the map is intact: the learning switch on
     through each fact's window is held in check only by silencing the other units, and `bind` is driven at its own
-    weight, both set by hand; not traced. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
+    weight, both set by hand. Traced on the tuning seeds: the readouts leak (units answering a second object) on 0.073
+    of the facts against 0.026 with the given times, as the selection lights a second fresh latch with the first, or
+    60 to 75 ms after it while `store` runs on (13 times in 192 facts, never with the given times); neither shutting
+    the recruitment after the recruit nor a stronger hold-off brought it down. L42 to L46 take an explore mode and the wave's time from outside, and leave ties at
     the origin to the relation register.
 25. **Unity is kept by the coherence measure, and attention's two effects are not one.** With the shared inhibition
     cut (experiment 24) the mesh runs two independent streams, but the one workspace records neither, since two
