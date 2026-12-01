@@ -121,3 +121,12 @@ point where the bench joins the search, and where item 7's patterns can go insid
   more faithful form and is left for later.
 - Whether tokens are held by firing (L44's registers) or silently in synapses (L48, L49), which would let more of them
   be held at once.
+
+## L53, built and reported
+
+`docs/experiments/lif/08_tokens/l53_lif_tokens.md`: on 40 report seeds, tokens play sequences with a repeat at 0.91
+± 0.02 against 0.94 ± 0.02 without (paired −0.037 ± 0.028); the chain of types, built from the same latches rather
+than L02's STDP, 0.98 without and 0.00 with; no links 0.01, one module 0.00. Departures from the bench above: the
+first free module wins (a winner-take-all of four equal candidates chose none in 150 ms), so the links coincide
+with the modules' order; the link is set by the new module's recruitment relayed while the last module's latch is
+on; the run hands over on a dwell of two slow stages, each unit current once.

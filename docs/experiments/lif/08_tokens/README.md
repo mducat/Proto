@@ -1,0 +1,7 @@
+# Replicated modules: L53 on
+
+Objects held as tokens in identical modules linked in a direction, the form proposed for roadmap item 7
+(`docs/design/replicated_modules.md`). The code is in `experiments/lif/08_tokens/`; each experiment's main result is
+in the README's status table, kept there only, and the limits in `docs/limits.md`.
+
+- [L53 Tokens](l53_lif_tokens.md)

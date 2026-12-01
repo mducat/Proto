@@ -278,3 +278,11 @@
     construction (no links between the halves), and where the workspaces sit is given. The strength of inhibition
     shortens states without loosening the associations that follow (experiment 25), against §6.3's prediction;
     adaptation does both.
+26. **Tokens are tested on a chain whose order the modules already have.** In L53 four identical modules hold a
+    sequence as tokens linked in a direction and play a repeated object as well as none (0.91 against 0.94, paired
+    −0.037 ± 0.028), where a chain of types fails at every repeat. But the modules are recruited in a fixed order,
+    so the links coincide with it: a wired handover from one module to the next would do as well, and the links are
+    tested only against competition. A unit is current once (its timer holds through the run), the dwell is set by
+    hand and varies with the current unit's rate (the failures, 0.07, are runs cut short), each module has its own
+    item populations wired to the inputs, and the times of presentation and recall come from outside. Not checked
+    on Brian2.
