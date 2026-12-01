@@ -69,13 +69,15 @@ Settings were tuned on 8 tuning seeds, in about five rounds of probes, and are r
 
 ## Results
 
-These were run on 40 report seeds on the GPU (`L54_GPU=8`, 3 min 53 s for the three conditions on an RTX 4070), with
+These were run on 40 report seeds on the GPU (`L54_GPU=8`, 4 min 41 s for the three conditions on an RTX 4070; run
+again with a setter driving its `leave` at 2.0, tuned in L55; at L53's 1.0 the table differed only in "none", 0.94 and
+0.93), with
 standard errors over seeds (`results/l54_lif_token_facts_gpu.txt`):
 
 | Condition | One | Two | Three | None | Wrong |
 |---|---:|---:|---:|---:|---:|
-| tokens | 1.00 ± 0.00 | 0.99 ± 0.01 | 0.97 ± 0.01 | 0.94 ± 0.02 | 0.01 ± 0.01 |
-| no labels | 0.49 ± 0.02 | 0.51 ± 0.05 | 0.46 ± 0.05 | 0.93 ± 0.02 | 0.38 ± 0.01 |
+| tokens | 1.00 ± 0.00 | 0.99 ± 0.01 | 0.97 ± 0.01 | 0.96 ± 0.02 | 0.01 ± 0.01 |
+| no labels | 0.49 ± 0.02 | 0.51 ± 0.05 | 0.45 ± 0.05 | 0.95 ± 0.02 | 0.38 ± 0.01 |
 | types | 1.00 ± 0.00 | 0.99 ± 0.01 | 0.98 ± 0.01 | 0.99 ± 0.01 | 0.01 ± 0.00 |
 
 **Tokens.** Facts held as tokens answer as well as the chain of types, up to three steps: 0.97 against 0.98 on three
@@ -84,12 +86,12 @@ steps. The step finds an object's tokens by content, and keeps the one whose lin
 **No labels.** Without the labels the step takes either relation, so it answers at chance at the branch and at every
 step whose object has two out-links. The questions of one step answer 0.49. The wrong answers rise to 0.38.
 
-**None.** The tokens answer something to 6 % of the questions with no fact, against 1 % for types. This was not
+**None.** The tokens answer something to 4 % of the questions with no fact, against 1 % for types. This was not
 traced.
 
 ## Limits
 
-- **Tokens bring nothing here that types lack.** The facts are consistent (one answer per object and relation), so a
+- **Tokens bring nothing here that types lack** (L55 tests the case where they do). The facts are consistent (one answer per object and relation), so a
   chain of types with labels does as well. L54 shows that a token store with content-addressed steps can run L50's
   step. Tokens would be needed when the same object and relation lead to different places in different facts,
   structures or episodes. That case is not tested yet.

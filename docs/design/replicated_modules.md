@@ -137,3 +137,9 @@ on; the run hands over on a dwell of two slow stages, each unit current once.
 L50's step on its clock finding the agent's tokens by content. One, two and three steps at 1.00, 0.99 and 0.97 on 40
 report seeds, as a chain of types with labels; without labels about 0.5. The facts are consistent, so the test that
 needs tokens is still ahead.
+
+## L55, built and reported
+
+`docs/experiments/lif/08_tokens/l55_lif_token_path.md`: the case only tokens hold. In X r1 A r2 B r3 A r2 C a step
+from the token reached (a register of the current token) answers 0.99 and 0.95 at the two visits of A, where a chain
+of types answers 0.50 and 0.03 and a step finding tokens by content 0.58 and 0.27 (40 report seeds).

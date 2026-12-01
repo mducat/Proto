@@ -8,7 +8,8 @@ their content, and keep the one whose link carries the relation asked. That step
 
   writing      as L53's: an object shown recruits the first free module (`rec_k`), written through its gates; `last_k`
                marks the module written last. The second object of a fact is shown with its relation's cue (`rel_r`);
-               the link `link_r_j_k` is set by `set_j_k` (`rec_k` while `last_j`, L53's) while `rel_r`. The first
+               the link `link_r_j_k` is set by `set_j_k` (`rec_k` while `last_j`, L53's, driving `leave` at LEAVE
+               2.0, tuned in L55) while `rel_r`. The first
                object of a fact is shown with no cue, so no link joins two facts
   the agent    `x`, a register of the objects, written from the origin (`orig_i`, given) and by the copy
   the match    `match_k`: module k holds the agent's object (a gate per object, `m_k_i` while `x_i`)
@@ -66,6 +67,9 @@ CONDITIONS = ("tokens", "no labels", "types")
 # a gate relaying a register's item: the item's onset burst (150 to 250 Hz) leaked through a hold of 30
 HELD = {k: v for k, v in HAND.items() if k not in ("use", "recovery")}
 STEP = REGISTER | l28.settings("L54_STEP")  # the agent, the token reached, the answer
+# a setter onto its `leave` (slow): at L53's 1.0 a weak setter (65 Hz) left `last` on into the next object, which
+# set a link from the token before last (L55's tuning seeds)
+LEAVE = float(os.environ.get("L54_LEAVE", "2.0"))
 KEYS = ("one", "two", "three", "none", "wrong")
 
 
@@ -113,7 +117,7 @@ def net_of(condition: str):
                 if j == k:
                     continue
                 setter = net.gate(f"set_{j}_{k}", writes[k], by=last[j], **relay)
-                setter.excites(leave[j], l53.TIMER["leave"], slow=True)
+                setter.excites(leave[j], LEAVE, slow=True)
                 for r in range(RELATIONS):
                     label = net.gate(f"lab_{r}_{j}_{k}", rel[r], by=setter, **WRITE)
                     links[r, j, k] = net.latch(f"link_{r}_{j}_{k}", set=label, reset=prog, **HOLD)
