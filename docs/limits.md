@@ -296,7 +296,11 @@
     (0.58, 0.27) cannot; but its first step is found by content from an object held once, the path is one structure in
     one presentation. On 8 report seeds L53 to L55's gains are the same on Brian2 as on the GPU within their errors
     (L53's tokens a little lower there, 0.81 against 0.91 on the repeats). Driven by L51a's loop instead of the clock
-    (L56), the token walk finds goals two and four steps away at 0.97 and 0.92 along the path (0.99 followed), but it
-    takes any link out of the current token rather than a relation asked, needed six fixes against leaks (drives
+    (L56), the token walk finds goals two and four steps away at 0.97 and 0.93 along the path (0.98 followed), but it
+    takes any link out of the current token rather than a relation asked, needed five fixes against leaks (drives
     turned down, self-excitation added to two registers, gates turned round, latches reset by levels), and a walk to
-    a goal off the path goes on past the path's end, though it never stops on a wrong answer.
+    a goal off the path goes on past the path's end, though it never stops on a wrong answer. Freed and reused
+    (L57), modules hold a path whose links jump over another structure's modules as surely as one written in order
+    (four steps 0.96, L55 0.95), so the links no longer coincide with the order of filling; but freeing is commanded
+    from outside by context, the step is on the clock, and the lesion without wiping the items fails as the one
+    without freeing (its modules are taken again), so it does not show what a stale item would do to a new token.

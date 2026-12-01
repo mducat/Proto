@@ -35,9 +35,11 @@ walk. An ask that reaches nothing, because no link leaves the current token, end
   recurrence: fresh at 30 to 45 Hz after the copy sent a second clear and stalled the walk. Fresh and moved are now
   reset by levels (moved holds fresh off, `res_off` holds moved off). `again` and `start` reset the latches between
   questions, and `again` lasts 400 ms.
-- *The agent came back after its clear.* `x`, cleared for as long as the clear channel, returned from its slow
-  recurrence and was then matched by content. A latch `walked`, set by the first copy, holds `x` empty for the rest
-  of the question in the token step.
+- *L55's cuts, first left out.* L56 built L55's circuit but named the run by its own condition, so L55's cuts
+  (declared under "token step" and "content step") were not applied: the copy still wrote the answer into the agent,
+  which was then matched by content. A latch holding the agent empty after the first step was added against it,
+  taken for a rebound. With the cuts applied, the latch changed nothing (the same table on 8 tuning seeds) and was
+  removed. The table below is from the run with the cuts applied.
 - *The ask's end.* The ask ends on the answer read, not on the token reached, so that the hit is known when fresh
   sets.
 
@@ -46,7 +48,7 @@ walk. An ask that reaches nothing, because no link leaves the current token, end
 | Condition | What changes |
 |---|---|
 | selection | the token step (L55's, the copy of the answer into the agent cut) driven by the loop |
-| content step | L55's content step driven by the same loop (`walked` left out, since there the agent is copied at each step): each step finds the agent's tokens by content |
+| content step | L55's content step driven by the same loop: each step finds the agent's tokens by content |
 | no competition | the winner-take-all's inhibition cut (L51a's lesion) |
 
 The reference on the clock is L55 itself: the same circuit, with the relations asked given at L55's times. A clock
@@ -78,19 +80,19 @@ with standard errors over seeds (`results/l56_lif_selected_token_walk_gpu.txt`):
 
 | Condition | One | Two | Four | Followed | None | Time (ms) |
 |---|---:|---:|---:|---:|---:|---:|
-| selection | 0.98 ± 0.02 | 0.97 ± 0.02 | 0.92 ± 0.03 | 0.99 ± 0.01 | 1.00 ± 0.00 | 1067 ± 11 |
+| selection | 1.00 ± 0.00 | 0.97 ± 0.01 | 0.93 ± 0.03 | 0.98 ± 0.01 | 1.00 ± 0.00 | 1077 ± 15 |
 | content step | 1.00 ± 0.00 | 0.58 ± 0.04 | 0.44 ± 0.05 | 0.73 ± 0.03 | 1.00 ± 0.00 | 616 ± 13 |
-| no competition | 0.98 ± 0.02 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.99 ± 0.01 | 1.00 ± 0.00 | 237 ± 2 |
+| no competition | 0.99 ± 0.01 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.98 ± 0.01 | 1.00 ± 0.00 | 237 ± 2 |
 
-**Selection.** Driven by the loop, the token walk finds goals two and four steps away at 0.97 and 0.92. Of the walks
-that found their goal, 0.99 went through the path's tokens in order, both visits of A included. A walk to a goal off
+**Selection.** Driven by the loop, the token walk finds goals two and four steps away at 0.97 and 0.93. Of the walks
+that found their goal, 0.98 went through the path's tokens in order, both visits of A included. A walk to a goal off
 the path never stops on a wrong answer (1.00). The time is the mean over questions of one, two and four steps.
 
 **Content step.** With the same loop, the content step finds B at 0.58. At the first A it takes either link, and C,
 reached directly, counts as found but not followed (0.73).
 
 **No competition.** Without the winner-take-all, every channel whose conditions hold opens at once. The walk answers
-its first step (0.98) and then never another.
+its first step (0.99) and then never another.
 
 **Against L55.** L55 on the clock answered 0.99 and 0.95 at the two visits of A. The loop does about as well, with
 nothing timed from outside but the question.
@@ -101,11 +103,10 @@ The run was not checked on Brian2: L53 to L55 were, and L56 composes the same mo
 
 - **The walk takes whatever link leaves the current token, not a relation asked.** The relations matter only in
   writing. Choosing the relation is left to the next step (as L51b's relation channel did).
-- **The settings were found against leaks, as in L51a and L51b.** Six fixes went into the circuit: drives turned
-  down, self-excitation added, gates turned around, resets by level.
-- **The fixes are L56's alone.** The latch `walked` and the extra self-excitation of `res` and `cur` were not put
-  back into L54 and L55.
-- **The path is one structure in one presentation.** Modules are not freed or reused.
+- **The settings were found against leaks, as in L51a and L51b.** Five fixes went into the circuit: drives turned
+  down, self-excitation added, gates turned around, resets by level, the ask ended on the answer.
+- **The fixes are L56's alone.** The extra self-excitation of `res` and `cur` was not put back into L54 and L55.
+- **The path is one structure in one presentation.** Modules are not freed or reused (L57 frees them, on the clock).
 - **A walk to a goal off the path does not stop at the end of the path.** It goes on past C (the bursts show A and C
   in turn), though it never stops on a wrong answer.
 - **Not checked on Brian2.**

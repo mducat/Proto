@@ -148,4 +148,10 @@ of types answers 0.50 and 0.03 and a step finding tokens by content 0.58 and 0.2
 
 `docs/experiments/lif/08_tokens/l56_lif_selected_token_walk.md`: L55's token step driven by L51a's loop (ask, clear,
 copy, clear the token reached, stop), a walk to a goal with nothing timed from outside but the question: goals two and
-four steps away at 0.97 and 0.92, 0.99 of them along the path; a step by content on the same loop 0.58 at the first A.
+four steps away at 0.97 and 0.93, 0.98 of them along the path; a step by content on the same loop 0.58 at the first A.
+
+## L57, built and reported
+
+`docs/experiments/lif/08_tokens/l57_lif_freed_tokens.md`: modules tagged by context and wiped by a forget input; a
+path written into the modules a freed structure left and past a kept one (links from module 2 to 6) is walked at
+0.99 and 0.96 on three and four steps (40 report seeds), so the links no longer follow the order of filling.

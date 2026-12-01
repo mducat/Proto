@@ -8,3 +8,4 @@ in the README's status table, kept there only, and the limits in `docs/limits.md
 - [L54 Token facts](l54_lif_token_facts.md)
 - [L55 Token path](l55_lif_token_path.md)
 - [L56 Selected token walk](l56_lif_selected_token_walk.md)
+- [L57 Freed tokens](l57_lif_freed_tokens.md)

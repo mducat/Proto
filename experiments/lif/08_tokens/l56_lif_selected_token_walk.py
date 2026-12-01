@@ -79,7 +79,9 @@ WIRE = {"want": 10.0, "veto": 30.0, "done": 40.0, "set": 60.0, "reset": 150.0,
 
 
 def net_of(condition: str):
-    c, net = l55.net_of("content step" if condition == "content step" else "token step")
+    base = "content step" if condition == "content step" else "token step"
+    c, net = l55.net_of(base)
+    net.lesion(condition, *net.lesions(base))  # L55's cuts, declared under its own condition's name
     tonic = net["tonic"]
     with net.part("the question: the goal held, start, a reset of the loop"):
         goal = [net.source(f"goal_{i}") for i in range(OBJECTS)]
@@ -118,13 +120,7 @@ def net_of(condition: str):
         # `res_on` and `ag_on` alone, clear_res won against the ask before the answer was read)
         moved = net.latch("moved", set="done_copy", reset=again, **LATCH)
         idle = detector("idle", [run], silent=True)
-        # walked: the first step taken; in the token step it holds the agent `x` empty for the rest of the question
-        # (cleared for as long as the clear channel, `x` came back from its slow recurrence and was matched by content)
-        walked = net.latch("walked", set="done_copy", reset=again, **HOLD)
-        if condition != "content step":
-            for i in range(OBJECTS):
-                walked.inhibits(f"x_{i}", WIRE["reset"])
-        for latch in (fresh, dead, found, moved, walked):  # reset by start too: a latch held at 470 Hz came back after `again`
+        for latch in (fresh, dead, found, moved):  # reset by start too: a latch held at 470 Hz came back after `again`
             start.inhibits(latch, WIRE["reset"])
 
     with net.part("the candidates: each channel's conditions"):

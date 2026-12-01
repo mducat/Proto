@@ -1,6 +1,6 @@
 40 report seeds (100 to 139), a walk to a goal on tokens driven by selection, on the GPU.
 
   condition                  one           two          four      followed          none          time
-  selection          0.98 ± 0.02   0.97 ± 0.02   0.92 ± 0.03   0.99 ± 0.01   1.00 ± 0.00     1067 ± 11
+  selection          1.00 ± 0.00   0.97 ± 0.01   0.93 ± 0.03   0.98 ± 0.01   1.00 ± 0.00     1077 ± 15
   content step       1.00 ± 0.00   0.58 ± 0.04   0.44 ± 0.05   0.73 ± 0.03   1.00 ± 0.00      616 ± 13
-  no competition     0.98 ± 0.02   0.00 ± 0.00   0.00 ± 0.00   0.99 ± 0.01   1.00 ± 0.00       237 ± 2
+  no competition     0.99 ± 0.01   0.00 ± 0.00   0.00 ± 0.00   0.98 ± 0.01   1.00 ± 0.00       237 ± 2
