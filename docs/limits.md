@@ -288,4 +288,7 @@
     tested only against competition. A unit is current once (its timer holds through the run), the dwell is set by
     hand and varies with the current unit's rate (the failures, 0.07, are runs cut short), each module has its own
     item populations wired to the inputs, and the times of presentation and recall come from outside. Not checked
-    on Brian2.
+    on Brian2. Facts held as tokens (L54) run L50's step on its clock as well as a chain of types with labels (three
+    steps 0.97 against 0.98), but the facts are consistent, so nothing there needs tokens: the case where the same
+    object and relation lead elsewhere by episode or structure is not tested, the tokens take 34k neurons against
+    14k (links grow as modules² × relations), and they answer 6 % of the questions with no fact (types 1 %), not traced.

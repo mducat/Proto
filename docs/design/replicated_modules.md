@@ -130,3 +130,10 @@ than L02's STDP, 0.98 without and 0.00 with; no links 0.01, one module 0.00. Dep
 first free module wins (a winner-take-all of four equal candidates chose none in 150 ms), so the links coincide
 with the modules' order; the link is set by the new module's recruitment relayed while the last module's latch is
 on; the run hands over on a dwell of two slow stages, each unit current once.
+
+## L54, built and reported
+
+`docs/experiments/lif/08_tokens/l54_lif_token_facts.md`: facts as pairs of tokens joined by a latch per relation,
+L50's step on its clock finding the agent's tokens by content. One, two and three steps at 1.00, 0.99 and 0.97 on 40
+report seeds, as a chain of types with labels; without labels about 0.5. The facts are consistent, so the test that
+needs tokens is still ahead.

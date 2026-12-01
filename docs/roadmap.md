@@ -198,8 +198,10 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    direction (`docs/design/replicated_modules.md`), first tested on a bench of four modules. L53 done: sequences with a
    repeated object played whole at 0.91 against 0.94 without (paired −0.037 ± 0.028), a chain of types with the same
    latches 0.00 at the repeat, both lesions near 0; the modules fill in a fixed order, so the links coincide with it.
-   Next: links labelled by relation between modules, facts held as tokens and L50's step run on them, modules freed
-   and reused; then patterns inside the modules.
+   L54 done: facts held as tokens with links labelled by relation, L50's step on its clock found by content: one, two
+   and three steps 1.00, 0.99, 0.97, as types with labels; without labels 0.49 to 0.51. Next: a case only tokens
+   hold (the same object and relation leading elsewhere by episode or structure), modules freed and reused, the step
+   on L51's loop; then patterns inside the modules.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
