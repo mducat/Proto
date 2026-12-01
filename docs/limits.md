@@ -290,7 +290,11 @@
     item populations wired to the inputs, and the times of presentation and recall come from outside. Facts held as tokens (L54) run L50's step on its clock as well as a chain of types with labels (three
     steps 0.97 against 0.98), but the facts are consistent, so nothing there needs tokens: the case where the same
     object and relation lead elsewhere by episode or structure is not tested, the tokens take 34k neurons against
-    14k (links grow as modules² × relations), and they answer 4 % of the questions with no fact (types 1 %), not traced.
+    14k, and they answer 4 % of the questions with no fact (types 1 %), not traced. The wired links do not scale: a
+    latch, a setter and a handover gate per ordered pair of modules and relation, K² × R of each (with 8 modules and 2
+    relations, 112 link latches and about 220 handover gates, most of the 34k neurons), so 64 modules would take about
+    8,000 link latches. Pointers (each module holding the code of the next module's identity, about K log K × R) and
+    distributed codes in a shared space are planned (roadmap item 7, L60 and L61).
     Where an object comes back with the same relation out of it (L55, X r1 A r2 B r3 A r2 C), a step from the token
     reached follows the path (0.99 and 0.95 at the two visits of A) where types (0.50, 0.03) and a step by content
     (0.58, 0.27) cannot; but its first step is found by content from an object held once, the path is one structure in

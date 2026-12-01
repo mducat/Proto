@@ -204,7 +204,21 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    the two visits of A, types 0.50 and 0.03, a step by content 0.58 and 0.27. L53 to L55 checked against Brian2
    on 8 seeds: the gains the same within their errors. L56 done: the token step on L51a's loop, a walk
    to a goal from the token reached: two and four steps 0.97 and 0.93 along the path, a step by content 0.58. L57 done: modules freed by context and reused, a path written over a freed
-   structure and past another, walked at 0.96 on four steps; without the freeing 0.00. Next: modules freed and reused; then patterns inside the modules.
+   structure and past another, walked at 0.96 on four steps; without the freeing 0.00. Next, in this order:
+   - **L58, the relation chosen on the loop.** L56's walk takes any link out of the current token; with an ask
+     channel per relation (as L51b's relation channel), the question gives the relations to follow and the walk
+     keeps L50's meaning (follow the asked relation from the token reached), still timed by selection.
+   - **L59, freeing decided by the network.** A structure freed once its question is answered (a found), or when
+     no free module is left (the oldest context), instead of a forget input given from outside.
+   - **L60, pointers instead of wires.** The links cost K² × R latches and gates (K modules, R relations: 112
+     latches and about 220 gates for 8 modules and 2 relations, 34k neurons against 14k for types). Each module
+     holds instead the code of the next module's identity (a register of log₂K or K units, written at the
+     recruitment of the next module), and the step reads it and reaches the module whose identity matches by
+     content: K × (K or log K) × R, as binding by indirection (Kriete et al. 2013). Tested on L55's path and L57's
+     reuse against the wired links, with the cost counted.
+   - **L61, distributed codes.** Objects, identities and relations as patterns in a space of fixed size shared by
+     the modules (the SPA's binding, Eliasmith et al. 2012, or Papadimitriou's assemblies), so that a module's size
+     no longer depends on the number of objects and a link is a bound pattern, not a wire; the end point of this item.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
