@@ -155,3 +155,12 @@ lesion "all told": slot.told
     (tmp_path / "circuit.net").write_text(net + 'lesion "bad": slot.seen.nothing\n', encoding="utf-8")
     with pytest.raises(KeyError, match="slot.seen.recurrent"):  # the error lists the cut points there are
         compile_net(tmp_path)
+
+
+def test_a_bus_sums_an_array_and_asks_for_its_weight_by_name(tmp_path):
+    net = "input tonic, light : 3\nbus lit\nlit += light\n"
+    with pytest.raises(KeyError, match=r"`lit.light : w=...`.*`lit : w=...`"):
+        compile_net(folder(tmp_path, net))
+    c, net_, L = compile_net(folder(tmp_path, net, "", "lit : w=10"))
+    assert {(p.source, p.target, p.weight) for p in net_.circuit().projections} == \
+        {(f"light_{i}", "lit", 10.0) for i in range(3)}

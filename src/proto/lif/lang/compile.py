@@ -246,12 +246,18 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
     def drive_(target, source, inline):
         targets = _lanes(world, target)
         role = world.role(target.stem if isinstance(target, Array) else str(target))
-        values = world.values(f"{role}.{_first_name(source)}", None, required=False) or world.values(role, None, False)
+        edge = f"{role}.{_first_name(source)}"
+        values = world.values(edge, None, required=False) or world.values(role, None, False)
         values = _merge(values, inline or {})
+        if "w" not in values:
+            raise KeyError(f"no weight for `{role} += ...`: give `{edge} : w=...` (this edge) or `{role} : w=...` "
+                           f"(every input of {role}) in circuit.params")
         if isinstance(source, Encoding):
             return L.encode(source.sources, source.codes, targets, values["w"])
         if isinstance(source, Decoding):
             return L.decode(source.units, source.codes, targets, values["w"], values["veto"])
+        if _is_array(source):  # every population of an array, summed or unit by unit
+            source = _vec(source)
         exprs = source.lanes if isinstance(source, Vec) else _broadcast(source, len(targets))
         if len(targets) == 1 and len(exprs) > 1:  # a pattern summed into one population
             targets = targets * len(exprs)

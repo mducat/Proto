@@ -7,6 +7,12 @@ part "inputs"
     input tonic, clear, cue
     input light : LIGHTS
 
+part "buses: populations that only sum what reaches them"
+    bus lit                                   # one population: lit while any light is
+    lit += light                              # every light onto it (an array summed)
+    bus code : BITS                           # a pattern: the light shown, coded on BITS units
+    code += encode(light, CODES)              # light i onto the units of CODES[i]
+
 part "memory: each slot holds whether its light was shown"
     in slot:
         state seen

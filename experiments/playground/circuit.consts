@@ -1,1 +1,3 @@
 LIGHTS = 3
+BITS = 2
+CODES = [(0,), (1,), (0, 1)]                  # light 0 on unit 0, light 1 on unit 1, light 2 on both

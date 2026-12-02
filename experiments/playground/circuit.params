@@ -8,6 +8,8 @@ DETECT = {on: 8, tonic: 12, silence: 8}        # an OR's and a NOT's weights
 slot.seen : LATCH, floor=2                    # the tonic input against it: a silent latch at 1.0 grows from its noise
 answer    : ITEM, write=GATE, relay=20, clear=150
 nothing   : w=20, veto=30
+lit       : w=10                               # each light onto the bus (`lit.light : w=...` names this edge only)
+code      : w=10
 
 # the protocol's durations (ms)
 SHOW, DELAY, CUE = 200, 500, 300
