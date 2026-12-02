@@ -205,9 +205,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    on 8 seeds: the gains the same within their errors. L56 done: the token step on L51a's loop, a walk
    to a goal from the token reached: two and four steps 0.97 and 0.93 along the path, a step by content 0.53. L57 done: modules freed by context and reused, a path written over a freed
    structure and past another, walked at 0.99 on four steps; without the freeing 0.00. Next, in this order:
-   - **L58, the relation chosen on the loop.** L56's walk takes any link out of the current token; with an ask
-     channel per relation (as L51b's relation channel), the question gives the relations to follow and the walk
-     keeps L50's meaning (follow the asked relation from the token reached), still timed by selection.
+   - **L58, the relation chosen on the loop.** Done: the question's relations in four slots consumed one at a
+     time; a relation leading nowhere answered none at 0.82 (0.06 without the choice), but the step reached is
+     fragile (two and four steps 0.82 and 0.54). Still to do: a sturdier count of the steps.
    - **L59, freeing decided by the network.** A structure freed once its question is answered (a found), or when
      no free module is left (the oldest context), instead of a forget input given from outside.
    - **L60, pointers instead of wires.** The links cost K² × R latches and gates (K modules, R relations: 112

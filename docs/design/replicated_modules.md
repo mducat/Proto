@@ -155,3 +155,9 @@ four steps away at 0.97 and 0.93, 0.98 of them along the path; a step by content
 `docs/experiments/lif/08_tokens/l57_lif_freed_tokens.md`: modules tagged by context and wiped by a forget input; a
 path written into the modules a freed structure left and past a kept one (links from module 2 to 6) is walked at
 0.99 and 0.99 on three and four steps (40 report seeds), so the links no longer follow the order of filling.
+
+## L58, built and reported
+
+`docs/experiments/lif/08_tokens/l58_lif_relation_walk.md`: L50's step on tokens with the relation of each step chosen on
+L56's loop (four slots consumed one at a time). A relation leading nowhere is answered none at 0.82 (0.06 without the
+choice); two and four steps 0.82 and 0.54, the count of steps the weak part.

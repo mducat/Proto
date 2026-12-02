@@ -182,14 +182,21 @@ def program_part(net, steps: int, start, again, detector, any_relation: bool, co
     available (`first_n`, each available slot holding the later ones off, as L34's recruitment) gives the relation of
     the step (`rel_now_r`), which gates the ask's drive of `ask_r`. The slot asked is noted at the ask (`now_n`, set
     by `first_n` while the ask channel is on) and used once the token reached is copied in (`used_n`, set by `now_n`
-    while `moved`): noted at the ask, the use cannot run on into the next slot while `moved` lasts. `end`: the first
-    available slot is the last one. With `any_relation`, the ask also drives every relation (L56's walk), the lesion
+    while `moved`): noted at the ask, the use cannot run on into the next slot while `moved` lasts. `end`: the slot asked is
+    the last one. With `any_relation`, the ask also drives every relation (L56's walk), the lesion
     of the choice. Returns `end`. (L51a's counter of places, tried first, lost a step in three: a place copied too
     weakly to win over the old one.)"""
     strong = GATE | {"w_hold": 60.0, "w_release": 30.0}  # latches and registers as sources: their bursts leak
-    tight = GATE | {"w_hold": 90.0, "w_release": 45.0}  # `moved` and the ask channel (250 to 300 Hz) leaked through 60
-    prog = {(n, r): net.latch(f"prog_{n}_{r}", set=net.source(f"q_{n}_{r}"), reset=again, **HOLD)
+    # `moved` and the ask channel (250 to 300 Hz) leaked through a hold of 60 into the slots not asked; turned round
+    # (the slot's own population as the source) the slots asked were noted and used too weakly
+    tight = GATE | {"w_hold": 90.0, "w_release": 45.0}
+    # held by a recurrence of 1.3: at 1.0 a slot set for 200 ms faded from 230 to 90 Hz in 1.2 s, and the last slot
+    # of a question of four relations went silent before its step (the walk stopped one step short)
+    prog = {(n, r): net.latch(f"prog_{n}_{r}", set=net.source(f"q_{n}_{r}"), reset=again,
+                              **(HOLD | {"w_recurrent": float(os.environ.get("L58_PROG", "1.3"))}))
             for n in range(steps) for r in range(2)}
+    for latch in prog.values():  # reset twice as hard: held at 1.3, a slot came back after `again` into the next question
+        again.inhibits(latch, WIRE["reset"])
     avail, used, first, now_slot = [], [], [], []
     for n in range(steps):
         avail.append(detector(f"avail_{n}", [prog[n, r] for r in range(2)]))
@@ -204,7 +211,9 @@ def program_part(net, steps: int, start, again, detector, any_relation: bool, co
         # and used up the next slot
         used.append(net.latch(f"used_{n}", set=net.gate(f"use_{n}", "moved", by=now_slot[n], **tight),
                               reset=again, **(HOLD | {"w_set": 20.0})))
-        used[n].inhibits(avail[n], WIRE["reset"])
+        # weakly (15, not 150): a used latch set fires near 300 Hz, one lit by the leak of `moved` through its
+        # closed gate at 30 to 100 Hz, which at 150 used up a later slot early
+        used[n].inhibits(avail[n], float(os.environ.get("L58_USED", "15")))
         used[n].inhibits(now_slot[n], WIRE["reset"])
         start.inhibits(used[n], WIRE["reset"])
     now = [net.population(f"rel_now_{r}") for r in range(2)]
@@ -215,16 +224,23 @@ def program_part(net, steps: int, start, again, detector, any_relation: bool, co
     # no stop once the token reached is copied in: `fresh` fades after the copy while the next slot, already the
     # last, sets `end`, and the stop won before the next ask
     net["moved"].inhibits("want_stop", WIRE["veto"])
+    # nor with no answer held: a `fresh` left from the question before (it came back after `again`) stopped a
+    # question whose ask had reached nothing
+    detector("ans_off", [f"ans_{i}" for i in range(OBJECTS)], silent=True).inhibits("want_stop", WIRE["veto"])
     for n in range(steps):
         last = net.population(f"last_slot_{n}")
-        first[n].excites(last, WIRE["want"])
+        # the slot asked (`now_n`), not the first available: read from the first available, `end` was on from the
+        # start of a question of one relation, and a `fresh` left from the question before stopped it at once
+        now_slot[n].excites(last, WIRE["want"])
         for m in range(n + 1, steps):
             avail[m].inhibits(last, WIRE["veto"])
         last.excites(end, WIRE["want"])
     for r in range(2):
         # behind a hold of 90: the channel (300 Hz) leaked through 60 and asked the relation not asked
         asked = net.gate(f"ask_by_{r}", "ch_ask", by=now[r], **(strong | {"w_hold": 90.0, "w_release": 45.0}))
-        asked.excites(f"ask_{r}", WIRE["drive_ask"])
+        # at 2: at L56's 3, through this gate the ask fired at 90 Hz, its ar gates at 200 Hz, which leaked through
+        # the links' gates of the relation not asked (a token reached with no link of the relation asked)
+        asked.excites(f"ask_{r}", float(os.environ.get("L58_ASK", "2")))
         direct = net["ch_ask"].excites(f"ask_{r}", WIRE["drive_ask"], name=f"ch_ask_any_{r}")
         if not any_relation:
             net.lesion(condition, direct)

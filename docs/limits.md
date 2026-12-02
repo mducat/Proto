@@ -294,7 +294,10 @@
     latch, a setter and a handover gate per ordered pair of modules and relation, K² × R of each (with 8 modules and 2
     relations, 112 link latches and about 220 handover gates, most of the 34k neurons), so 64 modules would take about
     8,000 link latches. Pointers (each module holding the code of the next module's identity, about K log K × R) and
-    distributed codes in a shared space are planned (roadmap item 7, L60 and L61).
+    distributed codes in a shared space are planned (roadmap item 7, L60 and L61). With the relation of each step
+    chosen on the loop (L58), a relation that leads nowhere is answered none (0.82, against 0.06 without the choice),
+    but knowing which step the walk is at is fragile: two and four steps 0.82 and 0.54, the walk stopping a step early
+    or late, after seven fixes against leaks into the slots of the question.
     Where an object comes back with the same relation out of it (L55, X r1 A r2 B r3 A r2 C), a step from the token
     reached follows the path (0.99 and 0.97 at the two visits of A) where types (0.50, 0.03) and a step by content
     (0.58, 0.25) cannot; but its first step is found by content from an object held once, the path is one structure in
