@@ -217,7 +217,7 @@ def run(args) -> dict:
 
 
 def plan(args) -> tuple:
-    """`run` as a schedule for the GPU (`proto.lif.gpu.GpuBatch`): the circuit, every event from the start (the
+    """`run` as a schedule for the GPU (`proto.lif.sim.gpu.GpuBatch`): the circuit, every event from the start (the
     same as `run` sets and runs, drawn from the same generator in the same order) and what `measure` needs.
     Every event falls on a multiple of 50 ms, so that playing them is running them."""
     wired, explore, learn, clear, depress, seed = args
@@ -285,7 +285,7 @@ def measure(bench, info) -> dict:
 
 def run_gpu(jobs: list[tuple]) -> list[dict]:
     """Every job on the GPU, `L25_GPU` copies at a time (all of them by default), one network per batch."""
-    from proto.lif.gpu import GpuBatch
+    from proto.lif.sim.gpu import GpuBatch
 
     per = int(os.environ.get("L25_GPU")) if os.environ.get("L25_GPU", "1") != "1" else len(jobs)
     results = []
@@ -305,7 +305,7 @@ def main() -> None:
     print(f"{len(SEEDS)} seeds, a grid of {SIZE} by {SIZE} with walls; test walks of {TEST_STEPS} moves.\n")
     print(f"  {'condition':<20}" + "".join(f"{k:>14}" for k in KEYS))
     names = os.environ.get("L25_ONLY", ",".join(CONDITIONS)).split(",")
-    if os.environ.get("L25_GPU"):  # on the GPU (proto.lif.gpu): every condition and seed in one network
+    if os.environ.get("L25_GPU"):  # on the GPU (proto.lif.sim.gpu): every condition and seed in one network
         jobs = [(*CONDITIONS[name], s) for name in names for s in SEEDS]
         results = run_gpu(jobs)
         for k, name in enumerate(names):

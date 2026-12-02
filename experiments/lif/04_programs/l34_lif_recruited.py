@@ -35,7 +35,7 @@ Measures:
 Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/04_programs/l34_lif_recruited.py
-L34_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L34_GPU=n, n copies at a time.
+L34_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L34_GPU=n, n copies at a time.
 """
 
 import os

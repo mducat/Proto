@@ -20,7 +20,7 @@ Measures: L42's, and the linked questions that end on nothing. Means over the se
 Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/05_search/l46_lif_generalization.py
-L46_GPU=1 runs each task's conditions and seeds on the GPU (proto.lif.gpu); L46_GPU=n, n copies at a time.
+L46_GPU=1 runs each task's conditions and seeds on the GPU (proto.lif.sim.gpu); L46_GPU=n, n copies at a time.
 L46_TASKS picks tasks (comma-separated), L46_SEEDS the number of report seeds, L46_TRACE prints each seed's trace.
 """
 

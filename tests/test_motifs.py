@@ -8,10 +8,10 @@ from proto.lif.circuit import Circuit
 from proto.lif.motifs import (Bench, and_gate, excite, latch, move_chooser, plastic, pulsed_register, source,
                                value_field, wave_pointers)
 
-# PROTO_GPU=1 runs every test on the GPU simulator (proto.lif.gpu) in place of Brian2, against the same thresholds
+# PROTO_GPU=1 runs every test on the GPU simulator (proto.lif.sim.gpu) in place of Brian2, against the same thresholds
 GPU = bool(os.environ.get("PROTO_GPU"))
 if GPU:
-    from proto.lif.gpu import GpuBench as Bench  # noqa: F811
+    from proto.lif.sim.gpu import GpuBench as Bench  # noqa: F811
 
 
 def test_circuits_compose_and_refuse_a_name_used_twice():

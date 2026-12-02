@@ -1,7 +1,7 @@
 // A circuit written with proto.lif.net, drawn as a blueprint: a node per motif, its inputs on the left, its outputs
 // on the right, links between ports for the projections (Net.graph()). A node can be opened (⤢) to show its own
 // populations and projections, its ports still on its border; the hold of a gate by disinhibition is drawn as a
-// lock on its gate, unless "show holds" is ticked. Used by the standalone page (proto.lif.blueprint) and by the
+// lock on its gate, unless "show holds" is ticked. Used by the standalone page (proto.lif.view.blueprint) and by the
 // motif viewer's card. Needs elkjs (window.ELK) for the layout; without it, the parts are laid out in plain columns
 // and nodes don't open.
 //

@@ -6,7 +6,7 @@ of `net.part` are frames; a menu shows what a lesion cuts. A click on a node lis
 with their kinds, and its links. The layout is ELK's layered algorithm (elkjs, loaded from a CDN: the page needs
 the network the first time it is opened); nodes can be dragged, the view panned and zoomed.
 
-    .venv\\Scripts\\python -m proto.lif.blueprint l32_lif_program --condition program --out results/blueprints/l32.html
+    .venv\\Scripts\\python -m proto.lif.view.blueprint l32_lif_program --condition program --out results/blueprints/l32.html
 
 The experiment is a module of `experiments/lif/<family>/` with `net_of(condition)`, named without its folder.
 """
@@ -44,7 +44,7 @@ def main() -> None:
     parser.add_argument("--condition", help="the condition to build (by default the experiment's first)")
     parser.add_argument("--out", help="the page to write (by default results/blueprints/<experiment>.html)")
     args = parser.parse_args()
-    from ..experiments import lif_path, on_path
+    from ...experiments import lif_path, on_path
 
     try:
         path = lif_path(args.experiment)

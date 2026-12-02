@@ -34,7 +34,7 @@ weight comes from the patient's place, above 1 mV). Means over 20 seeds with sta
 only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/05_search/l41_lif_ordered_search.py
-L41_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L41_GPU=n, n copies at a time.
+L41_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L41_GPU=n, n copies at a time.
 """
 
 import os

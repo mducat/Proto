@@ -19,7 +19,7 @@ the second object, rest (100 ms), recruit (`store`, 300), bind (`bind` and learn
 Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/05_search/l40_lif_recruited_search.py
-L40_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L40_GPU=n, n copies at a time.
+L40_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L40_GPU=n, n copies at a time.
 """
 
 import os

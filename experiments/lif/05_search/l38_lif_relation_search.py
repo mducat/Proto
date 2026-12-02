@@ -37,7 +37,7 @@ Measures:
 Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/05_search/l38_lif_relation_search.py
-L38_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L38_GPU=n, n copies at a time.
+L38_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L38_GPU=n, n copies at a time.
 """
 
 import os

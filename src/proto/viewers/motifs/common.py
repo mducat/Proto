@@ -45,9 +45,9 @@ def scenes() -> list[Scene]:
 
 
 def make_bench(circuit, c: LIFConfig, seed: int, gpu: bool):
-    """A `Bench`, or with `gpu` a `GpuBench` (proto.lif.gpu), which has the methods the scenarios call."""
+    """A `Bench`, or with `gpu` a `GpuBench` (proto.lif.sim.gpu), which has the methods the scenarios call."""
     if gpu:
-        from ...lif.gpu import GpuBench
+        from ...lif.sim.gpu import GpuBench
         return GpuBench(circuit, c, seed)
     return Bench(circuit, c, seed)
 
@@ -169,7 +169,7 @@ def _experiment(name: str):
 
 
 def write_page(data: dict, out: Path) -> None:
-    from proto.lif.blueprint import assets
+    from proto.lif.view.blueprint import assets
 
     style, script = assets()  # the blueprint card's component
     template = resources.files("proto.viewers").joinpath("motifs.html").read_text(encoding="utf-8")

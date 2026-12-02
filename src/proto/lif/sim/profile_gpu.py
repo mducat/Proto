@@ -3,7 +3,7 @@ machine): each kernel of one step in `every` is bracketed by CUDA events; the st
 graph), and a run of the same length with the graphs gives the time the experiment actually takes.
 
 Run from the project root, in PowerShell:
-    .venv\\Scripts\\python -m proto.lif.profile_gpu l52b_lif_selected_storage_walk --copies 8 --ms 20000
+    .venv\\Scripts\\python -m proto.lif.sim.profile_gpu l52b_lif_selected_storage_walk --copies 8 --ms 20000
 """
 
 import argparse

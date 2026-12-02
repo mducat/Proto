@@ -1,4 +1,4 @@
-"""The GPU simulator (proto.lif.gpu) against Brian2's bench: the same synapses, and runs reproducible to the bit.
+"""The GPU simulator (proto.lif.sim.gpu) against Brian2's bench: the same synapses, and runs reproducible to the bit.
 The motifs' own tests run on it with PROTO_GPU=1 (tests/test_motifs.py)."""
 
 import numpy as np
@@ -12,7 +12,7 @@ except cp.cuda.runtime.CUDARuntimeError:
 
 from proto.lif import LIFConfig  # noqa: E402
 from proto.lif.circuit import Circuit  # noqa: E402
-from proto.lif.gpu import GpuBench  # noqa: E402
+from proto.lif.sim.gpu import GpuBench  # noqa: E402
 from proto.lif.motifs import Bench, and_gate, excite, gated, latch, plastic, source  # noqa: E402
 
 
@@ -59,7 +59,7 @@ def test_a_seed_gives_the_same_run_twice_and_learns_as_brian2_does():
 
 def test_a_copy_in_a_batch_gives_the_run_it_gives_alone():
     # three copies: two seeds of one circuit, one lesioned circuit; each with its own inputs and learning
-    from proto.lif.gpu import GpuBatch
+    from proto.lif.sim.gpu import GpuBatch
 
     c = LIFConfig()
     full = circuit_of_every_synapse(c)
@@ -83,7 +83,7 @@ def test_a_copy_in_a_batch_gives_the_run_it_gives_alone():
 def test_steps_replayed_from_cuda_graphs_give_the_run_launched_step_by_step(monkeypatch):
     # stretches of 500 steps from a graph, the rest launched one by one; inputs and learning changed between runs,
     # and runs of 5, 73.4 and 126.6 ms, so that steps fall on both sides of a stretch
-    from proto.lif import gpu
+    from proto.lif.sim import gpu
 
     c = LIFConfig()
     circuit = circuit_of_every_synapse(c)
@@ -105,7 +105,7 @@ def test_steps_replayed_from_cuda_graphs_give_the_run_launched_step_by_step(monk
 
 
 def test_a_copy_records_only_the_populations_it_watches():
-    from proto.lif.gpu import GpuBatch
+    from proto.lif.sim.gpu import GpuBatch
 
     c = LIFConfig()
     circuit = circuit_of_every_synapse(c)

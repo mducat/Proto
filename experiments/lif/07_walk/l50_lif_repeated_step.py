@@ -44,7 +44,7 @@ loops (share of the linked walks whose relations held lead back to an object alr
 and extra. Means over the report seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/07_walk/l50_lif_repeated_step.py
-L50_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L50_GPU=n, n copies at a time.
+L50_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L50_GPU=n, n copies at a time.
 Through the suite:  .venv\\Scripts\\python -m proto.lif.suite l50_lif_repeated_step --tasks "as tuned,mirror,three steps"
 """
 

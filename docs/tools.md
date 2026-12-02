@@ -126,10 +126,10 @@ Output is buffered when piped, so use `python -u` to follow a long run.
 
 ## Inspecting a spiking agent by hand
 
-`proto.lif.viewer` does the same for the agent of L11 to L14, and shows what happens inside it:
+`proto.lif.view.viewer` does the same for the agent of L11 to L14, and shows what happens inside it:
 
 ```bash
-.venv\Scripts\python -m proto.lif.viewer --world hub --seed 1100
+.venv\Scripts\python -m proto.lif.view.viewer --world hub --seed 1100
 ```
 
 The page has the world with the learned links and the assemblies active now, needs over the whole life,
@@ -234,7 +234,7 @@ time chosen (a slider, the phases, the next question, play, or a click on the tr
 drawn from their source to their item and lit as their source fires; for L31 to L33 the same card, with the
 result register below the answer. For L30 to L45, written with `proto.lif.net`, each row of the trace shows its
 population's kind beside its name, and a menu shows one kind at a time; and a card draws the run's circuit as a
-blueprint (`proto.lif.blueprint`), its lesion chosen, with a button that puts it on the whole screen. Those runs
+blueprint (`proto.lif.view.blueprint`), its lesion chosen, with a button that puts it on the whole screen. Those runs
 also record every population's rate (20 ms bins, a byte a bin), and the card shows the activity at the time chosen
 (its own time bar, shared with the page's, played at a speed chosen, ×0.1 to ×4 the run's time; *stop* shows the drawing without its activity until the time is moved or played again): a node's header by its outputs' rates, its ports by theirs, the
 populations of a node opened by theirs, a link (outside or inside a node opened) by its sources'; a gate's lock opens (🔓) while what opens it fires, and the links from what opens it (onto its hold) turn from faint dots to a solid red stroke.
@@ -263,7 +263,7 @@ project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each o
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
 without L25 and L26 it takes about 3 minutes (Cython), most of it for L24. L25's and L26's explorations of 400
 moves take far longer on Brian2 (the page took about 34 minutes on seed 0 with L25 alone); with `--gpu` they
-run on the GPU (`proto.lif.gpu`): L26's two scenes take 200 s, and the whole page, L25 and L26 with their lesions, 6.5 minutes on seed 0.
+run on the GPU (`proto.lif.sim.gpu`): L26's two scenes take 200 s, and the whole page, L25 and L26 with their lesions, 6.5 minutes on seed 0.
 
 ## Writing a circuit of motifs (`proto.lif.net`)
 
@@ -357,15 +357,15 @@ command line, the equations, the size and the fingerprint (`--check`: the operat
 .venv\Scripts\python -m proto.lif.lang experiments/lif/08_tokens/l62 --condition bound
 ```
 
-### A circuit as a blueprint (`proto.lif.blueprint`)
+### A circuit as a blueprint (`proto.lif.view.blueprint`)
 
 `net.graph()` reads a `Net` as a graph of motifs: a node per motif, its inputs (the populations passed to it)
 on the left, its outputs (its own populations the rest reads) on the right, and links between ports for the
 projections. Each projection is counted once, inside a node or in a link (`tests/test_net.py` checks it).
-`proto.lif.blueprint` draws it as a page:
+`proto.lif.view.blueprint` draws it as a page:
 
 ```
-.venv\Scripts\python -m proto.lif.blueprint l32_lif_program --condition program --out results/blueprints/l32.html
+.venv\Scripts\python -m proto.lif.view.blueprint l32_lif_program --condition program --out results/blueprints/l32.html
 ```
 
 The page lays the graph out left to right with ELK (elkjs, from a CDN: the page needs the network when it is
@@ -444,7 +444,7 @@ repeated", when the search's circuit can run them.
 
 ## The motifs on a GPU
 
-`proto.lif.gpu.GpuBench` runs the circuits of `proto.lif.motifs` on an NVIDIA GPU, with the methods of
+`proto.lif.sim.gpu.GpuBench` runs the circuits of `proto.lif.motifs` on an NVIDIA GPU, with the methods of
 `motifs.Bench` the experiments call. Brian2 stays the reference; the GPU simulator is written for the motifs
 alone (one neuron, plain, depressing, facilitating and plastic synapses), and does each step as Brian2 does it
 (see the module's docstring). It draws the same synapses as `Bench` for the same seed; only the noise differs. It
@@ -462,7 +462,7 @@ conductances, the inputs in fixed point, the noise's keys) no longer fits the GP
 L49's two conditions on 20 seeds took 21.5 min in batches of 10 against 45.5 in batches of 40, with the same table
 to the bit, since a copy's run does not depend on its batch. For another circuit, aim at about 200 to 300k
 neurons a batch. The synaptic kernels' warps (256 to 2048) change nothing. On L52b's circuit (27.2k neurons a copy;
-`python -m proto.lif.profile_gpu l52b_lif_selected_storage_walk --copies 8`, which times each kernel with CUDA
+`python -m proto.lif.sim.profile_gpu l52b_lif_selected_storage_walk --copies 8`, which times each kernel with CUDA
 events, no profiler needed): per copy and step 5.6 µs with 4 copies, 4.6 with 8, 8.2 with 16, the neurons' kernel
 18 µs a step at 217k neurons and 98 at 435k while the synapses' grow 1.4 times; recording every population instead
 of the 24 read costs 3 % of the step, but 17 times the spikes.
@@ -555,7 +555,7 @@ How the GPU is checked against Brian2, from L45 on:
 Small circuits leave the GPU idle: L19 takes 173 s on it, one seed after another, against about a minute
 for Brian2 on 24 cores.
 
-`proto.lif.gpu.GpuBatch` runs many circuits at once, each with its seed, as one network; a copy gives the run
+`proto.lif.sim.gpu.GpuBatch` runs many circuits at once, each with its seed, as one network; a copy gives the run
 it gives alone, to the bit (`tests/test_gpu.py`). An experiment then states each run as its events from the
 start and reads its measures afterwards. L25 does (`L25_GPU=1`; `L25_GPU=30` for 30 copies at a time): its 6
 conditions and 10 seeds as one network of 60 copies (490 000 neurons, 73 M synapses, 1.8 GB on the GPU) take

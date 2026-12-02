@@ -66,7 +66,7 @@ Measures:
 Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/04_programs/l32_lif_program.py
-L32_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu).
+L32_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu).
 """
 
 import gc
@@ -315,7 +315,7 @@ def run(args) -> dict:
 
 def run_gpu(jobs: list[tuple]) -> list[dict]:
     """Every job on the GPU, `L32_GPU` copies at a time (all of them by default), one network per batch."""
-    from proto.lif.gpu import GpuBatch
+    from proto.lif.sim.gpu import GpuBatch
 
     per = int(os.environ.get("L32_GPU")) if os.environ.get("L32_GPU", "1") != "1" else len(jobs)
     results = []

@@ -8,9 +8,9 @@ the network without drawing random numbers or acting on it.
 
 Run from the project root, for example:
 
-    .venv\\Scripts\\python -m proto.lif.viewer --world hub --seed 1100
-    .venv\\Scripts\\python -m proto.lif.viewer --world branching --seed 1400 --cut 5-6
-    .venv\\Scripts\\python -m proto.lif.viewer --world branching --danger --aversion 1.0 --fatal 30000
+    .venv\\Scripts\\python -m proto.lif.view.viewer --world hub --seed 1100
+    .venv\\Scripts\\python -m proto.lif.view.viewer --world branching --seed 1400 --cut 5-6
+    .venv\\Scripts\\python -m proto.lif.view.viewer --world branching --danger --aversion 1.0 --fatal 30000
 
 and open the page it writes (in results/traces/). Exploring is cached, so a second run with the same
 world, seed, exploration and parameters starts at once. Functional markers only (§9.3, §9.4).
@@ -28,11 +28,11 @@ from pathlib import Path
 import brian2 as b2
 import numpy as np
 
-from ..viewers.agent import BRANCHING_LAYOUT, _hub_layout, change_world, parse_value, world_data
-from ..worlds.places import branching_world, hub_world
-from . import binding_config
-from .agent import ACCEPT, FULL_VOICE, PROTECTED, SHOW, SUPPRESSED, LIFAgent
-from .config import LIFConfig
+from ...viewers.agent import BRANCHING_LAYOUT, _hub_layout, change_world, parse_value, world_data
+from ...worlds.places import branching_world, hub_world
+from .. import binding_config
+from ..agent import ACCEPT, FULL_VOICE, PROTECTED, SHOW, SUPPRESSED, LIFAgent
+from ..config import LIFConfig
 
 # world: maker, layout, moves of exploring, and the agent's options in the experiment that used it
 WORLDS = {
@@ -283,7 +283,7 @@ def record_life(args) -> dict:
 
 
 def write_page(data: dict, out: Path) -> None:
-    template = resources.files("proto.lif").joinpath("viewer.html").read_text(encoding="utf-8")
+    template = resources.files("proto.lif.view").joinpath("viewer.html").read_text(encoding="utf-8")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(template.replace("/*DATA*/null", payload), encoding="utf-8")

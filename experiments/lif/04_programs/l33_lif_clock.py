@@ -39,7 +39,7 @@ network asked. The result is read over the 150 ms after the fourth cycle's settl
 Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/04_programs/l33_lif_clock.py
-L33_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L33_GPU=n, n copies at a time.
+L33_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L33_GPU=n, n copies at a time.
 """
 
 import os

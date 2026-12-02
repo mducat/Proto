@@ -20,7 +20,7 @@ The storage, the wave, the programs and the questions are L42's.
 Measures: L42's. Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/05_search/l43_lif_held_step.py
-L43_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L43_GPU=n, n copies at a time.
+L43_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L43_GPU=n, n copies at a time.
 """
 
 import os

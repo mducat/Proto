@@ -281,7 +281,7 @@ def run(args) -> dict:
 
 
 def schedule(args) -> dict:
-    """`run` as two schedules for the GPU (`proto.lif.gpu.GpuBatch`), drawn from the same generator in the same
+    """`run` as two schedules for the GPU (`proto.lif.sim.gpu.GpuBatch`), drawn from the same generator in the same
     order: the exploration (if any), every event from its start, and the walk, every event from the start of
     the planning circuit. Every event falls on a multiple of 50 ms, so that playing them is running them. The
     walk's events don't depend on what the network does (the chooser and the register decide): its measures
@@ -350,7 +350,7 @@ def walked(bench, plan: dict, result: dict) -> dict:
 def run_gpu(jobs: list[tuple]) -> list[dict]:
     """Every job on the GPU, `L26_GPU` copies at a time (all of them by default): the explorations as one
     network, then the walks as another, each copy's learned weights carried over synapse for synapse."""
-    from proto.lif.gpu import GpuBatch
+    from proto.lif.sim.gpu import GpuBatch
 
     per = int(os.environ.get("L26_GPU")) if os.environ.get("L26_GPU", "1") != "1" else len(jobs)
     plans = [schedule(job) for job in jobs]
@@ -396,7 +396,7 @@ def main() -> None:
     for name in names:  # all conditions in one batch, so that the workers stay busy
         moves = int(os.environ.get("L26_MOVES", 0)) or CONDITIONS[name][0]
         jobs += [(moves if CONDITIONS[name][0] else 0, *CONDITIONS[name][1:], s) for s in SEEDS]
-    # with L26_GPU, on the GPU (proto.lif.gpu): every condition and seed in one network, or L26_GPU at a time
+    # with L26_GPU, on the GPU (proto.lif.sim.gpu): every condition and seed in one network, or L26_GPU at a time
     results = run_gpu(jobs) if os.environ.get("L26_GPU") else parallel_map(run, jobs)
     for k, name in enumerate(names):
         rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]

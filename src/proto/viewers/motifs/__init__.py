@@ -10,7 +10,7 @@ The scenes live by family of experiments (`basic`: L19 to L24, `learned`: L25 an
 its experiment and whether it can run on the GPU. A new scene is a function `scenario_<name>(seed, bin_ms)`
 decorated with `@scene(<experiment>)`.
 
-Run from the project root (in PowerShell, for Cython), with --gpu to run on the GPU (proto.lif.gpu) the scenes
+Run from the project root (in PowerShell, for Cython), with --gpu to run on the GPU (proto.lif.sim.gpu) the scenes
 that can:
 
     .venv\Scripts\python -m proto.viewers.motifs --seed 0 --gpu
@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="leave out L25's lesion, which explores 400 moves of its own")
     parser.add_argument("--no-l26-lesion", action="store_true",
                         help="leave out L26's lesion, which explores 400 moves of its own")
-    parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.gpu; needs CuPy and CUDA) "
+    parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.sim.gpu; needs CuPy and CUDA) "
                         f"the scenes that can: {', '.join(s.name for s in every if s.gpu)}")
     parser.add_argument("--only", help="the scenes to record, by name, comma-separated (e.g. planner,walls): "
                         f"{', '.join(s.name for s in every)}")

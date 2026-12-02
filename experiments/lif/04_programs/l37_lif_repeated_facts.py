@@ -28,7 +28,7 @@ Measures: L32's, and units per pair (the units committed at the end, per pair st
 Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/04_programs/l37_lif_repeated_facts.py
-L37_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L37_GPU=n, n copies at a time.
+L37_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L37_GPU=n, n copies at a time.
 """
 
 import os

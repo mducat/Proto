@@ -214,7 +214,7 @@ def tally(out: dict, name: str, steps, expected, answer_of, got) -> None:
 
 
 def schedule(args) -> tuple:
-    """`run` as a schedule for the GPU (`proto.lif.gpu.GpuBatch`): every event from the start, drawn from the
+    """`run` as a schedule for the GPU (`proto.lif.sim.gpu.GpuBatch`): every event from the start, drawn from the
     same generator in the same order, and what `measure` needs. Every phase lasts a multiple of 50 ms, so that
     playing the events is running the phases. Spikes are recorded only over the windows the answers are read in."""
     condition, seed = args
@@ -302,7 +302,7 @@ def run_gpu(jobs: list[tuple]) -> list[dict]:
     """Every job on the GPU, `L31_GPU` copies at a time (all of them by default), one network per batch."""
     import gc
 
-    from proto.lif.gpu import GpuBatch
+    from proto.lif.sim.gpu import GpuBatch
 
     per = int(os.environ.get("L31_GPU")) if os.environ.get("L31_GPU", "1") != "1" else len(jobs)
     results = []
@@ -326,7 +326,7 @@ def main() -> None:
     print(f"  {'condition':<18}" + "".join(f"{k:>22}" for k in KEYS))
     names = os.environ.get("L31_ONLY", ",".join(CONDITIONS)).split(",")
     jobs = [(name, s) for name in names for s in SEEDS]
-    # with L31_GPU, on the GPU (proto.lif.gpu): every condition and seed in one network, or L31_GPU at a time
+    # with L31_GPU, on the GPU (proto.lif.sim.gpu): every condition and seed in one network, or L31_GPU at a time
     results = run_gpu(jobs) if os.environ.get("L31_GPU") else parallel_map(run, jobs)
     for k, name in enumerate(names):
         rows = results[k * len(SEEDS):(k + 1) * len(SEEDS)]

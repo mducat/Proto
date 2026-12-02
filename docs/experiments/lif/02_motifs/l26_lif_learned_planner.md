@@ -102,7 +102,7 @@ is.
 
 ### On the GPU
 
-The same experiment on the GPU simulator (`proto.lif.gpu`, `L26_GPU=1`): the 50 explorations as one network,
+The same experiment on the GPU simulator (`proto.lif.sim.gpu`, `L26_GPU=1`): the 50 explorations as one network,
 then the 60 walks as another, each copy with the synapses Brian2 draws for its seed and its own noise, the
 learned weights carried over synapse for synapse. It takes 29.8 minutes against 4 hours 54. Every measure
 falls within the standard errors of Brian2's table; the maps and the guide are the same to two decimals.

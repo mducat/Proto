@@ -333,14 +333,14 @@ def _short_life(agent_class, record):
     agent = agent_class(binding_config(), hub_world(), 3, stops_at_verdict=True)
     agent.explore(20)
     if record:
-        from proto.lif.viewer import Monitors
+        from proto.lif.view.viewer import Monitors
         Monitors(agent.core)
         agent.log, agent.zero = [], agent.core.t
     return agent, agent.live(4000.0, 1500.0)
 
 
 def test_recording_does_not_change_a_spiking_life():
-    from proto.lif.viewer import RecordingLIFAgent
+    from proto.lif.view.viewer import RecordingLIFAgent
     plain, lived = _short_life(LIFAgent, False)
     recorded, recorded_lived = _short_life(RecordingLIFAgent, True)
     assert lived == recorded_lived and plain.place == recorded.place and plain.needs == recorded.needs

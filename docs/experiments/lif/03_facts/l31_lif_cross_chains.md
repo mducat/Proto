@@ -76,7 +76,7 @@ with its role's cue (200), rest (100). An answer: the object whose answer popula
 | no result | 1.00 ± 0.00 | 0.12 ± 0.01 | 0.11 ± 0.01 | 0.17 ± 0.03 | 0.01 ± 0.00 | 0.78 ± 0.03 | 0.02 ± 0.01 |
 
 The run takes 64 minutes (Brian2, Cython, 80 runs; see `docs/tools.md`). On the GPU (`L31_GPU=1`, the 80 runs as
-one network, `proto.lif.gpu`) it takes 5 minutes, and every measure falls within these standard errors: 0.99 ±
+one network, `proto.lif.sim.gpu`) it takes 5 minutes, and every measure falls within these standard errors: 0.99 ±
 0.01 for the mixed back chains and the dead ends, 1.00 elsewhere for chains; relation kept, 0.84 ± 0.01 old
 relation; relation ignored, 0.49 ± 0.02 first steps; no result, 0.76 ± 0.03 nothing (`results/l31_lif_cross_chains_gpu.txt`).
 

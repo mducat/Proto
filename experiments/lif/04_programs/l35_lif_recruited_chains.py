@@ -19,7 +19,7 @@ bind (learning on, 300); rest (200). `wipe` empties the committed latches at the
 Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/04_programs/l35_lif_recruited_chains.py
-L35_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L35_GPU=n, n copies at a time.
+L35_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L35_GPU=n, n copies at a time.
 """
 
 import os

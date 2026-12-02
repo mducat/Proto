@@ -289,7 +289,7 @@ class Net:
         return "\n".join(lines)
 
     def graph(self) -> dict:
-        """The circuit as a graph of motifs, for a blueprint (`proto.lif.blueprint`): a node per motif, with its
+        """The circuit as a graph of motifs, for a blueprint (`proto.lif.view.blueprint`): a node per motif, with its
         ports, and links between ports. Each projection is counted once: inside a node (both ends its own), or
         in a link. A link joins a node's output port (the port that holds its source; "inner" if none does) to
         another's input port (the port the source was passed to; else, "{port} (driven)" for the port that holds
@@ -350,8 +350,8 @@ class Net:
                 "parts": [part for part in self.parts if part is not None]}
 
     def blueprint(self, path, title: str) -> None:
-        """Write the circuit as a blueprint: a page that draws `graph()` (see `proto.lif.blueprint`)."""
-        from .blueprint import write
+        """Write the circuit as a blueprint: a page that draws `graph()` (see `proto.lif.view.blueprint`)."""
+        from .view.blueprint import write
 
         write(self.graph(), path, title)
 

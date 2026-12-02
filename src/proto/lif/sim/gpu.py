@@ -38,10 +38,10 @@ import re
 import cupy as cp
 import numpy as np
 
-from .circuit import Circuit
-from .config import LIFConfig
-from .motifs import INPUT_DRIVE, draw
-from .motifs import key as key_of
+from ..circuit import Circuit
+from ..config import LIFConfig
+from ..motifs import INPUT_DRIVE, draw
+from ..motifs import key as key_of
 
 SCALE = 1e6  # fixed-point units per mV, for the inputs summed within a step
 WARPS = 2048  # warps of the synaptic kernels: each takes spikes in turn (a grid-stride loop)

@@ -42,7 +42,7 @@ doesn't), unlinked (share of the unlinked answered none), tries (programs tried,
 Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/05_search/l39_lif_path_search.py
-L39_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L39_GPU=n, n copies at a time.
+L39_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L39_GPU=n, n copies at a time.
 """
 
 import itertools

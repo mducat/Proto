@@ -89,7 +89,7 @@ Nothing in Python reads the network between steps.
 
 ### On the GPU
 
-The same experiment on the GPU simulator (`proto.lif.gpu`, `L25_GPU=1`): every condition and seed as one
+The same experiment on the GPU simulator (`proto.lif.sim.gpu`, `L25_GPU=1`): every condition and seed as one
 network of 60 copies, each with the synapses Brian2 draws for its seed and its own noise. It takes 30.5
 minutes against 3 hours 55. Every measure falls within the standard errors of Brian2's table; on one seed of
 "learned" the register lost its place during the walk (lost 0.07 ± 0.07, against 0.00 ± 0.00).

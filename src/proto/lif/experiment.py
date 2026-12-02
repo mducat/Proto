@@ -88,7 +88,7 @@ class Experiment:
 
     def run_gpu(self, jobs: list[tuple]) -> list[dict]:
         """Every job on the GPU, `{name}_GPU` copies at a time (all of them with 1), one network per batch."""
-        from .gpu import GpuBatch
+        from .sim.gpu import GpuBatch
 
         per = int(self.env("GPU")) if self.env("GPU", "1") != "1" else len(jobs)
         results = []

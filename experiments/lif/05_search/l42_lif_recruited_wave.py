@@ -41,7 +41,7 @@ one's weight in any of the three), extra (pointers set at the end of the wave on
 step closer to the goal, by question). Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/05_search/l42_lif_recruited_wave.py
-L42_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L42_GPU=n, n copies at a time.
+L42_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L42_GPU=n, n copies at a time.
 """
 
 import os

@@ -20,7 +20,7 @@ nothing competes. Everything else is L35's: L32's circuit, programs, trials and 
 Means over 20 seeds with standard errors. Functional markers only (§9.3, §9.4).
 
 Run from the project root, in PowerShell:  .venv\\Scripts\\python experiments/lif/04_programs/l36_lif_bound_commitment.py
-L36_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.gpu); L36_GPU=n, n copies at a time.
+L36_GPU=1 runs every condition and seed as one network on the GPU (proto.lif.sim.gpu); L36_GPU=n, n copies at a time.
 """
 
 import os
