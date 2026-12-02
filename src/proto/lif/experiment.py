@@ -117,6 +117,17 @@ class Experiment:
         with awake():
             return self.run_gpu(jobs) if self.env("GPU") else parallel_map(self.run, jobs)
 
+    def fingerprints(self, names: Sequence[str] | None = None) -> str:
+        """Each condition's circuit and configuration as a fingerprint (`circuit.fingerprint`), on one line: which
+        circuits gave the numbers below it."""
+        from .circuit import fingerprint
+
+        prints = []
+        for name in names or self.conditions:
+            c, circuit = self.build(name)
+            prints.append(f"{name} {fingerprint(circuit, c)}")
+        return "  circuits: " + ", ".join(prints)
+
     def main(self, header: str, width: int = 16, column: int = 14, digits: dict[str, int] | None = None,
              after: Callable[[str, list[dict]], None] | None = None) -> dict[str, list[dict]]:
         """Run every condition (or `{name}_ONLY`'s) on every seed and print a row of means with standard errors
@@ -125,8 +136,9 @@ class Experiment:
 
         digits = digits or {}
         print(header + (", on the GPU" if self.env("GPU") else "") + ".\n")
-        print(f"  {'condition':<{width}}" + "".join(f"{k:>{column}}" for k in self.keys))
         names = self.env("ONLY", ",".join(self.conditions)).split(",")
+        print(self.fingerprints(names) + "\n")
+        print(f"  {'condition':<{width}}" + "".join(f"{k:>{column}}" for k in self.keys))
         results = self.results([(name, s) for name in names for s in self.seeds])
         out = {}
         for k, name in enumerate(names):

@@ -293,6 +293,22 @@ the ring and the pulses where L32 made its inputs. L35 passes a binding the same
 (`l32.net_of(condition, binding=...)`, handed down to L30's): the pools where L30 made its conjunctions. `tests/test_net.py` checks that their circuits are those written by hand before. The
 experiments before L30 are still written by hand.
 
+### A circuit written as logic (`proto.lif.logic`)
+
+`Logic(net)` wraps a `Net`: its signals are the net's populations with `&` (a gate, the left operand the source),
+`~` (a NOT, or a veto inside a gate), `any_of(xs)` (an OR), and `let(name, expr, ...)` adds the motifs an expression
+stands for, each with one fixed expansion (the module's docstring has the table); `hold`, `until`, `floor`, `drive`,
+`encode`, `decode`, `pair`, `wta` and `register` cover latches, extra inhibitions, biases, relays, patterns and
+permutations. Written in the order of the `Net` calls it replaces, it gives the same circuit:
+`experiments/lif/08_tokens/l62_logic.py` is L62's, with the same fingerprint (`tests/test_logic.py`). `view()` prints
+the circuit as equations, copies folded with their indices:
+
+```
+.venv\Scripts\python experiments/lif/08_tokens/l62_logic.py
+```
+
+The design and what is deferred: `docs/design/network_dsl.md`.
+
 ### A circuit as a blueprint (`proto.lif.blueprint`)
 
 `net.graph()` reads a `Net` as a graph of motifs: a node per motif, its inputs (the populations passed to it)
@@ -333,6 +349,12 @@ environment is read by the experiment's name: `L45_GPU=1` (one network), `L45_GP
 L34 to L42). Before this, each experiment carried its own copy of them; the migrated experiments were checked to
 give the same results to the bit, on the GPU (every condition, one seed each, L32 to L46) and on Brian2 (L38, one
 job). L33's schedule (a read at the start of a phase) and those before L33 are still their own.
+
+`main` prints under the header a line `circuits: bound c29c66b6cb07, ...`: each condition's fingerprint
+(`proto.lif.circuit.fingerprint`), a hash of the circuit (every population and projection, all fields, in order)
+and of the `LIFConfig`. Two circuits with one fingerprint are the same network for a seed, so a results file says
+which circuit gave its numbers, and a rewrite of a circuit (`proto.lif.logic`) can be checked against the one it
+replaces without running anything. Results written before 2026-12-02 have no such line.
 
 ## Sleep during a run
 

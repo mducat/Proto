@@ -1,4 +1,21 @@
+from dataclasses import replace
+
+from proto.lif import motifs
+from proto.lif.circuit import Circuit, fingerprint
+from proto.lif.config import LIFConfig
 from proto.lif.experiment import Experiment, events_of
+
+
+def test_fingerprint_changes_with_any_field_order_or_the_config():
+    c = LIFConfig()
+    circuit = motifs.source(c, "a") + motifs.source(c, "b")
+    circuit = Circuit(circuit.populations, (motifs.excite("ab", "a", "b", 10.0),))
+    same = Circuit(circuit.populations, (motifs.excite("ab", "a", "b", 10.0),))
+    assert fingerprint(circuit, c) == fingerprint(same, c)
+    assert fingerprint(circuit) != fingerprint(circuit.without("ab"))
+    assert fingerprint(circuit) != fingerprint(Circuit(circuit.populations, (motifs.excite("ab", "a", "b", 11.0),)))
+    assert fingerprint(circuit) != fingerprint(Circuit(circuit.populations[::-1], circuit.projections))
+    assert fingerprint(circuit, c) != fingerprint(circuit, replace(c, noise=c.noise + 1))
 
 
 def test_events_switch_inputs_where_the_set_held_changes_and_record_the_reads():
@@ -22,13 +39,17 @@ def test_main_prints_a_row_per_condition_and_returns_the_rows(monkeypatch, capsy
         def results(self, jobs):
             return [self._measure(job, None, job[0]) for job in jobs]
 
+        def fingerprints(self, names=None):
+            return "  circuits: " + ", ".join(names)
+
     e = Fake("LX", None, None, measure, ("full", "lesion"), ("x",), range(3), with_condition=True)
     monkeypatch.setenv("LX_TRACE", "1")
     rows = e.main("3 seeds", width=8, column=10, after=lambda name, rs: print("after", name, len(rs)))
     out = capsys.readouterr().out.splitlines()
     assert out[0] == "3 seeds."
-    assert out[2] == "  condition         x"
-    assert out[3].startswith("  full") and "1.00" in out[3]
+    assert out[2] == "  circuits: full, lesion"
+    assert out[4] == "  condition         x"
+    assert out[5].startswith("  full") and "1.00" in out[5]
     assert "after full 3" in out and "after lesion 3" in out
     assert [r["x"] for r in rows["lesion"]] == [1.0, 2.0, 3.0]
     monkeypatch.setenv("LX_ONLY", "lesion")

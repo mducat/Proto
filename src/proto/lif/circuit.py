@@ -9,8 +9,10 @@ The order of `projections` is part of the description: those with random connect
 generator in that order. Every object keeps a fixed name, since Brian2 orders objects by name.
 """
 
+import hashlib
+import json
 from collections import Counter
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 
 import brian2 as b2
 import numpy as np
@@ -222,6 +224,19 @@ class Circuit:
             learned = f"  [{', '.join(p.switches)}]" if p.switches else ""
             lines.append(f"  {p.name:<12} {p.source + ' -> ' + p.target:<24} {how}{learned}")
         return "\n".join(lines)
+
+
+def fingerprint(circuit: Circuit, config: LIFConfig | None = None, digits: int = 12) -> str:
+    """A hash of the circuit in canonical form: every population and projection with all its fields, in order
+    (synapses are drawn from projection names and the seed, and Brian2 lays out neurons in population order),
+    and the configuration if given (threshold, noise, time step). Two circuits with one fingerprint are the same
+    network for a given seed; printed in the header of an experiment's results, it says which circuit gave them."""
+    data = {"populations": [asdict(p) for p in circuit.populations],
+            "projections": [asdict(p) for p in circuit.projections]}
+    if config is not None:
+        data["config"] = asdict(config)
+    text = json.dumps(data, sort_keys=True, separators=(",", ":"), default=repr)
+    return hashlib.sha256(text.encode()).hexdigest()[:digits]
 
 
 def describe(c: LIFConfig) -> Circuit:
