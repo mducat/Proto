@@ -225,6 +225,19 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      the path at 0.74 to 0.88. Next: superposed links in one store (capacity), a Brian2 check of L56 to L62. Objects, identities and relations as patterns in a space of fixed size shared by
      the modules (the SPA's binding, Eliasmith et al. 2012, or Papadimitriou's assemblies), so that a module's size
      no longer depends on the number of objects and a link is a bound pattern, not a wire; the end point of this item.
+   - **L63, superposed links.** A token written again (found by content) receives a second link of another
+     relation, so that its store holds two bound links at once: the capacity of one store, and what the decode's
+     veto does to a superposition.
+   - **Then, closing the loop on the token walk:**
+     - L58 to L62's step driven by L56's loop of selection instead of L50's clock (each command a channel, held
+       until its effect is seen);
+     - the question's context generated inside the network, so that L59's freeing needs nothing from outside: the
+       context of the structure being written or walked held as a state, set when writing starts.
+8. **The agent back in a world with senses**, on the token substrate. The objects and relations written into the
+   modules come from perception (the objects seen, their spatial or causal relations, as the agent of L12 to L18 saw
+   its places), and the walk on tokens plans several steps ahead. First: a small grid world whose shortest route
+   comes back through one place, so that L55's case (the same object and relation leading elsewhere) arises in a real
+   task; the agent writes the places it sees as it explores, and is asked to reach a goal by walking its tokens.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
