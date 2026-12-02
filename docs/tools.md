@@ -326,6 +326,29 @@ source; the agent's units at 340 Hz needed a tighter hold, the token reached a t
 
 The design and what is deferred: `docs/design/network_dsl.md`.
 
+### A circuit written as text (`proto.lif.netlang`)
+
+A circuit can be a folder of three files: `circuit.net` (the logic, no number), `circuit.consts` (counts, codes,
+permutations: what changes the graph) and `circuit.params` (sets of values, each with the environment variable that
+overrides it, `?L62_WIRE`). A line of `.net` is a statement of `proto.lif.logic`, its values after a colon:
+
+```
+for k in MODULES:
+    rec_{k} = in_on & free_{k} & !any(free_{j} for j in range(k)) & !in_off : GATE, veto=VETO
+    for u in UNITS:
+        w{k}_{u} = rec_{k} & f_{u} : WRITE
+        mu_{k}_{u} <- w{k}_{u} reset clear_prog : UNIT
+```
+
+`netlang.compile_net(folder, condition)` gives `(config, net, logic)`, `netlang.build(folder)` an `Experiment`'s
+`build`; the module's docstring lists every statement. `experiments/lif/08_tokens/l62/` is L62 written so, with the
+same fingerprint as its `net_of` in each condition (`tests/test_netlang.py`). From the command line, the equations,
+the size and the fingerprint (`--check`: the operators' regimes, as above):
+
+```
+.venv\Scripts\python -m proto.lif.netlang experiments/lif/08_tokens/l62 --condition bound
+```
+
 ### A circuit as a blueprint (`proto.lif.blueprint`)
 
 `net.graph()` reads a `Net` as a graph of motifs: a node per motif, its inputs (the populations passed to it)

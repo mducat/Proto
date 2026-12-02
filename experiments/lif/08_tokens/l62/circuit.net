@@ -1,0 +1,109 @@
+# L62: relations and pointers as bound patterns. Each module holds an object as a pattern (3 units of 8) and,
+# for each relation, a store of the next module's identity (3 units of 12) permuted by the relation's key.
+# The same circuit as `l62_lif_bound_links.net_of`, in the same order (tests/test_netlang.py).
+
+part "inputs: objects and relations shown, the origin, the clock's ticks, a tonic drive"
+    input tonic, clear_prog
+    for i in OBJECTS:
+        input obj_{i}
+    for r in RELATIONS:
+        input rel_{r}
+    for i in OBJECTS:
+        input orig_{i}
+    for r in RELATIONS:
+        input ask_{r}
+    input clear_x, copy, clear_ans
+    in_on = any(obj_{i} for i in OBJECTS) : w=DETECT.input
+    in_off = !any(obj_{i} for i in OBJECTS)
+    for u in UNITS:
+        relay f_{u}
+    encode((obj_{i} for i in OBJECTS), CODES) -> (f_{u} for u in UNITS) : w=WIRE.feature
+
+part "writing: recruitment, and modules of UNITS units holding a pattern"
+    for k in MODULES:
+        relay taken_set_{k}
+        taken_{k} <- taken_set_{k} reset clear_prog : LATCH
+    for k in MODULES:
+        free_{k} = !taken_{k}
+    for k in MODULES:
+        # the first free module, while something is shown and not in the gap
+        rec_{k} = in_on & free_{k} & !any(free_{j} for j in range(k)) & !in_off : GATE, veto=VETO
+    for k in MODULES:
+        for u in UNITS:
+            # the recruitment relayed while the unit is on the feature layer (the features, at 400 Hz, leak)
+            w{k}_{u} = rec_{k} & f_{u} : WRITE
+            mu_{k}_{u} <- w{k}_{u} reset clear_prog : UNIT
+        for u in UNITS:
+            mu_{k}_{u} floor : w=WIRE.floor
+        full_{k} = any(mu_{k}_{u} for u in UNITS)
+        taken_by_{k} = full_{k} & in_off : GATE
+        taken_set_{k} += taken_by_{k} : w=WANT
+
+part "the links: one store per module, each link its target's identity permuted by the relation"
+    for u in ID_UNITS:
+        relay wbus_{u}
+    encode((rec_{k} for k in MODULES), IDS) -> (wbus_{u} for u in ID_UNITS) : w=WIRE.bus
+    for k in MODULES:
+        last_{k} <- rec_{k} reset clear_prog : LATCH
+    for j in MODULES:
+        leave_{j} = slow(any(rec_{k} for k in MODULES if k != j)) : w=LEAVE.leave
+        drop_{j} = in_off & leave_{j} : GATE
+        last_{j} until drop_{j} : w=RESET
+        leave_{j} until clear_prog : w=PROG
+        for u in ID_UNITS:
+            relay st_in_{j}_{u}
+            st_{j}_{u} <- st_in_{j}_{u} reset clear_prog : STORE
+        for u in ID_UNITS:
+            st_{j}_{u} floor : w=WIRE.floor
+        for r in RELATIONS:
+            set_{j}_{r} = rel_{r} & last_{j} & !rec_{j} : WRITE, veto=VETO
+            for u in ID_UNITS:
+                # the identity on the bus, written permuted by the relation's key
+                sw_{j}_{r}_{u} = set_{j}_{r} & wbus_{u} : SW
+                st_in_{j}_{KEY[r][u]} += sw_{j}_{r}_{u} : w=WANT
+
+part "the agent, the answer's units and its clean-up, the token reached and the current token"
+    for u in UNITS:
+        relay x_in_{u}
+        x_{u} <- x_in_{u} reset clear_x : HOLD
+        x_{u} until clear_prog : w=PROG
+    encode((orig_{i} for i in OBJECTS), CODES) -> (x_in_{u} for u in UNITS) : w=WIRE.feature
+    register res[MODULES] : ITEM
+    register cur[MODULES] : ITEM
+    register ans[OBJECTS] : ITEM
+    for u in UNITS:
+        relay a_{u}
+    for i in OBJECTS:
+        ans_{i} until clear_ans : w=PROG
+    decode((a_{u} for u in UNITS), CODES) -> (ans_in_{i} for i in OBJECTS) : w=WIRE.answer, veto=WIRE.veto
+    for k in MODULES:
+        relay match_{k}
+    for k in MODULES:
+        match_{k} floor : w=WIRE.bias            # three coincidences fire it, fewer do not
+        res_{k} until clear_ans : w=PROG
+        cur_{k} until clear_x : w=PROG
+        cur_{k} until clear_prog : w=PROG
+        cur_copy_{k} = copy & res_{k} : WRITE
+        cur_in_{k} += cur_copy_{k} : w=WANT
+        match_{k} += cur_{k} : w=WANT
+        for u in UNITS:
+            # the agent's unit relayed while the module's: the module's latch as the source would leak
+            mx_{k}_{u} = x_{u} & mu_{k}_{u} : TIGHT
+            match_{k} += mx_{k}_{u} : w=WIRE.match
+            # the token reached relayed while the module's unit holds
+            read_{k}_{u} = res_{k} & mu_{k}_{u} : READ
+            a_{u} += read_{k}_{u} : w=WANT
+
+part "the step: the current module's store read through the relation's inverse permutation, decoded"
+    for u in ID_UNITS:
+        relay abus_{u}
+    msel = wta(match_{k} for k in MODULES) : SEL   # one module matched at a time
+    for r in RELATIONS:
+        for j in MODULES:
+            ar_{r}_{j} = ask_{r} & msel_{j} : WRITE
+            for u in ID_UNITS:
+                # read back through the inverse permutation: stored at KEY[r][u], read onto u
+                sr_{j}_{r}_{u} = ar_{r}_{j} & st_{j}_{KEY[r][u]} : HELD
+                abus_{u} += sr_{j}_{r}_{u} : w=WANT
+    decode((abus_{u} for u in ID_UNITS), IDS) -> (res_in_{k} for k in MODULES) : w=WIRE.decode, veto=WIRE.id_veto as id_vetoes
+    lesion "no veto": id_vetoes

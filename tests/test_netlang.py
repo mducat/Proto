@@ -1,0 +1,67 @@
+"""The text form of circuits (`proto.lif.netlang`): its statements, its values files, and L62 written as text giving
+the circuit of its `net_of`, to the fingerprint."""
+
+from pathlib import Path
+
+import pytest
+
+from proto.experiments import on_path
+from proto.lif.circuit import fingerprint
+from proto.lif.netlang import compile_net, translate
+
+L62 = Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens" / "l62"
+
+
+def folder(tmp_path, net: str, consts: str = "", params: str = "") -> Path:
+    (tmp_path / "circuit.net").write_text(net, encoding="utf-8")
+    (tmp_path / "circuit.consts").write_text(consts, encoding="utf-8")
+    (tmp_path / "circuit.params").write_text(params, encoding="utf-8")
+    return tmp_path
+
+
+def test_statements_expand_as_the_logic_does(tmp_path):
+    net = """
+part "a block"
+    input tonic, a, b
+    for k in N:
+        input v_{k}
+    g = a & b & !any(v_{k} for k in N) : GATE, veto=30   # a gated relay, vetoed
+    n = !a
+    o = slow(any(v_{k} for k in N)) : w=W.on
+    l <- g reset b : LATCH
+    l until n : w=5
+    l floor : w=2
+    o += g : w=W.on
+"""
+    params = "GATE = {w_relay: 8, w_hold: 30} ?NETLANG_GATE\nW = {on: 3}\nLATCH = {w_recurrent: 1, w_set: 60}"
+    c, net_, L = compile_net(folder(tmp_path, net, "N = 2", params))
+    links = {(p.source, p.target, p.weight) for p in net_.circuit().projections}
+    assert {("a", "g", 8.0), ("b", "g_hold", 8.0), ("v_1", "g", 30.0), ("tonic", "n", 12.0), ("a", "n", 8.0),
+            ("v_0", "o", 3.0), ("g", "l", 60.0), ("n", "l", 5.0), ("tonic", "l", 2.0), ("g", "o", 3.0)} <= links
+    assert "  g = a & b & !any(v_0, v_1)" in L.view()
+
+
+def test_an_override_from_the_environment_changes_the_values(tmp_path, monkeypatch):
+    net = "input a, b\ng = a & b : GATE\n"
+    params = "GATE = {w_relay: 8 ?NETLANG_RELAY, w_hold: 30} ?NETLANG_GATE\n"
+    before = fingerprint(compile_net(folder(tmp_path, net, "", params))[1].circuit())
+    monkeypatch.setenv("NETLANG_RELAY", "9")
+    relay = {p.weight for p in compile_net(tmp_path)[1].circuit().projections if p.source == "a"}
+    monkeypatch.setenv("NETLANG_GATE", "w_hold=40")
+    hold = {p.weight for p in compile_net(tmp_path)[1].circuit().projections if p.source == "g_hold"}
+    assert relay == {9.0} and hold == {40.0}
+    assert fingerprint(compile_net(tmp_path)[1].circuit()) != before
+
+
+def test_a_line_that_is_no_statement_is_refused():
+    with pytest.raises(SyntaxError, match="not a statement"):
+        translate("a b c")
+
+
+def test_l62_written_as_text_is_its_circuit():
+    on_path()
+    import l62_lif_bound_links as l62
+
+    for condition in l62.CONDITIONS:
+        c, net, _ = compile_net(L62, condition)
+        assert fingerprint(net.circuit(condition), c) == fingerprint(*reversed(l62.build(condition)))

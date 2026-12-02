@@ -12,13 +12,44 @@ is built, the rest waits until a second need shows it is worth it.
   (`Logic.view`). L62 rewritten with it (`experiments/lif/08_tokens/l62_logic.py`) gives the identical circuit, the
   same fingerprint in its three conditions (`tests/test_logic.py`), with no simulation run. And the **regimes**
   of its operators (`Logic.check`): each set of values tested alone on Brian2.
-- Kept as they are: L30 to L62, in `Net`. Their results stand; migrating them buys nothing for the thesis. New
-  experiments (L63 on) may use the embedded form.
-- Deferred: the text format (`.net`, `.params`, `.consts`) and its parser, `extends`, pinning by fingerprint, the
-  decompiler, and the optimising passes.
+- Built next: the **text form** (`proto.lif.netlang`): a circuit is a folder with `circuit.net` (the logic),
+  `circuit.consts` (what changes the graph) and `circuit.params` (the values, with `?NAME` overrides from the
+  environment). `experiments/lif/08_tokens/l62/` is L62 in it, and gives the identical circuit, the same
+  fingerprint in its three conditions (`tests/test_netlang.py`). `python -m proto.lif.netlang FOLDER` prints the
+  equations, the size and the fingerprint (`--check`: the regimes). The form as built is described in "The text
+  form as built" below; it is simpler than the design that follows.
+- Kept as they are: L30 to L62's Python, in `Net`. Their results stand; migrating them buys nothing for the
+  thesis. New experiments (L63 on) may be written in the text form, their Python keeping the protocol and the
+  measures (`Experiment(..., netlang.build(folder), ...)`).
+- Deferred: modules and motifs with ports (`module`, `use` of a circuit, `extends`), pinning by fingerprint, the
+  parameters' selectors, the decompiler, and the optimising passes.
 
 The sections below are the full design, corrected after review (the semantics of the operators, `reset` and `until`,
 weights of an OR, free indices, prior work, what the fingerprint covers).
+
+## The text form as built
+
+The design below was written before the parser; what was built keeps its principles (logic apart from values, one
+fixed expansion per construct, one fingerprint) and leaves the harder parts for later. The differences:
+
+- **Names are written out, with their indices**: `w{k}_{u} = rec_{k} & f_{u}`, `st_in_{j}_{KEY[r][u]} += ...` (the
+  permutation is the index). Nothing is named by a template the reader does not see, so the circuit keeps the
+  names, hence the synapses, of the Python it replaces; the cost is a little noise in the names.
+- **Loops are explicit** (`for k in MODULES:`, and generators inside `any(...)`, `encode`, `decode`), and run at
+  compile time; there is no `module` block, no free index, no implicit OR. A count of `.consts` iterates as its
+  range.
+- **The values are named after a colon** on the line that uses them (`: GATE, veto=VETO`, `: w=WIRE.floor`): a set
+  of values of `.params`, changed in place if needed, not a selector resolved from elsewhere. Reading a line, one
+  sees which set it takes; reading `.params`, what each set holds and why.
+- **Statements are written in the order of the motifs**, since the order of populations sets Brian2's layout. A
+  new circuit can be written in any order; only a rewrite that must keep a fingerprint follows the old one.
+- **The parser is a translation**: each line of `.net` becomes one line of Python calling `proto.lif.logic`, run
+  once; an error points at the `.net` line. Expressions are Python's (`&`, `!` for `~`, comparisons, indexing).
+
+What a `.net` holds, in full: `part "title"`, `for v in E:`, `if C:`, `input`, `relay`, `x = expr` (a gate, an OR, a
+NOT, with vetoes), `x <- s reset r` (a latch), `x until c`, `x += s`, `x floor`, `x = wta(...)`, `register x[N]`,
+`encode(...) -> ...`, `decode(...) -> ... as name`, `lesion "condition": name`. L62's `circuit.net` is about 100 lines,
+comments included, against `net_of`'s 130, with no number in it.
 
 ## The question
 
@@ -489,20 +520,19 @@ Done (2026-12-02):
 
 1. **The fingerprint**, printed under every experiment's header.
 2. **The embedded form in Python** (`proto.lif.logic`) and its view; L62 rewritten gives the identical `Circuit`.
-
 3. **The regimes of the operators** (`Logic.check`), in place of static `require` constraints: whether a hold
    outweighs a source depends on the source's rate, which no inequality between weights states (the default gate,
    a hold of 4 against a relay of 10, works for slow sources). Each set of values a circuit uses is run alone on
    Brian2 at source rates from 50 to 400 Hz, and the rate up to which it stays shut is listed with the values.
 
+4. **The text form** (`proto.lif.netlang`), L62 in it with the same fingerprint.
+
 Next, each only when it pays:
 
-3b. **The rates in the circuit** beside the regimes: each gate's source rate measured in a trace, flagged when it
+4b. **The rates in the circuit** beside the regimes: each gate's source rate measured in a trace, flagged when it
    passes the rate its values hold shut. Needs a run, so it belongs to an experiment's `TRACE`, not to the build.
-4. **New experiments in the embedded form**, from L63, and `lib/` motifs with ports as a second experiment reuses
-   one.
-5. **The text format** (`.net`, `.params`, `.consts`) over the same expansion, once the vocabulary is settled; then
-   `use`, `extends`, pinning.
+5. **New experiments in the text form**, from L63; then motifs with ports in `lib/` (`use`), and modules, as a
+   second experiment reuses a piece; then `extends` and pinning.
 6. **The optimising passes**, each with its statistical check (shared holds first: 17 % of L62's neurons).
 7. **The decompiler**, if old experiments must be read in the notation (a figure of the thesis, say).
 
