@@ -1,0 +1,143 @@
+"""The values files of a circuit, `circuit.consts` and `circuit.params`: Python expressions, `{key: value}` sets,
+`x ?NAME` overrides from the environment, `use "../other"`, and roles (`token.unit : UNIT, floor=2`)."""
+
+from __future__ import annotations
+
+import ast
+import os
+import re
+from pathlib import Path
+
+INTEGER_KEYS = {"size", "hold_size"}
+
+
+class Count(int):
+    """A count of `.consts`: an int that iterates as its range (`for i in OBJECTS`)."""
+
+    def __iter__(self):
+        return iter(range(self))
+
+
+class Values(dict):
+    """A set of values; `WIRE.floor` reads `WIRE["floor"]`."""
+
+    def __getattr__(self, key):
+        try:
+            return self[key]
+        except KeyError:
+            raise AttributeError(key) from None
+
+    def __or__(self, other):
+        return Values({**self, **other})
+
+
+def _floats(values: dict) -> dict:
+    """Integers as floats (weights are floats in the Python experiments, and the fingerprint tells them apart),
+    but for sizes; sets inside a set too."""
+    out = {}
+    for k, v in values.items():
+        if isinstance(v, dict):
+            v = _floats(v)
+        elif isinstance(v, int) and not isinstance(v, bool) and k not in INTEGER_KEYS:
+            v = float(v)
+        out[k] = v
+    return out
+
+
+def _merge(*sets, **values) -> dict:
+    out = {}
+    for s in sets:
+        out.update(s)
+    out.update(values)
+    return _floats(out)
+
+
+# the values files
+
+
+def _override(value, name: str):
+    """`value ?NAME`: a number replaced by the variable's value, a set changed by `key=value,...`."""
+    text = os.environ.get(name)
+    if isinstance(value, dict):
+        return Values(value) | ({kv.split("=")[0]: float(kv.split("=")[1]) for kv in text.split(",")} if text else {})
+    return float(text) if text else value
+
+
+def _bare_keys(line: str) -> str:
+    """`{w_relay: 8}` as `{"w_relay": 8}`."""
+    return re.sub(r"([{,]\s*)([A-Za-z_]\w*)\s*:", r'\1"\2":', line)
+
+
+def _atom_start(text: str, end: int) -> int:
+    """Where the atom ending just before `end` starts: a bracketed group (with the name called before it), a
+    number or a name."""
+    i = end
+    while i > 0 and text[i - 1] == " ":
+        i -= 1
+    if i and text[i - 1] in ")}]":
+        depth, i = 0, i - 1
+        while i >= 0:
+            depth += text[i] in ")}]"
+            depth -= text[i] in "({["
+            if depth == 0:
+                break
+            i -= 1
+    while i > 0 and (text[i - 1].isalnum() or text[i - 1] in "_."):
+        i -= 1
+    return i
+
+
+def _overrides(line: str) -> str:
+    """Each `atom ?NAME` as `_override(atom, "NAME")`."""
+    while (m := re.search(r"\?([A-Za-z_]\w*)", line)):
+        start = _atom_start(line, m.start())
+        line = f'{line[:start]}_override({line[start:m.start()].rstrip()}, "{m.group(1)}"){line[m.end():]}'
+    return line
+
+
+class _AsValues(ast.NodeTransformer):
+    """Every `{...}` of a values file as a `Values`, so that its values read as attributes."""
+
+    def visit_Dict(self, node):
+        self.generic_visit(node)
+        return ast.Call(ast.Name("Values", ast.Load()), [node], [])
+
+
+ROLE = re.compile(r"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*:\s*(.+)")
+
+
+def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
+    """A `.consts` or `.params` file read into `scope` (and returned), its `use`s first; its roles
+    (`token.unit : UNIT, floor=2`) into `scope["_roles"]`."""
+    seen = seen if seen is not None else set()
+    if not path.exists() or path.resolve() in seen:
+        return scope
+    seen.add(path.resolve())
+    lines, depth = [], 0
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = _strip(raw)
+        if depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"', line.strip())):
+            read_values(path.parent / m.group(1) / path.name, scope, seen)
+            line = ""
+        elif depth == 0 and (m := ROLE.fullmatch(line.strip())) and "=" not in line.split(":")[0]:
+            line = f'_role("{m.group(1)}", {m.group(2)})'
+        depth += sum(line.count(c) for c in "([{") - sum(line.count(c) for c in ")]}")
+        lines.append(line)
+    tree = _AsValues().visit(ast.parse(_overrides(_bare_keys("\n".join(lines))), str(path)))
+    scope.setdefault("_override", _override)
+    scope.setdefault("Values", Values)
+    roles = scope.setdefault("_roles", {})
+    scope.setdefault("_role", lambda name, *sets, **values: roles.__setitem__(name, _merge(*sets, **values)))
+    exec(compile(ast.fix_missing_locations(tree), str(path), "exec"), scope)
+    return scope
+
+
+def _strip(line: str) -> str:
+    """A line without its comment (a `#` outside quotes)."""
+    quote = None
+    for i, ch in enumerate(line):
+        if ch in "\"'":
+            quote = None if quote == ch else quote or ch
+        elif ch == "#" and quote is None:
+            return line[:i].rstrip()
+    return line.rstrip()

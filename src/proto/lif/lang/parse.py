@@ -1,0 +1,154 @@
+"""A `.net` translated line for line into Python that calls the compiler's functions (`compile`), so that an error
+points at the `.net` line."""
+
+from __future__ import annotations
+
+import ast
+import re
+
+from .values import _bare_keys, _strip
+
+
+def _split_top(text: str, sep: str) -> tuple[str, str | None]:
+    """`text` cut at the last `sep` outside brackets and quotes: (before, after), or (text, None)."""
+    depth, quote, cut = 0, None, None
+    for i, ch in enumerate(text):
+        if ch in "\"'":
+            quote = None if quote == ch else quote or ch
+        elif quote is None:
+            depth += ch in "([{"
+            depth -= ch in ")]}"
+            if depth == 0 and text.startswith(sep, i):
+                cut = i
+    return (text, None) if cut is None else (text[:cut].rstrip(), text[cut + len(sep):].strip())
+
+
+def _commas(text: str) -> list[str]:
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch == "," and depth == 0:
+            parts.append(text[start:i])
+            start = i + 1
+    return [p.strip() for p in parts + [text[start:]] if p.strip()]
+
+
+def _expr(text: str) -> str:
+    """An expression of the notation as Python: `tok[<k]` and `tok[!=k]` as views of a module, `!` as `~`."""
+    text = re.sub(r"\[\s*<\s*([^\]]+?)\s*\]", r".before(\1)", text)
+    text = re.sub(r"\[\s*!=\s*([^\]]+?)\s*\]", r".but(\1)", text)
+    text = re.sub(r"!(?!=)", "~", text)
+    for word in ("any", "slow", "encode", "decode", "permute", "unpermute"):
+        text = re.sub(rf"\b{word}\(", f"_{word}(", text)
+    return text
+
+
+def _define(text: str) -> str:
+    """A population defined, `x` or `x[i, j]`, as `_D("x", (i, j))`."""
+    m = re.fullmatch(r"([A-Za-z_]\w*)\s*(?:\[(.+)\])?", text.strip())
+    if not m:
+        raise SyntaxError(f"not a name: {text!r}")
+    index = f"({_expr(m.group(2))},)" if m.group(2) else "()"
+    return f'_D("{m.group(1)}", {index})'
+
+
+def _opts(text: str | None) -> str:
+    return f"_opts({_bare_keys(text)})" if text else "None"
+
+
+def _clears(text: str | None) -> str:
+    return f"[{', '.join(_expr(c) for c in _commas(text))}]" if text else "[]"
+
+
+def translate(source: str) -> str:
+    """`.net` source as Python, line for line (so that errors point at the `.net` line)."""
+    out = []
+    for raw in source.splitlines():
+        line = _strip(raw)
+        body = line.lstrip()
+        indent = line[:len(line) - len(body)]
+        out.append(indent + (_statement(body) if body else ""))
+    return "\n".join(out)
+
+
+def _declared(items: str) -> str:
+    """`a, b` or `x : N, y : M` or `x[i]`, as arguments of `_input` and `_relay`: (stem, indices, count or None)."""
+    out = []
+    for item in _commas(items):
+        name, count = _split_top(item, ":")
+        out.append(f"({_define(name)[3:-1]}, {_expr(count) if count else 'None'})")
+    return ", ".join(out)
+
+
+def _statement(s: str) -> str:
+    if m := re.fullmatch(r'part\s+("[^"]*")\s*:?', s):
+        return f"with _L.part({m.group(1)}):"
+    if m := re.fullmatch(r"module\s+(\w+)\s*:\s*(.+?)(?:\s*,\s*cleared by\s+(.+))?", s):
+        return f'{m.group(1)} = _module("{m.group(1)}", {_expr(m.group(2))}, {_clears(m.group(3))})'
+    if m := re.fullmatch(r"in\s+(\w+)\s*:", s):
+        return f"for k in _enter({m.group(1)}):"
+    if m := re.fullmatch(r"state\s+(\w+)(?:\s*:\s*(\S+))?(?:\s+until\s+(.+?))?(?:\s+cleared by\s+(.+))?", s):
+        until = _expr(m.group(3)) if m.group(3) else "None"
+        size = _expr(m.group(2)) if m.group(2) else "None"
+        return f'_state("{m.group(1)}", {size}, {until}, {_clears(m.group(4))})'
+    if m := re.fullmatch(r"register\s+(\w+)\s*:\s*(\S+)(?:\s+cleared by\s+(.+))?", s):
+        return f'_register("{m.group(1)}", {_expr(m.group(2))}, {_clears(m.group(3))}, None)'
+    if m := re.fullmatch(r'names\s+(\w+)\s+("[^"]*")', s):
+        return f'_names("{m.group(1)}", {m.group(2)})'
+    if m := re.fullmatch(r"def\s+(\w+)\((.*)\)\s*:", s):
+        return f"def {m.group(1)}({m.group(2)}):"
+    if m := re.fullmatch(r"for\s+(.+?)\s+in\s+(.+?)\s*:", s):
+        return f"for {m.group(1)} in {_expr(m.group(2))}:"
+    if m := re.fullmatch(r"if\s+(.+?)\s*:", s):
+        return f"if {_expr(m.group(1))}:"
+    if m := re.fullmatch(r"(input|relay)\s+(.+)", s):
+        return f"_{m.group(1)}({_declared(m.group(2))})"
+    if m := re.fullmatch(r'lesion\s+("[^"]*")\s*:\s*(.+)', s):
+        return f"_lesion({m.group(1)}, {m.group(2)})"
+    if m := re.fullmatch(r"(encode|decode)\((.+)\)\s*->\s*(.+?)\s*:\s*(.+?)(?:\s+as\s+(\w+))?", s):  # older form
+        call = f"_{m.group(1)}_into({_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(m.group(4))})"
+        return f"{m.group(5)} = {call}" if m.group(5) else call
+    s, alias = (s[:m.start()], m.group(1)) if (m := re.search(r"\s+as\s+(\w+)\s*$", s)) else (s, None)
+    head, opts = _split_top(s, ":")
+    out = None
+    if m := re.fullmatch(r"(.+?)\s*<-\s*(.+?)\s+reset\s+(.+)", head):
+        out = f"_hold({_define(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(opts)})"
+    elif m := re.fullmatch(r"(.+?)\s*<-\s*(.+)", head):
+        out = f"_write({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
+    elif m := re.fullmatch(r"(.+?)\s+until\s+(.+)", head):
+        out = f"_until({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
+    elif m := re.fullmatch(r"(.+?)\s*\+=\s*(.+)", head):
+        out = f"_drive({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
+    elif m := re.fullmatch(r"(.+?)\s+floor", head):
+        out = f"_floor({_expr(m.group(1))}, {_opts(opts)})"
+    elif m := re.fullmatch(r"(\w+)\s*=\s*wta\((.+)\)", head):
+        out = f'_wta("{m.group(1)}", {_expr(m.group(2))}, {_opts(opts)})'
+    elif m := re.fullmatch(r"(\w+)\s*=\s*register\((.+)\)", head):
+        out = f'_register("{m.group(1)}", {_expr(m.group(2))}, [], {_opts(opts)})'
+    elif m := re.fullmatch(r"([^=]+?)\s*=\s*(.+)", head):
+        out = f"_let({_define(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
+    elif re.fullmatch(r"\w+\(.*\)", head) and opts is None:  # a function of the file, called
+        out = _expr(head)
+    if out is None:
+        raise SyntaxError(f"not a statement: {s!r}")
+    return f"{alias} = {out}" if alias else out
+
+
+class _Names(ast.NodeTransformer):
+    """Every name the translated code reads and does not define, as a population: `_N("taken")`."""
+
+    def __init__(self, known: set[str]):
+        self.known = known
+
+    def visit_Name(self, node):
+        if isinstance(node.ctx, ast.Load) and node.id not in self.known:
+            return ast.copy_location(ast.Call(ast.Name("_N", ast.Load()), [ast.Constant(node.id)], []), node)
+        return node
+
+
+def _defined(tree) -> set[str]:
+    """The names the code defines: assigned, loop variables, functions and their arguments."""
+    names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+    names |= {n.arg for n in ast.walk(tree) if isinstance(n, ast.arg)}
+    return names | {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}

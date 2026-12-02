@@ -27,7 +27,7 @@ the notation cannot state: a gate written `a & b` is an AND only for sources slo
 
 Expressions are built as they are written, and every `let` adds its motifs and wiring at once, in the order of the
 expression (source, opener, vetoes from left to right): a circuit written here in the order of the `Net` calls it
-replaces is the same circuit, which `circuit.fingerprint` checks (`tests/test_logic.py` on L62). Indices stay in
+replaces is the same circuit, which `circuit.fingerprint` checks (`tests/test_lang_logic.py` on L62). Indices stay in
 Python (loops, comprehensions); there is no compiler, only this expansion. `view()` lists what was written as
 equations, block by block, copies made in a loop folded into one line.
 """
@@ -37,7 +37,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .net import Net, Pop
+from ..net import Net, Pop
 
 
 class Sig(Pop):
@@ -54,7 +54,7 @@ class Sig(Pop):
 
 
 def _vector(x) -> bool:
-    """A pattern of the text form (`proto.lif.netlang`): combined unit by unit, by its own operators."""
+    """A pattern of the text form (`proto.lif.lang`): combined unit by unit, by its own operators."""
     return hasattr(x, "lanes") or (hasattr(x, "is_array") and x.is_array())
 
 
@@ -112,7 +112,7 @@ def _expr(x) -> Expr:
         return x
     if isinstance(x, str):
         return Ref(x)
-    if hasattr(x, "signal"):  # a name of the text form (`proto.lif.netlang`), resolved where it is used
+    if hasattr(x, "signal"):  # a name of the text form (`proto.lif.lang`), resolved where it is used
         return Ref(x.signal())
     raise TypeError(f"not a signal: {x!r}")
 
@@ -357,8 +357,8 @@ def regime(operator: str, values: dict, seed: int = 0, drives: tuple[float, ...]
     - "gate" (`values` as `Net.gate` takes them): the source driven, the opener off, then on.
     - "not" (`tonic`, `silence`): the input driven (the output should stop), then off (it should fire).
     """
-    from .config import LIFConfig
-    from .motifs import Bench
+    from ..config import LIFConfig
+    from ..motifs import Bench
 
     net = Net(LIFConfig())
     L = Logic(net, detect={"on": 8.0, **values} if operator == "not" else {"on": 8.0, "tonic": 12.0, "silence": 8.0})

@@ -19,7 +19,7 @@ on_path()
 import l62_lif_bound_links as l62  # noqa: E402
 
 from proto.lif.experiment import Experiment  # noqa: E402
-from proto.lif.netlang import build as build_text  # noqa: E402
+from proto.lif.lang import build as build_text  # noqa: E402
 
 FOLDER = Path(__file__).parent / "l62"
 NAMES = [(r"obj_(\d+)", r"object_\1"), (r"rel_(\d+)", r"relation_\1"), (r"orig_(\d+)", r"origin_\1"),

@@ -1,6 +1,6 @@
 # L62: relations and pointers as bound patterns. Each token module holds an object as a pattern (3 units of 8)
 # and, for each relation, a store of the next module's identity (3 units of 12) permuted by the relation's key.
-# The same circuit as `l62_lif_bound_links.net_of` (tests/test_netlang.py): an `in tok:` block runs whole for each
+# The same circuit as `l62_lif_bound_links.net_of` (tests/test_lang_text.py): an `in tok:` block runs whole for each
 # module in turn, so the blocks are cut where `net_of` makes a population for every module before the next one.
 # The line-for-line copy, kept for its fingerprint; `../l62/` is the same network written for reading.
 

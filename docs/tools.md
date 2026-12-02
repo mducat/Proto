@@ -293,14 +293,14 @@ the ring and the pulses where L32 made its inputs. L35 passes a binding the same
 (`l32.net_of(condition, binding=...)`, handed down to L30's): the pools where L30 made its conjunctions. `tests/test_net.py` checks that their circuits are those written by hand before. The
 experiments before L30 are still written by hand.
 
-### A circuit written as logic (`proto.lif.logic`)
+### A circuit written as logic (`proto.lif.lang.logic`)
 
 `Logic(net)` wraps a `Net`: its signals are the net's populations with `&` (a gate, the left operand the source),
 `~` (a NOT, or a veto inside a gate), `any_of(xs)` (an OR), and `let(name, expr, ...)` adds the motifs an expression
 stands for, each with one fixed expansion (the module's docstring has the table); `hold`, `until`, `floor`, `drive`,
 `encode`, `decode`, `pair`, `wta` and `register` cover latches, extra inhibitions, biases, relays, patterns and
 permutations. Written in the order of the `Net` calls it replaces, it gives the same circuit:
-`experiments/lif/08_tokens/l62_logic.py` is L62's, with the same fingerprint (`tests/test_logic.py`). `view()` prints
+`experiments/lif/08_tokens/l62_logic.py` is L62's, with the same fingerprint (`tests/test_lang_logic.py`). `view()` prints
 the circuit as equations, copies folded with their indices:
 
 ```
@@ -326,7 +326,7 @@ source; the agent's units at 340 Hz needed a tighter hold, the token reached a t
 
 The design and what is deferred: `docs/design/network_dsl.md`.
 
-### A circuit written as text (`proto.lif.netlang`)
+### A circuit written as text (`proto.lif.lang`)
 
 A circuit can be a folder of three files: `circuit.net` (the logic, no number), `circuit.consts` (counts, codes,
 permutations: what changes the graph) and `circuit.params` (sets of values, each with the environment variable that
@@ -344,17 +344,17 @@ in token:                                     # run for each token, k its number
 ```
 
 with, in `circuit.params`, `token.recruited : GATE, veto=W53.veto` and `token.unit : HOLD, ..., floor=WIRE.floor,
-write=WRITE`. `netlang.compile_net(folder, condition)` gives `(config, net, logic)`, `netlang.build(folder)` an
+write=WRITE`. `lang.compile_net(folder, condition)` gives `(config, net, logic)`, `lang.build(folder)` an
 `Experiment`'s `build`; the module's docstring lists every statement and every key of the values.
 
 The readable L62 is L62's network with other names and in another order: one **shape**
 (`proto.lif.circuit.shape`, a hash of the graph blind to names and order) with `net_of`, not one fingerprint, so it
 gives other numbers seed by seed and the same means (`l62_text.py` runs it on L62's protocol). `l62_faithful/` is
-the line-for-line copy, with `net_of`'s names and order, and its fingerprint (`tests/test_netlang.py`). From the
+the line-for-line copy, with `net_of`'s names and order, and its fingerprint (`tests/test_lang_text.py`). From the
 command line, the equations, the size and the fingerprint (`--check`: the operators' regimes, as above):
 
 ```
-.venv\Scripts\python -m proto.lif.netlang experiments/lif/08_tokens/l62 --condition bound
+.venv\Scripts\python -m proto.lif.lang experiments/lif/08_tokens/l62 --condition bound
 ```
 
 ### A circuit as a blueprint (`proto.lif.blueprint`)
@@ -401,7 +401,7 @@ job). L33's schedule (a read at the start of a phase) and those before L33 are s
 `main` prints under the header a line `circuits: bound c29c66b6cb07, ...`: each condition's fingerprint
 (`proto.lif.circuit.fingerprint`), a hash of the circuit (every population and projection, all fields, in order)
 and of the `LIFConfig`. Two circuits with one fingerprint are the same network for a seed, so a results file says
-which circuit gave its numbers, and a rewrite of a circuit (`proto.lif.logic`) can be checked against the one it
+which circuit gave its numbers, and a rewrite of a circuit (`proto.lif.lang.logic`) can be checked against the one it
 replaces without running anything. Results written before 2026-12-02 have no such line.
 
 ## Sleep during a run

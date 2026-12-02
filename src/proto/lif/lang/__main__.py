@@ -1,0 +1,31 @@
+"""`python -m proto.lif.lang FOLDER [--condition C] [--check]`."""
+
+from __future__ import annotations
+
+from ..circuit import fingerprint
+from .compile import compile_net
+
+
+def main(argv: list[str] | None = None) -> None:
+    """`python -m proto.lif.lang FOLDER [--condition C] [--check]`: the circuit's equations, its size and its
+    fingerprint; with `--check`, each operator's values tested alone on Brian2 (`Logic.check`)."""
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang")
+    parser.add_argument("folder")
+    parser.add_argument("--condition", default=None)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+    c, net, L = compile_net(args.folder, args.condition)
+    circuit = net.circuit(args.condition)
+    print(L.view())
+    neurons = sum(p.size for p in circuit.populations)
+    print(f"\n{len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} projections; "
+          f"fingerprint {fingerprint(circuit, c)}")
+    if args.check:
+        print("\noperators alone, on Brian2:")
+        print(L.check())
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-"""The text form of circuits (`proto.lif.netlang`): its statements, its values files, and L62 written as text giving
+"""The text form of circuits (`proto.lif.lang`): its statements, its values files, and L62 written as text giving
 the circuit of its `net_of`, to the fingerprint."""
 
 from pathlib import Path
@@ -7,7 +7,8 @@ import pytest
 
 from proto.experiments import on_path
 from proto.lif.circuit import fingerprint, shape
-from proto.lif.netlang import compile_net, translate
+from proto.lif.lang import compile_net
+from proto.lif.lang.parse import translate
 
 TOKENS = Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens"
 

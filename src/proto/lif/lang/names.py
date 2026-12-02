@@ -1,0 +1,255 @@
+"""What a compiled `.net` has made: its modules, the arrays and patterns its names stand for, its states, and
+the copy of a module being written (`World`)."""
+
+from __future__ import annotations
+
+import re
+
+from ..net import Net
+from .logic import And, Logic, Or, Ref, Sig
+from .logic import _expr as as_expr
+from .values import _merge
+
+class Module:
+    """A module copied `count` times, cleared by `clears`; `names` are what it defines (this copy's inside its
+    `in` blocks)."""
+
+    def __init__(self, world: "World", name: str, count: int, clears: list):
+        self.world, self.name, self.count, self.clears, self.names = world, name, int(count), clears, set()
+
+    def __getattr__(self, stem):  # token.rec: every copy's rec
+        if stem.startswith("_"):
+            raise AttributeError(stem)
+        return Array(self.world, stem, ())
+
+    def __getitem__(self, k):  # token[j].link: copy j's
+        return View(self.world, (int(k),), None)
+
+    def before(self, k):  # token[<k]
+        return View(self.world, (), lambda j: j < k)
+
+    def but(self, k):  # token[!=k]
+        return View(self.world, (), lambda j: j != k)
+
+
+class View:
+    def __init__(self, world, prefix, keep):
+        self.world, self.prefix, self.keep = world, prefix, keep
+
+    def __getattr__(self, stem):
+        if stem.startswith("_"):
+            raise AttributeError(stem)
+        return Array(self.world, stem, self.prefix, self.keep)
+
+
+class Vec:
+    """A pattern: one expression a unit. Combined with a signal, unit by unit (`recruited & feature`: a gate a
+    unit, `recruited` the source of each); with a pattern of the same size, unit with unit."""
+
+    def __init__(self, lanes: list):
+        self.lanes = list(lanes)
+
+    def _with(self, other, op):
+        if isinstance(other, Vec) or _is_array(other):
+            other = _vec(other)
+            if len(other.lanes) != len(self.lanes):
+                raise ValueError(f"patterns of {len(self.lanes)} and {len(other.lanes)} units combined")
+            return Vec([op(a, b) for a, b in zip(self.lanes, other.lanes)])
+        return Vec([op(a, other) for a in self.lanes])
+
+    def __and__(self, other):
+        return self._with(other, lambda a, b: as_expr(a) & b)
+
+    def __rand__(self, other):
+        return Vec([as_expr(other) & a for a in self.lanes])
+
+    def __or__(self, other):
+        return self._with(other, lambda a, b: as_expr(a) | b)
+
+    def __ror__(self, other):
+        return Vec([as_expr(other) | a for a in self.lanes])
+
+    def __invert__(self):
+        return Vec([~as_expr(a) for a in self.lanes])
+
+
+def _is_array(x) -> bool:
+    return isinstance(x, Array) and x.is_array()
+
+
+def _vec(x) -> Vec:
+    return x if isinstance(x, Vec) else Vec([Sig(n, x.world.net) for n in x.members()])
+
+
+class Array:
+    """Populations of one stem whose indices start with `prefix` (and whose next index `keep` keeps): one
+    population once every index is given, or an array (a pattern) to index further or to take whole."""
+
+    def __init__(self, world, stem, prefix, keep=None):
+        self.world, self.stem, self.prefix, self.keep = world, stem, tuple(prefix), keep
+
+    def members(self) -> list[str]:
+        n = len(self.prefix)
+        made = self.world.made.get(self.stem, {})
+        return [name for index, name in sorted(made.items())
+                if index[:n] == self.prefix and len(index) > n and (self.keep is None or self.keep(index[n]))]
+
+    def is_array(self) -> bool:
+        made = self.world.made.get(self.stem, {})
+        return self.keep is not None or (self.prefix not in made and bool(self.members()))
+
+    def __getitem__(self, index):
+        index = index if isinstance(index, tuple) else (index,)
+        return Array(self.world, self.stem, self.prefix + tuple(int(i) for i in index))
+
+    def __iter__(self):
+        return iter([Sig(n, self.world.net) for n in self.members()])
+
+    def signal(self) -> str:
+        made = self.world.made.get(self.stem, {})
+        if self.prefix in made:
+            return made[self.prefix]
+        if not self.is_array():  # not made yet: named as it will be
+            return self.world.name(self.stem, self.prefix)
+        raise ValueError(f"{self.stem}{list(self.prefix) or ''} is an array: index it, or take any() of it")
+
+    def _operand(self):
+        return _vec(self) if self.is_array() else Sig(self.signal(), self.world.net)
+
+    def __and__(self, other):
+        return self._operand() & other
+
+    def __rand__(self, other):
+        return other & self._operand()
+
+    def __or__(self, other):
+        return self._operand() | other
+
+    def __ror__(self, other):
+        return other | self._operand()
+
+    def __invert__(self):
+        return ~self._operand()
+
+
+class Encoding:
+    """`encode(xs, CODES)`: each of `xs` onto the units of its code (no neurons until it is written somewhere)."""
+
+    def __init__(self, sources: list[str], codes: list):
+        self.sources, self.codes = sources, [tuple(c) for c in codes]
+
+
+class Decoding:
+    """`decode(pattern, CODES)`: each code's item excited by its units and vetoed by the others."""
+
+    def __init__(self, units: list[str], codes: list):
+        self.units, self.codes = units, [tuple(c) for c in codes]
+
+
+class State:
+    """A state being written: its latches (one a lane), what writes each, made at the end."""
+
+    def __init__(self, role: str, lanes: list[str], until, clears: list[str], values: dict):
+        self.role, self.lanes, self.until, self.clears, self.values = role, lanes, until, clears, values
+        self.writers: list[list[str]] = [[] for _ in lanes]  # signals that set each latch
+        self.relayed = [False] * len(lanes)  # written by an encoding: through a relay whatever the rest
+
+
+class World:
+    """What the compiled file has made: populations by stem and indices, modules, states, registers, the copy
+    being written. The file runs twice: a first time to learn its names (`dry`), then to build."""
+
+    def __init__(self, net: Net, L: Logic, roles: dict):
+        self.net, self.L, self.roles = net, L, roles
+        self.dry = True
+        self.made: dict[str, dict[tuple, str]] = {}
+        self.templates: dict[str, str] = {}
+        self.copy: list[tuple[Module, int]] = []
+        self.modules: dict[str, Module] = {}
+        self.states: dict[str, State] = {}  # by population name of each lane, and by role
+        self.state_list: list[State] = []
+        self.registers: dict[str, str] = {}  # an item's name -> its input relay
+        self.register_values: dict[str, dict] = {}
+        self.counts: dict[str, int] = {}
+
+    # names
+
+    def name(self, stem: str, index: tuple) -> str:
+        if stem in self.templates:
+            return self.templates[stem].format(*index)
+        return stem + "".join(f"_{i}" for i in index)
+
+    def ref(self, stem: str) -> Array:
+        """A name read: this copy's if the module being written defines it, else every population of the stem."""
+        if self.copy and stem in self.copy[-1][0].names:
+            module, k = self.copy[-1]
+            return Array(self, stem, (k,))
+        return Array(self, stem, ())
+
+    def role(self, stem: str) -> str:
+        return f"{self.copy[-1][0].name}.{stem}" if self.copy else stem
+
+    def define(self, stem: str, index: tuple) -> str:
+        """A name defined: inside an `in` block, the module's, with the copy's number first."""
+        if self.copy:
+            module, k = self.copy[-1]
+            module.names.add(stem)
+            index = (k,) + index
+        index = tuple(int(i) for i in index)
+        name = self.name(stem, index)
+        self.made.setdefault(stem, {})[index] = name
+        return name
+
+    def values(self, role: str, inline: dict | None, required: bool = True) -> dict:
+        """A role's values (`circuit.params`), changed by those written on the line."""
+        if role in self.roles or inline is not None:
+            return _merge(self.roles.get(role, {}), inline or {})
+        if required:
+            raise KeyError(f"no values for {role!r}: give them in circuit.params (`{role} : ...`)")
+        return {}
+
+    def fresh(self, base: str) -> str:
+        """A new name for a gate made inside a write or a `+=`: `{target}_w0`, `{target}_w1`, ..."""
+        n = self.counts.get(base, 0)
+        self.counts[base] = n + 1
+        return f"{base}_w{n}"
+
+    def enter(self, module: Module):
+        for k in range(module.count):
+            self.copy.append((module, k))
+            try:
+                yield k
+            finally:
+                self.copy.pop()
+
+
+def _signals(x) -> list[str]:
+    """Populations of `x`: a signal, an array taken whole, or a list or generator of them."""
+    if isinstance(x, Array):
+        made = x.world.made.get(x.stem, {})
+        if x.prefix in made and x.keep is None:
+            return [made[x.prefix]]
+        members = x.members()
+        return members if members or x.keep is not None else [x.world.name(x.stem, x.prefix)]  # not made yet
+    if isinstance(x, str):
+        return [str(x)]
+    if isinstance(x, Vec):
+        return [str(as_expr(lane).pop) for lane in x.lanes]
+    out = []
+    for item in x:
+        out += _signals(item)
+    return out
+
+
+def _first_name(x) -> str:
+    """The stem of the first population an expression reads (the source of a gate): names a `+=`'s role."""
+    if isinstance(x, Array):
+        return x.stem
+    if isinstance(x, Vec):
+        return _first_name(x.lanes[0])
+    if isinstance(x, (Encoding, Decoding)):
+        return "encode" if isinstance(x, Encoding) else "decode"
+    e = as_expr(x)
+    while not isinstance(e, Ref):
+        e = e.terms[0] if isinstance(e, And) else e.items[0] if isinstance(e, Or) else e.of
+    return re.sub(r"(_\d+)+$", "", str(e.pop))

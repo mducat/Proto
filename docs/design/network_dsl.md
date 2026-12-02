@@ -7,20 +7,20 @@ numbers on L62's circuit below were counted from `net_of("bound")`.
 is built, the rest waits until a second need shows it is worth it.
 
 - Built: the **fingerprint** (`proto.lif.circuit.fingerprint`, printed under every experiment's header by
-  `Experiment.main`), and the **embedded form** in Python (`proto.lif.logic`): operators on populations (`a & b`,
+  `Experiment.main`), and the **embedded form** in Python (`proto.lif.lang.logic`): operators on populations (`a & b`,
   `~x`, `any_of(xs)`), one fixed expansion each, over `Net`, with a generated view of the circuit as equations
   (`Logic.view`). L62 rewritten with it (`experiments/lif/08_tokens/l62_logic.py`) gives the identical circuit, the
-  same fingerprint in its three conditions (`tests/test_logic.py`), with no simulation run. And the **regimes**
+  same fingerprint in its three conditions (`tests/test_lang_logic.py`), with no simulation run. And the **regimes**
   of its operators (`Logic.check`): each set of values tested alone on Brian2.
-- Built next: the **text form** (`proto.lif.netlang`): a circuit is a folder with `circuit.net` (the logic),
+- Built next: the **text form** (`proto.lif.lang`): a circuit is a folder with `circuit.net` (the logic),
   `circuit.consts` (what changes the graph) and `circuit.params` (the values, with `?NAME` overrides from the
   environment). `experiments/lif/08_tokens/l62/` is L62 in it, and gives the identical circuit, the same
-  fingerprint in its three conditions (`tests/test_netlang.py`). `python -m proto.lif.netlang FOLDER` prints the
+  fingerprint in its three conditions (`tests/test_lang_text.py`). `python -m proto.lif.lang FOLDER` prints the
   equations, the size and the fingerprint (`--check`: the regimes). The form as built is described in "The text
   form as built" below; it is simpler than the design that follows.
 - Kept as they are: L30 to L62's Python, in `Net`. Their results stand; migrating them buys nothing for the
   thesis. New experiments (L63 on) may be written in the text form, their Python keeping the protocol and the
-  measures (`Experiment(..., netlang.build(folder), ...)`).
+  measures (`Experiment(..., proto.lif.lang.build(folder), ...)`).
 - Then, at the user's request: **states, patterns and values by role** (the readable L62: the same network as
   `net_of` with other names, one shape, checked statistically), and before that **modules as functions** (`module tok : MODULES`, `in tok:` blocks, `def`) and
   **no templates in the names** (`w[k, u]`, arrays, `tok[<k].free`); L62's `.net` rewritten so, same fingerprint.
@@ -532,13 +532,13 @@ written with them. The design should say so wherever it is presented.
 Done (2026-12-02):
 
 1. **The fingerprint**, printed under every experiment's header.
-2. **The embedded form in Python** (`proto.lif.logic`) and its view; L62 rewritten gives the identical `Circuit`.
+2. **The embedded form in Python** (`proto.lif.lang.logic`) and its view; L62 rewritten gives the identical `Circuit`.
 3. **The regimes of the operators** (`Logic.check`), in place of static `require` constraints: whether a hold
    outweighs a source depends on the source's rate, which no inequality between weights states (the default gate,
    a hold of 4 against a relay of 10, works for slow sources). Each set of values a circuit uses is run alone on
    Brian2 at source rates from 50 to 400 Hz, and the rate up to which it stays shut is listed with the values.
 
-4. **The text form** (`proto.lif.netlang`), L62 in it with the same fingerprint.
+4. **The text form** (`proto.lif.lang`), L62 in it with the same fingerprint.
 
 Next, each only when it pays:
 
