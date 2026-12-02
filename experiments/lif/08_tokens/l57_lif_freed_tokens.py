@@ -52,12 +52,22 @@ CONDITIONS = ("freed", "no free", "no wipe")
 KEYS = ("one", "two", "three", "four", "s2", "wrong")
 WIRE = {"tag": 20.0,  # a recruitment relayed while a context, onto the tag (the context, an input, ~45 Hz)
         "wipe": 150.0,  # a freed module's wipe onto its items, latches and links
+        "tag_set": 20.0,  # a tag's setter onto its latch
         } | l28.settings("L57_WIRE")
 
 
 def net_of(condition: str):
     c, net = l55.net_of("token step")
     net.lesion(condition, *net.lesions("token step"))  # L55's cuts, declared under its own condition's name
+    links = add_contexts(net, wipe_items=condition != "no wipe")
+    if condition == "no free":
+        net.lesion(condition, *links)
+    return c, net
+
+
+def add_contexts(net, wipe_items: bool = True) -> list[str]:
+    """The tags and the wipe on a token circuit (L55's or L56's): returns the wipe's projections (its lesion)."""
+    out = []
     with net.part("contexts and freeing: a tag per module and context, a wipe per module"):
         ctx = [net.source(f"ctx_{e}") for e in range(CONTEXTS)]
         free = [net.source(f"forget_{e}") for e in range(CONTEXTS)]
@@ -65,20 +75,19 @@ def net_of(condition: str):
             wipe = net.population(f"wipe_{k}")
             for e in range(CONTEXTS):
                 setter = net.gate(f"tag_set_{e}_{k}", ctx[e], by=f"rec_{k}", **(GATE | {"w_relay": WIRE["tag"]}))
-                tag = net.latch(f"tag_{e}_{k}", set=setter, reset="clear_prog", **HOLD)
+                # set at 20, not 60: the context's leak through a closed setter, held by the latch's recurrence, tagged
+                # another structure's modules at 45 Hz, which a long freeing (L59) then wiped
+                tag = net.latch(f"tag_{e}_{k}", set=setter, reset="clear_prog", **(HOLD | {"w_set": WIRE["tag_set"]}))
                 # the free relayed while the tag holds: the tag (a holding latch, 300 Hz) as the source would leak
-                net.gate(f"freeing_{e}_{k}", free[e], by=tag, **(GATE | {"w_relay": WIRE["tag"]})).excites(
+                net.gate(f"freeing_{e}_{k}", free[e], by=tag, **(GATE | {"w_relay": WIRE["tag"], "w_hold": 60.0,
+                                                                         "w_release": 30.0})).excites(
                     wipe, W53["want"] * 2)
-            wiped = []
-            if condition != "no wipe":
-                wiped += [f"m{k}_{i}" for i in range(OBJECTS)]
+            wiped = [f"m{k}_{i}" for i in range(OBJECTS)] if wipe_items else []
             wiped += [f"taken_{k}", f"last_{k}"]
             wiped += [f"link_{r}_{j}_{k}" for r in range(RELATIONS) for j in range(MODULES) if j != k]
             wiped += [f"link_{r}_{k}_{j}" for r in range(RELATIONS) for j in range(MODULES) if j != k]
-            links = [wipe.inhibits(target, WIRE["wipe"]) for target in wiped]
-            if condition == "no free":
-                net.lesion(condition, *links)
-    return c, net
+            out += [wipe.inhibits(target, WIRE["wipe"]) for target in wiped]
+    return out
 
 
 def build(condition: str):

@@ -52,17 +52,18 @@ standard errors over seeds (`results/l57_lif_freed_tokens_gpu.txt`):
 
 | Condition | One | Two | Three | Four | S2 | Wrong |
 |---|---:|---:|---:|---:|---:|---:|
-| freed | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.99 ± 0.01 | 0.99 ± 0.01 | 0.94 ± 0.03 | 0.01 ± 0.01 |
+| freed | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.99 ± 0.01 | 0.99 ± 0.01 | 0.96 ± 0.02 | 0.01 ± 0.01 |
 | no free | 0.95 ± 0.02 | 0.01 ± 0.01 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.86 ± 0.03 | 0.04 ± 0.01 |
-| no wipe | 1.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.93 ± 0.03 | 0.01 ± 0.01 |
+| no wipe | 1.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.95 ± 0.02 | 0.01 ± 0.01 |
 
 **Freed.** S3, written into the modules S1 left and the two after S2, is walked as surely as L55's path written in
 order: 0.99 at three steps and 0.99 at four, against L55's 0.99 and 0.97. Its link from the third token to the fourth
-joins module 2 to module 6. S2, written between them and kept, answers 0.94.
+joins module 2 to module 6. S2, written between them and kept, answers 0.96.
 
 **No free and no wipe.** Without the freeing, or with the items left, S3 finds only two modules. It answers its first
 step and almost nothing beyond (0.00 to 0.01). These are from the run with L54's cuts carried
-over (L55's note); before, four steps 0.96.
+over (L55's note) and with the tags set at 20 (L59's fix; at 60, S2 answered 0.94); before both, four steps
+0.96.
 
 The links no longer follow the order in which the modules fill, and the walk does not depend on that order.
 

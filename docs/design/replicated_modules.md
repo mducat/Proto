@@ -161,3 +161,9 @@ path written into the modules a freed structure left and past a kept one (links 
 `docs/experiments/lif/08_tokens/l58_lif_relation_walk.md`: L50's step on tokens with the relation of each step chosen on
 L56's loop (four slots consumed one at a time). A relation leading nowhere is answered none at 0.82 (0.06 without the
 choice); two and four steps 0.82 and 0.54, the count of steps the weak part.
+
+## L59, built and reported
+
+`docs/experiments/lif/08_tokens/l59_lif_answered_freed.md`: a structure freed by the network once its question is answered
+(the question's context relayed while `found` drives its forget); the next structure, written into its modules, walked at
+0.95 (40 report seeds), a kept structure 0.99; without the freeing 0.42, never along its tokens.

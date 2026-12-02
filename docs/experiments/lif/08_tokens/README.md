@@ -10,3 +10,4 @@ in the README's status table, kept there only, and the limits in `docs/limits.md
 - [L56 Selected token walk](l56_lif_selected_token_walk.md)
 - [L57 Freed tokens](l57_lif_freed_tokens.md)
 - [L58 Relation walk](l58_lif_relation_walk.md)
+- [L59 Answered freed](l59_lif_answered_freed.md)

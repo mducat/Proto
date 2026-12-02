@@ -208,8 +208,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    - **L58, the relation chosen on the loop.** Done: the question's relations in four slots consumed one at a
      time; a relation leading nowhere answered none at 0.82 (0.06 without the choice), but the step reached is
      fragile (two and four steps 0.82 and 0.54). Still to do: a sturdier count of the steps.
-   - **L59, freeing decided by the network.** A structure freed once its question is answered (a found), or when
-     no free module is left (the oldest context), instead of a forget input given from outside.
+   - **L59, freeing decided by the network.** Done: a structure freed once its question is answered (its context
+     relayed while `found`), the next written into its modules: 0.95, a kept one 0.99; without the freeing 0.42,
+     never along its tokens. Not tested: freeing when no module is left.
    - **L60, pointers instead of wires.** The links cost K² × R latches and gates (K modules, R relations: 112
      latches and about 220 gates for 8 modules and 2 relations, 34k neurons against 14k for types). Each module
      holds instead the code of the next module's identity (a register of log₂K or K units, written at the

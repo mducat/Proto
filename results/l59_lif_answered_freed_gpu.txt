@@ -1,0 +1,5 @@
+40 report seeds (100 to 139), a structure freed once its question is answered, on the GPU.
+
+  condition                   s1            s3      followed            s2          time
+  answered freed     0.99 ± 0.01   0.95 ± 0.03   0.94 ± 0.03   0.99 ± 0.01     1992 ± 29
+  no freeing         0.98 ± 0.01   0.42 ± 0.04   0.00 ± 0.00   0.97 ± 0.01    1349 ± 122
