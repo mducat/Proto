@@ -218,7 +218,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      recruitment of the next module), and the step reads it and reaches the module whose identity matches by
      content: K × (K or log K) × R, as binding by indirection (Kriete et al. 2013). Tested on L55's path and L57's
      reuse against the wired links, with the cost counted.
-   - **L61, distributed codes.** Objects, identities and relations as patterns in a space of fixed size shared by
+   - **L61, distributed codes.** First step done: objects as patterns of 3 of 8 units inside the modules, 11
+     objects, the path at 0.87 to 0.95, wrong 0.01; without the clean-up's veto, confusions of overlapping codes
+     (wrong 0.54). Next: relations and pointers as bound patterns. Objects, identities and relations as patterns in a space of fixed size shared by
      the modules (the SPA's binding, Eliasmith et al. 2012, or Papadimitriou's assemblies), so that a module's size
      no longer depends on the number of objects and a link is a bound pattern, not a wire; the end point of this item.
 

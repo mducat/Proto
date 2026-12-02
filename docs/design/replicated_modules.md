@@ -173,3 +173,9 @@ choice); two and four steps 0.82 and 0.54, the count of steps the weak part.
 `docs/experiments/lif/08_tokens/l60_lif_pointers.md`: pointers of log₂K bits instead of wired links, read onto an address
 bus and decoded with a veto by mismatching bits: L55's path at 1.00 to 0.98 (40 report seeds), as the wires, at 13k neurons
 against 21k for 8 modules and 2 relations, and growing as K log K rather than K² (the open question above).
+
+## L61, built and reported
+
+`docs/experiments/lif/08_tokens/l61_lif_patterns.md`: objects as patterns (3 of 8 units, 11 objects) inside the modules,
+with L60's pointers and a clean-up memory for the answer: L55's path at 0.87 to 0.95 (40 report seeds), wrong 0.01. The
+lower-right cell of the table above, replicated token modules holding distributed objects, in its first form.
