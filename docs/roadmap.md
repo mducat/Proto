@@ -225,9 +225,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      the path at 0.74 to 0.88. Next: superposed links in one store (capacity), a Brian2 check of L56 to L62. Objects, identities and relations as patterns in a space of fixed size shared by
      the modules (the SPA's binding, Eliasmith et al. 2012, or Papadimitriou's assemblies), so that a module's size
      no longer depends on the number of objects and a link is a bound pattern, not a wire; the end point of this item.
-   - **L63, superposed links.** A token written again (found by content) receives a second link of another
-     relation, so that its store holds two bound links at once: the capacity of one store, and what the decode's
-     veto does to a superposition.
+   - **L63, superposed links.** Done: a token found again by content receives a second link of the other relation;
+     both read at 0.90 and 0.93 with a soft veto at the decode (5 mV), 0.04 and 0.02 with L62's strict one. Not
+     measured: the capacity in links per store.
    - **Then, closing the loop on the token walk:**
      - L58 to L62's step driven by L56's loop of selection instead of L50's clock (each command a channel, held
        until its effect is seen);

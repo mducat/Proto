@@ -185,3 +185,8 @@ lower-right cell of the table above, replicated token modules holding distribute
 `docs/experiments/lif/08_tokens/l62_lif_bound_links.md`: module identities as patterns, one link store per module bound by
 a permutation per relation; the relation bound to the link (a relation leading nowhere answered none at 1.00, 0.14 with
 one key), the path at 0.74 to 0.88 (40 report seeds).
+
+## L63, built and reported
+
+`docs/experiments/lif/08_tokens/l63_lif_superposed_links.md`: two links bound into one store, read at 0.90 and 0.93 (40
+report seeds) with a soft veto at the decode, while a relation leading nowhere is still answered none (0.95).

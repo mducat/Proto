@@ -14,3 +14,4 @@ in the README's status table, kept there only, and the limits in `docs/limits.md
 - [L60 Pointers](l60_lif_pointers.md)
 - [L61 Patterns](l61_lif_patterns.md)
 - [L62 Bound links](l62_lif_bound_links.md)
+- [L63 Superposed links](l63_lif_superposed_links.md)

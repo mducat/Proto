@@ -303,7 +303,9 @@
     clean-up memory that reads the answer is localist, and the relations are still one set of pointers each. Bound
     by permutation into one store per module (L62), a relation leading nowhere gets no answer (1.00; with one key,
     0.14 and wrong 0.31), but the path is walked less surely (0.74 at three and four steps), the permutations are
-    wired and chosen, each module stores one link, and silent holding latches need a hand-set floor of inhibition. With the relation of each step
+    wired and chosen, each module stores one link, and silent holding latches need a hand-set floor of inhibition.
+    Two links superposed in one store (L63) are both read (0.90 and 0.93) only with a soft veto at the decode (5 mV;
+    L62's 30 mV rejects them, 2 mV lets a wrong relation through): a trade set by hand, measured for two links only. With the relation of each step
     chosen on the loop (L58), a relation that leads nowhere is answered none (0.82, against 0.06 without the choice),
     but knowing which step the walk is at is fragile: two and four steps 0.82 and 0.54, the walk stopping a step early
     or late, after seven fixes against leaks into the slots of the question. Freed once its question is answered (L59),

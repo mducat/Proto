@@ -1,0 +1,8 @@
+40 report seeds (100 to 139), two links superposed in one store (soft veto 5 mV), on the GPU.
+
+  circuits: strict f1926138b1d8, soft fc0a0f0e327b, no veto 880d1553cfdf
+
+  condition            one         first        second          none         wrong
+  strict       0.88 ± 0.03   0.04 ± 0.02   0.02 ± 0.01   1.00 ± 0.00   0.00 ± 0.00
+  soft         0.97 ± 0.02   0.90 ± 0.03   0.93 ± 0.02   0.95 ± 0.03   0.02 ± 0.01
+  no veto      0.09 ± 0.04   0.00 ± 0.00   0.03 ± 0.02   0.67 ± 0.05   0.10 ± 0.02
