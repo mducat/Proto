@@ -21,8 +21,10 @@ is built, the rest waits until a second need shows it is worth it.
 - Kept as they are: L30 to L62's Python, in `Net`. Their results stand; migrating them buys nothing for the
   thesis. New experiments (L63 on) may be written in the text form, their Python keeping the protocol and the
   measures (`Experiment(..., netlang.build(folder), ...)`).
-- Deferred: modules and motifs with ports (`module`, `use` of a circuit, `extends`), pinning by fingerprint, the
-  parameters' selectors, the decompiler, and the optimising passes.
+- Then, at the user's request: **modules as functions** (`module tok : MODULES`, `in tok:` blocks, `def`) and
+  **no templates in the names** (`w[k, u]`, arrays, `tok[<k].free`); L62's `.net` rewritten so, same fingerprint.
+- Deferred: `use` of another circuit's functions (a `lib/`), `extends`, pinning by fingerprint, the parameters'
+  selectors, the decompiler, and the optimising passes.
 
 The sections below are the full design, corrected after review (the semantics of the operators, `reset` and `until`,
 weights of an OR, free indices, prior work, what the fingerprint covers).
@@ -32,23 +34,28 @@ weights of an OR, free indices, prior work, what the fingerprint covers).
 The design below was written before the parser; what was built keeps its principles (logic apart from values, one
 fixed expansion per construct, one fingerprint) and leaves the harder parts for later. The differences:
 
-- **Names are written out, with their indices**: `w{k}_{u} = rec_{k} & f_{u}`, `st_in_{j}_{KEY[r][u]} += ...` (the
-  permutation is the index). Nothing is named by a template the reader does not see, so the circuit keeps the
-  names, hence the synapses, of the Python it replaces; the cost is a little noise in the names.
-- **Loops are explicit** (`for k in MODULES:`, and generators inside `any(...)`, `encode`, `decode`), and run at
-  compile time; there is no `module` block, no free index, no implicit OR. A count of `.consts` iterates as its
-  range.
+- **Arrays and modules, no templates.** `x[i, j]` is the population `x_i_j`; `input obj : OBJECTS` makes an array,
+  and `any(obj)` takes it whole. `module tok : MODULES` declares a module, and an `in tok:` block is a function run
+  for each copy in turn, `k` its number: inside it, the names the module defines are the copy's (`mu[u]` is
+  `mu_k_u`), the other copies are `tok[<k].free`, `tok[!=k].rec`, `tok[j].st[u]`, and all of them `tok.rec`. `def`
+  gives a function of statements (`def pool(gate):`, called `pool(GATE)`). A name that does not follow `x_i_j`
+  says how it is named, once (`names w "w{}_{}"`, L62's `w0_3`): nothing else is spelt as a template.
+- **Loops are explicit** (`for u in UNITS:`) and run at compile time; there is no free index and no implicit OR. A
+  count of `.consts` iterates as its range. The permutation is an index: `st_in[KEY[r][u]] += sw[r, u]`.
 - **The values are named after a colon** on the line that uses them (`: GATE, veto=VETO`, `: w=WIRE.floor`): a set
   of values of `.params`, changed in place if needed, not a selector resolved from elsewhere. Reading a line, one
   sees which set it takes; reading `.params`, what each set holds and why.
-- **Statements are written in the order of the motifs**, since the order of populations sets Brian2's layout. A
-  new circuit can be written in any order; only a rewrite that must keep a fingerprint follows the old one.
+- **Statements are written in the order of the motifs**, since the order of populations sets Brian2's layout. An
+  `in` block runs whole for copy 0, then copy 1, ...: where `net_of` makes a population for every module before the
+  next one (`free`, then `rec`), L62's `.net` cuts the module into several `in tok:` blocks. A new circuit can be
+  written in any order; only a rewrite that must keep a fingerprint follows the old one.
 - **The parser is a translation**: each line of `.net` becomes one line of Python calling `proto.lif.logic`, run
   once; an error points at the `.net` line. Expressions are Python's (`&`, `!` for `~`, comparisons, indexing).
 
-What a `.net` holds, in full: `part "title"`, `for v in E:`, `if C:`, `input`, `relay`, `x = expr` (a gate, an OR, a
-NOT, with vetoes), `x <- s reset r` (a latch), `x until c`, `x += s`, `x floor`, `x = wta(...)`, `register x[N]`,
-`encode(...) -> ...`, `decode(...) -> ... as name`, `lesion "condition": name`. L62's `circuit.net` is about 100 lines,
+What a `.net` holds, in full: `part "title"`, `module m : N`, `in m:`, `def f(...):` and its calls, `names x "..."`,
+`for v in E:`, `if C:`, `input`, `relay` (`x : N` an array), `x = expr` (a gate, an OR, a NOT, with vetoes),
+`x <- s reset r` (a latch), `x until c`, `x += s`, `x floor`, `x = wta(...)`, `x = register(N)`, `encode(...) -> ...`,
+`decode(...) -> ... as name`, `lesion "condition": name`. L62's `circuit.net` is about 100 lines,
 comments included, against `net_of`'s 130, with no number in it.
 
 ## The question
@@ -531,8 +538,8 @@ Next, each only when it pays:
 
 4b. **The rates in the circuit** beside the regimes: each gate's source rate measured in a trace, flagged when it
    passes the rate its values hold shut. Needs a run, so it belongs to an experiment's `TRACE`, not to the build.
-5. **New experiments in the text form**, from L63; then motifs with ports in `lib/` (`use`), and modules, as a
-   second experiment reuses a piece; then `extends` and pinning.
+5. **New experiments in the text form**, from L63; then functions shared in `lib/` (`use`), as a second
+   experiment reuses a piece; then `extends` and pinning.
 6. **The optimising passes**, each with its statistical check (shared holds first: 17 % of L62's neurons).
 7. **The decompiler**, if old experiments must be read in the notation (a figure of the thesis, say).
 

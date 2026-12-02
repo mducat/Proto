@@ -103,6 +103,8 @@ def _expr(x) -> Expr:
         return x
     if isinstance(x, str):
         return Ref(x)
+    if hasattr(x, "signal"):  # a name of the text form (`proto.lif.netlang`), resolved where it is used
+        return Ref(x.signal())
     raise TypeError(f"not a signal: {x!r}")
 
 

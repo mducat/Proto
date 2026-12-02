@@ -23,22 +23,47 @@ def test_statements_expand_as_the_logic_does(tmp_path):
     net = """
 part "a block"
     input tonic, a, b
-    for k in N:
-        input v_{k}
-    g = a & b & !any(v_{k} for k in N) : GATE, veto=30   # a gated relay, vetoed
+    input v : N
+    g = a & b & !any(v) : GATE, veto=30   # a gated relay, vetoed
     n = !a
-    o = slow(any(v_{k} for k in N)) : w=W.on
+    o = slow(any(v)) : w=W.on
     l <- g reset b : LATCH
     l until n : w=5
     l floor : w=2
     o += g : w=W.on
+    m[1, 0] = v[1] & a : GATE
 """
     params = "GATE = {w_relay: 8, w_hold: 30} ?NETLANG_GATE\nW = {on: 3}\nLATCH = {w_recurrent: 1, w_set: 60}"
     c, net_, L = compile_net(folder(tmp_path, net, "N = 2", params))
     links = {(p.source, p.target, p.weight) for p in net_.circuit().projections}
     assert {("a", "g", 8.0), ("b", "g_hold", 8.0), ("v_1", "g", 30.0), ("tonic", "n", 12.0), ("a", "n", 8.0),
-            ("v_0", "o", 3.0), ("g", "l", 60.0), ("n", "l", 5.0), ("tonic", "l", 2.0), ("g", "o", 3.0)} <= links
+            ("v_0", "o", 3.0), ("g", "l", 60.0), ("n", "l", 5.0), ("tonic", "l", 2.0), ("g", "o", 3.0),
+            ("v_1", "m_1_0", 8.0)} <= links
     assert "  g = a & b & !any(v_0, v_1)" in L.view()
+
+
+def test_a_module_block_runs_for_each_copy_and_a_function_is_called(tmp_path):
+    net = """
+input tonic, on
+module tok : 3
+def pool(gate):
+    in tok:
+        relay taken
+        free = !taken
+    in tok:
+        rec = on & free & !any(tok[<k].free) : gate, veto=30
+pool(GATE)
+names y "y{}"
+for k in tok_count:
+    y[k] = on & tok[k].rec : GATE
+"""
+    c, net_, L = compile_net(folder(tmp_path, net, "tok_count = 3", "GATE = {w_relay: 8, w_hold: 30}"))
+    pops = [p.name for p in net_.circuit().populations]
+    assert pops.index("free_2") < pops.index("rec_0")  # one block for every copy, then the next block
+    links = {(p.source, p.target) for p in net_.circuit().projections}
+    assert {("taken_1", "free_1"), ("free_0", "rec_2"), ("free_1", "rec_2"), ("on", "y1")} <= links
+    assert ("free_2", "rec_2") not in links and ("free_2", "rec_2_hold") in links  # its own free opens it
+    assert ("rec_1", "y1_hold") in links
 
 
 def test_an_override_from_the_environment_changes_the_values(tmp_path, monkeypatch):

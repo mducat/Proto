@@ -7,26 +7,36 @@ reads the three and gives `(config, net, logic)`, as an experiment's `net_of` do
 
 `circuit.net`, one statement a line, blocks by indentation:
 
-    part "writing: recruitment"             # a named block (`net.part`)
-    for k in MODULES:                       # a loop at compile time (an int counts from 0); `if` too
-        input obj_{i}, rel_{r}              # inputs; `relay x` a population driven only by the wiring
-        rec_{k} = in_on & free_{k} & !in_off : GATE, veto=VETO    # an equation, its values after the colon
-        free_{k} = !taken_{k}               # a NOT (the input named `tonic` drives it)
-        leave_{k} = slow(any(rec_{j} for j in MODULES if j != k)) : w=LEAVE      # an OR
-        mu_{k}_{u} <- w{k}_{u} reset clear_prog : UNIT                           # a latch, set and reset
-        last_{k} until drop_{k} : w=RESET   # an inhibition apart from the reset
-        taken_set_{k} += taken_by_{k} : w=WANT                                   # one more input
-        mu_{k}_{u} floor : w=FLOOR          # the tonic input against it
-    msel = wta(match_{k} for k in MODULES) : SEL                                 # msel_0, msel_1, ...
-    register res[MODULES] : ITEM            # res_0... held, written through res_in_0...
-    encode((obj_{i} for i in OBJECTS), CODES) -> (f_{u} for u in UNITS) : w=FEATURE
-    decode((abus_{u} for u in ID_UNITS), IDS) -> (res_in_{k} for k in MODULES) : w=DECODE, veto=ID_VETO as id_vetoes
+    part "writing"                          # a named block (`net.part`)
+    input tonic, clear_prog                 # inputs; `relay x` a population driven only by the wiring
+    input obj : OBJECTS                     # an array of inputs, obj[0] to obj[OBJECTS - 1]
+    in_on = any(obj) : w=DETECT.input       # an OR of a whole array
+    in_off = !any(obj)                      # a NOR (the input named `tonic` drives it)
+    module tok : MODULES                    # a module copied MODULES times
+    in tok:                                 # a block run for each copy, k its number
+        free = !taken                       # free and taken: this copy's (free[k], taken[k] outside)
+        rec = in_on & free & !any(tok[<k].free) & !in_off : GATE, veto=VETO    # the copies before this one
+        for u in UNITS:                     # a loop at compile time (a count of .consts iterates from 0)
+            w[u] = rec & f[u] : WRITE       # a gate: the left operand the source, the right one opens it
+            mu[u] <- w[u] reset clear_prog : UNIT        # a latch, set and reset
+            mu[u] floor : w=WIRE.floor      # the tonic input against it
+        leave = slow(any(tok[!=k].rec)) : w=LEAVE.leave  # the other copies
+        last until drop : w=RESET           # an inhibition apart from the reset
+        taken_set += taken_by : w=WANT      # one more input
+    encode(tok.rec, IDS) -> wbus : w=WIRE.bus            # every copy's rec, in order
+    st[j, KEY[r][u]]                        # copy j's st[KEY[r][u]] (also tok[j].st[KEY[r][u]])
+    res = register(MODULES) : ITEM          # res[k] held, written through res_in[k]
+    msel = wta(tok.match) : SEL             # msel[k]
+    decode(abus, IDS) -> res_in : w=WIRE.decode, veto=WIRE.id_veto as id_vetoes
     lesion "no veto": id_vetoes             # projections a condition removes
+    def pool(n):                            # a function of statements, called as `pool(8)`
+    names w "w{}_{}"                        # how w[k, u] is named (default `w_k_u`)
 
-A name with `{expression}` in it is a population named by its indices (`st_in_{j}_{KEY[r][u]}`: the permutation is
-the index). `&` is a gate (the left operand the source), `!` a NOT or a veto, `any(...)` an OR. Every statement
-expands as `proto.lif.logic` documents, at once and in the order written, so a circuit written in the order of the
-`Net` calls it replaces is the same circuit (one fingerprint).
+`x[i, j]` is the population `x_i_j`; inside `in tok:`, a name the module defines is this copy's, so `mu[u]` is
+`mu_k_u`. `&` is a gate, `!` a NOT or a veto, `any(...)` an OR of signals or arrays. Every statement expands as
+`proto.lif.logic` documents, at once and in the order written: an `in` block runs whole for copy 0, then copy 1...,
+so the order of the blocks is the order of the populations, and a circuit written in the order of the `Net` calls it
+replaces is the same circuit (one fingerprint).
 
 `circuit.consts` and `circuit.params`: `NAME = value` a line, Python expressions with `condition` (the condition
 compiled) in scope, `{key: value}` for a set of values, `a | b` to change some of a set, `x ?NAME` an override from
@@ -37,7 +47,6 @@ A set's values read as `WIRE.floor`.
 from __future__ import annotations
 
 import ast
-import builtins
 import os
 import re
 from pathlib import Path
@@ -46,12 +55,13 @@ from .config import LIFConfig
 from .logic import Logic, Or, Sig, any_of
 from .net import Net
 
-TEMPLATE = re.compile(r"(?<![\w\"'])([A-Za-z_]\w*(?:\{[^{}]*\}\w*)+)")
 INTEGER_KEYS = {"size", "hold_size"}
+# Python's functions a `.net` may call; any other name is a population (`set`, `copy`, `input` included)
+FUNCTIONS = {"range", "len", "min", "max", "abs", "int", "float", "list", "sorted", "enumerate", "zip", "print"}
 
 
 class Count(int):
-    """A count of `.consts`: an int that iterates as its range (`for i in OBJECTS`, in a loop or inside `any`)."""
+    """A count of `.consts`: an int that iterates as its range (`for i in OBJECTS`)."""
 
     def __iter__(self):
         return iter(range(self))
@@ -68,6 +78,9 @@ class Values(dict):
 
     def __or__(self, other):
         return Values({**self, **other})
+
+
+# the values files
 
 
 def _override(value, name: str):
@@ -110,6 +123,14 @@ def _overrides(line: str) -> str:
     return line
 
 
+class _AsValues(ast.NodeTransformer):
+    """Every `{...}` of a values file as a `Values`, so that its values read as attributes."""
+
+    def visit_Dict(self, node):
+        self.generic_visit(node)
+        return ast.Call(ast.Name("Values", ast.Load()), [node], [])
+
+
 def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
     """A `.consts` or `.params` file read into `scope` (and returned), its `use`s first."""
     seen = seen if seen is not None else set()
@@ -131,12 +152,7 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
     return scope
 
 
-class _AsValues(ast.NodeTransformer):
-    """Every `{...}` of a values file as a `Values`, so that its values read as attributes."""
-
-    def visit_Dict(self, node):
-        self.generic_visit(node)
-        return ast.Call(ast.Name("Values", ast.Load()), [node], [])
+# the circuit file: translated line for line into Python
 
 
 def _strip(line: str) -> str:
@@ -164,19 +180,32 @@ def _split_top(text: str, sep: str) -> tuple[str, str | None]:
     return (text, None) if cut is None else (text[:cut].rstrip(), text[cut + len(sep):].strip())
 
 
+def _commas(text: str) -> list[str]:
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch == "," and depth == 0:
+            parts.append(text[start:i])
+            start = i + 1
+    return [p.strip() for p in parts + [text[start:]] if p.strip()]
+
+
 def _expr(text: str) -> str:
-    """An expression of the notation as Python: named populations as signals, `!` as `~`."""
-    text = TEMPLATE.sub(lambda m: f'S(f"{m.group(1)}")', text)
+    """An expression of the notation as Python: `tok[<k]` and `tok[!=k]` as views of a module, `!` as `~`."""
+    text = re.sub(r"\[\s*<\s*([^\]]+?)\s*\]", r".before(\1)", text)
+    text = re.sub(r"\[\s*!=\s*([^\]]+?)\s*\]", r".but(\1)", text)
     text = re.sub(r"!(?!=)", "~", text)
-    return re.sub(r"\bany\(", "ANY(", re.sub(r"\bslow\(", "SLOW(", text))
+    return re.sub(r"\bany\(", "_any(", re.sub(r"\bslow\(", "_slow(", text))
 
 
-def _name(text: str) -> str:
-    """A name, perhaps with indices, as a Python string."""
-    text = text.strip()
-    if not re.fullmatch(r"[A-Za-z_][\w{}\[\]+\-*/ ]*", text):
+def _define(text: str) -> str:
+    """A population defined, `x` or `x[i, j]`, as `_D("x", (i, j))`."""
+    m = re.fullmatch(r"([A-Za-z_]\w*)\s*(?:\[(.+)\])?", text.strip())
+    if not m:
         raise SyntaxError(f"not a name: {text!r}")
-    return f'f"{text}"' if "{" in text else f'"{text}"'
+    index = f"({_expr(m.group(2))},)" if m.group(2) else "()"
+    return f'_D("{m.group(1)}", {index})'
 
 
 def _opts(text: str | None) -> str:
@@ -194,55 +223,201 @@ def translate(source: str) -> str:
     return "\n".join(out)
 
 
+def _declared(items: str) -> str:
+    """`a, b` or `x : N` or `x[i]`, as arguments of `_input` and `_relay`: (stem, indices, count or None)."""
+    head, count = _split_top(items, ":")
+    return ", ".join(f"({_define(n)[3:-1]}, {_expr(count) if count else 'None'})" for n in _commas(head))
+
+
 def _statement(s: str) -> str:
     if m := re.fullmatch(r'part\s+("[^"]*")\s*:?', s):
-        return f"with L.part({m.group(1)}):"
+        return f"with _L.part({m.group(1)}):"
+    if m := re.fullmatch(r"module\s+(\w+)\s*:\s*(.+)", s):
+        return f'{m.group(1)} = _module("{m.group(1)}", {_expr(m.group(2))})'
+    if m := re.fullmatch(r"in\s+(\w+)\s*:", s):
+        return f"for k in _enter({m.group(1)}):"
+    if m := re.fullmatch(r'names\s+(\w+)\s+("[^"]*")', s):
+        return f'_names("{m.group(1)}", {m.group(2)})'
+    if m := re.fullmatch(r"def\s+(\w+)\((.*)\)\s*:", s):
+        return f"def {m.group(1)}({m.group(2)}):"
     if m := re.fullmatch(r"for\s+(.+?)\s+in\s+(.+?)\s*:", s):
-        return f"for {m.group(1)} in _iter({_expr(m.group(2))}):"
+        return f"for {m.group(1)} in {_expr(m.group(2))}:"
     if m := re.fullmatch(r"if\s+(.+?)\s*:", s):
         return f"if {_expr(m.group(1))}:"
     if m := re.fullmatch(r"(input|relay)\s+(.+)", s):
-        return f"_{m.group(1)}({', '.join(_name(n) for n in _commas(m.group(2)))})"
-    if m := re.fullmatch(r"register\s+(\w+)\[(.+?)\]\s*(?::\s*(.*))?", s):
-        return f'_register("{m.group(1)}", {_expr(m.group(2))}, {_opts(m.group(3))})'
+        return f"_{m.group(1)}({_declared(m.group(2))})"
     if m := re.fullmatch(r'lesion\s+("[^"]*")\s*:\s*(.+)', s):
         return f"_lesion({m.group(1)}, {m.group(2)})"
     if m := re.fullmatch(r"(encode|decode)\((.+)\)\s*->\s*(.+?)\s*:\s*(.+?)(?:\s+as\s+(\w+))?", s):
         call = f"_{m.group(1)}({_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(m.group(4))})"
         return f"{m.group(5)} = {call}" if m.group(5) else call
     head, opts = _split_top(s, ":")
-    if m := re.fullmatch(r"(\S+)\s*<-\s*(.+?)\s+reset\s+(.+)", head):
-        return f"_hold({_name(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(opts)})"
-    if m := re.fullmatch(r"(\S+)\s+until\s+(.+)", head):
-        return f"_until({_name(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
-    if m := re.fullmatch(r"(\S+)\s*\+=\s*(.+)", head):
-        return f"_drive({_name(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
-    if m := re.fullmatch(r"(\S+)\s+floor", head):
-        return f"_floor({_name(m.group(1))}, {_opts(opts)})"
-    if m := re.fullmatch(r"(\S+)\s*=\s*wta\((.+)\)", head):
-        return f"_wta({_name(m.group(1))}, ({_expr(m.group(2))}), {_opts(opts)})"
-    if m := re.fullmatch(r"(\S+)\s*=\s*(.+)", head):
-        return f"_let({_name(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
+    if m := re.fullmatch(r"(.+?)\s*<-\s*(.+?)\s+reset\s+(.+)", head):
+        return f"_hold({_define(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(opts)})"
+    if m := re.fullmatch(r"(.+?)\s+until\s+(.+)", head):
+        return f"_until({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
+    if m := re.fullmatch(r"(.+?)\s*\+=\s*(.+)", head):
+        return f"_drive({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
+    if m := re.fullmatch(r"(.+?)\s+floor", head):
+        return f"_floor({_expr(m.group(1))}, {_opts(opts)})"
+    if m := re.fullmatch(r"(\w+)\s*=\s*(wta|register)\((.+)\)", head):
+        return f'_{m.group(2)}("{m.group(1)}", {_expr(m.group(3))}, {_opts(opts)})'
+    if m := re.fullmatch(r"([^=]+?)\s*=\s*(.+)", head):
+        return f"_let({_define(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
+    if re.fullmatch(r"\w+\(.*\)", head) and opts is None:  # a function of the file, called
+        return _expr(head)
     raise SyntaxError(f"not a statement: {s!r}")
 
 
-def _commas(text: str) -> list[str]:
-    parts, depth, start = [], 0, 0
-    for i, ch in enumerate(text):
-        depth += ch in "([{"
-        depth -= ch in ")]}"
-        if ch == "," and depth == 0:
-            parts.append(text[start:i])
-            start = i + 1
-    return [p.strip() for p in parts + [text[start:]] if p.strip()]
+class _Names(ast.NodeTransformer):
+    """Every name the translated code reads and does not define, as a population: `_N("taken")`."""
+
+    def __init__(self, known: set[str]):
+        self.known = known
+
+    def visit_Name(self, node):
+        if isinstance(node.ctx, ast.Load) and node.id not in self.known:
+            return ast.copy_location(ast.Call(ast.Name("_N", ast.Load()), [ast.Constant(node.id)], []), node)
+        return node
 
 
-def _signals(code: str, scope: dict, path: str = "<net>") -> set[str]:
-    """The plain names the translated code reads that nothing defines: populations named without indices."""
-    tree = ast.parse(code, path)
-    stored = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
-    loaded = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
-    return {n for n in loaded - stored if n not in scope and not hasattr(builtins, n)}
+def _defined(tree) -> set[str]:
+    """The names the code defines: assigned, loop variables, functions and their arguments."""
+    names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+    names |= {n.arg for n in ast.walk(tree) if isinstance(n, ast.arg)}
+    return names | {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+
+
+# the circuit being compiled
+
+
+class Module:
+    """A module copied `count` times; `names` are what it defines (this copy's inside its `in` blocks)."""
+
+    def __init__(self, world: "World", name: str, count: int):
+        self.world, self.name, self.count, self.names = world, name, int(count), set()
+
+    def __getattr__(self, stem):  # tok.rec: every copy's rec
+        if stem.startswith("_"):
+            raise AttributeError(stem)
+        return Array(self.world, stem, ())
+
+    def __getitem__(self, k):  # tok[j].st: copy j's
+        return View(self.world, (k,), None)
+
+    def before(self, k):  # tok[<k]
+        return View(self.world, (), lambda j: j < k)
+
+    def but(self, k):  # tok[!=k]
+        return View(self.world, (), lambda j: j != k)
+
+
+class View:
+    def __init__(self, world, prefix, keep):
+        self.world, self.prefix, self.keep = world, prefix, keep
+
+    def __getattr__(self, stem):
+        if stem.startswith("_"):
+            raise AttributeError(stem)
+        return Array(self.world, stem, self.prefix, self.keep)
+
+
+class Array:
+    """Populations of one stem whose indices start with `prefix` (and whose next index `keep` keeps): one
+    population once every index is given, or an array to index further or to take whole (`any(mu)`)."""
+
+    def __init__(self, world, stem, prefix, keep=None):
+        self.world, self.stem, self.prefix, self.keep = world, stem, tuple(prefix), keep
+
+    def members(self) -> list[str]:
+        n = len(self.prefix)
+        made = self.world.made.get(self.stem, {})
+        return [name for index, name in sorted(made.items())
+                if index[:n] == self.prefix and len(index) > n and (self.keep is None or self.keep(index[n]))]
+
+    def __getitem__(self, index):
+        index = index if isinstance(index, tuple) else (index,)
+        return Array(self.world, self.stem, self.prefix + tuple(int(i) for i in index))
+
+    def __iter__(self):
+        return iter([Sig(n, self.world.net) for n in self.members()])
+
+    def signal(self) -> str:
+        made = self.world.made.get(self.stem, {})
+        if self.prefix in made:
+            return made[self.prefix]
+        if self.keep is None and not self.members():  # not made yet: named as it will be
+            return self.world.name(self.stem, self.prefix)
+        raise ValueError(f"{self.stem}{list(self.prefix) or ''} is an array: index it, or take any() of it")
+
+    def __and__(self, other):
+        return Sig(self.signal(), self.world.net) & other
+
+    def __rand__(self, other):
+        return other & Sig(self.signal(), self.world.net)
+
+    def __or__(self, other):
+        return Sig(self.signal(), self.world.net) | other
+
+    def __invert__(self):
+        return ~Sig(self.signal(), self.world.net)
+
+
+class World:
+    """What the compiled file has made: populations by stem and indices, modules, the copy being written."""
+
+    def __init__(self, net: Net, L: Logic):
+        self.net, self.L = net, L
+        self.made: dict[str, dict[tuple, str]] = {}
+        self.templates: dict[str, str] = {}
+        self.copy: list[tuple[Module, int]] = []
+
+    def name(self, stem: str, index: tuple) -> str:
+        if stem in self.templates:
+            return self.templates[stem].format(*index)
+        return stem + "".join(f"_{i}" for i in index)
+
+    def ref(self, stem: str) -> Array:
+        """A name read: this copy's if the module being written defines it, else every population of the stem."""
+        if self.copy and stem in self.copy[-1][0].names:
+            module, k = self.copy[-1]
+            return Array(self, stem, (k,))
+        return Array(self, stem, ())
+
+    def define(self, stem: str, index: tuple) -> str:
+        """A name defined: inside an `in` block, the module's, with the copy's number first."""
+        if self.copy:
+            module, k = self.copy[-1]
+            module.names.add(stem)
+            index = (k,) + index
+        index = tuple(int(i) for i in index)
+        name = self.name(stem, index)
+        self.made.setdefault(stem, {})[index] = name
+        return name
+
+    def enter(self, module: Module):
+        for k in range(module.count):
+            self.copy.append((module, k))
+            try:
+                yield k
+            finally:
+                self.copy.pop()
+
+
+def _signals(x) -> list[str]:
+    """Populations of `x`: a signal, an array taken whole, or a list or generator of them."""
+    if isinstance(x, Array):
+        made = x.world.made.get(x.stem, {})
+        if x.prefix in made and x.keep is None:
+            return [made[x.prefix]]
+        members = x.members()
+        return members if members or x.keep is not None else [x.world.name(x.stem, x.prefix)]  # not made yet
+    if isinstance(x, str):
+        return [str(x)]
+    out = []
+    for item in x:
+        out += _signals(item)
+    return out
 
 
 def compile_net(folder, condition: str | None = None, config: LIFConfig | None = None):
@@ -258,6 +433,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     read_values(folder / "circuit.params", scope)
     detect = scope.get("DETECT", {"on": 8.0, "tonic": 12.0, "silence": 8.0})
     L = Logic(net, detect={k: float(v) for k, v in detect.items()})
+    world = World(net, L)
     path = folder / "circuit.net"
     code = translate(path.read_text(encoding="utf-8"))
 
@@ -269,14 +445,26 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
         return {k: (float(v) if isinstance(v, int) and not isinstance(v, bool) and k not in INTEGER_KEYS else v)
                 for k, v in out.items()}
 
-    def sig(name):
-        return L.sig(name)
+    def one(x) -> str:
+        names = _signals(x)
+        if len(names) != 1:
+            raise ValueError(f"expected one population, got {len(names)}")
+        return names[0]
 
-    def inputs(*names):
-        for name in names:
+    def declare(make, items):
+        for stem, index, count in items:
+            if count is None:
+                make(world.define(stem, index))
+            else:  # an array: x[0] to x[count - 1]
+                for i in range(int(count)):
+                    make(world.define(stem, index + (i,)))
+
+    def inputs(*items):
+        def make(name):
             L.source(name)
             if name == "tonic":
                 L.tonic = name
+        declare(make, items)
 
     def let(name, expr, o):
         w, veto, slow = o.pop("w", None), o.pop("veto", None), o.pop("slow", False)
@@ -284,26 +472,38 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
 
     def until(target, cond, o):
         w = o.pop("w")
-        return L.until(target, cond, w, **o)
+        return L.until(one(target), cond if not isinstance(cond, Array) else one(cond), w, **o)
 
-    helpers = {
-        "L": L, "S": sig, "ANY": lambda xs: any_of(list(xs)), "SLOW": lambda e: Or(e.items, True),
-        "_iter": lambda x: range(x) if isinstance(x, int) else x, "_opts": opts,
-        "_input": inputs, "_relay": lambda *names: [L.relay(n) for n in names],
+    def register(name, count, o):
+        items, relays = L.register(name, int(count), **o)
+        for k in range(int(count)):
+            world.made.setdefault(name, {})[(k,)] = str(items[k])
+            world.made.setdefault(f"{name}_in", {})[(k,)] = str(relays[k])
+
+    def wta(name, inputs_, o):
+        out = L.wta(name, _signals(inputs_), **o)
+        for k, s in enumerate(out):
+            world.made.setdefault(name, {})[(k,)] = str(s)
+
+    scope.update({
+        "_L": L, "_N": world.ref, "_D": world.define,
+        "_any": lambda *xs: any_of(_signals(list(xs))), "_slow": lambda e: Or(e.items, True),
+        "_opts": opts, "_module": lambda name, count: Module(world, name, count), "_enter": world.enter,
+        "_names": lambda stem, template: world.templates.__setitem__(stem, template),
+        "_input": inputs, "_relay": lambda *items: declare(L.relay, items),
         "_let": let, "_until": until,
-        "_hold": lambda name, set_, reset, o: L.hold(name, set=set_, reset=reset, **o),
-        "_drive": lambda target, source, o: L.drive(target, source, o["w"], o.get("slow", False)),
-        "_floor": lambda target, o: L.floor(target, o["w"]),
-        "_wta": lambda name, xs, o: L.wta(name, list(xs), **o),
-        "_register": lambda name, count, o: L.register(name, count, **o),
-        "_encode": lambda xs, codes, ys, o: L.encode(list(xs), list(codes), list(ys), o["w"]),
-        "_decode": lambda xs, codes, ys, o: L.decode(list(xs), list(codes), list(ys), o["w"], o["veto"]),
+        "_hold": lambda name, set_, reset, o: L.hold(name, set=one(set_), reset=one(reset), **o),
+        "_drive": lambda target, source, o: L.drive(one(target), one(source), o["w"], o.get("slow", False)),
+        "_floor": lambda target, o: L.floor(one(target), o["w"]),
+        "_wta": wta, "_register": register,
+        "_encode": lambda xs, codes, ys, o: L.encode(_signals(xs), list(codes), _signals(ys), o["w"]),
+        "_decode": lambda xs, codes, ys, o: L.decode(_signals(xs), list(codes), _signals(ys), o["w"], o["veto"]),
         "_lesion": lambda name, links: net.lesion(name, *links),
-    }
-    scope.update(helpers)
-    for name in _signals(code, scope, str(path)):
-        scope[name] = Sig(name, net)
-    exec(compile(code, str(path), "exec"), scope)
+    })
+    tree = ast.parse(code, str(path))
+    known = set(scope) | _defined(tree) | FUNCTIONS
+    tree = ast.fix_missing_locations(_Names(known).visit(tree))
+    exec(compile(tree, str(path), "exec"), scope)
     return c, net, L
 
 

@@ -333,11 +333,12 @@ permutations: what changes the graph) and `circuit.params` (sets of values, each
 overrides it, `?L62_WIRE`). A line of `.net` is a statement of `proto.lif.logic`, its values after a colon:
 
 ```
-for k in MODULES:
-    rec_{k} = in_on & free_{k} & !any(free_{j} for j in range(k)) & !in_off : GATE, veto=VETO
+module tok : MODULES
+in tok:                       # run for each module, k its number; mu[u] is this module's (mu_k_u)
+    rec = in_on & free & !any(tok[<k].free) & !in_off : GATE, veto=VETO
     for u in UNITS:
-        w{k}_{u} = rec_{k} & f_{u} : WRITE
-        mu_{k}_{u} <- w{k}_{u} reset clear_prog : UNIT
+        w[u] = rec & f[u] : WRITE
+        mu[u] <- w[u] reset clear_prog : UNIT
 ```
 
 `netlang.compile_net(folder, condition)` gives `(config, net, logic)`, `netlang.build(folder)` an `Experiment`'s
