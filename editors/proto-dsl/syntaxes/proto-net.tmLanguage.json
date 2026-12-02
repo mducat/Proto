@@ -1,0 +1,167 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Proto network",
+  "scopeName": "source.proto.net",
+  "fileTypes": ["net"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#part" },
+    { "include": "#lesion" },
+    { "include": "#module" },
+    { "include": "#in-module" },
+    { "include": "#state" },
+    { "include": "#declaration-list" },
+    { "include": "#names" },
+    { "include": "#def" },
+    { "include": "#clauses" },
+    { "include": "#control" },
+    { "include": "#definition" },
+    { "include": "#expression" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "#.*$",
+      "name": "comment.line.number-sign.proto"
+    },
+    "string": {
+      "patterns": [
+        { "begin": "\"", "end": "\"|$", "name": "string.quoted.double.proto" },
+        { "begin": "'", "end": "'|$", "name": "string.quoted.single.proto" }
+      ]
+    },
+    "part": {
+      "match": "^\\s*(part)\\s+(\"[^\"]*\")",
+      "captures": {
+        "1": { "name": "keyword.control.part.proto" },
+        "2": { "name": "markup.heading.part.proto string.quoted.double.proto" }
+      }
+    },
+    "lesion": {
+      "match": "^\\s*(lesion)\\s+(\"[^\"]*\")",
+      "captures": {
+        "1": { "name": "keyword.control.lesion.proto" },
+        "2": { "name": "string.quoted.double.proto" }
+      }
+    },
+    "module": {
+      "match": "^\\s*(module)\\s+([A-Za-z_]\\w*)",
+      "captures": {
+        "1": { "name": "storage.type.module.proto" },
+        "2": { "name": "entity.name.type.module.proto" }
+      }
+    },
+    "in-module": {
+      "match": "^\\s*(in)\\s+([A-Za-z_]\\w*)\\s*(?=:)",
+      "captures": {
+        "1": { "name": "keyword.control.in.proto" },
+        "2": { "name": "entity.name.type.module.proto" }
+      }
+    },
+    "state": {
+      "match": "^\\s*(state|register)\\s+([A-Za-z_]\\w*)",
+      "captures": {
+        "1": { "name": "storage.type.proto" },
+        "2": { "name": "entity.name.variable.proto" }
+      }
+    },
+    "declaration-list": {
+      "comment": "input and bus (relay is its old name) declare a list: `input a, b : N`",
+      "begin": "^\\s*(input|bus|relay)\\b",
+      "beginCaptures": { "1": { "name": "storage.type.proto" } },
+      "end": "(?=#)|$",
+      "patterns": [
+        {
+          "match": "(?:\\G|,)\\s*([A-Za-z_]\\w*)",
+          "captures": { "1": { "name": "entity.name.variable.proto" } }
+        },
+        { "include": "#expression" }
+      ]
+    },
+    "names": {
+      "match": "^\\s*(names)\\s+([A-Za-z_]\\w*)",
+      "captures": {
+        "1": { "name": "keyword.other.names.proto" },
+        "2": { "name": "entity.name.variable.proto" }
+      }
+    },
+    "def": {
+      "match": "^\\s*(def)\\s+([A-Za-z_]\\w*)",
+      "captures": {
+        "1": { "name": "storage.type.function.proto" },
+        "2": { "name": "entity.name.function.proto" }
+      }
+    },
+    "clauses": {
+      "patterns": [
+        { "match": "(?<!\\.)\\b(cleared\\s+by|until|reset|floor)\\b", "name": "keyword.other.clause.proto" },
+        {
+          "match": "\\b(as)\\s+([A-Za-z_]\\w*)\\s*(?=$|#)",
+          "captures": {
+            "1": { "name": "keyword.other.clause.proto" },
+            "2": { "name": "entity.name.variable.proto" }
+          }
+        }
+      ]
+    },
+    "control": {
+      "match": "(?<!\\.)\\b(for|in|if|elif|else|return|and|or|not|is|lambda)\\b",
+      "name": "keyword.control.proto"
+    },
+    "definition": {
+      "comment": "the name a line defines: `x = ...`, `x[r, j] = ...`, `x <- ...`, `x += ...`",
+      "match": "^\\s*([A-Za-z_]\\w*)(?=\\s*(?:\\[[^\\]]*\\])?\\s*(?:=(?!=)|<-|\\+=))",
+      "captures": { "1": { "name": "entity.name.variable.proto" } }
+    },
+    "expression": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#string" },
+        { "include": "#options" },
+        { "include": "#operators" },
+        { "include": "#builtins" },
+        { "include": "#constants" },
+        { "include": "#numbers" }
+      ]
+    },
+    "options": {
+      "comment": "a role's values after `:`, `w=WIRE.feature`",
+      "match": "\\b([a-z_]\\w*)\\s*(?==(?!=))",
+      "captures": { "1": { "name": "variable.parameter.proto" } }
+    },
+    "operators": {
+      "patterns": [
+        { "match": "<-", "name": "keyword.operator.assignment.write.proto" },
+        { "match": "\\+=", "name": "keyword.operator.assignment.drive.proto" },
+        { "match": "->", "name": "keyword.operator.arrow.proto" },
+        { "match": "(?<=\\[)\\s*(<|!=)", "name": "keyword.operator.view.proto" },
+        { "match": "==|!=|<=|>=|<|>", "name": "keyword.operator.comparison.proto" },
+        { "match": "!|&|\\|", "name": "keyword.operator.logical.proto" },
+        { "match": "=", "name": "keyword.operator.assignment.proto" },
+        { "match": "\\*|/|%|\\+|-", "name": "keyword.operator.arithmetic.proto" }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "match": "\\b(any|slow|encode|decode|permute|unpermute|wta|register)(?=\\s*\\()",
+          "name": "support.function.proto"
+        },
+        {
+          "match": "\\b(range|len|enumerate|zip|list|tuple|sum|min|max|abs|int|float)(?=\\s*\\()",
+          "name": "support.function.builtin.proto"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        { "match": "\\b(None|True|False)\\b", "name": "constant.language.proto" },
+        { "match": "\\b[A-Z][A-Z0-9_]*\\b", "name": "constant.other.proto" }
+      ]
+    },
+    "numbers": {
+      "match": "\\b\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?\\b",
+      "name": "constant.numeric.proto"
+    }
+  }
+}

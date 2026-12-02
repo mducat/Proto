@@ -1,0 +1,37 @@
+{
+  "name": "proto-dsl",
+  "displayName": "Proto circuit files",
+  "description": "Syntax highlighting for Proto's circuit text form: circuit.net, .consts, .params and circuit.protocol",
+  "version": "0.1.0",
+  "publisher": "proto",
+  "license": "UNLICENSED",
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "proto-net",
+        "aliases": ["Proto network", "net"],
+        "extensions": [".net"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "proto-values",
+        "aliases": ["Proto values", "consts", "params"],
+        "extensions": [".consts", ".params"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "proto-protocol",
+        "aliases": ["Proto protocol", "protocol"],
+        "extensions": [".protocol"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "proto-net", "scopeName": "source.proto.net", "path": "./syntaxes/proto-net.tmLanguage.json" },
+      { "language": "proto-values", "scopeName": "source.proto.values", "path": "./syntaxes/proto-values.tmLanguage.json" },
+      { "language": "proto-protocol", "scopeName": "source.proto.protocol", "path": "./syntaxes/proto-protocol.tmLanguage.json" }
+    ]
+  }
+}

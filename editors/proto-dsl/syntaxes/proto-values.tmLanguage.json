@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Proto values",
+  "scopeName": "source.proto.values",
+  "fileTypes": ["consts", "params"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#use" },
+    { "include": "#role" },
+    { "include": "#set" },
+    { "include": "#expression" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "#.*$",
+      "name": "comment.line.number-sign.proto"
+    },
+    "string": {
+      "patterns": [
+        { "begin": "\"", "end": "\"|$", "name": "string.quoted.double.proto" },
+        { "begin": "'", "end": "'|$", "name": "string.quoted.single.proto" }
+      ]
+    },
+    "use": {
+      "match": "^\\s*(use)\\s+(\"[^\"]*\")",
+      "captures": {
+        "1": { "name": "keyword.control.import.proto" },
+        "2": { "name": "string.quoted.double.proto" }
+      }
+    },
+    "role": {
+      "comment": "a role of circuit.net and its values, at the start of a line: `token.unit : HOLD, floor=2`",
+      "match": "^([A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)*)\\s*(:)(?!=)",
+      "captures": {
+        "1": { "name": "entity.name.tag.role.proto" },
+        "2": { "name": "punctuation.separator.role.proto" }
+      }
+    },
+    "set": {
+      "comment": "a value or a set defined: `GATE = {...}`, `SHOW, GAP = 150, 100`",
+      "match": "^([A-Za-z_]\\w*(?:\\s*,\\s*[A-Za-z_]\\w*)*)\\s*(?==(?!=))",
+      "captures": { "1": { "name": "entity.name.constant.proto" } }
+    },
+    "expression": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#string" },
+        { "include": "#override" },
+        { "include": "#keys" },
+        { "include": "#operators" },
+        { "include": "#keywords" },
+        { "include": "#builtins" },
+        { "include": "#constants" },
+        { "include": "#numbers" }
+      ]
+    },
+    "override": {
+      "comment": "`?NAME`: the environment variable that overrides the value before it",
+      "match": "\\?[A-Za-z_]\\w*",
+      "name": "support.variable.environment.proto"
+    },
+    "keys": {
+      "comment": "keys of a set, `{w_relay: 8}`, and values of a role, `w_set=WIRE.unit_set`",
+      "match": "\\b([a-z_]\\w*)\\s*(?=:(?!=)|=(?!=))",
+      "captures": { "1": { "name": "variable.parameter.proto" } }
+    },
+    "operators": {
+      "patterns": [
+        { "match": "==|!=|<=|>=|<|>", "name": "keyword.operator.comparison.proto" },
+        { "match": "\\|", "name": "keyword.operator.merge.proto" },
+        { "match": "=", "name": "keyword.operator.assignment.proto" },
+        { "match": "\\*|/|%|\\+|-", "name": "keyword.operator.arithmetic.proto" }
+      ]
+    },
+    "keywords": {
+      "match": "\\b(if|else|for|in|and|or|not|is|lambda)\\b",
+      "name": "keyword.control.proto"
+    },
+    "builtins": {
+      "match": "\\b(range|len|enumerate|zip|list|tuple|dict|sum|min|max|abs|int|float|round)(?=\\s*\\()",
+      "name": "support.function.builtin.proto"
+    },
+    "constants": {
+      "patterns": [
+        { "match": "\\b(None|True|False)\\b", "name": "constant.language.proto" },
+        { "match": "\\b(condition)\\b", "name": "variable.language.proto" },
+        { "match": "\\b[A-Z][A-Z0-9_]*\\b", "name": "constant.other.proto" }
+      ]
+    },
+    "numbers": {
+      "match": "\\b\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?\\b",
+      "name": "constant.numeric.proto"
+    }
+  }
+}

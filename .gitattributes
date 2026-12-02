@@ -1,0 +1,7 @@
+# Proto's circuit text form (proto.lif.lang) has no grammar on GitHub: Linguist only adds a language once its
+# extension is used in hundreds of repositories. Python's highlighting reads it well enough (comments, strings,
+# numbers, calls, dicts). Editors get the real grammar from editors/proto-dsl/.
+*.net      linguist-language=Python
+*.consts   linguist-language=Python
+*.params   linguist-language=Python
+*.protocol linguist-language=Python
