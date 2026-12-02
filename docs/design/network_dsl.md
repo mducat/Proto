@@ -54,7 +54,7 @@ fixed expansion per construct) and differs in its surface. L62's two versions sh
 - **Order is free.** The file runs twice, a first time to learn its names, so a name may be used before the line
   that defines it. The readable L62 builds its populations in another order and under other names than `net_of`,
   so it is the same network (one **shape**, `circuit.shape`: the graph blind to names and order) with other random
-  draws, checked statistically (`l62_text.py`); only the faithful copy keeps the fingerprint.
+  draws, checked statistically (`l62_text.py`, 40 seeds on the GPU: every measure within about two standard errors of L62's, `docs/experiments/lif/08_tokens/l62_text.md`); only the faithful copy keeps the fingerprint.
 - **The parser is a translation**: each line of `.net` becomes one line of Python, run twice; an error points at
   the `.net` line.
 
