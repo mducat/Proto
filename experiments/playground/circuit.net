@@ -1,0 +1,19 @@
+# A playground: three lights, a memory of the one shown, and its recall on a cue.
+# Change it, then:  .venv\Scripts\python -m proto.lif.lang.view experiments/playground
+
+module slot : LIGHTS, cleared by clear        # one slot a light
+
+part "inputs"
+    input tonic, clear, cue
+    input light : LIGHTS
+
+part "memory: each slot holds whether its light was shown"
+    in slot:
+        state seen
+        seen <- light[k]                      # set while its light is on, held after
+
+part "recall: the cue reads the memory out"
+    register answer : LIGHTS cleared by clear
+    in slot:
+        answer[k] <- cue & seen               # the cue relayed while the slot holds
+    nothing = cue & !any(slot.seen)           # the cue with no light held

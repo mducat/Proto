@@ -1,0 +1,13 @@
+# the sets (L53's)
+GATE = {w_relay: 20, w_hold: 30}               # a gate by disinhibition
+LATCH = {w_recurrent: 1.0, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16}
+ITEM = {w_write: 10, w_self: 0.7, w_ei: 4, w_ie: 8}
+DETECT = {on: 8, tonic: 12, silence: 8}        # an OR's and a NOT's weights
+
+# the roles
+slot.seen : LATCH, floor=2                    # the tonic input against it: a silent latch at 1.0 grows from its noise
+answer    : ITEM, write=GATE, relay=20, clear=150
+nothing   : w=20, veto=30
+
+# the protocol's durations (ms)
+SHOW, DELAY, CUE = 200, 500, 300

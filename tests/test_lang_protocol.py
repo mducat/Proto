@@ -77,3 +77,12 @@ schedule:
     pickle.dumps(e.run)  # sent to the processes that run the jobs on Brian2
     result = e.run(("full", 0))
     assert result["on"] == 1.0 and result["off"] == 1.0
+
+
+def test_the_playground_recalls_the_light_shown_and_its_page_says_so():
+    from proto.lif.lang.view import record_run
+
+    run = record_run(Path(__file__).parent.parent / "experiments" / "playground", "intact", 0)
+    assert run["expect"].count("given") == 4 and "2 expected, 2 given" in run["expect"]
+    assert all(f"{a} expected, {a} given" in run["expect"] for a in ("0", "1", "2", "none"))
+    assert "seen_0" in run["rates"] and run["blueprint"]["nodes"]

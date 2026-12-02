@@ -58,7 +58,8 @@ Older forms still read: `x <- s reset r` (a latch written out), `x until c`, `na
 Modules: `logic` (the operators over `Net`, and the regimes of each), `values` (`.consts` and `.params`), `parse`
 (a `.net` translated line for line into Python), `names` (what a compiled file has made: modules, arrays, patterns,
 states), `compile` (`compile_net`, `build`), `protocol` (`circuit.protocol`: what is shown and when, what is read and
-what counts), `run` (`python -m proto.lif.lang.run FOLDER` runs an experiment written as text);
+what counts), `run` (`python -m proto.lif.lang.run FOLDER` runs an experiment written as text), `view` (`python -m
+proto.lif.lang.view FOLDER`: a page of one seed's run); `experiments/playground/` is an example to start from;
 `python -m proto.lif.lang FOLDER` prints a circuit.
 """
 

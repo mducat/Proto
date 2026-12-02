@@ -1,0 +1,28 @@
+# The playground's protocol: a light shown, held through a delay, recalled on a cue; then a cue with nothing shown.
+
+experiment PLAY                                # its environment: PLAY_GPU, PLAY_ONLY, PLAY_TRACE
+conditions "intact"
+seeds "PLAY"
+measure recall = correct("recall")
+measure nothing = correct("nothing")
+measure wrong = wrong()
+
+def trial(shown):                              # shown: a light, or None
+    pulse clear for 200
+    wait 300
+    if shown is not None:
+        pulse light[shown] for SHOW
+    wait SHOW + DELAY
+    pulse cue for CUE
+    wait CUE
+    read answer over 200 above 20 as ("nothing" if shown is None else "recall") expect shown
+    wait 200
+
+schedule:
+    on tonic
+    off recording
+    wait 200
+    rng = draw(0)
+    for x in rng.permutation(LIGHTS):
+        trial(x)
+    trial(None)

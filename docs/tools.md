@@ -384,6 +384,20 @@ from `circuit.params`. The folder then runs with no Python file of its own:
 L62's protocol gives the events, reads and measures of its Python experiment, seed by seed
 (`tests/test_lang_protocol.py`).
 
+### A page of an experiment written as text (`proto.lif.lang.view`) and the playground
+
+`python -m proto.lif.lang.view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
+and writes the motif viewer's page (results/traces/): the rate of every population over time, the phases, each read
+with the answer expected and given, and the circuit as a blueprint lit by its activity. `--until` keeps the first ms
+of a long run, `--gpu` runs on the GPU, `--all` shows the holds, the latches' inhibition, the competition and the
+silent populations too. `experiments/playground/` is a small circuit to try the language on (three lights, a memory,
+a recall on a cue; its README says what to change):
+
+```
+.venv\Scripts\python -m proto.lif.lang.view experiments/playground
+.venv\Scripts\python -m proto.lif.lang.view experiments/lif/08_tokens/l62 --until 6000 --only bound
+```
+
 ### A circuit as a blueprint (`proto.lif.view.blueprint`)
 
 `net.graph()` reads a `Net` as a graph of motifs: a node per motif, its inputs (the populations passed to it)
