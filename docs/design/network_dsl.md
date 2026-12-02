@@ -10,7 +10,8 @@ is built, the rest waits until a second need shows it is worth it.
   `Experiment.main`), and the **embedded form** in Python (`proto.lif.logic`): operators on populations (`a & b`,
   `~x`, `any_of(xs)`), one fixed expansion each, over `Net`, with a generated view of the circuit as equations
   (`Logic.view`). L62 rewritten with it (`experiments/lif/08_tokens/l62_logic.py`) gives the identical circuit, the
-  same fingerprint in its three conditions (`tests/test_logic.py`), with no simulation run.
+  same fingerprint in its three conditions (`tests/test_logic.py`), with no simulation run. And the **regimes**
+  of its operators (`Logic.check`): each set of values tested alone on Brian2.
 - Kept as they are: L30 to L62, in `Net`. Their results stand; migrating them buys nothing for the thesis. New
   experiments (L63 on) may use the embedded form.
 - Deferred: the text format (`.net`, `.params`, `.consts`) and its parser, `extends`, pinning by fingerprint, the
@@ -58,8 +59,9 @@ for the parameters.
 - **The notation names logic; the tuning makes it so.** A gate is an AND only while its hold outweighs its
   source's strongest drive; an OR fires on one input only if the weight drives it; a NOT needs its tonic drive to
   beat its noise; `atleast(3, ...)` is excitation against a bias, and the 3 compiles to nothing: the bias does the
-  counting. So each operator is tied to a bench that tests its regime on its own (`tests/test_motifs.py`), and to
-  the `require` constraints of its motif, and the notation is never presented as a guarantee of the logic. A reader
+  counting. So each operator is tied to a bench that tests its regime on its own (`Logic.check`, `logic.regime`:
+  up to which rate of its source a gate stays shut), and the notation is never presented as a guarantee of the
+  logic. A reader
   of the thesis must not take `match = atleast(3, x & unit)` for a proof that three coincidences, and no fewer,
   fire it.
 
@@ -488,9 +490,15 @@ Done (2026-12-02):
 1. **The fingerprint**, printed under every experiment's header.
 2. **The embedded form in Python** (`proto.lif.logic`) and its view; L62 rewritten gives the identical `Circuit`.
 
+3. **The regimes of the operators** (`Logic.check`), in place of static `require` constraints: whether a hold
+   outweighs a source depends on the source's rate, which no inequality between weights states (the default gate,
+   a hold of 4 against a relay of 10, works for slow sources). Each set of values a circuit uses is run alone on
+   Brian2 at source rates from 50 to 400 Hz, and the rate up to which it stays shut is listed with the values.
+
 Next, each only when it pays:
 
-3. **The `require` constraints** of the motifs, checked when a motif is made, and a view of the values used.
+3b. **The rates in the circuit** beside the regimes: each gate's source rate measured in a trace, flagged when it
+   passes the rate its values hold shut. Needs a run, so it belongs to an experiment's `TRACE`, not to the build.
 4. **New experiments in the embedded form**, from L63, and `lib/` motifs with ports as a second experiment reuses
    one.
 5. **The text format** (`.net`, `.params`, `.consts`) over the same expansion, once the vocabulary is settled; then

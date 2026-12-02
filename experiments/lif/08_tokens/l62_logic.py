@@ -127,4 +127,10 @@ def build(condition: str):
 
 
 if __name__ == "__main__":
-    print(net_of(l62.CONDITIONS[0])[2].view())
+    import sys
+
+    L = net_of(l62.CONDITIONS[0])[2]
+    print(L.view())
+    if "--check" in sys.argv:  # each operator's values tested alone on Brian2 (about a minute)
+        print("\noperators alone, on Brian2:")
+        print(L.check())

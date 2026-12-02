@@ -53,6 +53,18 @@ def test_pair_is_a_permutation_of_the_links_and_the_view_folds_copies_with_indic
     assert "  w{k}_{u} = x_{k} & y_{u}   (x6)" in L.view().splitlines()
 
 
+def test_a_gate_regime_shows_how_fast_a_source_it_holds_shut():
+    from proto.lif.logic import SHUT, regime
+
+    weak = regime("gate", {"w_relay": 20.0, "w_hold": 30.0}, drives=(25.0, 400.0), ms=300.0)
+    strong = regime("gate", {"w_relay": 20.0, "w_hold": 150.0, "w_release": 75.0}, drives=(25.0, 400.0), ms=300.0)
+    (_, shut, relayed), (fast, leak, _) = weak
+    assert shut < SHUT and relayed > 50 and fast > 300 and leak > 50  # L53's write gate leaks a fast source
+    assert strong[1][1] < SHUT and strong[0][2] > 50  # L62's read gate holds it
+    off, on = regime("not", {"tonic": 12.0, "silence": 8.0}, drives=(400.0,), ms=300.0)[0][1:]
+    assert off < SHUT and on > 20
+
+
 def test_l62_written_as_logic_is_its_circuit():
     on_path()
     import l62_lif_bound_links as l62

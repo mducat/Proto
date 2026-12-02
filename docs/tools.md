@@ -307,6 +307,23 @@ the circuit as equations, copies folded with their indices:
 .venv\Scripts\python experiments/lif/08_tokens/l62_logic.py
 ```
 
+With `--check`, each operator, with each set of values the circuit uses it with, is run alone on Brian2
+(`Logic.check`, `logic.regime`; about a minute): up to which rate of its source a gate stays shut, what it relays
+open, from which rate a NOT stops. L62's (seed 0, 300 ms per rate):
+
+```
+gate  rec_0 +23      w_hold=30, w_relay=8                 shut up to 231 Hz of its source, leaks 6 Hz at 329 Hz
+gate  w0_0 +295      w_hold=30, w_relay=20                shut up to 48 Hz of its source, leaks 6 Hz at 128 Hz
+gate  mx_0_0 +63     w_hold=90, w_relay=20, w_release=45  shut up to 231 Hz, leaks 4 Hz at 329 Hz
+gate  read_0_0 +63   w_hold=150, w_relay=20, w_release=75 shut up to 405 Hz
+gate  sr_0_0_0 +191  w_hold=60, w_relay=20, w_release=30  shut up to 128 Hz, leaks 10 Hz at 231 Hz
+not   in_off +8      tonic=12, silence=8                  63 Hz alone, silenced from 130 Hz of its input
+```
+
+It is a test in isolation: whether a gate holds in the circuit depends on how fast its source fires there. It
+says why L62's fixes were needed (the write gate leaks past 48 Hz, so the features at 400 Hz could not be its
+source; the agent's units at 340 Hz needed a tighter hold, the token reached a tighter still).
+
 The design and what is deferred: `docs/design/network_dsl.md`.
 
 ### A circuit as a blueprint (`proto.lif.blueprint`)

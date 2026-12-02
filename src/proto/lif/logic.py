@@ -20,8 +20,10 @@ expansion:
 | `pair(xs, KEY)` | no neurons: `xs` reindexed, unit u standing for `xs[KEY[u]]` (a permutation of the links) |
 
 The operators are logic only by their tuning: a gate is an AND as long as its hold outweighs its source, an OR
-fires on one input only if its weight drives it, and a NOT needs its tonic drive to beat its noise. Each motif is
-tested on its own bench (`tests/test_motifs.py`), not by this notation.
+fires on one input only if its weight drives it, and a NOT needs its tonic drive to beat its noise. `check()` tests
+each operator of a circuit, with each set of values it is used with, alone on Brian2 (`regime`): up to which rate of
+its source a gate stays shut, what it relays open, from which rate of its input a NOT stops. That is the constraint
+the notation cannot state: a gate written `a & b` is an AND only for sources slower than its row says.
 
 Expressions are built as they are written, and every `let` adds its motifs and wiring at once, in the order of the
 expression (source, opener, vetoes from left to right): a circuit written here in the order of the `Net` calls it
@@ -141,6 +143,7 @@ class Logic:
     tonic: str | None = None
     detect: dict = field(default_factory=lambda: {"on": 8.0, "tonic": 12.0, "silence": 8.0})
     equations: list = field(default_factory=list)  # (part, name, written), for `view`
+    uses: dict = field(default_factory=dict)  # (operator, its values) -> the names made with them, for `check`
 
     # names
 
@@ -167,6 +170,20 @@ class Logic:
     def _say(self, name: str, written: str) -> None:
         self.equations.append((self.net._part, str(name), written))
 
+    def _use(self, operator: str, values: tuple, name: str) -> None:
+        self.uses.setdefault((operator, values), []).append(str(name))
+
+    def check(self, seed: int = 0, drives: tuple[float, ...] = (25.0, 50.0, 100.0, 200.0, 400.0)) -> str:
+        """Each operator of the circuit, with each set of values it is used with, tested alone on Brian2 (`regime`):
+        whether it behaves as its logic, and up to which rate of its inputs. A table, one row per set of values.
+        A test in isolation: in the circuit the inputs' rates are what the circuit makes them (`L62_TRACE`)."""
+        lines = [f"  {'operator':<8} {'used by':<24} {'values':<44} regime"]
+        for (operator, values), names in self.uses.items():
+            used = f"{names[0]}{f' +{len(names) - 1}' if len(names) > 1 else ''}"
+            shown = ", ".join(f"{k}={v:g}" if isinstance(v, (int, float)) else f"{k}={v}" for k, v in values)
+            lines.append(f"  {operator:<8} {used:<24} {shown:<44} {describe_regime(operator, dict(values), seed, drives)}")
+        return "\n".join(lines)
+
     # logic
 
     def let(self, name: str, expr, w: float | None = None, slow: bool = False, veto: float | None = None,
@@ -184,6 +201,7 @@ class Logic:
             self.sig(self.tonic).excites(out, self.detect["tonic"])
             for p in negative:
                 self.sig(p).inhibits(out, self.detect["silence"])
+            self._use("not", (("tonic", self.detect["tonic"]), ("silence", self.detect["silence"])), name)
         elif len(positive) == 1:  # an OR (or one signal), vetoed
             if gate:
                 raise ValueError(f"{name}: gate values given, but nothing opens it ({e.text()})")
@@ -198,6 +216,7 @@ class Logic:
                 raise ValueError(f"{name}: a gate's source and opener are single signals; name an OR first "
                                  f"({e.text()})")
             out = self.sig(self.net.gate(name, source[0], by=opener[0], **gate))
+            self._use("gate", tuple(sorted(gate.items())), name)
         else:
             raise ValueError(f"{name}: a chain of gates is written one gate at a time ({e.text()})")
         if negative and positive:
@@ -313,6 +332,65 @@ def _indexed(members: list[tuple[str, str]]) -> tuple[str, str]:
     out = parts[0] + "".join(s + p for s, p in zip(slots, parts[1:]))
     name, written = out.split("\x00")
     return name, written
+
+
+SHUT = 2.0  # Hz: an output below this rate counts as silent in `regime`
+
+
+def regime(operator: str, values: dict, seed: int = 0, drives: tuple[float, ...] = (25.0, 50.0, 100.0, 200.0, 400.0),
+           ms: float = 300.0) -> list[tuple[float, float, float]]:
+    """An operator alone on Brian2, its input driven at each of `drives` (mV; 25 is an input's usual drive, about
+    47 Hz): rows (input's rate, output's rate while it should be silent, output's rate while it should fire), each
+    over the last two thirds of `ms`.
+
+    - "gate" (`values` as `Net.gate` takes them): the source driven, the opener off, then on.
+    - "not" (`tonic`, `silence`): the input driven (the output should stop), then off (it should fire).
+    """
+    from .config import LIFConfig
+    from .motifs import Bench
+
+    net = Net(LIFConfig())
+    L = Logic(net, detect={"on": 8.0, **values} if operator == "not" else {"on": 8.0, "tonic": 12.0, "silence": 8.0})
+    L.tonic = L.source("tonic")
+    a, b = L.source("a"), L.source("b")
+    if operator == "gate":
+        L.let("y", a & b, **values)
+    elif operator == "not":
+        L.let("y", ~a)
+    else:
+        raise ValueError(f"no regime for {operator!r}")
+    bench = Bench(net.circuit(), net.c, seed=seed)
+    bench.set("tonic", True)
+
+    def window(on: dict[str, float]) -> tuple[float, float]:
+        for name in ("a", "b"):
+            bench.set(name, name in on, on.get(name, 0.0))
+        start = bench.t
+        bench.run(ms)
+        return bench.rate("a", start + ms / 3, start + ms), bench.rate("y", start + ms / 3, start + ms)
+
+    rows = []
+    for drive in drives:
+        rate, silent = window({"a": drive})
+        firing = window({"a": drive, "b": 25.0})[1] if operator == "gate" else window({})[1]
+        rows.append((float(rate), float(silent), float(firing)))
+    return rows
+
+
+def describe_regime(operator: str, values: dict, seed: int = 0,
+                    drives: tuple[float, ...] = (25.0, 50.0, 100.0, 200.0, 400.0)) -> str:
+    """`regime` in words: for a gate, up to which rate of its source it stays shut, and what it relays; for a NOT,
+    its rate alone and from which rate of its input it stops."""
+    rows = regime(operator, values, seed, drives)
+    shut = [rate for rate, silent, _ in rows if silent < SHUT]
+    leaks = [(rate, silent) for rate, silent, _ in rows if silent >= SHUT]
+    if operator == "gate":
+        held = f"shut up to {max(shut):.0f} Hz of its source" if shut and rows[0][1] < SHUT else "leaks at once"
+        leak = f", leaks {leaks[0][1]:.0f} Hz at {leaks[0][0]:.0f} Hz" if leaks else ""
+        return f"{held}{leak}; open, relays {rows[0][2]:.0f} Hz from {rows[0][0]:.0f} Hz"
+    stops = f"silenced from {min(shut):.0f} Hz of its input" if shut else "never silenced"
+    return f"{rows[0][2]:.0f} Hz alone, {stops}" + (f" (leaks {leaks[0][1]:.0f} Hz at {leaks[0][0]:.0f} Hz)"
+                                                     if leaks else "")
 
 
 def _stem(xs) -> str:
