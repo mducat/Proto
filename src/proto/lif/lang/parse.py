@@ -104,8 +104,9 @@ def _statement(s: str) -> str:
         return f"if {_expr(m.group(1))}:"
     if m := re.fullmatch(r"(input|bus)\s+(.+)", s):
         return f"_{'input' if m.group(1) == 'input' else 'relay'}({_declared(m.group(2))})"
-    if m := re.fullmatch(r'lesion\s+("[^"]*")\s*:\s*(.+)', s):
-        return f"_lesion({m.group(1)}, {m.group(2)})"
+    if m := re.fullmatch(r'lesion\s+("[^"]*")\s*:\s*(.+)', s):  # paths to cut points, or lists of projections
+        items = [f'"{i}"' if re.fullmatch(r"\w+(\[\d+\])?(\.\w+)+", i) else i for i in _commas(m.group(2))]
+        return f"_lesion({m.group(1)}, {', '.join(items)})"
     if m := re.fullmatch(r"(encode|decode)\((.+)\)\s*->\s*(.+?)\s*:\s*(.+?)(?:\s+as\s+(\w+))?", s):  # older form
         call = f"_{m.group(1)}_into({_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(m.group(4))})"
         return f"{m.group(5)} = {call}" if m.group(5) else call

@@ -17,3 +17,6 @@ part "recall: the cue reads the memory out"
     in slot:
         answer[k] <- cue & seen               # the cue relayed while the slot holds
     nothing = cue & !any(slot.seen)           # the cue with no light held
+
+part "controls"
+    lesion "no memory": slot.seen.recurrent    # the memory's loop cut: a slot forgets once its light is off

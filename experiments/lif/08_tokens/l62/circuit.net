@@ -60,5 +60,5 @@ part "the step: the matched token's link read through the relation asked"
         for j in MODULES:
             asked[r, j] = ask[r] & chosen[j]
             address += unpermute(asked[r, j] & token[j].link, KEY[r])
-    reached <- decode(address, IDS) as identity_vetoes
-    lesion "no veto": identity_vetoes
+    reached <- decode(address, IDS)
+    lesion "no veto": reached.veto              # the address decoded by excitation alone

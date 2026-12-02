@@ -27,6 +27,8 @@ is built, the rest waits until a second need shows it is worth it.
 - Then **the protocol as text** (`circuit.protocol`: conditions, seeds, measures and the schedule of a seed, with
   seeded draws; `proto.lif.lang.run FOLDER` runs it): L62's gives the events of its Python schedule seed by seed.
   `relay` is now `bus`.
+- Then **lesions by named cut points** (`lesion "no veto": reached.veto`, `slot[1].seen.recurrent`), the parts of
+  each construct named; L62's fingerprints kept, the playground given its control (no memory: no recall).
 - Deferred: `use` of another circuit's functions (a `lib/`), `extends`, pinning by fingerprint, the parameters'
   selectors, the decompiler, and the optimising passes.
 

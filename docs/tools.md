@@ -382,7 +382,9 @@ from `circuit.params`. The folder then runs with no Python file of its own:
 ```
 
 L62's protocol gives the events, reads and measures of its Python experiment, seed by seed
-(`tests/test_lang_protocol.py`).
+(`tests/test_lang_protocol.py`). A condition's lesion is written in `circuit.net` by the cut points it removes, a role
+and a part (`lesion "no veto": reached.veto`, `lesion "no memory": slot.seen.recurrent`, `slot[1]...` for one copy;
+the parts: `proto.lif.lang`'s docstring), and gives the projections the Python declared (L62's fingerprints kept).
 
 ### A page of an experiment written as text (`proto.lif.lang.view`) and the playground
 

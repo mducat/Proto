@@ -151,6 +151,7 @@ class State:
 
     def __init__(self, role: str, lanes: list[str], until, clears: list[str], values: dict):
         self.role, self.lanes, self.until, self.clears, self.values = role, lanes, until, clears, values
+        self.copy = None  # the copy of the module that declared it
         self.writers: list[list[str]] = [[] for _ in lanes]  # signals that set each latch
         self.relayed = [False] * len(lanes)  # written by an encoding: through a relay whatever the rest
 
@@ -171,6 +172,13 @@ class World:
         self.registers: dict[str, str] = {}  # an item's name -> its input relay
         self.register_values: dict[str, dict] = {}
         self.counts: dict[str, int] = {}
+        self.cuts: dict[str, list[tuple]] = {}  # a named cut point (`slot.seen.recurrent`) -> (copy, projection)
+        self.lesions: list[tuple] = []  # (condition, paths or lists of projections), made once the circuit is
+
+    def cut(self, key: str, copy, names: list[str]) -> None:
+        """Projections made under a named cut point, by the copy of the module that made them (None outside)."""
+        if names:
+            self.cuts.setdefault(key, []).extend((copy, n) for n in names)
 
     # names
 

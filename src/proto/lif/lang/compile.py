@@ -46,6 +46,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
         if dry:
             names = (world.made, world.modules)
     _finish(world)
+    _lesions(world)
     return c, net, L
 
 
@@ -79,6 +80,39 @@ def _materialize(world: World, expr, name: str, values: dict) -> str:
         e = And(tuple(made))
     gate = {k: v for k, v in values.items() if k not in ("w", "veto", "slow")}
     return str(L.let(name, e, w=values.get("w"), slow=values.get("slow", False), veto=values.get("veto"), **gate))
+
+
+def _snapshot(net: Net) -> tuple[int, int]:
+    return len(net._motifs.projections), len(net._wires)
+
+
+def _created(net: Net, before: tuple[int, int]) -> list[str]:
+    """The projections made since `before` (`_snapshot`)."""
+    return [p.name for p in net._motifs.projections[before[0]:]] + [p.name for p in net._wires[before[1]:]]
+
+
+def _parts_of_let(name: str, created: list[str]) -> dict[str, list[str]]:
+    """What a `let` made, by named part: a gate's `source` (with an OR made inside it, `{name}_any`), `opener`,
+    `hold`, `veto`; an OR's `inputs` and `veto`; a NOT's `tonic` and `inputs`."""
+    gate = f"{name}_held" in created
+    excited = [q for q in created if q.endswith(f"_excites_{name}")]
+    nor = not gate and len(excited) == 1 and excited[0].startswith("tonic_")
+    parts: dict[str, list[str]] = {}
+    for p in created:
+        if p.startswith(f"{name}_from_") or f"_excites_{name}_any" in p:
+            part = "source"
+        elif p == f"{name}_release":
+            part = "opener"
+        elif p == f"{name}_held":
+            part = "hold"
+        elif p.endswith(f"_inhibits_{name}"):
+            part = "inputs" if nor else "veto"
+        elif p.endswith(f"_excites_{name}"):
+            part = "tonic" if nor else "inputs"
+        else:
+            part = "inner"
+        parts.setdefault(part, []).append(p)
+    return parts
 
 
 def _lanes(world: World, target) -> list[str]:
@@ -130,6 +164,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         role = world.role(stem)
         module_clears = world.copy[-1][0].clears if world.copy else []
         s = State(role, lanes, until, [one(c) for c in (clears or module_clears)], world.values(role, None))
+        s.copy = world.copy[-1][1] if world.copy else None
         for lane in lanes:
             world.states[lane] = s
         world.state_list.append(s)
@@ -147,9 +182,11 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         items, relays = L.register(stem, int(count), **motif)
         for item, relay in zip(items, relays):
             world.registers[str(item)] = str(relay)
+        before = _snapshot(net)
         for item in items:
             for c in clears:
                 L.until(item, one(c), values["clear"])
+        world.cut(f"{stem}.clear", None, _created(net, before))
         world.register_values[stem] = values  # for writes into it
 
     def write(target, source, inline):
@@ -161,7 +198,10 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
             s = world.states[first]
             values = _merge(s.values, inline or {})
             if isinstance(source, Encoding):
-                return encode_onto(source, [f"{lane}_in" for lane in lanes], values["encode"], s, lanes)
+                before = _snapshot(net)
+                encode_onto(source, [f"{lane}_in" for lane in lanes], values["encode"], s, lanes)
+                world.cut(f"{s.role}.write", s.copy, _created(net, before))
+                return None
             exprs = _broadcast(source, len(lanes))
             gate = _merge(values.get("write", {}))
             for i, (lane, e) in enumerate(zip(lanes, exprs)):
@@ -173,11 +213,19 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
             stem = re.sub(r"_\d+$", "", first)
             values = _merge(world.register_values[stem], inline or {})
             relays = [world.registers[n] for n in lanes]
+            copy = world.copy[-1][1] if world.copy else None
             if isinstance(source, Decoding):
-                return L.decode(source.units, source.codes, relays, values["decode"], values["veto"])
+                vetoes = L.decode(source.units, source.codes, relays, values["decode"], values["veto"])
+                excites = [f"{u}_excites_{r}" for r, code in zip(relays, source.codes)
+                           for i, u in enumerate(source.units) if i in code]
+                world.cut(f"{stem}.decode", None, excites)
+                world.cut(f"{stem}.veto", None, vetoes)
+                return vetoes
+            before = _snapshot(net)
             for relay, e in zip(relays, _broadcast(source, len(relays))):
                 signal = _materialize(world, e, world.fresh(relay), _merge(values.get("write", {})))
                 L.drive(relay, signal, values["relay"])
+            world.cut(f"{stem}.write", copy, _created(net, before))
             return None
         raise ValueError(f"{first} is no state or register: write into it with += or declare it")
 
@@ -189,6 +237,13 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
     def drive(target, source, inline):
         if dry:
             return None
+        before = _snapshot(net)
+        drive_(target, source, inline)
+        role = world.role(target.stem if isinstance(target, Array) else str(target))
+        world.cut(f"{role}.{_first_name(source)}", world.copy[-1][1] if world.copy else None, _created(net, before))
+        return None
+
+    def drive_(target, source, inline):
         targets = _lanes(world, target)
         role = world.role(target.stem if isinstance(target, Array) else str(target))
         values = world.values(f"{role}.{_first_name(source)}", None, required=False) or world.values(role, None, False)
@@ -219,15 +274,22 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         positive = [t for t in (e.terms if isinstance(e, And) else (e,)) if not isinstance(t, Not)]
         if len(positive) == 2 and not {k for k in values if k not in ("veto", "w", "slow")}:
             raise KeyError(f"no gate values for {world.role(stem)!r}: give them in circuit.params")
-        return _materialize(world, e, name, values)
+        before = _snapshot(net)
+        out = _materialize(world, e, name, values)
+        copy = world.copy[-1][1] if world.copy else None
+        for part, names in _parts_of_let(name, _created(net, before)).items():
+            world.cut(f"{world.role(stem)}.{part}", copy, names)
+        return out
 
     def floor(target, inline):
         if dry:
             return None
         role = world.role(target.stem if isinstance(target, Array) else str(target))
         values = _merge(world.values(role, None, required=False), inline or {})
+        before = _snapshot(net)
         for t in _signals(target):
             L.floor(t, values.get("w", values.get("floor")))
+        world.cut(f"{role}.floor", world.copy[-1][1] if world.copy else None, _created(net, before))
         return None
 
     def until(target, cond, inline):
@@ -236,7 +298,10 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         role = world.role(target.stem if isinstance(target, Array) else str(target))
         o = _merge(world.values(role, None, required=False), inline or {})
         w = o.pop("w", None) or o.pop("clear")
-        return L.until(one(target), cond if not isinstance(cond, Array) else one(cond), w, **o)
+        before = _snapshot(net)
+        out = L.until(one(target), cond if not isinstance(cond, Array) else one(cond), w, **o)
+        world.cut(f"{role}.until", world.copy[-1][1] if world.copy else None, _created(net, before))
+        return out
 
     def wta(stem, inputs, inline):
         for k in range(len(_signals(inputs))):
@@ -264,7 +329,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
                                                                            o["w"]),
         "_decode_into": lambda xs, codes, ys, o: [] if dry else L.decode(_signals(xs), list(codes), _signals(ys),
                                                                           o["w"], o["veto"]),
-        "_lesion": lambda name, links: None if dry else net.lesion(name, *links),
+        "_lesion": lambda name, *items: None if dry else world.lesions.append((name, items)),
     }
 
 
@@ -308,11 +373,13 @@ def _finish(world: World) -> None:
         reset, others = (s.clears[0], s.clears[1:]) if s.clears else (None, [])
         if reset is None:
             raise ValueError(f"state {s.role} is cleared by nothing: give its module or itself `cleared by`")
+        net = world.net
         with L.part("the states, made once everything is written into them"):
             for i, lane in enumerate(s.lanes):
                 writers = s.writers[i]
                 if not writers and not s.relayed[i]:
                     raise ValueError(f"nothing writes {lane}")
+                before = _snapshot(net)
                 if len(writers) == 1 and not s.relayed[i] and "relay" not in values:
                     L.hold(lane, set=writers[0], reset=reset, **latch)
                 else:
@@ -321,15 +388,47 @@ def _finish(world: World) -> None:
                     for w in writers:
                         L.drive(relay, w, values["relay"])
                     L.hold(lane, set=relay, reset=reset, **latch)
+                for p in _created(net, before):
+                    part = ("recurrent" if p == f"{lane}_recurrent" else "reset" if p == f"{lane}_reset"
+                            else "inhibition" if p in (f"{lane}_to_inh", f"{lane}_feedback") else "write")
+                    world.cut(f"{s.role}.{part}", s.copy, [p])
             for lane in s.lanes:
                 if "floor" in values:
+                    before = _snapshot(net)
                     L.floor(lane, values["floor"])
+                    world.cut(f"{s.role}.floor", s.copy, _created(net, before))
+                before = _snapshot(net)
                 for c in others:
                     L.until(lane, c, values["clear"])
+                world.cut(f"{s.role}.clear", s.copy, _created(net, before))
             if s.until is not None:
                 for lane in s.lanes:
+                    before = _snapshot(net)
                     gate = _materialize(world, s.until, f"{lane}_until", _merge(values["until"]))
                     L.until(lane, gate, values["until_w"])
+                    world.cut(f"{s.role}.until", s.copy, _created(net, before))
+
+
+def _lesions(world: World) -> None:
+    """Each `lesion "condition": ...` declared: a path to named cut points (`slot.seen.recurrent`, every copy;
+    `slot[1].seen.recurrent`, one; `reached.veto`; `token.match.current`, an edge; `slot.seen`, all its parts), or a
+    list of projections (`decode(...) as vetoes`)."""
+    for condition, items in world.lesions:
+        for item in items:
+            if not isinstance(item, str):  # a list of projections
+                world.net.lesion(condition, *item)
+                continue
+            m = re.fullmatch(r"(\w+)(?:\[(\d+)\])?((?:\.\w+)*)", item)
+            if not m:
+                raise SyntaxError(f"lesion {condition!r}: not a path: {item!r}")
+            key, copy = m.group(1) + m.group(3), int(m.group(2)) if m.group(2) else None
+            found = [n for k, entries in world.cuts.items() if k == key or k.startswith(key + ".")
+                     for c, n in entries if copy is None or c == copy]
+            if not found:
+                near = sorted(k for k in world.cuts if k.split(".")[0] == m.group(1))
+                raise KeyError(f"lesion {condition!r}: nothing at {item!r}; cut points of {m.group(1)!r}: "
+                               + (", ".join(near) or "none"))
+            world.net.lesion(condition, *found)
 
 
 class build:

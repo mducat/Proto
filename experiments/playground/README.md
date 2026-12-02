@@ -7,7 +7,9 @@ cue (and, with no light shown, the cue answered by `nothing`). Four files:
   written by the cue while a slot holds; `nothing`, the cue vetoed by any slot that holds.
 - `circuit.consts` — what changes the graph (`LIGHTS = 3`).
 - `circuit.params` — the values: named sets, then each role of the circuit with its set (`slot.seen : LATCH, floor=2`).
-- `circuit.protocol` — what is shown and when, what is read and what counts.
+- `circuit.protocol` — what is shown and when, what is read and what counts; two conditions, `intact` and
+  `no memory`, whose lesion (`lesion "no memory": slot.seen.recurrent` in `circuit.net`) cuts each slot's loop: a slot
+  then forgets once its light is off, and the cue finds nothing to recall.
 
 See it run (one seed, a page with the rate of every population, the phases, each read with its answer, and the
 circuit drawn as a blueprint lit by its activity):

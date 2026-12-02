@@ -131,3 +131,27 @@ def test_l62_written_for_reading_is_its_network_with_other_names():
         c, net, _ = compile_net(TOKENS / "l62", condition)
         assert shape(net.circuit(condition), c) == shape(*reversed(l62.build(condition)))
     assert shape(compile_net(TOKENS / "l62", "bound")[1].circuit()) != shape(l62.build("one key")[1])
+
+
+def test_a_lesion_names_its_cut_points_by_role_and_part(tmp_path):
+    net = """
+input tonic, clear, cue
+input light : 2
+module slot : 2, cleared by clear
+in slot:
+    state seen
+    seen <- light[k]
+    told = cue & seen
+lesion "no memory": slot.seen.recurrent
+lesion "one deaf": slot[1].told.opener
+lesion "all told": slot.told
+"""
+    params = "slot.seen : w_set=60, w_recurrent=1\nslot.told : w_relay=20, w_hold=30"
+    c, net_, L = compile_net(folder(tmp_path, net, "", params))
+    assert sorted(net_.lesions("no memory")) == ["seen_0_recurrent", "seen_1_recurrent"]
+    assert net_.lesions("one deaf") == ["told_1_release"]
+    assert set(net_.lesions("all told")) == {"told_0_from_cue", "told_0_held", "told_0_release", "told_1_from_cue",
+                                             "told_1_held", "told_1_release"}
+    (tmp_path / "circuit.net").write_text(net + 'lesion "bad": slot.seen.nothing\n', encoding="utf-8")
+    with pytest.raises(KeyError, match="slot.seen.recurrent"):  # the error lists the cut points there are
+        compile_net(tmp_path)

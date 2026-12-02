@@ -1,7 +1,7 @@
 # The playground's protocol: a light shown, held through a delay, recalled on a cue; then a cue with nothing shown.
 
 experiment PLAY                                # its environment: PLAY_GPU, PLAY_ONLY, PLAY_TRACE
-conditions "intact"
+conditions "intact", "no memory"
 seeds "PLAY"
 measure recall = correct("recall")
 measure nothing = correct("nothing")

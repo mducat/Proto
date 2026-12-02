@@ -32,7 +32,7 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
     register reached : MODULES cleared by clear_answer   # one item of MODULES, held
     reached <- decode(address, IDS) as vetoes            # the one identity the address is, or none
     chosen = wta(token.match)               # one of them
-    lesion "no veto": vetoes                # projections a condition removes
+    lesion "no memory": slot.seen.recurrent # what a condition cuts, by role and part (`slot[1]...`: one copy)
     def pool(n):                            # a function of statements, called as `pool(8)`
 
 `x[i, j]` is the population `x_i_j`; inside `in token:`, a name the module defines is this copy's, so `unit[u]` is
@@ -47,6 +47,12 @@ give its values after a colon (`x = a & b : GATE`), which wins. Keys: a gate's (
 (an OR's inputs, a `+=`), `slow`; for a state, a latch's (`w_set`, `w_recurrent`, ...) and `floor`, `relay`, `write`
 (the values of its write gates), `until` and `until_w`, `clear`, `encode`; for a register, `motifs.written_register`'s
 and `clear`, `write`, `relay`, `decode`, `veto`; for a `+=`, `w`, `gate`.
+
+A lesion names cut points, as a role and a part: a state's `write` (its set, or its relay's inputs), `recurrent`,
+`reset`, `inhibition`, `floor`, `clear`, `until`; a gate's `source`, `opener`, `hold`, `veto`; an OR's `inputs` and
+`veto`; a NOT's `tonic` and `inputs`; a register's `write`, `clear`, `decode`, `veto`; a `+=` by its role
+(`token.match.current`), and `floor` and `until` statements by theirs. A role alone cuts all its parts; a path that
+names nothing is an error that lists the cut points there are.
 
 `circuit.consts` and `circuit.params`: `NAME = value` a line, Python expressions with `condition` (the condition
 compiled) in scope, `{key: value}` for a set of values, `a | b` to change some of a set, `x ?NAME` an override from
