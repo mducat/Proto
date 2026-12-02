@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
-.idea/
+.idea/*
+!.idea/runConfigurations/
 # Pages and caches written by the viewers: large, and regenerated from the code
 results/traces/

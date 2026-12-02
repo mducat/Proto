@@ -8,7 +8,8 @@ answer given, and the circuit drawn as a blueprint lit by its activity. It is th
 
 `--until` keeps the first ms of the run (a long run makes a heavy page); `--only` picks conditions; `--all` shows
 every population, where by default the holds of the gates, the inhibition of the latches and the competition are left
-out, and so are populations that never pass 5 Hz. The page goes to results/traces/ unless `--out` says otherwise.
+out, and so are populations that never pass 5 Hz. The page goes to results/traces/ unless `--out` says otherwise;
+`--open` opens it in the browser.
 Run from PowerShell for Brian2 (Cython).
 """
 
@@ -86,6 +87,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.sim.gpu)")
     parser.add_argument("--all", action="store_true", help="every population, the inner ones and the silent too")
     parser.add_argument("--out", default=None)
+    parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
     args = parser.parse_args(argv)
     spec = protocol(args.folder)
     conditions = args.only.split(",") if args.only else spec.conditions
@@ -95,6 +97,10 @@ def main(argv: list[str] | None = None) -> None:
     out = Path(args.out or Path("results") / "traces" / f"{Path(args.folder).name}_s{args.seed}.html")
     write_page({"seed": args.seed, "runs": runs}, out)
     print(f"Wrote {out} in {time.perf_counter() - began:.0f} s")
+    if args.open:
+        import webbrowser
+
+        webbrowser.open(out.resolve().as_uri())
 
 
 if __name__ == "__main__":
