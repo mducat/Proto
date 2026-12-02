@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 
 from proto.experiments import on_path
-from proto.lif.circuit import fingerprint
+from proto.lif.circuit import fingerprint, shape
 from proto.lif.netlang import compile_net, translate
 
-L62 = Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens" / "l62"
+TOKENS = Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens"
 
 
 def folder(tmp_path, net: str, consts: str = "", params: str = "") -> Path:
@@ -83,10 +83,50 @@ def test_a_line_that_is_no_statement_is_refused():
         translate("a b c")
 
 
-def test_l62_written_as_text_is_its_circuit():
+def test_states_registers_and_patterns(tmp_path):
+    net = """
+input tonic, clear, go, ask
+input object : 2
+module tok : 2, cleared by clear
+relay bus : 3
+bus += encode(object, CODES)
+register item : 2 cleared by clear
+in tok:
+    state unit : 3
+    state seen until go & ask
+    unit <- permute(go & bus, KEY)
+    seen <- go
+item[1] <- ask & go
+"""
+    params = """GATE = {w_relay: 8, w_hold: 30}
+bus : w=10
+tok.unit : w_set=20, w_recurrent=1, floor=2, write=GATE
+tok.seen : w_set=60, w_recurrent=1, until=GATE, until_w=150
+item : w_write=20, w_self=1, w_ei=4, w_ie=8, clear=150, write=GATE, relay=20"""
+    consts = "CODES = [(0, 1), (2,)]\nKEY = [2, 0, 1]"
+    c, net_, L = compile_net(folder(tmp_path, net, consts, params))
+    links = {(p.source, p.target, p.weight) for p in net_.circuit().projections}
+    # unit u of the bus written into unit KEY[u]: bus_0 opens the write into unit_k_2
+    assert {("object_0", "bus_1", 10.0), ("go", "unit_1_2_w0", 8.0), ("bus_0", "unit_1_2_w0_hold", 8.0),
+            ("unit_1_2_w0", "unit_1_2", 20.0), ("tonic", "unit_1_2", 2.0), ("clear", "unit_1_2", 15.0),
+            ("go", "seen_0", 60.0), ("seen_0_until", "seen_0", 150.0), ("clear", "item_1", 150.0),
+            ("item_in_1_w0", "item_in_1", 20.0)} <= links
+
+
+def test_l62_written_line_for_line_is_its_circuit():
     on_path()
     import l62_lif_bound_links as l62
 
     for condition in l62.CONDITIONS:
-        c, net, _ = compile_net(L62, condition)
+        c, net, _ = compile_net(TOKENS / "l62_faithful", condition)
         assert fingerprint(net.circuit(condition), c) == fingerprint(*reversed(l62.build(condition)))
+
+
+def test_l62_written_for_reading_is_its_network_with_other_names():
+    on_path()
+    import l62_lif_bound_links as l62
+
+    for condition in l62.CONDITIONS:
+        c, net, _ = compile_net(TOKENS / "l62", condition)
+        assert shape(net.circuit(condition), c) == shape(*reversed(l62.build(condition)))
+    assert shape(compile_net(TOKENS / "l62", "bound")[1].circuit()) != shape(l62.build("one key")[1])

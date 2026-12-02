@@ -53,11 +53,20 @@ class Sig(Pop):
         return Not(Ref(self))
 
 
+def _vector(x) -> bool:
+    """A pattern of the text form (`proto.lif.netlang`): combined unit by unit, by its own operators."""
+    return hasattr(x, "lanes") or (hasattr(x, "is_array") and x.is_array())
+
+
 class Expr:
     def __and__(self, other) -> "And":
+        if _vector(other):
+            return NotImplemented
         return And(_terms(self) + _terms(_expr(other)))
 
     def __or__(self, other) -> "Or":
+        if _vector(other):
+            return NotImplemented
         return Or(_items(self) + _items(_expr(other)))
 
     def __invert__(self) -> "Not":

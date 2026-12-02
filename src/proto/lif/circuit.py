@@ -239,6 +239,31 @@ def fingerprint(circuit: Circuit, config: LIFConfig | None = None, digits: int =
     return hashlib.sha256(text.encode()).hexdigest()[:digits]
 
 
+def shape(circuit: Circuit, config: LIFConfig | None = None, rounds: int = 12, digits: int = 12) -> str:
+    """A hash of the circuit's graph, blind to names and order: each population coloured by its own data (size,
+    equations, initial values), then, round after round, by the colours and synapses of what projects to it and what
+    it projects to (Weisfeiler-Lehman refinement); the hash is the histogram of the colours. Two circuits with
+    one shape are, but for very rare exceptions, the same graph with other names: the same network, with other
+    random draws (synapses drawn from projection names, neurons laid out in another order), so statistically the
+    same, not to the bit. `fingerprint` says when they are the same to the bit."""
+    def link(p):
+        return (p.model, p.on_pre, p.on_post, p.connect, p.p, p.weight, p.switches)
+
+    colour = {p.name: hashlib.sha256(json.dumps([p.size, p.equations, p.per, p.spiking, p.on_spike,
+                                                 sorted(p.initial.items())], default=repr).encode()).hexdigest()
+              for p in circuit.populations}
+    for _ in range(rounds):
+        ins = {name: [] for name in colour}
+        outs = {name: [] for name in colour}
+        for p in circuit.projections:
+            ins[p.target].append(repr((link(p), colour[p.source])))
+            outs[p.source].append(repr((link(p), colour[p.target])))
+        colour = {name: hashlib.sha256(repr((c, sorted(ins[name]), sorted(outs[name]))).encode()).hexdigest()
+                  for name, c in colour.items()}
+    data = sorted(colour.values()) + ([json.dumps(asdict(config), sort_keys=True, default=repr)] if config else [])
+    return hashlib.sha256("".join(data).encode()).hexdigest()[:digits]
+
+
 def describe(c: LIFConfig) -> Circuit:
     """The circuit of a configuration, as the experiments use it."""
     populations = [

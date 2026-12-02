@@ -330,21 +330,28 @@ The design and what is deferred: `docs/design/network_dsl.md`.
 
 A circuit can be a folder of three files: `circuit.net` (the logic, no number), `circuit.consts` (counts, codes,
 permutations: what changes the graph) and `circuit.params` (sets of values, each with the environment variable that
-overrides it, `?L62_WIRE`). A line of `.net` is a statement of `proto.lif.logic`, its values after a colon:
+overrides it, `?L62_WIRE`, then the values of each role of the circuit). L62's, `experiments/lif/08_tokens/l62/`:
 
 ```
-module tok : MODULES
-in tok:                       # run for each module, k its number; mu[u] is this module's (mu_k_u)
-    rec = in_on & free & !any(tok[<k].free) & !in_off : GATE, veto=VETO
-    for u in UNITS:
-        w[u] = rec & f[u] : WRITE
-        mu[u] <- w[u] reset clear_prog : UNIT
+module token : MODULES, cleared by clear_prog
+in token:                                     # run for each token, k its number
+    state taken
+    state unit : UNITS                        # latches, made once everything is written into them
+    free = !taken
+    recruited = shown & free & !gap & !any(token[<k].free)
+    unit <- recruited & feature               # a gate a unit
+    taken <- any(unit) & gap
 ```
 
-`netlang.compile_net(folder, condition)` gives `(config, net, logic)`, `netlang.build(folder)` an `Experiment`'s
-`build`; the module's docstring lists every statement. `experiments/lif/08_tokens/l62/` is L62 written so, with the
-same fingerprint as its `net_of` in each condition (`tests/test_netlang.py`). From the command line, the equations,
-the size and the fingerprint (`--check`: the operators' regimes, as above):
+with, in `circuit.params`, `token.recruited : GATE, veto=W53.veto` and `token.unit : HOLD, ..., floor=WIRE.floor,
+write=WRITE`. `netlang.compile_net(folder, condition)` gives `(config, net, logic)`, `netlang.build(folder)` an
+`Experiment`'s `build`; the module's docstring lists every statement and every key of the values.
+
+The readable L62 is L62's network with other names and in another order: one **shape**
+(`proto.lif.circuit.shape`, a hash of the graph blind to names and order) with `net_of`, not one fingerprint, so it
+gives other numbers seed by seed and the same means (`l62_text.py` runs it on L62's protocol). `l62_faithful/` is
+the line-for-line copy, with `net_of`'s names and order, and its fingerprint (`tests/test_netlang.py`). From the
+command line, the equations, the size and the fingerprint (`--check`: the operators' regimes, as above):
 
 ```
 .venv\Scripts\python -m proto.lif.netlang experiments/lif/08_tokens/l62 --condition bound

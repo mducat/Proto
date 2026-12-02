@@ -21,7 +21,8 @@ is built, the rest waits until a second need shows it is worth it.
 - Kept as they are: L30 to L62's Python, in `Net`. Their results stand; migrating them buys nothing for the
   thesis. New experiments (L63 on) may be written in the text form, their Python keeping the protocol and the
   measures (`Experiment(..., netlang.build(folder), ...)`).
-- Then, at the user's request: **modules as functions** (`module tok : MODULES`, `in tok:` blocks, `def`) and
+- Then, at the user's request: **states, patterns and values by role** (the readable L62: the same network as
+  `net_of` with other names, one shape, checked statistically), and before that **modules as functions** (`module tok : MODULES`, `in tok:` blocks, `def`) and
   **no templates in the names** (`w[k, u]`, arrays, `tok[<k].free`); L62's `.net` rewritten so, same fingerprint.
 - Deferred: `use` of another circuit's functions (a `lib/`), `extends`, pinning by fingerprint, the parameters'
   selectors, the decompiler, and the optimising passes.
@@ -32,31 +33,36 @@ weights of an OR, free indices, prior work, what the fingerprint covers).
 ## The text form as built
 
 The design below was written before the parser; what was built keeps its principles (logic apart from values, one
-fixed expansion per construct, one fingerprint) and leaves the harder parts for later. The differences:
+fixed expansion per construct) and differs in its surface. L62's two versions show it:
+`experiments/lif/08_tokens/l62/` written for reading, `l62_faithful/` line for line with `net_of` (one fingerprint).
 
-- **Arrays and modules, no templates.** `x[i, j]` is the population `x_i_j`; `input obj : OBJECTS` makes an array,
-  and `any(obj)` takes it whole. `module tok : MODULES` declares a module, and an `in tok:` block is a function run
-  for each copy in turn, `k` its number: inside it, the names the module defines are the copy's (`mu[u]` is
-  `mu_k_u`), the other copies are `tok[<k].free`, `tok[!=k].rec`, `tok[j].st[u]`, and all of them `tok.rec`. `def`
-  gives a function of statements (`def pool(gate):`, called `pool(GATE)`). A name that does not follow `x_i_j`
-  says how it is named, once (`names w "w{}_{}"`, L62's `w0_3`): nothing else is spelt as a template.
-- **Loops are explicit** (`for u in UNITS:`) and run at compile time; there is no free index and no implicit OR. A
-  count of `.consts` iterates as its range. The permutation is an index: `st_in[KEY[r][u]] += sw[r, u]`.
-- **The values are named after a colon** on the line that uses them (`: GATE, veto=VETO`, `: w=WIRE.floor`): a set
-  of values of `.params`, changed in place if needed, not a selector resolved from elsewhere. Reading a line, one
-  sees which set it takes; reading `.params`, what each set holds and why.
-- **Statements are written in the order of the motifs**, since the order of populations sets Brian2's layout. An
-  `in` block runs whole for copy 0, then copy 1, ...: where `net_of` makes a population for every module before the
-  next one (`free`, then `rec`), L62's `.net` cuts the module into several `in tok:` blocks. A new circuit can be
-  written in any order; only a rewrite that must keep a fingerprint follows the old one.
-- **The parser is a translation**: each line of `.net` becomes one line of Python calling `proto.lif.logic`, run
-  once; an error points at the `.net` line. Expressions are Python's (`&`, `!` for `~`, comparisons, indexing).
+- **States, written into.** `state unit : UNITS` declares latches, cleared with their module
+  (`module token : MODULES, cleared by clear_prog`) or by their own `cleared by`; `unit <- recruited & feature`
+  writes into them; `state last until gap & left` holds one off. A state is made once the whole file has run: a
+  latch per unit, set by its one writer, or through a relay when it has several (`link`, written by each relation)
+  or its values say `relay`. `register reached : MODULES cleared by clear_answer` is one item of several,
+  written the same way (`reached <- decode(address, IDS)`).
+- **Patterns.** A signal and a pattern combine unit by unit (`recruited & feature`: a gate a unit),
+  `permute(p, KEY)` and `unpermute` move units, `encode` and `decode` turn choices into patterns and back,
+  `match += agent & unit` sums a pattern into one population.
+- **Modules as functions.** An `in token:` block runs for each copy, `k` its number; inside, the names the module
+  defines are the copy's, the others `token[<k].free`, `token[!=k].recruited`, `token[j].link`, `token.match`.
+  `def` gives a function of statements. `x[i, j]` is the population `x_i_j`: no name is spelt as a template.
+- **The values by role, in `circuit.params`**: `token.recruited : GATE, veto=W53.veto`, `token.unit : HOLD, ...,
+  floor=WIRE.floor, write=WRITE`, `token.match.agent : gate=TIGHT, w=WIRE.match` (the target of a `+=`, then its
+  source). A role without values is an error naming it. A line may still give its values after a colon.
+- **Order is free.** The file runs twice, a first time to learn its names, so a name may be used before the line
+  that defines it. The readable L62 builds its populations in another order and under other names than `net_of`,
+  so it is the same network (one **shape**, `circuit.shape`: the graph blind to names and order) with other random
+  draws, checked statistically (`l62_text.py`); only the faithful copy keeps the fingerprint.
+- **The parser is a translation**: each line of `.net` becomes one line of Python, run twice; an error points at
+  the `.net` line.
 
-What a `.net` holds, in full: `part "title"`, `module m : N`, `in m:`, `def f(...):` and its calls, `names x "..."`,
-`for v in E:`, `if C:`, `input`, `relay` (`x : N` an array), `x = expr` (a gate, an OR, a NOT, with vetoes),
-`x <- s reset r` (a latch), `x until c`, `x += s`, `x floor`, `x = wta(...)`, `x = register(N)`, `encode(...) -> ...`,
-`decode(...) -> ... as name`, `lesion "condition": name`. L62's `circuit.net` is about 100 lines,
-comments included, against `net_of`'s 130, with no number in it.
+What a `.net` holds, in full: `part "title"`, `module m : N, cleared by c`, `in m:`, `def f(...):` and its calls,
+`for v in E:`, `if C:`, `input` and `relay` (`x : N` an array), `state`, `register`, `x = expr` (a gate, an OR, a NOT,
+with vetoes), `x <- expr` (a write), `x += expr`, `x floor`, `x = wta(...)`, `... as name`, `lesion "condition":
+name`; and the older `x <- s reset r`, `x until c`, `names x "..."`. L62's readable `circuit.net` is under 60 lines,
+comments included, against `net_of`'s 130.
 
 ## The question
 
