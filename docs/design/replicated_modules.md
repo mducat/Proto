@@ -167,3 +167,9 @@ choice); two and four steps 0.82 and 0.54, the count of steps the weak part.
 `docs/experiments/lif/08_tokens/l59_lif_answered_freed.md`: a structure freed by the network once its question is answered
 (the question's context relayed while `found` drives its forget); the next structure, written into its modules, walked at
 0.95 (40 report seeds), a kept structure 0.99; without the freeing 0.42, never along its tokens.
+
+## L60, built and reported
+
+`docs/experiments/lif/08_tokens/l60_lif_pointers.md`: pointers of log₂K bits instead of wired links, read onto an address
+bus and decoded with a veto by mismatching bits: L55's path at 1.00 to 0.98 (40 report seeds), as the wires, at 13k neurons
+against 21k for 8 modules and 2 relations, and growing as K log K rather than K² (the open question above).

@@ -93,6 +93,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l57_lif_freed_tokens.py` | 8 min 4 s on the GPU (RTX 4070, `L57_GPU=8`) for three conditions on 40 report seeds. 37,300 neurons a copy; 54 s simulated a seed, each answer's last 100 ms recorded only |
 | `l58_lif_relation_walk.py` | 19 min on the GPU (RTX 4070, `L58_GPU=8`) for four conditions on 40 report seeds, about 4 min for one on 8 tuning seeds. 38,630 neurons a copy; 92 s simulated a seed, each question's window recorded only |
 | `l59_lif_answered_freed.py` | about 12 min on the GPU (RTX 4070, `L59_GPU=8`) for two conditions on 40 report seeds. 39,030 neurons a copy; 67 s simulated a seed, each question's window recorded only |
+| `l60_lif_pointers.py` | 4 min 39 s on the GPU (RTX 4070, `L60_GPU=8`) for three conditions on 40 report seeds. 26,820 neurons a copy with pointers, 34,980 with wires; 38 s simulated a seed |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:

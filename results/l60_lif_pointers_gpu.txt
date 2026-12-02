@@ -1,0 +1,6 @@
+40 report seeds (100 to 139), L55's path held by pointers of 3 bits (26820 neurons) against wires (34980), on the GPU.
+
+  condition              one           two         three          four         wrong
+  pointers       1.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   0.98 ± 0.02   0.00 ± 0.00
+  no veto        0.97 ± 0.01   0.05 ± 0.02   0.62 ± 0.06   0.17 ± 0.04   0.33 ± 0.02
+  wires          1.00 ± 0.00   0.99 ± 0.01   0.99 ± 0.01   0.97 ± 0.02   0.00 ± 0.00

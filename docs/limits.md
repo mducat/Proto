@@ -294,7 +294,10 @@
     latch, a setter and a handover gate per ordered pair of modules and relation, K² × R of each (with 8 modules and 2
     relations, 112 link latches and about 220 handover gates, most of the 34k neurons), so 64 modules would take about
     8,000 link latches. Pointers (each module holding the code of the next module's identity, about K log K × R) and
-    distributed codes in a shared space are planned (roadmap item 7, L60 and L61). With the relation of each step
+    distributed codes in a shared space are planned (roadmap item 7, L60 and L61). Pointers (L60) hold L55's path as
+    surely as the wires (four steps 0.98 against 0.97) at 13k neurons against 21k, growing as K log K (counted, not
+    built: 215k against 1.5M at 64 modules); but a module's identity is a fixed binary code wired to two shared
+    buses, one pointer is read at a time, and the step is on the clock. With the relation of each step
     chosen on the loop (L58), a relation that leads nowhere is answered none (0.82, against 0.06 without the choice),
     but knowing which step the walk is at is fragile: two and four steps 0.82 and 0.54, the walk stopping a step early
     or late, after seven fixes against leaks into the slots of the question. Freed once its question is answered (L59),

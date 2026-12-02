@@ -211,7 +211,8 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    - **L59, freeing decided by the network.** Done: a structure freed once its question is answered (its context
      relayed while `found`), the next written into its modules: 0.95, a kept one 0.99; without the freeing 0.42,
      never along its tokens. Not tested: freeing when no module is left.
-   - **L60, pointers instead of wires.** The links cost K² × R latches and gates (K modules, R relations: 112
+   - **L60, pointers instead of wires.** Done: L55's path at 1.00 to 0.98 as the wires, 13k neurons against 21k
+     (counted: 215k against 1.5M at 64 modules); without the address's veto 0.05 to 0.62. The links cost K² × R latches and gates (K modules, R relations: 112
      latches and about 220 gates for 8 modules and 2 relations, 34k neurons against 14k for types). Each module
      holds instead the code of the next module's identity (a register of log₂K or K units, written at the
      recruitment of the next module), and the step reads it and reaches the module whose identity matches by
