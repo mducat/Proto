@@ -13,3 +13,4 @@ in the README's status table, kept there only, and the limits in `docs/limits.md
 - [L59 Answered freed](l59_lif_answered_freed.md)
 - [L60 Pointers](l60_lif_pointers.md)
 - [L61 Patterns](l61_lif_patterns.md)
+- [L62 Bound links](l62_lif_bound_links.md)

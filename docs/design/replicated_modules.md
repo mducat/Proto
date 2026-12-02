@@ -179,3 +179,9 @@ against 21k for 8 modules and 2 relations, and growing as K log K rather than KÂ
 `docs/experiments/lif/08_tokens/l61_lif_patterns.md`: objects as patterns (3 of 8 units, 11 objects) inside the modules,
 with L60's pointers and a clean-up memory for the answer: L55's path at 0.87 to 0.95 (40 report seeds), wrong 0.01. The
 lower-right cell of the table above, replicated token modules holding distributed objects, in its first form.
+
+## L62, built and reported
+
+`docs/experiments/lif/08_tokens/l62_lif_bound_links.md`: module identities as patterns, one link store per module bound by
+a permutation per relation; the relation bound to the link (a relation leading nowhere answered none at 1.00, 0.14 with
+one key), the path at 0.74 to 0.88 (40 report seeds).

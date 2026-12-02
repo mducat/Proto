@@ -220,7 +220,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      reuse against the wired links, with the cost counted.
    - **L61, distributed codes.** First step done: objects as patterns of 3 of 8 units inside the modules, 11
      objects, the path at 0.87 to 0.95, wrong 0.01; without the clean-up's veto, confusions of overlapping codes
-     (wrong 0.54). Next: relations and pointers as bound patterns. Objects, identities and relations as patterns in a space of fixed size shared by
+     (wrong 0.54). L62 done: relations bound by
+     permutation into one link store per module: a relation leading nowhere answered none at 1.00 (one key 0.14),
+     the path at 0.74 to 0.88. Next: superposed links in one store (capacity), a Brian2 check of L56 to L62. Objects, identities and relations as patterns in a space of fixed size shared by
      the modules (the SPA's binding, Eliasmith et al. 2012, or Papadimitriou's assemblies), so that a module's size
      no longer depends on the number of objects and a link is a bound pattern, not a wire; the end point of this item.
 

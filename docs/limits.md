@@ -300,7 +300,10 @@
     buses, one pointer is read at a time, and the step is on the clock. With objects as patterns of 3 units out of 8
     inside the modules (L61, 11 objects), the path is walked at 0.87 to 0.95 against 0.98 to 1.00 with localist
     modules, failing by silence rather than error (wrong 0.01); but the codes are chosen (overlap at most two), the
-    clean-up memory that reads the answer is localist, and the relations are still one set of pointers each. With the relation of each step
+    clean-up memory that reads the answer is localist, and the relations are still one set of pointers each. Bound
+    by permutation into one store per module (L62), a relation leading nowhere gets no answer (1.00; with one key,
+    0.14 and wrong 0.31), but the path is walked less surely (0.74 at three and four steps), the permutations are
+    wired and chosen, each module stores one link, and silent holding latches need a hand-set floor of inhibition. With the relation of each step
     chosen on the loop (L58), a relation that leads nowhere is answered none (0.82, against 0.06 without the choice),
     but knowing which step the walk is at is fragile: two and four steps 0.82 and 0.54, the walk stopping a step early
     or late, after seven fixes against leaks into the slots of the question. Freed once its question is answered (L59),
