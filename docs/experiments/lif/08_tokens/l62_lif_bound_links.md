@@ -70,6 +70,10 @@ answered right.
 and four steps. The difference is in the latches that hold the patterns over a trial with six questions; it shows less
 on the tuning seeds (0.83 to 0.96).
 
+
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l62_lif_bound_links_brian2_check.txt`, 49 min on
+Brian2 for 16 runs): the gain of bound over one key, paired by seed, on the questions with no answer +0.896 ± 0.044 on Brian2 against +0.938 ± 0.044 (difference −0.042 ± 0.027), at four steps +0.042 on both; the path itself is walked less surely on Brian2 (0.83 against 0.96 at four steps on these seeds, both conditions alike).
+
 ## Limits
 
 - **The permutations are wired and chosen.** One per relation, chosen so that the 8 identities do not collide. A new

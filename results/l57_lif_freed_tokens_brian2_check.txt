@@ -1,0 +1,10 @@
+L57: freed against no free, report seeds 100 to 107; GPU 64 s, Brian2 34 min (16 runs)
+
+  four
+    Brian2  freed 1.00 ± 0.00   no free 0.00 ± 0.00   gain 1.000 ± 0.000
+    GPU     freed 1.00 ± 0.00   no free 0.00 ± 0.00   gain 1.000 ± 0.000
+    Brian2 - GPU, the gain: 0.000 ± 0.000
+  s2
+    Brian2  freed 0.96 ± 0.04   no free 0.98 ± 0.02   gain -0.021 ± 0.021
+    GPU     freed 0.96 ± 0.04   no free 0.96 ± 0.04   gain 0.000 ± 0.000
+    Brian2 - GPU, the gain: -0.021 ± 0.021

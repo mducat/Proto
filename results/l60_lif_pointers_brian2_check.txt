@@ -1,0 +1,10 @@
+L60: pointers against no veto, report seeds 100 to 107; GPU 37 s, Brian2 26 min (16 runs)
+
+  four
+    Brian2  pointers 1.00 ± 0.00   no veto 0.21 ± 0.12   gain 0.792 ± 0.125
+    GPU     pointers 1.00 ± 0.00   no veto 0.21 ± 0.12   gain 0.792 ± 0.125
+    Brian2 - GPU, the gain: 0.000 ± 0.000
+  two
+    Brian2  pointers 1.00 ± 0.00   no veto 0.04 ± 0.04   gain 0.958 ± 0.042
+    GPU     pointers 1.00 ± 0.00   no veto 0.00 ± 0.00   gain 1.000 ± 0.000
+    Brian2 - GPU, the gain: -0.042 ± 0.042

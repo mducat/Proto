@@ -1,0 +1,10 @@
+L61: patterns against no clean-up, report seeds 100 to 107; GPU 91 s, Brian2 34 min (16 runs)
+
+  four
+    Brian2  patterns 0.88 ± 0.09   no clean-up 0.58 ± 0.08   gain 0.292 ± 0.133
+    GPU     patterns 0.92 ± 0.05   no clean-up 0.62 ± 0.12   gain 0.292 ± 0.098
+    Brian2 - GPU, the gain: 0.000 ± 0.109
+  wrong
+    Brian2  patterns 0.01 ± 0.01   no clean-up 0.57 ± 0.06   gain -0.562 ± 0.066
+    GPU     patterns 0.00 ± 0.00   no clean-up 0.54 ± 0.06   gain -0.542 ± 0.057
+    Brian2 - GPU, the gain: -0.021 ± 0.014

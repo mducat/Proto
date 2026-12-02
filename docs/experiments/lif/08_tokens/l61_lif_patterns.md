@@ -79,6 +79,10 @@ one to four steps. With L60's localist modules (6 objects, a population each) it
 **No clean-up.** Without the veto by units outside a code, half the answers are wrong (0.54). Of those, 0.62 share two
 units with the right object: the confusion of overlapping codes, which the clean-up's veto prevents.
 
+
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l61_lif_patterns_brian2_check.txt`, 34 min on
+Brian2 for 16 runs): the gain of patterns over no clean-up, paired by seed, at four steps +0.292 on both (difference 0.000 ± 0.109), on the wrong answers −0.562 against −0.542 (difference −0.021 ± 0.014).
+
 ## Limits
 
 - **The codes are chosen and fixed.** Eleven codes on 8 units; the 7 with overlap one are a Steiner-like set.

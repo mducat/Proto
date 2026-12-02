@@ -91,6 +91,10 @@ the four-step ones (0.54). L56's walk to a goal, which needs no count, found the
 **No competition.** It answers its first step (0.95) and then nothing; its "none" is high only because it never goes
 on.
 
+
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l58_lif_relation_walk_brian2_check.txt`, 74 min on
+Brian2 for 16 runs): the gain of selection over any relation, paired by seed, on the questions with no answer +0.708 ± 0.042 on Brian2 against +0.792 ± 0.052 (difference −0.083 ± 0.063), at two steps 0.000 against −0.125 (difference +0.125 ± 0.108).
+
 ## Limits
 
 - **The step reached rests on settings found against leaks.** Seven of them went into L58, on top of L56's five.
@@ -98,7 +102,6 @@ on.
 - **The program is given at once with the origin and held for the question.** It is a register of four slots, each a
   latch per relation: the question's relations are not given one at a time or read from a structure.
 - **No question asks from a token in the middle of the path, or names a token.**
-- **Not checked on Brian2** (L56 to L58 compose motifs checked in L53 to L55).
 - **Functional markers only** (§9.3, §9.4).
 
 ## Then

@@ -98,7 +98,10 @@ its first step (0.99) and then never another.
 **Against L55.** L55 on the clock answered 0.99 and 0.97 at the two visits of A. The loop does about as well, with
 nothing timed from outside but the question.
 
-The run was not checked on Brian2: L53 to L55 were, and L56 composes the same motifs with L51a's loop.
+
+
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l56_lif_selected_token_walk_brian2_check.txt`, 42 min on
+Brian2 for 16 runs): the gain of selection over the content step, paired by seed, at two steps +0.500 ± 0.141 on Brian2 against +0.417 ± 0.083 on the GPU (difference +0.083 ± 0.137), at four +0.500 ± 0.141 against +0.667 ± 0.126 (difference −0.167 ± 0.089, just under two errors: the content step does better on Brian2, 0.50 against 0.33).
 
 ## Limits
 

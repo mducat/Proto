@@ -1,0 +1,10 @@
+L58: selection against any relation, report seeds 100 to 107; GPU 113 s, Brian2 74 min (16 runs)
+
+  none
+    Brian2  selection 0.73 ± 0.04   any relation 0.02 ± 0.02   gain 0.708 ± 0.042
+    GPU     selection 0.79 ± 0.05   any relation 0.00 ± 0.00   gain 0.792 ± 0.052
+    Brian2 - GPU, the gain: -0.083 ± 0.063
+  two
+    Brian2  selection 0.79 ± 0.14   any relation 0.79 ± 0.09   gain 0.000 ± 0.089
+    GPU     selection 0.79 ± 0.14   any relation 0.92 ± 0.08   gain -0.125 ± 0.125
+    Brian2 - GPU, the gain: 0.125 ± 0.108

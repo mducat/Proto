@@ -67,6 +67,10 @@ over (L55's note) and with the tags set at 20 (L59's fix; at 60, S2 answered 0.9
 
 The links no longer follow the order in which the modules fill, and the walk does not depend on that order.
 
+
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l57_lif_freed_tokens_brian2_check.txt`, 34 min on
+Brian2 for 16 runs): the gain of freed over no free, paired by seed, at four steps +1.000 on both, S2 −0.021 ± 0.021 against 0.000.
+
 ## Limits
 
 - **The step runs on L50's clock**, not on L56's loop.

@@ -1,0 +1,10 @@
+L59: answered freed against no freeing, report seeds 100 to 107; GPU 86 s, Brian2 69 min (16 runs)
+
+  s3
+    Brian2  answered freed 0.83 ± 0.13   no freeing 0.50 ± 0.14   gain 0.333 ± 0.227
+    GPU     answered freed 0.88 ± 0.12   no freeing 0.42 ± 0.14   gain 0.458 ± 0.235
+    Brian2 - GPU, the gain: -0.125 ± 0.061
+  s2
+    Brian2  answered freed 1.00 ± 0.00   no freeing 1.00 ± 0.00   gain 0.000 ± 0.000
+    GPU     answered freed 0.96 ± 0.04   no freeing 0.92 ± 0.05   gain 0.042 ± 0.042
+    Brian2 - GPU, the gain: -0.042 ± 0.042

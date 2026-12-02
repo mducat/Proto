@@ -64,6 +64,10 @@ and past S2's modules, is walked to C at 0.95, 0.94 of the time along its tokens
 **No freeing.** S3 finds two modules. Its goal is still reached 0.42 of the time, but never along S3 (followed 0.00):
 the walk reaches C by another structure that holds it (S2 draws two of its objects from S3's).
 
+
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l59_lif_answered_freed_brian2_check.txt`, 69 min on
+Brian2 for 16 runs): the gain of answered freed over no freeing, paired by seed, on S3 +0.333 ± 0.227 on Brian2 against +0.458 ± 0.235 (difference −0.125 ± 0.061, two errors: the freeing gains less on Brian2), S2 0.000 against +0.042.
+
 ## Limits
 
 - **The context of a question is given with it.** The network frees the structure it was asked about, but which

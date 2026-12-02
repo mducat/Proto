@@ -83,6 +83,10 @@ whose module shares bits with the right one.
 
 These larger circuits are counted, not built.
 
+
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l60_lif_pointers_brian2_check.txt`, 26 min on
+Brian2 for 16 runs): the gain of pointers over no veto, paired by seed, at four steps +0.792 ± 0.125 on both, at two +0.958 against +1.000 (difference −0.042 ± 0.042).
+
 ## Limits
 
 - **A module's identity is a fixed binary code**, wired into its connections to the buses: a code of log₂K bits needs
