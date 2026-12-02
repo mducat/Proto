@@ -332,9 +332,13 @@ def _finish(world: World) -> None:
                     L.until(lane, gate, values["until_w"])
 
 
-def build(folder):
-    """An experiment's `build(condition)` from a circuit's folder: (config, circuit)."""
-    def build_(condition: str):
-        c, net, _ = compile_net(folder, condition)
+class build:
+    """An experiment's `build(condition)` from a circuit's folder: (config, circuit). An object, not a closure, so
+    that it can be sent to the processes that run the jobs on Brian2."""
+
+    def __init__(self, folder):
+        self.folder = str(folder)
+
+    def __call__(self, condition: str):
+        c, net, _ = compile_net(self.folder, condition)
         return c, net.circuit(condition)
-    return build_

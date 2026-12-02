@@ -19,7 +19,13 @@ class Count(int):
 
 
 class Values(dict):
-    """A set of values; `WIRE.floor` reads `WIRE["floor"]`."""
+    """A set of values; `WIRE.floor` reads `WIRE["floor"]`, even for a key named as a method of dict (`T.clear`,
+    `T.copy`)."""
+
+    def __getattribute__(self, key):
+        if not key.startswith("__") and dict.__contains__(self, key):
+            return dict.__getitem__(self, key)
+        return super().__getattribute__(key)
 
     def __getattr__(self, key):
         try:

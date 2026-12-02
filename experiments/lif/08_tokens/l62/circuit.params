@@ -52,3 +52,8 @@ token.answer_unit.reached : gate=READ, w=WANT
 chosen                  : SEL
 asked                   : WRITE
 address.asked           : gate=HELD, w=WANT
+
+# the protocol's durations (ms): L53's showing of an object, L54's steps
+SHOW, GAP = 150, 100
+T = {load: 200, ask: 300, clear: 250,   # a clear of 100 ms: the registers came back
+     copy: 200, gap: 50} ?L54_TIMES

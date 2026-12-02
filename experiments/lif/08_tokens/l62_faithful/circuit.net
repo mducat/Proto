@@ -16,12 +16,12 @@ part "inputs: objects and relations shown, the origin, the clock's ticks, a toni
     input clear_x, copy, clear_ans
     in_on = any(obj) : w=DETECT.input
     in_off = !any(obj)
-    relay f : UNITS                               # the features: each object a pattern of them
+    bus f : UNITS                               # the features: each object a pattern of them
     encode(obj, CODES) -> f : w=WIRE.feature
 
 part "writing: recruitment, and modules of UNITS units holding a pattern"
     in tok:
-        relay taken_set
+        bus taken_set
         taken <- taken_set reset clear_prog : LATCH
     in tok:
         free = !taken
@@ -40,7 +40,7 @@ part "writing: recruitment, and modules of UNITS units holding a pattern"
         taken_set += taken_by : w=WANT
 
 part "the links: one store per module, each link its target's identity permuted by the relation"
-    relay wbus : ID_UNITS                         # the identity of the module being recruited
+    bus wbus : ID_UNITS                         # the identity of the module being recruited
     encode(tok.rec, IDS) -> wbus : w=WIRE.bus
     in tok:
         last <- rec reset clear_prog : LATCH
@@ -50,7 +50,7 @@ part "the links: one store per module, each link its target's identity permuted 
         last until drop : w=RESET
         leave until clear_prog : w=PROG
         for u in ID_UNITS:
-            relay st_in[u]
+            bus st_in[u]
             st[u] <- st_in[u] reset clear_prog : STORE
         for u in ID_UNITS:
             st[u] floor : w=WIRE.floor
@@ -63,19 +63,19 @@ part "the links: one store per module, each link its target's identity permuted 
 
 part "the agent, the answer's units and its clean-up, the token reached and the current token"
     for u in UNITS:
-        relay x_in[u]
+        bus x_in[u]
         x[u] <- x_in[u] reset clear_x : HOLD      # the agent's object, as a pattern
         x[u] until clear_prog : w=PROG
     encode(orig, CODES) -> x_in : w=WIRE.feature
     res = register(MODULES) : ITEM                # the token reached
     cur = register(MODULES) : ITEM                # the current token
     ans = register(OBJECTS) : ITEM                # the answer
-    relay a : UNITS                               # the answer's units
+    bus a : UNITS                               # the answer's units
     for i in OBJECTS:
         ans[i] until clear_ans : w=PROG
     decode(a, CODES) -> ans_in : w=WIRE.answer, veto=WIRE.veto
     in tok:
-        relay match
+        bus match
     in tok:
         match floor : w=WIRE.bias                 # three coincidences fire it, fewer do not
         res[k] until clear_ans : w=PROG
@@ -93,7 +93,7 @@ part "the agent, the answer's units and its clean-up, the token reached and the 
             a[u] += read[u] : w=WANT
 
 part "the step: the current module's store read through the relation's inverse permutation, decoded"
-    relay abus : ID_UNITS
+    bus abus : ID_UNITS
     msel = wta(tok.match) : SEL                   # one module matched at a time
     for r in RELATIONS:
         for j in MODULES:

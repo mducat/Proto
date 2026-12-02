@@ -49,7 +49,7 @@ input tonic, on
 module tok : 3
 def pool(gate):
     in tok:
-        relay taken
+        bus taken
         free = !taken
     in tok:
         rec = on & free & !any(tok[<k].free) : gate, veto=30
@@ -89,26 +89,26 @@ def test_states_registers_and_patterns(tmp_path):
 input tonic, clear, go, ask
 input object : 2
 module tok : 2, cleared by clear
-relay bus : 3
-bus += encode(object, CODES)
+bus wire : 3
+wire += encode(object, CODES)
 register item : 2 cleared by clear
 in tok:
     state unit : 3
     state seen until go & ask
-    unit <- permute(go & bus, KEY)
+    unit <- permute(go & wire, KEY)
     seen <- go
 item[1] <- ask & go
 """
     params = """GATE = {w_relay: 8, w_hold: 30}
-bus : w=10
+wire : w=10
 tok.unit : w_set=20, w_recurrent=1, floor=2, write=GATE
 tok.seen : w_set=60, w_recurrent=1, until=GATE, until_w=150
 item : w_write=20, w_self=1, w_ei=4, w_ie=8, clear=150, write=GATE, relay=20"""
     consts = "CODES = [(0, 1), (2,)]\nKEY = [2, 0, 1]"
     c, net_, L = compile_net(folder(tmp_path, net, consts, params))
     links = {(p.source, p.target, p.weight) for p in net_.circuit().projections}
-    # unit u of the bus written into unit KEY[u]: bus_0 opens the write into unit_k_2
-    assert {("object_0", "bus_1", 10.0), ("go", "unit_1_2_w0", 8.0), ("bus_0", "unit_1_2_w0_hold", 8.0),
+    # unit u of the wire written into unit KEY[u]: wire_0 opens the write into unit_k_2
+    assert {("object_0", "wire_1", 10.0), ("go", "unit_1_2_w0", 8.0), ("wire_0", "unit_1_2_w0_hold", 8.0),
             ("unit_1_2_w0", "unit_1_2", 20.0), ("tonic", "unit_1_2", 2.0), ("clear", "unit_1_2", 15.0),
             ("go", "seen_0", 60.0), ("seen_0_until", "seen_0", 150.0), ("clear", "item_1", 150.0),
             ("item_in_1_w0", "item_in_1", 20.0)} <= links

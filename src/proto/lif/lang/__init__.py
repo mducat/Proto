@@ -11,7 +11,7 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
     part "writing"                          # a named block (`net.part`)
     input tonic, clear_prog                 # inputs (the one named `tonic` drives every NOT)
     input object : OBJECTS                  # an array of inputs, object[0] to object[OBJECTS - 1]
-    relay feature : UNITS                   # populations driven only by the wiring
+    bus feature : UNITS                     # populations that only sum what reaches them (+=, encode)
     shown = any(object)                     # an OR of a whole array
     gap = !any(object)                      # a NOR
     feature += encode(object, CODES)        # feature[u] driven by every object whose code has u
@@ -57,7 +57,9 @@ Older forms still read: `x <- s reset r` (a latch written out), `x until c`, `na
 
 Modules: `logic` (the operators over `Net`, and the regimes of each), `values` (`.consts` and `.params`), `parse`
 (a `.net` translated line for line into Python), `names` (what a compiled file has made: modules, arrays, patterns,
-states), `compile` (`compile_net`, `build`); `python -m proto.lif.lang FOLDER` prints a circuit.
+states), `compile` (`compile_net`, `build`), `protocol` (`circuit.protocol`: what is shown and when, what is read and
+what counts), `run` (`python -m proto.lif.lang.run FOLDER` runs an experiment written as text);
+`python -m proto.lif.lang FOLDER` prints a circuit.
 """
 
 from .compile import build, compile_net  # noqa: F401

@@ -24,6 +24,9 @@ is built, the rest waits until a second need shows it is worth it.
 - Then, at the user's request: **states, patterns and values by role** (the readable L62: the same network as
   `net_of` with other names, one shape, checked statistically), and before that **modules as functions** (`module tok : MODULES`, `in tok:` blocks, `def`) and
   **no templates in the names** (`w[k, u]`, arrays, `tok[<k].free`); L62's `.net` rewritten so, same fingerprint.
+- Then **the protocol as text** (`circuit.protocol`: conditions, seeds, measures and the schedule of a seed, with
+  seeded draws; `proto.lif.lang.run FOLDER` runs it): L62's gives the events of its Python schedule seed by seed.
+  `relay` is now `bus`.
 - Deferred: `use` of another circuit's functions (a `lib/`), `extends`, pinning by fingerprint, the parameters'
   selectors, the decompiler, and the optimising passes.
 
@@ -54,12 +57,12 @@ fixed expansion per construct) and differs in its surface. L62's two versions sh
 - **Order is free.** The file runs twice, a first time to learn its names, so a name may be used before the line
   that defines it. The readable L62 builds its populations in another order and under other names than `net_of`,
   so it is the same network (one **shape**, `circuit.shape`: the graph blind to names and order) with other random
-  draws, checked statistically (`l62_text.py`, 40 seeds on the GPU: every measure within about two standard errors of L62's, `docs/experiments/lif/08_tokens/l62_text.md`); only the faithful copy keeps the fingerprint.
+  draws, checked statistically (40 seeds on the GPU: every measure within about two standard errors of L62's, `docs/experiments/lif/08_tokens/l62_text.md`); only the faithful copy keeps the fingerprint.
 - **The parser is a translation**: each line of `.net` becomes one line of Python, run twice; an error points at
   the `.net` line.
 
 What a `.net` holds, in full: `part "title"`, `module m : N, cleared by c`, `in m:`, `def f(...):` and its calls,
-`for v in E:`, `if C:`, `input` and `relay` (`x : N` an array), `state`, `register`, `x = expr` (a gate, an OR, a NOT,
+`for v in E:`, `if C:`, `input` and `bus` (`x : N` an array; a bus only sums what reaches it), `state`, `register`, `x = expr` (a gate, an OR, a NOT,
 with vetoes), `x <- expr` (a write), `x += expr`, `x floor`, `x = wta(...)`, `... as name`, `lesion "condition":
 name`; and the older `x <- s reset r`, `x until c`, `names x "..."`. L62's readable `circuit.net` is under 60 lines,
 comments included, against `net_of`'s 130.

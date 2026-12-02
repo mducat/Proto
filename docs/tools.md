@@ -350,13 +350,39 @@ write=WRITE`. `lang.compile_net(folder, condition)` gives `(config, net, logic)`
 
 The readable L62 is L62's network with other names and in another order: one **shape**
 (`proto.lif.circuit.shape`, a hash of the graph blind to names and order) with `net_of`, not one fingerprint, so it
-gives other numbers seed by seed and the same means (`l62_text.py` runs it on L62's protocol). `l62_faithful/` is
+gives other numbers seed by seed and the same means (`python -m proto.lif.lang.run experiments/lif/08_tokens/l62` runs it with its protocol). `l62_faithful/` is
 the line-for-line copy, with `net_of`'s names and order, and its fingerprint (`tests/test_lang_text.py`). From the
 command line, the equations, the size and the fingerprint (`--check`: the operators' regimes, as above):
 
 ```
 .venv\Scripts\python -m proto.lif.lang experiments/lif/08_tokens/l62 --condition bound
 ```
+
+### An experiment written as text (`circuit.protocol`, `proto.lif.lang.run`)
+
+Beside its circuit, a folder can hold its protocol, `circuit.protocol`: the experiment's name, conditions, seeds and
+measures, then the schedule of one seed (`proto.lif.lang.protocol`, whose docstring lists the statements):
+
+```
+measure none = correct("none")
+schedule:
+    on tonic
+    for trial in TRIALS:
+        rng = draw(62, trial)                   # seeded by the seed and these numbers
+        x, a, b, c = rng.choice(OBJECTS, 4, replace=False)
+        show(x, None)                           # a function of the protocol: pulse object[o] for SHOW, wait ...
+        read answer over 100 above 20 as "one" expect a
+```
+
+Lines that are none of the protocol's statements (`pulse`, `on`, `off`, `wait`, `read`) are Python; durations come
+from `circuit.params`. The folder then runs with no Python file of its own:
+
+```
+.venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l62 --gpu 8
+```
+
+L62's protocol gives the events, reads and measures of its Python experiment, seed by seed
+(`tests/test_lang_protocol.py`).
 
 ### A circuit as a blueprint (`proto.lif.view.blueprint`)
 

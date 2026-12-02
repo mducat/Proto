@@ -1,14 +1,17 @@
-# L62 read from its text form (`l62_text.py`)
+# L62 written as text (`l62/`)
 
-Not an experiment of its own: L62's protocol and measures (`l62_lif_bound_links.py`) run on the circuit read from
-`l62/circuit.net`, the text form written for reading (`proto.lif.lang`). That circuit is L62's network with other
+Not an experiment of its own: L62 written as text (`proto.lif.lang`), its circuit in `l62/circuit.net` (with
+`.consts` and `.params`) and its protocol in `l62/circuit.protocol`. The protocol gives the events, reads and measures
+of `l62_lif_bound_links.py`'s schedule and measure, seed by seed (`tests/test_lang_protocol.py`). The circuit,
+written for reading, That circuit is L62's network with other
 names and in another order: one shape (`circuit.shape`, the graph blind to names and order) with `net_of`, not one
 fingerprint, so its synapses and noise are drawn otherwise and it gives other numbers seed by seed. The run checks
 that its means fall within the standard errors of L62's (`results/l62_lif_bound_links_gpu.txt`).
 
-    $env:L62T_GPU = "8"; .venv\Scripts\python experiments/lif/08_tokens/l62_text.py
+    .venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l62 --gpu 8
 
-Results (40 report seeds, 100 to 139, on the GPU, run 2026-12-02; `results/l62_text_gpu.txt`), with L62's from
+Results (40 report seeds, 100 to 139, on the GPU, run 2026-12-02 with `l62_text.py`, the Python protocol on the
+text circuit, since replaced by `circuit.protocol` with the same events; `results/l62_text_gpu.txt`), with L62's from
 its `net_of` in brackets:
 
 | condition | one | two | three | four | none | wrong |
@@ -24,5 +27,5 @@ readable circuit scores a little higher on the steps in both conditions that hav
 new draw of synapses and noise can give at this number of seeds; it is the same network by its shape, so no
 difference of structure can cause it.
 
-The text form names its inputs and its answer in words; the script maps the protocol's names onto them (`obj_i`
-onto `object_i`, `ans_i` onto `answer_i`, ...).
+The text form names its inputs and its answer in words (`object_i`, `answer_i`, where the Python has `obj_i`,
+`ans_i`).

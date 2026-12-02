@@ -1,0 +1,79 @@
+"""Protocols written as text (`proto.lif.lang.protocol`): L62's gives the events of its Python schedule seed by seed
+and the same measures, and a small experiment written as text runs on Brian2 from its folder."""
+
+import pickle
+from pathlib import Path
+
+import numpy as np
+
+from proto.experiments import on_path
+from proto.lif.lang.protocol import experiment, protocol, translate
+
+TOKENS = Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens"
+NAMES = {"obj": "object", "rel": "relation", "orig": "origin", "clear_ans": "clear_answer", "ans": "answer"}
+
+
+def renamed(name: str) -> str:
+    """A population of L62's Python protocol by the name its text form gives it (`obj_3` is `object_3`)."""
+    stem, _, rest = name.partition("_") if name.split("_")[-1].isdigit() else (name, "", "")
+    return NAMES.get(stem, stem) + (f"_{rest}" if rest else "") if stem in NAMES else NAMES.get(name, name)
+
+
+def test_lines_of_the_protocol():
+    code = translate('pulse a, b[2] for SHOW\nwait SHOW + GAP\nread answer over 100 above 20 as "one" expect 3')
+    assert code.splitlines() == ["_pulse([a, b[2]], SHOW)", "_wait(SHOW + GAP)",
+                                 '_read(answer, 100, 20, "one", 3, None)']
+
+
+def test_l62_s_protocol_gives_its_python_schedule_and_measures():
+    on_path()
+    import l62_lif_bound_links as l62
+
+    spec = protocol(TOKENS / "l62")
+    assert (spec.name, spec.conditions, spec.keys) == ("L62T", list(l62.CONDITIONS), list(l62.KEYS))
+    for condition in l62.CONDITIONS:
+        for seed in list(l62.SEEDS)[:8] + [0, 1]:
+            events, end, info = spec.schedule((condition, seed))
+            theirs, their_end, their_info = l62.schedule((condition, seed))
+            assert events == [(t, renamed(n), on) for t, n, on in theirs] and end == their_end
+            assert [r["window"] for r in info["reads"]] == their_info["reads"]
+            assert [(r["kind"], r["expected"]) for r in info["reads"]] == [(k, e) for _, _, e, k in their_info["plan"]]
+
+    class Bench:  # rates at random, the same for both measures
+        def __init__(self):
+            self.rng, self.memo = np.random.default_rng(0), {}
+
+        def rate(self, name, t0, t1):
+            return self.memo.setdefault((renamed(name), t0, t1), float(self.rng.choice([0, 5, 30, 60, 90])))
+
+    events, end, info = spec.schedule(("bound", 100))
+    _, _, their_info = l62.schedule(("bound", 100))
+    bench = Bench()
+    mine, theirs = spec.measure(bench, info), l62.measure(bench, their_info)
+    assert all(mine[k] == theirs[k] or (np.isnan(mine[k]) and np.isnan(theirs[k])) for k in spec.keys)
+
+
+def test_a_small_experiment_written_as_text_runs_from_its_folder(tmp_path):
+    (tmp_path / "circuit.net").write_text("input tonic, a, b\nboth = a & b\n", encoding="utf-8")
+    (tmp_path / "circuit.consts").write_text("", encoding="utf-8")
+    (tmp_path / "circuit.params").write_text("both : w_relay=10, w_hold=30\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text('''experiment LXT
+conditions "full"
+seeds "LXT"
+measure on = correct("both")
+measure off = correct("one")
+schedule:
+    on tonic
+    off recording
+    wait 100
+    on a
+    wait 300
+    read both over 200 above 10 as "one" expect None
+    on b
+    wait 300
+    read both over 200 above 10 as "both" expect 0
+''', encoding="utf-8")
+    e = experiment(tmp_path)
+    pickle.dumps(e.run)  # sent to the processes that run the jobs on Brian2
+    result = e.run(("full", 0))
+    assert result["on"] == 1.0 and result["off"] == 1.0

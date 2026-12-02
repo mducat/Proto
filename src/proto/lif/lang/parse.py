@@ -73,7 +73,7 @@ def translate(source: str) -> str:
 
 
 def _declared(items: str) -> str:
-    """`a, b` or `x : N, y : M` or `x[i]`, as arguments of `_input` and `_relay`: (stem, indices, count or None)."""
+    """`a, b` or `x : N, y : M` or `x[i]`, as arguments of `_input` and `_relay` (`bus`): (stem, indices, count or None)."""
     out = []
     for item in _commas(items):
         name, count = _split_top(item, ":")
@@ -102,8 +102,8 @@ def _statement(s: str) -> str:
         return f"for {m.group(1)} in {_expr(m.group(2))}:"
     if m := re.fullmatch(r"if\s+(.+?)\s*:", s):
         return f"if {_expr(m.group(1))}:"
-    if m := re.fullmatch(r"(input|relay)\s+(.+)", s):
-        return f"_{m.group(1)}({_declared(m.group(2))})"
+    if m := re.fullmatch(r"(input|bus)\s+(.+)", s):
+        return f"_{'input' if m.group(1) == 'input' else 'relay'}({_declared(m.group(2))})"
     if m := re.fullmatch(r'lesion\s+("[^"]*")\s*:\s*(.+)', s):
         return f"_lesion({m.group(1)}, {m.group(2)})"
     if m := re.fullmatch(r"(encode|decode)\((.+)\)\s*->\s*(.+?)\s*:\s*(.+?)(?:\s+as\s+(\w+))?", s):  # older form
