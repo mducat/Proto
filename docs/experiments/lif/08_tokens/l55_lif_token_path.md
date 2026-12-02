@@ -57,17 +57,23 @@ standard errors over seeds (`results/l55_lif_token_path_gpu.txt`):
 
 | Condition | One | Two | Three | Four | Wrong |
 |---|---:|---:|---:|---:|---:|
-| token step | 1.00 ± 0.00 | 0.99 ± 0.01 | 0.99 ± 0.01 | 0.95 ± 0.03 | 0.00 ± 0.00 |
-| content step | 1.00 ± 0.00 | 0.58 ± 0.04 | 0.49 ± 0.07 | 0.27 ± 0.05 | 0.17 ± 0.01 |
+| token step | 1.00 ± 0.00 | 0.99 ± 0.01 | 0.99 ± 0.01 | 0.97 ± 0.02 | 0.00 ± 0.00 |
+| content step | 1.00 ± 0.00 | 0.58 ± 0.04 | 0.48 ± 0.07 | 0.25 ± 0.05 | 0.17 ± 0.01 |
 | types | 0.99 ± 0.01 | 0.50 ± 0.05 | 0.49 ± 0.05 | 0.03 ± 0.02 | 0.24 ± 0.01 |
 
+**Run again (L58).** L54's cuts, each ask through its own relation's links only, were declared under L54's condition
+"tokens" and not carried into L55's conditions, so an ask also followed the other relation's links. No question here
+asks a relation the token does not carry, so nothing changed in kind; the table above is from the run with the cuts
+carried over (before: four steps 0.95 ± 0.03, content step 0.49 and 0.27 on three and four steps). The check against
+Brian2 below was run before the fix.
+
 **Token step.** Walking from the token reached follows the path through both visits of A: 0.99 at the first and
-0.95 at the second.
+0.97 at the second.
 
 **Types.** The chain of types answers at chance at the first A (0.50), and almost never at the second (0.03). By
 then it has met A twice and B once, and either branch can loop or stop.
 
-**Content step.** L54's step finds both tokens of A, and does about as badly as the types (0.58 and 0.27).
+**Content step.** L54's step finds both tokens of A, and does about as badly as the types (0.58 and 0.25).
 
 **The contrast.** All three conditions agree where nothing is ambiguous ("one" at 0.99 to 1.00). The gap opens only
 where the same object and relation lead to two places. This is the case L54 left out: tokens hold the place in a

@@ -59,6 +59,10 @@ def net_of(condition: str):
     c, net = l54.net_of("types" if condition == "types" else "tokens")
     if condition == "types":
         return c, net
+    # L54's cuts (each ask through its own relation's links only), declared under "tokens": until L58 they were
+    # not carried over, so an ask followed the links of either relation (no question here asked a relation the
+    # path's token did not carry, so no answer changed)
+    net.lesion(condition, *net.lesions("tokens"))
     with net.part("the current token: written from the token reached at the copy, driving its match"):
         cur = net.written_register("cur", [net.population(f"cur_in_{k}") for k in range(MODULES)],
                                    **(STEP | {"w_write": WIRE["want"]})).items

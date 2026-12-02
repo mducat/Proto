@@ -80,21 +80,22 @@ with standard errors over seeds (`results/l56_lif_selected_token_walk_gpu.txt`):
 
 | Condition | One | Two | Four | Followed | None | Time (ms) |
 |---|---:|---:|---:|---:|---:|---:|
-| selection | 1.00 ± 0.00 | 0.97 ± 0.01 | 0.93 ± 0.03 | 0.98 ± 0.01 | 1.00 ± 0.00 | 1077 ± 15 |
-| content step | 1.00 ± 0.00 | 0.58 ± 0.04 | 0.44 ± 0.05 | 0.73 ± 0.03 | 1.00 ± 0.00 | 616 ± 13 |
-| no competition | 0.99 ± 0.01 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.98 ± 0.01 | 1.00 ± 0.00 | 237 ± 2 |
+| selection | 1.00 ± 0.00 | 0.97 ± 0.01 | 0.93 ± 0.03 | 0.98 ± 0.01 | 1.00 ± 0.00 | 1099 ± 15 |
+| content step | 1.00 ± 0.00 | 0.53 ± 0.05 | 0.42 ± 0.05 | 0.75 ± 0.03 | 1.00 ± 0.00 | 599 ± 11 |
+| no competition | 0.99 ± 0.01 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.99 ± 0.01 | 1.00 ± 0.00 | 239 ± 2 |
 
 **Selection.** Driven by the loop, the token walk finds goals two and four steps away at 0.97 and 0.93. Of the walks
 that found their goal, 0.98 went through the path's tokens in order, both visits of A included. A walk to a goal off
 the path never stops on a wrong answer (1.00). The time is the mean over questions of one, two and four steps.
 
-**Content step.** With the same loop, the content step finds B at 0.58. At the first A it takes either link, and C,
-reached directly, counts as found but not followed (0.73).
+**Content step.** With the same loop, the content step finds B at 0.53. At the first A it takes either link, and C,
+reached directly, counts as found but not followed (0.75). (The table is from the run with L54's cuts
+carried over, L55's note; the walk drives both relations' asks, so the cuts change little.)
 
 **No competition.** Without the winner-take-all, every channel whose conditions hold opens at once. The walk answers
 its first step (0.99) and then never another.
 
-**Against L55.** L55 on the clock answered 0.99 and 0.95 at the two visits of A. The loop does about as well, with
+**Against L55.** L55 on the clock answered 0.99 and 0.97 at the two visits of A. The loop does about as well, with
 nothing timed from outside but the question.
 
 The run was not checked on Brian2: L53 to L55 were, and L56 composes the same motifs with L51a's loop.

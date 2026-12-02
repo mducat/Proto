@@ -78,7 +78,9 @@ WIRE = {"want": 10.0, "veto": 30.0, "done": 40.0, "set": 60.0, "reset": 150.0,
         } | l28.settings("L56_WIRE")
 
 
-def net_of(condition: str):
+def net_of(condition: str, program: int = 0, any_relation: bool = False):
+    """The circuit; with `program` > 0 (L58), the question gives a relation per step, held in `program` slots, and
+    the walk asks the relation of the step it is at and stops after the last (`program_part`)."""
     base = "content step" if condition == "content step" else "token step"
     c, net = l55.net_of(base)
     net.lesion(condition, *net.lesions(base))  # L55's cuts, declared under its own condition's name
@@ -102,6 +104,7 @@ def net_of(condition: str):
 
     with net.part("detectors of state: the token reached, the agent (x or cur), the hit"):
         res = [net[f"res_{k}"] for k in range(MODULES)]
+        end = program_part(net, program, start, again, detector, any_relation, condition) if program else None
         agent = [net[f"x_{i}"] for i in range(OBJECTS)] + [net[f"cur_{k}"] for k in range(MODULES)]
         det = {"res_on": detector("res_on", res), "res_off": detector("res_off", res, silent=True),
                "ag_on": detector("ag_on", agent), "ag_off": detector("ag_off", agent, silent=True),
@@ -128,11 +131,12 @@ def net_of(condition: str):
                 "clear": net.gate("want_clear", fresh, by=det["ag_on"], **GATE),
                 "copy": net.gate("want_copy", fresh, by=det["ag_off"], **GATE),
                 "clear_res": net.gate("want_clear_res", det["res_on"], by=moved, **GATE),
-                "stop": net.gate("want_stop", hit, by=fresh, **GATE)}
+                "stop": net.gate("want_stop", end if program else hit, by=fresh,
+                                 **(GATE | ({"w_relay": 20.0, "w_hold": 60.0, "w_release": 30.0} if program else {})))}
         for x in ("ask", "clear_res"):
             fresh.inhibits(want[x], WIRE["veto"])
         moved.inhibits(want["ask"], WIRE["veto"])
-        hit.inhibits(want["clear"], WIRE["veto"])
+        (end if program else hit).inhibits(want["clear"], WIRE["veto"])
         for x in CHANNELS:
             for veto in (idle, dead) + ((found,) if x != "stop" else ()):
                 veto.inhibits(want[x], WIRE["veto"])
@@ -149,6 +153,8 @@ def net_of(condition: str):
                 stop_.inhibits(out, WIRE["done"])
                 stop_.inhibits(ch[x], WIRE["done"])
             for target in DRIVES.get(x, ()):
+                if program and x == "ask":
+                    continue  # through the relation of the step (`program_part`)
                 ch[x].excites(target, WIRE["drive_ask" if x in ("ask", "copy") else "drive"])
 
     with net.part("done: each command's effect seen while its channel is on, or its timer"):
@@ -168,6 +174,61 @@ def net_of(condition: str):
         moved.inhibits(fresh, WIRE["reset"])  # the token reached is now the current one
         det["res_off"].inhibits(moved, WIRE["reset"])  # its trace cleared
     return c, net
+
+
+def program_part(net, steps: int, start, again, detector, any_relation: bool, condition: str):
+    """L58's additions: slots `prog_n_r` (a holding latch per step and relation, set by `q_n_r` with the origin),
+    consumed one at a time. A slot is available (`avail_n`) while it holds a relation and is not used; the first
+    available (`first_n`, each available slot holding the later ones off, as L34's recruitment) gives the relation of
+    the step (`rel_now_r`), which gates the ask's drive of `ask_r`. The slot asked is noted at the ask (`now_n`, set
+    by `first_n` while the ask channel is on) and used once the token reached is copied in (`used_n`, set by `now_n`
+    while `moved`): noted at the ask, the use cannot run on into the next slot while `moved` lasts. `end`: the first
+    available slot is the last one. With `any_relation`, the ask also drives every relation (L56's walk), the lesion
+    of the choice. Returns `end`. (L51a's counter of places, tried first, lost a step in three: a place copied too
+    weakly to win over the old one.)"""
+    strong = GATE | {"w_hold": 60.0, "w_release": 30.0}  # latches and registers as sources: their bursts leak
+    tight = GATE | {"w_hold": 90.0, "w_release": 45.0}  # `moved` and the ask channel (250 to 300 Hz) leaked through 60
+    prog = {(n, r): net.latch(f"prog_{n}_{r}", set=net.source(f"q_{n}_{r}"), reset=again, **HOLD)
+            for n in range(steps) for r in range(2)}
+    avail, used, first, now_slot = [], [], [], []
+    for n in range(steps):
+        avail.append(detector(f"avail_{n}", [prog[n, r] for r in range(2)]))
+    for n in range(steps):
+        first.append(net.population(f"first_{n}"))
+        avail[n].excites(first[n], WIRE["want"] * 2)
+        for m in range(n):
+            avail[m].inhibits(first[n], WIRE["veto"])
+        now_slot.append(net.latch(f"now_{n}", set=net.gate(f"note_{n}", "ch_ask", by=first[n], **tight),
+                                  reset=again, **LATCH))
+        # set weakly (20): at 60 a leak of a few Hz through the closed gate was amplified by the holding recurrence
+        # and used up the next slot
+        used.append(net.latch(f"used_{n}", set=net.gate(f"use_{n}", "moved", by=now_slot[n], **tight),
+                              reset=again, **(HOLD | {"w_set": 20.0})))
+        used[n].inhibits(avail[n], WIRE["reset"])
+        used[n].inhibits(now_slot[n], WIRE["reset"])
+        start.inhibits(used[n], WIRE["reset"])
+    now = [net.population(f"rel_now_{r}") for r in range(2)]
+    for n in range(steps):
+        for r in range(2):
+            net.gate(f"rel_at_{n}_{r}", prog[n, r], by=first[n], **strong).excites(now[r], WIRE["want"])
+    end = net.population("end")
+    # no stop once the token reached is copied in: `fresh` fades after the copy while the next slot, already the
+    # last, sets `end`, and the stop won before the next ask
+    net["moved"].inhibits("want_stop", WIRE["veto"])
+    for n in range(steps):
+        last = net.population(f"last_slot_{n}")
+        first[n].excites(last, WIRE["want"])
+        for m in range(n + 1, steps):
+            avail[m].inhibits(last, WIRE["veto"])
+        last.excites(end, WIRE["want"])
+    for r in range(2):
+        # behind a hold of 90: the channel (300 Hz) leaked through 60 and asked the relation not asked
+        asked = net.gate(f"ask_by_{r}", "ch_ask", by=now[r], **(strong | {"w_hold": 90.0, "w_release": 45.0}))
+        asked.excites(f"ask_{r}", WIRE["drive_ask"])
+        direct = net["ch_ask"].excites(f"ask_{r}", WIRE["drive_ask"], name=f"ch_ask_any_{r}")
+        if not any_relation:
+            net.lesion(condition, direct)
+    return end
 
 
 def build(condition: str):

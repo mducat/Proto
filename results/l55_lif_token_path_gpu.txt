@@ -1,6 +1,6 @@
-﻿40 report seeds (100 to 139), a path with an object repeated, held as tokens in 8 modules, on the GPU.
+40 report seeds (100 to 139), a path with an object repeated, held as tokens in 8 modules, on the GPU.
 
   condition                one           two         three          four         wrong
-  token step       1.00 ± 0.00   0.99 ± 0.01   0.99 ± 0.01   0.95 ± 0.03   0.00 ± 0.00
-  content step     1.00 ± 0.00   0.58 ± 0.04   0.49 ± 0.07   0.27 ± 0.05   0.17 ± 0.01
+  token step       1.00 ± 0.00   0.99 ± 0.01   0.99 ± 0.01   0.97 ± 0.02   0.00 ± 0.00
+  content step     1.00 ± 0.00   0.58 ± 0.04   0.48 ± 0.07   0.25 ± 0.05   0.17 ± 0.01
   types            0.99 ± 0.01   0.50 ± 0.05   0.49 ± 0.05   0.03 ± 0.02   0.24 ± 0.01

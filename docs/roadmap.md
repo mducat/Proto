@@ -200,11 +200,11 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    latches 0.00 at the repeat, both lesions near 0; the modules fill in a fixed order, so the links coincide with it.
    L54 done: facts held as tokens with links labelled by relation, L50's step on its clock found by content: one, two
    and three steps 1.00, 0.99, 0.97, as types with labels; without labels 0.45 to 0.51. L55 done: a path where an
-   object comes back with the same relation (X r1 A r2 B r3 A r2 C), walked from the token reached: 0.99 and 0.95 at
-   the two visits of A, types 0.50 and 0.03, a step by content 0.58 and 0.27. L53 to L55 checked against Brian2
+   object comes back with the same relation (X r1 A r2 B r3 A r2 C), walked from the token reached: 0.99 and 0.97 at
+   the two visits of A, types 0.50 and 0.03, a step by content 0.58 and 0.25. L53 to L55 checked against Brian2
    on 8 seeds: the gains the same within their errors. L56 done: the token step on L51a's loop, a walk
-   to a goal from the token reached: two and four steps 0.97 and 0.93 along the path, a step by content 0.58. L57 done: modules freed by context and reused, a path written over a freed
-   structure and past another, walked at 0.96 on four steps; without the freeing 0.00. Next, in this order:
+   to a goal from the token reached: two and four steps 0.97 and 0.93 along the path, a step by content 0.53. L57 done: modules freed by context and reused, a path written over a freed
+   structure and past another, walked at 0.99 on four steps; without the freeing 0.00. Next, in this order:
    - **L58, the relation chosen on the loop.** L56's walk takes any link out of the current token; with an ask
      channel per relation (as L51b's relation channel), the question gives the relations to follow and the walk
      keeps L50's meaning (follow the asked relation from the token reached), still timed by selection.
