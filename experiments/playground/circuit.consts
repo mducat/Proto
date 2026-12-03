@@ -1,3 +1,5 @@
 LIGHTS = 3
 BITS = 2
-CODES = [(0,), (1,), (0, 1)]                  # light 0 on unit 0, light 1 on unit 1, light 2 on both
+# the code of each light, as links: light 0 onto unit 0, light 1 onto unit 1, light 2 onto both
+FROM = [0, 1, 2, 2]
+TO   = [0, 1, 0, 1]

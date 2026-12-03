@@ -48,6 +48,7 @@ class Vec:
 
     def __init__(self, lanes: list):
         self.lanes = list(lanes)
+        self.stem = None  # the array it was taken from, if it was (`code[TO]`): names a `+=`'s role
 
     def _with(self, other, op):
         if isinstance(other, Vec) or _is_array(other):
@@ -99,6 +100,10 @@ class Array:
         return self.keep is not None or (self.prefix not in made and bool(self.members()))
 
     def __getitem__(self, index):
+        if isinstance(index, list):  # a list of indices: a pattern of those units, in that order (`code[TO]`)
+            out = Vec([Sig(self[i].signal(), self.world.net) for i in index])
+            out.stem = self.stem
+            return out
         index = index if isinstance(index, tuple) else (index,)
         return Array(self.world, self.stem, self.prefix + tuple(int(i) for i in index))
 

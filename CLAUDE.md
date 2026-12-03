@@ -25,5 +25,10 @@ needs.
 - Every table of results gives a standard error with its means, over the agents or seeds it averages.
 - The GPU simulator is checked against Brian2 statistically (about 8 seeds, every four or five experiments, and
   whenever the GPU simulator changes), not on one seed per experiment; see `docs/tools.md`.
+- Circuits and protocols can be written as text (`proto.lif.lang`: `circuit.net`, `.consts`, `.params`,
+  `.protocol`; `docs/design/network_dsl.md`, `experiments/playground/`). The language stays malleable: it should
+  change with what the experiments need (for instance when the network goes back into a world with senses: inputs
+  from the world, plastic links, actions), not the experiments bend to it. A change to the language keeps the
+  circuits already written giving their fingerprint, or says which ones change and checks them.
 - The project is a git repository. Commit only when asked.
 - Do not describe outputs as evidence of experience. They are functional markers (essay §9.3, §9.4).

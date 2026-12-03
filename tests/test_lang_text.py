@@ -164,3 +164,11 @@ def test_a_bus_sums_an_array_and_asks_for_its_weight_by_name(tmp_path):
     c, net_, L = compile_net(folder(tmp_path, net, "", "lit : w=10"))
     assert {(p.source, p.target, p.weight) for p in net_.circuit().projections} == \
         {(f"light_{i}", "lit", 10.0) for i in range(3)}
+
+
+def test_two_lists_of_indices_link_two_arrays_unit_with_unit(tmp_path):
+    net = "input tonic, light : 3\nbus code : 2\ncode[TO] += light[FROM]\n"
+    consts = "FROM = [0, 1, 2, 2]\nTO = [0, 1, 0, 1]"
+    c, net_, L = compile_net(folder(tmp_path, net, consts, "code.light : w=10"))
+    assert {(p.source, p.target) for p in net_.circuit().projections} == \
+        {("light_0", "code_0"), ("light_1", "code_1"), ("light_2", "code_0"), ("light_2", "code_1")}

@@ -11,7 +11,7 @@ part "buses: populations that only sum what reaches them"
     bus lit                                   # one population: lit while any light is
     lit += light                              # every light onto it (an array summed)
     bus code : BITS                           # a pattern: the light shown, coded on BITS units
-    code += encode(light, CODES)              # light i onto the units of CODES[i]
+    code[TO] += light[FROM]                   # light[FROM[n]] onto code[TO[n]], for every n
 
 part "memory: each slot holds whether its light was shown"
     in slot:

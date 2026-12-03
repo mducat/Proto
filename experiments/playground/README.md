@@ -4,7 +4,9 @@ A small circuit written as text, to try the language: three lights, a memory of 
 cue (and, with no light shown, the cue answered by `nothing`). Four files:
 
 - `circuit.net` — the logic: two buses (`lit`, every light summed into one population; `code`, the light shown as a
-  pattern of two units, by `encode`); a module `slot` copied once a light, each holding a `state seen`; a
+  pattern of two units, by two lists of links, `code[TO] += light[FROM]`: an array indexed by a list is a pattern,
+  in the order of the list, and `+=` links two patterns unit with unit; `encode(light, CODES)` says the same with a
+  table of codes); a module `slot` copied once a light, each holding a `state seen`; a
   `register answer` written by the cue while a slot holds; `nothing`, the cue vetoed by any slot that holds. A bus
   only sums what reaches it by `+=`; each `+=` needs a weight in `circuit.params` (`lit : w=10`).
 - `circuit.consts` — what changes the graph (`LIGHTS = 3`).
@@ -26,6 +28,8 @@ A `+=` takes the role of its target, `w` its weight: for `address += light`, eit
 
     address : w=10                    # every input of address
     address.light : w=10              # this edge only: the target, a dot, the first name of what is added
+
+(`code[TO] += light[FROM]` takes `code.light`, or `code`.)
 
 and inside a module, `slot.match.cur : w=20` for `match += cur` in `in slot:`. A missing value stops the compiler with
 the line to add.

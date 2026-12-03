@@ -115,6 +115,13 @@ def _parts_of_let(name: str, created: list[str]) -> dict[str, list[str]]:
     return parts
 
 
+def _target_stem(target) -> str:
+    """The stem a target of a `+=`, `floor` or `until` is named by: an array's, a pattern's taken from one."""
+    if isinstance(target, (Array, Vec)) and getattr(target, "stem", None):
+        return target.stem
+    return str(target)
+
+
 def _lanes(world: World, target) -> list[str]:
     """The populations a write or a `+=` reaches: a state's latches (by name), a register's input relays."""
     names = _signals(target)
@@ -239,13 +246,13 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
             return None
         before = _snapshot(net)
         drive_(target, source, inline)
-        role = world.role(target.stem if isinstance(target, Array) else str(target))
+        role = world.role(_target_stem(target))
         world.cut(f"{role}.{_first_name(source)}", world.copy[-1][1] if world.copy else None, _created(net, before))
         return None
 
     def drive_(target, source, inline):
         targets = _lanes(world, target)
-        role = world.role(target.stem if isinstance(target, Array) else str(target))
+        role = world.role(_target_stem(target))
         edge = f"{role}.{_first_name(source)}"
         values = world.values(edge, None, required=False) or world.values(role, None, False)
         values = _merge(values, inline or {})
@@ -290,7 +297,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
     def floor(target, inline):
         if dry:
             return None
-        role = world.role(target.stem if isinstance(target, Array) else str(target))
+        role = world.role(_target_stem(target))
         values = _merge(world.values(role, None, required=False), inline or {})
         before = _snapshot(net)
         for t in _signals(target):
@@ -301,7 +308,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
     def until(target, cond, inline):
         if dry:
             return None
-        role = world.role(target.stem if isinstance(target, Array) else str(target))
+        role = world.role(_target_stem(target))
         o = _merge(world.values(role, None, required=False), inline or {})
         w = o.pop("w", None) or o.pop("clear")
         before = _snapshot(net)
