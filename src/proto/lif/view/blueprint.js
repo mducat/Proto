@@ -111,7 +111,7 @@ function Blueprint(root, G, options = {}) {
       const key = familyKey(n), folded = key && !unfolded.has(key);
       const id = folded ? "g:" + key : "n" + n.id;
       idOf[n.id] = id;
-      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, values: n.values, part: n.part, family: key,
+      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, values: n.values, module: n.module, part: n.part, family: key,
         folded, members: [], inputs: new Map(), outputs: new Map(), internal: [] });
       const v = nodes.get(id);
       v.members.push(n);
@@ -217,7 +217,7 @@ function Blueprint(root, G, options = {}) {
         "elk.spacing.nodeNode": "22", "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
       },
       children: parts.map((part, k) => ({ id: "part" + k, layoutOptions: { "elk.padding": "[top=36,left=16,bottom=16,right=16]" },
-        children: [...next.nodes.values()].filter(v => v.part === part).map(v => elkNode(v, edges)) })),
+        children: partChildren([...next.nodes.values()].filter(v => v.part === part), k, edges) })),
       edges };
     if (G.statements) {  // a few dozen nodes: each part laid out alone (its own links), the parts packed in rows
       const partOf = new Map([...next.nodes.values()].map(v => [v.id, "part" + parts.indexOf(v.part)]));
@@ -232,9 +232,12 @@ function Blueprint(root, G, options = {}) {
       graph.edges = [];
     }
     const placed = {}, rel = {};
+    // a module's frame (statements) holds nodes: its children, offset by its place in the part
+    const flat = part => part.children.flatMap(c => c.id.startsWith("mod:")
+      ? c.children.map(d => ({ ...d, x: (c.x || 0) + (d.x || 0), y: (c.y || 0) + (d.y || 0) })) : [c]);
     if (elk) {
       const out = await elk.layout(graph);
-      for (const part of out.children) for (const c of part.children) {
+      for (const part of out.children) for (const c of flat(part)) {
         placed[c.id] = { x: part.x + c.x, y: part.y + c.y, w: c.width, h: c.height, boxes: {} };
         for (const p of c.ports || []) rel[p.id] = [p.x + p.width / 2, p.y + p.height / 2];
         if (c.children && c.children.length) inOrder(c);
@@ -244,7 +247,7 @@ function Blueprint(root, G, options = {}) {
       let x = 0;
       for (const part of graph.children) {
         let y = 40, w = 0;
-        for (const c of part.children) {
+        for (const c of flat(part)) {
           placed[c.id] = { x, y, w: c.width, h: c.height, boxes: {} };
           for (const p of c.ports) rel[p.id] = [p.x + 1, p.y + 1];
           y += c.height + 20; w = Math.max(w, c.width);
@@ -256,6 +259,16 @@ function Blueprint(root, G, options = {}) {
     view = next; pos = placed; portRel = rel;
     loading.style.display = "none";
     render();
+  }
+  // a part's nodes for ELK; those of a module block (statements: `in token:`) inside a frame of their own
+  function partChildren(nodes, k, edges) {
+    const loose = nodes.filter(v => !v.module).map(v => elkNode(v, edges)), modules = new Map();
+    for (const v of nodes.filter(v => v.module)) {
+      if (!modules.has(v.module)) modules.set(v.module, []);
+      modules.get(v.module).push(elkNode(v, edges));
+    }
+    return loose.concat([...modules].map(([name, children], j) => ({ id: `mod:${k}:${j}`, children,
+      layoutOptions: { "elk.padding": "[top=34,left=14,bottom=14,right=14]" } })));
   }
   // inside a node opened, each column of boxes in the motif's order (its populations' order), in the same slots
   function inOrder(c) {
@@ -303,12 +316,21 @@ function Blueprint(root, G, options = {}) {
   const cutSet = () => new Set(lesion ? G.lesions[lesion] : []);
   const STROKE = { "+": "var(--accent)", "-": "var(--bad)", learned: "rgb(var(--learn))", opens: "var(--muted)" };
   const MARK = { "+": "arrow", "-": "bar", learned: "learned", opens: "lock" };
-  function frames() {
-    const boxes = new Map();
+  const MOD = [12, 30, 12, 12];  // a module's frame around its nodes: left, top, right, bottom
+  function frames() {  // each part's box, its modules' frames inside it
+    const boxes = new Map(), modules = new Map();
+    const grow = (map, key, x0, y0, x1, y1) => {
+      const b = map.get(key) || [Infinity, Infinity, -Infinity, -Infinity];
+      map.set(key, [Math.min(b[0], x0), Math.min(b[1], y0), Math.max(b[2], x1), Math.max(b[3], y1)]);
+    };
     for (const v of view.nodes.values()) {
-      const p = pos[v.id], b = boxes.get(v.part) || [Infinity, Infinity, -Infinity, -Infinity];
-      boxes.set(v.part, [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x + p.w), Math.max(b[3], p.y + p.h)]);
+      const p = pos[v.id];
+      if (v.module) {
+        grow(modules, `${v.part}\u0000${v.module}`, p.x, p.y, p.x + p.w, p.y + p.h);
+        grow(boxes, v.part, p.x - MOD[0], p.y - MOD[1], p.x + p.w + MOD[2], p.y + p.h + MOD[3]);
+      } else grow(boxes, v.part, p.x, p.y, p.x + p.w, p.y + p.h);
     }
+    boxes.modules = modules;
     return boxes;
   }
   function render() {
@@ -335,6 +357,12 @@ function Blueprint(root, G, options = {}) {
       const room = Math.max(8, Math.floor((b[2] - b[0] + 20) / 6.6));  // the label cut to the frame's width
       t.textContent = part.length > room ? part.slice(0, room - 1) + "…" : part;
       titled(t, part);
+    }
+    for (const [key, b] of frames().modules) {  // a module block (`in token:`), framed within its part
+      const name = key.split("\u0000")[1];
+      el("rect", { x: b[0] - MOD[0], y: b[1] - MOD[1], width: b[2] - b[0] + MOD[0] + MOD[2], height: b[3] - b[1] + MOD[1] + MOD[3],
+        rx: 8, fill: "var(--panel)", "fill-opacity": .5, stroke: "var(--line)", "stroke-dasharray": "5 3" }, layers.frames);
+      el("text", { x: b[0] - MOD[0] + 8, y: b[1] - MOD[1] + 17, class: "bp-frame-label" }, layers.frames).textContent = name;
     }
   }
   const curve = (x1, y1, x2, y2) => {
