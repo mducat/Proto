@@ -95,7 +95,13 @@ def main(argv: list[str] | None = None) -> None:
     runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.all)
             for condition in conditions]
     out = Path(args.out or Path("results") / "traces" / f"{Path(args.folder).name}_s{args.seed}.html")
-    write_page({"seed": args.seed, "runs": runs}, out)
+    folder = Path(args.folder)
+    sources = {f.name: f.read_text(encoding="utf-8") for f in sorted(folder.glob("circuit.*"),
+               key=lambda f: [".net", ".protocol", ".params", ".consts"].index(f.suffix)
+               if f.suffix in (".net", ".protocol", ".params", ".consts") else 9)}
+    write_page({"seed": args.seed, "runs": runs, "sources": sources, "title": f"{spec.name or folder.name}: "
+                f"{folder.as_posix()}", "meta": f"Seed {args.seed} · each condition a tab · the circuit and its "
+                f"protocol written as text (proto.lif.lang), their files below"}, out)
     print(f"Wrote {out} in {time.perf_counter() - began:.0f} s")
     if args.open:
         import webbrowser
