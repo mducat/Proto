@@ -228,36 +228,33 @@ function Blueprint(root, G, options = {}) {
         children: partChildren([...next.nodes.values()].filter(v => v.part === part), k, edges) })),
       edges };
     if (G.statements) {  // a few dozen nodes: each part laid out alone (its own links), the parts packed in rows
-      const partOf = new Map([...next.nodes.values()].map(v => [v.id, "part" + parts.indexOf(v.part)]));
-      const at = id => partOf.get(id.split("::")[0]);
-      graph.layoutOptions = { "elk.algorithm": "rectpacking", "elk.hierarchyHandling": "SEPARATE_CHILDREN",
-        "elk.aspectRatio": "1.6", "elk.spacing.nodeNode": "40", "elk.padding": "[top=50,left=20,bottom=20,right=20]" };
+      const LAYERED = { "elk.algorithm": "layered", "elk.direction": "RIGHT", "elk.hierarchyHandling": "INCLUDE_CHILDREN",
+        "elk.layered.spacing.nodeNodeBetweenLayers": "60", "elk.spacing.nodeNode": "18" };
+      const packed = (ratio, spacing) => ({ "elk.algorithm": "rectpacking", "elk.hierarchyHandling": "SEPARATE_CHILDREN",
+        "elk.aspectRatio": ratio, "elk.spacing.nodeNode": spacing });
+      // each of `boxes` gets the links that stay within it (between its nodes, `nodesOf(box)`), the others dropped
+      const within = (boxes, links, nodesOf) => {
+        const boxOf = new Map(boxes.flatMap(b => nodesOf(b).map(c => [c.id, b.id]))), at = id => boxOf.get(id.split("::")[0]);
+        for (const b of boxes) b.edges = links.filter(e => at(e.sources[0]) === b.id && at(e.targets[0]) === b.id);
+      };
+      graph.layoutOptions = { ...packed("1.6", "40"), "elk.padding": "[top=50,left=20,bottom=20,right=20]" };
+      within(graph.children, edges, part => part.children.flatMap(c => isFrame(c) ? c.children : [c]));
       graph.children.forEach((part, k) => {
+        Object.assign(part.layoutOptions, LAYERED);
         if (clearsOf(parts[k]).length) part.layoutOptions["elk.padding"] = "[top=58,left=16,bottom=16,right=16]";
-      });
-      for (const part of graph.children) {
-        Object.assign(part.layoutOptions, { "elk.algorithm": "layered", "elk.direction": "RIGHT",
-          "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": "60", "elk.spacing.nodeNode": "18" });
-        part.edges = edges.filter(e => at(e.sources[0]) === part.id && at(e.targets[0]) === part.id);
-        if (part.children.length && part.children.every(c => c.id.startsWith("mod:"))) {
+        if (part.children.length && part.children.every(isFrame)) {
           // a module's block: its frames (the parts of its lines) each laid out alone, packed like the parts
-          const frameOf = new Map(part.children.flatMap(f => f.children.map(c => [c.id, f.id])));
-          const inFrame = id => frameOf.get(id.split("::")[0]);
-          Object.assign(part.layoutOptions, { "elk.algorithm": "rectpacking", "elk.hierarchyHandling": "SEPARATE_CHILDREN",
-            "elk.aspectRatio": "1.4", "elk.spacing.nodeNode": "28" });
-          for (const f of part.children) {
-            Object.assign(f.layoutOptions, { "elk.algorithm": "layered", "elk.direction": "RIGHT",
-              "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": "60", "elk.spacing.nodeNode": "18" });
-            f.edges = part.edges.filter(e => inFrame(e.sources[0]) === f.id && inFrame(e.targets[0]) === f.id);
-          }
+          Object.assign(part.layoutOptions, packed("1.4", "28"));
+          for (const f of part.children) Object.assign(f.layoutOptions, LAYERED);
+          within(part.children, part.edges, f => f.children);
           part.edges = [];
         }
-      }
+      });
       graph.edges = [];
     }
     const placed = {}, rel = {};
     // a frame within a part (statements) holds nodes: its children, offset by its place in the part
-    const flat = part => part.children.flatMap(c => c.id.startsWith("mod:")
+    const flat = part => part.children.flatMap(c => isFrame(c)
       ? c.children.map(d => ({ ...d, x: (c.x || 0) + (d.x || 0), y: (c.y || 0) + (d.y || 0) })) : [c]);
     if (elk) {
       const out = await elk.layout(graph);
@@ -285,15 +282,16 @@ function Blueprint(root, G, options = {}) {
     render();
   }
   // a part's nodes for ELK; those with a frame (statements: in a module's block, the part of their line) framed
+  const isFrame = c => c.id.startsWith("frame:");
   function partChildren(nodes, k, edges) {
-    const loose = nodes.filter(v => !v.frame).map(v => elkNode(v, edges)), modules = new Map();
+    const loose = nodes.filter(v => !v.frame).map(v => elkNode(v, edges)), framed = new Map();
     for (const v of nodes.filter(v => v.frame)) {
-      if (!modules.has(v.frame)) modules.set(v.frame, []);
-      modules.get(v.frame).push(elkNode(v, edges));
+      if (!framed.has(v.frame)) framed.set(v.frame, []);
+      framed.get(v.frame).push(elkNode(v, edges));
     }
     const written = name => (G.parts || []).indexOf(name) + 1 || 1e9;  // the frames in the order written
-    return loose.concat([...modules].sort((a, b) => written(a[0]) - written(b[0])).map(([name, children], j) => ({ id: `mod:${k}:${j}`, children,
-      layoutOptions: { "elk.padding": "[top=34,left=14,bottom=14,right=14]" } })));
+    return loose.concat([...framed].sort((a, b) => written(a[0]) - written(b[0])).map(([, children], j) => ({ id: `frame:${k}:${j}`,
+      children, layoutOptions: { "elk.padding": "[top=34,left=14,bottom=14,right=14]" } })));
   }
   // inside a node opened, each column of boxes in the motif's order (its populations' order), in the same slots
   function inOrder(c) {
@@ -342,8 +340,8 @@ function Blueprint(root, G, options = {}) {
   const STROKE = { "+": "var(--accent)", "-": "var(--bad)", learned: "rgb(var(--learn))", opens: "var(--muted)" };
   const MARK = { "+": "arrow", "-": "bar", learned: "learned", opens: "lock" };
   const MOD = [12, 30, 12, 12];  // a frame within a part, around its nodes: left, top, right, bottom
-  function frames() {  // each part's box, its modules' frames inside it
-    const boxes = new Map(), modules = new Map();
+  function frames() {  // each part's box, and the frames within parts (a module block's parts), around their nodes
+    const boxes = new Map(), inner = new Map();
     const grow = (map, key, x0, y0, x1, y1) => {
       const b = map.get(key) || [Infinity, Infinity, -Infinity, -Infinity];
       map.set(key, [Math.min(b[0], x0), Math.min(b[1], y0), Math.max(b[2], x1), Math.max(b[3], y1)]);
@@ -351,12 +349,11 @@ function Blueprint(root, G, options = {}) {
     for (const v of view.nodes.values()) {
       const p = pos[v.id];
       if (v.frame) {
-        grow(modules, `${v.part}\u0000${v.frame}`, p.x, p.y, p.x + p.w, p.y + p.h);
+        grow(inner, `${v.part}\u0000${v.frame}`, p.x, p.y, p.x + p.w, p.y + p.h);
         grow(boxes, v.part, p.x - MOD[0], p.y - MOD[1], p.x + p.w + MOD[2], p.y + p.h + MOD[3]);
       } else grow(boxes, v.part, p.x, p.y, p.x + p.w, p.y + p.h);
     }
-    boxes.modules = modules;
-    return boxes;
+    return { boxes, inner };
   }
   function render() {
     world.innerHTML = "";
@@ -375,8 +372,10 @@ function Blueprint(root, G, options = {}) {
   }
   function drawFrames() {
     layers.frames.innerHTML = "";
-    for (const [part, b] of frames()) {
-      if (MODULES[part] || copyOf.has(part)) { moduleFrame(part, b); continue; }
+    framePorts.clear();
+    const { boxes, inner } = frames();
+    for (const [part, b] of boxes) {
+      if (moduleOf(part)) { moduleFrame(part, b); continue; }
       el("rect", { x: b[0] - 16, y: b[1] - 36, width: b[2] - b[0] + 32, height: b[3] - b[1] + 52, rx: 10,
         fill: "var(--panel)", "fill-opacity": .55, stroke: "var(--line)" }, layers.frames);
       const t = el("text", { x: b[0] - 6, y: b[1] - 14, class: "bp-frame-label" }, layers.frames);
@@ -385,7 +384,7 @@ function Blueprint(root, G, options = {}) {
       titled(t, part);
       frameGrip(part, b[0] - 16, b[1] - 36, b[2] - b[0] + 32);
     }
-    for (const [key, b] of frames().modules) {  // a frame within a part (a part of a module's block)
+    for (const [key, b] of inner) {  // a frame within a part (a part of a module's block)
       const name = key.split("\u0000")[1];
       el("rect", { x: b[0] - MOD[0], y: b[1] - MOD[1], width: b[2] - b[0] + MOD[0] + MOD[2], height: b[3] - b[1] + MOD[1] + MOD[3],
         rx: 8, fill: "var(--panel)", "fill-opacity": .5, stroke: "var(--line)", "stroke-dasharray": "5 3" }, layers.frames);
@@ -395,11 +394,12 @@ function Blueprint(root, G, options = {}) {
   // a module's block, or one of its copies: a solid frame with a header, and a button that unfolds it into its
   // copies (or folds the copies back into it)
   const framePorts = new Map();  // a module's block (or copy) -> where its clears come in
-  const clearsOf = part => { const m = MODULES[part] || (copyOf.has(part) && MODULES[copyOf.get(part).module]); return (m && m.cleared_by) || []; };
+  const moduleOf = part => MODULES[part] || (copyOf.has(part) ? MODULES[copyOf.get(part).module] : null);  // a block's module
+  const clearsOf = part => (moduleOf(part) || {}).cleared_by || [];
   function moduleFrame(part, b) {
     const extra = clearsOf(part).length ? 22 : 0;  // a row under the header for the clears' port
-    const x = b[0] - 16, y = b[1] - 36 - extra, w = b[2] - b[0] + 32, h = b[3] - b[1] + 52 + extra, copy = copyOf.get(part);
-    const module = copy ? copy.module : part, m = MODULES[module];
+    const x = b[0] - 16, y = b[1] - 36 - extra, w = b[2] - b[0] + 32, h = b[3] - b[1] + 52 + extra;
+    const copy = copyOf.get(part), module = copy ? copy.module : part, m = moduleOf(part);
     el("rect", { x, y, width: w, height: h, rx: 10, fill: "var(--panel)", "fill-opacity": .7, stroke: "var(--accent)",
       "stroke-width": 1.6 }, layers.frames);
     el("path", { d: `M${x} ${y + 10} a10 10 0 0 1 10 -10 H${x + w - 10} a10 10 0 0 1 10 10 V${y + 26} H${x} z`,
@@ -739,25 +739,17 @@ function Blueprint(root, G, options = {}) {
     drag.x = ev.clientX; drag.y = ev.clientY;
     if (drag.pan) { T.x += dx; T.y += dy; apply(); return; }
     if (drag.box) return;
-    if (drag.nodes) {  // a frame and its nodes
-      const ids = new Set(drag.nodes.map(v => v.id));
-      for (const v of drag.nodes) {
-        const p = pos[v.id]; p.x += dx / T.k; p.y += dy / T.k;
-        v.g.setAttribute("transform", `translate(${p.x},${p.y})`);
-      }
-      drawFrames();
-      for (const l of view.links) if (ids.has(l.source) || ids.has(l.target)) {
-        const d = linkPath(l); l.el.setAttribute("d", d); l.hit.setAttribute("d", d);
-      }
-      return;
-    }
-    const p = pos[drag.node.id]; p.x += dx / T.k; p.y += dy / T.k;
-    drag.node.g.setAttribute("transform", `translate(${p.x},${p.y})`);
-    for (const l of view.links) if (l.source === drag.node.id || l.target === drag.node.id) {
-      const d = linkPath(l); l.el.setAttribute("d", d); l.hit.setAttribute("d", d);
+    // a node, or a frame with its nodes: moved, the frames drawn again, and the links that end on them or on a
+    // frame's port (a module's clears) traced again
+    const moved = drag.nodes || [drag.node], ids = new Set(moved.map(v => v.id));
+    for (const v of moved) {
+      const p = pos[v.id]; p.x += dx / T.k; p.y += dy / T.k;
+      v.g.setAttribute("transform", `translate(${p.x},${p.y})`);
     }
     drawFrames();
-    for (const l of view.links) if (l.clears) { const d = linkPath(l); l.el.setAttribute("d", d); l.hit.setAttribute("d", d); }
+    for (const l of view.links) if (l.clears || ids.has(l.source) || ids.has(l.target)) {
+      const d = linkPath(l); l.el.setAttribute("d", d); l.hit.setAttribute("d", d);
+    }
   };
   const onUp = ev => {
     if (drag && drag.other && !drag.moved && ev && ev.button === 2) menu(drag.target, drag.x0, drag.y0);
