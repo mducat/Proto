@@ -47,6 +47,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
         if dry:
             names = (world.made, world.modules)
     _finish(world)
+    _check_names(world)
     _lesions(world)
     _warn_sources(world)
     return c, net, L
@@ -255,6 +256,9 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         return None
 
     def drive_(target, source, inline):
+        stem = _target_stem(target)
+        if stem not in world.made:  # a target the file never declares nor defines: a typo, say
+            _undefined(world, stem, f"`{stem} += ...`")
         targets = _lanes(world, target)
         role = world.role(_target_stem(target))
         edge = f"{role}.{_first_name(source)}"
@@ -424,6 +428,51 @@ def _finish(world: World) -> None:
                     gate = _materialize(world, s.until, f"{lane}_until", _merge(values["until"]))
                     L.until(lane, gate, values["until_w"])
                     world.cut(f"{s.role}.until", s.copy, _created(net, before))
+
+
+def _nearest(name: str, names: list[str], n: int = 3) -> list[str]:
+    """The names nearest `name`: by the start they share, then by their likeness (difflib's ratio), which alone
+    ranks short names badly (`leave` is nearer `reached` than `left` by it)."""
+    import difflib
+    import os
+
+    def score(other):
+        return len(os.path.commonprefix([name, other])) / max(len(name), 1) + difflib.SequenceMatcher(None, name, other).ratio()
+
+    return [o for o in sorted(names, key=score, reverse=True) if score(o) >= 0.6][:n]
+
+
+def _undefined(world: World, stem: str, where: str) -> None:
+    """An error for a name used and never defined, with the nearest names the file defines."""
+    near = _nearest(stem, sorted(world.made))
+    raise NameError(f"`{stem}` is used ({where}) but never defined"
+                    + (f"; did you mean {' or '.join(f'`{n}`' for n in near)}?" if near else
+                       "; declare it (input, bus, state, register) or define it (x = ...)"))
+
+
+def _check_names(world: World) -> None:
+    """Every name the circuit uses is a population it makes: else an error naming it, where it is used, and the
+    nearest names the file does define (a typo, `leave` for `left`)."""
+
+    circuit = world.net.circuit()
+    made = {p.name for p in circuit.populations}
+    missing: dict[str, list[str]] = {}
+    for p in circuit.projections:
+        for end in (p.source, p.target):
+            if end not in made:
+                missing.setdefault(end, []).append(p.name)
+    if not missing:
+        return
+    stems = sorted(set(world.made) | {re.sub(r"(_\d+)+$", "", n) for n in made})
+    lines = []
+    for name, uses in missing.items():
+        stem = re.sub(r"(_\d+)+$", "", name)
+        near = _nearest(stem, stems)
+        lines.append(f"`{stem}` is used but never defined (as {name}, in {uses[0]}"
+                     + (f" and {len(uses) - 1} more" if len(uses) > 1 else "") + ")"
+                     + (f"; did you mean {' or '.join(f'`{n}`' for n in near)}?" if near else
+                        "; declare it (input, bus, state, register) or define it (x = ...)"))
+    raise NameError("\n".join(lines))
 
 
 def _warn_sources(world: World) -> None:

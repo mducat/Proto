@@ -189,3 +189,10 @@ in slot:
     assert ("cue", "told_0") in links and ("seen_0", "told_0_hold") in links  # the left operand the source
     told = [str(w.message) for w in recwarn.list]
     assert len(told) == 1 and "leak_0" in told[0] and "seen_0 is a state" in told[0]
+
+
+def test_a_name_never_defined_is_an_error_with_the_nearest_names(tmp_path):
+    with pytest.raises(NameError, match="`leave` is used .* did you mean `left`"):
+        compile_net(folder(tmp_path, "input tonic, a\nbus left\nleave += a\n", "", "left : w=1"))
+    with pytest.raises(NameError, match="`ligth` is used .* did you mean `light`"):
+        compile_net(folder(tmp_path, "input tonic, light\ng = ligth & tonic\n", "", "g : w_relay=8, w_hold=30"))
