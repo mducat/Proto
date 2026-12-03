@@ -14,11 +14,13 @@ ID_VETO = SOFT if condition == "soft" else ID_VETO   # L62's otherwise
 reached                 : decode=10, veto=ID_VETO
 
 # the roles L63 adds
-token.recruited.until   : w=W53.veto       # `back` onto each token's recruitment
-token.seen_again        : floor=L63.bias
-token.seen_again.feature : gate=TIGHT, w=L63.match
-token.seen_again.back   : w=L63.back
 kept                    : SEL
-token.kept              : w=W53.veto
-token.last.kept         : w=L63.last
-token.next_written.kept : w=LEAVE.leave, slow=True
+
+in token:
+    recruited.until     : w=W53.veto                      # `back` onto each token's recruitment
+    seen_again          : floor=L63.bias
+    seen_again.feature  : gate=TIGHT, w=L63.match
+    seen_again.back     : w=L63.back
+    kept                : w=W53.veto
+    last.kept           : w=L63.last
+    next_written.kept   : w=LEAVE.leave, slow=True

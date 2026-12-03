@@ -22,27 +22,29 @@ default register : ITEM, clear=W53.prog
 default drive    : w=WANT                                         # an input added with +=, relayed onto its target
 
 # the roles
-feature                   : w=FEATURE
-shown                     : w=DETECT.input
-token.recruited           : veto=W53.veto
-# the recruitment the source of each unit's write, the feature its opener (the features, at 400 Hz, leak)
-token.unit                : STORE, write=WRITE
-token.taken               : LATCH, write=GATE, relay=WANT
-identity                  : w=20
-token.last                : LATCH, until=GATE, until_w=W53.reset
-token.next_written        : w=LEAVE.leave, veto=W53.prog
-token.writing             : WRITE, veto=W53.veto
-token.link                : STORE, write=WRITE, relay=WANT
-agent                     : encode=FEATURE, clear=W53.prog
-reached                   : decode=10, veto=ID_VETO
-current                   : write=WRITE, relay=WANT
-answer                    : decode=12, veto=30
-token.match               : floor=17 ?L61_BIAS                    # the bias three coincidences overcome
-token.match.agent         : gate=TIGHT, w=3 ?L61_MATCH            # the agent's unit as the source: the token's leaks
-token.answer_unit.reached : gate=READ                             # the token reached, while the token's unit holds
-chosen                    : SEL
-asked                     : WRITE
-address.asked             : gate=HELD
+feature                 : w=FEATURE
+shown                   : w=DETECT.input
+identity                : w=20
+agent                   : encode=FEATURE, clear=W53.prog
+reached                 : decode=10, veto=ID_VETO
+current                 : write=WRITE, relay=WANT
+answer                  : decode=12, veto=30
+chosen                  : SEL
+asked                   : WRITE
+address.asked           : gate=HELD
+
+in token:
+    recruited           : veto=W53.veto
+    writing             : WRITE, veto=W53.veto
+    # the recruitment the source of each unit's write, the feature its opener (the features, at 400 Hz, leak)
+    unit                : STORE, write=WRITE
+    link                : STORE, write=WRITE, relay=WANT
+    taken               : LATCH, write=GATE, relay=WANT
+    last                : LATCH, until=GATE, until_w=W53.reset
+    next_written        : w=LEAVE.leave, veto=W53.prog
+    match               : floor=17 ?L61_BIAS              # the bias three coincidences overcome
+    match.agent         : gate=TIGHT, w=3 ?L61_MATCH      # the agent's unit as the source: the token's leaks
+    answer_unit.reached : gate=READ                       # the token reached, while the token's unit holds
 
 # the protocol's durations (ms): L53's showing of an object, L54's steps
 SHOW, GAP = 150, 100

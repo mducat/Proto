@@ -78,9 +78,13 @@ default gate     : GATE             # the values of every gate, under those of i
 default state    : HOLD             # kinds: gate, any, not, state, register, wta, drive (+=), floor, until, atleast
 default drive    : w=WANT
 
-token.unit       : STORE, write=WRITE      # role = module.name (or name outside modules)
-token.match      : floor=17                # atleast's floor
-token.match.agent: gate=TIGHT, w=3         # a += edge: target, then the first name of the source
+reached          : decode=10, veto=30      # a role: the name it defines (outside modules)
+token.unit       : STORE, write=WRITE      # in a module: module.name
+
+in token:                                  # the roles indented under it are the module's (token.)
+    unit, link   : STORE, write=WRITE      # several roles with the same values
+    match        : floor=17                # atleast's floor
+    match.agent  : gate=TIGHT, w=3         # a += edge: target, then the first name of the source
 ```
 
 A role written again (in a file that `use`s another) replaces the earlier one whole. Values used once are best

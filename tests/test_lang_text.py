@@ -288,3 +288,13 @@ def test_use_finds_a_shared_folder_above_and_names_a_missing_one(tmp_path):
     (here / "circuit.params").write_text('use "lib/nothing"\ng : GATE\n', encoding="utf-8")
     with pytest.raises(FileNotFoundError, match="lib/nothing"):
         compile_net(here)
+
+
+def test_params_group_roles_under_a_module_and_on_one_line(tmp_path):
+    net = "input tonic, go, a\nmodule m : 2, cleared by go\nin m:\n    x = a & go\n    y = go & a\n"
+    long = "GATE = {w_relay: 8, w_hold: 30}\nm.x : GATE\nm.y : GATE, veto=30\n"
+    short = "GATE = {w_relay: 8, w_hold: 30}\nin m:\n    x, y : GATE      # both\n    y    : GATE, veto=30\n"
+    assert _fingerprint(tmp_path, "long", net, "", long) == _fingerprint(tmp_path, "short", net, "", short)
+    (tmp_path / "short" / "circuit.params").write_text(short + "    Z = 3\n", encoding="utf-8")
+    with pytest.raises(SyntaxError, match="only roles"):
+        compile_net(tmp_path / "short")

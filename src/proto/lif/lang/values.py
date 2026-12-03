@@ -113,7 +113,9 @@ class _AsValues(ast.NodeTransformer):
 DEFAULT = re.compile(r"default\s+(\w+)\s*:\s*(.+)")
 # the kinds of statement a `default KIND : values` line gives values to, under those of each role
 KINDS = {"gate", "any", "not", "state", "register", "wta", "drive", "floor", "until", "atleast"}
-ROLE = re.compile(r"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*:\s*(.+)")
+NAME = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*"
+ROLE = re.compile(rf"({NAME}(?:\s*,\s*{NAME})*)\s*:\s*(.+)")  # a role, or several with the same values
+BLOCK = re.compile(r"in\s+(\w+)\s*:")  # `in token:`: the roles indented under it are the module's
 
 
 def find_folder(base: Path, folder: str) -> Path:
@@ -130,15 +132,24 @@ def find_folder(base: Path, folder: str) -> Path:
 
 def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
     """A `.consts` or `.params` file read into `scope` (and returned), its `use`s first; its roles
-    (`token.unit : UNIT, floor=2`) into `scope["_roles"]`."""
+    (`token.unit : UNIT, floor=2`; `unit, link : STORE` several roles, the same values; under `in token:`, the
+    roles indented are the module's, `unit` for `token.unit`) into `scope["_roles"]`."""
     seen = seen if seen is not None else set()
     if not path.exists() or path.resolve() in seen:
         return scope
     seen.add(path.resolve())
-    lines, depth = [], 0
+    lines, depth, module = [], 0, None
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = _strip(raw)
-        if depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"', line.strip())):
+        if depth == 0 and line and not line[0].isspace():
+            module = None  # a line not indented ends an `in` block
+        if depth == 0 and (m := BLOCK.fullmatch(line.strip())):
+            if line[0].isspace():
+                raise SyntaxError(f"{path}: `{line.strip()}` inside another block")
+            module, line = m.group(1), ""
+        elif depth == 0 and module and line.strip() and not ROLE.fullmatch(line.strip()):
+            raise SyntaxError(f"{path}: under `in {module}:`, only roles (`unit : STORE`): {line.strip()!r}")
+        elif depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"', line.strip())):
             read_values(find_folder(path.parent, m.group(1)) / path.name, scope, seen)
             line = ""
         elif depth == 0 and (m := DEFAULT.fullmatch(line.strip())):
@@ -146,14 +157,15 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
                 raise SyntaxError(f"{path}: default {m.group(1)}: the kinds are {', '.join(sorted(KINDS))}")
             line = f'_default("{m.group(1)}", {m.group(2)})'
         elif depth == 0 and (m := ROLE.fullmatch(line.strip())) and "=" not in line.split(":")[0]:
-            line = f'_role("{m.group(1)}", {m.group(2)})'
+            names = [n.strip() if module is None else f"{module}.{n.strip()}" for n in m.group(1).split(",")]
+            line = f'_role({names!r}, {m.group(2)})'
         depth += sum(line.count(c) for c in "([{") - sum(line.count(c) for c in ")]}")
         lines.append(line)
     tree = _AsValues().visit(ast.parse(_overrides(_bare_keys("\n".join(lines))), str(path)))
     scope.setdefault("_override", _override)
     scope.setdefault("Values", Values)
     roles = scope.setdefault("_roles", {})
-    scope.setdefault("_role", lambda name, *sets, **values: roles.__setitem__(name, _merge(*sets, **values)))
+    scope.setdefault("_role", lambda names, *sets, **values: roles.update(dict.fromkeys(names, _merge(*sets, **values))))
     defaults = scope.setdefault("_defaults", {})
     scope.setdefault("_default", lambda kind, *sets, **values: defaults.__setitem__(kind, _merge(*sets, **values)))
     exec(compile(ast.fix_missing_locations(tree), str(path), "exec"), scope)
