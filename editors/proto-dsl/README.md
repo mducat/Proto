@@ -21,16 +21,33 @@ a keyword, add it here too.
    Settings → Editor → File Types, find `*.net` (or `*.params`, `*.consts`, `*.protocol`) under *Text* or another
    type and remove it; PyCharm then gives the file to the bundle.
 
-The colours come from the editor's scheme (Settings → Editor → Color Scheme → TextMate). Edits to the grammars are
-read again when PyCharm restarts.
+Edits to the grammars are read again when PyCharm restarts.
+
+### Which colour each category takes in PyCharm
+
+PyCharm (checked on 2026.2, plugin *TextMate Bundles*) has no colour page of its own for TextMate files: it maps each
+scope to one of the scheme's *Language Defaults* (`TextMateDefaultColorsProvider` in the plugin), so the colours
+follow the scheme without any setting. The mapping the grammars rely on:
+
+| Scope in the grammars | Language Defaults entry | Islands Dark |
+|---|---|---|
+| `keyword.*`, `storage.*` (`part`, `state`, `pulse`...) | Keyword | orange `#cf8e6d` |
+| `entity.name.function` (the primitives `any`, `wta`, `atleast`, `slow`, `encode`, `decode`, `permute`, `unpermute`, and `def` names) | Identifiers → Function declaration | blue `#56a8f5` |
+| `constant` (names in capitals) | Identifiers → Constant | purple `#c77dbb`, italic |
+| `constant.numeric` | Number | `#2aacb8` |
+| `string` | String → String text | green `#6aab73` |
+| `comment` | Comments → Line comment | grey `#7a7e85` |
+| `entity.name` (the names a line defines, roles) | Classes → Class name | |
+| `variable.parameter` (keys `w=`, `w_set:`) | Parameters → Parameter | |
+
+`support.function` maps to *Function call*, which most schemes leave uncoloured: the primitives are therefore
+`entity.name.function`. To change a colour, change its *Language Defaults* entry (Settings → Editor → Color Scheme →
+Language Defaults); that also changes the languages that use it and have no colour of their own.
 
 ## The viewer's colours
 
 The viewer's page colours the source files (its source card, `src/proto/viewers/motifs.html`) in five categories:
-comments, keywords, the language's primitives (`any`, `slow`, `atleast`, `wta`, `encode`, `decode`, `permute`,
-`unpermute`; scope `support.function.primitive.proto` here), strings, numbers. To have the page's own colours, set
-these in the editor's TextMate colours (in PyCharm, Settings → Editor → Color Scheme → TextMate, where the primitives
-take the colour of *support*/function entries; they apply only to files coloured by a TextMate bundle):
+comments, keywords, the language's primitives (`entity.name.function.primitive.proto` here), strings, numbers:
 
 | Category | Light page | Dark page |
 |---|---|---|
@@ -48,7 +65,7 @@ In VS Code, the same in `settings.json`:
     { "scope": "comment.line.number-sign.proto", "settings": { "foreground": "#6b6a64", "fontStyle": "italic" } },
     { "scope": ["keyword.control.proto", "keyword.control.part.proto", "storage.type.proto"],
       "settings": { "foreground": "#2f5fd0", "fontStyle": "bold" } },
-    { "scope": "support.function.primitive.proto", "settings": { "foreground": "#9a3fb5", "fontStyle": "bold" } },
+    { "scope": "entity.name.function.primitive.proto", "settings": { "foreground": "#9a3fb5", "fontStyle": "bold" } },
     { "scope": "string.quoted.double.proto", "settings": { "foreground": "#2e9d5b" } },
     { "scope": "constant.numeric.proto", "settings": { "foreground": "#d9822b" } }
   ]

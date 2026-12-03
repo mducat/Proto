@@ -156,9 +156,9 @@
     "builtins": {
       "patterns": [
         {
-          "comment": "the language's primitives, a colour of their own (the viewer's page: purple)",
+          "comment": "the language's primitives, a colour of their own: entity.name.function, which JetBrains IDEs colour as a function declaration (support.function is a function call there, uncoloured in most schemes)",
           "match": "(?<!\\.)\\b(any|slow|encode|decode|permute|unpermute|wta|register|atleast)(?=\\s*\\()",
-          "name": "support.function.primitive.proto"
+          "name": "entity.name.function.primitive.proto"
         },
         {
           "match": "\\b(range|len|enumerate|zip|list|tuple|sum|min|max|abs|int|float)(?=\\s*\\()",
