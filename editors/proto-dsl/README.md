@@ -5,9 +5,9 @@ the other JetBrains IDEs) reads as a TextMate bundle:
 
 | Grammar | Files | Highlights |
 |---|---|---|
-| `syntaxes/proto-net.tmLanguage.json` | `circuit.net` | `part`, `module`, `in`, `state`, `register`, `input`, `bus` (and `relay`, its old name), `lesion`, `names`, `def`; the clauses `cleared by`, `until`, `reset`, `floor`, `as`; `<-` (write), `+=` (drive), `!`, `&`, `\|`, `[<k]`, `[!=k]`; `any`, `slow`, `encode`, `decode`, `permute`, `unpermute`, `wta`; the names each line defines; constants in capitals |
-| `syntaxes/proto-values.tmLanguage.json` | `circuit.consts`, `circuit.params` | `use "..."`; roles at the start of a line (`token.unit :`); sets defined (`GATE = {...}`); keys (`w_relay:`, `w_set=`); overrides `?NAME` |
-| `syntaxes/proto-protocol.tmLanguage.json` | `circuit.protocol` | `experiment`, `conditions`, `seeds`, `measure`, `schedule`; `pulse ... for`, `wait`, `on`, `off`, `read ... over ... above ... as ... expect ... label`; `correct`, `wrong`, `draw`; Python's keywords |
+| `syntaxes/proto-net.tmLanguage.json` | `circuit.net` | `part`, `module`, `in`, `state` (one or several: `state a, b`), `register`, `input`, `bus` (and `relay`, its old name), `index`, `lesion`, `names`, `def`, `use "..." @ print`; the clauses `cleared by`, `until`, `reset`, `floor`, `while`, `as`; `<-` (write), `+=` (drive), `!`, `&`, `\|`, `[<k]`, `[>k]`, `[!=k]`; `any`, `atleast`, `slow`, `encode`, `decode`, `permute`, `unpermute`, `wta`; the names each line defines; constants in capitals |
+| `syntaxes/proto-values.tmLanguage.json` | `circuit.consts`, `circuit.params` | `use "..." @ print`; `default KIND :`; roles at the start of a line, several on one line (`unit, link :`), indented under `in token:`; sets defined (`GATE = {...}`, over several lines too); keys (`w_relay:`, `w_set=`, `held=`, `rate=`, `drive=`); overrides `?NAME` |
+| `syntaxes/proto-protocol.tmLanguage.json` | `circuit.protocol` | `experiment`, `conditions`, `seeds`, `measure`, `schedule`; `pulse ... for`, `wait`, `on`, `off`, a drive of its own (`at 30 mV`, `at 80 Hz`), `read ... [at onset of ...] over ... above ... as ... expect ... label`; `correct`, `wrong`, `time`, `draw`; `seed`, `condition`; Python's keywords |
 
 The grammars match keywords by position (at the start of a statement), as `parse.py` and `protocol.py` do, so a
 population named `floor` or `wait` elsewhere in an expression is not coloured as a keyword. When the language gains

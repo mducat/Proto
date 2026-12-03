@@ -11,6 +11,7 @@
     { "include": "#module" },
     { "include": "#in-module" },
     { "include": "#state" },
+    { "include": "#use" },
     { "include": "#declaration-list" },
     { "include": "#names" },
     { "include": "#def" },
@@ -59,10 +60,21 @@
       }
     },
     "state": {
-      "match": "^\\s*(state|register)\\s+([A-Za-z_]\\w*)",
+      "comment": "`state x`, `state a, b cleared by c`, `register x : N`",
+      "match": "^\\s*(state|register)\\s+([A-Za-z_]\\w*(?:\\s*,\\s*[A-Za-z_]\\w*)*)",
       "captures": {
         "1": { "name": "storage.type.proto" },
         "2": { "name": "entity.name.variable.proto" }
+      }
+    },
+    "use": {
+      "comment": "`use \"../l62\" @ 7c5e4d3b8ee5`: another folder included, its print pinned",
+      "match": "^\\s*(use)\\s+(\"[^\"]*\")(?:\\s*(@)\\s*(\\w+))?",
+      "captures": {
+        "1": { "name": "keyword.control.import.proto" },
+        "2": { "name": "string.quoted.double.proto" },
+        "3": { "name": "keyword.operator.pin.proto" },
+        "4": { "name": "constant.numeric.hash.proto" }
       }
     },
     "declaration-list": {
@@ -134,7 +146,7 @@
         { "match": "<-", "name": "keyword.operator.assignment.write.proto" },
         { "match": "\\+=", "name": "keyword.operator.assignment.drive.proto" },
         { "match": "->", "name": "keyword.operator.arrow.proto" },
-        { "match": "(?<=\\[)\\s*(<|!=)", "name": "keyword.operator.view.proto" },
+        { "match": "(?<=\\[)\\s*(<|>|!=)", "name": "keyword.operator.view.proto" },
         { "match": "==|!=|<=|>=|<|>", "name": "keyword.operator.comparison.proto" },
         { "match": "!|&|\\|", "name": "keyword.operator.logical.proto" },
         { "match": "=", "name": "keyword.operator.assignment.proto" },
