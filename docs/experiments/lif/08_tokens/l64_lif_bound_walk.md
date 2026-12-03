@@ -114,7 +114,10 @@ wires, reached 0.82.
   L58 on wires, choosing the relation is what lets the bound links be read at all.
 - *No competition:* the first step answered (0.93), and no other.
 
-**Checked against Brian2:** still running at the time of writing.
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py l64`, `results/l64_lif_bound_walk_brian2_check.txt`,
+54 min on Brian2 for 16 runs): the gain of selection over the clock, paired by seed, at three steps −0.125 ± 0.061 on
+Brian2 against −0.083 ± 0.137 on the GPU (difference −0.042 ± 0.117), at four −0.208 ± 0.140 against −0.167 ± 0.089
+(−0.042 ± 0.147), at two 0.000 ± 0.126 against +0.083 ± 0.083: the same within about one error.
 
 ## Limits
 

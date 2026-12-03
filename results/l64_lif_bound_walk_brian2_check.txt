@@ -1,0 +1,26 @@
+L64T: selection against clock, report seeds 100 to 107; GPU 87 s, Brian2 54 min (16 runs)
+
+  one
+    Brian2  selection 0.96 ± 0.04   clock 0.96 ± 0.04   gain 0.000 ± 0.063
+    GPU     selection 1.00 ± 0.00   clock 1.00 ± 0.00   gain 0.000 ± 0.000
+    Brian2 - GPU, the gain: 0.000 ± 0.063
+  two
+    Brian2  selection 0.83 ± 0.09   clock 0.83 ± 0.09   gain 0.000 ± 0.126
+    GPU     selection 0.92 ± 0.05   clock 0.83 ± 0.06   gain 0.083 ± 0.083
+    Brian2 - GPU, the gain: -0.083 ± 0.083
+  three
+    Brian2  selection 0.75 ± 0.10   clock 0.88 ± 0.06   gain -0.125 ± 0.061
+    GPU     selection 0.71 ± 0.13   clock 0.79 ± 0.11   gain -0.083 ± 0.137
+    Brian2 - GPU, the gain: -0.042 ± 0.117
+  four
+    Brian2  selection 0.58 ± 0.12   clock 0.79 ± 0.09   gain -0.208 ± 0.140
+    GPU     selection 0.67 ± 0.14   clock 0.83 ± 0.09   gain -0.167 ± 0.089
+    Brian2 - GPU, the gain: -0.042 ± 0.147
+  none
+    Brian2  selection 1.00 ± 0.00   clock 0.98 ± 0.02   gain 0.021 ± 0.021
+    GPU     selection 1.00 ± 0.00   clock 1.00 ± 0.00   gain 0.000 ± 0.000
+    Brian2 - GPU, the gain: 0.021 ± 0.021
+  wrong
+    Brian2  selection 0.03 ± 0.02   clock 0.01 ± 0.01   gain 0.021 ± 0.026
+    GPU     selection 0.04 ± 0.02   clock 0.01 ± 0.01   gain 0.035 ± 0.018
+    Brian2 - GPU, the gain: -0.014 ± 0.025
