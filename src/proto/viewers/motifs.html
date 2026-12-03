@@ -7,17 +7,17 @@
 <style>
 :root {
   --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #d9d7cf; --grid: #ecebe5;
-  --accent: #2f5fd0; --good: #2e9d5b; --bad: #cf3f3f; --heat: 47, 95, 208; --input: 217, 130, 43;
+  --accent: #2f5fd0; --good: #2e9d5b; --bad: #cf3f3f; --heat: 47, 95, 208; --input: 217, 130, 43; --prim: #9a3fb5;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
-    --accent: #7ea2ff; --good: #5cc98a; --bad: #f07272; --heat: 126, 162, 255; --input: 240, 160, 80;
+    --accent: #7ea2ff; --good: #5cc98a; --bad: #f07272; --heat: 126, 162, 255; --input: 240, 160, 80; --prim: #d08cf0;
   }
 }
 :root[data-theme="dark"] {
   --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
-  --accent: #7ea2ff; --good: #5cc98a; --bad: #f07272; --heat: 126, 162, 255; --input: 240, 160, 80;
+  --accent: #7ea2ff; --good: #5cc98a; --bad: #f07272; --heat: 126, 162, 255; --input: 240, 160, 80; --prim: #d08cf0;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -51,7 +51,7 @@ svg { display: block; }
 pre.src { color: var(--ink); font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre; overflow-x: auto;
            background: var(--bg); border: 1px solid var(--grid); border-radius: 6px; padding: 8px 10px; max-height: 560px; }
 pre.src .c { color: var(--muted); font-style: italic; } pre.src .k { color: var(--accent); font-weight: 600; }
-pre.src .s { color: var(--good); } pre.src .n { color: rgb(var(--input)); }
+pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight: 600; } pre.src .n { color: rgb(var(--input)); }
 /*BLUEPRINT_CSS*/
 </style>
 </head>
@@ -175,17 +175,20 @@ const css = name => getComputedStyle(document.documentElement).getPropertyValue(
 let current = 0, layout = null;
 document.getElementById("meta").textContent = D.meta || `Seed ${D.seed} · each run as its experiment runs it (L19 to L40), with a lesion beside it`;
 if (D.title) { document.querySelector("header h1").textContent = D.title; document.title = D.title; }
-// the source files of an experiment written as text (proto.lif.lang.view), coloured: comments, keywords, strings, numbers
+// the source files of an experiment written as text (proto.lif.lang.view), coloured: comments, keywords, the
+// language's primitives, strings, numbers (as the grammars of editors/proto-dsl)
 const KEYWORDS = new Set(("part module in state bus input register lesion for if else def while schedule experiment " +
   "conditions seeds measure pulse wait on off read over above as expect label reset until floor cleared by use " +
-  "index default atleast any slow encode decode permute unpermute wta not and or None True False").split(" "));
+  "index default not and or None True False").split(" "));
+const PRIMITIVES = new Set("any atleast slow encode decode permute unpermute wta".split(" "));
 function colour(text) {
   const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return text.split("\n").map(line => {
     const hash = line.search(/#(?=(?:[^"]*"[^"]*")*[^"]*$)/), code = hash < 0 ? line : line.slice(0, hash);
     const body = code.split(/("[^"]*"|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/).map(tok =>
       /^"/.test(tok) ? `<span class="s">${esc(tok)}</span>` : /^\d/.test(tok) ? `<span class="n">${tok}</span>`
-      : KEYWORDS.has(tok) ? `<span class="k">${tok}</span>` : esc(tok)).join("");
+      : KEYWORDS.has(tok) ? `<span class="k">${tok}</span>` : PRIMITIVES.has(tok) ? `<span class="f">${tok}</span>`
+      : esc(tok)).join("");
     return body + (hash < 0 ? "" : `<span class="c">${esc(line.slice(hash))}</span>`);
   }).join("\n");
 }

@@ -156,9 +156,9 @@
     "builtins": {
       "patterns": [
         {
-          "comment": "the language's operators, coloured as keywords, as the viewer's page colours them",
+          "comment": "the language's primitives, a colour of their own (the viewer's page: purple)",
           "match": "(?<!\\.)\\b(any|slow|encode|decode|permute|unpermute|wta|register|atleast)(?=\\s*\\()",
-          "name": "keyword.other.function.proto"
+          "name": "support.function.primitive.proto"
         },
         {
           "match": "\\b(range|len|enumerate|zip|list|tuple|sum|min|max|abs|int|float)(?=\\s*\\()",
