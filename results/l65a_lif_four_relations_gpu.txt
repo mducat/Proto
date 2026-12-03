@@ -1,0 +1,9 @@
+40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l65a, on the GPU.
+
+  circuits: soft ce9daa7f04b5, strict 10f35d4879e2, one key f80fb182c4ea, twelve units 846e6e47896d
+
+  condition              one         first        second          none         none2         wrong
+  soft           0.98 ± 0.01   0.85 ± 0.03   0.82 ± 0.03   0.97 ± 0.01   1.00 ± 0.00   0.02 ± 0.01
+  strict         0.93 ± 0.02   0.02 ± 0.01   0.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00
+  one key        0.98 ± 0.01   0.33 ± 0.05   0.41 ± 0.06   0.00 ± 0.00   0.17 ± 0.04   0.55 ± 0.01
+  twelve units   0.98 ± 0.01   0.89 ± 0.03   0.84 ± 0.04   0.73 ± 0.04   0.73 ± 0.04   0.14 ± 0.01

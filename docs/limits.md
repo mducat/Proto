@@ -308,7 +308,9 @@
     L62's 30 mV rejects them, 2 mV lets a wrong relation through): a trade set by hand, measured for two links only. Driven by the loop of selection (L64), the walk on bound links does
     as well as L62's clock on the same circuit at one and two steps (0.92 and 0.80) and answers none where a relation leads
     nowhere (1.00), but loses 0.13 and 0.18 at three and four steps, stopping one step early on some seeds (wrong 0.06):
-    the count of steps is still the weak point. With the relation of each step
+    the count of steps is still the weak point. Four relations (L65a, the moves of a grid) need identities of 3 units in 24
+    for a search to find four keys (none in 12 to 22); with them a wrong relation is answered none (0.97, 1.00), but the
+    superposed reads lose a little (0.85, 0.82), and with the best keys in 12 units a wrong relation passes (none 0.73). With the relation of each step
     chosen on the loop (L58), a relation that leads nowhere is answered none (0.82, against 0.06 without the choice),
     but knowing which step the walk is at is fragile: two and four steps 0.82 and 0.54, the walk stopping a step early
     or late, after seven fixes against leaks into the slots of the question. Freed once its question is answered (L59),

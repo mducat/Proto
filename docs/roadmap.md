@@ -240,6 +240,10 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    its places), and the walk on tokens plans several steps ahead. First: a small grid world whose shortest route
    comes back through one place, so that L55's case (the same object and relation leading elsewhere) arises in a real
    task; the agent writes the places it sees as it explores, and is asked to reach a goal by walking its tokens.
+   Designed in `docs/design/agent_in_world.md` (approved): a bench of four relations, L65 (a tour written as
+   tokens, a planner that searches the move), L66 (the closed loop, then exploration by curiosity).
+   - **L65a, four relations.** Done (`08_tokens/l65a/`): four keys found in 24 units (none in 12 to 22), L63's circuit
+     reads one link at 0.98, two superposed at 0.85 and 0.82, and answers a wrong relation none (0.97, 1.00).
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model

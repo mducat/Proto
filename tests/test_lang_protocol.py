@@ -153,3 +153,18 @@ def test_an_input_fires_at_the_drive_or_rate_its_role_or_the_protocol_gives(tmp_
     rate = {n: bench.rate(n, 200, 1000) for n in "abcd"}
     assert 85 < rate["a"] < 115 and 12 < rate["b"] < 28 and 38 < rate["c"] < 57
     assert 75 < rate["d"] < 100 and 135 < bench.rate("d", 1200, 2000) < 165
+
+
+def test_l65a_s_four_keys_keep_every_identity_read_with_another_key_off_every_identity():
+    import numpy as np
+
+    from proto.lif.lang.compile import _values
+
+    v = _values(TOKENS / "l65a", "soft")
+    ids, keys, n = v["IDS"], [np.array(k) for k in v["KEY"]], v["ID_UNITS"]
+    assert (len(ids), len(keys), n) == (12, 4, 24)
+    for r, stored in enumerate(keys):
+        for s, read in enumerate(keys):
+            if r != s:
+                back = np.argsort(read)[stored]  # a unit stored with r, read back through s
+                assert all(len({int(back[u]) for u in a} & set(b)) <= 1 for a in ids for b in ids)
