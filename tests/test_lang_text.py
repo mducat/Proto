@@ -402,4 +402,6 @@ def test_statement_graph():
     assert unit["part"] != "the states, made once everything is written into them"
     assert recruited[0]["values"]["token.recruited"]["veto"] == 30  # its role's values, resolved
     write = next(n for n in g["nodes"] if n["text"].startswith("unit <- "))
-    assert write["name"].startswith("recruited & feature → unit") and "write" in write["values"]["token.unit"]
+    assert write["name"] == "unit · k=0" and "write" in write["values"]["token.unit"]
+    assert recruited[0]["part"].startswith("in token ×8 · ")
+    assert any(n["name"] == "tonic, clear_prog, clear_x, copy, clear_answer" for n in g["nodes"])

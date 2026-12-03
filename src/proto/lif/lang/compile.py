@@ -62,6 +62,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     _finish(world)
     L.origins = world.origins
     L.used = world.used
+    L.modules = world.module_of
     L.axes = _axes(world)
     _check_pins(pins)
     _check_names(world)
@@ -283,6 +284,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         s.copy = world.copy[-1][1] if world.copy else None
         s.origin = world.where()
         s.part = net._part  # made last, in the part it is declared in
+        s.module = (world.copy[-1][0].name, world.copy[-1][0].count) if world.copy else None
         for lane in lanes:
             world.states[lane] = s
         world.state_list.append(s)
@@ -507,6 +509,8 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
                 origin = world.where()
                 for p in made:
                     world.origins.setdefault(p.name, origin)
+                    if world.copy:
+                        world.module_of.setdefault(p.name, (world.copy[-1][0].name, world.copy[-1][0].count))
             return out
         return run
 
@@ -563,6 +567,8 @@ def _finish(world: World) -> None:
         _finish_state(world, s)
         for p in world.net._motifs.populations[populations:]:
             world.origins.setdefault(p.name, s.origin)
+            if s.module:
+                world.module_of.setdefault(p.name, s.module)
     L.where = world.where
 
 
