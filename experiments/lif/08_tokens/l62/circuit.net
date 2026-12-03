@@ -7,7 +7,7 @@
 
 module token : MODULES, cleared by clear_prog
 index r : RELATIONS                             # a line using r, and no loop around it, is made for each relation
-index j : MODULES                               # ... and j, for each token
+index k : MODULES                               # ... and k, for each token (inside `in token:`, k is the copy's)
 
 part "inputs: objects and relations shown, the origin, the clock's ticks"
     input tonic, clear_prog, clear_x, copy, clear_answer
@@ -47,15 +47,15 @@ part "the agent, the token reached, the current token and the answer"
     bus answer_unit : UNITS
     answer <- decode(answer_unit, CODES)          # the one object the pattern is, or none
     in token:
-        match = atleast(3, agent & unit)          # three of the agent's units on this token's fire it (its floor)
-        match += current[k]
+        # three of the agent's units on this token's fire it (against its floor), or the current token alone
+        match = atleast(3, agent & unit) | current[k]
         current[k] <- copy & reached[k]
         answer_unit += reached[k] & unit          # the token reached, read back as its pattern
 
 part "the step: the matched token's link read through the relation asked"
     bus address : ID_UNITS
     chosen = wta(token.match)                     # one token at a time
-    asked[r, j] = ask[r] & chosen[j]              # relation r asked of token j
-    address += unpermute(asked[r, j] & token[j].link, KEY[r])
+    asked[r, k] = ask[r] & chosen[k]              # relation r asked of token k
+    address += unpermute(asked[r, k] & token[k].link, KEY[r])
     reached <- decode(address, IDS)
     lesion "no veto": reached.veto              # the address decoded by excitation alone

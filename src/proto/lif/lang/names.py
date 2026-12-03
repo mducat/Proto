@@ -177,6 +177,7 @@ class World:
         self.defaults = defaults or {}  # a kind of statement (gate, state, ...) -> its values unless its role's say
         self.where = lambda: None  # the `.net` line being run: (file, line, text, its loop variables)
         self.origins: dict[str, tuple] = {}  # a population -> the line that made it (`where`)
+        self.axis_counts: dict[str, tuple] = {}  # an array declared -> (inside a module, what it counts, as written)
         self.dry = True
         self.made: dict[str, dict[tuple, str]] = {}
         self.templates: dict[str, str] = {}

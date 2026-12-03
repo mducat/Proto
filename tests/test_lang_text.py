@@ -264,3 +264,14 @@ in m:
     assert "  w_{k} = go & a_{k}   (x3)" in view
     sources = L.origin_view()
     assert "circuit.net:7  w = go & a[k]\n    w_{k} (x3), w_{k}_hold (x3)" in sources
+
+
+def test_atleast_or_an_input_and_the_view_names_indices_by_what_they_count(tmp_path):
+    head = "input tonic, go\ninput a : N, b : N\nmodule m : 2, cleared by go\n"
+    params = "GATE = {w_relay: 8, w_hold: 30}\nm.y : floor=17\nm.y.a : gate=GATE, w=3\nm.y.go : w=20\n"
+    written = head + "in m:\n    bus y\n    y floor\n    y += a & b\n    y += go\n"
+    short = head + "in m:\n    y = atleast(2, a & b) | go          # two of a & b, or go alone\n"
+    assert _fingerprint(tmp_path, "written", written, "N = 3", params) == \
+        _fingerprint(tmp_path, "short", short, "N = 3", params)
+    L = compile_net(tmp_path / "short")[2]
+    assert "  y_{k}_w{n} = a_{n} & b_{n}   (x6)" in L.view()  # an index by the first letter of what it counts

@@ -31,13 +31,15 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
         match floor                         # the tonic input against it
         match = atleast(3, agent & unit)    # the three lines above in one: a bus, its floor, its inputs; the 3
                                             # is what the floor is tuned for (the compiler checks only n <= inputs)
+        match = atleast(3, agent & unit) | current[k]   # ... or current[k] alone (a `+=` above the floor)
         others += kept[!=k]                 # all but this copy of an array (kept[<k]: those before it)
     state agent : UNITS cleared by clear_x, clear_prog   # the first clears its latches, the others hold them off
     register reached : MODULES cleared by clear_answer   # one item of MODULES, held
     reached <- decode(address, IDS) as vetoes            # the one identity the address is, or none
     chosen = wta(token.match)               # one of them
     index r : RELATIONS                     # a free index: a statement using r, in no loop that binds it, is made
-    asked[r, j] = ask[r] & chosen[j]        # for each value (for each r and each j, with `index j : MODULES`)
+    asked[r, k] = ask[r] & chosen[k]        # for each value (each r and each k, with `index k : MODULES`; inside
+                                            # `in token:`, k stays the copy's)
     lesion "no memory": slot.seen.recurrent # what a condition cuts, by role and part (`slot[1]...`: one copy)
     def pool(n):                            # a function of statements, called as `pool(8)`
     use "../l62" @ 7c5e4d3b8ee5             # another folder's circuit.net, included here; `@`: its shape pinned
@@ -77,7 +79,8 @@ states), `compile` (`compile_net`, `build`), `protocol` (`circuit.protocol`: wha
 what counts), `run` (`python -m proto.lif.lang.run FOLDER` runs an experiment written as text), `view` (`python -m
 proto.lif.lang.view FOLDER`: a page of one seed's run); `experiments/playground/` is an example to start from;
 `python -m proto.lif.lang FOLDER` prints a circuit (its equations, copies folded into one line whose varying numbers
-are named by the file's loop variables: `writing_{k}_{r}`, `any(recruited_{!=k})`); with `--sources`, each line of
+are named by the file's loop variables: `writing_{k}_{r}`, `any(recruited_{!=k})`, else by what the array counts:
+`object_{o}` for `input object : OBJECTS`, primed when taken, `identity_{u'}`); with `--sources`, each line of
 the file with the populations it made; with `--expanded`, the file with its `use`s expanded.
 """
 

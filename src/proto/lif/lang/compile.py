@@ -58,6 +58,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
             names = (world.made, world.modules)
     _finish(world)
     L.origins = world.origins
+    L.axes = _axes(world)
     _check_pins(pins)
     _check_names(world)
     _lesions(world)
@@ -83,6 +84,22 @@ def _where(path: Path, lines: list[str], origins: list[tuple[str, int]]):
         return file, n, _strip(lines[f.f_lineno - 1]).strip(), variables
 
     return where
+
+
+def _axes(world: World) -> dict[str, list[str]]:
+    """The letter each index of an array stands by, for the view: `k` a module's copy (and any count of copies),
+    else the first letter of what the array counts (`object : OBJECTS` o, `unit : UNITS` u)."""
+    copies = {count for stem, (_, count) in world.axis_counts.items() if stem in world.modules}
+
+    def letter(count: str) -> str | None:
+        words = re.findall(r"[A-Za-z]+", count)
+        return None if not words else "k" if count in copies else words[-1][0].lower()
+
+    axes = {stem: ["k"] for module in world.modules.values() for stem in module.names}
+    for stem, (inside, count) in world.axis_counts.items():
+        if stem not in world.modules:
+            axes[stem] = (["k"] if inside else []) + [letter(count)]
+    return axes
 
 
 def _traceback(error: BaseException) -> list:
@@ -197,7 +214,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_free", "_atleast"])
+                              "_decode_into", "_lesion", "_free", "_atleast", "_axis"])
     net, dry = world.net, world.dry
 
     def one(x) -> str:
@@ -384,10 +401,11 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         world.cut(f"{role}.until", world.copy[-1][1] if world.copy else None, _created(net, before))
         return out
 
-    def atleast(name, n, source, inline):
-        """`x = atleast(n, xs)`: a population `x` that sums `xs` (a `+=`) against a floor (the tonic input), so that
-        n of them firing together fire it and fewer do not: as tuned by its floor, which the compiler does not
-        derive from n (`bus x`, `x floor`, `x += xs` written in one line)."""
+    def atleast(name, n, source, inline, *others):
+        """`x = atleast(n, xs) | y`: a population `x` that sums `xs` (a `+=`) against a floor (the tonic input), so
+        that n of them firing together fire it and fewer do not: as tuned by its floor, which the compiler does not
+        derive from n (`bus x`, `x floor`, `x += xs` written in one line); each `| y` an input that fires it alone
+        (`x += y`, its weight above the floor)."""
         stem = _stem_of(name, world) if world.copy else re.sub(r"(_\d+)+$", "", name)
         role = world.role(stem)
         if dry:
@@ -404,6 +422,8 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         L.floor(name, values["floor"])
         world.cut(f"{role}.floor", world.copy[-1][1] if world.copy else None, _created(net, before))
         drive(world.ref(stem), source, None)
+        for other in others:
+            drive(world.ref(stem), other, None)
         return None
 
     def wta(stem, inputs, inline):
@@ -416,6 +436,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
 
     helpers = {
         "_L": L, "_N": world.ref, "_D": define, "_free": _free, "_atleast": atleast,
+        "_axis": lambda stem, count: world.axis_counts.__setitem__(stem, (bool(world.copy), count)),
         "_any": lambda *xs: any_of(_signals(list(xs))), "_slow": lambda e: Or(e.items, True),
         "_encode": lambda xs, codes: Encoding(_signals(xs), list(codes)),
         "_decode": lambda xs, codes: Decoding(_signals(xs), list(codes)),

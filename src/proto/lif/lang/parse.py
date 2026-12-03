@@ -149,19 +149,52 @@ def _declared(items: str) -> str:
     return ", ".join(out)
 
 
+def _atleast_call(text: str):
+    """`(n, xs) | y | z`, after `atleast`: ((n, xs), [y, z]), or None."""
+    depth = 0
+    for i, ch in enumerate(text):
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if depth == 0:
+            break
+    args, tail = _commas(text[1:i]), text[i + 1:].strip()
+    if len(args) != 2 or (tail and not tail.startswith("|")):
+        return None
+    return args, [t.strip() for t in _bars(tail[1:])] if tail else []
+
+
+def _bars(text: str) -> list[str]:
+    """`a | b` cut at its `|` outside brackets."""
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(text):
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch == "|" and depth == 0:
+            parts.append(text[start:i])
+            start = i + 1
+    return parts + [text[start:]]
+
+
+def _axis(stem: str, count: str | None) -> str:
+    """A call telling the compiler what an array declared counts (`OBJECTS`), so that the view names its index."""
+    return f'_axis("{stem}", {count.strip()!r}); ' if count else ""
+
+
 def _statement(s: str) -> str:
     if m := re.fullmatch(r'part\s+("[^"]*")\s*:?', s):
         return f"with _L.part({m.group(1)}):"
     if m := re.fullmatch(r"module\s+(\w+)\s*:\s*(.+?)(?:\s*,\s*cleared by\s+(.+))?", s):
-        return f'{m.group(1)} = _module("{m.group(1)}", {_expr(m.group(2))}, {_clears(m.group(3))})'
+        module = f'{m.group(1)} = _module("{m.group(1)}", {_expr(m.group(2))}, {_clears(m.group(3))})'
+        return _axis(m.group(1), m.group(2)) + module
     if m := re.fullmatch(r"in\s+(\w+)\s*:", s):
         return f"for k in _enter({m.group(1)}):"
     if m := re.fullmatch(r"state\s+(\w+)(?:\s*:\s*(\S+))?(?:\s+until\s+(.+?))?(?:\s+cleared by\s+(.+))?", s):
         until = _expr(m.group(3)) if m.group(3) else "None"
         size = _expr(m.group(2)) if m.group(2) else "None"
-        return f'_state("{m.group(1)}", {size}, {until}, {_clears(m.group(4))})'
+        return _axis(m.group(1), m.group(2)) + f'_state("{m.group(1)}", {size}, {until}, {_clears(m.group(4))})'
     if m := re.fullmatch(r"register\s+(\w+)\s*:\s*(\S+)(?:\s+cleared by\s+(.+))?", s):
-        return f'_register("{m.group(1)}", {_expr(m.group(2))}, {_clears(m.group(3))}, None)'
+        register = f'_register("{m.group(1)}", {_expr(m.group(2))}, {_clears(m.group(3))}, None)'
+        return _axis(m.group(1), m.group(2)) + register
     if m := re.fullmatch(r'names\s+(\w+)\s+("[^"]*")', s):
         return f'_names("{m.group(1)}", {m.group(2)})'
     if m := re.fullmatch(r"def\s+(\w+)\((.*)\)\s*:", s):
@@ -171,7 +204,9 @@ def _statement(s: str) -> str:
     if m := re.fullmatch(r"if\s+(.+?)\s*:", s):
         return f"if {_expr(m.group(1))}:"
     if m := re.fullmatch(r"(input|bus)\s+(.+)", s):
-        return f"_{'input' if m.group(1) == 'input' else 'relay'}({_declared(m.group(2))})"
+        axes = "".join(_axis(re.match(r"\s*(\w+)", name).group(1), count)
+                       for name, count in (_split_top(item, ":") for item in _commas(m.group(2))))
+        return axes + f"_{'input' if m.group(1) == 'input' else 'relay'}({_declared(m.group(2))})"
     if m := re.fullmatch(r'lesion\s+("[^"]*")\s*:\s*(.+)', s):  # paths to cut points, or lists of projections
         items = [f'"{i}"' if re.fullmatch(r"\w+(\[\d+\])?(\.\w+)+", i) else i for i in _commas(m.group(2))]
         return f"_lesion({m.group(1)}, {', '.join(items)})"
@@ -191,9 +226,10 @@ def _statement(s: str) -> str:
         out = f"_drive({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
     elif m := re.fullmatch(r"(.+?)\s+floor", head):
         out = f"_floor({_expr(m.group(1))}, {_opts(opts)})"
-    elif (m := re.fullmatch(r"([^=]+?)\s*=\s*atleast\((.+)\)", head)) and len(_commas(m.group(2))) == 2:
-        n, source = _commas(m.group(2))
-        out = f"_atleast({_define(m.group(1))}, {_expr(n)}, {_expr(source)}, {_opts(opts)})"
+    elif (m := re.fullmatch(r"([^=]+?)\s*=\s*atleast(\(.+)", head)) and (call := _atleast_call(m.group(2))):
+        (n, source), others = call
+        extra = "".join(f", {_expr(o)}" for o in others)
+        out = f"_atleast({_define(m.group(1))}, {_expr(n)}, {_expr(source)}, {_opts(opts)}{extra})"
     elif m := re.fullmatch(r"(\w+)\s*=\s*wta\((.+)\)", head):
         out = f'_wta("{m.group(1)}", {_expr(m.group(2))}, {_opts(opts)})'
     elif m := re.fullmatch(r"(\w+)\s*=\s*register\((.+)\)", head):

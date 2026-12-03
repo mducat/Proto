@@ -157,6 +157,7 @@ class Logic:
     uses: dict = field(default_factory=dict)  # (operator, its values) -> the names made with them, for `check`
     where: object = None  # a function giving where each equation is written: (file, line, text, loop variables)
     origins: dict = field(default_factory=dict)  # a population -> where it was written (the text form fills it)
+    axes: dict = field(default_factory=dict)  # an array -> the letter of each index, for the view (the text form)
 
     # names
 
@@ -318,7 +319,7 @@ class Logic:
             if part != last_part:
                 lines.append(f"{part}:")
                 last_part = part
-            first_name, first = _indexed(members)
+            first_name, first = _indexed(members, self.axes)
             count = f"   (x{len(members)})" if len(members) > 1 else ""
             sep = " " if first.startswith(("<-", "+=", "until", "floor", "atleast")) else " = "
             lines.append(f"  {first_name}{sep}{first}{count}")
@@ -339,7 +340,7 @@ class Logic:
                 groups.setdefault(_fold(name), []).append((name, "", origin))
             names = []
             for members in groups.values():
-                shown = _indexed(members)[0]
+                shown = _indexed(members, self.axes)[0]
                 names.append(shown + (f" (x{len(members)})" if len(members) > 1 else ""))
             out.append(f"{_short(file)}:{n}  {text}\n    " + ", ".join(names))
         return "\n".join(out)
@@ -379,11 +380,36 @@ def _collapse(text: str) -> tuple[str, list[frozenset]]:
     return ANY.sub(one, text), sets
 
 
-def _indexed(members: list[tuple]) -> tuple[str, str]:
+def _axes_at(text: str, axes: dict) -> dict[int, str]:
+    """Where each index of a population stands in `text` (its position) -> the letter of that index of its array
+    (`axes`: `object` -> [o]; `unit_3_5` -> k for 3, u for 5); the numbers of a suffix (`_w0`) have none."""
+    out = {}
+    for m in re.finditer(r"[A-Za-z_][A-Za-z0-9_]*", text):
+        at, stem, axis, letters = m.start(), [], None, None
+        for part in m.group(0).split("_"):
+            if part.isdigit():
+                if axis is None:
+                    name = "_".join(stem)
+                    letters = axes.get(name) or (axes.get(name[:-3]) if name.endswith("_in") else None) or []
+                    axis = 0
+                if axis < len(letters) and letters[axis]:
+                    out[at] = letters[axis]
+                axis += 1
+            elif axis is not None:  # a suffix: w0, in, hold
+                break
+            else:
+                stem.append(part)
+            at += len(part) + 1
+    return out
+
+
+def _indexed(members: list[tuple], axes: dict | None = None) -> tuple[str, str]:
     """Copies of one line written once with indices: each number that varies across the copies becomes the loop
     variable of the file that took those values (`origin`'s variables), else a letter, numbers that vary together
     the same; an `any` of all the copies but one, or those before it, `x_{!=k}` or `x_{<k}`, of all of them `x_*`
-    (`w0_3 = rec_0 & f_3`, ... -> `w{k}_{u} = rec_{k} & f_{u}`). `members`: (name, written, origin)."""
+    (`w0_3 = rec_0 & f_3`, ... -> `w{k}_{u} = rec_{k} & f_{u}`); a number no loop variable took, by the letter of
+    the index of the array it stands in (`axes`: `object_{o}`), primed if that letter is taken (`identity_{u'}`).
+    `members`: (name, written, origin)."""
     collapsed = [_collapse(f"{n}\x00{w}") for n, w, _ in members]
     numbers = [re.findall(r"\d+", t) for t, _ in collapsed]
     if len({len(ns) for ns in numbers}) != 1 or len({len(s) for _, s in collapsed}) != 1:  # unlike copies
@@ -403,9 +429,14 @@ def _indexed(members: list[tuple]) -> tuple[str, str]:
     # k names a module's copy where the file says which loop is which (the text form), so it is not a letter there
     letters = "uijmnpqst" if any(o for _, _, o in members) else "kujrimnpq"
     pool = (x for x in letters if x not in set(names.values()) | set(common))
+    at, of = _axes_at(collapsed[0][0], axes or {}), {}
+    for col, m in zip(columns, re.finditer(r"\d+", collapsed[0][0])):  # the letter of a column where it has one
+        if m.start() in at:
+            of.setdefault(col, at[m.start()])
     for col in columns:
         if len(set(col)) > 1 and col not in names:
-            names[col] = next(pool, "?")
+            taken, letter = set(names.values()) | set(common), of.get(col)
+            names[col] = letter if letter and letter not in taken else letter + "'" if letter and                 letter + "'" not in taken else next(pool, "?")
     values = [{names[col]: int(col[m]) for col in columns if col in names} for m in range(len(members))]
     for m, vs in enumerate(values):
         vs.update({v: variables[m][v] for v in common if v not in vs})

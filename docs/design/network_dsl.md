@@ -39,7 +39,10 @@ is built, the rest waits until a second need shows it is worth it.
   `next_written`. The printed equations name each varying number by the loop variable that ran over it (`writing_{k}_{r}`,
   `any(recruited_{!=k})`, `any(unit_{k}_*)`), and `--sources` lists each line of the file with the populations it
   made. L62 and L63 keep their shape in every condition (the pin of L63 on L62 holds); their fingerprints change
-  (names and order), the new values files alone change none.
+  (names and order), the new values files alone change none. A second reading added `x = atleast(n, xs) | y` (y
+  fires x alone: L62's `match ... | current[k]`), one name for the tokens' index (`index k : MODULES` outside the
+  module, the copy's `k` inside), and the view names a number no loop took by what its array counts
+  (`object_{o}`, `identity_{u'}`). Still deferred: the value sets L62 takes from L53 to L61 moved to a shared `lib/`.
 - Deferred: functions shared in a library (a `lib/`), `extends`, pinning by fingerprint, the parameters'
   selectors, the decompiler, and the optimising passes.
 
