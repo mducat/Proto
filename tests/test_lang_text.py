@@ -371,3 +371,8 @@ def test_use_of_values_pinned(tmp_path):
     (base / "circuit.params").write_text("A = {w: 1}\nB = A | {v: 4}\nx, y : B\n", encoding="utf-8")
     with pytest.raises(ValueError, match="changed since it was pinned"):
         read_values(top / "circuit.params", {})
+
+
+def test_until_several_sources_is_one_inhibition_from_each_as_separate_lines():
+    assert translate("x until a, b : w=40") == translate("x until a : w=40") + "; " + translate("x until b : w=40")
+    assert "any" not in translate("x until a, any(b, c)").split(";")[0]

@@ -64,6 +64,7 @@ part "a named block"                            # parts group the view and the p
     code[TO] += light[FROM]                     # two lists of indices: light[FROM[n]] onto code[TO[n]]
     others += kept[!=k]                         # all but this copy of an array (kept[<k]: those before, [>k]: after)
     recruited until back                        # an inhibition added to a population defined elsewhere
+    sel[0] until done_ask, timer_ask            # one from each (`done_ask | timer_ask` would add an OR population)
     lesion "no veto": reached.veto              # a condition's cut, by role and part (slot[1].seen.recurrent: one copy)
     use "../l62" @ 7c5e4d3b8ee5                 # another folder's circuit included; @ pins its shape
 ```
