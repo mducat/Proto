@@ -62,6 +62,8 @@ part "a named block"                            # parts group the view and the p
     use "../l62" @ 7c5e4d3b8ee5                 # another folder's circuit included; @ pins its shape
 ```
 
+`a while b` and `a & b` are one operator, a gate: `a` (the left operand) is the source, relayed while `b` fires;
+`while` reads better where the source is a brief signal (`cue while seen`), L62 writes `&` throughout.
 `x[i, j]` is the population `x_i_j`. `def f(...):` defines a function of statements; `for` and `if` are Python's.
 Order is free: a name may be used before the line that defines it.
 
@@ -86,7 +88,7 @@ written in their role, not in a set.
 
 ## Pitfalls
 
-- **A gate's source is its left operand.** `cue while seen` relays the cue while `seen` holds; `seen while cue`
+- **A gate's source is its left operand** (`while` or `&`, the same). `cue while seen` relays the cue while `seen` holds; `seen while cue`
   relays the latch (about 200 Hz, for as long as it holds) and leaks through the gate. Put the brief signal on the
   left; the compiler warns when a state or register item is a gate's source under a weak hold.
 - **Every projection needs values.** A missing role is an error naming it (`give token.x : ... in circuit.params`),

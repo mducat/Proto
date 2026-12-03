@@ -1,6 +1,7 @@
 # Design: a language to describe the circuits (`.net`)
 
-A proposal, built in part. It comes from rereading L62's `net_of`: the circuit is right, but hard to read. The
+To write a circuit in this language, start from the quick reference, [docs/netlang.md](../netlang.md); this file
+is the design and its history. A proposal, built in part. It comes from rereading L62's `net_of`: the circuit is right, but hard to read. The
 numbers on L62's circuit below were counted from `net_of("bound")`.
 
 **Status (2026-12-02).** Adopted in a thin form, for speed: what serves the experiments and their presentation now
