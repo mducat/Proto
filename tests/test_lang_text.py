@@ -275,3 +275,16 @@ def test_atleast_or_an_input_and_the_view_names_indices_by_what_they_count(tmp_p
         _fingerprint(tmp_path, "short", short, "N = 3", params)
     L = compile_net(tmp_path / "short")[2]
     assert "  y_{k}_w{n} = a_{n} & b_{n}   (x6)" in L.view()  # an index by the first letter of what it counts
+
+
+def test_use_finds_a_shared_folder_above_and_names_a_missing_one(tmp_path):
+    (tmp_path / "lib" / "sets").mkdir(parents=True)
+    (tmp_path / "lib" / "sets" / "circuit.params").write_text("GATE = {w_relay: 8, w_hold: 30}\n", encoding="utf-8")
+    here = tmp_path / "family" / "x1"
+    here.mkdir(parents=True)
+    net = "input tonic, a, b\ng = a & b\n"
+    c, net_, L = compile_net(folder(here, net, "", 'use "lib/sets"\ng : GATE\n'))
+    assert ("a", "g", 8.0) in {(p.source, p.target, p.weight) for p in net_.circuit().projections}
+    (here / "circuit.params").write_text('use "lib/nothing"\ng : GATE\n', encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="lib/nothing"):
+        compile_net(here)

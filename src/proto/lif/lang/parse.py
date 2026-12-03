@@ -7,7 +7,7 @@ import ast
 import re
 from pathlib import Path
 
-from .values import _bare_keys, _strip
+from .values import _bare_keys, _strip, find_folder
 
 
 def _split_top(text: str, sep: str) -> tuple[str, str | None]:
@@ -79,7 +79,7 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
             lines.append(line)
             origins.append((str(path), n))
             continue
-        indent, folder = m.group(1), path.parent / m.group(2)
+        indent, folder = m.group(1), find_folder(path.parent, m.group(2))
         if m.group(3):
             pins.append((folder, m.group(3)))
         inner, inner_origins, inner_pins = expand(folder / "circuit.net", seen + (path.resolve(),))

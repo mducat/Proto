@@ -116,6 +116,18 @@ KINDS = {"gate", "any", "not", "state", "register", "wta", "drive", "floor", "un
 ROLE = re.compile(r"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*:\s*(.+)")
 
 
+def find_folder(base: Path, folder: str) -> Path:
+    """The folder a `use "folder"` names: relative to `base` if it starts with `.`; else the first folder of that
+    name in `base` or the folders above it (`use "lib/tokens"`: `experiments/lib/tokens` from anywhere under
+    `experiments/`)."""
+    if folder.startswith(".") or Path(folder).is_absolute():
+        return base / folder
+    for above in [base, *base.resolve().parents]:
+        if (above / folder).is_dir():
+            return above / folder
+    raise FileNotFoundError(f'use "{folder}": no folder {folder} in {base} or above it')
+
+
 def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
     """A `.consts` or `.params` file read into `scope` (and returned), its `use`s first; its roles
     (`token.unit : UNIT, floor=2`) into `scope["_roles"]`."""
@@ -127,7 +139,7 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = _strip(raw)
         if depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"', line.strip())):
-            read_values(path.parent / m.group(1) / path.name, scope, seen)
+            read_values(find_folder(path.parent, m.group(1)) / path.name, scope, seen)
             line = ""
         elif depth == 0 and (m := DEFAULT.fullmatch(line.strip())):
             if m.group(1) not in KINDS:
