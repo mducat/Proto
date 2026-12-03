@@ -4,7 +4,7 @@ second paired by seed, with its standard error, on each simulator and their diff
 
 Run from the project root, in PowerShell (Brian2 compiles with MSVC there):
     .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck.py l53_lif_tokens "tokens" "types" repeat,plain
-    .venv\Scripts\python experiments/lif/08_tokens/crosscheck.py l64 "selection" "no competition" two,four
+    .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck.py l64 "selection" "no competition" two,four
 (a name that is a folder here: an experiment written as text).
 Options by environment: CHECK_N seeds (8), CHECK_GPU copies a batch (8).
 """
