@@ -8,10 +8,10 @@ L63 = {match: 10,         # a coincidence of a feature and a token's unit onto i
        back: 15,          # `back` onto each token's match: without it, the objects written matched too
        last: 40,          # the kept token onto its `last`
        } ?L63_WIRE
-ID_VETO = SOFT if condition == "soft" else WIRE.id_veto
+ID_VETO = SOFT if condition == "soft" else ID_VETO   # L62's otherwise
 
 # the roles L63 changes
-reached                 : ITEM, clear=W53.prog, decode=WIRE.decode, veto=ID_VETO
+reached                 : decode=10, veto=ID_VETO
 
 # the roles L63 adds
 token.recruited.until   : w=W53.veto       # `back` onto each token's recruitment
@@ -21,4 +21,4 @@ token.seen_again.back   : w=L63.back
 kept                    : SEL
 token.kept              : w=W53.veto
 token.last.kept         : w=L63.last
-token.left.kept         : w=LEAVE.leave, slow=True
+token.next_written.kept : w=LEAVE.leave, slow=True

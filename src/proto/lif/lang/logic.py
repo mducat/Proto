@@ -155,6 +155,8 @@ class Logic:
     detect: dict = field(default_factory=lambda: {"on": 8.0, "tonic": 12.0, "silence": 8.0})
     equations: list = field(default_factory=list)  # (part, name, written), for `view`
     uses: dict = field(default_factory=dict)  # (operator, its values) -> the names made with them, for `check`
+    where: object = None  # a function giving where each equation is written: (file, line, text, loop variables)
+    origins: dict = field(default_factory=dict)  # a population -> where it was written (the text form fills it)
 
     # names
 
@@ -179,7 +181,7 @@ class Logic:
         return self.net.part(name)
 
     def _say(self, name: str, written: str) -> None:
-        self.equations.append((self.net._part, str(name), written))
+        self.equations.append((self.net._part, str(name), written, self.where() if self.where else None))
 
     def _use(self, operator: str, values: tuple, name: str) -> None:
         self.uses.setdefault((operator, values), []).append(str(name))
@@ -305,43 +307,133 @@ class Logic:
 
     def view(self) -> str:
         """What was written, as equations, block by block; the copies made in a loop (names and expressions alike
-        but for their numbers) folded into one line with their count."""
+        but for their numbers) folded into one line with their count, each varying number named by the loop
+        variable of the file that runs over it (`k` a module's copy, `r` a free index), or by a letter."""
         lines, last_part = [], object()
         folded: dict[tuple, list] = {}
-        for part, name, written in self.equations:
-            folded.setdefault((part, _fold(name), _fold(written)), []).append((name, written))
-        for (part, name, written), members in folded.items():
+        for part, name, written, *origin in self.equations:
+            key = (part, _fold(_collapse(name)[0]), _fold(_collapse(written)[0]))
+            folded.setdefault(key, []).append((name, written, origin[0] if origin else None))
+        for (part, _, _), members in folded.items():
             if part != last_part:
                 lines.append(f"{part}:")
                 last_part = part
             first_name, first = _indexed(members)
             count = f"   (x{len(members)})" if len(members) > 1 else ""
-            sep = " " if first.startswith(("<-", "+=", "until", "floor")) else " = "
+            sep = " " if first.startswith(("<-", "+=", "until", "floor", "atleast")) else " = "
             lines.append(f"  {first_name}{sep}{first}{count}")
         return "\n".join(lines)
 
+    def origin_view(self) -> str:
+        """Each line of the file, with the populations it made (copies folded as in `view`): where a population of
+        the compiled circuit comes from."""
+        by_line: dict[tuple, list] = {}
+        for name, origin in self.origins.items():
+            if origin is not None:
+                by_line.setdefault(origin[:3], []).append((name, origin))
+        out = []
+        files = list(dict.fromkeys(file for file, _, _ in by_line))  # in the order they are first used
+        for (file, n, text), made in sorted(by_line.items(), key=lambda kv: (files.index(kv[0][0]), kv[0][1])):
+            groups: dict[str, list] = {}
+            for name, origin in made:
+                groups.setdefault(_fold(name), []).append((name, "", origin))
+            names = []
+            for members in groups.values():
+                shown = _indexed(members)[0]
+                names.append(shown + (f" (x{len(members)})" if len(members) > 1 else ""))
+            out.append(f"{_short(file)}:{n}  {text}\n    " + ", ".join(names))
+        return "\n".join(out)
 
-def _indexed(members: list[tuple[str, str]]) -> tuple[str, str]:
-    """Copies of one line written once with indices: each number that varies across the copies becomes a letter,
-    numbers that vary together the same letter (`w0_3 = rec_0 & f_3`, ... -> `w{k}_{u} = rec_{k} & f_{u}`)."""
-    if len(members) == 1:
-        return members[0]
-    texts = [f"{n}\x00{w}" for n, w in members]
-    numbers = [re.findall(r"\d+", t) for t in texts]
-    if len({len(ns) for ns in numbers}) != 1:  # unlike copies (a run of operands of varying length)
-        name, written = members[0]
+
+def _short(file: str) -> str:
+    """A path as its folder and name (`l62/circuit.net`)."""
+    import os
+    from pathlib import Path
+
+    return "/".join(Path(os.path.normpath(file)).parts[-2:])
+
+
+ANY = re.compile(r"any\(([^()]*)\)")
+
+
+def _collapse(text: str) -> tuple[str, list[frozenset]]:
+    """`text` with each `any(x_0, x_2, x_5)` whose operands differ by one number written `any(x_\x01)`, and the
+    numbers each stands for."""
+    sets = []
+
+    def one(m):
+        operands = [o.strip() for o in m.group(1).split(",") if o.strip()]
+        parts = [re.split(r"(\d+)", o) for o in operands]
+        if not operands or len({tuple(p[0::2]) for p in parts}) != 1 or len(parts[0]) < 2:
+            return m.group(0)
+        numbers = [p[1::2] for p in parts]
+        varying = [i for i in range(len(numbers[0])) if len({n[i] for n in numbers}) > 1]
+        if len(varying) > 1:
+            return m.group(0)
+        at = varying[0] if varying else len(numbers[0]) - 1
+        template = list(parts[0])
+        template[2 * at + 1] = "\x01"
+        sets.append(frozenset(int(n[at]) for n in numbers))
+        return "any(" + "".join(template) + ")"
+
+    return ANY.sub(one, text), sets
+
+
+def _indexed(members: list[tuple]) -> tuple[str, str]:
+    """Copies of one line written once with indices: each number that varies across the copies becomes the loop
+    variable of the file that took those values (`origin`'s variables), else a letter, numbers that vary together
+    the same; an `any` of all the copies but one, or those before it, `x_{!=k}` or `x_{<k}`, of all of them `x_*`
+    (`w0_3 = rec_0 & f_3`, ... -> `w{k}_{u} = rec_{k} & f_{u}`). `members`: (name, written, origin)."""
+    collapsed = [_collapse(f"{n}\x00{w}") for n, w, _ in members]
+    numbers = [re.findall(r"\d+", t) for t, _ in collapsed]
+    if len({len(ns) for ns in numbers}) != 1 or len({len(s) for _, s in collapsed}) != 1:  # unlike copies
+        name, written, _ = members[0]
         return re.sub(r"\d+", "#", name), _fold(written)
+    several = len(members) > 1
+    variables = [dict(o[3]) if o and len(o) > 3 else {} for _, _, o in members]
+    common = [v for v in variables[0] if all(v in vs for vs in variables)  # loop variables, but those left over
+              and len({vs[v] for vs in variables}) > 1] if several else []  # from a loop ended (the same in all)
     columns = list(zip(*numbers))
-    letters, names = {}, iter("kujrimnpq")
-    slots = []
+    names: dict[tuple, str] = {}
+    for col in columns:  # a varying number named by the loop variable that took its values
+        if len(set(col)) > 1 and col not in names:
+            match = next((v for v in common if tuple(str(vs[v]) for vs in variables) == col), None)
+            if match is not None:
+                names[col] = match
+    # k names a module's copy where the file says which loop is which (the text form), so it is not a letter there
+    letters = "uijmnpqst" if any(o for _, _, o in members) else "kujrimnpq"
+    pool = (x for x in letters if x not in set(names.values()) | set(common))
     for col in columns:
-        if len(set(col)) == 1:
-            slots.append(col[0])
+        if len(set(col)) > 1 and col not in names:
+            names[col] = next(pool, "?")
+    values = [{names[col]: int(col[m]) for col in columns if col in names} for m in range(len(members))]
+    for m, vs in enumerate(values):
+        vs.update({v: variables[m][v] for v in common if v not in vs})
+
+    def a_set(i: int) -> str:
+        sets = [s[i] for _, s in collapsed]
+        if several:
+            for v in values[0]:
+                top = max(max(s | {vs[v]}) for s, vs in zip(sets, values)) + 1
+                if all(s == set(range(top)) - {vs[v]} for s, vs in zip(sets, values)):
+                    return "{!=" + v + "}"
+                if all(s == set(range(vs[v])) for s, vs in zip(sets, values)):
+                    return "{<" + v + "}"
+        if len(set(sets)) == 1:
+            s = sets[0]
+            return "*" if len(s) > 1 and s == set(range(max(s) + 1)) else ",".join(map(str, sorted(s)))
+        return "#"
+
+    out, number, which = [], iter(columns), iter(range(len(collapsed[0][1])))
+    for piece in re.split(r"(\d+|\x01)", collapsed[0][0]):
+        if piece == "\x01":
+            out.append(a_set(next(which)))
+        elif piece.isdigit():
+            col = next(number)
+            out.append("{" + names[col] + "}" if col in names else col[0])
         else:
-            slots.append("{" + letters.setdefault(col, next(names, "?")) + "}")
-    parts = re.split(r"\d+", texts[0])
-    out = parts[0] + "".join(s + p for s, p in zip(slots, parts[1:]))
-    name, written = out.split("\x00")
+            out.append(piece)
+    name, written = "".join(out).split("\x00")
     return name, written
 
 
@@ -406,7 +498,7 @@ def describe_regime(operator: str, values: dict, seed: int = 0,
 
 def _stem(xs) -> str:
     """The common name of a list of populations (`f_0`, `f_1`, ... -> `f`)."""
-    names = {re.sub(r"_?\d+$", "", str(x)) for x in xs}
+    names = {re.sub(r"_\d+(?=_|$)", "", str(x)) for x in xs}
     return names.pop() if len(names) == 1 else "[" + ", ".join(sorted(names)) + "]"
 
 

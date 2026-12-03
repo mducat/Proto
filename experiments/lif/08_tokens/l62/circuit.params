@@ -1,5 +1,7 @@
 # L62: the values. `?NAME` names the variable of the environment that overrides a value (or a set: key=value,...),
-# as the Python experiment reads them. The sets first, then each role of `circuit.net` with the set it takes.
+# as the Python experiment reads them. The sets first, then the values each kind of statement takes unless its role
+# says otherwise, then the roles of `circuit.net`. A value used once is written in its role: the Python's probe
+# L62_WIRE overrides it only in `l62_faithful/`, which keeps every value as the Python names it.
 
 # the sets, from L53 (the tokens family), L54, L60, L61
 GATE = {w_relay: 8, w_hold: 30} ?L53_GATE                         # a gate by disinhibition
@@ -20,38 +22,39 @@ SEL = {w_in: 10, w_self: 1, w_ei: 4, w_ie: 12} ?L61_SEL
 # the token reached (350 Hz) leaked through a hold of 90 onto the answer units its token does not hold
 READ = GATE | {w_relay: 20, w_hold: 150 ?L62_READ_HOLD, w_release: 75}
 TIGHT = GATE | {w_relay: 20, w_hold: 90, w_release: 45}           # the agent's units (340 Hz) as a source
-WIRE = {feature: 10, match: 3 ?L61_MATCH, answer: 12, veto: 30, unit_set: 20, unit_rec: 1,
-        floor: 2,          # a silent latch held at 1.0 grew from its noise over the seconds of a trial
-        bus: 20, store_set: 20, store_rec: 1, decode: 10, id_veto: 30,
-        bias: 17 ?L61_BIAS,
-        } ?L62_WIRE
+# a pattern stored unit by unit: a floor of 2, as a silent latch held at 1.0 grew from its noise over a trial
+STORE = HOLD | {w_set: 20, floor: 2}
+FEATURE = 10                                                      # an object onto the units of its pattern
+ID_VETO = 30                                                      # the units of the address an identity lacks
+
+# the values of each kind of statement, unless its role gives others
+default gate     : GATE
+default state    : HOLD
+default register : ITEM, clear=W53.prog
+default drive    : w=WANT                                         # an input added with +=, relayed onto its target
 
 # the roles
-feature                 : w=WIRE.feature
-shown                   : w=DETECT.input
-token.recruited         : GATE, veto=W53.veto
-# the recruitment as the source of each unit's write, the feature as its opener (the features, at 400 Hz, leak)
-token.unit              : HOLD, w_set=WIRE.unit_set, w_recurrent=WIRE.unit_rec, floor=WIRE.floor, write=WRITE
-token.taken             : LATCH, write=GATE, relay=WANT
-identity                : w=WIRE.bus
-token.last              : LATCH, until=GATE, until_w=W53.reset
-token.left              : w=LEAVE.leave, veto=W53.prog
-token.writing           : WRITE, veto=W53.veto
-STORE_WRITE = GATE | {w_relay: 20}                                # the identity on the bus into a link
-token.link              : HOLD, w_set=WIRE.store_set, w_recurrent=WIRE.store_rec, floor=WIRE.floor, write=STORE_WRITE, relay=WANT
-agent                   : HOLD, encode=WIRE.feature, clear=W53.prog
-reached                 : ITEM, clear=W53.prog, decode=WIRE.decode, veto=WIRE.id_veto
-current                 : ITEM, clear=W53.prog, write=WRITE, relay=WANT
-answer                  : ITEM, clear=W53.prog, decode=WIRE.answer, veto=WIRE.veto
-token.match             : floor=WIRE.bias
-# the agent's unit relayed while the token's: the token's latch as the source would leak
-token.match.agent       : gate=TIGHT, w=WIRE.match
-token.match.current     : w=WANT
-# the token reached relayed while the token's unit holds
-token.answer_unit.reached : gate=READ, w=WANT
-chosen                  : SEL
-asked                   : WRITE
-address.asked           : gate=HELD, w=WANT
+feature                   : w=FEATURE
+shown                     : w=DETECT.input
+token.recruited           : veto=W53.veto
+# the recruitment the source of each unit's write, the feature its opener (the features, at 400 Hz, leak)
+token.unit                : STORE, write=WRITE
+token.taken               : LATCH, write=GATE, relay=WANT
+identity                  : w=20
+token.last                : LATCH, until=GATE, until_w=W53.reset
+token.next_written        : w=LEAVE.leave, veto=W53.prog
+token.writing             : WRITE, veto=W53.veto
+token.link                : STORE, write=WRITE, relay=WANT
+agent                     : encode=FEATURE, clear=W53.prog
+reached                   : decode=10, veto=ID_VETO
+current                   : write=WRITE, relay=WANT
+answer                    : decode=12, veto=30
+token.match               : floor=17 ?L61_BIAS                    # the bias three coincidences overcome
+token.match.agent         : gate=TIGHT, w=3 ?L61_MATCH            # the agent's unit as the source: the token's leaks
+token.answer_unit.reached : gate=READ                             # the token reached, while the token's unit holds
+chosen                    : SEL
+asked                     : WRITE
+address.asked             : gate=HELD
 
 # the protocol's durations (ms): L53's showing of an object, L54's steps
 SHOW, GAP = 150, 100

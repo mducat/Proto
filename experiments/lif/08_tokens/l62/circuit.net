@@ -6,6 +6,8 @@
 # (`l62_faithful/` is the line-for-line copy, with the same fingerprint).
 
 module token : MODULES, cleared by clear_prog
+index r : RELATIONS                             # a line using r, and no loop around it, is made for each relation
+index j : MODULES                               # ... and j, for each token
 
 part "inputs: objects and relations shown, the origin, the clock's ticks"
     input tonic, clear_prog, clear_x, copy, clear_answer
@@ -29,13 +31,12 @@ part "links: each token stores the next one's identity, permuted by the relation
     bus identity : ID_UNITS                     # the identity of the token being recruited
     identity += encode(token.recruited, IDS)
     in token:
-        state last until gap & left               # the last token written, until another one is
+        state last until gap & next_written       # the last token written, until the next one is
         state link : ID_UNITS
         last <- recruited
-        left = slow(any(token[!=k].recruited)) & !clear_prog
-        for r in RELATIONS:
-            writing[r] = relation[r] & last & !recruited
-            link <- permute(writing[r] & identity, KEY[r])
+        next_written = slow(any(token[!=k].recruited)) & !clear_prog   # another token recruited
+        writing[r] = relation[r] & last & !recruited
+        link <- permute(writing[r] & identity, KEY[r])
 
 part "the agent, the token reached, the current token and the answer"
     state agent : UNITS cleared by clear_x, clear_prog
@@ -46,9 +47,7 @@ part "the agent, the token reached, the current token and the answer"
     bus answer_unit : UNITS
     answer <- decode(answer_unit, CODES)          # the one object the pattern is, or none
     in token:
-        bus match
-        match floor                               # three coincidences of the agent's units fire it, fewer do not
-        match += agent & unit
+        match = atleast(3, agent & unit)          # three of the agent's units on this token's fire it (its floor)
         match += current[k]
         current[k] <- copy & reached[k]
         answer_unit += reached[k] & unit          # the token reached, read back as its pattern
@@ -56,9 +55,7 @@ part "the agent, the token reached, the current token and the answer"
 part "the step: the matched token's link read through the relation asked"
     bus address : ID_UNITS
     chosen = wta(token.match)                     # one token at a time
-    for r in RELATIONS:
-        for j in MODULES:
-            asked[r, j] = ask[r] & chosen[j]
-            address += unpermute(asked[r, j] & token[j].link, KEY[r])
+    asked[r, j] = ask[r] & chosen[j]              # relation r asked of token j
+    address += unpermute(asked[r, j] & token[j].link, KEY[r])
     reached <- decode(address, IDS)
     lesion "no veto": reached.veto              # the address decoded by excitation alone

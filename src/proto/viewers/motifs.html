@@ -167,7 +167,7 @@ if (D.title) { document.querySelector("header h1").textContent = D.title; docume
 // the source files of an experiment written as text (proto.lif.lang.view), coloured: comments, keywords, strings, numbers
 const KEYWORDS = new Set(("part module in state bus input register lesion for if else def while schedule experiment " +
   "conditions seeds measure pulse wait on off read over above as expect label reset until floor cleared by use " +
-  "any slow encode decode permute unpermute wta not and or None True False").split(" "));
+  "index default atleast any slow encode decode permute unpermute wta not and or None True False").split(" "));
 function colour(text) {
   const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return text.split("\n").map(line => {

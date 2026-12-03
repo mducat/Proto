@@ -94,14 +94,49 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
     return lines, origins, pins
 
 
+INDEX = re.compile(r"index\s+(.+)")
+# statements a free index does not loop over: blocks and declarations
+BLOCKS = re.compile(r"(part|module|in|state|register|names|def|for|if|elif|else|input|bus|lesion|index|use)\b")
+
+
 def translate(source: str) -> str:
-    """`.net` source as Python, line for line (so that errors point at the `.net` line)."""
-    out = []
-    for raw in source.splitlines():
-        line = _strip(raw)
+    """`.net` source as Python, line for line (so that errors point at the `.net` line). A statement that uses a
+    free index (`index r : RELATIONS`) that no loop around it binds is run for each of its values."""
+    lines = [_strip(raw) for raw in source.splitlines()]
+    free = {}  # a free index -> what it counts
+    for line in lines:
+        if m := INDEX.fullmatch(line.strip()):
+            for item in _commas(m.group(1)):
+                name, count = _split_top(item, ":")
+                if count is None or not re.fullmatch(r"[a-z_]\w*", name):
+                    raise SyntaxError(f"index {item!r}: write `index r : COUNT`")
+                free[name] = _expr(count)
+    out, bound = [], []  # bound: (indent, names) of the loops and functions around the line
+    for line in lines:
         body = line.lstrip()
         indent = line[:len(line) - len(body)]
-        out.append(indent + (_statement(body) if body else ""))
+        if not body:
+            out.append("")
+            continue
+        while bound and len(bound[-1][0]) >= len(indent):
+            bound.pop()
+        if INDEX.fullmatch(body):
+            out.append(indent + "pass")
+            continue
+        text = _statement(body)
+        if m := re.fullmatch(r"for\s+(.+?)\s+in\s+.+:", body):
+            bound.append((indent, set(re.findall(r"\w+", m.group(1)))))
+        elif m := re.fullmatch(r"def\s+\w+\((.*)\)\s*:", body):
+            bound.append((indent, set(re.findall(r"\w+", m.group(1)))))
+        elif re.fullmatch(r"in\s+\w+\s*:", body):
+            bound.append((indent, {"k"}))
+        elif free and not BLOCKS.match(body):
+            taken = set().union(*(names for _, names in bound))
+            words = set(re.findall(r"(?<![.\w])([a-z_]\w*)\b(?!\s*\()", re.sub(r'"[^"]*"', "", body)))
+            loose = [name for name in free if name in words and name not in taken]
+            if loose:
+                text = f"for ({', '.join(loose)},) in _free({', '.join(free[n] for n in loose)}): {text}"
+        out.append(indent + text)
     return "\n".join(out)
 
 
@@ -156,6 +191,9 @@ def _statement(s: str) -> str:
         out = f"_drive({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
     elif m := re.fullmatch(r"(.+?)\s+floor", head):
         out = f"_floor({_expr(m.group(1))}, {_opts(opts)})"
+    elif (m := re.fullmatch(r"([^=]+?)\s*=\s*atleast\((.+)\)", head)) and len(_commas(m.group(2))) == 2:
+        n, source = _commas(m.group(2))
+        out = f"_atleast({_define(m.group(1))}, {_expr(n)}, {_expr(source)}, {_opts(opts)})"
     elif m := re.fullmatch(r"(\w+)\s*=\s*wta\((.+)\)", head):
         out = f'_wta("{m.group(1)}", {_expr(m.group(2))}, {_opts(opts)})'
     elif m := re.fullmatch(r"(\w+)\s*=\s*register\((.+)\)", head):

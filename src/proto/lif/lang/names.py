@@ -110,6 +110,12 @@ class Array:
     def __iter__(self):
         return iter([Sig(n, self.world.net) for n in self.members()])
 
+    def before(self, k):  # kept[<k]: the populations of the array numbered below k
+        return Array(self.world, self.stem, self.prefix, lambda j: j < k)
+
+    def but(self, k):  # kept[!=k]: all but number k
+        return Array(self.world, self.stem, self.prefix, lambda j: j != k)
+
     def signal(self) -> str:
         made = self.world.made.get(self.stem, {})
         if self.prefix in made:
@@ -157,6 +163,7 @@ class State:
     def __init__(self, role: str, lanes: list[str], until, clears: list[str], values: dict):
         self.role, self.lanes, self.until, self.clears, self.values = role, lanes, until, clears, values
         self.copy = None  # the copy of the module that declared it
+        self.origin = None  # the line that declared it (`World.where`)
         self.writers: list[list[str]] = [[] for _ in lanes]  # signals that set each latch
         self.relayed = [False] * len(lanes)  # written by an encoding: through a relay whatever the rest
 
@@ -165,8 +172,11 @@ class World:
     """What the compiled file has made: populations by stem and indices, modules, states, registers, the copy
     being written. The file runs twice: a first time to learn its names (`dry`), then to build."""
 
-    def __init__(self, net: Net, L: Logic, roles: dict):
+    def __init__(self, net: Net, L: Logic, roles: dict, defaults: dict | None = None):
         self.net, self.L, self.roles = net, L, roles
+        self.defaults = defaults or {}  # a kind of statement (gate, state, ...) -> its values unless its role's say
+        self.where = lambda: None  # the `.net` line being run: (file, line, text, its loop variables)
+        self.origins: dict[str, tuple] = {}  # a population -> the line that made it (`where`)
         self.dry = True
         self.made: dict[str, dict[tuple, str]] = {}
         self.templates: dict[str, str] = {}
@@ -214,12 +224,18 @@ class World:
         self.made.setdefault(stem, {})[index] = name
         return name
 
-    def values(self, role: str, inline: dict | None, required: bool = True) -> dict:
-        """A role's values (`circuit.params`), changed by those written on the line."""
-        if role in self.roles or inline is not None:
-            return _merge(self.roles.get(role, {}), inline or {})
+    def values(self, role: str | list, inline: dict | None, required: bool = True, kind: str | None = None) -> dict:
+        """A role's values (`circuit.params`), over the default values of its kind (`default gate : ...`), changed
+        by those written on the line. `role` a list: the first of them `circuit.params` gives (an edge, then its
+        target)."""
+        roles = [role] if isinstance(role, str) else role
+        given = next((r for r in roles if r in self.roles), None)
+        base = self.defaults.get(kind, {}) if kind else {}
+        if given is not None or inline is not None or base:
+            return _merge(base, self.roles.get(given, {}), inline or {})
         if required:
-            raise KeyError(f"no values for {role!r}: give them in circuit.params (`{role} : ...`)")
+            raise KeyError(f"no values for {roles[0]!r}: give them in circuit.params (`{roles[0]} : ...`"
+                           + (f", or `default {kind} : ...`)" if kind else ")"))
         return {}
 
     def fresh(self, base: str) -> str:

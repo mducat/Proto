@@ -86,7 +86,7 @@ units silence the right identity.
 
 `experiments/lif/08_tokens/l63/` is L63 in the text form (`proto.lif.lang`): L62's readable circuit, included by
 `use "../l62"` (pinned by its shape) in its circuit, values and constants, with the way back (`recruited until back`) (`seen_again`, a coincidence per unit lifted by `back`; `kept`, one token kept; `last += kept[k]`; the others'
-`left`), its values by role, and its protocol. It is the same network as `net_of` with other names (one shape,
+`next_written += kept[!=k]`), its values by role, and its protocol. It is the same network as `net_of` with other names (one shape,
 `circuit.shape`, in the three conditions), and its protocol gives the same events, reads and measures seed by seed
 (`tests/test_lang_protocol.py`); being renamed, it draws other synapses and noise, so it gives other numbers seed by
 seed, to be checked statistically as L62's was:

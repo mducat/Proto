@@ -66,8 +66,8 @@
       }
     },
     "declaration-list": {
-      "comment": "input and bus (relay is its old name) declare a list: `input a, b : N`",
-      "begin": "^\\s*(input|bus|relay)\\b",
+      "comment": "input and bus (relay is its old name) declare a list: `input a, b : N`; index the free indices: `index r : N`",
+      "begin": "^\\s*(input|bus|relay|index)\\b",
       "beginCaptures": { "1": { "name": "storage.type.proto" } },
       "end": "(?=#)|$",
       "patterns": [
@@ -94,7 +94,7 @@
     },
     "clauses": {
       "patterns": [
-        { "match": "(?<!\\.)\\b(cleared\\s+by|until|reset|floor)\\b", "name": "keyword.other.clause.proto" },
+        { "match": "(?<!\\.)\\b(cleared\\s+by|until|reset|floor|while)\\b", "name": "keyword.other.clause.proto" },
         {
           "match": "\\b(as)\\s+([A-Za-z_]\\w*)\\s*(?=$|#)",
           "captures": {
@@ -144,7 +144,7 @@
     "builtins": {
       "patterns": [
         {
-          "match": "\\b(any|slow|encode|decode|permute|unpermute|wta|register)(?=\\s*\\()",
+          "match": "\\b(any|slow|encode|decode|permute|unpermute|wta|register|atleast)(?=\\s*\\()",
           "name": "support.function.proto"
         },
         {

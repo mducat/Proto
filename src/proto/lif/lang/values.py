@@ -1,5 +1,6 @@
 """The values files of a circuit, `circuit.consts` and `circuit.params`: Python expressions, `{key: value}` sets,
-`x ?NAME` overrides from the environment, `use "../other"`, and roles (`token.unit : UNIT, floor=2`)."""
+`x ?NAME` overrides from the environment, `use "../other"`, roles (`token.unit : UNIT, floor=2`) and the default
+values of a kind of statement (`default gate : GATE`), under those of each role."""
 
 from __future__ import annotations
 
@@ -109,6 +110,9 @@ class _AsValues(ast.NodeTransformer):
         return ast.Call(ast.Name("Values", ast.Load()), [node], [])
 
 
+DEFAULT = re.compile(r"default\s+(\w+)\s*:\s*(.+)")
+# the kinds of statement a `default KIND : values` line gives values to, under those of each role
+KINDS = {"gate", "any", "not", "state", "register", "wta", "drive", "floor", "until", "atleast"}
 ROLE = re.compile(r"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*:\s*(.+)")
 
 
@@ -125,6 +129,10 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
         if depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"', line.strip())):
             read_values(path.parent / m.group(1) / path.name, scope, seen)
             line = ""
+        elif depth == 0 and (m := DEFAULT.fullmatch(line.strip())):
+            if m.group(1) not in KINDS:
+                raise SyntaxError(f"{path}: default {m.group(1)}: the kinds are {', '.join(sorted(KINDS))}")
+            line = f'_default("{m.group(1)}", {m.group(2)})'
         elif depth == 0 and (m := ROLE.fullmatch(line.strip())) and "=" not in line.split(":")[0]:
             line = f'_role("{m.group(1)}", {m.group(2)})'
         depth += sum(line.count(c) for c in "([{") - sum(line.count(c) for c in ")]}")
@@ -134,6 +142,8 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
     scope.setdefault("Values", Values)
     roles = scope.setdefault("_roles", {})
     scope.setdefault("_role", lambda name, *sets, **values: roles.__setitem__(name, _merge(*sets, **values)))
+    defaults = scope.setdefault("_defaults", {})
+    scope.setdefault("_default", lambda kind, *sets, **values: defaults.__setitem__(kind, _merge(*sets, **values)))
     exec(compile(ast.fix_missing_locations(tree), str(path), "exec"), scope)
     return scope
 

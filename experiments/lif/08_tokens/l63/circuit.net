@@ -17,6 +17,4 @@ part "coming back: the token holding the object shown with `back` becomes the la
     in token:
         kept[k] until gap                     # let go between objects (the competition holds by itself)
         last += kept[k]
-        for j in MODULES:
-            if j != k:
-                left += kept[j]               # the others drop their last, as when one is recruited
+        next_written += kept[!=k]             # the others drop their last, as when one is recruited

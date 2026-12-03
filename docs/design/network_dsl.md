@@ -31,6 +31,15 @@ is built, the rest waits until a second need shows it is worth it.
   each construct named; L62's fingerprints kept, the playground given its control (no memory: no recall).
 - Then **`use`** of another folder's circuit (`use "../l62" @ shape`, pinned by its shape), as L63 does on L62;
   the protocol stays whole.
+- Then, after a review of the readable L62: **`default KIND : values`** in `.params` (the values of every gate,
+  state, register, `+=`... under those of its role), the values used once written in their role (L62's
+  `circuit.params`: no `WIRE` set); **`x = atleast(n, xs)`** for a bus, its floor and its inputs in one line;
+  **free indices** declared (`index r : RELATIONS`): a statement using `r` in no loop that binds it is made for
+  each value, so L62's explicit `for` loops are gone; `x[!=k]` and `x[<k]` on any array; `left` renamed
+  `next_written`. The printed equations name each varying number by the loop variable that ran over it (`writing_{k}_{r}`,
+  `any(recruited_{!=k})`, `any(unit_{k}_*)`), and `--sources` lists each line of the file with the populations it
+  made. L62 and L63 keep their shape in every condition (the pin of L63 on L62 holds); their fingerprints change
+  (names and order), the new values files alone change none.
 - Deferred: functions shared in a library (a `lib/`), `extends`, pinning by fingerprint, the parameters'
   selectors, the decompiler, and the optimising passes.
 
@@ -45,7 +54,7 @@ fixed expansion per construct) and differs in its surface. L62's two versions sh
 
 - **States, written into.** `state unit : UNITS` declares latches, cleared with their module
   (`module token : MODULES, cleared by clear_prog`) or by their own `cleared by`; `unit <- recruited & feature`
-  writes into them; `state last until gap & left` holds one off. A state is made once the whole file has run: a
+  writes into them; `state last until gap & next_written` holds one off. A state is made once the whole file has run: a
   latch per unit, set by its one writer, or through a relay when it has several (`link`, written by each relation)
   or its values say `relay`. `register reached : MODULES cleared by clear_answer` is one item of several,
   written the same way (`reached <- decode(address, IDS)`).
@@ -55,9 +64,10 @@ fixed expansion per construct) and differs in its surface. L62's two versions sh
 - **Modules as functions.** An `in token:` block runs for each copy, `k` its number; inside, the names the module
   defines are the copy's, the others `token[<k].free`, `token[!=k].recruited`, `token[j].link`, `token.match`.
   `def` gives a function of statements. `x[i, j]` is the population `x_i_j`: no name is spelt as a template.
-- **The values by role, in `circuit.params`**: `token.recruited : GATE, veto=W53.veto`, `token.unit : HOLD, ...,
-  floor=WIRE.floor, write=WRITE`, `token.match.agent : gate=TIGHT, w=WIRE.match` (the target of a `+=`, then its
-  source). A role without values is an error naming it. A line may still give its values after a colon.
+- **The values by role, in `circuit.params`**: `token.recruited : veto=W53.veto`, `token.unit : STORE,
+  write=WRITE`, `token.match.agent : gate=TIGHT, w=3 ?L61_MATCH` (the target of a `+=`, then its source), over the
+  values of their kind (`default gate : GATE`, `default state : HOLD`, `default drive : w=WANT`). A role without
+  values, and no default for its kind, is an error naming it. A line may still give its values after a colon.
 - **Order is free.** The file runs twice, a first time to learn its names, so a name may be used before the line
   that defines it. The readable L62 builds its populations in another order and under other names than `net_of`,
   so it is the same network (one **shape**, `circuit.shape`: the graph blind to names and order) with other random
@@ -66,9 +76,9 @@ fixed expansion per construct) and differs in its surface. L62's two versions sh
   the `.net` line.
 
 What a `.net` holds, in full: `part "title"`, `module m : N, cleared by c`, `in m:`, `def f(...):` and its calls,
-`for v in E:`, `if C:`, `input` and `bus` (`x : N` an array; a bus only sums what reaches it), `state`, `register`, `x = expr` (a gate, an OR, a NOT,
-with vetoes), `x <- expr` (a write), `x += expr`, `x floor`, `x = wta(...)`, `... as name`, `lesion "condition":
-name`; and the older `x <- s reset r`, `x until c`, `names x "..."`. L62's readable `circuit.net` is under 60 lines,
+`for v in E:`, `if C:`, `index r : N` (a free index), `input` and `bus` (`x : N` an array; a bus only sums what
+reaches it), `state`, `register`, `x = expr` (a gate, an OR, a NOT, with vetoes), `x <- expr` (a write),
+`x += expr`, `x floor`, `x = atleast(n, xs)`, `x = wta(...)`, `... as name`, `lesion "condition": name`; and the older `x <- s reset r`, `x until c`, `names x "..."`. L62's readable `circuit.net` is about 60 lines,
 comments included, against `net_of`'s 130.
 
 ## The question

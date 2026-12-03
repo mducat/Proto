@@ -7,6 +7,7 @@
     { "include": "#comment" },
     { "include": "#string" },
     { "include": "#use" },
+    { "include": "#default" },
     { "include": "#role" },
     { "include": "#set" },
     { "include": "#expression" }
@@ -27,6 +28,15 @@
       "captures": {
         "1": { "name": "keyword.control.import.proto" },
         "2": { "name": "string.quoted.double.proto" }
+      }
+    },
+    "default": {
+      "comment": "the values of a kind of statement, under those of each role: `default gate : GATE`",
+      "match": "^(default)\\s+([A-Za-z_]\\w*)\\s*(:)",
+      "captures": {
+        "1": { "name": "keyword.other.default.proto" },
+        "2": { "name": "entity.name.tag.role.proto" },
+        "3": { "name": "punctuation.separator.role.proto" }
       }
     },
     "role": {

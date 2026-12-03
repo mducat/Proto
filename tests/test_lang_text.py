@@ -40,7 +40,7 @@ part "a block"
     assert {("a", "g", 8.0), ("b", "g_hold", 8.0), ("v_1", "g", 30.0), ("tonic", "n", 12.0), ("a", "n", 8.0),
             ("v_0", "o", 3.0), ("g", "l", 60.0), ("n", "l", 5.0), ("tonic", "l", 2.0), ("g", "o", 3.0),
             ("v_1", "m_1_0", 8.0)} <= links
-    assert "  g = a & b & !any(v_0, v_1)" in L.view()
+    assert "  g = a & b & !any(v_*)" in L.view()  # an any of a whole array
 
 
 def test_a_module_block_runs_for_each_copy_and_a_function_is_called(tmp_path):
@@ -215,3 +215,52 @@ def test_use_includes_another_circuit_pins_its_shape_and_points_at_its_lines(tmp
     with pytest.raises(Exception) as caught:
         compile_net(top)
     assert any("base" in note and "line 3" in note for note in getattr(caught.value, "__notes__", []))
+
+
+def _fingerprint(tmp_path, name, net, consts="", params=""):
+    path = tmp_path / name
+    path.mkdir()
+    return fingerprint(compile_net(folder(path, net, consts, params))[1].circuit())
+
+
+def test_atleast_free_indices_and_defaults_are_the_lines_they_stand_for(tmp_path):
+    """`x = atleast(n, ...)` is `bus x`, `x floor`, `x += ...`; a free index is a loop; `default gate : ...` the
+    values written in each role: the same circuit, to the fingerprint."""
+    head = "input tonic, go\ninput a : 3, b : 3\nmodule m : 2, cleared by go\n"
+    written = head + """in m:
+    bus y
+    y floor
+    y += a & b
+    for r in N:
+        z[r] = go & b[r]
+"""
+    short = head + """index r : N
+in m:
+    y = atleast(2, a & b)
+    z[r] = go & b[r]
+"""
+    params = "GATE = {w_relay: 8, w_hold: 30}\nm.y : floor=17\nm.y.a : gate=GATE, w=3\n"
+    assert _fingerprint(tmp_path, "written", written, "N = 3", params + "m.z : GATE") == \
+        _fingerprint(tmp_path, "short", short, "N = 3", params + "default gate : GATE")
+    (tmp_path / "short" / "circuit.net").write_text(short.replace("atleast(2", "atleast(4"), encoding="utf-8")
+    with pytest.raises(ValueError, match="3 inputs"):
+        compile_net(tmp_path / "short")
+
+
+def test_all_but_this_copy_of_an_array_and_the_views_of_a_circuit(tmp_path):
+    net = """input tonic, go
+input a : 3
+module m : 3, cleared by go
+in m:
+    bus y
+    y += a[!=k]
+    w = go & a[k]
+"""
+    c, net_, L = compile_net(folder(tmp_path, net, "", "m.y : w=2\nm.w : w_relay=8, w_hold=30"))
+    links = {(p.source, p.target) for p in net_.circuit().projections}
+    assert {("a_0", "y_1"), ("a_2", "y_1")} <= links and ("a_1", "y_1") not in links
+    view = L.view()
+    assert "  y_{k} += a_{j}" in view or "  y_{k} += a_{u}" in view  # the copy named by its loop variable, k
+    assert "  w_{k} = go & a_{k}   (x3)" in view
+    sources = L.origin_view()
+    assert "circuit.net:7  w = go & a[k]\n    w_{k} (x3), w_{k}_hold (x3)" in sources

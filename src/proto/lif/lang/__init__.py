@@ -19,20 +19,25 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
     in token:                               # a block run for each copy, k its number
         state taken                         # a latch, cleared with the module
         state unit : UNITS                  # UNITS latches
-        state last until gap & left         # ... also held off while gap & left
+        state last until gap & next_written # ... also held off while gap & next_written
         free = !taken                       # this copy's free (free[k] outside), from this copy's taken
         recruited = shown while free & !gap & !any(token[<k].free)   # a gate: shown relayed while free fires
                                             # (`a while b` is `a & b`: the left operand the source), vetoed
         unit <- recruited & feature         # written: one gate a unit (a signal and a pattern combine unit by unit)
         taken <- any(unit) & gap
         link <- permute(writing[r] & identity, KEY[r])   # unit u written into link[KEY[r][u]]
-        left = slow(any(token[!=k].recruited))           # the other copies; token[j].link, token.recruited
+        next_written = slow(any(token[!=k].recruited))   # the other copies; token[j].link, token.recruited
         match += agent & unit               # one more input, here a gate a unit
         match floor                         # the tonic input against it
+        match = atleast(3, agent & unit)    # the three lines above in one: a bus, its floor, its inputs; the 3
+                                            # is what the floor is tuned for (the compiler checks only n <= inputs)
+        others += kept[!=k]                 # all but this copy of an array (kept[<k]: those before it)
     state agent : UNITS cleared by clear_x, clear_prog   # the first clears its latches, the others hold them off
     register reached : MODULES cleared by clear_answer   # one item of MODULES, held
     reached <- decode(address, IDS) as vetoes            # the one identity the address is, or none
     chosen = wta(token.match)               # one of them
+    index r : RELATIONS                     # a free index: a statement using r, in no loop that binds it, is made
+    asked[r, j] = ask[r] & chosen[j]        # for each value (for each r and each j, with `index j : MODULES`)
     lesion "no memory": slot.seen.recurrent # what a condition cuts, by role and part (`slot[1]...`: one copy)
     def pool(n):                            # a function of statements, called as `pool(8)`
     use "../l62" @ 7c5e4d3b8ee5             # another folder's circuit.net, included here; `@`: its shape pinned
@@ -60,7 +65,9 @@ names nothing is an error that lists the cut points there are.
 `circuit.consts` and `circuit.params`: `NAME = value` a line, Python expressions with `condition` (the condition
 compiled) in scope, `{key: value}` for a set of values, `a | b` to change some of a set, `x ?NAME` an override from
 the environment (a number: the variable's value; a set: `key=value,...`), `use "../other"` that folder's file first;
-`role : values` a role's values. A set's values read as `WIRE.floor`.
+`role : values` a role's values; `default KIND : values` the values of every statement of a kind (gate, any, not,
+state, register, wta, drive for a `+=`, floor, until, atleast), under those its role gives. A set's values read as
+`WIRE.floor`.
 
 Older forms still read: `x <- s reset r` (a latch written out), `x until c`, `names w "w{}_{}"`, values after a colon.
 
@@ -69,7 +76,9 @@ Modules: `logic` (the operators over `Net`, and the regimes of each), `values` (
 states), `compile` (`compile_net`, `build`), `protocol` (`circuit.protocol`: what is shown and when, what is read and
 what counts), `run` (`python -m proto.lif.lang.run FOLDER` runs an experiment written as text), `view` (`python -m
 proto.lif.lang.view FOLDER`: a page of one seed's run); `experiments/playground/` is an example to start from;
-`python -m proto.lif.lang FOLDER` prints a circuit.
+`python -m proto.lif.lang FOLDER` prints a circuit (its equations, copies folded into one line whose varying numbers
+are named by the file's loop variables: `writing_{k}_{r}`, `any(recruited_{!=k})`); with `--sources`, each line of
+the file with the populations it made; with `--expanded`, the file with its `use`s expanded.
 """
 
 from .compile import build, compile_net  # noqa: F401
