@@ -24,10 +24,13 @@ An experiment is a folder of four files:
     .\view.ps1 l62 --until 12000                                  # the same by name (asks if none), GPU, opened
     view.pyw (double-click)                                       # the same in a small window, no terminal
     .venv\Scripts\python -m proto.lif.lang.run FOLDER --gpu 8     # the experiment: all seeds, its table
+    .venv\Scripts\python -m proto.lif.lang.graph FOLDER --open    # the blueprint alone: a node per .net line
     .venv\Scripts\python -m proto.lif.lang.rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
 
 FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64`), or a folder's name (`l64`) or a prefix
-only one folder has. The page's card *rates by line* shows the same rates and leaks as `.rates`, over the whole run or
+only one folder has. The blueprint (on the page, or alone with `.graph`) draws a node per line of `circuit.net` and copy, its copies
+folded (×N), its inputs named by what reaches them (`in`, `opener`, `inhibits`, `reset`, `floor`); `--motifs` draws a
+node per motif instead. The page's card *rates by line* shows the same rates and leaks as `.rates`, over the whole run or
 any read's window. Run from PowerShell (Brian2 compiles with MSVC there). An experiment written so needs no Python file; it gets its
 `docs/experiments/` file and its README line like any other.
 

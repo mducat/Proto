@@ -43,6 +43,7 @@
 .bp-side ul { margin: 0; padding-left: 16px; }
 .bp-side li { margin: 1px 0; }
 .bp-tag { color: var(--muted); }
+.bp-line { white-space: pre-wrap; font-size: 12px; margin: 6px 0; padding: 6px 8px; background: var(--panel); border-radius: 6px; }
 .bp-tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
           padding: 6px 8px; font-size: 12px; max-width: 360px; display: none; box-shadow: 0 2px 8px rgba(0,0,0,.15); z-index: 2; }
 .bp-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); }

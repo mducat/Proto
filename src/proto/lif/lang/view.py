@@ -70,8 +70,9 @@ def rate_windows(bench, net, logic, since: float, end: float, reads: list, trace
 
 
 def record_run(folder, condition: str, seed: int, until: float | None = None, bin_ms: float = 10.0,
-               gpu: bool = False, every: bool = False) -> dict:
-    """One condition run on one seed with its protocol, as a run of the motif viewer's page."""
+               gpu: bool = False, every: bool = False, motifs: bool = False) -> dict:
+    """One condition run on one seed with its protocol, as a run of the motif viewer's page; its blueprint a node per
+    statement of `circuit.net` (`proto.lif.lang.graph`), or per motif (`motifs`)."""
     from ...viewers.motifs.common import make_bench, packed_rates, record
     from .compile import compile_net
     from .protocol import protocol
@@ -92,7 +93,9 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     data["rates"] = {n: r for n, r in data["rates"].items() if n in keep}
     data["activity"] = packed_rates(bench, names, since, data["end"])
     data["kinds"] = {n: net.kinds.get(n, "?") for n in data["rates"]}
-    data["blueprint"], data["blueprint_lesion"] = net.graph(), condition
+    from .graph import statement_graph
+
+    data["blueprint"], data["blueprint_lesion"] = net.graph() if motifs else statement_graph(net, logic), condition
     reads = [r for r in info["reads"] if r["window"][1] <= end]
     trace = spec.measure(bench, {"reads": reads})["trace"] if reads else []
     answers = "; ".join(f"{kind}{f' ({label})' if label else ''}: {'none' if want is None else want} expected, "
@@ -119,6 +122,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.sim.gpu)")
     parser.add_argument("--all", action="store_true", help="every population, the inner ones and the silent too")
+    parser.add_argument("--motifs", action="store_true", help="the blueprint a node per motif, not per statement")
     parser.add_argument("--out", default=None)
     parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
     args = parser.parse_args(argv)
@@ -128,7 +132,7 @@ def main(argv: list[str] | None = None) -> None:
     spec = protocol(args.folder)
     conditions = args.only.split(",") if args.only else spec.conditions
     began = time.perf_counter()
-    runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.all)
+    runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.all, args.motifs)
             for condition in conditions]
     out = Path(args.out or Path("results") / "traces" / f"{Path(args.folder).name}_s{args.seed}.html")
     from .parse import expand

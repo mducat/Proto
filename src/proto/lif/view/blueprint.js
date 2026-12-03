@@ -17,7 +17,11 @@ function Blueprint(root, G, options = {}) {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const MOTIF_COLOR = { "input": "--m-input", "population": "--m-population", "gate": "--m-gate", "latch": "--m-latch",
     "held register": "--m-register", "role register": "--m-register", "position register": "--m-register",
-    "conjunction": "--m-binding", "association": "--m-binding", "phase ring": "--m-clock", "recruited pool": "--m-binding", "learning wave": "--m-binding", "recruited wave": "--m-binding", "pointers": "--m-latch", "written by hand": "--m-hand" };
+    "conjunction": "--m-binding", "association": "--m-binding", "phase ring": "--m-clock", "recruited pool": "--m-binding", "learning wave": "--m-binding", "recruited wave": "--m-binding", "pointers": "--m-latch", "written by hand": "--m-hand",
+    // the kinds of statement of a circuit written as text (proto.lif.lang.graph)
+    "state": "--m-latch", "register": "--m-register", "bus": "--m-population", "any": "--m-population",
+    "not": "--m-population", "until": "--m-population", "drive": "--m-population", "write": "--m-gate",
+    "wta": "--m-binding", "atleast": "--m-binding" };
   const KIND_COLOR = kind => /input/.test(kind) ? "--m-input" : /gate/.test(kind) ? "--m-gate" : /latch/.test(kind) ? "--m-latch"
     : /competition|inhibition/.test(kind) ? "--m-population" : /conjunction|association|pool unit|comparator/.test(kind) ? "--m-binding"
     : /pointer|wave place|wave climb/.test(kind) ? "--m-latch" : /register|position/.test(kind) ? "--m-register" : /clock phase/.test(kind) ? "--m-clock" : "--m-hand";
@@ -28,6 +32,10 @@ function Blueprint(root, G, options = {}) {
     "button), scroll to zoom. With a recording, a click on a node or a population charts its activity here, and a " +
     "right click tracks it in a window over the blueprint (move it by its title, resize it by its corner).";
 
+  const STATEMENTS = "A node per line of circuit.net (per copy, for a line run in a module or a loop): the name it " +
+    "defines, its text under it. Its inputs on the left are named by what reaches them: in (excitation), opener (what " +
+    "opens a gate, dotted), inhibits (a veto, an until, a clear), reset (a state's first clear), tonic, floor. A " +
+    "line's copies are folded (×N): click the badge to unfold them; open a node (⤢) to see its populations. ";
   root.classList.add("bp");
   root.innerHTML = `
     <div class="bp-bar">
@@ -62,7 +70,7 @@ function Blueprint(root, G, options = {}) {
         <svg class="bp-canvas" aria-label="the circuit as a blueprint"><g class="bp-world"></g></svg>
         <div class="bp-tip"></div><div class="bp-loading">laying out…</div><div class="bp-probes"></div>
       </div>
-      <aside class="bp-side"><p class="bp-meta">${HELP}</p></aside>
+      <aside class="bp-side"><p class="bp-meta">${G.statements ? STATEMENTS + HELP.slice(HELP.indexOf("Drag the background")) : HELP}</p></aside>
     </div>`;
   const $ = sel => root.querySelector(sel);
   const svg = $(".bp-canvas"), world = $(".bp-world"), tip = $(".bp-tip"), side = $(".bp-side"), find = $(".bp-find");
@@ -103,11 +111,11 @@ function Blueprint(root, G, options = {}) {
       const key = familyKey(n), folded = key && !unfolded.has(key);
       const id = folded ? "g:" + key : "n" + n.id;
       idOf[n.id] = id;
-      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, part: n.part, family: key,
+      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, part: n.part, family: key,
         folded, members: [], inputs: new Map(), outputs: new Map(), internal: [] });
       const v = nodes.get(id);
       v.members.push(n);
-      for (const [p, pops] of Object.entries(n.inputs)) v.inputs.set(p, (v.inputs.get(p) || []).concat(pops));
+      for (const [p, pops] of Object.entries(n.inputs)) v.inputs.set(p, [...new Set((v.inputs.get(p) || []).concat(pops))]);
       for (const [p, pops] of Object.entries(n.outputs)) v.outputs.set(p, (v.outputs.get(p) || []).concat(pops));
       v.internal.push(...n.internal);
     }
@@ -115,9 +123,9 @@ function Blueprint(root, G, options = {}) {
     for (const l of G.links) {
       const s = idOf[l.source], t = idOf[l.target];
       if (s === t) { nodes.get(s).internal.push(...l.projections); continue; }  // within a folded family
-      const key = [s, l.out, t, l.into, l.sign, l.plastic].join("|");
+      const key = [s, l.out, t, l.into, l.sign, l.plastic, l.kind || ""].join("|");
       if (!links.has(key)) links.set(key, { key, source: s, out: l.out, target: t, into: l.into, sign: l.sign,
-        plastic: l.plastic, projections: [], ends: [], w: [Infinity, -Infinity] });
+        plastic: l.plastic, kind: l.kind || null, projections: [], ends: [], w: [Infinity, -Infinity] });
       const v = links.get(key);
       v.projections.push(...l.projections); v.ends.push(...l.ends);
       v.w = [Math.min(v.w[0], l.w[0]), Math.max(v.w[1], l.w[1])];
@@ -180,7 +188,8 @@ function Blueprint(root, G, options = {}) {
     const rows = Math.max(v.inputs.size, v.outputs.size, 1);
     const longest = Math.max(10, ...[...v.inputs.keys()].map(p => p.length)) + Math.max(6, ...[...v.outputs.keys()].map(p => p.length));
     const title = (v.folded ? v.name + " ×" + v.members.length : v.name).length * 7.2 + 60;
-    return { w: Math.max(170, longest * 6.1 + 50, title), h: HEAD + rows * ROW + PAD };
+    const motif = String(v.motif || "").length * 5.6 + 40;
+    return { w: Math.max(170, longest * 6.1 + 50, title, motif), h: HEAD + rows * ROW + PAD };
   }
   const boxW = name => Math.max(96, name.length * 6.6 + 30);
   const portY = i => HEAD + i * ROW + ROW / 2;
@@ -202,6 +211,8 @@ function Blueprint(root, G, options = {}) {
     const graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "RIGHT",
         "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": "70",
         "elk.spacing.nodeNode": "22", "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
+        // statements (a few dozen nodes in a long chain of parts): the chain wrapped into rows
+        ...(G.statements ? { "elk.layered.wrapping.strategy": "MULTI_EDGE", "elk.aspectRatio": "1.4" } : {}),
       },
       children: parts.map((part, k) => ({ id: "part" + k, layoutOptions: { "elk.padding": "[top=36,left=16,bottom=16,right=16]" },
         children: [...next.nodes.values()].filter(v => v.part === part).map(v => elkNode(v, edges)) })),
@@ -333,7 +344,7 @@ function Blueprint(root, G, options = {}) {
     const cut = cutSet();
     for (const l of view.links) {
       const n = l.projections.length, gone = l.projections.filter(p => cut.has(p)).length;
-      l.el = stroke(layers.links, linkPath(l), l.plastic ? "learned" : l.sign, n, gone);
+      l.el = stroke(layers.links, linkPath(l), l.plastic ? "learned" : l.kind === "opens" ? "opens" : l.sign, n, gone);
       l.sources = [...new Set(l.ends.map(([s]) => s))]; l.gone = gone === n;
       const hit = el("path", { d: linkPath(l), fill: "none", stroke: "transparent", "stroke-width": 10, style: "cursor:help" }, layers.links);
       hit.addEventListener("mousemove", ev => showTip(ev, linkTip(l, gone)));
@@ -342,8 +353,8 @@ function Blueprint(root, G, options = {}) {
     }
     paint();
   }
-  const kindWord = l => l.plastic || l.kind === "learned" ? "learned excitation" : (l.sign || l.kind) === "-" ? "inhibition"
-    : l.kind === "opens" ? "opens a gate (inhibits its hold)" : "excitation";
+  const kindWord = l => l.plastic || l.kind === "learned" ? "learned excitation" : l.kind === "opens" ? "opens a gate (inhibits its hold)"
+    : (l.sign || l.kind) === "-" ? "inhibition" : "excitation";
   const weights = (w, plastic) => plastic ? "learned (from 0)" : w[0] === w[1] ? `${w[0]} mV` : `${w[0]} to ${w[1]} mV`;
   function linkTip(l, gone) {
     const s = view.nodes.get(l.source), t = view.nodes.get(l.target), n = l.projections.length;
@@ -381,7 +392,7 @@ function Blueprint(root, G, options = {}) {
   function drawNodes() {
     layers.nodes.innerHTML = "";
     for (const v of view.nodes.values()) {
-      const p = pos[v.id], color = css(MOTIF_COLOR[v.motif] || "--m-hand");
+      const p = pos[v.id], color = css(MOTIF_COLOR[v.kind || v.motif] || "--m-hand");
       const g = el("g", { transform: `translate(${p.x},${p.y})`, style: "cursor:pointer" }, layers.nodes);
       v.g = g;
       el("rect", { width: p.w, height: p.h, rx: 7, fill: v.open ? `rgba(${color}, .05)` : "var(--panel)", stroke: `rgb(${color})`,
@@ -536,7 +547,8 @@ function Blueprint(root, G, options = {}) {
     }).join("");
     const cutInside = v.internal.filter(x => cut.has(x));
     side.innerHTML =
-      `<h3 class="bp-name">${esc(v.name)}${v.folded ? ` ×${v.members.length}` : ""}</h3><div class="bp-meta">${esc(v.motif)} · ${esc(v.part)}</div>` +
+      `<h3 class="bp-name">${esc(v.name)}${v.folded ? ` ×${v.members.length}` : ""}</h3><div class="bp-meta">${v.text ? `${esc(v.kind)} · ${esc(v.where)}` : esc(v.motif)} · ${esc(v.part)}</div>` +
+      (v.text ? `<pre class="bp-line">${esc(v.text)}</pre>` : "") +
       (A ? `<h4>activity (${v.outputs.size ? "its outputs" : "its populations"}, Hz)</h4><div class="bp-panel-chart"></div>` : "") +
       (v.folded ? `<h4>members</h4><div>${list(v.members.map(m => m.name), 30)}</div>` : "") +
       `<h4>inputs</h4><ul>${ports(v.inputs) || none}</ul><h4>outputs</h4><ul>${ports(v.outputs) || none}</ul>` +

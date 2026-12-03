@@ -376,3 +376,27 @@ def test_use_of_values_pinned(tmp_path):
 def test_until_several_sources_is_one_inhibition_from_each_as_separate_lines():
     assert translate("x until a, b : w=40") == translate("x until a : w=40") + "; " + translate("x until b : w=40")
     assert "any" not in translate("x until a, any(b, c)").split(";")[0]
+
+
+def test_statement_graph():
+    """The blueprint by statements: a node per line of circuit.net and copy, every population in one, every projection
+    once (inside a node or in a link), the copies of a module's line in one group, a gate's opener a link of its own."""
+    import warnings
+
+    from proto.lif.lang import compile_net
+    from proto.lif.lang.graph import statement_graph
+
+    warnings.filterwarnings("ignore")
+    _, net, logic = compile_net(Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens" / "l62")
+    g = statement_graph(net, logic)
+    circuit = net.circuit()
+    pops = [p for n in g["nodes"] for p in n["pops"]]
+    assert sorted(pops) == sorted(p.name for p in circuit.populations)
+    inside = sum(len(n["internal"]) for n in g["nodes"])
+    assert inside + sum(len(link["projections"]) for link in g["links"]) == len(circuit.projections)
+    recruited = [n for n in g["nodes"] if n["text"].startswith("recruited =")]
+    assert len(recruited) == 8 and {n["group"] for n in recruited} == {"recruited"}
+    assert recruited[0]["kind"] == "gate" and set(recruited[0]["inputs"]) == {"in", "opener", "inhibits"}
+    assert any(link["kind"] == "opens" for link in g["links"])
+    unit = next(n for n in g["nodes"] if n["text"] == "state unit : UNITS")
+    assert unit["part"] != "the states, made once everything is written into them"

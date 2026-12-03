@@ -137,7 +137,7 @@ pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight:
   </section>
   <section class="card" id="bpCard" style="display:none">
     <div style="display:flex;align-items:center;gap:8px">
-      <h2 style="flex:1;margin:0">The circuit as a blueprint: a node per motif, its inputs on the left, its outputs on the right</h2>
+      <h2 id="bpTitle" style="flex:1;margin:0">The circuit as a blueprint: a node per motif, its inputs on the left, its outputs on the right</h2>
       <button id="bpFull" title="the blueprint on the whole screen (Esc to leave)">full screen</button>
     </div>
     <div id="bpRoot" style="height:640px"></div>
@@ -386,6 +386,8 @@ function blueprintCard(r) {
   if (bpRun === r) return;
   if (card.classList.contains("bp-full") && bpRun) blueprintFull(false);
   if (bpView) bpView.destroy();
+  document.getElementById("bpTitle").textContent = "The circuit as a blueprint: a node per " +
+    (r.blueprint.statements ? "line of circuit.net" : "motif") + ", its inputs on the left, its outputs on the right";
   bpView = Blueprint(document.getElementById("bpRoot"), r.blueprint, { lesion: r.blueprint_lesion,
     activity: r.activity, phases: r.phases, end: r.end, time: bindT, onTime: setBindT });
   bpRun = r;
