@@ -30,6 +30,10 @@ needs.
   change with what the experiments need (for instance when the network goes back into a world with senses: inputs
   from the world, plastic links, actions), not the experiments bend to it. A change to the language keeps the
   circuits already written giving their fingerprint, or says which ones change and checks them.
+- New spiking-core experiments are written in the text form (a folder with `circuit.net`, `.consts`, `.params`,
+  `.protocol`), not as Python circuits; when the language lacks what an experiment needs, extend the language
+  (`proto.lif.lang`) rather than falling back to Python. Older experiments stay as they are. Quick reference:
+  `docs/netlang.md`.
 - The project is a git repository. Commit and push directly to main (no pull requests) once a piece of work is done
   and its tests pass; leave out files the user is editing that the work did not touch.
 - Do not describe outputs as evidence of experience. They are functional markers (essay §9.3, §9.4).
