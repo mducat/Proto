@@ -22,6 +22,7 @@ An experiment is a folder of four files:
     .venv\Scripts\python -m proto.lif.lang FOLDER --check         # each operator's values tested alone (Brian2)
     .venv\Scripts\python -m proto.lif.lang.view FOLDER --until 12000 --gpu --open   # a page of one seed's run
     .\view.ps1 l62 --until 12000                                  # the same by name (asks if none), GPU, opened
+    view.pyw (double-click)                                       # the same in a small window, no terminal
     .venv\Scripts\python -m proto.lif.lang.run FOLDER --gpu 8     # the experiment: all seeds, its table
 
 Run from PowerShell (Brian2 compiles with MSVC there). An experiment written so needs no Python file; it gets its
