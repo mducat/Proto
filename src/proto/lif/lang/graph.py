@@ -13,8 +13,8 @@ the input ports named by what reaches them:
 | `floor` | the tonic input against a latch or a bus (a floor, atleast's bias) |
 | `learned` | a plastic link |
 
-The lines of a module's `in token:` blocks are drawn together, in one frame of the module's (`in token ×8`), each in
-a frame of its part there. Copies of a line share a group (`token[k]`'s eight copies of `free = !taken`: one node ×8 that unfolds); a line's
+The lines of a module's `in token:` blocks are drawn together, in one block of the module's (`in token ×8`), each in
+a frame of its part there; the block unfolds into one per copy (`token[3]`), each node with its copy's `copy`. Copies of a line share a group (`token[k]`'s eight copies of `free = !taken`: one node ×8 that unfolds); a line's
 copies are named by the loop variables that vary between them (`free = !taken · k=3`).
 
     .venv\\Scripts\\python -m proto.lif.lang.graph lif/08_tokens/l62 --open     # results/blueprints/l62.html
@@ -112,6 +112,7 @@ def statement_graph(net, logic) -> dict:
     nodes, owner = [], {}
     labels: dict[tuple, str] = {}
     blocks = []  # (a module's block, a part framed in it), in the order met
+    blocks_of = {}  # a module's block -> its module's name and count
     for line, by_vars in copies.items():
         file, number, text = line
         varying = sorted({k for vs in by_vars for k, v in vs
@@ -121,7 +122,9 @@ def statement_graph(net, logic) -> dict:
         first = next(iter(by_vars.values()))[0]
         where, frame = part(line, next(iter(by_vars.values()))), None
         if first in modules:  # a line of `in token:`: in the module's block, framed there by its part
-            where, frame = "in {} ×{}".format(*modules[first]), where
+            module, count, _ = modules[first]
+            where, frame = f"in {module} ×{count}", where
+            blocks_of[where] = {"name": module, "count": count}
             if (where, frame) not in blocks:
                 blocks.append((where, frame))
         while (where, label) in labels.values():
@@ -130,7 +133,7 @@ def statement_graph(net, logic) -> dict:
             d = dict(variables)
             suffix = " · " + " ".join(f"{k}={d[k]}" for k in varying if k in d) if varying else ""
             node = {"id": len(nodes), "name": name + suffix, "motif": text if len(text) <= 56 else text[:55] + "…",
-                    "kind": _kind(text, {motif_of[p] for p in pops}), "part": where, "frame": frame,
+                    "kind": _kind(text, {motif_of[p] for p in pops}), "part": where, "frame": frame, "copy": modules[pops[0]][2] if frame else None,
                     "group": label if len(by_vars) > 1 else None, "text": text,
                     "where": f"{Path(file).parent.name}/{Path(file).name}:{number}" if file else "",
                     "pops": pops, "inputs": {}, "outputs": {}, "internal": [], "inner": [],
@@ -183,7 +186,7 @@ def statement_graph(net, logic) -> dict:
     for node in nodes:
         node["inputs"] = dict(sorted(node["inputs"].items(), key=lambda kv: order.index(kv[0])))
     return {"nodes": nodes, "links": list(links.values()), "lesions": g["lesions"], "kinds": kinds,
-            "parts": _parts(g["parts"], blocks), "statements": True}
+            "parts": _parts(g["parts"], blocks), "modules": blocks_of, "statements": True}
 
 
 def _parts(parts: list, order: list) -> list:

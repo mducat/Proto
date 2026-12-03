@@ -284,7 +284,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         s.copy = world.copy[-1][1] if world.copy else None
         s.origin = world.where()
         s.part = net._part  # made last, in the part it is declared in
-        s.module = (world.copy[-1][0].name, world.copy[-1][0].count) if world.copy else None
+        s.module = (world.copy[-1][0].name, world.copy[-1][0].count, world.copy[-1][1]) if world.copy else None
         for lane in lanes:
             world.states[lane] = s
         world.state_list.append(s)
@@ -510,7 +510,8 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
                 for p in made:
                     world.origins.setdefault(p.name, origin)
                     if world.copy:
-                        world.module_of.setdefault(p.name, (world.copy[-1][0].name, world.copy[-1][0].count))
+                        world.module_of.setdefault(p.name, (world.copy[-1][0].name, world.copy[-1][0].count,
+                                                            world.copy[-1][1]))
             return out
         return run
 

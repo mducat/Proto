@@ -405,4 +405,5 @@ def test_statement_graph():
     assert write["name"] == "unit · k=0" and "write" in write["values"]["token.unit"]
     assert recruited[0]["part"] == unit["part"] == "in token ×8"  # a module's lines in one block
     assert all(n["frame"] for n in g["nodes"] if n["part"] == "in token ×8") and "in token ×8" in g["parts"]
+    assert g["modules"]["in token ×8"] == {"name": "token", "count": 8} and sorted({n["copy"] for n in recruited}) == list(range(8))
     assert any(n["name"] == "tonic, clear_prog, clear_x, copy, clear_answer" for n in g["nodes"])

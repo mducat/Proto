@@ -104,14 +104,19 @@ function Blueprint(root, G, options = {}) {
   const unfolded = new Set(), opened = new Set();
   let lesion = options.lesion && G.lesions[options.lesion] ? options.lesion : "", showHolds = false;
   let view = null, pos = {}, portRel = {}, selected = null, hovered = null, hoveredBox = null, layers = {}, generation = 0, destroyed = false;
-  const familyKey = n => n.group ? `${n.part}|${n.group}` : null;
+  // a module's block (statements: `in token ×8`) unfolds into one block per copy (`token[3]`)
+  const unfoldedModules = new Set(), MODULES = G.modules || {};
+  let copyOf = new Map();  // a copy's block -> { module (its module's block), k }
+  const partOf = n => n.copy != null && unfoldedModules.has(n.part) ? `${MODULES[n.part].name}[${n.copy}]` : n.part;
+  const familyKey = n => n.group ? `${partOf(n)}|${n.group}` : null;
   function buildView() {
     const nodes = new Map(), idOf = {};
+    copyOf = new Map(G.nodes.filter(n => n.copy != null && unfoldedModules.has(n.part)).map(n => [partOf(n), { module: n.part, k: n.copy }]));
     for (const n of G.nodes) {
       const key = familyKey(n), folded = key && !unfolded.has(key);
       const id = folded ? "g:" + key : "n" + n.id;
       idOf[n.id] = id;
-      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, values: n.values, frame: n.frame, part: n.part, family: key,
+      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, values: n.values, frame: n.frame, part: partOf(n), family: key,
         folded, members: [], inputs: new Map(), outputs: new Map(), internal: [] });
       const v = nodes.get(id);
       v.members.push(n);
@@ -209,7 +214,9 @@ function Blueprint(root, G, options = {}) {
     loading.style.display = "flex";
     const next = buildView();
     const parts = [...new Set([...next.nodes.values()].map(v => v.part))];
-    if (G.statements && G.parts) parts.sort((a, b) => (G.parts.indexOf(a) + 1 || 1e9) - (G.parts.indexOf(b) + 1 || 1e9));  // as written
+    const rank = p => G.parts.indexOf(p) >= 0 ? G.parts.indexOf(p) : copyOf.has(p)
+      ? G.parts.indexOf(copyOf.get(p).module) + (copyOf.get(p).k + 1) / 1000 : 1e9;
+    if (G.statements && G.parts) parts.sort((a, b) => rank(a) - rank(b));  // as written, a module's copies in order
     const edges = next.links.map((l, k) => ({ id: "e" + k, sources: [portId({ id: l.source }, "out", l.out)],
       targets: [portId({ id: l.target }, "in", l.into)] }));
     const graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "RIGHT",
@@ -364,6 +371,7 @@ function Blueprint(root, G, options = {}) {
   function drawFrames() {
     layers.frames.innerHTML = "";
     for (const [part, b] of frames()) {
+      if (MODULES[part] || copyOf.has(part)) { moduleFrame(part, b); continue; }
       el("rect", { x: b[0] - 16, y: b[1] - 36, width: b[2] - b[0] + 32, height: b[3] - b[1] + 52, rx: 10,
         fill: "var(--panel)", "fill-opacity": .55, stroke: "var(--line)" }, layers.frames);
       const t = el("text", { x: b[0] - 6, y: b[1] - 14, class: "bp-frame-label" }, layers.frames);
@@ -377,6 +385,30 @@ function Blueprint(root, G, options = {}) {
         rx: 8, fill: "var(--panel)", "fill-opacity": .5, stroke: "var(--line)", "stroke-dasharray": "5 3" }, layers.frames);
       el("text", { x: b[0] - MOD[0] + 8, y: b[1] - MOD[1] + 17, class: "bp-frame-label" }, layers.frames).textContent = name;
     }
+  }
+  // a module's block, or one of its copies: a solid frame with a header, and a button that unfolds it into its
+  // copies (or folds the copies back into it)
+  function moduleFrame(part, b) {
+    const x = b[0] - 16, y = b[1] - 36, w = b[2] - b[0] + 32, h = b[3] - b[1] + 52, copy = copyOf.get(part);
+    const module = copy ? copy.module : part, m = MODULES[module];
+    el("rect", { x, y, width: w, height: h, rx: 10, fill: "var(--panel)", "fill-opacity": .7, stroke: "var(--accent)",
+      "stroke-width": 1.6 }, layers.frames);
+    el("path", { d: `M${x} ${y + 10} a10 10 0 0 1 10 -10 H${x + w - 10} a10 10 0 0 1 10 10 V${y + 26} H${x} z`,
+      fill: "var(--accent)", "fill-opacity": .18 }, layers.frames);
+    const label = copy ? `module ${m.name}, copy ${copy.k} of ${m.count}` : `module ${m.name} ×${m.count}`;
+    el("text", { x: x + 10, y: y + 17, class: "bp-frame-label", style: "font-weight:600;fill:var(--ink)" }, layers.frames).textContent = label;
+    const text = copy ? "fold the copies" : `unfold ×${m.count}`, bw = text.length * 6.5 + 14;
+    const button = el("g", { class: "bp-badge", transform: `translate(${x + w - bw - 8},${y + 5})`, style: "cursor:pointer" }, layers.frames);
+    el("rect", { width: bw, height: 16, rx: 8, fill: "var(--accent)", "fill-opacity": .35 }, button);
+    el("text", { x: bw / 2, y: 11.5, "text-anchor": "middle", class: "bp-node-motif", style: "fill:var(--ink)" }, button).textContent = text;
+    titled(button, copy ? `the ${m.count} copies of ${m.name} back into one block, a node per line folded ×${m.count}`
+      : `a block per copy of ${m.name}, each with its own nodes`);
+    button.addEventListener("mousedown", ev => ev.stopPropagation());
+    button.addEventListener("click", ev => {
+      ev.stopPropagation();
+      unfoldedModules.has(module) ? unfoldedModules.delete(module) : unfoldedModules.add(module);
+      selected = null; layout().then(() => fit());
+    });
   }
   const curve = (x1, y1, x2, y2) => {
     const c = Math.max(30, Math.abs(x2 - x1) / 2);
