@@ -307,3 +307,39 @@ def test_states_declared_on_one_line_share_their_size_and_clears(tmp_path):
                   "fresh <- go & a\nmoved <- a & go\n")
     params = "GATE = {w_relay: 8, w_hold: 30}\nfresh, moved : w_set=60, w_recurrent=1, write=GATE, clear=150\n"
     assert _fingerprint(tmp_path, "one", one, "", params) == _fingerprint(tmp_path, "two", two, "", params)
+
+
+def test_netlang_keys_match_the_code():
+    """The tables of `docs/netlang.md` under `<!-- keys: module:function ... -->` give each key's default as the
+    first function naming that key has it (`required`: no default)."""
+    import importlib
+    import inspect
+    import pathlib
+    import re
+
+    doc = (pathlib.Path(__file__).parent.parent / "docs" / "netlang.md").read_text(encoding="utf-8")
+    tables = re.findall(r"<!-- keys: (.+?) -->\n((?:\|.*\n)+)", doc)
+    assert len(tables) == 4
+    for refs, table in tables:
+        signatures = []
+        for ref in refs.split():
+            module, name = ref.split(":")
+            f = importlib.import_module(module)
+            for part in name.split("."):
+                f = getattr(f, part)
+            signatures.append(inspect.signature(f).parameters)
+        for row in table.splitlines()[2:]:
+            key, _, default = (c.strip() for c in row.strip("|").split("|")[:3])
+            key = key.strip("`")
+            found = [s[key] for s in signatures if key in s]
+            if not found:
+                continue  # a key of the text form, not of the motif
+            p = found[0]
+            if default == "required":
+                assert p.default is inspect.Parameter.empty, key
+            elif default == "none":
+                assert p.default is None, key
+            elif default in ("true", "false"):
+                assert p.default is (default == "true"), key
+            else:
+                assert float(default) == p.default, (refs, key, default, p.default)

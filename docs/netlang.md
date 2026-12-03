@@ -97,7 +97,107 @@ in token:                                  # the roles indented under it are the
 ```
 
 A role written again (in a file that `use`s another) replaces the earlier one whole. Values used once are best
-written in their role, not in a set.
+written in their role, not in a set. The keys each kind takes, their units and defaults: the next section.
+
+## Keys by kind of statement
+
+What each statement takes from its role (or from a set, or from `default KIND`). A weight is in mV, added at each
+spike of its source to the target's synaptic variable (fast, slow or inhibitory); a drive is a constant in mV; a size
+is in neurons; `p` is the probability of each pair's synapse. *required*: no default, the params must give it. The
+defaults are the code's (`tests/test_lang_text.py` checks these tables against the functions named); the sets of
+`experiments/lib/tokens` replace most of them: `GATE`, `WRITE`, `STRONG`, `HELD` for gates, `LATCH`, `HOLD` for states,
+`REGISTER`, `ITEM` for registers, `SEL` for `wta`, `DETECT` for ORs and NOTs.
+
+**Gate** (`x = a & b`, `a while b`; kind `gate`). Its values also go, as a set, under the keys `write=`, `until=` and
+`gate=` of other roles (a write, an until or a `+=` that makes a gate).
+
+<!-- keys: proto.lif.net:Net.gate proto.lif.motifs:gated -->
+| Key | Unit | Default | Effect |
+|---|---|---|---|
+| `w_relay` | mV | 10 | source (left operand) onto the output |
+| `w_hold` | mV | 4 | the gate's hold onto the output: what keeps it shut; must beat the source's drive |
+| `w_release` | mV | 8 | opener onto the hold: how far the opener silences it |
+| `hold_drive` | mV | 30 | the hold's tonic drive |
+| `size` | neurons | 20 | the output |
+| `hold_size` | neurons | 20 | the hold |
+| `p` | | 0.5 | |
+| `depress` | (use, recovery ms) | none | the source through depressing synapses: about the same drive whatever its rate |
+| `veto` | mV | required with a `!y` | each `!y` onto the output |
+
+**OR, or one signal** (`x = any(a)`, `x = a & !b`; kind `any`)
+
+| Key | Unit | Default | Effect |
+|---|---|---|---|
+| `w` | mV | `DETECT.on` (8) | each input onto `x` |
+| `slow` | bool | false | through slow synapses |
+| `veto` | mV | required with a `!y` | each `!y` onto `x` |
+
+**NOT, NOR** (`x = !a`, `x = !any(a)`): no values of its role. `tonic` (12 mV, the `tonic` input onto `x`) and
+`silence` (8 mV, each operand onto `x`) come from the set `DETECT` where the params define one, else these defaults.
+
+**State** (`state x`, kind `state`): a latch per lane.
+
+<!-- keys: proto.lif.motifs:latch -->
+| Key | Unit | Default | Effect |
+|---|---|---|---|
+| `w_recurrent` | mV | required | its own recurrent excitation (what holds it) |
+| `slow` | bool | true | the recurrence through slow synapses (fast ones run away or die out) |
+| `size` | neurons | 40 | |
+| `w_set` | mV | 10 | its write (or its relay `x_in`) onto it |
+| `w_reset` | mV | 15 | the first clear (the first name of `cleared by`, or the module's) |
+| `w_ei` | mV | 2 | it onto its own inhibitory population (a quarter of its size) |
+| `w_ie` | mV | 2 | that population back onto it, keeping its rate moderate; `w_ei` or `w_ie` 0 removes it |
+| `p` | | 0.5 | |
+| `floor` | mV | none | the tonic input against it: a floor under its noise |
+| `relay` | mV | required with several writes | each write onto its relay `x_in`, which sets it (also used when given for one write) |
+| `write` | gate set | required for a gated write | the gate of each write `x <- a & b` |
+| `encode` | mV | required with `x <- encode(...)` | each source onto the units of its code |
+| `clear` | mV | required with a second clear | each further name of `cleared by` onto it |
+| `until` | gate set | required when the condition is an expression | the gate made for `until a & b` |
+| `until_w` | mV | required with `until` | the condition onto it |
+
+**Register** (`register x : N`, kind `register`): one item of N, held by its own slow excitation, the items competing
+through one inhibitory population; written through relays `x_in[k]`.
+
+<!-- keys: proto.lif.motifs:written_register -->
+| Key | Unit | Default | Effect |
+|---|---|---|---|
+| `w_write` | mV | 20 | relay `x_in[k]` onto item k |
+| `w_self` | mV | 0.7 | each item's slow self-excitation |
+| `w_ei` | mV | 4 | the items onto the inhibitory population |
+| `w_ie` | mV | 8 | that population onto the items: the competition |
+| `size` | neurons | 40 | each item |
+| `p` | | 0.5 | |
+| `held` | mV | none | a further slow self-excitation per item, holding it longer (L64) |
+| `clear` | mV | required with `cleared by` | each clear onto each item |
+| `relay` | mV | required with a write | each write's signal onto the relay of its item |
+| `write` | gate set | required for a gated write | the gate of each write `x <- a & b` |
+| `decode` | mV | required with `x <- decode(...)` | each unit of an item's code onto its relay |
+| `veto` | mV | required with `x <- decode(...)` | each unit outside the code onto that relay |
+
+**wta** (`x = wta(a)`, kind `wta`): an output per input, each excited by its input and itself, all inhibiting each
+other through one population.
+
+<!-- keys: proto.lif.net:Net.selector proto.lif.motifs:selector -->
+| Key | Unit | Default | Effect |
+|---|---|---|---|
+| `w_in` | mV | required | each input onto its output |
+| `w_self` | mV | required | each output's slow self-excitation |
+| `w_ei` | mV | 4 | the outputs onto the inhibitory population |
+| `w_ie` | mV | 8 | that population onto the outputs; 0 removes the competition |
+| `size` | neurons | 40 | each output |
+| `p` | | 0.5 | |
+
+**The others**
+
+| Statement (kind) | Roles looked up | Keys |
+|---|---|---|
+| `x += y` (`drive`) | `x.y`, then `x` | `w` (mV, required), `slow` (false), `gate` (a gate set, required when `y` is `a & b`); `x += decode(...)` takes `w` and `veto` |
+| `x until c` (`until`) | `x.until`, then `x` | `w` (or `clear`): `c` onto `x` in mV; when `c` is an expression, its gate's values beside it |
+| `x floor` (`floor`) | `x` | `w` (or `floor`): the tonic input against `x`, mV |
+| `x = atleast(n, ...)` (`atleast`) | `x` | `floor` (mV, required); each input, and each `\| y`, takes the values of its `+=` edge (`match.agent : w=3`) |
+| `input x` (`input`) | `x` | `drive` (mV, 25 unless given, about 47 Hz) or `rate` (Hz, 4 to 231, through the table of `experiments/lib/inputs`) |
+| `bus x` | | none: a population of 20 that only sums what reaches it |
 
 ## Pitfalls
 
