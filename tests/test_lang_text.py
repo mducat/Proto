@@ -196,3 +196,22 @@ def test_a_name_never_defined_is_an_error_with_the_nearest_names(tmp_path):
         compile_net(folder(tmp_path, "input tonic, a\nbus left\nleave += a\n", "", "left : w=1"))
     with pytest.raises(NameError, match="`ligth` is used .* did you mean `light`"):
         compile_net(folder(tmp_path, "input tonic, light\ng = ligth & tonic\n", "", "g : w_relay=8, w_hold=30"))
+
+
+def test_use_includes_another_circuit_pins_its_shape_and_points_at_its_lines(tmp_path):
+    base, top = tmp_path / "base", tmp_path / "top"
+    base.mkdir(), top.mkdir()
+    folder(base, "input tonic, a, b\ng = a while b\n", "", "g : w_relay=8, w_hold=30")
+    from proto.lif.lang.compile import shape_of
+    pin = shape_of(base)
+    folder(top, f'use "../base" @ {pin}\nh = g while a\n', "", 'use "../base"\nh : w_relay=8, w_hold=30')
+    c, net_, L = compile_net(top)
+    assert {"g", "h"} <= {p.name for p in net_.circuit().populations}
+    (top / "circuit.net").write_text('use "../base" @ 000000000000\nh = g while a\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="changed since it was pinned"):
+        compile_net(top)
+    (base / "circuit.net").write_text("input tonic, a, b\ng = a while b\nx = nothing(a)\n", encoding="utf-8")
+    (top / "circuit.net").write_text('use "../base"\nh = g while a\n', encoding="utf-8")
+    with pytest.raises(Exception) as caught:
+        compile_net(top)
+    assert any("base" in note and "line 3" in note for note in getattr(caught.value, "__notes__", []))

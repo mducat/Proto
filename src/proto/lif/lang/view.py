@@ -95,8 +95,13 @@ def main(argv: list[str] | None = None) -> None:
     runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.all)
             for condition in conditions]
     out = Path(args.out or Path("results") / "traces" / f"{Path(args.folder).name}_s{args.seed}.html")
+    from .parse import expand
+
     folder = Path(args.folder)
-    sources = {f.name: f.read_text(encoding="utf-8") for f in sorted(folder.glob("circuit.*"),
+    lines, origins, _ = expand(folder / "circuit.net")
+    expanded = {"circuit.net, uses expanded": "\n".join(lines)} if any(o[0] != str(folder / "circuit.net")
+                                                                       for o in origins) else {}
+    sources = expanded | {f.name: f.read_text(encoding="utf-8") for f in sorted(folder.glob("circuit.*"),
                key=lambda f: [".net", ".protocol", ".params", ".consts"].index(f.suffix)
                if f.suffix in (".net", ".protocol", ".params", ".consts") else 9)}
     write_page({"seed": args.seed, "runs": runs, "sources": sources, "title": f"{spec.name or folder.name}: "

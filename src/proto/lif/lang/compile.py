@@ -12,7 +12,7 @@ from ..net import Net
 from .logic import And, Logic, Not, Or, Ref, any_of
 from .logic import _expr as as_expr
 from .names import Array, Decoding, Encoding, Module, State, Vec, World, _first_name, _is_array, _signals, _vec
-from .parse import _defined, _Names, translate
+from .parse import _defined, _Names, expand, translate
 from .values import Count, _merge, read_values
 
 # Python's functions a `.net` may call; any other name is a population (`set`, `copy`, `input` included)
@@ -25,7 +25,8 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     """The circuit of `folder` (its `circuit.net`, `.consts`, `.params`) for `condition`: (config, net, logic)."""
     folder = Path(folder)
     path = folder / "circuit.net"
-    code = translate(path.read_text(encoding="utf-8"))
+    lines, origins, pins = expand(path)
+    code = translate("\n".join(lines))
     scope = _values(folder, condition)
     tree = ast.parse(code, str(path))
     known = set(scope) | _defined(tree) | FUNCTIONS | set(_helpers(None, None))
@@ -43,14 +44,48 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
             for module in modules.values():
                 world.modules[module.name] = Module(world, module.name, module.count, [])
                 world.modules[module.name].names = module.names
-        exec(program, {**scope, **_helpers(world, L)})
+        try:
+            exec(program, {**scope, **_helpers(world, L)})
+        except Exception as error:  # the line of the file it comes from, in a file used by this one
+            frame = next((f for f in reversed(_traceback(error)) if f.filename == str(path)), None)
+            if frame is not None and frame.lineno <= len(origins) and origins[frame.lineno - 1][0] != str(path):
+                where, n = origins[frame.lineno - 1]
+                error.add_note(f"at {where}, line {n}: {lines[frame.lineno - 1].strip()}")
+            raise
         if dry:
             names = (world.made, world.modules)
     _finish(world)
+    _check_pins(pins)
     _check_names(world)
     _lesions(world)
     _warn_sources(world)
     return c, net, L
+
+
+def _traceback(error: BaseException) -> list:
+    import traceback
+
+    return traceback.extract_tb(error.__traceback__)
+
+
+def _check_pins(pins) -> None:
+    """Each `use "folder" @ shape`: the folder's circuit, compiled alone with no condition, must have that shape
+    (`circuit.shape`), so that a circuit that changes under the one using it stops the compiler."""
+    from ..circuit import shape
+
+    for folder, pinned in pins:
+        c, net, _ = compile_net(folder)
+        found = shape(net.circuit())
+        if not found.startswith(pinned):
+            raise ValueError(f"use \"{folder}\" @ {pinned}: that circuit's shape is now {found}; it changed since it was "
+                             f"pinned. Check what changed, then pin it at {found}")
+
+
+def shape_of(folder) -> str:
+    """The shape a `use "folder" @ ...` pins: the folder's circuit compiled alone, with no condition."""
+    from ..circuit import shape
+
+    return shape(compile_net(folder)[1].circuit())
 
 
 def _values(folder: Path, condition) -> dict:
@@ -317,7 +352,8 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         if dry:
             return None
         role = world.role(_target_stem(target))
-        o = _merge(world.values(role, None, required=False), inline or {})
+        o = _merge(world.values(f"{role}.until", None, required=False) or world.values(role, None, required=False),
+                   inline or {})
         w = o.pop("w", None) or o.pop("clear")
         before = _snapshot(net)
         out = L.until(one(target), cond if not isinstance(cond, Array) else one(cond), w, **o)

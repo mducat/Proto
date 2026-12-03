@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import re
+from pathlib import Path
 
 from .values import _bare_keys, _strip
 
@@ -60,6 +61,37 @@ def _opts(text: str | None) -> str:
 
 def _clears(text: str | None) -> str:
     return f"[{', '.join(_expr(c) for c in _commas(text))}]" if text else "[]"
+
+
+USE = re.compile(r'(\s*)use\s+"([^"]+)"(?:\s*@\s*(\w+))?\s*(#.*)?')
+
+
+def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int]], list[tuple[Path, str]]]:
+    """A `circuit.net` with every `use "folder"` replaced by that folder's `circuit.net`, expanded in turn, between
+    two comment lines: (its lines, where each comes from as (file, line), the pins `use "folder" @ shape` asks)."""
+    path = Path(path)
+    if path.resolve() in seen:
+        raise RecursionError(f"{path} uses itself: {' -> '.join(str(p) for p in seen)}")
+    lines, origins, pins = [], [], []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        m = USE.fullmatch(line)
+        if not m:
+            lines.append(line)
+            origins.append((str(path), n))
+            continue
+        indent, folder = m.group(1), path.parent / m.group(2)
+        if m.group(3):
+            pins.append((folder, m.group(3)))
+        inner, inner_origins, inner_pins = expand(folder / "circuit.net", seen + (path.resolve(),))
+        lines.append(f"{indent}# ---- from {m.group(2)}/circuit.net" + (f" (pinned at {m.group(3)})" if m.group(3)
+                                                                         else "") + " ----")
+        origins.append((str(path), n))
+        lines += [indent + x if x.strip() else x for x in inner]
+        origins += inner_origins
+        lines.append(f"{indent}# ---- end of {m.group(2)}/circuit.net ----")
+        origins.append((str(path), n))
+        pins += inner_pins
+    return lines, origins, pins
 
 
 def translate(source: str) -> str:

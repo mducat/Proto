@@ -381,6 +381,13 @@ from `circuit.params`. The folder then runs with no Python file of its own:
 .venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l62 --gpu 8
 ```
 
+A `circuit.net` can include another folder's: `use "../l62" @ 7c5e4d3b8ee5` puts L62's circuit there, and the
+pin stops the compiler if L62's circuit no longer has that shape (`proto.lif.lang.compile.shape_of`); an error inside
+the included file points at its own line. `circuit.params` and `.consts` take `use "../l62"` the same way, and a
+role given again replaces L62's. L63's folder is L62's with what L63 adds (`recruited until back` adds a veto to
+L62's recruitment). `python -m proto.lif.lang FOLDER --expanded` prints the circuit with its uses expanded, and the
+page shows it first.
+
 L62's protocol gives the events, reads and measures of its Python experiment, seed by seed
 (`tests/test_lang_protocol.py`). A condition's lesion is written in `circuit.net` by the cut points it removes, a role
 and a part (`lesion "no veto": reached.veto`, `lesion "no memory": slot.seen.recurrent`, `slot[1]...` for one copy;

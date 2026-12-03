@@ -29,7 +29,9 @@ is built, the rest waits until a second need shows it is worth it.
   `relay` is now `bus`.
 - Then **lesions by named cut points** (`lesion "no veto": reached.veto`, `slot[1].seen.recurrent`), the parts of
   each construct named; L62's fingerprints kept, the playground given its control (no memory: no recall).
-- Deferred: `use` of another circuit's functions (a `lib/`), `extends`, pinning by fingerprint, the parameters'
+- Then **`use`** of another folder's circuit (`use "../l62" @ shape`, pinned by its shape), as L63 does on L62;
+  the protocol stays whole.
+- Deferred: functions shared in a library (a `lib/`), `extends`, pinning by fingerprint, the parameters'
   selectors, the decompiler, and the optimising passes.
 
 The sections below are the full design, corrected after review (the semantics of the operators, `reset` and `until`,

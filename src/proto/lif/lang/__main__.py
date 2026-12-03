@@ -15,7 +15,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("folder")
     parser.add_argument("--condition", default=None)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--expanded", action="store_true", help="print circuit.net with every `use` expanded, and stop")
     args = parser.parse_args(argv)
+    if args.expanded:
+        from pathlib import Path
+
+        from .parse import expand
+
+        print("\n".join(expand(Path(args.folder) / "circuit.net")[0]))
+        return
     c, net, L = compile_net(args.folder, args.condition)
     circuit = net.circuit(args.condition)
     print(L.view())
