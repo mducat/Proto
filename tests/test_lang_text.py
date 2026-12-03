@@ -343,3 +343,31 @@ def test_netlang_keys_match_the_code():
                 assert p.default is (default == "true"), key
             else:
                 assert float(default) == p.default, (refs, key, default, p.default)
+
+
+def test_use_of_values_pinned(tmp_path):
+    """`use "folder" @ print` in a values file: its values' print checked, blind to the environment and to how the
+    values are written; a value changed stops the compilation with the new print."""
+    import pytest
+
+    from proto.lif.lang.values import read_values, values_print
+
+    base = tmp_path / "base"
+    base.mkdir()
+    (base / "circuit.params").write_text("A = {w: 1}\nB = A | {v: 2} ?TEST_B\nx, y : B\n", encoding="utf-8")
+    found = values_print(base / "circuit.params", {})
+    (base / "circuit.params").write_text("A = {w: 1}\nB = A | {v: 2} ?TEST_B\nx : B\ny : B\n", encoding="utf-8")
+    assert values_print(base / "circuit.params", {}) == found  # written otherwise, the same values
+    top = tmp_path / "top"
+    top.mkdir()
+    (top / "circuit.params").write_text(f'use "../base" @ {found}\nz : B\n', encoding="utf-8")
+    import os
+    os.environ["TEST_B"] = "v=3"
+    try:
+        scope = read_values(top / "circuit.params", {})
+    finally:
+        del os.environ["TEST_B"]
+    assert scope["_roles"]["z"]["v"] == 3  # the environment still overrides
+    (base / "circuit.params").write_text("A = {w: 1}\nB = A | {v: 4}\nx, y : B\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="changed since it was pinned"):
+        read_values(top / "circuit.params", {})

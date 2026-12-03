@@ -1,5 +1,5 @@
 """The values files of a circuit, `circuit.consts` and `circuit.params`: Python expressions, `{key: value}` sets,
-`x ?NAME` overrides from the environment, `use "../other"`, roles (`token.unit : UNIT, floor=2`) and the default
+`x ?NAME` overrides from the environment, `use "../other"` (`@ print`: pinned at the print of its values), roles (`token.unit : UNIT, floor=2`) and the default
 values of a kind of statement (`default gate : GATE`), under those of each role."""
 
 from __future__ import annotations
@@ -149,8 +149,12 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
             module, line = m.group(1), ""
         elif depth == 0 and module and line.strip() and not ROLE.fullmatch(line.strip()):
             raise SyntaxError(f"{path}: under `in {module}:`, only roles (`unit : STORE`): {line.strip()!r}")
-        elif depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"', line.strip())):
-            read_values(find_folder(path.parent, m.group(1)) / path.name, scope, seen)
+        elif depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"(?:\s*@\s*(\w+))?', line.strip())):
+            used = find_folder(path.parent, m.group(1)) / path.name
+            if m.group(2) and not (found := values_print(used, scope, seen)).startswith(m.group(2)):
+                raise ValueError(f'{path}: use "{m.group(1)}" @ {m.group(2)}: the values it gives now print {found}; '
+                                 f"they changed since it was pinned. Check what changed, then pin it at {found}")
+            read_values(used, scope, seen)
             line = ""
         elif depth == 0 and (m := DEFAULT.fullmatch(line.strip())):
             if m.group(1) not in KINDS:
@@ -170,6 +174,25 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
     scope.setdefault("_default", lambda kind, *sets, **values: defaults.__setitem__(kind, _merge(*sets, **values)))
     exec(compile(ast.fix_missing_locations(tree), str(path), "exec"), scope)
     return scope
+
+
+def values_print(path: Path, scope: dict, seen: set | None = None, digits: int = 12) -> str:
+    """The print a `use "folder" @ ...` of a values file pins: a hash of what reading `path` (its own `use`s
+    included) adds to `scope` or changes in it (the names it binds, its roles, its defaults), as written: no
+    variable of the environment, no condition."""
+    import hashlib
+    import json
+
+    s = {k: v for k, v in scope.items() if k not in ("_role", "_default", "__builtins__")}
+    s.update(condition=None, _roles={}, _defaults={}, _override=lambda value, name: value)
+    plain = (int, float, str, bool, dict, list, tuple, type(None))
+    before = {k: v for k, v in s.items() if isinstance(v, plain)}
+    read_values(path, s, set(seen or ()))
+    names = {k: v for k, v in s.items() if not k.startswith("_") and isinstance(v, plain)
+             and (k not in before or before[k] != v)}
+    data = {"names": names, "roles": s["_roles"], "defaults": s["_defaults"]}
+    text = json.dumps(data, sort_keys=True, default=str)
+    return hashlib.sha256(text.encode()).hexdigest()[:digits]
 
 
 def _strip(line: str) -> str:

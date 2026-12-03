@@ -1,6 +1,6 @@
 # L64: L62's values, then L56's loop and L58's program. `?NAME` names the variable of the environment that overrides
 # a value (or a set: key=value,...).
-use "../l62"
+use "../l62" @ a94b36b668bf
 
 # L56's
 SELECT = SEL if condition != "no competition" else SEL | {w_ie: 0}   # the lesion of the competition
@@ -11,20 +11,15 @@ SELF_REACHED = 0 ?L64_SELF_REACHED     # none on the token reached: at 0.3 (L56)
 DONE = 40                    # what ends a channel: its effect seen, its timer, found, dead
 ASK = 2 ?L64_ASK             # the ask's drive through the relation of the step (L58: at 3 it leaked)
 DRIVE_ASK = 3                # the ask and the copy driven near an input's rate (~45 Hz), not at a channel's
-STRONG_HOLD = GATE | {w_hold: 60, w_release: 30}        # a latch or a register as a gate's source
 TIGHT_HOLD = GATE | {w_hold: 90, w_release: 45}         # a channel (300 Hz) as the source
 
 answer.until     : w=W53.reset
 
 # L56's and L58's latches
 default any      : w=DETECT.on
-run              : HOLD, clear=W53.reset
-fresh            : LATCH, clear=W53.reset
-fresh.until      : w=W53.reset
-moved            : LATCH, clear=W53.reset
-moved.until      : w=W53.reset
-dead             : HOLD, clear=W53.reset
-found            : HOLD, clear=W53.reset
+run, dead, found  : HOLD, clear=W53.reset
+fresh, moved     : LATCH, clear=W53.reset
+fresh.until, moved.until : w=W53.reset
 dead_in          : w=WANT
 # the agent's three units at 340 Hz drove `ag_on` to 400 Hz at an OR's 8: it leaked through `want_ask` past `idle`'s
 # veto and asked before `start` (L56's agent was one population); the current token is one population
@@ -36,31 +31,25 @@ reached          : decode=10, veto=ID_VETO, held=SELF_REACHED
 current          : write=WRITE, relay=WANT, held=SELF
 
 # the program (L58)
-slot.rel         : HOLD | {w_recurrent: 1.3 ?L64_PROG, w_reset: 300}   # at 1.0 a slot faded before its step
-slot.avail.until : w=15 ?L64_USED     # a used latch set in full (300 Hz) silences its slot, a leak into it does not
-slot.first       : w=WANT, veto=60 ?L64_FIRST
-slot.now         : LATCH, write=TIGHT_HOLD
-slot.now.until   : w=W53.reset
-slot.used        : HOLD | {w_set: 20, w_recurrent: 1.3 ?L64_USED_HOLD, w_reset: 300}, write=TIGHT_HOLD, clear=W53.reset   # at 1.0 a used latch
-                   # faded within 600 ms, its slot came back and stood before the next
-slot.final       : w=W53.want, veto=W53.veto
-slot.pick        : w=DETECT.on, veto=60 ?L64_PICK
-slot.rel_now.pick : w=W53.want
+in slot:
+    rel          : HOLD | {w_recurrent: 1.3 ?L64_PROG, w_reset: 300}   # at 1.0 a slot faded before its step
+    avail.until  : w=15 ?L64_USED     # a used latch set in full (300 Hz) silences its slot, a leak into it does not
+    first        : w=WANT, veto=60 ?L64_FIRST
+    now          : LATCH, write=TIGHT_HOLD
+    now.until    : w=W53.reset
+    # at 1.0 a used latch faded within 600 ms, its slot came back and stood before the next
+    used         : HOLD | {w_set: 20, w_recurrent: 1.3 ?L64_USED_HOLD, w_reset: 300}, write=TIGHT_HOLD, clear=W53.reset
+    final        : w=W53.want, veto=W53.veto
+    pick         : w=DETECT.on, veto=60 ?L64_PICK
+    rel_now.pick : w=W53.want
 end              : w=W53.want
 
 # the candidates and the selection
-want_ask         : GATE, veto=W53.veto
-want_clear       : GATE, veto=W53.veto
-want_copy        : GATE, veto=W53.veto
-want_clear_res   : GATE, veto=W53.veto
+want_ask, want_clear, want_copy, want_clear_res : GATE, veto=W53.veto
 want_stop        : GATE | {w_relay: 20, w_hold: 60, w_release: 30}, veto=W53.veto
 sel              : SELECT
 sel.until        : w=DONE
-ch_ask           : w=WANT, veto=DONE
-ch_clear         : w=WANT, veto=DONE
-ch_copy          : w=WANT, veto=DONE
-ch_clear_res     : w=WANT, veto=DONE
-ch_stop          : w=WANT, veto=DONE
+ch_ask, ch_clear, ch_copy, ch_clear_res, ch_stop : w=WANT, veto=DONE
 
 # the commands
 ask_by           : TIGHT_HOLD
@@ -71,14 +60,8 @@ copy.ch_copy     : w=DRIVE_ASK
 clear_answer.ch_clear_res : w=WANT
 
 # done and the timers
-done_ask         : GATE
-done_clear       : GATE
-done_copy        : GATE
-done_clear_res   : GATE
-timer_ask        : w=STALL, veto=W53.reset
-timer_clear      : w=STALL, veto=W53.reset
-timer_copy       : w=STALL, veto=W53.reset
-timer_clear_res  : w=STALL, veto=W53.reset
+done_ask, done_clear, done_copy, done_clear_res     : GATE
+timer_ask, timer_clear, timer_copy, timer_clear_res : w=STALL, veto=W53.reset
 
 # the protocol's durations (ms)
 WINDOW = 4000        # a question's walk, from start

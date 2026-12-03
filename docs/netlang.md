@@ -76,7 +76,8 @@ Order is free: a name may be used before the line that defines it.
 ## `circuit.params`
 
 ```
-use "lib/tokens"                    # the tokens family's sets (experiments/lib/tokens); "../l62" for a sibling
+use "lib/tokens" @ e69e131d24f6   # the tokens family's sets (experiments/lib/tokens); "../l62" for a sibling;
+                                    # @ pins the print of the values it gives (also in .consts)
 STORE = HOLD | {w_set: 20, floor: 2}   # a set: GATE | {...} changes some of its values
 READ = GATE | {w_hold: 150 ?L62_READ_HOLD}   # ?NAME: overridden by that environment variable
 
@@ -97,7 +98,10 @@ in token:                                  # the roles indented under it are the
 ```
 
 A role written again (in a file that `use`s another) replaces the earlier one whole. Values used once are best
-written in their role, not in a set. The keys each kind takes, their units and defaults: the next section.
+written in their role, not in a set. The keys each kind takes, their units and defaults: the next section. A `use` of values pinned with `@` stops the compilation
+when what it gives changes, with the new print: it is a hash of the names, roles and defaults the file adds, as written
+(no environment variable, no condition), so writing them otherwise keeps it. A new `use`: write `@ x`, read the print
+in the error.
 
 ## Keys by kind of statement
 

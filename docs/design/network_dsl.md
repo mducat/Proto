@@ -30,7 +30,8 @@ is built, the rest waits until a second need shows it is worth it.
   `relay` is now `bus`.
 - Then **lesions by named cut points** (`lesion "no veto": reached.veto`, `slot[1].seen.recurrent`), the parts of
   each construct named; L62's fingerprints kept, the playground given its control (no memory: no recall).
-- Then **`use`** of another folder's circuit (`use "../l62" @ shape`, pinned by its shape), as L63 does on L62;
+- Then **`use`** of another folder's circuit (`use "../l62" @ shape`, pinned by its shape), as L63 does on L62
+  (in `.consts` and `.params`, `@` pins the print of the values it gives);
   the protocol stays whole.
 - Then, after a review of the readable L62: **`default KIND : values`** in `.params` (the values of every gate,
   state, register, `+=`... under those of its role), the values used once written in their role (L62's

@@ -4,7 +4,7 @@
 # once is written in its role: the Python's probe L62_WIRE overrides it only in `l62_faithful/`, which keeps every
 # value as the Python names it.
 
-use "lib/tokens"                                                  # the sets of L53 to L61
+use "lib/tokens" @ e69e131d24f6                                   # the sets of L53 to L61
 
 # L62's
 # the token reached (350 Hz) leaked through a hold of 90 onto the answer units its token does not hold

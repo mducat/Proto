@@ -1,6 +1,6 @@
 # L63: L62's values, then what L63 adds or changes. `?NAME` names the variable of the environment that overrides
 # a value (or a set: key=value,...), as the Python experiment reads them.
-use "../l62"
+use "../l62" @ a94b36b668bf
 
 SOFT = 5 ?L63_SOFT        # the soft veto: at 10 both superposed reads failed; at 2 a wrong relation passed
 L63 = {match: 10,         # a coincidence of a feature and a token's unit onto its match (the features fire at ~50 Hz)
