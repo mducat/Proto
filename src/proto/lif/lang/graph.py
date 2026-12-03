@@ -49,17 +49,32 @@ def _kind(text: str, motifs: set[str]) -> str:
     return "any"
 
 
+def _short(text: str, n: int = 30) -> str:
+    return text if len(text) <= n else text[:n - 1] + "…"
+
+
 def _defined(text: str) -> str:
-    """The name a line defines, as written (`writing[r]`, `unit <-`, `feature +=`)."""
+    """The name of a line: the name it defines (`writing[r]`, `state fresh, moved`: `fresh,moved`), or what it sends
+    where (`seen while cue → answer[k]` for a write, `light → lit` for a `+=`, `back ⊣ recruited` for an until)."""
     if m := DECLARED.match(text):
         rest = text[m.end():]
         names = re.match(r"((?:\s*,\s*\w+)*)", rest).group(1)
         return m.group(2) + names.replace(" ", "")
-    if m := re.match(r"(.+?)\s*(<-|\+=|=)", text):
-        return m.group(1).strip() + ("" if m.group(2) == "=" else f" {m.group(2)}")
-    if m := re.match(r"(.+?)\s+until\b", text):
-        return f"{m.group(1).strip()} until"
-    return text[:30]
+    if m := re.match(r"(.+?)\s*(<-|\+=|=)\s*(.*)", text):
+        target, op, source = m.group(1).strip(), m.group(2), m.group(3).strip()
+        return target if op == "=" else f"{_short(source)} → {target}"
+    if m := re.match(r"(.+?)\s+until\s+(.*)", text):
+        return f"{_short(m.group(2).strip())} ⊣ {m.group(1).strip()}"
+    return _short(text)
+
+
+def _plain(v):
+    """A value for the page: a number rounded, a set of values as a dict."""
+    if isinstance(v, dict):
+        return {k: _plain(x) for k, x in v.items()}
+    if isinstance(v, float):
+        return round(v, 4) if v != int(v) else int(v)
+    return v if isinstance(v, (int, str, bool, type(None))) else str(v)
 
 
 def statement_graph(net, logic) -> dict:
@@ -91,6 +106,7 @@ def statement_graph(net, logic) -> dict:
         before = [q for f, n, q in placed if f == line[0] and n < line[1]]
         return (after[:1] or before[-1:] or [LATE])[0]
 
+    used = getattr(logic, "used", {})
     nodes, owner = [], {}
     labels: dict[tuple, str] = {}
     for line, by_vars in copies.items():
@@ -110,7 +126,9 @@ def statement_graph(net, logic) -> dict:
                     "group": label if len(by_vars) > 1 else None, "text": text,
                     "where": f"{Path(file).parent.name}/{Path(file).name}:{number}" if file else "",
                     "pops": pops, "inputs": {}, "outputs": {}, "internal": [], "inner": [],
-                    "holds": {h: t for h, t in holds.items() if h in pops}}
+                    "holds": {h: t for h, t in holds.items() if h in pops},
+                    "values": {role: {k: _plain(v) for k, v in values.items()}
+                               for role, values in used.get((file, number), {}).items()}}
             labels[(line, variables)] = (node["part"], label)
             nodes.append(node)
             for p in pops:

@@ -400,3 +400,6 @@ def test_statement_graph():
     assert any(link["kind"] == "opens" for link in g["links"])
     unit = next(n for n in g["nodes"] if n["text"] == "state unit : UNITS")
     assert unit["part"] != "the states, made once everything is written into them"
+    assert recruited[0]["values"]["token.recruited"]["veto"] == 30  # its role's values, resolved
+    write = next(n for n in g["nodes"] if n["text"].startswith("unit <- "))
+    assert write["name"].startswith("recruited & feature → unit") and "write" in write["values"]["token.unit"]

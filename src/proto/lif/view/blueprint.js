@@ -111,7 +111,7 @@ function Blueprint(root, G, options = {}) {
       const key = familyKey(n), folded = key && !unfolded.has(key);
       const id = folded ? "g:" + key : "n" + n.id;
       idOf[n.id] = id;
-      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, part: n.part, family: key,
+      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, values: n.values, part: n.part, family: key,
         folded, members: [], inputs: new Map(), outputs: new Map(), internal: [] });
       const v = nodes.get(id);
       v.members.push(n);
@@ -183,13 +183,16 @@ function Blueprint(root, G, options = {}) {
   }
 
   // ---- geometry ----
-  const HEAD = 32, ROW = 17, PAD = 8, PORT_R = 4, BOX_H = 30;
+  const HEAD = G.statements ? 44 : 32, ROW = 17, PAD = 8, PORT_R = 4, BOX_H = 30;
+  // a statement's values (circuit.params), in one line: `w_relay 8 · w_hold 30 · veto 30`, a set as `write{w_relay 20 …}`
+  const flat = vs => Object.entries(vs).map(([k, x]) => x && typeof x === "object" ? `${k}{${flat(x)}}` : `${k} ${x}`).join(" · ");
+  const valuesLine = v => v.values ? Object.values(v.values).map(flat).join("  |  ") : "";
   function size(v) {
     const rows = Math.max(v.inputs.size, v.outputs.size, 1);
     const longest = Math.max(10, ...[...v.inputs.keys()].map(p => p.length)) + Math.max(6, ...[...v.outputs.keys()].map(p => p.length));
     const title = (v.folded ? v.name + " ×" + v.members.length : v.name).length * 7.2 + 60;
-    const motif = String(v.motif || "").length * 5.6 + 40;
-    return { w: Math.max(170, longest * 6.1 + 50, title, motif), h: HEAD + rows * ROW + PAD };
+    const motif = String(v.motif || "").length * 5.6 + 40, values = Math.min(64, valuesLine(v).length) * 5.6 + 40;
+    return { w: Math.max(170, longest * 6.1 + 50, title, motif, values), h: HEAD + rows * ROW + PAD };
   }
   const boxW = name => Math.max(96, name.length * 6.6 + 30);
   const portY = i => HEAD + i * ROW + ROW / 2;
@@ -206,17 +209,28 @@ function Blueprint(root, G, options = {}) {
     loading.style.display = "flex";
     const next = buildView();
     const parts = [...new Set([...next.nodes.values()].map(v => v.part))];
+    if (G.statements && G.parts) parts.sort((a, b) => (G.parts.indexOf(a) + 1 || 1e9) - (G.parts.indexOf(b) + 1 || 1e9));  // as written
     const edges = next.links.map((l, k) => ({ id: "e" + k, sources: [portId({ id: l.source }, "out", l.out)],
       targets: [portId({ id: l.target }, "in", l.into)] }));
     const graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "RIGHT",
         "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": "70",
         "elk.spacing.nodeNode": "22", "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
-        // statements (a few dozen nodes in a long chain of parts): the chain wrapped into rows
-        ...(G.statements ? { "elk.layered.wrapping.strategy": "MULTI_EDGE", "elk.aspectRatio": "1.4" } : {}),
       },
       children: parts.map((part, k) => ({ id: "part" + k, layoutOptions: { "elk.padding": "[top=36,left=16,bottom=16,right=16]" },
         children: [...next.nodes.values()].filter(v => v.part === part).map(v => elkNode(v, edges)) })),
       edges };
+    if (G.statements) {  // a few dozen nodes: each part laid out alone (its own links), the parts packed in rows
+      const partOf = new Map([...next.nodes.values()].map(v => [v.id, "part" + parts.indexOf(v.part)]));
+      const at = id => partOf.get(id.split("::")[0]);
+      graph.layoutOptions = { "elk.algorithm": "rectpacking", "elk.hierarchyHandling": "SEPARATE_CHILDREN",
+        "elk.aspectRatio": "1.6", "elk.spacing.nodeNode": "40", "elk.padding": "[top=50,left=20,bottom=20,right=20]" };
+      for (const part of graph.children) {
+        Object.assign(part.layoutOptions, { "elk.algorithm": "layered", "elk.direction": "RIGHT",
+          "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": "60", "elk.spacing.nodeNode": "18" });
+        part.edges = edges.filter(e => at(e.sources[0]) === part.id && at(e.targets[0]) === part.id);
+      }
+      graph.edges = [];
+    }
     const placed = {}, rel = {};
     if (elk) {
       const out = await elk.layout(graph);
@@ -370,6 +384,12 @@ function Blueprint(root, G, options = {}) {
     const cutInside = v.internal.filter(x => cutSet().has(x)).length;
     motif.textContent = v.motif + (cutInside ? `  ·  ✂ ${cutInside} inside` : "");
     if (cutInside) motif.setAttribute("style", "fill:var(--bad)");
+    const line = valuesLine(v);
+    if (line) {
+      const t = el("text", { x: 9, y: 37, class: "bp-node-motif bp-node-values" }, g);
+      t.textContent = line.length > 64 ? line.slice(0, 63) + "…" : line;
+      titled(t, line);
+    }
     let right = w - 6;
     const button = (label, title, onClick) => {
       const bw = label.length * 6.5 + 12;
@@ -549,6 +569,8 @@ function Blueprint(root, G, options = {}) {
     side.innerHTML =
       `<h3 class="bp-name">${esc(v.name)}${v.folded ? ` ×${v.members.length}` : ""}</h3><div class="bp-meta">${v.text ? `${esc(v.kind)} · ${esc(v.where)}` : esc(v.motif)} · ${esc(v.part)}</div>` +
       (v.text ? `<pre class="bp-line">${esc(v.text)}</pre>` : "") +
+      (v.values && Object.keys(v.values).length ? `<h4>values (circuit.params, resolved)</h4><ul>${Object.entries(v.values).map(([role, vs]) =>
+        `<li><b>${esc(role)}</b>: ${esc(flat(vs))}</li>`).join("")}</ul>` : "") +
       (A ? `<h4>activity (${v.outputs.size ? "its outputs" : "its populations"}, Hz)</h4><div class="bp-panel-chart"></div>` : "") +
       (v.folded ? `<h4>members</h4><div>${list(v.members.map(m => m.name), 30)}</div>` : "") +
       `<h4>inputs</h4><ul>${ports(v.inputs) || none}</ul><h4>outputs</h4><ul>${ports(v.outputs) || none}</ul>` +

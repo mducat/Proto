@@ -183,6 +183,7 @@ class World:
         self.defaults = defaults or {}  # a kind of statement (gate, state, ...) -> its values unless its role's say
         self.where = lambda: None  # the `.net` line being run: (file, line, text, its loop variables)
         self.origins: dict[str, tuple] = {}  # a population -> the line that made it (`where`)
+        self.used: dict[tuple, dict] = {}  # (file, line) -> the values each role gave it, for the blueprint
         self.axis_counts: dict[str, tuple] = {}  # an array declared -> (inside a module, what it counts, as written)
         self.dry = True
         self.made: dict[str, dict[tuple, str]] = {}
@@ -239,11 +240,19 @@ class World:
         given = next((r for r in roles if r in self.roles), None)
         base = self.defaults.get(kind, {}) if kind else {}
         if given is not None or inline is not None or base:
-            return _merge(base, self.roles.get(given, {}), inline or {})
+            merged = _merge(base, self.roles.get(given, {}), inline or {})
+            self.note(given if given is not None else f"default {kind}" if base and inline is None else roles[0], merged)
+            return merged
         if required:
             raise KeyError(f"no values for {roles[0]!r}: give them in circuit.params (`{roles[0]} : ...`"
                            + (f", or `default {kind} : ...`)" if kind else ")"))
         return {}
+
+    def note(self, role: str, values: dict) -> None:
+        """Keep the values `role` gave the `.net` line being run (`used`), for the blueprint."""
+        o = None if self.dry else self.where()
+        if o is not None and values:
+            self.used.setdefault((o[0], o[1]), {})[role] = values
 
     def fresh(self, base: str) -> str:
         """A new name for a gate made inside a write or a `+=`: `{target}_w0`, `{target}_w1`, ..."""

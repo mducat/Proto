@@ -61,6 +61,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
             names = (world.made, world.modules)
     _finish(world)
     L.origins = world.origins
+    L.used = world.used
     L.axes = _axes(world)
     _check_pins(pins)
     _check_names(world)
@@ -281,6 +282,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
                   world.values(role, None, kind="state"))
         s.copy = world.copy[-1][1] if world.copy else None
         s.origin = world.where()
+        s.part = net._part  # made last, in the part it is declared in
         for lane in lanes:
             world.states[lane] = s
         world.state_list.append(s)
@@ -318,6 +320,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         if first in world.states:  # a state
             s = world.states[first]
             values = _merge(s.values, inline or {})
+            world.note(s.role, {k: v for k, v in values.items() if k in ("write", "relay", "encode")})
             if isinstance(source, Encoding):
                 before = _snapshot(net)
                 encode_onto(source, [f"{lane}_in" for lane in lanes], values["encode"], s, lanes)
@@ -333,6 +336,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         if first in world.registers:  # a register's items
             stem = re.sub(r"_\d+$", "", first)
             values = _merge(world.register_values[stem], inline or {})
+            world.note(stem, {k: v for k, v in values.items() if k in ("write", "relay", "decode", "veto")})
             relays = [world.registers[n] for n in lanes]
             copy = world.copy[-1][1] if world.copy else None
             if isinstance(source, Decoding):
@@ -570,7 +574,7 @@ def _finish_state(world: World, s) -> None:
     if reset is None:
         raise ValueError(f"state {s.role} is cleared by nothing: give its module or itself `cleared by`")
     net = world.net
-    with L.part("the states, made once everything is written into them"):
+    with L.part(getattr(s, "part", None) or "the states, made once everything is written into them"):
         for i, lane in enumerate(s.lanes):
             writers = s.writers[i]
             if not writers and not s.relayed[i]:

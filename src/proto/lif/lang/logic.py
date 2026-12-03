@@ -157,6 +157,7 @@ class Logic:
     uses: dict = field(default_factory=dict)  # (operator, its values) -> the names made with them, for `check`
     where: object = None  # a function giving where each equation is written: (file, line, text, loop variables)
     origins: dict = field(default_factory=dict)  # a population -> where it was written (the text form fills it)
+    used: dict = field(default_factory=dict)  # (file, line) -> the values each role gave it (the text form fills it)
     axes: dict = field(default_factory=dict)  # an array -> the letter of each index, for the view (the text form)
 
     # names
