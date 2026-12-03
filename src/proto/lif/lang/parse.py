@@ -188,10 +188,12 @@ def _statement(s: str) -> str:
         return _axis(m.group(1), m.group(2)) + module
     if m := re.fullmatch(r"in\s+(\w+)\s*:", s):
         return f"for k in _enter({m.group(1)}):"
-    if m := re.fullmatch(r"state\s+(\w+)(?:\s*:\s*(\S+))?(?:\s+until\s+(.+?))?(?:\s+cleared by\s+(.+))?", s):
+    if m := re.fullmatch(r"state\s+(\w+(?:\s*,\s*\w+)*)(?:\s*:\s*(\S+))?(?:\s+until\s+(.+?))?(?:\s+cleared by\s+(.+))?",
+                         s):  # `state a, b : N cleared by c`: each name a state, the same size, until and clears
         until = _expr(m.group(3)) if m.group(3) else "None"
         size = _expr(m.group(2)) if m.group(2) else "None"
-        return _axis(m.group(1), m.group(2)) + f'_state("{m.group(1)}", {size}, {until}, {_clears(m.group(4))})'
+        return "; ".join(_axis(name, m.group(2)) + f'_state("{name}", {size}, {until}, {_clears(m.group(4))})'
+                         for name in _commas(m.group(1)))
     if m := re.fullmatch(r"register\s+(\w+)\s*:\s*(\S+)(?:\s+cleared by\s+(.+))?", s):
         register = f'_register("{m.group(1)}", {_expr(m.group(2))}, {_clears(m.group(3))}, None)'
         return _axis(m.group(1), m.group(2)) + register

@@ -46,6 +46,7 @@ part "a named block"                            # parts group the view and the p
     in token:                                   # run once per copy, k its number
         state taken                             # a latch (cleared with the module)
         state unit : UNITS                      # UNITS latches
+        state fresh, moved cleared by again, start   # several states, the same size, until and clears
         state last until gap & next_written     # ... also held off while the condition holds
         free = !taken                           # this copy's names inside; token[<k].free, token[!=k].x outside
         recruited = shown & free & !any(token[<k].free)

@@ -298,3 +298,12 @@ def test_params_group_roles_under_a_module_and_on_one_line(tmp_path):
     (tmp_path / "short" / "circuit.params").write_text(short + "    Z = 3\n", encoding="utf-8")
     with pytest.raises(SyntaxError, match="only roles"):
         compile_net(tmp_path / "short")
+
+
+def test_states_declared_on_one_line_share_their_size_and_clears(tmp_path):
+    head = "input tonic, go, again, start\ninput a : 2\n"
+    one = head + "state fresh, moved : 2 cleared by again, start\nfresh <- go & a\nmoved <- a & go\n"
+    two = head + ("state fresh : 2 cleared by again, start\nstate moved : 2 cleared by again, start\n"
+                  "fresh <- go & a\nmoved <- a & go\n")
+    params = "GATE = {w_relay: 8, w_hold: 30}\nfresh, moved : w_set=60, w_recurrent=1, write=GATE, clear=150\n"
+    assert _fingerprint(tmp_path, "one", one, "", params) == _fingerprint(tmp_path, "two", two, "", params)
