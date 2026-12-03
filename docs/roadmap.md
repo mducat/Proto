@@ -227,10 +227,12 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      no longer depends on the number of objects and a link is a bound pattern, not a wire; the end point of this item.
    - **L63, superposed links.** Done: a token found again by content receives a second link of the other relation;
      both read at 0.90 and 0.93 with a soft veto at the decode (5 mV), 0.04 and 0.02 with L62's strict one. Not
-     measured: the capacity in links per store.
+     measured: the capacity in links per store. Checked against Brian2 on 8 seeds (the gain within one error).
    - **Then, closing the loop on the token walk:**
-     - L58 to L62's step driven by L56's loop of selection instead of L50's clock (each command a channel, held
-       until its effect is seen);
+     - **L64, L62's step driven by L56's loop of selection** instead of L50's clock, the relation of each step from
+       L58's slots. Done, written as text (`08_tokens/l64/`): as the clock on the same circuit at one and two steps
+       (0.92, 0.80), none answered where a relation leads nowhere (1.00), but −0.13 and −0.18 at three and four
+       steps, a step too few on some seeds. Still to do: a sturdier count of the steps (L58's problem, smaller here);
      - the question's context generated inside the network, so that L59's freeing needs nothing from outside: the
        context of the structure being written or walked held as a state, set when writing starts.
 8. **The agent back in a world with senses**, on the token substrate. The objects and relations written into the

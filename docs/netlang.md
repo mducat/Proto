@@ -59,7 +59,7 @@ part "a named block"                            # parts group the view and the p
     reached <- decode(address, IDS)             # the one code the pattern is, or none (vetoes)
     chosen = wta(token.match)                   # one of several
     code[TO] += light[FROM]                     # two lists of indices: light[FROM[n]] onto code[TO[n]]
-    others += kept[!=k]                         # all but this copy of an array (kept[<k]: those before)
+    others += kept[!=k]                         # all but this copy of an array (kept[<k]: those before, [>k]: after)
     recruited until back                        # an inhibition added to a population defined elsewhere
     lesion "no veto": reached.veto              # a condition's cut, by role and part (slot[1].seen.recurrent: one copy)
     use "../l62" @ 7c5e4d3b8ee5                 # another folder's circuit included; @ pins its shape
@@ -131,6 +131,13 @@ schedule:                           # one seed, one condition (`seed`, `conditio
         o = rng.integers(OBJECTS)
         show(o)
         read answer over 100 above 20 as "recall" expect o
+        read answer at onset of found over WINDOW as "walk" expect o   # the answer when `found` first holds
+                                    # (50 Hz over 100 ms) in the last WINDOW ms, none if it never does
 ```
+
+`measure time = time("walk")` gives the mean onset (ms) of the reads at an onset answered right. A register's
+values may say `held=0.3`: each item's own slow self-excitation (L64's current token). A `+=` that makes a gate
+(`x += a & b`) needs `gate=...` in its role: the compiler refuses it otherwise, rather than use the motif's defaults.
+Inside `in slot:` a role is `slot.x` (`slot.rel_now.pick`), even for an array declared outside the module.
 
 Other lines are Python; the consts and params are in scope.

@@ -64,7 +64,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     reads = [r for r in info["reads"] if r["window"][1] <= end]
     trace = spec.measure(bench, {"reads": reads})["trace"] if reads else []
     answers = "; ".join(f"{kind}{f' ({label})' if label else ''}: {'none' if want is None else want} expected, "
-                        f"{'none' if got is None else got} given" for kind, label, want, got in trace)
+                        f"{'none' if got is None else got} given" for kind, label, want, got, *_ in trace)
     expect = (f"{len(reads)} reads in the first {end:.0f} ms" + (f": {answers}" if answers else "")) if reads else \
         "no read in this window"
     neurons = sum(p.size for p in circuit.populations)

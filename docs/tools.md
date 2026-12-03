@@ -97,6 +97,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l61_lif_patterns.py` | 3 min 18 s on the GPU (RTX 4070, `L61_GPU=8`) for two conditions on 40 report seeds. 31,320 neurons a copy; 38 s simulated a seed |
 | `l62_lif_bound_links.py` | 10 min on the GPU (RTX 4070, `L62_GPU=8`) for three conditions on 40 report seeds. 41,160 neurons a copy; 55 s simulated a seed |
 | `l63_lif_superposed_links.py` | 5 min 50 s on the GPU (RTX 4070, `L63_GPU=8`) for three conditions on 40 report seeds. 44,240 neurons a copy; 24 s simulated a seed |
+| `l64/` (text) | about 40 min on the GPU (RTX 4070, `--gpu 8`) for four conditions on 40 report seeds (not timed exactly). 44,190 neurons a copy; 91 s simulated a seed under the loop, 50 s on the clock |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:

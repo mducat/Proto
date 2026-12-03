@@ -56,7 +56,7 @@ The values of a statement come from `circuit.params`, by role: `token.recruited 
 give its values after a colon (`x = a & b : GATE`), which wins. Keys: a gate's (`w_relay`, `w_hold`, ...), `veto`, `w`
 (an OR's inputs, a `+=`), `slow`; for a state, a latch's (`w_set`, `w_recurrent`, ...) and `floor`, `relay`, `write`
 (the values of its write gates), `until` and `until_w`, `clear`, `encode`; for a register, `motifs.written_register`'s
-and `clear`, `write`, `relay`, `decode`, `veto`; for a `+=`, `w`, `gate`.
+and `clear`, `write`, `relay`, `decode`, `veto`, `held` (each item's slow self-excitation); for a `+=`, `w`, `gate`.
 
 A lesion names cut points, as a role and a part: a state's `write` (its set, or its relay's inputs), `recurrent`,
 `reset`, `inhibition`, `floor`, `clear`, `until`; a gate's `source`, `opener`, `hold`, `veto`; an OR's `inputs` and

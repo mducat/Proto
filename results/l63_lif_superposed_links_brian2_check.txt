@@ -1,0 +1,22 @@
+L63: soft against strict, report seeds 100 to 107; GPU 31 s, Brian2 13 min (16 runs)
+
+  one
+    Brian2  soft 1.00 ± 0.00   strict 0.79 ± 0.11   gain 0.208 ± 0.108
+    GPU     soft 1.00 ± 0.00   strict 0.83 ± 0.09   gain 0.167 ± 0.089
+    Brian2 - GPU, the gain: 0.042 ± 0.076
+  first
+    Brian2  soft 0.88 ± 0.09   strict 0.04 ± 0.04   gain 0.833 ± 0.089
+    GPU     soft 0.92 ± 0.05   strict 0.04 ± 0.04   gain 0.875 ± 0.061
+    Brian2 - GPU, the gain: -0.042 ± 0.076
+  second
+    Brian2  soft 0.83 ± 0.09   strict 0.00 ± 0.00   gain 0.833 ± 0.089
+    GPU     soft 0.88 ± 0.06   strict 0.00 ± 0.00   gain 0.875 ± 0.061
+    Brian2 - GPU, the gain: -0.042 ± 0.076
+  none
+    Brian2  soft 0.96 ± 0.04   strict 1.00 ± 0.00   gain -0.042 ± 0.042
+    GPU     soft 1.00 ± 0.00   strict 1.00 ± 0.00   gain 0.000 ± 0.000
+    Brian2 - GPU, the gain: -0.042 ± 0.042
+  wrong
+    Brian2  soft 0.01 ± 0.01   strict 0.00 ± 0.00   gain 0.010 ± 0.010
+    GPU     soft 0.00 ± 0.00   strict 0.00 ± 0.00   gain 0.000 ± 0.000
+    Brian2 - GPU, the gain: 0.010 ± 0.010

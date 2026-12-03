@@ -1,0 +1,117 @@
+# L64: L62's walk on bound links, driven by L56's loop of selection, the relation of each step chosen as in L58.
+# The question gives an origin and its relations, one a slot; nothing else is timed from outside. The step's commands
+# (ask, clear, copy, clear the token reached, stop) are channels chosen by a winner-take-all, each held until its
+# effect is seen or its timer gives up. The first slot not yet used gives the ask its relation; the stop wins after
+# the last slot's step, and the answer is read when `found` sets.
+
+use "../l62" @ 7c5e4d3b8ee5                     # L62's tokens, links and step, as they are
+
+module slot : STEPS, cleared by again           # the question's relations, a slot a step
+
+part "the question: its relations, start, a reset of the loop"
+    input start, again
+    for n in range(STEPS):
+        input q[n] : RELATIONS                  # q[n, r]: relation r at step n, shown with the origin
+
+part "detectors of state"
+    res_on = any(reached)
+    res_off = !any(reached)
+    bus ag_on                                   # an agent held: the origin's pattern, or a current token
+    ag_on += agent
+    ag_on += current
+    ag_off = !any(agent, current)
+    ans_on = any(answer)
+    ans_off = !any(answer)
+    idle = !run
+
+part "the answer held only while a token is reached"
+    for i in range(OBJECTS):
+        answer[i] until res_off                 # by a level: cleared by a pulse, the register came back by itself
+                                                # and passed for the next step's answer
+
+part "latches of the walk"
+    state run cleared by again
+    run <- start
+    state fresh, moved, dead, found cleared by again, start
+    fresh <- done_ask                           # an answer read, not yet copied in
+    fresh until moved                           # reset by a level, not a pulse: a latch reset by a pulse came back
+    moved <- done_copy                          # the token reached copied in, its trace still to clear
+    moved until res_off
+    dead_in = any(timer_ask, timer_clear, timer_copy, timer_clear_res)
+    dead <- dead_in                             # a channel's timer gave up: the walk ends
+    found <- ch_stop                            # the stop won: the answer is the walk's
+
+part "the program: the first slot not yet used gives the step its relation"
+    in slot:
+        state rel : RELATIONS                   # held for the question
+        rel[r] <- q[k, r]
+        avail = any(rel)                        # holds a relation, not used yet
+        avail until used
+        first = avail & !any(slot[<k].avail)    # the first available slot
+        state now                               # the slot asked: noted at the ask
+        now <- ch_ask & first
+        now until used
+        state used cleared by again, start      # used once the token reached is copied in
+        used <- moved & now
+        final = now & !any(slot[>k].avail)      # the slot asked is the last one
+    bus rel_now : RELATIONS                     # the relation of the step
+    in slot:
+        # the relation of the first slot not used, by vetoes: as a gate (`rel[r] & first`), the slot's latch
+        # (260 Hz) leaked through the hold and both relations were asked at once, which scrambles the read
+        pick[r] = rel[r] & !used & !any(slot[<k].avail)
+        rel_now[r] += pick[r]
+    end = any(slot.final)
+
+part "the candidates: each channel's conditions"
+    want_ask = ag_on & res_off & !fresh & !moved & !idle & !dead & !found
+    want_clear = fresh & ag_on & !end & !idle & !dead & !found
+    want_copy = fresh & ag_off & !idle & !dead & !found
+    want_clear_res = res_on & moved & !fresh & !idle & !dead & !found
+    # no stop while the token reached is copied in (the next slot, already the last, sets `end` as `fresh` fades),
+    # nor with no answer held (a `fresh` left from the question before)
+    want_stop = end & fresh & !moved & !ans_off & !idle & !dead
+
+part "the selection: one channel at a time, held until done"
+    sel = wta([want_ask, want_clear, want_copy, want_clear_res, want_stop])
+    ch_ask = sel[0] & !found & !dead
+    ch_clear = sel[1] & !found & !dead
+    ch_copy = sel[2] & !found & !dead
+    ch_clear_res = sel[3] & !found & !dead
+    ch_stop = sel[4] & !dead
+    for x in range(5):
+        sel[x] until again : w=W53.reset
+    for x in range(4):
+        sel[x] until found
+        sel[x] until dead
+    sel[4] until dead
+
+part "the commands"
+    ask_by[r] = ch_ask & rel_now[r]             # the ask, through the relation of the step
+    ask[r] += ask_by[r]
+    ask[r] += ch_ask                            # every relation asked: the lesion of the choice (`any relation`)
+    clear_x += ch_clear
+    copy += ch_copy
+    clear_answer += ch_clear_res
+
+part "done: each command's effect seen while its channel is on, or its timer"
+    done_ask = ans_on & ch_ask                  # the answer read, so that `end` is known when fresh sets
+    done_clear = ag_off & ch_clear
+    done_copy = ag_on & ch_copy
+    done_clear_res = res_off & ch_clear_res
+    timer_ask = slow(any(ch_ask)) & !again           # gives up after about 300 to 400 ms
+    timer_clear = slow(any(ch_clear)) & !again
+    timer_copy = slow(any(ch_copy)) & !again
+    timer_clear_res = slow(any(ch_clear_res)) & !again
+    sel[0] until done_ask
+    sel[1] until done_clear
+    sel[2] until done_copy
+    sel[3] until done_clear_res
+    sel[0] until timer_ask
+    sel[1] until timer_clear
+    sel[2] until timer_copy
+    sel[3] until timer_clear_res
+
+part "controls"
+    lesion "selection": ask.ch_ask              # the ask only through the relation of the step
+    lesion "clock": ask.ch_ask                  # (the loop idle: the protocol drives the step)
+    lesion "no competition": ask.ch_ask      # and the winner-take-all's inhibition (circuit.params)

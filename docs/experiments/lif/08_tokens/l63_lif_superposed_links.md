@@ -71,6 +71,11 @@ units silence the right identity.
 
 **No veto.** Without it, the address reaches modules that share a unit with it, as in L62.
 
+**Checked against Brian2** on report seeds 100 to 107 (`crosscheck.py`, `results/l63_lif_superposed_links_brian2_check.txt`, 13 min on
+Brian2 for 16 runs): the gain of the soft veto over the strict one, paired by seed, on the first superposed read
++0.833 ± 0.089 on Brian2 against +0.875 ± 0.061 on the GPU (difference −0.042 ± 0.076), on the second +0.833 ± 0.089
+against +0.875 ± 0.061 (−0.042 ± 0.076), at one step +0.208 ± 0.108 against +0.167 ± 0.089.
+
 ## Limits
 
 - **Two links in a store of 12 units.** Its capacity in links per store, or as a function of the store's size and
@@ -79,7 +84,6 @@ units silence the right identity.
 - **Coming back is cued from outside** (`back`), and the token is found by content: an object held by two tokens
   would be ambiguous.
 - **The step runs on L50's clock.**
-- **Not checked on Brian2.**
 - **Functional markers only** (§9.3, §9.4).
 
 ## Written as text

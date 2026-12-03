@@ -28,6 +28,9 @@ class Module:
     def before(self, k):  # token[<k]
         return View(self.world, (), lambda j: j < k)
 
+    def after(self, k):  # token[>k]
+        return View(self.world, (), lambda j: j > k)
+
     def but(self, k):  # token[!=k]
         return View(self.world, (), lambda j: j != k)
 
@@ -112,6 +115,9 @@ class Array:
 
     def before(self, k):  # kept[<k]: the populations of the array numbered below k
         return Array(self.world, self.stem, self.prefix, lambda j: j < k)
+
+    def after(self, k):  # kept[>k]: the populations of the array numbered above k
+        return Array(self.world, self.stem, self.prefix, lambda j: j > k)
 
     def but(self, k):  # kept[!=k]: all but number k
         return Array(self.world, self.stem, self.prefix, lambda j: j != k)

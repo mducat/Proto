@@ -36,8 +36,10 @@ def _commas(text: str) -> list[str]:
 
 
 def _expr(text: str) -> str:
-    """An expression of the notation as Python: `tok[<k]` and `tok[!=k]` as views of a module, `!` as `~`."""
+    """An expression of the notation as Python: `tok[<k]`, `tok[>k]` and `tok[!=k]` as views of a module, `!` as
+    `~`."""
     text = re.sub(r"\[\s*<\s*([^\]]+?)\s*\]", r".before(\1)", text)
+    text = re.sub(r"\[\s*>\s*([^\]]+?)\s*\]", r".after(\1)", text)
     text = re.sub(r"\[\s*!=\s*([^\]]+?)\s*\]", r".but(\1)", text)
     text = re.sub(r"!(?!=)", "~", text)
     text = re.sub(r"\s+while\s+", " & ", text)  # `cue while seen`: cue relayed while seen fires, as `cue & seen`

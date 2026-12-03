@@ -4,6 +4,8 @@ second paired by seed, with its standard error, on each simulator and their diff
 
 Run from the project root, in PowerShell (Brian2 compiles with MSVC there):
     .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck.py l53_lif_tokens "tokens" "types" repeat,plain
+    .venv\Scripts\python experiments/lif/08_tokens/crosscheck.py l64 "selection" "no competition" two,four
+(a name that is a folder here: an experiment written as text).
 Options by environment: CHECK_N seeds (8), CHECK_GPU copies a batch (8).
 """
 
@@ -24,8 +26,11 @@ def main() -> None:
     from proto.parallel import parallel_map
     from proto.report import mean_se
 
-    module = __import__(name)
-    experiment = module.EXPERIMENT
+    if os.path.isdir(os.path.join(os.path.dirname(__file__), name)):  # an experiment written as text (`l64`)
+        from proto.lif.lang.protocol import experiment as from_folder
+        experiment = from_folder(os.path.join(os.path.dirname(__file__), name))
+    else:
+        experiment = __import__(name).EXPERIMENT
     seeds = list(REPORT_SEEDS[:int(os.environ.get("CHECK_N", "8"))])
     jobs = [(c, s) for c in (first, second) for s in seeds]
     os.environ[f"{experiment.name}_GPU"] = os.environ.get("CHECK_GPU", "8")

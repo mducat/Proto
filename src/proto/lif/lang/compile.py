@@ -267,10 +267,15 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         if dry:
             return
         values = world.values(stem, inline, kind="register")
-        motif = {k: v for k, v in values.items() if k not in ("clear", "write", "relay", "decode", "veto")}
+        motif = {k: v for k, v in values.items() if k not in ("clear", "write", "relay", "decode", "veto", "held")}
         items, relays = L.register(stem, int(count), **motif)
         for item, relay in zip(items, relays):
             world.registers[str(item)] = str(relay)
+        if values.get("held"):  # each item's own slow self-excitation, on top of the register's (holds it longer)
+            before = _snapshot(net)
+            for item in items:
+                L.drive(item, item, values["held"], slow=True)
+            world.cut(f"{stem}.held", None, _created(net, before))
         before = _snapshot(net)
         for item in items:
             for c in clears:
@@ -355,6 +360,9 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         if len(targets) != len(exprs):
             raise ValueError(f"{len(exprs)} units onto {len(targets)} populations")
         for t, e in zip(targets, exprs):
+            if isinstance(as_expr(e), And) and "gate" not in values:  # a gate made with the motif's defaults
+                raise KeyError(f"no gate values for `{role} += ...`: give `{edge} : gate=..., w=...` in "
+                               f"circuit.params")
             signal = as_expr(e).pop if isinstance(as_expr(e), Ref) else \
                 _materialize(world, e, world.fresh(t), _merge(values.get("gate", {})))
             L.drive(t, signal, values["w"], values.get("slow", False))

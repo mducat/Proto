@@ -19,6 +19,9 @@
             show(x, None)
             read answer over 100 above 20 as "one" expect a     # the last 100 ms: the most active of answer[i],
                                                                 # or none under 20 Hz, against the answer expected
+            read answer at onset of found over WINDOW as "two" expect b   # the answer when `found` first holds
+                                                                # (50 Hz over 100 ms) in the last WINDOW ms, or none
+    measure time = time("two")              # the mean onset of the reads of that kind answered right (ms)
 
 Lines that are none of these are Python, run as they are (assignments, `for`, `if`, lists over several lines); a
 name nothing defines is an input or a population (`object[o]` is `object_3`). The consts and the values of the
@@ -81,6 +84,11 @@ def _statement(s: str) -> str:
         return f"_pulse([{', '.join(_names(m.group(1)))}], {m.group(2)})"
     if m := re.fullmatch(r"wait\s+(.+)", s):
         return f"_wait({m.group(1)})"
+    if m := re.fullmatch(r"read\s+(\S+)\s+at onset of\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)"
+                         r"\s+expect\s+(.+?)(?:\s+label\s+(.+))?", s):
+        above = m.group(4) or "0"
+        return (f"_read({m.group(1)}, {m.group(3)}, {above}, {m.group(5)}, {m.group(6)}, {m.group(7) or 'None'}, "
+                f"onset={m.group(2)})")
     if m := re.fullmatch(r"read\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)\s+expect\s+(.+?)"
                          r"(?:\s+label\s+(.+))?", s):
         above = m.group(3) or "0"
@@ -151,23 +159,55 @@ class Protocol:
     def measure(self, bench, info) -> dict:
         """`Experiment`'s measure: each read's answer (the most active of its populations, or none under its floor),
         then each measure over the reads."""
-        results = []
+        results, times = [], []
         for read in info["reads"]:
             t0, t1 = read["window"]
             stem = read["stem"]
             names = [f"{stem}_{i}" for i in range(self.populations[stem])] if stem in self.populations else [stem]
-            rates = [bench.rate(name, t0, t1) for name in names]
+            at = None
+            if read.get("onset"):  # the answer at the onset of a population held, or none if it never holds
+                at = _onset(bench, read["onset"], t0, t1)
+                rates = [bench.rate(name, at - 50, at + 20) for name in names] if at is not None else [0.0]
+            else:
+                rates = [bench.rate(name, t0, t1) for name in names]
             got = int(np.argmax(rates)) if max(rates) > read["above"] else None
             results.append((read["kind"], read["expected"], got, read["label"]))
+            times.append(None if at is None else at - t0)
         values = {}
         for key, fn in self.measures.items():
             _current.clear()
             _current.extend(results)
+            _times.clear()
+            _times.extend(times)
             values[key] = fn()
-        return values | {"trace": [(kind, label, expected, got) for kind, expected, got, label in results]}
+        return values | {"trace": [(kind, label, expected, got) + ((None if ms is None else int(ms)),)
+                                   for (kind, expected, got, label), ms in zip(results, times)]}
 
 
 _current: list = []  # the reads being measured, for `correct` and `wrong`
+_times: list = []  # their onsets (ms from the start of their window), for `time`
+
+HELD, BIN = 50.0, 10.0  # Hz and ms: a population held above HELD over 10 bins of BIN ms has its onset (L56's reading)
+
+
+def _onset(bench, name: str, t0: float, t1: float) -> float | None:
+    """The time a population first holds above HELD Hz over 100 ms, in [t0, t1]: the first bin above it in that
+    run of 100 ms (L56's reading of `found`), or None."""
+    edges = np.arange(t0, t1 + BIN, BIN)
+    rate = np.histogram(bench.spike_times(name), edges)[0] / bench.sizes[name] / (BIN / 1000)
+    held = np.flatnonzero(np.convolve(rate, np.ones(10) / 10, "valid") > HELD)
+    if not len(held):
+        return None
+    first = held[0] + int(np.argmax(rate[held[0]:held[0] + 10] > HELD))
+    return t0 + BIN * first
+
+
+def time(*kinds: str) -> float:
+    """The mean onset (ms from the start of the window) of the reads at an onset that gave the answer expected, of
+    those kinds (all with none given; NaN without any)."""
+    ms = [t for (k, expected, got, _), t in zip(_current, _times)
+          if t is not None and got == expected and got is not None and (not kinds or k in kinds)]
+    return float(np.mean(ms)) if ms else np.nan
 
 
 def correct(kind: str) -> float:
@@ -202,10 +242,11 @@ def _runtime(run: Run) -> dict:
     def wait(ms):
         run.t += ms
 
-    def read(stem, over, above, kind, expected, label):
+    def read(stem, over, above, kind, expected, label, onset=None):
         run.events += [(run.t - over, "recording", True), (run.t, "recording", False)]
         run.reads.append({"window": (run.t - over, run.t), "stem": str(stem), "above": above, "kind": kind,
-                          "expected": None if expected is None else int(expected), "label": label})
+                          "expected": None if expected is None else int(expected), "label": label,
+                          "onset": None if onset is None else str(onset)})
 
     return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
@@ -225,7 +266,7 @@ def protocol(folder) -> Protocol:
               "_conditions": lambda names: setattr(spec, "conditions", list(names)),
               "_seeds": lambda prefix: setattr(spec, "seeds", _seeds(prefix)),
               "_measure": lambda key, fn: spec.measures.__setitem__(key, fn),
-              "correct": correct, "wrong": wrong, "_Name": Name, "np": np}
+              "correct": correct, "wrong": wrong, "time": time, "_Name": Name, "np": np}
     tree = ast.parse(code, str(path))
     known = set(scope) | set(header) | set(_runtime(Run(0))) | _defined(tree) | FUNCTIONS | {"seed", "condition"}
     tree = ast.fix_missing_locations(_Names(known).visit(tree))
