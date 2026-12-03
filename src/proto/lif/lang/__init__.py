@@ -78,7 +78,8 @@ Modules: `logic` (the operators over `Net`, and the regimes of each), `values` (
 (a `.net` translated line for line into Python), `names` (what a compiled file has made: modules, arrays, patterns,
 states), `compile` (`compile_net`, `build`), `protocol` (`circuit.protocol`: what is shown and when, what is read and
 what counts), `run` (`python -m proto.lif.lang.run FOLDER` runs an experiment written as text), `view` (`python -m
-proto.lif.lang.view FOLDER`: a page of one seed's run); `experiments/playground/` is an example to start from;
+proto.lif.lang.view FOLDER`: a page of one seed's run), `rates` (`python -m proto.lif.lang.rates FOLDER`: one
+seed's rates beside the lines that made them, and the gates that leak); `experiments/playground/` is an example to start from;
 `python -m proto.lif.lang FOLDER` prints a circuit (its equations, copies folded into one line whose varying numbers
 are named by the file's loop variables: `writing_{k}_{r}`, `any(recruited_{!=k})`, else by what the array counts:
 `object_{o}` for `input object : OBJECTS`, primed when taken, `identity_{u'}`); with `--sources`, each line of

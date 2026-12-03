@@ -105,3 +105,14 @@ def test_l63_written_as_text_is_its_network_and_its_protocol():
             theirs, their_end, their_info = l63.schedule((condition, seed))
             assert events == [(t, renamed(n), on) for t, n, on in theirs] and end == their_end
             assert [(r["kind"], r["expected"]) for r in info["reads"]] == [(k, e) for _, _, e, k in their_info["plan"]]
+
+
+def test_the_rates_of_the_playground_are_shown_beside_its_lines_and_its_gates_checked_for_leaks():
+    from proto.lif.lang.rates import leaks, rates_by_line, run_one
+
+    bench, net, logic, reads, end = run_one(Path(__file__).parent.parent / "experiments" / "playground", "intact", 0,
+                                            gpu=False)
+    shown = rates_by_line(bench, logic, 0.0, end)
+    assert "playground/circuit.net" in shown and "seen_{k}" in shown and "Hz" in shown
+    found = leaks(bench, net, 0.0, end)
+    assert all(rate > 5 and hold is not None for _, rate, _, _, _, hold in found)

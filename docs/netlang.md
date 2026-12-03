@@ -24,6 +24,7 @@ An experiment is a folder of four files:
     .\view.ps1 l62 --until 12000                                  # the same by name (asks if none), GPU, opened
     view.pyw (double-click)                                       # the same in a small window, no terminal
     .venv\Scripts\python -m proto.lif.lang.run FOLDER --gpu 8     # the experiment: all seeds, its table
+    .venv\Scripts\python -m proto.lif.lang.rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
 
 Run from PowerShell (Brian2 compiles with MSVC there). An experiment written so needs no Python file; it gets its
 `docs/experiments/` file and its README line like any other.
@@ -100,6 +101,10 @@ written in their role, not in a set.
   left; the compiler warns when a state or register item is a gate's source under a weak hold.
 - **Every projection needs values.** A missing role is an error naming it (`give token.x : ... in circuit.params`),
   unless a `default` of its kind covers it. A `+=` needs a `w` (on its edge, its target, or `default drive`).
+- **The notation hides rates.** A pattern of three units at 340 Hz onto an `any` makes 400 Hz, which a gate's hold of 30
+  does not hold back. `proto.lif.lang.rates FOLDER --read n` runs one seed and prints each line with the rates of what
+  it made over that read's window, then the gates that fire while their opener is shut, with their source's rate
+  and hold (`--trace a,b,c` for rates in bins of 50 ms). Run it on a tuning seed before tuning by hand.
 - **`atleast(n, ...)` and `!x` are logic only by their tuning**: the floor (or the tonic drive) does the work, n
   is only checked against the number of inputs. Check a new operator's values with `--check`, and the circuit on a
   page (`proto.lif.lang.view`).

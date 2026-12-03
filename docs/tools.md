@@ -396,6 +396,12 @@ the parts: `proto.lif.lang`'s docstring), and gives the projections the Python d
 
 ### A page of an experiment written as text (`proto.lif.lang.view`) and the playground
 
+`python -m proto.lif.lang.rates FOLDER --read n --gpu` runs one seed (a tuning seed, 0 by default) and prints each
+line of the files with the mean rates of the populations it made over that read's window (copies folded as lowest,
+median, highest), then the leaks: every gate firing above 5 Hz in the 10 ms bins where its opener is under 2 Hz, with
+its source's rate there and its hold. `--trace a,b` adds those populations' rates in bins of 50 ms, `--window t0:t1`
+another window. Written after L64, where each fix was a leak found by hand this way.
+
 `python -m proto.lif.lang.view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
 and writes the motif viewer's page (results/traces/): the rate of every population over time, the phases, each read
 with the answer expected and given, and the circuit as a blueprint lit by its activity. `--until` keeps the first ms
