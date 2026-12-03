@@ -21,7 +21,8 @@ part "memory: each slot holds whether its light was shown"
 part "recall: the cue reads the memory out"
     register answer : LIGHTS cleared by clear
     in slot:
-        answer[k] <- cue & seen               # the cue relayed while the slot holds
+        answer[k] <- cue while seen           # the cue relayed while the slot holds (not `seen while cue`:
+                                              # the slot's latch, at 200 Hz, would leak through the gate)
     nothing = cue & !any(slot.seen)           # the cue with no light held
 
 part "controls"

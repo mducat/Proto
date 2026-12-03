@@ -178,6 +178,7 @@ class World:
         self.register_values: dict[str, dict] = {}
         self.counts: dict[str, int] = {}
         self.cuts: dict[str, list[tuple]] = {}  # a named cut point (`slot.seen.recurrent`) -> (copy, projection)
+        self.gate_sources: list[tuple] = []  # (gate, its source), for the warning of a fast source
         self.lesions: list[tuple] = []  # (condition, paths or lists of projections), made once the circuit is
 
     def cut(self, key: str, copy, names: list[str]) -> None:

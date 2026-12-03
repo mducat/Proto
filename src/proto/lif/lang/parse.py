@@ -39,6 +39,7 @@ def _expr(text: str) -> str:
     text = re.sub(r"\[\s*<\s*([^\]]+?)\s*\]", r".before(\1)", text)
     text = re.sub(r"\[\s*!=\s*([^\]]+?)\s*\]", r".but(\1)", text)
     text = re.sub(r"!(?!=)", "~", text)
+    text = re.sub(r"\s+while\s+", " & ", text)  # `cue while seen`: cue relayed while seen fires, as `cue & seen`
     for word in ("any", "slow", "encode", "decode", "permute", "unpermute"):
         text = re.sub(rf"\b{word}\(", f"_{word}(", text)
     return text

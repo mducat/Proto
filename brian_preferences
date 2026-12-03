@@ -1,0 +1,4 @@
+# Brian2's preferences for runs started from the project's root (Brian2 reads this file in the working directory).
+# Only warnings and errors on the console: its INFO lines (the size of the Cython cache at every import) said
+# nothing to act on. The cache is under ~/.cython/brian_extensions; `brian2.clear_cache('cython')` empties it.
+logging.console_log_level = 'WARNING'

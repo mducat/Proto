@@ -17,6 +17,7 @@ from .values import Count, _merge, read_values
 
 # Python's functions a `.net` may call; any other name is a population (`set`, `copy`, `input` included)
 FUNCTIONS = {"range", "len", "min", "max", "abs", "int", "float", "list", "sorted", "enumerate", "zip", "print"}
+STRONG_HOLD = 90.0  # a gate's hold that keeps a state's rate (about 200 Hz) shut (`Logic.check`: up to ~230 Hz)
 LATCH_KEYS = {"w_recurrent", "slow", "size", "w_set", "w_reset", "w_ei", "w_ie", "p"}
 
 
@@ -47,6 +48,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
             names = (world.made, world.modules)
     _finish(world)
     _lesions(world)
+    _warn_sources(world)
     return c, net, L
 
 
@@ -79,6 +81,8 @@ def _materialize(world: World, expr, name: str, values: dict) -> str:
                 made.append(t)
         e = And(tuple(made))
     gate = {k: v for k, v in values.items() if k not in ("w", "veto", "slow")}
+    if len(positive) == 2 and isinstance(positive[0], Ref):
+        world.gate_sources.append((name, positive[0].pop, gate.get("w_hold", 4.0)))
     return str(L.let(name, e, w=values.get("w"), slow=values.get("slow", False), veto=values.get("veto"), **gate))
 
 
@@ -420,6 +424,26 @@ def _finish(world: World) -> None:
                     gate = _materialize(world, s.until, f"{lane}_until", _merge(values["until"]))
                     L.until(lane, gate, values["until_w"])
                     world.cut(f"{s.role}.until", s.copy, _created(net, before))
+
+
+def _warn_sources(world: World) -> None:
+    """A warning for each gate whose source is a state or a register's item, under a hold weaker than `STRONG_HOLD`:
+    they fire fast (about 200 Hz) and for long, and a gate holds a source shut only up to a rate its values set
+    (`--check`: a hold of 30 about 50 Hz, of 90 about 230 Hz), so such a gate leaks. Once a role (the name without
+    its numbers)."""
+    import warnings
+
+    told = set()
+    for gate, source, hold in world.gate_sources:
+        kind = "a state" if source in world.states else "a register's item" if source in world.registers else None
+        role = re.sub(r"\d+", "", gate)
+        if hold >= STRONG_HOLD:
+            continue
+        if kind and role not in told:
+            told.add(role)
+            warnings.warn(f"{gate}: its source {source} is {kind}, which fires fast and long (about 200 Hz): the gate "
+                          f"leaks unless its hold is strong. Put the brief signal on the left (`brief while held`), "
+                          f"or check the gate's values with --check.", stacklevel=2)
 
 
 def _lesions(world: World) -> None:

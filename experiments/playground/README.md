@@ -15,6 +15,14 @@ cue (and, with no light shown, the cue answered by `nothing`). Four files:
   `no memory`, whose lesion (`lesion "no memory": slot.seen.recurrent` in `circuit.net`) cuts each slot's loop: a slot
   then forgets once its light is off, and the cue finds nothing to recall.
 
+## Gates: which side is the source
+
+`cue while seen` (or `cue & seen`) relays the cue while the slot holds: the left operand is the source, whose
+spikes go through, the right one opens the gate. They are not interchangeable: `seen while cue` relays the slot's
+latch, which fires at about 200 Hz for as long as it holds, and a gate holds a source shut only up to the rate its
+values allow (`--check` prints it: about 50 Hz for `GATE`), so it leaks and the answer is written all the time. Put
+the brief signal on the left; the compiler warns when a gate's source is a state or a register's item.
+
 ## Values: a line in `circuit.params` for each role
 
 Every statement that makes a projection takes its values from `circuit.params`, by role: the name it defines, after

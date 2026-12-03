@@ -172,3 +172,20 @@ def test_two_lists_of_indices_link_two_arrays_unit_with_unit(tmp_path):
     c, net_, L = compile_net(folder(tmp_path, net, consts, "code.light : w=10"))
     assert {(p.source, p.target) for p in net_.circuit().projections} == \
         {("light_0", "code_0"), ("light_1", "code_1"), ("light_2", "code_0"), ("light_2", "code_1")}
+
+
+def test_while_is_a_gate_and_a_fast_source_is_warned_of(tmp_path, recwarn):
+    net = """input tonic, clear, cue
+module slot : 1, cleared by clear
+in slot:
+    state seen
+    seen <- cue
+    told = cue while seen
+    leak = seen while cue
+"""
+    params = "slot.seen : w_set=60, w_recurrent=1\nslot.told : w_relay=20, w_hold=30\nslot.leak : w_relay=20, w_hold=30"
+    c, net_, L = compile_net(folder(tmp_path, net, "", params))
+    links = {(p.source, p.target) for p in net_.circuit().projections}
+    assert ("cue", "told_0") in links and ("seen_0", "told_0_hold") in links  # the left operand the source
+    told = [str(w.message) for w in recwarn.list]
+    assert len(told) == 1 and "leak_0" in told[0] and "seen_0 is a state" in told[0]

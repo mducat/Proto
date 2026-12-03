@@ -34,9 +34,13 @@ Requires CuPy (`pip install -e .[gpu]`).
 """
 
 import re
+import warnings
 
-import cupy as cp
-import numpy as np
+# CuPy looks for a CUDA toolkit under CUDA_PATH and warns when there is none; the toolkit installed with it by pip
+# (cupy-cuda12x[ctk]) needs none, so the warning says nothing here
+warnings.filterwarnings("ignore", message="CUDA path could not be detected")
+import cupy as cp  # noqa: E402
+import numpy as np  # noqa: E402
 
 from ..circuit import Circuit
 from ..config import LIFConfig

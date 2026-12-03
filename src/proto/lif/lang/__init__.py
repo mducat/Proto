@@ -21,7 +21,8 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
         state unit : UNITS                  # UNITS latches
         state last until gap & left         # ... also held off while gap & left
         free = !taken                       # this copy's free (free[k] outside), from this copy's taken
-        recruited = shown & free & !gap & !any(token[<k].free)   # a gate (the left operand the source), vetoed
+        recruited = shown while free & !gap & !any(token[<k].free)   # a gate: shown relayed while free fires
+                                            # (`a while b` is `a & b`: the left operand the source), vetoed
         unit <- recruited & feature         # written: one gate a unit (a signal and a pattern combine unit by unit)
         taken <- any(unit) & gap
         link <- permute(writing[r] & identity, KEY[r])   # unit u written into link[KEY[r][u]]
