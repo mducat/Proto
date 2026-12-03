@@ -30,5 +30,6 @@ needs.
   change with what the experiments need (for instance when the network goes back into a world with senses: inputs
   from the world, plastic links, actions), not the experiments bend to it. A change to the language keeps the
   circuits already written giving their fingerprint, or says which ones change and checks them.
-- The project is a git repository. Commit only when asked.
+- The project is a git repository. Commit and push directly to main (no pull requests) once a piece of work is done
+  and its tests pass; leave out files the user is editing that the work did not touch.
 - Do not describe outputs as evidence of experience. They are functional markers (essay §9.3, §9.4).
