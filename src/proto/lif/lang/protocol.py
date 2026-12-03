@@ -256,8 +256,9 @@ def protocol(folder) -> Protocol:
     """The protocol of a circuit's folder (`circuit.protocol`, with its `.consts` and `.params`), and the number of
     populations of each stem it reads (from the circuit of its first condition)."""
     from .compile import _values, compile_net
+    from .page import resolve
 
-    folder = Path(folder)
+    folder = resolve(str(folder))
     path = folder / "circuit.protocol"
     spec = Protocol()
     code = translate(path.read_text(encoding="utf-8"))
@@ -305,7 +306,9 @@ def experiment(folder):
     from ..experiment import Experiment
     from .compile import build
 
-    folder = str(Path(folder).resolve())
+    from .page import resolve
+
+    folder = str(resolve(str(folder)))
     spec = _loaded_protocol(folder)
     return Experiment(spec.name, build(folder), _Step(folder, "schedule"), _Step(folder, "measure"),
                       tuple(spec.conditions), tuple(spec.keys), spec.seeds)

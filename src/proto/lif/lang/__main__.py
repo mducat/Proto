@@ -20,6 +20,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--sources", action="store_true",
                         help="print each line of circuit.net (and of the files it uses) with the populations it made")
     args = parser.parse_args(argv)
+    from .page import resolve
+
+    args.folder = str(resolve(args.folder))
     if args.expanded:
         from pathlib import Path
 

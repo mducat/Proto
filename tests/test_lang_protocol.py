@@ -86,6 +86,19 @@ def test_the_playground_recalls_the_light_shown_and_its_page_says_so():
     assert run["expect"].count("given") == 4 and "2 expected, 2 given" in run["expect"]
     assert all(f"{a} expected, {a} given" in run["expect"] for a in ("0", "1", "2", "none"))
     assert "seen_0" in run["rates"] and run["blueprint"]["nodes"]
+    whole, reads = run["windows"][0], run["windows"][1:]
+    assert whole["t0"] == 0 and len(reads) == 4 and all("expected" in w["label"] for w in reads)
+    groups = sum(len(line["groups"]) for line in run["lines"])
+    assert all(len(w["rates"]) == groups for w in run["windows"])
+    assert any(line["file"] == "playground/circuit.net" for line in run["lines"])
+
+
+def test_a_folder_is_named_from_here_from_experiments_or_by_its_name():
+    from proto.lif.lang.page import resolve
+
+    root = Path(__file__).parent.parent / "experiments"
+    assert resolve("lif/08_tokens/l64") == resolve("l64") == resolve(str(root / "lif" / "08_tokens" / "l64"))
+    assert resolve("playground") == (root / "playground").resolve()
 
 
 def test_l63_written_as_text_is_its_network_and_its_protocol():

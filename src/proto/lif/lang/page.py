@@ -25,10 +25,13 @@ def folders() -> dict[str, Path]:
 
 
 def resolve(name: str) -> Path:
-    """The folder of an experiment: a path to it, its folder's name, or a prefix only one folder has."""
+    """The folder of an experiment: a path to it, from here or from `experiments/` (`lif/08_tokens/l64`), its
+    folder's name (`l64`), or a prefix only one folder has. Every tool of the package takes its folder so."""
     path = Path(name)
     if (path / "circuit.net").is_file():
         return path.resolve()
+    if (EXPERIMENTS / path / "circuit.net").is_file():
+        return (EXPERIMENTS / path).resolve()
     known, key = folders(), name.strip().lower()
     if key in known:
         return known[key]

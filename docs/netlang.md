@@ -26,7 +26,9 @@ An experiment is a folder of four files:
     .venv\Scripts\python -m proto.lif.lang.run FOLDER --gpu 8     # the experiment: all seeds, its table
     .venv\Scripts\python -m proto.lif.lang.rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
 
-Run from PowerShell (Brian2 compiles with MSVC there). An experiment written so needs no Python file; it gets its
+FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64`), or a folder's name (`l64`) or a prefix
+only one folder has. The page's card *rates by line* shows the same rates and leaks as `.rates`, over the whole run or
+any read's window. Run from PowerShell (Brian2 compiles with MSVC there). An experiment written so needs no Python file; it gets its
 `docs/experiments/` file and its README line like any other.
 
 ## `circuit.net` in one screen

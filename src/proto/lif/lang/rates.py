@@ -2,7 +2,7 @@
 that leak. The notation (`a & b`, `any(...)`) says nothing of rates; a gate is an AND only while its source stays
 under what its hold holds back, which only a run shows.
 
-    .venv\\Scripts\\python -m proto.lif.lang.rates experiments/lif/08_tokens/l64 --read 3 --gpu
+    .venv\\Scripts\\python -m proto.lif.lang.rates lif/08_tokens/l64 --read 3 --gpu
     .venv\\Scripts\\python -m proto.lif.lang.rates FOLDER --read 3 --trace ch_ask,fresh,ask_0 --gpu
 
 - each line of the `.net` files with the populations it made and their mean rates over the window (copies folded:
@@ -49,13 +49,14 @@ def binned(bench, name: str, t0: float, t1: float, ms: float = 10.0) -> np.ndarr
     return np.histogram(bench.spike_times(name), edges)[0] / bench.sizes[name] / (ms / 1000)
 
 
-def rates_by_line(bench, logic, t0: float, t1: float) -> str:
-    """Each line of the files with the populations it made and their rates over [t0, t1]."""
+def lines(logic, sizes) -> list[dict]:
+    """Each line of the `.net` files that made populations (those in `sizes`), in file order, with its populations
+    folded into groups of copies: {"file", "n", "text", "groups": [{"label", "members": [names]}]}."""
     from .logic import _fold, _indexed, _short
 
     by_line: dict[tuple, list] = {}
     for name, origin in logic.origins.items():
-        if origin is not None and name in bench.sizes:
+        if origin is not None and name in sizes:
             by_line.setdefault(origin[:3], []).append((name, origin))
     files = list(dict.fromkeys(file for file, _, _ in by_line))
     out = []
@@ -63,15 +64,34 @@ def rates_by_line(bench, logic, t0: float, t1: float) -> str:
         groups: dict[str, list] = {}
         for name, origin in made:
             groups.setdefault(_fold(name), []).append((name, "", origin))
+        out.append({"file": _short(file), "n": n, "text": text.strip(),
+                    "groups": [{"label": _indexed(m, logic.axes)[0], "members": [name for name, _, _ in m]}
+                               for m in groups.values()]})
+    return out
+
+
+def group_rates(bench, found: list[dict], t0: float, t1: float) -> list[list[float]]:
+    """Each group's rates over [t0, t1], in the order of `lines`: [lowest, median, highest] over its copies."""
+    out = []
+    for line in found:
+        for g in line["groups"]:
+            r = [bench.rate(name, t0, t1) for name in g["members"]]
+            out.append([round(float(min(r)), 1), round(float(np.median(r)), 1), round(float(max(r)), 1)])
+    return out
+
+
+def rates_by_line(bench, logic, t0: float, t1: float) -> str:
+    """Each line of the files with the populations it made and their rates over [t0, t1]."""
+    found = lines(logic, bench.sizes)
+    rates = iter(group_rates(bench, found, t0, t1))
+    out = []
+    for line in found:
         shown = []
-        for members in groups.values():
-            label = _indexed(members, logic.axes)[0]
-            r = [bench.rate(name, t0, t1) for name, _, _ in members]
-            if len(r) == 1:
-                shown.append(f"{label} {r[0]:.0f}")
-            else:
-                shown.append(f"{label} {min(r):.0f}/{np.median(r):.0f}/{max(r):.0f} (x{len(r)})")
-        out.append(f"{_short(file)}:{n}  {text.strip()}\n    " + ", ".join(shown) + "  Hz")
+        for g in line["groups"]:
+            lo, mid, hi = next(rates)
+            n = len(g["members"])
+            shown.append(f"{g['label']} {lo:.0f}" if n == 1 else f"{g['label']} {lo:.0f}/{mid:.0f}/{hi:.0f} (x{n})")
+        out.append(f"{line['file']}:{line['n']}  {line['text']}\n    " + ", ".join(shown) + "  Hz")
     return "\n".join(out)
 
 
@@ -115,6 +135,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-lines", action="store_true", help="only the leaks (and the trace)")
     args = parser.parse_args(argv)
 
+    from .page import resolve
+
+    args.folder = str(resolve(args.folder))
     until = None
     if args.window:
         t0, t1 = (float(x) for x in args.window.split(":"))

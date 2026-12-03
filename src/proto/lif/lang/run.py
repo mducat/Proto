@@ -24,6 +24,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--trace", action="store_true", help="print each seed's reads")
     args = parser.parse_args(argv)
+    from .page import resolve
+
+    args.folder = str(resolve(args.folder))
     e = experiment(args.folder)
     for key, value in (("GPU", args.gpu), ("ONLY", args.only), ("TRACE", "1" if args.trace else None)):
         if value is not None:

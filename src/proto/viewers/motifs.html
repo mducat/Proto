@@ -142,6 +142,17 @@ pre.src .s { color: var(--good); } pre.src .n { color: rgb(var(--input)); }
     </div>
     <div id="bpRoot" style="height:640px"></div>
   </section>
+  <section class="card" id="rateCard" style="display:none">
+    <h2>Rates by line, and the gates that leak</h2>
+    <div class="meta" style="margin-bottom:6px">Each line of the <code>.net</code> files that made populations, with their mean rates over the window chosen (copies folded: the lowest, the median and the highest). A gate leaks when its output fires above 5 Hz while its opener is under 2 Hz (bins of 10 ms): its source's rate then passes what its hold holds back.</div>
+    <div class="controls" style="margin-bottom:6px">
+      <label class="meta" for="rateWindow">over</label><select id="rateWindow" style="max-width:60%"></select>
+      <input id="rateFilter" type="search" placeholder="filter: a name or a line" aria-label="filter the lines" style="font:inherit;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)">
+      <label class="meta"><input type="checkbox" id="rateQuiet"> silent lines too</label>
+    </div>
+    <div id="rateLeaks" style="margin-bottom:8px"></div>
+    <div id="rateLines" style="max-height:620px;overflow:auto"></div>
+  </section>
   <section class="card" id="srcCard" style="display:none">
     <h2>The experiment's source files</h2>
     <div class="controls" id="srcTabs" style="margin:0 0 6px"></div>
@@ -317,8 +328,47 @@ function select(i) {
   document.getElementById("title").textContent = r.name;
   document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
   document.getElementById("summary").textContent = r.summary;
-  kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r); factGraph(r); blueprintCard(r);
+  kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r); factGraph(r); blueprintCard(r); rateCard(r);
 }
+// the card of rates (runs written as text): each line with its populations' rates over a window (the whole run or a
+// read's), and the gates that leak there; a click on a leak's name filters the lines by it
+let rateRun = null;
+const escHtml = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function rateCard(r) {
+  const card = document.getElementById("rateCard"), pick = document.getElementById("rateWindow");
+  if (!r.lines || !r.windows) { card.style.display = "none"; return; }
+  card.style.display = "";
+  if (rateRun !== r) {
+    pick.innerHTML = r.windows.map((w, k) => `<option value="${k}">${escHtml(w.label)} (${Math.round(w.t0)} to ${Math.round(w.t1)} ms)${w.leaks.length ? ` · ${w.leaks.length} leak${w.leaks.length > 1 ? "s" : ""}` : ""}</option>`).join("");
+    rateRun = r;
+  }
+  const w = r.windows[+pick.value || 0], filter = document.getElementById("rateFilter").value.trim().toLowerCase();
+  const quiet = document.getElementById("rateQuiet").checked, heat = css("--heat");
+  const chip = (v, n) => `<span style="display:inline-block;padding:0 5px;margin:1px 2px;border-radius:4px;background:rgba(${heat},${(0.05 + 0.6 * Math.min(1, v / 150)).toFixed(3)});color:${v > 110 ? "#fff" : "inherit"}">${n}</span>`;
+  document.getElementById("rateLeaks").innerHTML = w.leaks.length
+    ? `<table><tr><th>gate</th><th>relays</th><th>while shut</th><th>source</th><th>its rate</th><th>hold (mV)</th></tr>` +
+      w.leaks.map(([g, out, o, src, rate, hold]) => `<tr><td><a href="#" class="ko" data-name="${escHtml(g)}">${escHtml(g)}</a></td><td>${out} Hz</td><td><a href="#" data-name="${escHtml(o)}">${escHtml(o)}</a></td><td><a href="#" data-name="${escHtml(src)}">${escHtml(src)}</a></td><td>${rate} Hz</td><td>${hold === null ? "?" : hold}</td></tr>`).join("") + "</table>"
+    : `<span class="ok">no gate leaks over this window</span>`;
+  document.querySelectorAll("#rateLeaks a").forEach(a => a.onclick = ev => {
+    ev.preventDefault(); document.getElementById("rateFilter").value = a.dataset.name; rateCard(D.runs[current]); });
+  let k = 0, rows = "";
+  r.lines.forEach(line => {
+    const groups = line.groups.map(g => ({ g, v: w.rates[k++] }));
+    const top = Math.max(...groups.map(x => x.v[2]));
+    const hay = (line.text + " " + line.groups.map(g => g.members.join(" ") + " " + g.label).join(" ")).toLowerCase();
+    if ((!quiet && top < 1) || (filter && !hay.includes(filter))) return;
+    const shown = groups.map(({ g, v }) => {
+      const n = g.members.length, title = escHtml(g.members.slice(0, 12).join(", ") + (n > 12 ? ", ..." : ""));
+      const text = n === 1 ? `${escHtml(g.label)} ${Math.round(v[0])}` : `${escHtml(g.label)} ${Math.round(v[0])}/${Math.round(v[1])}/${Math.round(v[2])} (x${n})`;
+      return `<span title="${title}">${chip(v[2], text)}</span>`;
+    }).join(" ");
+    rows += `<tr><td class="meta" style="white-space:nowrap">${escHtml(line.file)}:${line.n}</td><td><code>${escHtml(line.text)}</code><div>${shown} <span class="meta">Hz</span></div></td></tr>`;
+  });
+  document.getElementById("rateLines").innerHTML = rows ? `<table>${rows}</table>` : `<span class="meta">no line ${filter ? "matches" : "fires"}</span>`;
+}
+document.getElementById("rateWindow").addEventListener("change", () => rateCard(D.runs[current]));
+document.getElementById("rateFilter").addEventListener("input", () => rateCard(D.runs[current]));
+document.getElementById("rateQuiet").addEventListener("change", () => rateCard(D.runs[current]));
 // the blueprint card (runs written with proto.lif.net): the run's circuit drawn by the Blueprint component, the run's
 // lesion chosen; laid out again only when the run changes
 let bpView = null, bpRun = null;

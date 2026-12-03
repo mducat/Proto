@@ -23,7 +23,9 @@ LATCH_KEYS = {"w_recurrent", "slow", "size", "w_set", "w_reset", "w_ei", "w_ie",
 
 def compile_net(folder, condition: str | None = None, config: LIFConfig | None = None):
     """The circuit of `folder` (its `circuit.net`, `.consts`, `.params`) for `condition`: (config, net, logic)."""
-    folder = Path(folder)
+    from .page import resolve
+
+    folder = resolve(str(folder))
     path = folder / "circuit.net"
     lines, origins, pins = expand(path)
     code = translate("\n".join(lines))

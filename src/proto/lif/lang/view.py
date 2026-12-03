@@ -4,7 +4,7 @@ answer given, and the circuit drawn as a blueprint lit by its activity. It is th
 (`proto.viewers.motifs`), filled from a circuit's folder.
 
     .venv\\Scripts\\python -m proto.lif.lang.view experiments/playground
-    .venv\\Scripts\\python -m proto.lif.lang.view experiments/lif/08_tokens/l62 --until 12000 --gpu
+    .venv\\Scripts\\python -m proto.lif.lang.view lif/08_tokens/l62 --until 12000 --gpu
 
 `--until` keeps the first ms of the run (a long run makes a heavy page); `--only` picks conditions; `--all` shows
 every population, where by default the holds of the gates, the inhibition of the latches and the competition are left
@@ -37,6 +37,31 @@ def _phases(events: list, end: float) -> list[tuple[str, dict, float]]:
     return out
 
 
+def rate_windows(bench, net, logic, since: float, end: float, reads: list, trace: list) -> tuple[list, list]:
+    """The rates by line and the leaks (`proto.lif.lang.rates`) over the whole run and over each read's window, for
+    the page's card of rates: (lines, windows), each window {"label", "t0", "t1" (ms from the run's start),
+    "rates" (each group's lowest, median, highest, in the order of `lines`), "leaks"}."""
+    from .rates import group_rates, leaks, lines
+
+    found = lines(logic, bench.sizes)
+    spans = [("the whole run", 0.0, end)]
+    for k, read in enumerate(reads):
+        t0, t1 = read["window"]
+        got = trace[k][3] if k < len(trace) else None
+        label = read.get("label") or ""
+        spans.append((f"read {k}: {read['kind']}{f' ({label})' if label else ''}, {read['expected']} expected, "
+                      f"{'none' if got is None else got} given", t0, t1))
+    windows = []
+    for label, t0, t1 in spans:
+        if t1 <= t0:
+            continue
+        windows.append({"label": label, "t0": round(t0, 1), "t1": round(t1, 1),
+                        "rates": group_rates(bench, found, since + t0, since + t1),
+                        "leaks": [[g, round(out), o, s, round(r), h] for g, out, o, s, r, h
+                                  in leaks(bench, net, since + t0, since + t1)]})
+    return found, windows
+
+
 def record_run(folder, condition: str, seed: int, until: float | None = None, bin_ms: float = 10.0,
                gpu: bool = False, every: bool = False) -> dict:
     """One condition run on one seed with its protocol, as a run of the motif viewer's page."""
@@ -45,7 +70,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     from .protocol import protocol
 
     spec = protocol(folder)
-    c, net, _ = compile_net(folder, condition)
+    c, net, logic = compile_net(folder, condition)
     circuit = net.circuit(condition)
     events, end, info = spec.schedule((condition, seed))
     end = min(end, until) if until else end
@@ -67,6 +92,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
                         f"{'none' if got is None else got} given" for kind, label, want, got, *_ in trace)
     expect = (f"{len(reads)} reads in the first {end:.0f} ms" + (f": {answers}" if answers else "")) if reads else \
         "no read in this window"
+    data["lines"], data["windows"] = rate_windows(bench, net, logic, since, data["end"], reads, trace)
     neurons = sum(p.size for p in circuit.populations)
     return {"name": condition, "group": spec.name or Path(folder).name,
             "summary": f"{len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} "
@@ -89,6 +115,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--out", default=None)
     parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
     args = parser.parse_args(argv)
+    from .page import resolve
+
+    args.folder = str(resolve(args.folder))
     spec = protocol(args.folder)
     conditions = args.only.split(",") if args.only else spec.conditions
     began = time.perf_counter()

@@ -402,16 +402,22 @@ median, highest), then the leaks: every gate firing above 5 Hz in the 10 ms bins
 its source's rate there and its hold. `--trace a,b` adds those populations' rates in bins of 50 ms, `--window t0:t1`
 another window. Written after L64, where each fix was a leak found by hand this way.
 
+Every tool of the package (`proto.lif.lang`, `.view`, `.run`, `.rates`, `view.ps1`) takes its folder as a path from
+the project, a path from `experiments/` (`lif/08_tokens/l64`), the folder's name (`l64`) or a prefix only one folder
+has (`proto.lif.lang.page.resolve`).
+
 `python -m proto.lif.lang.view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
 and writes the motif viewer's page (results/traces/): the rate of every population over time, the phases, each read
 with the answer expected and given, and the circuit as a blueprint lit by its activity. `--until` keeps the first ms
 of a long run, `--gpu` runs on the GPU, `--all` shows the holds, the latches' inhibition, the competition and the
-silent populations too. `experiments/playground/` is a small circuit to try the language on (three lights, a memory,
+silent populations too. Its card *rates by line, and the gates that leak* gives `.rates`' lines and leaks for the
+whole run and for each read's window (chosen in a menu), filtered by a name, a click on a leak's gate, opener or source
+filtering by it. `experiments/playground/` is a small circuit to try the language on (three lights, a memory,
 a recall on a cue; its README says what to change):
 
 ```
 .venv\Scripts\python -m proto.lif.lang.view experiments/playground
-.venv\Scripts\python -m proto.lif.lang.view experiments/lif/08_tokens/l62 --until 6000 --only bound
+.venv\Scripts\python -m proto.lif.lang.view lif/08_tokens/l62 --until 6000 --only bound
 ```
 
 ### A circuit as a blueprint (`proto.lif.view.blueprint`)
