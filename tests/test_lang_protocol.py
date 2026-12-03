@@ -23,6 +23,8 @@ def test_lines_of_the_protocol():
     code = translate('pulse a, b[2] for SHOW\nwait SHOW + GAP\nread answer over 100 above 20 as "one" expect 3')
     assert code.splitlines() == ["_pulse([a, b[2]], SHOW)", "_wait(SHOW + GAP)",
                                  '_read(answer, 100, 20, "one", 3, None)']
+    assert translate("on cue at 30 mV" + chr(10) + "pulse a for SHOW at 80 Hz").splitlines() == [
+        "_switch([cue], True, 30)", "_pulse([a], SHOW, _hz(80))"]
 
 
 def test_l62_s_protocol_gives_its_python_schedule_and_measures():
@@ -129,3 +131,25 @@ def test_the_rates_of_the_playground_are_shown_beside_its_lines_and_its_gates_ch
     assert "playground/circuit.net" in shown and "seen_{k}" in shown and "Hz" in shown
     found = leaks(bench, net, 0.0, end)
     assert all(rate > 5 and hold is not None for _, rate, _, _, _, hold in found)
+
+
+def test_an_input_fires_at_the_drive_or_rate_its_role_or_the_protocol_gives(tmp_path):
+    from proto.lif.lang import compile_net
+    from proto.lif.lang.rates import run_one
+    from proto.lif.motifs import drive_for
+
+    lib = (Path(__file__).parent.parent / "experiments" / "lib" / "inputs").as_posix()
+    (tmp_path / "circuit.net").write_text("input tonic, a, b, c, d\n", encoding="utf-8")
+    (tmp_path / "circuit.params").write_text(f'use "{lib}"\na : rate=100\nb : SLOW_INPUT\n', encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment DRV\nconditions "intact"\nseeds "DRV"\nmeasure wrong = wrong()\n'
+        "schedule:\n    on a, b, c\n    pulse d for 1000 at 35 mV\n    wait 1000\n    on d at 150 Hz\n    wait 1000\n",
+        encoding="utf-8")
+    _, net, _ = compile_net(tmp_path)
+    assert net.drives["c"] == 25 and abs(net.drives["a"] - drive_for(100)) < 1e-9 and net.drives["b"] < 20
+    events, end, _ = protocol(tmp_path).schedule(("intact", 0))
+    assert (0.0, "d", 35) in events and (1000.0, "d", False) in events
+    bench, *_ = run_one(tmp_path, "intact", 0, gpu=False)
+    rate = {n: bench.rate(n, 200, 1000) for n in "abcd"}
+    assert 85 < rate["a"] < 115 and 12 < rate["b"] < 28 and 38 < rate["c"] < 57
+    assert 75 < rate["d"] < 100 and 135 < bench.rate("d", 1200, 2000) < 165

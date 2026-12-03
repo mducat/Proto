@@ -81,10 +81,13 @@ STORE = HOLD | {w_set: 20, floor: 2}   # a set: GATE | {...} changes some of its
 READ = GATE | {w_hold: 150 ?L62_READ_HOLD}   # ?NAME: overridden by that environment variable
 
 default gate     : GATE             # the values of every gate, under those of its role
-default state    : HOLD             # kinds: gate, any, not, state, register, wta, drive (+=), floor, until, atleast
+default state    : HOLD             # kinds: gate, any, not, state, register, wta, drive (+=), floor, until, atleast, input
 default drive    : w=WANT
+default input    : drive=25         # an input on: its drive in mV (25, about 47 Hz, unless given), or rate=Hz
+                                    # (experiments/lib/inputs: the sets and the table of rate against drive)
 
 reached          : decode=10, veto=30      # a role: the name it defines (outside modules)
+cue              : rate=80                 # an input's rate when on (Hz, through INPUT_RATES), or drive=35 (mV)
 token.unit       : STORE, write=WRITE      # in a module: module.name
 
 in token:                                  # the roles indented under it are the module's (token.)
@@ -128,6 +131,7 @@ measure wrong = wrong()
 
 def show(o):
     pulse object[o] for SHOW        # an input on for SHOW ms from now; the clock does not move
+    pulse cue for SHOW at 80 Hz     # at a drive of its own (`at 30 mV`, or a rate); `on x at ...` too
     wait SHOW + GAP                 # the clock moves
 
 schedule:                           # one seed, one condition (`seed`, `condition` in scope)

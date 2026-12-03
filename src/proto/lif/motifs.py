@@ -19,6 +19,25 @@ from .circuit import MOTIF, Circuit, Population, Projection, build, equations, n
 from .config import LIFConfig
 
 INPUT_DRIVE = 25.0  # mV of steady drive to an input that is on: about 47 Hz (20 neurons)
+# an input's rate against its drive (mV, Hz): 20 neurons of LIFConfig(), the mean of 4 seeds over 2 s on the GPU
+INPUT_RATES = ((12, 4.0), (14, 8.5), (16, 13.9), (18, 21.0), (20, 27.8), (22, 36.1), (25, 47.5), (28, 58.2),
+               (32, 72.8), (36, 87.0), (40, 100.1), (45, 114.6), (50, 128.8), (60, 154.5), (70, 177.5), (80, 197.3),
+               (100, 230.9))
+
+
+def drive_for(hz: float) -> float:
+    """The drive (mV) that makes an input fire at `hz`, from `INPUT_RATES` (4 to 231 Hz)."""
+    mv, rates = zip(*INPUT_RATES)
+    if not rates[0] <= hz <= rates[-1]:
+        raise ValueError(f"an input's rate is {rates[0]:g} to {rates[-1]:g} Hz (INPUT_RATES), not {hz:g}")
+    return float(np.interp(hz, rates, mv))
+
+
+def _on(on, strength: float) -> tuple[bool, float]:
+    """`set`'s `on`: True or False (or 1 and 0), or a drive in mV as a float (on, at that drive)."""
+    if isinstance(on, float) and on:
+        return True, on
+    return bool(on), strength
 
 
 def source(c: LIFConfig, name: str, size: int = 20) -> Circuit:
@@ -832,7 +851,9 @@ class Bench:
     def t(self) -> float:
         return float(self.network.t / b2.ms)
 
-    def set(self, name: str, on: bool, strength: float = INPUT_DRIVE) -> None:
+    def set(self, name: str, on: bool | float, strength: float = INPUT_DRIVE) -> None:
+        """An input on (at `strength` mV) or off; `on` may be the drive itself (an event of `play`)."""
+        on, strength = _on(on, strength)
         drive = (strength if on else 0.0) * b2.mV
         if self.slices is None:
             self.objects[name].drive = drive

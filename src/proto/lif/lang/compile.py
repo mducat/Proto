@@ -37,6 +37,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     for dry in (True, False):  # first the names, then the circuit
         c = config or LIFConfig()
         net = Net(c)
+        net.drives = {}  # an input's drive when on (mV), where its role or `default input` gives one
         detect = scope.get("DETECT", {"on": 8.0, "tonic": 12.0, "silence": 8.0})
         L = Logic(net, detect={k: float(v) for k, v in detect.items()})
         world = World(net, L, scope["_roles"], scope.get("_defaults"))
@@ -239,6 +240,30 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         L.source(name)
         if name == "tonic":
             L.tonic = name
+
+    def input_drive(stem):
+        """An input's drive when on (mV), from `drive=` (mV) or `rate=` (Hz) on its role, else on `default input`;
+        None: the bench's own (`INPUT_DRIVE`, 25 mV)."""
+        from ..motifs import drive_for
+
+        for where, given in ((world.role(stem), world.roles.get(world.role(stem), {})),
+                             ("default input", world.defaults.get("input", {}))):
+            if "drive" in given and "rate" in given:
+                raise ValueError(f"{where}: give an input's drive (mV) or its rate (Hz), not both")
+            if "drive" in given:
+                return float(given["drive"])
+            if "rate" in given:
+                return drive_for(float(given["rate"]))
+        return None
+
+    def declare_inputs(items):
+        for stem, index, count in items:
+            for i in ([None] if count is None else range(int(count))):
+                name = define(stem, index if i is None else index + (i,))
+                if not dry:
+                    make_input(name)
+                    if (mv := input_drive(stem)) is not None:
+                        net.drives[name] = mv
 
     def module(name, count, clears):
         m = world.modules.get(name) or Module(world, name, count, clears)
@@ -454,7 +479,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         "_unpermute": lambda v, key: _permute(_vec(v), key, inverse=True),
         "_opts": _merge, "_module": module, "_enter": world.enter,
         "_names": lambda stem, template: world.templates.__setitem__(stem, template),
-        "_input": lambda *items: declare(make_input, items), "_relay": lambda *items: declare(L.relay, items),
+        "_input": lambda *items: declare_inputs(items), "_relay": lambda *items: declare(L.relay, items),
         "_state": state, "_register": register, "_write": write, "_let": let, "_until": until,
         "_hold": lambda name, set_, reset, o: None if dry else L.hold(name, set=one(set_), reset=one(reset),
                                                                       **(o or {})),

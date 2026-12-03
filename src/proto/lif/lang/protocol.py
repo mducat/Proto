@@ -67,6 +67,15 @@ def _names(text: str) -> list[str]:
     return [p.strip() for p in parts + [text[start:]] if p.strip()]
 
 
+AT = r"(?:\s+at\s+(.+?)\s*(mV|Hz))?"  # `on x at 35 mV`, `pulse x for SHOW at 80 Hz`: the drive of an input on
+
+
+def _at(m) -> str:
+    """The drive of `on` or `pulse` as a last argument: none (the circuit's own), mV, or `_hz(...)` for a rate."""
+    value, unit = m.group(m.re.groups - 1), m.group(m.re.groups)
+    return "" if value is None else f", {value}" if unit == "mV" else f", _hz({value})"
+
+
 def _statement(s: str) -> str:
     if m := re.fullmatch(r"experiment\s+(\S+)", s):
         return f'_experiment("{m.group(1)}")'
@@ -78,10 +87,12 @@ def _statement(s: str) -> str:
         return f'_measure("{m.group(1)}", lambda: {m.group(2)})'
     if re.fullmatch(r"schedule\s*:", s):
         return "def _schedule():"
-    if m := re.fullmatch(r"(on|off)\s+(.+)", s):
-        return f"_switch([{', '.join(_names(m.group(2)))}], {m.group(1) == 'on'})"
-    if m := re.fullmatch(r"pulse\s+(.+?)\s+for\s+(.+)", s):
-        return f"_pulse([{', '.join(_names(m.group(1)))}], {m.group(2)})"
+    if m := re.fullmatch(r"on\s+(.+?)" + AT, s):
+        return f"_switch([{', '.join(_names(m.group(1)))}], True{_at(m)})"
+    if m := re.fullmatch(r"off\s+(.+)", s):
+        return f"_switch([{', '.join(_names(m.group(1)))}], False)"
+    if m := re.fullmatch(r"pulse\s+(.+?)\s+for\s+(.+?)" + AT, s):
+        return f"_pulse([{', '.join(_names(m.group(1)))}], {m.group(2)}{_at(m)})"
     if m := re.fullmatch(r"wait\s+(.+)", s):
         return f"_wait({m.group(1)})"
     if m := re.fullmatch(r"read\s+(\S+)\s+at onset of\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)"
@@ -140,6 +151,7 @@ class Protocol:
     scope: dict = field(default_factory=dict)
     populations: dict = field(default_factory=dict)  # a stem read -> how many populations it has (`answer_0`, ...);
     # a name that is not a stem is read as one population, which answers 0 if it fires
+    drives: dict = field(default_factory=dict)  # an input's drive when on (mV), as `circuit.params` gives it
 
     @property
     def keys(self) -> list[str]:
@@ -150,7 +162,7 @@ class Protocol:
         condition, seed = job
         run = Run(seed)
         scope = dict(self.scope)
-        scope.update(_runtime(run))
+        scope.update(_runtime(run, self.drives))
         scope.update({"seed": seed, "condition": condition})
         exec(self.program, scope)
         scope["_schedule"]()
@@ -231,13 +243,23 @@ def _seeds(prefix: str):
     return seeds[:int(os.environ[f"{prefix}_N"])] if os.environ.get(f"{prefix}_N") else seeds
 
 
-def _runtime(run: Run) -> dict:
-    def switch(names, on):
-        run.events += [(run.t, str(n), on) for n in names]
+def _runtime(run: Run, drives: dict | None = None) -> dict:
+    """The protocol's statements writing one seed's run. An input on is an event (t, name, on), `on` its drive in mV
+    where the statement (`at`) or the circuit (`drives`, from `circuit.params`) gives one, else True (the bench's)."""
+    from ..motifs import drive_for
 
-    def pulse(names, ms):
+    drives = drives or {}
+
+    def drive(n, mv):
+        return float(mv) if mv is not None else drives.get(str(n), True)
+
+    def switch(names, on, mv=None):
+        run.events += [(run.t, str(n), drive(n, mv) if on else False) for n in names]
+
+    def pulse(names, ms, mv=None):
         for n in names:
-            run.events += [(run.t, str(n), True), (run.t + ms, str(n), False)]
+            run.events += [(run.t, str(n), drive(n, mv)),
+                           (run.t + ms, str(n), False)]
 
     def wait(ms):
         run.t += ms
@@ -248,7 +270,7 @@ def _runtime(run: Run) -> dict:
                           "expected": None if expected is None else int(expected), "label": label,
                           "onset": None if onset is None else str(onset)})
 
-    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read,
+    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_hz": drive_for,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
 
 
@@ -275,6 +297,7 @@ def protocol(folder) -> Protocol:
     spec.scope = {**scope, **header}
     exec(spec.program, {**spec.scope, **_runtime(Run(0)), "seed": 0, "condition": None})  # the declarations
     _, net, _ = compile_net(folder, spec.conditions[0] if spec.conditions else None)
+    spec.drives = dict(net.drives)
     for p in net.circuit().populations:
         if m := re.fullmatch(r"(.+)_(\d+)", p.name):
             spec.populations[m.group(1)] = max(spec.populations.get(m.group(1), 0), int(m.group(2)) + 1)

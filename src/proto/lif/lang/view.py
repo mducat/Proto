@@ -24,16 +24,23 @@ INNER = ("gate's hold", "latch's inhibition", "competition")
 
 def _phases(events: list, end: float) -> list[tuple[str, dict, float]]:
     """The events of a schedule as phases (label, the inputs on with their drive, ms), as the motif viewer runs them:
-    a phase wherever the inputs on change."""
-    events = sorted((t, name, on) for t, name, on in events if name != "recording" and t < end)
+    a phase wherever the inputs on change. An event's `on` may be the input's drive (mV)."""
+    from ...lif.motifs import INPUT_DRIVE, _on
+
+    events = sorted(((t, name, on) for t, name, on in events if name != "recording" and t < end),
+                    key=lambda e: e[0])
     changes = sorted({t for t, _, _ in events if t < end} | {0.0, end})
-    on, out, pending = set(), [], list(events)
+    on, out, pending = {}, [], list(events)
     for t, t_next in zip(changes, changes[1:]):
         while pending and pending[0][0] <= t:
             _, name, state = pending.pop(0)
-            (on.add if state else on.discard)(name)
-        shown = sorted(on - {"tonic"})
-        out.append((", ".join(shown) if shown else "nothing shown", {name: 25.0 for name in on}, t_next - t))
+            state, mv = _on(state, INPUT_DRIVE)
+            if state:
+                on[name] = mv
+            else:
+                on.pop(name, None)
+        shown = sorted(set(on) - {"tonic"})
+        out.append((", ".join(shown) if shown else "nothing shown", dict(on), t_next - t))
     return out
 
 

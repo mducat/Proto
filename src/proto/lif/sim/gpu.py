@@ -44,7 +44,7 @@ import numpy as np  # noqa: E402
 
 from ..circuit import Circuit
 from ..config import LIFConfig
-from ..motifs import INPUT_DRIVE, draw
+from ..motifs import INPUT_DRIVE, _on, draw
 from ..motifs import key as key_of
 
 SCALE = 1e6  # fixed-point units per mV, for the inputs summed within a step
@@ -498,7 +498,8 @@ class _Copy:
         where = self.slices[name]
         return slice(where.start + self.offset, where.stop + self.offset)
 
-    def set(self, name: str, on: bool, strength: float = INPUT_DRIVE) -> None:
+    def set(self, name: str, on: bool | float, strength: float = INPUT_DRIVE) -> None:
+        on, strength = _on(on, strength)
         self.net.drive[self.net.copies[self.k]["pops"][name]] = strength if on else 0.0
 
     def learning(self, on: bool, pathway: bool = True) -> None:
