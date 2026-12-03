@@ -86,3 +86,22 @@ def test_the_playground_recalls_the_light_shown_and_its_page_says_so():
     assert run["expect"].count("given") == 4 and "2 expected, 2 given" in run["expect"]
     assert all(f"{a} expected, {a} given" in run["expect"] for a in ("0", "1", "2", "none"))
     assert "seen_0" in run["rates"] and run["blueprint"]["nodes"]
+
+
+def test_l63_written_as_text_is_its_network_and_its_protocol():
+    on_path()
+    import l63_lif_superposed_links as l63
+    from proto.lif.circuit import shape
+    from proto.lif.lang import compile_net
+
+    for condition in l63.CONDITIONS:
+        c, net, _ = compile_net(TOKENS / "l63", condition)
+        assert shape(net.circuit(condition), c) == shape(*reversed(l63.build(condition)))
+    spec = protocol(TOKENS / "l63")
+    assert (spec.conditions, spec.keys) == (list(l63.CONDITIONS), list(l63.KEYS))
+    for condition in l63.CONDITIONS:
+        for seed in list(l63.SEEDS)[:5] + [0]:
+            events, end, info = spec.schedule((condition, seed))
+            theirs, their_end, their_info = l63.schedule((condition, seed))
+            assert events == [(t, renamed(n), on) for t, n, on in theirs] and end == their_end
+            assert [(r["kind"], r["expected"]) for r in info["reads"]] == [(k, e) for _, _, e, k in their_info["plan"]]

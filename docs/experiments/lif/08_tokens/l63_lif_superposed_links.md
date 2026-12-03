@@ -82,6 +82,17 @@ units silence the right identity.
 - **Not checked on Brian2.**
 - **Functional markers only** (§9.3, §9.4).
 
+## Written as text
+
+`experiments/lif/08_tokens/l63/` is L63 in the text form (`proto.lif.lang`): L62's readable circuit with the way
+back (`seen_again`, a coincidence per unit lifted by `back`; `kept`, one token kept; `last += kept[k]`; the others'
+`left`), its values by role, and its protocol. It is the same network as `net_of` with other names (one shape,
+`circuit.shape`, in the three conditions), and its protocol gives the same events, reads and measures seed by seed
+(`tests/test_lang_protocol.py`); being renamed, it draws other synapses and noise, so it gives other numbers seed by
+seed, to be checked statistically as L62's was:
+
+    .venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l63 --gpu 8
+
 ## Then
 
 The roadmap's next steps for item 7 (the token walk on the loop, the context generated inside), then item 8 (the

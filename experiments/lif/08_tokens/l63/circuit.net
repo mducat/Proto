@@ -1,0 +1,76 @@
+# L63: two links superposed in one store. L62's circuit (`../l62/`), with a way back: an object shown with the cue
+# `back` recruits no token; the token that holds its pattern becomes the last written, so that the next object
+# shown with a relation is linked from it, and that token's store holds a second link, of the other relation.
+# The same network as `l63_lif_superposed_links.net_of`, written for reading (one shape; tests/test_lang_protocol.py).
+
+module token : MODULES, cleared by clear_prog
+
+part "inputs: objects and relations shown, the origin, the clock's ticks"
+    input tonic, clear_prog, clear_x, copy, clear_answer, back
+    input object : OBJECTS, relation : RELATIONS
+    input origin : OBJECTS, ask : RELATIONS
+    shown = any(object)
+    gap = !any(object)
+    bus feature : UNITS
+    feature += encode(object, CODES)              # each object a pattern of features
+
+part "writing: the first free token takes the object shown, as a pattern"
+    in token:
+        state taken
+        state unit : UNITS
+        free = !taken
+        recruited = shown while free & !gap & !any(token[<k].free) & !back   # no token recruited coming back
+        unit <- recruited & feature               # the features shown, unit by unit
+        taken <- any(unit) & gap                  # taken once the object is gone
+
+part "links: each token stores the next one's identity, permuted by the relation"
+    bus identity : ID_UNITS                     # the identity of the token being recruited
+    identity += encode(token.recruited, IDS)
+    in token:
+        state last until gap & left               # the last token written, until another one is
+        state link : ID_UNITS
+        last <- recruited
+        left = slow(any(token[!=k].recruited)) & !clear_prog
+        for r in RELATIONS:
+            writing[r] = relation[r] & last & !recruited
+            link <- permute(writing[r] & identity, KEY[r])
+
+part "the agent, the token reached, the current token and the answer"
+    state agent : UNITS cleared by clear_x, clear_prog
+    agent <- encode(origin, CODES)                # the agent's object, as a pattern
+    register reached : MODULES cleared by clear_answer
+    register current : MODULES cleared by clear_x, clear_prog
+    register answer : OBJECTS cleared by clear_answer
+    bus answer_unit : UNITS
+    answer <- decode(answer_unit, CODES)          # the one object the pattern is, or none
+    in token:
+        bus match
+        match floor                               # three coincidences of the agent's units fire it, fewer do not
+        match += agent & unit
+        match += current[k]
+        current[k] <- copy & reached[k]
+        answer_unit += reached[k] & unit          # the token reached, read back as its pattern
+
+part "coming back: the token holding the object shown with `back` becomes the last written, none is recruited"
+    in token:
+        bus seen_again                            # the features shown, on this token's units
+        seen_again floor                          # a bias: all three of its units, and `back`, fire it
+        seen_again += feature while unit
+        seen_again += back
+    kept = wta(token.seen_again)                  # one token kept
+    in token:
+        kept[k] until gap                         # let go between objects (the competition holds by itself)
+        last += kept[k]
+        for j in MODULES:
+            if j != k:
+                left += kept[j]                   # the others drop their last, as when one is recruited
+
+part "the step: the matched token's link read through the relation asked"
+    bus address : ID_UNITS
+    chosen = wta(token.match)                     # one token at a time
+    for r in RELATIONS:
+        for j in MODULES:
+            asked[r, j] = ask[r] & chosen[j]
+            address += unpermute(asked[r, j] & token[j].link, KEY[r])
+    reached <- decode(address, IDS)
+    lesion "no veto": reached.veto              # the address decoded by excitation alone
