@@ -124,7 +124,8 @@ def statement_graph(net, logic) -> dict:
         if first in modules:  # a line of `in token:`: in the module's block, framed there by its part
             module, count, _ = modules[first]
             where, frame = f"in {module} ×{count}", where
-            blocks_of[where] = {"name": module, "count": count}
+            blocks_of[where] = {"name": module, "count": count,
+                                "cleared_by": list(getattr(logic, "module_clears", {}).get(module, []))}
             if (where, frame) not in blocks:
                 blocks.append((where, frame))
         while (where, label) in labels.values():
@@ -157,6 +158,9 @@ def statement_graph(net, logic) -> dict:
                                "plastic": plastic, "w": p.weight or 0.0})
             continue
         kind = None
+        block = blocks_of.get(t["part"]) if t["frame"] else None
+        clears = bool(block and sign == "-" and p.name.endswith("_reset") and p.source in block["cleared_by"]
+                      and not s["frame"])  # the module's clear: drawn onto the module's block, not each state
         if plastic:
             into = "learned"
         elif kinds.get(p.target) == "gate's hold" or p.target in holds:
@@ -170,12 +174,14 @@ def statement_graph(net, logic) -> dict:
         s["outputs"].setdefault("out", [])
         if p.source not in s["outputs"]["out"]:
             s["outputs"]["out"].append(p.source)
-        sources = t["inputs"].setdefault(into, [])
-        if p.source not in sources:
-            sources.append(p.source)
-        link = links.setdefault((s["id"], t["id"], into, sign, plastic),
+        if not clears:
+            sources = t["inputs"].setdefault(into, [])
+            if p.source not in sources:
+                sources.append(p.source)
+        link = links.setdefault((s["id"], t["id"], into, sign, plastic, clears),
                                 {"source": s["id"], "out": "out", "target": t["id"], "into": into, "sign": sign,
-                                 "plastic": plastic, "kind": kind, "projections": [], "ends": [], "weights": []})
+                                 "plastic": plastic, "kind": kind, "clears": clears, "projections": [], "ends": [],
+                                 "weights": []})
         link["projections"].append(p.name)
         link["ends"].append([p.source, p.target])
         link["weights"].append(p.weight or 0.0)

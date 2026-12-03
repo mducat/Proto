@@ -63,6 +63,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     L.origins = world.origins
     L.used = world.used
     L.modules = world.module_of
+    L.module_clears = world.module_clears
     L.axes = _axes(world)
     _check_pins(pins)
     _check_names(world)
@@ -279,6 +280,8 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
             return
         role = world.role(stem)
         module_clears = world.copy[-1][0].clears if world.copy else []
+        if world.copy and not clears and module_clears:  # the module's clears, for the blueprint
+            world.module_clears.setdefault(world.copy[-1][0].name, [one(c) for c in module_clears])
         s = State(role, lanes, until, [one(c) for c in (clears or module_clears)],
                   world.values(role, None, kind="state"))
         s.copy = world.copy[-1][1] if world.copy else None

@@ -185,6 +185,7 @@ class World:
         self.origins: dict[str, tuple] = {}  # a population -> the line that made it (`where`)
         self.used: dict[tuple, dict] = {}  # (file, line) -> the values each role gave it, for the blueprint
         self.module_of: dict[str, tuple] = {}  # a population made in a module -> (its name, its count, its copy)
+        self.module_clears: dict[str, list] = {}  # a module -> what clears its states (`module token : 8, cleared by x`)
         self.axis_counts: dict[str, tuple] = {}  # an array declared -> (inside a module, what it counts, as written)
         self.dry = True
         self.made: dict[str, dict[tuple, str]] = {}

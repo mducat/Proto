@@ -128,9 +128,9 @@ function Blueprint(root, G, options = {}) {
     for (const l of G.links) {
       const s = idOf[l.source], t = idOf[l.target];
       if (s === t) { nodes.get(s).internal.push(...l.projections); continue; }  // within a folded family
-      const key = [s, l.out, t, l.into, l.sign, l.plastic, l.kind || ""].join("|");
+      const key = [s, l.out, t, l.into, l.sign, l.plastic, l.kind || "", l.clears || ""].join("|");
       if (!links.has(key)) links.set(key, { key, source: s, out: l.out, target: t, into: l.into, sign: l.sign,
-        plastic: l.plastic, kind: l.kind || null, projections: [], ends: [], w: [Infinity, -Infinity] });
+        plastic: l.plastic, kind: l.kind || null, clears: !!l.clears, projections: [], ends: [], w: [Infinity, -Infinity] });
       const v = links.get(key);
       v.projections.push(...l.projections); v.ends.push(...l.ends);
       v.w = [Math.min(v.w[0], l.w[0]), Math.max(v.w[1], l.w[1])];
@@ -217,7 +217,7 @@ function Blueprint(root, G, options = {}) {
     const rank = p => G.parts.indexOf(p) >= 0 ? G.parts.indexOf(p) : copyOf.has(p)
       ? G.parts.indexOf(copyOf.get(p).module) + (copyOf.get(p).k + 1) / 1000 : 1e9;
     if (G.statements && G.parts) parts.sort((a, b) => rank(a) - rank(b));  // as written, a module's copies in order
-    const edges = next.links.map((l, k) => ({ id: "e" + k, sources: [portId({ id: l.source }, "out", l.out)],
+    const edges = next.links.filter(l => !l.clears).map((l, k) => ({ id: "e" + k, sources: [portId({ id: l.source }, "out", l.out)],
       targets: [portId({ id: l.target }, "in", l.into)] }));
     const graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "RIGHT",
         "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": "70",
@@ -287,7 +287,8 @@ function Blueprint(root, G, options = {}) {
       if (!modules.has(v.frame)) modules.set(v.frame, []);
       modules.get(v.frame).push(elkNode(v, edges));
     }
-    return loose.concat([...modules].map(([name, children], j) => ({ id: `mod:${k}:${j}`, children,
+    const written = name => (G.parts || []).indexOf(name) + 1 || 1e9;  // the frames in the order written
+    return loose.concat([...modules].sort((a, b) => written(a[0]) - written(b[0])).map(([name, children], j) => ({ id: `mod:${k}:${j}`, children,
       layoutOptions: { "elk.padding": "[top=34,left=14,bottom=14,right=14]" } })));
   }
   // inside a node opened, each column of boxes in the motif's order (its populations' order), in the same slots
@@ -388,6 +389,7 @@ function Blueprint(root, G, options = {}) {
   }
   // a module's block, or one of its copies: a solid frame with a header, and a button that unfolds it into its
   // copies (or folds the copies back into it)
+  const framePorts = new Map();  // a module's block (or copy) -> where its clears come in
   function moduleFrame(part, b) {
     const x = b[0] - 16, y = b[1] - 36, w = b[2] - b[0] + 32, h = b[3] - b[1] + 52, copy = copyOf.get(part);
     const module = copy ? copy.module : part, m = MODULES[module];
@@ -395,8 +397,14 @@ function Blueprint(root, G, options = {}) {
       "stroke-width": 1.6 }, layers.frames);
     el("path", { d: `M${x} ${y + 10} a10 10 0 0 1 10 -10 H${x + w - 10} a10 10 0 0 1 10 10 V${y + 26} H${x} z`,
       fill: "var(--accent)", "fill-opacity": .18 }, layers.frames);
-    const label = copy ? `module ${m.name}, copy ${copy.k} of ${m.count}` : `module ${m.name} ×${m.count}`;
+    const label = copy ? `module ${m.name} · k=${copy.k}` : `module ${m.name} ×${m.count}`;
     el("text", { x: x + 10, y: y + 17, class: "bp-frame-label", style: "font-weight:600;fill:var(--ink)" }, layers.frames).textContent = label;
+    if (m.cleared_by && m.cleared_by.length) {  // its clears: an input on its border, the links drawn to it
+      el("circle", { cx: x, cy: y + 13, r: PORT_R + 1, fill: "var(--bad)", stroke: "var(--panel)" }, layers.frames);
+      el("text", { x: x + 18 + label.length * 7, y: y + 17, class: "bp-node-motif", style: "fill:var(--bad)" }, layers.frames)
+        .textContent = `cleared by ${m.cleared_by.join(", ")}`;
+    }
+    framePorts.set(part, [x, y + 13]);
     const text = copy ? "fold the copies" : `unfold ×${m.count}`, bw = text.length * 6.5 + 14;
     const button = el("g", { class: "bp-badge", transform: `translate(${x + w - bw - 8},${y + 5})`, style: "cursor:pointer" }, layers.frames);
     el("rect", { width: bw, height: 16, rx: 8, fill: "var(--accent)", "fill-opacity": .35 }, button);
@@ -415,7 +423,8 @@ function Blueprint(root, G, options = {}) {
     return `M${x1} ${y1} C${x1 + c} ${y1}, ${x2 - c - 6} ${y2}, ${x2 - 6} ${y2}`;
   };
   function linkPath(l) {
-    const [x1, y1] = portAt(view.nodes.get(l.source), "out", l.out), [x2, y2] = portAt(view.nodes.get(l.target), "in", l.into);
+    const t = view.nodes.get(l.target), port = l.clears && framePorts.get(t.part);
+    const [x1, y1] = portAt(view.nodes.get(l.source), "out", l.out), [x2, y2] = port ? [port[0] + 6, port[1]] : portAt(t, "in", l.into);
     return curve(x1, y1, x2, y2);
   }
   function stroke(parent, d, kind, n, cut, attrs = {}) {

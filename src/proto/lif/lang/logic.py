@@ -159,6 +159,7 @@ class Logic:
     origins: dict = field(default_factory=dict)  # a population -> where it was written (the text form fills it)
     used: dict = field(default_factory=dict)  # (file, line) -> the values each role gave it (the text form fills it)
     modules: dict = field(default_factory=dict)  # a population made in a module -> (name, count, copy) (the text form)
+    module_clears: dict = field(default_factory=dict)  # a module -> what clears its states (the text form)
     axes: dict = field(default_factory=dict)  # an array -> the letter of each index, for the view (the text form)
 
     # names
