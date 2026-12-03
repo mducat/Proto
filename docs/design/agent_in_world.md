@@ -61,10 +61,21 @@ a loop of selection (L56, L64) rather than learned by EM. That positions the wor
 2. The world shows the object at the new place. It is compared with the object of the token reached (a coincidence
    per unit, as L61's match). A match confirms the step. A mismatch is the residual, which stops the walk (`lost`):
    the first trace of C11 in this setting.
-3. Then **exploration by the network itself**: moves chosen at random by a noisy selector rather than by a scripted
-   tour, with L63's `back` (a token found again by content) when the agent returns to a place. It is only safe
-   where the object is not a look-alike. That limit is part of the result: recognition under aliasing needs the
-   context, which is where the item "the context generated inside the network" comes back.
+3. Then **exploration by the network itself, driven by curiosity**: no scripted tour. At each place the loop asks
+   the moves in turn, as the planner does (L65). A move whose ask reaches no token (ended by its timer) is one the map
+   does not hold from here: *unexplored*. It is noted on a latch per move (`unknown[r]`) and biases a selector of
+   moves (a wta over the four, with a little noise to break ties), so the move taken leads where the map is empty.
+   When every move from here is known, the noise alone chooses (a random step), until a place with an unexplored
+   move is reached. The point for the thesis: **one circuit, the search on bound links, both plans and explores**.
+   Its failures under aliasing say the same thing as L65's.
+   - When the agent returns to a place, L63's `back` finds its token again by content. That is only safe where the
+     object is not a look-alike, and that limit is part of the result: recognition under aliasing needs the context,
+     which is where the item "the context generated inside the network" comes back.
+   - *Measures:* places visited and links written against the steps taken, against a random walk (the same circuit,
+     `unknown` cut: the lesion of curiosity); then the plans of L65 on the map written so.
+   - *Conditions:* curiosity; random (the bias cut); tokens against types as in L65.
+   - The goal is still given from outside (the question, as in L65). A goal chosen from a need (L16) and the choice
+     between exploring and going to the goal (L56's selection) are possible next steps, not part of this design.
 
 ## What the language and the runner need
 
@@ -94,6 +105,7 @@ a loop of selection (L56, L64) rather than learned by EM. That positions the wor
 
 1. A bench for four relations (keys, identity size, decode), as a small text-form experiment.
 2. L65 with its four conditions, tuned on tuning seeds, reported on 40 seeds, checked on Brian2.
-3. The `world:` mode of the protocol (with a test on the playground), then L66.
+3. The `world:` mode of the protocol (with a test on the playground), then L66: the closed loop, then curiosity
+   against the random walk.
 
 Functional markers only (§9.3, §9.4): "sees", "plans" and "lost" name states of the network, not experience.
