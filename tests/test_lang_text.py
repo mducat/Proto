@@ -403,5 +403,6 @@ def test_statement_graph():
     assert recruited[0]["values"]["token.recruited"]["veto"] == 30  # its role's values, resolved
     write = next(n for n in g["nodes"] if n["text"].startswith("unit <- "))
     assert write["name"] == "unit · k=0" and "write" in write["values"]["token.unit"]
-    assert recruited[0]["module"] == "in token ×8" and unit["module"] == "in token ×8"
+    assert recruited[0]["part"] == unit["part"] == "in token ×8"  # a module's lines in one block
+    assert all(n["frame"] for n in g["nodes"] if n["part"] == "in token ×8") and "in token ×8" in g["parts"]
     assert any(n["name"] == "tonic, clear_prog, clear_x, copy, clear_answer" for n in g["nodes"])
