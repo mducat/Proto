@@ -156,8 +156,9 @@
     "builtins": {
       "patterns": [
         {
-          "match": "\\b(any|slow|encode|decode|permute|unpermute|wta|register|atleast)(?=\\s*\\()",
-          "name": "support.function.proto"
+          "comment": "the language's operators, coloured as keywords, as the viewer's page colours them",
+          "match": "(?<!\\.)\\b(any|slow|encode|decode|permute|unpermute|wta|register|atleast)(?=\\s*\\()",
+          "name": "keyword.other.function.proto"
         },
         {
           "match": "\\b(range|len|enumerate|zip|list|tuple|sum|min|max|abs|int|float)(?=\\s*\\()",
