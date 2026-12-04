@@ -322,6 +322,7 @@ class Live:
         self.waiting = None
         self.which = None
         self.since = None  # where the next wait starts to look: just after the onset that ended the last one
+        self.last = None  # the population that ended it, which counts again only once it has let go
         self.done = False
         self.error: BaseException | None = None
         self._turn = threading.Semaphore(0)  # the schedule's turn

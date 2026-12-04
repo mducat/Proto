@@ -5,8 +5,8 @@ out beforehand.
 Each job's schedule runs in a thread of its own (`proto.lif.lang.protocol.Live`). It writes events as a fixed
 schedule does, and stops at each wait. The runner applies each copy's events at the start of the tick they fall
 in, as `Bench.play` and `GpuBatch.play` do, runs a tick, and lets a copy waiting go on once one of its populations
-starts to hold (`hold`: the reading of `read ... at onset of`, counted from the end of the wait before, as the
-population that ended it started to hold: one already held must let go first) or its time is up. The copy's clock then moves to the tick
+starts to hold (`hold`: the reading of `read ... at onset of`, counted from the onset that ended the wait before;
+the population that ended it must let go first) or its time is up. The copy's clock then moves to the tick
 where it went on: a question answered early ends early, and the next starts then. On the GPU the copies of a batch
 share the clock, so a batch takes as long as its slowest copy.
 """
@@ -20,17 +20,21 @@ import numpy as np
 HELD, BIN = 50.0, 10.0  # Hz and ms: a population held above HELD over 10 bins of BIN ms has its onset (L56's reading)
 
 
-def hold(times: np.ndarray, size: int, t0: float, t1: float, rise: bool = False) -> float | None:
+def hold(times: np.ndarray, size: int, t0: float, t1: float, rise: str = "") -> float | None:
     """The time a population first holds above HELD Hz over 100 ms, in [t0, t1]: the first bin above it in that
     run of 100 ms (L56's reading of `found`), or None. `times` are its spikes (ms), `size` its neurons. With
-    `rise`, only once it has been under HELD in that span: a population held from its start does not count until it
-    has let go and holds again."""
+    `rise`, only once it is under HELD in that span (a population held from its start does not count until it has
+    let go and holds again), and with `rise="let go"` only once it is under HELD / 2 over 50 ms (a register that
+    fades slowly crosses HELD back and forth)."""
     edges = np.arange(t0, t1 + BIN, BIN)
     if len(edges) < 11:
         return None
     rate = np.histogram(times, edges)[0] / size / (BIN / 1000)
     held = np.flatnonzero(np.convolve(rate, np.ones(10) / 10, "valid") > HELD)
-    if rise:
+    if rise == "let go":
+        under = np.flatnonzero(np.convolve(rate, np.ones(5) / 5, "valid") <= HELD / 2)
+        held = held[held >= under[0] + 5] if len(under) else held[:0]
+    elif rise:
         under = np.flatnonzero(rate <= HELD)
         held = held[held >= under[0]] if len(under) else held[:0]
     if not len(held):
@@ -72,13 +76,16 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0) ->
                 if live.waiting is not None:
                     names, t0, until = live.waiting
                     start = t0 if live.since is None else min(t0, live.since)
-                    rise = live.since is not None
+                    def rise(n):  # since the last wait ended: a population starting to hold; the one that ended it
+                        # must let go first
+                        return "" if live.since is None else "let go" if n == live.last else "rise"
+
                     onsets = [(at, n) for n in names
-                              if (at := hold(times(k, n), copies[k].sizes[n], start, now, rise)) is not None]
+                              if (at := hold(times(k, n), copies[k].sizes[n], start, now, rise(n))) is not None]
                     if onsets or now >= until - 1e-6:
                         at, which = min(onsets) if onsets else (None, None)
                         live.go_on(now, which)
-                        live.since = None if at is None else at + BIN
+                        live.since, live.last = (None, None) if at is None else (at + BIN, which)
                         changed = True
         if all(live.done for live in lives) and not any(pending) and now >= max(l.run.t for l in lives) - 1e-6:
             return now

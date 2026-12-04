@@ -41,13 +41,17 @@ On the eight tuning seeds on the GPU:
 
 | Condition | Before | Past | Wrong | World before | World past |
 |---|---:|---:|---:|---:|---:|
-| tokens | 0.96 ± 0.04 | 0.21 ± 0.12 | 0.05 ± 0.03 | 0.83 ± 0.08 | 0.17 ± 0.13 |
-| types | 0.75 ± 0.10 | 0.00 ± 0.00 | 0.03 ± 0.02 | 0.62 ± 0.09 | 0.00 ± 0.00 |
+| tokens | 0.96 ± 0.04 | 0.21 ± 0.12 | 0.03 ± 0.02 | 0.90 ± 0.07 | 0.21 ± 0.12 |
+| types | 0.75 ± 0.10 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.75 ± 0.10 | 0.00 ± 0.00 |
 
-- **The world follows the walk.** Of the 16 walks before the look-alike answered right on tokens, 14 left the agent on
-  the goal's place; the other two counted one move twice (an extra W).
-- **Past the look-alike, tokens reach the right place in the world (0.17) and types never do.** The numbers are those of
+- **The world follows the walk.** Of the 40 walks on tokens, the world's place and the token's object agree in 39; in
+  the other the move was counted twice. Before the look-alike the walk on tokens ends on the goal's place at 0.90.
+- **Past the look-alike, tokens reach the right place in the world (0.21) and types never do.** The numbers are those of
   L65's walk, weak on long walks.
+- **The double counts came from the reading, not the circuit.** `act` fades slowly once set (180 Hz, then 58, 56, 48,
+  43 Hz), crossing 50 Hz back and forth, and a fresh hold was read as a second move. A wait now counts again the
+  population that ended the wait before only once it has let go (under 25 Hz over 50 ms); the others count when they
+  start to hold since that onset, not when already held (an `act` left from the question before was read as a move).
 - Two earlier forms of `act` failed: held until the copy (`until moved, found`), it held about 100 ms and rose again
   as `done_ask` leaked (156 Hz while `ch_ask` is shut), world 0.54 and 0.12; held until the next ask, it flickered after
   `found` (0.12 and 0.04).
