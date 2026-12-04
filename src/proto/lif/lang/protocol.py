@@ -25,7 +25,8 @@
 
 A protocol may wait on the network: `wait until found, dead within WINDOW` waits until one of these populations
 holds (50 Hz over 100 ms, as `read ... at onset of` reads it), at most WINDOW ms, and sets `waited` to the time it
-waited; the spikes are recorded over the wait. Such a protocol is run as the simulation goes (`proto.lif.live`),
+waited and `which` to the population that held (the first to, by its onset), or None; the spikes are recorded over
+the wait. Such a protocol is run as the simulation goes (`proto.lif.live`),
 its reads reading the spikes of its waits (and of wherever it turns `recording` on itself):
 
         wait until found, dead within WINDOW
@@ -102,7 +103,7 @@ def _statement(s: str) -> str:
     if m := re.fullmatch(r"pulse\s+(.+?)\s+for\s+(.+?)" + AT, s):
         return f"_pulse([{', '.join(_names(m.group(1)))}], {m.group(2)}{_at(m)})"
     if m := re.fullmatch(r"wait\s+until\s+(.+?)\s+within\s+(.+)", s):
-        return f"waited = _until([{', '.join(_names(m.group(1)))}], {m.group(2)})"
+        return f"waited, which = _until([{', '.join(_names(m.group(1)))}], {m.group(2)})"
     if m := re.fullmatch(r"wait\s+(.+)", s):
         return f"_wait({m.group(1)})"
     if m := re.fullmatch(r"read\s+(\S+)\s+at onset of\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)"
@@ -284,9 +285,9 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
             raise RuntimeError("`wait until` waits on the network: only a run as it goes has one")
         t0 = run.t
         run.events.append((t0, "recording", True))
-        live.wait([str(n) for n in names], t0, t0 + ms)
+        which = live.wait([str(n) for n in names], t0, t0 + ms)
         run.events.append((run.t, "recording", False))
-        return run.t - t0
+        return run.t - t0, None if which is None else Name(which)
 
     return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_hz": drive_for,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
@@ -301,6 +302,7 @@ class Live:
 
         self.run = Run(seed)
         self.waiting = None
+        self.which = None
         self.done = False
         self.error: BaseException | None = None
         self._turn = threading.Semaphore(0)  # the schedule's turn
@@ -322,18 +324,21 @@ class Live:
         self._thread = threading.Thread(target=body, daemon=True)
         self._thread.start()
 
-    def wait(self, names: list[str], t0: float, until: float) -> None:
-        """In the schedule's thread: stop until the runner lets it on."""
+    def wait(self, names: list[str], t0: float, until: float) -> str | None:
+        """In the schedule's thread: stop until the runner lets it on; the population that held, or None."""
         self.waiting = (names, t0, until)
         self._back.release()
         self._turn.acquire()
+        return self.which
 
-    def go_on(self, now: float) -> None:
-        """In the runner: the schedule's clock at `now`, and on to its next wait or its end."""
+    def go_on(self, now: float, which: str | None = None) -> None:
+        """In the runner: the schedule's clock at `now` (`which` the population that held), and on to its next
+        wait or its end."""
         if self.done:
             return
         if self.waiting is not None:
             self.run.t = now
+            self.which = which
         self.waiting = None
         self._turn.release()
         self._back.acquire()

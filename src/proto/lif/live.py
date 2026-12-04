@@ -65,9 +65,10 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0) ->
                     _apply(copies[k], name, on)
                 if live.waiting is not None:
                     names, t0, until = live.waiting
-                    if now >= until - 1e-6 or any(hold(times(k, n), copies[k].sizes[n], t0, now) is not None
-                                                  for n in names):
-                        live.go_on(now)
+                    onsets = [(at, n) for n in names
+                              if (at := hold(times(k, n), copies[k].sizes[n], t0, now)) is not None]
+                    if onsets or now >= until - 1e-6:
+                        live.go_on(now, min(onsets)[1] if onsets else None)
                         changed = True
         if all(live.done for live in lives) and not any(pending) and now >= max(l.run.t for l in lives) - 1e-6:
             return now

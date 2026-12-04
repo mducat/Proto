@@ -174,10 +174,10 @@ def _waiting(tmp_path):
     (tmp_path / "circuit.net").write_text("input go, quiet\n", encoding="utf-8")
     (tmp_path / "circuit.protocol").write_text(
         'experiment LIV\nconditions "intact"\nseeds "LIV"\nmeasure seen = correct("a")\nmeasure none = correct("b")\n'
-        "schedule:\n    wait 300\n    pulse go for 2000 at 150 Hz\n    wait until go within 5000\n"
-        '    read go at onset of go over waited above 20 as "a" expect 0 label waited\n'
+        "schedule:\n    wait 300\n    pulse go for 2000 at 150 Hz\n    wait until quiet, go within 5000\n"
+        '    read go at onset of go over waited above 20 as "a" expect (0 if which == go else 1) label waited\n'
         "    wait until quiet within 600\n"
-        '    read quiet at onset of quiet over waited above 20 as "b" expect None label waited\n', encoding="utf-8")
+        '    read quiet at onset of quiet over waited above 20 as "b" expect which label waited\n', encoding="utf-8")
     return experiment(tmp_path)
 
 
