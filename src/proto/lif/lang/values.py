@@ -118,7 +118,7 @@ ROLE = re.compile(rf"({NAME}(?:\s*,\s*{NAME})*)\s*:\s*(.+)")  # a role, or sever
 BLOCK = re.compile(r"in\s+(\w+)\s*:")  # `in token:`: the roles indented under it are the module's
 
 
-def find_folder(base: Path, folder: str) -> Path:
+def find_folder(base: Path, folder: str, pin: str | None = None, kind: str = "") -> Path:
     """The folder a `use "folder"` names: relative to `base` if it starts with `.`; else the first folder of that
     name in `base` or the folders above it (`use "lib/tokens"`: `experiments/lib/tokens` from anywhere under
     `experiments/`); or an experiment's id (`use "L65"`, `proto.lif.lang.ids`), wherever its folder is."""
@@ -139,6 +139,14 @@ def find_folder(base: Path, folder: str) -> Path:
                 return above / folder
     if Path(folder).name.lower() in ALIASES:  # a folder's name from before the ids (`use "../l62"`), moved since
         return find(Path(folder).name)
+    if pin:  # a folder gone since it was pinned (`lib/tokens`): its copy, if one is kept
+        import warnings
+
+        from .pins import kept
+
+        if (copy := kept(kind, pin)) is not None:
+            warnings.warn(f'use "{folder}" @ {pin}: no such folder any more; the copy kept at {pin} is used', stacklevel=2)
+            return copy
     raise FileNotFoundError(f'use "{folder}": no folder {folder} in {base} or above it')
 
 
@@ -162,7 +170,7 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
         elif depth == 0 and module and line.strip() and not ROLE.fullmatch(line.strip()):
             raise SyntaxError(f"{path}: under `in {module}:`, only roles (`unit : STORE`): {line.strip()!r}")
         elif depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"(?:\s*@\s*(\w+))?', line.strip())):
-            used = find_folder(path.parent, m.group(1)) / path.name
+            used = find_folder(path.parent, m.group(1), m.group(2), path.suffix[1:]) / path.name
             if m.group(2):  # pinned: the folder as it is if it still prints so, else its copy kept at that print
                 from .pins import resolve_pin
 

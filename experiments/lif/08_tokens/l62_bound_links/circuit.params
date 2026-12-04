@@ -1,8 +1,26 @@
-# The family's sets first (`experiments/lib/tokens`), then L62's, then the values each kind of statement takes unless
-# its role says otherwise, then the roles of `circuit.net`. A value used once is written in its role: the Python's
-# probe L62_WIRE overrides it only in `faithful/`, which keeps every value as the Python names it.
+# The family's sets first (L53 to L61, as their Python experiments name them), then L62's, then the values each kind
+# of statement takes unless its role says otherwise, then the roles of `circuit.net`. A value used once is written
+# in its role: the Python's probe L62_WIRE overrides it only in `faithful/`, which keeps every value as the Python
+# names it.
 
-use "lib/tokens" @ e69e131d24f6                                   # the sets of L53 to L61
+# the tokens family's sets (L53 to L61)
+GATE = {w_relay: 8, w_hold: 30} ?L53_GATE                         # a gate by disinhibition
+WRITE = GATE | {w_relay: 20} ?L53_WRITE                           # an input relayed into a module (~45 Hz)
+STRONG = GATE | {w_hold: 60, w_release: 30} ?L53_STRONG
+HELD = STRONG | {w_relay: 20} ?L53_HAND                           # a link's relay, fast synapses
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH
+HOLD = LATCH | {w_recurrent: 1.0} ?L53_HOLD                       # a latch that holds for the trial
+DETECT = {on: 8, input: 20, tonic: 12, silence: 8} ?L53_DETECT    # an OR's and a NOT's weights
+REGISTER = {w_write: 20, w_self: 0.7, w_ei: 4, w_ie: 8} ?L53_REGISTER
+W53 = {want: 10, veto: 30, reset: 150, prog: 150} ?L53_WIRE
+WANT = W53.want * 2                                               # a relay onto its target
+
+# L54: one step repeated
+ITEM = REGISTER ?L54_STEP | {w_write: W53.want}                   # an item of a register written by a step
+
+# L60, L61
+LEAVE = {leave: 2} ?L60_WIRE                                      # a module's `last` let go
+SEL = {w_in: 10, w_self: 1, w_ei: 4, w_ie: 12} ?L61_SEL           # one of several (wta)
 
 # L62's
 # the token reached (350 Hz) leaked through a hold of 90 onto the answer units its token does not hold

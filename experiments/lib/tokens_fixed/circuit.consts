@@ -1,2 +1,18 @@
-# L63's consts, as they are.
-use "lif/08_tokens/l63" @ 19ac58d55867
+# L62's constants, copied from L62 and L63 (experiments/lif/08_tokens/l62_bound_links, l63_superposed_links) at
+# d86f0e4.
+MODULES = 8          # token modules
+RELATIONS = 2
+UNITS = 8            # units of an object's pattern
+ID_UNITS = 12        # units of a module's identity
+# each object a pattern of 3 units out of 8
+CODES = [(0, 1, 2), (0, 3, 4), (0, 5, 6), (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 4, 5),
+         (0, 1, 3), (0, 2, 4), (0, 5, 7), (1, 2, 5)]
+OBJECTS = len(CODES)
+# each module's identity, 3 units out of 12, overlapping any other's by one at most
+IDS = [(0, 1, 2), (0, 3, 4), (0, 5, 6), (0, 7, 8), (0, 9, 10), (1, 3, 5), (1, 4, 6), (1, 7, 9)]
+# relation r's permutation: a permuted identity, or one read back with the wrong relation, overlaps every identity
+# by one unit at most
+PERM = [list(range(ID_UNITS)), [11, 8, 1, 5, 4, 10, 2, 3, 7, 9, 6, 0]]
+# the key of each relation; with "one key", every relation stored and read with the first
+KEY = [PERM[0], PERM[0]] if condition == "one key" else PERM
+TRIALS = 3           # paths a seed, each written then asked its questions

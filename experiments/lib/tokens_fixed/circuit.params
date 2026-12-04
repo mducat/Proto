@@ -1,7 +1,97 @@
-# L63's values, then the fixes of the gates that leaked once the tokens were used in a tour and walked (L65): each
-# names the leak it stops, as `python -m proto.lif.lang.rates` showed it. `?NAME` overrides a value from the
-# environment.
-use "lif/08_tokens/l63" @ 7a1bd1769c3c
+# L63's values, copied from L62 and L63 (experiments/lif/08_tokens/l62_bound_links, l63_superposed_links) at
+# d86f0e4, then the fixes of the gates that leaked once the tokens were used in a tour and walked (L65): each names
+# the leak it stops, as `python -m proto.lif.lang.rates` showed it.
+
+# the tokens family's sets (L53 to L61)
+GATE = {w_relay: 8, w_hold: 30} ?L53_GATE                         # a gate by disinhibition
+WRITE = GATE | {w_relay: 20} ?L53_WRITE                           # an input relayed into a module (~45 Hz)
+STRONG = GATE | {w_hold: 60, w_release: 30} ?L53_STRONG
+HELD = STRONG | {w_relay: 20} ?L53_HAND                           # a link's relay, fast synapses
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH
+HOLD = LATCH | {w_recurrent: 1.0} ?L53_HOLD                       # a latch that holds for the trial
+DETECT = {on: 8, input: 20, tonic: 12, silence: 8} ?L53_DETECT    # an OR's and a NOT's weights
+REGISTER = {w_write: 20, w_self: 0.7, w_ei: 4, w_ie: 8} ?L53_REGISTER
+W53 = {want: 10, veto: 30, reset: 150, prog: 150} ?L53_WIRE
+WANT = W53.want * 2                                               # a relay onto its target
+
+# L54: one step repeated
+ITEM = REGISTER ?L54_STEP | {w_write: W53.want}                   # an item of a register written by a step
+
+# L60, L61
+LEAVE = {leave: 2} ?L60_WIRE                                      # a module's `last` let go
+SEL = {w_in: 10, w_self: 1, w_ei: 4, w_ie: 12} ?L61_SEL           # one of several (wta)
+
+# L62's
+# the token reached (350 Hz) leaked through a hold of 90 onto the answer units its token does not hold
+READ = GATE | {w_relay: 20, w_hold: 150 ?L62_READ_HOLD, w_release: 75}
+TIGHT = GATE | {w_relay: 20, w_hold: 90, w_release: 45}           # the agent's units (340 Hz) as a source
+# a pattern stored unit by unit: a floor of 2, as a silent latch held at 1.0 grew from its noise over a trial
+STORE = HOLD | {w_set: 20, floor: 2}
+FEATURE = 10                                                      # an object onto the units of its pattern
+ID_VETO = 30                                                      # the units of the address an identity lacks
+
+# the values of each kind of statement, unless its role gives others
+default gate     : GATE
+default state    : HOLD
+default register : ITEM, clear=W53.prog
+default drive    : w=WANT                                         # an input added with +=, relayed onto its target
+
+# the roles
+feature                 : w=FEATURE
+shown                   : w=DETECT.input
+identity                : w=20
+agent                   : encode=FEATURE, clear=W53.prog
+reached                 : decode=10, veto=ID_VETO
+current                 : write=WRITE, relay=WANT
+answer                  : decode=12, veto=30
+chosen                  : SEL
+asked                   : WRITE
+address.asked           : gate=HELD
+
+in token:
+    recruited           : veto=W53.veto
+    writing             : WRITE, veto=W53.veto
+    # the recruitment the source of each unit's write, the feature its opener (the features, at 400 Hz, leak)
+    unit                : STORE, write=WRITE
+    link                : STORE, write=WRITE, relay=WANT
+    taken               : LATCH, write=GATE, relay=WANT
+    last                : LATCH, until=GATE, until_w=W53.reset
+    next_written        : w=LEAVE.leave, veto=W53.prog
+    match               : floor=17 ?L61_BIAS              # the bias three coincidences overcome
+    match.agent         : gate=TIGHT, w=3 ?L61_MATCH      # the agent's unit as the source: the token's leaks
+    answer_unit.reached : gate=READ                       # the token reached, while the token's unit holds
+
+# the protocol's durations (ms): L53's showing of an object, L54's steps
+SHOW, GAP = 150, 100
+T = {load: 200, ask: 300, clear: 250,   # a clear of 100 ms: the registers came back
+     copy: 200, gap: 50} ?L54_TIMES
+
+# L63's
+
+SOFT = 5 ?L63_SOFT        # the soft veto: at 10 both superposed reads failed; at 2 a wrong relation passed
+L63 = {match: 10,         # a coincidence of a feature and a token's unit onto its match (the features fire at ~50 Hz)
+       bias: 30,          # the tonic input against each token's match
+       back: 15,          # `back` onto each token's match: without it, the objects written matched too
+       last: 40,          # the kept token onto its `last`
+       } ?L63_WIRE
+ID_VETO = SOFT if condition == "soft" else ID_VETO   # L62's otherwise
+
+# the roles L63 changes
+reached                 : decode=10, veto=ID_VETO
+
+# the roles L63 adds
+kept                    : SEL
+
+in token:
+    recruited.until     : w=W53.veto                      # `back` onto each token's recruitment
+    seen_again          : floor=L63.bias
+    seen_again.feature  : gate=TIGHT, w=L63.match
+    seen_again.back     : w=L63.back
+    kept                : w=W53.veto
+    last.kept           : w=L63.last
+    next_written.kept   : w=LEAVE.leave, slow=True
+
+# the fixes
 
 in token:
     # L63's floor (30; 40 still did, now and then) let the three features of an object seen again fire its token

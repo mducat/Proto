@@ -37,3 +37,14 @@ def test_old_names_and_ids_find_the_same_folders():
 
 def test_the_title_makes_nothing():
     assert translate('title "A circuit"\nx = a & b').splitlines()[0].strip() == "pass"
+
+
+def test_libraries_stand_alone_and_no_pinned_copy_is_left_unused(monkeypatch):
+    from proto.lif.lang import pins
+
+    monkeypatch.setattr(pins, "PINS", pins.ROOT / "experiments" / ".pins")  # the store itself, not the tests' own
+
+    for f in (LIF.parent / "lib").rglob("circuit.*"):
+        assert not any(line.lstrip().startswith("use ") for line in f.read_text(encoding="utf-8").splitlines()), f
+    needed = pins.pinned()
+    assert [c.name for c in sorted(pins.PINS.iterdir()) if c.is_dir() and c not in needed] == []

@@ -30,6 +30,10 @@ id (`L66.2`), a path, a folder's name from before the ids (`l66_world`) or a wor
 
 Comments say why, not what the line already says.
 
+A library (`experiments/lib/`) stands alone: it copies what it builds on rather than `use` it, so that a change to
+an experiment never reaches it. The copies kept for pinned `use`s (`experiments/.pins/`) are pruned each time a new
+one is kept, of those no circuit needs any more (`python -m proto.lif.lang.pins` lists them, with what pins each).
+
     .venv\Scripts\python -m proto.lif.lang FOLDER                 # the equations, size, fingerprint
     .venv\Scripts\python -m proto.lif.lang FOLDER --sources       # each .net line with the populations it made
     .venv\Scripts\python -m proto.lif.lang FOLDER --expanded      # circuit.net with its `use`s expanded
@@ -96,7 +100,7 @@ Order is free: a name may be used before the line that defines it.
 ## `circuit.params`
 
 ```
-use "lib/tokens" @ e69e131d24f6   # the tokens family's sets (experiments/lib/tokens); "L62" for an experiment;
+use "lib/inputs" @ <print>        # a library's values (experiments/lib/inputs); "L62" for an experiment;
                                     # @ pins the print of the values it gives (also in .consts)
 STORE = HOLD | {w_set: 20, floor: 2}   # a set: GATE | {...} changes some of its values
 READ = GATE | {w_hold: 150 ?L62_READ_HOLD}   # ?NAME: overridden by that environment variable
@@ -137,8 +141,8 @@ leaking gates), and nothing is copied by hand.
 What each statement takes from its role (or from a set, or from `default KIND`). A weight is in mV, added at each
 spike of its source to the target's synaptic variable (fast, slow or inhibitory); a drive is a constant in mV; a size
 is in neurons; `p` is the probability of each pair's synapse. *required*: no default, the params must give it. The
-defaults are the code's (`tests/test_lang_text.py` checks these tables against the functions named); the sets of
-`experiments/lib/tokens` replace most of them: `GATE`, `WRITE`, `STRONG`, `HELD` for gates, `LATCH`, `HOLD` for states,
+defaults are the code's (`tests/test_lang_text.py` checks these tables against the functions named); the tokens
+family's sets (at the top of L62's and `lib/tokens_fixed`'s `circuit.params`) replace most of them: `GATE`, `WRITE`, `STRONG`, `HELD` for gates, `LATCH`, `HOLD` for states,
 `REGISTER`, `ITEM` for registers, `SEL` for `wta`, `DETECT` for ORs and NOTs.
 
 **Gate** (`x = a & b`, `a while b`; kind `gate`). Its values also go, as a set, under the keys `write=`, `until=` and

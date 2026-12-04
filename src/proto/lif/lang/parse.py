@@ -81,7 +81,7 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
             lines.append(line)
             origins.append((str(path), n))
             continue
-        indent, folder = m.group(1), find_folder(path.parent, m.group(2))
+        indent, folder = m.group(1), find_folder(path.parent, m.group(2), m.group(3), "net")
         if m.group(3):  # pinned: the folder as it is if its shape still matches, else its copy kept at that shape
             from .compile import shape_of
             from .pins import resolve_pin
