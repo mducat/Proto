@@ -3,9 +3,9 @@ name from before the ids (`l66_world`) or another folder's name (`playground`), 
 `experiments/` that hold a `circuit.net`, run on the GPU and shown as the viewer's page (`proto.lif.lang.view`),
 opened in the browser.
 
-    .\\view.ps1                      # asks which experiment, listing them
-    .\\view.ps1 l64 --until 12000    # the rest goes to proto.lif.lang.view (--seed, --until, --only, --all, --out)
-    .venv\\Scripts\\python -m proto.lif.lang.page L62
+    .venv\\Scripts\\python -m proto.lif.lang.page                    # asks which experiment, listing them
+    .venv\\Scripts\\python -m proto.lif.lang.page L64 --until 12000  # the rest goes to proto.lif.lang.view
+    view.pyw (double-click)                                          # the same in a small window
 
 `--cpu` runs on Brian2 instead of the GPU; `--no-open` writes the page without opening it.
 """

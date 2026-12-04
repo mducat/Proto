@@ -1,4 +1,5 @@
-"""A small window to build an experiment's viewer page: pick the experiment, optionally the ms to show, then Build.
+"""A small window to build an experiment's viewer page: pick the experiment (by its id and title, or type an id, an old
+folder name or a word of its title: `proto.lif.lang.page.resolve`), optionally the ms to show, then Build.
 It runs `python -m proto.lif.lang.page` (the GPU unless CPU is ticked), shows its output, and opens the page.
 Double-click to start it: it runs itself again with the project's .venv, without a console."""
 
@@ -25,8 +26,22 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def experiments() -> list[str]:
-    """The folders under experiments/ that hold a circuit.net, by name."""
-    return sorted({p.parent.name for p in (ROOT / "experiments").rglob("circuit.net") if "__pycache__" not in p.parts})
+    """The experiments written as text that have a protocol, each as its id and title (`L66.2 The moves carried out...`), in the order of
+    their ids, then the folders without an id (`playground`)."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from proto.lif.lang.ids import label
+    from proto.lif.lang.page import folders
+
+    def order(item):
+        key, _ = item
+        parts = key.split(".")
+        number = parts[0][1:].rstrip("abcdefghijklmnopqrstuvwxyz") if key.startswith("l") else ""
+        if not number.isdigit():
+            return (1, 0, key, ())
+        return (0, int(number), parts[0], tuple((0, int(p)) if p.isdigit() else (1, p) for p in parts[1:]))
+
+    return [label(folder) for _, folder in sorted(folders().items(), key=order)
+            if (folder / "circuit.protocol").is_file()]  # a library has no protocol to run
 
 
 class App:
@@ -39,10 +54,11 @@ class App:
         root.rowconfigure(0, weight=1)
         names = experiments()
         ttk.Label(frame, text="Experiment").grid(row=0, column=0, sticky="w")
-        self.name = ttk.Combobox(frame, values=names, width=24)
+        self.name = ttk.Combobox(frame, values=names, width=70)
         self.name.grid(row=0, column=1, sticky="w")
+        with_id = [n for n in names if n[:1] == "L"]
         if names:
-            self.name.set(names[-2] if len(names) > 1 and names[-1] == "playground" else names[-1])
+            self.name.set(with_id[-1] if with_id else names[-1])
         ttk.Label(frame, text="Until (ms, empty: all)").grid(row=1, column=0, sticky="w")
         self.until = ttk.Entry(frame, width=12)
         self.until.grid(row=1, column=1, sticky="w")
@@ -68,6 +84,7 @@ class App:
         if self.proc is not None:
             return
         name, until, seed = self.name.get().strip(), self.until.get().strip(), self.seed.get().strip()
+        name = name.split()[0] if name else name  # the id (`L66.2`) of `L66.2 its title`, or a name typed
         if not name:
             self.status.config(text="Pick an experiment", foreground="red")
             return

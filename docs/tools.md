@@ -415,9 +415,10 @@ twice. Without `--gpu` the jobs run on Brian2. Each setting runs in a process of
 environment when the circuit is compiled). Written after L65, whose values set by hand on eight seeds lost 0.19 on
 the report seeds.
 
-Every tool of the package (`proto.lif.lang`, `.view`, `.run`, `.rates`, `view.ps1`) takes its folder as a path from
-the project, a path from `experiments/` (`lif/08_tokens/l64_bound_walk`), the folder's name (`l64`) or a prefix only one folder
-has (`proto.lif.lang.page.resolve`).
+Every tool of the package (`proto.lif.lang`, `.view`, `.run`, `.rates`, `.page`, and `view.pyw`) takes its folder as
+a path from the project, a path from `experiments/` (`lif/08_tokens/l64_bound_walk`), its id (`L66.2`), a folder's
+name from before the ids (`l66_world`), a prefix only one id has, or a word only one folder's path or title has
+(`proto.lif.lang.page.resolve`).
 
 `python -m proto.lif.lang.view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
 and writes the motif viewer's page (results/traces/): the rate of every population over time, the phases, each read
