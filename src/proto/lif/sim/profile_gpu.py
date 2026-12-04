@@ -8,6 +8,7 @@ Run from the project root, in PowerShell:
 
 import argparse
 import importlib
+import os
 import time
 
 import numpy as np
@@ -53,7 +54,13 @@ def main() -> None:
     parser.add_argument("--condition", default=None)
     args = parser.parse_args()
     on_path()
-    experiment = importlib.import_module(args.module).EXPERIMENT
+    if os.path.isdir(args.module):  # a folder written as text (`proto.lif.lang`)
+        from proto.lif.lang.page import resolve
+        from proto.lif.lang.protocol import experiment as of_folder
+
+        experiment = of_folder(str(resolve(args.module)))
+    else:
+        experiment = importlib.import_module(args.module).EXPERIMENT
     condition = args.condition or experiment.conditions[0]
     cp = gpu.cp
 

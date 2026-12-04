@@ -101,14 +101,20 @@ class Experiment:
 
         per = int(self.env("GPU")) if self.env("GPU", "1") != "1" else len(jobs)
         results = []
+        built: dict[str, tuple] = {}
+
+        def build(condition):  # each condition's circuit made once: a circuit written as text takes seconds
+            if condition not in built:
+                built[condition] = self.build(condition)
+            return built[condition]
+
         for first in range(0, len(jobs), per):
             mine = jobs[first:first + per]
             if self.live is not None:
-                results += self._run_gpu_live(mine)
+                results += self._run_gpu_live(mine, build)
                 continue
             plans = [self.schedule(job) for job in mine]
-            batch = GpuBatch([(self.build(condition)[1], seed) for condition, seed in mine],
-                             self.build(self.conditions[0])[0])
+            batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build(self.conditions[0])[0])
             for copy in batch.copies:
                 copy.learning(False)
                 if self.watch:
@@ -120,7 +126,7 @@ class Experiment:
             gc.collect()
         return results
 
-    def _run_gpu_live(self, mine: list[tuple]) -> list[dict]:
+    def _run_gpu_live(self, mine: list[tuple], build: Callable) -> list[dict]:
         """A batch of jobs whose schedules wait on the network, as they go (`proto.lif.live`): the spikes of the
         populations a copy waits on are tapped from the GPU's record as they come."""
         import cupy as cp
@@ -130,8 +136,7 @@ class Experiment:
         from .sim.gpu import GpuBatch
 
         lives = [self.live(job) for job in mine]
-        batch = GpuBatch([(self.build(condition)[1], seed) for condition, seed in mine],
-                         self.build(self.conditions[0])[0])
+        batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build(self.conditions[0])[0])
         net = batch.net
         for copy in batch.copies:
             copy.learning(False)

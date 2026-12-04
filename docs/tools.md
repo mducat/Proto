@@ -535,6 +535,27 @@ with 8, 10, 12 and 16 copies alike (16 copies 110.7 µs a step, 131.4 before). T
 code half as fast as in the afternoon (the neurons' kernel 33 µs at 8 copies against 18; on mains, high
 performance, other programs open): compare timings only back to back.
 
+**The inputs read only where a synapse reached (after L65).** L65's report (160 copies of 201k neurons, 49 s
+simulated each, `--gpu 8`) took about 3 h. Profiled (`python -m proto.lif.sim.profile_gpu experiments/lif/08_tokens/l65
+--copies 8`, which takes a folder written as text too): 1.6M neurons a batch, 804 µs a step, 90 % of it the
+neurons' kernel, bound by the device's memory. Most of what it moved were the inputs in fixed point (three 8-byte
+counters a neuron, read and zeroed every step), though in a step only a few neurons in a hundred get any. Now the
+synapses' kernel marks the neurons it reaches (a byte each, `touched`), and the neurons' kernel reads and clears the
+inputs of those alone; the conductances are written only when a step changes them (a silent neuron's decay to a
+value the step leaves as it is). About 27 bytes a neuron a step instead of about 86. The sum is written as one fused
+multiply-add, as the compiler fused it before: written as a product then a sum, it rounded twice and one conductance
+in a million came out one unit in the last place off. The same run to the bit: every spike and the final state of
+4 copies of L65 over 4 s (two conditions, two seeds) hash the same as before, the GPU's tests and the motifs' tests
+(`PROTO_GPU=1`) pass, and L65 on 4 tuning seeds gives the same reads seed by seed. Each condition's circuit is now
+also made once per run (`Experiment.run_gpu`), not once per copy: compiling L65's text takes 8.8 s, more than a copy's
+synapses (0.6 s).
+
+Per copy and step on L65 (5 s of its schedule, back to back): 25.6 µs alone, 23.5 with 2 copies, 25.8 with 3, 29.7
+with 4, 43 with 6, 55 with 8 (before: 100 at 8). The state of about 400k neurons still fits the L2 cache; past it,
+memory bounds the step again. So run copies of 200k neurons two at a time (`--gpu 2`): L65 on 4 tuning seeds took
+1 min 20 s against 4 min 17 s before (`--gpu 4`), with the same table; the report should take about 35 min instead
+of 3 h. The rule of thumb above, about 200 to 300k neurons a batch, now reaches about 400k.
+
 **CUDA graphs (after L49).** A step is four kernels (the neurons, the two pathways of the synapses, the step's
 number advanced on the device, where the kernels read it). Each whole stretch of 500 steps (`FLUSH`, the 50 ms
 between two events of a schedule) is replayed from a CUDA graph of them, captured once per network, and the rest

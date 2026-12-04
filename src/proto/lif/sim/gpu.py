@@ -96,16 +96,26 @@ __device__ __forceinline__ float normal(unsigned int seed, unsigned int populati
 extern "C" __global__ void neurons(
         int n, const unsigned int* step_p, const pop_t* pop, const unsigned int* pop_seed, const unsigned int* pop_key,
         const int* pop_start, const float* drive, const int* copy_of,
-        float* v, float* ga, float* gn, float* gi, int* last, long long* inputs, int* spikes,
+        float* v, float* ga, float* gn, float* gi, int* last, long long* inputs, unsigned char* touched, int* spikes,
         int* counts, const int* recording, const unsigned char* watched, int* record, int* recorded, int capacity) {
     unsigned int step = *step_p;
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i == 0) counts[(step + 1) & 1] = 0;  // the next step's spikes; this buffer was read last step
     if (i >= n) return;
-    float a = ga[i] + inputs[i] * (1.0f / SCALE_F);
-    float s = gn[i] + inputs[n + i] * (1.0f / SCALE_F);
-    float h = gi[i] + inputs[2 * n + i] * (1.0f / SCALE_F);
-    inputs[i] = 0; inputs[n + i] = 0; inputs[2 * n + i] = 0;
+    // the inputs of the last step's synapses, read only for the neurons a synapse reached (`touched`): most get
+    // none in a step, and the kernel is bound by the device's memory, so this halves what it reads and writes
+    long long in_a = 0, in_s = 0, in_h = 0;
+    if (touched[i]) {
+        in_a = inputs[i]; in_s = inputs[n + i]; in_h = inputs[2 * n + i];
+        inputs[i] = 0; inputs[n + i] = 0; inputs[2 * n + i] = 0;
+        touched[i] = 0;
+    }
+    float a0 = ga[i], s0 = gn[i], h0 = gi[i];
+    // fused as the compiler fused `ga[i] + inputs[i] * (1 / SCALE)` before the inputs were read only when touched
+    // (one rounding, not two): the same values to the bit
+    float a = __fmaf_rn((float)in_a, 1.0f / SCALE_F, a0);
+    float s = __fmaf_rn((float)in_s, 1.0f / SCALE_F, s0);
+    float h = __fmaf_rn((float)in_h, 1.0f / SCALE_F, h0);
     bool free = (long long)step - (long long)last[i] >= REFRACTORY_STEPS;
     unsigned int g = pop[i];  // the neuron's population in its copy: its drive and its noise's keys
     float x = v[i];
@@ -113,9 +123,11 @@ extern "C" __global__ void neurons(
         float block = BLOCK_TOP / (1.0f + MG / 3.57f * expf(-0.062f * x));
         x = x + DT * (REST - x + a + s * block - h + drive[g]) / TAU_M + NOISE_STEP * normal(pop_seed[g], pop_key[g], i - pop_start[g], step);
     }
-    ga[i] = a - DT * a / TAU_AMPA;
-    gn[i] = s - DT * s / TAU_NMDA;
-    gi[i] = h - DT * h / TAU_INH;
+    // written only when they change: a silent neuron's inputs decay to a value that a step leaves as it is
+    float a1 = a - DT * a / TAU_AMPA, s1 = s - DT * s / TAU_NMDA, h1 = h - DT * h / TAU_INH;
+    if (__float_as_int(a1) != __float_as_int(a0)) ga[i] = a1;
+    if (__float_as_int(s1) != __float_as_int(s0)) gn[i] = s1;
+    if (__float_as_int(h1) != __float_as_int(h0)) gi[i] = h1;
     if (free && x > THRESHOLD) {
         last[i] = step;
         spikes[atomicAdd(&counts[step & 1], 1)] = i;
@@ -128,14 +140,16 @@ extern "C" __global__ void neurons(
     v[i] = x;
 }
 
-__device__ __forceinline__ void add(long long* inputs, int n, int target, int post, float value) {
+__device__ __forceinline__ void add(long long* inputs, unsigned char* touched, int n, int target, int post,
+                                    float value) {
     atomicAdd((unsigned long long*)&inputs[target * n + post], (unsigned long long)llrintf(value * SCALE_F));
+    touched[post] = 1;  // every thread writes the same byte: no atomic needed
 }
 
 // the presynaptic pathways of every synapse of the neurons that spiked this step, a warp per spike
 extern "C" __global__ void pre(
         int n, const unsigned int* step_p, const int* spikes, const int* counts, long long* inputs,
-        const int* f_start, const int* f_post, const float* f_w, const unsigned char* f_target,
+        unsigned char* touched, const int* f_start, const int* f_post, const float* f_w, const unsigned char* f_target,
         const int* d_start, const int* d_post, const float* d_w, const unsigned char* d_target,
         const float* d_use, const float* d_recovery, const float* d_decay, float* d_x, float* d_z, int* d_last,
         const int* p_start, const int* p_post, float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last,
@@ -148,7 +162,7 @@ extern "C" __global__ void pre(
     for (int k = warp; k < count; k += warps) {
         int i = spikes[k];
         for (int s = f_start[i] + lane; s < f_start[i + 1]; s += 32)
-            add(inputs, n, f_target[s], f_post[s], f_w[s]);
+            add(inputs, touched, n, f_target[s], f_post[s], f_w[s]);
         for (int s = d_start[i] + lane; s < d_start[i + 1]; s += 32) {
             float x = 1.0f + (d_x[s] - 1.0f) * expf(-(float)(step - d_last[s]) * DT / d_recovery[s]);
             float u = d_use[s];
@@ -158,7 +172,7 @@ extern "C" __global__ void pre(
                 d_z[s] = z;
                 u = u + z;
             }
-            add(inputs, n, d_target[s], d_post[s], d_w[s] * u * x);
+            add(inputs, touched, n, d_target[s], d_post[s], d_w[s] * u * x);
             d_x[s] = x - u * x;
             d_last[s] = step;
         }
@@ -166,7 +180,7 @@ extern "C" __global__ void pre(
             float d = (float)(step - p_last[s]) * DT;
             float r1 = p_r1[s] * expf(-d / 16.8f), o1 = p_o1[s] * expf(-d / 33.7f), o2 = p_o2[s] * expf(-d / 114.0f);
             int q = p_kind[s];
-            add(inputs, n, p_target[q], p_post[s], p_w[s]);
+            add(inputs, touched, n, p_target[q], p_post[s], p_w[s]);
             p_w[s] = fminf(fmaxf(p_w[s] - learning[p_copy[s]] * minus[q] * o1, 0.0f), wmax[q]);
             p_r1[s] = r1 + 1.0f; p_o1[s] = o1; p_o2[s] = o2; p_last[s] = step;
         }
@@ -316,6 +330,7 @@ class _Network:
         self.ga, self.gn, self.gi = (cp.zeros(n, cp.float32) for _ in range(3))
         self.last = cp.full(n, -(2 ** 30), cp.int32)
         self.inputs = cp.zeros(3 * n, cp.int64)
+        self.touched = cp.zeros(max(n, 1), cp.uint8)  # the neurons that some synapse reached this step
         self.spikes = cp.zeros(max(n, 1), cp.int32)
         self.counts = cp.zeros(2, cp.int32)
         self.record = cp.zeros(2 * RECORD, cp.int32)
@@ -415,10 +430,10 @@ class _Network:
         grid_n, grid_s = (n + threads - 1) // threads, WARPS * 32 // threads
         self._neurons((grid_n,), (threads,), (
             np.int32(n), self.step_d, self.pop, self.pop_seed, self.pop_key, self.pop_start, self.drive, self.copy_of,
-            self.v, self.ga, self.gn, self.gi, self.last, self.inputs, self.spikes, self.counts, self.recording_on, self.watched,
+            self.v, self.ga, self.gn, self.gi, self.last, self.inputs, self.touched, self.spikes, self.counts, self.recording_on, self.watched,
             self.record, self.recorded, np.int32(RECORD)))
         self._pre((grid_s,), (threads,), (
-            np.int32(n), self.step_d, self.spikes, self.counts, self.inputs,
+            np.int32(n), self.step_d, self.spikes, self.counts, self.inputs, self.touched,
             f["start"], f["post"], f["w"], f["target"],
             d["start"], d["post"], d["w"], d["target"], d["use"], d["recovery"], d["decay"], d["x"], d["z"],
             d["last"],
