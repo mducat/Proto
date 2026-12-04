@@ -1,5 +1,20 @@
 title "Four relations on bound links"
-# L63's circuit unchanged, with the constants of circuit.consts: four relation keys, twelve tokens, identities of
-# 3 units in 24. The bench asks whether four keys keep a bound read right, alone and superposed.
+# L63's circuit (L62's tokens, lib/bound_links, and L63's way back, copied), with the constants of circuit.consts:
+# four relation keys, twelve tokens, identities of 3 units in 24. The bench asks whether four keys keep a bound read
+# right, alone and superposed.
 
-use "L63" @ 739b53becaf1
+use "lib/bound_links" @ 7c5e4d3b8ee5
+
+part "coming back: the token holding the object shown with `back` becomes the last written, none is recruited"
+    input back
+    in token:
+        recruited until back                  # a veto added to L62's recruitment: no token recruited coming back
+        bus seen_again                        # the features shown, on this token's units
+        seen_again floor                      # a bias: all three of its units, and `back`, fire it
+        seen_again += feature while unit
+        seen_again += back
+    kept = wta(token.seen_again)              # one token kept
+    in token:
+        kept[k] until gap                     # let go between objects (the competition holds by itself)
+        last += kept[k]
+        next_written += kept[!=k]             # the others drop their last, as when one is recruited

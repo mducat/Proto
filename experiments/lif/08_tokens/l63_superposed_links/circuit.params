@@ -1,4 +1,4 @@
-use "L62" @ a94b36b668bf
+use "lib/bound_links" @ a94b36b668bf
 
 SOFT = 5 ?L63_SOFT        # the soft veto: at 10 both superposed reads failed; at 2 a wrong relation passed
 L63 = {match: 10,         # a coincidence of a feature and a token's unit onto its match (the features fire at ~50 Hz)

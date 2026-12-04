@@ -26,12 +26,19 @@ id (`L66.2`), a path, a folder's name from before the ids (`l66_world`) or a wor
     title "The moves carried out in the world, the place reached checked"
     # Added to L65: the move taken (`act`), which the world carries out, and the place the world then shows,
     # compared with the token the move reached.
-    use "L65" @ 7af16dbeae8e
+    use "lib/tour_walk" @ 7af16dbeae8e
 
 Comments say why, not what the line already says.
 
-A library (`experiments/lib/`) stands alone: it copies what it builds on rather than `use` it, so that a change to
-an experiment never reaches it. The copies kept for pinned `use`s (`experiments/.pins/`) are pruned each time a new
+**Libraries, one level of `use`.** An experiment `use`s only libraries (`experiments/lib/`), never another
+experiment, so that it reads in one look: its own lines and the library's (a test checks it). A library stands alone:
+it copies what it builds on rather than `use` it, so that a change to an experiment never reaches it. A base goes into
+`lib/` once two experiments build on it (`lib/bound_links`: L62, for L62 to L65a; `lib/tour_walk`: L65 as published,
+for L65 and L66); one that serves a single experiment is copied into it (L63's lines in L65a). Variants of a module:
+when only values change, one library with named sets or `?knobs`; when a few lines are added, the library and the
+experiment's own lines after its `use` (new populations, `x += ...`, `until`, `lesion` to cut a projection); when the
+structure differs, two libraries. A line of a library cannot be replaced or removed from the experiment that uses it.
+The copies kept for pinned `use`s (`experiments/.pins/`) are pruned each time a new
 one is kept, of those no circuit needs any more (`python -m proto.lif.lang.pins` lists them, with what pins each).
 
     .venv\Scripts\python -m proto.lif.lang FOLDER                 # the equations, size, fingerprint
@@ -100,7 +107,7 @@ Order is free: a name may be used before the line that defines it.
 ## `circuit.params`
 
 ```
-use "lib/inputs" @ <print>        # a library's values (experiments/lib/inputs); "L62" for an experiment;
+use "lib/inputs" @ <print>        # a library's values (experiments/lib/inputs); only libraries;
                                     # @ pins the print of the values it gives (also in .consts)
 STORE = HOLD | {w_set: 20, floor: 2}   # a set: GATE | {...} changes some of its values
 READ = GATE | {w_hold: 150 ?L62_READ_HOLD}   # ?NAME: overridden by that environment variable
@@ -133,7 +140,7 @@ Old experiments keep running when what they use changes (`proto.lif.lang.pins`).
 print takes that copy, with a warning that names it, and gives the circuit as it was; with no copy kept, the compiler
 stops with the new print, as before. A copy keeps the folder it came from (`.origin`), and its own `use`s resolve from
 there. The copies are small text files, committed with the experiments, so a fresh clone runs the old experiments too.
-So a fix goes into the folder a later experiment uses (`lib/tokens`: L63's circuit with the fixes of its
+So a fix goes into the library a later experiment uses (`lib/tokens`: L63's circuit with the fixes of its
 leaking gates), and nothing is copied by hand.
 
 ## Keys by kind of statement

@@ -4,7 +4,7 @@ title "Two links superposed in one store"
 # token's store holds a second link, of the other relation.
 # The same network as `l63_lif_superposed_links.net_of`, written for reading (one shape; tests/test_lang_protocol.py).
 
-use "L62" @ 7c5e4d3b8ee5
+use "lib/bound_links" @ 7c5e4d3b8ee5
 
 part "coming back: the token holding the object shown with `back` becomes the last written, none is recruited"
     input back

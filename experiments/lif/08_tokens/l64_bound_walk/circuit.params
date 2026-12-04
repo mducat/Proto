@@ -1,4 +1,4 @@
-use "L62" @ a94b36b668bf
+use "lib/bound_links" @ a94b36b668bf
 
 # L56's
 SELECT = SEL if condition != "no competition" else SEL | {w_ie: 0}   # the lesion of the competition

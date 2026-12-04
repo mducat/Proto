@@ -5,7 +5,7 @@ title "A walk on bound links driven by a loop of selection"
 # effect is seen or its timer gives up. The first slot not yet used gives the ask its relation; the stop wins after
 # the last slot's step, and the answer is read when `found` sets.
 
-use "L62" @ 7c5e4d3b8ee5
+use "lib/bound_links" @ 7c5e4d3b8ee5
 
 module slot : STEPS, cleared by again           # the question's relations, a slot a step
 

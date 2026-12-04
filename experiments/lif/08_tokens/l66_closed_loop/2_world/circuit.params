@@ -1,4 +1,4 @@
-use "L65" @ 1d3a596ea816
+use "lib/tour_walk" @ 1d3a596ea816
 
 # the move taken
 act              : ITEM, write=TIGHT_HOLD, relay=WANT, clear=W53.prog

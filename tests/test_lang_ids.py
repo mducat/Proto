@@ -54,3 +54,15 @@ def test_a_renamed_library_is_found_by_its_old_name():
     from proto.lif.lang.values import find_folder
 
     assert find_folder(TOKENS / "l65_tour_walk", "lib/tokens_fixed") == LIF.parent / "lib" / "tokens"
+
+
+def test_experiments_use_only_libraries():
+    """One level of `use`: an experiment builds on `lib/`, never on another experiment, so that reading it takes one
+    look (docs/netlang.md, "Libraries")."""
+    for f in LIF.rglob("circuit.*"):
+        if "__pycache__" in f.parts:
+            continue
+        for line in f.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line.startswith("use "):
+                assert line.split('"')[1].startswith("lib/"), f"{f}: {line}"

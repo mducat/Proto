@@ -1,4 +1,4 @@
-# L62: what changes the graph
+# what changes the graph
 MODULES = 8          # token modules
 RELATIONS = 2
 UNITS = 8            # units of an object's pattern

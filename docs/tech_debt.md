@@ -69,10 +69,6 @@ simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to 
 
 ## Repository
 
-- **Pinned copies chain.** The copies no circuit needs are pruned (`proto.lif.lang.pins`), but a copy pins its own
-  uses at their print of the time: L66 pins L65 at an old shape, whose copy pins `lib/tokens` before its last
-  fix, and so on, so all 14 copies are still needed. Pay off: pin L66 again at L65 as it is (once its results are
-  rerun on it), and the chain goes.
 - **Three folders for L66.** `l66_closed_loop/1_wait/` (step 1, the early stop), `l66_closed_loop/2_world/` (step 2) and `l66_closed_loop/3_explore/` (step 3), each
   on L65: step 2's check is not in step 3's circuit. Pay off: one folder for the next step (the walk on an explored
   map), built on both.

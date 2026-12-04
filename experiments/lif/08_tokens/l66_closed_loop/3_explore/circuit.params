@@ -1,4 +1,4 @@
-use "L65" @ 1d3a596ea816
+use "lib/tour_walk" @ 1d3a596ea816
 
 ex_ask           : GATE
 known            : HOLD, write=TIGHT_HOLD, relay=WANT, clear=W53.reset
