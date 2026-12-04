@@ -246,9 +246,10 @@ def correct(kind: str) -> float:
     return float(np.mean(hits)) if hits else np.nan
 
 
-def wrong() -> float:
-    """The share of the reads that gave an answer, and not the one expected (NaN without any)."""
-    misses = [got is not None and got != expected for _, expected, got, _ in _current]
+def wrong(*kinds: str) -> float:
+    """The share of the reads (of those kinds; all with none given) that gave an answer, and not the one expected
+    (NaN without any)."""
+    misses = [got is not None and got != expected for k, expected, got, _ in _current if not kinds or k in kinds]
     return float(np.mean(misses)) if misses else np.nan
 
 

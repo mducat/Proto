@@ -1,0 +1,11 @@
+﻿
+40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l66_world, on the GPU.
+  circuits: tokens 0730283d45b6, types 0730283d45b6, no back links b179d6ec6d8b, no search 141e8e6873a2, no check 78b5c4579792
+  condition            before           past          wrong           time   world_before     world_past    lost_before      lost_past
+  tokens          0.66 ± 0.06    0.22 ± 0.05    0.01 ± 0.01 2453.28 ± 186.10    0.70 ± 0.06    0.22 ± 0.05    0.14 ± 0.05    0.24 ± 0.06
+  types           0.50 ± 0.07    0.03 ± 0.02    0.01 ± 0.01 1647.83 ± 151.38    0.53 ± 0.07    0.00 ± 0.00    0.24 ± 0.06    0.26 ± 0.06
+  no back links    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                   0.00 ± 0.00    0.00 ± 0.00    0.04 ± 0.03    0.01 ± 0.01
+  no search       0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                   0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00
+  no check        0.68 ± 0.06    0.23 ± 0.05    0.01 ± 0.01 2630.77 ± 205.06    0.70 ± 0.06    0.23 ± 0.05    0.00 ± 0.00    0.00 ± 0.00
+
+

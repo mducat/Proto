@@ -249,8 +249,10 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      search. Weak on long walks; leaks inherited from L62's writing. Next, L66: a `world:` mode in the protocol language
      and an early stop of each question on `found` or dead, then the closed loop and curiosity.
    - **L66, the closed loop.** Step 1 done (`08_tokens/l66/`): `wait until` in the protocol, run as the simulation goes;
-     L65's questions ended when the walk ends give L65's answers 15 % faster (failed walks seldom give up). Next: a
-     `world:` block (moves acted, the object of the new place shown and compared), then curiosity.
+     L65's questions ended when the walk ends give L65's answers 15 % faster (failed walks seldom give up). Step 2 done
+     (`08_tokens/l66_world/`): the moves carried out in the world, the place reached shown and compared with the token
+     reached (`lost`); on tokens the goal's place at 0.70 and 0.22 (types 0.53 and 0.00), half the failures before the look-alike signalled as
+     lost. Next: exploration by curiosity against a random walk, and a Brian2 check.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model

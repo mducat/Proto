@@ -1,7 +1,7 @@
 # Experiment L66: the agent in a closed loop with its world (`experiments/lif/08_tokens/l66/`)
 
 The third step of roadmap item 8 (`docs/design/agent_in_world.md`): the plan carried out as it is found, the world
-answering each move, then exploration by curiosity. Written step by step; this file grows with it.
+answering each move, then exploration by curiosity. Written step by step.
 
 ## Step 1: the protocol waits on the network
 
@@ -29,34 +29,48 @@ On the eight tuning seeds on the GPU (condition tokens), against L65 on the same
   copies finish (not done).
 - Not run on the report seeds: the circuit is L65's, whose report stands.
 
-## Step 2 (in progress): the moves carried out in the world (`08_tokens/l66_world/`)
+## Step 2: the moves carried out in the world, and the world's answer checked (`08_tokens/l66_world/`)
 
-L65's circuit with one addition, `act[r]`: a register of the move taken, set when the move asked reaches a token
-(`done_ask & step[r]`, as L65's `heading` notes the move back, with a tighter write) and cleared with the answer. The
-protocol keeps the agent's place in the world: each `act[r]` that starts to hold moves it (`wait until act[0], ...,
-found, dead`, `which`), and `score` counts whether the walk ended on the goal's place, not only on its object (a
-look-alike's object at the wrong place counts as wrong in the world).
+L65's circuit with two additions:
 
-On the eight tuning seeds on the GPU:
+- **The move taken**, `act[r]`: a register set when the move asked reaches a token (`done_ask & step[r]`, as L65's
+  `heading` notes the move back, with a tighter write), cleared with the answer. The protocol keeps the agent's place in
+  the world: each `act[r]` that starts to hold moves it (`wait until act[0], ..., found, dead, lost`, `which`).
+- **The world's answer checked.** Once the move is carried out the world shows the object of the place reached
+  (`see[o]`, 150 ms). It is compared with the object of the token the move reached (`agree[o] = see[o] & answer[o]`),
+  only while that token is still read (`checking = seen & ans_on`). Seen and not confirmed is a mismatch, which sets
+  `lost` and stops the loop: the map is wrong here (the first trace of C11, the residual, in this setting).
 
-| Condition | Before | Past | Wrong | World before | World past |
-|---|---:|---:|---:|---:|---:|
-| tokens | 0.96 ± 0.04 | 0.21 ± 0.12 | 0.03 ± 0.02 | 0.90 ± 0.07 | 0.21 ± 0.12 |
-| types | 0.75 ± 0.10 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.75 ± 0.10 | 0.00 ± 0.00 |
+`score` counts whether the walk ended on the goal's place in the world, not only on its object, and whether it ended
+as lost. Conditions: L65's four, and **no check** (the mismatch cut: the lesion of the comparison).
 
-- **The world follows the walk.** Of the 40 walks on tokens, the world's place and the token's object agree in 39; in
-  the other the move was counted twice. Before the look-alike the walk on tokens ends on the goal's place at 0.90.
-- **Past the look-alike, tokens reach the right place in the world (0.21) and types never do.** The numbers are those of
-  L65's walk, weak on long walks.
+On the 40 report seeds on the GPU (`results/l66_lif_closed_loop_gpu.txt`), standard errors over seeds:
+
+| Condition | Before | Past | Wrong | World before | World past | Lost before | Lost past |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| tokens | 0.66 ± 0.06 | 0.22 ± 0.05 | 0.01 ± 0.01 | 0.70 ± 0.06 | 0.22 ± 0.05 | 0.14 ± 0.05 | 0.24 ± 0.06 |
+| types | 0.50 ± 0.07 | 0.03 ± 0.02 | 0.01 ± 0.01 | 0.53 ± 0.07 | 0.00 ± 0.00 | 0.24 ± 0.06 | 0.26 ± 0.06 |
+| no back links | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.04 ± 0.03 | 0.01 ± 0.01 |
+| no search | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| no check | 0.68 ± 0.06 | 0.23 ± 0.05 | 0.01 ± 0.01 | 0.70 ± 0.06 | 0.23 ± 0.05 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+
+- **The world follows the walk.** On tokens the walk ends on the goal's place at 0.70 before the look-alike and 0.22
+  past it, as L65's walk on the same seeds (0.69 and 0.25).
+- **Past the look-alike, tokens reach the right place and types do not** (0.22 against 0.00): with types, the token
+  found again holds both places' links, and the walk leaves the look-alike by the wrong place's.
+- **The check signals failures without costing successes.** Without it the walks succeed as often (0.68 and 0.23
+  against 0.66 and 0.22, within one error), and nothing is lost. With it, about half of the failed walks on tokens before the look-alike and a third past it end
+  as lost (0.14 of 0.30 before the look-alike, 0.24 of 0.78 past it) instead of searching on until the window ends; on
+  the tuning seeds none of the walks that succeeded was lost.
 - **The double counts came from the reading, not the circuit.** `act` fades slowly once set (180 Hz, then 58, 56, 48,
   43 Hz), crossing 50 Hz back and forth, and a fresh hold was read as a second move. A wait now counts again the
   population that ended the wait before only once it has let go (under 25 Hz over 50 ms); the others count when they
-  start to hold since that onset, not when already held (an `act` left from the question before was read as a move).
-- Two earlier forms of `act` failed: held until the copy (`until moved, found`), it held about 100 ms and rose again
-  as `done_ask` leaked (156 Hz while `ch_ask` is shut), world 0.54 and 0.12; held until the next ask, it flickered after
-  `found` (0.12 and 0.04).
-- Still to do: the double counts; the world showing the object of the place reached, compared with the token reached
-  (a mismatch stops the walk: `lost`); lesions; the report seeds.
+  start to hold since that onset, not when already held. Two earlier forms of `act` failed (held until the copy; held
+  until the next ask).
+
+Limits: the world shows its answer 100 to 200 ms after the move (the time a hold takes to be read), so the check works
+only while the token reached is still read; the walk itself is L65's, weak on long walks; `lost` stops the walk but
+nothing yet repairs the map; not checked against Brian2.
 
 ## Next
 

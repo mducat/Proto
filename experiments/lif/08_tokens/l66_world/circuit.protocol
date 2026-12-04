@@ -10,14 +10,16 @@
 #   "types": the look-alike's second visit shown with `back` (L63), so that one token holds both places' links.
 
 experiment L66W                            # its environment: L66W_GPU, L66W_ONLY, L66W_TRACE
-conditions "tokens", "types", "no back links", "no search"
+conditions "tokens", "types", "no back links", "no search", "no check"
 seeds "L66"                                # the report seeds; L66_SEEDS=tuning, L66_N=n
 measure before = correct("before")
 measure past = correct("past")
-measure wrong = wrong()
+measure wrong = wrong("before", "past")
 measure time = time("before", "past")
 measure world_before = correct("world before")   # the walk ended on the goal's place in the world
 measure world_past = correct("world past")
+measure lost_before = correct("lost before")      # the walk stopped as lost (the world disagreed with the map)
+measure lost_past = correct("lost past")
 
 TOUR = [None, 1, 1, 1, 2, 3, 3, 3, 2, 1, 1, 1]    # the move that leads to each place of the snake (N E S W: 0 1 2 3)
 
@@ -40,7 +42,7 @@ def moved(p, r):                           # the place a move leads to from p (N
     row, col = row + [-1, 0, 1, 0][r], col + [0, 1, 0, -1][r]
     return place_of(row, col) if 0 <= row < 3 and 0 <= col < 4 else p
 
-def ask_goal(at, goal_object, kind, d):
+def ask_goal(places, goal_object, kind, d):     # `places`: the object each place shows
     pulse again, clear_x, clear_answer for 400     # the loop reset, the registers cleared
     wait 450
     pulse here for 200                              # where the agent is: the token written last
@@ -50,18 +52,20 @@ def ask_goal(at, goal_object, kind, d):
     place, left, spent, moves = 11, WINDOW, 0, []   # where the agent is in the world
     on recording                                    # over the whole walk, the moves carried out included
     while True:                                     # each move taken carried out, until the walk ends
-        wait until act[0], act[1], act[2], act[3], found, dead within left
+        wait until act[0], act[1], act[2], act[3], found, dead, lost within left
         spent, left = spent + waited, left - waited
-        if which is None or which in ("found", "dead"):
+        if which is None or which in ("found", "dead", "lost"):
             break
         r = int(which.split("_")[1])
         place = moved(place, r)
         moves.append(r)
+        pulse see[places[place]] for ACTED          # the world shows the object of the place reached
         wait ACTED                                  # the move carried out (its latch let go meanwhile)
         spent, left = spent + ACTED, left - ACTED
     read answer at onset of found over spent above 20 as kind expect goal_object label "d" + str(d)
     off recording
     score place if which == "found" else None as "world " + kind expect 11 - d label moves
+    score which == "lost" as "lost " + kind expect True label place
     off goal[goal_object]
     wait 50
 
@@ -82,4 +86,4 @@ schedule:
     questions = [(d, "before" if 11 - d > near else "past") for d in range(1, 7) if 11 - d != near]
     for i in rng.permutation(len(questions)):
         d, kind = questions[i]
-        ask_goal(places[11], places[11 - d], kind, d)
+        ask_goal(places, places[11 - d], kind, d)
