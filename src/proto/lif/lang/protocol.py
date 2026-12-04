@@ -33,7 +33,7 @@ its reads reading the spikes of its waits (and of wherever it turns `recording` 
         read answer at onset of found over waited above 20 as kind expect goal
 
 `score x as kind expect y label z` counts what the protocol itself saw as a read that gave `x` (`correct(kind)` the
-share equal to `y`): where a world left the agent, say.
+share equal to `y`, `mean(kind)` the mean of the `x` scored, a number): where a world left the agent, say.
 
 Lines that are none of these are Python, run as they are (assignments, `for`, `if`, lists over several lines); a
 name nothing defines is an input or a population (`object[o]` is `object_3`). The consts and the values of the
@@ -246,6 +246,12 @@ def correct(kind: str) -> float:
     return float(np.mean(hits)) if hits else np.nan
 
 
+def mean(kind: str) -> float:
+    """The mean of what the reads of `kind` gave, a number the protocol scored (NaN without any)."""
+    got = [g for k, _, g, _ in _current if k == kind and g is not None]
+    return float(np.mean(got)) if got else np.nan
+
+
 def wrong(*kinds: str) -> float:
     """The share of the reads (of those kinds; all with none given) that gave an answer, and not the one expected
     (NaN without any)."""
@@ -386,7 +392,7 @@ def protocol(folder) -> Protocol:
               "_conditions": lambda names: setattr(spec, "conditions", list(names)),
               "_seeds": lambda prefix: setattr(spec, "seeds", _seeds(prefix)),
               "_measure": lambda key, fn: spec.measures.__setitem__(key, fn),
-              "correct": correct, "wrong": wrong, "time": time, "_Name": Name, "np": np}
+              "correct": correct, "mean": mean, "wrong": wrong, "time": time, "_Name": Name, "np": np}
     tree = ast.parse(code, str(path))
     known = set(scope) | set(header) | set(_runtime(Run(0))) | _defined(tree) | FUNCTIONS | {"seed", "condition"}
     tree = ast.fix_missing_locations(_Names(known).visit(tree))

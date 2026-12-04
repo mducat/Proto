@@ -201,3 +201,13 @@ def test_a_protocol_that_waits_on_the_network_goes_on_once_a_population_holds_on
             (_, go, _, _, at), (_, quiet, _, got, _) = r["trace"]
             assert 100 <= go <= 250 and at is not None and at < go, (sim, r)  # held 100 ms, on the next tick
             assert quiet == 600 and got is None, (sim, r)  # nothing held: the whole wait
+
+
+def test_mean_averages_the_numbers_a_protocol_scored():
+    from proto.lif.lang import protocol as p
+
+    p._current[:] = [("cover", None, 0.5, 0), ("cover", None, 1.0, 1), ("cover", None, None, 2), ("other", 1, 1, 3)]
+    try:
+        assert p.mean("cover") == 0.75 and np.isnan(p.mean("none"))
+    finally:
+        p._current.clear()

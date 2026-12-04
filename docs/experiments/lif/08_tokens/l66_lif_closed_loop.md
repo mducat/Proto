@@ -72,8 +72,67 @@ Limits: the world shows its answer 100 to 200 ms after the move (the time a hold
 only while the token reached is still read; the walk itself is L65's, weak on long walks; `lost` stops the walk but
 nothing yet repairs the map; not checked against Brian2.
 
+## Step 3: exploration by curiosity (`experiments/lif/08_tokens/l66_explore/`)
+
+The agent now writes its map itself. A world of 3 by 3 places on a torus (no walls: every move leads to a place), each
+place showing its own object. The agent starts on a place, its object shown. At each of 12 steps the network chooses a
+move, the world carries it out and shows the place reached with the move: a new place writes a token (L62), a place
+seen before is shown with `back` and found again by content (L63), and the links are written both ways (L65).
+
+- **The move chosen.** L65's search runs in an exploring mode (`explore`) from the token where the agent is: every
+  move is asked in turn, none is taken. A move that reaches a token is a move made before from there: it is noted
+  `known`. A move given up by its timer is unknown. Once no move is left to ask (`dead`), the first unknown move is
+  chosen (`go[r]`, by vetoes). If none is chosen (every move known, or the search stalled) the protocol draws one.
+- **Where the agent is.** `at` is let go (`unmark`) and set again on the token written or found last after each move;
+  that token is lit again as the last written (`resume`) just before the world shows the place reached, since L62's
+  `last` fades within 2 s and an exploration takes 3 to 4.
+
+Conditions: **curiosity**; **random** (the protocol draws every move: the random walk, on the same circuit, which
+only writes); **no known** (the veto of the known moves cut: the first move asked and given up is chosen, known or
+not: the lesion of the memory of the moves made).
+
+On the 40 report seeds on the GPU (`results/l66_lif_curiosity_gpu.txt`, 27 min), standard errors over seeds:
+
+| Condition | Coverage | New | Untaken | Chosen |
+|---|---:|---:|---:|---:|
+| curiosity | 0.89 ± 0.02 | 0.59 ± 0.02 | 0.83 ± 0.02 | 0.95 ± 0.01 |
+| random | 0.77 ± 0.02 | 0.49 ± 0.01 | 0.63 ± 0.02 | |
+| no known | 0.41 ± 0.03 | 0.23 ± 0.02 | 0.33 ± 0.02 | 0.97 ± 0.01 |
+
+Coverage is the share of the nine places visited after 12 moves; new, the share of moves that reached a place not yet
+visited; untaken, the share of moves not made before from that place (either way); chosen, the share of steps where
+the network chose. On the eight tuning seeds: 0.93 ± 0.04, 0.75 ± 0.04, 0.33 ± 0.00.
+
+- **Curiosity covers more than a random walk** (0.89 against 0.77, about four standard errors, unpaired), by choosing
+  moves it has not made (0.83 against 0.63).
+- **The memory of the moves made is what does it.** Without the veto of the known moves the agent turns around one
+  column (north, three places) and covers 0.41: worse than chance, since the first move is always chosen.
+- **The policy is the simplest one**: the first move not made from here, in a fixed order (N E S W). It looks one move
+  ahead only; it does not go towards a place known to have untried moves.
+
+Found while tuning, on traces (`python -m proto.lif.lang.rates ... --trace`):
+
+- `at` stayed on two tokens: a 100 ms `unmark` left enough in the hold for `mark` to light it again (400 ms, then a
+  wait of 600).
+- `last` had faded by the time the world answered, so the link of the move was not written and the place found again
+  did not take the mark (`resume`).
+- The token reached came back after its clear and passed for the next move's answer: `clear_answer` is now held by a
+  level between the asks (`resting`), and a move is known as soon as a token is reached (`res_on`), not when its
+  object is read (a read that did not decode stalled the search: the timer is vetoed while a token is reached).
+- `moved` was set by a leak of `done_copy` (15 Hz while `ch_copy` is shut) and let go the move being asked: shut while
+  exploring. The same leak exists in L65's walk.
+- The veto of the known moves at 30 let a known move through (a known move holds at 70 Hz, a tried one at 110): 90.
+- A place seen again after seconds of exploring was often not found (`seen_again` at 10 to 16 Hz, its features at 35
+  to 45 Hz against a floor of 50): floor 42 in this folder.
+- The current token sometimes let go after a move known: `here` is held for the whole exploration.
+
+Limits: a torus of nine places, without walls (a move into a wall would be asked again at each visit: it writes
+nothing); the order of the moves is fixed; the first three fixes are the protocol's or this folder's values, tuned on
+seed 0's trace and eight seeds; the link back written at a place found again is not always read (the agent then makes
+a move it has made the other way); a place not found again leaves the agent's mark on the wrong token, and nothing
+detects it here (step 2's check is not in this folder); exploring and planning are not joined yet (L65's walk runs
+on a tour shown from outside); not checked against Brian2. Functional markers only (§9.3, §9.4).
+
 ## Next
 
-The world in the loop: `act[r]` driving a move in the world, the world showing the object of the new place, compared
-with the token reached (`docs/design/agent_in_world.md`); this needs a `world:` block in the protocol, built on the
-same runner. Then exploration by curiosity against a random walk.
+L65's walk on a map the agent explored itself (curiosity, then goals), with step 2's check; walls.

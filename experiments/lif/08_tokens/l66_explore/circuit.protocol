@@ -1,0 +1,72 @@
+# L66, step 3: exploration by curiosity. A world of 3 by 3 places on a torus (no walls: every move leads to a place),
+# each place showing its own object. The agent starts on a place, its object shown; then at each step the network
+# explores from the token where the agent is (every move asked; one that reaches a token, a move made before from
+# there, is known; the first other one is chosen: `go`), the world carries the move out and shows the place reached
+# with the move: a new place writes a token, a place seen before is shown with `back` and found again by content (L63).
+# Against a random walk (the protocol draws the move) and the lesion of the known moves (the first move asked and
+# given up is chosen, known or not).
+
+experiment L66X                            # its environment: L66X_GPU, L66X_ONLY, L66X_TRACE
+conditions "curiosity", "random", "no known"
+seeds "L66"                                # the report seeds; L66_SEEDS=tuning, L66_N=n
+measure coverage = mean("coverage")       # the share of the nine places visited after STEPS moves
+measure new = correct("new")               # the share of moves that reached a place not yet visited
+measure untaken = correct("untaken")       # the share of moves not made before from that place (both ways)
+measure chosen = correct("chosen")         # the share of steps where the network chose a move
+
+STEPS = 12
+INV = [2, 3, 0, 1]
+
+def moved(p, r):                           # the place a move leads to from p on the torus (N E S W)
+    row, col = p // 3, p % 3
+    return 3 * ((row + [-1, 0, 1, 0][r]) % 3) + (col + [0, 1, 0, -1][r]) % 3
+
+def show(o, r, again_seen):
+    pulse object[o] for SHOW
+    if again_seen:
+        pulse back for SHOW
+    if r is not None:
+        pulse relation[r] for SHOW
+    wait SHOW + GAP
+
+schedule:
+    on tonic
+    off recording
+    wait 300
+    rng = draw(66)
+    objects = list(rng.permutation(OBJECTS))[:9]
+    place = int(rng.integers(9))
+    visited, made = {place}, set()         # the places seen, the moves made (from, move), both ways
+    pulse clear_prog for 300
+    wait 400
+    show(objects[place], None, False)
+    for step in range(STEPS):
+        pulse unmark for 400               # where the agent is: the token written or found last (the old mark let go)
+        wait 600
+        pulse mark for 200
+        wait 300
+        pulse again, clear_x, clear_answer for 400
+        wait 450
+        if condition == "random":
+            r = int(rng.integers(4))
+        else:
+            on here, explore               # the token where the agent is, held for the whole exploration (set by
+                                           # a pulse, the current token sometimes let go after a move known)
+            wait 250
+            pulse start for 100
+            wait until go[0], go[1], go[2], go[3] within WINDOW
+            off here, explore
+            score which is not None as "chosen" expect True label step
+            r = int(rng.integers(4)) if which is None else int(which.split("_")[1])
+            pulse again, clear_x, clear_answer for 400   # the loop let go before the world answers
+            wait 450
+        pulse resume for 150               # the token where the agent is, the last written again
+        wait 100
+        to = moved(place, r)
+        score to not in visited as "new" expect True label (place, r, to)
+        score (place, r) not in made as "untaken" expect True label (place, r)
+        made |= {(place, r), (to, INV[r])}
+        show(objects[to], r, to in visited)
+        visited.add(to)
+        place = to
+    score len(visited) / 9 as "coverage" expect None label sorted(visited)

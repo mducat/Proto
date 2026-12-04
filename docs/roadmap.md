@@ -252,7 +252,10 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      L65's questions ended when the walk ends give L65's answers 15 % faster (failed walks seldom give up). Step 2 done
      (`08_tokens/l66_world/`): the moves carried out in the world, the place reached shown and compared with the token
      reached (`lost`); on tokens the goal's place at 0.70 and 0.22 (types 0.53 and 0.00), half the failures before the look-alike signalled as
-     lost. Next: exploration by curiosity against a random walk, and a Brian2 check.
+     lost. Step 3 done (`08_tokens/l66_explore/`): exploration by curiosity on a torus of 3 by 3 places (the first
+     move not made from the token where the agent is), 12 moves cover 0.89 of the places against 0.77 for a random walk
+     and 0.41 without the memory of the moves made. Next: L65's walk on a map the agent explored itself, with step 2's
+     check, and walls; a Brian2 check only if the result is shown.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model

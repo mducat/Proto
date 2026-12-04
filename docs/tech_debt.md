@@ -18,6 +18,14 @@ commit.
   the gates (the compiler's warning: `want_copy`'s source `fresh` is a state).
 - **Values tuned by hand on eight seeds.** L65 has many `?L65_*` knobs set one at a time; the report seeds lose about
   0.2 against the tuning seeds. Pay off: a small search over the knobs on the tuning seeds, or fewer knobs.
+- **L65's `moved` latch is set by a leak** of `done_copy` (15 Hz while `ch_copy` is shut, source `ag_on` at 300 Hz),
+  which lets go the move being asked before its answer. L66's exploring mode shuts `moved`; L65's walk has the leak
+  and may lose walks to it. Pay off: a tighter hold on `done_copy` in L65 (a new fingerprint, to run again).
+- **States that fade or let go during a long step.** L62's `last` fades within 2 s, the current token sometimes lets
+  go after an answer, `at` needs 400 ms to let go. L66's exploration works around each in its protocol (`resume`,
+  `here` held, a long `unmark`). Pay off: holds that last (`HOLD` values) in the shared tokens code.
+- **The match of a place seen again is marginal** (`seen_again` floor 50 in `lib/tokens_fixed`, 42 in `l66_explore`):
+  set on seed 0's trace. Pay off: a floor tuned on the tuning seeds for both false matches and misses.
 - **Lesions are per condition.** L65's `tokens` and `types` conditions cut `ask.ch_ask` (otherwise every move is
   asked: the `no search` behaviour). A new condition in a folder built on L65 must repeat that cut (L66's `no check`
   does), or it silently runs without the search. Pay off: a default lesion set, or conditions that inherit one.
@@ -50,7 +58,8 @@ Brian2 checks are run only before a result is shown to a supervisor or written i
 simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to check if they are to be shown:
 
 - **L66** (the first experiment run as it goes, `proto.lif.live`, on both simulators): tokens against types, and
-  against no check, on about 8 report seeds (`experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first).
+  against no check, on about 8 report seeds (`experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first);
+  step 3, curiosity against random and no known (coverage).
 - The GPU changes of 2026-12-04 (the spike tap; the faster neurons' kernel, b353b3d) are bit-identical on the GPU's own
   tests, so they need no check of their own.
 
@@ -59,8 +68,11 @@ simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to 
 - **Pinned copies accumulate.** `experiments/.pins/` keeps a copy at each print a `use` was pinned to, including
   superseded ones (`net_739b53becaf1`, L65's old pin of `lib/tokens_fixed`). Pay off: a command listing copies no
   `use` points to.
-- **Two folders for L66.** `l66/` (step 1, the early stop) and `l66_world/` (step 2). The next step (curiosity) needs
-  a decision: a third folder, or one folder with conditions.
+- **Three folders for L66.** `l66/` (step 1, the early stop), `l66_world/` (step 2) and `l66_explore/` (step 3), each
+  on L65: step 2's check is not in step 3's circuit. Pay off: one folder for the next step (the walk on an explored
+  map), built on both.
+- **PowerShell's `Set-Content -Encoding utf8` writes a BOM**, which the protocol's parser rejects (met twice). Pay
+  off: read the text files of a circuit as `utf-8-sig`.
 - **Scratch outputs.** `results/l66_tuning_scratch.txt` is overwritten by each tuning run (ignored by git, like the
   other scratch outputs named in `.gitignore`); traces are read by ad hoc
   scripts from wrapped text. Pay off: `--trace` writing JSON.

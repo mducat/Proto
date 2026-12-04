@@ -1,0 +1,18 @@
+# L65's values, as they are; then the exploring mode.
+use "../l65" @ 1d3a596ea816
+
+ex_ask           : GATE
+known            : HOLD, write=TIGHT_HOLD, relay=WANT, clear=W53.reset
+resting          : w=WANT, veto=W53.veto
+clear_answer.resting : w=WANT
+fresh.until, moved.until : w=W53.reset
+unknown          : w=WANT, veto=90        # a known move holds at 70 Hz, a tried one at 110: 30 let it through
+choice           : w=WANT, veto=60
+ending           : GATE
+go               : GATE
+tried            : HOLD, write=TIGHT_HOLD, relay=WANT, clear=W53.reset   # two writers now: the timer, and a move known
+in token:
+    at.until     : w=W53.reset
+    resumed      : GATE
+    last.resumed : w=40
+    seen_again   : floor=42          # lib/tokens_fixed has 50: a place seen again after seconds of exploring was often not found (its features at 35 to 45 Hz)

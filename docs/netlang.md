@@ -278,7 +278,7 @@ its onset; None if none did), so that the protocol can answer what the network d
 counts a population once it starts to hold after that onset, and the one that ended it (the move just carried out)
 only once it has let go (under 25 Hz over 50 ms) and holds again; `found` just after the move counts.
 `score x as kind expect y label z` counts what the protocol itself saw (where the world left the agent) as a read
-that gave `x`; `python -m proto.lif.lang.rates` runs such protocols too. The
+that gave `x` (`correct(kind)` the share equal to `y`, `mean(kind)` the mean of the `x`, a number such as a coverage); `python -m proto.lif.lang.rates` runs such protocols too. The
 spikes are recorded over the wait, so the read after it reads that span:
 
 ```

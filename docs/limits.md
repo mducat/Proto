@@ -317,7 +317,9 @@
     19 Hz) leave occasional self-links and extra links. Carried out in a world (L66), the walk ends on the goal's place as often as on tokens
     (0.70, 0.22), and a mismatch between the place seen and the token reached stops half the failed walks before the look-alike and a third past it (`lost`),
     but the world's answer comes 100 to 200 ms after the move (the time a hold takes to be read) and must be compared while
-    the token reached is still read; nothing repairs the map once lost. With the relation of each step
+    the token reached is still read; nothing repairs the map once lost. Exploring by curiosity (L66, step 3) covers a torus of nine
+    places better than a random walk (0.89 against 0.77 in 12 moves), with the simplest policy (the first move not made from here, one move
+    ahead), no walls, and exploring and planning not joined yet; a place not found again leaves the agent's mark on the wrong token. With the relation of each step
     chosen on the loop (L58), a relation that leads nowhere is answered none (0.82, against 0.06 without the choice),
     but knowing which step the walk is at is fragile: two and four steps 0.82 and 0.54, the walk stopping a step early
     or late, after seven fixes against leaks into the slots of the question. Freed once its question is answered (L59),
