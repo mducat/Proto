@@ -75,7 +75,15 @@ Run on the 40 report seeds on the GPU (`results/l65_lif_tour_walk_gpu.txt`, 2 h 
 
 ## Check against Brian2
 
-Not done yet: a run of tokens against types on report seeds 100 to 107 (`experiments/lif/08_tokens/crosscheck.py l65 "tokens" "types" before,past`) had not finished after 70 minutes on Brian2 and was stopped. It is due before L66.
+Tokens against types on report seeds 100 to 107 (`experiments/lif/08_tokens/crosscheck.py l65 "tokens" "types"
+before,past`, `results/l65_lif_tour_walk_crosscheck.txt`; 187 min on Brian2 for 16 runs, 16 min on the GPU):
+
+| Measure | Brian2: tokens, types, gain | GPU: tokens, types, gain | Brian2 − GPU, the gain |
+|---|---|---|---:|
+| before | 0.72 ± 0.16, 0.62 ± 0.16, +0.094 ± 0.066 | 0.72 ± 0.16, 0.48 ± 0.14, +0.240 ± 0.147 | −0.146 ± 0.146 |
+| past | 0.50 ± 0.19, 0.25 ± 0.14, +0.250 ± 0.175 | 0.34 ± 0.14, 0.12 ± 0.12, +0.219 ± 0.221 | +0.031 ± 0.192 |
+
+The gain of tokens over types is the same on both simulators within one error; with 8 seeds the errors are wide.
 
 ## Limits
 

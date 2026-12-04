@@ -1,0 +1,281 @@
+﻿.venv\Scripts\python : WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+Au caractère Ligne:1 : 343
++ ... t -First 3; .venv\Scripts\python experiments/lif/08_tokens/crosscheck ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING    D:\d...becaf1) is used:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\parse.py:89: UserWarning: 
+D:\dev\Proto\experiments\lif\08_tokens\l65\circuit.net: use "lib/tokens_fixed" @ 739b53becaf1: that folder now gives 
+e128f84aefaa; the copy kept at 739b53becaf1 (experiments/.pins/net_739b53becaf1) is used
+  folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_clear: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+WARNING    D:\dev\Proto\src\proto\lif\lang\compile.py:71: UserWarning: want_copy: its source fresh is a state, which 
+fires fast and long (about 200 Hz): the gate leaks unless its hold is strong. Put the brief signal on the left (`brief 
+while held`), or check the gate's values with --check.
+  _warn_sources(world)
+ [py.warnings]
+L65T: tokens against types, report seeds 100 to 107; GPU 958 s, Brian2 187 min (16 runs)
+
+  before
+    Brian2  tokens 0.72 ± 0.16   types 0.62 ± 0.16   gain 0.094 ± 0.066
+    GPU     tokens 0.72 ± 0.16   types 0.48 ± 0.14   gain 0.240 ± 0.147
+    Brian2 - GPU, the gain: -0.146 ± 0.146
+  past
+    Brian2  tokens 0.50 ± 0.19   types 0.25 ± 0.14   gain 0.250 ± 0.175
+    GPU     tokens 0.34 ± 0.14   types 0.12 ± 0.12   gain 0.219 ± 0.221
+    Brian2 - GPU, the gain: 0.031 ± 0.192

@@ -606,7 +606,9 @@ How the GPU is checked against Brian2, from L45 on:
   For L56 to L62 (the same script, two conditions each, report seeds 100 to 107, 26 to 74 min on Brian2 each): five
   differences of the gain within one error, two near two: L56's step over the content step at four steps
   (−0.167 ± 0.089, the content step better on Brian2) and L59's freeing on S3 (−0.125 ± 0.061, the freeing gains
-  less on Brian2); L62's path is walked less surely on Brian2 in both its conditions (0.83 against 0.96).
+  less on Brian2); L62's path is walked less surely on Brian2 in both its conditions (0.83 against 0.96). For L65
+  (tokens over types, report seeds 100 to 107, 187 min on Brian2, Brian2 run first so that the GPU could finish a
+  report meanwhile): before −0.146 ± 0.146, past +0.031 ± 0.192, within one error.
   Until then `Experiment.run` kept every spike on Brian2, since a monitor switched inside a run does nothing
   (Brian2 fixes the objects it runs at the start of a run): a run of L45's circuit grew by about 19 MB a minute and
   16 at once did not fit in 32 GB. Since L49's check `Bench.play` takes the "recording" events: it splits its run
