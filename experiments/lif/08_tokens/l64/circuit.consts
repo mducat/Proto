@@ -1,3 +1,0 @@
-# L64: L62's constants, and the slots of a question.
-use "../l62" @ 19ac58d55867
-STEPS = 4            # slots of a question: its relations, one a step

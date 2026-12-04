@@ -1,0 +1,21 @@
+title "Two links superposed in one store"
+# L62's circuit, with a way back: an object shown with the cue `back` recruits no token; the token that holds its
+# pattern becomes the last written, so that the next object shown with a relation is linked from it, and that
+# token's store holds a second link, of the other relation.
+# The same network as `l63_lif_superposed_links.net_of`, written for reading (one shape; tests/test_lang_protocol.py).
+
+use "L62" @ 7c5e4d3b8ee5
+
+part "coming back: the token holding the object shown with `back` becomes the last written, none is recruited"
+    input back
+    in token:
+        recruited until back                  # a veto added to L62's recruitment: no token recruited coming back
+        bus seen_again                        # the features shown, on this token's units
+        seen_again floor                      # a bias: all three of its units, and `back`, fire it
+        seen_again += feature while unit
+        seen_again += back
+    kept = wta(token.seen_again)              # one token kept
+    in token:
+        kept[k] until gap                     # let go between objects (the competition holds by itself)
+        last += kept[k]
+        next_written += kept[!=k]             # the others drop their last, as when one is recruited

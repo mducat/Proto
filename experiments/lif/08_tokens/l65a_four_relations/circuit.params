@@ -1,0 +1,4 @@
+use "L63" @ 7a1bd1769c3c
+
+ID_VETO = 30 if condition == "strict" else SOFT
+reached                 : decode=10, veto=ID_VETO

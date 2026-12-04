@@ -78,7 +78,7 @@ simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to 
 - **Pinned copies accumulate.** `experiments/.pins/` keeps a copy at each print a `use` was pinned to, including
   superseded ones (`net_739b53becaf1`, L65's old pin of `lib/tokens_fixed`). Pay off: a command listing copies no
   `use` points to.
-- **Three folders for L66.** `l66/` (step 1, the early stop), `l66_world/` (step 2) and `l66_explore/` (step 3), each
+- **Three folders for L66.** `l66_closed_loop/1_wait/` (step 1, the early stop), `l66_closed_loop/2_world/` (step 2) and `l66_closed_loop/3_explore/` (step 3), each
   on L65: step 2's check is not in step 3's circuit. Pay off: one folder for the next step (the walk on an explored
   map), built on both.
 - **PowerShell's `Set-Content -Encoding utf8` writes a BOM**, which the protocol's parser rejects (met twice). Pay

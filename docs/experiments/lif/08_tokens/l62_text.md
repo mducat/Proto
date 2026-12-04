@@ -1,4 +1,4 @@
-# L62 written as text (`l62/`)
+# L62 written as text (`l62_bound_links/`)
 
 Not an experiment of its own: L62 written as text (`proto.lif.lang`), its circuit in `l62/circuit.net` (with
 `.consts` and `.params`) and its protocol in `l62/circuit.protocol`. The protocol gives the events, reads and measures
@@ -8,7 +8,7 @@ names and in another order: one shape (`circuit.shape`, the graph blind to names
 fingerprint, so its synapses and noise are drawn otherwise and it gives other numbers seed by seed. The run checks
 that its means fall within the standard errors of L62's (`results/l62_lif_bound_links_gpu.txt`).
 
-    .venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l62 --gpu 8
+    .venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l62_bound_links --gpu 8
 
 Results (40 report seeds, 100 to 139, on the GPU, run 2026-12-02 with `l62_text.py`, the Python protocol on the
 text circuit, since replaced by `circuit.protocol` with the same events; `results/l62_text_gpu.txt`), with L62's from

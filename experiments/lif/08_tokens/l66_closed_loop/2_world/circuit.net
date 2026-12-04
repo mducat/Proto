@@ -1,0 +1,23 @@
+title "The moves carried out in the world, the place reached checked"
+# Added to L65: the move taken (`act`), which the world carries out, and the place the world then shows, compared
+# with the token the move reached.
+use "L65" @ 7af16dbeae8e
+
+part "the move taken: the move asked when it reaches a token, held until the token reached is let go"
+    register act : RELATIONS cleared by clear_answer   # as `heading` (the move back), with a tighter write
+    act[r] <- done_ask & step[r]
+
+part "the world seen: the object of the place moved to, against the object of the token the move reached"
+    input see : OBJECTS                         # shown by the world once the move is carried out
+    agree[o] = see[o] & answer[o]
+    seen = any(see)
+    confirmed = any(agree)
+    checking = seen & ans_on                    # seen while the token reached is still read (else nothing to compare)
+    mismatch = checking & !confirmed            # and not what the token holds: the map is wrong here
+    state lost cleared by again, start
+    lost <- mismatch
+    for x in range(5):
+        sel[x] until lost
+
+part "controls"
+    lesion "no check": ask.ch_ask, mismatch.inputs   # the world's answer not compared (and L65's search, as in tokens)

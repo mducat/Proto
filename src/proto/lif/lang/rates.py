@@ -2,7 +2,7 @@
 that leak. The notation (`a & b`, `any(...)`) says nothing of rates; a gate is an AND only while its source stays
 under what its hold holds back, which only a run shows.
 
-    .venv\\Scripts\\python -m proto.lif.lang.rates lif/08_tokens/l64 --read 3 --gpu
+    .venv\\Scripts\\python -m proto.lif.lang.rates L64 --read 3 --gpu
     .venv\\Scripts\\python -m proto.lif.lang.rates FOLDER --read 3 --trace ch_ask,fresh,ask_0 --gpu
 
 - each line of the `.net` files with the populations it made and their mean rates over the window (copies folded:

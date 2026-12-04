@@ -18,7 +18,7 @@ there (`frame`), its clears an input of the block (links with `clears`); the blo
 The copies of a line share a group (`free = !taken` in token: one node ×8 that unfolds); they are named by the loop
 variables that vary between them (`free · k=3`).
 
-    .venv\\Scripts\\python -m proto.lif.lang.graph lif/08_tokens/l62 --open     # results/blueprints/l62.html
+    .venv\\Scripts\\python -m proto.lif.lang.graph L62 --open     # results/blueprints/l62.html
 """
 
 from __future__ import annotations
@@ -192,11 +192,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args(argv)
     warnings.filterwarnings("ignore")
+    from .ids import label, stem
+
     folder = resolve(args.folder)
     _, net, logic = compile_net(folder, args.condition)
     graph = net.graph() if args.motifs else statement_graph(net, logic)
-    out = Path(args.out or Path("results") / "blueprints" / f"{folder.name}{'_motifs' if args.motifs else ''}.html")
-    write(graph, out, f"{folder.name}{f': {args.condition}' if args.condition else ''}")
+    out = Path(args.out or Path("results") / "blueprints" / f"{stem(folder)}{'_motifs' if args.motifs else ''}.html")
+    write(graph, out, f"{label(folder)}{f': {args.condition}' if args.condition else ''}")
     print(f"Wrote {out}: {len(graph['nodes'])} nodes, {len(graph['links'])} links")
     if args.open:
         import webbrowser

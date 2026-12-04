@@ -102,7 +102,7 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
 
 INDEX = re.compile(r"index\s+(.+)")
 # statements a free index does not loop over: blocks and declarations
-BLOCKS = re.compile(r"(part|module|in|state|register|names|def|for|if|elif|else|input|bus|lesion|index|use)\b")
+BLOCKS = re.compile(r"(part|module|in|state|register|names|def|for|if|elif|else|input|bus|lesion|index|use|title)\b")
 
 
 def translate(source: str) -> str:
@@ -187,6 +187,8 @@ def _axis(stem: str, count: str | None) -> str:
 
 
 def _statement(s: str) -> str:
+    if re.fullmatch(r'title\s+"[^"]*"', s):  # the circuit's title (`proto.lif.lang.ids`): it makes nothing
+        return "pass"
     if m := re.fullmatch(r'part\s+("[^"]*")\s*:?', s):
         return f"with _L.part({m.group(1)}):"
     if m := re.fullmatch(r"module\s+(\w+)\s*:\s*(.+?)(?:\s*,\s*cleared by\s+(.+))?", s):

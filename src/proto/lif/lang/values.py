@@ -121,15 +121,24 @@ BLOCK = re.compile(r"in\s+(\w+)\s*:")  # `in token:`: the roles indented under i
 def find_folder(base: Path, folder: str) -> Path:
     """The folder a `use "folder"` names: relative to `base` if it starts with `.`; else the first folder of that
     name in `base` or the folders above it (`use "lib/tokens"`: `experiments/lib/tokens` from anywhere under
-    `experiments/`)."""
+    `experiments/`); or an experiment's id (`use "L65"`, `proto.lif.lang.ids`), wherever its folder is."""
+    from .ids import find, is_id
     from .pins import origin
 
+    from .ids import ALIASES
+
+    if is_id(folder):
+        return find(folder)
     base = origin(base)  # a copy of a pinned folder (`proto.lif.lang.pins`) resolves from the folder it came from
     if folder.startswith(".") or Path(folder).is_absolute():
-        return base / folder
-    for above in [base, *base.resolve().parents]:
-        if (above / folder).is_dir():
-            return above / folder
+        if (base / folder).is_dir() or Path(folder).name.lower() not in ALIASES:
+            return base / folder
+    else:
+        for above in [base, *base.resolve().parents]:
+            if (above / folder).is_dir():
+                return above / folder
+    if Path(folder).name.lower() in ALIASES:  # a folder's name from before the ids (`use "../l62"`), moved since
+        return find(Path(folder).name)
     raise FileNotFoundError(f'use "{folder}": no folder {folder} in {base} or above it')
 
 

@@ -97,7 +97,7 @@ Measured on an i9-14900HX, with each seed in its own process:
 | `l61_lif_patterns.py` | 3 min 18 s on the GPU (RTX 4070, `L61_GPU=8`) for two conditions on 40 report seeds. 31,320 neurons a copy; 38 s simulated a seed |
 | `l62_lif_bound_links.py` | 10 min on the GPU (RTX 4070, `L62_GPU=8`) for three conditions on 40 report seeds. 41,160 neurons a copy; 55 s simulated a seed |
 | `l63_lif_superposed_links.py` | 5 min 50 s on the GPU (RTX 4070, `L63_GPU=8`) for three conditions on 40 report seeds. 44,240 neurons a copy; 24 s simulated a seed |
-| `l64/` (text) | about 40 min on the GPU (RTX 4070, `--gpu 8`) for four conditions on 40 report seeds (not timed exactly). 44,190 neurons a copy; 91 s simulated a seed under the loop, 50 s on the clock |
+| `l64_bound_walk/` (text) | about 40 min on the GPU (RTX 4070, `--gpu 8`) for four conditions on 40 report seeds (not timed exactly). 44,190 neurons a copy; 91 s simulated a seed under the loop, 50 s on the clock |
 
 L01 to L04 were timed on Brian2's NumPy target, one network per seed. Two changes since make the
 spiking core faster, without changing what a network computes:
@@ -332,7 +332,7 @@ The design and what is deferred: `docs/design/network_dsl.md`.
 
 A circuit can be a folder of three files: `circuit.net` (the logic, no number), `circuit.consts` (counts, codes,
 permutations: what changes the graph) and `circuit.params` (sets of values, each with the environment variable that
-overrides it, `?L62_WIRE`, then the values of each role of the circuit). L62's, `experiments/lif/08_tokens/l62/`:
+overrides it, `?L62_WIRE`, then the values of each role of the circuit). L62's, `experiments/lif/08_tokens/l62_bound_links/`:
 
 ```
 module token : MODULES, cleared by clear_prog
@@ -351,12 +351,12 @@ write=WRITE`. `lang.compile_net(folder, condition)` gives `(config, net, logic)`
 
 The readable L62 is L62's network with other names and in another order: one **shape**
 (`proto.lif.circuit.shape`, a hash of the graph blind to names and order) with `net_of`, not one fingerprint, so it
-gives other numbers seed by seed and the same means (`python -m proto.lif.lang.run experiments/lif/08_tokens/l62` runs it with its protocol). `l62_faithful/` is
+gives other numbers seed by seed and the same means (`python -m proto.lif.lang.run experiments/lif/08_tokens/l62_bound_links` runs it with its protocol). `l62_bound_links/faithful/` is
 the line-for-line copy, with `net_of`'s names and order, and its fingerprint (`tests/test_lang_text.py`). From the
 command line, the equations, the size and the fingerprint (`--check`: the operators' regimes, as above):
 
 ```
-.venv\Scripts\python -m proto.lif.lang experiments/lif/08_tokens/l62 --condition bound
+.venv\Scripts\python -m proto.lif.lang experiments/lif/08_tokens/l62_bound_links --condition bound
 ```
 
 ### An experiment written as text (`circuit.protocol`, `proto.lif.lang.run`)
@@ -379,7 +379,7 @@ Lines that are none of the protocol's statements (`pulse`, `on`, `off`, `wait`, 
 from `circuit.params`. The folder then runs with no Python file of its own:
 
 ```
-.venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l62 --gpu 8
+.venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l62_bound_links --gpu 8
 ```
 
 A `circuit.net` can include another folder's: `use "../l62" @ 7c5e4d3b8ee5` puts L62's circuit there, and the
@@ -416,7 +416,7 @@ environment when the circuit is compiled). Written after L65, whose values set b
 the report seeds.
 
 Every tool of the package (`proto.lif.lang`, `.view`, `.run`, `.rates`, `view.ps1`) takes its folder as a path from
-the project, a path from `experiments/` (`lif/08_tokens/l64`), the folder's name (`l64`) or a prefix only one folder
+the project, a path from `experiments/` (`lif/08_tokens/l64_bound_walk`), the folder's name (`l64`) or a prefix only one folder
 has (`proto.lif.lang.page.resolve`).
 
 `python -m proto.lif.lang.view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
@@ -430,7 +430,7 @@ a recall on a cue; its README says what to change):
 
 ```
 .venv\Scripts\python -m proto.lif.lang.view experiments/playground
-.venv\Scripts\python -m proto.lif.lang.view lif/08_tokens/l62 --until 6000 --only bound
+.venv\Scripts\python -m proto.lif.lang.view lif/08_tokens/l62_bound_links --until 6000 --only bound
 ```
 
 ### A circuit as a blueprint (`proto.lif.view.blueprint`)
@@ -549,7 +549,7 @@ code half as fast as in the afternoon (the neurons' kernel 33 µs at 8 copies ag
 performance, other programs open): compare timings only back to back.
 
 **The inputs read only where a synapse reached (after L65).** L65's report (160 copies of 201k neurons, 49 s
-simulated each, `--gpu 8`) took about 3 h. Profiled (`python -m proto.lif.sim.profile_gpu experiments/lif/08_tokens/l65
+simulated each, `--gpu 8`) took about 3 h. Profiled (`python -m proto.lif.sim.profile_gpu experiments/lif/08_tokens/l65_tour_walk
 --copies 8`, which takes a folder written as text too): 1.6M neurons a batch, 804 µs a step, 90 % of it the
 neurons' kernel, bound by the device's memory. Most of what it moved were the inputs in fixed point (three 8-byte
 counters a neuron, read and zeroed every step), though in a step only a few neurons in a hundred get any. Now the

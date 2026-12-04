@@ -1,4 +1,4 @@
-# Experiment L66: the agent in a closed loop with its world (`experiments/lif/08_tokens/l66/`)
+# Experiment L66: the agent in a closed loop with its world (`experiments/lif/08_tokens/l66_closed_loop/1_wait/`)
 
 The third step of roadmap item 8 (`docs/design/agent_in_world.md`): the plan carried out as it is found, the world
 answering each move, then exploration by curiosity. Written step by step.
@@ -29,7 +29,7 @@ On the eight tuning seeds on the GPU (condition tokens), against L65 on the same
   copies finish (not done).
 - Not run on the report seeds: the circuit is L65's, whose report stands.
 
-## Step 2: the moves carried out in the world, and the world's answer checked (`08_tokens/l66_world/`)
+## Step 2: the moves carried out in the world, and the world's answer checked (`08_tokens/l66_closed_loop/2_world/`)
 
 L65's circuit with two additions:
 
@@ -72,7 +72,7 @@ Limits: the world shows its answer 100 to 200 ms after the move (the time a hold
 only while the token reached is still read; the walk itself is L65's, weak on long walks; `lost` stops the walk but
 nothing yet repairs the map; not checked against Brian2.
 
-## Step 3: exploration by curiosity (`experiments/lif/08_tokens/l66_explore/`)
+## Step 3: exploration by curiosity (`experiments/lif/08_tokens/l66_closed_loop/3_explore/`)
 
 The agent now writes its map itself. A world of 3 by 3 places on a torus (no walls: every move leads to a place), each
 place showing its own object. The agent starts on a place, its object shown. At each of 12 steps the network chooses a

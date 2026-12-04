@@ -1,4 +1,4 @@
-# Experiment L64: the walk on bound links driven by the loop of selection (`experiments/lif/08_tokens/l64/`)
+# Experiment L64: the walk on bound links driven by the loop of selection (`experiments/lif/08_tokens/l64_bound_walk/`)
 
 L62 walked a path held as bound links: a token's identity a pattern, each link its target's identity permuted by the
 relation. But L62's step ran on L50's clock: the protocol pulsed each ask, clear and copy at fixed times. L58 had

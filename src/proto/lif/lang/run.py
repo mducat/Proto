@@ -1,6 +1,6 @@
 """Run an experiment written as text: a circuit's folder with its `circuit.net` and `circuit.protocol`.
 
-    .venv\\Scripts\\python -m proto.lif.lang.run experiments/lif/08_tokens/l62 --gpu 8
+    .venv\\Scripts\\python -m proto.lif.lang.run L62 --gpu 8              # or its folder, experiments/lif/08_tokens/l62_bound_links
 
 `--gpu n` runs n copies at a time on the GPU (`--gpu 1`: every job as one network), else the jobs run on Brian2 in
 parallel processes; `--only` picks conditions (comma-separated), `--trace` prints each seed's reads. They set the
@@ -14,6 +14,7 @@ import argparse
 import os
 from pathlib import Path
 
+from .ids import label
 from .protocol import experiment
 
 
@@ -32,7 +33,8 @@ def main(argv: list[str] | None = None) -> None:
         if value is not None:
             os.environ[f"{e.name}_{key}"] = value
     seeds = list(e.seeds)
-    e.main(f"{len(seeds)} seeds ({min(seeds)} to {max(seeds)}), {Path(args.folder).as_posix()}", width=12)
+    e.main(f"{label(Path(args.folder))}: {len(seeds)} seeds ({min(seeds)} to {max(seeds)}), "
+           f"{Path(args.folder).as_posix()}", width=12)
 
 
 if __name__ == "__main__":

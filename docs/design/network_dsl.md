@@ -15,7 +15,7 @@ is built, the rest waits until a second need shows it is worth it.
   of its operators (`Logic.check`): each set of values tested alone on Brian2.
 - Built next: the **text form** (`proto.lif.lang`): a circuit is a folder with `circuit.net` (the logic),
   `circuit.consts` (what changes the graph) and `circuit.params` (the values, with `?NAME` overrides from the
-  environment). `experiments/lif/08_tokens/l62/` is L62 in it, and gives the identical circuit, the same
+  environment). `experiments/lif/08_tokens/l62_bound_links/` is L62 in it, and gives the identical circuit, the same
   fingerprint in its three conditions (`tests/test_lang_text.py`). `python -m proto.lif.lang FOLDER` prints the
   equations, the size and the fingerprint (`--check`: the regimes). The form as built is described in "The text
   form as built" below; it is simpler than the design that follows.
@@ -57,7 +57,7 @@ weights of an OR, free indices, prior work, what the fingerprint covers).
 
 The design below was written before the parser; what was built keeps its principles (logic apart from values, one
 fixed expansion per construct) and differs in its surface. L62's two versions show it:
-`experiments/lif/08_tokens/l62/` written for reading, `l62_faithful/` line for line with `net_of` (one fingerprint).
+`experiments/lif/08_tokens/l62_bound_links/` written for reading, `l62_bound_links/faithful/` line for line with `net_of` (one fingerprint).
 
 - **States, written into.** `state unit : UNITS` declares latches, cleared with their module
   (`module token : MODULES, cleared by clear_prog`) or by their own `cleared by`; `unit <- recruited & feature`
@@ -372,7 +372,7 @@ L60's pointers would be another motif adding something else to the same modules 
 ### L62 as a composition
 
 ```
-# experiments/lif/08_tokens/l62/circuit.net
+# experiments/lif/08_tokens/l62_bound_links/circuit.net
 use std
 use lib.tokens: token_pool, bound_links, bound_read, cleanup
 use "../l61": agent_match              # L61's match of the agent's object, as it is

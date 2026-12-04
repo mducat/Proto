@@ -1,4 +1,4 @@
-# Experiment L65a: four relations on bound links (`experiments/lif/08_tokens/l65a/`)
+# Experiment L65a: four relations on bound links (`experiments/lif/08_tokens/l65a_four_relations/`)
 
 The first step of roadmap item 8, the agent back in a world (`docs/design/agent_in_world.md`). An agent on a grid has
 four moves, so its tokens need four relations, each a permutation key (L62). A token in the middle of a tour holds two

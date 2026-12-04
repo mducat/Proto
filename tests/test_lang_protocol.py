@@ -31,7 +31,7 @@ def test_l62_s_protocol_gives_its_python_schedule_and_measures():
     on_path()
     import l62_lif_bound_links as l62
 
-    spec = protocol(TOKENS / "l62")
+    spec = protocol(TOKENS / "l62_bound_links")
     assert (spec.name, spec.conditions, spec.keys) == ("L62T", list(l62.CONDITIONS), list(l62.KEYS))
     for condition in l62.CONDITIONS:
         for seed in list(l62.SEEDS)[:8] + [0, 1]:
@@ -99,7 +99,8 @@ def test_a_folder_is_named_from_here_from_experiments_or_by_its_name():
     from proto.lif.lang.page import resolve
 
     root = Path(__file__).parent.parent / "experiments"
-    assert resolve("lif/08_tokens/l64") == resolve("l64") == resolve(str(root / "lif" / "08_tokens" / "l64"))
+    folder = root / "lif" / "08_tokens" / "l64_bound_walk"
+    assert resolve("lif/08_tokens/l64_bound_walk") == resolve("l64") == resolve("L64") == resolve(str(folder))
     assert resolve("playground") == (root / "playground").resolve()
 
 
@@ -110,9 +111,9 @@ def test_l63_written_as_text_is_its_network_and_its_protocol():
     from proto.lif.lang import compile_net
 
     for condition in l63.CONDITIONS:
-        c, net, _ = compile_net(TOKENS / "l63", condition)
+        c, net, _ = compile_net(TOKENS / "l63_superposed_links", condition)
         assert shape(net.circuit(condition), c) == shape(*reversed(l63.build(condition)))
-    spec = protocol(TOKENS / "l63")
+    spec = protocol(TOKENS / "l63_superposed_links")
     assert (spec.conditions, spec.keys) == (list(l63.CONDITIONS), list(l63.KEYS))
     for condition in l63.CONDITIONS:
         for seed in list(l63.SEEDS)[:5] + [0]:
@@ -160,7 +161,7 @@ def test_l65a_s_four_keys_keep_every_identity_read_with_another_key_off_every_id
 
     from proto.lif.lang.compile import _values
 
-    v = _values(TOKENS / "l65a", "soft")
+    v = _values(TOKENS / "l65a_four_relations", "soft")
     ids, keys, n = v["IDS"], [np.array(k) for k in v["KEY"]], v["ID_UNITS"]
     assert (len(ids), len(keys), n) == (12, 4, 24)
     for r, stored in enumerate(keys):

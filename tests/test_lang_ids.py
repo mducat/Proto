@@ -1,0 +1,39 @@
+"""Ids, titles and names of the experiments written as text (`proto.lif.lang.ids`, docs/design/experiment_naming.md)."""
+
+from pathlib import Path
+
+from proto.lif.lang.ids import ALIASES, LIF, description_of, find, id_of, index, title_of
+from proto.lif.lang.page import resolve
+from proto.lif.lang.parse import translate
+
+TOKENS = LIF / "08_tokens"
+DOCS = Path(__file__).resolve().parents[1] / "docs" / "experiments" / "lif"
+
+
+def test_ids_come_from_the_path():
+    assert id_of(TOKENS / "l64_bound_walk") == "L64"
+    assert id_of(TOKENS / "l65a_four_relations") == "L65a"
+    assert id_of(TOKENS / "l66_closed_loop" / "2_world") == "L66.2"
+    assert id_of(TOKENS / "l62_bound_links" / "faithful") == "L62.faithful"
+    assert id_of(LIF.parent / "playground") is None
+
+
+def test_every_circuit_has_an_id_a_title_and_a_doc():
+    known = index()  # stops on two folders with one id
+    assert {"L62", "L62.faithful", "L63", "L64", "L65", "L65a", "L66.1", "L66.2", "L66.3"} <= set(known)
+    for ident, folder in known.items():
+        assert title_of(folder), f"{ident}: no title"
+        assert description_of(folder), f"{ident}: no description"
+        family, experiment = folder.relative_to(LIF).parts[:2]
+        slug = experiment.split("_", 1)[1]
+        assert (DOCS / family / f"{experiment.split('_')[0]}_lif_{slug}.md").is_file(), f"{ident}: no doc"
+
+
+def test_old_names_and_ids_find_the_same_folders():
+    for old, ident in ALIASES.items():
+        assert find(old) == find(ident) == resolve(old) == resolve(ident.lower())
+    assert resolve("world") == TOKENS / "l66_closed_loop" / "2_world"
+
+
+def test_the_title_makes_nothing():
+    assert translate('title "A circuit"\nx = a & b').splitlines()[0].strip() == "pass"

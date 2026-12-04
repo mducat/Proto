@@ -34,7 +34,11 @@ def main(argv: list[str] | None = None) -> None:
     circuit = net.circuit(args.condition)
     print(L.origin_view() if args.sources else L.view())
     neurons = sum(p.size for p in circuit.populations)
-    print(f"\n{len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} projections; "
+    from pathlib import Path
+
+    from .ids import label
+
+    print(f"\n{label(Path(args.folder))}: {len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} projections; "
           f"fingerprint {fingerprint(circuit, c)}")
     if args.check:
         print("\noperators alone, on Brian2:")

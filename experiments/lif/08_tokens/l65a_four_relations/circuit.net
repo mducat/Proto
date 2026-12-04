@@ -1,0 +1,5 @@
+title "Four relations on bound links"
+# L63's circuit unchanged, with the constants of circuit.consts: four relation keys, twelve tokens, identities of
+# 3 units in 24. The bench asks whether four keys keep a bound read right, alone and superposed.
+
+use "L63" @ 739b53becaf1

@@ -4,7 +4,7 @@ answer given, and the circuit drawn as a blueprint lit by its activity. It is th
 (`proto.viewers.motifs`), filled from a circuit's folder.
 
     .venv\\Scripts\\python -m proto.lif.lang.view experiments/playground
-    .venv\\Scripts\\python -m proto.lif.lang.view lif/08_tokens/l62 --until 12000 --gpu
+    .venv\\Scripts\\python -m proto.lif.lang.view L62 --until 12000 --gpu
 
 `--until` keeps the first ms of the run (a long run makes a heavy page); `--only` picks conditions; `--all` shows
 every population, where by default the holds of the gates, the inhibition of the latches and the competition are left
@@ -126,6 +126,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--out", default=None)
     parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
     args = parser.parse_args(argv)
+    from .ids import description_of, label, stem
     from .page import resolve
 
     args.folder = str(resolve(args.folder))
@@ -134,7 +135,7 @@ def main(argv: list[str] | None = None) -> None:
     began = time.perf_counter()
     runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.all, args.motifs)
             for condition in conditions]
-    out = Path(args.out or Path("results") / "traces" / f"{Path(args.folder).name}_s{args.seed}.html")
+    out = Path(args.out or Path("results") / "traces" / f"{stem(Path(args.folder))}_s{args.seed}.html")
     from .parse import expand
 
     folder = Path(args.folder)
@@ -144,7 +145,7 @@ def main(argv: list[str] | None = None) -> None:
     sources = expanded | {f.name: f.read_text(encoding="utf-8") for f in sorted(folder.glob("circuit.*"),
                key=lambda f: [".net", ".protocol", ".params", ".consts"].index(f.suffix)
                if f.suffix in (".net", ".protocol", ".params", ".consts") else 9)}
-    write_page({"seed": args.seed, "runs": runs, "sources": sources, "title": f"{spec.name or folder.name}: "
+    write_page({"seed": args.seed, "runs": runs, "sources": sources, "description": description_of(folder), "title": f"{label(folder)}: "
                 f"{folder.as_posix()}", "meta": f"Seed {args.seed} · each condition a tab · the circuit and its "
                 f"protocol written as text (proto.lif.lang), their files below"}, out)
     print(f"Wrote {out} in {time.perf_counter() - began:.0f} s")

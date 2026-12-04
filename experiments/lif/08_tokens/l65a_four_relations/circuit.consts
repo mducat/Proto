@@ -1,0 +1,23 @@
+use "L63" @ 19ac58d55867
+MODULES = 12
+RELATIONS = 4
+if condition == "twelve units":
+    # the best four keys a search found in 12 units (130 of 1728 overlaps of two or more): L62's size
+    ID_UNITS = 12
+    IDS = [(0, 2, 4), (1, 6, 8), (0, 7, 11), (3, 5, 10), (7, 8, 10), (4, 8, 9), (1, 4, 11), (1, 3, 7), (0, 6, 9),
+           (3, 9, 11), (4, 6, 7), (1, 2, 9)]
+    PERM = [list(range(12)), [4, 10, 1, 6, 5, 3, 8, 0, 7, 9, 11, 2], [0, 2, 3, 6, 9, 7, 5, 10, 11, 8, 4, 1],
+            [8, 7, 0, 1, 5, 9, 6, 3, 4, 11, 10, 2]]
+else:
+    # found by annealing (no four keys exist for these in 12, 16 or 20 units; 22 came within two overlaps): each
+    # identity, permuted by one key and read back with another, overlaps every identity by one unit at most. Valid
+    # for 14 identities; the first 12 are used
+    ID_UNITS = 24
+    IDS = [(3, 10, 19), (12, 13, 20), (6, 15, 20), (1, 13, 18), (2, 12, 19), (5, 7, 16), (8, 20, 23), (15, 17, 21),
+           (14, 22, 23), (6, 18, 22), (11, 18, 19), (16, 17, 23), (3, 17, 20), (8, 13, 17)][:MODULES]
+    PERM = [list(range(24)),
+            [7, 20, 9, 21, 18, 12, 2, 6, 0, 17, 23, 15, 13, 19, 22, 8, 1, 5, 14, 3, 4, 11, 16, 10],
+            [14, 6, 3, 20, 13, 1, 22, 11, 9, 10, 4, 8, 12, 23, 16, 15, 17, 2, 19, 7, 5, 0, 21, 18],
+            [20, 7, 16, 14, 18, 3, 8, 2, 22, 5, 13, 23, 4, 17, 19, 21, 1, 0, 10, 11, 12, 6, 15, 9]]
+# with "one key", every relation stored and read with the first: the lesion of the keys
+KEY = [PERM[0]] * RELATIONS if condition == "one key" else PERM

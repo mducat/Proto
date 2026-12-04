@@ -230,7 +230,7 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      measured: the capacity in links per store. Checked against Brian2 on 8 seeds (the gain within one error).
    - **Then, closing the loop on the token walk:**
      - **L64, L62's step driven by L56's loop of selection** instead of L50's clock, the relation of each step from
-       L58's slots. Done, written as text (`08_tokens/l64/`): as the clock on the same circuit at one and two steps
+       L58's slots. Done, written as text (`08_tokens/l64_bound_walk/`): as the clock on the same circuit at one and two steps
        (0.92, 0.80), none answered where a relation leads nowhere (1.00), but −0.13 and −0.18 at three and four
        steps, a step too few on some seeds. Still to do: a sturdier count of the steps (L58's problem, smaller here);
      - the question's context generated inside the network, so that L59's freeing needs nothing from outside: the
@@ -242,17 +242,17 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    task; the agent writes the places it sees as it explores, and is asked to reach a goal by walking its tokens.
    Designed in `docs/design/agent_in_world.md` (approved): a bench of four relations, L65 (a tour written as
    tokens, a planner that searches the move), L66 (the closed loop, then exploration by curiosity).
-   - **L65a, four relations.** Done (`08_tokens/l65a/`): four keys found in 24 units (none in 12 to 22), L63's circuit
+   - **L65a, four relations.** Done (`08_tokens/l65a_four_relations/`): four keys found in 24 units (none in 12 to 22), L63's circuit
      reads one link at 0.98, two superposed at 0.85 and 0.82, and answers a wrong relation none (0.97, 1.00).
-   - **L65, a tour written as tokens and a walk that searches its moves.** Done (`08_tokens/l65/`): goals before the
+   - **L65, a tour written as tokens and a walk that searches its moves.** Done (`08_tokens/l65_tour_walk/`): goals before the
      look-alike 0.69, past it 0.25 with tokens against 0.06 with types, wrong 0.01; nothing without links back or the
      search. Weak on long walks; leaks inherited from L62's writing. Next, L66: a `world:` mode in the protocol language
      and an early stop of each question on `found` or dead, then the closed loop and curiosity.
-   - **L66, the closed loop.** Step 1 done (`08_tokens/l66/`): `wait until` in the protocol, run as the simulation goes;
+   - **L66, the closed loop.** Step 1 done (`08_tokens/l66_closed_loop/1_wait/`): `wait until` in the protocol, run as the simulation goes;
      L65's questions ended when the walk ends give L65's answers 15 % faster (failed walks seldom give up). Step 2 done
-     (`08_tokens/l66_world/`): the moves carried out in the world, the place reached shown and compared with the token
+     (`08_tokens/l66_closed_loop/2_world/`): the moves carried out in the world, the place reached shown and compared with the token
      reached (`lost`); on tokens the goal's place at 0.70 and 0.22 (types 0.53 and 0.00), half the failures before the look-alike signalled as
-     lost. Step 3 done (`08_tokens/l66_explore/`): exploration by curiosity on a torus of 3 by 3 places (the first
+     lost. Step 3 done (`08_tokens/l66_closed_loop/3_explore/`): exploration by curiosity on a torus of 3 by 3 places (the first
      move not made from the token where the agent is), 12 moves cover 0.89 of the places against 0.77 for a random walk
      and 0.41 without the memory of the moves made. Next: L65's walk on a map the agent explored itself, with step 2's
      check, and walls; a Brian2 check only if the result is shown.

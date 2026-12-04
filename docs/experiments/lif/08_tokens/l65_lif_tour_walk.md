@@ -1,4 +1,4 @@
-# Experiment L65: a tour written as tokens, a walk that searches its moves (`experiments/lif/08_tokens/l65/`)
+# Experiment L65: a tour written as tokens, a walk that searches its moves (`experiments/lif/08_tokens/l65_tour_walk/`)
 
 The second step of roadmap item 8 (`docs/design/agent_in_world.md`), open loop. An agent tours a grid of 3 by 4 places
 and writes each place as a token, with the move that led there. It is then asked to reach the place that shows a goal

@@ -119,7 +119,7 @@ def test_l62_written_line_for_line_is_its_circuit():
     import l62_lif_bound_links as l62
 
     for condition in l62.CONDITIONS:
-        c, net, _ = compile_net(TOKENS / "l62_faithful", condition)
+        c, net, _ = compile_net(TOKENS / "l62_bound_links" / "faithful", condition)
         assert fingerprint(net.circuit(condition), c) == fingerprint(*reversed(l62.build(condition)))
 
 
@@ -128,9 +128,9 @@ def test_l62_written_for_reading_is_its_network_with_other_names():
     import l62_lif_bound_links as l62
 
     for condition in l62.CONDITIONS:
-        c, net, _ = compile_net(TOKENS / "l62", condition)
+        c, net, _ = compile_net(TOKENS / "l62_bound_links", condition)
         assert shape(net.circuit(condition), c) == shape(*reversed(l62.build(condition)))
-    assert shape(compile_net(TOKENS / "l62", "bound")[1].circuit()) != shape(l62.build("one key")[1])
+    assert shape(compile_net(TOKENS / "l62_bound_links", "bound")[1].circuit()) != shape(l62.build("one key")[1])
 
 
 def test_a_lesion_names_its_cut_points_by_role_and_part(tmp_path):
@@ -419,7 +419,7 @@ def test_statement_graph():
     from proto.lif.lang.graph import statement_graph
 
     warnings.filterwarnings("ignore")
-    _, net, logic = compile_net(Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens" / "l62")
+    _, net, logic = compile_net(Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens" / "l62_bound_links")
     g = statement_graph(net, logic)
     circuit = net.circuit()
     pops = [p for n in g["nodes"] for p in n["pops"]]

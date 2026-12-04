@@ -175,6 +175,10 @@ const css = name => getComputedStyle(document.documentElement).getPropertyValue(
 let current = 0, layout = null;
 document.getElementById("meta").textContent = D.meta || `Seed ${D.seed} · each run as its experiment runs it (L19 to L40), with a lesion beside it`;
 if (D.title) { document.querySelector("header h1").textContent = D.title; document.title = D.title; }
+if (D.description) {  // the circuit's description, the comments that open its circuit.net
+  const p = document.createElement("div"); p.className = "meta"; p.textContent = D.description;
+  document.getElementById("meta").before(p);
+}
 // the source files of an experiment written as text (proto.lif.lang.view), coloured: comments, keywords, the
 // language's primitives, strings, numbers (as the grammars of editors/proto-dsl)
 const KEYWORDS = new Set(("part module in state bus input register lesion for if else def while schedule experiment " +

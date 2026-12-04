@@ -2,8 +2,8 @@
 
 For whoever writes a new spiking-core experiment (the rule in `CLAUDE.md`: new experiments are written this way).
 The full design and its history: `docs/design/network_dsl.md`; the package docstring of `proto.lif.lang` lists every
-statement. Examples to copy from: `experiments/playground/` (small), `experiments/lif/08_tokens/l62/` (a full
-experiment), `l63/` (one built on another with `use`).
+statement. Examples to copy from: `experiments/playground/` (small), `experiments/lif/08_tokens/l62_bound_links/` (a full
+experiment), `l63_superposed_links/` (one built on another with `use`).
 
 ## The folder
 
@@ -15,6 +15,20 @@ An experiment is a folder of four files:
 | `circuit.consts` | what changes the graph: counts, codes, permutations (`MODULES = 8`, `CODES = [...]`) |
 | `circuit.params` | what changes only quantities: weights, by role (`token.unit : STORE, write=WRITE`) |
 | `circuit.protocol` | conditions, seeds, measures, and one seed's schedule (what is shown when, what is read) |
+
+Names (`docs/design/experiment_naming.md`): one experiment is one id, one folder, one doc, one line of the README's
+table. The folder is `lNN_<slug>/` under its family (`08_tokens/l64_bound_walk/`, the doc's slug without `lif_`);
+its steps are numbered subfolders (`l66_closed_loop/2_world/` is L66.2), its variants named ones
+(`l62_bound_links/faithful/` is L62.faithful). The id comes from the path (`proto.lif.lang.ids`); every tool takes an
+id (`L66.2`), a path, a folder's name from before the ids (`l66_world`) or a word only one folder has (`world`).
+`circuit.net` opens with its title and its description, the comments right after it, which the tools show:
+
+    title "The moves carried out in the world, the place reached checked"
+    # Added to L65: the move taken (`act`), which the world carries out, and the place the world then shows,
+    # compared with the token the move reached.
+    use "L65" @ 7af16dbeae8e
+
+Comments say why, not what the line already says.
 
     .venv\Scripts\python -m proto.lif.lang FOLDER                 # the equations, size, fingerprint
     .venv\Scripts\python -m proto.lif.lang FOLDER --sources       # each .net line with the populations it made
@@ -28,7 +42,7 @@ An experiment is a folder of four files:
     .venv\Scripts\python -m proto.lif.lang.rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
     .venv\Scripts\python -m proto.lif.lang.tune FOLDER --knob NAME=1,2 --gpu 2   # ?NAME knobs against the values as written, seed by seed (docs/design/tuning.md)
 
-FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64`), or a folder's name (`l64`) or a prefix
+FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64_bound_walk`), or a folder's name (`l64`) or a prefix
 only one folder has. The blueprint (on the page, or alone with `.graph`) draws a node per line of `circuit.net` and copy, its copies
 folded (×N), its inputs named by what reaches them (`in`, `opener`, `inhibits`, `reset`, `floor`), the values its
 roles gave it (resolved) under its text; each part laid out alone, the parts packed. `--motifs` draws a node per motif
@@ -71,7 +85,7 @@ part "a named block"                            # parts group the view and the p
     recruited until back                        # an inhibition added to a population defined elsewhere
     sel[0] until done_ask, timer_ask            # one from each (`done_ask | timer_ask` would add an OR population)
     lesion "no veto": reached.veto              # a condition's cut, by role and part (slot[1].seen.recurrent: one copy)
-    use "../l62" @ 7c5e4d3b8ee5                 # another folder's circuit included; @ pins its shape
+    use "L62" @ 7c5e4d3b8ee5                    # another experiment's circuit included, by id; @ pins its shape
 ```
 
 `a while b` and `a & b` are one operator, a gate: `a` (the left operand) is the source, relayed while `b` fires;
@@ -82,7 +96,7 @@ Order is free: a name may be used before the line that defines it.
 ## `circuit.params`
 
 ```
-use "lib/tokens" @ e69e131d24f6   # the tokens family's sets (experiments/lib/tokens); "../l62" for a sibling;
+use "lib/tokens" @ e69e131d24f6   # the tokens family's sets (experiments/lib/tokens); "L62" for an experiment;
                                     # @ pins the print of the values it gives (also in .consts)
 STORE = HOLD | {w_set: 20, floor: 2}   # a set: GATE | {...} changes some of its values
 READ = GATE | {w_hold: 150 ?L62_READ_HOLD}   # ?NAME: overridden by that environment variable

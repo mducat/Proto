@@ -42,7 +42,7 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
                                             # `in token:`, k stays the copy's)
     lesion "no memory": slot.seen.recurrent # what a condition cuts, by role and part (`slot[1]...`: one copy)
     def pool(n):                            # a function of statements, called as `pool(8)`
-    use "../l62" @ 7c5e4d3b8ee5             # another folder's circuit.net, included here; `@`: its shape pinned
+    use "L62" @ 7c5e4d3b8ee5                # another experiment's circuit.net, included here; `@`: its shape pinned
     recruited until back                    # an inhibition added to a population defined elsewhere (a veto)
 
 `x[i, j]` is the population `x_i_j`; inside `in token:`, a name the module defines is this copy's, so `unit[u]` is

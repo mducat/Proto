@@ -1,0 +1,50 @@
+# The family's sets first (`experiments/lib/tokens`), then L62's, then the values each kind of statement takes unless
+# its role says otherwise, then the roles of `circuit.net`. A value used once is written in its role: the Python's
+# probe L62_WIRE overrides it only in `faithful/`, which keeps every value as the Python names it.
+
+use "lib/tokens" @ e69e131d24f6                                   # the sets of L53 to L61
+
+# L62's
+# the token reached (350 Hz) leaked through a hold of 90 onto the answer units its token does not hold
+READ = GATE | {w_relay: 20, w_hold: 150 ?L62_READ_HOLD, w_release: 75}
+TIGHT = GATE | {w_relay: 20, w_hold: 90, w_release: 45}           # the agent's units (340 Hz) as a source
+# a pattern stored unit by unit: a floor of 2, as a silent latch held at 1.0 grew from its noise over a trial
+STORE = HOLD | {w_set: 20, floor: 2}
+FEATURE = 10                                                      # an object onto the units of its pattern
+ID_VETO = 30                                                      # the units of the address an identity lacks
+
+# the values of each kind of statement, unless its role gives others
+default gate     : GATE
+default state    : HOLD
+default register : ITEM, clear=W53.prog
+default drive    : w=WANT                                         # an input added with +=, relayed onto its target
+
+# the roles
+feature                 : w=FEATURE
+shown                   : w=DETECT.input
+identity                : w=20
+agent                   : encode=FEATURE, clear=W53.prog
+reached                 : decode=10, veto=ID_VETO
+current                 : write=WRITE, relay=WANT
+answer                  : decode=12, veto=30
+chosen                  : SEL
+asked                   : WRITE
+address.asked           : gate=HELD
+
+in token:
+    recruited           : veto=W53.veto
+    writing             : WRITE, veto=W53.veto
+    # the recruitment the source of each unit's write, the feature its opener (the features, at 400 Hz, leak)
+    unit                : STORE, write=WRITE
+    link                : STORE, write=WRITE, relay=WANT
+    taken               : LATCH, write=GATE, relay=WANT
+    last                : LATCH, until=GATE, until_w=W53.reset
+    next_written        : w=LEAVE.leave, veto=W53.prog
+    match               : floor=17 ?L61_BIAS              # the bias three coincidences overcome
+    match.agent         : gate=TIGHT, w=3 ?L61_MATCH      # the agent's unit as the source: the token's leaks
+    answer_unit.reached : gate=READ                       # the token reached, while the token's unit holds
+
+# the protocol's durations (ms): L53's showing of an object, L54's steps
+SHOW, GAP = 150, 100
+T = {load: 200, ask: 300, clear: 250,   # a clear of 100 ms: the registers came back
+     copy: 200, gap: 50} ?L54_TIMES

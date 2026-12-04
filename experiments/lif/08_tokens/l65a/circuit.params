@@ -1,5 +1,0 @@
-# L65a: L63's values. Only the veto of the decode changes with the condition: soft (L63's 5 mV) unless "strict".
-use "../l63" @ 7a1bd1769c3c
-
-ID_VETO = 30 if condition == "strict" else SOFT
-reached                 : decode=10, veto=ID_VETO

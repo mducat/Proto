@@ -1,0 +1,3 @@
+use "L65a" @ 5f2475484666        # four relations, twelve tokens, identities of 3 units in 24
+MOVES = ["N", "E", "S", "W"]     # the relations: the moves
+INV = [2, 3, 0, 1]               # the move back: S for N, W for E
