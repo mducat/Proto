@@ -39,7 +39,9 @@ place, not only on its object (a look-alike's object at the wrong place counts a
 Not working yet. On the eight tuning seeds the walks on tokens are as in L65 (before 0.92, past 0.25), but the world
 sees each move several times: `act` holds only about 100 ms (the trace shows 270 Hz for 50 to 100 ms), and
 `done_ask` leaks (156 Hz while `ch_ask` is shut), so it rises again during the same step. The language now counts a
-population only once it starts to hold again, which is not enough. Next: a move signal held from the move to the next
+population only once it starts to hold again, which is not enough: the world reaches the goal's place at 0.54 before
+the look-alike and 0.12 past it. Holding `act` instead until the next ask starts (`ch_ask & res_off`) was worse (0.12
+and 0.04): after `found` it flickers, and the world goes on moving. Next: a move signal held from the move to the next
 ask (`came`, the move back, is set once per move at the copy, but not for the last move, which ends on `found`
 without a copy).
 
