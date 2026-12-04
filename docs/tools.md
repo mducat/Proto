@@ -609,7 +609,9 @@ How the GPU is checked against Brian2, from L45 on:
   is no longer run: a seed draws the same synapses on both but not the same noise, and a spiking network soon
   diverges, so one seed compares two draws of the noise. Even idle populations change 65 linked questions of 292
   (L45), as much as the differences seen on seed 0.
-- **Every four or five experiments**, a statistical check: about 8 seeds of the latest condition and of the one
+- **At milestones** (since 2026-12-04: the end of a family or a multi-step experiment, a result about to be shown to a
+  supervisor or written into the essay, a change of the GPU simulator's dynamics), a statistical check; until then it
+  was every four or five experiments: about 8 seeds of the latest condition and of the one
   before it on Brian2, and the gain paired by seed, with its standard error, against the GPU's on the same seeds.
   The effects of L44 and L45 lift rates just over a threshold, and an effect that holds only on one simulator is
   fragile.

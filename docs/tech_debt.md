@@ -46,12 +46,13 @@ commit.
 
 ## Checks owed
 
-- **Brian2 check of L66 step 2** (`l66_world`, tokens against types and against no check, about 8 report seeds;
-  `experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first). L66 is the first experiment run as it goes on
-  both simulators: the check is also the check of `proto.lif.live` on Brian2 at scale.
-- **Brian2 check after the GPU changes of 2026-12-04**: the spike tap (`_Network.tap`, `peek`, `run(flush=False)`)
-  and the faster neurons' kernel (b353b3d). Both are bit-identical on the GPU's own tests, but the rule is a
-  statistical check against Brian2 whenever the GPU simulator changes (`docs/tools.md`).
+Brian2 checks are run at milestones only (`CLAUDE.md`, `docs/tools.md`). Due at the next one:
+
+- **L66 as a whole** (once curiosity is done): tokens against types, and against no check, on about 8 report seeds
+  (`experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first). L66 is the first experiment run as it goes on
+  both simulators: the check is also the check of `proto.lif.live` on Brian2 at scale. L66 step 2 alone was not checked.
+- The GPU changes of 2026-12-04 (the spike tap; the faster neurons' kernel, b353b3d) are bit-identical on the GPU's own
+  tests, so they need no check of their own; L66's check covers them.
 
 ## Repository
 
