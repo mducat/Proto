@@ -75,7 +75,7 @@ Run on the 40 report seeds on the GPU (`results/l65_lif_tour_walk_gpu.txt`, 2 h 
 
 ## Check against Brian2
 
-Running (`results/l65_lif_tour_walk_crosscheck.txt`, tokens against types on report seeds 100 to 107).
+Not done yet: a run of tokens against types on report seeds 100 to 107 (`experiments/lif/08_tokens/crosscheck.py l65 "tokens" "types" before,past`) had not finished after 70 minutes on Brian2 and was stopped. It is due before L66.
 
 ## Limits
 
