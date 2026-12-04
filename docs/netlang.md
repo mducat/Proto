@@ -140,8 +140,7 @@ Old experiments keep running when what they use changes (`proto.lif.lang.pins`).
 print takes that copy, with a warning that names it, and gives the circuit as it was; with no copy kept, the compiler
 stops with the new print, as before. A copy keeps the folder it came from (`.origin`), and its own `use`s resolve from
 there. The copies are small text files, committed with the experiments, so a fresh clone runs the old experiments too.
-So a fix goes into the library a later experiment uses (`lib/tokens`: L63's circuit with the fixes of its
-leaking gates), and nothing is copied by hand.
+So a fix goes into the library a later experiment uses, and nothing is copied by hand.
 
 ## Keys by kind of statement
 
@@ -149,7 +148,7 @@ What each statement takes from its role (or from a set, or from `default KIND`).
 spike of its source to the target's synaptic variable (fast, slow or inhibitory); a drive is a constant in mV; a size
 is in neurons; `p` is the probability of each pair's synapse. *required*: no default, the params must give it. The
 defaults are the code's (`tests/test_lang_text.py` checks these tables against the functions named); the tokens
-family's sets (at the top of L62's and `lib/tokens`'s `circuit.params`) replace most of them: `GATE`, `WRITE`, `STRONG`, `HELD` for gates, `LATCH`, `HOLD` for states,
+family's sets (at the top of `lib/bound_links`'s `circuit.params`) replace most of them: `GATE`, `WRITE`, `STRONG`, `HELD` for gates, `LATCH`, `HOLD` for states,
 `REGISTER`, `ITEM` for registers, `SEL` for `wta`, `DETECT` for ORs and NOTs.
 
 **Gate** (`x = a & b`, `a while b`; kind `gate`). Its values also go, as a set, under the keys `write=`, `until=` and

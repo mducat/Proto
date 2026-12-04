@@ -67,7 +67,7 @@ names nothing is an error that lists the cut points there are.
 `circuit.consts` and `circuit.params`: `NAME = value` a line, Python expressions with `condition` (the condition
 compiled) in scope, `{key: value}` for a set of values, `a | b` to change some of a set, `x ?NAME` an override from
 the environment (a number: the variable's value; a set: `key=value,...`), `use "../other"` that folder's file first
-(a path not starting with `.` is looked for here and above: `use "lib/tokens"`, the tokens family's value sets);
+(a path not starting with `.` is looked for here and above: `use "lib/inputs"`, the drive of the inputs);
 `role : values` a role's values; `default KIND : values` the values of every statement of a kind (gate, any, not,
 state, register, wta, drive for a `+=`, floor, until, atleast), under those its role gives. A set's values read as
 `WIRE.floor`.

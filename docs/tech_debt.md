@@ -7,7 +7,7 @@ commit.
 ## Circuits
 
 - **L65 and L66 keep two leaks whose fixes change nothing measurable.** `taken`'s write took a token about 50 ms
-  before the gap (fixed in `experiments/lib/tokens`: hold 90, release 45), and `done_copy`'s leak set `moved` (fixed by
+  before the gap (fixed in `experiments/lib/tokens`, archived at dda4415: hold 90, release 45), and `done_copy`'s leak set `moved` (fixed by
   a hold of 90, release 45, in L65's values). With both, L65's report gives before 0.65 ± 0.07 and past 0.17 ± 0.05,
   against 0.69 ± 0.06 and 0.25 ± 0.06 as published; each fix alone is within noise on the tuning seeds
   (`results/l65_lif_tour_walk_tuning.txt`, `results/l65_lif_tour_walk_fixed_gpu.txt`, `results/tokens_fixed_taken.txt`).
@@ -28,7 +28,7 @@ commit.
 - **States that fade or let go during a long step.** L62's `last` fades within 2 s, the current token sometimes lets
   go after an answer, `at` needs 400 ms to let go. L66's exploration works around each in its protocol (`resume`,
   `here` held, a long `unmark`). Pay off: holds that last (`HOLD` values) in the shared tokens code.
-- **The match of a place seen again is marginal** (`seen_again` floor 50 in `lib/tokens`, 42 in `l66_explore`):
+- **The match of a place seen again is marginal** (`seen_again` floor 50 in `lib/tokens`, archived at dda4415, 42 in `l66_explore`):
   set on seed 0's trace. Pay off: a floor tuned on the tuning seeds for both false matches and misses.
 - **Lesions are per condition.** L65's `tokens` and `types` conditions cut `ask.ch_ask` (otherwise every move is
   asked: the `no search` behaviour). A new condition in a folder built on L65 must repeat that cut (L66's `no check`

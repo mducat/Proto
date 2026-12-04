@@ -50,12 +50,6 @@ def test_libraries_stand_alone_and_no_pinned_copy_is_left_unused(monkeypatch):
     assert [c.name for c in sorted(pins.PINS.iterdir()) if c.is_dir() and c not in needed] == []
 
 
-def test_a_renamed_library_is_found_by_its_old_name():
-    from proto.lif.lang.values import find_folder
-
-    assert find_folder(TOKENS / "l65_tour_walk", "lib/tokens_fixed") == LIF.parent / "lib" / "tokens"
-
-
 def test_experiments_use_only_libraries():
     """One level of `use`: an experiment builds on `lib/`, never on another experiment, so that reading it takes one
     look (docs/netlang.md, "Libraries")."""
