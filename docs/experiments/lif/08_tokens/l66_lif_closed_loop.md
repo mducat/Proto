@@ -44,8 +44,8 @@ On the eight tuning seeds on the GPU:
 | tokens | 0.96 ± 0.04 | 0.21 ± 0.12 | 0.05 ± 0.03 | 0.83 ± 0.08 | 0.17 ± 0.13 |
 | types | 0.75 ± 0.10 | 0.00 ± 0.00 | 0.03 ± 0.02 | 0.62 ± 0.09 | 0.00 ± 0.00 |
 
-- **The world follows the walk.** Of the 23 walks before the look-alike answered right on tokens, 20 left the agent on
-  the goal's place; the other three counted one move twice (an extra W).
+- **The world follows the walk.** Of the 16 walks before the look-alike answered right on tokens, 14 left the agent on
+  the goal's place; the other two counted one move twice (an extra W).
 - **Past the look-alike, tokens reach the right place in the world (0.17) and types never do.** The numbers are those of
   L65's walk, weak on long walks.
 - Two earlier forms of `act` failed: held until the copy (`until moved, found`), it held about 100 ms and rose again
