@@ -46,13 +46,13 @@ commit.
 
 ## Checks owed
 
-Brian2 checks are run at milestones only (`CLAUDE.md`, `docs/tools.md`). Due at the next one:
+Brian2 checks are run only before a result is shown to a supervisor or written into the essay, and when the GPU
+simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to check if they are to be shown:
 
-- **L66 as a whole** (once curiosity is done): tokens against types, and against no check, on about 8 report seeds
-  (`experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first). L66 is the first experiment run as it goes on
-  both simulators: the check is also the check of `proto.lif.live` on Brian2 at scale. L66 step 2 alone was not checked.
+- **L66** (the first experiment run as it goes, `proto.lif.live`, on both simulators): tokens against types, and
+  against no check, on about 8 report seeds (`experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first).
 - The GPU changes of 2026-12-04 (the spike tap; the faster neurons' kernel, b353b3d) are bit-identical on the GPU's own
-  tests, so they need no check of their own; L66's check covers them.
+  tests, so they need no check of their own.
 
 ## Repository
 

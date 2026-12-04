@@ -23,10 +23,9 @@ needs.
   experiment's file in `docs/experiments/`, its line in the README's status table, and
   `docs/limits.md` accurate; add to `docs/tech_debt.md` a shortcut taken or a defect found, and remove what is paid. A new experiment gets its own file and a line in the table.
 - Every table of results gives a standard error with its means, over the agents or seeds it averages.
-- The GPU simulator is checked against Brian2 statistically (about 8 seeds), at milestones only, not at every step
-  or experiment: the end of a family or a multi-step experiment (L66 when curiosity is done), before a result is shown
-  to a supervisor or written into the essay, and when the GPU simulator's dynamics change (not a change that its own
-  tests show to be bit-identical); see `docs/tools.md`.
+- The GPU simulator is checked against Brian2 statistically (about 8 seeds) in two cases only: before a result is
+  shown to a supervisor or written into the essay, and when the GPU simulator's dynamics change (not a change that its
+  own tests show to be bit-identical). Not per experiment or step; see `docs/tools.md`.
 - Circuits and protocols can be written as text (`proto.lif.lang`: `circuit.net`, `.consts`, `.params`,
   `.protocol`; `docs/design/network_dsl.md`, `experiments/playground/`). The language stays malleable: it should
   change with what the experiments need (for instance when the network goes back into a world with senses: inputs
