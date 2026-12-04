@@ -402,6 +402,19 @@ median, highest), then the leaks: every gate firing above 5 Hz in the 10 ms bins
 its source's rate there and its hold. `--trace a,b` adds those populations' rates in bins of 50 ms, `--window t0:t1`
 another window. Written after L64, where each fix was a leak found by hand this way.
 
+`python -m proto.lif.lang.tune FOLDER --knob NAME=v1,v2 [--knob ...] --gpu 2` tunes values (the procedure and its
+reasons: `docs/design/tuning.md`). Each value of each `?NAME` knob is run alone (`--grid`: every combination) on the
+search seeds (tuning seeds 0 to 11, `SEARCH_SEEDS`) beside the values as written, and judged on the difference with
+them seed by seed, with its standard error: `gain` or `loss` over 2 standard errors, else `noise`, not to be kept.
+What is kept is run once with `--seeds validation` (tuning seeds 12 to 19, which no search sees) and kept only if it
+gains there too. `--objective` names what is judged: a measure, `condition:measure`, or a gain over a control
+(`"tokens:before-types:before"`, with `--condition tokens,types`); `--base NAME=value` sets a knob in the base too;
+`--dry` prints the settings, their fingerprints and the jobs left to run. Every job is kept in
+`results/tuning/<folder>.jsonl` (by fingerprint, protocol, knobs, condition, seed and simulator), so nothing runs
+twice. Without `--gpu` the jobs run on Brian2. Each setting runs in a process of its own (the knobs are read from the
+environment when the circuit is compiled). Written after L65, whose values set by hand on eight seeds lost 0.19 on
+the report seeds.
+
 Every tool of the package (`proto.lif.lang`, `.view`, `.run`, `.rates`, `view.ps1`) takes its folder as a path from
 the project, a path from `experiments/` (`lif/08_tokens/l64`), the folder's name (`l64`) or a prefix only one folder
 has (`proto.lif.lang.page.resolve`).

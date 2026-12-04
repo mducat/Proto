@@ -26,6 +26,7 @@ An experiment is a folder of four files:
     .venv\Scripts\python -m proto.lif.lang.run FOLDER --gpu 8     # the experiment: all seeds, its table
     .venv\Scripts\python -m proto.lif.lang.graph FOLDER --open    # the blueprint alone: a node per .net line
     .venv\Scripts\python -m proto.lif.lang.rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
+    .venv\Scripts\python -m proto.lif.lang.tune FOLDER --knob NAME=1,2 --gpu 2   # ?NAME knobs against the values as written, seed by seed (docs/design/tuning.md)
 
 FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64`), or a folder's name (`l64`) or a prefix
 only one folder has. The blueprint (on the page, or alone with `.graph`) draws a node per line of `circuit.net` and copy, its copies

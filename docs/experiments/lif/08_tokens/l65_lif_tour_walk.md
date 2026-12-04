@@ -89,7 +89,9 @@ The gain of tokens over types is the same on both simulators within one error; w
 
 - **Leaks inherited from L62's writing**, not fixed: `taken` relays at 200 to 280 Hz while the gap is shut, and
   `recruited` from `shown` at 14 to 19 Hz. Occasional self-links or extra links come from them, and with them walks
-  that loop back (the `came` exclusion holds for one move only).
+  that loop back (the `came` exclusion holds for one move only). Found since: `taken`'s write takes the token about
+  50 ms before the gap, and `recruited`'s leak is its tail; fixed in `lib/tokens_fixed` after L66, which L65 does not
+  use yet (it is pinned at the lib before the fix; `docs/tech_debt.md`, `results/tokens_fixed_taken.txt`).
 - **Long walks fail.** Each move is asked in turn, a failed ask costs a timer, and a walk past the look-alike needs four
   to six moves; most failures are walks that are still searching or that went back.
 - **Tuned by hand on eight seeds**, with many values (`?L65_*` knobs); the report seeds lose about 0.2.

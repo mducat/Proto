@@ -1,0 +1,21 @@
+# L63's values, then the fixes of the gates that leaked once the tokens were used in a tour and walked (L65): each
+# names the leak it stops, as `python -m proto.lif.lang.rates` showed it. `?NAME` overrides a value from the
+# environment.
+use "lif/08_tokens/l63" @ 7a1bd1769c3c
+
+in token:
+    # L63's floor (30; 40 still did, now and then) let the three features of an object seen again fire its token
+    # without `back`: at a look-alike the earlier token took the last written from the new one, and with it the
+    # links on
+    seen_again   : floor=50 ?FIX_SEEN
+    seen_again.back : w=30      # and `back` stronger, so that it still fires the token found again (30 + 30 against 50)
+    # a link's units written weakly (about 35 Hz) went out within seconds at L62's recurrence of 1.0, and a walk
+    # through them failed; and the write, held at 30, let the move shown (about 100 Hz) into units the identity
+    # did not hold
+    link         : STORE | {w_recurrent: 1.15 ?FIX_LINK_REC}, write=WRITE | {w_hold: 60 ?FIX_LINK_HOLD, w_release: 40}, relay=WANT
+    # L62's write of `taken` (a hold of 30) let any(unit), at 180 to 270 Hz, through at 20 to 40 Hz while the object
+    # was still shown: the token was taken about 50 ms before the gap, its `free` fell, its own recruitment went on as
+    # a tail with its gate shut (the leak `rates` named `recruited`, 10 to 19 Hz), and the next token, the first free
+    # one by then, was recruited for the end of the same object (a few spikes on most seeds; more, and it holds a
+    # part of the pattern and of the link). FIX_TAKEN_HOLD=30 and FIX_TAKEN_RELEASE=8 give L63's write back
+    taken        : LATCH, write=GATE | {w_hold: 90 ?FIX_TAKEN_HOLD, w_release: 45 ?FIX_TAKEN_RELEASE}, relay=WANT

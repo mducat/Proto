@@ -5,6 +5,10 @@ from dataclasses import dataclass, replace
 # From L46, settings are tuned on some seeds and results reported on others, never used for tuning.
 TUNING_SEEDS = range(20)
 REPORT_SEEDS = range(100, 140)
+# From L66, the tuning seeds are split (`proto.lif.lang.tune`, docs/design/tuning.md): values are searched on the
+# first twelve, and a value kept only if its gain holds on the last eight, which no search has seen.
+SEARCH_SEEDS = TUNING_SEEDS[:12]
+VALIDATION_SEEDS = TUNING_SEEDS[12:]
 
 
 @dataclass(frozen=True)

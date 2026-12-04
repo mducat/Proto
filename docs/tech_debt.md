@@ -6,18 +6,28 @@ commit.
 
 ## Circuits
 
-- **Leaking gates in the shared tokens code (L62/L63).** `taken` relays at 200 to 280 Hz while `gap` is shut, and
-  `recruited` relays from `shown` at 14 to 19 Hz (`python -m proto.lif.lang.rates l65 ...`). They leave occasional
-  self-links and extra links in L65 and L66. `experiments/lib/tokens_fixed` fixes `seen_again` and the link store as
-  values, but not these two. Pay off: fix them as values in `lib/tokens_fixed` (a new pin for L65/L66, which then
-  change fingerprint and must be run again), or in a new lib version.
+- **L65 and L66 do not have the fix of `taken` yet.** The shared tokens code (L62/L63) took a token about 50 ms
+  before the gap (its write's hold of 30 let `any(unit)` through); `recruited` then went on with its gate shut (the
+  leak the rates tool named) and the next token was recruited for the end of the same object. Fixed as a value in
+  `experiments/lib/tokens_fixed` (hold 90, release 45; on Brian2 the token is taken at the gap). L65 and L66 are
+  pinned at the lib as it was (their copies in `experiments/.pins`, with a warning at each run), so that their
+  results stand. On L65's circuit, tuning seeds 8 to 19 on the GPU: before 0.70 ± 0.11 with the fix against
+  0.57 ± 0.11, seed by seed +0.13 ± 0.07; past 0.24 against 0.31; wrong 0.00 against 0.02
+  (`results/tokens_fixed_taken.txt`): no harm, a gain not yet over 2 standard errors. Pay off: the next experiment
+  on the tokens pins the fixed lib (`@ 9c6a8ccc04c3` for the net, `@ 65078b7d7914` for the params); L65 moved to it
+  means a new fingerprint, its values tuned again (`proto.lif.lang.tune`) and its report run again.
 - **Other leaks the rates tool reports in L65's loop.** `done_ask` relays 65 to 156 Hz while `ch_ask` is shut;
   `want_clear` 98 Hz while `ag_on` is shut; `step_*_w0` and `ask_by_*` 20 to 30 Hz (source `ch_ask` at about 400 Hz
   against a hold of 220); `heading_in_*` gates have a hold of 4, so all four `heading` units light at each answer.
   L66 works around `done_ask` by reading `act` as a register. Pay off: stronger holds, or brief signals on the left of
   the gates (the compiler's warning: `want_copy`'s source `fresh` is a state).
-- **Values tuned by hand on eight seeds.** L65 has many `?L65_*` knobs set one at a time; the report seeds lose about
-  0.2 against the tuning seeds. Pay off: a small search over the knobs on the tuning seeds, or fewer knobs.
+- **L65's and L66's values were tuned by hand on eight seeds.** On tuning seeds 8 to 19, which that tuning never
+  saw, L65 as it is gives before 0.57 ± 0.11 and past 0.31 ± 0.10 (0.88 and 0.35 on seeds 0 to 7; 0.69 and 0.25 on
+  the report's, `results/tuning/`): the eight seeds flattered it. The procedure and the tool now exist
+  (`docs/design/tuning.md`, `python -m proto.lif.lang.tune`: search seeds, paired differences, validation seeds);
+  L65's knobs have not been searched again with it. Pay off: when L65 moves to the fixed lib (above), search its
+  trade-off knobs (`L65_BIAS`, `L65_STALL`, `L65_ASK_STALL`, `L65_VETO`) with the tool, and drop the knobs that
+  come out as noise.
 - **L65's `moved` latch is set by a leak** of `done_copy` (15 Hz while `ch_copy` is shut, source `ag_on` at 300 Hz),
   which lets go the move being asked before its answer. L66's exploring mode shuts `moved`; L65's walk has the leak
   and may lose walks to it. Pay off: a tighter hold on `done_copy` in L65 (a new fingerprint, to run again).

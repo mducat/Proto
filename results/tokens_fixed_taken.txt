@@ -1,0 +1,15 @@
+The fix of `taken` in experiments/lib/tokens_fixed (its write's hold 90 and release 45, against L63's 30 and 8), measured
+with python -m proto.lif.lang.tune on copies of the folders pinned at the fixed lib (2026-12-04). 'as written' is
+the fix; the setting below it gives L63's write back (on L65: L65's own circuit, fingerprint 1bcb4f35d09d).
+
+L65's circuit and protocol, tuning seeds 8 to 19 (never used to tune L65), on the GPU:
+
+  setting                                      tokens:before       tokens:past      tokens:wrong       tokens:time      types:before        types:past       types:wrong        types:time         objective    against base  verdict
+  as written                                     0.70 ± 0.11       0.24 ± 0.10       0.00 ± 0.00  2768.56 ± 328.78       0.45 ± 0.12       0.00 ± 0.00       0.00 ± 0.00  2237.81 ± 514.84       0.70 ± 0.11
+  FIX_TAKEN_HOLD=30, FIX_TAKEN_RELEASE=8         0.57 ± 0.11       0.31 ± 0.10       0.02 ± 0.02  2847.80 ± 365.63       0.41 ± 0.12       0.03 ± 0.03       0.00 ± 0.00  2198.81 ± 368.17       0.57 ± 0.11    -0.13 ± 0.07  noise
+
+L63's protocol on lib/tokens_fixed, condition soft, tuning seeds 12 to 17, on Brian2:
+
+  setting                                           one        first       second         none        wrong    objective    against base  verdict
+  as written                                1.00 ± 0.00  0.94 ± 0.06  0.67 ± 0.12  1.00 ± 0.00  0.01 ± 0.01  0.94 ± 0.06
+  FIX_TAKEN_HOLD=30, FIX_TAKEN_RELEASE=8    1.00 ± 0.00  0.94 ± 0.06  0.67 ± 0.12  1.00 ± 0.00  0.01 ± 0.01  0.94 ± 0.06    +0.00 ± 0.00  same
