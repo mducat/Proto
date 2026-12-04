@@ -274,7 +274,11 @@ Other lines are Python; the consts and params are in scope.
 **Waiting on the network.** `wait until found, dead within WINDOW` waits until one of these populations holds (50 Hz
 over 100 ms, the reading of `read ... at onset of`), at most WINDOW ms, and sets `waited` to the time waited and `which` to the population that held (the first to, by
 its onset; None if none did), so that the protocol can answer what the network did: a world in the loop, a move
-`act[r]` held moving the agent and showing it the next place. The
+`act[r]` held moving the agent and showing it the next place. After a wait ended on a population, the next wait
+counts a population only once it starts to hold after that onset: one still held (the move just carried out) must
+let go and hold again, while one that started to hold since (`found` just after the move) counts.
+`score x as kind expect y label z` counts what the protocol itself saw (where the world left the agent) as a read
+that gave `x`; `python -m proto.lif.lang.rates` runs such protocols too. The
 spikes are recorded over the wait, so the read after it reads that span:
 
 ```

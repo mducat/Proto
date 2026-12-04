@@ -29,6 +29,20 @@ On the eight tuning seeds on the GPU (condition tokens), against L65 on the same
   copies finish (not done).
 - Not run on the report seeds: the circuit is L65's, whose report stands.
 
+## Step 2 (in progress): the moves carried out in the world (`08_tokens/l66_world/`)
+
+L65's circuit with one addition, `act[r]`, the move asked when it reaches a token (set by `done_ask & step[r]`, held
+until the token reached is copied in). The protocol keeps the agent's place in the world: each `act[r]` that holds
+moves it (`wait until act[0], ..., found, dead`, `which`), and `score` counts whether the walk ended on the goal's
+place, not only on its object (a look-alike's object at the wrong place counts as wrong in the world).
+
+Not working yet. On the eight tuning seeds the walks on tokens are as in L65 (before 0.92, past 0.25), but the world
+sees each move several times: `act` holds only about 100 ms (the trace shows 270 Hz for 50 to 100 ms), and
+`done_ask` leaks (156 Hz while `ch_ask` is shut), so it rises again during the same step. The language now counts a
+population only once it starts to hold again, which is not enough. Next: a move signal held from the move to the next
+ask (`came`, the move back, is set once per move at the copy, but not for the last move, which ends on `found`
+without a copy).
+
 ## Next
 
 The world in the loop: `act[r]` driving a move in the world, the world showing the object of the new place, compared

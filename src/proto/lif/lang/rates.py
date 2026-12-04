@@ -35,6 +35,19 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     spec = protocol(folder)
     condition = condition or spec.conditions[0]
     c, net, logic = compile_net(folder, condition)
+    if spec.waits:  # a protocol that waits on the network: run as it goes, every spike kept
+        from ..live import play_live
+
+        bench = make_bench(net.circuit(condition), c, seed, gpu)
+        bench.learning(False)
+        live = spec.live((condition, seed))
+
+        class Kept:  # the bench, its recording left on
+            def __getattr__(self, name):
+                return (lambda on: None) if name == "recording" else getattr(bench, name)
+
+        end = play_live([live], [Kept()], bench.run, lambda k, name: bench.spike_times(name))
+        return bench, net, logic, [r for r in live.info["reads"] if "window" in r], end
     events, end, info = spec.schedule((condition, seed))
     end = min(end, until) if until else end
     bench = make_bench(net.circuit(condition), c, seed, gpu)

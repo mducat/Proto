@@ -32,6 +32,9 @@ its reads reading the spikes of its waits (and of wherever it turns `recording` 
         wait until found, dead within WINDOW
         read answer at onset of found over waited above 20 as kind expect goal
 
+`score x as kind expect y label z` counts what the protocol itself saw as a read that gave `x` (`correct(kind)` the
+share equal to `y`): where a world left the agent, say.
+
 Lines that are none of these are Python, run as they are (assignments, `for`, `if`, lists over several lines); a
 name nothing defines is an input or a population (`object[o]` is `object_3`). The consts and the values of the
 circuit (`circuit.consts`, `circuit.params`: counts, durations) are in scope, and `seed` and `condition` in
@@ -111,6 +114,8 @@ def _statement(s: str) -> str:
         above = m.group(4) or "0"
         return (f"_read({m.group(1)}, {m.group(3)}, {above}, {m.group(5)}, {m.group(6)}, {m.group(7) or 'None'}, "
                 f"onset={m.group(2)})")
+    if m := re.fullmatch(r"score\s+(.+?)\s+as\s+(.+?)\s+expect\s+(.+?)(?:\s+label\s+(.+))?", s):
+        return f"_score({m.group(1)}, {m.group(2)}, {m.group(3)}, {m.group(4) or 'None'})"
     if m := re.fullmatch(r"read\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)\s+expect\s+(.+?)"
                          r"(?:\s+label\s+(.+))?", s):
         above = m.group(3) or "0"
@@ -190,6 +195,10 @@ class Protocol:
         then each measure over the reads."""
         results, times = [], []
         for read in info["reads"]:
+            if "got" in read:  # a score: what the protocol saw (where the world left the agent), not a read
+                results.append((read["kind"], read["expected"], read["got"], read["label"]))
+                times.append(None)
+                continue
             t0, t1 = read["window"]
             stem = read["stem"]
             names = [f"{stem}_{i}" for i in range(self.populations[stem])] if stem in self.populations else [stem]
@@ -262,8 +271,12 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
     def drive(n, mv):
         return float(mv) if mv is not None else drives.get(str(n), True)
 
+    recording = [True]  # as a bench starts: whether the protocol has recording on
+
     def switch(names, on, mv=None):
         run.events += [(run.t, str(n), drive(n, mv) if on else False) for n in names]
+        if "recording" in names:
+            recording[0] = on
 
     def pulse(names, ms, mv=None):
         for n in names:
@@ -280,16 +293,21 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
                           "expected": None if expected is None else int(expected), "label": label,
                           "onset": None if onset is None else str(onset)})
 
+    def score(got, kind, expected, label):
+        run.reads.append({"got": got, "kind": kind, "expected": expected, "label": label})
+
     def until(names, ms):
         if live is None:
             raise RuntimeError("`wait until` waits on the network: only a run as it goes has one")
-        t0 = run.t
-        run.events.append((t0, "recording", True))
+        t0, mine = run.t, not recording[0]  # recorded over the wait, unless the protocol records already
+        if mine:
+            run.events.append((t0, "recording", True))
         which = live.wait([str(n) for n in names], t0, t0 + ms)
-        run.events.append((run.t, "recording", False))
+        if mine:
+            run.events.append((run.t, "recording", False))
         return run.t - t0, None if which is None else Name(which)
 
-    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_hz": drive_for,
+    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_hz": drive_for,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
 
 
@@ -303,6 +321,7 @@ class Live:
         self.run = Run(seed)
         self.waiting = None
         self.which = None
+        self.since = None  # where the next wait starts to look: just after the onset that ended the last one
         self.done = False
         self.error: BaseException | None = None
         self._turn = threading.Semaphore(0)  # the schedule's turn

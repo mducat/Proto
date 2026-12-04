@@ -1,0 +1,7 @@
+# L66, step 2 (in progress): L65 in a closed loop with its world. L65's circuit as it is; added, the move taken (act), which the world carries out.
+use "../l65" @ 7af16dbeae8e
+
+part "the move taken: the move asked when it reaches a token, held until the token reached is copied in"
+    state act : RELATIONS cleared by again, start
+    act[r] <- done_ask & step[r]                # as `heading`, which notes the move back
+    act[r] until moved, found                   # the world moves the agent once it holds, then it is let go
