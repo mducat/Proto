@@ -53,6 +53,8 @@ def rate_windows(bench, net, logic, since: float, end: float, reads: list, trace
     found = lines(logic, bench.sizes)
     spans = [("the whole run", 0.0, end)]
     for k, read in enumerate(reads):
+        if "window" not in read:  # a score: what the protocol saw, not a window of the run
+            continue
         t0, t1 = read["window"]
         got = trace[k][3] if k < len(trace) else None
         label = read.get("label") or ""
@@ -69,6 +71,63 @@ def rate_windows(bench, net, logic, since: float, end: float, reads: list, trace
     return found, windows
 
 
+class _Enough(Exception):
+    """The run has reached the ms the page shows (`--until`)."""
+
+
+def _run_live(spec, bench, condition: str, seed: int, until: float | None) -> tuple[list, float, dict]:
+    """A protocol that waits on the network (`wait until`) run on `bench` as the simulation goes
+    (`proto.lif.live.play_live`, as `Experiment` runs it), up to `until` ms if given: (its events, the end, the
+    reads)."""
+    from ..live import play_live
+
+    since = bench.t
+    live = spec.live((condition, seed))
+
+    def advance(ms: float) -> None:
+        if until is not None and bench.t - since >= until - 1e-6:
+            raise _Enough
+        bench.run(ms if until is None else min(ms, until - (bench.t - since)))
+
+    try:
+        play_live([live], [_AllRecorded(bench)], advance, lambda k, name: bench.spike_times(name))
+    except _Enough:
+        pass
+    end = bench.t - since
+    return live.run.events, end, live.info
+
+
+class _AllRecorded:
+    """A bench whose recording the protocol does not turn off: the page shows the whole run, not only the waits."""
+
+    def __init__(self, bench):
+        self._bench = bench
+
+    def recording(self, on: bool) -> None:
+        pass
+
+    def __getattr__(self, name):
+        return getattr(self._bench, name)
+
+
+def _recorded(bench, names: list[str], schedule: list, since: float, end: float, bin_ms: float) -> dict:
+    """What `record` gives, for a run already made: the phases of `schedule` (`_phases`) and every population's
+    rate in bins of `bin_ms`."""
+    import numpy as np
+
+    phases, t = [], 0.0
+    for label, inputs, duration in schedule:
+        phases.append({"label": label, "start": t, "end": t + duration, "inputs": sorted(inputs)})
+        t += duration
+    edges = np.arange(0.0, end + bin_ms, bin_ms)
+    rates = {}
+    for name in names:
+        times = bench.spike_times(name) - since
+        counts, _ = np.histogram(times[times >= 0], edges)
+        rates[name] = np.round(counts / bench.sizes[name] / (bin_ms / 1000.0), 1).tolist()
+    return {"bin": bin_ms, "end": end, "phases": phases, "rates": rates}
+
+
 def record_run(folder, condition: str, seed: int, until: float | None = None, bin_ms: float = 10.0,
                gpu: bool = False, every: bool = False, motifs: bool = False) -> dict:
     """One condition run on one seed with its protocol, as a run of the motif viewer's page; its blueprint a node per
@@ -80,13 +139,17 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     spec = protocol(folder)
     c, net, logic = compile_net(folder, condition)
     circuit = net.circuit(condition)
-    events, end, info = spec.schedule((condition, seed))
-    end = min(end, until) if until else end
     bench = make_bench(circuit, c, seed, gpu)
     bench.learning(False)
     since = bench.t
     names = [p.name for p in circuit.populations]
-    data = record(bench, names, _phases(events, end), bin_ms)
+    if spec.waits:  # the protocol waits on the network: run as it goes, its events known once run
+        events, end, info = _run_live(spec, bench, condition, seed, until)
+        data = _recorded(bench, names, _phases(events, end), since, end, bin_ms)
+    else:
+        events, end, info = spec.schedule((condition, seed))
+        end = min(end, until) if until else end
+        data = record(bench, names, _phases(events, end), bin_ms)
     inputs = [n for n in names if net.kinds.get(n) == "input"]
     keep = {n for n in names if every or (n in inputs or (net.kinds.get(n) not in INNER
                                                           and max(data["rates"][n], default=0) > 5))}
@@ -96,7 +159,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     from .graph import statement_graph
 
     data["blueprint"], data["blueprint_lesion"] = net.graph() if motifs else statement_graph(net, logic), condition
-    reads = [r for r in info["reads"] if r["window"][1] <= end]
+    reads = [r for r in info["reads"] if "window" not in r or r["window"][1] <= end]
     trace = spec.measure(bench, {"reads": reads})["trace"] if reads else []
     answers = "; ".join(f"{kind}{f' ({label})' if label else ''}: {'none' if want is None else want} expected, "
                         f"{'none' if got is None else got} given" for kind, label, want, got, *_ in trace)
