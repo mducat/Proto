@@ -1,0 +1,59 @@
+# L65's protocol: a tour of a grid of 3 by 4 places, written as tokens, then goals reached by walking them.
+#   The grid: each place shows an object (L61's patterns); two places show the same one (the look-alikes), one on the
+#   way of the walks (places 6 to 9), one beyond them (places 0 to 4). The tour is a snake, each place once:
+#       0  1  2  3        E E E, S,
+#       7  6  5  4        W W W, S,
+#       8  9 10 11        E E E
+#   Questions: the agent at the end of the tour (place 11), a goal the object of the place d steps back along it, for
+#   d from 1 to 6 but the look-alike's. Nothing names the moves: the walk finds them.
+#   Kinds: "before", the walks that end before the look-alike; "past", those that go through it.
+#   "types": the look-alike's second visit shown with `back` (L63), so that one token holds both places' links.
+
+experiment L65T                            # its environment: L65T_GPU, L65T_ONLY, L65T_TRACE
+conditions "tokens", "types", "no back links", "no search"
+seeds "L65"                                # the report seeds; L65_SEEDS=tuning, L65_N=n
+measure before = correct("before")
+measure past = correct("past")
+measure wrong = wrong()
+measure time = time("before", "past")
+
+TOUR = [None, 1, 1, 1, 2, 3, 3, 3, 2, 1, 1, 1]    # the move that leads to each place of the snake (N E S W: 0 1 2 3)
+
+def show(o, r, again_seen):                # an object shown with the move that led to it; `back` if found again
+    pulse object[o] for SHOW
+    if again_seen:
+        pulse back for SHOW
+    if r is not None:
+        pulse relation[r] for SHOW
+    wait SHOW + GAP
+
+def ask_goal(at, goal_object, kind, d):
+    pulse again, clear_x, clear_answer for 400     # the loop reset, the registers cleared
+    wait 450
+    pulse here for 200                              # where the agent is: the token written last
+    on goal[goal_object]
+    wait 250
+    pulse start for 100
+    wait WINDOW
+    read answer at onset of found over WINDOW above 20 as kind expect goal_object label "d" + str(d)
+    off goal[goal_object]
+    wait 50
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the walks
+    wait 300
+    rng = draw(65)
+    objects = list(rng.permutation(OBJECTS))       # eleven objects for twelve places
+    near, far = int(rng.integers(6, 10)), int(rng.integers(0, 5))
+    places = objects[:near] + [objects[far]] + objects[near:]   # place `near` shows the object of place `far`
+    pulse clear_prog for 300
+    wait 400
+    for p in range(12):
+        show(places[p], TOUR[p], condition == "types" and p == near)
+    pulse mark for 200                     # where the agent is, marked while the last token written is still lit
+    wait 300
+    questions = [(d, "before" if 11 - d > near else "past") for d in range(1, 7) if 11 - d != near]
+    for i in rng.permutation(len(questions)):
+        d, kind = questions[i]
+        ask_goal(places[11], places[11 - d], kind, d)

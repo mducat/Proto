@@ -244,6 +244,10 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    tokens, a planner that searches the move), L66 (the closed loop, then exploration by curiosity).
    - **L65a, four relations.** Done (`08_tokens/l65a/`): four keys found in 24 units (none in 12 to 22), L63's circuit
      reads one link at 0.98, two superposed at 0.85 and 0.82, and answers a wrong relation none (0.97, 1.00).
+   - **L65, a tour written as tokens and a walk that searches its moves.** Done (`08_tokens/l65/`): goals before the
+     look-alike 0.69, past it 0.25 with tokens against 0.06 with types, wrong 0.01; nothing without links back or the
+     search. Weak on long walks; leaks inherited from L62's writing. Next, L66: a `world:` mode in the protocol language
+     and an early stop of each question on `found` or dead, then the closed loop and curiosity.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model

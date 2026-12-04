@@ -65,7 +65,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     L.modules = world.module_of
     L.module_clears = world.module_clears
     L.axes = _axes(world)
-    _check_pins(pins)
+    # each `use "folder" @ shape` was checked as it was expanded (`proto.lif.lang.pins`)
     _check_names(world)
     _lesions(world)
     _warn_sources(world)
@@ -112,19 +112,6 @@ def _traceback(error: BaseException) -> list:
     import traceback
 
     return traceback.extract_tb(error.__traceback__)
-
-
-def _check_pins(pins) -> None:
-    """Each `use "folder" @ shape`: the folder's circuit, compiled alone with no condition, must have that shape
-    (`circuit.shape`), so that a circuit that changes under the one using it stops the compiler."""
-    from ..circuit import shape
-
-    for folder, pinned in pins:
-        c, net, _ = compile_net(folder)
-        found = shape(net.circuit())
-        if not found.startswith(pinned):
-            raise ValueError(f"use \"{folder}\" @ {pinned}: that circuit's shape is now {found}; it changed since it was "
-                             f"pinned. Check what changed, then pin it at {found}")
 
 
 def shape_of(folder) -> str:

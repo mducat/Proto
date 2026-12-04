@@ -1,0 +1,60 @@
+# L62's protocol: three paths a seed, each written token by token, then asked six questions (L55's four along the
+# path, and two whose relation leads nowhere, answered none). The same events as `l62_lif_bound_links.schedule`
+# (tests/test_lang_protocol.py).
+
+experiment L62T                            # its environment: L62T_GPU, L62T_ONLY, L62T_TRACE
+conditions "bound", "one key", "no veto"
+seeds "L62"                                # L62's: the report seeds; L62_SEEDS=tuning, L62_N=n
+measure one = correct("one")
+measure two = correct("two")
+measure three = correct("three")
+measure four = correct("four")
+measure none = correct("none")
+measure wrong = wrong()
+
+def show(o, r):                            # an object shown, with the relation that leads to it
+    pulse object[o] for SHOW
+    if r is not None:
+        pulse relation[r] for SHOW
+    wait SHOW + GAP
+
+def clear(*inputs):                        # registers cleared before a question
+    pulse *inputs for T.clear
+    wait T.clear + T.gap
+
+def ask_question(start, relations, expected, kind):
+    clear(clear_x, clear_answer)
+    pulse origin[start] for T.load         # the agent's object
+    wait T.load + T.gap
+    for n, r in enumerate(relations):
+        pulse ask[r] for T.ask             # a step along relation r
+        wait T.ask
+        if n == len(relations) - 1:
+            read answer over 100 above 20 as kind expect expected label "".join(map(str, relations))
+            wait T.gap
+        else:
+            wait T.gap
+            clear(clear_x)                 # the token reached becomes the current one
+            pulse copy for T.copy
+            wait T.copy + T.gap
+            clear(clear_answer)
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the reads
+    wait 300
+    for trial in TRIALS:
+        rng = draw(62, trial)
+        x, a, b, c = rng.choice(OBJECTS, 4, replace=False)
+        r1, r2, r3 = rng.integers(0, RELATIONS, 3)
+        path = [(x, None), (a, r1), (b, r2), (a, r3), (c, r2)]
+        questions = [(x, (r1,), a, "one"), (x, (r1, r2), b, "two"), (x, (r1, r2, r3), a, "three"),
+                     (x, (r1, r2, r3, r2), c, "four"), (x, (1 - r1,), None, "none"), (x, (r1, 1 - r2), None, "none")]
+        order = rng.permutation(len(questions))
+        pulse clear_prog for 300
+        wait 400
+        for o, r in path:
+            show(o, r)
+        wait 200
+        for i in order:
+            ask_question(*questions[i])

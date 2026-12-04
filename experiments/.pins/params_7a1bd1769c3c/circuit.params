@@ -1,0 +1,26 @@
+# L63: L62's values, then what L63 adds or changes. `?NAME` names the variable of the environment that overrides
+# a value (or a set: key=value,...), as the Python experiment reads them.
+use "../l62" @ a94b36b668bf
+
+SOFT = 5 ?L63_SOFT        # the soft veto: at 10 both superposed reads failed; at 2 a wrong relation passed
+L63 = {match: 10,         # a coincidence of a feature and a token's unit onto its match (the features fire at ~50 Hz)
+       bias: 30,          # the tonic input against each token's match
+       back: 15,          # `back` onto each token's match: without it, the objects written matched too
+       last: 40,          # the kept token onto its `last`
+       } ?L63_WIRE
+ID_VETO = SOFT if condition == "soft" else ID_VETO   # L62's otherwise
+
+# the roles L63 changes
+reached                 : decode=10, veto=ID_VETO
+
+# the roles L63 adds
+kept                    : SEL
+
+in token:
+    recruited.until     : w=W53.veto                      # `back` onto each token's recruitment
+    seen_again          : floor=L63.bias
+    seen_again.feature  : gate=TIGHT, w=L63.match
+    seen_again.back     : w=L63.back
+    kept                : w=W53.veto
+    last.kept           : w=L63.last
+    next_written.kept   : w=LEAVE.leave, slow=True

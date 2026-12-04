@@ -310,7 +310,11 @@
     nowhere (1.00), but loses 0.13 and 0.18 at three and four steps, stopping one step early on some seeds (wrong 0.06):
     the count of steps is still the weak point. Four relations (L65a, the moves of a grid) need identities of 3 units in 24
     for a search to find four keys (none in 12 to 22); with them a wrong relation is answered none (0.97, 1.00), but the
-    superposed reads lose a little (0.85, 0.82), and with the best keys in 12 units a wrong relation passes (none 0.73). With the relation of each step
+    superposed reads lose a little (0.85, 0.82), and with the best keys in 12 units a wrong relation passes (none 0.73). A tour of a grid written as tokens with links both ways
+    (L65), walked by a search of the moves, reaches goals before a look-alike at 0.69 but past it at 0.25 only (types 0.06):
+    long walks fail by searching too long or going back, the report seeds lose about 0.2 against the eight tuning seeds, and
+    leaks inherited from L62's writing (`taken` at 200 to 280 Hz while the gap is shut, `recruited` from `shown` at 14 to
+    19 Hz) leave occasional self-links and extra links. With the relation of each step
     chosen on the loop (L58), a relation that leads nowhere is answered none (0.82, against 0.06 without the choice),
     but knowing which step the walk is at is fragile: two and four steps 0.82 and 0.54, the walk stopping a step early
     or late, after seven fixes against leaks into the slots of the question. Freed once its question is answered (L59),

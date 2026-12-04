@@ -208,13 +208,37 @@ def test_use_includes_another_circuit_pins_its_shape_and_points_at_its_lines(tmp
     c, net_, L = compile_net(top)
     assert {"g", "h"} <= {p.name for p in net_.circuit().populations}
     (top / "circuit.net").write_text('use "../base" @ 000000000000\nh = g while a\n', encoding="utf-8")
-    with pytest.raises(ValueError, match="changed since it was pinned"):
+    with pytest.raises(ValueError, match="no copy is kept"):
         compile_net(top)
     (base / "circuit.net").write_text("input tonic, a, b\ng = a while b\nx = nothing(a)\n", encoding="utf-8")
     (top / "circuit.net").write_text('use "../base"\nh = g while a\n', encoding="utf-8")
     with pytest.raises(Exception) as caught:
         compile_net(top)
     assert any("base" in note and "line 3" in note for note in getattr(caught.value, "__notes__", []))
+
+
+def test_a_pinned_use_whose_folder_changed_takes_the_copy_kept_at_its_pin(tmp_path):
+    """`use "../base" @ shape` keeps a copy of base at that shape; once base changes, the copy is used, with a
+    warning, and the circuit is as it was; the values files likewise, at their print."""
+    from proto.lif.lang import pins
+    from proto.lif.lang.compile import shape_of
+    from proto.lif.lang.values import read_values, values_print
+
+    base, top = tmp_path / "base", tmp_path / "top"
+    base.mkdir(), top.mkdir()
+    folder(base, "input tonic, a, b\ng = a while b\n", "", "G = 30\ng : w_relay=8, w_hold=G")
+    pin = shape_of(base)
+    vpin = values_print(base / "circuit.params", {})
+    folder(top, f'use "../base" @ {pin}\nh = g while a\n', "", f'use "../base" @ {vpin}\nh : w_relay=8, w_hold=30')
+    before = fingerprint(compile_net(top)[1].circuit())
+    assert (pins.PINS / f"net_{pin[:12]}" / "circuit.net").is_file()
+    assert (pins.PINS / f"params_{vpin[:12]}" / "circuit.params").is_file()
+    (base / "circuit.net").write_text("input tonic, a, b\ng = a while b\nk = a while b\n", encoding="utf-8")
+    (base / "circuit.params").write_text("G = 40\ng : w_relay=8, w_hold=G\nk : w_relay=8, w_hold=G", encoding="utf-8")
+    with pytest.warns(UserWarning, match="the copy kept at"):
+        after = compile_net(top)[1].circuit()
+    assert fingerprint(after) == before and "k" not in {p.name for p in after.populations}
+    assert read_values(top / "circuit.params", {})["G"] == 30
 
 
 def _fingerprint(tmp_path, name, net, consts="", params=""):
@@ -369,6 +393,14 @@ def test_use_of_values_pinned(tmp_path):
         del os.environ["TEST_B"]
     assert scope["_roles"]["z"]["v"] == 3  # the environment still overrides
     (base / "circuit.params").write_text("A = {w: 1}\nB = A | {v: 4}\nx, y : B\n", encoding="utf-8")
+    with pytest.warns(UserWarning, match="the copy kept at"):  # the values as they were pinned (proto.lif.lang.pins)
+        assert read_values(top / "circuit.params", {})["_roles"]["z"]["v"] == 2
+    import shutil
+
+    from proto.lif.lang import pins
+
+    for copy in pins.PINS.glob("params_*"):  # no copy: a value changed stops the compilation with the new print
+        shutil.rmtree(copy)
     with pytest.raises(ValueError, match="changed since it was pinned"):
         read_values(top / "circuit.params", {})
 

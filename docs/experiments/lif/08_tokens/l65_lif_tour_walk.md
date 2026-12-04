@@ -1,0 +1,95 @@
+# Experiment L65: a tour written as tokens, a walk that searches its moves (`experiments/lif/08_tokens/l65/`)
+
+The second step of roadmap item 8 (`docs/design/agent_in_world.md`), open loop. An agent tours a grid of 3 by 4 places
+and writes each place as a token, with the move that led there. It is then asked to reach the place that shows a goal
+object, from where it stands, and must find the moves itself: nothing in the question names them. Two places show the
+same object (the look-alikes), so a walk through the second one must take the link written at that visit, not the one
+written at the first. This is L55's case (the same object leading elsewhere) in a task with four relations.
+
+## The tour and the questions
+
+The grid is toured as a snake, each place once (E E E, S, W W W, S, E E E). Each place shows one of L61's objects; place
+`near` (6 to 9, drawn per seed) shows the object of place `far` (0 to 4). The agent ends the tour on place 11. A goal is
+the object of the place d steps back along the tour, for d from 1 to 6, except the look-alike's own place.
+
+- **before**: walks that end before reaching the look-alike;
+- **past**: walks that go through it, so that the next move must be read from the token of that visit;
+- **wrong**: the share of answers that are a token other than the goal;
+- **time**: from the start of a question to `found`, over the walks answered right.
+
+## The circuit
+
+L63's circuit, as it is, through `experiments/lib/tokens_fixed` (L63 with two fixes as values: `seen_again` needs the
+`back` cue and a higher floor, and the link store holds with a recurrence of 1.15 and a tighter write gate). Added:
+
+- **Links back.** The token arriving stores the identity of the one before, permuted by the inverse move, while the one
+  before stores the link on. A place in the middle of the tour then holds two superposed links (L63), the move on and
+  the move back. The write is shut at the gap after each place (`coming[r] until gap`): left open, it stored self-links.
+- **Where the agent is.** A `mark` pulse after the tour sets a state `at` on the token written last; `here` reads it when
+  a question starts.
+- **The search.** L56's loop of selection (candidate channels, a winner-take-all, held until done), and per move: `step`
+  (the move being asked), `tried` (asked and given up), `came` (the move back to the token just left, excluded), `avail`
+  and `pick` (the lowest move neither tried nor the way back). Only the move being asked reaches the link store
+  (`ask_by`). A move that reaches no token is given up by its timer and marked tried; one that reaches a token is taken,
+  and the move back to the token left is noted (`heading`, then `came` at the copy). The walk stops when the token
+  reached holds the goal (`found`), or when every move is tried (`exhausted`, dead).
+- **The decode's veto** stays L63's soft one (5 mV): a read of a store with two links carries the other link's units too.
+
+## Conditions
+
+| Condition | What changes |
+|---|---|
+| tokens | the circuit as described |
+| types | the look-alike's second visit shown with `back` (L63), so that one token holds the links of both places: the place found again by content, as a map of types would |
+| no back links | no identity written back: the lesion of the links back (only forward walks, which the questions never need) |
+| no search | every move asked at once: the lesion of the search |
+
+## Tuning
+
+Tuned on the eight tuning seeds, in this order of fixes: the step's write gate (hold 220) and the step made a latch
+(recurrence 0.8, cleared on each move), since residual spikes revived a held step; the timer on the move's own ask;
+`at` in place of `last`, which faded within 2 s; `seen_again` requiring `back`; the links back shut at the gap; the
+link store's recurrence (1.15) and write hold (60); the move back noted at the ask's end (`heading`). On the tuning
+seeds tokens reached before 0.88 ± 0.09 and past 0.35 ± 0.14, types 0.81 ± 0.10 and 0.00, wrong 0.00.
+
+## Results
+
+Run on the 40 report seeds on the GPU (`results/l65_lif_tour_walk_gpu.txt`, 2 h 36 min for 160 runs, 10 copies at a time), with standard errors over seeds:
+
+| Condition | Before | Past | Wrong | Time (ms) |
+|---|---:|---:|---:|---:|
+| tokens | 0.69 ± 0.06 | 0.25 ± 0.06 | 0.01 ± 0.01 | 2651 ± 226 |
+| types | 0.52 ± 0.07 | 0.06 ± 0.04 | 0.01 ± 0.00 | 1786 ± 132 |
+| no back links | 0.00 ± 0.00 | 0.01 ± 0.01 | 0.00 ± 0.00 | 760 |
+| no search | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | |
+
+- **The walk finds its moves.** With nothing naming the moves, the walk reaches goals before the look-alike at 0.69 and
+  almost never stops on a wrong token (0.01): it fails by not finding, not by error.
+- **Tokens pass the look-alike where types do not.** Past it, tokens 0.25, types 0.06: the token of the second visit
+  holds that visit's links. The gap is about three standard errors (unpaired). It is far from L55's 0.97, since a walk
+  past the look-alike is also the longest (four to six moves).
+- **The links back and the search are both needed.** Without links back no walk is answered (the questions all go back
+  along the tour), and with every move asked at once the superposed reads are scrambled and nothing is answered.
+- **The report is below the tuning.** Before 0.69 against 0.88 on the tuning seeds, past 0.25 against 0.35: the many
+  values set by hand on eight seeds do not carry fully to others.
+
+## Check against Brian2
+
+Running (`results/l65_lif_tour_walk_crosscheck.txt`, tokens against types on report seeds 100 to 107).
+
+## Limits
+
+- **Leaks inherited from L62's writing**, not fixed: `taken` relays at 200 to 280 Hz while the gap is shut, and
+  `recruited` from `shown` at 14 to 19 Hz. Occasional self-links or extra links come from them, and with them walks
+  that loop back (the `came` exclusion holds for one move only).
+- **Long walks fail.** Each move is asked in turn, a failed ask costs a timer, and a walk past the look-alike needs four
+  to six moves; most failures are walks that are still searching or that went back.
+- **Tuned by hand on eight seeds**, with many values (`?L65_*` knobs); the report seeds lose about 0.2.
+- **Open loop.** The tour is shown, not explored; the goal is given from outside; the walk is read, not acted.
+- **Functional markers only** (§9.3, §9.4).
+
+## Then
+
+L66 (`docs/design/agent_in_world.md`): the closed loop in the world, starting with a `world:` mode in the protocol
+language and an early stop of each question on `found` or dead (most of a run's simulated time is spent after the
+answer: about 40 to 50 % saved), then exploration by curiosity.

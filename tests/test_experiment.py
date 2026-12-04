@@ -48,7 +48,7 @@ def test_main_prints_a_row_per_condition_and_returns_the_rows(monkeypatch, capsy
     out = capsys.readouterr().out.splitlines()
     assert out[0] == "3 seeds."
     assert out[2] == "  circuits: full, lesion"
-    assert out[4] == "  condition         x"
+    assert out[4] == "  condition          x"   # a space between columns
     assert out[5].startswith("  full") and "1.00" in out[5]
     assert "after full 3" in out and "after lesion 3" in out
     assert [r["x"] for r in rows["lesion"]] == [1.0, 2.0, 3.0]

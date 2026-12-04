@@ -103,10 +103,19 @@ in token:                                  # the roles indented under it are the
 ```
 
 A role written again (in a file that `use`s another) replaces the earlier one whole. Values used once are best
-written in their role, not in a set. The keys each kind takes, their units and defaults: the next section. A `use` of values pinned with `@` stops the compilation
-when what it gives changes, with the new print: it is a hash of the names, roles and defaults the file adds, as written
-(no environment variable, no condition), so writing them otherwise keeps it. A new `use`: write `@ x`, read the print
-in the error.
+written in their role, not in a set. The keys each kind takes, their units and defaults: the next section. A `use` of
+values pinned with `@` checks what it gives: the print is a hash of the names, roles and defaults the file adds, as
+written (no environment variable, no condition), so writing them otherwise keeps it. A new `use`: write `@ x`, read
+the print in the error.
+
+Old experiments keep running when what they use changes (`proto.lif.lang.pins`). Each time a pinned `use` (of a
+`.net` at its shape, or of values at their print) resolves, the folder's `circuit.*` files are copied to
+`experiments/.pins/<kind>_<print>/`, unless a copy is there. Once the folder changes, a `use` still pinned at the old
+print takes that copy, with a warning that names it, and gives the circuit as it was; with no copy kept, the compiler
+stops with the new print, as before. A copy keeps the folder it came from (`.origin`), and its own `use`s resolve from
+there. The copies are small text files, committed with the experiments, so a fresh clone runs the old experiments too.
+So a fix goes into the folder a later experiment uses (`lib/tokens_fixed`: L63's circuit with the fixes of its
+leaking gates), and nothing is copied by hand.
 
 ## Keys by kind of statement
 

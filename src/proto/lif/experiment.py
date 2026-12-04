@@ -138,12 +138,12 @@ class Experiment:
         print(header + (", on the GPU" if self.env("GPU") else "") + ".\n")
         names = self.env("ONLY", ",".join(self.conditions)).split(",")
         print(self.fingerprints(names) + "\n")
-        print(f"  {'condition':<{width}}" + "".join(f"{k:>{column}}" for k in self.keys))
+        print(f"  {'condition':<{width}}" + "".join(f" {k:>{column}}" for k in self.keys))
         results = self.results([(name, s) for name in names for s in self.seeds])
         out = {}
         for k, name in enumerate(names):
             rows = out[name] = results[k * len(self.seeds):(k + 1) * len(self.seeds)]
-            print(f"  {name:<{width}}" + "".join(f"{mean_se([r[key] for r in rows], digits.get(key, 2)):>{column}}"
+            print(f"  {name:<{width}}" + "".join(f" {mean_se([r[key] for r in rows], digits.get(key, 2)):>{column}}"
                                                  for key in self.keys), flush=True)
             if after:
                 after(name, rows)

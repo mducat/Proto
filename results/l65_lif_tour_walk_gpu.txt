@@ -1,0 +1,9 @@
+40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l65, on the GPU.
+
+  circuits: tokens 1bcb4f35d09d, types 1bcb4f35d09d, no back links 09a2adbf9537, no search 3503ff28e258
+
+  condition           before          past         wrong          time
+  tokens         0.69 ± 0.06   0.25 ± 0.06   0.01 ± 0.01  2650.79 ± 226.41
+  types          0.52 ± 0.07   0.06 ± 0.04   0.01 ± 0.00  1786.20 ± 131.87
+  no back links   0.00 ± 0.00   0.01 ± 0.01   0.00 ± 0.00        760.00
+  no search      0.00 ± 0.00   0.00 ± 0.00   0.00 ± 0.00              

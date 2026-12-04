@@ -1,0 +1,5 @@
+# L65a: four relations on bound links. L63's circuit as it is (two links superposed in one store, a way back), with
+# the constants of circuit.consts: four relation keys, twelve tokens, identities of 3 units in 24. Nothing is added
+# to the circuit: the bench asks whether four keys keep a bound read right, alone and superposed.
+
+use "../l63" @ 739b53becaf1

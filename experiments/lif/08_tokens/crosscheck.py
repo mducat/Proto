@@ -35,11 +35,11 @@ def main() -> None:
     jobs = [(c, s) for c in (first, second) for s in seeds]
     os.environ[f"{experiment.name}_GPU"] = os.environ.get("CHECK_GPU", "8")
     t = time.time()
+    brian = parallel_map(experiment.run, jobs)  # Brian2 first: the GPU may still be busy with a report
+    t_brian = time.time() - t
+    t = time.time()
     gpu = experiment.run_gpu(jobs)
     t_gpu = time.time() - t
-    t = time.time()
-    brian = parallel_map(experiment.run, jobs)
-    t_brian = time.time() - t
     n = len(seeds)
     print(f"{experiment.name}: {first} against {second}, report seeds {seeds[0]} to {seeds[-1]}; "
           f"GPU {t_gpu:.0f} s, Brian2 {t_brian / 60:.0f} min ({len(jobs)} runs)\n")

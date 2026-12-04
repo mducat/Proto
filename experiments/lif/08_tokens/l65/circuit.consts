@@ -1,0 +1,4 @@
+# L65: L65a's constants (four relations, twelve tokens, identities of 3 units in 24), and the moves of the grid.
+use "../l65a" @ 5f2475484666
+MOVES = ["N", "E", "S", "W"]     # the relations: the moves
+INV = [2, 3, 0, 1]               # the move back: S for N, W for E

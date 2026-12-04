@@ -122,6 +122,9 @@ def find_folder(base: Path, folder: str) -> Path:
     """The folder a `use "folder"` names: relative to `base` if it starts with `.`; else the first folder of that
     name in `base` or the folders above it (`use "lib/tokens"`: `experiments/lib/tokens` from anywhere under
     `experiments/`)."""
+    from .pins import origin
+
+    base = origin(base)  # a copy of a pinned folder (`proto.lif.lang.pins`) resolves from the folder it came from
     if folder.startswith(".") or Path(folder).is_absolute():
         return base / folder
     for above in [base, *base.resolve().parents]:
@@ -151,9 +154,11 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
             raise SyntaxError(f"{path}: under `in {module}:`, only roles (`unit : STORE`): {line.strip()!r}")
         elif depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"(?:\s*@\s*(\w+))?', line.strip())):
             used = find_folder(path.parent, m.group(1)) / path.name
-            if m.group(2) and not (found := values_print(used, scope, seen)).startswith(m.group(2)):
-                raise ValueError(f'{path}: use "{m.group(1)}" @ {m.group(2)}: the values it gives now print {found}; '
-                                 f"they changed since it was pinned. Check what changed, then pin it at {found}")
+            if m.group(2):  # pinned: the folder as it is if it still prints so, else its copy kept at that print
+                from .pins import resolve_pin
+
+                used = resolve_pin(used.parent, m.group(2), path.suffix[1:],
+                                   lambda f: values_print(f / path.name, scope, seen), m.group(1), f"{path}: ") / path.name
             read_values(used, scope, seen)
             line = ""
         elif depth == 0 and (m := DEFAULT.fullmatch(line.strip())):
