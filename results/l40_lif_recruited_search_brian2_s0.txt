@@ -1,0 +1,8 @@
+﻿
+1 seeds, 12 facts on recruited units, programs of two steps tried in turn.
+
+  condition             linked         wrong      unlinked         tries
+  recruited               0.75          0.00          1.00          1.89
+
+
+minutes: 40.8095877216667

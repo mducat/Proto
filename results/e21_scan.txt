@@ -1,0 +1,22 @@
+20 seeds, each fact presented 10 times.
+
+World: place
+  condition                                              forward      backward      reversed         chain         novel     perceived          scan
+  at once                                            1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00   0.00 ± 0.00   1.00 ± 0.00   0.91 ± 0.01              
+  scanned from the left                              1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00
+  scanned from anywhere                              1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00   0.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   0.51 ± 0.01
+  scanned from anywhere, recall area                 1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00   0.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   0.51 ± 0.01
+  scanned from anywhere, recall area, undirected     1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00   0.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   0.51 ± 0.01
+
+World: mixed
+  condition                                              forward      backward      reversed         chain         novel     perceived          scan
+  at once                                            1.00 ± 0.00   0.99 ± 0.01   0.00 ± 0.00   0.17 ± 0.02   1.00 ± 0.00   0.95 ± 0.01              
+  scanned from the left                              1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00
+  scanned from anywhere                              1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00   0.49 ± 0.01   1.00 ± 0.00   1.00 ± 0.00   0.47 ± 0.03
+  scanned from anywhere, recall area                 1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00   0.49 ± 0.01   1.00 ± 0.00   1.00 ± 0.00   0.47 ± 0.03
+  scanned from anywhere, recall area, undirected     1.00 ± 0.00   1.00 ± 0.00   0.00 ± 0.00   0.49 ± 0.01   1.00 ± 0.00   1.00 ± 0.00   0.47 ± 0.03
+
+
+real	13m2.347s
+user	0m0.031s
+sys	0m0.000s

@@ -1,0 +1,10 @@
+﻿
+1 seeds, 12 facts of 2 relations, 36 chains per seed of 4 cycles.
+
+  condition               one step         mixed 2    mixed back 2  there and back   alternating 3        dead end     
+     step 1           later         stopped            kept        invented         nothing
+  recruited                   1.00            1.00            0.67            1.00            0.83            0.83     
+       1.00            0.87            1.00            0.86            0.00            0.00
+
+
+minutes: 48.781300275

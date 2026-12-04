@@ -1,0 +1,10 @@
+﻿
+1 seeds, 12 facts stored twice (once in "once"), 18 units by pool, 36 chains per seed.
+
+  condition            one step        mixed 2   mixed back 2 there and back  alternating 3       dead end         
+step 1          later        stopped           kept       invented        nothing units per pair
+  twice                    1.00           1.00           0.67           1.00           0.83           1.00           
+0.97           0.87           1.00           0.81           0.00           0.03           1.08
+
+
+minutes: 66.7852327766667

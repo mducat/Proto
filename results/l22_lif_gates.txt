@@ -1,0 +1,17 @@
+﻿20 seeds.
+
+A. A node on a bench: its rate (Hz) over 200 ms
+  condition                   place 47        place 83  place onset 83            move         both 47         both 83
+  threshold                  1.3 ± 0.1      16.7 ± 0.5      14.2 ± 0.5       8.2 ± 0.3      35.8 ± 0.7      61.7 ± 0.8
+  depressing                 0.6 ± 0.1       1.3 ± 0.1      25.5 ± 0.5       1.3 ± 0.1      17.5 ± 0.5      18.6 ± 0.5
+  gate                       0.0 ± 0.0       1.5 ± 0.4       1.1 ± 0.3       0.0 ± 0.0      40.6 ± 0.6     102.4 ± 1.4
+  gate, no hold             58.3 ± 0.8     127.5 ± 1.1     114.8 ± 1.2       0.0 ± 0.0      58.3 ± 0.7     129.0 ± 1.3
+  gate, no release           0.0 ± 0.0       1.5 ± 0.4       1.1 ± 0.3       0.0 ± 0.0       0.0 ± 0.0       1.4 ± 0.4
+
+B. The position register on random walks of 8 moves
+  condition                     path          step          lost         walls          held
+  threshold              0.71 ± 0.07   0.88 ± 0.03   0.03 ± 0.02   0.74 ± 0.06    42.5 ± 0.8
+  depressing             0.21 ± 0.04   0.29 ± 0.04   0.18 ± 0.04   0.83 ± 0.05    37.0 ± 1.9
+  gate                   0.89 ± 0.05   0.94 ± 0.01   0.00 ± 0.00   0.88 ± 0.04    44.1 ± 0.7
+  gate, no hold          0.04 ± 0.03   0.09 ± 0.04   0.84 ± 0.08   0.23 ± 0.12    51.4 ± 5.2
+  gate, no release       0.25 ± 0.04   0.37 ± 0.05   0.00 ± 0.00   1.00 ± 0.00    39.8 ± 1.5

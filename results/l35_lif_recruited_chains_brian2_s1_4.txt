@@ -1,0 +1,8 @@
+﻿
+1 {'step 1': 0.89, 'later': 0.33, 'kept': 0.47, 'invented': 0.0, 'nothing': 0.0}
+2 {'step 1': 0.89, 'later': 0.5, 'kept': 0.61, 'invented': 0.0, 'nothing': 0.17}
+3 {'step 1': 0.61, 'later': 0.47, 'kept': 0.53, 'invented': 0.0, 'nothing': 0.0}
+4 {'step 1': 0.67, 'later': 0.43, 'kept': 0.5, 'invented': 0.0, 'nothing': 0.0}
+
+
+minutes: 54.100392235

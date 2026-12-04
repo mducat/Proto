@@ -1,0 +1,18 @@
+﻿.venv\Scripts\python : INFO       Cache size for target 'cython': 6848 MB.
+Au caractère Ligne:1 : 442
++ ... t=Get-Date; .venv\Scripts\python experiments\lif\l42_lif_recruited_wa ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO       Cach...thon': 6848 MB.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+You can call clear_cache('cython') to delete all files from the cache or manually delete files in the 
+'C:\Users\ducat\.cython\brian_extensions' directory. [brian2]
+INFO       Cache size for target 'cython': 6848 MB.
+You can call clear_cache('cython') to delete all files from the cache or manually delete files in the 
+'C:\Users\ducat\.cython\brian_extensions' directory. [brian2]
+1 seeds, 12 facts on recruited units, a try guided by a wave learned per unit, then programs of two steps in turn.
+
+  condition               linked         wrong      unlinked         tries         first           map       crossed         extra
+  recruited wave            0.92          0.00          0.67          1.18          0.83          1.00          0.00          0.00
+     ([(1, 5, 3), (1, 4, 2), (0, 5, 1), (0, 0, 2), (1, 3, 4), (0, 1, 4), (1, 2, 5), (0, 3, 5), (0, 2, 0), (1, 0, 1), (0, 4, 3), (1, 1, 0)], [(0, 5, [1], 0, 1), (2, 3, [3], 0, 3), (0, 3, [], None, None), (4, 5, [0, 3], 0, 3), (3, 1, [0], 0, 0), (4, 1, [], None, None), (3, 2, [3], 0, 3), (5, 0, [1], 0, 1), (4, 0, [2], 0, 2), (2, 4, [], None, None), (5, 4, [0, 3], 0, 3), (0, 4, [2], None, None), (5, 2, [], None, None), (3, 0, [], 0, 0), (1, 5, [], 0, 0), (1, 3, [0], 0, 0), (1, 2, [1, 2], 0, 2), (2, 1, [1, 2], 2, 1)])
+minutes: 78.96521832

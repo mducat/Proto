@@ -1,0 +1,14 @@
+﻿
+20 seeds, 12 facts of 2 relations, 36 chains per seed of 4 cycles, on the GPU.
+
+  condition               one step         mixed 2    mixed back 2  there and back   alternating 3        dead end     
+     step 1           later         stopped            kept        invented         nothing
+  recruited            0.70 ± 0.06     0.42 ± 0.06     0.46 ± 0.06     0.46 ± 0.06     0.28 ± 0.06     0.66 ± 0.04     
+0.70 ± 0.04     0.43 ± 0.04     1.00 ± 0.00     0.52 ± 0.04     0.03 ± 0.02     0.05 ± 0.01
+  conjunctions         0.98 ± 0.02     0.97 ± 0.02     0.99 ± 0.01     0.99 ± 0.01     0.99 ± 0.01     0.97 ± 0.02     
+1.00 ± 0.00     0.99 ± 0.01     0.99 ± 0.00     0.98 ± 0.01     0.02 ± 0.02     0.01 ± 0.00
+  no commitment        0.13 ± 0.03     0.02 ± 0.01     0.00 ± 0.00     0.02 ± 0.01     0.01 ± 0.01     0.08 ± 0.02     
+0.13 ± 0.01     0.15 ± 0.01     1.00 ± 0.00     0.21 ± 0.01     0.02 ± 0.01     0.12 ± 0.02
+
+
+minutes: 12.5763646366667

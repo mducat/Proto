@@ -1,0 +1,14 @@
+﻿
+1 seeds, 12 facts of 2 relations, 36 chains per seed, 10 s each on the network's clock.
+
+  condition            one step        mixed 2   mixed back 2 there and back  alternating 3       dead end         
+step 1          later        stopped           kept       invented        nothing       cycle ms      jitter ms       
+clock ok
+  clock                    0.83           1.00           0.83           0.83           1.00           1.00           
+1.00           0.93           0.97           0.92           0.00           0.07           2005            8.3          
+ 1.00
+    phase ms: 0 rest 175, 1 copy 194, 2 rest 83, 3 clear_rel 105, 4 rel 217, 5 rest 91, 6 clear 99, 7 rest 93, 8 ask 
+210, 9 take 171, 10 rest 82, 11 next 195, 12 rest 88, 13 settle 202
+
+
+minutes: 57.0092185583333

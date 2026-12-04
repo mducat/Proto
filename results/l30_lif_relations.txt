@@ -1,0 +1,8 @@
+﻿20 seeds, 12 facts on 7 objects and 2 of 3 relations, 32 questions per seed.
+
+  condition                      by agent       by patient            other             both    silent object  silent relation             self          decided
+  relations                   1.00 ± 0.00      1.00 ± 0.00      0.00 ± 0.00      0.00 ± 0.00      1.00 ± 0.00      1.00 ± 0.00      0.00 ± 0.00      1.00 ± 0.00
+  relation ignored            0.50 ± 0.01      0.50 ± 0.00      0.50 ± 0.01      1.00 ± 0.00      1.00 ± 0.00      0.00 ± 0.00      0.00 ± 0.00      0.67 ± 0.03
+  additive                    0.15 ± 0.02      0.12 ± 0.02      0.15 ± 0.01      0.82 ± 0.03      0.00 ± 0.00      0.00 ± 0.00      0.39 ± 0.02      0.57 ± 0.03
+  no relation register        0.00 ± 0.00      0.00 ± 0.00      0.00 ± 0.00      0.00 ± 0.00      1.00 ± 0.00      1.00 ± 0.00      0.00 ± 0.00      0.00 ± 0.00
+minutes: 26.1889168333333

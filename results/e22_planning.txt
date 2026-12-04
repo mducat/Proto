@@ -1,0 +1,11 @@
+20 seeds, a grid of 2 by 3, each transition presented 10 times.
+
+  condition                 transition         legal       reached        chance         steps         moves
+  concepts and nodes       0.46 ± 0.03   0.72 ± 0.04   0.17 ± 0.02   0.29 ± 0.03   1.10 ± 0.06   3.21 ± 0.34
+  goal not held            0.46 ± 0.03   0.75 ± 0.05   0.23 ± 0.03   0.29 ± 0.04   1.11 ± 0.05   3.23 ± 0.42
+  no nodes                 0.27 ± 0.01   0.73 ± 0.06   0.06 ± 0.01   0.27 ± 0.05   1.15 ± 0.09   3.52 ± 0.55
+  no concepts              0.56 ± 0.02   0.45 ± 0.04   0.23 ± 0.02   0.45 ± 0.02   1.22 ± 0.05   4.99 ± 0.22
+
+real	15m53.314s
+user	0m0.000s
+sys	0m0.031s

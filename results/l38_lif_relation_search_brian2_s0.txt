@@ -1,0 +1,8 @@
+﻿
+1 seeds, 12 facts, 18 questions per seed, up to 4 relations tried.
+
+  condition             linked         wrong      unlinked        cycles
+  search                  1.00          0.00          1.00          1.50
+
+
+minutes: 10.3849904066667

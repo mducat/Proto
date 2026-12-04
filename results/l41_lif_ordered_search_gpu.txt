@@ -1,0 +1,7 @@
+﻿20 seeds, 12 facts, a try guided by a wave over the facts, then programs of two steps in turn, on the GPU.
+
+  condition                       linked         wrong      unlinked         tries         first           map       crossed
+  ordered                    0.99 ± 0.01   0.00 ± 0.00   1.00 ± 0.00   1.08 ± 0.03   0.96 ± 0.01   1.00 ± 0.00   0.00 ± 0.00
+  no teacher                 0.93 ± 0.02   0.00 ± 0.00   1.00 ± 0.00   3.29 ± 0.07   0.00 ± 0.00   0.00 ± 0.00   0.00 ± 0.00
+  no own-place inhibition    0.75 ± 0.03   0.14 ± 0.02   1.00 ± 0.00   2.49 ± 0.13   0.24 ± 0.03   1.00 ± 0.00   0.00 ± 0.00
+minutes: 23.5592668783333

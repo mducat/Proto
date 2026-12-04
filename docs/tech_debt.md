@@ -56,12 +56,11 @@ simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to 
 
 ## Repository
 
-- **Untracked results.** About 100 files in `results/` (older experiments' outputs) are not committed. Decide which
-  to keep (commit) and which to drop (ignore).
 - **Pinned copies accumulate.** `experiments/.pins/` keeps a copy at each print a `use` was pinned to, including
   superseded ones (`net_739b53becaf1`, L65's old pin of `lib/tokens_fixed`). Pay off: a command listing copies no
   `use` points to.
 - **Two folders for L66.** `l66/` (step 1, the early stop) and `l66_world/` (step 2). The next step (curiosity) needs
   a decision: a third folder, or one folder with conditions.
-- **Scratch outputs.** `results/l66_tuning_scratch.txt` is overwritten by each tuning run; traces are read by ad hoc
+- **Scratch outputs.** `results/l66_tuning_scratch.txt` is overwritten by each tuning run (ignored by git, like the
+  other scratch outputs named in `.gitignore`); traces are read by ad hoc
   scripts from wrapped text. Pay off: `--trace` writing JSON.

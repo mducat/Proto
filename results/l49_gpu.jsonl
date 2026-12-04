@@ -1,0 +1,16 @@
+{"condition": "pulsed", "seed": 100, "linked": 1.0, "wrong": 0.0, "unlinked": 0.5, "tries": 1.3, "first": 0.8, "map": 1.0, "crossed": 0.0, "extra": 0.0, "none": 0}
+{"condition": "pulsed", "seed": 101, "linked": 0.8, "wrong": 0.2, "unlinked": 0.8333333333333334, "tries": 1.625, "first": 0.5, "map": 1.0, "crossed": 0.08333333333333333, "extra": 0.0, "none": 0}
+{"condition": "pulsed", "seed": 102, "linked": 0.9285714285714286, "wrong": 0.0, "unlinked": 0.75, "tries": 1.3846153846153846, "first": 0.7142857142857143, "map": 1.0, "crossed": 0.08333333333333333, "extra": 0.0, "none": 1}
+{"condition": "pulsed", "seed": 103, "linked": 0.8888888888888888, "wrong": 0.05555555555555555, "unlinked": NaN, "tries": 1.25, "first": 0.7222222222222222, "map": 1.0, "crossed": 0.08333333333333333, "extra": 0.0, "none": 1}
+{"condition": "pulsed", "seed": 104, "linked": 1.0, "wrong": 0.0, "unlinked": 1.0, "tries": 2.0, "first": 0.6, "map": 1.0, "crossed": 0.0, "extra": 0.0, "none": 0}
+{"condition": "pulsed", "seed": 105, "linked": 0.9444444444444444, "wrong": 0.0, "unlinked": NaN, "tries": 1.1764705882352942, "first": 0.8888888888888888, "map": 1.0, "crossed": 0.16666666666666666, "extra": 0.0, "none": 1}
+{"condition": "pulsed", "seed": 106, "linked": 0.9285714285714286, "wrong": 0.0, "unlinked": 1.0, "tries": 1.5384615384615385, "first": 0.5714285714285714, "map": 1.0, "crossed": 0.0, "extra": 0.0, "none": 1}
+{"condition": "pulsed", "seed": 107, "linked": 1.0, "wrong": 0.0, "unlinked": 1.0, "tries": 1.4666666666666666, "first": 0.8, "map": 1.0, "crossed": 0.0, "extra": 0.0, "none": 0}
+{"condition": "L45", "seed": 100, "linked": 1.0, "wrong": 0.0, "unlinked": 0.75, "tries": 1.9, "first": 0.7, "map": 1.0, "crossed": 0.0, "extra": 0.0, "none": 0}
+{"condition": "L45", "seed": 101, "linked": 0.8, "wrong": 0.2, "unlinked": 0.8333333333333334, "tries": 1.5, "first": 0.5, "map": 1.0, "crossed": 0.08333333333333333, "extra": 0.0, "none": 0}
+{"condition": "L45", "seed": 102, "linked": 1.0, "wrong": 0.0, "unlinked": 1.0, "tries": 1.1428571428571428, "first": 0.9285714285714286, "map": 1.0, "crossed": 0.08333333333333333, "extra": 0.0, "none": 0}
+{"condition": "L45", "seed": 103, "linked": 0.8888888888888888, "wrong": 0.05555555555555555, "unlinked": NaN, "tries": 1.0625, "first": 0.8333333333333334, "map": 1.0, "crossed": 0.08333333333333333, "extra": 0.0, "none": 1}
+{"condition": "L45", "seed": 104, "linked": 1.0, "wrong": 0.0, "unlinked": 1.0, "tries": 1.9333333333333333, "first": 0.6666666666666666, "map": 1.0, "crossed": 0.0, "extra": 0.0, "none": 0}
+{"condition": "L45", "seed": 105, "linked": 1.0, "wrong": 0.0, "unlinked": NaN, "tries": 1.1666666666666667, "first": 0.9444444444444444, "map": 1.0, "crossed": 0.16666666666666666, "extra": 0.0, "none": 0}
+{"condition": "L45", "seed": 106, "linked": 0.9285714285714286, "wrong": 0.07142857142857142, "unlinked": 1.0, "tries": 1.3076923076923077, "first": 0.7142857142857143, "map": 1.0, "crossed": 0.0, "extra": 0.0, "none": 0}
+{"condition": "L45", "seed": 107, "linked": 1.0, "wrong": 0.0, "unlinked": 1.0, "tries": 1.0, "first": 1.0, "map": 1.0, "crossed": 0.0, "extra": 0.0, "none": 0}

@@ -1,0 +1,18 @@
+﻿
+20 seeds, 18 facts on 7 objects (2 relations, then one more), 44 questions per seed, on the GPU.
+
+  condition               by agent      by patient    new relation           other   silent object silent relation     
+       self  units per pair
+  recruited            0.86 ± 0.02     0.83 ± 0.04     0.81 ± 0.04     0.08 ± 0.01     0.95 ± 0.03     0.91 ± 0.03     
+0.03 ± 0.01     0.94 ± 0.03
+  no commitment        0.16 ± 0.01     0.13 ± 0.02     0.15 ± 0.02     0.32 ± 0.01     1.00 ± 0.00     0.97 ± 0.01     
+0.18 ± 0.01     0.06 ± 0.00
+  no priority          0.17 ± 0.02     0.14 ± 0.02     0.10 ± 0.01     0.21 ± 0.02     0.28 ± 0.09     0.10 ± 0.03     
+0.36 ± 0.02     0.23 ± 0.02
+  small pool           0.77 ± 0.03     0.75 ± 0.04     0.35 ± 0.03     0.22 ± 0.01     0.75 ± 0.08     0.79 ± 0.04     
+0.05 ± 0.01     0.67 ± 0.00
+  conjunctions         1.00 ± 0.00     1.00 ± 0.00     1.00 ± 0.00     0.00 ± 0.00     1.00 ± 0.00     1.00 ± 0.00     
+0.00 ± 0.00     1.56 ± 0.00
+
+
+minutes: 7.02915004166667

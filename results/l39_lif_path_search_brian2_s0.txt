@@ -1,0 +1,8 @@
+﻿
+1 seeds, 12 facts, programs of two steps tried in turn.
+
+  condition             linked         wrong      unlinked         tries
+  search                  1.00          0.00          1.00          2.25
+
+
+minutes: 23.4621075666667

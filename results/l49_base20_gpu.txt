@@ -1,0 +1,5 @@
+﻿20 report seeds (100 to 119), L45's circuit, the origin and goal held in facilitating synapses, on the GPU.
+
+  condition                             linked         wrong      unlinked         tries         first           map       crossed         extra          none
+  pulsed                           0.94 ± 0.01   0.03 ± 0.01   0.83 ± 0.05   1.45 ± 0.06   0.74 ± 0.03   1.00 ± 0.00   0.08 ± 0.02   0.02 ± 0.01   0.55 ± 0.14
+  L45                              0.96 ± 0.01   0.04 ± 0.01   0.91 ± 0.04   1.36 ± 0.08   0.81 ± 0.03   1.00 ± 0.00   0.08 ± 0.02   0.01 ± 0.00   0.05 ± 0.05

@@ -1,0 +1,15 @@
+﻿20 seeds, 8 steps each on a grid of 3 by 3.
+
+A. The field given from outside
+  condition                reached         steps        toward          step          lost         stays         field
+  chooser              1.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00   0.99 ± 0.01   0.00 ± 0.00   0.84 ± 0.06   1.00 ± 0.00
+  flat field           0.15 ± 0.08   1.33 ± 0.33   0.26 ± 0.07   0.91 ± 0.03   0.00 ± 0.00   0.28 ± 0.20   0.44 ± 0.05
+  no stay              1.00 ± 0.00   1.03 ± 0.02   1.00 ± 0.00   0.95 ± 0.02   0.00 ± 0.00   0.47 ± 0.02   1.00 ± 0.00
+  no hold              0.00 ± 0.00                 0.18 ± 0.05   0.82 ± 0.04   0.00 ± 0.00                 1.00 ± 0.00
+  no competition       0.05 ± 0.05          0.67   0.79 ± 0.09   0.08 ± 0.05   0.88 ± 0.06          0.50   1.00 ± 0.00
+
+B. The field built in the network
+  condition                reached         steps        toward          step          lost         stays         field
+  field built          1.00 ± 0.00   1.01 ± 0.01   0.99 ± 0.01   0.98 ± 0.01   0.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00
+  no spread            0.25 ± 0.10   1.00 ± 0.00   0.12 ± 0.05   0.89 ± 0.02   0.06 ± 0.04   1.00 ± 0.00   0.72 ± 0.03
+  not normalised       1.00 ± 0.00   1.02 ± 0.02   1.00 ± 0.00   0.98 ± 0.01   0.00 ± 0.00   1.00 ± 0.00   1.00 ± 0.00

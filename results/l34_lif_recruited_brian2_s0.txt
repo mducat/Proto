@@ -1,0 +1,10 @@
+﻿
+1 seeds, 18 facts on 7 objects (2 relations, then one more), 44 questions per seed.
+
+  condition               by agent      by patient    new relation           other   silent object silent relation     
+       self  units per pair
+  recruited                   1.00            0.67            0.75            0.08            0.50            0.83     
+       0.05            0.94
+
+
+minutes: 7.17154337666667
