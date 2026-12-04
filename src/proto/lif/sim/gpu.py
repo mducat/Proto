@@ -343,6 +343,11 @@ class _Network:
                                                               for f in ("neurons", "pre", "post", "advance"))
         self.step_d = cp.zeros(1, cp.uint32)  # the step's number, as the kernels read it
         self._graph, self._stream = None, None
+        # a tap on the spikes recorded, for a run that reads some populations as it goes (`proto.lif.live`):
+        # `tap(steps, neurons)` gets those of the neurons tagged (`tag`), as they come, before a flush drops them
+        self.tap = None
+        self.tag = None
+        self._tapped = 0
 
     def _build(self, built: list[dict], plastic_kinds: list[tuple]) -> None:
         n = self.n
@@ -426,8 +431,8 @@ class _Network:
                 self.post_active))
         self._advance((1,), (1,), (self.step_d,))
 
-    def run(self, duration: float) -> None:
-        """`duration` ms of steps. With `GRAPHS`, each whole stretch of FLUSH steps is replayed from a CUDA graph
+    def run(self, duration: float, flush: bool = True) -> None:
+        """`duration` ms of steps (the spikes recorded copied to the host at the end, unless not `flush`). With `GRAPHS`, each whole stretch of FLUSH steps is replayed from a CUDA graph
         of them, captured once (the kernels' arguments are the network's arrays, which change only in place); the
         rest are launched one by one. Both give the same run to the bit: the same kernels in the same order."""
         steps = int(round(duration / self.config.dt))
@@ -453,7 +458,19 @@ class _Network:
             self.step += 1
             if (k + 1) % FLUSH == 0:
                 self._flush(only_if_full=True)
-        self._flush(only_if_full=False)
+        if flush:
+            self._flush(only_if_full=False)
+
+    def peek(self) -> None:
+        """Pass the spikes recorded since the last peek to `tap`: those of the neurons tagged."""
+        count = int(self.recorded.get()[0])
+        if self.tap is not None and count > self._tapped:
+            pairs = self.record[2 * self._tapped:2 * count].reshape(-1, 2)
+            tags = self.tag[pairs[:, 1]]
+            mine = tags >= 0
+            if bool(mine.any()):
+                self.tap(pairs[mine, 0].get(), tags[mine].get())
+        self._tapped = count
 
     def _flush(self, only_if_full: bool) -> None:
         count = int(self.recorded.get()[0])
@@ -461,6 +478,9 @@ class _Network:
             raise RuntimeError("more spikes in one stretch than the GPU's record holds; lower FLUSH")
         if count == 0 or (only_if_full and count < RECORD // 2):
             return
+        if self.tap is not None:
+            self.peek()
+        self._tapped = 0
         recorded = self.record[:2 * count].reshape(-1, 2)
         # sorted by neuron here, a stretch at a time: on the host, sorting a batch's every spike at once (about a
         # billion on L52b) took 105 of its 370 s, once a copy, or over 26 GB of memory, once for all

@@ -1,0 +1,75 @@
+"""Runs whose schedule depends on what the network does: a protocol that waits until a population holds (`wait
+until found, dead within WINDOW`) is run as the simulation goes, a tick of `every` ms at a time, rather than written
+out beforehand.
+
+Each job's schedule runs in a thread of its own (`proto.lif.lang.protocol.Live`). It writes events as a fixed
+schedule does, and stops at each wait. The runner applies each copy's events at the start of the tick they fall
+in, as `Bench.play` and `GpuBatch.play` do, runs a tick, and lets a copy waiting go on once one of its populations
+holds (`hold`: the reading of `read ... at onset of`) or its time is up. The copy's clock then moves to the tick
+where it went on: a question answered early ends early, and the next starts then. On the GPU the copies of a batch
+share the clock, so a batch takes as long as its slowest copy.
+"""
+
+from __future__ import annotations
+
+import heapq
+
+import numpy as np
+
+HELD, BIN = 50.0, 10.0  # Hz and ms: a population held above HELD over 10 bins of BIN ms has its onset (L56's reading)
+
+
+def hold(times: np.ndarray, size: int, t0: float, t1: float) -> float | None:
+    """The time a population first holds above HELD Hz over 100 ms, in [t0, t1]: the first bin above it in that
+    run of 100 ms (L56's reading of `found`), or None. `times` are its spikes (ms), `size` its neurons."""
+    edges = np.arange(t0, t1 + BIN, BIN)
+    if len(edges) < 11:
+        return None
+    rate = np.histogram(times, edges)[0] / size / (BIN / 1000)
+    held = np.flatnonzero(np.convolve(rate, np.ones(10) / 10, "valid") > HELD)
+    if not len(held):
+        return None
+    first = held[0] + int(np.argmax(rate[held[0]:held[0] + 10] > HELD))
+    return t0 + BIN * first
+
+
+def _apply(copy, name: str, on) -> None:
+    if name == "learning":
+        copy.learning(on)
+    elif name == "recording":
+        copy.recording(on)
+    else:
+        copy.set(name, on)
+
+
+def play_live(lives: list, copies: list, advance, times, every: float = 50.0) -> float:
+    """Run `lives` (each a job's schedule as it goes, `Live`) on `copies` (their benches), `advance(ms)` moving
+    them all on, `times(k, name)` giving copy k's spikes of a population (ms) so far. Returns the end (ms)."""
+    pending: list[list] = [[] for _ in lives]  # each copy's events not yet applied: (t, order, name, on)
+    seen = [0] * len(lives)
+    order = 0
+    for live in lives:
+        live.go_on(0.0)
+    now = 0.0
+    while True:
+        changed = True
+        while changed:
+            changed = False
+            for k, live in enumerate(lives):
+                for t, name, on in live.run.events[seen[k]:]:
+                    heapq.heappush(pending[k], (t, order, name, on))
+                    order += 1
+                seen[k] = len(live.run.events)
+                while pending[k] and pending[k][0][0] <= now + 1e-6:
+                    _, _, name, on = heapq.heappop(pending[k])
+                    _apply(copies[k], name, on)
+                if live.waiting is not None:
+                    names, t0, until = live.waiting
+                    if now >= until - 1e-6 or any(hold(times(k, n), copies[k].sizes[n], t0, now) is not None
+                                                  for n in names):
+                        live.go_on(now)
+                        changed = True
+        if all(live.done for live in lives) and not any(pending) and now >= max(l.run.t for l in lives) - 1e-6:
+            return now
+        advance(every)
+        now += every

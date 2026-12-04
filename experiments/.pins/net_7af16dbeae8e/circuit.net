@@ -1,0 +1,132 @@
+# L65: a tour of a grid written as tokens, with links both ways, and a planner that searches the move at each token.
+# L63's circuit (L62's tokens and bound links, and a token found again by content). Each step of the tour shows the
+# object seen with the move that led there: the token just written stores a link back to the one before (by the
+# inverse move), as the one before stores the link on. Asked a goal, the walk starts on the token of the place where
+# the agent is and asks the moves one at a time, the move back excluded: a move that reaches no token is given up by
+# its timer and marked tried, a move that reaches one is taken. The walk stops on the token that holds the goal.
+
+use "lib/tokens_fixed" @ e128f84aefaa          # L63's circuit, as it is (its fixes are values)
+
+part "links back: the token arriving stores the identity of the one before, by the inverse move"
+    in token:
+        arriving = recruited | kept[k]          # the token written now, or (types) a token found again
+        prev = last & !arriving & !free          # the token before: still the last written, and taken
+        writing[r] until kept[k]                # a token found again stores no link to itself
+    identity += encode(kept, IDS)               # (types) a token found again is linked to, as one recruited
+    bus prev_id : ID_UNITS                      # the identity of the token before
+    prev_id += encode(token.prev, IDS)
+    in token:
+        coming[r] = relation[INV[r]] & last & !prev   # the token written now (last, not the one before): shown
+                                                  # with move m, its link back is by INV[m]
+        link <- permute(coming[r] & prev_id, KEY[r])
+        coming[r] until gap                     # shut at the gap, where the token written becomes `prev` itself
+                                                # (its own identity was written as it closed: a link to itself)
+
+part "the question: where the agent is, a goal, start, a reset of the loop"
+    input start, again, here, mark
+    in token:
+        state at                                # where the agent is: the token it wrote last, marked at the tour's
+        at <- mark & last                       # end (L62's `last` fades within 2 s, and held it lit old tokens again)
+        current[k] <- here & at                 # the walk starts on it (found by its object, L62's match, it stalled
+                                                # among the tokens sharing two units)
+    input goal : OBJECTS                        # the object to reach, held for the walk
+    index o : OBJECTS
+    hits[o] = goal[o] & answer[o]              # the goal the object of the token reached
+    hit = any(hits)
+
+part "the choice of token let go with the agent: held by its own excitation, it kept the token left"
+    for k in range(MODULES):
+        chosen[k] until clear_x
+
+part "detectors of state"
+    res_on = any(reached)
+    res_off = !any(reached)
+    bus ag_on                                   # an agent held: the origin's pattern, or a current token
+    ag_on += agent
+    ag_on += current
+    ag_off = !any(agent, current)
+    ans_on = any(answer)
+    idle = !run
+    for i in range(OBJECTS):
+        answer[i] until res_off                 # the answer held only while a token is reached (L64)
+
+part "latches of the walk"
+    state run cleared by again
+    run <- start
+    state fresh, moved, dead, found cleared by again, start
+    fresh <- done_ask                           # an answer read, not yet copied in
+    fresh until moved
+    moved <- done_copy                          # the token reached copied in, its trace still to clear
+    moved until res_off
+    dead_in = any(timer_clear, timer_copy, timer_clear_res, exhausted)
+    dead <- dead_in                             # a step that did not complete, or no move left: the walk ends
+    found <- ch_stop                            # on the goal
+
+part "the search: the moves asked in turn, the move back and those tried excluded"
+    register came : RELATIONS cleared by clear_x   # the move back to the token before (cleared with the agent)
+    register heading : RELATIONS cleared by clear_answer   # the move back from the token reached, noted at its answer
+    state tried : RELATIONS cleared by again, start   # asked from this token and given up by the timer
+    state step : RELATIONS cleared by again, start    # the move being asked, or taken
+    avail[r] = run & !tried[r] & !came[r]
+    pick[r] = avail[r] & !any(avail[<r]) & !any(step)   # the first move available, by vetoes; none while one is asked
+    step[r] <- ch_ask & pick[r]
+    step[r] until tried[r]                      # given up
+    step[r] until moved, ch_clear_res           # taken: cleared once the token reached is copied in (from the end
+                                                # of the copy: the clear's channel alone left a few spikes, and the
+                                                # hold lit the move again at the next ask)
+    tried[r] <- timer_ask & ask_by[r]           # the move asked (a few spikes left in a move's hold, lit again,
+                                                # marked it tried without its being asked)
+    tried[r] until ch_copy                      # a new token: every move to try again
+    heading[INV[r]] <- done_ask & step[r]       # arrived by r: the move back is INV[r], noted while the move is
+                                                # still held (by the copy, the move's latch had faded)
+    came[r] <- ch_copy & heading[r]             # and taken as the move back once the token reached is copied in
+    exhausted = run & !any(avail) & !fresh & !moved & !res_on
+
+part "the candidates: each channel's conditions"
+    want_ask = ag_on & res_off & !fresh & !moved & !idle & !dead & !found
+    want_clear = fresh & ag_on & !hit & !idle & !dead & !found
+    want_copy = fresh & ag_off & !idle & !dead & !found
+    want_clear_res = res_on & moved & !fresh & !idle & !dead & !found
+    want_stop = hit & fresh & !moved & !idle & !dead
+
+part "the selection: one channel at a time, held until done"
+    sel = wta([want_ask, want_clear, want_copy, want_clear_res, want_stop])
+    ch_ask = sel[0] & !found & !dead
+    ch_clear = sel[1] & !found & !dead
+    ch_copy = sel[2] & !found & !dead
+    ch_clear_res = sel[3] & !found & !dead
+    ch_stop = sel[4] & !dead
+    for x in range(5):
+        sel[x] until again : w=W53.reset
+    for x in range(4):
+        sel[x] until found, dead
+    sel[4] until dead
+
+part "the commands"
+    ask_by[r] = ch_ask & step[r]                # the ask, through the move being asked
+    ask[r] += ask_by[r]
+    ask[r] += ch_ask                            # every move asked: the lesion of the search (`no search`)
+    clear_x += ch_clear
+    copy += ch_copy
+    clear_answer += ch_clear_res
+
+part "done: each command's effect seen while its channel is on, or its timer"
+    done_ask = ans_on & ch_ask
+    done_clear = ag_off & ch_clear
+    done_copy = ag_on & ch_copy
+    done_clear_res = res_off & ch_clear_res
+    timer_ask = slow(any(ask_by)) & !again & !res_on   # the move asked reaches nothing: tried. Its own timer, from
+                                                # the move's ask: from the channel, held across the moves, it never reset
+    timer_clear = slow(any(ch_clear)) & !again
+    timer_copy = slow(any(ch_copy)) & !again
+    timer_clear_res = slow(any(ch_clear_res)) & !again
+    sel[0] until done_ask                       # a move that reaches nothing ends only its own ask; none left: exhausted
+    sel[1] until done_clear, timer_clear
+    sel[2] until done_copy, timer_copy
+    sel[3] until done_clear_res, timer_clear_res
+
+part "controls"
+    lesion "tokens": ask.ch_ask                 # the ask only through the move being asked
+    lesion "types": ask.ch_ask                  # (the look-alike's second visit shown with `back`: one token)
+    lesion "no back links": ask.ch_ask, prev_id.encode
+    lesion "no search": ask.ask_by              # every move asked at once

@@ -5,7 +5,7 @@
 # the agent is and asks the moves one at a time, the move back excluded: a move that reaches no token is given up by
 # its timer and marked tried, a move that reaches one is taken. The walk stops on the token that holds the goal.
 
-use "lib/tokens_fixed" @ 739b53becaf1          # L63's circuit, as it is (its fixes are values)
+use "lib/tokens_fixed" @ e128f84aefaa          # L63's circuit, as it is (its fixes are values)
 
 part "links back: the token arriving stores the identity of the one before, by the inverse move"
     in token:

@@ -49,7 +49,9 @@ class Experiment:
     `build(condition)` gives (config, circuit); `schedule((condition, seed))` gives (events, end, info);
     `measure(bench, info)` gives a dict of measures (with `with_condition`, `measure(bench, info, condition)`).
     The GPU's batches take their config from the first condition's. `watch` lists populations whose spikes the
-    GPU keeps over the whole run (by default only the recorded windows)."""
+    GPU keeps over the whole run (by default only the recorded windows). With `live`, `live((condition, seed))`
+    gives the job's schedule as it goes (`proto.lif.lang.protocol.Live`), run by `proto.lif.live.play_live` in
+    place of `schedule`: a schedule that waits on the network."""
 
     name: str
     build: Callable
@@ -60,6 +62,7 @@ class Experiment:
     seeds: Sequence[int]
     with_condition: bool = False
     watch: Sequence[str] = field(default=())
+    live: Callable | None = None
 
     def __post_init__(self) -> None:
         commas = [c for c in self.conditions if "," in c]
@@ -80,6 +83,12 @@ class Experiment:
         c, circuit = self.build(condition)
         bench = Bench(circuit, c, seed=seed)
         bench.learning(False)
+        if self.live is not None:
+            from .live import play_live
+
+            live = self.live(job)
+            play_live([live], [bench], bench.run, lambda k, name: bench.spike_times(name))
+            return self._measure(bench, live.info, condition)
         events, end, info = self.schedule(job)
         # Brian2 keeps the spikes of the windows recorded only, as the GPU does; with `watch`, every spike (its one
         # monitor cannot pick populations), where the GPU keeps the watched populations' throughout
@@ -94,6 +103,9 @@ class Experiment:
         results = []
         for first in range(0, len(jobs), per):
             mine = jobs[first:first + per]
+            if self.live is not None:
+                results += self._run_gpu_live(mine)
+                continue
             plans = [self.schedule(job) for job in mine]
             batch = GpuBatch([(self.build(condition)[1], seed) for condition, seed in mine],
                              self.build(self.conditions[0])[0])
@@ -106,6 +118,53 @@ class Experiment:
                         for copy, (_, _, info), (condition, _) in zip(batch.copies, plans, mine)]
             del batch
             gc.collect()
+        return results
+
+    def _run_gpu_live(self, mine: list[tuple]) -> list[dict]:
+        """A batch of jobs whose schedules wait on the network, as they go (`proto.lif.live`): the spikes of the
+        populations a copy waits on are tapped from the GPU's record as they come."""
+        import cupy as cp
+        import numpy as np
+
+        from .live import play_live
+        from .sim.gpu import GpuBatch
+
+        lives = [self.live(job) for job in mine]
+        batch = GpuBatch([(self.build(condition)[1], seed) for condition, seed in mine],
+                         self.build(self.conditions[0])[0])
+        net = batch.net
+        for copy in batch.copies:
+            copy.learning(False)
+        tags: dict[tuple[int, str], int] = {}
+        tag = np.full(net.n, -1, np.int32)
+        heard: list[list[np.ndarray]] = []
+
+        def times(k, name):
+            if (k, name) not in tags:  # tagged when first asked, before the tick its wait starts recording
+                tags[k, name] = len(heard)
+                where = batch.copies[k]._global(name)
+                tag[where] = tags[k, name]
+                net.tag = cp.asarray(tag)
+                heard.append([])
+            spikes = heard[tags[k, name]]
+            return np.concatenate(spikes) * net.config.dt if spikes else np.zeros(0)
+
+        def tap(steps, which):
+            for j in np.unique(which):
+                heard[j].append(steps[which == j])
+
+        net.tap, net.tag = tap, cp.asarray(tag)
+
+        def advance(ms):
+            net.run(ms, flush=False)
+            net.peek()
+
+        play_live(lives, batch.copies, advance, times)
+        net._flush(only_if_full=False)
+        results = [self._measure(copy, live.info, condition)
+                   for copy, live, (condition, _) in zip(batch.copies, lives, mine)]
+        del batch
+        gc.collect()
         return results
 
     def results(self, jobs: list[tuple]) -> list[dict]:

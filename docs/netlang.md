@@ -270,3 +270,17 @@ values may say `held=0.3`: each item's own slow self-excitation (L64's current t
 Inside `in slot:` a role is `slot.x` (`slot.rel_now.pick`), even for an array declared outside the module.
 
 Other lines are Python; the consts and params are in scope.
+
+**Waiting on the network.** `wait until found, dead within WINDOW` waits until one of these populations holds (50 Hz
+over 100 ms, the reading of `read ... at onset of`), at most WINDOW ms, and sets `waited` to the time waited. The
+spikes are recorded over the wait, so the read after it reads that span:
+
+```
+    wait until found, dead within WINDOW    # the question ends when the walk ends, not after WINDOW
+    read answer at onset of found over waited above 20 as kind expect goal
+```
+
+A protocol with a `wait until` is run as the simulation goes (`proto.lif.live`): its schedule runs in a thread per
+job, events are applied at the start of each 50 ms tick, and a wait ends on the tick after the population held. Its
+reads read only what was recorded (its waits, or where it turns `recording` on itself): a read cannot record the
+past. On the GPU the copies of a batch share a clock, so a batch lasts as long as its slowest copy (L66).

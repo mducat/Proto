@@ -23,6 +23,14 @@
                                                                 # (50 Hz over 100 ms) in the last WINDOW ms, or none
     measure time = time("two")              # the mean onset of the reads of that kind answered right (ms)
 
+A protocol may wait on the network: `wait until found, dead within WINDOW` waits until one of these populations
+holds (50 Hz over 100 ms, as `read ... at onset of` reads it), at most WINDOW ms, and sets `waited` to the time it
+waited; the spikes are recorded over the wait. Such a protocol is run as the simulation goes (`proto.lif.live`),
+its reads reading the spikes of its waits (and of wherever it turns `recording` on itself):
+
+        wait until found, dead within WINDOW
+        read answer at onset of found over waited above 20 as kind expect goal
+
 Lines that are none of these are Python, run as they are (assignments, `for`, `if`, lists over several lines); a
 name nothing defines is an input or a population (`object[o]` is `object_3`). The consts and the values of the
 circuit (`circuit.consts`, `circuit.params`: counts, durations) are in scope, and `seed` and `condition` in
@@ -93,6 +101,8 @@ def _statement(s: str) -> str:
         return f"_switch([{', '.join(_names(m.group(1)))}], False)"
     if m := re.fullmatch(r"pulse\s+(.+?)\s+for\s+(.+?)" + AT, s):
         return f"_pulse([{', '.join(_names(m.group(1)))}], {m.group(2)}{_at(m)})"
+    if m := re.fullmatch(r"wait\s+until\s+(.+?)\s+within\s+(.+)", s):
+        return f"waited = _until([{', '.join(_names(m.group(1)))}], {m.group(2)})"
     if m := re.fullmatch(r"wait\s+(.+)", s):
         return f"_wait({m.group(1)})"
     if m := re.fullmatch(r"read\s+(\S+)\s+at onset of\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)"
@@ -152,6 +162,7 @@ class Protocol:
     populations: dict = field(default_factory=dict)  # a stem read -> how many populations it has (`answer_0`, ...);
     # a name that is not a stem is read as one population, which answers 0 if it fires
     drives: dict = field(default_factory=dict)  # an input's drive when on (mV), as `circuit.params` gives it
+    waits: bool = False  # the protocol waits on the network (`wait until`): it is run as the simulation goes
 
     @property
     def keys(self) -> list[str]:
@@ -167,6 +178,11 @@ class Protocol:
         exec(self.program, scope)
         scope["_schedule"]()
         return run.events, run.t, {"reads": run.reads}
+
+    def live(self, job) -> "Live":
+        """One (condition, seed) as a schedule run as the simulation goes (`proto.lif.live.play_live`)."""
+        condition, seed = job
+        return Live(self, condition, seed)
 
     def measure(self, bench, info) -> dict:
         """`Experiment`'s measure: each read's answer (the most active of its populations, or none under its floor),
@@ -199,19 +215,11 @@ class Protocol:
 _current: list = []  # the reads being measured, for `correct` and `wrong`
 _times: list = []  # their onsets (ms from the start of their window), for `time`
 
-HELD, BIN = 50.0, 10.0  # Hz and ms: a population held above HELD over 10 bins of BIN ms has its onset (L56's reading)
-
-
 def _onset(bench, name: str, t0: float, t1: float) -> float | None:
-    """The time a population first holds above HELD Hz over 100 ms, in [t0, t1]: the first bin above it in that
-    run of 100 ms (L56's reading of `found`), or None."""
-    edges = np.arange(t0, t1 + BIN, BIN)
-    rate = np.histogram(bench.spike_times(name), edges)[0] / bench.sizes[name] / (BIN / 1000)
-    held = np.flatnonzero(np.convolve(rate, np.ones(10) / 10, "valid") > HELD)
-    if not len(held):
-        return None
-    first = held[0] + int(np.argmax(rate[held[0]:held[0] + 10] > HELD))
-    return t0 + BIN * first
+    """The time a population first holds above 50 Hz over 100 ms, in [t0, t1] (`proto.lif.live.hold`), or None."""
+    from ..live import hold
+
+    return hold(bench.spike_times(name), bench.sizes[name], t0, t1)
 
 
 def time(*kinds: str) -> float:
@@ -243,7 +251,7 @@ def _seeds(prefix: str):
     return seeds[:int(os.environ[f"{prefix}_N"])] if os.environ.get(f"{prefix}_N") else seeds
 
 
-def _runtime(run: Run, drives: dict | None = None) -> dict:
+def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -> dict:
     """The protocol's statements writing one seed's run. An input on is an event (t, name, on), `on` its drive in mV
     where the statement (`at`) or the circuit (`drives`, from `circuit.params`) gives one, else True (the bench's)."""
     from ..motifs import drive_for
@@ -265,13 +273,76 @@ def _runtime(run: Run, drives: dict | None = None) -> dict:
         run.t += ms
 
     def read(stem, over, above, kind, expected, label, onset=None):
-        run.events += [(run.t - over, "recording", True), (run.t, "recording", False)]
+        if live is None:  # run as it goes, a read reads what the waits recorded: it cannot record the past
+            run.events += [(run.t - over, "recording", True), (run.t, "recording", False)]
         run.reads.append({"window": (run.t - over, run.t), "stem": str(stem), "above": above, "kind": kind,
                           "expected": None if expected is None else int(expected), "label": label,
                           "onset": None if onset is None else str(onset)})
 
-    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_hz": drive_for,
+    def until(names, ms):
+        if live is None:
+            raise RuntimeError("`wait until` waits on the network: only a run as it goes has one")
+        t0 = run.t
+        run.events.append((t0, "recording", True))
+        live.wait([str(n) for n in names], t0, t0 + ms)
+        run.events.append((run.t, "recording", False))
+        return run.t - t0
+
+    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_hz": drive_for,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
+
+
+class Live:
+    """A job's schedule run in a thread of its own, as the simulation goes: it stops at each `wait until`
+    (`waiting`: the populations, the start, the latest end) until `go_on(now)` sets its clock and lets it on."""
+
+    def __init__(self, spec: Protocol, condition, seed: int):
+        import threading
+
+        self.run = Run(seed)
+        self.waiting = None
+        self.done = False
+        self.error: BaseException | None = None
+        self._turn = threading.Semaphore(0)  # the schedule's turn
+        self._back = threading.Semaphore(0)  # the runner's
+        scope = dict(spec.scope)
+        scope.update(_runtime(self.run, spec.drives, self))
+        scope.update({"seed": seed, "condition": condition})
+
+        def body():
+            self._turn.acquire()
+            try:
+                exec(spec.program, scope)
+                scope["_schedule"]()
+            except BaseException as e:  # raised again in the runner
+                self.error = e
+            self.done, self.waiting = True, None
+            self._back.release()
+
+        self._thread = threading.Thread(target=body, daemon=True)
+        self._thread.start()
+
+    def wait(self, names: list[str], t0: float, until: float) -> None:
+        """In the schedule's thread: stop until the runner lets it on."""
+        self.waiting = (names, t0, until)
+        self._back.release()
+        self._turn.acquire()
+
+    def go_on(self, now: float) -> None:
+        """In the runner: the schedule's clock at `now`, and on to its next wait or its end."""
+        if self.done:
+            return
+        if self.waiting is not None:
+            self.run.t = now
+        self.waiting = None
+        self._turn.release()
+        self._back.acquire()
+        if self.error is not None:
+            raise self.error
+
+    @property
+    def info(self) -> dict:
+        return {"reads": self.run.reads}
 
 
 def protocol(folder) -> Protocol:
@@ -294,6 +365,7 @@ def protocol(folder) -> Protocol:
     known = set(scope) | set(header) | set(_runtime(Run(0))) | _defined(tree) | FUNCTIONS | {"seed", "condition"}
     tree = ast.fix_missing_locations(_Names(known).visit(tree))
     spec.program = compile(tree, str(path), "exec")
+    spec.waits = "_until(" in code
     spec.scope = {**scope, **header}
     exec(spec.program, {**spec.scope, **_runtime(Run(0)), "seed": 0, "condition": None})  # the declarations
     _, net, _ = compile_net(folder, spec.conditions[0] if spec.conditions else None)
@@ -334,4 +406,5 @@ def experiment(folder):
     folder = str(resolve(str(folder)))
     spec = _loaded_protocol(folder)
     return Experiment(spec.name, build(folder), _Step(folder, "schedule"), _Step(folder, "measure"),
-                      tuple(spec.conditions), tuple(spec.keys), spec.seeds)
+                      tuple(spec.conditions), tuple(spec.keys), spec.seeds,
+                      live=_Step(folder, "live") if spec.waits else None)

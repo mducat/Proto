@@ -168,3 +168,36 @@ def test_l65a_s_four_keys_keep_every_identity_read_with_another_key_off_every_id
             if r != s:
                 back = np.argsort(read)[stored]  # a unit stored with r, read back through s
                 assert all(len({int(back[u]) for u in a} & set(b)) <= 1 for a in ids for b in ids)
+
+
+def _waiting(tmp_path):
+    (tmp_path / "circuit.net").write_text("input go, quiet\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment LIV\nconditions "intact"\nseeds "LIV"\nmeasure seen = correct("a")\nmeasure none = correct("b")\n'
+        "schedule:\n    wait 300\n    pulse go for 2000 at 150 Hz\n    wait until go within 5000\n"
+        '    read go at onset of go over waited above 20 as "a" expect 0 label waited\n'
+        "    wait until quiet within 600\n"
+        '    read quiet at onset of quiet over waited above 20 as "b" expect None label waited\n', encoding="utf-8")
+    return experiment(tmp_path)
+
+
+def test_a_protocol_that_waits_on_the_network_goes_on_once_a_population_holds_on_brian2_and_the_gpu(
+        tmp_path, monkeypatch):
+    import pytest
+
+    e = _waiting(tmp_path)
+    assert e.live is not None
+    with pytest.raises(RuntimeError, match="wait until"):
+        protocol(tmp_path).schedule(("intact", 100))  # a fixed schedule cannot wait
+    monkeypatch.setenv("LIV_GPU", "2")
+    rows = {"Brian2": [e.run(("intact", s)) for s in (100, 101)]}
+    try:
+        rows["GPU"] = e.run_gpu([("intact", 100), ("intact", 101)])
+    except ImportError:  # no GPU here
+        pass
+    for sim, rs in rows.items():
+        for r in rs:
+            assert r["seen"] == 1.0 and r["none"] == 1.0, (sim, r)
+            (_, go, _, _, at), (_, quiet, _, got, _) = r["trace"]
+            assert 100 <= go <= 250 and at is not None and at < go, (sim, r)  # held 100 ms, on the next tick
+            assert quiet == 600 and got is None, (sim, r)  # nothing held: the whole wait

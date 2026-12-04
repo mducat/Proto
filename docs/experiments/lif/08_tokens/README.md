@@ -18,3 +18,4 @@ in the README's status table, kept there only, and the limits in `docs/limits.md
 - [L64 Bound walk](l64_lif_bound_walk.md)
 - [L65a Four relations](l65a_lif_four_relations.md)
 - [L65 Tour walk](l65_lif_tour_walk.md)
+- [L66 Closed loop](l66_lif_closed_loop.md)
