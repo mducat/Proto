@@ -1,0 +1,34 @@
+L65 with its leaks fixed, searched with python -m proto.lif.lang.tune (2026-12-04, GPU). The circuit: L65 pinned at the
+fixed lib (use "lib/tokens" @ 9c6a8ccc04c3 in circuit.net, @ 65078b7d7914 in circuit.params: the write of taken) and
+done_copy : GATE | {w_hold: 90, w_release: 45} (the leak that set moved). 'as written' is that circuit.
+
+Each fix removed, search seeds 0 to 11, condition tokens, objective before + past:
+
+  setting                                                     before              past             wrong              time         objective    against base  verdict
+  as written                                             0.76 ± 0.11       0.22 ± 0.09       0.00 ± 0.00  2718.18 ± 341.74       0.98 ± 0.15
+  L65_DONE_COPY_HOLD=30, L65_DONE_COPY_RELEASE=8         0.72 ± 0.12       0.35 ± 0.12       0.00 ± 0.00  2806.85 ± 404.45       1.06 ± 0.20    +0.08 ± 0.09  noise
+  FIX_TAKEN_HOLD=30, FIX_TAKEN_RELEASE=8         0.86 ± 0.09       0.30 ± 0.11       0.00 ± 0.00  2883.12 ± 315.03       1.16 ± 0.14    +0.18 ± 0.11  noise
+
+Six knobs, one at a time, search seeds 0 to 11, condition tokens, objective before + past:
+
+  setting                         before              past             wrong              time         objective    against base  verdict
+  as written                 0.76 ± 0.11       0.22 ± 0.09       0.00 ± 0.00  2718.18 ± 341.74       0.98 ± 0.15
+  L65_ASK_STALL=0.09         0.38 ± 0.12       0.02 ± 0.02       0.00 ± 0.00  2642.19 ± 247.64       0.40 ± 0.12    -0.58 ± 0.15  loss
+  L65_ASK_STALL=0.16         0.68 ± 0.11       0.24 ± 0.10       0.00 ± 0.00  2368.29 ± 286.11       0.92 ± 0.17    -0.06 ± 0.07  noise
+  L65_STALL=0.05             0.74 ± 0.11       0.29 ± 0.13       0.00 ± 0.00  2661.14 ± 386.15       1.03 ± 0.18    +0.06 ± 0.09  noise
+  L65_STALL=0.1              0.49 ± 0.10       0.13 ± 0.06       0.00 ± 0.00  1993.03 ± 354.97       0.62 ± 0.14    -0.36 ± 0.13  loss
+  L65_BIAS=19                0.76 ± 0.11       0.22 ± 0.09       0.00 ± 0.00  2717.50 ± 341.63       0.98 ± 0.15    +0.00 ± 0.00  same
+  L65_BIAS=23                0.76 ± 0.11       0.22 ± 0.09       0.00 ± 0.00  2718.18 ± 341.96       0.98 ± 0.15    +0.00 ± 0.00  same
+  L65_VETO=3                 0.11 ± 0.05       0.27 ± 0.10       0.00 ± 0.00  1040.00 ± 210.61       0.38 ± 0.10    -0.60 ± 0.19  loss
+  L65_VETO=8                 0.63 ± 0.12       0.00 ± 0.00       0.00 ± 0.00  1838.33 ± 147.79       0.63 ± 0.12    -0.35 ± 0.19  noise
+  L65_STEP_REC=0.7           0.75 ± 0.12       0.31 ± 0.12       0.00 ± 0.00  2880.83 ± 364.66       1.06 ± 0.18    +0.08 ± 0.07  noise
+  L65_STEP_REC=0.9           0.74 ± 0.12       0.10 ± 0.06       0.00 ± 0.00  2233.41 ± 312.99       0.83 ± 0.14    -0.15 ± 0.07  loss
+  L65_SELF=0.2               0.70 ± 0.12       0.27 ± 0.11       0.00 ± 0.00  2829.12 ± 417.82       0.97 ± 0.16    -0.01 ± 0.05  noise
+  L65_SELF=0.4               0.72 ± 0.12       0.30 ± 0.11       0.00 ± 0.00  2544.30 ± 367.78       1.01 ± 0.19    +0.03 ± 0.09  noise
+
+The values as written on the validation seeds 12 to 19 (objective: tokens' before less types'):
+
+  setting          tokens:before       tokens:past      tokens:wrong       tokens:time      types:before        types:past       types:wrong        types:time         objective    against base  verdict
+  as written         0.68 ± 0.13       0.12 ± 0.12       0.00 ± 0.00  2348.19 ± 375.90       0.52 ± 0.13       0.00 ± 0.00       0.00 ± 0.00  1987.50 ± 311.73       0.16 ± 0.08
+
+The report on seeds 100 to 139: results/l65_lif_tour_walk_fixed_gpu.txt (L65 as published: results/l65_lif_tour_walk_gpu.txt).

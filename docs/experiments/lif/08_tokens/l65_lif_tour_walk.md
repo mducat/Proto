@@ -85,6 +85,31 @@ before,past`, `results/l65_lif_tour_walk_crosscheck.txt`; 187 min on Brian2 for 
 
 The gain of tokens over types is the same on both simulators within one error; with 8 seeds the errors are wide.
 
+## With the leaks fixed, and the values searched (2026-12-04)
+
+Two leaks found after the report were fixed on a copy of the circuit: `taken`'s write, which took a token about 50 ms
+before the gap (so the next token was recruited for the end of the same object; fixed in `experiments/lib/tokens`),
+and `done_copy`, whose leak set `moved` and let go the move being asked (a hold of 90). The scores do not move:
+
+| 40 report seeds, GPU | before | past | wrong |
+|---|---:|---:|---:|
+| tokens, as published | 0.69 ± 0.06 | 0.25 ± 0.06 | 0.01 ± 0.01 |
+| tokens, both leaks fixed | 0.65 ± 0.07 | 0.17 ± 0.05 | 0.01 ± 0.01 |
+| types, as published | 0.52 ± 0.07 | 0.06 ± 0.04 | 0.01 ± 0.00 |
+| types, both leaks fixed | 0.55 ± 0.06 | 0.07 ± 0.04 | 0.01 ± 0.00 |
+
+On the tuning seeds each fix alone is within noise, seed by seed (`results/l65_lif_tour_walk_tuning.txt`,
+`results/tokens_fixed_taken.txt`). So L65 stays as published, pinned at the lib before the fix, and L66 on it; the
+fixed run is `results/l65_lif_tour_walk_fixed_gpu.txt`.
+
+The values were then searched on the fixed circuit with `python -m proto.lif.lang.tune` (`docs/design/tuning.md`):
+six knobs one at a time on the twelve search seeds, each setting against the values as written seed by seed, on
+before + past. None gains. A faster timer loses (`L65_ASK_STALL` 0.09: −0.58 ± 0.15; `L65_STALL` 0.10: −0.36 ± 0.13),
+a softer veto loses (`L65_VETO` 3: −0.60 ± 0.19), a stronger step loses (`L65_STEP_REC` 0.9: −0.15 ± 0.07); the bias
+of the match changes nothing from 19 to 23. The values set by hand are a local best, and what the eight seeds gave
+beyond that was their luck: on the validation seeds, which no tuning saw, the fixed circuit gives before 0.68 ± 0.13
+and past 0.12 ± 0.12, which is what the report then gave (0.65 and 0.17).
+
 ## Limits
 
 - **Leaks inherited from L62's writing**, not fixed: `taken` relays at 200 to 280 Hz while the gap is shut, and
@@ -94,7 +119,8 @@ The gain of tokens over types is the same on both simulators within one error; w
   use yet (it is pinned at the lib before the fix; `docs/tech_debt.md`, `results/tokens_fixed_taken.txt`).
 - **Long walks fail.** Each move is asked in turn, a failed ask costs a timer, and a walk past the look-alike needs four
   to six moves; most failures are walks that are still searching or that went back.
-- **Tuned by hand on eight seeds**, with many values (`?L65_*` knobs); the report seeds lose about 0.2.
+- **Tuned by hand on eight seeds**, with many values (`?L65_*` knobs); the report seeds lose about 0.2, the luck of
+  those eight seeds: a search of six knobs finds nothing better (the section above).
 - **Open loop.** The tour is shown, not explored; the goal is given from outside; the walk is read, not acted.
 - **Functional markers only** (§9.3, §9.4).
 

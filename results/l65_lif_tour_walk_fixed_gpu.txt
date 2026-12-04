@@ -1,0 +1,9 @@
+﻿L65 A tour written as tokens, a walk that searches its moves: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l65_tour_walk, on the GPU.
+
+  circuits: tokens bf021719ea44, types bf021719ea44, no back links ebc1b0a7a4e0, no search d1f569192e53
+
+  condition            before           past          wrong           time
+  tokens          0.65 ± 0.07    0.17 ± 0.05    0.01 ± 0.01 2548.88 ± 219.70
+  types           0.55 ± 0.06    0.07 ± 0.04    0.01 ± 0.00 1928.83 ± 159.09
+  no back links    0.01 ± 0.01    0.01 ± 0.01    0.00 ± 0.00 1125.00 ± 365.00
+  no search       0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00               

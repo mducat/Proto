@@ -66,3 +66,11 @@ all the searches of an unchanged circuit.
   For L65, seeds 8 to 19 were never looked at. Run on them as it is (`tune l65 --seeds 8:20`, 2026-12-04, GPU), L65
   gives before 0.57 ± 0.11 and past 0.31 ± 0.10, against 0.88 and 0.35 on the eight seeds it was tuned on and
   0.69 ± 0.07 and 0.25 on the report's: the fall was there to see on tuning seeds, had some been kept aside.
+
+## First use: L65 (2026-12-04)
+
+L65 with its two known leaks fixed, six knobs searched one at a time on the search seeds (twelve settings, 3 min
+each): none gains, five lose over 2 standard errors, one knob changes nothing
+(`results/l65_lif_tour_walk_tuning.txt`). The values as written, on the validation seeds: before 0.68 ± 0.13, past
+0.12 ± 0.12. The report then gave 0.65 ± 0.07 and 0.17 ± 0.05: the validation seeds said what to expect, where the
+eight seeds of the hand tuning had said 0.88 and 0.35.

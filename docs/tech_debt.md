@@ -6,31 +6,25 @@ commit.
 
 ## Circuits
 
-- **L65 and L66 do not have the fix of `taken` yet.** The shared tokens code (L62/L63) took a token about 50 ms
-  before the gap (its write's hold of 30 let `any(unit)` through); `recruited` then went on with its gate shut (the
-  leak the rates tool named) and the next token was recruited for the end of the same object. Fixed as a value in
-  `experiments/lib/tokens` (hold 90, release 45; on Brian2 the token is taken at the gap). L65 and L66 are
-  pinned at the lib as it was (their copies in `experiments/.pins`, with a warning at each run), so that their
-  results stand. On L65's circuit, tuning seeds 8 to 19 on the GPU: before 0.70 ± 0.11 with the fix against
-  0.57 ± 0.11, seed by seed +0.13 ± 0.07; past 0.24 against 0.31; wrong 0.00 against 0.02
-  (`results/tokens_fixed_taken.txt`): no harm, a gain not yet over 2 standard errors. Pay off: the next experiment
-  on the tokens pins the fixed lib (`@ 9c6a8ccc04c3` for the net, `@ 65078b7d7914` for the params); L65 moved to it
-  means a new fingerprint, its values tuned again (`proto.lif.lang.tune`) and its report run again.
+- **L65 and L66 keep two leaks whose fixes change nothing measurable.** `taken`'s write took a token about 50 ms
+  before the gap (fixed in `experiments/lib/tokens`: hold 90, release 45), and `done_copy`'s leak set `moved` (fixed by
+  a hold of 90, release 45, in L65's values). With both, L65's report gives before 0.65 ± 0.07 and past 0.17 ± 0.05,
+  against 0.69 ± 0.06 and 0.25 ± 0.06 as published; each fix alone is within noise on the tuning seeds
+  (`results/l65_lif_tour_walk_tuning.txt`, `results/l65_lif_tour_walk_fixed_gpu.txt`, `results/tokens_fixed_taken.txt`).
+  So L65 and L66 stay pinned at the lib before the fix (their copies in `experiments/.pins`), their results stand, and
+  the long walks' failures are not these leaks. Pay off: nothing owed for L65; a new experiment on the tokens pins the
+  lib as it is (`@ 9c6a8ccc04c3` for the net, `@ 65078b7d7914` for the params) and takes `done_copy`'s hold if it
+  uses L65's loop.
 - **Other leaks the rates tool reports in L65's loop.** `done_ask` relays 65 to 156 Hz while `ch_ask` is shut;
   `want_clear` 98 Hz while `ag_on` is shut; `step_*_w0` and `ask_by_*` 20 to 30 Hz (source `ch_ask` at about 400 Hz
   against a hold of 220); `heading_in_*` gates have a hold of 4, so all four `heading` units light at each answer.
   L66 works around `done_ask` by reading `act` as a register. Pay off: stronger holds, or brief signals on the left of
   the gates (the compiler's warning: `want_copy`'s source `fresh` is a state).
-- **L65's and L66's values were tuned by hand on eight seeds.** On tuning seeds 8 to 19, which that tuning never
-  saw, L65 as it is gives before 0.57 ± 0.11 and past 0.31 ± 0.10 (0.88 and 0.35 on seeds 0 to 7; 0.69 and 0.25 on
-  the report's, `results/tuning/`): the eight seeds flattered it. The procedure and the tool now exist
-  (`docs/design/tuning.md`, `python -m proto.lif.lang.tune`: search seeds, paired differences, validation seeds);
-  L65's knobs have not been searched again with it. Pay off: when L65 moves to the fixed lib (above), search its
-  trade-off knobs (`L65_BIAS`, `L65_STALL`, `L65_ASK_STALL`, `L65_VETO`) with the tool, and drop the knobs that
-  come out as noise.
-- **L65's `moved` latch is set by a leak** of `done_copy` (15 Hz while `ch_copy` is shut, source `ag_on` at 300 Hz),
-  which lets go the move being asked before its answer. L66's exploring mode shuts `moved`; L65's walk has the leak
-  and may lose walks to it. Pay off: a tighter hold on `done_copy` in L65 (a new fingerprint, to run again).
+- **L65's knobs are more than it needs.** Its values were set by hand on eight seeds, which flattered it (before 0.88
+  there, 0.57 ± 0.11 on tuning seeds 8 to 19, 0.69 on the report's). Searched since with `proto.lif.lang.tune` on the
+  twelve search seeds (six knobs, twelve settings, on the circuit with its leaks fixed): no setting gains, five lose
+  over 2 standard errors, `L65_BIAS` changes nothing from 19 to 23 (`results/l65_lif_tour_walk_tuning.txt`). The
+  values stay. Pay off: remove the knobs that change nothing when L65's values are next touched.
 - **States that fade or let go during a long step.** L62's `last` fades within 2 s, the current token sometimes lets
   go after an answer, `at` needs 400 ms to let go. L66's exploration works around each in its protocol (`resume`,
   `here` held, a long `unmark`). Pay off: holds that last (`HOLD` values) in the shared tokens code.
