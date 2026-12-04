@@ -31,19 +31,28 @@ On the eight tuning seeds on the GPU (condition tokens), against L65 on the same
 
 ## Step 2 (in progress): the moves carried out in the world (`08_tokens/l66_world/`)
 
-L65's circuit with one addition, `act[r]`, the move asked when it reaches a token (set by `done_ask & step[r]`, held
-until the token reached is copied in). The protocol keeps the agent's place in the world: each `act[r]` that holds
-moves it (`wait until act[0], ..., found, dead`, `which`), and `score` counts whether the walk ended on the goal's
-place, not only on its object (a look-alike's object at the wrong place counts as wrong in the world).
+L65's circuit with one addition, `act[r]`: a register of the move taken, set when the move asked reaches a token
+(`done_ask & step[r]`, as L65's `heading` notes the move back, with a tighter write) and cleared with the answer. The
+protocol keeps the agent's place in the world: each `act[r]` that starts to hold moves it (`wait until act[0], ...,
+found, dead`, `which`), and `score` counts whether the walk ended on the goal's place, not only on its object (a
+look-alike's object at the wrong place counts as wrong in the world).
 
-Not working yet. On the eight tuning seeds the walks on tokens are as in L65 (before 0.92, past 0.25), but the world
-sees each move several times: `act` holds only about 100 ms (the trace shows 270 Hz for 50 to 100 ms), and
-`done_ask` leaks (156 Hz while `ch_ask` is shut), so it rises again during the same step. The language now counts a
-population only once it starts to hold again, which is not enough: the world reaches the goal's place at 0.54 before
-the look-alike and 0.12 past it. Holding `act` instead until the next ask starts (`ch_ask & res_off`) was worse (0.12
-and 0.04): after `found` it flickers, and the world goes on moving. Next: a move signal held from the move to the next
-ask (`came`, the move back, is set once per move at the copy, but not for the last move, which ends on `found`
-without a copy).
+On the eight tuning seeds on the GPU:
+
+| Condition | Before | Past | Wrong | World before | World past |
+|---|---:|---:|---:|---:|---:|
+| tokens | 0.96 ± 0.04 | 0.21 ± 0.12 | 0.05 ± 0.03 | 0.83 ± 0.08 | 0.17 ± 0.13 |
+| types | 0.75 ± 0.10 | 0.00 ± 0.00 | 0.03 ± 0.02 | 0.62 ± 0.09 | 0.00 ± 0.00 |
+
+- **The world follows the walk.** Of the 23 walks before the look-alike answered right on tokens, 20 left the agent on
+  the goal's place; the other three counted one move twice (an extra W).
+- **Past the look-alike, tokens reach the right place in the world (0.17) and types never do.** The numbers are those of
+  L65's walk, weak on long walks.
+- Two earlier forms of `act` failed: held until the copy (`until moved, found`), it held about 100 ms and rose again
+  as `done_ask` leaked (156 Hz while `ch_ask` is shut), world 0.54 and 0.12; held until the next ask, it flickered after
+  `found` (0.12 and 0.04).
+- Still to do: the double counts; the world showing the object of the place reached, compared with the token reached
+  (a mismatch stops the walk: `lost`); lesions; the report seeds.
 
 ## Next
 

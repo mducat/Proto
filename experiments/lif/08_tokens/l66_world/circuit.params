@@ -2,5 +2,4 @@
 use "../l65" @ 1d3a596ea816
 
 # the move taken
-act              : HOLD, write=TIGHT_HOLD, clear=W53.reset
-act.until        : w=W53.reset
+act              : ITEM, write=TIGHT_HOLD, relay=WANT, clear=W53.prog
