@@ -1,5 +1,0 @@
-# L63's circuit (L62's tokens and bound links, and a token found again by content), as it is: the fixes of its
-# leaking gates are values (circuit.params). Used by L65 and the experiments after it; L62 and L63 keep theirs, so
-# that their results stand.
-
-use "lif/08_tokens/l63" @ 739b53becaf1
