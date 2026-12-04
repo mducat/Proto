@@ -4,7 +4,7 @@ Research code for the essay in `docs/essay_v0.0.3.md`. `README.md` gives the set
 status table with one line per experiment. Details live in `docs/`: one file per experiment in
 `docs/experiments/` (`rate/` for the rate model, `lif/` for the spiking core, as in `experiments/`; `lif/` has a folder
 per family, `01_core` to `08_tokens`, each with a README, listed in `src/proto/experiments.py`),
-limits and known problems in `docs/limits.md`, open modelling choices in `docs/modelling-choices.md`,
+limits and known problems in `docs/limits.md`, technical debt in `docs/tech_debt.md`, open modelling choices in `docs/modelling-choices.md`,
 the order of work in `docs/roadmap.md`, running times in `docs/tools.md`. Read only the files a task
 needs.
 
@@ -21,7 +21,7 @@ needs.
   `LIFCore`, so runs are reproducible.
 - New mechanisms get a lesioned control in their experiment. When numbers change, keep the
   experiment's file in `docs/experiments/`, its line in the README's status table, and
-  `docs/limits.md` accurate. A new experiment gets its own file and a line in the table.
+  `docs/limits.md` accurate; add to `docs/tech_debt.md` a shortcut taken or a defect found, and remove what is paid. A new experiment gets its own file and a line in the table.
 - Every table of results gives a standard error with its means, over the agents or seeds it averages.
 - The GPU simulator is checked against Brian2 statistically (about 8 seeds, every four or five experiments, and
   whenever the GPU simulator changes), not on one seed per experiment; see `docs/tools.md`.

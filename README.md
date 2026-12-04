@@ -41,6 +41,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 | [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e26), `lif/` for the spiking core (L01 on), by family (`01_core` to `08_tokens`, each with a README) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
+| [docs/tech_debt.md](docs/tech_debt.md) | Technical debt: shortcuts and known defects in the code, and checks owed |
 | [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
 | [docs/roadmap.md](docs/roadmap.md) | What is done and what comes next |
 | [docs/tools.md](docs/tools.md) | Running times, the speed-ups, and the viewers that replay an agent's life or show role binding |
