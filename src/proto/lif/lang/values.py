@@ -122,10 +122,8 @@ def find_folder(base: Path, folder: str, pin: str | None = None, kind: str = "")
     """The folder a `use "folder"` names: relative to `base` if it starts with `.`; else the first folder of that
     name in `base` or the folders above it (`use "lib/tokens"`: `experiments/lib/tokens` from anywhere under
     `experiments/`); or an experiment's id (`use "L65"`, `proto.lif.lang.ids`), wherever its folder is."""
-    from .ids import find, is_id
+    from .ids import ALIASES, FOLDER_ALIASES, find, is_id
     from .pins import origin
-
-    from .ids import ALIASES
 
     if is_id(folder):
         return find(folder)
@@ -137,9 +135,11 @@ def find_folder(base: Path, folder: str, pin: str | None = None, kind: str = "")
         for above in [base, *base.resolve().parents]:
             if (above / folder).is_dir():
                 return above / folder
+    if folder in FOLDER_ALIASES:  # a folder renamed since (`lib/tokens_fixed`)
+        return find_folder(base, FOLDER_ALIASES[folder], pin, kind)
     if Path(folder).name.lower() in ALIASES:  # a folder's name from before the ids (`use "../l62"`), moved since
         return find(Path(folder).name)
-    if pin:  # a folder gone since it was pinned (`lib/tokens`): its copy, if one is kept
+    if pin:  # a folder gone since it was pinned: its copy, if one is kept
         import warnings
 
         from .pins import kept

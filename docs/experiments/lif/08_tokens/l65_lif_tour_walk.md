@@ -19,7 +19,7 @@ the object of the place d steps back along the tour, for d from 1 to 6, except t
 
 ## The circuit
 
-L63's circuit, as it is, through `experiments/lib/tokens_fixed` (L63 with two fixes as values: `seen_again` needs the
+L63's circuit, as it is, through `experiments/lib/tokens` (L63 with two fixes as values: `seen_again` needs the
 `back` cue and a higher floor, and the link store holds with a recurrence of 1.15 and a tighter write gate). Added:
 
 - **Links back.** The token arriving stores the identity of the one before, permuted by the inverse move, while the one
@@ -90,7 +90,7 @@ The gain of tokens over types is the same on both simulators within one error; w
 - **Leaks inherited from L62's writing**, not fixed: `taken` relays at 200 to 280 Hz while the gap is shut, and
   `recruited` from `shown` at 14 to 19 Hz. Occasional self-links or extra links come from them, and with them walks
   that loop back (the `came` exclusion holds for one move only). Found since: `taken`'s write takes the token about
-  50 ms before the gap, and `recruited`'s leak is its tail; fixed in `lib/tokens_fixed` after L66, which L65 does not
+  50 ms before the gap, and `recruited`'s leak is its tail; fixed in `lib/tokens` after L66, which L65 does not
   use yet (it is pinned at the lib before the fix; `docs/tech_debt.md`, `results/tokens_fixed_taken.txt`).
 - **Long walks fail.** Each move is asked in turn, a failed ask costs a timer, and a walk past the look-alike needs four
   to six moves; most failures are walks that are still searching or that went back.

@@ -14,4 +14,4 @@ in token:
     at.until     : w=W53.reset
     resumed      : GATE
     last.resumed : w=40
-    seen_again   : floor=42          # lib/tokens_fixed has 50: a place seen again after seconds of exploring was often not found (its features at 35 to 45 Hz)
+    seen_again   : floor=42          # lib/tokens has 50: a place seen again after seconds of exploring was often not found (its features at 35 to 45 Hz)

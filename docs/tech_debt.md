@@ -9,7 +9,7 @@ commit.
 - **L65 and L66 do not have the fix of `taken` yet.** The shared tokens code (L62/L63) took a token about 50 ms
   before the gap (its write's hold of 30 let `any(unit)` through); `recruited` then went on with its gate shut (the
   leak the rates tool named) and the next token was recruited for the end of the same object. Fixed as a value in
-  `experiments/lib/tokens_fixed` (hold 90, release 45; on Brian2 the token is taken at the gap). L65 and L66 are
+  `experiments/lib/tokens` (hold 90, release 45; on Brian2 the token is taken at the gap). L65 and L66 are
   pinned at the lib as it was (their copies in `experiments/.pins`, with a warning at each run), so that their
   results stand. On L65's circuit, tuning seeds 8 to 19 on the GPU: before 0.70 ± 0.11 with the fix against
   0.57 ± 0.11, seed by seed +0.13 ± 0.07; past 0.24 against 0.31; wrong 0.00 against 0.02
@@ -34,7 +34,7 @@ commit.
 - **States that fade or let go during a long step.** L62's `last` fades within 2 s, the current token sometimes lets
   go after an answer, `at` needs 400 ms to let go. L66's exploration works around each in its protocol (`resume`,
   `here` held, a long `unmark`). Pay off: holds that last (`HOLD` values) in the shared tokens code.
-- **The match of a place seen again is marginal** (`seen_again` floor 50 in `lib/tokens_fixed`, 42 in `l66_explore`):
+- **The match of a place seen again is marginal** (`seen_again` floor 50 in `lib/tokens`, 42 in `l66_explore`):
   set on seed 0's trace. Pay off: a floor tuned on the tuning seeds for both false matches and misses.
 - **Lesions are per condition.** L65's `tokens` and `types` conditions cut `ask.ch_ask` (otherwise every move is
   asked: the `no search` behaviour). A new condition in a folder built on L65 must repeat that cut (L66's `no check`
@@ -76,7 +76,7 @@ simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to 
 ## Repository
 
 - **Pinned copies chain.** The copies no circuit needs are pruned (`proto.lif.lang.pins`), but a copy pins its own
-  uses at their print of the time: L66 pins L65 at an old shape, whose copy pins `lib/tokens_fixed` before its last
+  uses at their print of the time: L66 pins L65 at an old shape, whose copy pins `lib/tokens` before its last
   fix, and so on, so all 14 copies are still needed. Pay off: pin L66 again at L65 as it is (once its results are
   rerun on it), and the chain goes.
 - **Three folders for L66.** `l66_closed_loop/1_wait/` (step 1, the early stop), `l66_closed_loop/2_world/` (step 2) and `l66_closed_loop/3_explore/` (step 3), each

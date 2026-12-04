@@ -48,3 +48,9 @@ def test_libraries_stand_alone_and_no_pinned_copy_is_left_unused(monkeypatch):
         assert not any(line.lstrip().startswith("use ") for line in f.read_text(encoding="utf-8").splitlines()), f
     needed = pins.pinned()
     assert [c.name for c in sorted(pins.PINS.iterdir()) if c.is_dir() and c not in needed] == []
+
+
+def test_a_renamed_library_is_found_by_its_old_name():
+    from proto.lif.lang.values import find_folder
+
+    assert find_folder(TOKENS / "l65_tour_walk", "lib/tokens_fixed") == LIF.parent / "lib" / "tokens"

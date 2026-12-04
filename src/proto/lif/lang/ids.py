@@ -32,6 +32,8 @@ ALIASES = {
     "l62": "L62", "l62_faithful": "L62.faithful", "l63": "L63", "l64": "L64", "l65": "L65", "l65a": "L65a",
     "l66": "L66.1", "l66_world": "L66.2", "l66_explore": "L66.3",
 }
+# other folders renamed, by their path in `use` (`use "lib/tokens_fixed"`)
+FOLDER_ALIASES = {"lib/tokens_fixed": "lib/tokens"}
 
 
 def id_of(folder: Path) -> str | None:
