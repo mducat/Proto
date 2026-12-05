@@ -482,8 +482,8 @@ From L33 on, an experiment is its circuit (`build`), its trials (`schedule`) and
 rest is `proto.lif.experiment.Experiment`: a job (condition, seed) played on Brian2 (`run`) or, many at a time, on
 the GPU (`run_gpu`), the jobs run in parallel processes or in batches (`results`), and the table of means with
 standard errors (`main`, with `width`, `column`, `digits` and an `after` hook for a row's extra lines). The
-environment is read by the experiment's name: `L45_GPU=1` (one network), `L45_GPU=n` (n copies at a time),
-`L45_ONLY`, `L45_TRACE`. `events_of(phases, window)` turns phases (inputs on, ms, learning, read) into the events
+environment is read by the experiment's name: `L45_GPU=auto` (batches sized by the circuit, below), `L45_GPU=1` (one
+network), `L45_GPU=n` (n copies at a time), `L45_ONLY`, `L45_ALL` (its `extra` conditions too), `L45_TRACE`. `events_of(phases, window)` turns phases (inputs on, ms, learning, read) into the events
 `Bench.play` and `GpuBatch.play` take, each read recorded over the last `window(read, ms)` ms of its phase (L32,
 L34 to L42). Before this, each experiment carried its own copy of them; the migrated experiments were checked to
 give the same results to the bit, on the GPU (every condition, one seed each, L32 to L46) and on Brian2 (L38, one
@@ -583,6 +583,31 @@ with 4, 43 with 6, 55 with 8 (before: 100 at 8). The state of about 400k neurons
 memory bounds the step again. So run copies of 200k neurons two at a time (`--gpu 2`): L65 on 4 tuning seeds took
 1 min 20 s against 4 min 17 s before (`--gpu 4`), with the same table; the report should take about 35 min instead
 of 3 h. The rule of thumb above, about 200 to 300k neurons a batch, now reaches about 400k.
+
+**Report runs made faster (after L67).** L65 run again on `lib/map` (365k neurons a copy, 160 jobs, `--gpu 4`) took
+3 h 26 min. Five changes, each giving the same runs to the bit:
+
+- *Batches sized by the circuit.* `--gpu` without a number (`{name}_GPU=auto`) takes as many copies as hold in about
+  400k neurons (`experiment.BATCH_NEURONS`), down to one: `--gpu 1` still means every job as one network. Per copy and
+  step, L65 (201k neurons): 22.6 µs alone, 23.2 with 2 copies, 30.9 with 4; a copy of 365k neurons alone, 42 µs, where
+  the run at 4 copies came to about 150 a copy.
+- *Text circuits compiled in seconds.* `Net` added each motif with `Circuit.__add__`, which copies every population and
+  counts every name: quadratic, 30 s a condition for L65 on `lib/map` (17,800 populations), and a run compiled each
+  condition twice (its fingerprint, its batches). Now lists and a set of names, about 4 s, the same fingerprints, and
+  one compile a condition a run (`Experiment.main` hands the circuits made to `run_gpu`).
+- *A copy that has ended is frozen* in a batch that waits on the network (`_Copy.freeze`, `live.FREEZE`): its neurons
+  are skipped. L66.1 on 4 seeds, `--gpu 2`: 49 s to 44, the same reads.
+- *The magnesium block's exponential skipped* for a neuron with no slow input (its value then multiplies 0): 5 % of a
+  step on L65, every spike and the final state of L62, L64 and L65 hashing the same.
+- *Fewer copies of the spikes to the host* under a fixed schedule: when the device's record fills and at the end, not
+  between every two events (each copy keeps a bound per neuron: 42 stretches became 14 on 10 s of L65).
+
+End to end, L67.1 on 4 seeds, one condition (381k neurons, a protocol that waits): 481 s before with `--gpu 4`, 165 s
+now with `--gpu`, the same reads seed by seed. The host's memory goes with the batch: it is the spikes of every
+population over the windows recorded, kept until the batch is measured, 12.7 GB at 4 copies and 3.1 GB at one (L65's
+run at 4 copies held 10.8 GB). A protocol's `extra` conditions (`docs/netlang.md`) are left out of a run: L65's report
+is 120 jobs, not 160. Not done: recording only the populations a protocol reads (a protocol that waits names them as it
+goes); ending L67's surveys once their moves are asked (the wave paced by the network, L70).
 
 **CUDA graphs (after L49).** A step is four kernels (the neurons, the two pathways of the synapses, the step's
 number advanced on the device, where the kernels read it). Each whole stretch of 500 steps (`FLUSH`, the 50 ms

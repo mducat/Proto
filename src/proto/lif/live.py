@@ -18,7 +18,7 @@ import heapq
 
 import numpy as np
 
-FREEZE = False  # stop a copy of a GPU batch once its schedule has ended (False: as before, to check it changes nothing)
+FREEZE = True  # stop a copy of a GPU batch once its schedule has ended (False: as before, to check it changes nothing)
 HELD, BIN = 50.0, 10.0  # Hz and ms: a population held above HELD over 10 bins of BIN ms has its onset (L56's reading)
 
 
