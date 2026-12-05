@@ -101,7 +101,8 @@ commit.
 ## Checks owed
 
 Brian2 checks are run only before a result is shown to a supervisor or written into the essay, and when the GPU
-simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to check if they are to be shown:
+simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Decided on 2026-12-05: the checks owed below are run together, when
+the project is summed up and the simplified repository is made, not before. Not checked yet:
 
 - **L66** (the first experiment run as it goes, `proto.lif.live`, on both simulators): tokens against types, and
   against no check, on about 8 report seeds (`experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first);
