@@ -288,3 +288,27 @@ def test_a_watched_population_firing_outside_its_windows_is_listed_with_the_read
     found = outside(bench, kept["spec"], kept["info"], end)
     assert [(f["name"], f["t0"], f["t1"]) for f in found] == [("a", 800.0, 1000.0)], found
     assert found[0]["rate"] > 20 and found[0]["context"] == "after line 12 expect b fires over 200"
+
+
+def test_a_timeline_shows_the_inputs_switched_the_populations_that_start_and_stop_and_the_reads(tmp_path):
+    from proto.lif.lang.viewer.rates import run_one
+    from proto.lif.lang.viewer.timeline import fold, inputs_of, shown, timeline
+
+    (tmp_path / "circuit.net").write_text("input tonic, a\nseen = any(a)\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment TL\nconditions "intact"\nseeds "TL"\nmeasure one = correct("one")\n'
+        'schedule:\n    wait 200\n    pulse a for 300\n    wait 300\n    read seen over 200 as "one" expect 0\n'
+        "    wait 400\n    expect seen fires over 100\n", encoding="utf-8")
+    expects: list = []
+    kept: dict = {}
+    bench, net, _, _, end = run_one(tmp_path, "intact", 0, gpu=False, expects=expects, keep=kept)
+    names = shown(bench.sizes, inputs_of(net.circuit("intact")))
+    assert names == ["seen"]
+    answers = kept["spec"].measure(bench, {**kept["info"], "expects": []})["trace"]
+    lines = timeline(bench, kept["events"], kept["info"], names, 0.0, end, expects, answers)
+    text = [t for _, t in lines]
+    assert lines[0] == (200.0, "on a") and (500.0, "off a") in lines
+    assert any(t.startswith("+ seen") for t in text) and "- seen" in text
+    assert "read one: seen 0, 0 expected" in text
+    assert any(t.startswith("FAIL line 11: expect seen fires over 100") for t in text)
+    assert fold(["taken_3", "link_3_1", "link_3_4", "gap"]) == "taken 3, link 3_1, 3_4, gap"

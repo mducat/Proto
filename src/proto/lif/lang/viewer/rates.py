@@ -33,7 +33,7 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
             expects: list | None = None, keep: dict | None = None):
     """One condition of a folder run on one seed with its protocol, every spike kept: (bench, net, logic, reads, end).
     The protocol's expectations, checked, are added to `expects` where one is given; `keep` is given the protocol
-    (`spec`), the condition and the schedule's `info` (reads, expectations, windows allowed)."""
+    (`spec`), the condition, the schedule's `info` (reads, expectations, windows allowed) and its `events`."""
     from ....viewers.motifs.common import make_bench
     from ..compiler.compile import compile_net
     from ..runner.protocol import check, protocol
@@ -56,7 +56,7 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
         if expects is not None:
             expects += [check(bench, e, spec.populations) for e in live.info["expects"]]
         if keep is not None:
-            keep.update(spec=spec, condition=condition, info=live.info)
+            keep.update(spec=spec, condition=condition, info=live.info, events=live.run.events)
         return bench, net, logic, [r for r in live.info["reads"] if "window" in r], end
     events, end, info = spec.schedule((condition, seed))
     end = min(end, until) if until else end
@@ -67,7 +67,7 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     if expects is not None:
         expects += [check(bench, e, spec.populations) for e in info.get("expects", []) if e["window"][1] <= end]
     if keep is not None:
-        keep.update(spec=spec, condition=condition, info=info)
+        keep.update(spec=spec, condition=condition, info=info, events=events)
     return bench, net, logic, info["reads"], end
 
 

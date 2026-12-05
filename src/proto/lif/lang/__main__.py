@@ -5,6 +5,7 @@
     tune L66.3 ...         its knobs searched (`runner.tune`)
     view L62 --until 12000 a page of one seed's run (`viewer.view`); `page` the same on the GPU, opened
     rates L65              rates beside the lines that made them, and the leaks (`viewer.rates`)
+    timeline L65 --gpu     one seed as text: inputs, populations starting and stopping, reads (`viewer.timeline`)
     graph L65              the blueprint (`viewer.graph`)
     pins                   the pinned copies, with what pins each (`experiments.pins`)
 """
@@ -16,7 +17,7 @@ from .compiler.compile import compile_net
 
 
 COMMANDS = {"run": "runner.run", "tune": "runner.tune", "view": "viewer.view", "page": "viewer.page",
-            "rates": "viewer.rates", "graph": "viewer.graph", "pins": "experiments.pins"}
+            "rates": "viewer.rates", "timeline": "viewer.timeline", "graph": "viewer.graph", "pins": "experiments.pins"}
 
 
 def main(argv: list[str] | None = None) -> None:
