@@ -76,7 +76,8 @@ FAKE = """
 def test_a_run_is_saved_and_compared(tmp_path, monkeypatch):
     (tmp_path / "fake_suite_circuit.py").write_text(textwrap.dedent(FAKE), encoding="utf-8")
     monkeypatch.setattr(suite, "OUT", tmp_path / "out")
-    env = os.environ | {"PYTHONPATH": os.pathsep.join([str(tmp_path), os.environ.get("PYTHONPATH", "")])}
+    env = os.environ | {"PYTHONPATH": os.pathsep.join([str(tmp_path), os.environ.get("PYTHONPATH", "")]),
+                         "PYTHONIOENCODING": "utf-8"}  # its tables print ± and −, which a pipe in cp1252 cannot take
     script = (f"import sys; sys.path.insert(0, {str(tmp_path)!r}); from proto.lif import suite; "
               f"from pathlib import Path; suite.OUT = Path({str(tmp_path / 'out')!r}); "
               "suite.main(sys.argv[1:])")
