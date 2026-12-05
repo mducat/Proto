@@ -219,7 +219,7 @@ replays an earlier one on a later circuit is a line in its module's table (the e
 conditions), not a function.
 
 The page shows, for each run, the rate of every population over time (inputs in orange, the motif's
-populations in blue), the phases (which inputs were on), what the motif should do, and the circuit as data.
+populations in blue; only for a run without a blueprint, whose card shows the same activity), the phases (which inputs were on), what the motif should do, and the circuit as data.
 For the position register it also shows the walk: the place held after each step, against the place on the
 path and against where the move leads from the place held before. For the move chooser, the walk is judged
 against a place one step closer to the goal, which is marked on the grid. The walls are drawn on the grid.
@@ -435,10 +435,9 @@ name from before the ids (`l66_world`), a prefix only one id has, or a word only
 (`proto.lif.lang.viewer.page.resolve`).
 
 `python -m proto.lif.lang view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
-and writes the motif viewer's page (results/traces/): the rate of every population over time, the phases, each read
-with the answer expected and given, and the circuit as a blueprint lit by its activity. `--until` keeps the first ms
-of a long run, `--gpu` runs on the GPU, `--all` shows the holds, the latches' inhibition, the competition and the
-silent populations too. Its card *rates by line, and the gates that leak* gives `.rates`' lines and leaks for the
+and writes the motif viewer's page (results/traces/): the phases, each read with the answer expected and given, and
+the circuit as a blueprint lit by its activity (the card that drew every population's rate as a trace was dropped:
+the blueprint shows the same). `--until` keeps the first ms of a long run, `--gpu` runs on the GPU. Its card *rates by line, and the gates that leak* gives `.rates`' lines and leaks for the
 whole run and for each read's window (chosen in a menu), filtered by a name, a click on a leak's gate, opener or source
 filtering by it. `experiments/playground/` is a small circuit to try the language on (three lights, a memory,
 a recall on a cue; its README says what to change):

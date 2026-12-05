@@ -72,7 +72,7 @@ pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight:
     </div>
     <canvas id="trace" height="300"></canvas>
     <div id="readout"></div>
-    <div class="legend">
+    <div class="legend" id="traceLegend">
       <span><i class="sw" style="background:rgb(var(--input))"></i>an input population (driven from outside)</span>
       <span><i class="sw" style="background:rgb(var(--heat))"></i>a population of the motif (rate, darker is higher; 100 Hz and above is full)</span>
     </div>
@@ -250,6 +250,10 @@ function drawBase(r, names, kinds, W, H, dpr, left, right, top, rowH) {
 }
 function draw() {
   const r = D.runs[current], kinds = r.kinds || {};
+  // a run with a blueprint shows its activity there: no trace of every population (it held the same, less readably)
+  const traced = !r.blueprint;
+  ["trace", "readout", "traceLegend"].forEach(id => { document.getElementById(id).style.display = traced ? "" : "none"; });
+  if (!traced) { layout = null; return; }
   const names = Object.keys(r.rates).filter(n => !(r.hide || []).includes(n))
     .filter(n => !kindShown || kinds[n] === kindShown);
   const rowH = 16, top = 22, left = r.kinds ? 250 : 92, right = 8;
@@ -418,7 +422,7 @@ let kindShown = "";
 function kindMenu(r) {
   const bar = document.getElementById("kindBar"), menu = document.getElementById("kindFilter");
   kindShown = "";
-  if (!r.kinds) { bar.style.display = "none"; return; }
+  if (!r.kinds || r.blueprint) { bar.style.display = "none"; return; }
   bar.style.display = "";
   const counts = {};
   Object.keys(r.rates).filter(n => !(r.hide || []).includes(n)).forEach(n => { counts[r.kinds[n]] = (counts[r.kinds[n]] || 0) + 1; });

@@ -101,6 +101,10 @@ commit.
   (`at`, `current`, `dead`, `found`, the timers): a walk with other names needs causes of its own. A cause's
   condition is evaluated after the run, from the spikes recorded: in a protocol that does not record a span (the
   tour, in L65), a cause cannot read it. Pay off: when a new map or walk is triaged.
+- **A protocol's `use` is not pinned.** `lib/map`'s protocol uses `lib/tour_walk`'s (the walk's triage causes) as
+  it stands: a change there reaches every protocol that uses it at once. Protocols hold functions and constants,
+  not circuits, so no fingerprint changes. Pay off: pins for protocols (`use "lib/x" @ print`), with copies in
+  `.pins`, if a library's protocol comes to change what is shown.
 - **Expectations are checked after the run.** `expect` is not a stop: a run whose first expectation fails still runs
   to its end (seconds to minutes). Pay off, with the checkpoints planned: stop a seed at its first failure when asked
   (`--fail-fast`), which needs the check on the live runner's ticks.

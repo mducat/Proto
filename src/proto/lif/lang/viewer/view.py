@@ -1,14 +1,12 @@
 """A page of an experiment written as text: one seed run with its protocol, each condition a tab, showing the
-rate of its populations over time, the phases (which inputs were on), each read with the answer expected and the
-answer given, and the circuit drawn as a blueprint lit by its activity. It is the motif viewer's page
+phases (which inputs were on), each read with the answer expected and the answer given, the circuit drawn as a
+blueprint lit by its activity over time, and the rates by line. It is the motif viewer's page
 (`proto.viewers.motifs`), filled from a circuit's folder.
 
     .venv\\Scripts\\python -m proto.lif.lang view experiments/playground
     .venv\\Scripts\\python -m proto.lif.lang view L62 --until 12000 --gpu
 
-`--until` keeps the first ms of the run (a long run makes a heavy page); `--only` picks conditions; `--all` shows
-every population, where by default the holds of the gates, the inhibition of the latches and the competition are left
-out, and so are populations that never pass 5 Hz. The page goes to results/traces/ unless `--out` says otherwise;
+`--until` keeps the first ms of the run (a long run makes a heavy page); `--only` picks conditions. The page goes to results/traces/ unless `--out` says otherwise;
 `--open` opens it in the browser.
 Run from PowerShell for Brian2 (Cython).
 """
@@ -19,7 +17,6 @@ import argparse
 import time
 from pathlib import Path
 
-INNER = ("gate's hold", "latch's inhibition", "competition")
 
 
 def _phases(events: list, end: float) -> list[tuple[str, dict, float]]:
@@ -129,7 +126,7 @@ def _recorded(bench, names: list[str], schedule: list, since: float, end: float,
 
 
 def record_run(folder, condition: str, seed: int, until: float | None = None, bin_ms: float = 10.0,
-               gpu: bool = False, every: bool = False, motifs: bool = False) -> dict:
+               gpu: bool = False, motifs: bool = False) -> dict:
     """One condition run on one seed with its protocol, as a run of the motif viewer's page; its blueprint a node per
     statement of `circuit.net` (`proto.lif.lang.viewer.graph`), or per motif (`motifs`)."""
     from ....viewers.motifs.common import make_bench, packed_rates, record
@@ -151,11 +148,10 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
         end = min(end, until) if until else end
         data = record(bench, names, _phases(events, end), bin_ms)
     inputs = [n for n in names if net.kinds.get(n) == "input"]
-    keep = {n for n in names if every or (n in inputs or (net.kinds.get(n) not in INNER
-                                                          and max(data["rates"][n], default=0) > 5))}
-    data["rates"] = {n: r for n, r in data["rates"].items() if n in keep}
+    # the activity is shown on the blueprint (`activity`), not as a trace of every population (the page's first card
+    # draws `rates` only for runs without a blueprint): left out, which makes the page smaller
+    data["rates"] = {}
     data["activity"] = packed_rates(bench, names, since, data["end"])
-    data["kinds"] = {n: net.kinds.get(n, "?") for n in data["rates"]}
     from .graph import statement_graph
 
     data["blueprint"], data["blueprint_lesion"] = net.graph() if motifs else statement_graph(net, logic), condition
@@ -184,7 +180,6 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--bin", type=float, default=10.0, help="ms per bin of the rates")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.sim.gpu)")
-    parser.add_argument("--all", action="store_true", help="every population, the inner ones and the silent too")
     parser.add_argument("--motifs", action="store_true", help="the blueprint a node per motif, not per statement")
     parser.add_argument("--out", default=None)
     parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
@@ -196,7 +191,7 @@ def main(argv: list[str] | None = None) -> None:
     spec = protocol(args.folder)
     conditions = args.only.split(",") if args.only else spec.conditions
     began = time.perf_counter()
-    runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.all, args.motifs)
+    runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.motifs)
             for condition in conditions]
     out = Path(args.out or Path("results") / "traces" / f"{stem(Path(args.folder))}_s{args.seed}.html")
     from ..compiler.parse import expand

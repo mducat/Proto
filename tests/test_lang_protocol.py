@@ -87,7 +87,7 @@ def test_the_playground_recalls_the_light_shown_and_its_page_says_so():
     run = record_run(Path(__file__).parent.parent / "experiments" / "playground", "intact", 0)
     assert run["expect"].count("given") == 4 and "2 expected, 2 given" in run["expect"]
     assert all(f"{a} expected, {a} given" in run["expect"] for a in ("0", "1", "2", "none"))
-    assert "seen_0" in run["rates"] and run["blueprint"]["nodes"]
+    assert "seen_0" in run["activity"]["rates"] and run["blueprint"]["nodes"] and run["rates"] == {}
     whole, reads = run["windows"][0], run["windows"][1:]
     assert whole["t0"] == 0 and len(reads) == 4 and all("expected" in w["label"] for w in reads)
     groups = sum(len(line["groups"]) for line in run["lines"])

@@ -66,8 +66,9 @@ def test_libraries_use_only_libraries_pinned():
     for f in (LIF.parent / "lib").rglob("circuit.*"):
         for line in f.read_text(encoding="utf-8").splitlines():
             line = line.strip()
-            if line.startswith("use "):
-                assert line.split('"')[1].startswith("lib/") and "@" in line, f"{f}: {line}"
+            if line.startswith("use "):  # a protocol's `use` takes no pin (`runner.protocol.expand`): a library only
+                pinned = "@" in line or f.suffix == ".protocol"
+                assert line.split('"')[1].startswith("lib/") and pinned, f"{f}: {line}"
 
 
 def test_a_stray_copy_does_not_shadow_an_experiment():
