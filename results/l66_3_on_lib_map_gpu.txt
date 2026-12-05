@@ -1,0 +1,8 @@
+Exploration by curiosity: 40 seeds (100 to 139), D:/dev/Proto/experiments/scratch_onmap/l66_3, on the GPU.
+
+  circuits: curiosity 4cbe01e90dc0, random 4cbe01e90dc0, no known e4611df9a5d4
+
+  condition          coverage            new        untaken         chosen
+  curiosity       0.99 ± 0.01    0.66 ± 0.00    0.98 ± 0.01    0.99 ± 0.00
+  random          0.77 ± 0.02    0.49 ± 0.01    0.63 ± 0.02               
+  no known        0.33 ± 0.00    0.17 ± 0.00    0.25 ± 0.00    1.00 ± 0.00

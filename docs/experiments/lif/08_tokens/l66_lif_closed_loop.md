@@ -133,6 +133,46 @@ a move it has made the other way); a place not found again leaves the agent's ma
 detects it here (step 2's check is not in this folder); exploring and planning are not joined yet (L65's walk runs
 on a tour shown from outside); not checked against Brian2. Functional markers only (§9.3, §9.4).
 
+## On the map library (2026-12-05)
+
+Steps 2 and 3 run again on `experiments/lib/map` (L67's fixes of the map: identities of 5 units in 48, writes held
+harder, places shown 300 ms, a stricter match of a place seen again; `l67_lif_explored_map.md`), nothing else
+changed: copies of the two folders whose files `use "lib/map"` and whose `show` is L67's. 40 report seeds on the
+GPU, a standard error over the seeds.
+
+Step 2 (`results/l66_2_on_lib_map_gpu.txt`), the goal's place reached in the world:
+
+| Condition | World before | World past | Lost before | Lost past |
+|---|---:|---:|---:|---:|
+| tokens, as published | 0.70 ± 0.06 | 0.22 ± 0.05 | 0.14 ± 0.05 | 0.24 ± 0.06 |
+| tokens, on `lib/map` | 0.65 ± 0.07 | 0.46 ± 0.07 | 0.19 ± 0.06 | 0.27 ± 0.06 |
+| types, as published | 0.53 ± 0.07 | 0.00 ± 0.00 | 0.24 ± 0.06 | 0.26 ± 0.06 |
+| types, on `lib/map` | 0.78 ± 0.05 | 0.18 ± 0.06 | 0.09 ± 0.04 | 0.46 ± 0.07 |
+| no check, as published | 0.70 ± 0.06 | 0.23 ± 0.05 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| no check, on `lib/map` | 0.71 ± 0.06 | 0.51 ± 0.07 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+
+Step 3 (`results/l66_3_on_lib_map_gpu.txt`), 12 moves on the torus:
+
+| Condition | Coverage | New | Untaken | Chosen |
+|---|---:|---:|---:|---:|
+| curiosity, as published | 0.89 ± 0.02 | 0.59 ± 0.02 | 0.83 ± 0.02 | 0.95 ± 0.01 |
+| curiosity, on `lib/map` | 0.99 ± 0.01 | 0.66 ± 0.00 | 0.98 ± 0.01 | 0.99 ± 0.00 |
+| random, on `lib/map` | 0.77 ± 0.02 | 0.49 ± 0.01 | 0.63 ± 0.02 | |
+| no known, on `lib/map` | 0.33 ± 0.00 | 0.17 ± 0.00 | 0.25 ± 0.00 | 1.00 ± 0.00 |
+
+- **Past the look-alike the walk reaches the goal's place twice as often** (0.46 against 0.22), and types now pass it
+  at times (0.18), as in L65 on this library (0.68 and 0.24 on tokens there, where nothing is checked).
+- **The check now costs something.** Without it tokens reach 0.71 and 0.51; with it 0.65 and 0.46, and 0.19 of the
+  walks before the look-alike end as lost. With types past the look-alike it does its work (lost 0.46). The
+  comparison's window was set for places shown 150 ms and was not set again: some of these are false alarms. Not
+  traced.
+- **Curiosity covers nearly the whole torus** (0.99, 0.98 of its moves not made before): what it lacked as published
+  was places found again, which the map's stricter match gives. Without the memory of the moves made it turns round
+  one column (0.33).
+- So L67 step 2's weak exploration (0.67 behind walls) is not the map's: what is new there is the walls.
+- One run each, on the GPU only; the library's values were set on two tuning seeds of L67's world and not searched;
+  L66 as published stays pinned on `lib/tour_walk`.
+
 ## Next
 
-L65's walk on a map the agent explored itself (curiosity, then goals), with step 2's check; walls.
+L65's walk on a map the agent explored itself (curiosity, then goals), with step 2's check; walls: L67.

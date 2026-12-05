@@ -115,8 +115,8 @@ as failed in every condition.
   seeds it was 0.75 and 0.50.
 - **Curiosity does not cover more than a random walk here** (0.67 against 0.66 in 12 moves, where a perfect
   exploration covers 0.96 and L66.3 had 0.89 against 0.77 on a torus). Its spread over the seeds is twice the random
-  walk's: some explorations stop early. Not traced; the likely causes are those of L66.3 (a place not found again
-  leaves the agent's mark on the wrong token) and the walls, new here.
+  walk's: some explorations stop early. Not traced. L66.3 run again on `lib/map` covers 0.99 of
+  its torus (`l66_lif_closed_loop.md`), so the map is not the cause: what is new here is the walls.
 - **A map explored by curiosity is planned on less well than one explored at random** (plan complete 0.80 against
   0.94, near goals 0.40 against 0.70), though far goals go the other way (0.39 against 0.25). Not understood: the
   two explorations write the same kind of map, at the same coverage.

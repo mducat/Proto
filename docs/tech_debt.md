@@ -30,14 +30,18 @@ commit.
   `here` held, a long `unmark`). Pay off: holds that last (`HOLD` values) in the shared tokens code.
 - **The match of a place seen again is marginal** (`seen_again` floor 50 in `lib/tokens`, archived at dda4415, 42 in `l66_explore`):
   set on seed 0's trace. Pay off: a floor tuned on the tuning seeds for both false matches and misses.
-- **The map's fixes are written twice, and none is searched.** The tour's map as L65 writes it is wrong in ways its
-  short walks tolerate (half-written links, half-lit units, a token found again by two shared units, links to
-  itself); L67 fixes each by a value or a line of its own (`l67_explored_map/1_wave/circuit.params`, `.net`:
+- **The map's fixes are not searched, and L67 holds its own copy of them.** The tour's map as L65 writes it is wrong
+  in ways its short walks tolerate (half-written links, half-lit units, a token found again by two shared units,
+  links to itself); L67 fixes each by a value or a line of its own (`l67_explored_map/1_wave/circuit.params`, `.net`:
   identities of 5 units in 48, `taken`, `unit`, `link`, `coming`, `prev`, `other`, `unasked`), set on traces of
-  tuning seeds 0 and 1. `lib/map` holds the same map in one piece (the same populations and projections as L67
-  step 1's), but L67 still builds on `lib/tour_walk` plus its own lines, and L65 and L66 keep the map as published.
-  Pay off: the values that trade off searched with `proto.lif.lang tune`, L65 and L66 rerun on `lib/map`, and the
-  experiments from L68 on built on it.
+  tuning seeds 0 and 1. `lib/map` holds the same map, and L65 and L66 run again on it do much better (their docs,
+  "On the map library"), but L67's two folders still build on `lib/tour_walk` plus their own lines. Pay off: the
+  values that trade off searched with `proto.lif.lang tune`, and the experiments from L68 on built on `lib/map`.
+- **L65 and L66 on `lib/map` have no folder.** They were run from copies of their folders whose files `use
+  "lib/map"` and whose `show` is L67's (`SEE`, `LOOK`), deleted after the run; the tables are in `results/` and the
+  recipe in their docs. L66 step 2's check then calls lost a fifth of the walks before the look-alike (0.19, where
+  no check reaches as many goals): its window was set for places shown 150 ms. Pay off: experiments of their own on
+  `lib/map` if these numbers are to be shown, with the check's timing set again.
 - **L67 step 2 holds a copy of step 1's lines** (circuit, constants, values, and the protocol's world, wave and
   walk), since an experiment uses only `lib/`: an edit to one must be made in the other. Pay off: a library for the
   wave and the guided walk once a third circuit builds on them.

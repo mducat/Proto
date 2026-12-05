@@ -272,9 +272,11 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    relation, types instead of tokens):
    systematic binding (any filler in any role, on fillers never met); relational inference over several steps; rules
    with variables, their conclusion stored as a new fact; structures as fillers (a fact in a fact). In order:
-   - [ ] **The map library.** L67's fixes of the map (identities of 5 units in 48, held writes, the veto on a place
-     found again) moved into `lib/`, with the Brian2 check due for L66 and L67. L65 and L66 rerun on it in the
-     background; later steps do not wait on them.
+   - [x] **The map library.** L67's fixes of the map (identities of 5 units in 48, held writes, the veto on a place
+     found again) are in `lib/map`. L65 and L66 run again on it, 40 report seeds: past the look-alike L65's tokens
+     reach the goal at 0.68 against 0.25 as published (types 0.24 against 0.06), carried out in the world (L66.2)
+     0.46 against 0.22, and curiosity (L66.3) covers 0.99 of the torus against 0.89. The Brian2 checks owed (L66,
+     L67) are put off to the project's summing up (`docs/tech_debt.md`).
    - [ ] **L68, knowledge placed on the map.** L67's grid, with things at places (`holds` from the place, `at` from the
      thing) and related to each other (`opens`, `opened by`), beside the four moves: more keys to find, and a link
      between two entities that both have a token already. Each (entity, relation) has one target at most, a token at
