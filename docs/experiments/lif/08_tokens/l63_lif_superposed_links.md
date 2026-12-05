@@ -95,7 +95,7 @@ against +0.875 ± 0.061 (−0.042 ± 0.076), at one step +0.208 ± 0.108 against
 (`tests/test_lang_protocol.py`); being renamed, it draws other synapses and noise, so it gives other numbers seed by
 seed, to be checked statistically as L62's was:
 
-    .venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l63_superposed_links --gpu 8
+    .venv\Scripts\python -m proto.lif.lang run experiments/lif/08_tokens/l63_superposed_links --gpu 8
 
 ## Then
 

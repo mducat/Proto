@@ -2,7 +2,7 @@
 until found, dead within WINDOW`) is run as the simulation goes, a tick of `every` ms at a time, rather than written
 out beforehand.
 
-Each job's schedule runs in a thread of its own (`proto.lif.lang.protocol.Live`). It writes events as a fixed
+Each job's schedule runs in a thread of its own (`proto.lif.lang.runner.protocol.Live`). It writes events as a fixed
 schedule does, and stops at each wait. The runner applies each copy's events at the start of the tick they fall
 in, as `Bench.play` and `GpuBatch.play` do, runs a tick, and lets a copy waiting go on once one of its populations
 starts to hold (`hold`: the reading of `read ... at onset of`, counted from the onset that ended the wait before;

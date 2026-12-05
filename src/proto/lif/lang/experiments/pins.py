@@ -9,7 +9,7 @@ A copy keeps the folder it came from (`.origin`, relative to the repository): it
 Copies no `use` points to any more are removed (`prune`) each time a new copy is kept: the store holds the copies the
 circuits under `experiments/` pin, and those their copies pin in turn; older ones stay in git's history.
 
-    .venv\\Scripts\\python -m proto.lif.lang.pins      # the copies, each with what pins it; removes the others
+    .venv\\Scripts\\python -m proto.lif.lang pins      # the copies, each with what pins it; removes the others
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import shutil
 import warnings
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 PINS = ROOT / "experiments" / ".pins"
 ORIGIN = ".origin"
 

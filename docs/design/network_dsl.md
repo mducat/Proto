@@ -8,7 +8,7 @@ numbers on L62's circuit below were counted from `net_of("bound")`.
 is built, the rest waits until a second need shows it is worth it.
 
 - Built: the **fingerprint** (`proto.lif.circuit.fingerprint`, printed under every experiment's header by
-  `Experiment.main`), and the **embedded form** in Python (`proto.lif.lang.logic`): operators on populations (`a & b`,
+  `Experiment.main`), and the **embedded form** in Python (`proto.lif.lang.compiler.logic`): operators on populations (`a & b`,
   `~x`, `any_of(xs)`), one fixed expansion each, over `Net`, with a generated view of the circuit as equations
   (`Logic.view`). L62 rewritten with it (`experiments/lif/08_tokens/l62_logic.py`) gives the identical circuit, the
   same fingerprint in its three conditions (`tests/test_lang_logic.py`), with no simulation run. And the **regimes**
@@ -26,7 +26,7 @@ is built, the rest waits until a second need shows it is worth it.
   `net_of` with other names, one shape, checked statistically), and before that **modules as functions** (`module tok : MODULES`, `in tok:` blocks, `def`) and
   **no templates in the names** (`w[k, u]`, arrays, `tok[<k].free`); L62's `.net` rewritten so, same fingerprint.
 - Then **the protocol as text** (`circuit.protocol`: conditions, seeds, measures and the schedule of a seed, with
-  seeded draws; `proto.lif.lang.run FOLDER` runs it): L62's gives the events of its Python schedule seed by seed.
+  seeded draws; `proto.lif.lang.runner.run FOLDER` runs it): L62's gives the events of its Python schedule seed by seed.
   `relay` is now `bus`.
 - Then **lesions by named cut points** (`lesion "no veto": reached.veto`, `slot[1].seen.recurrent`), the parts of
   each construct named; L62's fingerprints kept, the playground given its control (no memory: no recall).
@@ -556,7 +556,7 @@ written with them. The design should say so wherever it is presented.
 Done (2026-12-02):
 
 1. **The fingerprint**, printed under every experiment's header.
-2. **The embedded form in Python** (`proto.lif.lang.logic`) and its view; L62 rewritten gives the identical `Circuit`.
+2. **The embedded form in Python** (`proto.lif.lang.compiler.logic`) and its view; L62 rewritten gives the identical `Circuit`.
 3. **The regimes of the operators** (`Logic.check`), in place of static `require` constraints: whether a hold
    outweighs a source depends on the source's rate, which no inequality between weights states (the default gate,
    a hold of 4 against a relay of 10, works for slow sources). Each set of values a circuit uses is run alone on

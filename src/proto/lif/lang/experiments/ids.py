@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 LIF = ROOT / "experiments" / "lif"
 
 EXPERIMENT = re.compile(r"l(\d+)([a-z]?)(?:_([a-z]\w*))?")  # l64_bound_walk, l65a_four_relations

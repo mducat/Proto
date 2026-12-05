@@ -121,13 +121,13 @@ BLOCK = re.compile(r"in\s+(\w+)\s*:")  # `in token:`: the roles indented under i
 def find_folder(base: Path, folder: str, pin: str | None = None, kind: str = "") -> Path:
     """The folder a `use "folder"` names: relative to `base` if it starts with `.`; else the first folder of that
     name in `base` or the folders above it (`use "lib/inputs"`: `experiments/lib/inputs` from anywhere under
-    `experiments/`); or an experiment's id (`use "L65"`, `proto.lif.lang.ids`), wherever its folder is."""
-    from .ids import ALIASES, FOLDER_ALIASES, find, is_id
-    from .pins import origin
+    `experiments/`); or an experiment's id (`use "L65"`, `proto.lif.lang.experiments.ids`), wherever its folder is."""
+    from ..experiments.ids import ALIASES, FOLDER_ALIASES, find, is_id
+    from ..experiments.pins import origin
 
     if is_id(folder):
         return find(folder)
-    base = origin(base)  # a copy of a pinned folder (`proto.lif.lang.pins`) resolves from the folder it came from
+    base = origin(base)  # a copy of a pinned folder (`proto.lif.lang.experiments.pins`) resolves from the folder it came from
     if folder.startswith(".") or Path(folder).is_absolute():
         if (base / folder).is_dir() or Path(folder).name.lower() not in ALIASES:
             return base / folder
@@ -142,7 +142,7 @@ def find_folder(base: Path, folder: str, pin: str | None = None, kind: str = "")
     if pin:  # a folder gone since it was pinned: its copy, if one is kept
         import warnings
 
-        from .pins import kept
+        from ..experiments.pins import kept
 
         if (copy := kept(kind, pin)) is not None:
             warnings.warn(f'use "{folder}" @ {pin}: no such folder any more; the copy kept at {pin} is used', stacklevel=2)
@@ -172,7 +172,7 @@ def read_values(path: Path, scope: dict, seen: set | None = None) -> dict:
         elif depth == 0 and (m := re.fullmatch(r'use\s+"([^"]+)"(?:\s*@\s*(\w+))?', line.strip())):
             used = find_folder(path.parent, m.group(1), m.group(2), path.suffix[1:]) / path.name
             if m.group(2):  # pinned: the folder as it is if it still prints so, else its copy kept at that print
-                from .pins import resolve_pin
+                from ..experiments.pins import resolve_pin
 
                 used = resolve_pin(used.parent, m.group(2), path.suffix[1:],
                                    lambda f: values_print(f / path.name, scope, seen), m.group(1), f"{path}: ") / path.name

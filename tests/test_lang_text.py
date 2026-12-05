@@ -8,7 +8,7 @@ import pytest
 from proto.experiments import on_path
 from proto.lif.circuit import fingerprint, shape
 from proto.lif.lang import compile_net
-from proto.lif.lang.parse import translate
+from proto.lif.lang.compiler.parse import translate
 
 TOKENS = Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens"
 
@@ -202,7 +202,7 @@ def test_use_includes_another_circuit_pins_its_shape_and_points_at_its_lines(tmp
     base, top = tmp_path / "base", tmp_path / "top"
     base.mkdir(), top.mkdir()
     folder(base, "input tonic, a, b\ng = a while b\n", "", "g : w_relay=8, w_hold=30")
-    from proto.lif.lang.compile import shape_of
+    from proto.lif.lang.compiler.compile import shape_of
     pin = shape_of(base)
     folder(top, f'use "../base" @ {pin}\nh = g while a\n', "", 'use "../base"\nh : w_relay=8, w_hold=30')
     c, net_, L = compile_net(top)
@@ -220,9 +220,9 @@ def test_use_includes_another_circuit_pins_its_shape_and_points_at_its_lines(tmp
 def test_a_pinned_use_whose_folder_changed_takes_the_copy_kept_at_its_pin(tmp_path):
     """`use "../base" @ shape` keeps a copy of base at that shape; once base changes, the copy is used, with a
     warning, and the circuit is as it was; the values files likewise, at their print."""
-    from proto.lif.lang import pins
-    from proto.lif.lang.compile import shape_of
-    from proto.lif.lang.values import read_values, values_print
+    from proto.lif.lang.experiments import pins
+    from proto.lif.lang.compiler.compile import shape_of
+    from proto.lif.lang.compiler.values import read_values, values_print
 
     base, top = tmp_path / "base", tmp_path / "top"
     base.mkdir(), top.mkdir()
@@ -374,7 +374,7 @@ def test_use_of_values_pinned(tmp_path):
     values are written; a value changed stops the compilation with the new print."""
     import pytest
 
-    from proto.lif.lang.values import read_values, values_print
+    from proto.lif.lang.compiler.values import read_values, values_print
 
     base = tmp_path / "base"
     base.mkdir()
@@ -393,11 +393,11 @@ def test_use_of_values_pinned(tmp_path):
         del os.environ["TEST_B"]
     assert scope["_roles"]["z"]["v"] == 3  # the environment still overrides
     (base / "circuit.params").write_text("A = {w: 1}\nB = A | {v: 4}\nx, y : B\n", encoding="utf-8")
-    with pytest.warns(UserWarning, match="the copy kept at"):  # the values as they were pinned (proto.lif.lang.pins)
+    with pytest.warns(UserWarning, match="the copy kept at"):  # the values as they were pinned (proto.lif.lang.experiments.pins)
         assert read_values(top / "circuit.params", {})["_roles"]["z"]["v"] == 2
     import shutil
 
-    from proto.lif.lang import pins
+    from proto.lif.lang.experiments import pins
 
     for copy in pins.PINS.glob("params_*"):  # no copy: a value changed stops the compilation with the new print
         shutil.rmtree(copy)
@@ -416,7 +416,7 @@ def test_statement_graph():
     import warnings
 
     from proto.lif.lang import compile_net
-    from proto.lif.lang.graph import statement_graph
+    from proto.lif.lang.viewer.graph import statement_graph
 
     warnings.filterwarnings("ignore")
     _, net, logic = compile_net(Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens" / "l62_bound_links")

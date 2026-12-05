@@ -179,7 +179,7 @@ if (D.description) {  // the circuit's description, the comments that open its c
   const p = document.createElement("div"); p.className = "meta"; p.textContent = D.description;
   document.getElementById("meta").before(p);
 }
-// the source files of an experiment written as text (proto.lif.lang.view), coloured: comments, keywords, the
+// the source files of an experiment written as text (proto.lif.lang.viewer.view), coloured: comments, keywords, the
 // language's primitives, strings, numbers (as the grammars of editors/proto-dsl)
 const KEYWORDS = new Set(("part module in state bus input register lesion for if else def while schedule experiment " +
   "conditions seeds measure pulse wait on off read over above as expect label reset until floor cleared by use " +

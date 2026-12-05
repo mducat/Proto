@@ -14,7 +14,7 @@ Status: scheme A approved (2026-12-04), with the header as below; migration in p
 - Ids (`L64`) are the address everything cites: about 2,300 mentions in the docs and README, the results files,
   Python imports by name (`import l45_lif_amplified_steps as l45`).
 - `use "../l65" @ 7af16dbeae8e` finds a circuit by relative path; the print is of the compiled circuit, not of the
-  path. The copies in `experiments/.pins/` record their folder in `.origin`. `proto.lif.lang.page.resolve` finds a
+  path. The copies in `experiments/.pins/` record their folder in `.origin`. `proto.lif.lang.viewer.page.resolve` finds a
   folder by path, by folder name, or by a unique prefix.
 
 ## Scheme A (recommended): the id stays, the folder says what it is, steps are subfolders

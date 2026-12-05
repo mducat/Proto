@@ -102,7 +102,7 @@ On the tuning seeds each fix alone is within noise, seed by seed (`results/l65_l
 `results/tokens_fixed_taken.txt`). So L65 stays as published, pinned at the lib before the fix, and L66 on it; the
 fixed run is `results/l65_lif_tour_walk_fixed_gpu.txt`.
 
-The values were then searched on the fixed circuit with `python -m proto.lif.lang.tune` (`docs/design/tuning.md`):
+The values were then searched on the fixed circuit with `python -m proto.lif.lang tune` (`docs/design/tuning.md`):
 six knobs one at a time on the twelve search seeds, each setting against the values as written seed by seed, on
 before + past. None gains. A faster timer loses (`L65_ASK_STALL` 0.09: −0.58 ± 0.15; `L65_STALL` 0.10: −0.36 ± 0.13),
 a softer veto loses (`L65_VETO` 3: −0.60 ± 0.19), a stronger step loses (`L65_STEP_REC` 0.9: −0.15 ± 0.07); the bias

@@ -1,6 +1,6 @@
 """A small window to build an experiment's viewer page: pick the experiment (by its id and title, or type an id, an old
-folder name or a word of its title: `proto.lif.lang.page.resolve`), optionally the ms to show, then Build.
-It runs `python -m proto.lif.lang.page` (the GPU unless CPU is ticked), shows its output, and opens the page.
+folder name or a word of its title: `proto.lif.lang.viewer.page.resolve`), optionally the ms to show, then Build.
+It runs `python -m proto.lif.lang page` (the GPU unless CPU is ticked), shows its output, and opens the page.
 Double-click to start it: it runs itself again with the project's .venv, without a console."""
 
 from __future__ import annotations
@@ -29,8 +29,8 @@ def experiments() -> list[str]:
     """The experiments written as text that have a protocol, each as its id and title (`L66.2 The moves carried out...`), in the order of
     their ids, then the folders without an id (`playground`)."""
     sys.path.insert(0, str(ROOT / "src"))
-    from proto.lif.lang.ids import label
-    from proto.lif.lang.page import folders
+    from proto.lif.lang.experiments.ids import label
+    from proto.lif.lang.viewer.page import folders
 
     def order(item):
         key, _ = item
@@ -88,7 +88,7 @@ class App:
         if not name:
             self.status.config(text="Pick an experiment", foreground="red")
             return
-        command = [str(VENV / "python.exe"), "-u", "-m", "proto.lif.lang.page", name]
+        command = [str(VENV / "python.exe"), "-u", "-m", "proto.lif.lang", "page", name]
         if until:
             command += ["--until", until]
         if seed:

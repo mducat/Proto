@@ -1,4 +1,4 @@
-"""Protocols written as text (`proto.lif.lang.protocol`): L62's gives the events of its Python schedule seed by seed
+"""Protocols written as text (`proto.lif.lang.runner.protocol`): L62's gives the events of its Python schedule seed by seed
 and the same measures, and a small experiment written as text runs on Brian2 from its folder."""
 
 import pickle
@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from proto.experiments import on_path
-from proto.lif.lang.protocol import experiment, protocol, translate
+from proto.lif.lang.runner.protocol import experiment, protocol, translate
 
 TOKENS = Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens"
 NAMES = {"obj": "object", "rel": "relation", "orig": "origin", "clear_ans": "clear_answer", "ans": "answer"}
@@ -82,7 +82,7 @@ schedule:
 
 
 def test_the_playground_recalls_the_light_shown_and_its_page_says_so():
-    from proto.lif.lang.view import record_run
+    from proto.lif.lang.viewer.view import record_run
 
     run = record_run(Path(__file__).parent.parent / "experiments" / "playground", "intact", 0)
     assert run["expect"].count("given") == 4 and "2 expected, 2 given" in run["expect"]
@@ -96,7 +96,7 @@ def test_the_playground_recalls_the_light_shown_and_its_page_says_so():
 
 
 def test_a_folder_is_named_from_here_from_experiments_or_by_its_name():
-    from proto.lif.lang.page import resolve
+    from proto.lif.lang.viewer.page import resolve
 
     root = Path(__file__).parent.parent / "experiments"
     folder = root / "lif" / "08_tokens" / "l64_bound_walk"
@@ -124,7 +124,7 @@ def test_l63_written_as_text_is_its_network_and_its_protocol():
 
 
 def test_the_rates_of_the_playground_are_shown_beside_its_lines_and_its_gates_checked_for_leaks():
-    from proto.lif.lang.rates import leaks, rates_by_line, run_one
+    from proto.lif.lang.viewer.rates import leaks, rates_by_line, run_one
 
     bench, net, logic, reads, end = run_one(Path(__file__).parent.parent / "experiments" / "playground", "intact", 0,
                                             gpu=False)
@@ -136,7 +136,7 @@ def test_the_rates_of_the_playground_are_shown_beside_its_lines_and_its_gates_ch
 
 def test_an_input_fires_at_the_drive_or_rate_its_role_or_the_protocol_gives(tmp_path):
     from proto.lif.lang import compile_net
-    from proto.lif.lang.rates import run_one
+    from proto.lif.lang.viewer.rates import run_one
     from proto.lif.motifs import drive_for
 
     lib = (Path(__file__).parent.parent / "experiments" / "lib" / "inputs").as_posix()
@@ -159,7 +159,7 @@ def test_an_input_fires_at_the_drive_or_rate_its_role_or_the_protocol_gives(tmp_
 def test_l65a_s_four_keys_keep_every_identity_read_with_another_key_off_every_identity():
     import numpy as np
 
-    from proto.lif.lang.compile import _values
+    from proto.lif.lang.compiler.compile import _values
 
     v = _values(TOKENS / "l65a_four_relations", "soft")
     ids, keys, n = v["IDS"], [np.array(k) for k in v["KEY"]], v["ID_UNITS"]
@@ -205,7 +205,7 @@ def test_a_protocol_that_waits_on_the_network_goes_on_once_a_population_holds_on
 
 
 def test_mean_averages_the_numbers_a_protocol_scored():
-    from proto.lif.lang import protocol as p
+    from proto.lif.lang.runner import protocol as p
 
     p._current[:] = [("cover", None, 0.5, 0), ("cover", None, 1.0, 1), ("cover", None, None, 2), ("other", 1, 1, 3)]
     try:
@@ -215,7 +215,7 @@ def test_mean_averages_the_numbers_a_protocol_scored():
 
 
 def test_a_protocol_uses_another_s_constants_and_functions_not_its_header_or_schedule(tmp_path):
-    from proto.lif.lang.protocol import expand
+    from proto.lif.lang.runner.protocol import expand
 
     (tmp_path / "base").mkdir()
     (tmp_path / "base" / "circuit.protocol").write_text(
@@ -230,7 +230,7 @@ def test_a_protocol_uses_another_s_constants_and_functions_not_its_header_or_sch
 
 
 def test_an_expectation_is_a_line_of_the_protocol_and_records_its_window():
-    from proto.lif.lang.protocol import recorded
+    from proto.lif.lang.runner.protocol import recorded
 
     assert translate("expect run, found silent over 100 below 2 label d").splitlines() == [
         "_expect([run, found], \"silent\", 100, 2, d, 'expect run, found silent over 100 below 2 label d', 1)"]
@@ -245,8 +245,8 @@ def test_an_expectation_is_a_line_of_the_protocol_and_records_its_window():
 
 
 def test_a_run_names_the_expectations_that_failed_and_what_it_saw(tmp_path):
-    from proto.lif.lang.rates import run_one
-    from proto.lif.lang.run import failures
+    from proto.lif.lang.viewer.rates import run_one
+    from proto.lif.lang.runner.run import failures
 
     (tmp_path / "circuit.net").write_text("input tonic, a, b\ninput x : 2\n", encoding="utf-8")
     (tmp_path / "circuit.protocol").write_text(

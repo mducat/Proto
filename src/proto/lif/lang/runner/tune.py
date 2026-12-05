@@ -1,8 +1,8 @@
 """Tune the values of a circuit written as text: its `?NAME` knobs tried on the search seeds, each setting compared
 with the values as written seed by seed, and what is kept confirmed on seeds no search has seen.
 
-    .venv\\Scripts\\python -m proto.lif.lang.tune l65 --knob L65_STEP_HOLD=180,260 --knob L65_BIAS=19,23 --gpu 2
-    .venv\\Scripts\\python -m proto.lif.lang.tune l65 --knob L65_STEP_HOLD=260 --seeds validation --gpu 2
+    .venv\\Scripts\\python -m proto.lif.lang tune l65 --knob L65_STEP_HOLD=180,260 --knob L65_BIAS=19,23 --gpu 2
+    .venv\\Scripts\\python -m proto.lif.lang tune l65 --knob L65_STEP_HOLD=260 --seeds validation --gpu 2
 
 Why (docs/design/tuning.md): a setting picked because it scored best on eight seeds is partly picked for its luck
 on them, and the more settings are tried the more so (L65: 0.88 on its eight tuning seeds, 0.69 on the report's).
@@ -109,7 +109,7 @@ def name_of(setting: dict[str, str]) -> str:
 
 
 def seeds_of(text: str) -> list[int]:
-    from ..config import SEARCH_SEEDS, VALIDATION_SEEDS
+    from ...config import SEARCH_SEEDS, VALIDATION_SEEDS
 
     if text == "search":
         return list(SEARCH_SEEDS)
@@ -120,7 +120,7 @@ def seeds_of(text: str) -> list[int]:
         seeds = list(range(int(a), int(b)))
     else:
         seeds = [int(s) for s in text.split(",")]
-    from ..config import REPORT_SEEDS
+    from ...config import REPORT_SEEDS
 
     if set(seeds) & set(REPORT_SEEDS):
         raise SystemExit("the report seeds are never used for tuning")
@@ -165,7 +165,7 @@ def _worker(folder: str, conditions: list[str], seeds: list[int], gpu: str | Non
     of each job, as JSON on the last line of the output."""
     import dataclasses
 
-    from ..circuit import fingerprint
+    from ...circuit import fingerprint
     from .protocol import experiment
 
     e = experiment(folder)
@@ -188,7 +188,7 @@ def _worker(folder: str, conditions: list[str], seeds: list[int], gpu: str | Non
 
 def _call(folder: str, setting: dict[str, str], conditions: list[str], seeds: list[int], gpu: str | None,
           describe: bool):
-    command = [sys.executable, "-m", "proto.lif.lang.tune", folder, "--worker", "--seeds",
+    command = [sys.executable, "-m", "proto.lif.lang", "tune", folder, "--worker", "--seeds",
                ",".join(map(str, seeds)) or "0"]
     command += ["--condition", ",".join(conditions)] if conditions else []
     command += ["--gpu", gpu] if gpu else []
@@ -205,7 +205,7 @@ def _call(folder: str, setting: dict[str, str], conditions: list[str], seeds: li
 def table(settings, rows_of, seeds, conditions, keys, terms, z: float) -> tuple[str, list[tuple]]:
     """The base and each setting: each measure's mean and standard error over the seeds, the objective, its paired
     difference with the base and the verdict. Also the settings as (setting, difference, error, verdict)."""
-    from ...report import mean_se
+    from ....report import mean_se
 
     columns = [(c, k) for c in conditions for k in keys]
     heads = [k if len(conditions) == 1 else f"{c}:{k}" for c, k in columns]
@@ -231,7 +231,7 @@ def table(settings, rows_of, seeds, conditions, keys, terms, z: float) -> tuple[
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang.tune", description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang tune", description=__doc__.split("\n\n")[0])
     parser.add_argument("folder")
     parser.add_argument("--knob", action="append", default=[], metavar="NAME=v1,v2",
                         help="a `?NAME` of the values files and the values to try (a set: NAME=key=1;key=2)")
@@ -247,7 +247,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--describe", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    from .page import resolve
+    from ..viewer.page import resolve
 
     folder = resolve(args.folder)
     if args.worker:
@@ -313,7 +313,7 @@ def main(argv: list[str] | None = None) -> None:
         flags = " ".join(f"--knob {k}={v.replace(',', ';')}" for k, v in best.items() if base.get(k) != v)
         print(f"  Over {args.z:g} standard errors: {'; '.join(name_of(g[0]) for g in gains)}.\n"
               f"  Confirm the best on the validation seeds before keeping it:\n"
-              f"    python -m proto.lif.lang.tune {args.folder} {flags} --seeds validation"
+              f"    python -m proto.lif.lang tune {args.folder} {flags} --seeds validation"
               + (f" --gpu {args.gpu}" if args.gpu else ""))
     elif judged:
         print(f"  No setting is over {args.z:g} standard errors from the base: keep the values as written.")

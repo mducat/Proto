@@ -1,6 +1,6 @@
 """Run an experiment written as text: a circuit's folder with its `circuit.net` and `circuit.protocol`.
 
-    .venv\\Scripts\\python -m proto.lif.lang.run L62 --gpu 8              # or its folder, experiments/lif/08_tokens/l62_bound_links
+    .venv\\Scripts\\python -m proto.lif.lang run L62 --gpu 8              # or its folder, experiments/lif/08_tokens/l62_bound_links
 
 `--gpu n` runs n copies at a time on the GPU (`--gpu 1`: every job as one network), else the jobs run on Brian2 in
 parallel processes; `--only` picks conditions (comma-separated), `--trace` prints each seed's reads. They set the
@@ -19,19 +19,19 @@ import os
 import sys
 from pathlib import Path
 
-from .ids import label
+from ..experiments.ids import label
 from .protocol import experiment
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang.run")
+    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang run")
     parser.add_argument("folder")
     parser.add_argument("--gpu", default=None, help="copies at a time on the GPU (1: all as one network)")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--trace", action="store_true", help="print each seed's reads")
     parser.add_argument("--strict", action="store_true", help="exit with 1 if an expectation of the protocol failed")
     args = parser.parse_args(argv)
-    from .page import resolve
+    from ..viewer.page import resolve
 
     args.folder = str(resolve(args.folder))
     e = experiment(args.folder)

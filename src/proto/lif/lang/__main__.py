@@ -1,12 +1,39 @@
-"""`python -m proto.lif.lang FOLDER [--condition C] [--check] [--expanded] [--sources]`."""
+"""`python -m proto.lif.lang FOLDER [--condition C] [--check] [--expanded] [--sources]` prints a circuit;
+`python -m proto.lif.lang COMMAND ...` runs one of the package's tools, the rest of the line its own:
+
+    run L65 --gpu 2        an experiment's table (`runner.run`)
+    tune L66.3 ...         its knobs searched (`runner.tune`)
+    view L62 --until 12000 a page of one seed's run (`viewer.view`); `page` the same on the GPU, opened
+    rates L65              rates beside the lines that made them, and the leaks (`viewer.rates`)
+    graph L65              the blueprint (`viewer.graph`)
+    pins                   the pinned copies, with what pins each (`experiments.pins`)
+"""
 
 from __future__ import annotations
 
 from ..circuit import fingerprint
-from .compile import compile_net
+from .compiler.compile import compile_net
+
+
+COMMANDS = {"run": "runner.run", "tune": "runner.tune", "view": "viewer.view", "page": "viewer.page",
+            "rates": "viewer.rates", "graph": "viewer.graph", "pins": "experiments.pins"}
 
 
 def main(argv: list[str] | None = None) -> None:
+    import sys
+
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in COMMANDS:
+        import importlib
+
+        tool = importlib.import_module(f"{__package__}.{COMMANDS[argv[0]]}")
+        if argv[0] == "pins":
+            return tool.main()
+        return tool.main(argv[1:])
+    show(argv)
+
+
+def show(argv: list[str]) -> None:
     """`python -m proto.lif.lang FOLDER [--condition C] [--check]`: the circuit's equations, its size and its
     fingerprint (`--sources`: each line of the file with the populations it made, in place of the equations); with
     `--check`, each operator's values tested alone on Brian2 (`Logic.check`)."""
@@ -20,13 +47,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--sources", action="store_true",
                         help="print each line of circuit.net (and of the files it uses) with the populations it made")
     args = parser.parse_args(argv)
-    from .page import resolve
+    from .viewer.page import resolve
 
     args.folder = str(resolve(args.folder))
     if args.expanded:
         from pathlib import Path
 
-        from .parse import expand
+        from .compiler.parse import expand
 
         print("\n".join(expand(Path(args.folder) / "circuit.net")[0]))
         return
@@ -36,7 +63,7 @@ def main(argv: list[str] | None = None) -> None:
     neurons = sum(p.size for p in circuit.populations)
     from pathlib import Path
 
-    from .ids import label
+    from .experiments.ids import label
 
     print(f"\n{label(Path(args.folder))}: {len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} projections; "
           f"fingerprint {fingerprint(circuit, c)}")

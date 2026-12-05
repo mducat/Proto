@@ -45,12 +45,12 @@ the line to add.
 See it run (one seed, a page with the rate of every population, the phases, each read with its answer, and the
 circuit drawn as a blueprint lit by its activity):
 
-    .venv\Scripts\python -m proto.lif.lang.view experiments/playground
+    .venv\Scripts\python -m proto.lif.lang view experiments/playground
 
 The page goes to `results/traces/playground_s0.html`. Run it as an experiment, every seed of the report (with
 `PLAY_N=8`, the first eight):
 
-    .venv\Scripts\python -m proto.lif.lang.run experiments/playground
+    .venv\Scripts\python -m proto.lif.lang run experiments/playground
 
 Print the circuit as equations, with its size and fingerprint (`--check`: each operator's values tested alone):
 

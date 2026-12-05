@@ -1,10 +1,10 @@
 """Build the page of an experiment written as text, asking which one: its id (`L62`, `l66.2`, any case), a folder's
 name from before the ids (`l66_world`) or another folder's name (`playground`), looked up among the folders under
-`experiments/` that hold a `circuit.net`, run on the GPU and shown as the viewer's page (`proto.lif.lang.view`),
+`experiments/` that hold a `circuit.net`, run on the GPU and shown as the viewer's page (`proto.lif.lang.viewer.view`),
 opened in the browser.
 
-    .venv\\Scripts\\python -m proto.lif.lang.page                    # asks which experiment, listing them
-    .venv\\Scripts\\python -m proto.lif.lang.page L64 --until 12000  # the rest goes to proto.lif.lang.view
+    .venv\\Scripts\\python -m proto.lif.lang page                    # asks which experiment, listing them
+    .venv\\Scripts\\python -m proto.lif.lang page L64 --until 12000  # the rest goes to proto.lif.lang.viewer.view
     view.pyw (double-click)                                          # the same in a small window
 
 `--cpu` runs on Brian2 instead of the GPU; `--no-open` writes the page without opening it.
@@ -15,14 +15,14 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 EXPERIMENTS = ROOT / "experiments"
 
 
 def folders() -> dict[str, Path]:
-    """Every experiment written as text, by its id in lower case (`l66.2`, `proto.lif.lang.ids`), else by the name
+    """Every experiment written as text, by its id in lower case (`l66.2`, `proto.lif.lang.experiments.ids`), else by the name
     of its folder (`playground`)."""
-    from .ids import id_of
+    from ..experiments.ids import id_of
 
     found = (p.parent for p in sorted(EXPERIMENTS.rglob("circuit.net")) if "__pycache__" not in p.parts
              and ".pins" not in p.parts)
@@ -33,7 +33,7 @@ def resolve(name: str) -> Path:
     """The folder of an experiment: a path to it, from here or from `experiments/` (`lif/08_tokens/l64_bound_walk`),
     its id (`L66.2`, any case), a folder's name from before the ids (`l66_world`, `ids.ALIASES`), a prefix only one id
     has, or a word only one folder's path or title has (`world`). Every tool of the package takes its folder so."""
-    from .ids import ALIASES, title_of
+    from ..experiments.ids import ALIASES, title_of
 
     path = Path(name)
     if (path / "circuit.net").is_file():

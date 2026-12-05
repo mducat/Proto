@@ -18,7 +18,7 @@ there (`frame`), its clears an input of the block (links with `clears`); the blo
 The copies of a line share a group (`free = !taken` in token: one node ×8 that unfolds); they are named by the loop
 variables that vary between them (`free · k=3`).
 
-    .venv\\Scripts\\python -m proto.lif.lang.graph L62 --open     # results/blueprints/l62.html
+    .venv\\Scripts\\python -m proto.lif.lang graph L62 --open     # results/blueprints/l62.html
 """
 
 from __future__ import annotations
@@ -179,11 +179,11 @@ def main(argv: list[str] | None = None) -> None:
     import argparse
     import warnings
 
-    from ..view.blueprint import write
-    from .compile import compile_net
+    from ...view.blueprint import write
+    from ..compiler.compile import compile_net
     from .page import resolve
 
-    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang.graph",
+    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang graph",
                                      description="Draw a circuit written as text as a blueprint, a node per statement.")
     parser.add_argument("folder")
     parser.add_argument("--condition", default=None)
@@ -192,7 +192,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args(argv)
     warnings.filterwarnings("ignore")
-    from .ids import label, stem
+    from ..experiments.ids import label, stem
 
     folder = resolve(args.folder)
     _, net, logic = compile_net(folder, args.condition)

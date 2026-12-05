@@ -74,17 +74,54 @@ state, register, wta, drive for a `+=`, floor, until, atleast), under those its 
 
 Older forms still read: `x <- s reset r` (a latch written out), `x until c`, `names w "w{}_{}"`, values after a colon.
 
-Modules: `logic` (the operators over `Net`, and the regimes of each), `values` (`.consts` and `.params`), `parse`
-(a `.net` translated line for line into Python), `names` (what a compiled file has made: modules, arrays, patterns,
-states), `compile` (`compile_net`, `build`), `protocol` (`circuit.protocol`: what is shown and when, what is read and
-what counts), `run` (`python -m proto.lif.lang.run FOLDER` runs an experiment written as text), `view` (`python -m
-proto.lif.lang.view FOLDER`: a page of one seed's run), `rates` (`python -m proto.lif.lang.rates FOLDER`: one
-seed's rates beside the lines that made them, and the gates that leak); `experiments/playground/` is an example to start from;
+Subpackages: `compiler` (`parse`: a `.net` translated line for line into Python; `values`: `.consts` and `.params`;
+`names`: what a compiled file has made; `compile`: `compile_net`, `build`; `logic`: the operators over `Net`, and the
+regimes of each), `runner` (`protocol`: what is shown and when, what is read and what counts; `run`; `tune`),
+`viewer` (`view`, `page`, `graph`, `rates`), `experiments` (`ids`, `pins`). The old paths (`proto.lif.lang.compile`,
+`python -m proto.lif.lang.run`) still resolve. The tools by name: `python -m proto.lif.lang run FOLDER` (an
+experiment's table), `tune`, `view` (a page of one seed's run), `page`, `rates` (one seed's rates beside the lines
+that made them, and the gates that leak), `graph`, `pins`; `experiments/playground/` is an example to start from;
 `python -m proto.lif.lang FOLDER` prints a circuit (its equations, copies folded into one line whose varying numbers
 are named by the file's loop variables: `writing_{k}_{r}`, `any(recruited_{!=k})`, else by what the array counts:
 `object_{o}` for `input object : OBJECTS`, primed when taken, `identity_{u'}`); with `--sources`, each line of
 the file with the populations it made; with `--expanded`, the file with its `use`s expanded.
 """
 
-from .compile import build, compile_net  # noqa: F401
-from .logic import Logic, any_of, pair  # noqa: F401
+import importlib
+import importlib.abc
+import importlib.machinery
+import sys
+
+# The modules' paths before the subpackages (`proto.lif.lang.compile`, `python -m proto.lif.lang.run`): each resolves
+# to its module where it is now, the same module object, and runs it under `-m`.
+MOVED = {m: f"{__name__}.{sub}.{m}" for sub, ms in {
+    "compiler": ("parse", "values", "names", "compile", "logic"), "experiments": ("ids", "pins"),
+    "runner": ("protocol", "run", "tune"), "viewer": ("view", "page", "graph", "rates")}.items() for m in ms}
+
+
+class _Moved(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    def find_spec(self, fullname, path=None, target=None):
+        parent, _, name = fullname.rpartition(".")
+        if parent == __name__ and name in MOVED:
+            return importlib.machinery.ModuleSpec(fullname, self)
+        return None
+
+    def create_module(self, spec):
+        module = importlib.import_module(MOVED[spec.name.rpartition(".")[2]])
+        spec.loader_state = module.__spec__  # the import writes the alias's spec on the module: put it back after
+        return module
+
+    def exec_module(self, module):
+        module.__spec__ = module.__spec__.loader_state
+
+    def get_code(self, fullname):  # `python -m` an old path: the module where it is now, as __main__
+        target = MOVED[fullname.rpartition(".")[2]]
+        return compile(f"import runpy; runpy.run_module({target!r}, run_name='__main__', alter_sys=True)",
+                       f"<{fullname}, now {target}>", "exec")
+
+
+if not any(isinstance(f, _Moved) for f in sys.meta_path):
+    sys.meta_path.insert(0, _Moved())
+
+from .compiler.compile import build, compile_net  # noqa: F401,E402
+from .compiler.logic import Logic, any_of, pair  # noqa: F401,E402

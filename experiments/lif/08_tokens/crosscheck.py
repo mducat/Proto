@@ -27,7 +27,7 @@ def main() -> None:
     from proto.report import mean_se
 
     if os.path.isdir(os.path.join(os.path.dirname(__file__), name)):  # an experiment written as text (`l64`)
-        from proto.lif.lang.protocol import experiment as from_folder
+        from proto.lif.lang.runner.protocol import experiment as from_folder
         experiment = from_folder(os.path.join(os.path.dirname(__file__), name))
     else:
         experiment = __import__(name).EXPERIMENT

@@ -19,7 +19,7 @@ An experiment is a folder of four files:
 Names (`docs/design/experiment_naming.md`): one experiment is one id, one folder, one doc, one line of the README's
 table. The folder is `lNN_<slug>/` under its family (`08_tokens/l64_bound_walk/`, the doc's slug without `lif_`);
 its steps are numbered subfolders (`l66_closed_loop/2_world/` is L66.2), its variants named ones
-(`l62_bound_links/faithful/` is L62.faithful). The id comes from the path (`proto.lif.lang.ids`); every tool takes an
+(`l62_bound_links/faithful/` is L62.faithful). The id comes from the path (`proto.lif.lang.experiments.ids`); every tool takes an
 id (`L66.2`), a path, a folder's name from before the ids (`l66_world`) or a word only one folder has (`world`).
 `circuit.net` opens with its title and its description, the comments right after it, which the tools show:
 
@@ -39,19 +39,19 @@ when only values change, one library with named sets or `?knobs`; when a few lin
 experiment's own lines after its `use` (new populations, `x += ...`, `until`, `lesion` to cut a projection); when the
 structure differs, two libraries. A line of a library cannot be replaced or removed from the experiment that uses it.
 The copies kept for pinned `use`s (`experiments/.pins/`) are pruned each time a new
-one is kept, of those no circuit needs any more (`python -m proto.lif.lang.pins` lists them, with what pins each).
+one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins` lists them, with what pins each).
 
     .venv\Scripts\python -m proto.lif.lang FOLDER                 # the equations, size, fingerprint
     .venv\Scripts\python -m proto.lif.lang FOLDER --sources       # each .net line with the populations it made
     .venv\Scripts\python -m proto.lif.lang FOLDER --expanded      # circuit.net with its `use`s expanded
     .venv\Scripts\python -m proto.lif.lang FOLDER --check         # each operator's values tested alone (Brian2)
-    .venv\Scripts\python -m proto.lif.lang.view FOLDER --until 12000 --gpu --open   # a page of one seed's run
-    .venv\Scripts\python -m proto.lif.lang.page L62 --until 12000   # the same by id (asks if none), GPU, opened
+    .venv\Scripts\python -m proto.lif.lang view FOLDER --until 12000 --gpu --open   # a page of one seed's run
+    .venv\Scripts\python -m proto.lif.lang page L62 --until 12000   # the same by id (asks if none), GPU, opened
     view.pyw (double-click)                                       # the same in a small window, no terminal
-    .venv\Scripts\python -m proto.lif.lang.run FOLDER --gpu 8     # the experiment: all seeds, its table
-    .venv\Scripts\python -m proto.lif.lang.graph FOLDER --open    # the blueprint alone: a node per .net line
-    .venv\Scripts\python -m proto.lif.lang.rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
-    .venv\Scripts\python -m proto.lif.lang.tune FOLDER --knob NAME=1,2 --gpu 2   # ?NAME knobs against the values as written, seed by seed (docs/design/tuning.md)
+    .venv\Scripts\python -m proto.lif.lang run FOLDER --gpu 8     # the experiment: all seeds, its table
+    .venv\Scripts\python -m proto.lif.lang graph FOLDER --open    # the blueprint alone: a node per .net line
+    .venv\Scripts\python -m proto.lif.lang rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
+    .venv\Scripts\python -m proto.lif.lang tune FOLDER --knob NAME=1,2 --gpu 2   # ?NAME knobs against the values as written, seed by seed (docs/design/tuning.md)
 
 FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64_bound_walk`), or a folder's name (`l64`) or a prefix
 only one folder has. The blueprint (on the page, or alone with `.graph`) draws a node per line of `circuit.net` and copy, its copies
@@ -134,7 +134,7 @@ values pinned with `@` checks what it gives: the print is a hash of the names, r
 written (no environment variable, no condition), so writing them otherwise keeps it. A new `use`: write `@ x`, read
 the print in the error.
 
-Old experiments keep running when what they use changes (`proto.lif.lang.pins`). Each time a pinned `use` (of a
+Old experiments keep running when what they use changes (`proto.lif.lang.experiments.pins`). Each time a pinned `use` (of a
 `.net` at its shape, or of values at their print) resolves, the folder's `circuit.*` files are copied to
 `experiments/.pins/<kind>_<print>/`, unless a copy is there. Once the folder changes, a `use` still pinned at the old
 print takes that copy, with a warning that names it, and gives the circuit as it was; with no copy kept, the compiler
@@ -250,12 +250,12 @@ other through one population.
 - **Every projection needs values.** A missing role is an error naming it (`give token.x : ... in circuit.params`),
   unless a `default` of its kind covers it. A `+=` needs a `w` (on its edge, its target, or `default drive`).
 - **The notation hides rates.** A pattern of three units at 340 Hz onto an `any` makes 400 Hz, which a gate's hold of 30
-  does not hold back. `proto.lif.lang.rates FOLDER --read n` runs one seed and prints each line with the rates of what
+  does not hold back. `proto.lif.lang.viewer.rates FOLDER --read n` runs one seed and prints each line with the rates of what
   it made over that read's window, then the gates that fire while their opener is shut, with their source's rate
   and hold (`--trace a,b,c` for rates in bins of 50 ms). Run it on a tuning seed before tuning by hand.
 - **`atleast(n, ...)` and `!x` are logic only by their tuning**: the floor (or the tonic drive) does the work, n
   is only checked against the number of inputs. Check a new operator's values with `--check`, and the circuit on a
-  page (`proto.lif.lang.view`).
+  page (`proto.lif.lang.viewer.view`).
 - **A name never defined is an error** with the nearest names the file defines (a typo: `leave` for `left`).
 - **Changing the language**: circuits already written (L62, L63, playground) keep their fingerprint, or keep their
   shape and you say which changed (`circuit.fingerprint`, `circuit.shape`; the tests in `tests/test_lang_*.py`).
@@ -309,9 +309,9 @@ than leave it to a trace. They change nothing of the run (their windows are reco
 
 A stem or a pattern fires or holds if one of its populations does, and is silent if all are; a list (`run, found`)
 expects it of each. `measure kept = expected()` is the share met (`expected("holds")`: of the statements holding that
-text). `proto.lif.lang.run` lists the failed ones under each condition's row, by line, with their seeds and what was seen
+text). `proto.lif.lang.runner.run` lists the failed ones under each condition's row, by line, with their seeds and what was seen
 (`dead 36 Hz from 9250 ms`, `found never holds (0 Hz)`); `--strict` exits with 1 if one failed, a regression test
-(`--only tokens --strict` with `L65_N=2`). `proto.lif.lang.rates` lists them for its one seed, met or failed, each
+(`--only tokens --strict` with `L65_N=2`). `proto.lif.lang.viewer.rates` lists them for its one seed, met or failed, each
 with its window for `--window`. Quote a population whose name the protocol also uses as a variable (`"at"` in L65,
 where `at` is an argument of `ask_goal`). L65's protocol has a few, as an example.
 
@@ -322,7 +322,7 @@ its onset; None if none did), so that the protocol can answer what the network d
 counts a population once it starts to hold after that onset, and the one that ended it (the move just carried out)
 only once it has let go (under 25 Hz over 50 ms) and holds again; `found` just after the move counts.
 `score x as kind expect y label z` counts what the protocol itself saw (where the world left the agent) as a read
-that gave `x` (`correct(kind)` the share equal to `y`, `mean(kind)` the mean of the `x`, a number such as a coverage); `python -m proto.lif.lang.rates` runs such protocols too. The
+that gave `x` (`correct(kind)` the share equal to `y`, `mean(kind)` the mean of the `x`, a number such as a coverage); `python -m proto.lif.lang rates` runs such protocols too. The
 spikes are recorded over the wait, so the read after it reads that span:
 
 ```

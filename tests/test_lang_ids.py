@@ -1,10 +1,10 @@
-"""Ids, titles and names of the experiments written as text (`proto.lif.lang.ids`, docs/design/experiment_naming.md)."""
+"""Ids, titles and names of the experiments written as text (`proto.lif.lang.experiments.ids`, docs/design/experiment_naming.md)."""
 
 from pathlib import Path
 
-from proto.lif.lang.ids import ALIASES, LIF, description_of, find, id_of, index, title_of
-from proto.lif.lang.page import resolve
-from proto.lif.lang.parse import translate
+from proto.lif.lang.experiments.ids import ALIASES, LIF, description_of, find, id_of, index, title_of
+from proto.lif.lang.viewer.page import resolve
+from proto.lif.lang.compiler.parse import translate
 
 TOKENS = LIF / "08_tokens"
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "experiments" / "lif"
@@ -40,7 +40,7 @@ def test_the_title_makes_nothing():
 
 
 def test_libraries_stand_alone_and_no_pinned_copy_is_left_unused(monkeypatch):
-    from proto.lif.lang import pins
+    from proto.lif.lang.experiments import pins
 
     monkeypatch.setattr(pins, "PINS", pins.ROOT / "experiments" / ".pins")  # the store itself, not the tests' own
 

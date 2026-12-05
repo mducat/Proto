@@ -18,7 +18,7 @@ function Blueprint(root, G, options = {}) {
   const MOTIF_COLOR = { "input": "--m-input", "population": "--m-population", "gate": "--m-gate", "latch": "--m-latch",
     "held register": "--m-register", "role register": "--m-register", "position register": "--m-register",
     "conjunction": "--m-binding", "association": "--m-binding", "phase ring": "--m-clock", "recruited pool": "--m-binding", "learning wave": "--m-binding", "recruited wave": "--m-binding", "pointers": "--m-latch", "written by hand": "--m-hand",
-    // the kinds of statement of a circuit written as text (proto.lif.lang.graph)
+    // the kinds of statement of a circuit written as text (proto.lif.lang.viewer.graph)
     "state": "--m-latch", "register": "--m-register", "bus": "--m-population", "any": "--m-population",
     "not": "--m-population", "until": "--m-population", "drive": "--m-population", "write": "--m-gate",
     "wta": "--m-binding", "atleast": "--m-binding" };

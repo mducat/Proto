@@ -7,8 +7,8 @@ import ast
 import re
 from pathlib import Path
 
-from ..config import LIFConfig
-from ..net import Net
+from ...config import LIFConfig
+from ...net import Net
 from .logic import And, Logic, Not, Or, Ref, any_of
 from .logic import _expr as as_expr
 from .names import Array, Decoding, Encoding, Module, State, Vec, Scope, _first_name, _is_array, _signals, _vec
@@ -23,7 +23,7 @@ LATCH_KEYS = {"w_recurrent", "slow", "size", "w_set", "w_reset", "w_ei", "w_ie",
 
 def compile_net(folder, condition: str | None = None, config: LIFConfig | None = None):
     """The circuit of `folder` (its `circuit.net`, `.consts`, `.params`) for `condition`: (config, net, logic)."""
-    from .page import resolve
+    from ..viewer.page import resolve
 
     folder = resolve(str(folder))
     path = folder / "circuit.net"
@@ -65,7 +65,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     L.modules = scope.module_of
     L.module_clears = scope.module_clears
     L.axes = _axes(scope)
-    # each `use "folder" @ shape` was checked as it was expanded (`proto.lif.lang.pins`)
+    # each `use "folder" @ shape` was checked as it was expanded (`proto.lif.lang.experiments.pins`)
     _check_names(scope)
     _lesions(scope)
     _warn_sources(scope)
@@ -116,7 +116,7 @@ def _traceback(error: BaseException) -> list:
 
 def shape_of(folder) -> str:
     """The shape a `use "folder" @ ...` pins: the folder's circuit compiled alone, with no condition."""
-    from ..circuit import shape
+    from ...circuit import shape
 
     return shape(compile_net(folder)[1].circuit())
 
@@ -234,7 +234,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
     def input_drive(stem):
         """An input's drive when on (mV), from `drive=` (mV) or `rate=` (Hz) on its role, else on `default input`;
         None: the bench's own (`INPUT_DRIVE`, 25 mV)."""
-        from ..motifs import drive_for
+        from ...motifs import drive_for
 
         for where, given in ((scope.role(stem), scope.roles.get(scope.role(stem), {})),
                              ("default input", scope.defaults.get("input", {}))):

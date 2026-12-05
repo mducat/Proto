@@ -66,8 +66,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .parse import _defined
-from .values import _strip
+from ..compiler.parse import _defined
+from ..compiler.values import _strip
 
 FUNCTIONS = {"range", "len", "min", "max", "abs", "int", "float", "list", "tuple", "sorted", "enumerate", "zip",
              "print", "None", "True", "False", "str", "set", "dict", "any", "all", "sum", "round", "map", "reversed",
@@ -152,7 +152,7 @@ HEADER = re.compile(r"(experiment|conditions|seeds|measure)\b")
 def expand(path: Path, seen: tuple = ()) -> str:
     """A `circuit.protocol` with each `use "L67.1"` line replaced by what that experiment's protocol defines: its
     constants and functions, not its header (experiment, conditions, seeds, measures) nor its schedule."""
-    from .values import find_folder
+    from ..compiler.values import find_folder
 
     path = Path(path)
     if path.resolve() in seen:
@@ -372,7 +372,7 @@ def expected(*texts: str) -> float:
 
 def _onset(bench, name: str, t0: float, t1: float) -> float | None:
     """The time a population first holds above 50 Hz over 100 ms, in [t0, t1] (`proto.lif.live.hold`), or None."""
-    from ..live import hold
+    from ...live import hold
 
     return hold(bench.spike_times(name), bench.sizes[name], t0, t1)
 
@@ -407,7 +407,7 @@ def wrong(*kinds: str) -> float:
 def _seeds(prefix: str):
     """An experiment's seeds as the Python experiments read them: the report seeds, the tuning ones with
     `{prefix}_SEEDS=tuning`, the first n with `{prefix}_N=n`."""
-    from ..config import REPORT_SEEDS, TUNING_SEEDS
+    from ...config import REPORT_SEEDS, TUNING_SEEDS
 
     seeds = TUNING_SEEDS if os.environ.get(f"{prefix}_SEEDS") == "tuning" else REPORT_SEEDS
     return seeds[:int(os.environ[f"{prefix}_N"])] if os.environ.get(f"{prefix}_N") else seeds
@@ -416,7 +416,7 @@ def _seeds(prefix: str):
 def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -> dict:
     """The protocol's statements writing one seed's run. An input on is an event (t, name, on), `on` its drive in mV
     where the statement (`at`) or the circuit (`drives`, from `circuit.params`) gives one, else True (the bench's)."""
-    from ..motifs import drive_for
+    from ...motifs import drive_for
 
     drives = drives or {}
 
@@ -531,8 +531,8 @@ class Live:
 def protocol(folder) -> Protocol:
     """The protocol of a circuit's folder (`circuit.protocol`, with its `.consts` and `.params`), and the number of
     populations of each stem it reads (from the circuit of its first condition)."""
-    from .compile import _values, compile_net
-    from .page import resolve
+    from ..compiler.compile import _values, compile_net
+    from ..viewer.page import resolve
 
     folder = resolve(str(folder))
     path = folder / "circuit.protocol"
@@ -581,10 +581,10 @@ class _Step:
 
 def experiment(folder):
     """An `Experiment` from a circuit's folder: its circuit (`circuit.net`) and its protocol (`circuit.protocol`)."""
-    from ..experiment import Experiment
-    from .compile import build
+    from ...experiment import Experiment
+    from ..compiler.compile import build
 
-    from .page import resolve
+    from ..viewer.page import resolve
 
     folder = str(resolve(str(folder)))
     spec = _loaded_protocol(folder)

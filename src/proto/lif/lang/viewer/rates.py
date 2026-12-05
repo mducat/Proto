@@ -2,8 +2,8 @@
 that leak. The notation (`a & b`, `any(...)`) says nothing of rates; a gate is an AND only while its source stays
 under what its hold holds back, which only a run shows.
 
-    .venv\\Scripts\\python -m proto.lif.lang.rates L64 --read 3 --gpu
-    .venv\\Scripts\\python -m proto.lif.lang.rates FOLDER --read 3 --trace ch_ask,fresh,ask_0 --gpu
+    .venv\\Scripts\\python -m proto.lif.lang rates L64 --read 3 --gpu
+    .venv\\Scripts\\python -m proto.lif.lang rates FOLDER --read 3 --trace ch_ask,fresh,ask_0 --gpu
 
 - each line of the `.net` files with the populations it made and their mean rates over the window (copies folded:
   the lowest, the median and the highest, `rel_now_{r}_w{k}  0 / 0 / 340 Hz  (x8)`);
@@ -32,15 +32,15 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
             expects: list | None = None):
     """One condition of a folder run on one seed with its protocol, every spike kept: (bench, net, logic, reads, end).
     The protocol's expectations, checked, are added to `expects` where one is given."""
-    from ...viewers.motifs.common import make_bench
-    from .compile import compile_net
-    from .protocol import check, protocol
+    from ....viewers.motifs.common import make_bench
+    from ..compiler.compile import compile_net
+    from ..runner.protocol import check, protocol
 
     spec = protocol(folder)
     condition = condition or spec.conditions[0]
     c, net, logic = compile_net(folder, condition)
     if spec.waits:  # a protocol that waits on the network: run as it goes, every spike kept
-        from ..live import play_live
+        from ...live import play_live
 
         bench = make_bench(net.circuit(condition), c, seed, gpu)
         bench.learning(False)
@@ -73,7 +73,7 @@ def binned(bench, name: str, t0: float, t1: float, ms: float = 10.0) -> np.ndarr
 def lines(logic, sizes) -> list[dict]:
     """Each line of the `.net` files that made populations (those in `sizes`), in file order, with its populations
     folded into groups of copies: {"file", "n", "text", "groups": [{"label", "members": [names]}]}."""
-    from .logic import _fold, _indexed, _short
+    from ..compiler.logic import _fold, _indexed, _short
 
     by_line: dict[tuple, list] = {}
     for name, origin in logic.origins.items():

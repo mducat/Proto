@@ -84,7 +84,7 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
         indent, folder = m.group(1), find_folder(path.parent, m.group(2), m.group(3), "net")
         if m.group(3):  # pinned: the folder as it is if its shape still matches, else its copy kept at that shape
             from .compile import shape_of
-            from .pins import resolve_pin
+            from ..experiments.pins import resolve_pin
 
             folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
             pins.append((folder, m.group(3)))
@@ -187,7 +187,7 @@ def _axis(stem: str, count: str | None) -> str:
 
 
 def _statement(s: str) -> str:
-    if re.fullmatch(r'title\s+"[^"]*"', s):  # the circuit's title (`proto.lif.lang.ids`): it makes nothing
+    if re.fullmatch(r'title\s+"[^"]*"', s):  # the circuit's title (`proto.lif.lang.experiments.ids`): it makes nothing
         return "pass"
     if m := re.fullmatch(r'part\s+("[^"]*")\s*:?', s):
         return f"with _L.part({m.group(1)}):"

@@ -8,7 +8,7 @@ names and in another order: one shape (`circuit.shape`, the graph blind to names
 fingerprint, so its synapses and noise are drawn otherwise and it gives other numbers seed by seed. The run checks
 that its means fall within the standard errors of L62's (`results/l62_lif_bound_links_gpu.txt`).
 
-    .venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l62_bound_links --gpu 8
+    .venv\Scripts\python -m proto.lif.lang run experiments/lif/08_tokens/l62_bound_links --gpu 8
 
 Results (40 report seeds, 100 to 139, on the GPU, run 2026-12-02 with `l62_text.py`, the Python protocol on the
 text circuit, since replaced by `circuit.protocol` with the same events; `results/l62_text_gpu.txt`), with L62's from

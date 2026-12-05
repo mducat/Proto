@@ -1,6 +1,6 @@
 # Tuning a circuit's values
 
-How the values of a spiking-core experiment are set from L66 on, and why. The tool is `proto.lif.lang.tune`
+How the values of a spiking-core experiment are set from L66 on, and why. The tool is `proto.lif.lang.runner.tune`
 (`docs/tools.md`), the seeds are in `src/proto/lif/config.py`.
 
 ## What went wrong by hand
@@ -23,7 +23,7 @@ Three things add up to that loss, and none needs a mechanism that "works on some
 
 ## The procedure
 
-1. **Leaks first, scores second.** A value that stops a gate from leaking (`python -m proto.lif.lang.rates`) is set
+1. **Leaks first, scores second.** A value that stops a gate from leaking (`python -m proto.lif.lang rates`) is set
    on what the rates show, on one or two seeds: the gate is shut or it is not. It needs no score. Most of L65's fixes
    were of this kind, and they carry to other seeds. Only the values that trade one thing against another (a bias,
    a timer, a veto's strength) need the steps below.

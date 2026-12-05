@@ -3,8 +3,8 @@ rate of its populations over time, the phases (which inputs were on), each read 
 answer given, and the circuit drawn as a blueprint lit by its activity. It is the motif viewer's page
 (`proto.viewers.motifs`), filled from a circuit's folder.
 
-    .venv\\Scripts\\python -m proto.lif.lang.view experiments/playground
-    .venv\\Scripts\\python -m proto.lif.lang.view L62 --until 12000 --gpu
+    .venv\\Scripts\\python -m proto.lif.lang view experiments/playground
+    .venv\\Scripts\\python -m proto.lif.lang view L62 --until 12000 --gpu
 
 `--until` keeps the first ms of the run (a long run makes a heavy page); `--only` picks conditions; `--all` shows
 every population, where by default the holds of the gates, the inhibition of the latches and the competition are left
@@ -25,7 +25,7 @@ INNER = ("gate's hold", "latch's inhibition", "competition")
 def _phases(events: list, end: float) -> list[tuple[str, dict, float]]:
     """The events of a schedule as phases (label, the inputs on with their drive, ms), as the motif viewer runs them:
     a phase wherever the inputs on change. An event's `on` may be the input's drive (mV)."""
-    from ...lif.motifs import INPUT_DRIVE, _on
+    from ....lif.motifs import INPUT_DRIVE, _on
 
     events = sorted(((t, name, on) for t, name, on in events if name != "recording" and t < end),
                     key=lambda e: e[0])
@@ -45,7 +45,7 @@ def _phases(events: list, end: float) -> list[tuple[str, dict, float]]:
 
 
 def rate_windows(bench, net, logic, since: float, end: float, reads: list, trace: list) -> tuple[list, list]:
-    """The rates by line and the leaks (`proto.lif.lang.rates`) over the whole run and over each read's window, for
+    """The rates by line and the leaks (`proto.lif.lang.viewer.rates`) over the whole run and over each read's window, for
     the page's card of rates: (lines, windows), each window {"label", "t0", "t1" (ms from the run's start),
     "rates" (each group's lowest, median, highest, in the order of `lines`), "leaks"}."""
     from .rates import group_rates, leaks, lines
@@ -79,7 +79,7 @@ def _run_live(spec, bench, condition: str, seed: int, until: float | None) -> tu
     """A protocol that waits on the network (`wait until`) run on `bench` as the simulation goes
     (`proto.lif.live.play_live`, as `Experiment` runs it), up to `until` ms if given: (its events, the end, the
     reads)."""
-    from ..live import play_live
+    from ...live import play_live
 
     since = bench.t
     live = spec.live((condition, seed))
@@ -131,10 +131,10 @@ def _recorded(bench, names: list[str], schedule: list, since: float, end: float,
 def record_run(folder, condition: str, seed: int, until: float | None = None, bin_ms: float = 10.0,
                gpu: bool = False, every: bool = False, motifs: bool = False) -> dict:
     """One condition run on one seed with its protocol, as a run of the motif viewer's page; its blueprint a node per
-    statement of `circuit.net` (`proto.lif.lang.graph`), or per motif (`motifs`)."""
-    from ...viewers.motifs.common import make_bench, packed_rates, record
-    from .compile import compile_net
-    from .protocol import protocol
+    statement of `circuit.net` (`proto.lif.lang.viewer.graph`), or per motif (`motifs`)."""
+    from ....viewers.motifs.common import make_bench, packed_rates, record
+    from ..compiler.compile import compile_net
+    from ..runner.protocol import protocol
 
     spec = protocol(folder)
     c, net, logic = compile_net(folder, condition)
@@ -174,10 +174,10 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
 
 
 def main(argv: list[str] | None = None) -> None:
-    from ...viewers.motifs.common import write_page
-    from .protocol import protocol
+    from ....viewers.motifs.common import write_page
+    from ..runner.protocol import protocol
 
-    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang.view")
+    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang view")
     parser.add_argument("folder")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--until", type=float, default=None, help="ms of the run to show (default: all of it)")
@@ -189,7 +189,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--out", default=None)
     parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
     args = parser.parse_args(argv)
-    from .ids import description_of, label, stem
+    from ..experiments.ids import description_of, label, stem
     from .page import resolve
 
     args.folder = str(resolve(args.folder))
@@ -199,7 +199,7 @@ def main(argv: list[str] | None = None) -> None:
     runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.all, args.motifs)
             for condition in conditions]
     out = Path(args.out or Path("results") / "traces" / f"{stem(Path(args.folder))}_s{args.seed}.html")
-    from .parse import expand
+    from ..compiler.parse import expand
 
     folder = Path(args.folder)
     lines, origins, _ = expand(folder / "circuit.net")

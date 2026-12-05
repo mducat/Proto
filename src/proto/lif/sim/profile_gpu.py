@@ -55,8 +55,8 @@ def main() -> None:
     args = parser.parse_args()
     on_path()
     if os.path.isdir(args.module):  # a folder written as text (`proto.lif.lang`)
-        from proto.lif.lang.page import resolve
-        from proto.lif.lang.protocol import experiment as of_folder
+        from proto.lif.lang.viewer.page import resolve
+        from proto.lif.lang.runner.protocol import experiment as of_folder
 
         experiment = of_folder(str(resolve(args.module)))
     else:

@@ -295,7 +295,7 @@ the ring and the pulses where L32 made its inputs. L35 passes a binding the same
 (`l32.net_of(condition, binding=...)`, handed down to L30's): the pools where L30 made its conjunctions. `tests/test_net.py` checks that their circuits are those written by hand before. The
 experiments before L30 are still written by hand.
 
-### A circuit written as logic (`proto.lif.lang.logic`)
+### A circuit written as logic (`proto.lif.lang.compiler.logic`)
 
 `Logic(net)` wraps a `Net`: its signals are the net's populations with `&` (a gate, the left operand the source),
 `~` (a NOT, or a veto inside a gate), `any_of(xs)` (an OR), and `let(name, expr, ...)` adds the motifs an expression
@@ -351,7 +351,7 @@ write=WRITE`. `lang.compile_net(folder, condition)` gives `(config, net, logic)`
 
 The readable L62 is L62's network with other names and in another order: one **shape**
 (`proto.lif.circuit.shape`, a hash of the graph blind to names and order) with `net_of`, not one fingerprint, so it
-gives other numbers seed by seed and the same means (`python -m proto.lif.lang.run experiments/lif/08_tokens/l62_bound_links` runs it with its protocol). `l62_bound_links/faithful/` is
+gives other numbers seed by seed and the same means (`python -m proto.lif.lang run experiments/lif/08_tokens/l62_bound_links` runs it with its protocol). `l62_bound_links/faithful/` is
 the line-for-line copy, with `net_of`'s names and order, and its fingerprint (`tests/test_lang_text.py`). From the
 command line, the equations, the size and the fingerprint (`--check`: the operators' regimes, as above):
 
@@ -359,10 +359,10 @@ command line, the equations, the size and the fingerprint (`--check`: the operat
 .venv\Scripts\python -m proto.lif.lang experiments/lif/08_tokens/l62_bound_links --condition bound
 ```
 
-### An experiment written as text (`circuit.protocol`, `proto.lif.lang.run`)
+### An experiment written as text (`circuit.protocol`, `proto.lif.lang.runner.run`)
 
 Beside its circuit, a folder can hold its protocol, `circuit.protocol`: the experiment's name, conditions, seeds and
-measures, then the schedule of one seed (`proto.lif.lang.protocol`, whose docstring lists the statements):
+measures, then the schedule of one seed (`proto.lif.lang.runner.protocol`, whose docstring lists the statements):
 
 ```
 measure none = correct("none")
@@ -379,11 +379,11 @@ Lines that are none of the protocol's statements (`pulse`, `on`, `off`, `wait`, 
 from `circuit.params`. The folder then runs with no Python file of its own:
 
 ```
-.venv\Scripts\python -m proto.lif.lang.run experiments/lif/08_tokens/l62_bound_links --gpu 8
+.venv\Scripts\python -m proto.lif.lang run experiments/lif/08_tokens/l62_bound_links --gpu 8
 ```
 
 A `circuit.net` can include another folder's: `use "../l62" @ 7c5e4d3b8ee5` puts L62's circuit there, and the
-pin stops the compiler if L62's circuit no longer has that shape (`proto.lif.lang.compile.shape_of`); an error inside
+pin stops the compiler if L62's circuit no longer has that shape (`proto.lif.lang.compiler.compile.shape_of`); an error inside
 the included file points at its own line. `circuit.params` and `.consts` take `use "../l62"` the same way, and a
 role given again replaces L62's. L63's folder is L62's with what L63 adds (`recruited until back` adds a veto to
 L62's recruitment). `python -m proto.lif.lang FOLDER --expanded` prints the circuit with its uses expanded, and the
@@ -394,15 +394,15 @@ L62's protocol gives the events, reads and measures of its Python experiment, se
 and a part (`lesion "no veto": reached.veto`, `lesion "no memory": slot.seen.recurrent`, `slot[1]...` for one copy;
 the parts: `proto.lif.lang`'s docstring), and gives the projections the Python declared (L62's fingerprints kept).
 
-### A page of an experiment written as text (`proto.lif.lang.view`) and the playground
+### A page of an experiment written as text (`proto.lif.lang.viewer.view`) and the playground
 
-`python -m proto.lif.lang.rates FOLDER --read n --gpu` runs one seed (a tuning seed, 0 by default) and prints each
+`python -m proto.lif.lang rates FOLDER --read n --gpu` runs one seed (a tuning seed, 0 by default) and prints each
 line of the files with the mean rates of the populations it made over that read's window (copies folded as lowest,
 median, highest), then the leaks: every gate firing above 5 Hz in the 10 ms bins where its opener is under 2 Hz, with
 its source's rate there and its hold. `--trace a,b` adds those populations' rates in bins of 50 ms, `--window t0:t1`
 another window. Written after L64, where each fix was a leak found by hand this way.
 
-`python -m proto.lif.lang.tune FOLDER --knob NAME=v1,v2 [--knob ...] --gpu 2` tunes values (the procedure and its
+`python -m proto.lif.lang tune FOLDER --knob NAME=v1,v2 [--knob ...] --gpu 2` tunes values (the procedure and its
 reasons: `docs/design/tuning.md`). Each value of each `?NAME` knob is run alone (`--grid`: every combination) on the
 search seeds (tuning seeds 0 to 11, `SEARCH_SEEDS`) beside the values as written, and judged on the difference with
 them seed by seed, with its standard error: `gain` or `loss` over 2 standard errors, else `noise`, not to be kept.
@@ -418,9 +418,9 @@ the report seeds.
 Every tool of the package (`proto.lif.lang`, `.view`, `.run`, `.rates`, `.page`, and `view.pyw`) takes its folder as
 a path from the project, a path from `experiments/` (`lif/08_tokens/l64_bound_walk`), its id (`L66.2`), a folder's
 name from before the ids (`l66_world`), a prefix only one id has, or a word only one folder's path or title has
-(`proto.lif.lang.page.resolve`).
+(`proto.lif.lang.viewer.page.resolve`).
 
-`python -m proto.lif.lang.view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
+`python -m proto.lif.lang view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
 and writes the motif viewer's page (results/traces/): the rate of every population over time, the phases, each read
 with the answer expected and given, and the circuit as a blueprint lit by its activity. `--until` keeps the first ms
 of a long run, `--gpu` runs on the GPU, `--all` shows the holds, the latches' inhibition, the competition and the
@@ -430,8 +430,8 @@ filtering by it. `experiments/playground/` is a small circuit to try the languag
 a recall on a cue; its README says what to change):
 
 ```
-.venv\Scripts\python -m proto.lif.lang.view experiments/playground
-.venv\Scripts\python -m proto.lif.lang.view lif/08_tokens/l62_bound_links --until 6000 --only bound
+.venv\Scripts\python -m proto.lif.lang view experiments/playground
+.venv\Scripts\python -m proto.lif.lang view lif/08_tokens/l62_bound_links --until 6000 --only bound
 ```
 
 ### A circuit as a blueprint (`proto.lif.view.blueprint`)
@@ -478,7 +478,7 @@ job). L33's schedule (a read at the start of a phase) and those before L33 are s
 `main` prints under the header a line `circuits: bound c29c66b6cb07, ...`: each condition's fingerprint
 (`proto.lif.circuit.fingerprint`), a hash of the circuit (every population and projection, all fields, in order)
 and of the `LIFConfig`. Two circuits with one fingerprint are the same network for a seed, so a results file says
-which circuit gave its numbers, and a rewrite of a circuit (`proto.lif.lang.logic`) can be checked against the one it
+which circuit gave its numbers, and a rewrite of a circuit (`proto.lif.lang.compiler.logic`) can be checked against the one it
 replaces without running anything. Results written before 2026-12-02 have no such line.
 
 ## Sleep during a run

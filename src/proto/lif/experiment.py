@@ -50,7 +50,7 @@ class Experiment:
     `measure(bench, info)` gives a dict of measures (with `with_condition`, `measure(bench, info, condition)`).
     The GPU's batches take their config from the first condition's. `watch` lists populations whose spikes the
     GPU keeps over the whole run (by default only the recorded windows). With `live`, `live((condition, seed))`
-    gives the job's schedule as it goes (`proto.lif.lang.protocol.Live`), run by `proto.lif.live.play_live` in
+    gives the job's schedule as it goes (`proto.lif.lang.runner.protocol.Live`), run by `proto.lif.live.play_live` in
     place of `schedule`: a schedule that waits on the network."""
 
     name: str

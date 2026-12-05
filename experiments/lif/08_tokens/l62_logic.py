@@ -1,4 +1,4 @@
-"""L62's circuit written as logic (`proto.lif.lang.logic`), not an experiment of its own: the same circuit as
+"""L62's circuit written as logic (`proto.lif.lang.compiler.logic`), not an experiment of its own: the same circuit as
 `l62_lif_bound_links.net_of`, population for population and projection for projection in the same order (one
 fingerprint, `tests/test_lang_logic.py`), written in the order of those `Net` calls.
 
@@ -16,7 +16,7 @@ from l62_lif_bound_links import (CODES, ID_UNITS, IDS, OBJECTS, READ, SEL, TIGHT
                                  perm)
 
 from proto.lif.config import LIFConfig  # noqa: E402
-from proto.lif.lang.logic import Logic, any_of, pair  # noqa: E402
+from proto.lif.lang.compiler.logic import Logic, any_of, pair  # noqa: E402
 from proto.lif.net import Net  # noqa: E402
 
 VETO, WANT, PROG = W53["veto"], W53["want"] * 2, W53["prog"]

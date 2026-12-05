@@ -1,4 +1,4 @@
-"""Circuits written as logic (`proto.lif.lang.logic`): each construct's expansion, and L62 written as logic giving the
+"""Circuits written as logic (`proto.lif.lang.compiler.logic`): each construct's expansion, and L62 written as logic giving the
 circuit of its `net_of`, to the fingerprint."""
 
 import pytest
@@ -6,7 +6,7 @@ import pytest
 from proto.experiments import on_path
 from proto.lif.circuit import fingerprint
 from proto.lif.config import LIFConfig
-from proto.lif.lang.logic import Logic, any_of, pair
+from proto.lif.lang.compiler.logic import Logic, any_of, pair
 from proto.lif.net import Net
 
 
@@ -54,7 +54,7 @@ def test_pair_is_a_permutation_of_the_links_and_the_view_folds_copies_with_indic
 
 
 def test_a_gate_regime_shows_how_fast_a_source_it_holds_shut():
-    from proto.lif.lang.logic import SHUT, regime
+    from proto.lif.lang.compiler.logic import SHUT, regime
 
     weak = regime("gate", {"w_relay": 20.0, "w_hold": 30.0}, drives=(25.0, 400.0), ms=300.0)
     strong = regime("gate", {"w_relay": 20.0, "w_hold": 150.0, "w_release": 75.0}, drives=(25.0, 400.0), ms=300.0)

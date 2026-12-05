@@ -110,7 +110,7 @@ the network chose. On the eight tuning seeds: 0.93 ± 0.04, 0.75 ± 0.04, 0.33 �
 - **The policy is the simplest one**: the first move not made from here, in a fixed order (N E S W). It looks one move
   ahead only; it does not go towards a place known to have untried moves.
 
-Found while tuning, on traces (`python -m proto.lif.lang.rates ... --trace`):
+Found while tuning, on traces (`python -m proto.lif.lang rates ... --trace`):
 
 - `at` stayed on two tokens: a 100 ms `unmark` left enough in the hold for `mark` to light it again (400 ms, then a
   wait of 600).

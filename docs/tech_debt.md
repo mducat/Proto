@@ -21,7 +21,7 @@ commit.
   L66 works around `done_ask` by reading `act` as a register. Pay off: stronger holds, or brief signals on the left of
   the gates (the compiler's warning: `want_copy`'s source `fresh` is a state).
 - **L65's knobs are more than it needs.** Its values were set by hand on eight seeds, which flattered it (before 0.88
-  there, 0.57 ± 0.11 on tuning seeds 8 to 19, 0.69 on the report's). Searched since with `proto.lif.lang.tune` on the
+  there, 0.57 ± 0.11 on tuning seeds 8 to 19, 0.69 on the report's). Searched since with `proto.lif.lang.runner.tune` on the
   twelve search seeds (six knobs, twelve settings, on the circuit with its leaks fixed): no setting gains, five lose
   over 2 standard errors, `L65_BIAS` changes nothing from 19 to 23 (`results/l65_lif_tour_walk_tuning.txt`). The
   values stay. Pay off: remove the knobs that change nothing when L65's values are next touched.

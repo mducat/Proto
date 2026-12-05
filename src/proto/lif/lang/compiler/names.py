@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-from ..net import Net
+from ...net import Net
 from .logic import And, Logic, Or, Ref, Sig
 from .logic import _expr as as_expr
 from .values import _merge

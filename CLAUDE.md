@@ -17,7 +17,7 @@ needs.
   with `dataclasses.replace`.
 - Settings are tuned on `TUNING_SEEDS` and results reported on `REPORT_SEEDS` (`src/proto/lif/config.py`),
   never used for tuning. From L66 on, a value that trades one thing against another is searched with
-  `python -m proto.lif.lang.tune` on `SEARCH_SEEDS`, kept only if its gain over the values as written, seed by seed,
+  `python -m proto.lif.lang tune` on `SEARCH_SEEDS`, kept only if its gain over the values as written, seed by seed,
   is over 2 standard errors, and confirmed once on `VALIDATION_SEEDS` (`docs/design/tuning.md`).
 - All randomness is seeded: the generator of `CognitiveSystem` in the rate model, `brian2.seed` in
   `LIFCore`, so runs are reproducible.

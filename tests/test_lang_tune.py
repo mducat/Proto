@@ -1,10 +1,10 @@
-"""proto.lif.lang.tune: the settings tried, the paired comparison with the base and its verdict."""
+"""proto.lif.lang.runner.tune: the settings tried, the paired comparison with the base and its verdict."""
 
 import numpy as np
 import pytest
 
 from proto.lif.config import REPORT_SEEDS, SEARCH_SEEDS, TUNING_SEEDS, VALIDATION_SEEDS
-from proto.lif.lang import tune
+from proto.lif.lang.runner import tune
 
 
 def test_seeds_are_split_and_apart_from_the_report():

@@ -37,7 +37,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from ..net import Net, Pop
+from ...net import Net, Pop
 
 
 class Sig(Pop):
@@ -483,8 +483,8 @@ def regime(operator: str, values: dict, seed: int = 0, drives: tuple[float, ...]
     - "gate" (`values` as `Net.gate` takes them): the source driven, the opener off, then on.
     - "not" (`tonic`, `silence`): the input driven (the output should stop), then off (it should fire).
     """
-    from ..config import LIFConfig
-    from ..motifs import Bench
+    from ...config import LIFConfig
+    from ...motifs import Bench
 
     net = Net(LIFConfig())
     L = Logic(net, detect={"on": 8.0, **values} if operator == "not" else {"on": 8.0, "tonic": 12.0, "silence": 8.0})
