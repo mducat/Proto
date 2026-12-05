@@ -1,5 +1,5 @@
 """What a compiled `.net` has made: its modules, the arrays and patterns its names stand for, its states, and
-the copy of a module being written (`World`)."""
+the copy of a module being written (`Scope`)."""
 
 from __future__ import annotations
 
@@ -14,35 +14,35 @@ class Module:
     """A module copied `count` times, cleared by `clears`; `names` are what it defines (this copy's inside its
     `in` blocks)."""
 
-    def __init__(self, world: "World", name: str, count: int, clears: list):
-        self.world, self.name, self.count, self.clears, self.names = world, name, int(count), clears, set()
+    def __init__(self, scope: "Scope", name: str, count: int, clears: list):
+        self.scope, self.name, self.count, self.clears, self.names = scope, name, int(count), clears, set()
 
     def __getattr__(self, stem):  # token.rec: every copy's rec
         if stem.startswith("_"):
             raise AttributeError(stem)
-        return Array(self.world, stem, ())
+        return Array(self.scope, stem, ())
 
     def __getitem__(self, k):  # token[j].link: copy j's
-        return View(self.world, (int(k),), None)
+        return View(self.scope, (int(k),), None)
 
     def before(self, k):  # token[<k]
-        return View(self.world, (), lambda j: j < k)
+        return View(self.scope, (), lambda j: j < k)
 
     def after(self, k):  # token[>k]
-        return View(self.world, (), lambda j: j > k)
+        return View(self.scope, (), lambda j: j > k)
 
     def but(self, k):  # token[!=k]
-        return View(self.world, (), lambda j: j != k)
+        return View(self.scope, (), lambda j: j != k)
 
 
 class View:
-    def __init__(self, world, prefix, keep):
-        self.world, self.prefix, self.keep = world, prefix, keep
+    def __init__(self, scope, prefix, keep):
+        self.scope, self.prefix, self.keep = scope, prefix, keep
 
     def __getattr__(self, stem):
         if stem.startswith("_"):
             raise AttributeError(stem)
-        return Array(self.world, stem, self.prefix, self.keep)
+        return Array(self.scope, stem, self.prefix, self.keep)
 
 
 class Vec:
@@ -82,56 +82,56 @@ def _is_array(x) -> bool:
 
 
 def _vec(x) -> Vec:
-    return x if isinstance(x, Vec) else Vec([Sig(n, x.world.net) for n in x.members()])
+    return x if isinstance(x, Vec) else Vec([Sig(n, x.scope.net) for n in x.members()])
 
 
 class Array:
     """Populations of one stem whose indices start with `prefix` (and whose next index `keep` keeps): one
     population once every index is given, or an array (a pattern) to index further or to take whole."""
 
-    def __init__(self, world, stem, prefix, keep=None):
-        self.world, self.stem, self.prefix, self.keep = world, stem, tuple(prefix), keep
+    def __init__(self, scope, stem, prefix, keep=None):
+        self.scope, self.stem, self.prefix, self.keep = scope, stem, tuple(prefix), keep
 
     def members(self) -> list[str]:
         n = len(self.prefix)
-        made = self.world.made.get(self.stem, {})
+        made = self.scope.made.get(self.stem, {})
         return [name for index, name in sorted(made.items())
                 if index[:n] == self.prefix and len(index) > n and (self.keep is None or self.keep(index[n]))]
 
     def is_array(self) -> bool:
-        made = self.world.made.get(self.stem, {})
+        made = self.scope.made.get(self.stem, {})
         return self.keep is not None or (self.prefix not in made and bool(self.members()))
 
     def __getitem__(self, index):
         if isinstance(index, list):  # a list of indices: a pattern of those units, in that order (`code[TO]`)
-            out = Vec([Sig(self[i].signal(), self.world.net) for i in index])
+            out = Vec([Sig(self[i].signal(), self.scope.net) for i in index])
             out.stem = self.stem
             return out
         index = index if isinstance(index, tuple) else (index,)
-        return Array(self.world, self.stem, self.prefix + tuple(int(i) for i in index))
+        return Array(self.scope, self.stem, self.prefix + tuple(int(i) for i in index))
 
     def __iter__(self):
-        return iter([Sig(n, self.world.net) for n in self.members()])
+        return iter([Sig(n, self.scope.net) for n in self.members()])
 
     def before(self, k):  # kept[<k]: the populations of the array numbered below k
-        return Array(self.world, self.stem, self.prefix, lambda j: j < k)
+        return Array(self.scope, self.stem, self.prefix, lambda j: j < k)
 
     def after(self, k):  # kept[>k]: the populations of the array numbered above k
-        return Array(self.world, self.stem, self.prefix, lambda j: j > k)
+        return Array(self.scope, self.stem, self.prefix, lambda j: j > k)
 
     def but(self, k):  # kept[!=k]: all but number k
-        return Array(self.world, self.stem, self.prefix, lambda j: j != k)
+        return Array(self.scope, self.stem, self.prefix, lambda j: j != k)
 
     def signal(self) -> str:
-        made = self.world.made.get(self.stem, {})
+        made = self.scope.made.get(self.stem, {})
         if self.prefix in made:
             return made[self.prefix]
         if not self.is_array():  # not made yet: named as it will be
-            return self.world.name(self.stem, self.prefix)
+            return self.scope.name(self.stem, self.prefix)
         raise ValueError(f"{self.stem}{list(self.prefix) or ''} is an array: index it, or take any() of it")
 
     def _operand(self):
-        return _vec(self) if self.is_array() else Sig(self.signal(), self.world.net)
+        return _vec(self) if self.is_array() else Sig(self.signal(), self.scope.net)
 
     def __and__(self, other):
         return self._operand() & other
@@ -169,12 +169,12 @@ class State:
     def __init__(self, role: str, lanes: list[str], until, clears: list[str], values: dict):
         self.role, self.lanes, self.until, self.clears, self.values = role, lanes, until, clears, values
         self.copy = None  # the copy of the module that declared it
-        self.origin = None  # the line that declared it (`World.where`)
+        self.origin = None  # the line that declared it (`Scope.where`)
         self.writers: list[list[str]] = [[] for _ in lanes]  # signals that set each latch
         self.relayed = [False] * len(lanes)  # written by an encoding: through a relay whatever the rest
 
 
-class World:
+class Scope:
     """What the compiled file has made: populations by stem and indices, modules, states, registers, the copy
     being written. The file runs twice: a first time to learn its names (`dry`), then to build."""
 
@@ -274,11 +274,11 @@ class World:
 def _signals(x) -> list[str]:
     """Populations of `x`: a signal, an array taken whole, or a list or generator of them."""
     if isinstance(x, Array):
-        made = x.world.made.get(x.stem, {})
+        made = x.scope.made.get(x.stem, {})
         if x.prefix in made and x.keep is None:
             return [made[x.prefix]]
         members = x.members()
-        return members if members or x.keep is not None else [x.world.name(x.stem, x.prefix)]  # not made yet
+        return members if members or x.keep is not None else [x.scope.name(x.stem, x.prefix)]  # not made yet
     if isinstance(x, str):
         return [str(x)]
     if isinstance(x, Vec):

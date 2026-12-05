@@ -11,7 +11,7 @@ from ..config import LIFConfig
 from ..net import Net
 from .logic import And, Logic, Not, Or, Ref, any_of
 from .logic import _expr as as_expr
-from .names import Array, Decoding, Encoding, Module, State, Vec, World, _first_name, _is_array, _signals, _vec
+from .names import Array, Decoding, Encoding, Module, State, Vec, Scope, _first_name, _is_array, _signals, _vec
 from .parse import _defined, _Names, expand, translate
 from .values import Count, _merge, _strip, read_values
 
@@ -29,28 +29,28 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     path = folder / "circuit.net"
     lines, origins, pins = expand(path)
     code = translate("\n".join(lines))
-    scope = _values(folder, condition)
+    env = _values(folder, condition)
     tree = ast.parse(code, str(path))
-    known = set(scope) | _defined(tree) | FUNCTIONS | set(_helpers(None, None))
+    known = set(env) | _defined(tree) | FUNCTIONS | set(_helpers(None, None))
     program = compile(ast.fix_missing_locations(_Names(known).visit(tree)), str(path), "exec")
     names = None
     for dry in (True, False):  # first the names, then the circuit
         c = config or LIFConfig()
         net = Net(c)
         net.drives = {}  # an input's drive when on (mV), where its role or `default input` gives one
-        detect = scope.get("DETECT", {"on": 8.0, "tonic": 12.0, "silence": 8.0})
+        detect = env.get("DETECT", {"on": 8.0, "tonic": 12.0, "silence": 8.0})
         L = Logic(net, detect={k: float(v) for k, v in detect.items()})
-        world = World(net, L, scope["_roles"], scope.get("_defaults"))
-        world.dry = dry
-        world.where = _where(path, lines, origins)
-        L.where = world.where
+        scope = Scope(net, L, env["_roles"], env.get("_defaults"))
+        scope.dry = dry
+        scope.where = _where(path, lines, origins)
+        L.where = scope.where
         if names is not None:
-            world.made, modules = names
+            scope.made, modules = names
             for module in modules.values():
-                world.modules[module.name] = Module(world, module.name, module.count, [])
-                world.modules[module.name].names = module.names
+                scope.modules[module.name] = Module(scope, module.name, module.count, [])
+                scope.modules[module.name].names = module.names
         try:
-            exec(program, {**scope, **_helpers(world, L)})
+            exec(program, {**env, **_helpers(scope, L)})
         except Exception as error:  # the line of the file it comes from, in a file used by this one
             frame = next((f for f in reversed(_traceback(error)) if f.filename == str(path)), None)
             if frame is not None and frame.lineno <= len(origins) and origins[frame.lineno - 1][0] != str(path):
@@ -58,17 +58,17 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
                 error.add_note(f"at {where}, line {n}: {lines[frame.lineno - 1].strip()}")
             raise
         if dry:
-            names = (world.made, world.modules)
-    _finish(world)
-    L.origins = world.origins
-    L.used = world.used
-    L.modules = world.module_of
-    L.module_clears = world.module_clears
-    L.axes = _axes(world)
+            names = (scope.made, scope.modules)
+    _finish(scope)
+    L.origins = scope.origins
+    L.used = scope.used
+    L.modules = scope.module_of
+    L.module_clears = scope.module_clears
+    L.axes = _axes(scope)
     # each `use "folder" @ shape` was checked as it was expanded (`proto.lif.lang.pins`)
-    _check_names(world)
-    _lesions(world)
-    _warn_sources(world)
+    _check_names(scope)
+    _lesions(scope)
+    _warn_sources(scope)
     return c, net, L
 
 
@@ -92,18 +92,18 @@ def _where(path: Path, lines: list[str], origins: list[tuple[str, int]]):
     return where
 
 
-def _axes(world: World) -> dict[str, list[str]]:
+def _axes(scope: Scope) -> dict[str, list[str]]:
     """The letter each index of an array stands by, for the view: `k` a module's copy (and any count of copies),
     else the first letter of what the array counts (`object : OBJECTS` o, `unit : UNITS` u)."""
-    copies = {count for stem, (_, count) in world.axis_counts.items() if stem in world.modules}
+    copies = {count for stem, (_, count) in scope.axis_counts.items() if stem in scope.modules}
 
     def letter(count: str) -> str | None:
         words = re.findall(r"[A-Za-z]+", count)
         return None if not words else "k" if count in copies else words[-1][0].lower()
 
-    axes = {stem: ["k"] for module in world.modules.values() for stem in module.names}
-    for stem, (inside, count) in world.axis_counts.items():
-        if stem not in world.modules:
+    axes = {stem: ["k"] for module in scope.modules.values() for stem in module.names}
+    for stem, (inside, count) in scope.axis_counts.items():
+        if stem not in scope.modules:
             axes[stem] = (["k"] if inside else []) + [letter(count)]
     return axes
 
@@ -122,20 +122,20 @@ def shape_of(folder) -> str:
 
 
 def _values(folder: Path, condition) -> dict:
-    scope: dict = {"condition": condition}
-    read_values(folder / "circuit.consts", scope)
-    for name, value in list(scope.items()):  # a count of the consts is iterated as its range
+    env: dict = {"condition": condition}
+    read_values(folder / "circuit.consts", env)
+    for name, value in list(env.items()):  # a count of the consts is iterated as its range
         if type(value) is int:
-            scope[name] = Count(value)
-    read_values(folder / "circuit.params", scope)
-    scope.setdefault("_roles", {})
-    return scope
+            env[name] = Count(value)
+    read_values(folder / "circuit.params", env)
+    env.setdefault("_roles", {})
+    return env
 
 
-def _materialize(world: World, expr, name: str, values: dict) -> str:
+def _materialize(scope: Scope, expr, name: str, values: dict) -> str:
     """An expression as one population: itself if it is one, else the motifs it stands for (`L.let`), any OR of
     several inside a gate made first (`{name}_any`)."""
-    L = world.L
+    L = scope.L
     e = as_expr(expr)
     if isinstance(e, Ref):
         return e.pop
@@ -151,7 +151,7 @@ def _materialize(world: World, expr, name: str, values: dict) -> str:
         e = And(tuple(made))
     gate = {k: v for k, v in values.items() if k not in ("w", "veto", "slow")}
     if len(positive) == 2 and isinstance(positive[0], Ref):
-        world.gate_sources.append((name, positive[0].pop, gate.get("w_hold", 4.0)))
+        scope.gate_sources.append((name, positive[0].pop, gate.get("w_hold", 4.0)))
     return str(L.let(name, e, w=values.get("w"), slow=values.get("slow", False), veto=values.get("veto"), **gate))
 
 
@@ -195,20 +195,20 @@ def _target_stem(target) -> str:
     return str(target)
 
 
-def _lanes(world: World, target) -> list[str]:
+def _lanes(scope: Scope, target) -> list[str]:
     """The populations a write or a `+=` reaches: a state's latches (by name), a register's input relays."""
     names = _signals(target)
-    return [world.registers.get(n, n) for n in names]
+    return [scope.registers.get(n, n) for n in names]
 
 
-def _helpers(world: World | None, L: Logic | None) -> dict:
+def _helpers(scope: Scope | None, L: Logic | None) -> dict:
     """The functions the translated `.net` calls."""
-    if world is None:
+    if scope is None:
         return dict.fromkeys(["_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
                               "_decode_into", "_lesion", "_free", "_atleast", "_axis"])
-    net, dry = world.net, world.dry
+    net, dry = scope.net, scope.dry
 
     def one(x) -> str:
         names = _signals(x)
@@ -217,7 +217,7 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         return names[0]
 
     def define(stem, index):
-        return world.define(stem, index)
+        return scope.define(stem, index)
 
     def declare(make, items):
         for stem, index, count in items:
@@ -236,8 +236,8 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         None: the bench's own (`INPUT_DRIVE`, 25 mV)."""
         from ..motifs import drive_for
 
-        for where, given in ((world.role(stem), world.roles.get(world.role(stem), {})),
-                             ("default input", world.defaults.get("input", {}))):
+        for where, given in ((scope.role(stem), scope.roles.get(scope.role(stem), {})),
+                             ("default input", scope.defaults.get("input", {}))):
             if "drive" in given and "rate" in given:
                 raise ValueError(f"{where}: give an input's drive (mV) or its rate (Hz), not both")
             if "drive" in given:
@@ -256,93 +256,93 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
                         net.drives[name] = mv
 
     def module(name, count, clears):
-        m = world.modules.get(name) or Module(world, name, count, clears)
+        m = scope.modules.get(name) or Module(scope, name, count, clears)
         m.clears, m.count = clears, int(count)
-        world.modules[name] = m
+        scope.modules[name] = m
         return m
 
     def state(stem, size, until, clears):
         lanes = [define(stem, () if size is None else (u,)) for u in ([None] if size is None else range(int(size)))]
         if dry:
             return
-        role = world.role(stem)
-        module_clears = world.copy[-1][0].clears if world.copy else []
-        if world.copy and not clears and module_clears:  # the module's clears, for the blueprint
-            world.module_clears.setdefault(world.copy[-1][0].name, [one(c) for c in module_clears])
+        role = scope.role(stem)
+        module_clears = scope.copy[-1][0].clears if scope.copy else []
+        if scope.copy and not clears and module_clears:  # the module's clears, for the blueprint
+            scope.module_clears.setdefault(scope.copy[-1][0].name, [one(c) for c in module_clears])
         s = State(role, lanes, until, [one(c) for c in (clears or module_clears)],
-                  world.values(role, None, kind="state"))
-        s.copy = world.copy[-1][1] if world.copy else None
-        s.origin = world.where()
+                  scope.values(role, None, kind="state"))
+        s.copy = scope.copy[-1][1] if scope.copy else None
+        s.origin = scope.where()
         s.part = net._part  # made last, in the part it is declared in
-        s.module = (world.copy[-1][0].name, world.copy[-1][0].count, world.copy[-1][1]) if world.copy else None
+        s.module = (scope.copy[-1][0].name, scope.copy[-1][0].count, scope.copy[-1][1]) if scope.copy else None
         for lane in lanes:
-            world.states[lane] = s
-        world.state_list.append(s)
+            scope.states[lane] = s
+        scope.state_list.append(s)
 
     def register(stem, count, clears, inline):
-        if world.copy:
+        if scope.copy:
             raise ValueError("a register is declared outside modules")
         for k in range(int(count)):
-            world.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
-            world.made.setdefault(f"{stem}_in", {})[(k,)] = f"{stem}_in_{k}"
+            scope.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
+            scope.made.setdefault(f"{stem}_in", {})[(k,)] = f"{stem}_in_{k}"
         if dry:
             return
-        values = world.values(stem, inline, kind="register")
+        values = scope.values(stem, inline, kind="register")
         motif = {k: v for k, v in values.items() if k not in ("clear", "write", "relay", "decode", "veto", "held")}
         items, relays = L.register(stem, int(count), **motif)
         for item, relay in zip(items, relays):
-            world.registers[str(item)] = str(relay)
+            scope.registers[str(item)] = str(relay)
         if values.get("held"):  # each item's own slow self-excitation, on top of the register's (holds it longer)
             before = _snapshot(net)
             for item in items:
                 L.drive(item, item, values["held"], slow=True)
-            world.cut(f"{stem}.held", None, _created(net, before))
+            scope.cut(f"{stem}.held", None, _created(net, before))
         before = _snapshot(net)
         for item in items:
             for c in clears:
                 L.until(item, one(c), values["clear"])
-        world.cut(f"{stem}.clear", None, _created(net, before))
-        world.register_values[stem] = values  # for writes into it
+        scope.cut(f"{stem}.clear", None, _created(net, before))
+        scope.register_values[stem] = values  # for writes into it
 
     def write(target, source, inline):
         if dry:
             return None
         lanes = _signals(target)
         first = lanes[0]
-        if first in world.states:  # a state
-            s = world.states[first]
+        if first in scope.states:  # a state
+            s = scope.states[first]
             values = _merge(s.values, inline or {})
-            world.note(s.role, {k: v for k, v in values.items() if k in ("write", "relay", "encode")})
+            scope.note(s.role, {k: v for k, v in values.items() if k in ("write", "relay", "encode")})
             if isinstance(source, Encoding):
                 before = _snapshot(net)
                 encode_onto(source, [f"{lane}_in" for lane in lanes], values["encode"], s, lanes)
-                world.cut(f"{s.role}.write", s.copy, _created(net, before))
+                scope.cut(f"{s.role}.write", s.copy, _created(net, before))
                 return None
             exprs = _broadcast(source, len(lanes))
             gate = _merge(values.get("write", {}))
             for i, (lane, e) in enumerate(zip(lanes, exprs)):
-                signal = _materialize(world, e, world.fresh(lane), gate) if not isinstance(as_expr(e), Ref) \
+                signal = _materialize(scope, e, scope.fresh(lane), gate) if not isinstance(as_expr(e), Ref) \
                     else as_expr(e).pop
                 s.writers[s.lanes.index(lane)].append(signal)
             return None
-        if first in world.registers:  # a register's items
+        if first in scope.registers:  # a register's items
             stem = re.sub(r"_\d+$", "", first)
-            values = _merge(world.register_values[stem], inline or {})
-            world.note(stem, {k: v for k, v in values.items() if k in ("write", "relay", "decode", "veto")})
-            relays = [world.registers[n] for n in lanes]
-            copy = world.copy[-1][1] if world.copy else None
+            values = _merge(scope.register_values[stem], inline or {})
+            scope.note(stem, {k: v for k, v in values.items() if k in ("write", "relay", "decode", "veto")})
+            relays = [scope.registers[n] for n in lanes]
+            copy = scope.copy[-1][1] if scope.copy else None
             if isinstance(source, Decoding):
                 vetoes = L.decode(source.units, source.codes, relays, values["decode"], values["veto"])
                 excites = [f"{u}_excites_{r}" for r, code in zip(relays, source.codes)
                            for i, u in enumerate(source.units) if i in code]
-                world.cut(f"{stem}.decode", None, excites)
-                world.cut(f"{stem}.veto", None, vetoes)
+                scope.cut(f"{stem}.decode", None, excites)
+                scope.cut(f"{stem}.veto", None, vetoes)
                 return vetoes
             before = _snapshot(net)
             for relay, e in zip(relays, _broadcast(source, len(relays))):
-                signal = _materialize(world, e, world.fresh(relay), _merge(values.get("write", {})))
+                signal = _materialize(scope, e, scope.fresh(relay), _merge(values.get("write", {})))
                 L.drive(relay, signal, values["relay"])
-            world.cut(f"{stem}.write", copy, _created(net, before))
+            scope.cut(f"{stem}.write", copy, _created(net, before))
             return None
         raise ValueError(f"{first} is no state or register: write into it with += or declare it")
 
@@ -356,18 +356,18 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
             return None
         before = _snapshot(net)
         drive_(target, source, inline)
-        role = world.role(_target_stem(target))
-        world.cut(f"{role}.{_first_name(source)}", world.copy[-1][1] if world.copy else None, _created(net, before))
+        role = scope.role(_target_stem(target))
+        scope.cut(f"{role}.{_first_name(source)}", scope.copy[-1][1] if scope.copy else None, _created(net, before))
         return None
 
     def drive_(target, source, inline):
         stem = _target_stem(target)
-        if stem not in world.made:  # a target the file never declares nor defines: a typo, say
-            _undefined(world, stem, f"`{stem} += ...`")
-        targets = _lanes(world, target)
-        role = world.role(_target_stem(target))
+        if stem not in scope.made:  # a target the file never declares nor defines: a typo, say
+            _undefined(scope, stem, f"`{stem} += ...`")
+        targets = _lanes(scope, target)
+        role = scope.role(_target_stem(target))
         edge = f"{role}.{_first_name(source)}"
-        values = world.values([edge, role], inline, required=False, kind="drive")
+        values = scope.values([edge, role], inline, required=False, kind="drive")
         if "w" not in values:
             raise KeyError(f"no weight for `{role} += ...`: give `{edge} : w=...` (this edge) or `{role} : w=...` "
                            f"(every input of {role}) in circuit.params")
@@ -387,49 +387,49 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
                 raise KeyError(f"no gate values for `{role} += ...`: give `{edge} : gate=..., w=...` in "
                                f"circuit.params")
             signal = as_expr(e).pop if isinstance(as_expr(e), Ref) else \
-                _materialize(world, e, world.fresh(t), _merge(values.get("gate", {})))
+                _materialize(scope, e, scope.fresh(t), _merge(values.get("gate", {})))
             L.drive(t, signal, values["w"], values.get("slow", False))
         return None
 
     def let(name, expr, inline):
         if dry:
             return None
-        stem = re.sub(r"(_\d+)+$", "", name) if not world.copy else _stem_of(name, world)
+        stem = re.sub(r"(_\d+)+$", "", name) if not scope.copy else _stem_of(name, scope)
         if isinstance(expr, Vec):
             raise ValueError(f"{name}: a pattern is written into a state (<-) or added to an array (+=)")
         e = as_expr(expr)
         positive = [t for t in (e.terms if isinstance(e, And) else (e,)) if not isinstance(t, Not)]
         kind = "gate" if len(positive) == 2 else "any" if positive else "not"
-        values = world.values(world.role(stem), inline, required=False, kind=kind)
+        values = scope.values(scope.role(stem), inline, required=False, kind=kind)
         if len(positive) == 2 and not {k for k in values if k not in ("veto", "w", "slow")}:
-            raise KeyError(f"no gate values for {world.role(stem)!r}: give them in circuit.params")
+            raise KeyError(f"no gate values for {scope.role(stem)!r}: give them in circuit.params")
         before = _snapshot(net)
-        out = _materialize(world, e, name, values)
-        copy = world.copy[-1][1] if world.copy else None
+        out = _materialize(scope, e, name, values)
+        copy = scope.copy[-1][1] if scope.copy else None
         for part, names in _parts_of_let(name, _created(net, before)).items():
-            world.cut(f"{world.role(stem)}.{part}", copy, names)
+            scope.cut(f"{scope.role(stem)}.{part}", copy, names)
         return out
 
     def floor(target, inline):
         if dry:
             return None
-        role = world.role(_target_stem(target))
-        values = world.values(role, inline, required=False, kind="floor")
+        role = scope.role(_target_stem(target))
+        values = scope.values(role, inline, required=False, kind="floor")
         before = _snapshot(net)
         for t in _signals(target):
             L.floor(t, values.get("w", values.get("floor")))
-        world.cut(f"{role}.floor", world.copy[-1][1] if world.copy else None, _created(net, before))
+        scope.cut(f"{role}.floor", scope.copy[-1][1] if scope.copy else None, _created(net, before))
         return None
 
     def until(target, cond, inline):
         if dry:
             return None
-        role = world.role(_target_stem(target))
-        o = world.values([f"{role}.until", role], inline, required=False, kind="until")
+        role = scope.role(_target_stem(target))
+        o = scope.values([f"{role}.until", role], inline, required=False, kind="until")
         w = o.pop("w", None) or o.pop("clear")
         before = _snapshot(net)
         out = L.until(one(target), cond if not isinstance(cond, Array) else one(cond), w, **o)
-        world.cut(f"{role}.until", world.copy[-1][1] if world.copy else None, _created(net, before))
+        scope.cut(f"{role}.until", scope.copy[-1][1] if scope.copy else None, _created(net, before))
         return out
 
     def atleast(name, n, source, inline, *others):
@@ -437,44 +437,44 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
         that n of them firing together fire it and fewer do not: as tuned by its floor, which the compiler does not
         derive from n (`bus x`, `x floor`, `x += xs` written in one line); each `| y` an input that fires it alone
         (`x += y`, its weight above the floor)."""
-        stem = _stem_of(name, world) if world.copy else re.sub(r"(_\d+)+$", "", name)
-        role = world.role(stem)
+        stem = _stem_of(name, scope) if scope.copy else re.sub(r"(_\d+)+$", "", name)
+        role = scope.role(stem)
         if dry:
             return None
         lanes = len(source.lanes) if isinstance(source, Vec) else len(_signals(source)) if _is_array(source) else 1
         if not 0 < int(n) <= lanes:
             raise ValueError(f"{stem} = atleast({n}, ...): {lanes} inputs")
-        values = world.values(role, inline, required=False, kind="atleast")
+        values = scope.values(role, inline, required=False, kind="atleast")
         if "floor" not in values:
             raise KeyError(f"no floor for `{stem} = atleast(...)`: give `{role} : floor=...` in circuit.params")
         L.relay(name)
         L._say(name, f"atleast {int(n)}")
         before = _snapshot(net)
         L.floor(name, values["floor"])
-        world.cut(f"{role}.floor", world.copy[-1][1] if world.copy else None, _created(net, before))
-        drive(world.ref(stem), source, None)
+        scope.cut(f"{role}.floor", scope.copy[-1][1] if scope.copy else None, _created(net, before))
+        drive(scope.ref(stem), source, None)
         for other in others:
-            drive(world.ref(stem), other, None)
+            drive(scope.ref(stem), other, None)
         return None
 
     def wta(stem, inputs, inline):
         for k in range(len(_signals(inputs))):
-            world.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
+            scope.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
         if dry:
             return None
-        L.wta(stem, _signals(inputs), **world.values(world.role(stem), inline, kind="wta"))
+        L.wta(stem, _signals(inputs), **scope.values(scope.role(stem), inline, kind="wta"))
         return None
 
     helpers = {
-        "_L": L, "_N": world.ref, "_D": define, "_free": _free, "_atleast": atleast,
-        "_axis": lambda stem, count: world.axis_counts.__setitem__(stem, (bool(world.copy), count)),
+        "_L": L, "_N": scope.ref, "_D": define, "_free": _free, "_atleast": atleast,
+        "_axis": lambda stem, count: scope.axis_counts.__setitem__(stem, (bool(scope.copy), count)),
         "_any": lambda *xs: any_of(_signals(list(xs))), "_slow": lambda e: Or(e.items, True),
         "_encode": lambda xs, codes: Encoding(_signals(xs), list(codes)),
         "_decode": lambda xs, codes: Decoding(_signals(xs), list(codes)),
         "_permute": lambda v, key: _permute(_vec(v), key, inverse=False),
         "_unpermute": lambda v, key: _permute(_vec(v), key, inverse=True),
-        "_opts": _merge, "_module": module, "_enter": world.enter,
-        "_names": lambda stem, template: world.templates.__setitem__(stem, template),
+        "_opts": _merge, "_module": module, "_enter": scope.enter,
+        "_names": lambda stem, template: scope.templates.__setitem__(stem, template),
         "_input": lambda *items: declare_inputs(items), "_relay": lambda *items: declare(L.relay, items),
         "_state": state, "_register": register, "_write": write, "_let": let, "_until": until,
         "_hold": lambda name, set_, reset, o: None if dry else L.hold(name, set=one(set_), reset=one(reset),
@@ -484,11 +484,11 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
                                                                            o["w"]),
         "_decode_into": lambda xs, codes, ys, o: [] if dry else L.decode(_signals(xs), list(codes), _signals(ys),
                                                                           o["w"], o["veto"]),
-        "_lesion": lambda name, *items: None if dry else world.lesions.append((name, items)),
+        "_lesion": lambda name, *items: None if dry else scope.lesions.append((name, items)),
     }
 
     def tracked(fn):
-        """`fn`, each population it makes kept with the line that made it (`World.origins`)."""
+        """`fn`, each population it makes kept with the line that made it (`Scope.origins`)."""
         def run(*args, **kwargs):
             if dry:
                 return fn(*args, **kwargs)
@@ -496,12 +496,12 @@ def _helpers(world: World | None, L: Logic | None) -> dict:
             out = fn(*args, **kwargs)
             made = net._motifs.populations[before:]
             if made:
-                origin = world.where()
+                origin = scope.where()
                 for p in made:
-                    world.origins.setdefault(p.name, origin)
-                    if world.copy:
-                        world.module_of.setdefault(p.name, (world.copy[-1][0].name, world.copy[-1][0].count,
-                                                            world.copy[-1][1]))
+                    scope.origins.setdefault(p.name, origin)
+                    if scope.copy:
+                        scope.module_of.setdefault(p.name, (scope.copy[-1][0].name, scope.copy[-1][0].count,
+                                                            scope.copy[-1][1]))
             return out
         return run
 
@@ -518,9 +518,9 @@ def _free(*counts):
     return itertools.product(*(range(int(c)) for c in counts))
 
 
-def _stem_of(name: str, world: World) -> str:
+def _stem_of(name: str, scope: Scope) -> str:
     """The stem a name was defined with (`recruited_3` -> `recruited`)."""
-    for stem, made in world.made.items():
+    for stem, made in scope.made.items():
         if name in made.values():
             return stem
     return re.sub(r"(_\d+)+$", "", name)
@@ -548,29 +548,29 @@ def _permute(v: Vec, key, inverse: bool) -> Vec:
     return Vec(out)
 
 
-def _finish(world: World) -> None:
+def _finish(scope: Scope) -> None:
     """The states, once everything is written into them: a latch a lane, set by its one writer or through a relay
     (`{lane}_in`) when it has several, an encoding, or `relay` in its values; then its floor, clears and until."""
-    L = world.L
-    for s in world.state_list:
+    L = scope.L
+    for s in scope.state_list:
         L.where = lambda s=s: s.origin
-        populations = len(world.net._motifs.populations)
-        _finish_state(world, s)
-        for p in world.net._motifs.populations[populations:]:
-            world.origins.setdefault(p.name, s.origin)
+        populations = len(scope.net._motifs.populations)
+        _finish_state(scope, s)
+        for p in scope.net._motifs.populations[populations:]:
+            scope.origins.setdefault(p.name, s.origin)
             if s.module:
-                world.module_of.setdefault(p.name, s.module)
-    L.where = world.where
+                scope.module_of.setdefault(p.name, s.module)
+    L.where = scope.where
 
 
-def _finish_state(world: World, s) -> None:
-    L = world.L
+def _finish_state(scope: Scope, s) -> None:
+    L = scope.L
     values = s.values
     latch = {k: v for k, v in values.items() if k in LATCH_KEYS}
     reset, others = (s.clears[0], s.clears[1:]) if s.clears else (None, [])
     if reset is None:
         raise ValueError(f"state {s.role} is cleared by nothing: give its module or itself `cleared by`")
-    net = world.net
+    net = scope.net
     with L.part(getattr(s, "part", None) or "the states, made once everything is written into them"):
         for i, lane in enumerate(s.lanes):
             writers = s.writers[i]
@@ -588,22 +588,22 @@ def _finish_state(world: World, s) -> None:
             for p in _created(net, before):
                 part = ("recurrent" if p == f"{lane}_recurrent" else "reset" if p == f"{lane}_reset"
                         else "inhibition" if p in (f"{lane}_to_inh", f"{lane}_feedback") else "write")
-                world.cut(f"{s.role}.{part}", s.copy, [p])
+                scope.cut(f"{s.role}.{part}", s.copy, [p])
         for lane in s.lanes:
             if "floor" in values:
                 before = _snapshot(net)
                 L.floor(lane, values["floor"])
-                world.cut(f"{s.role}.floor", s.copy, _created(net, before))
+                scope.cut(f"{s.role}.floor", s.copy, _created(net, before))
             before = _snapshot(net)
             for c in others:
                 L.until(lane, c, values["clear"])
-            world.cut(f"{s.role}.clear", s.copy, _created(net, before))
+            scope.cut(f"{s.role}.clear", s.copy, _created(net, before))
         if s.until is not None:
             for lane in s.lanes:
                 before = _snapshot(net)
-                gate = _materialize(world, s.until, f"{lane}_until", _merge(values["until"]))
+                gate = _materialize(scope, s.until, f"{lane}_until", _merge(values["until"]))
                 L.until(lane, gate, values["until_w"])
-                world.cut(f"{s.role}.until", s.copy, _created(net, before))
+                scope.cut(f"{s.role}.until", s.copy, _created(net, before))
 
 
 def _nearest(name: str, names: list[str], n: int = 3) -> list[str]:
@@ -618,19 +618,19 @@ def _nearest(name: str, names: list[str], n: int = 3) -> list[str]:
     return [o for o in sorted(names, key=score, reverse=True) if score(o) >= 0.6][:n]
 
 
-def _undefined(world: World, stem: str, where: str) -> None:
+def _undefined(scope: Scope, stem: str, where: str) -> None:
     """An error for a name used and never defined, with the nearest names the file defines."""
-    near = _nearest(stem, sorted(world.made))
+    near = _nearest(stem, sorted(scope.made))
     raise NameError(f"`{stem}` is used ({where}) but never defined"
                     + (f"; did you mean {' or '.join(f'`{n}`' for n in near)}?" if near else
                        "; declare it (input, bus, state, register) or define it (x = ...)"))
 
 
-def _check_names(world: World) -> None:
+def _check_names(scope: Scope) -> None:
     """Every name the circuit uses is a population it makes: else an error naming it, where it is used, and the
     nearest names the file does define (a typo, `leave` for `left`)."""
 
-    circuit = world.net.circuit()
+    circuit = scope.net.circuit()
     made = {p.name for p in circuit.populations}
     missing: dict[str, list[str]] = {}
     for p in circuit.projections:
@@ -639,7 +639,7 @@ def _check_names(world: World) -> None:
                 missing.setdefault(end, []).append(p.name)
     if not missing:
         return
-    stems = sorted(set(world.made) | {re.sub(r"(_\d+)+$", "", n) for n in made})
+    stems = sorted(set(scope.made) | {re.sub(r"(_\d+)+$", "", n) for n in made})
     lines = []
     for name, uses in missing.items():
         stem = re.sub(r"(_\d+)+$", "", name)
@@ -651,7 +651,7 @@ def _check_names(world: World) -> None:
     raise NameError("\n".join(lines))
 
 
-def _warn_sources(world: World) -> None:
+def _warn_sources(scope: Scope) -> None:
     """A warning for each gate whose source is a state or a register's item, under a hold weaker than `STRONG_HOLD`:
     they fire fast (about 200 Hz) and for long, and a gate holds a source shut only up to a rate its values set
     (`--check`: a hold of 30 about 50 Hz, of 90 about 230 Hz), so such a gate leaks. Once a role (the name without
@@ -659,8 +659,8 @@ def _warn_sources(world: World) -> None:
     import warnings
 
     told = set()
-    for gate, source, hold in world.gate_sources:
-        kind = "a state" if source in world.states else "a register's item" if source in world.registers else None
+    for gate, source, hold in scope.gate_sources:
+        kind = "a state" if source in scope.states else "a register's item" if source in scope.registers else None
         role = re.sub(r"\d+", "", gate)
         if hold >= STRONG_HOLD:
             continue
@@ -671,26 +671,26 @@ def _warn_sources(world: World) -> None:
                           f"or check the gate's values with --check.", stacklevel=2)
 
 
-def _lesions(world: World) -> None:
+def _lesions(scope: Scope) -> None:
     """Each `lesion "condition": ...` declared: a path to named cut points (`slot.seen.recurrent`, every copy;
     `slot[1].seen.recurrent`, one; `reached.veto`; `token.match.current`, an edge; `slot.seen`, all its parts), or a
     list of projections (`decode(...) as vetoes`)."""
-    for condition, items in world.lesions:
+    for condition, items in scope.lesions:
         for item in items:
             if not isinstance(item, str):  # a list of projections
-                world.net.lesion(condition, *item)
+                scope.net.lesion(condition, *item)
                 continue
             m = re.fullmatch(r"(\w+)(?:\[(\d+)\])?((?:\.\w+)*)", item)
             if not m:
                 raise SyntaxError(f"lesion {condition!r}: not a path: {item!r}")
             key, copy = m.group(1) + m.group(3), int(m.group(2)) if m.group(2) else None
-            found = [n for k, entries in world.cuts.items() if k == key or k.startswith(key + ".")
+            found = [n for k, entries in scope.cuts.items() if k == key or k.startswith(key + ".")
                      for c, n in entries if copy is None or c == copy]
             if not found:
-                near = sorted(k for k in world.cuts if k.split(".")[0] == m.group(1))
+                near = sorted(k for k in scope.cuts if k.split(".")[0] == m.group(1))
                 raise KeyError(f"lesion {condition!r}: nothing at {item!r}; cut points of {m.group(1)!r}: "
                                + (", ".join(near) or "none"))
-            world.net.lesion(condition, *found)
+            scope.net.lesion(condition, *found)
 
 
 class build:
