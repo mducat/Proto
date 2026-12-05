@@ -261,7 +261,7 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      most 0.90, further 0.65, all by a shortest path, against 0.53 and 0.45 for L65's search. Most of the work was
      the map (identities of 5 units in 48, held writes, a stricter match of a place seen again). Step 2
      (`2_explored/`): the same on a map explored by curiosity behind walls, a first run and a weak one (0.40 and
-     0.39; curiosity covers 0.67 of the places, no more than a random walk). The wave is paced by the protocol.
+     0.39, the search alone 0.23 and 0.12; curiosity covers 0.67 of the places, no more than a random walk). The wave is paced by the protocol.
      Not checked on Brian2.
 9. **Back to compositional reasoning, on the map circuit** (agreed after L67, December 2026). A map of places joined
    by moves and a set of facts joined by relations are the same structure, a labelled graph: tokens are entities, bound

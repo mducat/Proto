@@ -97,13 +97,15 @@ place, visited or not; a place never visited cannot be reached.
 Conditions: `curiosity`; `random` (the exploration's moves drawn by the protocol among the open ones, the plan as
 before); `search` (explored by curiosity, no wave: L65's walk).
 
-On the 40 report seeds on the GPU (`results/l67_2_explored_gpu.txt`; four goals a seed, two near and two far, from
+On the 40 report seeds on the GPU (`results/l67_2_explored_gpu.txt`, and `results/l67_2_explored_search_gpu.txt` for
+`search`, run again alone after its fix; four goals a seed, two near and two far, from
 where the agent is; a standard error over the seeds):
 
 | | Places visited | Moves chosen | Near | Far | Near, shortest | Far, shortest | Wrong | Lost | Plan complete | Wave (ms) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | curiosity | 0.67 ± 0.06 | 0.88 ± 0.02 | 0.40 ± 0.07 | 0.39 ± 0.07 | 0.40 ± 0.07 | 0.36 ± 0.07 | 0.01 ± 0.01 | 0.03 ± 0.01 | 0.80 ± 0.05 | 10246 ± 840 |
 | random | 0.66 ± 0.03 | | 0.70 ± 0.06 | 0.25 ± 0.05 | 0.70 ± 0.06 | 0.23 ± 0.05 | 0.00 ± 0.00 | 0.05 ± 0.03 | 0.94 ± 0.02 | 9957 ± 669 |
+| search | 0.67 ± 0.06 | 0.88 ± 0.02 | 0.23 ± 0.05 | 0.12 ± 0.04 | 0.11 ± 0.04 | 0.11 ± 0.04 | 0.00 ± 0.00 | 0.21 ± 0.05 | | |
 
 Moves chosen: the share of exploring steps where the network chose the move. A goal on a place never visited counts
 as failed in every condition.
@@ -118,17 +120,18 @@ as failed in every condition.
 - **A map explored by curiosity is planned on less well than one explored at random** (plan complete 0.80 against
   0.94, near goals 0.40 against 0.70), though far goals go the other way (0.39 against 0.25). Not understood: the
   two explorations write the same kind of map, at the same coverage.
-- **The control `search` has no report yet.** In the report run it left on the veto of the moves not pointed, with
-  no pointers written, so no move was asked and it scored nothing (its rows in the results file are void). The
-  condition now cuts that veto (`stray.inputs`); on two tuning seeds the walk then starts, reaches no goal and is
-  lost in half the questions, which is not explained either.
+- **The plan gains over the search alone on the explored map too**: 0.40 and 0.39 against 0.23 ± 0.05 and
+  0.12 ± 0.04 on the same explorations (0.11 by a shortest path), and the search ends lost in a fifth of the
+  questions (0.21 against 0.03). In the first report run this control left on the veto of the moves not pointed,
+  with no pointers written, so no move was asked (its rows in `results/l67_2_explored_gpu.txt` are void); it now
+  cuts that veto (`stray.inputs`) and was run again alone.
 - `curiosity` and `random` compile to the same circuit: they differ by the protocol only.
 - No value was set for step 2: it runs step 1's values, and L66.3's for the exploration.
 
 ## Limits
 
-- **Step 2 is a first run, not a result to show**: weak scores, an exploration no better than a random walk, a
-  control without a report, and none of it traced.
+- **Step 2 is a first run, not a result to show**: weak scores, an exploration no better than a random walk, and
+  none of it traced.
 - **The wave is paced by the protocol**, and slow (10 to 15 s of simulated time a plan).
 - **One map per seed, one world.** A ring with a dead end: no look-alike places (content alone would merge them), one
   junction, nine places. A token holds three links at most with these identities; a fourth was not tried.
