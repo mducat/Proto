@@ -505,6 +505,44 @@ class _Network:
         self._bounds_host.append(cp.searchsorted(neurons, self._every).astype(cp.int32).get())
         self.recorded.fill(0)
 
+    STATE = ("v", "ga", "gn", "gi", "last", "inputs", "touched", "spikes", "counts", "drive", "recording_on",
+             "learning_on", "post_active", "watched")
+    SYNAPSES = {"d": ("x", "z", "last"), "p": ("w", "r1", "o1", "o2", "last")}
+
+    def state(self, spikes: bool = True) -> dict[str, np.ndarray]:
+        """Everything a run goes on from, as host arrays: the clock, each neuron's and synapse's variables, the
+        inputs on, and (with `spikes`) the spikes recorded so far, which may be most of it (L65's first 38 s: 223
+        million, 0.9 GB). `load_state` on the same network (the same circuits and seeds) goes on to the bit as the
+        run would have: the noise is keyed by the step, not drawn from a generator."""
+        self._flush(only_if_full=False)
+        out = {"step": np.array(self.step, np.int64)}
+        out |= {name: getattr(self, name).get() for name in self.STATE}
+        out |= {f"{group}_{name}": getattr(self, group)[name].get() for group, names in self.SYNAPSES.items()
+                for name in names}
+        if not spikes:
+            return out
+        out["spike_steps"] = np.concatenate(self._steps_host) if self._steps_host else np.zeros(0, np.int32)
+        out["spike_lengths"] = np.array([len(x) for x in self._steps_host], np.int64)
+        out["spike_bounds"] = np.stack(self._bounds_host) if self._bounds_host else np.zeros((0, self.n + 1), np.int32)
+        return out
+
+    def load_state(self, state: dict) -> None:
+        """The run as `state` left it (`state`); without its spikes, none recorded before it."""
+        if state["v"].shape != self.v.shape:
+            raise ValueError(f"a state of {state['v'].shape[0]} neurons, not {self.n}: another network")
+        self.step = int(state["step"])
+        for name in self.STATE:
+            getattr(self, name)[...] = cp.asarray(state[name])
+        for group, names in self.SYNAPSES.items():
+            for name in names:
+                getattr(self, group)[name][...] = cp.asarray(state[f"{group}_{name}"])
+        self.recorded.fill(0)
+        self._tapped = 0
+        lengths = state.get("spike_lengths", np.zeros(0, np.int64))
+        self._steps_host = list(np.split(state["spike_steps"], np.cumsum(lengths)[:-1])) if len(lengths) else []
+        self._bounds_host = list(state["spike_bounds"]) if len(lengths) else []
+        self._bounds = np.zeros((0, self.n + 1), np.int32)
+
     def stretches(self) -> tuple[list[np.ndarray], np.ndarray]:
         """The spikes recorded, per stretch copied: its steps sorted by neuron, and (stretches, n + 1) the bounds
         of each neuron's in each stretch. A population's spikes are, in each stretch, one slice."""

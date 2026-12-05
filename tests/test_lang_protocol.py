@@ -331,3 +331,30 @@ def test_a_diff_names_the_populations_that_diverge_first_between_two_runs(tmp_pa
     assert len(found) == 1 and found[0]["on"] == "A" and 200 <= found[0]["t"] <= 300, found
     same, kept_c, _, _ = run(str(tmp_path / "a"), None, 0, False, None, [])
     assert divergences(bench_a, same, ["seen"], 0.0, end) == []
+
+
+def test_a_run_resumed_from_its_checkpoint_on_the_gpu_is_the_run_in_one_go(tmp_path, monkeypatch, capsys):
+    import pytest
+
+    pytest.importorskip("cupy")
+    from proto.lif.lang.runner import checkpoint
+    from proto.lif.lang.viewer.rates import run_one
+
+    monkeypatch.setattr(checkpoint, "FOLDER", tmp_path / "saved")
+    (tmp_path / "c").mkdir()
+    (tmp_path / "c" / "circuit.net").write_text("input tonic, a, b\nseen = any(a, b)\n", encoding="utf-8")
+    (tmp_path / "c" / "circuit.protocol").write_text(
+        'experiment CK\nconditions "intact"\nseeds "CK"\nmeasure w = wrong()\n'
+        "schedule:\n    wait 120\n    pulse a for 300\n    wait 500\n    on b\n    wait 300\n    off b\n    wait 200\n",
+        encoding="utf-8")
+    folder = tmp_path / "c"
+    whole, *_ = run_one(folder, None, 3, gpu=True)
+    first, *_ = run_one(folder, None, 3, gpu=True, checkpoint=830)  # saved at 850 (a tick), b turned on at 920
+    again, *_ = run_one(folder, None, 3, gpu=True, checkpoint=830)  # loaded
+    out = capsys.readouterr().out
+    assert "checkpoint saved" in out and "the checkpoint saved before" in out
+    assert len(list((tmp_path / "saved").glob("*.npz"))) == 1
+    for name in ("seen", "b"):  # the tools read from the checkpoint on: a loaded one keeps no spikes before it
+        after = whole.spike_times(name)[whole.spike_times(name) >= 850]
+        assert len(after) > 0 and np.array_equal(after, again.spike_times(name))
+        assert np.array_equal(whole.spike_times(name), first.spike_times(name))

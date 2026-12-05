@@ -135,6 +135,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--window", default=None, help="t0:t1 in ms (the run stops at t1)")
     parser.add_argument("--only", default=None, help="a regular expression: the populations shown")
     parser.add_argument("--gpu", action="store_true", help="run on the GPU")
+    parser.add_argument("--checkpoint", type=float, default=None,
+                        help="ms: save the state there the first time, go on from it the next (GPU)")
     args = parser.parse_args(argv)
     from .page import resolve
     from .rates import run_one
@@ -145,7 +147,9 @@ def main(argv: list[str] | None = None) -> None:
         t0, until = (float(x) for x in args.window.split(":"))
     expects: list = []
     kept: dict = {}
-    bench, net, _, _, end = run_one(args.folder, args.condition, args.seed, args.gpu, until, expects, kept)
+    bench, net, _, _, end = run_one(args.folder, args.condition, args.seed, args.gpu, until, expects, kept,
+                                    args.checkpoint)
+    t0 = max(t0, kept["start"])
     inputs = {name for _, name, _ in kept["events"]} | inputs_of(net.circuit(kept["condition"]))
     names = shown(bench.sizes, inputs, args.only)
     print(f"{Path(args.folder).as_posix()}, {kept['condition']}, seed {args.seed}, {t0:.0f} to {end:.0f} ms, "

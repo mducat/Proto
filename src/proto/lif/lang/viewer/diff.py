@@ -51,14 +51,14 @@ def environment(settings: list[str]):
                 os.environ[name] = value
 
 
-def run(folder, condition, seed, gpu, until, settings):
+def run(folder, condition, seed, gpu, until, settings, checkpoint=None):
     """One side run with every spike kept: (bench, events, populations shown)."""
     from .rates import run_one
     from .timeline import inputs_of
 
     with environment(settings):
         kept: dict = {}
-        bench, net, _, _, end = run_one(folder, condition, seed, gpu, until, None, kept)
+        bench, net, _, _, end = run_one(folder, condition, seed, gpu, until, None, kept, checkpoint)
         inputs = {name for _, name, _ in kept["events"]} | inputs_of(net.circuit(kept["condition"]))
     return bench, kept, end, inputs
 
@@ -121,6 +121,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--only", default=None, help="a regular expression: the populations compared")
     parser.add_argument("--first", type=int, default=15, help="how many divergences to print")
     parser.add_argument("--gpu", action="store_true", help="run on the GPU")
+    parser.add_argument("--checkpoint", type=float, default=None,
+                        help="ms: each side's state saved there the first time, gone on from the next (GPU)")
     args = parser.parse_args(argv)
     from .page import resolve
     from .timeline import shown
@@ -132,9 +134,10 @@ def main(argv: list[str] | None = None) -> None:
     for text, settings in ((args.a, args.env_a), (args.b, args.env_b)):
         folder, condition, seed = side(text)
         runs.append((Path(resolve(folder)), seed, settings, *run(str(resolve(folder)), condition, seed, args.gpu,
-                                                                 until, settings)))
+                                                                 until, settings, args.checkpoint)))
     (fa, seed_a, set_a, bench_a, kept_a, end_a, in_a), (fb, seed_b, set_b, bench_b, kept_b, end_b, in_b) = runs
     end = min(end_a, end_b)
+    t0 = max(t0, kept_a["start"], kept_b["start"])
     for name, (folder, seed, settings, kept) in (("A", (fa, seed_a, set_a, kept_a)), ("B", (fb, seed_b, set_b, kept_b))):
         print(f"{name}: {folder.as_posix()}, {kept['condition']}, seed {seed}" + (f", {' '.join(settings)}" if settings else ""))
     names = [n for n in shown(bench_a.sizes, in_a | in_b, args.only) if n in bench_b.sizes]

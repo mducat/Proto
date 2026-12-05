@@ -30,10 +30,11 @@ LEAK = 5.0  # Hz: a gate firing above this while shut leaks
 
 
 def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | None = None,
-            expects: list | None = None, keep: dict | None = None):
+            expects: list | None = None, keep: dict | None = None, checkpoint: float | None = None):
     """One condition of a folder run on one seed with its protocol, every spike kept: (bench, net, logic, reads, end).
     The protocol's expectations, checked, are added to `expects` where one is given; `keep` is given the protocol
-    (`spec`), the condition, the schedule's `info` (reads, expectations, windows allowed) and its `events`."""
+    (`spec`), the condition, the schedule's `info` (reads, expectations, windows allowed) and its `events`. With
+    `checkpoint` (ms, on the GPU), the state at that time is saved, or loaded if saved before (`runner.checkpoint`)."""
     from ....viewers.motifs.common import make_bench
     from ..compiler.compile import compile_net
     from ..runner.protocol import check, protocol
@@ -41,6 +42,8 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     spec = protocol(folder)
     condition = condition or spec.conditions[0]
     c, net, logic = compile_net(folder, condition)
+    if spec.waits and checkpoint is not None:
+        raise ValueError("checkpoints are for fixed schedules: this protocol waits on the network")
     if spec.waits:  # a protocol that waits on the network: run as it goes, every spike kept
         from ...live import play_live
 
@@ -56,18 +59,31 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
         if expects is not None:
             expects += [check(bench, e, spec.populations) for e in live.info["expects"]]
         if keep is not None:
-            keep.update(spec=spec, condition=condition, info=live.info, events=live.run.events)
+            keep.update(spec=spec, condition=condition, info=live.info, events=live.run.events, start=0.0)
         return bench, net, logic, [r for r in live.info["reads"] if "window" in r], end
     events, end, info = spec.schedule((condition, seed))
     end = min(end, until) if until else end
     bench = make_bench(net.circuit(condition), c, seed, gpu)
     bench.learning(False)
     events = [(0.0, "recording", True)] + [e for e in events if e[1] != "recording" and e[0] < end]
-    bench.play(sorted(events, key=lambda e: e[0]), end)
+    if checkpoint is None:
+        bench.play(sorted(events, key=lambda e: e[0]), end)
+    else:
+        from pathlib import Path
+
+        from ..runner.checkpoint import play
+
+        at, loaded = play(bench, net.circuit(condition), c, seed, sorted(events, key=lambda e: e[0]), end, checkpoint,
+                          f"{Path(folder).name}_{condition}_{seed}".replace(" ", "_"))
+        print(f"(simulated from {at:.0f} ms: {'the checkpoint saved before' if loaded else 'checkpoint saved'}; "
+              f"read from there on)")
+        info = {**info, "expects": [e for e in info.get("expects", []) if e["window"][0] >= at],
+                "reads": [r for r in info["reads"] if "window" not in r or r["window"][0] >= at]}
     if expects is not None:
         expects += [check(bench, e, spec.populations) for e in info.get("expects", []) if e["window"][1] <= end]
     if keep is not None:
-        keep.update(spec=spec, condition=condition, info=info, events=events)
+        keep.update(spec=spec, condition=condition, info=info, events=events,
+                    start=0.0 if checkpoint is None else at)
     return bench, net, logic, info["reads"], end
 
 
@@ -159,6 +175,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--window", default=None, help="t0:t1 in ms")
     parser.add_argument("--trace", default=None, help="populations, comma-separated: their rates in bins of 50 ms")
     parser.add_argument("--gpu", action="store_true", help="run on the GPU")
+    parser.add_argument("--checkpoint", type=float, default=None,
+                        help="ms: save the state there the first time, go on from it the next (GPU)")
     parser.add_argument("--no-lines", action="store_true", help="only the leaks (and the trace)")
     args = parser.parse_args(argv)
 
@@ -171,14 +189,15 @@ def main(argv: list[str] | None = None) -> None:
         until = t1
     expects: list = []
     kept: dict = {}
-    bench, net, logic, reads, end = run_one(args.folder, args.condition, args.seed, args.gpu, until, expects, kept)
+    bench, net, logic, reads, end = run_one(args.folder, args.condition, args.seed, args.gpu, until, expects, kept,
+                                            args.checkpoint)
     if args.read is not None:
         read = reads[args.read]
         t0, t1 = read["window"]
         print(f"read {args.read}: {read['kind']} {read.get('label') or ''}, {read['expected']} expected, "
               f"{t0:.0f} to {t1:.0f} ms")
     elif not args.window:
-        t0, t1 = 0.0, end
+        t0, t1 = kept["start"], end
     print(f"{Path(args.folder).as_posix()}, seed {args.seed}, rates over {t0:.0f} to {t1:.0f} ms\n")
     if not args.no_lines:
         print(rates_by_line(bench, logic, t0, t1) + "\n")

@@ -53,6 +53,7 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
     .venv\Scripts\python -m proto.lif.lang timeline FOLDER --gpu --window 3500:13300 --only "run|found|step_"   # one seed as text: inputs, populations starting (+) and stopping (-), reads, failed expectations
     .venv\Scripts\python -m proto.lif.lang diff L65:tokens "L65:no search" --gpu --window 0:13000   # two runs (seeds @n, conditions, folders, --b KNOB=v): the populations that diverge first
+    .venv\Scripts\python -m proto.lif.lang timeline L65 --gpu --window 38500:47750 --checkpoint 38500   # the state at 38.5 s saved once (.checkpoints/), later runs go on from it (rates, timeline, diff)
     .venv\Scripts\python -m proto.lif.lang tune FOLDER --knob NAME=1,2 --gpu 2   # ?NAME knobs against the values as written, seed by seed (docs/design/tuning.md)
 
 FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64_bound_walk`), or a folder's name (`l64`) or a prefix

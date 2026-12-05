@@ -56,6 +56,11 @@ commit.
   protocol turns `recording` on itself. A plain `read x over 100` after a fixed `wait` records nothing. Pay off:
   record ahead, or raise an error when a read's window was not recorded. The same holds for an `expect`: in a live
   protocol a window not recorded reads as silent.
+- **Checkpoints: GPU only, no spikes, fixed schedules.** `--checkpoint T` (`runner.checkpoint`) saves the GPU's state
+  at T without the spikes before it (L65's first 38 s gave 223 million, 0.9 GB), so the tools read from T on; Brian2
+  and protocols that wait on the network refuse it. On L65 the last question (from 38.5 s) takes 31 s resumed against
+  42 s in one go: most of what is left is building the circuit and the GPU network. Pay off: a cache of the compiled
+  circuit and of the GPU network's arrays; Brian2's `Network.store(filename)` if a Brian2 run needs it.
 - **A protocol's names are global.** A name assigned anywhere in a protocol, a function's argument included, is a
   Python name everywhere, not a population: L65's `ask_goal(at, ...)` makes `at` (the populations `at_0`, ...) a
   NameError in its schedule, so its expectation writes `expect "at" fires`. Pay off: scope the names by function
