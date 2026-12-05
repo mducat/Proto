@@ -358,3 +358,40 @@ def test_a_run_resumed_from_its_checkpoint_on_the_gpu_is_the_run_in_one_go(tmp_p
         after = whole.spike_times(name)[whole.spike_times(name) >= 850]
         assert len(after) > 0 and np.array_equal(after, again.spike_times(name))
         assert np.array_equal(whole.spike_times(name), first.spike_times(name))
+
+
+def test_a_failed_question_is_put_down_to_its_first_cause_in_time_and_counted_by_condition(tmp_path):
+    from proto.lif.lang.runner.triage import histogram, lines
+
+    assert translate('cause "late" if onset(found) over W').splitlines() == [
+        "_cause(\"late\", 'onset(found)', W, 1, locals())"]
+    assert translate("expect a silent over 50 label d cause \"a on\"").splitlines()[0].endswith(", 1, cause=\"a on\")")
+    assert translate("question = 3").splitlines() == ["question = 3"]  # Python, not a question
+    (tmp_path / "circuit.net").write_text("input tonic, a, b\ninput answer : 2\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment TRI\nconditions "intact"\nseeds "TRI"\nmeasure right = correct("q")\njudge "q"\n'
+        "def ask(i, wrong):\n"
+        '    question "n" + str(i)\n'
+        "    if wrong:\n        pulse b for 100\n        on answer[0]\n        wait 200\n        pulse a for 300\n"
+        "    else:\n        on answer[1]\n    wait 400\n"
+        '    read answer over 300 above 20 as "q" expect 1 label i\n'
+        "    off answer[0], answer[1]\n"
+        '    expect a silent over 300 cause "a fired"\n'
+        '    cause f"b fired in {i}" if first(b) over 600\n'
+        '    cause "never" if rate(b) > 500\n'
+        '    read answer over 100 as "other" expect 0\n'  # not judged: its failure fails nothing
+        "    wait 100\n"
+        "schedule:\n    off recording\n    ask(0, False)\n    ask(1, True)\n", encoding="utf-8")
+    spec = protocol(tmp_path)
+    assert spec.triaged and spec.judged == ["q"]
+    row = experiment(tmp_path).run(("intact", 0))
+    q0, q1 = row["questions"]
+    assert (q0["label"], q0["failed"], q0["causes"]) == ("n0", False, [])
+    assert q1["label"] == "n1" and q1["failed"] and q1["kind"] == "q"
+    assert [c["cause"] for c in q1["causes"]] == ["b fired in 1", "a fired"], q1  # b at 500 ms, a at 800 ms
+    assert q1["causes"][0]["time"] == 500 and q1["causes"][1]["time"] == 800
+    shown = histogram([row, row], [3, 4])
+    assert shown[0] == "    triage: 2 of 4 questions failed, first cause of each:"
+    assert shown[1].split()[:4] == ["2", "b", "fired", "in"] and "a fired 2" in shown[2]
+    listed = lines([row], [3])
+    assert listed[0].split()[:5] == ["seed", "3", "n1", "q", "FAIL"] and "then a fired at 800 ms" in listed[1]

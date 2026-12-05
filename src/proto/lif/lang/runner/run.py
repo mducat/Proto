@@ -49,7 +49,9 @@ def main(argv: list[str] | None = None) -> None:
     failed = []
 
     def after(condition, rows):
-        lines = failures(rows, seeds)
+        from .triage import histogram
+
+        lines = failures(rows, seeds) + histogram(rows, seeds)  # with `question` or `cause`: `runner.triage`
         failed.extend(lines)
         if lines:
             print("\n".join(lines))

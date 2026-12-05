@@ -40,8 +40,12 @@ commit.
 - **L65 and L66 on `lib/map` have no folder.** They were run from copies of their folders whose files `use
   "lib/map"` and whose `show` is L67's (`SEE`, `LOOK`), deleted after the run; the tables are in `results/` and the
   recipe in their docs. L66 step 2's check then calls lost a fifth of the walks before the look-alike (0.19, where
-  no check reaches as many goals): its window was set for places shown 150 ms. Pay off: experiments of their own on
-  `lib/map` if these numbers are to be shown, with the check's timing set again.
+  no check reaches as many goals): its window was set for places shown 150 ms. The triage of 4 tuning seeds
+  (`results/triage_l65_l66_2_on_lib_map_tuning.txt`) found no false alarm there: each `lost` came with the world
+  showing another object than the token reached, after the walk followed a link the map holds half (3 of 5 units,
+  token 9 to token 4 by N on seed 1), which the walk reads as whole. The other failures: the walk taking the move
+  back (11 10 11, then no move left), and a link read as two tokens. Pay off: experiments of their own on `lib/map`
+  if these numbers are to be shown; the spurious half links before the check's timing.
 - **L67 step 2 holds a copy of step 1's lines** (circuit, constants, values, and the protocol's world, wave and
   walk), since an experiment uses only `lib/`: an edit to one must be made in the other. Pay off: a library for the
   wave and the guided walk once a third circuit builds on them.
@@ -86,8 +90,17 @@ commit.
   circuit and of the GPU network's arrays; Brian2's `Network.store(filename)` if a Brian2 run needs it.
 - **A protocol's names are global.** A name assigned anywhere in a protocol, a function's argument included, is a
   Python name everywhere, not a population: L65's `ask_goal(at, ...)` makes `at` (the populations `at_0`, ...) a
-  NameError in its schedule, so its expectation writes `expect "at" fires`. Pay off: scope the names by function
-  (the `_Names` transformer per `def`).
+  NameError in its schedule, so its expectation writes `expect "at" fires`. The libraries' protocols
+  (`lib/tour_walk`'s triage causes) start their locals with `_` for this reason: `start` or `goal` as a local made
+  `pulse start` and `on goal[o]` NameErrors in L65's schedule. Pay off: scope the names by function (the `_Names`
+  transformer per `def`).
+- **The triage's map reading is set on one map.** `stored_map` (`runner.triage`) counts a stored unit lit at 30 Hz,
+  half lit under 150, from L65 on `lib/map`, where units are under 5 Hz or over 200; it reads a link whole only if
+  every unit of one identity is lit, which the circuit's decode (with its veto) need not agree with: a link of 3
+  units in 5 is "half written" for the triage and taken by the walk. `walk_causes` names the walk's populations
+  (`at`, `current`, `dead`, `found`, the timers): a walk with other names needs causes of its own. A cause's
+  condition is evaluated after the run, from the spikes recorded: in a protocol that does not record a span (the
+  tour, in L65), a cause cannot read it. Pay off: when a new map or walk is triaged.
 - **Expectations are checked after the run.** `expect` is not a stop: a run whose first expectation fails still runs
   to its end (seconds to minutes). Pay off, with the checkpoints planned: stop a seed at its first failure when asked
   (`--fail-fast`), which needs the check on the live runner's ticks.

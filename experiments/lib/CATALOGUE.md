@@ -111,7 +111,7 @@ circuit.consts), and a place seen again is found only by a token that has all it
 (`back`). The values and the reason of each are at the end of circuit.params. Places are shown SEE ms (300), a place
 seen again LOOK ms (400), with the move ended 100 ms before.
 
-- **Files**: circuit.consts, circuit.net, circuit.params
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
 - **Builds on**: `lib/tour_walk` @7af16dbeae8e: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 17809 populations, 364910 neurons, 37123 projections; shape `c9e48801a49f`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
@@ -209,7 +209,7 @@ token of the place where the agent is and asks the moves one at a time, the move
 no token is given up by its timer and marked tried, a move that reaches one is taken. The walk stops on the token
 that holds the goal.
 
-- **Files**: circuit.consts, circuit.net, circuit.params
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
 - **Builds on**: `lib/bound_links` @7c5e4d3b8ee5: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 9756 populations, 200970 neurons, 20693 projections; shape `7af16dbeae8e`
 - **Inputs**: `back`, `start`, `again`, `here`, `mark`, `goal : OBJECTS`
@@ -229,7 +229,7 @@ that holds the goal.
 | bench/tour_walk_control | Bench: the walk's control, the memory played by the protocol | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | bench/tour_walk_memory | Bench: the tour's memory, one step at a time | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | bench/tour_walk_selection | Bench: the walk's selection of channels, alone | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| lib/map | A map written as tokens that reads back whole, a walk that searches its moves | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| lib/map | A map written as tokens that reads back whole, a walk that searches its moves | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816, protocol (not pinned) |
 
 **Knobs** (17), as written (`tune --knob NAME=...`); those of `lib/bound_links` apply too
 

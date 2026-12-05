@@ -1,0 +1,86 @@
+Triage (python -m proto.lif.lang triage) of L65 and L66 step 2 run on lib/map (copies of their folders whose files use "lib/map", L67's show, a question per goal and lib/tour_walk's walk_causes; L66.2's own causes for lost and for a goal found on the map but not in the world). 4 tuning seeds, GPU, 2026-12-06.
+
+A tour written as tokens, a walk that searches its moves: 4 seeds (0 to 3), D:/dev/Proto/experiments/scratch_triage/l65, on the GPU.
+  circuits: tokens 12f9096194f5, types 12f9096194f5
+  condition            before           past          wrong           time           kept
+  tokens          0.83 ± 0.17    0.46 ± 0.21    0.00 ± 0.00 3313.92 ± 495.82    1.00 ± 0.00
+    triage: 8 of 20 questions failed, first cause of each:
+         4  walk: gave up, no move left                     before 2, past 2
+         3  map: no way to the goal                         past 3
+         1  walk: still walking at the end                  past 1
+      also found after the first: walk: still walking at the end 3
+      seed 1    d6     past     FAIL  map: no way to the goal at 6500 ms: from token 11 the links read whole reach 8 9 10 11; the goal is on token 5; token 8 key 0 reads 2 tokens (2, 7); token 8 key 2: token 3 half written (3 of 5 units lit, 1 of them half lit); token 8 key 3: token 3 half written (2 of 5 units lit)
+                                      then walk: still walking at the end at 14500 ms: walked 11 10 9 4 3 4 3 4 3
+      seed 1    d5     past     FAIL  map: no way to the goal at 15250 ms: from token 11 the links read whole reach 8 9 10 11; the goal is on token 6; token 8 key 0 reads 2 tokens (2, 7); token 8 key 2: token 3 half written (3 of 5 units lit, 1 of them half lit); token 8 key 3: token 3 half written (2 of 5 units lit)
+                                      then walk: still walking at the end at 23250 ms: walked 11 10 9 4
+      seed 1    d4     past     FAIL  map: no way to the goal at 32750 ms: from token 11 the links read whole reach 8 9 10 11; the goal is on token 7; token 8 key 0 reads 2 tokens (2, 7); token 8 key 2: token 3 half written (3 of 5 units lit, 1 of them half lit); token 8 key 3: token 3 half written (2 of 5 units lit)
+                                      then walk: still walking at the end at 40750 ms: walked 11 10 9 4 3 4 3 4 3
+      seed 2    d2     before   FAIL  walk: gave up, no move left at 19540 ms: exhausted at 19550 ms; walked 11 10 11
+      seed 2    d6     past     FAIL  walk: gave up, no move left at 28400 ms: exhausted at 28400 ms; walked 11 10 11
+      seed 2    d3     before   FAIL  walk: gave up, no move left at 45710 ms: exhausted at 45700 ms; walked 11 10 11
+      seed 3    d6     past     FAIL  walk: still walking at the end at 23250 ms: walked 11 10 9 8
+      seed 3    d4     past     FAIL  walk: gave up, no move left at 49200 ms: exhausted at 49200 ms; walked 11 10 9 8 9 10 11
+  types           0.88 ± 0.12    0.25 ± 0.16    0.00 ± 0.00 2741.04 ± 491.14    1.00 ± 0.00
+    triage: 9 of 20 questions failed, first cause of each:
+         5  walk: left the map's way                        before 1, past 4
+         2  (no cause found)                                past 2
+         2  walk: gave up, no move left                     past 2
+      also found after the first: walk: still walking at the end 5
+      seed 0    d6     past     FAIL  (no cause found)
+      seed 0    d5     past     FAIL  (no cause found)
+      seed 1    d6     past     FAIL  walk: left the map's way at 8750 ms: token 4 from 9 (token 9 key 0: token 4 half written (3 of 5 units lit, 1 of them half lit); token 9 key 1 -> token 10; token 9 key 2: token 0 half written (1 of 5 units lit); token 9 key 3 -> token 8); the map's way 10 9 8 2 7 6 5, walked 10 9 4 3 4 3 4 3 4 3
+                                      then walk: still walking at the end at 14600 ms: walked 10 9 4 3 4 3 4 3 4 3
+      seed 1    d5     past     FAIL  walk: left the map's way at 17450 ms: token 4 from 9 (token 9 key 0: token 4 half written (3 of 5 units lit, 1 of them half lit); token 9 key 1 -> token 10; token 9 key 2: token 0 half written (1 of 5 units lit); token 9 key 3 -> token 8); the map's way 10 9 8 2 7 6, walked 10 9 4 3 4 3 4 3 4 3
+                                      then walk: still walking at the end at 23350 ms: walked 10 9 4 3 4 3 4 3 4 3
+      seed 1    d4     past     FAIL  walk: left the map's way at 34950 ms: token 4 from 9 (token 9 key 0: token 4 half written (3 of 5 units lit, 1 of them half lit); token 9 key 1 -> token 10; token 9 key 2: token 0 half written (1 of 5 units lit); token 9 key 3 -> token 8); the map's way 10 9 8 2 7, walked 10 9 4
+                                      then walk: still walking at the end at 40850 ms: walked 10 9 4
+      seed 1    d2     before   FAIL  walk: left the map's way at 43750 ms: token 4 from 9 (token 9 key 0: token 4 half written (3 of 5 units lit, 1 of them half lit); token 9 key 1 -> token 10; token 9 key 2: token 0 half written (1 of 5 units lit); token 9 key 3 -> token 8); the map's way 10 9 8, walked 10 9 4 3 4 3 4 3 4 3
+                                      then walk: still walking at the end at 49600 ms: walked 10 9 4 3 4 3 4 3 4 3
+      seed 2    d6     past     FAIL  walk: left the map's way at 29950 ms: token 3 from 4 (token 4 key 0 -> token 3; token 4 key 1 -> token 6; token 4 key 2 -> token 7; token 4 key 3 -> token 5); the map's way 10 9 8 7 4 5, walked 10 9 8 7 4 3
+                                      then walk: still walking at the end at 32100 ms: walked 10 9 8 7 4 3
+      seed 2    d5     past     FAIL  walk: gave up, no move left at 37170 ms: exhausted at 37150 ms; walked 10 9 10
+      seed 3    d5     past     FAIL  walk: gave up, no move left at 29960 ms: exhausted at 29950 ms; walked 10 9 8 9 10
+
+The moves carried out in the world, the place reached checked: 4 seeds (0 to 3), D:/dev/Proto/experiments/scratch_triage/l66_2, on the GPU.
+  circuits: tokens ba5a376ad7aa, types ba5a376ad7aa
+  condition            before           past          wrong           time   world_before     world_past    lost_before      lost_past
+  tokens          1.00 ± 0.00    0.54 ± 0.21    0.00 ± 0.00 3434.12 ± 539.46    1.00 ± 0.00    0.54 ± 0.21    0.00 ± 0.00    0.25 ± 0.25
+    triage: 5 of 20 questions failed, first cause of each:
+         3  map: no way to the goal                         
+         1  walk: gave up, no move left                     
+         1  walk: still walking at the end                  
+      also found after the first: check: lost, the place shown is not the token's 3, walk: still walking at the end 3
+      seed 1    d6     past     FAIL  map: no way to the goal at 6500 ms: from token 11 the links read whole reach 8 9 10 11; the goal is on token 5; token 8 key 0 reads 2 tokens (2, 7); token 8 key 2: token 3 half written (3 of 5 units lit, 1 of them half lit); token 8 key 3: token 3 half written (2 of 5 units lit)
+                                      then check: lost, the place shown is not the token's at 9930 ms: shown 3, answer 6; see from 9930.0, answer from 9830.0, agree from None, mismatch from 9930.0 ms; reached None; walked 11 10 9
+                                      then walk: still walking at the end at 10000 ms: walked 11 10 9
+      seed 1    d5     past     FAIL  map: no way to the goal at 10750 ms: from token 11 the links read whole reach 8 9 10 11; the goal is on token 6; token 8 key 0 reads 2 tokens (2, 7); token 8 key 2: token 3 half written (3 of 5 units lit, 1 of them half lit); token 8 key 3: token 3 half written (2 of 5 units lit)
+                                      then check: lost, the place shown is not the token's at 13830 ms: shown 3, answer 6; see from 13830.0, answer from 13730.0, agree from None, mismatch from 13830.0 ms; reached 4; walked 11 10 9
+                                      then walk: still walking at the end at 13900 ms: walked 11 10 9
+      seed 1    d4     past     FAIL  map: no way to the goal at 16850 ms: from token 11 the links read whole reach 8 9 10 11; the goal is on token 7; token 8 key 0 reads 2 tokens (2, 7); token 8 key 2: token 3 half written (3 of 5 units lit, 1 of them half lit); token 8 key 3: token 3 half written (2 of 5 units lit)
+                                      then check: lost, the place shown is not the token's at 20280 ms: shown 3, answer 6; see from 20280.0, answer from 20130.0, agree from None, mismatch from 20280.0 ms; reached 4; walked 11 10 9
+                                      then walk: still walking at the end at 20300 ms: walked 11 10 9
+      seed 2    d6     past     FAIL  walk: gave up, no move left at 16770 ms: exhausted at 16750 ms; walked 11 10 11
+      seed 3    d5     past     FAIL  walk: still walking at the end at 25100 ms: walked 11 10 9 8
+  types           0.71 ± 0.17    0.33 ± 0.19    0.00 ± 0.00 2451.88 ± 642.39    0.71 ± 0.17    0.33 ± 0.19    0.21 ± 0.12    0.50 ± 0.29
+    triage: 10 of 20 questions failed, first cause of each:
+         7  check: lost, the place shown is not the tok...  before 2, past 5
+         2  walk: gave up, no move left                     before 1, past 1
+         1  walk: gave up, no source seen                   past 1
+      also found after the first: walk: still walking at the end 7
+      seed 0    d6     past     FAIL  walk: gave up, no source seen at 17990 ms: walked 10 9 8 4
+      seed 1    d6     past     FAIL  check: lost, the place shown is not the token's at 8680 ms: shown 10, answer 6; see from 8680.0, answer from 8530.0, agree from None, mismatch from 8680.0 ms; reached 4; walked 10 9
+                                      then walk: still walking at the end at 8700 ms: walked 10 9
+      seed 1    d5     past     FAIL  check: lost, the place shown is not the token's at 11480 ms: shown 10, answer 6; see from 11480.0, answer from 11380.0, agree from None, mismatch from 11480.0 ms; reached 4; walked 10 9
+                                      then walk: still walking at the end at 11550 ms: walked 10 9
+      seed 1    d4     past     FAIL  check: lost, the place shown is not the token's at 16490 ms: shown 10, answer 6; see from 16440.0, answer from 16390.0, agree from None, mismatch from 16490.0 ms; reached 4; walked 10 9
+                                      then walk: still walking at the end at 16550 ms: walked 10 9
+      seed 1    d2     before   FAIL  check: lost, the place shown is not the token's at 19280 ms: shown 10, answer 6; see from 19280.0, answer from 19180.0, agree from None, mismatch from 19280.0 ms; reached 4; walked 10 9
+                                      then walk: still walking at the end at 19350 ms: walked 10 9
+      seed 2    d2     before   FAIL  walk: gave up, no move left at 13200 ms: exhausted at 13200 ms; walked 10 9 10
+      seed 2    d6     past     FAIL  check: lost, the place shown is not the token's at 19880 ms: shown 2, answer 0; see from 19880.0, answer from 19730.0, agree from None, mismatch from 19880.0 ms; reached 3; walked 10 9 8 7 4
+                                      then walk: still walking at the end at 19950 ms: walked 10 9 8 7 4
+      seed 2    d5     past     FAIL  check: lost, the place shown is not the token's at 26730 ms: shown 2, answer 0; see from 26730.0, answer from 26580.0, agree from None, mismatch from 26730.0 ms; reached 3; walked 10 9 8 7 4
+                                      then walk: still walking at the end at 26750 ms: walked 10 9 8 7 4
+      seed 2    d3     before   FAIL  check: lost, the place shown is not the token's at 30690 ms: shown 5, answer 7; see from 30690.0, answer from 30540.0, agree from None, mismatch from 30690.0 ms; reached 10; walked 10 9
+                                      then walk: still walking at the end at 30750 ms: walked 10 9
+      seed 3    d5     past     FAIL  walk: gave up, no move left at 22450 ms: exhausted at 22450 ms; walked 10 9 8 9 10

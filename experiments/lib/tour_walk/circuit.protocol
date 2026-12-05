@@ -1,0 +1,73 @@
+# lib/tour_walk's protocol: no schedule, what an experiment whose walk is this library's brings in with
+#   `use "lib/tour_walk"` (or a library on it, `lib/map`) in its protocol.
+#   `walk_causes(goal, span)`, called at the end of a question, declares the ways a walk on the tokens' map fails, for
+#   the triage (`python -m proto.lif.lang triage`, docs/netlang.md): the stored map read back from the spikes of the
+#   tokens' units and links over the walk, then how the walk went. Each gives (time, detail) where it applies.
+#   `span`: the ms the walk lasted, recorded (WINDOW, or `spent` in a protocol that waits). The map's constants
+#   (KEY, IDS, CODES, MODULES) are the circuit's: a library on this one with other identities reads its own.
+
+def _tokens(_path):
+    return " ".join(str(_k) for _, _k in _path) or "none"
+
+def no_way(_goal):                          # the map holds no way from the token marked to a token of the goal
+    _m = stored_map(KEY, IDS, CODES, MODULES)
+    _start = top("at", 50)
+    _t0 = window()[0]
+    if _start is None:
+        return _t0, "no token marked where the agent is"
+    if _m.way(_start, _goal) is not None:
+        return False
+    _reach = _m.reachable(_start)
+    _holders = [_k for _k in range(MODULES) if _m.objects[_k] == _goal]
+    return _t0, (f"from token {_start} the links read whole reach {' '.join(map(str, _reach))}; the goal is on "
+                + (f"token {' '.join(map(str, _holders))}" if _holders else "no token") + "; "
+                + "; ".join(_m.broken(_reach)[:3]))
+
+def off_way(_goal):                         # the walk entered a token off the way the map holds (a link too many,
+    _m = stored_map(KEY, IDS, CODES, MODULES)   # the look-alike's other way)
+    _start = top("at", 50)
+    _way = _m.way(_start, _goal) if _start is not None else None
+    if _way is None:
+        return False
+    _walked = sequence("current")
+    _strays = [(_t, _k) for _t, _k in _walked if _k not in _way]
+    if not _strays:
+        return False
+    _i = _walked.index(_strays[0])
+    _from = _walked[_i - 1][1] if _i else _start
+    _reads = "; ".join(_m.describe(_from, _r) for _r in range(RELATIONS))
+    return _strays[0][0], (f"token {_strays[0][1]} from {_from} ({_reads}); the map's way {' '.join(map(str, _way))}, "
+                           f"walked {_tokens(_walked)}")
+
+def gave_up(*_sources):                     # `dead` held first, and the first of its sources to fire is one of these
+    _d, _f = onset("dead"), onset("found")
+    if _d is None or (_f is not None and _f < _d):
+        return False
+    _fired = [(_t, _x) for _x in ("timer_clear", "timer_copy", "timer_clear_res", "exhausted")
+             if (_t := first(_x, 20, window()[0], _d + 50)) is not None]
+    if not _fired:                         # `dead` without a source seen over 20 Hz: `gave_up(None)`
+        return (_d, f"walked {_tokens(sequence('current'))}") if None in _sources else False
+    if min(_fired)[1] not in _sources:
+        return False
+    return _d, f"{min(_fired)[1]} at {min(_fired)[0]:.0f} ms; walked {_tokens(sequence('current'))}"
+
+def still_walking():                       # neither the goal nor a stop by the window's end
+    if onset("dead") is not None or onset("found") is not None:
+        return False
+    return window()[1], f"walked {_tokens(sequence('current'))}"
+
+def stopped_wrong(_goal):                   # `found` held on a token whose object is not the goal
+    _f = onset("found")
+    if _f is None:
+        return False
+    _got = top("answer", 20, _f - 50, _f + 20)
+    return (_f, f"answer {_got}, walked {_tokens(sequence('current'))}") if _got != _goal else False
+
+def walk_causes(_goal, _span):
+    cause "map: no way to the goal" if no_way(_goal) over _span
+    cause "walk: left the map's way" if off_way(_goal) over _span
+    cause "walk: gave up, no move left" if gave_up("exhausted") over _span
+    cause "walk: gave up, a step timed out" if gave_up("timer_clear", "timer_copy", "timer_clear_res") over _span
+    cause "walk: gave up, no source seen" if gave_up(None) over _span
+    cause "walk: still walking at the end" if still_walking() over _span
+    cause "walk: stopped on a token not the goal" if stopped_wrong(_goal) over _span

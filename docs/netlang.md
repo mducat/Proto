@@ -61,6 +61,7 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang diff L65:tokens "L65:no search" --gpu --window 0:13000   # two runs (seeds @n, conditions, folders, --b KNOB=v): the populations that diverge first
     .venv\Scripts\python -m proto.lif.lang timeline L65 --gpu --window 38500:47750 --checkpoint 38500   # the state at 38.5 s saved once (.checkpoints/), later runs go on from it (rates, timeline, diff)
     .venv\Scripts\python -m proto.lif.lang tune FOLDER --knob NAME=1,2 --gpu 2   # ?NAME knobs against the values as written, seed by seed (docs/design/tuning.md)
+    .venv\Scripts\python -m proto.lif.lang triage FOLDER --gpu 2  # each failed question put down to where it broke, a histogram per condition (`question`, `cause`)
     .venv\Scripts\python -m proto.lif.lang lint FOLDER           # before a run: what cannot fire, gates never opened, weights out of range
     .venv\Scripts\python -m proto.lif.lang sensitivity FOLDER --gpu 2   # every ?NAME moved by ±20 %, ranked by what the objective feels
     .venv\Scripts\python -m proto.lif.lang pairs FOLDER --gpu 2  # the knobs that matter, two at a time, and their interaction
@@ -388,6 +389,47 @@ outside their windows (1 stretches of a, b over 10 Hz where no expectation or `a
 ```
 
 The rates tool's other list, the gates that fire while their opener is shut, needs no declaration.
+
+**Triage: where a failed question broke.** A protocol can say what its questions are and how they fail; a run then
+puts each failed question down to its first cause in time, and counts them per condition
+(`proto.lif.lang.runner.triage`):
+
+```
+judge "before", "past"                       # the read kinds whose failure fails a question (all if not given)
+
+def ask_goal(at, goal_object, kind, d):
+    question "d" + str(d)                    # a question starts here: what follows, to the next one, is its own
+    ...
+    expect current fires over 150 cause "walk: no token to start on"   # an expectation that names a cause
+    read answer at onset of found over WINDOW above 20 as kind expect goal_object
+    cause "walk: gave up" if onset(dead) over WINDOW                  # Python, evaluated once the run is over
+    walk_causes(goal_object, WINDOW)         # a library's causes (`lib/tour_walk`'s protocol)
+```
+
+A cause's condition reads the run's spikes over its window (`over`, else from the question's start): `rate(x)`,
+`rates(x)`, `top(stem, above)`, `onset(x)` (holds), `first(x, above)`, `sequence(stem)` (the populations that held in
+turn: the tokens walked), `window()`, `stored_map(KEY, IDS, CODES, MODULES)` (each token's object and the token each
+key reads from it, from the rates of `unit_k_u` and `link_k_j`: `.way(start, goal)`, `.reachable`, `.describe(k,
+r)`), with the values the schedule's variables had when the line ran. It gives False, True, a time (ms), a detail
+(text) or `(time, detail)`. A failed expectation is a cause too, at the time it went wrong (a `silent` one when it
+first fired). Causes from before the first question (the tour) count in every question of the seed. `run` prints
+the histogram under each condition's row; `triage` also a line per failed question (`--ok`: every question; `--save
+F`, then `--from F`: printed again without a run):
+
+```
+  tokens          0.83 ± 0.17    0.46 ± 0.21 ...
+    triage: 8 of 20 questions failed, first cause of each:
+         3  walk: gave up, no move left                     before 2, past 1
+         1  walk: left the map's way                        past 1
+      seed 1    d6     past     FAIL  walk: left the map's way at 10050 ms: token 4 from 9 (...); the map's way 11 10 9 8 7 6 5, walked 11 10 9 4 3 4 3
+                                      then walk: still walking at the end at 14500 ms: walked 11 10 9 4 3 4 3
+```
+
+`seen on N that did not fail` beside a cause says it explains little. Libraries hold the causes of what they build:
+`use "lib/map"` (or `"lib/tour_walk"`) in a protocol brings `walk_causes(goal, span)`: no way to the goal on the
+stored map, the walk leaving the map's way, giving up (no move left, a step timed out), still walking at the end,
+stopped on a token that is not the goal. Their functions' locals start with `_`: a protocol's names are global, and a
+local named like a population (`start`, `goal`) would hide it everywhere (`docs/tech_debt.md`).
 
 **Waiting on the network.** `wait until found, dead within WINDOW` waits until one of these populations holds (50 Hz
 over 100 ms, the reading of `read ... at onset of`), at most WINDOW ms, and sets `waited` to the time waited and `which` to the population that held (the first to, by

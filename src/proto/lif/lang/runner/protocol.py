@@ -76,6 +76,7 @@ import numpy as np
 
 from ..compiler.parse import _defined
 from ..compiler.values import _strip
+from .triage import HELPERS
 
 FUNCTIONS = {"range", "len", "min", "max", "abs", "int", "float", "list", "tuple", "sorted", "enumerate", "zip",
              "print", "None", "True", "False", "str", "set", "dict", "any", "all", "sum", "round", "map", "reversed",
@@ -121,6 +122,12 @@ def _statement(s: str, line: int = 0) -> str:
         return f'_contrast("{m.group(1)}", [{m.group(2)}])'
     if m := re.fullmatch(r"seeds\s+(.+)", s):
         return f"_seeds({m.group(1)})"
+    if m := re.fullmatch(r'judge\s+(".+)', s):
+        return f"_judge([{m.group(1)}])"
+    if m := re.fullmatch(r"question(?:\s+(?!=)(.+))?", s):
+        return f"_question({m.group(1) or 'None'})"
+    if m := CAUSE.fullmatch(s):
+        return f"_cause({m.group(1)}, {m.group(2)!r}, {m.group(3) or 'None'}, {line}, locals())"
     if m := re.fullmatch(r"measure\s+(\w+)\s*=\s*(.+)", s):
         return f'_measure("{m.group(1)}", lambda: {m.group(2)})'
     if re.fullmatch(r"schedule\s*:", s):
@@ -153,16 +160,17 @@ def _statement(s: str, line: int = 0) -> str:
     if m := EXPECT.fullmatch(s):
         rate = m.group(5) or "None"
         return (f'_expect([{', '.join(_names(m.group(1)))}], "{m.group(2)}", {m.group(3)}, {rate}, '
-                f'{m.group(6) or "None"}, {s!r}, {line})')
+                f'{m.group(6) or "None"}, {s!r}, {line}' + (f", cause={m.group(7)})" if m.group(7) else ")"))
     return s  # Python
 
 
 EXPECT = re.compile(r"expect\s+(.+?)\s+(fires|silent|holds)\s+over\s+(.+?)(?:\s+(above|below)\s+(.+?))?"
-                    r"(?:\s+label\s+(.+))?")
+                    r"(?:\s+label\s+(.+?))?(?:\s+cause\s+(.+))?")
+CAUSE = re.compile(r"""cause\s+(f?"[^"]*"|f?'[^']*')\s+if\s+(.+?)(?:\s+over\s+(.+))?""")  # triage (`runner.triage`)
 
 
 USE = re.compile(r'use\s+"([^"]+)"\s*(#.*)?')
-HEADER = re.compile(r'(experiment|conditions|seeds|measure|contrast)\b|extra\s+"')
+HEADER = re.compile(r'(experiment|conditions|seeds|measure|contrast)\b|(extra|judge)\s+"')
 
 
 def expand(path: Path, seen: tuple = ()) -> str:
@@ -221,6 +229,15 @@ class Run:
     reads: list = field(default_factory=list)
     expects: list = field(default_factory=list)
     allowed: list = field(default_factory=list)
+    causes: list = field(default_factory=list)  # `cause ... if`: conditions evaluated once the run is over (triage)
+    questions: list = field(default_factory=list)  # `question`: where each starts
+    seq: int = 0  # the order of the reads, expectations and causes, for a triage without `question`
+    scope: dict = field(default_factory=dict)  # the schedule's names, where a cause's condition is evaluated
+
+    def mark(self, record: dict) -> dict:
+        """A read, expectation or cause, with its question (0 before the first) and its place in the run."""
+        self.seq += 1
+        return record | {"q": len(self.questions), "seq": self.seq}
 
 
 @dataclass
@@ -240,6 +257,8 @@ class Protocol:
     drives: dict = field(default_factory=dict)  # an input's drive when on (mV), as `circuit.params` gives it
     waits: bool = False  # the protocol waits on the network (`wait until`): it is run as the simulation goes
     watched: dict = field(default_factory=dict)  # the populations `watch` names (a dict: in order, once each)
+    judged: list = field(default_factory=list)  # the read kinds whose failure fails a question (`judge`; all if none)
+    triaged: bool = False  # it has questions or causes: its measure gives each question's causes (`runner.triage`)
 
     @property
     def keys(self) -> list[str]:
@@ -252,13 +271,15 @@ class Protocol:
         scope = dict(self.scope)
         scope.update(_runtime(run, self.drives))
         scope.update({"seed": seed, "condition": condition})
+        run.scope = scope
         exec(self.program, scope)
         scope["_schedule"]()
         info = {"reads": run.reads} | ({"allowed": run.allowed} if run.allowed else {})
-        if not run.expects:
+        info |= {k: v for k, v in (("causes", run.causes), ("questions", run.questions)) if v}
+        if not run.expects and not run.causes:
             return run.events, run.t, info
-        events = recorded(run.events, [e["window"] for e in run.expects])
-        return events, run.t, info | {"expects": run.expects}
+        events = recorded(run.events, [e["window"] for e in run.expects + run.causes])
+        return events, run.t, info | ({"expects": run.expects} if run.expects else {})
 
     def live(self, job) -> "Live":
         """One (condition, seed) as a schedule run as the simulation goes (`proto.lif.live.play_live`)."""
@@ -298,6 +319,10 @@ class Protocol:
             values[key] = fn()
         if checked:
             values["expects"] = checked
+        if self.triaged:
+            from .triage import questions
+
+            values["questions"] = questions(self, bench, info, results, checked)
         return values | {"trace": [(kind, label, expected, got) + ((None if ms is None else int(ms)),)
                                    for (kind, expected, got, label), ms in zip(results, times)]}
 
@@ -516,17 +541,28 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
     def read(stem, over, above, kind, expected, label, onset=None):
         if live is None:  # run as it goes, a read reads what the waits recorded: it cannot record the past
             run.events += [(run.t - over, "recording", True), (run.t, "recording", False)]
-        run.reads.append({"window": (run.t - over, run.t), "stem": str(stem), "above": above, "kind": kind,
-                          "expected": None if expected is None else int(expected), "label": label,
-                          "onset": None if onset is None else str(onset)})
+        run.reads.append(run.mark({"window": (run.t - over, run.t), "stem": str(stem), "above": above, "kind": kind,
+                                   "expected": None if expected is None else int(expected), "label": label,
+                                   "onset": None if onset is None else str(onset)}))
 
     def score(got, kind, expected, label):
-        run.reads.append({"got": got, "kind": kind, "expected": expected, "label": label})
+        run.reads.append(run.mark({"got": got, "kind": kind, "expected": expected, "label": label}))
 
-    def expect(names, how, over, rate, label, text, line):
-        run.expects.append({"window": (run.t - over, run.t), "names": [str(n) for n in names], "how": how,
-                            "rate": None if rate is None else float(rate), "label": label, "text": text,
-                            "line": line})
+    def expect(names, how, over, rate, label, text, line, cause=None):
+        run.expects.append(run.mark({"window": (run.t - over, run.t), "names": [str(n) for n in names], "how": how,
+                                     "rate": None if rate is None else float(rate), "label": label, "text": text,
+                                     "line": line, "cause": None if cause is None else str(cause)}))
+
+    def question(label):
+        run.questions.append({"label": None if label is None else str(label), "t": run.t})
+
+    def cause(text, expr, over, line, env):
+        from .triage import snapshot
+
+        start = run.questions[-1]["t"] if run.questions else 0.0
+        run.causes.append(run.mark({"window": (run.t - over, run.t) if over is not None else (start, run.t),
+                                    "text": str(text), "expr": expr, "line": line, "env": snapshot(env),
+                                    "scope": run.scope}))
 
     def allow(names, ms, line):
         run.allowed.append({"window": (run.t, run.t + ms), "names": [str(n) for n in names], "line": line})
@@ -543,7 +579,7 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
         return run.t - t0, None if which is None else Name(which)
 
     return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_expect": expect,
-            "_allow": allow, "_hz": drive_for,
+            "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
 
 
@@ -566,6 +602,7 @@ class Live:
         scope = dict(spec.scope)
         scope.update(_runtime(self.run, spec.drives, self))
         scope.update({"seed": seed, "condition": condition})
+        self.run.scope = scope
 
         def body():
             self._turn.acquire()
@@ -603,7 +640,8 @@ class Live:
 
     @property
     def info(self) -> dict:
-        return {"reads": self.run.reads, "expects": self.run.expects, "allowed": self.run.allowed}
+        return {"reads": self.run.reads, "expects": self.run.expects, "allowed": self.run.allowed,
+                "causes": self.run.causes, "questions": self.run.questions}
 
 
 def protocol(folder) -> Protocol:
@@ -624,12 +662,15 @@ def protocol(folder) -> Protocol:
               "_seeds": lambda prefix: setattr(spec, "seeds", _seeds(prefix)),
               "_measure": lambda key, fn: spec.measures.__setitem__(key, fn),
               "correct": correct, "mean": mean, "wrong": wrong, "time": time, "expected": expected, "_Name": Name,
-              "_watch": lambda names: spec.watched.update(dict.fromkeys(str(n) for n in names)), "np": np}
+              "_watch": lambda names: spec.watched.update(dict.fromkeys(str(n) for n in names)), "np": np,
+              "_judge": lambda kinds: spec.judged.extend(kinds), **HELPERS}
     tree = ast.parse(code, str(path))
-    known = set(scope) | set(header) | set(_runtime(Run(0))) | _defined(tree) | FUNCTIONS | {"seed", "condition"}
+    known = (set(scope) | set(header) | set(_runtime(Run(0))) | _defined(tree) | FUNCTIONS
+             | {"seed", "condition", "locals"})
     tree = ast.fix_missing_locations(_Names(known).visit(tree))
     spec.program = compile(tree, str(path), "exec")
     spec.waits = "_until(" in code
+    spec.triaged = any(f in code for f in ("_question(", "_cause(", ", cause="))
     spec.scope = {**scope, **header}
     exec(spec.program, {**spec.scope, **_runtime(Run(0)), "seed": 0, "condition": None})  # the declarations
     for key, *names in spec.contrasts:
