@@ -1,0 +1,217 @@
+# L65's values, copied from L65 (experiments/lif/08_tokens/l65_tour_walk) as published, with what it used: L62's
+# tokens and bound links, L63's way back (as lib/tokens_fixed had it before the fix of `taken`), L65a's four
+# relations.
+
+# the tokens family's sets (L53 to L61)
+GATE = {w_relay: 8, w_hold: 30} ?L53_GATE                         # a gate by disinhibition
+WRITE = GATE | {w_relay: 20} ?L53_WRITE                           # an input relayed into a module (~45 Hz)
+STRONG = GATE | {w_hold: 60, w_release: 30} ?L53_STRONG
+HELD = STRONG | {w_relay: 20} ?L53_HAND                           # a link's relay, fast synapses
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH
+HOLD = LATCH | {w_recurrent: 1.0} ?L53_HOLD                       # a latch that holds for the trial
+DETECT = {on: 8, input: 20, tonic: 12, silence: 8} ?L53_DETECT    # an OR's and a NOT's weights
+REGISTER = {w_write: 20, w_self: 0.7, w_ei: 4, w_ie: 8} ?L53_REGISTER
+W53 = {want: 10, veto: 30, reset: 150, prog: 150} ?L53_WIRE
+WANT = W53.want * 2                                               # a relay onto its target
+
+# L54: one step repeated
+ITEM = REGISTER ?L54_STEP | {w_write: W53.want}                   # an item of a register written by a step
+
+# L60, L61
+LEAVE = {leave: 2} ?L60_WIRE                                      # a module's `last` let go
+SEL = {w_in: 10, w_self: 1, w_ei: 4, w_ie: 12} ?L61_SEL           # one of several (wta)
+
+# L62's
+# the token reached (350 Hz) leaked through a hold of 90 onto the answer units its token does not hold
+READ = GATE | {w_relay: 20, w_hold: 150 ?L62_READ_HOLD, w_release: 75}
+TIGHT = GATE | {w_relay: 20, w_hold: 90, w_release: 45}           # the agent's units (340 Hz) as a source
+# a pattern stored unit by unit: a floor of 2, as a silent latch held at 1.0 grew from its noise over a trial
+STORE = HOLD | {w_set: 20, floor: 2}
+FEATURE = 10                                                      # an object onto the units of its pattern
+ID_VETO = 30                                                      # the units of the address an identity lacks
+
+# the values of each kind of statement, unless its role gives others
+default gate     : GATE
+default state    : HOLD
+default register : ITEM, clear=W53.prog
+default drive    : w=WANT                                         # an input added with +=, relayed onto its target
+
+# the roles
+feature                 : w=FEATURE
+shown                   : w=DETECT.input
+identity                : w=20
+agent                   : encode=FEATURE, clear=W53.prog
+reached                 : decode=10, veto=ID_VETO
+current                 : write=WRITE, relay=WANT
+answer                  : decode=12, veto=30
+chosen                  : SEL
+asked                   : WRITE
+address.asked           : gate=HELD
+
+in token:
+    recruited           : veto=W53.veto
+    writing             : WRITE, veto=W53.veto
+    # the recruitment the source of each unit's write, the feature its opener (the features, at 400 Hz, leak)
+    unit                : STORE, write=WRITE
+    link                : STORE, write=WRITE, relay=WANT
+    taken               : LATCH, write=GATE, relay=WANT
+    last                : LATCH, until=GATE, until_w=W53.reset
+    next_written        : w=LEAVE.leave, veto=W53.prog
+    match               : floor=17 ?L61_BIAS              # the bias three coincidences overcome
+    match.agent         : gate=TIGHT, w=3 ?L61_MATCH      # the agent's unit as the source: the token's leaks
+    answer_unit.reached : gate=READ                       # the token reached, while the token's unit holds
+
+# the protocol's durations (ms): L53's showing of an object, L54's steps
+SHOW, GAP = 150, 100
+T = {load: 200, ask: 300, clear: 250,   # a clear of 100 ms: the registers came back
+     copy: 200, gap: 50} ?L54_TIMES
+
+# L63's
+
+SOFT = 5 ?L63_SOFT        # the soft veto: at 10 both superposed reads failed; at 2 a wrong relation passed
+L63 = {match: 10,         # a coincidence of a feature and a token's unit onto its match (the features fire at ~50 Hz)
+       bias: 30,          # the tonic input against each token's match
+       back: 15,          # `back` onto each token's match: without it, the objects written matched too
+       last: 40,          # the kept token onto its `last`
+       } ?L63_WIRE
+ID_VETO = SOFT if condition == "soft" else ID_VETO   # L62's otherwise
+
+# the roles L63 changes
+reached                 : decode=10, veto=ID_VETO
+
+# the roles L63 adds
+kept                    : SEL
+
+in token:
+    recruited.until     : w=W53.veto                      # `back` onto each token's recruitment
+    seen_again          : floor=L63.bias
+    seen_again.feature  : gate=TIGHT, w=L63.match
+    seen_again.back     : w=L63.back
+    kept                : w=W53.veto
+    last.kept           : w=L63.last
+    next_written.kept   : w=LEAVE.leave, slow=True
+
+# the fixes of the leaking gates
+
+in token:
+    # L63's floor (30; 40 still did, now and then) let the three features of an object seen again fire its token
+    # without `back`: at a look-alike the earlier token took the last written from the new one, and with it the
+    # links on
+    seen_again   : floor=50 ?FIX_SEEN
+    seen_again.back : w=30      # and `back` stronger, so that it still fires the token found again (30 + 30 against 50)
+    # a link's units written weakly (about 35 Hz) went out within seconds at L62's recurrence of 1.0, and a walk
+    # through them failed; and the write, held at 30, let the move shown (about 100 Hz) into units the identity
+    # did not hold
+    link         : STORE | {w_recurrent: 1.15 ?FIX_LINK_REC}, write=WRITE | {w_hold: 60 ?FIX_LINK_HOLD, w_release: 40}, relay=WANT
+
+# L65's
+
+ID_VETO = SOFT ?L65_VETO   # L63's soft veto: the read of a move holds the other link's three units too
+
+# L64's loop
+STALL = 0.07 ?L65_STALL      # a channel onto its timer, slowly: gives up after about 300 to 400 ms
+ASK_STALL = 0.12 ?L65_ASK_STALL   # the ask's timer, which here ends every move that reaches nothing
+SELF = 0.3 ?L65_SELF         # slow self-excitation of the current token
+SELF_REACHED = 0
+DONE = 40
+ASK = 2 ?L65_ASK
+DRIVE_ASK = 3
+TIGHT_HOLD = GATE | {w_hold: 90, w_release: 45}         # a channel (300 Hz) as the source
+STEP_WRITE = GATE | {w_hold: 220 ?L65_STEP_HOLD, w_release: 110 ?L65_STEP_RELEASE}   # into a hold: the channel's onset leaked through 90 and 140, enough to light again the move taken before
+
+reached          : decode=10, veto=ID_VETO, held=SELF_REACHED
+address.asked    : gate=HELD | {w_release: 30 ?L65_ADDR}   # a link's units read into the address
+answer.until     : w=W53.reset
+chosen.until     : w=W53.reset
+default any      : w=DETECT.on
+run, dead, found : HOLD, clear=W53.reset
+fresh, moved     : LATCH, clear=W53.reset
+fresh.until, moved.until : w=W53.reset
+dead_in          : w=WANT
+ag_on.agent      : w=1.5
+ag_on.current    : w=DETECT.on
+current          : write=WRITE, relay=WANT, held=SELF
+
+# the links back
+in token:
+    arriving     : w=WANT
+    prev         : w=WANT, veto=W53.veto
+    writing.until : w=W53.veto
+    coming       : GATE | {w_relay: 40 ?L65_COMING_RELAY, w_release: 30}, veto=W53.veto   # opened fast: the token is last only
+    coming.until : w=W53.reset
+                                          # over the last 50 ms of its show
+prev_id          : w=20                   # as L62's identity bus
+
+# the question
+hits             : GATE | {w_relay: 30 ?L65_HIT, w_release: 30}   # the goal (an input, ~47 Hz) relayed while the
+                                                                 # token reached holds it: at L53's 8 it gave 5 Hz
+hit              : w=DETECT.input
+
+# the search
+came             : ITEM, write=TIGHT_HOLD, relay=WANT, clear=W53.prog
+heading          : ITEM, relay=WANT, clear=W53.prog
+tried            : HOLD, write=TIGHT_HOLD, clear=W53.reset
+tried.until      : w=W53.reset
+step             : LATCH | {w_recurrent: 0.8 ?L65_STEP_REC}, write=STEP_WRITE, clear=W53.reset
+step.until       : w=W53.reset
+avail            : w=WANT, veto=W53.veto
+pick             : w=DETECT.on, veto=60
+exhausted        : w=WANT, veto=W53.veto
+
+# the candidates and the selection
+want_ask, want_clear, want_copy, want_clear_res : GATE, veto=W53.veto
+want_stop        : GATE | {w_relay: 20, w_hold: 60, w_release: 30}, veto=W53.veto
+sel              : SEL
+sel.until        : w=DONE
+ch_ask, ch_clear, ch_copy, ch_clear_res, ch_stop : w=WANT, veto=DONE
+
+# the commands
+ask_by           : STEP_WRITE
+ask.ask_by       : w=ASK
+ask.ch_ask       : w=DRIVE_ASK
+clear_x.ch_clear : w=WANT
+copy.ch_copy     : w=DRIVE_ASK
+clear_answer.ch_clear_res : w=WANT
+
+# done and the timers
+done_ask, done_clear, done_copy, done_clear_res     : GATE
+timer_clear, timer_copy, timer_clear_res : w=STALL, veto=W53.reset
+timer_ask        : w=ASK_STALL, veto=W53.reset
+
+# the protocol's durations (ms)
+WINDOW = 8000        # a question's walk, from start
+in token:
+    # L62's bias of 17: with twelve tokens, those sharing two units with the agent matched too (about 100 Hz each)
+    # and the choice among them stalled
+    match        : floor=21 ?L65_BIAS
+    at            : HOLD, write=WRITE         # held through the questions
+
+# The map's (L67). The tour's map as L65 writes it is wrong in ways its short walks tolerate; each line below
+# says what was seen on the stored map (every token's units and links decoded after the tour).
+# a move read from the junction's token: five units against ten of its two other links (50 - 20), where a false
+# identity has three units at most against twelve
+reached          : decode=10, veto=2 ?MAP_VETO, held=SELF_REACHED
+in token:
+    other.feature : gate=WRITE | {veto: 60 ?MAP_MISS_VETO}, w=WANT
+    seen_again.until : w=40 ?MAP_MISS
+    # `taken` leaked at the onset of its token's units: shown 300 ms, a place recruited two tokens. Held harder, and
+    # released less, so that the few spikes of `gap` during a show do not open it
+    taken        : LATCH, write=GATE | {w_hold: 180 ?MAP_TAKEN_HOLD, w_release: 20 ?MAP_TAKEN_RELEASE}, relay=WANT
+    # a token's units faded (270 Hz to 100 in 4 s, one of three out after 40 s) and the place was not found again:
+    # the recurrence of the links (lib: 1.15)
+    unit         : STORE | {w_recurrent: 1.15 ?MAP_UNIT_REC}, write=WRITE | {w_relay: 30 ?MAP_UNIT_RELAY, w_hold: 120 ?MAP_UNIT_HOLD, w_release: 40}
+    # a place shown 300 ms left one to four units half lit (45 to 140 Hz) in each token's links, beside those of the
+    # identity: read, each counts as a whole unit against it. The write held harder
+    link         : STORE | {w_recurrent: 1.15}, write=WRITE | {w_hold: 120 ?MAP_LINK_HOLD, w_release: 40}, relay=WANT
+    # a token written two places before, still `last` at 2 to 6 Hz, opened its link back and stored one more
+    coming       : GATE | {w_relay: 40, w_release: 8 ?MAP_COMING}, veto=W53.veto
+    prev         : w=WANT, veto=120 ?MAP_PREV
+    prev.until   : w=120
+    # the others vetoed, the match can be generous: 48 + 30 against 50
+    seen_again.feature : gate=TIGHT, w=16 ?MAP_AGAIN_MATCH
+unasked          : w=DETECT.silence
+# L65's leak of `done_copy` (the agent's bus, 300 Hz, through a hold of 30 at 15 Hz while the copy's channel is shut):
+# it set `moved` before the copy, the token reached was let go and the same move asked and carried out again
+done_copy        : GATE | {w_hold: 90, w_release: 45}
+LOOK = 400 ?MAP_LOOK             # ms a place seen again is shown
+SEE = 300 ?MAP_SEE               # ms a new place is shown: at L65's 150 its links were half written (50 to 230 Hz)

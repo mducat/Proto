@@ -11,6 +11,10 @@ experiment never reaches it.
   copied from L62. Used by L62, L63, L64 and L65a, which add their own lines after it.
 - `tour_walk/`: L65's circuit as published (L62's tokens, L63's way back, L65's links back, question and search, with
   their values), copied flat. Used by L65 and the three steps of L66.
+- `map/`: `tour_walk` with L67's fixes of the map, copied flat: every token keeps its units and its links, a token with
+  three links reads back (identities of 5 units in 48), a place seen again is found only by a token that has all its
+  features, and only with `back`. Places are shown `SEE` ms, a place seen again `LOOK` ms. For the experiments after
+  L67; L67 itself keeps these lines in its own folders, on `tour_walk`.
 - `inputs/circuit.params`: the drive of the inputs (`default input : INPUT`, 25 mV, about 47 Hz) and the table of
   an input's rate against its drive, with sets for slower and faster inputs. A role gives one input its own
   (`seen : rate=80`, in Hz, or `drive=` in mV).

@@ -319,7 +319,12 @@
     but the world's answer comes 100 to 200 ms after the move (the time a hold takes to be read) and must be compared while
     the token reached is still read; nothing repairs the map once lost. Exploring by curiosity (L66, step 3) covers a torus of nine
     places better than a random walk (0.89 against 0.77 in 12 moves), with the simplest policy (the first move not made from here, one move
-    ahead), no walls, and exploring and planning not joined yet; a place not found again leaves the agent's mark on the wrong token. With the relation of each step
+    ahead), no walls; a place not found again leaves the agent's mark on the wrong token. A plan made before the walk (L67: a wave from the goal's
+    token sets a pointer per token) reaches goals at two moves at most at 0.90 and further ones at 0.65 on a map written by a tour, against 0.53 and 0.45
+    for the search alone, but the wave is paced by the protocol and takes 15 s of simulated time, a third of the far walks stop short after a complete
+    plan, and the map had to be made readable first (identities of 5 units in 48 for a token with three links, held writes), by values set on two
+    tuning seeds and not searched. On a map the agent explored itself behind walls, the chain runs but is weak (0.40 and 0.39, curiosity covering
+    0.67 of the places, no more than a random walk): a first run, not traced. No look-alike places, nine places, nothing checked on Brian2. With the relation of each step
     chosen on the loop (L58), a relation that leads nowhere is answered none (0.82, against 0.06 without the choice),
     but knowing which step the walk is at is fragile: two and four steps 0.82 and 0.54, the walk stopping a step early
     or late, after seven fixes against leaks into the slots of the question. Freed once its question is answered (L59),

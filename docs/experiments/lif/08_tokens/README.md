@@ -19,3 +19,4 @@ in the README's status table, kept there only, and the limits in `docs/limits.md
 - [L65a Four relations](l65a_lif_four_relations.md)
 - [L65 Tour walk](l65_lif_tour_walk.md)
 - [L66 Closed loop](l66_lif_closed_loop.md) (the early stop, the world in the loop, exploration by curiosity)
+- [L67 Explored map](l67_lif_explored_map.md) (a wave from the goal sets a pointer per token, the walk follows them; then on a map the agent explored itself)

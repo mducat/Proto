@@ -30,6 +30,25 @@ commit.
   `here` held, a long `unmark`). Pay off: holds that last (`HOLD` values) in the shared tokens code.
 - **The match of a place seen again is marginal** (`seen_again` floor 50 in `lib/tokens`, archived at dda4415, 42 in `l66_explore`):
   set on seed 0's trace. Pay off: a floor tuned on the tuning seeds for both false matches and misses.
+- **The map's fixes are written twice, and none is searched.** The tour's map as L65 writes it is wrong in ways its
+  short walks tolerate (half-written links, half-lit units, a token found again by two shared units, links to
+  itself); L67 fixes each by a value or a line of its own (`l67_explored_map/1_wave/circuit.params`, `.net`:
+  identities of 5 units in 48, `taken`, `unit`, `link`, `coming`, `prev`, `other`, `unasked`), set on traces of
+  tuning seeds 0 and 1. `lib/map` holds the same map in one piece (the same populations and projections as L67
+  step 1's), but L67 still builds on `lib/tour_walk` plus its own lines, and L65 and L66 keep the map as published.
+  Pay off: the values that trade off searched with `proto.lif.lang tune`, L65 and L66 rerun on `lib/map`, and the
+  experiments from L68 on built on it.
+- **L67 step 2 holds a copy of step 1's lines** (circuit, constants, values, and the protocol's world, wave and
+  walk), since an experiment uses only `lib/`: an edit to one must be made in the other. Pay off: a library for the
+  wave and the guided walk once a third circuit builds on them.
+- **The wave is paced by the protocol.** Its phases (seed, expand, spread, advance, seal, probe) are pulses the
+  protocol sends, each after a fixed wait or a `wait until`; a survey lasts until `dead`, and a wave 12 to 30 s of
+  simulated time. Pay off: a clock or a sequencer in the network, and a survey that ends when its four moves are
+  asked.
+- **L67's far walks and its exploration are not traced.** In step 1 a third of the far goals are missed after a
+  complete plan; in step 2 curiosity covers no more than a random walk (0.67 against 0.66) and its maps are planned
+  on less well (0.80 against 0.94). Both seen on the report seeds only, so not looked at there. Pay off: the same
+  runs on more tuning seeds, the stored map decoded after the exploration, then the fix.
 - **Lesions are per condition.** L65's `tokens` and `types` conditions cut `ask.ch_ask` (otherwise every move is
   asked: the `no search` behaviour). A new condition in a folder built on L65 must repeat that cut (L66's `no check`
   does), or it silently runs without the search. Pay off: a default lesion set, or conditions that inherit one.
@@ -92,9 +111,9 @@ simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to 
 
 ## Repository
 
-- **Three folders for L66.** `l66_closed_loop/1_wait/` (step 1, the early stop), `l66_closed_loop/2_world/` (step 2) and `l66_closed_loop/3_explore/` (step 3), each
-  on L65: step 2's check is not in step 3's circuit. Pay off: one folder for the next step (the walk on an explored
-  map), built on both.
+- **Three folders for L66.** `l66_closed_loop/1_wait/`, `2_world/` and `3_explore/`, each on L65: step 2's check is not in
+  step 3's circuit. L67 joins them (exploration, check, walk) in its own two folders; L66's stay apart. Pay off:
+  nothing owed unless L66 is run again.
 - **PowerShell's `Set-Content -Encoding utf8` writes a BOM**, which the protocol's parser rejects (met twice). Pay
   off: read the text files of a circuit as `utf-8-sig`.
 - **Scratch outputs.** `results/l66_tuning_scratch.txt` is overwritten by each tuning run (ignored by git, like the

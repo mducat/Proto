@@ -8,7 +8,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 4
 - `lib/inputs`, used by 1
-- `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 4
+- `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 5
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
 
@@ -111,7 +111,7 @@ reaches one is taken. The walk stops on the token that holds the goal.
 - **Parts**: inputs: objects and relations shown, the origin, the clock's ticks; writing: the first free token takes the object shown, as a pattern; links: each token stores the next one's identity, permuted by the relation; the agent, the token reached, the current token and the answer; the step: the matched token's link read through the relation asked; coming back: the token holding the object shown with `back` becomes the last written, none is recruited; links back: the token arriving stores the identity of the one before, by the inverse move; the question: where the agent is, a goal, start, a reset of the loop; the choice of token let go with the agent: held by its own excitation, it kept the token left; detectors of state; latches of the walk; the search: the moves asked in turn, the move back and those tried excluded; the candidates: each channel's conditions; the selection: one channel at a time, held until done; the commands; done: each command's effect seen while its channel is on, or its timer; controls
 - **Lesions**: "no veto" cuts `reached.veto`; "tokens" cuts `ask.ch_ask`; "types" cuts `ask.ch_ask`; "no back links" cuts `ask.ch_ask, prev_id.encode`; "no search" cuts `ask.ask_by`
 
-**Used by** (4)
+**Used by** (5)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -119,6 +119,7 @@ reaches one is taken. The walk stops on the token that holds the goal.
 | L66.1 | The questions ended once answered | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | L66.2 | The moves carried out in the world, the place reached checked | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | L66.3 | Exploration by curiosity | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| bench/tour_walk_selection | Bench: the walk's selection of channels, alone | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 
 **Knobs** (33), as written (`tune --knob NAME=...`)
 

@@ -254,8 +254,15 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      reached (`lost`); on tokens the goal's place at 0.70 and 0.22 (types 0.53 and 0.00), half the failures before the look-alike signalled as
      lost. Step 3 done (`08_tokens/l66_closed_loop/3_explore/`): exploration by curiosity on a torus of 3 by 3 places (the first
      move not made from the token where the agent is), 12 moves cover 0.89 of the places against 0.77 for a random walk
-     and 0.41 without the memory of the moves made. Next: L65's walk on a map the agent explored itself, with step 2's
-     check, and walls; a Brian2 check only if the result is shown.
+     and 0.41 without the memory of the moves made.
+   - **L67, a plan on a map the agent explored itself.** Done (`08_tokens/l67_explored_map/`), on a ring of eight
+     places with a dead end. Step 1 (`1_wave/`): a wave from the goal's token sets a pointer on each token, and the
+     walk asks only the move pointed. On a map written by a tour the plan is always complete; goals at two moves at
+     most 0.90, further 0.65, all by a shortest path, against 0.53 and 0.45 for L65's search. Most of the work was
+     the map (identities of 5 units in 48, held writes, a stricter match of a place seen again). Step 2
+     (`2_explored/`): the same on a map explored by curiosity behind walls, a first run and a weak one (0.40 and
+     0.39; curiosity covers 0.67 of the places, no more than a random walk). The wave is paced by the protocol.
+     Not checked on Brian2.
 9. **Back to compositional reasoning, on the map circuit** (agreed after L67, December 2026). A map of places joined
    by moves and a set of facts joined by relations are the same structure, a labelled graph: tokens are entities, bound
    links are relations, the walk is an inference step repeated, the wave is a backward search for the chain that links

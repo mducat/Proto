@@ -1,0 +1,208 @@
+# L67, step 2: explore, map, plan. L67.1's world (a ring of eight places and a dead end at the centre, turned and
+# mirrored per seed), not shown by a tour: the agent starts on a place and explores for STEPS moves (L66.3: from the
+# token where it is every move is asked, one that reaches a token is known, the first other one is chosen; the walls
+# of the place where it stands are seen, and a walled move is not asked). The world carries each move out and shows
+# the place reached with the move: a new place writes a token, a place seen before is found again by content.
+# Then goals, from where the agent is: the wave from the goal's token, and the walk carried out in the world (L67.1).
+# A goal is the object of any other place, visited or not: a place never visited cannot be reached.
+#   "random": the exploration's moves drawn by the protocol among the open ones (a random walk), the plan as before.
+#   "search": explored by curiosity, no wave: L65's walk.
+
+experiment L67X                            # its environment: L67X_GPU, L67X_ONLY, L67X_TRACE
+conditions "curiosity", "random", "search"
+seeds "L67"                                # the report seeds; L67_SEEDS=tuning, L67_N=n
+measure coverage = mean("coverage")        # the share of the nine places visited by the exploration
+measure chosen = correct("chosen")         # the share of exploring steps where the network chose the move
+measure near = correct("near")             # the walk ended on the goal's place in the world
+measure far = correct("far")
+measure short_near = correct("short near") # ... by a shortest path
+measure short_far = correct("short far")
+measure wrong = wrong("answer")
+measure lost = correct("lost")
+measure planned = correct("planned")
+measure wave_ms = mean("wave ms")
+measure walk_ms = time("answer")
+
+# the world, the wave and the walk: L67.1's, copied
+DROW, DCOL = [-1, 0, 1, 0], [0, 1, 0, -1]  # N E S W
+RING = [(0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0), (0, 0)]   # from the junction
+GENERATIONS = 6                            # the farthest place is five moves away
+ACTED = 150                                # ms after a move is seen before the next wait (its latch let go)
+QUESTIONS = int(N_QUESTIONS)               # of each kind, a seed
+
+
+def turned(rc, s):                         # one of the eight symmetries of the square
+    row, col = rc
+    for _ in range(s % 4):
+        row, col = col, 2 - row
+    return 3 * row + (2 - col if s >= 4 else col)
+
+def move_of(a, b):                         # the move from a place to the next one
+    return [(DROW[r], DCOL[r]) for r in range(4)].index((b // 3 - a // 3, b % 3 - a % 3))
+
+def reach(edges, a, r):                    # the place a move leads to, or the same place at a wall
+    row, col = a // 3 + DROW[r], a % 3 + DCOL[r]
+    b = 3 * row + col
+    return b if 0 <= row < 3 and 0 <= col < 3 and (a, b) in edges else a
+
+def moves_between(edges, a, b):            # the fewest moves from a to b
+    depth, queue = {a: 0}, [a]
+    while queue:
+        x = queue.pop(0)
+        for r in range(4):
+            y = reach(edges, x, r)
+            if y not in depth:
+                depth[y] = depth[x] + 1
+                queue.append(y)
+    return depth[b]
+
+def show(o, r, again_seen):                # an object shown with the move that led to it; `back` if found again:
+    look = LOOK if again_seen else SEE     # shown longer then (its token is found only after about 100 ms)
+    pulse object[o] for look
+    if again_seen:
+        pulse back for look
+    if r is not None:                      # the move ends first when the place is found again: at the gap its token
+        pulse relation[r] for look - 100 if again_seen else look   # became the one before, and stored a link to itself
+    wait look + GAP
+
+def stand(o):                              # the agent finds itself on a place: its token found again by content,
+    show(o, None, True)                    # and marked as where it is (L66.3)
+    pulse unmark for 400
+    wait 600
+    pulse mark for 200
+    wait 300
+
+def wave(o):                               # pointers toward the token of object o; whether the agent's token is lit
+    pulse clear_wave, again, clear_x, clear_answer for 400
+    wait 450
+    pulse origin[o] for 300                # the goal as the agent's object: its token matches (L62)
+    wait 250
+    pulse seed_goal for 200
+    wait 300
+    took = 1000
+    for generation in range(GENERATIONS):
+        surveyed = 0
+        for _ in range(MODULES):           # each token of the front, surveyed in turn
+            pulse again, clear_x, clear_answer for 400
+            wait 450
+            pulse probe for 300
+            wait until more within 300
+            took += 450 + waited
+            if which is None:
+                break
+            wait 150
+            on expand, survey, spread      # the first token of the front the current one, held for its survey
+            wait 250
+            pulse start for 100
+            wait until dead within WINDOW  # every move asked
+            off expand, survey, spread
+            took += 400 + waited
+            surveyed += 1
+        if surveyed == 0:                  # nothing left to survey: the agent's token is not linked to the goal's
+            return False, took
+        pulse advance for 250
+        wait 300
+        pulse seal for 250
+        wait 300
+        pulse probe for 300
+        wait until home within 300
+        took += 600 + waited
+        if which is not None:
+            wait 150
+            return True, took
+    return False, took
+
+def walk(edges, objects, p0, p1, kind):
+    pulse again, clear_x, clear_answer for 400     # the loop reset, the registers cleared
+    wait 450
+    pulse here for 200                              # the walk starts on the token where the agent is
+    on goal[objects[p1]], follow
+    wait 250
+    pulse start for 100
+    place, left, used, moves = p0, WINDOW, 0, []    # where the agent is in the world
+    on recording
+    while True:                                     # each move taken carried out, until the walk ends
+        wait until act[0], act[1], act[2], act[3], found, dead, lost within left
+        used, left = used + waited, left - waited
+        if which is None or which in ("found", "dead", "lost"):
+            break
+        place = reach(edges, place, int(which.split("_")[1]))
+        moves.append(int(which.split("_")[1]))
+        pulse see[objects[place]] for ACTED         # the world shows the object of the place reached
+        wait ACTED
+        used, left = used + ACTED, left - ACTED
+    read answer at onset of found over used above 20 as "answer" expect objects[p1] label (p0, p1)
+    off recording
+    there = which == "found" and place == p1
+    score place if which == "found" else None as kind expect p1 label moves
+    score len(moves) if there else None as "short " + kind expect moves_between(edges, p0, p1) label moves
+    score which == "lost" as "lost" expect True label place
+    off goal[objects[p1]], follow
+    wait 50
+    return place
+
+STEPS = 12
+GOALS = 2 * QUESTIONS
+
+def open_moves(edges, a):
+    return [r for r in range(4) if reach(edges, a, r) != a]
+
+schedule:
+    on tonic
+    off recording
+    wait 300
+    rng = draw(67)
+    objects = list(rng.permutation(OBJECTS))[:9]
+    s, way = int(rng.integers(8)), int(rng.integers(2))
+    ring = [turned(x, s) for x in (RING if way else RING[:1] + RING[:0:-1])]
+    tour = [4] + ring + ring[:1]
+    edges = {(tour[i], tour[i + 1]) for i in range(9)} | {(tour[i + 1], tour[i]) for i in range(9)}
+    place = int(rng.integers(9))
+    visited = {place}
+    pulse clear_prog for 300
+    wait 400
+    show(objects[place], None, False)
+    for step_n in range(STEPS):
+        pulse unmark for 400               # where the agent is: the token written or found last
+        wait 600
+        pulse mark for 200
+        wait 300
+        pulse again, clear_x, clear_answer for 400
+        wait 450
+        ways = open_moves(edges, place)
+        if condition == "random":
+            r = ways[int(rng.integers(len(ways)))]
+        else:
+            blocked = [x for x in range(4) if x not in ways]
+            on here, survey, explore
+            for x in blocked:
+                on wall[x]
+            wait 250
+            pulse start for 100
+            wait until go[0], go[1], go[2], go[3] within WINDOW
+            off here, survey, explore
+            for x in blocked:
+                off wall[x]
+            score which is not None as "chosen" expect True label step_n
+            r = ways[int(rng.integers(len(ways)))] if which is None else int(which.split("_")[1])
+            pulse again, clear_x, clear_answer for 400   # the loop let go before the world answers
+            wait 450
+        pulse resume for 150               # the token where the agent is, the last written again
+        wait 100
+        to = reach(edges, place, r)
+        show(objects[to], r, to in visited)
+        visited.add(to)
+        place = to
+    score len(visited) / 9 as "coverage" expect None label sorted(visited)
+    for g in range(GOALS):
+        others = [p for p in rng.permutation(9) if p != place]
+        want_near = g % 2 == 0             # near and far goals in turn, where the place has both
+        fit = [p for p in others if (moves_between(edges, place, p) <= 2) == want_near]
+        p1 = int((fit or others)[0])
+        kind = "near" if moves_between(edges, place, p1) <= 2 else "far"
+        stand(objects[place])
+        if condition != "search":
+            lit_home, took = wave(objects[p1])
+            score lit_home as "planned" expect True label (place, p1)
+            score took as "wave ms" expect None label (place, p1)
+        place = walk(edges, objects, place, p1, kind)
