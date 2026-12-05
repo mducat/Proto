@@ -43,6 +43,8 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
     lesion "no memory": slot.seen.recurrent # what a condition cuts, by role and part (`slot[1]...`: one copy)
     def pool(n):                            # a function of statements, called as `pool(8)`
     use "L62" @ 7c5e4d3b8ee5                # another experiment's circuit.net, included here; `@`: its shape pinned
+    only "the selection", "sel_*"           # a bench: the circuit cut to these parts (or populations), what reached
+                                            # them from the rest made inputs of the same name (`compiler.bench`)
     recruited until back                    # an inhibition added to a population defined elsewhere (a veto)
 
 `x[i, j]` is the population `x_i_j`; inside `in token:`, a name the module defines is this copy's, so `unit[u]` is
@@ -79,7 +81,8 @@ Subpackages: `compiler` (`parse`: a `.net` translated line for line into Python;
 regimes of each), `runner` (`protocol`: what is shown and when, what is read and what counts; `run`; `tune`),
 `viewer` (`view`, `page`, `graph`, `rates`), `experiments` (`ids`, `pins`). The old paths (`proto.lif.lang.compile`,
 `python -m proto.lif.lang.run`) still resolve. The tools by name: `python -m proto.lif.lang run FOLDER` (an
-experiment's table), `tune`, `view` (a page of one seed's run), `page`, `rates` (one seed's rates beside the lines
+experiment's table), `tune`, `sensitivity` and `pairs` (which knobs matter, alone and two at a time), `lint` (what
+cannot fire, before a run), `view` (a page of one seed's run), `page`, `rates` (one seed's rates beside the lines
 that made them, and the gates that leak), `graph`, `pins`; `experiments/playground/` is an example to start from;
 `python -m proto.lif.lang FOLDER` prints a circuit (its equations, copies folded into one line whose varying numbers
 are named by the file's loop variables: `writing_{k}_{r}`, `any(recruited_{!=k})`, else by what the array counts:

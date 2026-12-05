@@ -1,0 +1,80 @@
+# experiments/bench/tour_walk_selection, 2026-12-05, Brian2
+
+## run, 8 report seeds
+
+Bench: the walk's selection of channels, alone: 8 seeds (100 to 107), 
+D:/dev/Proto/experiments/bench/tour_walk_selection.
+
+  circuits: intact f18009e441de, no competition 6c19e2204aef
+
+  condition               ask          clear           stop           kept
+  intact          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.96 ± 0.02
+    expectations failed (2 of 56):
+    line 55: expect ch_clear silent over 200  failed 2 of 8, seeds 100, 104
+      seed 100, 4100 to 4300 ms: ch_clear 18 Hz from 4100 ms
+      seed 104, 4100 to 4300 ms: ch_clear 12 Hz from 4100 ms
+  no competition    1.00 ± 0.00    1.00 ± 0.00    0.88 ± 0.12    0.71 ± 0.00
+    expectations failed (16 of 56):
+    line 37: expect ch_ask silent over 200  failed 8 of 8, seeds 100, 101, 102, 103, 104, 105, 106, 107
+      seed 100, 900 to 1100 ms: ch_ask 452 Hz from 900 ms
+      seed 101, 900 to 1100 ms: ch_ask 451 Hz from 900 ms
+      seed 102, 900 to 1100 ms: ch_ask 450 Hz from 900 ms
+    line 55: expect ch_clear silent over 200  failed 8 of 8, seeds 100, 101, 102, 103, 104, 105, 106, 107
+      seed 100, 4100 to 4300 ms: ch_clear 456 Hz from 4100 ms
+      seed 101, 4100 to 4300 ms: ch_clear 454 Hz from 4100 ms
+      seed 102, 4100 to 4300 ms: ch_clear 448 Hz from 4100 ms
+
+[exited with code 0]
+
+## sensitivity --knob 'L61_SEL|L65_STALL|L53_WIRE.veto' --objective kept (search seeds)
+
+
+  ran as written: 12 jobs in 1.9 min
+  ran L53_WIRE=veto=24: 12 jobs in 2.1 min
+  ran L53_WIRE=veto=36: 12 jobs in 2.3 min
+  ran L61_SEL=w_in=8: 12 jobs in 2.2 min
+  ran L61_SEL=w_in=12: 12 jobs in 1.9 min
+  ran L61_SEL=w_self=0.8: 12 jobs in 1.9 min
+  ran L61_SEL=w_self=1.2: 12 jobs in 1.9 min
+  ran L61_SEL=w_ei=3.2: 12 jobs in 1.8 min
+  ran L61_SEL=w_ei=4.8: 12 jobs in 1.8 min
+  ran L61_SEL=w_ie=9.6: 12 jobs in 1.8 min
+  ran L61_SEL=w_ie=14.4: 12 jobs in 1.8 min
+  ran L65_STALL=0.056: 12 jobs in 1.8 min
+  ran L65_STALL=0.084: 12 jobs in 1.8 min
+
+  objective: kept, against the values as written; slope 0, peak 0, edge 2, flat 4
+
+  knob                       -step                  +step         shape
+  L53_WIRE.veto       -0.11 ± 0.02 loss      +0.02 ± 0.02 noise   edge
+  L65_STALL           -0.10 ± 0.03 loss      +0.02 ± 0.02 noise   edge
+  L61_SEL.w_self      +0.02 ± 0.02 noise     -0.01 ± 0.01 noise   flat
+  L61_SEL.w_ei        +0.01 ± 0.01 noise     +0.00 ± 0.00 same    flat
+  L61_SEL.w_in        +0.00 ± 0.00 same      +0.00 ± 0.00 same    flat
+  L61_SEL.w_ie        +0.00 ± 0.00 same      +0.00 ± 0.00 same    flat
+
+  Over 2 standard errors one way at least: L53_WIRE.veto, L65_STALL. The first pairs of them, two knobs at a time:
+    python -m proto.lif.lang pairs experiments/bench/tour_walk_selection
+
+
+
+## pairs (same)
+
+
+  ran L53_WIRE=veto=24, L65_STALL=0.056: 12 jobs in 1.8 min
+  ran L53_WIRE=veto=24, L65_STALL=0.084: 12 jobs in 2.2 min
+  ran L53_WIRE=veto=36, L65_STALL=0.056: 12 jobs in 2.7 min
+  ran L53_WIRE=veto=36, L65_STALL=0.084: 12 jobs in 2.7 min
+
+  L53_WIRE.veto × L65_STALL: the difference with the base (rows L53_WIRE.veto, columns L65_STALL), then the interaction
+                               -step                     0                 +step
+    -step          -0.13 ± 0.02 loss          -0.11 ± 0.02          -0.02 ± 0.02
+    0                   -0.10 ± 0.03                  base          +0.02 ± 0.02
+    +step               -0.04 ± 0.02          +0.02 ± 0.02          +0.02 ± 0.02
+    corner --: interaction +0.07 ± 0.03 (gain)
+    corner -+: interaction +0.06 ± 0.03 (none)
+    corner +-: interaction +0.04 ± 0.03 (none)
+    corner ++: interaction -0.02 ± 0.02 (none)
+
+
+

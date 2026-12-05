@@ -47,6 +47,19 @@ What to judge on (`--objective`): the measure the experiment is about, and where
 that gain (`tokens:before-types:before`), not the score alone: a value that lifts the mechanism and its lesioned
 control alike has shown nothing.
 
+## Which knobs, and two at a time (`sensitivity`, `pairs`)
+
+Step 1 leaves the values that trade one thing against another; which of them matter is itself a question for the
+seeds. `python -m proto.lif.lang sensitivity FOLDER` moves every knob by ±20 % on the search seeds and ranks them by
+the paired difference each move makes: a knob `flat` both ways is one the experiment does not need tuned (step 3); a
+`slope` says the value as written is not the best of the three; a `peak` (a loss both ways) is a local optimum along
+that knob, where one knob at a time stops. That is where L65's search stalled (six knobs, none a gain alone). So
+`pairs` runs the knobs that matter two at a time, the corners of {-20 %, 0, +20 %}², and gives each corner's
+interaction, its difference less the sum of its two axes', seed by seed, with its standard error: a pair that gains
+only together shows there. A corner kept goes through step 4 as any setting (`tune --knob A=x --knob B=y --grid
+--seeds validation`). The search seeds see more settings this way (a knob two, a pair four more): with forty
+settings, one or two pass 2 standard errors by luck, which is what the validation is for.
+
 ## Cost
 
 L65 takes about 20 s a seed and condition on the GPU (`--gpu 2`), so a setting on the twelve search seeds is 4 min
@@ -57,7 +70,8 @@ all the searches of an unchanged circuit.
 
 ## What it does not do
 
-- It does not search many knobs at once (`--grid` is every combination: two knobs at most, in practice). Fifteen
+- It does not search many knobs at once (`--grid` is every combination: two knobs at most, in practice; `pairs`
+  does two at a time on the knobs `sensitivity` flags). Fifteen
   free values cannot be searched on twelve seeds without fitting them; the answer is fewer knobs (step 1 and 3),
   not a wider search.
 - It does not make eight validation seeds precise: a gain of 0.1 can still pass or fail by luck. It makes the

@@ -1,0 +1,63 @@
+# The selector's contract, a clause a trial: the walk's latches and detectors driven as inputs, at the rates they
+# have in L65 (a latch about 200 Hz, a detector about 50), all off in between. In the walk, what a channel does
+# changes its inputs (the ask's answer sets `fresh`); here the protocol plays that part.
+
+experiment BENCH_SEL                           # its environment: BENCH_SEL_GPU, BENCH_SEL_N, ...
+conditions "intact", "no competition"
+seeds "BENCH_SEL"
+measure ask = correct("ask")
+measure clear = correct("clear")
+measure stop = correct("stop")
+measure kept = expected()
+
+LATCH_HZ = 200
+DETECT_HZ = 50
+
+def rest():
+    off ag_on, ag_off, res_on, res_off, fresh, moved, hit, ans_on, idle, dead, found
+    pulse again for 200
+    wait 600
+
+schedule:
+    on tonic
+    off recording
+    wait 300
+
+    # an agent held, nothing reached, nothing fresh: the ask, alone
+    on ag_on, res_off at DETECT_HZ Hz
+    wait 400
+    read sel over 200 above 20 as "ask" expect 0
+    expect ch_ask fires over 200
+    expect ch_clear, ch_copy, ch_clear_res, ch_stop silent over 200
+    # the answer shows, and is read (`fresh`, which the ask's end sets in the walk): the ask ends, the clear follows
+    on ans_on at DETECT_HZ Hz
+    on fresh at LATCH_HZ Hz
+    wait 400
+    read sel over 200 above 20 as "clear" expect 1
+    expect ch_ask silent over 200
+    expect ch_clear fires over 200
+    rest()
+
+    # the clear chosen and the agent never let go: its timer fires (in the walk, `dead` then ends everything)
+    on ag_on, res_off at DETECT_HZ Hz
+    on fresh at LATCH_HZ Hz
+    wait 1200
+    expect timer_clear fires over 1000
+    rest()
+
+    # the clear chosen, then the goal hit: the stop's candidate rises, the clear's is vetoed; the stop takes over
+    on ag_on, res_off at DETECT_HZ Hz
+    on fresh at LATCH_HZ Hz
+    wait 300
+    on hit at DETECT_HZ Hz
+    wait 500
+    read sel over 200 above 20 as "stop" expect 4
+    expect ch_clear silent over 200
+    rest()
+
+    # found: every channel but the stop shut
+    on ag_on, res_off at DETECT_HZ Hz
+    on found at LATCH_HZ Hz
+    wait 400
+    expect ch_ask, ch_clear, ch_copy, ch_clear_res silent over 200
+    rest()

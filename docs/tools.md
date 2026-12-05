@@ -415,6 +415,20 @@ twice. Without `--gpu` the jobs run on Brian2. Each setting runs in a process of
 environment when the circuit is compiled). Written after L65, whose values set by hand on eight seeds lost 0.19 on
 the report seeds.
 
+`python -m proto.lif.lang sensitivity FOLDER --gpu 2` moves every `?NAME` the values files read (a set's by each of
+its numbers) by ±20 % (`--step`), one at a time, and ranks the knobs by the larger of their two paired differences
+with the values as written, in standard errors, each with its shape (`flat`, `slope`, `peak`, `edge`);
+`python -m proto.lif.lang pairs FOLDER --gpu 2` runs the first three that matter (`--top`, or `--pair A,B`) two at a
+time on the grid {-20 %, 0, +20 %}² and gives each corner's interaction. Both use `tune`'s store and seeds, and
+describe the settings (a compile each, 20 s for L65) in parallel processes, kept in
+`results/tuning/<folder>.prints.jsonl` (not committed) under a hash of the sources. Cost: a knob is two settings, each
+the search seeds times the conditions (L65's 61 numbers: 122 settings, about 4 h on the GPU at `--gpu 2`; pick some
+with `--knob`); a pair four settings more. On the selection bench (Brian2, 12 jobs of 6 s simulated): 2 min a setting.
+
+`python -m proto.lif.lang lint FOLDER` checks a circuit before it runs (`docs/netlang.md`): no simulation, about 1 min
+for L65 (two compiles and the protocol's schedules). A bench (`only "part", ...`, `experiments/bench/`) runs a
+library's module alone on synthetic inputs: the selection's bench, 49 populations, 16 jobs in 2.5 min on Brian2.
+
 Every tool of the package (`proto.lif.lang`, `.view`, `.run`, `.rates`, `.page`, and `view.pyw`) takes its folder as
 a path from the project, a path from `experiments/` (`lif/08_tokens/l64_bound_walk`), its id (`L66.2`), a folder's
 name from before the ids (`l66_world`), a prefix only one id has, or a word only one folder's path or title has

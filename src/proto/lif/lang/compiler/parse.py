@@ -102,7 +102,7 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
 
 INDEX = re.compile(r"index\s+(.+)")
 # statements a free index does not loop over: blocks and declarations
-BLOCKS = re.compile(r"(part|module|in|state|register|names|def|for|if|elif|else|input|bus|lesion|index|use|title)\b")
+BLOCKS = re.compile(r"(part|module|in|state|register|names|def|for|if|elif|else|input|bus|lesion|index|use|title|only)\b")
 
 
 def translate(source: str) -> str:
@@ -217,6 +217,8 @@ def _statement(s: str) -> str:
         axes = "".join(_axis(re.match(r"\s*(\w+)", name).group(1), count)
                        for name, count in (_split_top(item, ":") for item in _commas(m.group(2))))
         return axes + f"_{'input' if m.group(1) == 'input' else 'relay'}({_declared(m.group(2))})"
+    if m := re.fullmatch(r'only\s+("[^"]*"(?:\s*,\s*"[^"]*")*)', s):  # a bench: the circuit cut to these parts
+        return f"_only({m.group(1)})"
     if m := re.fullmatch(r'lesion\s+("[^"]*")\s*:\s*(.+)', s):  # paths to cut points, or lists of projections
         items = [f'"{i}"' if re.fullmatch(r"\w+(\[\d+\])?(\.\w+)+", i) else i for i in _commas(m.group(2))]
         return f"_lesion({m.group(1)}, {', '.join(items)})"

@@ -57,6 +57,9 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang diff L65:tokens "L65:no search" --gpu --window 0:13000   # two runs (seeds @n, conditions, folders, --b KNOB=v): the populations that diverge first
     .venv\Scripts\python -m proto.lif.lang timeline L65 --gpu --window 38500:47750 --checkpoint 38500   # the state at 38.5 s saved once (.checkpoints/), later runs go on from it (rates, timeline, diff)
     .venv\Scripts\python -m proto.lif.lang tune FOLDER --knob NAME=1,2 --gpu 2   # ?NAME knobs against the values as written, seed by seed (docs/design/tuning.md)
+    .venv\Scripts\python -m proto.lif.lang lint FOLDER           # before a run: what cannot fire, gates never opened, weights out of range
+    .venv\Scripts\python -m proto.lif.lang sensitivity FOLDER --gpu 2   # every ?NAME moved by ±20 %, ranked by what the objective feels
+    .venv\Scripts\python -m proto.lif.lang pairs FOLDER --gpu 2  # the knobs that matter, two at a time, and their interaction
 
 FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64_bound_walk`), or a folder's name (`l64`) or a prefix
 only one folder has. The blueprint (on the page, or alone with `.graph`) draws a node per line of `circuit.net` and copy, its copies
@@ -101,6 +104,7 @@ part "a named block"                            # parts group the view and the p
     recruited until back                        # an inhibition added to a population defined elsewhere
     sel[0] until done_ask, timer_ask            # one from each (`done_ask | timer_ask` would add an OR population)
     lesion "no veto": reached.veto              # a condition's cut, by role and part (slot[1].seen.recurrent: one copy)
+    only "the selection", "done"                # a bench: the circuit cut down to these parts, the rest made inputs
     use "L62" @ 7c5e4d3b8ee5                    # another experiment's circuit included, by id; @ pins its shape
 ```
 
@@ -236,6 +240,8 @@ other through one population.
 | `size` | neurons | 40 | each output |
 | `p` | | 0.5 | |
 
+Its cut points: `x.competition` (each output's inhibition by the population), `x.self` (the self-excitation).
+
 **The others**
 
 | Statement (kind) | Roles looked up | Keys |
@@ -246,6 +252,44 @@ other through one population.
 | `x = atleast(n, ...)` (`atleast`) | `x` | `floor` (mV, required); each input, and each `\| y`, takes the values of its `+=` edge (`match.agent : w=3`) |
 | `input x` (`input`) | `x` | `drive` (mV, 25 unless given, about 47 Hz) or `rate` (Hz, 4 to 231, through the table of `experiments/lib/inputs`) |
 | `bus x` | | none: a population of 20 that only sums what reaches it |
+
+## Before, beside and after a run: lint, benches, sensitivity
+
+**`lint`** (`proto.lif.lang.compiler.lint`) reads the circuit's graph, its values and the inputs its protocol turns on
+(the schedules of 20 seeds; a protocol that waits on the network with every wait run to its end), and lists, with no
+simulation: the populations nothing excites; the inputs never turned on; the gates never opened (their source can
+fire, their opener cannot: nothing the protocol turns on reaches it by excitation); how many other populations no
+excitation reaches (`--all` lists them, by line); weights over 300 mV, zero or below; the compiler's warnings. The
+reachability is an upper bound: a population reached may still stay silent (that needs `rates`), one not reached
+never fires. Run it on a new circuit before its first run, and on each condition (`--condition`) to see what a lesion
+leaves dead. Found on its first use: unit 11 of L62's identities is in no code, so 16 link gates of L62 never open;
+in L65 and L66, three identity units of the back links' `prev_id` too.
+
+**A bench** (`only`, `proto.lif.lang.compiler.bench`) runs one module of a library alone, on synthetic inputs. A
+folder under `experiments/bench/` `use`s the library as an experiment does, then names the parts to keep:
+
+    title "Bench: the walk's selection of channels, alone"
+    use "lib/tour_walk" @ 7af16dbeae8e
+    only "the candidates", "the selection", "done"   # parts, by their name or a start only one has, or "sel_*"
+    lesion "no competition": sel.competition
+
+Each population outside them that projects into them becomes an input of the same name (`tonic` is kept too), with
+its projections into what is kept; the rest goes. Its `circuit.protocol` drives those inputs as the rest of the
+circuit would (`on fresh at 200 Hz`: a latch's rate; `pulse`), and reads, expects and measures as any protocol: a
+module's contract tried clause by clause in seconds, without the experiment around it.
+`python -m proto.lif.lang FOLDER` lists the inputs a bench made. `experiments/bench/README.md` lists the benches.
+
+**`sensitivity`** (`proto.lif.lang.runner.sensitivity`) finds every `?NAME` the values files read (a set's by each of
+its numbers, `L53_LATCH.w_set`), moves each by `--step` (0.2) down and up, and runs each setting with the values as
+written on the search seeds, judged as `tune` judges (paired, seed by seed, over 2 standard errors). The knobs come
+ranked by what the objective feels, each with its shape: `flat`, `slope` (a gain one way: the value as written is not
+the best of the three), `peak` (a loss both ways: a local optimum along it), `edge`. A knob the circuit does not read
+(the same fingerprint) costs no run. `--knob REGEX` picks some. **`pairs`** then runs the first `--top` knobs that
+matter (3) two at a time on the grid {-step, 0, +step}², the axes already run, and gives each corner's difference
+with the base and its interaction (the corner less the sum of its two axes, seed by seed): a pair that gains only
+together, which one knob at a time cannot find. A gain over 2 standard errors comes with the `tune` line that
+confirms it on the validation seeds. Both keep every job where `tune` does, so none runs twice
+(`docs/design/tuning.md`).
 
 ## Pitfalls
 

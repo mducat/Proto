@@ -23,3 +23,4 @@ results/l49_tuning_*.txt
 results/l49_part*.txt
 # Checkpoints of runs (proto.lif.lang.runner.checkpoint): large, regenerated
 .checkpoints/
+results/tuning/*.prints.jsonl

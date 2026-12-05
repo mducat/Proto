@@ -42,6 +42,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
         L = Logic(net, detect={k: float(v) for k, v in detect.items()})
         scope = Scope(net, L, env["_roles"], env.get("_defaults"))
         scope.dry = dry
+        scope.only = []  # `only "part", ...`: a bench, the circuit cut down to those parts (`compiler.bench`)
         scope.where = _where(path, lines, origins)
         L.where = scope.where
         if names is not None:
@@ -69,6 +70,10 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     _check_names(scope)
     _lesions(scope)
     _warn_sources(scope)
+    if scope.only:
+        from .bench import carve
+
+        carve(net, scope.only, c, L)
     return c, net, L
 
 
@@ -207,7 +212,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_free", "_atleast", "_axis"])
+                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only"])
     net, dry = scope.net, scope.dry
 
     def one(x) -> str:
@@ -462,7 +467,11 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             scope.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
         if dry:
             return None
+        before = _snapshot(net)
         L.wta(stem, _signals(inputs), **scope.values(scope.role(stem), inline, kind="wta"))
+        made = _created(net, before)  # cut points: the competition (each one's inhibition), the self-excitation
+        scope.cut(f"{scope.role(stem)}.competition", scope.copy, [p for p in made if p.endswith("_inhibited")])
+        scope.cut(f"{scope.role(stem)}.self", scope.copy, [p for p in made if p.endswith("_self")])
         return None
 
     helpers = {
@@ -485,6 +494,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_decode_into": lambda xs, codes, ys, o: [] if dry else L.decode(_signals(xs), list(codes), _signals(ys),
                                                                           o["w"], o["veto"]),
         "_lesion": lambda name, *items: None if dry else scope.lesions.append((name, items)),
+        "_only": lambda *names: None if dry else scope.only.extend(names),
     }
 
     def tracked(fn):

@@ -3,11 +3,14 @@
 
     run L65 --gpu 2        an experiment's table (`runner.run`)
     tune L66.3 ...         its knobs searched (`runner.tune`)
+    sensitivity L65        each knob moved by ±20 %, ranked by what the objective feels (`runner.sensitivity`)
+    pairs L65              the knobs that matter, two at a time, and their interaction (`runner.sensitivity`)
     view L62 --until 12000 a page of one seed's run (`viewer.view`); `page` the same on the GPU, opened
     rates L65              rates beside the lines that made them, and the leaks (`viewer.rates`)
     timeline L65 --gpu     one seed as text: inputs, populations starting and stopping, reads (`viewer.timeline`)
     diff L65@0 L65@1       two runs: the populations that diverge first, and when (`viewer.diff`)
     graph L65              the blueprint (`viewer.graph`)
+    lint L65               the circuit checked before it runs: what cannot fire, values out of range (`compiler.lint`)
     pins                   the pinned copies, with what pins each (`experiments.pins`)
     catalogue              experiments/lib/CATALOGUE.md written from the libraries (`experiments.catalogue`)
 """
@@ -19,7 +22,8 @@ from .compiler.compile import compile_net
 
 
 COMMANDS = {"run": "runner.run", "tune": "runner.tune", "view": "viewer.view", "page": "viewer.page",
-            "rates": "viewer.rates", "timeline": "viewer.timeline", "diff": "viewer.diff", "graph": "viewer.graph", "pins": "experiments.pins",
+            "rates": "viewer.rates", "timeline": "viewer.timeline", "diff": "viewer.diff", "graph": "viewer.graph", "lint": "compiler.lint",
+            "sensitivity": "runner.sensitivity", "pairs": "runner.sensitivity:pairs_main", "pins": "experiments.pins",
             "catalogue": "experiments.catalogue"}
 
 
@@ -30,10 +34,11 @@ def main(argv: list[str] | None = None) -> None:
     if argv and argv[0] in COMMANDS:
         import importlib
 
-        tool = importlib.import_module(f"{__package__}.{COMMANDS[argv[0]]}")
+        module, _, function = COMMANDS[argv[0]].partition(":")
+        tool = importlib.import_module(f"{__package__}.{module}")
         if argv[0] == "pins":
             return tool.main()
-        return tool.main(argv[1:])
+        return getattr(tool, function or "main")(argv[1:])
     show(argv)
 
 
@@ -71,6 +76,8 @@ def show(argv: list[str]) -> None:
 
     print(f"\n{label(Path(args.folder))}: {len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} projections; "
           f"fingerprint {fingerprint(circuit, c)}")
+    if getattr(net, "bench_inputs", None):  # `only`: a bench (`compiler.bench`)
+        print(f"a bench: the inputs made of what reached the parts kept: {', '.join(net.bench_inputs)}")
     if args.check:
         print("\noperators alone, on Brian2:")
         print(L.check())

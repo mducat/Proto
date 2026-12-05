@@ -199,6 +199,41 @@ def _call(folder: str, setting: dict[str, str], conditions: list[str], seeds: li
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
+def record_of(setting, d, condition, seed, protocol, simulator) -> dict:
+    """A job's key in the store: the circuit's print (`d`, a setting's description), the protocol, the knobs set."""
+    return {"circuit": d["prints"][condition], "protocol": protocol, "knobs": setting, "condition": condition,
+            "seed": seed, "simulator": simulator}
+
+
+def gather(folder: Path, settings: list[dict], described: list[dict], conditions: list[str], seeds: list[int],
+           gpu: str | None, protocol: str, store: Path, known: dict, dry: bool = False) -> list[dict]:
+    """Each setting's measures, `{(condition, seed): measures}`, from the store or run (and kept) for what is
+    missing; with `dry`, what is left to run printed instead (and nothing returned)."""
+    simulator = "gpu" if gpu else "brian2"
+    rows_of = []
+    for setting, d in zip(settings, described):
+        missing = [s for s in seeds
+                   if any(_key(record_of(setting, d, c, s, protocol, simulator)) not in known for c in conditions)]
+        if dry:
+            print(f"  {name_of(setting):<40} {' '.join(d['prints'].values())}  "
+                  f"{len(missing) * len(conditions)} jobs to run")
+            continue
+        if missing:
+            start = time.time()
+            got = _call(str(folder), setting, conditions, missing, gpu, False)
+            STORE.mkdir(parents=True, exist_ok=True)
+            with store.open("a", encoding="utf-8") as f:
+                for row in got:
+                    r = {**record_of(setting, d, row["condition"], row["seed"], protocol, simulator),
+                         "measures": row["measures"], "when": time.strftime("%Y-%m-%d %H:%M")}
+                    known[_key(r)] = r
+                    f.write(json.dumps(r) + "\n")
+            print(f"  ran {name_of(setting)}: {len(got)} jobs in {(time.time() - start) / 60:.1f} min", flush=True)
+        rows_of.append({(c, s): known[_key(record_of(setting, d, c, s, protocol, simulator))]["measures"]
+                        for c in conditions for s in seeds})
+    return rows_of
+
+
 # the table
 
 
@@ -275,31 +310,9 @@ def main(argv: list[str] | None = None) -> None:
     if same:  # a knob the circuit does not read, or a value it already has: the same network as the base
         print(f"  the same circuit as the base (a knob not read, or its value as written): {'; '.join(same)}")
 
-    def record(setting, d, condition, seed):
-        return {"circuit": d["prints"][condition], "protocol": protocol, "knobs": setting, "condition": condition,
-                "seed": seed, "simulator": simulator}
-
-    rows_of = []
     print(f"{folder.name}: {len(settings) - 1} settings and the base, {len(seeds)} seeds ({min(seeds)} to "
           f"{max(seeds)}), {', '.join(conditions)}, on {simulator}; kept in {store.as_posix()}\n")
-    for setting, d in zip(settings, described):
-        missing = [s for s in seeds if any(_key(record(setting, d, c, s)) not in known for c in conditions)]
-        if args.dry:
-            print(f"  {name_of(setting):<40} {' '.join(d['prints'].values())}  "
-                  f"{len(missing) * len(conditions)} jobs to run")
-            continue
-        if missing:
-            start = time.time()
-            got = _call(str(folder), setting, conditions, missing, args.gpu, False)
-            STORE.mkdir(parents=True, exist_ok=True)
-            with store.open("a", encoding="utf-8") as f:
-                for row in got:
-                    r = {**record(setting, d, row["condition"], row["seed"]), "measures": row["measures"],
-                         "when": time.strftime("%Y-%m-%d %H:%M")}
-                    known[_key(r)] = r
-                    f.write(json.dumps(r) + "\n")
-            print(f"  ran {name_of(setting)}: {len(got)} jobs in {(time.time() - start) / 60:.1f} min", flush=True)
-        rows_of.append({(c, s): known[_key(record(setting, d, c, s))]["measures"] for c in conditions for s in seeds})
+    rows_of = gather(folder, settings, described, conditions, seeds, args.gpu, protocol, store, known, args.dry)
     if args.dry:
         return
     text, judged = table(settings, rows_of, seeds, conditions, keys, terms, args.z)

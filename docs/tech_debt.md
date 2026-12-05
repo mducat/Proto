@@ -68,6 +68,16 @@ commit.
 - **Expectations are checked after the run.** `expect` is not a stop: a run whose first expectation fails still runs
   to its end (seconds to minutes). Pay off, with the checkpoints planned: stop a seed at its first failure when asked
   (`--fail-fast`), which needs the check on the live runner's ticks.
+- **`lint` reads one branch of a waiting protocol.** A protocol that waits on the network is read with each wait run
+  to its end, so inputs it would turn on only after a population held (L67.2's `see_*`, `advance`, `seal`) count as
+  never on, and what they open as dead. Its reachability is an upper bound (a population reached may stay silent).
+  Pay off: the inputs of a recorded run (`rates`' events) as the start, when one is at hand.
+- **A bench's inputs are steady.** The protocol drives each at one rate (a latch about 200 Hz, a detector about
+  50 Hz, from L65's traces by eye), where the real population has an onset burst, a fade, and noise of its own.
+  Pay off: inputs replayed from a run of the experiment (each input's rate in bins, `rates --trace`).
+- **A set's knob moves every role that uses the set.** `sensitivity` moves `L53_GATE.w_hold` in every gate at once;
+  a weight that matters in one gate and not in another shows as their sum. Pay off: knobs per role, generated, if a
+  search ever needs them.
 
 ## Checks owed
 
