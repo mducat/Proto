@@ -312,3 +312,22 @@ def test_a_timeline_shows_the_inputs_switched_the_populations_that_start_and_sto
     assert "read one: seen 0, 0 expected" in text
     assert any(t.startswith("FAIL line 11: expect seen fires over 100") for t in text)
     assert fold(["taken_3", "link_3_1", "link_3_4", "gap"]) == "taken 3, link 3_1, 3_4, gap"
+
+
+def test_a_diff_names_the_populations_that_diverge_first_between_two_runs(tmp_path):
+    from proto.lif.lang.viewer.diff import divergences, inputs_differ, run, side
+
+    for name, at in (("a", 200), ("b", 600)):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "circuit.net").write_text("input tonic, x\nseen = any(x)\n", encoding="utf-8")
+        (tmp_path / name / "circuit.protocol").write_text(
+            f'experiment DF\nconditions "intact"\nseeds "DF"\nmeasure w = wrong()\n'
+            f"schedule:\n    wait {at}\n    pulse x for 200\n    wait {1200 - at}\n", encoding="utf-8")
+    assert side("L65:no search@3") == ("L65", "no search", 3) and side("D:/dev/x@2") == ("D:/dev/x", None, 2)
+    bench_a, kept_a, end, _ = run(str(tmp_path / "a"), None, 0, False, None, [])
+    bench_b, kept_b, _, _ = run(str(tmp_path / "b"), None, 0, False, None, [])
+    assert inputs_differ(kept_a["events"], kept_b["events"])[0].strip().startswith("200 ms  x on in A only")
+    found = divergences(bench_a, bench_b, ["seen"], 0.0, end)
+    assert len(found) == 1 and found[0]["on"] == "A" and 200 <= found[0]["t"] <= 300, found
+    same, kept_c, _, _ = run(str(tmp_path / "a"), None, 0, False, None, [])
+    assert divergences(bench_a, same, ["seen"], 0.0, end) == []
