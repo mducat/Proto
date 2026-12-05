@@ -17,6 +17,7 @@ measure past = correct("past")
 measure wrong = wrong()
 measure time = time("before", "past")
 measure kept = expected()                  # the share of the expectations below met (each failed one is listed)
+watch run, found, dead, current, reached   # the walk's populations: silent outside the questions (`rates` lists leaks)
 
 TOUR = [None, 1, 1, 1, 2, 3, 3, 3, 2, 1, 1, 1]    # the move that leads to each place of the snake (N E S W: 0 1 2 3)
 
@@ -33,11 +34,13 @@ def ask_goal(at, goal_object, kind, d):
     wait 450
     expect run, found, dead silent over 50          # the last walk's latches cleared
     expect reached, answer silent over 50           # and its registers
+    allow current for 250 + WINDOW + 500            # the walk's populations may fire from here to the next reset
     pulse here for 200                              # where the agent is: the token written last
     on goal[goal_object]
     wait 250
     expect current fires over 150                   # the walk starts on a token
     pulse start for 100
+    allow run, found, dead, reached for WINDOW + 500
     wait WINDOW
     read answer at onset of found over WINDOW above 20 as kind expect goal_object label "d" + str(d)
     expect found holds over WINDOW label "d" + str(d)   # the walk stops on the goal

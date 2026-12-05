@@ -315,6 +315,18 @@ text). `proto.lif.lang.runner.run` lists the failed ones under each condition's 
 with its window for `--window`. Quote a population whose name the protocol also uses as a variable (`"at"` in L65,
 where `at` is an argument of `ask_goal`). L65's protocol has a few, as an example.
 
+**Leaks outside a window.** `watch run, found, current` names populations that should fire only in their windows:
+those of their `expect ... fires` and `holds`, and those an `allow` opens from now (`allow found, dead for WINDOW +
+500`). `python -m proto.lif.lang rates FOLDER` (one seed, every spike kept) then lists each stretch of 50 ms bins where
+one fires over 10 Hz outside them, with the read or expectation it falls in or follows:
+
+```
+outside their windows (1 stretches of a, b over 10 Hz where no expectation or `allow` has them):
+  a  52 Hz from 800 to 1000 ms, after line 12 expect b fires over 200
+```
+
+The rates tool's other list, the gates that fire while their opener is shut, needs no declaration.
+
 **Waiting on the network.** `wait until found, dead within WINDOW` waits until one of these populations holds (50 Hz
 over 100 ms, the reading of `read ... at onset of`), at most WINDOW ms, and sets `waited` to the time waited and `which` to the population that held (the first to, by
 its onset; None if none did), so that the protocol can answer what the network did: a world in the loop, a move

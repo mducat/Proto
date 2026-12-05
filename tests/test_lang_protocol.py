@@ -271,3 +271,20 @@ def test_a_run_names_the_expectations_that_failed_and_what_it_saw(tmp_path):
     assert lines[0] == "    expectations failed (6 of 12):"
     assert lines[1].startswith('    line 13: expect "x_*" silent over 500  failed 2 of 2, seeds 3, 4')
     assert any("seed 3, 600 to 1000 ms, 7: b " in line for line in lines)
+
+
+def test_a_watched_population_firing_outside_its_windows_is_listed_with_the_read_it_follows(tmp_path):
+    from proto.lif.lang.runner.protocol import outside
+    from proto.lif.lang.viewer.rates import run_one
+
+    (tmp_path / "circuit.net").write_text("input tonic, a, b\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment LEAK\nconditions "intact"\nseeds "LEAK"\nmeasure kept = expected()\nwatch a, b\n'
+        "schedule:\n    pulse a for 300\n    allow a for 300\n    wait 600\n    pulse b for 200\n    wait 200\n"
+        "    expect b fires over 200\n    pulse a for 200\n    wait 400\n", encoding="utf-8")
+    kept: dict = {}
+    bench, _, _, _, end = run_one(tmp_path, "intact", 0, gpu=False, keep=kept)
+    assert list(kept["spec"].watched) == ["a", "b"] and kept["info"]["allowed"][0]["window"] == (0.0, 300.0)
+    found = outside(bench, kept["spec"], kept["info"], end)
+    assert [(f["name"], f["t0"], f["t1"]) for f in found] == [("a", 800.0, 1000.0)], found
+    assert found[0]["rate"] > 20 and found[0]["context"] == "after line 12 expect b fires over 200"

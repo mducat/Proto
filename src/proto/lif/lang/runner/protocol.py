@@ -46,6 +46,11 @@ time, the population at fault and its rate, or when it started to fire), rather 
 A stem or a pattern fires (or holds) if one of its populations does, and is silent if all are. They do not change
 the run (their windows are recorded, as a read's are); `measure kept = expected()` is the share met.
 
+Leaks: `watch run, found, current` names populations that should fire only in their windows, those of their `expect
+... fires` and `holds` and those an `allow` opens (`allow found, dead for WINDOW + 500`: from now, for that long).
+`proto.lif.lang rates` runs one seed with every spike kept and lists each stretch of 50 ms bins where a watched
+population fires above 10 Hz outside its windows, with the read or expectation it falls in or follows (`outside`).
+
 Lines that are none of these are Python, run as they are (assignments, `for`, `if`, lists over several lines); a
 name nothing defines is an input or a population (`object[o]` is `object_3`). The consts and the values of the
 circuit (`circuit.consts`, `circuit.params`: counts, durations) are in scope, and `seed` and `condition` in
@@ -134,6 +139,10 @@ def _statement(s: str, line: int = 0) -> str:
                          r"(?:\s+label\s+(.+))?", s):
         above = m.group(3) or "0"
         return f"_read({m.group(1)}, {m.group(2)}, {above}, {m.group(4)}, {m.group(5)}, {m.group(6) or 'None'})"
+    if m := re.fullmatch(r"watch\s+(.+)", s):
+        return f"_watch([{', '.join(_names(m.group(1)))}])"
+    if m := re.fullmatch(r"allow\s+(.+?)\s+for\s+(.+)", s):
+        return f"_allow([{', '.join(_names(m.group(1)))}], {m.group(2)}, {line})"
     if m := EXPECT.fullmatch(s):
         rate = m.group(5) or "None"
         return (f'_expect([{', '.join(_names(m.group(1)))}], "{m.group(2)}", {m.group(3)}, {rate}, '
@@ -204,6 +213,7 @@ class Run:
     t: float = 0.0
     reads: list = field(default_factory=list)
     expects: list = field(default_factory=list)
+    allowed: list = field(default_factory=list)
 
 
 @dataclass
@@ -220,6 +230,7 @@ class Protocol:
     # a name that is not a stem is read as one population, which answers 0 if it fires
     drives: dict = field(default_factory=dict)  # an input's drive when on (mV), as `circuit.params` gives it
     waits: bool = False  # the protocol waits on the network (`wait until`): it is run as the simulation goes
+    watched: dict = field(default_factory=dict)  # the populations `watch` names (a dict: in order, once each)
 
     @property
     def keys(self) -> list[str]:
@@ -234,10 +245,11 @@ class Protocol:
         scope.update({"seed": seed, "condition": condition})
         exec(self.program, scope)
         scope["_schedule"]()
+        info = {"reads": run.reads} | ({"allowed": run.allowed} if run.allowed else {})
         if not run.expects:
-            return run.events, run.t, {"reads": run.reads}
+            return run.events, run.t, info
         events = recorded(run.events, [e["window"] for e in run.expects])
-        return events, run.t, {"reads": run.reads, "expects": run.expects}
+        return events, run.t, info | {"expects": run.expects}
 
     def live(self, job) -> "Live":
         """One (condition, seed) as a schedule run as the simulation goes (`proto.lif.live.play_live`)."""
@@ -364,6 +376,60 @@ def check(bench, e: dict, populations: dict) -> dict:
     return {**e, "ok": not faults, "detail": "; ".join(faults or seen)}
 
 
+LEAK_BIN = 50.0  # ms: the bins in which a watched population is looked at outside its windows
+
+
+def outside(bench, spec: "Protocol", info: dict, end: float, hz: float = FIRES) -> list[dict]:
+    """Each stretch of `LEAK_BIN` bins where a watched population (`watch`) fires above `hz` outside its windows (its
+    expectations `fires` and `holds`, and `allow`), on a run that kept every spike: {"name", "t0", "t1", "rate" (Hz,
+    over the stretch), "context" (the read or expectation it falls in, or the last one before it)}, in order of time."""
+    windows: dict[str, list] = {}
+    for e in info.get("expects", []):
+        if e["how"] in ("fires", "holds"):
+            for n in e["names"]:
+                for m in _members(bench, n, spec.populations):
+                    windows.setdefault(m, []).append(e["window"])
+    for a in info.get("allowed", []):
+        for n in a["names"]:
+            for m in _members(bench, n, spec.populations):
+                windows.setdefault(m, []).append(a["window"])
+    edges = np.append(np.arange(0.0, end - 1e-6, LEAK_BIN), end)
+    found = []
+    for name in spec.watched:
+        for m in _members(bench, name, spec.populations):
+            counts = np.histogram(bench.spike_times(m), edges)[0]
+            rate = counts / bench.sizes[m] / (np.diff(edges) / 1000)
+            free = np.array([not any(s < b and a < t for s, t in windows.get(m, [])) for a, b in zip(edges, edges[1:])])
+            loud = free & (rate > hz)
+            k = 0
+            while k < len(loud):
+                if not loud[k]:
+                    k += 1
+                    continue
+                j = k
+                while j + 1 < len(loud) and loud[j + 1]:
+                    j += 1
+                t0, t1 = float(edges[k]), float(edges[j + 1])
+                found.append({"name": m, "t0": t0, "t1": t1,
+                              "rate": float(counts[k:j + 1].sum() / bench.sizes[m] / ((t1 - t0) / 1000)),
+                              "context": _context(info, t0)})
+                k = j + 1
+    return sorted(found, key=lambda f: (f["t0"], f["name"]))
+
+
+def _context(info: dict, t: float) -> str:
+    """The read or expectation whose window holds `t`, or the last one that ended before it."""
+    spans = [(r["window"], f"read {r['kind']}" + (f" {r['label']}" if r["label"] is not None else ""))
+             for r in info.get("reads", []) if "window" in r]
+    spans += [(e["window"], f"line {e['line']} {e['text']}" + (f" {e['label']}" if e["label"] is not None else ""))
+              for e in info.get("expects", [])]
+    inside = [what for (a, b), what in spans if a <= t < b]
+    if inside:
+        return "during " + inside[-1]
+    before = [(b, what) for (a, b), what in spans if b <= t]
+    return "after " + max(before, key=lambda x: x[0])[1] if before else "before any read"
+
+
 def expected(*texts: str) -> float:
     """The share of the expectations met (of those whose statement holds one of `texts`; all with none given), NaN
     without any."""
@@ -453,6 +519,9 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
                             "rate": None if rate is None else float(rate), "label": label, "text": text,
                             "line": line})
 
+    def allow(names, ms, line):
+        run.allowed.append({"window": (run.t, run.t + ms), "names": [str(n) for n in names], "line": line})
+
     def until(names, ms):
         if live is None:
             raise RuntimeError("`wait until` waits on the network: only a run as it goes has one")
@@ -465,7 +534,7 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
         return run.t - t0, None if which is None else Name(which)
 
     return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_expect": expect,
-            "_hz": drive_for,
+            "_allow": allow, "_hz": drive_for,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
 
 
@@ -525,7 +594,7 @@ class Live:
 
     @property
     def info(self) -> dict:
-        return {"reads": self.run.reads, "expects": self.run.expects}
+        return {"reads": self.run.reads, "expects": self.run.expects, "allowed": self.run.allowed}
 
 
 def protocol(folder) -> Protocol:
@@ -543,7 +612,8 @@ def protocol(folder) -> Protocol:
               "_conditions": lambda names: setattr(spec, "conditions", list(names)),
               "_seeds": lambda prefix: setattr(spec, "seeds", _seeds(prefix)),
               "_measure": lambda key, fn: spec.measures.__setitem__(key, fn),
-              "correct": correct, "mean": mean, "wrong": wrong, "time": time, "expected": expected, "_Name": Name, "np": np}
+              "correct": correct, "mean": mean, "wrong": wrong, "time": time, "expected": expected, "_Name": Name,
+              "_watch": lambda names: spec.watched.update(dict.fromkeys(str(n) for n in names)), "np": np}
     tree = ast.parse(code, str(path))
     known = set(scope) | set(header) | set(_runtime(Run(0))) | _defined(tree) | FUNCTIONS | {"seed", "condition"}
     tree = ast.fix_missing_locations(_Names(known).visit(tree))

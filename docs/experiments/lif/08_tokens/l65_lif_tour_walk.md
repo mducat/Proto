@@ -117,7 +117,9 @@ latches and registers cleared after the reset, a token current before `start`, `
 the walk, a token marked after the tour. They change no read (the same traces on tuning seeds 0 and 1 with and
 without them, on the GPU) and add a column `kept`, the share met. On those two seeds 45 of 52 hold; the failures are
 the long walks: `found` never holds, with `dead` firing from 4.5 to 6.4 s into the walk (seed 0, d4, d5, d6), or
-without it, a walk still searching at the end (seed 1, d6).
+without it, a walk still searching at the end (seed 1, d6). It also watches the walk's populations (`run`, `found`,
+`dead`, `current`, `reached`), allowed from the reset of each question to the next: on tuning seed 0 none fires over
+10 Hz outside those windows (`proto.lif.lang rates L65 --gpu`), so the writing of the tour does not start a walk.
 
 ## Limits
 
