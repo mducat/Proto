@@ -3,6 +3,8 @@
     experiment L62T                         # its name, which names its environment (L62T_GPU, L62T_ONLY, ...)
     conditions "bound", "one key", "no veto"
     extra "no floor"                        # conditions a report leaves out: run with --all, or named by --only
+    contrast one: "bound", "one key"        # what the run is for: it may stop before its last seed once this
+                                            # difference is established, seed by seed (`Experiment.main`)
     seeds "L62"                             # the report seeds, or the tuning ones with L62_SEEDS=tuning; L62_N: n
     measure one = correct("one")            # the share of the reads of kind "one" that gave the answer expected
     measure wrong = wrong()                 # the share of reads that gave an answer, and not the one expected
@@ -115,6 +117,8 @@ def _statement(s: str, line: int = 0) -> str:
         return f"_conditions([{m.group(1)}])"
     if m := re.fullmatch(r'extra\s+(".+)', s):
         return f"_extra([{m.group(1)}])"
+    if m := re.fullmatch(r'contrast\s+(\w+)\s*:\s*(".+)', s):
+        return f'_contrast("{m.group(1)}", [{m.group(2)}])'
     if m := re.fullmatch(r"seeds\s+(.+)", s):
         return f"_seeds({m.group(1)})"
     if m := re.fullmatch(r"measure\s+(\w+)\s*=\s*(.+)", s):
@@ -158,7 +162,7 @@ EXPECT = re.compile(r"expect\s+(.+?)\s+(fires|silent|holds)\s+over\s+(.+?)(?:\s+
 
 
 USE = re.compile(r'use\s+"([^"]+)"\s*(#.*)?')
-HEADER = re.compile(r'(experiment|conditions|seeds|measure)\b|extra\s+"')
+HEADER = re.compile(r'(experiment|conditions|seeds|measure|contrast)\b|extra\s+"')
 
 
 def expand(path: Path, seen: tuple = ()) -> str:
@@ -226,6 +230,7 @@ class Protocol:
     name: str = ""
     conditions: list = field(default_factory=list)
     extra: list = field(default_factory=list)  # conditions a report's run leaves out (`extra "..."`)
+    contrasts: list = field(default_factory=list)  # (measure, condition, condition): `contrast past: "a", "b"`
     seeds: object = None
     measures: dict = field(default_factory=dict)
     program: object = None
@@ -615,6 +620,7 @@ def protocol(folder) -> Protocol:
     header = {"_experiment": lambda name: setattr(spec, "name", name),
               "_conditions": lambda names: setattr(spec, "conditions", list(names)),
               "_extra": lambda names: spec.extra.extend(names),
+              "_contrast": lambda key, names: spec.contrasts.append((key, *names)),
               "_seeds": lambda prefix: setattr(spec, "seeds", _seeds(prefix)),
               "_measure": lambda key, fn: spec.measures.__setitem__(key, fn),
               "correct": correct, "mean": mean, "wrong": wrong, "time": time, "expected": expected, "_Name": Name,
@@ -626,6 +632,9 @@ def protocol(folder) -> Protocol:
     spec.waits = "_until(" in code
     spec.scope = {**scope, **header}
     exec(spec.program, {**spec.scope, **_runtime(Run(0)), "seed": 0, "condition": None})  # the declarations
+    for key, *names in spec.contrasts:
+        if key not in spec.measures or len(names) != 2 or set(names) - set(spec.conditions):
+            raise ValueError(f"contrast {key}: {', '.join(map(repr, names))}: a measure, then two of the conditions")
     _, net, _ = compile_net(folder, spec.conditions[0] if spec.conditions else None)
     spec.drives = dict(net.drives)
     for p in net.circuit().populations:
@@ -664,5 +673,5 @@ def experiment(folder):
     folder = str(resolve(str(folder)))
     spec = _loaded_protocol(folder)
     return Experiment(spec.name, build(folder), _Step(folder, "schedule"), _Step(folder, "measure"),
-                      tuple(spec.conditions), tuple(spec.keys), spec.seeds, extra=tuple(spec.extra),
+                      tuple(spec.conditions), tuple(spec.keys), spec.seeds, extra=tuple(spec.extra), contrasts=tuple(spec.contrasts),
                       live=_Step(folder, "live") if spec.waits else None)

@@ -13,6 +13,8 @@ experiment L66T                            # its environment: L66T_GPU, L66T_ONL
 conditions "tokens", "types", "no search"
 extra "no back links"   # left out of a report (nothing answered, as without the search): --all or --only runs them
 seeds "L66"                                # the report seeds; L66_SEEDS=tuning, L66_N=n
+contrast past: "tokens", "types"           # what the run is for: it stops once these differences are established (--full: every seed)
+contrast before: "tokens", "no search"
 measure before = correct("before")
 measure past = correct("past")
 measure wrong = wrong()

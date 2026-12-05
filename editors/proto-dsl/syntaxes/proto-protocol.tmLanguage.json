@@ -78,7 +78,7 @@
     "statements": {
       "patterns": [
         {
-          "match": "^\\s*(conditions|extra|seeds)\\b",
+          "match": "^\\s*(conditions|extra|contrast|seeds)\\b",
           "captures": {
             "1": {
               "name": "storage.type.proto"

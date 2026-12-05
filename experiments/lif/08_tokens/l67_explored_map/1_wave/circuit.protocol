@@ -16,6 +16,8 @@
 experiment L67W                            # its environment: L67W_GPU, L67W_ONLY, L67W_TRACE
 conditions "wave", "search", "no lock"
 seeds "L67"                                # the report seeds; L67_SEEDS=tuning, L67_N=n
+contrast far: "wave", "search"             # what the run is for: it stops once these differences are established (--full: every seed)
+contrast far: "wave", "no lock"
 measure near = correct("near")             # the walk ended on the goal's place in the world
 measure far = correct("far")
 measure short_near = correct("short near") # ... by a shortest path

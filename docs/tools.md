@@ -489,6 +489,22 @@ L34 to L42). Before this, each experiment carried its own copy of them; the migr
 give the same results to the bit, on the GPU (every condition, one seed each, L32 to L46) and on Brian2 (L38, one
 job). L33's schedule (a read at the start of a phase) and those before L33 are still their own.
 
+**Stopping early.** An experiment with `contrasts` (a protocol's `contrast past: "tokens", "types"` lines: the
+measure, the condition, its control) is run for those differences, and `main` stops adding seeds once they are
+established. The seeds are taken in their order, 12 then 4 by 4 (`EARLY_FIRST`, `EARLY_STEP`), every condition on the
+same ones; at each look each contrast is tested on the seeds run so far, the two conditions compared seed by seed
+(Student's t on the differences, two-sided: `report.paired_test`), and the run stops when every one has p under 0.05
+divided by the number of looks planned (8 for 40 seeds: 0.00625, about 3.3 standard errors at 12 seeds and 2.9 at 40).
+Dividing by the looks (Bonferroni) keeps the chance of ever calling a contrast that is no difference under 0.05
+whatever the looks share; simulated on shares of three questions a seed with no difference, 2.3 % of runs stopped.
+A gap such as 0.68 against 0.24 stops at 12 to 16 seeds (13.5 on average in that simulation), one of 0.65 against 0.46
+runs 31 seeds on average and all 40 a third of the time. The table is over the seeds run, and the lines under it say
+how many and what each contrast gave (`16 of 40 seeds run (100 to 115), stopped early`, then `past: tokens − types =
++0.44 ± 0.09 on 16 seeds, p = 0.0002`). A run stopped early stopped because the difference looked large, so its means
+overstate the difference somewhat: what it establishes is the sign, and a number meant to be quoted for its size is
+run with `--full` (`{name}_FULL=1`). `--only` conditions that leave no contrast run every seed. L65 to L67 have their
+contrasts; the experiments before have none and run as before.
+
 `main` prints under the header a line `circuits: bound c29c66b6cb07, ...`: each condition's fingerprint
 (`proto.lif.circuit.fingerprint`), a hash of the circuit (every population and projection, all fields, in order)
 and of the `LIFConfig`. Two circuits with one fingerprint are the same network for a seed, so a results file says

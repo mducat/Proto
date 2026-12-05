@@ -11,6 +11,8 @@
 experiment L67X                            # its environment: L67X_GPU, L67X_ONLY, L67X_TRACE
 conditions "curiosity", "random", "search"
 seeds "L67"                                # the report seeds; L67_SEEDS=tuning, L67_N=n
+contrast far: "curiosity", "search"        # what the run is for: it stops once these differences are established (--full: every seed)
+contrast near: "curiosity", "search"
 measure coverage = mean("coverage")        # the share of the nine places visited by the exploration
 measure chosen = correct("chosen")         # the share of exploring steps where the network chose the move
 measure near = correct("near")             # the walk ended on the goal's place in the world

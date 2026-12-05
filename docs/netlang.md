@@ -317,6 +317,9 @@ confirms it on the validation seeds. Both keep every job where `tune` does, so n
   what the experiment adds. A control that adds little (a lesion an earlier experiment already showed, a second lesion
   that fails as the first does) goes on the protocol's `extra` line: left out of a run, kept runnable (`--all`,
   `--only "its name"`).
+- **A report says what it is run for**: a `contrast MEASURE: "condition", "control"` line per claim. The run then takes
+  the seeds a few at a time (12, then 4 by 4, every condition on the same ones) and stops once each contrast is
+  established, seed by seed (`docs/tools.md`, running an experiment); its table says how many seeds it ran.
 - **Missing a construct** (plasticity, inputs from a world, actions)? Extend `proto.lif.lang` (`parse.py` for the
   statement, `compile.py` for what it makes, a test) instead of writing the circuit in Python.
 
@@ -326,6 +329,7 @@ confirms it on the validation seeds. Both keep every job where `tune` does, so n
 experiment L64T                     # its name: its environment is L64T_GPU, L64T_ONLY, L64T_TRACE
 conditions "intact", "no veto"      # the lesions of circuit.net, by condition name
 extra "no floor"                    # conditions a report leaves out; `run --all` or `--only "no floor"` runs them
+contrast recall: "intact", "no veto"   # what the run is for: it stops once this difference is established (`--full`: every seed)
 seeds "L64"                         # report seeds; L64_SEEDS=tuning for the tuning ones, L64_N=n
 measure recall = correct("recall")  # share of reads of that kind giving the expected answer
 measure wrong = wrong()

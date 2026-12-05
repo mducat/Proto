@@ -63,6 +63,54 @@ def test_main_prints_a_row_per_condition_and_returns_the_rows(monkeypatch, capsy
     assert list(e.main("all")) == ["full", "lesion", "more"]
 
 
+def test_a_run_with_contrasts_stops_once_each_is_established_and_says_on_how_many_seeds(monkeypatch, capsys):
+    import numpy as np
+
+    from proto.lif.experiment import EARLY_ALPHA, EARLY_FIRST
+    from proto.report import paired_test
+
+    def measure(bench, info, condition):  # a seed's value: clearly higher in "full", the same in "same"
+        noise = np.random.default_rng(bench[1]).normal()
+        return {"x": noise + (2.0 if condition == "full" else 0.0), "trace": bench}
+
+    class Fake(Experiment):
+        def results(self, jobs, built=None):
+            ran.append(jobs)
+            return [self._measure(job, None, job[0]) for job in jobs]
+
+        def fingerprints(self, names=None, built=None):
+            return ""
+
+    ran = []
+    e = Fake("LE", None, None, measure, ("full", "lesion", "same"), ("x",), range(100, 140), with_condition=True,
+             contrasts=(("x", "full", "lesion"),))
+    rows = e.main("early")
+    out = capsys.readouterr().out
+    assert [len(r) for r in rows.values()] == [EARLY_FIRST] * 3 and len(ran) == 1  # every condition on the same seeds
+    assert f"{EARLY_FIRST} of 40 seeds run (100 to {99 + EARLY_FIRST}), stopped early" in out
+    assert "x: full − lesion = +2.00 ± 0.00" in out
+    # a contrast that is no difference runs every seed, a few at a time
+    ran.clear()
+    e = Fake("LE", None, None, measure, ("full", "lesion", "same"), ("x",), range(100, 140), with_condition=True,
+             contrasts=(("x", "full", "lesion"), ("x", "lesion", "same")))
+    rows = e.main("to the end")
+    out = capsys.readouterr().out
+    assert [len(r) for r in rows.values()] == [40] * 3 and [len(j) for j in ran] == [36] + [12] * 7
+    assert "40 of 40 seeds run (100 to 139), all of them" in out and "(not under 0.0063)" in out
+    # every seed at once when asked, or when the conditions run leave no contrast
+    ran.clear()
+    monkeypatch.setenv("LE_FULL", "1")
+    assert len(e.main("full")["full"]) == 40 and len(ran) == 1
+    monkeypatch.delenv("LE_FULL")
+    monkeypatch.setenv("LE_ONLY", "full,same")
+    assert e.looks(["full", "same"]) == ([], [])
+    # the test itself: Student's t on the differences, pairs with a value missing left out
+    n, mean, se, t, p = paired_test([1.0, 2.0, 3.0, None, 5.0], [0.0, 2.0, 1.0, 4.0, float("nan")])
+    assert (n, mean) == (3, 1.0) and abs(t - 3 ** 0.5) < 1e-9 and abs(p - 0.2254) < 1e-4
+    assert paired_test([1, 1, 1], [0, 0, 0])[3:] == (float("inf"), 0.0) and paired_test([1, 1], [1, 1])[4] == 1.0
+    assert EARLY_ALPHA == 0.05
+
+
 def test_a_gpu_batch_is_sized_by_the_circuit_when_asked(monkeypatch):
     from proto.lif.experiment import BATCH_NEURONS
 

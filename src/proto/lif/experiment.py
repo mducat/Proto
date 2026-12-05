@@ -11,7 +11,8 @@ time, on the GPU (`GpuBatch`), the jobs run in parallel or in batches, and the t
 
 Environment, for an experiment named "L45": `L45_GPU=auto` runs the jobs on the GPU in batches sized by the circuit
 (`BATCH_NEURONS` neurons a batch, where the simulator is fastest: one copy at a time for a circuit that large),
-`L45_GPU=n` n copies at a time, `L45_GPU=1` every job as one network; `L45_ALL` runs the `extra` conditions too; `L45_ONLY` picks conditions (comma-separated); `L45_TRACE` prints each seed's trace. The seeds
+`L45_GPU=n` n copies at a time, `L45_GPU=1` every job as one network; `L45_ALL` runs the `extra` conditions too; `L45_FULL` runs every seed of an experiment that has `contrasts` (else it
+may stop early: `Experiment.main`); `L45_ONLY` picks conditions (comma-separated); `L45_TRACE` prints each seed's trace. The seeds
 are the experiment's own (`L45_SEEDS` in the experiments that read it).
 """
 
@@ -22,6 +23,9 @@ import os
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
+
+EARLY_FIRST, EARLY_STEP, EARLY_ALPHA = 12, 4, 0.05  # a run with contrasts: the seeds before its first look, between two
+# looks, and the chance, over all its looks, of calling a contrast established where there is no difference
 
 BATCH_NEURONS = 400_000  # neurons in a GPU batch sized by `{name}_GPU=auto`: past it a copy's step costs more
 # (the neurons' kernel is bound by the device's memory: `docs/tools.md`, the batch's size)
@@ -58,7 +62,9 @@ class Experiment:
     gives the job's schedule as it goes (`proto.lif.lang.runner.protocol.Live`), run by `proto.lif.live.play_live` in
     place of `schedule`: a schedule that waits on the network. `extra` names conditions that `main` leaves out
     unless `{name}_ALL` is set or `{name}_ONLY` names them: controls that add little to a report (a lesion already
-    shown by an earlier experiment), kept runnable."""
+    shown by an earlier experiment), kept runnable. `contrasts` names the comparisons the experiment is run for,
+    (measure, condition, condition) each: with any, `main` runs the seeds a few at a time and stops once each is
+    established (`looks`, `established`)."""
 
     name: str
     build: Callable
@@ -71,6 +77,7 @@ class Experiment:
     watch: Sequence[str] = field(default=())
     live: Callable | None = None
     extra: Sequence[str] = field(default=())
+    contrasts: Sequence[tuple[str, str, str]] = field(default=())
 
     def __post_init__(self) -> None:
         commas = [c for c in (*self.conditions, *self.extra) if "," in c]
@@ -207,6 +214,33 @@ class Experiment:
         with awake():
             return self.run_gpu(jobs, built) if self.env("GPU") else parallel_map(self.run, jobs)
 
+    def looks(self, names: Sequence[str]) -> tuple[list[int], list[tuple[str, str, str]]]:
+        """How many seeds are run before each look at the contrasts between the conditions `names`, and those
+        contrasts: after `EARLY_FIRST` seeds, then every `EARLY_STEP`, and all of them. No look (the seeds run at once)
+        with `{name}_FULL`, without a contrast between these conditions, or with too few seeds."""
+        contrasts = [c for c in self.contrasts if c[1] in names and c[2] in names]
+        n = len(self.seeds)
+        if self.env("FULL") or not contrasts or n <= EARLY_FIRST:
+            return [], contrasts
+        return [*range(EARLY_FIRST, n, EARLY_STEP), n], contrasts
+
+    @staticmethod
+    def established(rows: dict[str, list[dict]], contrasts: Sequence[tuple], looks: int) -> tuple[bool, list[str]]:
+        """Whether every contrast is established on the seeds run so far, and a line for each: the two conditions'
+        values of the measure compared seed by seed (`report.paired_test`), established when the two-sided p is
+        under `EARLY_ALPHA / looks`. Dividing by the number of looks keeps the chance of ever calling a contrast that
+        is no difference under `EARLY_ALPHA`, however the looks depend on each other (Bonferroni)."""
+        from ..report import paired_test
+
+        level, every, lines = EARLY_ALPHA / max(looks, 1), True, []
+        for key, a, b in contrasts:
+            n, mean, se, t, p = paired_test([r[key] for r in rows[a]], [r[key] for r in rows[b]])
+            ok = n >= min(EARLY_FIRST, len(rows[a])) and p < level
+            every = every and ok
+            lines.append(f"    {key}: {a} − {b} = {mean:+.2f} ± {se:.2f} on {n} seeds, p = {p:.2g}"
+                         + ("" if ok else f" (not under {level:.2g})"))
+        return every, lines
+
     def fingerprints(self, names: Sequence[str] | None = None, built: dict | None = None) -> str:
         """Each condition's circuit and configuration as a fingerprint (`circuit.fingerprint`), on one line: which
         circuits gave the numbers below it. `built` keeps the circuits made, for the run that follows."""
@@ -221,7 +255,13 @@ class Experiment:
     def main(self, header: str, width: int = 16, column: int = 14, digits: dict[str, int] | None = None,
              after: Callable[[str, list[dict]], None] | None = None) -> dict[str, list[dict]]:
         """Run every condition (or `{name}_ONLY`'s) on every seed and print a row of means with standard errors
-        per condition; `after(condition, rows)` prints more below a row. Returns the rows by condition."""
+        per condition; `after(condition, rows)` prints more below a row. Returns the rows by condition.
+
+        With `contrasts`, the seeds are run in their order a few at a time (`looks`), every condition on the same
+        ones, and the run stops at the first look where each contrast is established; the lines under the table
+        say how many seeds were run and what each contrast gave. A run stopped early stopped because the
+        difference looked large, so its means overstate it somewhat: the claim it supports is the difference's
+        sign. `{name}_FULL=1` runs every seed."""
         from ..report import mean_se
 
         digits = digits or {}
@@ -230,10 +270,22 @@ class Experiment:
         built: dict[str, tuple] = {}  # each condition's circuit, made once for its fingerprint and its run
         print(self.fingerprints(names, built) + "\n")
         print(f"  {'condition':<{width}}" + "".join(f" {k:>{column}}" for k in self.keys))
-        results = self.results([(name, s) for name in names for s in self.seeds], built)
-        out = {}
-        for k, name in enumerate(names):
-            rows = out[name] = results[k * len(self.seeds):(k + 1) * len(self.seeds)]
+        seeds = list(self.seeds)
+        looks, contrasts = self.looks(names)
+        out: dict[str, list[dict]] = {name: [] for name in names}
+        done, verdict = 0, []
+        for upto in looks or [len(seeds)]:
+            new = seeds[done:upto]
+            results = self.results([(name, s) for name in names for s in new], built)
+            for k, name in enumerate(names):
+                out[name] += results[k * len(new):(k + 1) * len(new)]
+            done = upto
+            if looks:
+                stop, verdict = self.established(out, contrasts, len(looks))
+                if stop:
+                    break
+        for name in names:
+            rows = out[name]
             print(f"  {name:<{width}}" + "".join(f" {mean_se([r[key] for r in rows], digits.get(key, 2)):>{column}}"
                                                  for key in self.keys), flush=True)
             if after:
@@ -241,6 +293,12 @@ class Experiment:
             if self.env("TRACE"):
                 for r in rows:
                     print("    ", r["trace"])
+        if looks:
+            print(f"  {done} of {len(seeds)} seeds run ({seeds[0]} to {seeds[done - 1]}), "
+                  + ("stopped early: every contrast established" if done < len(seeds) else "all of them")
+                  + f" (paired, two-sided, {EARLY_ALPHA:g} over {len(looks)} looks; {self.name}_FULL=1 or --full: "
+                  "every seed)")
+            print(*verdict, sep=chr(10))
         if [c for c in self.extra if c not in names] and not self.env("ONLY"):
             print(f"  not run, extra conditions ({self.name}_ALL=1, or --all): "
                   + ", ".join(c for c in self.extra if c not in names))

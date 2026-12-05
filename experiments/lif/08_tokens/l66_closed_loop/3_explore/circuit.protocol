@@ -9,6 +9,8 @@
 experiment L66X                            # its environment: L66X_GPU, L66X_ONLY, L66X_TRACE
 conditions "curiosity", "random", "no known"
 seeds "L66"                                # the report seeds; L66_SEEDS=tuning, L66_N=n
+contrast coverage: "curiosity", "random"   # what the run is for: it stops once these differences are established (--full: every seed)
+contrast coverage: "curiosity", "no known"
 measure coverage = mean("coverage")       # the share of the nine places visited after STEPS moves
 measure new = correct("new")               # the share of moves that reached a place not yet visited
 measure untaken = correct("untaken")       # the share of moves not made before from that place (both ways)
