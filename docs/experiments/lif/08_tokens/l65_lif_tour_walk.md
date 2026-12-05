@@ -140,3 +140,34 @@ without it, a walk still searching at the end (seed 1, d6). It also watches the 
 L66 (`docs/design/agent_in_world.md`): the closed loop in the world, starting with a `world:` mode in the protocol
 language and an early stop of each question on `found` or dead (most of a run's simulated time is spent after the
 answer: about 40 to 50 % saved), then exploration by curiosity.
+
+## On the map library (2026-12-05)
+
+L67 found that the map L65 writes is wrong in ways its short walks tolerate, and fixed it: identities of 5 units in
+48 (a token with several links can be read), writes held harder, a place shown 300 ms (400 when found again), a
+stricter match of a place seen again (`experiments/lib/map`, `l67_lif_explored_map.md`). L65 run again on that
+library, nothing else changed: a copy of its folder whose three files `use "lib/map"` instead of `lib/tour_walk`, and
+whose `show` is L67's (`SEE`, `LOOK`). A copy has 365k neurons against 201k.
+
+| 40 report seeds, GPU | before | past | wrong | time (ms) |
+|---|---:|---:|---:|---:|
+| tokens, as published | 0.69 ± 0.06 | 0.25 ± 0.06 | 0.01 ± 0.01 | 2651 ± 226 |
+| tokens, on `lib/map` | 0.77 ± 0.05 | 0.68 ± 0.06 | 0.00 ± 0.00 | 3509 ± 183 |
+| types, as published | 0.52 ± 0.07 | 0.06 ± 0.04 | 0.01 ± 0.00 | |
+| types, on `lib/map` | 0.85 ± 0.04 | 0.24 ± 0.06 | 0.00 ± 0.00 | 2656 ± 181 |
+| no back links, on `lib/map` | 0.00 ± 0.00 | 0.01 ± 0.01 | 0.00 ± 0.00 | |
+| no search, on `lib/map` | 0.57 ± 0.05 | 0.00 ± 0.00 | 0.00 ± 0.00 | 137 ± 8 |
+
+(`results/l65_on_lib_map_gpu.txt`; a standard error over the seeds.)
+
+- **Long walks were failing on the map, not on the walk.** Past the look-alike tokens go from 0.25 to 0.68, with the
+  walk's circuit and values untouched. The weakness the report put on the search (too long, going back) was mostly
+  links half written or unreadable.
+- **The gap between tokens and types past the look-alike is the result, and it is wider**: 0.68 against 0.24, where
+  it was 0.25 against 0.06. Before the look-alike types do as well as tokens (0.85 and 0.77), as they should: nothing
+  there needs two tokens for one object.
+- **The controls hold**: nothing without the links back; without the search only the goals one move away.
+- A walk that fails still seldom answers wrong (0.00): it gives up or runs out of its window.
+- One run, on the GPU only. `lib/map`'s values were set on traces of two tuning seeds of L67's world and none was
+  searched (`docs/tech_debt.md`); the report seeds were not used to set anything. L65 as published stays pinned on
+  `lib/tour_walk`.

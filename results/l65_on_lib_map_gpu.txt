@@ -1,0 +1,9 @@
+A tour written as tokens, a walk that searches its moves: 40 seeds (100 to 139), D:/dev/Proto/experiments/scratch_onmap/l65, on the GPU.
+
+  circuits: tokens 12f9096194f5, types 12f9096194f5, no back links 2e0511d1f38f, no search e5b74b168e0b
+
+  condition            before           past          wrong           time           kept
+  tokens          0.77 ± 0.05    0.68 ± 0.06    0.00 ± 0.00 3509.48 ± 183.11    0.92 ± 0.01
+  types           0.85 ± 0.04    0.24 ± 0.06    0.00 ± 0.00 2656.06 ± 180.80    0.85 ± 0.02
+  no back links    0.00 ± 0.00    0.01 ± 0.01    0.00 ± 0.00        4805.00    0.62 ± 0.01
+  no search       0.57 ± 0.05    0.00 ± 0.00    0.00 ± 0.00  137.00 ± 8.34    0.70 ± 0.00
