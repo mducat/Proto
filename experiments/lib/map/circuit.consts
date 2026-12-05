@@ -1,53 +1,5 @@
-# lib/tour_walk's constants (L65 as published), then the map's: identities of 5 units in 48 (at the end).
-# L65's constants, copied from L65 (experiments/lif/08_tokens/l65_tour_walk) as published, with what it used: L62's
-# tokens and bound links, L63's way back (as lib/tokens_fixed had it before the fix of `taken`), L65a's four
-# relations.
-
-# L62's
-MODULES = 8          # token modules
-RELATIONS = 2
-UNITS = 8            # units of an object's pattern
-ID_UNITS = 12        # units of a module's identity
-# each object a pattern of 3 units out of 8
-CODES = [(0, 1, 2), (0, 3, 4), (0, 5, 6), (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 4, 5),
-         (0, 1, 3), (0, 2, 4), (0, 5, 7), (1, 2, 5)]
-OBJECTS = len(CODES)
-# each module's identity, 3 units out of 12, overlapping any other's by one at most
-IDS = [(0, 1, 2), (0, 3, 4), (0, 5, 6), (0, 7, 8), (0, 9, 10), (1, 3, 5), (1, 4, 6), (1, 7, 9)]
-# relation r's permutation: a permuted identity, or one read back with the wrong relation, overlaps every identity
-# by one unit at most
-PERM = [list(range(ID_UNITS)), [11, 8, 1, 5, 4, 10, 2, 3, 7, 9, 6, 0]]
-# the key of each relation; with "one key", every relation stored and read with the first
-KEY = [PERM[0], PERM[0]] if condition == "one key" else PERM
-TRIALS = 3           # paths a seed, each written then asked its questions
-
-# L65a's: four relations, twelve tokens, identities of 3 units in 24
-MODULES = 12
-RELATIONS = 4
-if condition == "twelve units":
-    # the best four keys a search found in 12 units (130 of 1728 overlaps of two or more): L62's size
-    ID_UNITS = 12
-    IDS = [(0, 2, 4), (1, 6, 8), (0, 7, 11), (3, 5, 10), (7, 8, 10), (4, 8, 9), (1, 4, 11), (1, 3, 7), (0, 6, 9),
-           (3, 9, 11), (4, 6, 7), (1, 2, 9)]
-    PERM = [list(range(12)), [4, 10, 1, 6, 5, 3, 8, 0, 7, 9, 11, 2], [0, 2, 3, 6, 9, 7, 5, 10, 11, 8, 4, 1],
-            [8, 7, 0, 1, 5, 9, 6, 3, 4, 11, 10, 2]]
-else:
-    # found by annealing (no four keys exist for these in 12, 16 or 20 units; 22 came within two overlaps): each
-    # identity, permuted by one key and read back with another, overlaps every identity by one unit at most. Valid
-    # for 14 identities; the first 12 are used
-    ID_UNITS = 24
-    IDS = [(3, 10, 19), (12, 13, 20), (6, 15, 20), (1, 13, 18), (2, 12, 19), (5, 7, 16), (8, 20, 23), (15, 17, 21),
-           (14, 22, 23), (6, 18, 22), (11, 18, 19), (16, 17, 23), (3, 17, 20), (8, 13, 17)][:MODULES]
-    PERM = [list(range(24)),
-            [7, 20, 9, 21, 18, 12, 2, 6, 0, 17, 23, 15, 13, 19, 22, 8, 1, 5, 14, 3, 4, 11, 16, 10],
-            [14, 6, 3, 20, 13, 1, 22, 11, 9, 10, 4, 8, 12, 23, 16, 15, 17, 2, 19, 7, 5, 0, 21, 18],
-            [20, 7, 16, 14, 18, 3, 8, 2, 22, 5, 13, 23, 4, 17, 19, 21, 1, 0, 10, 11, 12, 6, 15, 9]]
-# with "one key", every relation stored and read with the first: the lesion of the keys
-KEY = [PERM[0]] * RELATIONS if condition == "one key" else PERM
-
-# L65's: the moves
-MOVES = ["N", "E", "S", "W"]     # the relations: the moves
-INV = [2, 3, 0, 1]               # the move back: S for N, W for E
+# lib/tour_walk's constants (L65 as published), then the map's: identities of 5 units in 48.
+use "lib/tour_walk" @ 1a59ff2a7238
 
 # The map's (L67): what a token with three links needs
 # identities of 5 units in 48: the junction's token holds three links, and a move read from it carries the units of

@@ -78,11 +78,10 @@ def _label(folder: Path) -> str:
 
 
 def users(lib: Path) -> dict[Path, dict[str, str | None]]:
-    """The folders that `use` the library, each with the pin of each of its files that does (None: not pinned)."""
+    """The folders that `use` the library, experiments and libraries built on it, each with the pin of each of its
+    files that does (None: not pinned)."""
     out: dict[Path, dict[str, str | None]] = {}
     for folder in _folders():
-        if folder.parent == LIB:
-            continue
         for f in sorted(folder.glob("circuit.*")):
             if f.suffix not in KINDS:
                 continue
@@ -108,6 +107,19 @@ def _own(path: Path) -> str:
     """A `circuit.net` without its `use` lines (blank in their place), the file's own statements only."""
     return "\n".join("" if USE.fullmatch(line) or re.fullmatch(r'\s*use\s+"[^"]*".*', line) else line
                      for line in path.read_text(encoding="utf-8").splitlines())
+
+
+def _expanded(path: Path) -> str:
+    """A `circuit.net` with the libraries it uses expanded: what a user of it sees."""
+    from ..compiler.parse import expand
+
+    return "\n".join(expand(path)[0])
+
+
+def _bases(path: Path) -> list[tuple[str, str | None]]:
+    """The libraries a file `use`s, with their pins."""
+    return [(m.group(1), m.group(2)) for line in path.read_text(encoding="utf-8").splitlines()
+            if (m := USE.fullmatch(line))] if path.is_file() else []
 
 
 def _tree(source: str) -> ast.Module:
@@ -286,10 +298,13 @@ def _entry(lib: Path) -> list[str]:
     files = ", ".join(f.name for f in sorted(lib.glob("circuit.*")))
     size = _size(lib)
     out.append(f"- **Files**: {files}")
+    if bases := _bases(lib / "circuit.net"):
+        out.append("- **Builds on**: " + ", ".join(f"`{b}`" + (f" @{pin}" if pin else "") for b, pin in bases)
+                   + ": what follows is its own; its users also see all of the libraries it builds on")
     if size:
         out.append(f"- **Size**, compiled alone: {size[0]}; shape `{size[1]}`")
     net = lib / "circuit.net"
-    source = net.read_text(encoding="utf-8") if net.is_file() else ""
+    source = _own(net) if net.is_file() else ""
     if inputs := _inputs(source):
         out.append(f"- **Inputs**: {', '.join(f'`{i}`' for i in inputs)}")
     if source:
@@ -317,12 +332,13 @@ def _entry(lib: Path) -> list[str]:
 
     found = knobs(lib / "circuit.params") + knobs(lib / "circuit.consts")
     if found:
-        out += ["", f"**Knobs** ({len(found)}), as written (`tune --knob NAME=...`)", "",
+        also = f"; those of {', '.join(f'`{b}`' for b, _ in _bases(lib / 'circuit.params'))} apply too"             if _bases(lib / "circuit.params") else ""
+        out += ["", f"**Knobs** ({len(found)}), as written (`tune --knob NAME=...`){also}", "",
                 "| Knob | Line | Why |", "|---|---|---|"]
         out += [f"| `?{k}` | `{_cell(code)}` | {_cell(comment)} |" for k, code, comment in found]
 
     if source:
-        names = defined(_tree(_own(net)))
+        names = defined(_tree(_expanded(net)))
         surface: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
         for folder in used:
             user_net = folder / "circuit.net"
@@ -344,7 +360,7 @@ def _entry(lib: Path) -> list[str]:
                                   for h in ("until", "+=", "<-", "floor") if h in hows)
                 reads = ", ".join(sorted(hows.get("read", ()), key=_id_key))
                 out.append(f"| `{n}` | {names[n]} | {bends} | {reads} |")
-            untouched = sorted(n for n, kind in names.items() if n not in surface and kind != "module")
+            untouched = sorted(n for n, kind in defined(_tree(source)).items() if n not in surface and kind != "module")
             out += ["", _wrap(f"Not touched by any user ({len(untouched)}): " + ", ".join(untouched) + ".")]
         else:
             out.append("None: its users add no lines of their own.")
@@ -369,7 +385,7 @@ def duplicates() -> list[tuple[list[str], str, list[str]]]:
                 seen[tuple(body)].setdefault(_label(folder) if folder.parent != LIB else _name(folder), title)
     out = []
     for body, where in seen.items():
-        if len(where) >= 2 and any(not w.startswith("lib/") for w in where):  # libraries copy each other: by design
+        if len(where) >= 2 and any(not w.startswith("lib/") for w in where):  # an experiment among them
             labels = sorted(where, key=_id_key)
             out.append((list(body), where[labels[0]], labels))
     return sorted(out, key=lambda d: [_id_key(x) for x in d[2]])
@@ -392,9 +408,9 @@ def render() -> str:
     twice = duplicates()
     out += ["", "## Parts written twice", "",
             _wrap("Parts of three statements or more whose lines (comments aside) appear in two folders, one of them an "
-                  "experiment: a library waiting to be made once both are reported, or one that could `use` the "
-                  "library already holding it (`docs/netlang.md`, one level of `use`). Libraries copying each other "
-                  "are left out: a library stands alone by design."), ""]
+                  "experiment: a library waiting to be made once both are reported, or, where a library already holds "
+                  "it, one that a new experiment would `use` (older experiments keep their own lines; "
+                  "`docs/netlang.md`, \"Libraries\")."), ""]
     if twice:
         for body, title, where in twice:
             out.append(f"- \"{title}\" ({len(body)} statements): {', '.join(where)}")

@@ -1,20 +1,26 @@
 # Libraries for circuits written as text
 
-Experiments `use` only folders of this one, never each other (one level, docs/netlang.md). A folder here is
+Experiments `use` only folders of this one, never each other; a library `use`s only other libraries, pinned
+(docs/netlang.md). A folder here is
 used like an experiment's: `use "lib/bound_links"` in a `circuit.net` (or `.consts`, `.params`)
 reads that folder's file of the same name. A `use` path that does not start with `.` is looked for in the folder of
 the file and the folders above it, so `lib/bound_links` resolves to `experiments/lib/bound_links` from any
-experiment. A library stands alone: it copies what it builds on rather than `use` it, so that a change to an
-experiment never reaches it.
+experiment. Libraries stack: each of the four files of a library starts with its base's `use`, pinned, then
+holds its own lines, so that what it adds reads alone (`python -m proto.lif.lang FOLDER --expanded` shows the whole).
 
 - `bound_links/`: L62's tokens and bound links (`.net`, `.consts`, `.params`, with the tokens family's sets),
   copied from L62. Used by L62, L63, L64 and L65a, which add their own lines after it.
-- `tour_walk/`: L65's circuit as published (L62's tokens, L63's way back, L65's links back, question and search, with
-  their values), copied flat. Used by L65 and the three steps of L66.
-- `map/`: `tour_walk` with L67's fixes of the map, copied flat: every token keeps its units and its links, a token with
+- `tour_walk/`: `bound_links` and L65's lines as published (L63's way back, L65's links back, question and search,
+  with their values). Used by L65, the three steps of L66 and L67.
+- `map/`: `tour_walk` with L67's fixes of the map: every token keeps its units and its links, a token with
   three links reads back (identities of 5 units in 48), a place seen again is found only by a token that has all its
   features, and only with `back`. Places are shown `SEE` ms, a place seen again `LOOK` ms. For the experiments after
   L67; L67 itself keeps these lines in its own folders, on `tour_walk`.
+- `map_plan/`: `map` with L67's plan, the parts L67.1 and L67.2 shared: surveying (every move asked from a token, none
+  taken), the wave from the goal that sets a pointer on each token, what the protocol reads of it, the walk guided by
+  the pointers, `at` let go, the move carried out by the world and the place reached checked (L66.2). L67.1 and L67.2
+  rebuilt on it have the same populations and projections, in another order (the same network, other random draws,
+  so another fingerprint); they keep their own files.
 - `inputs/circuit.params`: the drive of the inputs (`default input : INPUT`, 25 mV, about 47 Hz) and the table of
   an input's rate against its drive, with sets for slower and faster inputs. A role gives one input its own
   (`seen : rate=80`, in Hz, or `drive=` in mV).

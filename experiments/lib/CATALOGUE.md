@@ -6,9 +6,11 @@ the comments under it are written by hand. A library is not a function with port
 reach into it, which *Surface used* lists (read: a user's lines read the name; bent: they add an `until`, `+=`, `<-`
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
-- `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 4
+- `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/inputs`, used by 1
-- `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 5
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 1
+- `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 0
+- `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 10
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
 
@@ -25,7 +27,7 @@ for-line copy, with the same fingerprint).
 - **Parts**: inputs: objects and relations shown, the origin, the clock's ticks; writing: the first free token takes the object shown, as a pattern; links: each token stores the next one's identity, permuted by the relation; the agent, the token reached, the current token and the answer; the step: the matched token's link read through the relation asked
 - **Lesions**: "no veto" cuts `reached.veto`
 
-**Used by** (4)
+**Used by** (5)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -33,6 +35,7 @@ for-line copy, with the same fingerprint).
 | L63 | Two links superposed in one store | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
 | L64 | A walk on bound links driven by a loop of selection | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
 | L65a | Four relations on bound links | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
+| lib/tour_walk | A tour written as tokens, a walk that searches its moves | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
 
 **Knobs** (16), as written (`tune --knob NAME=...`)
 
@@ -59,23 +62,28 @@ for-line copy, with the same fingerprint).
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `last` | state | `+=` L63, L65a |  |
-| `next_written` | population | `+=` L63, L65a |  |
-| `recruited` | population | `until` L63, L65a |  |
-| `answer` | register | `until` L64 | L64 |
-| `ask` | input | `+=` L64 |  |
-| `clear_answer` | input | `+=` L64 |  |
-| `clear_x` | input | `+=` L64 |  |
-| `copy` | input | `+=` L64 |  |
-| `feature` | bus |  | L63, L65a |
-| `gap` | population |  | L63, L65a |
-| `unit` | state |  | L63, L65a |
-| `agent` | state |  | L64 |
-| `current` | register |  | L64 |
-| `reached` | register |  | L64 |
+| `last` | state | `+=` L63, L65a, lib/tour_walk | lib/tour_walk |
+| `next_written` | population | `+=` L63, L65a, lib/tour_walk |  |
+| `recruited` | population | `until` L63, L65a, lib/tour_walk | lib/tour_walk |
+| `answer` | register | `until` L64, lib/tour_walk | L64, lib/tour_walk |
+| `ask` | input | `+=` L64, lib/tour_walk |  |
+| `clear_answer` | input | `+=` L64, lib/tour_walk | lib/tour_walk |
+| `clear_x` | input | `+=` L64, lib/tour_walk | lib/tour_walk |
+| `copy` | input | `+=` L64, lib/tour_walk |  |
+| `current` | register | `<-` lib/tour_walk | L64, lib/tour_walk |
+| `chosen` | population | `until` lib/tour_walk |  |
+| `identity` | bus | `+=` lib/tour_walk |  |
+| `link` | state | `<-` lib/tour_walk |  |
+| `writing` | population | `until` lib/tour_walk |  |
+| `feature` | bus |  | L63, L65a, lib/tour_walk |
+| `gap` | population |  | L63, L65a, lib/tour_walk |
+| `unit` | state |  | L63, L65a, lib/tour_walk |
+| `agent` | state |  | L64, lib/tour_walk |
+| `reached` | register |  | L64, lib/tour_walk |
+| `free` | population |  | lib/tour_walk |
+| `relation` | input |  | lib/tour_walk |
 
-Not touched by any user (16): address, answer_unit, asked, chosen, clear_prog, free, identity, link, match, object,
-origin, relation, shown, taken, tonic, writing.
+Not touched by any user (10): address, answer_unit, asked, clear_prog, match, object, origin, shown, taken, tonic.
 
 ## lib/inputs
 
@@ -94,24 +102,121 @@ mV`, `pulse seen[k] for SHOW at 120 Hz`.
 |---|---|---|
 | playground |  | params (not pinned) |
 
-## lib/tour_walk: A tour written as tokens, a walk that searches its moves
+## lib/map: A map written as tokens that reads back whole, a walk that searches its moves
 
-A tour of a grid written as tokens and a walk that searches its moves (L65), copied from L65
-(experiments/lif/08_tokens/l65_tour_walk) as published, with what it used: L62's tokens and bound links, L63's way
-back (as lib/tokens_fixed had it before the fix of `taken`), L65a's four relations. L63's circuit (L62's tokens and
-bound links, and a token found again by content). Each step of the tour shows the object seen with the move that led
-there: the token just written stores a link back to the one before (by the inverse move), as the one before stores
-the link on. Asked a goal, the walk starts on the token of the place where the agent is and asks the moves one at a
-time, the move back excluded: a move that reaches no token is given up by its timer and marked tried, a move that
-reaches one is taken. The walk stops on the token that holds the goal.
+lib/tour_walk (L65 as published: L62's tokens and bound links, L63's way back, L65's links back, question and
+search) with L67's fixes of the map. The tour's map as L65 writes it is wrong in ways its short walks tolerate; here
+every token keeps its three units and its links, a token with three links reads back (identities of 5 units in 48,
+circuit.consts), and a place seen again is found only by a token that has all its features, and only when asked
+(`back`). The values and the reason of each are at the end of circuit.params. Places are shown SEE ms (300), a place
+seen again LOOK ms (400), with the move ended 100 ms before.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Size**, compiled alone: 9756 populations, 200970 neurons, 20693 projections; shape `7af16dbeae8e`
-- **Inputs**: `tonic`, `clear_prog`, `clear_x`, `copy`, `clear_answer`, `object : OBJECTS`, `relation : RELATIONS`, `origin : OBJECTS`, `ask : RELATIONS`, `back`, `start`, `again`, `here`, `mark`, `goal : OBJECTS`
-- **Parts**: inputs: objects and relations shown, the origin, the clock's ticks; writing: the first free token takes the object shown, as a pattern; links: each token stores the next one's identity, permuted by the relation; the agent, the token reached, the current token and the answer; the step: the matched token's link read through the relation asked; coming back: the token holding the object shown with `back` becomes the last written, none is recruited; links back: the token arriving stores the identity of the one before, by the inverse move; the question: where the agent is, a goal, start, a reset of the loop; the choice of token let go with the agent: held by its own excitation, it kept the token left; detectors of state; latches of the walk; the search: the moves asked in turn, the move back and those tried excluded; the candidates: each channel's conditions; the selection: one channel at a time, held until done; the commands; done: each command's effect seen while its channel is on, or its timer; controls
-- **Lesions**: "no veto" cuts `reached.veto`; "tokens" cuts `ask.ch_ask`; "types" cuts `ask.ch_ask`; "no back links" cuts `ask.ch_ask, prev_id.encode`; "no search" cuts `ask.ask_by`
+- **Builds on**: `lib/tour_walk` @7af16dbeae8e: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 17809 populations, 364910 neurons, 37123 projections; shape `c9e48801a49f`
+- **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (5)
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @c9e48801a49f, params @8ae792ca3685 |
+
+**Knobs** (14), as written (`tune --knob NAME=...`); those of `lib/tour_walk` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?MAP_VETO` | `reached : decode=10, veto=2 ?MAP_VETO, held=SELF_REACHED` |  |
+| `?MAP_MISS_VETO` | `other.feature : gate=WRITE \| {veto: 60 ?MAP_MISS_VETO}, w=WANT` |  |
+| `?MAP_MISS` | `seen_again.until : w=40 ?MAP_MISS` |  |
+| `?MAP_TAKEN_HOLD` | `taken : LATCH, write=GATE \| {w_hold: 180 ?MAP_TAKEN_HOLD, w_release: 20 ?MAP_TAKEN_RELEASE}, relay=…` |  |
+| `?MAP_TAKEN_RELEASE` | `taken : LATCH, write=GATE \| {w_hold: 180 ?MAP_TAKEN_HOLD, w_release: 20 ?MAP_TAKEN_RELEASE}, relay=…` |  |
+| `?MAP_UNIT_REC` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC}, write=WRITE \| {w_relay: 30 ?MAP_UNIT_RELAY, w_hol…` |  |
+| `?MAP_UNIT_RELAY` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC}, write=WRITE \| {w_relay: 30 ?MAP_UNIT_RELAY, w_hol…` |  |
+| `?MAP_UNIT_HOLD` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC}, write=WRITE \| {w_relay: 30 ?MAP_UNIT_RELAY, w_hol…` |  |
+| `?MAP_LINK_HOLD` | `link : STORE \| {w_recurrent: 1.15}, write=WRITE \| {w_hold: 120 ?MAP_LINK_HOLD, w_release: 40}, rela…` |  |
+| `?MAP_COMING` | `coming : GATE \| {w_relay: 40, w_release: 8 ?MAP_COMING}, veto=W53.veto` |  |
+| `?MAP_PREV` | `prev : w=WANT, veto=120 ?MAP_PREV` |  |
+| `?MAP_AGAIN_MATCH` | `seen_again.feature : gate=TIGHT, w=16 ?MAP_AGAIN_MATCH` |  |
+| `?MAP_LOOK` | `LOOK = 400 ?MAP_LOOK` | ms a place seen again is shown |
+| `?MAP_SEE` | `SEE = 300 ?MAP_SEE` | ms a new place is shown: at L65's 150 its links were half written (50 to 230 Hz) |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `at` | state | `until` lib/map_plan | lib/map_plan |
+| `avail` | population | `until` lib/map_plan |  |
+| `ch_clear` | population | `until` lib/map_plan |  |
+| `ch_copy` | population | `until` lib/map_plan |  |
+| `clear_answer` | input | `+=` lib/map_plan | lib/map_plan |
+| `current` | register | `<-` lib/map_plan | lib/map_plan |
+| `fresh` | state | `until` lib/map_plan |  |
+| `moved` | state | `until` lib/map_plan |  |
+| `sel` | population | `until` lib/map_plan |  |
+| `tried` | state | `<-` lib/map_plan |  |
+| `again` | input |  | lib/map_plan |
+| `ans_on` | population |  | lib/map_plan |
+| `answer` | register |  | lib/map_plan |
+| `chosen` | population |  | lib/map_plan |
+| `clear_prog` | input |  | lib/map_plan |
+| `done_ask` | population |  | lib/map_plan |
+| `reached` | register |  | lib/map_plan |
+| `res_on` | population |  | lib/map_plan |
+| `start` | input |  | lib/map_plan |
+| `step` | state |  | lib/map_plan |
+
+Not touched by any user (2): other, unasked.
+
+## lib/map_plan: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them
+
+lib/map with L67's plan, the lines L67.1 and L67.2 share. The goal's token is found by content, and from it a wave
+spreads over the tokens one generation at a time: each token of the front is surveyed in turn (every move asked from
+it, none taken, L66.3's exploring mode), and a token reached for the first time keeps the move back to the one
+surveyed, its pointer toward the goal. The walk then asks only the move its token points to (`follow`). The move
+taken is carried out in the world and the place reached checked against the token the move reached (L66.2). The
+protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `clear_wave`) and reads it with
+`probe` (`more`: a token left in the front; `home`: the agent's token reached).
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/map` @c9e48801a49f: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 18575 populations, 381160 neurons, 38904 projections; shape `50fab46b8788`
+- **Inputs**: `survey`, `seed_goal`, `expand`, `advance`, `seal`, `spread`, `clear_wave`, `probe`, `follow`, `unmark`, `see : OBJECTS`
+- **Parts**: surveying: every move asked from the current token, none taken (L66.3's exploring mode); the wave: the goal's token, then a generation of tokens at a time; what the protocol reads of the wave: a token left in the front, the agent's token reached; the walk guided: only the move the current token points to is asked; where the agent is, moved: `at` let go before the token found again is marked (L66.3); the move taken, carried out by the world (L66.2); the world seen: the object of the place moved to, against the object of the token the move reached (L66.2)
+
+**Used by** (0)
+
+No experiment uses it.
+
+**Knobs** (1), as written (`tune --knob NAME=...`); those of `lib/map` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?PLAN_STRAY` | `avail.until : w=90 ?PLAN_STRAY` | L66.3: a veto of 30 let a move through |
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
+
+## lib/tour_walk: A tour written as tokens, a walk that searches its moves
+
+A tour of a grid written as tokens and a walk that searches its moves: L65 as published
+(experiments/lif/08_tokens/l65_tour_walk), on lib/bound_links (L62's tokens and bound links), with L63's way back (a
+token found again by content, as lib/tokens_fixed had it before the fix of `taken`) and L65a's four relations. Each
+step of the tour shows the object seen with the move that led there: the token just written stores a link back to
+the one before (by the inverse move), as the one before stores the link on. Asked a goal, the walk starts on the
+token of the place where the agent is and asks the moves one at a time, the move back excluded: a move that reaches
+no token is given up by its timer and marked tried, a move that reaches one is taken. The walk stops on the token
+that holds the goal.
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/bound_links` @7c5e4d3b8ee5: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 9756 populations, 200970 neurons, 20693 projections; shape `7af16dbeae8e`
+- **Inputs**: `back`, `start`, `again`, `here`, `mark`, `goal : OBJECTS`
+- **Parts**: coming back: the token holding the object shown with `back` becomes the last written, none is recruited; links back: the token arriving stores the identity of the one before, by the inverse move; the question: where the agent is, a goal, start, a reset of the loop; the choice of token let go with the agent: held by its own excitation, it kept the token left; detectors of state; latches of the walk; the search: the moves asked in turn, the move back and those tried excluded; the candidates: each channel's conditions; the selection: one channel at a time, held until done; the commands; done: each command's effect seen while its channel is on, or its timer; controls
+- **Lesions**: "tokens" cuts `ask.ch_ask`; "types" cuts `ask.ch_ask`; "no back links" cuts `ask.ch_ask, prev_id.encode`; "no search" cuts `ask.ask_by`
+
+**Used by** (10)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -119,28 +224,17 @@ reaches one is taken. The walk stops on the token that holds the goal.
 | L66.1 | The questions ended once answered | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | L66.2 | The moves carried out in the world, the place reached checked | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | L66.3 | Exploration by curiosity | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| L67.1 | A wave from the goal sets a pointer on each token, the walk follows them | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| L67.2 | The plan on a map the agent explored itself | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| bench/tour_walk_control | Bench: the walk's control, the memory played by the protocol | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| bench/tour_walk_memory | Bench: the tour's memory, one step at a time | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | bench/tour_walk_selection | Bench: the walk's selection of channels, alone | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| lib/map | A map written as tokens that reads back whole, a walk that searches its moves | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 
-**Knobs** (33), as written (`tune --knob NAME=...`)
+**Knobs** (17), as written (`tune --knob NAME=...`); those of `lib/bound_links` apply too
 
 | Knob | Line | Why |
 |---|---|---|
-| `?L53_GATE` | `GATE = {w_relay: 8, w_hold: 30} ?L53_GATE` | a gate by disinhibition |
-| `?L53_WRITE` | `WRITE = GATE \| {w_relay: 20} ?L53_WRITE` | an input relayed into a module (~45 Hz) |
-| `?L53_STRONG` | `STRONG = GATE \| {w_hold: 60, w_release: 30} ?L53_STRONG` |  |
-| `?L53_HAND` | `HELD = STRONG \| {w_relay: 20} ?L53_HAND` | a link's relay, fast synapses |
-| `?L53_LATCH` | `LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH` |  |
-| `?L53_HOLD` | `HOLD = LATCH \| {w_recurrent: 1.0} ?L53_HOLD` | a latch that holds for the trial |
-| `?L53_DETECT` | `DETECT = {on: 8, input: 20, tonic: 12, silence: 8} ?L53_DETECT` | an OR's and a NOT's weights |
-| `?L53_REGISTER` | `REGISTER = {w_write: 20, w_self: 0.7, w_ei: 4, w_ie: 8} ?L53_REGISTER` |  |
-| `?L53_WIRE` | `W53 = {want: 10, veto: 30, reset: 150, prog: 150} ?L53_WIRE` |  |
-| `?L54_STEP` | `ITEM = REGISTER ?L54_STEP \| {w_write: W53.want}` | an item of a register written by a step |
-| `?L60_WIRE` | `LEAVE = {leave: 2} ?L60_WIRE` | a module's `last` let go |
-| `?L61_SEL` | `SEL = {w_in: 10, w_self: 1, w_ei: 4, w_ie: 12} ?L61_SEL` | one of several (wta) |
-| `?L62_READ_HOLD` | `READ = GATE \| {w_relay: 20, w_hold: 150 ?L62_READ_HOLD, w_release: 75}` |  |
-| `?L61_BIAS` | `match : floor=17 ?L61_BIAS` | the bias three coincidences overcome |
-| `?L61_MATCH` | `match.agent : gate=TIGHT, w=3 ?L61_MATCH` | the agent's unit as the source: the token's leaks |
-| `?L54_TIMES` | `T = {load: 200, ask: 300, clear: 250, copy: 200, gap: 50} ?L54_TIMES` | a clear of 100 ms: the registers came back |
 | `?L63_SOFT` | `SOFT = 5 ?L63_SOFT` | the soft veto: at 10 both superposed reads failed; at 2 a wrong relation passed |
 | `?L63_WIRE` | `L63 = {match: 10, bias: 30, back: 15, last: 40, } ?L63_WIRE` | a coincidence of a feature and a token's unit onto its match (the features fire at ~50 Hz) |
 | `?FIX_SEEN` | `seen_again : floor=50 ?FIX_SEEN` |  |
@@ -163,34 +257,51 @@ reaches one is taken. The walk stops on the token that holds the goal.
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `clear_answer` | input | `+=` L66.3 | L66.2 |
-| `at` | state | `until` L66.3 | L66.3 |
-| `fresh` | state | `until` L66.3 |  |
-| `last` | state | `+=` L66.3 |  |
-| `moved` | state | `until` L66.3 |  |
-| `sel` | population | `until` L66.2 |  |
-| `tried` | state | `<-` L66.3 | L66.3 |
-| `again` | input |  | L66.2, L66.3 |
-| `start` | input |  | L66.2, L66.3 |
-| `step` | state |  | L66.2, L66.3 |
-| `ans_on` | population |  | L66.2 |
-| `answer` | register |  | L66.2 |
-| `dead` | state |  | L66.3 |
-| `done_ask` | population |  | L66.2 |
-| `res_on` | population |  | L66.3 |
+| `clear_answer` | input | `+=` L66.3, L67.1, L67.2 | L66.2, L67.1, L67.2 |
+| `at` | state | `until` L66.3, L67.1, L67.2 | L66.3, L67.1, L67.2 |
+| `fresh` | state | `until` L66.3, L67.1, L67.2 |  |
+| `kept` | population | `until` L67.1, L67.2, lib/map | L67.1, L67.2, lib/map |
+| `moved` | state | `until` L66.3, L67.1, L67.2 |  |
+| `prev` | population | `until` L67.1, L67.2, lib/map |  |
+| `seen_again` | bus | `until` L67.1, L67.2, lib/map |  |
+| `sel` | population | `until` L66.2, L67.1, L67.2 |  |
+| `tried` | state | `<-` L66.3, L67.1, L67.2 | L66.3, L67.2 |
+| `avail` | population | `until` L67.1, L67.2 |  |
+| `ch_clear` | population | `until` L67.1, L67.2 |  |
+| `ch_copy` | population | `until` L67.1, L67.2 |  |
+| `current` | register | `<-` L67.1, L67.2 | L67.1, L67.2 |
+| `last` | state | `+=` L66.3, L67.2 |  |
+| `again` | input |  | L66.2, L66.3, L67.1, L67.2 |
+| `start` | input |  | L66.2, L66.3, L67.1, L67.2 |
+| `step` | state |  | L66.2, L66.3, L67.1, L67.2 |
+| `ans_on` | population |  | L66.2, L67.1, L67.2 |
+| `answer` | register |  | L66.2, L67.1, L67.2 |
+| `back` | input |  | L67.1, L67.2, lib/map |
+| `done_ask` | population |  | L66.2, L67.1, L67.2 |
+| `feature` | bus |  | L67.1, L67.2, lib/map |
+| `res_on` | population |  | L66.3, L67.1, L67.2 |
+| `unit` | state |  | L67.1, L67.2, lib/map |
+| `chosen` | population |  | L67.1, L67.2 |
+| `clear_prog` | input |  | L67.1, L67.2 |
+| `dead` | state |  | L66.3, L67.2 |
+| `reached` | register |  | L67.1, L67.2 |
 
-Not touched by any user (69): address, ag_off, ag_on, agent, answer_unit, arriving, ask, ask_by, asked, avail, back,
-came, ch_ask, ch_clear, ch_clear_res, ch_copy, ch_stop, chosen, clear_prog, clear_x, coming, copy, current, dead_in,
-done_clear, done_clear_res, done_copy, exhausted, feature, found, free, gap, goal, heading, here, hit, hits,
-identity, idle, kept, link, mark, match, next_written, object, origin, pick, prev, prev_id, reached, recruited,
-relation, res_off, run, seen_again, shown, taken, timer_ask, timer_clear, timer_clear_res, timer_copy, tonic, unit,
-want_ask, want_clear, want_clear_res, want_copy, want_stop, writing.
+Not touched by any user (35): ag_off, ag_on, arriving, ask_by, came, ch_ask, ch_clear_res, ch_stop, coming, dead_in,
+done_clear, done_clear_res, done_copy, exhausted, found, goal, heading, here, hit, hits, idle, mark, pick, prev_id,
+res_off, run, timer_ask, timer_clear, timer_clear_res, timer_copy, want_ask, want_clear, want_clear_res, want_copy,
+want_stop.
 
 ## Parts written twice
 
 Parts of three statements or more whose lines (comments aside) appear in two folders, one of them an experiment: a
-library waiting to be made once both are reported, or one that could `use` the library already holding it
-(`docs/netlang.md`, one level of `use`). Libraries copying each other are left out: a library stands alone by
-design.
+library waiting to be made once both are reported, or, where a library already holds it, one that a new experiment
+would `use` (older experiments keep their own lines; `docs/netlang.md`, "Libraries").
 
 - "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/tour_walk
+- "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, L67.1, L67.2, lib/map_plan
+- "a place seen again: only with `back`, and not a token that lacks a feature of the object shown" (7 statements): L67.1, L67.2, lib/map
+- "surveying: every move asked from the current token, none taken (L66.3's exploring mode)" (9 statements): L67.1, L67.2, lib/map_plan
+- "the wave: the goal's token, then a generation of tokens at a time" (22 statements): L67.1, L67.2, lib/map_plan
+- "what the protocol reads of the wave: a token left in the front, the agent's token reached" (7 statements): L67.1, L67.2, lib/map_plan
+- "the walk guided: only the move the current token points to is asked" (6 statements): L67.1, L67.2, lib/map_plan
+- "where the agent is, moved: `at` let go before the token found again is marked (L66.3)" (3 statements): L67.1, L67.2, lib/map_plan

@@ -39,13 +39,11 @@ def test_the_title_makes_nothing():
     assert translate('title "A circuit"\nx = a & b').splitlines()[0].strip() == "pass"
 
 
-def test_libraries_stand_alone_and_no_pinned_copy_is_left_unused(monkeypatch):
+def test_no_pinned_copy_is_left_unused(monkeypatch):
     from proto.lif.lang.experiments import pins
 
     monkeypatch.setattr(pins, "PINS", pins.ROOT / "experiments" / ".pins")  # the store itself, not the tests' own
 
-    for f in (LIF.parent / "lib").rglob("circuit.*"):
-        assert not any(line.lstrip().startswith("use ") for line in f.read_text(encoding="utf-8").splitlines()), f
     needed = pins.pinned()
     assert [c.name for c in sorted(pins.PINS.iterdir()) if c.is_dir() and c not in needed] == []
 
@@ -60,6 +58,16 @@ def test_experiments_use_only_libraries():
             line = line.strip()
             if line.startswith("use "):
                 assert line.split('"')[1].startswith("lib/"), f"{f}: {line}"
+
+
+def test_libraries_use_only_libraries_pinned():
+    """A library builds only on other libraries, pinned, so that no change to an experiment reaches it and a change to
+    a library reaches another only once it is pinned again (docs/netlang.md, "Libraries")."""
+    for f in (LIF.parent / "lib").rglob("circuit.*"):
+        for line in f.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line.startswith("use "):
+                assert line.split('"')[1].startswith("lib/") and "@" in line, f"{f}: {line}"
 
 
 def test_a_stray_copy_does_not_shadow_an_experiment():

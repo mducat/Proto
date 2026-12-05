@@ -1,69 +1,13 @@
 title "A tour written as tokens, a walk that searches its moves"
-# A tour of a grid written as tokens and a walk that searches its moves (L65), copied from L65
-# (experiments/lif/08_tokens/l65_tour_walk) as published, with what it used: L62's tokens and bound links, L63's way
-# back (as lib/tokens_fixed had it before the fix of `taken`), L65a's four relations.
-#
-# L63's circuit (L62's tokens and bound links, and a token found again by content). Each step of the tour shows the
-# object seen with the move that led there: the token just written stores a link back to the one before (by the
-# inverse move), as the one before stores the link on. Asked a goal, the walk starts on the token of the place where
-# the agent is and asks the moves one at a time, the move back excluded: a move that reaches no token is given up by
-# its timer and marked tried, a move that reaches one is taken. The walk stops on the token that holds the goal.
-
-# L62's tokens and bound links
-module token : MODULES, cleared by clear_prog
-index r : RELATIONS
-index k : MODULES
-
-part "inputs: objects and relations shown, the origin, the clock's ticks"
-    input tonic, clear_prog, clear_x, copy, clear_answer
-    input object : OBJECTS, relation : RELATIONS
-    input origin : OBJECTS, ask : RELATIONS
-    shown = any(object)
-    gap = !any(object)
-    bus feature : UNITS
-    feature += encode(object, CODES)              # each object a pattern of features
-
-part "writing: the first free token takes the object shown, as a pattern"
-    in token:
-        state taken
-        state unit : UNITS
-        free = !taken
-        recruited = shown & free & !gap & !any(token[<k].free)
-        unit <- recruited & feature               # the features shown, unit by unit
-        taken <- any(unit) & gap                  # taken once the object is gone
-
-part "links: each token stores the next one's identity, permuted by the relation"
-    bus identity : ID_UNITS                     # the identity of the token being recruited
-    identity += encode(token.recruited, IDS)
-    in token:
-        state last until gap & next_written       # the last token written, until the next one is
-        state link : ID_UNITS
-        last <- recruited
-        next_written = slow(any(token[!=k].recruited)) & !clear_prog   # another token recruited
-        writing[r] = relation[r] & last & !recruited
-        link <- permute(writing[r] & identity, KEY[r])
-
-part "the agent, the token reached, the current token and the answer"
-    state agent : UNITS cleared by clear_x, clear_prog
-    agent <- encode(origin, CODES)                # the agent's object, as a pattern
-    register reached : MODULES cleared by clear_answer
-    register current : MODULES cleared by clear_x, clear_prog
-    register answer : OBJECTS cleared by clear_answer
-    bus answer_unit : UNITS
-    answer <- decode(answer_unit, CODES)          # the one object the pattern is, or none
-    in token:
-        # three of the agent's units on this token's fire it (against its floor), or the current token alone
-        match = atleast(3, agent & unit) | current[k]
-        current[k] <- copy & reached[k]
-        answer_unit += reached[k] & unit          # the token reached, read back as its pattern
-
-part "the step: the matched token's link read through the relation asked"
-    bus address : ID_UNITS
-    chosen = wta(token.match)                     # one token at a time
-    asked[r, k] = ask[r] & chosen[k]
-    address += unpermute(asked[r, k] & token[k].link, KEY[r])
-    reached <- decode(address, IDS)
-    lesion "no veto": reached.veto              # the address decoded by excitation alone
+# A tour of a grid written as tokens and a walk that searches its moves: L65 as published
+# (experiments/lif/08_tokens/l65_tour_walk), on lib/bound_links (L62's tokens and bound links), with L63's way back
+# (a token found again by content, as lib/tokens_fixed had it before the fix of `taken`) and L65a's four relations.
+# Each step of the tour shows the object seen with the move that led there: the token just written stores a link
+# back to the one before (by the inverse move), as the one before stores the link on. Asked a goal, the walk starts
+# on the token of the place where the agent is and asks the moves one at a time, the move back excluded: a move that
+# reaches no token is given up by its timer and marked tried, a move that reaches one is taken. The walk stops on
+# the token that holds the goal.
+use "lib/bound_links" @ 7c5e4d3b8ee5
 
 # L63's way back: a token found again by content
 

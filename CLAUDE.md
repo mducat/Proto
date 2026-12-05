@@ -36,8 +36,8 @@ needs.
 - New spiking-core experiments are written in the text form (a folder with `circuit.net`, `.consts`, `.params`,
   `.protocol`; named as in `docs/netlang.md`: `lNN_<slug>/`, steps in numbered subfolders, a `title`), not as
   Python circuits; when the language lacks what an experiment needs, extend the language
-  (`proto.lif.lang`) rather than falling back to Python. An experiment `use`s only `lib/`, never another experiment: a base two experiments
-  share goes into `lib/`, one used once is copied in. Older experiments stay as they are. Quick reference:
+  (`proto.lif.lang`) rather than falling back to Python. An experiment `use`s only `lib/`, never another experiment, and a library
+  only other libraries (pinned): a base two experiments share goes into `lib/`, one used once is copied in. Older experiments stay as they are. Quick reference:
   `docs/netlang.md`. Before writing a part, read `experiments/lib/CATALOGUE.md` (what the libraries build, generated:
   `python -m proto.lif.lang catalogue`, which a test checks).
 - The project is a git repository. Commit and push directly to main (no pull requests) once a piece of work is done

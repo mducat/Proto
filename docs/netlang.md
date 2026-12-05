@@ -30,11 +30,15 @@ id (`L66.2`), a path, a folder's name from before the ids (`l66_world`) or a wor
 
 Comments say why, not what the line already says.
 
-**Libraries, one level of `use`.** An experiment `use`s only libraries (`experiments/lib/`), never another
-experiment, so that it reads in one look: its own lines and the library's (a test checks it). A library stands alone:
-it copies what it builds on rather than `use` it, so that a change to an experiment never reaches it. A base goes into
+**Libraries: experiments use libraries, libraries use libraries.** An experiment `use`s only libraries
+(`experiments/lib/`), never another experiment; a library `use`s only other libraries, pinned (`@`), never an
+experiment, so that a change to an experiment never reaches a library, and a change to a library reaches another only
+once it is pinned again (tests check both). Libraries stack: `lib/tour_walk` is `lib/bound_links` and the lines after
+its `use`, `lib/map` is `tour_walk` and the map's fixes, `lib/map_plan` is `map` and L67's plan; each is written as
+its base's `use` and its own lines, in its four files (`--expanded` shows the whole). A base goes into
 `lib/` once two experiments build on it (`lib/bound_links`: L62, for L62 to L65a; `lib/tour_walk`: L65 as published,
-for L65 and L66); one that serves a single experiment is copied into it (L63's lines in L65a). Variants of a module:
+for L65 and L66; `lib/map_plan`: the parts L67.1 and L67.2 shared); one that serves a single experiment is copied into
+it (L63's lines in L65a). Variants of a module:
 when only values change, one library with named sets or `?knobs`; when a few lines are added, the library and the
 experiment's own lines after its `use` (new populations, `x += ...`, `until`, `lesion` to cut a projection); when the
 structure differs, two libraries. A line of a library cannot be replaced or removed from the experiment that uses it.
