@@ -2,9 +2,11 @@
 
     .venv\\Scripts\\python -m proto.lif.lang run L62 --gpu 8              # or its folder, experiments/lif/08_tokens/l62_bound_links
 
-`--gpu n` runs n copies at a time on the GPU (`--gpu 1`: every job as one network), else the jobs run on Brian2 in
-parallel processes; `--only` picks conditions (comma-separated), `--trace` prints each seed's reads. They set the
-experiment's environment (`L62T_GPU`, `L62T_ONLY`, `L62T_TRACE`), which can be set instead. Run from PowerShell for
+`--gpu` runs on the GPU in batches sized by the circuit (about 400,000 neurons a batch, where it is fastest; the same
+as `--gpu auto`), `--gpu n` n copies at a time (`--gpu 1`: every job as one network); without it the jobs run on Brian2 in
+parallel processes; `--only` picks conditions (comma-separated), `--all` also runs the protocol's `extra` conditions (those a report
+leaves out), `--trace` prints each seed's reads. They set the
+experiment's environment (`L62T_GPU`, `L62T_ONLY`, `L62T_ALL`, `L62T_TRACE`), which can be set instead. Run from PowerShell for
 Brian2 (Cython).
 
 The protocol's expectations (`expect found holds over WINDOW`) that failed are listed under each condition's row, by
@@ -26,8 +28,10 @@ from .protocol import experiment
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m proto.lif.lang run")
     parser.add_argument("folder")
-    parser.add_argument("--gpu", default=None, help="copies at a time on the GPU (1: all as one network)")
+    parser.add_argument("--gpu", default=None, nargs="?", const="auto",
+                        help="on the GPU: copies at a time (1: all as one network), or sized by the circuit if no number")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
+    parser.add_argument("--all", action="store_true", help="the protocol's extra conditions too")
     parser.add_argument("--trace", action="store_true", help="print each seed's reads")
     parser.add_argument("--strict", action="store_true", help="exit with 1 if an expectation of the protocol failed")
     args = parser.parse_args(argv)
@@ -35,7 +39,8 @@ def main(argv: list[str] | None = None) -> None:
 
     args.folder = str(resolve(args.folder))
     e = experiment(args.folder)
-    for key, value in (("GPU", args.gpu), ("ONLY", args.only), ("TRACE", "1" if args.trace else None)):
+    for key, value in (("GPU", args.gpu), ("ONLY", args.only), ("TRACE", "1" if args.trace else None),
+                       ("ALL", "1" if args.all else None)):
         if value is not None:
             os.environ[f"{e.name}_{key}"] = value
     seeds = list(e.seeds)

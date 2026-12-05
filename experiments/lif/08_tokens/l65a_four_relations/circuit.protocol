@@ -6,7 +6,8 @@
 #   none2   r1, then a relation that is neither r2 nor r3 (two links, read with a wrong key)
 
 experiment L65A                            # its environment: L65A_GPU, L65A_ONLY, L65A_TRACE
-conditions "soft", "strict", "one key", "twelve units"
+conditions "soft", "one key"
+extra "strict", "twelve units"   # left out of a report (the strict veto is L63's control; twelve units says why 24 were taken): --all or --only runs them
 seeds "L65A"                               # the report seeds; L65A_SEEDS=tuning, L65A_N=n
 measure one = correct("one")
 measure first = correct("first")

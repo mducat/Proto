@@ -2,6 +2,7 @@
 
     experiment L62T                         # its name, which names its environment (L62T_GPU, L62T_ONLY, ...)
     conditions "bound", "one key", "no veto"
+    extra "no floor"                        # conditions a report leaves out: run with --all, or named by --only
     seeds "L62"                             # the report seeds, or the tuning ones with L62_SEEDS=tuning; L62_N: n
     measure one = correct("one")            # the share of the reads of kind "one" that gave the answer expected
     measure wrong = wrong()                 # the share of reads that gave an answer, and not the one expected
@@ -112,6 +113,8 @@ def _statement(s: str, line: int = 0) -> str:
         return f'_experiment("{m.group(1)}")'
     if m := re.fullmatch(r"conditions\s+(.+)", s):
         return f"_conditions([{m.group(1)}])"
+    if m := re.fullmatch(r'extra\s+(".+)', s):
+        return f"_extra([{m.group(1)}])"
     if m := re.fullmatch(r"seeds\s+(.+)", s):
         return f"_seeds({m.group(1)})"
     if m := re.fullmatch(r"measure\s+(\w+)\s*=\s*(.+)", s):
@@ -155,7 +158,7 @@ EXPECT = re.compile(r"expect\s+(.+?)\s+(fires|silent|holds)\s+over\s+(.+?)(?:\s+
 
 
 USE = re.compile(r'use\s+"([^"]+)"\s*(#.*)?')
-HEADER = re.compile(r"(experiment|conditions|seeds|measure)\b")
+HEADER = re.compile(r'(experiment|conditions|seeds|measure)\b|extra\s+"')
 
 
 def expand(path: Path, seen: tuple = ()) -> str:
@@ -222,6 +225,7 @@ class Protocol:
 
     name: str = ""
     conditions: list = field(default_factory=list)
+    extra: list = field(default_factory=list)  # conditions a report's run leaves out (`extra "..."`)
     seeds: object = None
     measures: dict = field(default_factory=dict)
     program: object = None
@@ -610,6 +614,7 @@ def protocol(folder) -> Protocol:
     scope = _values(folder, None)
     header = {"_experiment": lambda name: setattr(spec, "name", name),
               "_conditions": lambda names: setattr(spec, "conditions", list(names)),
+              "_extra": lambda names: spec.extra.extend(names),
               "_seeds": lambda prefix: setattr(spec, "seeds", _seeds(prefix)),
               "_measure": lambda key, fn: spec.measures.__setitem__(key, fn),
               "correct": correct, "mean": mean, "wrong": wrong, "time": time, "expected": expected, "_Name": Name,
@@ -659,5 +664,5 @@ def experiment(folder):
     folder = str(resolve(str(folder)))
     spec = _loaded_protocol(folder)
     return Experiment(spec.name, build(folder), _Step(folder, "schedule"), _Step(folder, "measure"),
-                      tuple(spec.conditions), tuple(spec.keys), spec.seeds,
+                      tuple(spec.conditions), tuple(spec.keys), spec.seeds, extra=tuple(spec.extra),
                       live=_Step(folder, "live") if spec.waits else None)

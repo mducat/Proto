@@ -54,7 +54,7 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang view FOLDER --until 12000 --gpu --open   # a page of one seed's run
     .venv\Scripts\python -m proto.lif.lang page L62 --until 12000   # the same by id (asks if none), GPU, opened
     view.pyw (double-click)                                       # the same in a small window, no terminal
-    .venv\Scripts\python -m proto.lif.lang run FOLDER --gpu 8     # the experiment: all seeds, its table
+    .venv\Scripts\python -m proto.lif.lang run FOLDER --gpu       # the experiment: all seeds, its table (batches sized by the circuit; `--gpu n`: n copies at a time; `--all`: its extra conditions too)
     .venv\Scripts\python -m proto.lif.lang graph FOLDER --open    # the blueprint alone: a node per .net line
     .venv\Scripts\python -m proto.lif.lang rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
     .venv\Scripts\python -m proto.lif.lang timeline FOLDER --gpu --window 3500:13300 --only "run|found|step_"   # one seed as text: inputs, populations starting (+) and stopping (-), reads, failed expectations
@@ -313,6 +313,10 @@ confirms it on the validation seeds. Both keep every job where `tune` does, so n
 - **Changing the language**: circuits already written (L62, L63, playground) keep their fingerprint, or keep their
   shape and you say which changed (`circuit.fingerprint`, `circuit.shape`; the tests in `tests/test_lang_*.py`).
 - **New mechanisms get a lesioned control**: a `lesion "..."` line and a condition in the protocol.
+- **A report runs the controls that make a claim**: the comparison the result is stated against, and the lesion of
+  what the experiment adds. A control that adds little (a lesion an earlier experiment already showed, a second lesion
+  that fails as the first does) goes on the protocol's `extra` line: left out of a run, kept runnable (`--all`,
+  `--only "its name"`).
 - **Missing a construct** (plasticity, inputs from a world, actions)? Extend `proto.lif.lang` (`parse.py` for the
   statement, `compile.py` for what it makes, a test) instead of writing the circuit in Python.
 
@@ -321,6 +325,7 @@ confirms it on the validation seeds. Both keep every job where `tune` does, so n
 ```
 experiment L64T                     # its name: its environment is L64T_GPU, L64T_ONLY, L64T_TRACE
 conditions "intact", "no veto"      # the lesions of circuit.net, by condition name
+extra "no floor"                    # conditions a report leaves out; `run --all` or `--only "no floor"` runs them
 seeds "L64"                         # report seeds; L64_SEEDS=tuning for the tuning ones, L64_N=n
 measure recall = correct("recall")  # share of reads of that kind giving the expected answer
 measure wrong = wrong()

@@ -61,6 +61,17 @@ def test_wiring_comes_after_the_motifs_and_holds_plain_names():
     assert "gate g = a while b" in net.describe() and "x (population) -| g (gate)  3 mV" in net.describe()
 
 
+def test_a_name_used_twice_is_refused_as_the_motifs_are_added():
+    import pytest
+
+    net = Net(LIFConfig())
+    net.source("a")
+    net.population("b")
+    with pytest.raises(ValueError, match=r"names used twice: \['a'\]"):
+        net.source("a")
+    assert [p.name for p in net.circuit().populations] == ["a", "b"]
+
+
 def test_names_shadow_nothing():
     net = Net(LIFConfig())
     cue = net.sources("clear", "copy", "items", "o1")

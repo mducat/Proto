@@ -9,8 +9,9 @@ time, on the GPU (`GpuBatch`), the jobs run in parallel or in batches, and the t
     def main():
         EXPERIMENT.main("40 seeds, ...")
 
-Environment, for an experiment named "L45": `L45_GPU=1` runs every job on the GPU as one network, `L45_GPU=n`
-n copies at a time; `L45_ONLY` picks conditions (comma-separated); `L45_TRACE` prints each seed's trace. The seeds
+Environment, for an experiment named "L45": `L45_GPU=auto` runs the jobs on the GPU in batches sized by the circuit
+(`BATCH_NEURONS` neurons a batch, where the simulator is fastest: one copy at a time for a circuit that large),
+`L45_GPU=n` n copies at a time, `L45_GPU=1` every job as one network; `L45_ALL` runs the `extra` conditions too; `L45_ONLY` picks conditions (comma-separated); `L45_TRACE` prints each seed's trace. The seeds
 are the experiment's own (`L45_SEEDS` in the experiments that read it).
 """
 
@@ -20,6 +21,10 @@ import gc
 import os
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+
+
+BATCH_NEURONS = 400_000  # neurons in a GPU batch sized by `{name}_GPU=auto`: past it a copy's step costs more
+# (the neurons' kernel is bound by the device's memory: `docs/tools.md`, the batch's size)
 
 
 def events_of(phases, window: Callable[[object, float], float]) -> tuple[list, float, list]:
@@ -51,7 +56,9 @@ class Experiment:
     The GPU's batches take their config from the first condition's. `watch` lists populations whose spikes the
     GPU keeps over the whole run (by default only the recorded windows). With `live`, `live((condition, seed))`
     gives the job's schedule as it goes (`proto.lif.lang.runner.protocol.Live`), run by `proto.lif.live.play_live` in
-    place of `schedule`: a schedule that waits on the network."""
+    place of `schedule`: a schedule that waits on the network. `extra` names conditions that `main` leaves out
+    unless `{name}_ALL` is set or `{name}_ONLY` names them: controls that add little to a report (a lesion already
+    shown by an earlier experiment), kept runnable."""
 
     name: str
     build: Callable
@@ -63,9 +70,10 @@ class Experiment:
     with_condition: bool = False
     watch: Sequence[str] = field(default=())
     live: Callable | None = None
+    extra: Sequence[str] = field(default=())
 
     def __post_init__(self) -> None:
-        commas = [c for c in self.conditions if "," in c]
+        commas = [c for c in (*self.conditions, *self.extra) if "," in c]
         if commas:  # `main` splits `{name}_ONLY` (and so the conditions) on commas
             raise ValueError(f"{self.name}: condition names may not hold a comma: {commas}")
 
@@ -95,18 +103,36 @@ class Experiment:
         bench.play([e for e in events if e[1] != "recording"] if self.watch else events, end)
         return self._measure(bench, info, condition)
 
-    def run_gpu(self, jobs: list[tuple]) -> list[dict]:
-        """Every job on the GPU, `{name}_GPU` copies at a time (all of them with 1), one network per batch."""
+    def _built(self, condition: str, built: dict | None) -> tuple:
+        """`build(condition)`, made once per run when `built` is given: a circuit written as text takes seconds."""
+        if built is None:
+            return self.build(condition)
+        if condition not in built:
+            built[condition] = self.build(condition)
+        return built[condition]
+
+    def batch_size(self, jobs: list[tuple], built: dict | None = None) -> int:
+        """The copies of a GPU batch, from `{name}_GPU`: all the jobs with 1, n with n, and with `auto` as many
+        as hold in `BATCH_NEURONS` neurons (at least one), by the largest of the jobs' circuits."""
+        how = self.env("GPU", "1")
+        if how == "1":
+            return len(jobs)
+        if how != "auto":
+            return int(how)
+        neurons = max(sum(p.size for p in self._built(condition, built)[1].populations)
+                      for condition in dict.fromkeys(c for c, _ in jobs))
+        return max(1, BATCH_NEURONS // max(neurons, 1))
+
+    def run_gpu(self, jobs: list[tuple], built: dict | None = None) -> list[dict]:
+        """Every job on the GPU, `batch_size` copies at a time, one network per batch."""
         from .sim.gpu import GpuBatch
 
-        per = int(self.env("GPU")) if self.env("GPU", "1") != "1" else len(jobs)
+        built = {} if built is None else built
+        per = self.batch_size(jobs, built)
         results = []
-        built: dict[str, tuple] = {}
 
-        def build(condition):  # each condition's circuit made once: a circuit written as text takes seconds
-            if condition not in built:
-                built[condition] = self.build(condition)
-            return built[condition]
+        def build(condition):
+            return self._built(condition, built)
 
         for first in range(0, len(jobs), per):
             mine = jobs[first:first + per]
@@ -172,23 +198,23 @@ class Experiment:
         gc.collect()
         return results
 
-    def results(self, jobs: list[tuple]) -> list[dict]:
+    def results(self, jobs: list[tuple], built: dict | None = None) -> list[dict]:
         """The jobs on the GPU if `{name}_GPU` is set, else on Brian2 in parallel processes; the computer kept
         from sleeping meanwhile (`proto.awake`)."""
         from .. import parallel_map
         from ..awake import awake
 
         with awake():
-            return self.run_gpu(jobs) if self.env("GPU") else parallel_map(self.run, jobs)
+            return self.run_gpu(jobs, built) if self.env("GPU") else parallel_map(self.run, jobs)
 
-    def fingerprints(self, names: Sequence[str] | None = None) -> str:
+    def fingerprints(self, names: Sequence[str] | None = None, built: dict | None = None) -> str:
         """Each condition's circuit and configuration as a fingerprint (`circuit.fingerprint`), on one line: which
-        circuits gave the numbers below it."""
+        circuits gave the numbers below it. `built` keeps the circuits made, for the run that follows."""
         from .circuit import fingerprint
 
         prints = []
         for name in names or self.conditions:
-            c, circuit = self.build(name)
+            c, circuit = self._built(name, built)
             prints.append(f"{name} {fingerprint(circuit, c)}")
         return "  circuits: " + ", ".join(prints)
 
@@ -200,10 +226,11 @@ class Experiment:
 
         digits = digits or {}
         print(header + (", on the GPU" if self.env("GPU") else "") + ".\n")
-        names = self.env("ONLY", ",".join(self.conditions)).split(",")
-        print(self.fingerprints(names) + "\n")
+        names = self.env("ONLY", ",".join((*self.conditions, *(self.extra if self.env("ALL") else ())))).split(",")
+        built: dict[str, tuple] = {}  # each condition's circuit, made once for its fingerprint and its run
+        print(self.fingerprints(names, built) + "\n")
         print(f"  {'condition':<{width}}" + "".join(f" {k:>{column}}" for k in self.keys))
-        results = self.results([(name, s) for name in names for s in self.seeds])
+        results = self.results([(name, s) for name in names for s in self.seeds], built)
         out = {}
         for k, name in enumerate(names):
             rows = out[name] = results[k * len(self.seeds):(k + 1) * len(self.seeds)]
@@ -214,4 +241,7 @@ class Experiment:
             if self.env("TRACE"):
                 for r in rows:
                     print("    ", r["trace"])
+        if [c for c in self.extra if c not in names] and not self.env("ONLY"):
+            print(f"  not run, extra conditions ({self.name}_ALL=1, or --all): "
+                  + ", ".join(c for c in self.extra if c not in names))
         return out

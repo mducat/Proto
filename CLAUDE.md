@@ -21,7 +21,9 @@ needs.
   is over 2 standard errors, and confirmed once on `VALIDATION_SEEDS` (`docs/design/tuning.md`).
 - All randomness is seeded: the generator of `CognitiveSystem` in the rate model, `brian2.seed` in
   `LIFCore`, so runs are reproducible.
-- New mechanisms get a lesioned control in their experiment. When numbers change, keep the
+- New mechanisms get a lesioned control in their experiment. A report runs only the controls that make a claim (the
+  comparison a result is stated against, the lesion of what the experiment adds); one that adds little goes on the
+  protocol's `extra` line (run with `--all`). When numbers change, keep the
   experiment's file in `docs/experiments/`, its line in the README's status table, and
   `docs/limits.md` accurate; add to `docs/tech_debt.md` a shortcut taken or a defect found, and remove what is paid. A new experiment gets its own file and a line in the table.
 - Every table of results gives a standard error with its means, over the agents or seeds it averages.

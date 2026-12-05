@@ -201,6 +201,12 @@ class Net:
     def __init__(self, c: LIFConfig, base: Circuit | None = None, base_name: str = "base"):
         """`base`: a circuit to start from, written by hand (`base_name` names its block)."""
         self.c = c
+        # the motifs' populations and projections as lists, and their names: `Circuit.__add__` copies both tuples
+        # and counts every name at each motif added, which made a circuit of 17,000 motifs take 30 s (L65 on lib/map)
+        self._populations: list = []
+        self._projections: list = []
+        self._names: set[str] = set()
+        self._joined: Circuit | None = None
         self._motifs = base or Circuit((), ())
         self._wires = []
         self._part = base_name if base else None
@@ -218,6 +224,19 @@ class Net:
                                       else "competition" if p.name.endswith("_inh") else "written by hand")
             self.nodes.append({"motif": "written by hand", "name": base_name, "part": base_name,
                                "pops": [p.name for p in base.populations], "inputs": {}, "outputs": {}})
+
+    @property
+    def _motifs(self) -> Circuit:
+        """The motifs added so far, as a circuit (made when asked for, kept until the next motif)."""
+        if self._joined is None:
+            self._joined = Circuit(tuple(self._populations), tuple(self._projections))
+        return self._joined
+
+    @_motifs.setter
+    def _motifs(self, circuit: Circuit) -> None:
+        self._populations, self._projections = list(circuit.populations), list(circuit.projections)
+        self._names = {p.name for p in self._populations} | {p.name for p in self._projections}
+        self._joined = circuit
 
     # names
 
@@ -366,7 +385,14 @@ class Net:
              inputs: dict[str, list], outputs: dict[str, list]) -> None:
         """A motif's circuit, noted under the current part; its populations typed by the first pattern of
         `kinds` (regular expressions on the name, with the kind) that matches; and its node, for `graph`."""
-        self._motifs = self._motifs + circuit
+        names = [p.name for p in circuit.populations] + [p.name for p in circuit.projections]
+        repeated = sorted({n for n in names if n in self._names} | {n for n in set(names) if names.count(n) > 1})
+        if repeated:  # as `Circuit.__add__` says it
+            raise ValueError(f"names used twice: {repeated}")
+        self._names.update(names)
+        self._populations += circuit.populations
+        self._projections += circuit.projections
+        self._joined = None
         self._note(entry)
         for p in circuit.populations:
             self.kinds[p.name] = next((k for pattern, k in kinds if re.fullmatch(pattern, p.name)), "?")

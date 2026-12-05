@@ -95,13 +95,15 @@ __device__ __forceinline__ float normal(unsigned int seed, unsigned int populati
 // one step of the neurons: the inputs of the last step's synapses, the state update, the threshold, the reset
 extern "C" __global__ void neurons(
         int n, const unsigned int* step_p, const pop_t* pop, const unsigned int* pop_seed, const unsigned int* pop_key,
-        const int* pop_start, const float* drive, const int* copy_of,
+        const int* pop_start, const float* drive, const unsigned char* frozen, const int* copy_of,
         float* v, float* ga, float* gn, float* gi, int* last, long long* inputs, unsigned char* touched, int* spikes,
         int* counts, const int* recording, const unsigned char* watched, int* record, int* recorded, int capacity) {
     unsigned int step = *step_p;
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i == 0) counts[(step + 1) & 1] = 0;  // the next step's spikes; this buffer was read last step
     if (i >= n) return;
+    unsigned int g = pop[i];  // the neuron's population in its copy: its drive and its noise's keys
+    if (frozen[g]) return;    // a copy whose run has ended (`_Copy.freeze`): nothing of it is read or written again
     // the inputs of the last step's synapses, read only for the neurons a synapse reached (`touched`): most get
     // none in a step, and the kernel is bound by the device's memory, so this halves what it reads and writes
     long long in_a = 0, in_s = 0, in_h = 0;
@@ -117,10 +119,11 @@ extern "C" __global__ void neurons(
     float s = __fmaf_rn((float)in_s, 1.0f / SCALE_F, s0);
     float h = __fmaf_rn((float)in_h, 1.0f / SCALE_F, h0);
     bool free = (long long)step - (long long)last[i] >= REFRACTORY_STEPS;
-    unsigned int g = pop[i];  // the neuron's population in its copy: its drive and its noise's keys
     float x = v[i];
     if (free) {
-        float block = BLOCK_TOP / (1.0f + MG / 3.57f * expf(-0.062f * x));
+        // the magnesium block weighs the slow input alone: without any (most neurons, most steps) its value changes
+        // nothing (0 times a finite number), and its exponential is not computed
+        float block = s != 0.0f ? BLOCK_TOP / (1.0f + MG / 3.57f * expf(-0.062f * x)) : 1.0f;
         x = x + DT * (REST - x + a + s * block - h + drive[g]) / TAU_M + NOISE_STEP * normal(pop_seed[g], pop_key[g], i - pop_start[g], step);
     }
     // written only when they change: a silent neuron's inputs decay to a value that a step leaves as it is
@@ -338,6 +341,7 @@ class _Network:
         k = len(built)  # per copy, as build_merged leaves a bench: recording, learning on, its pathway on
         self.recording_on, self.learning_on = cp.ones(k, cp.int32), cp.ones(k, cp.float32)
         self.post_active = cp.ones(k, cp.int32)
+        self.frozen = cp.zeros(max(pops, 1), cp.uint8)  # per population: its copy's run has ended (`_Copy.freeze`)
         self.watched = cp.ones(n, cp.uint8)  # the neurons whose spikes are recorded (`_Copy.watch`)
         # the spikes copied to the host, one stretch at a time: each stretch's steps sorted by neuron (on the
         # device), and where each neuron's start in it (n + 1 bounds); the neurons themselves are not kept
@@ -429,8 +433,8 @@ class _Network:
         threads = 256
         grid_n, grid_s = (n + threads - 1) // threads, WARPS * 32 // threads
         self._neurons((grid_n,), (threads,), (
-            np.int32(n), self.step_d, self.pop, self.pop_seed, self.pop_key, self.pop_start, self.drive, self.copy_of,
-            self.v, self.ga, self.gn, self.gi, self.last, self.inputs, self.touched, self.spikes, self.counts, self.recording_on, self.watched,
+            np.int32(n), self.step_d, self.pop, self.pop_seed, self.pop_key, self.pop_start, self.drive, self.frozen,
+            self.copy_of, self.v, self.ga, self.gn, self.gi, self.last, self.inputs, self.touched, self.spikes, self.counts, self.recording_on, self.watched,
             self.record, self.recorded, np.int32(RECORD)))
         self._pre((grid_s,), (threads,), (
             np.int32(n), self.step_d, self.spikes, self.counts, self.inputs, self.touched,
@@ -585,6 +589,13 @@ class _Copy:
     def recording(self, on: bool) -> None:
         self.net.recording_on[self.k] = int(on)
 
+    def freeze(self) -> None:
+        """Stop this copy for good: its neurons are no longer updated, so that a batch whose other copies run on
+        (schedules that wait on the network end at different times) does not pay for it. What it recorded stays; the
+        other copies run as they would have, to the bit."""
+        pops = self.net.copies[self.k]["pops"].values()
+        self.net.frozen[min(pops):max(pops) + 1] = 1
+
     def watch(self, names) -> None:
         """Record only these populations' spikes while recording is on (all of them by default): a long
         recording of a few populations, without the memory of every spike."""
@@ -716,8 +727,11 @@ def _play(net: _Network, copies: list[_Copy], events: list[list[tuple[float, str
                 copies[k].set(name, on)
         ahead = duration if next_event == len(pending) else np.ceil((pending[next_event][0] - 1e-6) / every) * every
         ahead = min(ahead, duration)
-        net.run(ahead - done)
+        # the spikes copied to the host when the device's record fills and at the end, not at each stretch between
+        # two events: each copy keeps a bound per neuron (L65's batch of 4: 5.8 MB a stretch)
+        net.run(ahead - done, flush=False)
         done = ahead
+    net._flush(only_if_full=False)
 
 
 class GpuBench(_Copy):

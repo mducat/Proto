@@ -36,13 +36,13 @@ def test_main_prints_a_row_per_condition_and_returns_the_rows(monkeypatch, capsy
         return {"x": float(bench[1]) + (condition == "lesion"), "trace": bench}
 
     class Fake(Experiment):
-        def results(self, jobs):
+        def results(self, jobs, built=None):
             return [self._measure(job, None, job[0]) for job in jobs]
 
-        def fingerprints(self, names=None):
+        def fingerprints(self, names=None, built=None):
             return "  circuits: " + ", ".join(names)
 
-    e = Fake("LX", None, None, measure, ("full", "lesion"), ("x",), range(3), with_condition=True)
+    e = Fake("LX", None, None, measure, ("full", "lesion"), ("x",), range(3), with_condition=True, extra=("more",))
     monkeypatch.setenv("LX_TRACE", "1")
     rows = e.main("3 seeds", width=8, column=10, after=lambda name, rs: print("after", name, len(rs)))
     out = capsys.readouterr().out.splitlines()
@@ -54,3 +54,31 @@ def test_main_prints_a_row_per_condition_and_returns_the_rows(monkeypatch, capsy
     assert [r["x"] for r in rows["lesion"]] == [1.0, 2.0, 3.0]
     monkeypatch.setenv("LX_ONLY", "lesion")
     assert list(e.main("again")) == ["lesion"]
+    # an extra condition is left out of a run, and said so, unless all are asked for or it is named
+    assert "  not run, extra conditions (LX_ALL=1, or --all): more" in out
+    monkeypatch.setenv("LX_ONLY", "more")
+    assert list(e.main("named")) == ["more"]
+    monkeypatch.delenv("LX_ONLY")
+    monkeypatch.setenv("LX_ALL", "1")
+    assert list(e.main("all")) == ["full", "lesion", "more"]
+
+
+def test_a_gpu_batch_is_sized_by_the_circuit_when_asked(monkeypatch):
+    from proto.lif.experiment import BATCH_NEURONS
+
+    c = LIFConfig()
+    calls = []
+
+    def build(condition):
+        calls.append(condition)
+        return c, motifs.source(c, "a", BATCH_NEURONS // (3 if condition == "small" else 1) - 5)
+
+    e = Experiment("LB", build, None, None, ("small", "large"), (), range(4))
+    jobs = [(name, s) for name in ("small", "large") for s in range(4)]
+    assert e.batch_size(jobs) == 8  # as before: every job as one network
+    monkeypatch.setenv("LB_GPU", "3")
+    assert e.batch_size(jobs) == 3
+    monkeypatch.setenv("LB_GPU", "auto")
+    built = {}
+    assert e.batch_size(jobs[:4], built) == 3 and e.batch_size(jobs, built) == 1  # by the largest circuit
+    assert calls == ["small", "large"]  # each condition built once

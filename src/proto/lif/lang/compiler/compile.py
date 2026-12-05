@@ -161,12 +161,12 @@ def _materialize(scope: Scope, expr, name: str, values: dict) -> str:
 
 
 def _snapshot(net: Net) -> tuple[int, int]:
-    return len(net._motifs.projections), len(net._wires)
+    return len(net._projections), len(net._wires)
 
 
 def _created(net: Net, before: tuple[int, int]) -> list[str]:
     """The projections made since `before` (`_snapshot`)."""
-    return [p.name for p in net._motifs.projections[before[0]:]] + [p.name for p in net._wires[before[1]:]]
+    return [p.name for p in net._projections[before[0]:]] + [p.name for p in net._wires[before[1]:]]
 
 
 def _parts_of_let(name: str, created: list[str]) -> dict[str, list[str]]:
@@ -502,9 +502,9 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         def run(*args, **kwargs):
             if dry:
                 return fn(*args, **kwargs)
-            before = len(net._motifs.populations)
+            before = len(net._populations)
             out = fn(*args, **kwargs)
-            made = net._motifs.populations[before:]
+            made = net._populations[before:]
             if made:
                 origin = scope.where()
                 for p in made:
@@ -564,9 +564,9 @@ def _finish(scope: Scope) -> None:
     L = scope.L
     for s in scope.state_list:
         L.where = lambda s=s: s.origin
-        populations = len(scope.net._motifs.populations)
+        populations = len(scope.net._populations)
         _finish_state(scope, s)
-        for p in scope.net._motifs.populations[populations:]:
+        for p in scope.net._populations[populations:]:
             scope.origins.setdefault(p.name, s.origin)
             if s.module:
                 scope.module_of.setdefault(p.name, s.module)

@@ -4,7 +4,8 @@
 # step driven at L62's times by the protocol, as L62 asks its questions.
 
 experiment L64T                            # its environment: L64T_GPU, L64T_ONLY, L64T_TRACE
-conditions "selection", "clock", "any relation", "no competition"
+conditions "selection", "clock", "any relation"
+extra "no competition"   # left out of a report (shown by L56: nothing past the first step): --all or --only runs them
 seeds "L64"                                # the report seeds; L64_SEEDS=tuning, L64_N=n
 measure one = correct("one")
 measure two = correct("two")

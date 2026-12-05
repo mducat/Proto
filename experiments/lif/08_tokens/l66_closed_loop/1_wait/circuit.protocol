@@ -10,7 +10,8 @@
 #   "types": the look-alike's second visit shown with `back` (L63), so that one token holds both places' links.
 
 experiment L66T                            # its environment: L66T_GPU, L66T_ONLY, L66T_TRACE
-conditions "tokens", "types", "no back links", "no search"
+conditions "tokens", "types", "no search"
+extra "no back links"   # left out of a report (nothing answered, as without the search): --all or --only runs them
 seeds "L66"                                # the report seeds; L66_SEEDS=tuning, L66_N=n
 measure before = correct("before")
 measure past = correct("past")

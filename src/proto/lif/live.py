@@ -8,7 +8,8 @@ in, as `Bench.play` and `GpuBatch.play` do, runs a tick, and lets a copy waiting
 starts to hold (`hold`: the reading of `read ... at onset of`, counted from the onset that ended the wait before;
 the population that ended it must let go first) or its time is up. The copy's clock then moves to the tick
 where it went on: a question answered early ends early, and the next starts then. On the GPU the copies of a batch
-share the clock, so a batch takes as long as its slowest copy.
+share the clock, so a batch takes as long as its slowest copy; a copy that has ended is frozen (`_Copy.freeze`), so
+that it no longer costs the others.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import heapq
 
 import numpy as np
 
+FREEZE = False  # stop a copy of a GPU batch once its schedule has ended (False: as before, to check it changes nothing)
 HELD, BIN = 50.0, 10.0  # Hz and ms: a population held above HELD over 10 bins of BIN ms has its onset (L56's reading)
 
 
@@ -58,6 +60,7 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0) ->
     pending: list[list] = [[] for _ in lives]  # each copy's events not yet applied: (t, order, name, on)
     seen = [0] * len(lives)
     order = 0
+    over: set[int] = set()
     for live in lives:
         live.go_on(0.0)
     now = 0.0
@@ -87,6 +90,10 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0) ->
                         live.go_on(now, which)
                         live.since, live.last = (None, None) if at is None else (at + BIN, which)
                         changed = True
+                if live.done and not pending[k] and now >= live.run.t - 1e-6 and k not in over:
+                    over.add(k)  # on the GPU, a copy that has ended costs nothing more while the others go on
+                    if FREEZE and hasattr(copies[k], "freeze"):
+                        copies[k].freeze()
         if all(live.done for live in lives) and not any(pending) and now >= max(l.run.t for l in lives) - 1e-6:
             return now
         advance(every)
