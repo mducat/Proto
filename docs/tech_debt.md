@@ -54,7 +54,15 @@ commit.
   and tags neurons through `_Network.tag`/`tap`. Pay off: public methods on `GpuBatch` for a tap on some populations.
 - **A read cannot record the past in a live protocol.** Its spikes are recorded only over the waits, or where the
   protocol turns `recording` on itself. A plain `read x over 100` after a fixed `wait` records nothing. Pay off:
-  record ahead, or raise an error when a read's window was not recorded.
+  record ahead, or raise an error when a read's window was not recorded. The same holds for an `expect`: in a live
+  protocol a window not recorded reads as silent.
+- **A protocol's names are global.** A name assigned anywhere in a protocol, a function's argument included, is a
+  Python name everywhere, not a population: L65's `ask_goal(at, ...)` makes `at` (the populations `at_0`, ...) a
+  NameError in its schedule, so its expectation writes `expect "at" fires`. Pay off: scope the names by function
+  (the `_Names` transformer per `def`).
+- **Expectations are checked after the run.** `expect` is not a stop: a run whose first expectation fails still runs
+  to its end (seconds to minutes). Pay off, with the checkpoints planned: stop a seed at its first failure when asked
+  (`--fail-fast`), which needs the check on the live runner's ticks.
 
 ## Checks owed
 

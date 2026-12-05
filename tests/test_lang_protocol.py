@@ -212,3 +212,47 @@ def test_mean_averages_the_numbers_a_protocol_scored():
         assert p.mean("cover") == 0.75 and np.isnan(p.mean("none"))
     finally:
         p._current.clear()
+
+
+def test_an_expectation_is_a_line_of_the_protocol_and_records_its_window():
+    from proto.lif.lang.protocol import recorded
+
+    assert translate("expect run, found silent over 100 below 2 label d").splitlines() == [
+        "_expect([run, found], \"silent\", 100, 2, d, 'expect run, found silent over 100 below 2 label d', 1)"]
+    assert translate('x = 1\nexpect "t_*_at" fires over W').splitlines()[1] == (
+        "_expect([\"t_*_at\"], \"fires\", W, None, None, 'expect \"t_*_at\" fires over W', 2)")
+    # recording: off from 0, a read's window [400, 500], an expectation's [300, 450] and one at [800, 900]
+    events = [(0.0, "a", True), (0.0, "recording", False), (400.0, "recording", True), (500.0, "recording", False)]
+    assert recorded(events, [(300.0, 450.0), (820.0, 900.0)]) == [
+        (0.0, "a", True), (0.0, "recording", False), (300.0, "recording", True), (500.0, "recording", False),
+        (850.0, "recording", True), (900.0, "recording", False)]
+    assert recorded(events, []) == events
+
+
+def test_a_run_names_the_expectations_that_failed_and_what_it_saw(tmp_path):
+    from proto.lif.lang.rates import run_one
+    from proto.lif.lang.run import failures
+
+    (tmp_path / "circuit.net").write_text("input tonic, a, b\ninput x : 2\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment EXP\nconditions "intact"\nseeds "EXP"\nmeasure kept = expected()\nmeasure held = expected("holds")\n'
+        "schedule:\n    off recording\n    on a, x[1]\n    wait 600\n"
+        "    expect a, x fires over 500\n    expect b silent over 500\n    expect a holds over 500\n"
+        '    expect "x_*" silent over 500\n    pulse b for 200\n    wait 400\n'
+        "    expect b silent over 400 label 7\n    expect b fires over 300 above 200\n", encoding="utf-8")
+    spec = protocol(tmp_path)
+    events, _, info = spec.schedule(("intact", 0))
+    assert (0.0, "recording", False) in events and (100.0, "recording", True) in events
+    expects: list = []
+    run_one(tmp_path, "intact", 0, gpu=False, expects=expects)
+    ok = [e["ok"] for e in expects]
+    assert ok == [True, True, True, False, False, False], [(e["text"], e["detail"]) for e in expects]
+    assert "x_1" in expects[3]["detail"] and "x_0" not in expects[3]["detail"]
+    assert "b " in expects[4]["detail"] and "from 600 ms" in expects[4]["detail"]
+    assert "not over 200" in expects[5]["detail"] and "holds at" in expects[2]["detail"]
+    row = experiment(tmp_path).run(("intact", 0))  # recorded over the expectations' windows only, as a read's
+    assert [e["ok"] for e in row["expects"]] == ok and row["kept"] == 0.5 and row["held"] == 1.0
+    lines = failures([row, row], [3, 4])
+    assert lines[0] == "    expectations failed (6 of 12):"
+    assert lines[1].startswith('    line 13: expect "x_*" silent over 500  failed 2 of 2, seeds 3, 4')
+    assert any("seed 3, 600 to 1000 ms, 7: b " in line for line in lines)

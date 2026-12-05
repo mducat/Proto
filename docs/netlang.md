@@ -296,6 +296,24 @@ Inside `in slot:` a role is `slot.x` (`slot.rel_now.pick`), even for an array de
 
 Other lines are Python; the consts and params are in scope.
 
+**Expectations.** `expect` says what populations should do over the last ms; a run names those that failed, rather
+than leave it to a trace. They change nothing of the run (their windows are recorded, as a read's are):
+
+```
+    expect run, found, dead silent over 50       # each under 5 Hz over the last 50 ms (`below 2`: under 2 Hz)
+    expect current fires over 150                # over 10 Hz (`above 30`); a stem: one of current_0, ... fires
+    expect found holds over WINDOW label d       # holds (50 Hz over 100 ms, as `wait until`) somewhere in it
+    expect "token_*_w0" silent over 100          # a pattern in quotes: all the populations it matches
+```
+
+A stem or a pattern fires or holds if one of its populations does, and is silent if all are; a list (`run, found`)
+expects it of each. `measure kept = expected()` is the share met (`expected("holds")`: of the statements holding that
+text). `proto.lif.lang.run` lists the failed ones under each condition's row, by line, with their seeds and what was seen
+(`dead 36 Hz from 9250 ms`, `found never holds (0 Hz)`); `--strict` exits with 1 if one failed, a regression test
+(`--only tokens --strict` with `L65_N=2`). `proto.lif.lang.rates` lists them for its one seed, met or failed, each
+with its window for `--window`. Quote a population whose name the protocol also uses as a variable (`"at"` in L65,
+where `at` is an argument of `ask_goal`). L65's protocol has a few, as an example.
+
 **Waiting on the network.** `wait until found, dead within WINDOW` waits until one of these populations holds (50 Hz
 over 100 ms, the reading of `read ... at onset of`), at most WINDOW ms, and sets `waited` to the time waited and `which` to the population that held (the first to, by
 its onset; None if none did), so that the protocol can answer what the network did: a world in the loop, a move

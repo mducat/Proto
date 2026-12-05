@@ -35,6 +35,17 @@ its reads reading the spikes of its waits (and of wherever it turns `recording` 
 `score x as kind expect y label z` counts what the protocol itself saw as a read that gave `x` (`correct(kind)` the
 share equal to `y`, `mean(kind)` the mean of the `x` scored, a number): where a world left the agent, say.
 
+An expectation says what a population should do over the last ms, and a run names those that failed (its line, seed,
+time, the population at fault and its rate, or when it started to fire), rather than leave it to a trace:
+
+        expect run, found, dead silent over 100     # each under 5 Hz over the last 100 ms (`below 2`: under 2)
+        expect found holds over WINDOW label d      # holds (50 Hz over 100 ms, as `wait until`) somewhere in it
+        expect ask fires over 200 above 30          # over 30 Hz (10 unless given); `ask` a stem: one of ask_0, ...
+        expect "token_*_at" fires over 100          # a pattern: one of the populations it matches
+
+A stem or a pattern fires (or holds) if one of its populations does, and is silent if all are. They do not change
+the run (their windows are recorded, as a read's are); `measure kept = expected()` is the share met.
+
 Lines that are none of these are Python, run as they are (assignments, `for`, `if`, lists over several lines); a
 name nothing defines is an input or a population (`object[o]` is `object_3`). The consts and the values of the
 circuit (`circuit.consts`, `circuit.params`: counts, durations) are in scope, and `seed` and `condition` in
@@ -45,6 +56,8 @@ seeds.
 from __future__ import annotations
 
 import ast
+import difflib
+import fnmatch
 import os
 import re
 from dataclasses import dataclass, field
@@ -88,7 +101,7 @@ def _at(m) -> str:
     return "" if value is None else f", {value}" if unit == "mV" else f", _hz({value})"
 
 
-def _statement(s: str) -> str:
+def _statement(s: str, line: int = 0) -> str:
     if m := re.fullmatch(r"experiment\s+(\S+)", s):
         return f'_experiment("{m.group(1)}")'
     if m := re.fullmatch(r"conditions\s+(.+)", s):
@@ -120,17 +133,25 @@ def _statement(s: str) -> str:
                          r"(?:\s+label\s+(.+))?", s):
         above = m.group(3) or "0"
         return f"_read({m.group(1)}, {m.group(2)}, {above}, {m.group(4)}, {m.group(5)}, {m.group(6) or 'None'})"
+    if m := EXPECT.fullmatch(s):
+        rate = m.group(5) or "None"
+        return (f'_expect([{', '.join(_names(m.group(1)))}], "{m.group(2)}", {m.group(3)}, {rate}, '
+                f'{m.group(6) or "None"}, {s!r}, {line})')
     return s  # Python
+
+
+EXPECT = re.compile(r"expect\s+(.+?)\s+(fires|silent|holds)\s+over\s+(.+?)(?:\s+(above|below)\s+(.+?))?"
+                    r"(?:\s+label\s+(.+))?")
 
 
 def translate(source: str) -> str:
     """`circuit.protocol` as Python, line for line; the lines inside brackets opened above are left as they are."""
     out, depth = [], 0
-    for raw in source.splitlines():
+    for n, raw in enumerate(source.splitlines(), 1):
         line = _strip(raw)
         body = line.lstrip()
         indent = line[:len(line) - len(body)]
-        out.append(line if depth > 0 or not body else indent + _statement(body))
+        out.append(line if depth > 0 or not body else indent + _statement(body, n))
         depth += sum(line.count(c) for c in "([{") - sum(line.count(c) for c in ")]}")
     return "\n".join(out)
 
@@ -153,6 +174,7 @@ class Run:
     events: list = field(default_factory=list)
     t: float = 0.0
     reads: list = field(default_factory=list)
+    expects: list = field(default_factory=list)
 
 
 @dataclass
@@ -183,7 +205,10 @@ class Protocol:
         scope.update({"seed": seed, "condition": condition})
         exec(self.program, scope)
         scope["_schedule"]()
-        return run.events, run.t, {"reads": run.reads}
+        if not run.expects:
+            return run.events, run.t, {"reads": run.reads}
+        events = recorded(run.events, [e["window"] for e in run.expects])
+        return events, run.t, {"reads": run.reads, "expects": run.expects}
 
     def live(self, job) -> "Live":
         """One (condition, seed) as a schedule run as the simulation goes (`proto.lif.live.play_live`)."""
@@ -211,19 +236,110 @@ class Protocol:
             got = int(np.argmax(rates)) if max(rates) > read["above"] else None
             results.append((read["kind"], read["expected"], got, read["label"]))
             times.append(None if at is None else at - t0)
+        checked = [check(bench, e, self.populations) for e in info.get("expects", [])]
         values = {}
         for key, fn in self.measures.items():
             _current.clear()
             _current.extend(results)
             _times.clear()
             _times.extend(times)
+            _checked.clear()
+            _checked.extend(checked)
             values[key] = fn()
+        if checked:
+            values["expects"] = checked
         return values | {"trace": [(kind, label, expected, got) + ((None if ms is None else int(ms)),)
                                    for (kind, expected, got, label), ms in zip(results, times)]}
 
 
 _current: list = []  # the reads being measured, for `correct` and `wrong`
 _times: list = []  # their onsets (ms from the start of their window), for `time`
+_checked: list = []  # the expectations checked, for `expected`
+
+FIRES, SILENT = 10.0, 5.0  # Hz over an expectation's window: above for `fires`, under for `silent`, unless given
+EVERY = 50.0  # ms: the tick on which the benches apply the events
+
+
+def recorded(events: list, windows: list) -> list:
+    """`events` with recording also on over each window (ms), where the protocol's own switches and reads had it off:
+    the recording each tick of the benches as the events give it (the bench starts recording, the last event of a tick
+    wins), or on in a window, as events at the ticks where it changes."""
+    tick = lambda t: float(np.ceil((t - 1e-6) / EVERY) * EVERY)
+    marks = sorted(((tick(t), bool(on)) for t, name, on in events if name == "recording"), key=lambda m: m[0])
+    spans = [(tick(a), tick(b)) for a, b in windows]
+    out = [e for e in events if e[1] != "recording"]
+    state, was, i = True, True, 0
+    for t in sorted({0.0} | {t for t, _ in marks} | {x for span in spans for x in span}):
+        while i < len(marks) and marks[i][0] <= t:
+            state = marks[i][1]
+            i += 1
+        on = state or any(a <= t < b for a, b in spans)
+        if on != was:
+            out.append((t, "recording", on))
+            was = on
+    return out
+
+
+def _members(bench, name: str, populations: dict) -> list[str]:
+    """The populations a name of an expectation stands for: itself, a stem's (`answer`: answer_0, ...), or a
+    pattern's (`token_*_at`)."""
+    if name in bench.sizes:
+        return [name]
+    if name in populations:
+        return [f"{name}_{i}" for i in range(populations[name])]
+    found = sorted(fnmatch.filter(bench.sizes, name)) if any(c in name for c in "*?[") else []
+    if not found:
+        near = difflib.get_close_matches(name, list(bench.sizes) + list(populations), 3)
+        raise ValueError(f"expect: no population {name!r}" + (f" (nearest: {', '.join(near)})" if near else ""))
+    return found
+
+
+def _first_above(bench, name: str, t0: float, t1: float, hz: float) -> float | None:
+    """The start of the first 50 ms of [t0, t1] where a population fires above `hz`, or None."""
+    for a in np.arange(t0, t1 - 1e-6, EVERY):
+        if bench.rate(name, a, min(a + EVERY, t1)) > hz:
+            return float(a)
+    return None
+
+
+def check(bench, e: dict, populations: dict) -> dict:
+    """An expectation checked on a run: `e` with `ok` and `detail`, what was seen (the population at fault, its rate,
+    when it started to fire)."""
+    t0, t1 = e["window"]
+    faults, seen = [], []
+    for name in e["names"]:
+        members = _members(bench, name, populations)
+        rates = {m: bench.rate(m, t0, t1) for m in members}
+        top = max(rates, key=rates.get)
+        if e["how"] == "fires":
+            hz = FIRES if e["rate"] is None else e["rate"]
+            (seen if rates[top] > hz else faults).append(f"{top} {rates[top]:.0f} Hz" + ("" if rates[top] > hz else
+                                                                                       f" (not over {hz:g})"))
+        elif e["how"] == "silent":
+            hz = SILENT if e["rate"] is None else e["rate"]
+            loud = sorted((m for m in members if rates[m] >= hz), key=lambda m: -rates[m])
+            for m in loud[:3]:
+                at = _first_above(bench, m, t0, t1, hz)
+                faults.append(f"{m} {rates[m]:.0f} Hz" + ("" if at is None else f" from {at:.0f} ms")
+                              + (f" (and {len(loud) - 3} more)" if len(loud) > 3 and m == loud[2] else ""))
+            if not loud:
+                seen.append(f"{top} {rates[top]:.0f} Hz")
+        else:  # holds
+            onsets = {m: _onset(bench, m, t0, t1) for m in members}
+            held = [m for m in members if onsets[m] is not None]
+            if held:
+                m = min(held, key=onsets.get)
+                seen.append(f"{m} holds at {onsets[m]:.0f} ms")
+            else:
+                faults.append(f"{top} never holds ({rates[top]:.0f} Hz)")
+    return {**e, "ok": not faults, "detail": "; ".join(faults or seen)}
+
+
+def expected(*texts: str) -> float:
+    """The share of the expectations met (of those whose statement holds one of `texts`; all with none given), NaN
+    without any."""
+    met = [e["ok"] for e in _checked if not texts or any(t in e["text"] for t in texts)]
+    return float(np.mean(met)) if met else np.nan
 
 def _onset(bench, name: str, t0: float, t1: float) -> float | None:
     """The time a population first holds above 50 Hz over 100 ms, in [t0, t1] (`proto.lif.live.hold`), or None."""
@@ -303,6 +419,11 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
     def score(got, kind, expected, label):
         run.reads.append({"got": got, "kind": kind, "expected": expected, "label": label})
 
+    def expect(names, how, over, rate, label, text, line):
+        run.expects.append({"window": (run.t - over, run.t), "names": [str(n) for n in names], "how": how,
+                            "rate": None if rate is None else float(rate), "label": label, "text": text,
+                            "line": line})
+
     def until(names, ms):
         if live is None:
             raise RuntimeError("`wait until` waits on the network: only a run as it goes has one")
@@ -314,7 +435,8 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
             run.events.append((run.t, "recording", False))
         return run.t - t0, None if which is None else Name(which)
 
-    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_hz": drive_for,
+    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_expect": expect,
+            "_hz": drive_for,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
 
 
@@ -374,7 +496,7 @@ class Live:
 
     @property
     def info(self) -> dict:
-        return {"reads": self.run.reads}
+        return {"reads": self.run.reads, "expects": self.run.expects}
 
 
 def protocol(folder) -> Protocol:
@@ -392,7 +514,7 @@ def protocol(folder) -> Protocol:
               "_conditions": lambda names: setattr(spec, "conditions", list(names)),
               "_seeds": lambda prefix: setattr(spec, "seeds", _seeds(prefix)),
               "_measure": lambda key, fn: spec.measures.__setitem__(key, fn),
-              "correct": correct, "mean": mean, "wrong": wrong, "time": time, "_Name": Name, "np": np}
+              "correct": correct, "mean": mean, "wrong": wrong, "time": time, "expected": expected, "_Name": Name, "np": np}
     tree = ast.parse(code, str(path))
     known = set(scope) | set(header) | set(_runtime(Run(0))) | _defined(tree) | FUNCTIONS | {"seed", "condition"}
     tree = ast.fix_missing_locations(_Names(known).visit(tree))

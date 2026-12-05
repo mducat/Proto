@@ -9,7 +9,9 @@ under what its hold holds back, which only a run shows.
   the lowest, the median and the highest, `rel_now_{r}_w{k}  0 / 0 / 340 Hz  (x8)`);
 - the leaks: each gate whose output fires while its opener is silent, with its source's rate then and its hold
   (`rel_now_0_w1  relays 340 Hz while first_1 < 2 Hz; source rel_1_0 at 260 Hz, hold 4`);
-- with `--trace`, the rates of some populations in bins over the window.
+- with `--trace`, the rates of some populations in bins over the window;
+- the protocol's expectations (`expect ...`), each met or failed, with what was seen: a failed one names the
+  window to look at (`--window t0:t1`).
 
 The window: a read of the protocol (`--read n`, its window), `--window t0:t1` in ms, or the whole run.
 """
@@ -26,11 +28,13 @@ SILENT = 2.0  # Hz: an opener under this is shut
 LEAK = 5.0  # Hz: a gate firing above this while shut leaks
 
 
-def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | None = None):
-    """One condition of a folder run on one seed with its protocol, every spike kept: (bench, net, logic, reads, end)."""
+def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | None = None,
+            expects: list | None = None):
+    """One condition of a folder run on one seed with its protocol, every spike kept: (bench, net, logic, reads, end).
+    The protocol's expectations, checked, are added to `expects` where one is given."""
     from ...viewers.motifs.common import make_bench
     from .compile import compile_net
-    from .protocol import protocol
+    from .protocol import check, protocol
 
     spec = protocol(folder)
     condition = condition or spec.conditions[0]
@@ -47,6 +51,8 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
                 return (lambda on: None) if name == "recording" else getattr(bench, name)
 
         end = play_live([live], [Kept()], bench.run, lambda k, name: bench.spike_times(name))
+        if expects is not None:
+            expects += [check(bench, e, spec.populations) for e in live.info["expects"]]
         return bench, net, logic, [r for r in live.info["reads"] if "window" in r], end
     events, end, info = spec.schedule((condition, seed))
     end = min(end, until) if until else end
@@ -54,6 +60,8 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     bench.learning(False)
     events = [(0.0, "recording", True)] + [e for e in events if e[1] != "recording" and e[0] < end]
     bench.play(sorted(events, key=lambda e: e[0]), end)
+    if expects is not None:
+        expects += [check(bench, e, spec.populations) for e in info.get("expects", []) if e["window"][1] <= end]
     return bench, net, logic, info["reads"], end
 
 
@@ -155,7 +163,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.window:
         t0, t1 = (float(x) for x in args.window.split(":"))
         until = t1
-    bench, net, logic, reads, end = run_one(args.folder, args.condition, args.seed, args.gpu, until)
+    expects: list = []
+    bench, net, logic, reads, end = run_one(args.folder, args.condition, args.seed, args.gpu, until, expects)
     if args.read is not None:
         read = reads[args.read]
         t0, t1 = read["window"]
@@ -171,6 +180,12 @@ def main(argv: list[str] | None = None) -> None:
     for gate, out, opener, source, rate, hold in found:
         print(f"  {gate}  relays {out:.0f} Hz while {opener} is shut; source {source} at {rate:.0f} Hz, "
               f"hold {hold if hold is not None else '?'}")
+    if expects:
+        bad = [e for e in expects if not e["ok"]]
+        print(f"\nexpectations: {len(expects) - len(bad)} of {len(expects)} met")
+        for e in expects if len(expects) <= 20 else bad:
+            print(f"  {'ok  ' if e['ok'] else 'FAIL'} line {e['line']}: {e['text']}, {e['window'][0]:.0f} to "
+                  f"{e['window'][1]:.0f} ms" + (f", {e['label']}" if e["label"] is not None else "") + f": {e['detail']}")
     if args.trace:
         print("\n" + trace(bench, [n.strip() for n in args.trace.split(",")], t0, t1))
 

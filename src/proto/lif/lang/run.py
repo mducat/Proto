@@ -6,12 +6,17 @@
 parallel processes; `--only` picks conditions (comma-separated), `--trace` prints each seed's reads. They set the
 experiment's environment (`L62T_GPU`, `L62T_ONLY`, `L62T_TRACE`), which can be set instead. Run from PowerShell for
 Brian2 (Cython).
+
+The protocol's expectations (`expect found holds over WINDOW`) that failed are listed under each condition's row, by
+line, with the seeds and what was seen; `--strict` exits with 1 if one failed (a regression test:
+`--only tokens --strict` with `L65_N=2`).
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import sys
 from pathlib import Path
 
 from .ids import label
@@ -24,6 +29,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--gpu", default=None, help="copies at a time on the GPU (1: all as one network)")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--trace", action="store_true", help="print each seed's reads")
+    parser.add_argument("--strict", action="store_true", help="exit with 1 if an expectation of the protocol failed")
     args = parser.parse_args(argv)
     from .page import resolve
 
@@ -33,8 +39,42 @@ def main(argv: list[str] | None = None) -> None:
         if value is not None:
             os.environ[f"{e.name}_{key}"] = value
     seeds = list(e.seeds)
+    failed = []
+
+    def after(condition, rows):
+        lines = failures(rows, seeds)
+        failed.extend(lines)
+        if lines:
+            print("\n".join(lines))
+
     e.main(f"{label(Path(args.folder))}: {len(seeds)} seeds ({min(seeds)} to {max(seeds)}), "
-           f"{Path(args.folder).as_posix()}", width=12)
+           f"{Path(args.folder).as_posix()}", width=12, after=after)
+    if args.strict and failed:
+        sys.exit(1)
+
+
+def failures(rows: list[dict], seeds: list[int], shown: int = 3) -> list[str]:
+    """The expectations that failed over a condition's rows (one per seed), one line each by statement: how many
+    of its checks failed, on which seeds, and what was seen in the first few."""
+    by: dict[tuple, list] = {}
+    total = 0
+    for seed, row in zip(seeds, rows):
+        for e in row.get("expects", []):
+            total += 1
+            by.setdefault((e["line"], e["text"]), []).append((seed, e))
+    out = []
+    for (line, text), checks in sorted(by.items()):
+        bad = [(seed, e) for seed, e in checks if not e["ok"]]
+        if not bad:
+            continue
+        out.append(f"    line {line}: {text}  failed {len(bad)} of {len(checks)}, seeds "
+                   + ", ".join(str(s) for s in dict.fromkeys(s for s, _ in bad)))
+        for seed, e in bad[:shown]:
+            where = f"seed {seed}, {e['window'][0]:.0f} to {e['window'][1]:.0f} ms"
+            out.append(f"      {where}" + (f", {e['label']}" if e["label"] is not None else "") + f": {e['detail']}")
+    if out:
+        out.insert(0, f"    expectations failed ({sum(1 for c in by.values() for _, e in c if not e['ok'])} of {total}):")
+    return out
 
 
 if __name__ == "__main__":

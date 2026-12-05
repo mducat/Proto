@@ -110,6 +110,15 @@ of the match changes nothing from 19 to 23. The values set by hand are a local b
 beyond that was their luck: on the validation seeds, which no tuning saw, the fixed circuit gives before 0.68 ± 0.13
 and past 0.12 ± 0.12, which is what the report then gave (0.65 and 0.17).
 
+## Expectations
+
+Its protocol states, since 2026-12-05, what each question should see (`expect`, `docs/netlang.md`): the last walk's
+latches and registers cleared after the reset, a token current before `start`, `found` holding and `dead` silent over
+the walk, a token marked after the tour. They change no read (the same traces on tuning seeds 0 and 1 with and
+without them, on the GPU) and add a column `kept`, the share met. On those two seeds 45 of 52 hold; the failures are
+the long walks: `found` never holds, with `dead` firing from 4.5 to 6.4 s into the walk (seed 0, d4, d5, d6), or
+without it, a walk still searching at the end (seed 1, d6).
+
 ## Limits
 
 - **Leaks inherited from L62's writing**, not fixed: `taken` relays at 200 to 280 Hz while the gap is shut, and
