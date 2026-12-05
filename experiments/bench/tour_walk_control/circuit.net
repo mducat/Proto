@@ -1,0 +1,8 @@
+title "Bench: the walk's control, the memory played by the protocol"
+# lib/tour_walk's walk without its memory: the walk's latches, its detectors, the search (moves asked in turn, the move
+# back and those tried excluded), the candidates, the selection, the commands and their ends. The tokens, the links
+# and the registers they fill are the protocol's: it turns on the token reached and its answer when a move asked
+# leads somewhere, lets the agent go and copies it in as the commands ask, and shows the goal hit at the walk's end.
+use "lib/tour_walk" @ 7af16dbeae8e
+only "detectors", "latches of the walk", "the search", "the candidates", "the selection", "the commands", "done"
+lesion "no tries kept": tried.write               # a move given up is not marked tried: asked again, and again

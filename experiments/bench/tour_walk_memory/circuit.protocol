@@ -1,0 +1,57 @@
+# L65's tour (a snake through a grid of 3 by 4, a look-alike on the way), written as L65 writes it; then from each
+# place but the look-alikes, moves read alone, four of each kind drawn: the one on (to the next place), the one back
+# (to the place before), and a move that leads nowhere. Kinds: "on", "back", "none" (no answer expected).
+
+experiment BENCH_MEM                           # its environment: BENCH_MEM_GPU, BENCH_MEM_N, ...
+conditions "intact", "no back links", "no veto"
+seeds "BENCH_MEM"
+measure on = correct("on")
+measure back = correct("back")
+measure none = correct("none")
+measure wrong = wrong()
+
+TOUR = [None, 1, 1, 1, 2, 3, 3, 3, 2, 1, 1, 1]    # the move that leads to each place (N E S W: 0 1 2 3), L65's
+
+def show(o, r):
+    pulse object[o] for SHOW
+    if r is not None:
+        pulse relation[r] for SHOW
+    wait SHOW + GAP
+
+def step(o, r, expected, kind):                # L62's clock: the origin loaded, one move asked, the answer read
+    pulse clear_x, clear_answer for T.clear
+    wait T.clear + T.gap
+    pulse origin[o] for T.load
+    wait T.load + T.gap
+    pulse ask[r] for T.ask
+    wait T.ask
+    read answer over 100 above 20 as kind expect expected label MOVES[r]
+    wait T.gap
+
+schedule:
+    on tonic
+    off recording
+    wait 300
+    rng = draw(65)                             # L65's draws: the same objects and look-alike as its seed
+    objects = list(rng.permutation(OBJECTS))
+    near, far = int(rng.integers(6, 10)), int(rng.integers(0, 5))
+    places = objects[:near] + [objects[far]] + objects[near:]
+    pulse clear_prog for 300
+    wait 400
+    for p in range(12):
+        show(places[p], TOUR[p])
+    wait 300
+    asks = []
+    for p in range(12):
+        if p in (near, far):
+            continue                           # two places show its object: the origin is ambiguous
+        if p < 11:
+            asks.append((places[p], TOUR[p + 1], places[p + 1], "on"))
+        if p > 0:
+            asks.append((places[p], INV[TOUR[p]], places[p - 1], "back"))
+        moves = [m for m in range(RELATIONS) if (p == 11 or m != TOUR[p + 1]) and (p == 0 or m != INV[TOUR[p]])]
+        asks.append((places[p], moves[int(rng.integers(len(moves)))], None, "none"))
+    for kind in ("on", "back", "none"):            # four of each kind, drawn: a quarter of L65's simulated time
+        mine = [a for a in asks if a[3] == kind]
+        for i in rng.permutation(len(mine))[:4]:
+            step(*mine[i])

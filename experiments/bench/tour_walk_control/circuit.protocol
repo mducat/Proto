@@ -1,0 +1,66 @@
+# Walks through a memory the protocol plays: a chain of tokens (0, 1, 2, ...), from each one move only leading on,
+# drawn among the three that are not the way back; the others reach nothing, and the walk's timers give them up. The
+# protocol answers each command as the memory would (a token reached and its answer shown, the agent let go, the
+# token reached copied in as the agent, the result cleared), and shows the goal hit with the last token's answer.
+# Kinds: "walk", the walk that stops on its goal (L65 stops on the token holding it, before copying it in), within
+# the window; "steps", the moves found that led on.
+
+experiment BENCH_CTL                           # its environment: BENCH_CTL_GPU, BENCH_CTL_N, ...
+conditions "intact", "no tries kept"
+seeds "BENCH_CTL"
+measure walk = correct("walk")
+measure steps = mean("steps")
+measure kept = expected()
+
+WINDOW = 8000                                  # L65's walk
+CLEAR = 250                                    # a clear's pulse, as long as L65's channels hold
+
+def walk(path):                                # the moves that lead on, one a token
+    pulse again, clear_x, clear_answer for 400
+    wait 450
+    on current[0], agent[0]                    # the agent on token 0, as `here` puts it
+    wait 250
+    pulse start for 100
+    node, used, which, found = 0, 0, None, 0   # found: the moves that led on, asked and answered
+    while used < WINDOW and which not in ("ch_stop", "dead"):
+        wait until ask_by[0], ask_by[1], ask_by[2], ask_by[3], ch_clear, ch_copy, ch_clear_res, ch_stop, dead within WINDOW - used
+        used = used + waited
+        if which is None:
+            break
+        if which.startswith("ask_by") and found == node < len(path) and int(which.split("_")[2]) == path[node]:
+            on reached[node + 1], answer[node + 1]    # the move leads on: the next token, its object read
+            found = found + 1
+            if found == len(path):
+                on hit                         # the goal's object: the last token's; the walk stops there
+        elif which == "ch_clear":
+            off current[node], agent[0]        # the agent let go
+            pulse clear_x for CLEAR
+        elif which == "ch_copy" and found > node:
+            on current[node + 1], agent[0]     # the token reached copied in as the agent
+            node = node + 1
+        elif which == "ch_clear_res":
+            off reached[node], answer[node]    # the result cleared
+            pulse clear_answer for CLEAR
+    score found as "steps" expect len(path)
+    score (which == "ch_stop" and found == len(path)) as "walk" expect True
+    expect dead silent over 100
+    off hit, agent[0]
+    for t in range(len(path) + 1):
+        off current[t], reached[t], answer[t]
+    wait 200
+
+schedule:
+    on tonic
+    off recording
+    wait 300
+    for trial in range(4):
+        rng = draw(1, trial)
+        n = 1 + trial                          # walks of one to four steps
+        path = []
+        back = None
+        for i in range(n):
+            moves = [m for m in range(RELATIONS) if m != back]
+            m = moves[int(rng.integers(len(moves)))]
+            path.append(m)
+            back = INV[m]
+        walk(path)

@@ -1,0 +1,7 @@
+title "Bench: the tour's memory, one step at a time"
+# lib/tour_walk without its walk (the search, the selection and its channels, their ends, the walk's latches and
+# detectors): the tour written into tokens as L65 writes it, then each link read alone, as L62's clock read them, the
+# origin given by its object and one move asked. What L65's walks do in a chain of steps, read step by step: whether a
+# link on (written at the next place) and a link back (L65's) each give the place they lead to.
+use "lib/tour_walk" @ 7af16dbeae8e
+only "inputs", "writing", "links:", "the agent", "the step", "coming back", "links back", "the question", "the choice"

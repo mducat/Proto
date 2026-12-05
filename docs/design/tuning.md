@@ -88,3 +88,13 @@ each): none gains, five lose over 2 standard errors, one knob changes nothing
 (`results/l65_lif_tour_walk_tuning.txt`). The values as written, on the validation seeds: before 0.68 ± 0.13, past
 0.12 ± 0.12. The report then gave 0.65 ± 0.07 and 0.17 ± 0.05: the validation seeds said what to expect, where the
 eight seeds of the hand tuning had said 0.88 and 0.35.
+
+## L65 part by part (2026-12-05)
+
+L65's knobs searched on benches of its parts (`only`, `experiments/bench/README.md`): the walk's control with the
+memory played by its protocol (Brian2), and the memory read step by step (GPU), each with `sensitivity` then `pairs`
+on the search seeds, about 80 min in all against 4 h for `sensitivity` on L65 whole. No setting gains on either: the
+values as written stay, and there was nothing to validate. The ask's timer (`L65_ASK_STALL`) and the address's soft
+veto (`L65_VETO`) are peaks, the links' recurrence (`FIX_LINK_REC`) an edge: 20 % off costs 0.1 to 0.4. A bench does
+not see how the parts chain: what L65 loses on long walks is to be looked for there.
+

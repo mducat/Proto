@@ -1,0 +1,74 @@
+# experiments/bench/tour_walk_memory, 2026-12-05, GPU (--gpu 2)
+
+Values as written, search seeds 0 to 11: on 0.98 ± 0.02, back 0.92 ± 0.05, none 0.96 ± 0.04, wrong 0.02 ± 0.01.
+Report seeds 100, 101: intact on 1.00, back 0.88, none 0.88; no back links: back 0.00; no veto: on 0.00, back 0.00.
+
+## sensitivity --knob '^(FIX_|L65_(VETO|ADDR|COMING_RELAY|BIAS))' --objective on+back+none (search seeds)
+tour_walk_memory: 33 knobs, 7 numbers moved by ±20%, 12 seeds (0 to 11), intact, on gpu; kept in 
+results/tuning/tour_walk_memory.jsonl
+  ran as written: 12 jobs in 1.3 min
+  ran FIX_SEEN=40: 12 jobs in 1.3 min
+  ran FIX_SEEN=60: 12 jobs in 1.3 min
+  ran FIX_LINK_REC=0.92: 12 jobs in 1.2 min
+  ran FIX_LINK_REC=1.38: 12 jobs in 1.3 min
+  ran FIX_LINK_HOLD=48: 12 jobs in 1.2 min
+  ran FIX_LINK_HOLD=72: 12 jobs in 1.3 min
+  ran L65_VETO=4: 12 jobs in 1.2 min
+  ran L65_VETO=6: 12 jobs in 1.3 min
+  ran L65_ADDR=24: 12 jobs in 1.3 min
+  ran L65_ADDR=36: 12 jobs in 1.3 min
+  ran L65_COMING_RELAY=32: 12 jobs in 1.2 min
+  ran L65_COMING_RELAY=48: 12 jobs in 1.3 min
+  ran L65_BIAS=16.8: 12 jobs in 1.3 min
+  ran L65_BIAS=25.2: 12 jobs in 1.3 min
+  objective: on+back+none, against the values as written; slope 0, peak 1, edge 2, flat 4
+  knob                         -step                  +step         shape
+  L65_VETO              -0.23 ± 0.05 loss      -0.15 ± 0.07 loss    peak
+  FIX_LINK_REC          -0.42 ± 0.09 loss      -0.02 ± 0.02 noise   edge
+  L65_COMING_RELAY      -0.10 ± 0.05 loss      -0.15 ± 0.09 noise   edge
+  FIX_SEEN              -0.04 ± 0.03 noise     +0.00 ± 0.00 same    flat
+  FIX_LINK_HOLD         -0.04 ± 0.04 noise     -0.02 ± 0.02 noise   flat
+  L65_ADDR              +0.00 ± 0.00 same      +0.00 ± 0.00 same    flat
+  L65_BIAS              +0.00 ± 0.00 same      +0.00 ± 0.00 same    flat
+  Over 2 standard errors one way at least: L65_VETO, FIX_LINK_REC, L65_COMING_RELAY. The first pairs of them, two 
+knobs at a time:
+    python -m proto.lif.lang pairs experiments/bench/tour_walk_memory --gpu 2
+
+## pairs (same); an interaction above the sum: the corner loses less than its two axes added (both break the same thing)
+  L65_VETO × FIX_LINK_REC: the difference with the base (rows L65_VETO, columns FIX_LINK_REC), then the interaction
+                               -step                     0                 +step
+    -step          -0.42 ± 0.08 loss          -0.23 ± 0.05     -0.23 ± 0.05 loss
+    0                   -0.42 ± 0.09                  base          -0.02 ± 0.02
+    +step          -0.46 ± 0.09 loss          -0.15 ± 0.07          -0.17 ± 0.09
+    corner --: interaction +0.23 ± 0.10 (above the sum of its axes)
+    corner -+: interaction +0.02 ± 0.02 (none)
+    corner +-: interaction +0.10 ± 0.08 (none)
+    corner ++: interaction +0.00 ± 0.05 (none)
+  ran L65_VETO=4, L65_COMING_RELAY=32: 12 jobs in 1.2 min
+  ran L65_VETO=4, L65_COMING_RELAY=48: 12 jobs in 1.2 min
+  ran L65_VETO=6, L65_COMING_RELAY=32: 12 jobs in 1.3 min
+  ran L65_VETO=6, L65_COMING_RELAY=48: 12 jobs in 1.3 min
+  L65_VETO × L65_COMING_RELAY: the difference with the base (rows L65_VETO, columns L65_COMING_RELAY), then the 
+interaction
+                               -step                     0                 +step
+    -step          -0.31 ± 0.08 loss          -0.23 ± 0.05     -0.31 ± 0.11 loss
+    0                   -0.10 ± 0.05                  base          -0.15 ± 0.09
+    +step          -0.17 ± 0.06 loss          -0.15 ± 0.07     -0.33 ± 0.12 loss
+    corner --: interaction +0.02 ± 0.04 (none)
+    corner -+: interaction +0.06 ± 0.04 (none)
+    corner +-: interaction +0.08 ± 0.05 (none)
+    corner ++: interaction -0.04 ± 0.07 (none)
+  ran FIX_LINK_REC=0.92, L65_COMING_RELAY=32: 12 jobs in 1.2 min
+  ran FIX_LINK_REC=0.92, L65_COMING_RELAY=48: 12 jobs in 1.2 min
+  ran FIX_LINK_REC=1.38, L65_COMING_RELAY=32: 12 jobs in 1.3 min
+  ran FIX_LINK_REC=1.38, L65_COMING_RELAY=48: 12 jobs in 1.3 min
+  FIX_LINK_REC × L65_COMING_RELAY: the difference with the base (rows FIX_LINK_REC, columns L65_COMING_RELAY), then 
+the interaction
+                               -step                     0                 +step
+    -step          -0.42 ± 0.10 loss          -0.42 ± 0.09     -0.38 ± 0.10 loss
+    0                   -0.10 ± 0.05                  base          -0.15 ± 0.09
+    +step               -0.06 ± 0.05          -0.02 ± 0.02          -0.17 ± 0.09
+    corner --: interaction +0.10 ± 0.05 (above the sum of its axes)
+    corner -+: interaction +0.19 ± 0.12 (none)
+    corner +-: interaction +0.06 ± 0.03 (none)
+    corner ++: interaction +0.00 ± 0.03 (none)

@@ -305,7 +305,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.dry:
         return
     print(f"\n  objective: {args.objective or s.keys[0]}, against the values as written; "
-          f"{', '.join(f'{k} {sum(1 for r in rows if r[4] == k)}' for k in ('slope', 'peak', 'edge', 'flat'))}\n")
+          f"{', '.join(f'{k} {sum(1 for r in rows if r[5] and r[4] == k)}' for k in ('slope', 'peak', 'edge', 'flat'))}\n")
     print(table(rows, args.z))
     matter = [r[0] for r in rows if r[5] and r[4] != "flat"]
     if len(matter) >= 2:
@@ -378,7 +378,8 @@ def pairs_main(argv: list[str] | None = None) -> None:
         best = None
         for (i, j), ((d, se, _), (x, xse, _), setting) in grid.items():
             word = verdict(x, xse, args.z)
-            print(f"    corner {'-+'[i]}{'-+'[j]}: interaction {x:+.2f} ± {xse:.2f} ({'none' if word in ('noise', 'same') else word})")
+            what = {"gain": "above the sum of its axes", "loss": "below the sum of its axes"}.get(word, "none")
+            print(f"    corner {'-+'[i]}{'-+'[j]}: interaction {x:+.2f} ± {xse:.2f} ({what})")
             if verdict(d, se, args.z) == "gain" and (best is None or d > best[0]):
                 best = (d, setting)
         if best is not None:
