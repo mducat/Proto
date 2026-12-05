@@ -106,6 +106,10 @@ simulator's dynamics change (`CLAUDE.md`, `docs/tools.md`). Not checked yet, to 
 - **L66** (the first experiment run as it goes, `proto.lif.live`, on both simulators): tokens against types, and
   against no check, on about 8 report seeds (`experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first);
   step 3, curiosity against random and no known (coverage).
+- **L67**: step 1, the wave against the search alone (near, far, lost), on about 8 report seeds: `crosscheck.py
+  l67_explored_map_wave wave search near,far,lost`. Started on 2026-12-05 and stopped (decided: no check for
+  now, it is not being shown yet): 16 runs at once hold about 9 GB and would take 6 to 9 h, since a question
+  simulates a wave of 15 s. Step 2 is not to be shown as it is, so no check is owed for it.
 - The GPU changes of 2026-12-04 (the spike tap; the faster neurons' kernel, b353b3d) are bit-identical on the GPU's own
   tests, so they need no check of their own.
 
