@@ -49,7 +49,8 @@ the run (their windows are recorded, as a read's are); `measure kept = expected(
 Lines that are none of these are Python, run as they are (assignments, `for`, `if`, lists over several lines); a
 name nothing defines is an input or a population (`object[o]` is `object_3`). The consts and the values of the
 circuit (`circuit.consts`, `circuit.params`: counts, durations) are in scope, and `seed` and `condition` in
-`schedule`. `protocol(folder)` gives what an `Experiment` takes: its name, schedule, measure, conditions, keys,
+`schedule`. `use "L67.1"` on a line of its own brings in what that experiment's protocol defines (its constants and
+functions, not its header nor its schedule). `protocol(folder)` gives what an `Experiment` takes: its name, schedule, measure, conditions, keys,
 seeds.
 """
 
@@ -142,6 +143,34 @@ def _statement(s: str, line: int = 0) -> str:
 
 EXPECT = re.compile(r"expect\s+(.+?)\s+(fires|silent|holds)\s+over\s+(.+?)(?:\s+(above|below)\s+(.+?))?"
                     r"(?:\s+label\s+(.+))?")
+
+
+USE = re.compile(r'use\s+"([^"]+)"\s*(#.*)?')
+HEADER = re.compile(r"(experiment|conditions|seeds|measure)\b")
+
+
+def expand(path: Path, seen: tuple = ()) -> str:
+    """A `circuit.protocol` with each `use "L67.1"` line replaced by what that experiment's protocol defines: its
+    constants and functions, not its header (experiment, conditions, seeds, measures) nor its schedule."""
+    from .values import find_folder
+
+    path = Path(path)
+    if path.resolve() in seen:
+        raise RecursionError(f"{path} uses itself")
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = USE.fullmatch(line)
+        if not m:
+            out.append(line)
+            continue
+        skipping = False
+        for inner in expand(find_folder(path.parent, m.group(1)) / "circuit.protocol", seen + (path.resolve(),)).splitlines():
+            if skipping and (not inner.strip() or inner[0] in " \t"):
+                continue
+            skipping = bool(re.fullmatch(r"schedule\s*:\s*(#.*)?", inner))
+            if not skipping and not HEADER.match(inner):
+                out.append(inner)
+    return "\n".join(out)
 
 
 def translate(source: str) -> str:
@@ -508,7 +537,7 @@ def protocol(folder) -> Protocol:
     folder = resolve(str(folder))
     path = folder / "circuit.protocol"
     spec = Protocol()
-    code = translate(path.read_text(encoding="utf-8"))
+    code = translate(expand(path))
     scope = _values(folder, None)
     header = {"_experiment": lambda name: setattr(spec, "name", name),
               "_conditions": lambda names: setattr(spec, "conditions", list(names)),

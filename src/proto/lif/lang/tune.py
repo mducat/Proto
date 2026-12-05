@@ -130,6 +130,17 @@ def seeds_of(text: str) -> list[int]:
 # the store
 
 
+def protocol_print(folder: Path) -> str:
+    """A hash of a folder's protocol: of the file as it is, or with what it `use`s where it uses another's."""
+    from .protocol import USE, expand
+
+    path = Path(folder) / "circuit.protocol"
+    raw = path.read_bytes()
+    if any(USE.fullmatch(line) for line in raw.decode("utf-8").splitlines()):
+        raw = expand(path).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:12]
+
+
 def _key(record: dict) -> tuple:
     return (record["circuit"], record["protocol"], json.dumps(record["knobs"], sort_keys=True), record["condition"],
             record["seed"], record["simulator"])
@@ -250,7 +261,7 @@ def main(argv: list[str] | None = None) -> None:
     for kv in args.knob:  # a knob given twice: its values added
         knobs.setdefault(kv.split("=", 1)[0], []).extend(v.replace(";", ",") for v in kv.split("=", 1)[1].split(","))
     settings = [base] + [{**base, **s} for s in settings_of(knobs, args.grid)]
-    protocol = hashlib.sha256((folder / "circuit.protocol").read_bytes()).hexdigest()[:12]
+    protocol = protocol_print(folder)
     simulator = "gpu" if args.gpu else "brian2"
     store = STORE / f"{folder.name}.jsonl"
     known = load(store)

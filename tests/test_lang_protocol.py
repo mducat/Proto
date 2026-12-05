@@ -214,6 +214,21 @@ def test_mean_averages_the_numbers_a_protocol_scored():
         p._current.clear()
 
 
+def test_a_protocol_uses_another_s_constants_and_functions_not_its_header_or_schedule(tmp_path):
+    from proto.lif.lang.protocol import expand
+
+    (tmp_path / "base").mkdir()
+    (tmp_path / "base" / "circuit.protocol").write_text(
+        'experiment BASE\nconditions "a"\nmeasure one = correct("one")\nN = 3\n\ndef show(o):\n    pulse cue for 50\n'
+        '\n    wait 100\n\nschedule:\n    on tonic\n\n    show(1)\nAFTER = 4\n', encoding="utf-8")
+    (tmp_path / "next").mkdir()
+    path = tmp_path / "next" / "circuit.protocol"
+    path.write_text(f'experiment NEXT\nuse "../base"\nschedule:\n    show(N)\n',
+                    encoding="utf-8")
+    assert expand(path).splitlines() == ["experiment NEXT", "N = 3", "", "def show(o):", "    pulse cue for 50", "",
+                                         "    wait 100", "", "AFTER = 4", "schedule:", "    show(N)"]
+
+
 def test_an_expectation_is_a_line_of_the_protocol_and_records_its_window():
     from proto.lif.lang.protocol import recorded
 

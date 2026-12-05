@@ -294,7 +294,8 @@ values may say `held=0.3`: each item's own slow self-excitation (L64's current t
 (`x += a & b`) needs `gate=...` in its role: the compiler refuses it otherwise, rather than use the motif's defaults.
 Inside `in slot:` a role is `slot.x` (`slot.rel_now.pick`), even for an array declared outside the module.
 
-Other lines are Python; the consts and params are in scope.
+Other lines are Python; the consts and params are in scope. `use "lib/NAME"` on a line of its own brings in what that
+library's protocol defines (its constants and functions: a world, a walk), not its header nor its schedule.
 
 **Expectations.** `expect` says what populations should do over the last ms; a run names those that failed, rather
 than leave it to a trace. They change nothing of the run (their windows are recorded, as a read's are):
