@@ -60,3 +60,15 @@ def test_experiments_use_only_libraries():
             line = line.strip()
             if line.startswith("use "):
                 assert line.split('"')[1].startswith("lib/"), f"{f}: {line}"
+
+
+def test_a_stray_copy_does_not_shadow_an_experiment():
+    import shutil
+    from proto.lif.lang.viewer import page
+    stray = page.EXPERIMENTS / "_stray_copy_test" / "l65"
+    try:
+        shutil.copytree(TOKENS / "l66_closed_loop" / "2_world", stray)
+        assert resolve("l65") == TOKENS / "l65_tour_walk"
+        assert resolve("world") == TOKENS / "l66_closed_loop" / "2_world"
+    finally:
+        shutil.rmtree(stray.parent, ignore_errors=True)

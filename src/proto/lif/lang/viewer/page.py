@@ -24,16 +24,17 @@ def folders() -> dict[str, Path]:
     of its folder (`playground`)."""
     from ..experiments.ids import id_of
 
-    found = (p.parent for p in sorted(EXPERIMENTS.rglob("circuit.net")) if "__pycache__" not in p.parts
-             and ".pins" not in p.parts)
-    return {(id_of(f) or f.name).lower(): f for f in found}
+    found = [p.parent for p in sorted(EXPERIMENTS.rglob("circuit.net")) if "__pycache__" not in p.parts
+             and ".pins" not in p.parts]
+    named = {f.name.lower(): f for f in found if id_of(f) is None}
+    return named | {id_of(f).lower(): f for f in found if id_of(f) is not None}  # an id is never shadowed by a name
 
 
 def resolve(name: str) -> Path:
     """The folder of an experiment: a path to it, from here or from `experiments/` (`lif/08_tokens/l64_bound_walk`),
     its id (`L66.2`, any case), a folder's name from before the ids (`l66_world`, `ids.ALIASES`), a prefix only one id
     has, or a word only one folder's path or title has (`world`). Every tool of the package takes its folder so."""
-    from ..experiments.ids import ALIASES, title_of
+    from ..experiments.ids import ALIASES, id_of, title_of
 
     path = Path(name)
     if (path / "circuit.net").is_file():
@@ -48,6 +49,8 @@ def resolve(name: str) -> Path:
     if not matches:  # a word of the folder's path or of its title
         matches = [k for k, f in known.items()
                    if key in f"{f.relative_to(EXPERIMENTS).as_posix()} {title_of(f) or ''}".lower()]
+    if len(matches) > 1:  # a folder with an id before a stray one (a copy made to try something)
+        matches = [k for k in matches if id_of(known[k]) is not None] or matches
     if len(matches) == 1:
         return known[matches[0]]
     raise SystemExit(f"no experiment {name!r}" + (f" (several match: {', '.join(matches)})" if matches else "")
