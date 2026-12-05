@@ -1,3 +1,4 @@
+title "Tokens that hold patterns, linked by bound relations"
 # Relations and pointers as bound patterns (L62), copied from experiments/lif/08_tokens/l62_bound_links: the tokens
 # and bound links L63 and L64 build on.
 #

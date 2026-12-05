@@ -15,6 +15,12 @@ experiment never reaches it.
   an input's rate against its drive, with sets for slower and faster inputs. A role gives one input its own
   (`seen : rate=80`, in Hz, or `drive=` in mV).
 
+`CATALOGUE.md` describes each library from its code: size, inputs, parts, lesions, knobs with their comments, the
+experiments that use it with their pins, the names those experiments read or bend (`until`, `+=`, `<-`, `floor`), and
+the parts written twice in experiments. Regenerate it after a change here or to a user:
+`python -m proto.lif.lang catalogue` (a test checks it). A library's `title` and the comments under it are its
+entry's only hand-written text.
+
 A change to a set here changes every circuit that uses it: check their fingerprints
 (`python -m proto.lif.lang FOLDER`). A `use` pinned with `@` keeps the folder as it was pinned: once it changes, the
 copy kept in `experiments/.pins` is read instead, with a warning (docs/netlang.md).

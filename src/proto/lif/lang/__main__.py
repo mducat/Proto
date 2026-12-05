@@ -9,6 +9,7 @@
     diff L65@0 L65@1       two runs: the populations that diverge first, and when (`viewer.diff`)
     graph L65              the blueprint (`viewer.graph`)
     pins                   the pinned copies, with what pins each (`experiments.pins`)
+    catalogue              experiments/lib/CATALOGUE.md written from the libraries (`experiments.catalogue`)
 """
 
 from __future__ import annotations
@@ -18,7 +19,8 @@ from .compiler.compile import compile_net
 
 
 COMMANDS = {"run": "runner.run", "tune": "runner.tune", "view": "viewer.view", "page": "viewer.page",
-            "rates": "viewer.rates", "timeline": "viewer.timeline", "diff": "viewer.diff", "graph": "viewer.graph", "pins": "experiments.pins"}
+            "rates": "viewer.rates", "timeline": "viewer.timeline", "diff": "viewer.diff", "graph": "viewer.graph", "pins": "experiments.pins",
+            "catalogue": "experiments.catalogue"}
 
 
 def main(argv: list[str] | None = None) -> None:

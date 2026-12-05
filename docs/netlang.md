@@ -38,7 +38,9 @@ for L65 and L66); one that serves a single experiment is copied into it (L63's l
 when only values change, one library with named sets or `?knobs`; when a few lines are added, the library and the
 experiment's own lines after its `use` (new populations, `x += ...`, `until`, `lesion` to cut a projection); when the
 structure differs, two libraries. A line of a library cannot be replaced or removed from the experiment that uses it.
-The copies kept for pinned `use`s (`experiments/.pins/`) are pruned each time a new
+What each library builds, its inputs, knobs, users and the names its users read or bend: `experiments/lib/CATALOGUE.md`,
+generated (`python -m proto.lif.lang catalogue`; a test fails when it is not current). Read it before writing a part,
+and give a new library a `title` and a description, the only part of its entry written by hand. The copies kept for pinned `use`s (`experiments/.pins/`) are pruned each time a new
 one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins` lists them, with what pins each).
 
     .venv\Scripts\python -m proto.lif.lang FOLDER                 # the equations, size, fingerprint

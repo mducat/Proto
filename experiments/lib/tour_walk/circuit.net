@@ -1,3 +1,4 @@
+title "A tour written as tokens, a walk that searches its moves"
 # A tour of a grid written as tokens and a walk that searches its moves (L65), copied from L65
 # (experiments/lif/08_tokens/l65_tour_walk) as published, with what it used: L62's tokens and bound links, L63's way
 # back (as lib/tokens_fixed had it before the fix of `taken`), L65a's four relations.
