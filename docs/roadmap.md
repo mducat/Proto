@@ -256,6 +256,39 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      move not made from the token where the agent is), 12 moves cover 0.89 of the places against 0.77 for a random walk
      and 0.41 without the memory of the moves made. Next: L65's walk on a map the agent explored itself, with step 2's
      check, and walls; a Brian2 check only if the result is shown.
+9. **Back to compositional reasoning, on the map circuit** (agreed after L67, December 2026). A map of places joined
+   by moves and a set of facts joined by relations are the same structure, a labelled graph: tokens are entities, bound
+   links are relations, the walk is an inference step repeated, the wave is a backward search for the chain that links
+   two entities. The world is not made harder (look-alike places, a larger grid, replanning: dropped); the senses and
+   learning are left to a thesis. Instead the circuit is pointed at knowledge, in four properties, each scored on
+   combinations seen while tuning and on combinations held out, with the lesion that removes binding (one key for every
+   relation, types instead of tokens):
+   systematic binding (any filler in any role, on fillers never met); relational inference over several steps; rules
+   with variables, their conclusion stored as a new fact; structures as fillers (a fact in a fact). In order:
+   - [ ] **The map library.** L67's fixes of the map (identities of 5 units in 48, held writes, the veto on a place
+     found again) moved into `lib/`, with the Brian2 check due for L66 and L67. L65 and L66 rerun on it in the
+     background; later steps do not wait on them.
+   - [ ] **L68, knowledge placed on the map.** L67's grid, with things at places (`holds` from the place, `at` from the
+     thing) and related to each other (`opens`, `opened by`), beside the four moves: more keys to find, and a link
+     between two entities that both have a token already. Each (entity, relation) has one target at most, a token at
+     most three links (no thing at the junction). Questions that combine links of both kinds: what a thing opens; what
+     stands one move from a thing's place; going to the place of the thing that opens another (two relational links
+     give the goal, the wave plans the moves). Controls: types, one key, no wave. Step 2: the circuit unchanged on
+     things whose patterns were never used, and on more things than tuned (as L46 did); the answer is then read as a
+     pattern, the clean-up having a unit per object.
+   - [ ] **L69, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
+     and read as the answer, none when unrelated.
+   - [ ] **L70, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):
+     the search runs with nothing timed from outside.
+   - [ ] **L71, one-to-many relations.** A store holds one identity per key, so two targets under one relation
+     superpose and the read is ambiguous; grids never raise it. Design first.
+   - [ ] **L72, a rule applied and its conclusion stored.** A relation defined as a program of two (L32's slots),
+     walked from A, the token reached linked back to A under the new key, then asked in one step; on held-out fillers.
+     The key world's open problem (e15, a goal that serves another goal: the key before the door) is its task in space.
+   - [ ] **L73, facts as tokens.** A fact as a token linked to its agent, its patient and its relation, so that a fact
+     fills a role and the relation can be asked (§9.7). A week or more; perhaps a thesis's first chapter.
+   Known risks: a bound link is right 0.74 to 0.88 of the time a step (L62) and a far goal 0.65 (L67), so three links
+   may land near 0.5 before a tuning pass; a wave takes about 15 s of simulated time on nine places.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
