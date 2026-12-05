@@ -395,3 +395,34 @@ def test_a_failed_question_is_put_down_to_its_first_cause_in_time_and_counted_by
     assert shown[1].split()[:4] == ["2", "b", "fired", "in"] and "a fired 2" in shown[2]
     listed = lines([row], [3])
     assert listed[0].split()[:5] == ["seed", "3", "n1", "q", "FAIL"] and "then a fired at 800 ms" in listed[1]
+
+
+def test_the_populations_a_protocol_may_read_are_those_its_text_names(tmp_path, monkeypatch):
+    import ast
+
+    from proto.lif.lang.runner.protocol import _Names, referenced
+
+    names = ["answer_0", "answer_1", "found", "token_0_at", "token_1_at", "unit_0_3", "noise", "timer_clear", "other_2"]
+    code = "\n".join(['_read(answer, 100)', '_until([found], 5)', '_expect(["token_*_at"], "fires")',
+                      '_cause("gave up", "rate(timer_clear) > 5")', 'stored(f"unit_{k}")'])
+    tree = _Names({"_read", "_until", "_expect", "_cause", "stored", "k"}).visit(ast.parse(code))
+    assert referenced(tree, names) == names[:6] + ["timer_clear"]
+    assert referenced(tree, names, ("other",)) == names[:6] + ["timer_clear", "other_2"]
+    # a run on the GPU keeps the spikes of those alone, and gives the same reads; an experiment's own `watch` first
+    e = _waiting(tmp_path)
+    assert set(e.reads) == {"go", "quiet"}
+
+    class Copy:
+        sizes = {"go": 20, "quiet": 20, "tonic": 20}
+        watched = None
+
+        def watch(self, names):
+            self.watched = list(names)
+
+    copy = Copy()
+    e._recorded(copy)
+    assert sorted(copy.watched) == ["go", "quiet"]
+    monkeypatch.setenv("LIV_RECORD_ALL", "1")
+    copy = Copy()
+    e._recorded(copy)
+    assert copy.watched is None

@@ -12,7 +12,8 @@ time, on the GPU (`GpuBatch`), the jobs run in parallel or in batches, and the t
 Environment, for an experiment named "L45": `L45_GPU=auto` runs the jobs on the GPU in batches sized by the circuit
 (`BATCH_NEURONS` neurons a batch, where the simulator is fastest: one copy at a time for a circuit that large),
 `L45_GPU=n` n copies at a time, `L45_GPU=1` every job as one network; `L45_ALL` runs the `extra` conditions too; `L45_FULL` runs every seed of an experiment that has `contrasts` (else it
-may stop early: `Experiment.main`); `L45_ONLY` picks conditions (comma-separated); `L45_TRACE` prints each seed's trace. The seeds
+may stop early: `Experiment.main`); `L45_RECORD_ALL` keeps
+every population's spikes on the GPU (else only those of `reads`, if given); `L45_ONLY` picks conditions (comma-separated); `L45_TRACE` prints each seed's trace. The seeds
 are the experiment's own (`L45_SEEDS` in the experiments that read it).
 """
 
@@ -78,6 +79,8 @@ class Experiment:
     live: Callable | None = None
     extra: Sequence[str] = field(default=())
     contrasts: Sequence[tuple[str, str, str]] = field(default=())
+    reads: Sequence[str] = field(default=())  # the populations the measures may read: on the GPU the spikes of these
+    # alone are kept (over the windows recorded), unless `{name}_RECORD_ALL`; none given: every population's
 
     def __post_init__(self) -> None:
         commas = [c for c in (*self.conditions, *self.extra) if "," in c]
@@ -130,6 +133,13 @@ class Experiment:
                       for condition in dict.fromkeys(c for c, _ in jobs))
         return max(1, BATCH_NEURONS // max(neurons, 1))
 
+    def _recorded(self, copy) -> None:
+        """Which of a GPU copy's populations have their spikes kept: `watch`'s, else `reads`' (a batch's memory on
+        the host is its spikes: L67.1's, 3.1 GB a copy with every population), else all."""
+        names = self.watch or (() if self.env("RECORD_ALL") else self.reads)
+        if names:
+            copy.watch([name for name in names if name in copy.sizes])
+
     def run_gpu(self, jobs: list[tuple], built: dict | None = None) -> list[dict]:
         """Every job on the GPU, `batch_size` copies at a time, one network per batch."""
         from .sim.gpu import GpuBatch
@@ -150,8 +160,7 @@ class Experiment:
             batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build(self.conditions[0])[0])
             for copy in batch.copies:
                 copy.learning(False)
-                if self.watch:
-                    copy.watch(self.watch)
+                self._recorded(copy)
             batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
             results += [self._measure(copy, info, condition)
                         for copy, (_, _, info), (condition, _) in zip(batch.copies, plans, mine)]
@@ -173,6 +182,7 @@ class Experiment:
         net = batch.net
         for copy in batch.copies:
             copy.learning(False)
+            self._recorded(copy)
         tags: dict[tuple[int, str], int] = {}
         tag = np.full(net.n, -1, np.int32)
         heard: list[list[np.ndarray]] = []

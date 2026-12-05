@@ -622,8 +622,17 @@ End to end, L67.1 on 4 seeds, one condition (381k neurons, a protocol that waits
 now with `--gpu`, the same reads seed by seed. The host's memory goes with the batch: it is the spikes of every
 population over the windows recorded, kept until the batch is measured, 12.7 GB at 4 copies and 3.1 GB at one (L65's
 run at 4 copies held 10.8 GB). A protocol's `extra` conditions (`docs/netlang.md`) are left out of a run: L65's report
-is 120 jobs, not 160. Not done: recording only the populations a protocol reads (a protocol that waits names them as it
-goes); ending L67's surveys once their moves are asked (the wave paced by the network, L70).
+is 120 jobs, not 160.
+
+*Only the populations a protocol may read are recorded* on the GPU (`Experiment.reads`, from
+`runner.protocol.referenced`): those its text names, in a read, a wait, an expectation, a `watch`, a cause of the
+triage or anywhere else (its inputs too), a stem standing for its populations (`answer` for `answer_0`...), a pattern
+or an f-string for those it matches, and any word of a text that is a population's name (a cause's condition is text).
+L67.1: 759 populations of 18,575, 29k neurons of 381k; on 4 seeds the host's memory goes from 3.1 GB to 1.2, the same
+reads seed by seed. A name built some other way is not seen: reading it then fails at the measure and says so;
+`--record-all` (`{name}_RECORD_ALL=1`) keeps every population. The viewers (`view`, `rates`, `timeline`, `diff`) run
+one seed with every spike, as before: a run is reproducible to the bit, so a seed and a window that the triage points
+at can be run again with everything recorded. Not done: ending L67's surveys once their moves are asked (the wave paced by the network, L70).
 
 **CUDA graphs (after L49).** A step is four kernels (the neurons, the two pathways of the synapses, the step's
 number advanced on the device, where the kernels read it). Each whole stretch of 500 steps (`FLUSH`, the 50 ms

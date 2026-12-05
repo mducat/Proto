@@ -608,7 +608,8 @@ class _Copy:
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population, in order."""
         if self._watched is not None and name not in self._watched:
-            raise KeyError(f"{name} is not watched: its spikes were not recorded (add it to the experiment's watch)")
+            raise KeyError(f"{name} is not watched: its spikes were not recorded (add it to the experiment's watch; "
+                           "a protocol that builds this name in a way its text does not show: run with --record-all)")
         steps, bounds = self.net.stretches()
         if self._seen != len(steps):  # new spikes came in
             self._times, self._seen = {}, len(steps)

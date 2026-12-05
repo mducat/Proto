@@ -34,6 +34,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--all", action="store_true", help="the protocol's extra conditions too")
     parser.add_argument("--full", action="store_true", help="every seed, even once the protocol's contrasts are established")
+    parser.add_argument("--record-all", action="store_true",
+                        help="on the GPU, keep every population's spikes, not only those the protocol may read")
     parser.add_argument("--trace", action="store_true", help="print each seed's reads")
     parser.add_argument("--strict", action="store_true", help="exit with 1 if an expectation of the protocol failed")
     args = parser.parse_args(argv)
@@ -42,7 +44,8 @@ def main(argv: list[str] | None = None) -> None:
     args.folder = str(resolve(args.folder))
     e = experiment(args.folder)
     for key, value in (("GPU", args.gpu), ("ONLY", args.only), ("TRACE", "1" if args.trace else None),
-                       ("ALL", "1" if args.all else None), ("FULL", "1" if args.full else None)):
+                       ("ALL", "1" if args.all else None), ("FULL", "1" if args.full else None),
+                       ("RECORD_ALL", "1" if args.record_all else None)):
         if value is not None:
             os.environ[f"{e.name}_{key}"] = value
     seeds = list(e.seeds)

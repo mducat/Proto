@@ -219,6 +219,30 @@ class _Names(ast.NodeTransformer):
         return node
 
 
+def referenced(tree: ast.AST, names: list[str], more: tuple[str, ...] = ()) -> list[str]:
+    """The populations among `names` that a protocol may read, from its code (`tree`, its names made `_Name` calls):
+    those it names (`found`, or `answer` for `answer_0`, `answer_1_2`...), and those a text of its own names (a
+    pattern, `"token_*_at"`; a name passed as text to a function; a cause's condition, which is text; an f-string,
+    its values taken as `*`), or `more` does. More than it reads (its inputs, any word of a text that is a
+    population's name), never less unless a name is built some other way: the spikes a run on the GPU keeps."""
+    words, patterns = set(more), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "_Name":
+            words.add(node.args[0].value)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            words.update(re.findall(r"[A-Za-z_]\w*", node.value))
+            patterns.update(w for w in node.value.split() if any(c in w for c in "*?["))
+        elif isinstance(node, ast.JoinedStr):
+            patterns.add("".join(v.value if isinstance(v, ast.Constant) else "*" for v in node.values))
+    def stems(name):  # answer_1_2: itself, answer_1, answer
+        yield name
+        while m := re.fullmatch(r"(.+)_\d+", name):
+            name = m.group(1)
+            yield name
+    patterns = [p for p in patterns if re.fullmatch(r"[\w*?\[\]!-]+", p)]
+    return [n for n in names if any(s in words for s in stems(n)) or any(fnmatch.fnmatchcase(n, p) for p in patterns)]
+
+
 @dataclass
 class Run:
     """One seed's run being written: the events, the clock, the reads."""
@@ -248,6 +272,7 @@ class Protocol:
     conditions: list = field(default_factory=list)
     extra: list = field(default_factory=list)  # conditions a report's run leaves out (`extra "..."`)
     contrasts: list = field(default_factory=list)  # (measure, condition, condition): `contrast past: "a", "b"`
+    reads: list = field(default_factory=list)  # the populations the protocol may read (`referenced`)
     seeds: object = None
     measures: dict = field(default_factory=dict)
     program: object = None
@@ -681,6 +706,8 @@ def protocol(folder) -> Protocol:
     for p in net.circuit().populations:
         if m := re.fullmatch(r"(.+)_(\d+)", p.name):
             spec.populations[m.group(1)] = max(spec.populations.get(m.group(1), 0), int(m.group(2)) + 1)
+    # a cause's helpers read `unit_k` and `link_k` unless told other names (`triage.stored_map`)
+    spec.reads = referenced(tree, [p.name for p in net.circuit().populations], ("unit", "link"))
     return spec
 
 
@@ -715,4 +742,5 @@ def experiment(folder):
     spec = _loaded_protocol(folder)
     return Experiment(spec.name, build(folder), _Step(folder, "schedule"), _Step(folder, "measure"),
                       tuple(spec.conditions), tuple(spec.keys), spec.seeds, extra=tuple(spec.extra), contrasts=tuple(spec.contrasts),
+                      reads=tuple(spec.reads),
                       live=_Step(folder, "live") if spec.waits else None)
