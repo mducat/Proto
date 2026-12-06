@@ -74,6 +74,22 @@ def _title(folder: Path) -> str:
     return words.replace("_", " ").capitalize()
 
 
+def signs(root, size: int) -> tuple:
+    """Images of a +, a - and nothing, `size` pixels square: the indicators of the tree's groups (closed, open, leaf)."""
+    images = []
+    for kind in ("+", "-", ""):
+        image = tk.PhotoImage(master=root, width=size, height=size)
+        if kind:
+            ink, mid, w = "#404040", size // 2, max(2, size // 8)
+            image.put("#808080", to=(1, 1, size - 1, 2)); image.put("#808080", to=(1, size - 2, size - 1, size - 1))
+            image.put("#808080", to=(1, 1, 2, size - 1)); image.put("#808080", to=(size - 2, 1, size - 1, size - 1))
+            image.put(ink, to=(4, mid - w // 2, size - 4, mid - w // 2 + w))
+            if kind == "+":
+                image.put(ink, to=(mid - w // 2, 4, mid - w // 2 + w, size - 4))
+        images.append(image)
+    return tuple(images)
+
+
 class App:
     def __init__(self, root: tk.Tk) -> None:
         self.root, self.lines, self.proc = root, queue.Queue(), None
@@ -92,7 +108,16 @@ class App:
         from tkinter import font as tkfont
 
         line = tkfont.nametofont("TkDefaultFont").metrics("linespace")
-        ttk.Style(root).configure("Treeview", rowheight=int(line * 1.4))  # rows that fit their text at any scale
+        style = ttk.Style(root)
+        style.configure("Treeview", rowheight=int(line * 1.4))  # rows that fit their text at any scale
+        self.signs = signs(root, int(line * 1.1))  # + and - larger than the theme's, to open and close a group
+        style.element_create("Big.Treeitem.indicator", "image", self.signs[0], ("user1", "!user2", self.signs[1]),
+                             ("user2", self.signs[2]), sticky="w", width=int(line * 1.5))
+        style.layout("Treeview.Item", [("Treeitem.padding", {"sticky": "nswe", "children": [
+            ("Big.Treeitem.indicator", {"side": "left", "sticky": ""}),
+            ("Treeitem.image", {"side": "left", "sticky": ""}),
+            ("Treeitem.focus", {"side": "left", "sticky": "", "children": [
+                ("Treeitem.text", {"side": "left", "sticky": ""})]})]})])
         self.tree = ttk.Treeview(tree_frame, columns=("title",), height=14, selectmode="browse")
         self.tree.heading("#0", text="Experiment", anchor="w")
         self.tree.heading("title", text="Title", anchor="w")
@@ -105,7 +130,7 @@ class App:
         tree_frame.columnconfigure(0, weight=1)
         tree_frame.rowconfigure(0, weight=1)
         self.tree.bind("<<TreeviewSelect>>", lambda _: self.picked())
-        self.tree.bind("<Double-1>", lambda _: self.build())
+        self.tree.bind("<Double-1>", self.double)  # a step or an experiment alone builds; a group opens or closes
         ttk.Label(frame, text="Experiment").grid(row=2, column=0, sticky="w")
         self.name = ttk.Entry(frame, width=20)  # filled by the list, or an id, a folder or a word of a title typed
         self.name.grid(row=2, column=1, sticky="w")
@@ -151,6 +176,13 @@ class App:
                 node = self.tree.insert(group, "end", iid=None, text=ident, values=(title,), open=bool(words))
                 for step, step_title in steps:
                     self.tree.insert(node, "end", text=step, values=(step_title,))
+
+    def double(self, event) -> str | None:
+        item = self.tree.identify_row(event.y)
+        if item and self.tree.parent(item) and not self.tree.get_children(item):
+            self.build()
+            return "break"
+        return None  # a group: the tree's own double-click opens or closes it
 
     def picked(self) -> None:
         item = self.tree.focus()
