@@ -286,7 +286,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      stands one move from a thing's place; going to the place of the thing that opens another (two relational links
      give the goal, the wave plans the moves). Controls: types, one key, no wave. Step 2: the circuit unchanged on
      things whose patterns were never used, and on more things than tuned (as L46 did); the answer is then read as a
-     pattern, the clean-up having a unit per object.
+     pattern, the clean-up having a unit per object. Designed in `docs/design/knowledge_on_map.md` (proposed,
+     2026-12-06): two keys that look alike give the control by types its meaning; eight keys need identities in 64
+     units (found), a copy of 934k neurons against L67's 374k, hence a bench of a shared binding circuit first.
    - [ ] **L69, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
      and read as the answer, none when unrelated.
    - [ ] **L70, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):
