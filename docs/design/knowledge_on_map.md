@@ -3,7 +3,7 @@
 Status: approved (2026-12-06). Decided with it: L68 is built on the per-token gates as they are; the shared binding
 circuit and a way to replace a library's line (which a link store held in synapses would need too) are left for
 later, so step 2 of the order is not done now. Nothing here was run on the GPU. What
-depends on L67's run on the new `lib/map` (in progress when this was written) is marked **[L67]**.
+depended on L67's run on the new `lib/map` is marked **[L67]**; that run is in (abb552f), see Questions and measures.
 
 ## What it should show
 
@@ -142,15 +142,15 @@ Conditions of the report, with what each is expected to do:
 | `one key` | every relation stored and read with the first key | facts answered wrong or none, `none` questions answered; moves fail too (L65a) |
 | `types` | the second key shown with `back` | `through key`, `three` and `fetch` fail; `fact` and `mixed` on doors as `bound` |
 | `any relation` | `barred` (the lesion of what L68 adds) | a step follows the first link available, whatever was named |
-| `no wave` (extra) | L67's `search` | **[L67]** see below |
+| `no wave` (extra) | L67's `search` | `fetch` as L67's search, 0.6 and seldom by a shortest path |
 
 `contrast` lines stop the lesions that fail outright after the first seeds.
 
-**[L67]** On the map as published the search alone reached 0.53 and 0.45 against the wave's 0.90 and 0.65. The same
-change of `lib/map` lifted L65's walk past the look-alike from 0.68 to 0.92. If L67's rerun brings the search near the
-wave in goals reached, the wave's claim becomes the shortest path, `no wave` is contrasted on `short`, and it moves
-from `extra` into the report. If the wave still fails a third of far walks, `fetch far` inherits it and that walk is
-traced before L68.1 is tuned.
+**[L67], settled (abb552f, 40 report seeds).** On the map as rewritten the wave reaches 0.96 ± 0.02 of near goals and
+0.84 ± 0.04 of far ones, all by a shortest path, against 0.62 and 0.64 for the search alone (0.45 and 0.47 by a
+shortest path); the seal on the pointers no longer matters (0.80 without). So the wave still gains in goals reached:
+`no wave` stays an `extra`, contrasted on `fetch`, and L68 claims nothing new about it. A plan takes 15 s as before.
+Expected for `fetch`, two relational links at about 0.9 before the walk: 0.86 near, 0.76 far.
 
 ## Step 2: things never shown, and more of them (L68.2)
 
@@ -225,7 +225,7 @@ circuit as it is.
 - **A relational step compounds like a move.** On the old map a bound link read at 0.74 to 0.88 a step (L62) and two
   superposed at 0.85 (L65a); on the map that stores whole units, L66.2's walks of several moves reach 0.91 to 0.94.
   Expected before any tuning: `fact` about 0.95, two links about 0.9, `three` 0.85, `fetch` as L67's walk times
-  0.9 **[L67]**. If `fetch far` lands near 0.5, the far walk is the cause to trace first, not L68's lines.
+  0.9 (0.86 near, 0.76 far). If `fetch far` lands well under that, the relational steps are the cause to trace first.
 - **Eight keys in one store** were never read (four at most). The first bench says so in an hour, before anything else.
 - **A token found again twice in a row** (the place looked at, then the thing; the key, then its door with `back`):
   `last` and `prev` were fragile there (`lib/map`'s comments). Step 3 of the order writes the 20 shows and decodes
