@@ -1,81 +1,7 @@
-use "lib/tour_walk" @ 1d3a596ea816
-# a move read from the junction's token: five units against ten of its two other links (50 - 20), where a false
-# identity has three units at most against twelve
-reached          : decode=10, veto=2 ?L67_VETO, held=SELF_REACHED
-
-# surveying (L66.3's values)
-hop              : GATE
-tried            : HOLD, write=TIGHT_HOLD, relay=WANT, clear=W53.reset   # two writers: the timer, and a token reached
-resting          : w=WANT, veto=W53.veto
-clear_answer.resting : w=WANT
-
-# the wave
-PROBE = GATE | {w_relay: 20}             # an input relayed, to be read by the protocol (50 Hz over 100 ms)
-in token:
-    toward       : HOLD, relay=WANT, clear=W53.reset
-    lit, front   : HOLD, write=WRITE, relay=WANT, clear=W53.reset
-    seeded       : WRITE
-    turn         : HOLD, clear=W53.reset
-    first        : WRITE, veto=W53.veto
-    first.until  : w=90
-    front.until  : w=W53.reset
-    rivals       : w=DETECT.on
-    surveyed     : w=1
-    got          : WRITE
-    aim          : GATE, veto=W53.veto
-    has          : w=DETECT.on
-    newly        : w=WANT, veto=W53.veto
-    mine         : PROBE | {w_hold: 90, w_release: 45}   # the probe leaked through 30 on every token
-    home_in      : PROBE | {w_hold: 150, w_release: 75}
-    at.until     : w=W53.reset
-    other.feature : gate=WRITE | {veto: 60 ?L67_MISS_VETO}, w=WANT
-    seen_again.until : w=40 ?L67_MISS
-    # `taken` leaked at the onset of its token's units: shown 300 ms, a place recruited two tokens. Held harder, and
-    # released less, so that the few spikes of `gap` during a show do not open it
-    taken        : LATCH, write=GATE | {w_hold: 180 ?L67_TAKEN_HOLD, w_release: 20 ?L67_TAKEN_RELEASE}, relay=WANT
-    # a token's units faded (270 Hz to 100 in 4 s, one of three out after 40 s) and the place was not found again:
-    # the recurrence of the links (lib: 1.15)
-    unit         : STORE | {w_recurrent: 1.15 ?L67_UNIT_REC}, write=WRITE | {w_relay: 30 ?L67_UNIT_RELAY, w_hold: 120 ?L67_UNIT_HOLD, w_release: 40}
-    # a place shown 300 ms left one to four units half lit (45 to 140 Hz) in each token's links, beside those of the
-    # identity: read, each counts as a whole unit against it. The write held harder
-    link         : STORE | {w_recurrent: 1.15}, write=WRITE | {w_hold: 120 ?L67_LINK_HOLD, w_release: 40}, relay=WANT
-    # a token written two places before, still `last` at 2 to 6 Hz, opened its link back and stored one more
-    coming       : GATE | {w_relay: 40, w_release: 8 ?L67_COMING}, veto=W53.veto
-    prev         : w=WANT, veto=120 ?L67_PREV
-    prev.until   : w=120
-    # the others vetoed, the match can be generous: 48 + 30 against 50
-    seen_again.feature : gate=TIGHT, w=16 ?L67_AGAIN_MATCH
-unasked          : w=DETECT.silence
-pending          : w=DETECT.on
-ch_clear.until, ch_copy.until : w=W53.reset
-more             : PROBE
-home             : w=WANT
-probe            : rate=120
-
-# the walk guided
-point            : w=WANT
-in token:
-    point.current : gate=STEP_WRITE, w=WANT   # the current token (300 Hz) as the source, as the token reached is read
-stray            : w=WANT, veto=W53.veto
-avail.until      : w=90 ?L67_STRAY       # L66.3: a veto of 30 let a move through
-
-# the move taken and the world seen (L66.2's values)
-act              : ITEM, write=TIGHT_HOLD, relay=WANT, clear=W53.prog
-agree            : GATE | {w_relay: 30, w_release: 30}
-seen             : w=DETECT.input
-confirmed        : w=DETECT.input
-checking         : GATE | {w_relay: 30, w_release: 30}
-mismatch         : w=WANT, veto=W53.veto
-lost             : HOLD, clear=W53.reset
+use "lib/map_plan" @ 5c1250cf00c7
 
 # the protocol's
 N_QUESTIONS = 2 ?L67_QUESTIONS   # questions of each kind a seed
-
-# L65's leak of `done_copy` (the agent's bus, 300 Hz, through a hold of 30 at 15 Hz while the copy's channel is shut):
-# it set `moved` before the copy, the token reached was let go and the same move asked and carried out again
-done_copy        : GATE | {w_hold: 90, w_release: 45}
-LOOK = 400 ?L67_LOOK             # ms a place seen again is shown
-SEE = 300 ?L67_SEE               # ms a new place is shown: at L65's 150 its links were half written (50 to 230 Hz)
 
 # exploring (L66.3's values)
 known            : HOLD, write=TIGHT_HOLD, relay=WANT, clear=W53.reset
@@ -85,4 +11,4 @@ ending           : GATE
 go               : GATE
 in token:
     resumed      : GATE
-    last.resumed : w=40
+    last.resumed : w=80              # against the floor of lib/map's latch (40 on lib/tour_walk)

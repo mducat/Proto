@@ -1,0 +1,49 @@
+# lib/map's values, then those of the plan (L67's, as L67.1 and L67.2 had them)
+use "lib/map" @ de22fb0fa6e2
+
+# surveying (L66.3's values)
+hop              : GATE
+tried            : HOLD, write=TIGHT_HOLD, relay=WANT, clear=W53.reset   # two writers: the timer, and a token reached
+resting          : w=WANT, veto=W53.veto
+clear_answer.resting : w=WANT
+
+# the wave
+PROBE = GATE | {w_relay: 20}             # an input relayed, to be read by the protocol (50 Hz over 100 ms)
+in token:
+    toward       : HOLD, relay=WANT, clear=W53.reset
+    lit, front   : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+    seeded       : WRITE
+    turn         : HOLD, clear=W53.reset
+    first        : WRITE, veto=W53.veto
+    first.until  : w=90
+    front.until  : w=W53.reset
+    rivals       : w=DETECT.on
+    surveyed     : w=1
+    got          : WRITE
+    aim          : GATE, veto=W53.veto
+    has          : w=DETECT.on
+    newly        : w=WANT, veto=W53.veto
+    mine         : PROBE | {w_hold: 90, w_release: 45}   # the probe leaked through 30 on every token
+    home_in      : PROBE | {w_hold: 150, w_release: 75}
+    at.until     : w=W53.reset
+pending          : w=DETECT.on
+ch_clear.until, ch_copy.until : w=W53.reset
+more             : PROBE
+home             : w=WANT
+probe            : rate=120
+
+# the walk guided
+point            : w=WANT
+in token:
+    point.current : gate=STEP_WRITE, w=WANT   # the current token (300 Hz) as the source, as the token reached is read
+stray            : w=WANT, veto=W53.veto
+avail.until      : w=90 ?PLAN_STRAY       # L66.3: a veto of 30 let a move through
+
+# the move taken and the world seen (L66.2's values)
+act              : ITEM, write=TIGHT_HOLD, relay=WANT, clear=W53.prog
+agree            : GATE | {w_relay: 30, w_release: 30}
+seen             : w=DETECT.input
+confirmed        : w=DETECT.input
+checking         : GATE | {w_relay: 30, w_release: 30}
+mismatch         : w=WANT, veto=120 ?PLAN_MISMATCH   # at 30 it called lost walks whose place agreed (L66.2 on lib/map)
+lost             : HOLD, clear=W53.reset

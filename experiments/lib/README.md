@@ -17,12 +17,11 @@ holds its own lines, so that what it adds reads alone (`python -m proto.lif.lang
   features, and only with `back`; a stored unit is whole or not written (a latch without its own inhibition, a
   write that needs a real drive), and the last written is held until the next is. Places are shown `SEE` ms, a
   place seen again `LOOK` ms, `GAP` ms apart (250: what clears the last written). For the experiments after
-  L67; L67 itself keeps these lines in its own folders, on `tour_walk`.
+  L67, and L67 itself since 2026-12-06 (through `map_plan`).
 - `map_plan/`: `map` with L67's plan, the parts L67.1 and L67.2 shared: surveying (every move asked from a token, none
   taken), the wave from the goal that sets a pointer on each token, what the protocol reads of it, the walk guided by
   the pointers, `at` let go, the move carried out by the world and the place reached checked (L66.2). L67.1 and L67.2
-  rebuilt on it have the same populations and projections, in another order (the same network, other random draws,
-  so another fingerprint); they keep their own files.
+  are built on it since 2026-12-06 (their own lines: the conditions, and step 2's exploring).
 - `inputs/circuit.params`: the drive of the inputs (`default input : INPUT`, 25 mV, about 47 Hz) and the table of
   an input's rate against its drive, with sets for slower and faster inputs. A role gives one input its own
   (`seen : rate=80`, in Hz, or `drive=` in mV).

@@ -8,9 +8,9 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/inputs`, used by 1
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 1
-- `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 0
-- `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 10
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 3
+- `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 2
+- `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
 
@@ -117,10 +117,12 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (1)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
+| L67.1 | A wave from the goal sets a pointer on each token, the walk follows them | protocol (not pinned) |
+| L67.2 | The plan on a map the agent explored itself | protocol (not pinned) |
 | lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
 
 **Knobs** (26), as written (`tune --knob NAME=...`); those of `lib/tour_walk` apply too
@@ -193,23 +195,41 @@ protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `c
 
 - **Files**: circuit.consts, circuit.net, circuit.params
 - **Builds on**: `lib/map` @b20723579984: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 17903 populations, 374440 neurons, 37588 projections; shape `91826e9857db`
+- **Size**, compiled alone: 17903 populations, 374440 neurons, 37588 projections; shape `8d548895d58e`
 - **Inputs**: `survey`, `seed_goal`, `expand`, `advance`, `seal`, `spread`, `clear_wave`, `probe`, `follow`, `unmark`, `see : OBJECTS`
 - **Parts**: surveying: every move asked from the current token, none taken (L66.3's exploring mode); the wave: the goal's token, then a generation of tokens at a time; what the protocol reads of the wave: a token left in the front, the agent's token reached; the walk guided: only the move the current token points to is asked; where the agent is, moved: `at` let go before the token found again is marked (L66.3); the move taken, carried out by the world (L66.2); the world seen: the object of the place moved to, against the object of the token the move reached (L66.2)
 
-**Used by** (0)
+**Used by** (2)
 
-No experiment uses it.
+| Experiment | Title | Pins |
+|---|---|---|
+| L67.1 | A wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @8d548895d58e, params @5c1250cf00c7 |
+| L67.2 | The plan on a map the agent explored itself | consts @b34651cddb8f, net @8d548895d58e, params @5c1250cf00c7 |
 
-**Knobs** (1), as written (`tune --knob NAME=...`); those of `lib/map` apply too
+**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/map` apply too
 
 | Knob | Line | Why |
 |---|---|---|
 | `?PLAN_STRAY` | `avail.until : w=90 ?PLAN_STRAY` | L66.3: a veto of 30 let a move through |
+| `?PLAN_MISMATCH` | `mismatch : w=WANT, veto=120 ?PLAN_MISMATCH` | at 30 it called lost walks whose place agreed (L66.2 on lib/map) |
 
 **Surface used**: the library's names its users' own lines touch
 
-None: its users add no lines of their own.
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `avail` | population | `until` L67.2 |  |
+| `last` | state | `+=` L67.2 |  |
+| `again` | input |  | L67.2 |
+| `at` | state |  | L67.2 |
+| `dead` | state |  | L67.2 |
+| `hop` | population |  | L67.2 |
+| `start` | input |  | L67.2 |
+| `step` | state |  | L67.2 |
+| `tried` | state |  | L67.2 |
+
+Not touched by any user (38): act, advance, agree, aim, checking, clear_wave, confirmed, expand, first, follow,
+front, got, has, home, home_in, lit, lost, mine, mismatch, more, newly, pending, point, probe, resting, rivals,
+seal, see, seed_goal, seeded, seen, spread, stray, survey, surveyed, toward, turn, unmark.
 
 ## lib/tour_walk: A tour written as tokens, a walk that searches its moves
 
@@ -229,7 +249,7 @@ that holds the goal.
 - **Parts**: coming back: the token holding the object shown with `back` becomes the last written, none is recruited; links back: the token arriving stores the identity of the one before, by the inverse move; the question: where the agent is, a goal, start, a reset of the loop; the choice of token let go with the agent: held by its own excitation, it kept the token left; detectors of state; latches of the walk; the search: the moves asked in turn, the move back and those tried excluded; the candidates: each channel's conditions; the selection: one channel at a time, held until done; the commands; done: each command's effect seen while its channel is on, or its timer; controls
 - **Lesions**: "tokens" cuts `ask.ch_ask`; "types" cuts `ask.ch_ask`; "no back links" cuts `ask.ch_ask, prev_id.encode`; "no search" cuts `ask.ask_by`
 
-**Used by** (10)
+**Used by** (8)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -237,8 +257,6 @@ that holds the goal.
 | L66.1 | The questions ended once answered | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | L66.2 | The moves carried out in the world, the place reached checked | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | L66.3 | Exploration by curiosity | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| L67.1 | A wave from the goal sets a pointer on each token, the walk follows them | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| L67.2 | The plan on a map the agent explored itself | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | bench/tour_walk_control | Bench: the walk's control, the memory played by the protocol | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | bench/tour_walk_memory | Bench: the tour's memory, one step at a time | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
 | bench/tour_walk_selection | Bench: the walk's selection of channels, alone | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
@@ -270,39 +288,32 @@ that holds the goal.
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `clear_answer` | input | `+=` L66.3, L67.1, L67.2 | L66.2, L67.1, L67.2 |
-| `at` | state | `until` L66.3, L67.1, L67.2 | L66.3, L67.1, L67.2 |
-| `fresh` | state | `until` L66.3, L67.1, L67.2 |  |
-| `kept` | population | `until` L67.1, L67.2, lib/map | L67.1, L67.2, lib/map |
-| `moved` | state | `until` L66.3, L67.1, L67.2 |  |
-| `prev` | population | `until` L67.1, L67.2, lib/map |  |
-| `seen_again` | bus | `until` L67.1, L67.2, lib/map |  |
-| `sel` | population | `until` L66.2, L67.1, L67.2 |  |
-| `tried` | state | `<-` L66.3, L67.1, L67.2 | L66.3, L67.2 |
-| `avail` | population | `until` L67.1, L67.2 |  |
-| `ch_clear` | population | `until` L67.1, L67.2 |  |
-| `ch_copy` | population | `until` L67.1, L67.2 |  |
-| `current` | register | `<-` L67.1, L67.2 | L67.1, L67.2 |
-| `last` | state | `+=` L66.3, L67.2 |  |
-| `again` | input |  | L66.2, L66.3, L67.1, L67.2 |
-| `start` | input |  | L66.2, L66.3, L67.1, L67.2 |
-| `step` | state |  | L66.2, L66.3, L67.1, L67.2 |
-| `ans_on` | population |  | L66.2, L67.1, L67.2 |
-| `answer` | register |  | L66.2, L67.1, L67.2 |
-| `back` | input |  | L67.1, L67.2, lib/map |
-| `done_ask` | population |  | L66.2, L67.1, L67.2 |
-| `feature` | bus |  | L67.1, L67.2, lib/map |
-| `res_on` | population |  | L66.3, L67.1, L67.2 |
-| `unit` | state |  | L67.1, L67.2, lib/map |
-| `chosen` | population |  | L67.1, L67.2 |
-| `clear_prog` | input |  | L67.1, L67.2 |
-| `dead` | state |  | L66.3, L67.2 |
-| `reached` | register |  | L67.1, L67.2 |
+| `clear_answer` | input | `+=` L66.3 | L66.2 |
+| `at` | state | `until` L66.3 | L66.3 |
+| `fresh` | state | `until` L66.3 |  |
+| `kept` | population | `until` lib/map | lib/map |
+| `last` | state | `+=` L66.3 |  |
+| `moved` | state | `until` L66.3 |  |
+| `prev` | population | `until` lib/map |  |
+| `seen_again` | bus | `until` lib/map |  |
+| `sel` | population | `until` L66.2 |  |
+| `tried` | state | `<-` L66.3 | L66.3 |
+| `again` | input |  | L66.2, L66.3 |
+| `start` | input |  | L66.2, L66.3 |
+| `step` | state |  | L66.2, L66.3 |
+| `ans_on` | population |  | L66.2 |
+| `answer` | register |  | L66.2 |
+| `back` | input |  | lib/map |
+| `dead` | state |  | L66.3 |
+| `done_ask` | population |  | L66.2 |
+| `feature` | bus |  | lib/map |
+| `res_on` | population |  | L66.3 |
+| `unit` | state |  | lib/map |
 
-Not touched by any user (35): ag_off, ag_on, arriving, ask_by, came, ch_ask, ch_clear_res, ch_stop, coming, dead_in,
-done_clear, done_clear_res, done_copy, exhausted, found, goal, heading, here, hit, hits, idle, mark, pick, prev_id,
-res_off, run, timer_ask, timer_clear, timer_clear_res, timer_copy, want_ask, want_clear, want_clear_res, want_copy,
-want_stop.
+Not touched by any user (38): ag_off, ag_on, arriving, ask_by, avail, came, ch_ask, ch_clear, ch_clear_res, ch_copy,
+ch_stop, coming, dead_in, done_clear, done_clear_res, done_copy, exhausted, found, goal, heading, here, hit, hits,
+idle, mark, pick, prev_id, res_off, run, timer_ask, timer_clear, timer_clear_res, timer_copy, want_ask, want_clear,
+want_clear_res, want_copy, want_stop.
 
 ## Parts written twice
 
@@ -311,10 +322,4 @@ library waiting to be made once both are reported, or, where a library already h
 would `use` (older experiments keep their own lines; `docs/netlang.md`, "Libraries").
 
 - "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/tour_walk
-- "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, L67.1, L67.2, lib/map_plan
-- "a place seen again: only with `back`, and not a token that lacks a feature of the object shown" (7 statements): L67.1, L67.2
-- "surveying: every move asked from the current token, none taken (L66.3's exploring mode)" (9 statements): L67.1, L67.2, lib/map_plan
-- "the wave: the goal's token, then a generation of tokens at a time" (22 statements): L67.1, L67.2, lib/map_plan
-- "what the protocol reads of the wave: a token left in the front, the agent's token reached" (7 statements): L67.1, L67.2, lib/map_plan
-- "the walk guided: only the move the current token points to is asked" (6 statements): L67.1, L67.2, lib/map_plan
-- "where the agent is, moved: `at` let go before the token found again is marked (L66.3)" (3 statements): L67.1, L67.2, lib/map_plan
+- "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, lib/map_plan

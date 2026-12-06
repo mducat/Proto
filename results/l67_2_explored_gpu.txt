@@ -1,8 +1,8 @@
 L67.2 The plan on a map the agent explored itself: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l67_explored_map/2_explored, on the GPU.
 
-  circuits: curiosity 19a0319bb9ec, random 19a0319bb9ec, search 19a0319bb9ec
+  circuits: curiosity 9aa4c55036bc, random 9aa4c55036bc, search 7bd6b63ae1a8
 
   condition          coverage         chosen           near            far     short_near      short_far          wrong           lost        planned        wave_ms        walk_ms
-  curiosity       0.67 ± 0.06    0.88 ± 0.02    0.40 ± 0.07    0.39 ± 0.07    0.40 ± 0.07    0.36 ± 0.07    0.01 ± 0.01    0.03 ± 0.01    0.80 ± 0.05 10245.62 ± 839.89 1187.95 ± 99.54
-  random          0.66 ± 0.03                   0.70 ± 0.06    0.25 ± 0.05    0.70 ± 0.06    0.23 ± 0.05    0.00 ± 0.00    0.05 ± 0.03    0.94 ± 0.02 9956.56 ± 668.80 936.44 ± 87.01
-  search          0.67 ± 0.06    0.88 ± 0.02    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                                             
+  curiosity       0.66 ± 0.06    0.90 ± 0.02    0.49 ± 0.07    0.46 ± 0.07    0.47 ± 0.07    0.44 ± 0.07    0.01 ± 0.01    0.04 ± 0.02    0.76 ± 0.06 10171.25 ± 909.98 1237.22 ± 87.86
+  random          0.66 ± 0.03                   0.71 ± 0.05    0.26 ± 0.06    0.70 ± 0.05    0.24 ± 0.06    0.00 ± 0.00    0.00 ± 0.00    0.93 ± 0.03 10314.38 ± 742.75 926.36 ± 86.79
+  search          0.66 ± 0.06    0.90 ± 0.02    0.12 ± 0.04    0.16 ± 0.05    0.11 ± 0.04    0.14 ± 0.05    0.00 ± 0.00    0.23 ± 0.06                               2461.37 ± 376.39

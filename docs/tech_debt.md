@@ -30,13 +30,11 @@ commit.
   `here` held, a long `unmark`). Pay off: holds that last (`HOLD` values) in the shared tokens code.
 - **The match of a place seen again is marginal** (`seen_again` floor 50 in `lib/tokens`, archived at dda4415, 42 in `l66_explore`):
   set on seed 0's trace. Pay off: a floor tuned on the tuning seeds for both false matches and misses.
-- **The map's fixes are not searched, and L67 holds its own copy of them.** The tour's map as L65 writes it is wrong
-  in ways its short walks tolerate (half-written links, half-lit units, a token found again by two shared units,
-  links to itself); L67 fixes each by a value or a line of its own (`l67_explored_map/1_wave/circuit.params`, `.net`:
-  identities of 5 units in 48, `taken`, `unit`, `link`, `coming`, `prev`, `other`, `unasked`), set on traces of
-  tuning seeds 0 and 1. `lib/map` holds the same map, and L65 and L66 run again on it do much better (their docs,
-  "On the map library"), but L67's two folders still build on `lib/tour_walk` plus their own lines. Pay off: the
-  values that trade off searched with `proto.lif.lang tune`, and the experiments from L68 on built on `lib/map`.
+- **The map's fixes are not searched.** The tour's map as L65 writes it is wrong in ways its short walks tolerate
+  (half-written links, half-lit units, a token found again by two shared units, links to itself); `lib/map` fixes
+  each by a value or a line (identities of 5 units in 48, `taken`, `unit`, `link`, `coming`, `prev`, `other`,
+  `unasked`), first set in L67 on traces of tuning seeds 0 and 1. L65, L66 and L67 run on it do much better (their
+  docs). Pay off: the values that trade off searched with `proto.lif.lang tune`.
 - **L65 and L66 on `lib/map` have no folder.** They are run from copies of their folders whose files `use
   "lib/map"` and whose `show` is the library's (`SEE`, `LOOK`, `GAP`), not kept; the tables are in `results/` and the
   recipe in their docs. Two of the copies carry a value of their own that the recipe must repeat: L66.2's check
@@ -53,22 +51,25 @@ commit.
   0.8 s and L66.3 fell to 0.89) it needs a gap of 250 ms between places. Pay
   off: a clear of the last written that does not depend on the protocol's gap (a state of its own, set when the
   next token is written).
-- **`lib/map_plan` and L67 are not run on the map as it is now.** `lib/map_plan` is pinned on the new `lib/map`
-  (a library pinned by a library must follow it: the catalogue's test) but no experiment uses it yet, and its wave
-  and guided walk were not run since; L67's two folders keep their own copy of the map as it was. On the report
-  seeds 2 questions of 200 of L65 and of L66.2 still find no way on the stored map. Pay off: L67.1 on `lib/map_plan` before L68
-  builds on it; the triage of those seeds.
-- **L67 step 2 holds a copy of step 1's lines** (circuit, constants, values, and the protocol's world, wave and
-  walk), since an experiment uses only `lib/`: an edit to one must be made in the other. Pay off: a library for the
-  wave and the guided walk once a third circuit builds on them.
+- **The plan's values were not set again on the map as it is now.** L67's two steps are built on `lib/map_plan`
+  (pinned on the new `lib/map`) and reported on it (2026-12-06), with the plan's values as set on the first version
+  of the map; the check's veto (`mismatch`, 120) is now the library's. On the report seeds 2 questions of 200 of L65
+  and of L66.2 still find no way on the stored map. Pay off: the triage of those seeds.
+- **L67's two protocols share their world, wave and walk by copy** (`turned`, `reach`, `moves_between`, `stand`,
+  `wave`, `walk`): the circuits share `lib/map_plan`, the protocols do not yet. Pay off: these functions in
+  `lib/map_plan/circuit.protocol` when L68 needs them.
+- **L67 has no causes for the triage.** A report lists every failed question under "no cause found": its protocol
+  defines no `cause` of its own (the wave not reaching, a pointer missing, the walk stopping short). Pay off:
+  causes written when the far walks are traced.
 - **The wave is paced by the protocol.** Its phases (seed, expand, spread, advance, seal, probe) are pulses the
   protocol sends, each after a fixed wait or a `wait until`; a survey lasts until `dead`, and a wave 12 to 30 s of
   simulated time. Pay off: a clock or a sequencer in the network, and a survey that ends when its four moves are
   asked.
-- **L67's far walks and its exploration are not traced.** In step 1 a third of the far goals are missed after a
-  complete plan; in step 2 curiosity covers no more than a random walk (0.67 against 0.66) and its maps are planned
-  on less well (0.80 against 0.94). Both seen on the report seeds only, so not looked at there. Pay off: the same
-  runs on more tuning seeds, the stored map decoded after the exploration, then the fix.
+- **L67's far walks and its exploration are not traced.** In step 1 one far goal in six is missed after a complete
+  plan (a third before the map's rewrite); in step 2 curiosity behind walls covers no more than a random walk (0.66
+  both, on both versions of the map, where it covers 0.99 of L66.3's torus) and its maps are planned on less well
+  (0.76 against 0.93). Seen on the report seeds only, so not looked at there. Pay off: the same runs on more tuning
+  seeds, the stored map decoded after the exploration, then the fix; the walls first.
 - **Lesions are per condition.** L65's `tokens` and `types` conditions cut `ask.ch_ask` (otherwise every move is
   asked: the `no search` behaviour). A new condition in a folder built on L65 must repeat that cut (L66's `no check`
   does), or it silently runs without the search. Pay off: a default lesion set, or conditions that inherit one.
@@ -140,7 +141,7 @@ the project is summed up and the simplified repository is made, not before. Not 
 - **L66** (the first experiment run as it goes, `proto.lif.live`, on both simulators): tokens against types, and
   against no check, on about 8 report seeds (`experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first);
   step 3, curiosity against random and no known (coverage).
-- **L67**: step 1, the wave against the search alone (near, far, lost), on about 8 report seeds: `crosscheck.py
+- **L67** (on `lib/map_plan` since 2026-12-06): step 1, the wave against the search alone (near, far, lost), on about 8 report seeds: `crosscheck.py
   l67_explored_map/1_wave wave search near,far,lost`. Started on 2026-12-05 and stopped (decided: no check for
   now, it is not being shown yet): 16 runs at once hold about 9 GB and would take 6 to 9 h, since a question
   simulates a wave of 15 s. Step 2 is not to be shown as it is, so no check is owed for it.

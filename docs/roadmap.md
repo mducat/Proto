@@ -258,10 +258,11 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    - **L67, a plan on a map the agent explored itself.** Done (`08_tokens/l67_explored_map/`), on a ring of eight
      places with a dead end. Step 1 (`1_wave/`): a wave from the goal's token sets a pointer on each token, and the
      walk asks only the move pointed. On a map written by a tour the plan is always complete; goals at two moves at
-     most 0.90, further 0.65, all by a shortest path, against 0.53 and 0.45 for L65's search. Most of the work was
+     most 0.96, further 0.84, all by a shortest path, against 0.62 and 0.64 for L65's search (on `lib/map_plan`,
+     2026-12-06; 0.90 and 0.65 against 0.53 and 0.45 on the map before its rewrite). Most of the work was
      the map (identities of 5 units in 48, held writes, a stricter match of a place seen again). Step 2
-     (`2_explored/`): the same on a map explored by curiosity behind walls, a first run and a weak one (0.40 and
-     0.39, the search alone 0.23 and 0.12; curiosity covers 0.67 of the places, no more than a random walk). The wave is paced by the protocol.
+     (`2_explored/`): the same on a map explored by curiosity behind walls, weak on both versions of the map (0.49
+     and 0.46, the search alone 0.12 and 0.16; curiosity covers 0.66 of the places, no more than a random walk). The wave is paced by the protocol.
      Not checked on Brian2.
 9. **Back to compositional reasoning, on the map circuit** (agreed after L67, December 2026). A map of places joined
    by moves and a set of facts joined by relations are the same structure, a labelled graph: tokens are entities, bound
@@ -300,7 +301,7 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      The key world's open problem (e15, a goal that serves another goal: the key before the door) is its task in space.
    - [ ] **L73, facts as tokens.** A fact as a token linked to its agent, its patient and its relation, so that a fact
      fills a role and the relation can be asked (§9.7). A week or more; perhaps a thesis's first chapter.
-   Known risks: a bound link is right 0.74 to 0.88 of the time a step (L62) and a far goal 0.65 (L67), so three links
+   Known risks: a bound link is right 0.74 to 0.88 of the time a step (L62) and a far goal 0.84 (L67 on the new map), so three links
    may land near 0.5 before a tuning pass; a wave takes about 15 s of simulated time on nine places.
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and

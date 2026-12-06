@@ -1,0 +1,82 @@
+title "A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them"
+# lib/map with L67's plan, the lines L67.1 and L67.2 share. The goal's token is found by content, and from it a wave
+# spreads over the tokens one generation at a time: each token of the front is surveyed in turn (every move asked from
+# it, none taken, L66.3's exploring mode), and a token reached for the first time keeps the move back to the one
+# surveyed, its pointer toward the goal. The walk then asks only the move its token points to (`follow`). The move
+# taken is carried out in the world and the place reached checked against the token the move reached (L66.2). The
+# protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `clear_wave`) and reads it with
+# `probe` (`more`: a token left in the front; `home`: the agent's token reached).
+use "lib/map" @ b20723579984
+
+part "surveying: every move asked from the current token, none taken (L66.3's exploring mode)"
+    input survey
+    hop = res_on & survey                       # a token reached while surveying
+    tried[r] <- hop & step[r]                   # tried too: the search goes on to the next move
+    resting = survey & !any(step)               # the token reached let go between the asks, by a level (L66.3)
+    clear_answer += resting
+    fresh until survey                          # nothing is copied in while surveying
+    moved until survey
+    ch_clear until survey                       # (a few spikes of `fresh` got through and cleared the token surveyed)
+    ch_copy until survey
+
+part "the wave: the goal's token, then a generation of tokens at a time"
+    input seed_goal, expand, advance, seal, spread, clear_wave
+    in token:
+        state toward : RELATIONS cleared by clear_wave, clear_prog   # the move that leads one step closer
+        state lit, front cleared by clear_wave, clear_prog   # lit: its pointer is final; front: to survey now
+        seeded = seed_goal & chosen[k]          # the goal's token, found by its object (L62's match)
+        lit <- seeded
+        front <- seeded
+        state turn cleared by again, clear_wave   # the token surveyed now
+        first = expand & front & !any(token[<k].front)   # the first token of the front, by vetoes (as a token
+        turn <- first                           # is recruited)
+        rivals = any(token[!=k].turn)
+        first until rivals                      # one at a time: the next waits for the loop's reset
+        surveyed = slow(any(turn))
+        front until surveyed                    # surveyed once; let go slowly, so that `first` sets the latch well
+        current[k] <- expand & turn             # held as the current token for its whole survey
+        got = spread & reached[k]               # reached by the move asked from the token surveyed
+        aim[r] = got & step[r] & !lit           # for the first time in a generation not yet sealed
+        toward[INV[r]] <- aim[r]                # reached by r: the move back leads toward the goal
+        has = any(toward)
+        newly = has & !lit
+        front <- advance & newly                # the next generation: the tokens that just got a pointer
+        lit <- seal & has                       # and their pointers final: a later generation does not change them
+
+part "what the protocol reads of the wave: a token left in the front, the agent's token reached"
+    input probe
+    pending = any(token.front)
+    more = probe & pending
+    in token:
+        mine = probe & at
+        home_in = mine & lit
+    home = any(token.home_in)
+
+part "the walk guided: only the move the current token points to is asked"
+    input follow
+    bus point : RELATIONS
+    in token:
+        point[r] += current[k] & toward[r]      # the current token the source: one fires, the others cannot leak
+    stray[r] = follow & !point[r]
+    avail[r] until stray[r]
+
+part "where the agent is, moved: `at` let go before the token found again is marked (L66.3)"
+    input unmark
+    in token:
+        at until unmark
+
+part "the move taken, carried out by the world (L66.2)"
+    register act : RELATIONS cleared by clear_answer
+    act[r] <- done_ask & step[r]
+
+part "the world seen: the object of the place moved to, against the object of the token the move reached (L66.2)"
+    input see : OBJECTS
+    agree[o] = see[o] & answer[o]
+    seen = any(see)
+    confirmed = any(agree)
+    checking = seen & ans_on
+    mismatch = checking & !confirmed
+    state lost cleared by again, start
+    lost <- mismatch
+    for x in range(5):
+        sel[x] until lost

@@ -1,8 +1,8 @@
 L67.1 A wave from the goal sets a pointer on each token, the walk follows them: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l67_explored_map/1_wave, on the GPU.
 
-  circuits: wave 893b29b2cdf4, search 5893f62547a4, no lock dd42e6ab52ab
+  circuits: wave ce3ef7749488, search f2f277569422, no lock b2472b24f4bb
 
   condition              near            far     short_near      short_far          wrong           lost        planned        wave_ms        walk_ms
-  wave            0.90 ± 0.04    0.65 ± 0.06    0.90 ± 0.04    0.65 ± 0.06    0.00 ± 0.00    0.08 ± 0.03    1.00 ± 0.00 15449.69 ± 376.23 1116.60 ± 55.10
-  search          0.53 ± 0.06    0.45 ± 0.06    0.41 ± 0.06    0.35 ± 0.05    0.00 ± 0.00    0.18 ± 0.04                               2918.54 ± 214.78
-  no lock         0.89 ± 0.04    0.46 ± 0.06    0.89 ± 0.04    0.46 ± 0.06    0.00 ± 0.00    0.08 ± 0.03    1.00 ± 0.00 15965.00 ± 407.41 1021.24 ± 55.23
+  wave            0.96 ± 0.02    0.84 ± 0.04    0.96 ± 0.02    0.84 ± 0.04    0.00 ± 0.00    0.01 ± 0.01    1.00 ± 0.00 15421.56 ± 344.08 1221.31 ± 40.78
+  search          0.62 ± 0.06    0.64 ± 0.05    0.45 ± 0.06    0.47 ± 0.05    0.00 ± 0.00    0.04 ± 0.02                               3506.12 ± 208.89
+  no lock         0.94 ± 0.03    0.80 ± 0.05    0.94 ± 0.03    0.80 ± 0.05    0.00 ± 0.00    0.01 ± 0.01    1.00 ± 0.00 15916.88 ± 394.89 1199.25 ± 42.02

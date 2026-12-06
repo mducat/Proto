@@ -45,5 +45,5 @@ agree            : GATE | {w_relay: 30, w_release: 30}
 seen             : w=DETECT.input
 confirmed        : w=DETECT.input
 checking         : GATE | {w_relay: 30, w_release: 30}
-mismatch         : w=WANT, veto=W53.veto
+mismatch         : w=WANT, veto=120 ?PLAN_MISMATCH   # at 30 it called lost walks whose place agreed (L66.2 on lib/map)
 lost             : HOLD, clear=W53.reset
