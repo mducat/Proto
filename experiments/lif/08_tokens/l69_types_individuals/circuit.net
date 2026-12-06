@@ -1,0 +1,33 @@
+title "Types and individuals: a fact on a type read for an individual, by the walk's own search"
+# lib/map_plan_shared (L68's links, the binding shared) with no map: the tokens are individuals (three keys, two
+# doors), their types (KEY, DOOR, THING above both) and a box. An individual is linked to its type by `is a`. A
+# question names one relation and allows `is a` beside it: the walk's search (lib/tour_walk) asks the relation
+# first, and `is a` only once the relation has reached nothing from the current token; on the type, every relation is
+# to try again. So the climb is the network's: the protocol names the relation once and reads the answer.
+use "lib/map_plan_shared" @ 57be110ff660 without bound_back
+
+part "links back, but for `is a`: a type holds no link to its individuals"
+    # with the link back, a type's store would hold a link per individual under one relation, superposed: several
+    # targets for a relation, which a store does not hold (roadmap, one-to-many)
+    bus bound_back : ID_UNITS
+    for q in range(RELATIONS):
+        if q != R_INSTANCES:
+            bound_back += permute(relation[INV[q]] & prev_id, KEY[q])
+    in token:
+        link <- landing & bound_back
+
+part "the relations a question allows"
+    input via : RELATIONS
+    barred[r] = tonic & !via[r]
+    avail[r] until barred[r]
+
+part "on a new token, every relation is to try again: held off for as long as the move is"
+    # the relation asked is always tried and given up before a climb (in a walk on a map a move usually reaches a
+    # place first); cleared by the copy alone, `tried` lit again at 30 Hz once the copy ended, and the relation was
+    # not asked on the type
+    tried[r] until moved
+
+part "controls"
+    lesion "inherit": ask.ch_ask
+    lesion "no climb": ask.ch_ask
+    lesion "one key": ask.ch_ask

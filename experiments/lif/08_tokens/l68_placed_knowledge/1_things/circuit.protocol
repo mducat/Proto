@@ -23,6 +23,7 @@ seeds "L68"                                # the report seeds; L68_SEEDS=tuning,
 contrast through_key: "bound", "one key"
 contrast through_key: "bound", "types"
 contrast fact: "bound", "any relation"
+judge "fact", "none", "mixed", "through key", "three", "goal token", "fetch near", "fetch far"
 measure fact = correct("fact")
 measure none = correct("none")
 measure mixed = correct("mixed")
@@ -109,7 +110,8 @@ def end_links():                           # no relation left: the loop ends by 
 
 def question_links(thing, relations, expected, kind):
     question kind + " " + " ".join(MOVES[x] for x in relations)
-    follow_links(thing, relations)
+    whole = follow_links(thing, relations)
+    cause "links: a step reached no token" if not whole
     read answer over 100 above 20 as kind expect expected label " ".join(MOVES[x] for x in relations)
     end_links()
     off recording
@@ -183,7 +185,8 @@ def walk(edges, objects, p0, p1, kind):    # L67's walk; it stops on the token t
 def fetch(edges, objects, p0, door_object, p1, its_token, kind):
     question kind
     stand(objects[p0])
-    ok = follow_links(door_object, (R_OPENED, R_AT))
+    whole = follow_links(door_object, (R_OPENED, R_AT))
+    cause "links: a step reached no token" if not whole
     end_links()
     read current over 100 above 20 as "goal token" expect its_token label kind
     off recording

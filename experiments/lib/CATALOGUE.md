@@ -8,9 +8,9 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/inputs`, used by 1
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 6
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 7
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
-- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 1
+- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 2
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
@@ -118,13 +118,14 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (6)
+**Used by** (7)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L67.1 | A wave from the goal sets a pointer on each token, the walk follows them | protocol (not pinned) |
 | L67.2 | The plan on a map the agent explored itself | protocol (not pinned) |
 | L68.1 | Things at places, related to each other: questions across links of both kinds | protocol (not pinned) |
+| L69 | Types and individuals: a fact on a type read for an individual, by the walk's own search | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
@@ -272,28 +273,35 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 - **Size**, compiled alone: 8617 populations, 188720 neurons, 18696 projections; shape `a78990cf0735`
 - **Parts**: the binding shared: one permutation per relation, for every token
 
-**Used by** (1)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L68.1 | Things at places, related to each other: questions across links of both kinds | consts @b34651cddb8f, net @a78990cf0735, params @7e99e716c8a2 |
+| L69 | Types and individuals: a fact on a type read for an individual, by the walk's own search | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `avail` | population | `until` L68.1 |  |
+| `avail` | population | `until` L68.1, L69 |  |
 | `hit` | population | `until` L68.1; `+=` L68.1 |  |
+| `link` | state | `<-` L69 |  |
+| `tried` | state | `until` L69 |  |
+| `tonic` | input |  | L68.1, L69 |
 | `act` | register |  | L68.1 |
 | `again` | input |  | L68.1 |
 | `clear_prog` | input |  | L68.1 |
 | `clear_wave` | input |  | L68.1 |
+| `landing` | population |  | L69 |
+| `moved` | state |  | L69 |
+| `prev_id` | bus |  | L69 |
 | `reached` | register |  | L68.1 |
+| `relation` | input |  | L69 |
 | `seeded` | population |  | L68.1 |
 | `survey` | input |  | L68.1 |
-| `tonic` | input |  | L68.1 |
 
-Not touched by any user (8): asking, bound, bound_back, landing, reading, related, stored, storing.
+Not touched by any user (7): asking, bound, bound_back, reading, related, stored, storing.
 
 ## lib/tour_walk: A tour written as tokens, a walk that searches its moves
 

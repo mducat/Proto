@@ -58,8 +58,19 @@ commit.
 - **L67's two protocols share their world, wave and walk by copy** (`turned`, `reach`, `moves_between`, `stand`,
   `wave`, `walk`): the circuits share `lib/map_plan`, the protocols do not yet. Pay off: these functions in
   `lib/map_plan/circuit.protocol` when L68 needs them.
-- **L68.1's losses are not traced and nothing was searched.** The two links that give a fetch's goal miss one time
-  in ten, far fetches reach 0.75; the shared binding's values are the bench's first that worked. The per-token gates
+- **L69's losses are not traced.** One question in ten that needs a climb fails (15 of 27 failures: the loop gave
+  up; 12 with no cause named), "none" falls to 0.80 with the climb allowed, and `tried[r] until moved` is L69's own
+  line though the defect is lib/tour_walk's. It is pinned on a version of `lib/map_plan_shared` that held a veto on
+  the wave's pointers, rejected since (no wave in L69: without effect there).
+- **L68.1's main loss is traced, not fixed.** During the wave a wall is sometimes read as a weak link (30 Hz over
+  100 ms where a link reads at 130 to 250: the links a token stores, read through a relation it does not hold, cover
+  three of the five units of another identity); the survey does not count it as a token reached, but the pointer is
+  written, and the walk stops on a token with no pointer. Tried on the 12 search seeds, paired, and rejected: a
+  stronger veto in the decode (`MAP_VETO` 3, 4, 6: true links die first, far 0.75 to 0.17 and 0.00); a veto on the
+  pointer until the survey's `hop` (the wave no longer completes, planned 0.08); the pointer's gate fed by `hop`
+  (fetches 0.42). Left: a longer, firmer mark of "reached" in the survey to feed the pointer, or identities whose
+  triple overlaps are bounded too. As a law: false links grow with the links a token holds. The two links that give
+  a fetch's goal also miss one time in ten; the shared binding's values are the bench's first that worked. The per-token gates
   were not run on the report seeds (their report was stopped half way), so what the shared binding costs in L68 is
   not known. Its protocol copies L67's world, wave and walk again, has no causes for the triage, and counts each
   fetch's `lost` score (expected false) as a failed question in the triage's line. Pay off: `triage` causes, traces

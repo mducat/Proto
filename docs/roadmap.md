@@ -296,7 +296,7 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      (`lib/map_plan_shared`, 293k neurons; `use ... without` added to the language for it): through a key 0.89,
      three links 0.93, fetches 0.88 near and 0.75 far, against 0.44 with one token for the two keys. Next: trace the
      losses (the goal's token 0.90, far fetches). Step 2 as planned is replaced by L69.
-   - [ ] **L69, types and individuals** (`docs/design/types_and_individuals.md`; in place of L68's step 2). A token
+   - [x] **L69, types and individuals** (done: `docs/experiments/lif/08_tokens/l69_lif_types_individuals.md`; inherited 0.91, second level 0.90, new individual 0.90, about 1.1 s a level) (`docs/design/types_and_individuals.md`; in place of L68's step 2). A token
      per type, `is a` from each individual; a fact stored once on the type and read for an individual that lacks it,
      an individual's own link winning; the network itself goes up when its link leads nowhere (the first step the
      protocol no longer names); an individual shown once during the test inherits at once. Measured with it: the time

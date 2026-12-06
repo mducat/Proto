@@ -1,0 +1,4 @@
+use "lib/map_plan_shared" @ 2d7e0575093a
+via              : rate=100
+barred           : w=40, veto=120
+WINDOW_STEP = 2500

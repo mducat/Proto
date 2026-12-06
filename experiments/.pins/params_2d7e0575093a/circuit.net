@@ -1,0 +1,35 @@
+title "The map and its plan, the binding shared: one permutation per relation, for every token"
+# lib/map_plan with its links written and read another way. In lib/bound_links and lib/tour_walk a link costs a gate
+# per token, relation and identity unit, three times (the link on, `writing`; the link back, `coming`; the read,
+# `asked`): about 8k neurons per token and relation. The permutation does not depend on the token, so here it is done
+# once: the identity to store is permuted by the relation shown onto a bus every token writes from, and the store of
+# the token chosen is put on a bus and read through the relation asked (experiments/bench/map_shared_binding). The
+# library's three gates are taken out (`without`); what the rest reads (`link`, `address`, `reached`) is unchanged.
+use "lib/map_plan" @ 8d548895d58e without writing, coming, asked
+
+part "the binding shared: one permutation per relation, for every token"
+    related = any(relation)
+    bus bound : ID_UNITS                        # the identity of the token written now, permuted by the relation shown
+    bus bound_back : ID_UNITS                   # the identity of the token before, permuted by the inverse relation
+    bound += permute(relation[r] & identity, KEY[r])        # the relation the source, as the library's write:
+    bound_back += permute(relation[INV[r]] & prev_id, KEY[r])   # an identity (160 to 410 Hz) as the source leaked
+    in token:
+        storing = related & last & !recruited   # the token before: it stores the link on
+        storing until kept[k]                   # a token found again stores no link to itself
+        landing = related & last & !prev        # the token written now: it stores the link back
+        landing until gap
+        link <- storing & bound
+        link <- landing & bound_back
+    asking = any(ask)
+    bus stored : ID_UNITS                       # the link store of the token chosen, while a relation is asked
+    in token:
+        reading = asking & chosen[k]
+        stored += reading & link
+    address += unpermute(ask[r] & stored, KEY[r])
+
+part "a pointer only from a token the survey took as reached"
+    # a wall read as a weak link (three stored links covering three units of another identity: 30 Hz over 100 ms,
+    # where a link reads at 130 to 250) did not count as a token reached (`hop`), and still wrote a pointer
+    unhopped = tonic & !hop
+    in token:
+        got until unhopped

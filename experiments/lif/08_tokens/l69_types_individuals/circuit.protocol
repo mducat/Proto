@@ -1,0 +1,106 @@
+# L69: types and individuals (docs/design/types_and_individuals.md).
+#   Nine tokens, no map: three keys and two doors (each its own object), the types KEY, DOOR and THING (each shown as
+#   an object of its own), and a box. Written by lib/map's showing: a key opens a door (KEY to DOOR), things are kept
+#   in the box (THING to the box), KEY and DOOR are THINGs, each individual `is a` its type; key A has a link of its
+#   own (it opens door 1); key B and door 2 have only their type.
+#   A question starts from an individual's object and names one relation; `is a` is allowed beside it. The walk's
+#   search asks the relation first and `is a` once it has reached nothing; the protocol only waits for the relation
+#   to be taken (or for the loop to give up) and reads the answer. Kinds:
+#     own        the individual's own link (key A opens door 1; door 1 is opened by key A): no climb
+#     inherited  the type's link, one climb (key B opens a DOOR; door 2 is opened by a KEY)
+#     second     THING's link, two climbs (where key B is kept; where door 1 is kept: the box)
+#     none       a relation no level holds: three tokens tried, the loop gives up
+#     new        key C, shown once after the other questions with `is a` KEY: what it opens (a DOOR)
+#   ms 0, ms 1, ms 2: the time from the start of the loop to the relation taken, by climbs.
+
+experiment L69                             # its environment: L69_GPU, L69_ONLY, L69_TRACE
+conditions "inherit", "no climb", "one key"
+seeds "L69"                                # the report seeds; L69_SEEDS=tuning, L69_N=n
+contrast inherited: "inherit", "no climb"
+contrast inherited: "inherit", "one key"
+judge "own", "inherited", "second", "none", "new"
+measure own = correct("own")
+measure inherited = correct("inherited")
+measure second = correct("second")
+measure none = correct("none")
+measure new = correct("new")
+measure wrong = wrong("own", "inherited", "second", "new")
+measure ms_0 = mean("ms 0")
+measure ms_1 = mean("ms 1")
+measure ms_2 = mean("ms 2")
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+ACTED = 150                                # ms after a step is seen before the next wait (its latch let go)
+
+def ask_of(thing, q, expected, kind, climbs):
+    question kind + " " + MOVES[q]
+    pulse clear_wave, again, clear_x, clear_answer for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on via[q]
+    if condition != "no climb":
+        on via[R_ISA]                      # `is a` allowed beside the relation asked: when to climb is the search's
+    wait 200
+    on recording
+    pulse start for 100
+    took = 0
+    for _ in range(4):                     # three climbs at most (two levels above an individual, and one refused)
+        wait until act[q], act[R_ISA], dead within WINDOW_STEP
+        took += waited
+        if which != "act_" + str(R_ISA):
+            break
+        wait ACTED                         # the climb's latch let go before the next wait
+        took += ACTED
+    taken = which == "act_" + str(q)
+    cause "no relation taken: the loop gave up" if not taken
+    if expected is None:
+        score which == "dead" as kind expect True label MOVES[q]
+    else:
+        read answer over 100 above 20 as kind expect expected label MOVES[q]
+        score took if taken else None as "ms " + str(climbs) expect None label kind
+    off via[q], via[R_ISA]
+    wait until dead within 1500
+    off recording
+    wait 100
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(69)
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    key_a, key_b, key_c, door_1, door_2, a_key, a_door, a_thing, box = objects[:9]
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a key opens a door
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)             # things are kept in the box
+    show(box, R_AT, False)
+    show(a_key, None, True)                # a key is a thing, a door is a thing
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)               # key A is a key, and opens door 1
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)              # door 1 is a door
+    show(key_b, None, False)               # key B is a key
+    show(a_key, R_ISA, True)
+    show(door_2, None, False)              # door 2 is a door
+    show(a_door, R_ISA, True)
+    wait 300
+
+    asks = [(key_a, R_OPENS, door_1, "own", 0), (door_1, R_OPENED, key_a, "own", 0),
+            (key_b, R_OPENS, a_door, "inherited", 1), (door_2, R_OPENED, a_key, "inherited", 1),
+            (key_b, R_AT, box, "second", 2), (door_1, R_AT, box, "second", 2),
+            (key_a, R_HOLDS, None, "none", 3)]
+    for i in rng.permutation(len(asks)):
+        ask_of(*asks[i])
+
+    show(key_c, None, False)               # a key never seen, shown once
+    show(a_key, R_ISA, True)
+    wait 300
+    ask_of(key_c, R_OPENS, a_door, "new", 1)

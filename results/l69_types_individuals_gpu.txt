@@ -1,0 +1,15 @@
+L69 Types and individuals: a fact on a type read for an individual, by the walk's own search: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l69_types_individuals, on the GPU.
+  circuits: inherit a2c8fc8e9849, no climb a2c8fc8e9849, one key de5927cfbe88
+  condition               own      inherited         second           none            new          wrong           ms_0           ms_1           ms_2
+  inherit         1.00 ± 0.00    0.91 ± 0.04    0.90 ± 0.04    0.80 ± 0.06    0.90 ± 0.05    0.03 ± 0.01  395.62 ± 1.52 1502.71 ± 25.86 2638.12 ± 65.94
+    triage: 27 of 320 questions failed, first cause of each:
+        15  no relation taken: the loop gave up             inherited 4, new 2, none 4, second 5; seen on 32 that did not fail
+        12  (no cause found)                                inherited 3, new 2, none 4, second 3
+  no climb        1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.95 ± 0.03    0.00 ± 0.00    0.02 ± 0.01  398.75 ± 0.87 462.50 ± 23.94         500.00
+    triage: 202 of 320 questions failed, first cause of each:
+       196  no relation taken: the loop gave up             inherited 78, new 38, none 1, second 79; seen on 38 that did not fail
+         6  (no cause found)                                inherited 2, new 2, none 1, second 1
+  one key         0.40 ± 0.05    0.00 ± 0.00    0.05 ± 0.02    0.00 ± 0.00    0.00 ± 0.00    0.82 ± 0.02 1489.38 ± 149.05  402.08 ± 5.21 905.00 ± 67.39
+    triage: 284 of 320 questions failed, first cause of each:
+       268  (no cause found)                                inherited 78, new 39, none 39, own 40, second 72
+        16  no relation taken: the loop gave up             inherited 2, new 1, none 1, own 8, second 4
