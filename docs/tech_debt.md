@@ -58,6 +58,14 @@ commit.
 - **L67's two protocols share their world, wave and walk by copy** (`turned`, `reach`, `moves_between`, `stand`,
   `wave`, `walk`): the circuits share `lib/map_plan`, the protocols do not yet. Pay off: these functions in
   `lib/map_plan/circuit.protocol` when L68 needs them.
+- **L68.1's losses are not traced and nothing was searched.** The two links that give a fetch's goal miss one time
+  in ten, far fetches reach 0.75; the shared binding's values are the bench's first that worked. The per-token gates
+  were not run on the report seeds (their report was stopped half way), so what the shared binding costs in L68 is
+  not known. Its protocol copies L67's world, wave and walk again, has no causes for the triage, and counts each
+  fetch's `lost` score (expected false) as a failed question in the triage's line. Pay off: `triage` causes, traces
+  of the failed seeds, then `tune` on the search seeds if a value trades.
+- **`use ... without` matches names as words.** A line of the library that names a removed population in any way is
+  taken out, shown only by `--expanded`; roles left without a population in the params are not reported.
 - **L67 has no causes for the triage.** A report lists every failed question under "no cause found": its protocol
   defines no `cause` of its own (the wave not reaching, a pointer missing, the walk stopping short). Pay off:
   causes written when the far walks are traced.

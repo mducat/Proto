@@ -41,7 +41,13 @@ for L65 and L66; `lib/map_plan`: the parts L67.1 and L67.2 shared); one that ser
 it (L63's lines in L65a). Variants of a module:
 when only values change, one library with named sets or `?knobs`; when a few lines are added, the library and the
 experiment's own lines after its `use` (new populations, `x += ...`, `until`, `lesion` to cut a projection); when the
-structure differs, two libraries. A line of a library cannot be replaced or removed from the experiment that uses it.
+structure differs, a library that takes lines out of another: `use "lib/map_plan" @ <pin> without writing, coming, asked`
+removes every statement of the library (and of those it uses) that names one of these populations (its definition, what
+is written into it, what reads it), and the user writes its own in their place (`lib/map_plan_shared`: the links
+written and read through a shared binding). The names the rest of the library reads must still be defined (an unknown
+name is an error, as anywhere); a name no line mentions, or a declaration of several names (`state a, b`), is refused.
+`--expanded` shows each line taken out as `pass  # without name: the line`. The pin is the library's own shape, as
+without `without`.
 What each library builds, its inputs, knobs, users and the names its users read or bend: `experiments/lib/CATALOGUE.md`,
 generated (`python -m proto.lif.lang catalogue`; a test fails when it is not current). Read it before writing a part,
 and give a new library a `title` and a description, the only part of its entry written by hand. The copies kept for pinned `use`s (`experiments/.pins/`) are pruned each time a new

@@ -1,0 +1,261 @@
+# L68, step 1: knowledge placed on L67's map.
+#   The world: L67's (3 by 3 places, the border a ring, the centre a dead end joined to the junction; turned and
+#   mirrored per seed), each place showing its own object. Four things stand on four places, none on the junction:
+#   two doors, each its own object, and two keys that show the same object. Key 1 opens door 1, key 2 door 2.
+#   Written: L67's tour; each door at its place (the place looked at again with `back`, the door shown with `holds`);
+#   each key at its place the same way, then its door shown with `back` and `opens`. With "types" the second key is
+#   shown with `back`: one token for both keys.
+#   Questions start from an object (L62's match of the origin) and name relations one at a time (`via`); each step
+#   is the walk's own. Kinds:
+#     fact         one relational link: what a place holds, where a door is, what opens a door
+#     none         a relation that leads nowhere: an empty place's `holds`, a door's `opens`, a place's `at`
+#     mixed        a relational link and a move: what stands one move from a door's place; what is held one move
+#                  from a place
+#     through key  two relational links through a key: what the thing at a place opens; where what opens a door is
+#     three        what stands one move from the place of what opens a door
+#     fetch near, fetch far   go to the place of what opens a door: the two links give a token, the wave is seeded
+#                  on it, the walk is carried out in the world (near: one or two moves; far: three or more)
+
+experiment L68T                            # its environment: L68T_GPU, L68T_ONLY, L68T_TRACE
+conditions "bound", "one key", "types", "any relation"
+extra "no wave"                            # L67's control, run with --all
+seeds "L68"                                # the report seeds; L68_SEEDS=tuning, L68_N=n
+contrast through_key: "bound", "one key"
+contrast through_key: "bound", "types"
+contrast fact: "bound", "any relation"
+measure fact = correct("fact")
+measure none = correct("none")
+measure mixed = correct("mixed")
+measure through_key = correct("through key")
+measure three = correct("three")
+measure near = correct("fetch near")       # the walk ended on the key's place in the world
+measure far = correct("fetch far")
+measure short_near = correct("short fetch near")   # ... by a shortest path
+measure short_far = correct("short fetch far")
+measure goal_token = correct("goal token") # the two links ended on the token of the key's place
+measure planned = correct("planned")       # the wave lit the agent's token
+measure wrong = wrong("fact", "none", "mixed", "through key", "three")
+measure lost = correct("lost")
+measure wave_ms = mean("wave ms")
+
+DROW, DCOL = [-1, 0, 1, 0], [0, 1, 0, -1]  # N E S W
+RING = [(0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0), (0, 0)]   # from the junction
+GENERATIONS = 6                            # the farthest place is five moves away
+ACTED = 150                                # ms after a move is seen before the next wait (its latch let go)
+
+def turned(rc, s):                         # one of the eight symmetries of the square
+    row, col = rc
+    for _ in range(s % 4):
+        row, col = col, 2 - row
+    return 3 * row + (2 - col if s >= 4 else col)
+
+def move_of(a, b):                         # the move from a place to the next one
+    return [(DROW[r], DCOL[r]) for r in range(4)].index((b // 3 - a // 3, b % 3 - a % 3))
+
+def reach(edges, a, r):                    # the place a move leads to, or the same place at a wall
+    row, col = a // 3 + DROW[r], a % 3 + DCOL[r]
+    b = 3 * row + col
+    return b if 0 <= row < 3 and 0 <= col < 3 and (a, b) in edges else a
+
+def moves_between(edges, a, b):            # the fewest moves from a to b
+    depth, queue = {a: 0}, [a]
+    while queue:
+        x = queue.pop(0)
+        for r in range(4):
+            y = reach(edges, x, r)
+            if y not in depth:
+                depth[y] = depth[x] + 1
+                queue.append(y)
+    return depth[b]
+
+use "lib/map"                              # show: how a place is shown on this map; the walk's causes
+
+def a_move(rng, edges, p):                # a move open from a place, drawn
+    open_moves = [x for x in range(4) if reach(edges, p, x) != p]
+    return open_moves[int(rng.integers(len(open_moves)))]
+
+def stand(o):                              # the agent finds itself on a place: its token found again by content,
+    show(o, None, True)                    # and marked as where it is (L66.3)
+    pulse unmark for 400
+    wait 600
+    pulse mark for 200
+    wait 300
+
+def follow_links(thing, relations):        # from the token of an object, the relations named, one step each; the
+    pulse clear_wave, again, clear_x, clear_answer for 400   # last relation followed (None: the chain broke)
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on infer, via[relations[0]]
+    wait 200                               # the relation named available before the loop starts (else: exhausted)
+    on recording                           # from here: a wait hears what is recorded, and `dead` of the question
+    pulse start for 100                    # before, still held when the reset began, ended this one's first wait
+    count = 0
+    for n, r in enumerate(relations):
+        wait until act[0], act[1], act[2], act[3], act[4], act[5], act[6], act[7], dead within WINDOW_STEP
+        if which != "act_" + str(r):
+            break
+        count = n + 1
+        off via[r]
+        if n + 1 < len(relations):
+            on via[relations[n + 1]]
+    return count == len(relations)
+
+def end_links():                           # no relation left: the loop ends by itself, the token reached the current one
+    for r in range(RELATIONS):
+        off via[r]
+    wait until dead within 1500
+    off infer
+
+def question_links(thing, relations, expected, kind):
+    question kind + " " + " ".join(MOVES[x] for x in relations)
+    follow_links(thing, relations)
+    read answer over 100 above 20 as kind expect expected label " ".join(MOVES[x] for x in relations)
+    end_links()
+    off recording
+    wait 100
+
+def wave_from_current():                   # L67's wave, seeded on the current token rather than on an object's
+    pulse again for 400                    # the loop reset; the current token kept
+    wait 450
+    pulse seed_goal for 200
+    wait 300
+    took = 750
+    for generation in range(GENERATIONS):
+        surveyed = 0
+        for _ in range(MODULES):           # each token of the front, surveyed in turn
+            pulse again, clear_x, clear_answer for 400
+            wait 450
+            pulse probe for 300
+            wait until more within 300
+            took += 450 + waited
+            if which is None:
+                break
+            wait 150
+            on expand, survey, spread      # the first token of the front the current one, held for its survey
+            wait 250
+            pulse start for 100
+            wait until dead within WINDOW  # every move asked
+            off expand, survey, spread
+            took += 400 + waited
+            surveyed += 1
+        if surveyed == 0:                  # nothing left to survey: the agent's token is not linked to the goal's
+            return False, took
+        pulse advance for 250
+        wait 300
+        pulse seal for 250
+        wait 300
+        pulse probe for 300
+        wait until home within 300
+        took += 600 + waited
+        if which is not None:
+            wait 150
+            return True, took
+    return False, took
+
+def walk(edges, objects, p0, p1, kind):    # L67's walk; it stops on the token the wave was seeded on
+    pulse again, clear_x, clear_answer for 400
+    wait 450
+    pulse here for 200                     # the walk starts on the token where the agent is
+    on follow
+    wait 250
+    pulse start for 100
+    place, left, used, moves = p0, WINDOW, 0, []
+    on recording
+    while True:                            # each move taken carried out, until the walk ends
+        wait until act[0], act[1], act[2], act[3], found, dead, lost within left
+        used, left = used + waited, left - waited
+        if which is None or which in ("found", "dead", "lost"):
+            break
+        place = reach(edges, place, int(which.split("_")[1]))
+        moves.append(int(which.split("_")[1]))
+        pulse see[objects[place]] for ACTED    # the world shows the object of the place reached
+        wait ACTED
+        used, left = used + ACTED, left - ACTED
+    there = which == "found" and place == p1
+    score place if which == "found" else None as kind expect p1 label moves
+    score len(moves) if there else None as "short " + kind expect moves_between(edges, p0, p1) label moves
+    score which == "lost" as "lost" expect True label place
+    off recording
+    off follow
+    wait 50
+
+def fetch(edges, objects, p0, door_object, p1, its_token, kind):
+    question kind
+    stand(objects[p0])
+    ok = follow_links(door_object, (R_OPENED, R_AT))
+    end_links()
+    read current over 100 above 20 as "goal token" expect its_token label kind
+    off recording
+    for r in range(4):
+        on via[r]                          # the wave and the walk ask the moves only
+    if condition != "no wave":
+        lit_home, took = wave_from_current()
+        score lit_home as "planned" expect True label kind
+        score took as "wave ms" expect None label kind
+    else:
+        pulse again for 400
+        wait 450
+        pulse seed_goal for 200            # the token to stop on
+        wait 300
+    walk(edges, objects, p0, p1, kind)
+    for r in range(4):
+        off via[r]
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(68)
+    objects = list(rng.permutation(OBJECTS))
+    door, key_object = objects[9:11], objects[11]
+    s, way = int(rng.integers(8)), int(rng.integers(2))
+    ring = [turned(x, s) for x in (RING if way else RING[:1] + RING[:0:-1])]
+    tour = [4] + ring + ring[:1]           # the centre, round the ring, the junction again
+    edges = {(tour[i], tour[i + 1]) for i in range(9)} | {(tour[i + 1], tour[i]) for i in range(9)}
+    spots = [int(p) for p in rng.permutation([p for p in range(9) if p != ring[0]])[:4]]
+    door_place, key_place = spots[:2], spots[2:]
+    token_of = {tour[i]: i for i in range(9)}      # tokens are recruited in the order shown
+    pulse clear_prog for 300
+    wait 400
+    for i in range(10):
+        show(objects[tour[i]], None if i == 0 else move_of(tour[i - 1], tour[i]), i == 9)
+    for d in range(2):                     # the doors, each at its place
+        show(objects[door_place[d]], None, True)
+        show(door[d], R_HOLDS, False)
+    for d in range(2):                     # the keys, each at its place, each opening its door
+        show(objects[key_place[d]], None, True)
+        show(key_object, R_HOLDS, d == 1 and condition == "types")
+        show(door[d], R_OPENS, True)
+    wait 300
+
+    busy = door_place + key_place
+    empty = [p for p in range(9) if p not in busy]
+    d0, d1 = (int(x) for x in rng.permutation(2))
+    asks = []
+    things = [door[0], door[1], key_object, key_object]   # what each busy place holds
+    j = int(rng.integers(4))
+    asks.append((objects[busy[j]], (R_HOLDS,), things[j], "fact"))
+    asks.append((door[d0], (R_AT,), objects[door_place[d0]], "fact"))
+    asks.append((door[d1], (R_OPENED,), key_object, "fact"))
+    asks.append((objects[empty[int(rng.integers(len(empty)))]], (R_HOLDS,), None, "none"))
+    asks.append((door[d0], (R_OPENS,), None, "none"))
+    asks.append((objects[busy[int(rng.integers(4))]], (R_AT,), None, "none"))
+    m = a_move(rng, edges, door_place[d1])
+    asks.append((door[d1], (R_AT, m), objects[reach(edges, door_place[d1], m)], "mixed"))
+    near_busy = [(p, mm) for p in range(9) for mm in range(4) if reach(edges, p, mm) in busy and reach(edges, p, mm) != p]
+    p, m = near_busy[int(rng.integers(len(near_busy)))]
+    asks.append((objects[p], (m, R_HOLDS), things[busy.index(reach(edges, p, m))], "mixed"))
+    asks.append((objects[key_place[d0]], (R_HOLDS, R_OPENS), door[d0], "through key"))
+    asks.append((door[d1], (R_OPENED, R_AT), objects[key_place[d1]], "through key"))
+    m = a_move(rng, edges, key_place[d0])
+    asks.append((door[d0], (R_OPENED, R_AT, m), objects[reach(edges, key_place[d0], m)], "three"))
+    for i in rng.permutation(len(asks)):
+        question_links(*asks[i])
+
+    if FETCH:
+        for d, kind in ((d0, "fetch near"), (d1, "fetch far")):
+            dest = key_place[d]
+            starts = [p for p in range(9) if p != dest and (moves_between(edges, p, dest) <= 2) == (kind == "fetch near")]
+            p0 = starts[int(rng.integers(len(starts)))]
+            fetch(edges, objects, p0, door[d], dest, token_of[dest], kind)

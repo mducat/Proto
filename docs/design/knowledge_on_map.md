@@ -5,6 +5,10 @@ circuit and a way to replace a library's line (which a link store held in synaps
 later, so step 2 of the order is not done now. Nothing here was run on the GPU. What
 depended on L67's run on the new `lib/map` is marked **[L67]**; that run is in (abb552f), see Questions and measures.
 
+**Update, same day:** the way to replace a library's lines was decided after all (`use "lib" without name, ...`,
+`docs/netlang.md`), and L68.1 runs on the shared binding (`lib/map_plan_shared`, 293k neurons); its results are in
+`docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`. What follows is the design as approved.
+
 ## The two benches, done (2026-12-06)
 
 Steps 1 and 2 of the order were run on the 12 search seeds (`experiments/bench/README.md`,

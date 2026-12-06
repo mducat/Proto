@@ -1,0 +1,36 @@
+title "Things at places, related to each other: questions across links of both kinds"
+# On lib/map_plan (L67's map and plan), with eight relations in place of the four moves: `holds` (a place to the
+# thing there) and `at` (back), `opens` (a key to its door) and `opened by`. The facts are written by the tour's own
+# write. Added here: what a question says of the relation to follow (`via`), one step per relation named (`spent`),
+# and a walk that stops on a token, the one the wave was seeded on (`target`), so that a goal can be the token two
+# relational links lead to and never an object named from outside.
+use "lib/map_plan_shared" @ a78990cf0735
+
+part "the relations a question allows"
+    input via : RELATIONS                       # held by the protocol: one relation for a relational step, the four
+    barred[r] = tonic & !via[r]                 # moves for a walk or a wave (a survey then never asks `holds`).
+                                                # Driven hard: a NOT (65 Hz) did not hold `avail` back against `run`
+    avail[r] until barred[r]
+    input infer                                 # held through a chain of relational steps
+    state spent : RELATIONS cleared by again    # a relation named is followed once: the loop would ask it again
+    spent[r] <- infer & act[r]                  # from the token reached
+    spent[r] until barred[r]                    # until the protocol lets it go
+    avail[r] until spent[r]
+
+part "the walk stops on a token: the one the wave was seeded on"
+    bus on_target
+    in token:
+        state target cleared by clear_wave, clear_prog
+        target <- seeded
+        on_target += reached[k] & target              # with keys that look alike, an object does not name a goal
+    taken = any(act)
+    hit += on_target & taken               # the stop waits for the move to be given to the world
+    hit until survey                        # a survey that reached the target stopped there (found), moves
+                                            # never asked: the pointers went the long way round
+
+part "controls"
+    lesion "bound": ask.ch_ask
+    lesion "one key": ask.ch_ask
+    lesion "types": ask.ch_ask                  # the second key shown with `back`: one token for both
+    lesion "any relation": ask.ch_ask, barred.tonic # the first link available followed, whatever was named
+    lesion "no wave": ask.ch_ask, stray.inputs  # L65's search toward the token

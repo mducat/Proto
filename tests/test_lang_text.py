@@ -217,6 +217,27 @@ def test_use_includes_another_circuit_pins_its_shape_and_points_at_its_lines(tmp
     assert any("base" in note and "line 3" in note for note in getattr(caught.value, "__notes__", []))
 
 
+def test_use_without_takes_out_the_library_lines_that_name_a_population(tmp_path):
+    base, top = tmp_path / "base", tmp_path / "top"
+    base.mkdir(), top.mkdir()
+    folder(base, "input tonic, a, b\ng = a while b\nh = g while a\nother = a while b\n", "",
+           "g, h, other : w_relay=8, w_hold=30")
+    from proto.lif.lang.compiler.compile import shape_of
+    pin = shape_of(base)
+    # `g` is taken out with the line that reads it; the user writes its own `h`, the rest of the library stands
+    folder(top, f'use "../base" @ {pin} without g\nh = b while a\n', "", 'use "../base"')
+    c, net_, L = compile_net(top)
+    names = {p.name for p in net_.circuit().populations}
+    assert {"h", "other"} <= names and "g" not in names
+    (top / "circuit.net").write_text('use "../base" without nothing_named_so\n', encoding="utf-8")
+    with pytest.raises(NameError, match="no line of the library names"):
+        compile_net(top)
+    (base / "circuit.net").write_text("input tonic, a, b\nstate s, t\n", encoding="utf-8")
+    (top / "circuit.net").write_text('use "../base" without s\n', encoding="utf-8")
+    with pytest.raises(SyntaxError, match="several names"):
+        compile_net(top)
+
+
 def test_a_pinned_use_whose_folder_changed_takes_the_copy_kept_at_its_pin(tmp_path):
     """`use "../base" @ shape` keeps a copy of base at that shape; once base changes, the copy is used, with a
     warning, and the circuit is as it was; the values files likewise, at their print."""

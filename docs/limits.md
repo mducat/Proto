@@ -321,7 +321,9 @@
     not written, the same tour and walk reach 0.96 and 0.92 past the look-alike, 0.94 and 0.91 in the world, on 40 report seeds:
     one run each on the GPU, from copies of the folders, values set by hand on the tuning seeds and not searched.) Exploring by curiosity (L66, step 3) covers a torus of nine
     places better than a random walk (0.89 against 0.77 in 12 moves), with the simplest policy (the first move not made from here, one move
-    ahead), no walls; a place not found again leaves the agent's mark on the wrong token. A plan made before the walk (L67: a wave from the goal's
+    ahead), no walls; a place not found again leaves the agent's mark on the wrong token. Knowledge placed on that map (L68.1: two doors, two keys that look alike, eight relations) is read across
+    links of both kinds at 0.89 through a key and 0.93 over three links, and "go to what opens this door" succeeds at 0.88 near and 0.75 far, but the
+    protocol names the relation of each step, the two links that give the goal miss one time in ten, nothing was searched, and the objects were all seen in tuning. A plan made before the walk (L67: a wave from the goal's
     token sets a pointer per token) reaches goals at two moves at most at 0.96 and further ones at 0.84 on a map written by a tour, against 0.62 and 0.64
     for the search alone, but the wave is paced by the protocol and takes 15 s of simulated time, one far walk in six stops short after a complete
     plan, and the map had to be made readable first (identities of 5 units in 48 for a token with three links, stores whole or not written), by values set on

@@ -221,7 +221,7 @@ class Experiment:
             n, mean, se, t, p = paired_test([r[key] for r in rows[a]], [r[key] for r in rows[b]])
             ok = n >= min(EARLY_FIRST, len(rows[a])) and p < level
             every = every and ok
-            lines.append(f"    {key}: {a} − {b} = {mean:+.2f} ± {se:.2f} on {n} seeds, p = {p:.2g}"
+            lines.append(f"    {key}: {a} - {b} = {mean:+.2f} ± {se:.2f} on {n} seeds, p = {p:.2g}"
                          + ("" if ok else f" (not under {level:.2g})"))
         return every, lines
 

@@ -8,8 +8,9 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/inputs`, used by 1
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 5
-- `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 2
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 6
+- `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
+- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 1
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
@@ -117,12 +118,13 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (5)
+**Used by** (6)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L67.1 | A wave from the goal sets a pointer on each token, the walk follows them | protocol (not pinned) |
 | L67.2 | The plan on a map the agent explored itself | protocol (not pinned) |
+| L68.1 | Things at places, related to each other: questions across links of both kinds | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
@@ -212,12 +214,13 @@ protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `c
 - **Inputs**: `survey`, `seed_goal`, `expand`, `advance`, `seal`, `spread`, `clear_wave`, `probe`, `follow`, `unmark`, `see : OBJECTS`
 - **Parts**: surveying: every move asked from the current token, none taken (L66.3's exploring mode); the wave: the goal's token, then a generation of tokens at a time; what the protocol reads of the wave: a token left in the front, the agent's token reached; the walk guided: only the move the current token points to is asked; where the agent is, moved: `at` let go before the token found again is marked (L66.3); the move taken, carried out by the world (L66.2); the world seen: the object of the place moved to, against the object of the token the move reached (L66.2)
 
-**Used by** (2)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L67.1 | A wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @8d548895d58e, params @5c1250cf00c7 |
 | L67.2 | The plan on a map the agent explored itself | consts @b34651cddb8f, net @8d548895d58e, params @5c1250cf00c7 |
+| lib/map_plan_shared | The map and its plan, the binding shared: one permutation per relation, for every token | consts @b34651cddb8f, net @8d548895d58e, params @5c1250cf00c7 |
 
 **Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/map` apply too
 
@@ -230,12 +233,23 @@ protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `c
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
+| `last` | state | `+=` L67.2 | lib/map_plan_shared |
+| `address` | bus | `+=` lib/map_plan_shared |  |
 | `avail` | population | `until` L67.2 |  |
-| `last` | state | `+=` L67.2 |  |
+| `link` | state | `<-` lib/map_plan_shared | lib/map_plan_shared |
 | `again` | input |  | L67.2 |
+| `ask` | input |  | lib/map_plan_shared |
 | `at` | state |  | L67.2 |
+| `chosen` | population |  | lib/map_plan_shared |
 | `dead` | state |  | L67.2 |
+| `gap` | population |  | lib/map_plan_shared |
 | `hop` | population |  | L67.2 |
+| `identity` | bus |  | lib/map_plan_shared |
+| `kept` | population |  | lib/map_plan_shared |
+| `prev` | population |  | lib/map_plan_shared |
+| `prev_id` | bus |  | lib/map_plan_shared |
+| `recruited` | population |  | lib/map_plan_shared |
+| `relation` | input |  | lib/map_plan_shared |
 | `start` | input |  | L67.2 |
 | `step` | state |  | L67.2 |
 | `tried` | state |  | L67.2 |
@@ -243,6 +257,43 @@ protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `c
 Not touched by any user (38): act, advance, agree, aim, checking, clear_wave, confirmed, expand, first, follow,
 front, got, has, home, home_in, lit, lost, mine, mismatch, more, newly, pending, point, probe, resting, rivals,
 seal, see, seed_goal, seeded, seen, spread, stray, survey, surveyed, toward, turn, unmark.
+
+## lib/map_plan_shared: The map and its plan, the binding shared: one permutation per relation, for every token
+
+lib/map_plan with its links written and read another way. In lib/bound_links and lib/tour_walk a link costs a gate
+per token, relation and identity unit, three times (the link on, `writing`; the link back, `coming`; the read,
+`asked`): about 8k neurons per token and relation. The permutation does not depend on the token, so here it is done
+once: the identity to store is permuted by the relation shown onto a bus every token writes from, and the store of
+the token chosen is put on a bus and read through the relation asked (experiments/bench/map_shared_binding). The
+library's three gates are taken out (`without`); what the rest reads (`link`, `address`, `reached`) is unchanged.
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/map_plan` @8d548895d58e: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 8617 populations, 188720 neurons, 18696 projections; shape `a78990cf0735`
+- **Parts**: the binding shared: one permutation per relation, for every token
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L68.1 | Things at places, related to each other: questions across links of both kinds | consts @b34651cddb8f, net @a78990cf0735, params @7e99e716c8a2 |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `avail` | population | `until` L68.1 |  |
+| `hit` | population | `until` L68.1; `+=` L68.1 |  |
+| `act` | register |  | L68.1 |
+| `again` | input |  | L68.1 |
+| `clear_prog` | input |  | L68.1 |
+| `clear_wave` | input |  | L68.1 |
+| `reached` | register |  | L68.1 |
+| `seeded` | population |  | L68.1 |
+| `survey` | input |  | L68.1 |
+| `tonic` | input |  | L68.1 |
+
+Not touched by any user (8): asking, bound, bound_back, landing, reading, related, stored, storing.
 
 ## lib/tour_walk: A tour written as tokens, a walk that searches its moves
 
@@ -336,4 +387,4 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 
 - "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/tour_walk
 - "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, lib/map_plan
-- "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding
+- "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

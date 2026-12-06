@@ -1,0 +1,16 @@
+L68.1 Things at places, related to each other: questions across links of both kinds: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l68_placed_knowledge/1_things, on the GPU.
+  circuits: bound 68778df96487, one key 471bc3fc086f, types 68778df96487, any relation 12626770fd9e
+  condition              fact           none          mixed    through_key          three           near            far     short_near      short_far     goal_token        planned          wrong           lost        wave_ms
+  bound           0.97 ± 0.02    1.00 ± 0.00    0.99 ± 0.01    0.89 ± 0.04    0.93 ± 0.04    0.88 ± 0.05    0.75 ± 0.07    0.88 ± 0.05    0.75 ± 0.07    0.90 ± 0.03    0.97 ± 0.02    0.00 ± 0.00    0.00 ± 0.00 15143.12 ± 580.36
+    triage: 96 of 520 questions failed, first cause of each:
+        96  (no cause found)                                fact 3, goal token 80, mixed 1, three 3, through key 9
+  one key         0.28 ± 0.04    0.15 ± 0.04    0.11 ± 0.03    0.06 ± 0.03    0.10 ± 0.05    0.03 ± 0.02    0.00 ± 0.00    0.03 ± 0.02    0.00 ± 0.00    0.20 ± 0.04    0.96 ± 0.02    0.68 ± 0.03    0.72 ± 0.06 18180.62 ± 1354.63
+    triage: 451 of 520 questions failed, first cause of each:
+       451  (no cause found)                                fact 87, goal token 80, mixed 71, none 102, three 36, through key 75
+  types           1.00 ± 0.00    1.00 ± 0.00    0.97 ± 0.02    0.44 ± 0.06    0.55 ± 0.08    0.47 ± 0.08    0.30 ± 0.07    0.47 ± 0.08    0.30 ± 0.07    0.36 ± 0.04    0.88 ± 0.05    0.11 ± 0.01    0.00 ± 0.00 11953.75 ± 1025.84
+    triage: 145 of 520 questions failed, first cause of each:
+       145  (no cause found)                                goal token 80, mixed 2, three 18, through key 45
+  any relation    0.22 ± 0.03    0.10 ± 0.02    0.33 ± 0.05    0.00 ± 0.00    0.05 ± 0.03    0.05 ± 0.03    0.07 ± 0.04    0.05 ± 0.03    0.07 ± 0.04    0.04 ± 0.02    0.80 ± 0.05    0.73 ± 0.02    0.00 ± 0.00 22380.62 ± 2147.77
+    triage: 454 of 520 questions failed, first cause of each:
+       454  (no cause found)                                fact 94, goal token 80, mixed 54, none 108, three 38, through key 80
+  not run, extra conditions (L68T_ALL=1, or --all): no wave

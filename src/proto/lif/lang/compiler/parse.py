@@ -65,7 +65,33 @@ def _clears(text: str | None) -> str:
     return f"[{', '.join(_expr(c) for c in _commas(text))}]" if text else "[]"
 
 
-USE = re.compile(r'(\s*)use\s+"([^"]+)"(?:\s*@\s*(\w+))?\s*(#.*)?')
+USE = re.compile(r'(\s*)use\s+"([^"]+)"(?:\s*@\s*(\w+))?(?:\s+without\s+(\w+(?:\s*,\s*\w+)*))?\s*(#.*)?')
+
+
+def _without(lines: list[str], names: list[str], where: str) -> tuple[list[str], dict[str, int]]:
+    """The lines of a library with every statement that names one of `names` taken out (`use "lib" without a, b`):
+    its definition, what is written into it, what reads it. Each becomes a `pass` that keeps the line as a comment,
+    so that the lines keep their numbers and a block left empty still stands. A declaration of several names
+    (`state a, b`) is refused: it would take the others with it."""
+    out, counts = [], dict.fromkeys(names, 0)
+    for line in lines:
+        code = _strip(line)
+        words = set(re.findall(r"[A-Za-z_]\w*", re.sub(r'"[^"]*"', "", code)))
+        hit = [n for n in names if n in words]
+        if not hit or not code.strip() or code.strip().endswith(":"):
+            out.append(line)
+            continue
+        if re.match(r"\s*(state|input|bus|register)\b[^:]*,", code):
+            raise SyntaxError(f"{where}: `without {hit[0]}` would take out a declaration of several names: "
+                              f"{code.strip()!r}")
+        for n in hit:
+            counts[n] += 1
+        indent = line[:len(line) - len(line.lstrip())]
+        out.append(f"{indent}pass  # without {', '.join(hit)}: {code.strip()}")
+    for n, c in counts.items():
+        if not c:
+            raise NameError(f"{where}: `without {n}`: no line of the library names {n}")
+    return out, counts
 
 
 def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int]], list[tuple[Path, str]]]:
@@ -89,8 +115,12 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
             folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
             pins.append((folder, m.group(3)))
         inner, inner_origins, inner_pins = expand(folder / "circuit.net", seen + (path.resolve(),))
+        note = ""
+        if m.group(4):  # `without a, b`: the library's statements naming them taken out, for this user to write its own
+            inner, counts = _without(inner, _commas(m.group(4)), f'{path}:{n}: use "{m.group(2)}"')
+            note = "; without " + ", ".join(f"{k} ({c} lines)" for k, c in counts.items())
         lines.append(f"{indent}# ---- from {m.group(2)}/circuit.net" + (f" (pinned at {m.group(3)})" if m.group(3)
-                                                                         else "") + " ----")
+                                                                         else "") + note + " ----")
         origins.append((str(path), n))
         lines += [indent + x if x.strip() else x for x in inner]
         origins += inner_origins
@@ -187,6 +217,8 @@ def _axis(stem: str, count: str | None) -> str:
 
 
 def _statement(s: str) -> str:
+    if s == "pass":  # a library's line taken out by `use ... without name`
+        return "pass"
     if re.fullmatch(r'title\s+"[^"]*"', s):  # the circuit's title (`proto.lif.lang.experiments.ids`): it makes nothing
         return "pass"
     if m := re.fullmatch(r'part\s+("[^"]*")\s*:?', s):

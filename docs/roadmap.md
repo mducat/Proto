@@ -291,8 +291,11 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      2026-12-06): two keys that look alike give the control by types its meaning; eight keys need identities in 64
      units (found), a copy of 934k neurons against L67's 374k, accepted for now (a shared binding circuit would cut it; put off). Benches done (`experiments/bench/`,
      12 search seeds): with eight keys every link of the tour and of the facts reads at 1.00, none 0.94; a shared
-     binding circuit (the permutation once on a bus) reads the same links at 1.00 for a fifth of the neurons, not yet
-     in the libraries.
+     binding circuit (the permutation once on a bus) reads the same links at 1.00 for a fifth of the neurons.
+     **Step 1 done** (`docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`), on the shared binding
+     (`lib/map_plan_shared`, 293k neurons; `use ... without` added to the language for it): through a key 0.89,
+     three links 0.93, fetches 0.88 near and 0.75 far, against 0.44 with one token for the two keys. Next: trace the
+     losses (the goal's token 0.90, far fetches), then step 2.
    - [ ] **L69, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
      and read as the answer, none when unrelated.
    - [ ] **L70, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):

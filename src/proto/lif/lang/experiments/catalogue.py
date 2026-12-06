@@ -30,7 +30,7 @@ EXPERIMENTS = ROOT / "experiments"
 LIB = EXPERIMENTS / "lib"
 CATALOGUE = LIB / "CATALOGUE.md"
 
-USE = re.compile(r'\s*use\s+"(lib/[^"]+)"(?:\s*@\s*(\w+))?\s*(#.*)?')
+USE = re.compile(r'\s*use\s+"(lib/[^"]+)"(?:\s*@\s*(\w+))?(?:\s+without\s+[\w\s,]+?)?\s*(#.*)?')
 PART = re.compile(r'(\s*)part\s+"([^"]*)"\s*:?\s*(#.*)?')
 LESION = re.compile(r'\s*lesion\s+"([^"]*)"\s*:\s*([^#]+?)\s*(#.*)?')
 INPUT = re.compile(r"\s*input\s+([^#]+?)\s*(#.*)?")
