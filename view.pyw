@@ -110,11 +110,10 @@ class App:
         line = tkfont.nametofont("TkDefaultFont").metrics("linespace")
         style = ttk.Style(root)
         style.configure("Treeview", rowheight=int(line * 1.4))  # rows that fit their text at any scale
-        self.signs = signs(root, int(line * 1.1))  # + and - larger than the theme's, to open and close a group
-        style.element_create("Big.Treeitem.indicator", "image", self.signs[0], ("user1", "!user2", self.signs[1]),
-                             ("user2", self.signs[2]), sticky="w", width=int(line * 1.5))
+        # + and - larger than the theme's, to open and close a group: each group's image, set from its state by
+        # `signed` (the theme's indicator is left out: its states differ between versions of Tk)
+        self.signs = signs(root, int(line * 1.1))
         style.layout("Treeview.Item", [("Treeitem.padding", {"sticky": "nswe", "children": [
-            ("Big.Treeitem.indicator", {"side": "left", "sticky": ""}),
             ("Treeitem.image", {"side": "left", "sticky": ""}),
             ("Treeitem.focus", {"side": "left", "sticky": "", "children": [
                 ("Treeitem.text", {"side": "left", "sticky": ""})]})]})])
@@ -130,6 +129,9 @@ class App:
         tree_frame.columnconfigure(0, weight=1)
         tree_frame.rowconfigure(0, weight=1)
         self.tree.bind("<<TreeviewSelect>>", lambda _: self.picked())
+        self.tree.bind("<Button-1>", self.click)
+        for event in ("<<TreeviewOpen>>", "<<TreeviewClose>>"):  # opened or closed by the keyboard or a double-click
+            self.tree.bind(event, lambda _: self.root.after_idle(self.signed))
         self.tree.bind("<Double-1>", self.double)  # a step or an experiment alone builds; a group opens or closes
         ttk.Label(frame, text="Experiment").grid(row=2, column=0, sticky="w")
         self.name = ttk.Entry(frame, width=20)  # filled by the list, or an id, a folder or a word of a title typed
@@ -176,6 +178,25 @@ class App:
                 node = self.tree.insert(group, "end", iid=None, text=ident, values=(title,), open=bool(words))
                 for step, step_title in steps:
                     self.tree.insert(node, "end", text=step, values=(step_title,))
+        self.signed()
+
+    def signed(self, items=None) -> None:
+        """Each group's sign as it stands: - open, + closed; nothing on a row without children."""
+        for item in self.tree.get_children(*items) if items else self.tree.get_children():
+            kids = self.tree.get_children(item)
+            self.tree.item(item, image=(self.signs[1] if self.tree.item(item, "open") else self.signs[0]) if kids
+                           else self.signs[2])
+            if kids:
+                self.signed((item,))
+
+    def click(self, event) -> str | None:
+        """A click on a group's sign opens or closes it, and nothing else (no selection)."""
+        item = self.tree.identify_row(event.y)
+        if item and self.tree.identify_element(event.x, event.y) == "image" and self.tree.get_children(item):
+            self.tree.item(item, open=not self.tree.item(item, "open"))
+            self.signed()
+            return "break"
+        return None
 
     def double(self, event) -> str | None:
         item = self.tree.identify_row(event.y)
@@ -189,8 +210,7 @@ class App:
         if not item or not self.tree.parent(item):  # a family: opened or closed by its sign
             return
         steps = self.tree.get_children(item)
-        if steps:  # an experiment with steps runs one step: its last, unless one is picked
-            self.tree.item(item, open=True)
+        if steps:  # an experiment with steps runs one step: its last, unless one is picked (its group left as it is)
             item = steps[-1]
         self.name.delete(0, "end")
         self.name.insert(0, self.tree.item(item, "text"))
