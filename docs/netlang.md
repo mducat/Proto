@@ -52,7 +52,7 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang FOLDER --expanded      # circuit.net with its `use`s expanded
     .venv\Scripts\python -m proto.lif.lang FOLDER --check         # each operator's values tested alone (Brian2)
     .venv\Scripts\python -m proto.lif.lang view FOLDER --until 12000 --gpu --open   # a page of one seed's run
-    .venv\Scripts\python -m proto.lif.lang page L62 --until 12000   # the same by id (asks if none), GPU, opened
+    .venv\Scripts\python -m proto.lif.lang page L62 --until 12000   # the same by id (asks if none), GPU, opened; `--main`: the main condition only (the protocol's first), `--only a,b`: those named
     view.pyw (double-click)                                       # the same in a small window, no terminal
     .venv\Scripts\python -m proto.lif.lang run FOLDER --gpu       # the experiment: all seeds, its table (batches sized by the circuit; `--gpu n`: n copies at a time; `--all`: its extra conditions too)
     .venv\Scripts\python -m proto.lif.lang graph FOLDER --open    # the blueprint alone: a node per .net line

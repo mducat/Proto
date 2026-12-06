@@ -168,6 +168,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--until", type=float, default=None, help="ms of the run to show (default: all of it)")
     parser.add_argument("--bin", type=float, default=10.0, help="ms per bin of the rates")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
+    parser.add_argument("--main", action="store_true", help="the main condition only (the protocol's first)")
     parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.sim.gpu)")
     parser.add_argument("--motifs", action="store_true", help="the blueprint a node per motif, not per statement")
     parser.add_argument("--out", default=None)
@@ -178,7 +179,7 @@ def main(argv: list[str] | None = None) -> None:
 
     args.folder = str(resolve(args.folder))
     spec = _loaded_protocol(args.folder)
-    conditions = args.only.split(",") if args.only else spec.conditions
+    conditions = args.only.split(",") if args.only else spec.conditions[:1] if args.main else spec.conditions
     began = time.perf_counter()
     runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.motifs)
             for condition in conditions]

@@ -148,14 +148,17 @@ class App:
         ttk.Checkbutton(frame, text="CPU (Brian2) instead of the GPU", variable=self.cpu).grid(row=5, column=1,
                                                                                                sticky="w")
         self.button = ttk.Button(frame, text="Build the page", command=self.build)
-        self.button.grid(row=6, column=1, sticky="w", pady=6)
+        self.main = tk.BooleanVar(value=False)
+        ttk.Checkbutton(frame, text="The main condition only (the protocol's first)", variable=self.main).grid(
+            row=6, column=1, sticky="w")
+        self.button.grid(row=7, column=1, sticky="w", pady=6)
         self.status = ttk.Label(frame, text="Ready")
-        self.status.grid(row=7, column=0, columnspan=2, sticky="w")
+        self.status.grid(row=8, column=0, columnspan=2, sticky="w")
         self.log = tk.Text(frame, height=10, width=90, font=("Consolas", 9))
-        self.log.grid(row=8, column=0, columnspan=2, sticky="nsew", pady=(6, 0))
+        self.log.grid(row=9, column=0, columnspan=2, sticky="nsew", pady=(6, 0))
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(1, weight=1)
-        frame.rowconfigure(8, weight=1)
+        frame.rowconfigure(9, weight=1)
         root.bind("<Return>", lambda _: self.build())
         self.poll()
 
@@ -228,6 +231,8 @@ class App:
             command += ["--until", until]
         if seed:
             command += ["--seed", seed]
+        if self.main.get():
+            command += ["--main"]
         if self.cpu.get():
             command.append("--cpu")
         self.log.delete("1.0", "end")
