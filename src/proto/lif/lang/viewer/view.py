@@ -85,12 +85,21 @@ def _run_live(spec, bench, condition: str, seed: int, until: float | None) -> tu
     def advance(ms: float) -> None:
         if until is not None and bench.t - since >= until - 1e-6:
             raise _Enough
-        bench.run(ms if until is None else min(ms, until - (bench.t - since)))
+        step(ms if until is None else min(ms, until - (bench.t - since)))
 
+    gpu = hasattr(getattr(bench, "net", None), "_flush")
+    if gpu:  # the waits' populations tapped as they come (`rates.run_one`), not every spike brought back at each tick
+        from ...sim.gpu import listen
+
+        step, hear = listen(bench.net, [bench])
+    else:
+        step, hear = bench.run, lambda k, name: bench.spike_times(name)
     try:
-        play_live([live], [kept], advance, lambda k, name: kept.heard(bench.spike_times(name)))
+        play_live([live], [kept], advance, lambda k, name: kept.heard(hear(k, name)))
     except _Enough:
         pass
+    if gpu:
+        bench.net._flush(only_if_full=False)
     end = bench.t - since
     return live.run.events, end, live.info
 
