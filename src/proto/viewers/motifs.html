@@ -62,7 +62,7 @@ pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight:
   <div class="controls" id="tabs"></div>
 </header>
 <main>
-  <section class="card">
+  <section class="card" id="traceCard">
     <h2 id="title"></h2>
     <div id="expect" class="meta" style="margin-bottom:6px"></div>
     <div class="controls" id="kindBar" style="display:none;margin-bottom:6px">
@@ -140,6 +140,7 @@ pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight:
       <h2 id="bpTitle" style="flex:1;margin:0">The circuit as a blueprint: a node per motif, its inputs on the left, its outputs on the right</h2>
       <button id="bpFull" title="the blueprint on the whole screen (Esc to leave)">full screen</button>
     </div>
+    <div id="bpExpect" class="meta" style="margin:4px 0 6px"></div>
     <div id="bpRoot" style="height:640px"></div>
   </section>
   <section class="card" id="rateCard" style="display:none">
@@ -251,8 +252,8 @@ function drawBase(r, names, kinds, W, H, dpr, left, right, top, rowH) {
 function draw() {
   const r = D.runs[current], kinds = r.kinds || {};
   // a run with a blueprint shows its activity there: no trace of every population (it held the same, less readably)
-  const traced = !r.blueprint;
-  ["trace", "readout", "traceLegend"].forEach(id => { document.getElementById(id).style.display = traced ? "" : "none"; });
+  const traced = !r.blueprint;  // the whole card goes; its line of reads is shown above the blueprint instead
+  document.getElementById("traceCard").style.display = traced ? "" : "none";
   if (!traced) { layout = null; return; }
   const names = Object.keys(r.rates).filter(n => !(r.hide || []).includes(n))
     .filter(n => !kindShown || kinds[n] === kindShown);
@@ -338,6 +339,7 @@ function select(i) {
   const r = D.runs[i];
   document.getElementById("title").textContent = r.name;
   document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
+  document.getElementById("bpExpect").textContent = r.name + " · expected: " + r.expect + ".";
   document.getElementById("summary").textContent = r.summary;
   kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r); factGraph(r); blueprintCard(r); rateCard(r);
 }
