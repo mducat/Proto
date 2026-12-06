@@ -123,7 +123,14 @@ def shape_of(folder) -> str:
     """The shape a `use "folder" @ ...` pins: the folder's circuit compiled alone, with no condition."""
     from ...circuit import shape
 
-    return shape(compile_net(folder)[1].circuit())
+    files = sorted(Path(folder).glob("circuit.*"))  # compiled once per process while its files stay as they are (a
+    key = (str(Path(folder).resolve()), tuple((f.name, f.stat().st_mtime_ns, f.stat().st_size) for f in files))
+    if key not in _shapes:  # report compiles each condition, and each `use` of the folder asks again)
+        _shapes[key] = shape(compile_net(folder)[1].circuit())
+    return _shapes[key]
+
+
+_shapes: dict[tuple, str] = {}
 
 
 def _values(folder: Path, condition) -> dict:

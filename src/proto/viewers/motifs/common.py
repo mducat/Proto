@@ -141,14 +141,21 @@ def record(bench: Bench, populations: list[str], schedule: list[tuple[str, dict,
     return data
 
 
+def counted(times: np.ndarray, edges: np.ndarray) -> np.ndarray:
+    """The number of `times` (in order) in each bin of `edges`, as `np.histogram` counts them (a bin holds its left
+    edge, the last one its right edge too), without sorting them again: for thousands of populations."""
+    at = np.searchsorted(times, edges, "left")
+    at[-1] = np.searchsorted(times, edges[-1], "right")
+    return np.diff(at)
+
+
 def packed_rates(bench: Bench, populations: list[str], since: float, end: float, bin_ms: float = 20.0) -> dict:
     """Every population's rate, for the blueprint card's activity: per bin of `bin_ms`, in Hz rounded and capped
     at 255, one byte a bin, in base64; silent populations are left out (read as 0)."""
     edges = np.arange(0.0, end + bin_ms, bin_ms)
     rates = {}
     for name in populations:
-        times = bench.spike_times(name) - since
-        counts, _ = np.histogram(times[times >= 0], edges)
+        counts = counted(bench.spike_times(name) - since, edges)
         hz = np.minimum(255, np.round(counts / bench.sizes[name] / (bin_ms / 1000.0))).astype(np.uint8)
         if hz.any():
             rates[name] = base64.b64encode(hz.tobytes()).decode("ascii")

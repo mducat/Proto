@@ -94,7 +94,9 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
 
 def binned(bench, name: str, t0: float, t1: float, ms: float = 10.0) -> np.ndarray:
     edges = np.arange(t0, t1 + ms / 2, ms)
-    return np.histogram(bench.spike_times(name), edges)[0] / bench.sizes[name] / (ms / 1000)
+    from ....viewers.motifs.common import counted
+
+    return counted(bench.spike_times(name), edges) / bench.sizes[name] / (ms / 1000)
 
 
 def lines(logic, sizes) -> list[dict]:

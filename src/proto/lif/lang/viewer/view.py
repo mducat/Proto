@@ -105,21 +105,13 @@ def _run_live(spec, bench, condition: str, seed: int, until: float | None) -> tu
 
 
 def _recorded(bench, names: list[str], schedule: list, since: float, end: float, bin_ms: float) -> dict:
-    """What `record` gives, for a run already made: the phases of `schedule` (`_phases`) and every population's
-    rate in bins of `bin_ms`."""
-    import numpy as np
-
+    """What `record` gives, for a run already made: the phases of `schedule` (`_phases`); no population's rate as
+    a trace (the page shows the activity on the blueprint: `packed_rates`)."""
     phases, t = [], 0.0
     for label, inputs, duration in schedule:
         phases.append({"label": label, "start": t, "end": t + duration, "inputs": sorted(inputs)})
         t += duration
-    edges = np.arange(0.0, end + bin_ms, bin_ms)
-    rates = {}
-    for name in names:
-        times = bench.spike_times(name) - since
-        counts, _ = np.histogram(times[times >= 0], edges)
-        rates[name] = np.round(counts / bench.sizes[name] / (bin_ms / 1000.0), 1).tolist()
-    return {"bin": bin_ms, "end": end, "phases": phases, "rates": rates}
+    return {"bin": bin_ms, "end": end, "phases": phases, "rates": {}}
 
 
 def record_run(folder, condition: str, seed: int, until: float | None = None, bin_ms: float = 10.0,
@@ -128,9 +120,9 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     statement of `circuit.net` (`proto.lif.lang.viewer.graph`), or per motif (`motifs`)."""
     from ....viewers.motifs.common import make_bench, packed_rates, record
     from ..compiler.compile import compile_net
-    from ..runner.protocol import protocol
+    from ..runner.protocol import _loaded_protocol
 
-    spec = protocol(folder)
+    spec = _loaded_protocol(str(folder))  # read once for the page's conditions
     c, net, logic = compile_net(folder, condition)
     circuit = net.circuit(condition)
     bench = make_bench(circuit, c, seed, gpu)
@@ -168,7 +160,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
 
 def main(argv: list[str] | None = None) -> None:
     from ....viewers.motifs.common import write_page
-    from ..runner.protocol import protocol
+    from ..runner.protocol import _loaded_protocol
 
     parser = argparse.ArgumentParser(prog="python -m proto.lif.lang view")
     parser.add_argument("folder")
@@ -185,7 +177,7 @@ def main(argv: list[str] | None = None) -> None:
     from .page import resolve
 
     args.folder = str(resolve(args.folder))
-    spec = protocol(args.folder)
+    spec = _loaded_protocol(args.folder)
     conditions = args.only.split(",") if args.only else spec.conditions
     began = time.perf_counter()
     runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.motifs)
