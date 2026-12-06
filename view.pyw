@@ -148,7 +148,7 @@ class App:
         ttk.Checkbutton(frame, text="CPU (Brian2) instead of the GPU", variable=self.cpu).grid(row=5, column=1,
                                                                                                sticky="w")
         self.button = ttk.Button(frame, text="Build the page", command=self.build)
-        self.main = tk.BooleanVar(value=False)
+        self.main = tk.BooleanVar(value=True)
         ttk.Checkbutton(frame, text="The main condition only (the protocol's first)", variable=self.main).grid(
             row=6, column=1, sticky="w")
         self.button.grid(row=7, column=1, sticky="w", pady=6)
