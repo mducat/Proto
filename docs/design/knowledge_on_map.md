@@ -1,6 +1,8 @@
 # Knowledge placed on the map (L68, roadmap item 9): a design for review
 
-Status: proposed (2026-12-06), for the user's review before anything is built. Nothing here was run on the GPU. What
+Status: approved (2026-12-06). Decided with it: L68 is built on the per-token gates as they are; the shared binding
+circuit and a way to replace a library's line (which a link store held in synapses would need too) are left for
+later, so step 2 of the order is not done now. Nothing here was run on the GPU. What
 depends on L67's run on the new `lib/map` (in progress when this was written) is marked **[L67]**.
 
 ## What it should show
@@ -202,7 +204,7 @@ the form of the reference models (a binding network shared by all items, Eliasmi
 passes two gates in a row (rates and leaks to tune again), and the libraries change. It would be a switch in the
 libraries (a constant, off by default, the circuits already written keeping their shape), not a second stack.
 
-**Proposed:** try the shared binding on a bench, with a limit of one day (Order, step 2). Kept if it reads L65a's
+**Proposed, and put off (see Status):** try the shared binding on a bench, with a limit of one day (Order, step 2). Kept if it reads L65a's
 links and writes L65's tour within the errors of the per-token gates, paired by seed; otherwise dropped for now and
 L68 pays the size. This is the one decision asked of the user: bench first (recommended), or L68 at once on the
 circuit as it is.
@@ -247,7 +249,7 @@ circuit as it is.
 
 1. **Bench: eight keys** (`experiments/bench/eight_keys/`, L65a's protocol on `lib/map` with the appendix's keys):
    one link, two and three superposed, a wrong relation answered none. An hour; needs the GPU free.
-2. **Bench: shared binding** (`experiments/bench/shared_binding/`), one day at most, on the same protocol and on
+2. *(Put off.)* **Bench: shared binding** (`experiments/bench/shared_binding/`), one day at most, on the same protocol and on
    L65's tour. Kept or dropped by the rule above.
 3. **The facts written and decoded**: the 20 shows, the stored map against the world, on the tuning seeds. No
    question yet.
