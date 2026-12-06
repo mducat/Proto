@@ -7,7 +7,9 @@ depended on L67's run on the new `lib/map` is marked **[L67]**; that run is in (
 
 **Update, same day:** the way to replace a library's lines was decided after all (`use "lib" without name, ...`,
 `docs/netlang.md`), and L68.1 runs on the shared binding (`lib/map_plan_shared`, 293k neurons); its results are in
-`docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`. What follows is the design as approved.
+`docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`. What follows is the design as approved. The
+experiments after L68 were numbered one higher since (L69 is now types and individuals,
+`docs/design/types_and_individuals.md`): read L69 to L73 below as L70 to L74.
 
 ## The two benches, done (2026-12-06)
 

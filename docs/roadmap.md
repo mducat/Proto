@@ -295,17 +295,22 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      **Step 1 done** (`docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`), on the shared binding
      (`lib/map_plan_shared`, 293k neurons; `use ... without` added to the language for it): through a key 0.89,
      three links 0.93, fetches 0.88 near and 0.75 far, against 0.44 with one token for the two keys. Next: trace the
-     losses (the goal's token 0.90, far fetches), then step 2.
-   - [ ] **L69, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
+     losses (the goal's token 0.90, far fetches). Step 2 as planned is replaced by L69.
+   - [ ] **L69, types and individuals** (`docs/design/types_and_individuals.md`; in place of L68's step 2). A token
+     per type, `is a` from each individual; a fact stored once on the type and read for an individual that lacks it,
+     an individual's own link winning; the network itself goes up when its link leads nowhere (the first step the
+     protocol no longer names); an individual shown once during the test inherits at once. Measured with it: the time
+     to answer by levels climbed.
+   - [ ] **L70, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
      and read as the answer, none when unrelated.
-   - [ ] **L70, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):
+   - [ ] **L71, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):
      the search runs with nothing timed from outside.
-   - [ ] **L71, one-to-many relations.** A store holds one identity per key, so two targets under one relation
+   - [ ] **L72, one-to-many relations.** A store holds one identity per key, so two targets under one relation
      superpose and the read is ambiguous; grids never raise it. Design first.
-   - [ ] **L72, a rule applied and its conclusion stored.** A relation defined as a program of two (L32's slots),
+   - [ ] **L73, a rule applied and its conclusion stored.** A relation defined as a program of two (L32's slots),
      walked from A, the token reached linked back to A under the new key, then asked in one step; on held-out fillers.
      The key world's open problem (e15, a goal that serves another goal: the key before the door) is its task in space.
-   - [ ] **L73, facts as tokens.** A fact as a token linked to its agent, its patient and its relation, so that a fact
+   - [ ] **L74, facts as tokens.** A fact as a token linked to its agent, its patient and its relation, so that a fact
      fills a role and the relation can be asked (§9.7). A week or more; perhaps a thesis's first chapter.
    Known risks: a bound link is right 0.74 to 0.88 of the time a step (L62) and a far goal 0.84 (L67 on the new map), so three links
    may land near 0.5 before a tuning pass; a wave takes about 15 s of simulated time on nine places.
