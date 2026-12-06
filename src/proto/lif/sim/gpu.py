@@ -776,3 +776,32 @@ class GpuBatch:
         _play(self.net, self.copies, events, duration, every)
 
 
+def listen(net: _Network, copies: list[_Copy]):
+    """For a run that reads some populations as it goes (`proto.lif.live.play_live`): `advance(ms)`, which moves the
+    network on without copying its spikes to the host, and `times(k, name)`, the spikes (ms) recorded so far of a
+    population of copy k, tapped from the device's record as they come (the population tagged when first asked
+    for, before the tick its wait starts recording). Flush the network once the run is over (`net._flush`)."""
+    tags: dict[tuple[int, str], int] = {}
+    tag = np.full(net.n, -1, np.int32)
+    heard: list[list[np.ndarray]] = []
+
+    def times(k, name):
+        if (k, name) not in tags:
+            tags[k, name] = len(heard)
+            tag[copies[k]._global(name)] = tags[k, name]
+            net.tag = cp.asarray(tag)
+            heard.append([])
+        spikes = heard[tags[k, name]]
+        return np.concatenate(spikes) * net.config.dt if spikes else np.zeros(0)
+
+    def tap(steps, which):
+        for j in np.unique(which):
+            heard[j].append(steps[which == j])
+
+    net.tap, net.tag = tap, cp.asarray(tag)
+
+    def advance(ms):
+        net.run(ms, flush=False)
+        net.peek()
+
+    return advance, times

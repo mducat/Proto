@@ -171,11 +171,8 @@ class Experiment:
     def _run_gpu_live(self, mine: list[tuple], build: Callable) -> list[dict]:
         """A batch of jobs whose schedules wait on the network, as they go (`proto.lif.live`): the spikes of the
         populations a copy waits on are tapped from the GPU's record as they come."""
-        import cupy as cp
-        import numpy as np
-
         from .live import play_live
-        from .sim.gpu import GpuBatch
+        from .sim.gpu import GpuBatch, listen
 
         lives = [self.live(job) for job in mine]
         batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build(self.conditions[0])[0])
@@ -183,30 +180,7 @@ class Experiment:
         for copy in batch.copies:
             copy.learning(False)
             self._recorded(copy)
-        tags: dict[tuple[int, str], int] = {}
-        tag = np.full(net.n, -1, np.int32)
-        heard: list[list[np.ndarray]] = []
-
-        def times(k, name):
-            if (k, name) not in tags:  # tagged when first asked, before the tick its wait starts recording
-                tags[k, name] = len(heard)
-                where = batch.copies[k]._global(name)
-                tag[where] = tags[k, name]
-                net.tag = cp.asarray(tag)
-                heard.append([])
-            spikes = heard[tags[k, name]]
-            return np.concatenate(spikes) * net.config.dt if spikes else np.zeros(0)
-
-        def tap(steps, which):
-            for j in np.unique(which):
-                heard[j].append(steps[which == j])
-
-        net.tap, net.tag = tap, cp.asarray(tag)
-
-        def advance(ms):
-            net.run(ms, flush=False)
-            net.peek()
-
+        advance, times = listen(net, batch.copies)
         play_live(lives, batch.copies, advance, times)
         net._flush(only_if_full=False)
         results = [self._measure(copy, live.info, condition)

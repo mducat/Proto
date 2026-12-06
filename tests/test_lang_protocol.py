@@ -426,3 +426,25 @@ def test_the_populations_a_protocol_may_read_are_those_its_text_names(tmp_path, 
     copy = Copy()
     e._recorded(copy)
     assert copy.watched is None
+
+
+def test_a_failed_question_is_given_the_command_that_runs_it_again_and_a_run_that_waits_stops_where_asked(tmp_path):
+    from proto.lif.lang.runner.triage import lines
+    from proto.lif.lang.viewer.rates import run_one
+
+    rows = [{"questions": [{"label": "d1", "kind": "a", "failed": True, "window": [300, 2900],
+                            "causes": [{"cause": "gave up", "time": 2800, "detail": ""}]},
+                           {"label": "d2", "kind": "a", "failed": False, "window": [2900, 3500], "causes": []}]}]
+    out = lines(rows, [100], again='run timeline X --condition "c" --gpu')
+    assert out[-1].strip() == 'again, seed 100 d1: run timeline X --condition "c" --gpu --seed 100 --window 300:2900'
+    assert len(out) == 2 and len(lines(rows, [100])) == 1
+    # a seed of a protocol that waits, run again alone: the run it has in the experiment (a wait hears only what the
+    # protocol records, though every spike is kept), stopped at the time asked
+    e = _waiting(tmp_path)
+    row = e.run(("intact", 100))
+    kept = {}
+    bench, _, _, reads, end = run_one(tmp_path, "intact", 100, gpu=False, keep=kept)
+    again = kept["spec"].measure(bench, kept["info"])
+    assert again["trace"] == row["trace"] and len(reads) == 2
+    bench, _, _, reads, end = run_one(tmp_path, "intact", 100, gpu=False, until=reads[0]["window"][1])
+    assert end == reads[0]["window"][1] and len(reads) == 1

@@ -631,7 +631,7 @@ L67.1: 759 populations of 18,575, 29k neurons of 381k; on 4 seeds the host's mem
 reads seed by seed. A name built some other way is not seen: reading it then fails at the measure and says so;
 `--record-all` (`{name}_RECORD_ALL=1`) keeps every population. The viewers (`view`, `rates`, `timeline`, `diff`) run
 one seed with every spike, as before: a run is reproducible to the bit, so a seed and a window that the triage points
-at can be run again with everything recorded. Not done: ending L67's surveys once their moves are asked (the wave paced by the network, L70).
+at can be run again with everything recorded (`triage` prints the command under each failed question: `docs/netlang.md`). Not done: ending L67's surveys once their moves are asked (the wave paced by the network, L70).
 
 **CUDA graphs (after L49).** A step is four kernels (the neurons, the two pathways of the synapses, the step's
 number advanced on the device, where the kernels read it). Each whole stretch of 500 steps (`FLUSH`, the 50 ms

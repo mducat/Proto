@@ -279,17 +279,26 @@ def questions(spec, bench, info: dict, results: list, checked: list) -> list[dic
             found.append((cause["q"], cause["seq"], got[0], order, cause["text"], got[1]))
     asked = [q for q in info.get("questions", [])]
     if asked:  # by `question`: each read, expectation and cause to the question it followed
-        groups = {i + 1: {"label": q["label"], "reads": [], "causes": []} for i, q in enumerate(asked)}
+        groups = {i + 1: {"label": q["label"], "reads": [], "causes": [], "span": [q["t"], q["t"]]}
+                  for i, q in enumerate(asked)}
+        for i, q in enumerate(asked[1:], 1):
+            groups[i]["span"][1] = q["t"]  # to the next question; the last, to the last thing it reads
         for read, result in zip(reads, results):
             if read.get("q", 0) in groups:
                 groups[read["q"]]["reads"].append(result)
+        for record in [*reads, *info.get("expects", []), *info.get("causes", [])]:
+            if record.get("q", 0) == len(asked) and "window" in record:
+                groups[len(asked)]["span"][1] = max(groups[len(asked)]["span"][1], record["window"][1])
         before = [f for f in found if f[0] == 0]
         for f in found:
             if f[0] in groups:
                 groups[f[0]]["causes"].append(f)
     else:  # each read a question, with what came between it and the one before
         seqs = [read.get("seq", 0) for read in reads]
-        groups = {i: {"label": result[3], "reads": [result], "causes": []} for i, result in enumerate(results)}
+        ends = [read["window"][1] if "window" in read else None for read in reads]
+        groups = {i: {"label": result[3], "reads": [result], "causes": [],
+                      "span": [next((e for e in reversed(ends[:i]) if e is not None), 0.0), ends[i]]}
+                  for i, result in enumerate(results)}
         before = []
         for f in found:
             later = [i for i, s in enumerate(seqs) if s > f[1]]
@@ -302,7 +311,8 @@ def questions(spec, bench, info: dict, results: list, checked: list) -> list[dic
         causes = sorted(before + g["causes"], key=lambda f: (f[2], f[3]))
         label = g["label"]
         out.append({"label": None if label is None else str(label), "kind": mine[0][0] if mine else None,
-                    "failed": failed, "causes": [{"cause": f[4], "time": round(f[2]), "detail": f[5]} for f in causes]})
+                    "failed": failed, "causes": [{"cause": f[4], "time": round(f[2]), "detail": f[5]} for f in causes],
+                    "window": None if g["span"][1] is None else [round(g["span"][0]), round(g["span"][1])]})
     return out
 
 
@@ -334,8 +344,11 @@ def histogram(rows: list[dict], seeds: list[int], width: int = 46) -> list[str]:
     return out
 
 
-def lines(rows: list[dict], seeds: list[int], every: bool = False) -> list[str]:
-    """A line per failed question (`every`: per question): seed, label, kind, its causes in order of time."""
+def lines(rows: list[dict], seeds: list[int], every: bool = False, again: str | None = None) -> list[str]:
+    """A line per failed question (`every`: per question): seed, label, kind, its causes in order of time. With
+    `again` (a `timeline` command for the folder and the condition), under each failed question the command that
+    runs its seed again alone, every population recorded, to the end of the question, and shows its window: a run
+    is the same to the bit, so the trace is the failed question's own."""
     out = []
     for seed, row in zip(seeds, rows):
         for q in row.get("questions", []):
@@ -348,6 +361,10 @@ def lines(rows: list[dict], seeds: list[int], every: bool = False) -> list[str]:
             for i, c in enumerate(q["causes"]):
                 text = f"{c['cause']} at {c['time']} ms" + (f": {c['detail']}" if c["detail"] else "")
                 out.append((head + "  " if i == 0 else " " * len(head) + "  then ") + text)
+        for q in row.get("questions", []) if again else []:
+            if q["failed"] and q.get("window"):
+                out.append(f"        again, seed {seed} {q['label'] or ''}: {again} --seed {seed} "
+                           f"--window {q['window'][0]}:{q['window'][1]}")
     return out
 
 
@@ -375,12 +392,14 @@ def main(argv: list[str] | None = None) -> None:
         print(saved["header"] + "\n")
         for condition, rows in saved["rows"].items():
             print(f"  {condition}")
-            print("\n".join(histogram(rows, saved["seeds"]) + lines(rows, saved["seeds"], args.ok)))
+            again = saved["again"].format(condition=condition) if saved.get("again") else None
+            print("\n".join(histogram(rows, saved["seeds"]) + lines(rows, saved["seeds"], args.ok, again)))
         return
     from ..experiments.ids import label
     from ..viewer.page import resolve
     from .protocol import experiment
 
+    again = rf'.venv\Scripts\python -m proto.lif.lang timeline {args.folder} --condition "{{condition}}" --gpu'
     args.folder = str(resolve(args.folder))
     e = experiment(args.folder)
     for key, value in (("GPU", args.gpu), ("ONLY", args.only), ("ALL", "1" if args.all else None)):
@@ -395,9 +414,11 @@ def main(argv: list[str] | None = None) -> None:
         keep[condition] = [{"questions": r.get("questions", []), "trace": r.get("trace", [])} for r in rows]
         if args.save:
             Path(args.save).parent.mkdir(parents=True, exist_ok=True)
-            Path(args.save).write_text(json.dumps({"header": header, "seeds": seeds, "rows": keep}, default=str),
+            Path(args.save).write_text(json.dumps({"header": header, "seeds": seeds, "rows": keep, "again": again},
+                                                  default=str),
                                        encoding="utf-8")
-        print("\n".join(histogram(rows, seeds) + lines(rows, seeds, args.ok)), flush=True)
+        print("\n".join(histogram(rows, seeds) + lines(rows, seeds, args.ok, again.format(condition=condition))),
+              flush=True)
 
     e.main(header, width=12, after=after)
     if args.save:

@@ -45,22 +45,27 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     if spec.waits and checkpoint is not None:
         raise ValueError("checkpoints are for fixed schedules: this protocol waits on the network")
     if spec.waits:  # a protocol that waits on the network: run as it goes, every spike kept
-        from ...live import play_live
+        from ...live import AllRecorded, play_live
 
         bench = make_bench(net.circuit(condition), c, seed, gpu)
         bench.learning(False)
         live = spec.live((condition, seed))
 
-        class Kept:  # the bench, its recording left on
-            def __getattr__(self, name):
-                return (lambda on: None) if name == "recording" else getattr(bench, name)
+        kept = AllRecorded(bench)
+        if gpu:  # the waits' populations tapped as they come, as the experiment's run does, not every spike read
+            from ...sim.gpu import listen  # again at each tick
 
-        end = play_live([live], [Kept()], bench.run, lambda k, name: bench.spike_times(name))
+            advance, hear = listen(bench.net, [bench])
+        else:
+            advance, hear = bench.run, lambda k, name: bench.spike_times(name)
+        end = play_live([live], [kept], advance, lambda k, name: kept.heard(hear(k, name)), stop=until)
+        if gpu:
+            bench.net._flush(only_if_full=False)
         if expects is not None:
-            expects += [check(bench, e, spec.populations) for e in live.info["expects"]]
+            expects += [check(bench, e, spec.populations) for e in live.info["expects"] if e["window"][1] <= end]
         if keep is not None:
             keep.update(spec=spec, condition=condition, info=live.info, events=live.run.events, start=0.0)
-        return bench, net, logic, [r for r in live.info["reads"] if "window" in r], end
+        return bench, net, logic, [r for r in live.info["reads"] if "window" in r and r["window"][1] <= end], end
     events, end, info = spec.schedule((condition, seed))
     end = min(end, until) if until else end
     bench = make_bench(net.circuit(condition), c, seed, gpu)

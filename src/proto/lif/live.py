@@ -45,6 +45,32 @@ def hold(times: np.ndarray, size: int, t0: float, t1: float, rise: str = "") -> 
     return t0 + BIN * first
 
 
+class AllRecorded:
+    """A bench whose recording the protocol does not turn off, for a viewer that shows the whole run, and which notes
+    when the protocol had it on: `heard` gives a population's spikes as the experiment's own run hears them, those
+    of the stretches the protocol records (its waits). A wait then ends here when it ends there (a population that
+    fired just before a wait, unrecorded there, would end it early here), and the run shown is the experiment's."""
+
+    def __init__(self, bench):
+        self._bench, self._spans, self._since = bench, [], 0.0  # a bench starts recording
+
+    def recording(self, on: bool) -> None:
+        if on and self._since is None:
+            self._since = self._bench.t
+        elif not on and self._since is not None:
+            self._spans.append((self._since, self._bench.t))
+            self._since = None
+
+    def heard(self, times: np.ndarray) -> np.ndarray:
+        keep = np.zeros(len(times), bool)
+        for a, b in self._spans + ([(self._since, np.inf)] if self._since is not None else []):
+            keep |= (times >= a - 1e-9) & (times < b - 1e-9)
+        return times[keep]
+
+    def __getattr__(self, name):
+        return getattr(self._bench, name)
+
+
 def _apply(copy, name: str, on) -> None:
     if name == "learning":
         copy.learning(on)
@@ -54,9 +80,10 @@ def _apply(copy, name: str, on) -> None:
         copy.set(name, on)
 
 
-def play_live(lives: list, copies: list, advance, times, every: float = 50.0) -> float:
+def play_live(lives: list, copies: list, advance, times, every: float = 50.0, stop: float | None = None) -> float:
     """Run `lives` (each a job's schedule as it goes, `Live`) on `copies` (their benches), `advance(ms)` moving
-    them all on, `times(k, name)` giving copy k's spikes of a population (ms) so far. Returns the end (ms)."""
+    them all on, `times(k, name)` giving copy k's spikes of a population (ms) so far. Returns the end (ms): that
+    of the schedules, or `stop` if they go on past it (they are left where they are)."""
     pending: list[list] = [[] for _ in lives]  # each copy's events not yet applied: (t, order, name, on)
     seen = [0] * len(lives)
     order = 0
@@ -95,6 +122,8 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0) ->
                     if FREEZE and hasattr(copies[k], "freeze"):
                         copies[k].freeze()
         if all(live.done for live in lives) and not any(pending) and now >= max(l.run.t for l in lives) - 1e-6:
+            return now
+        if stop is not None and now >= stop - 1e-6:
             return now
         advance(every)
         now += every

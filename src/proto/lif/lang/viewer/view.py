@@ -76,10 +76,11 @@ def _run_live(spec, bench, condition: str, seed: int, until: float | None) -> tu
     """A protocol that waits on the network (`wait until`) run on `bench` as the simulation goes
     (`proto.lif.live.play_live`, as `Experiment` runs it), up to `until` ms if given: (its events, the end, the
     reads)."""
-    from ...live import play_live
+    from ...live import AllRecorded, play_live
 
     since = bench.t
     live = spec.live((condition, seed))
+    kept = AllRecorded(bench)  # the whole run shown, the waits ended as in the experiment's run
 
     def advance(ms: float) -> None:
         if until is not None and bench.t - since >= until - 1e-6:
@@ -87,24 +88,11 @@ def _run_live(spec, bench, condition: str, seed: int, until: float | None) -> tu
         bench.run(ms if until is None else min(ms, until - (bench.t - since)))
 
     try:
-        play_live([live], [_AllRecorded(bench)], advance, lambda k, name: bench.spike_times(name))
+        play_live([live], [kept], advance, lambda k, name: kept.heard(bench.spike_times(name)))
     except _Enough:
         pass
     end = bench.t - since
     return live.run.events, end, live.info
-
-
-class _AllRecorded:
-    """A bench whose recording the protocol does not turn off: the page shows the whole run, not only the waits."""
-
-    def __init__(self, bench):
-        self._bench = bench
-
-    def recording(self, on: bool) -> None:
-        pass
-
-    def __getattr__(self, name):
-        return getattr(self._bench, name)
 
 
 def _recorded(bench, names: list[str], schedule: list, since: float, end: float, bin_ms: float) -> dict:

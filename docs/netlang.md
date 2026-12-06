@@ -425,6 +425,16 @@ F`, then `--from F`: printed again without a run):
                                       then walk: still walking at the end at 14500 ms: walked 11 10 9 4 3 4 3
 ```
 
+Under each failed question, `triage` prints the command that runs it again alone, with every spike kept, up to the
+end of that question:
+
+```
+        again, seed 100 d6: .venv\Scripts\python -m proto.lif.lang timeline FOLDER --condition "tokens" --gpu --seed 100 --window 27000:33000
+```
+
+It is the report's run to the bit (a wait hears only what the protocol records, as there: `live.AllRecorded`), one
+copy, stopped at the window's end: about half a minute for L66.2 (`view` and `rates` take the same seed and condition).
+
 `seen on N that did not fail` beside a cause says it explains little. Libraries hold the causes of what they build:
 `use "lib/map"` (or `"lib/tour_walk"`) in a protocol brings `walk_causes(goal, span)`: no way to the goal on the
 stored map, the walk leaving the map's way, giving up (no move left, a step timed out), still walking at the end,
