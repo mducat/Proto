@@ -1,0 +1,11 @@
+use "lib/map" @ de22fb0fa6e2
+related, asking  : w=9
+bound.relation, bound_back.relation : gate=WRITE, w=WANT
+address.ask      : gate=WRITE, w=WANT
+in token:
+    storing      : WRITE | {w_hold: 90, w_release: 45}, veto=W53.veto
+    storing.until : w=W53.veto
+    landing      : GATE | {w_relay: 40, w_hold: 90, w_release: 24}, veto=W53.veto
+    landing.until : w=W53.reset
+    reading      : WRITE
+    stored.reading : gate=HELD | {w_release: 30}, w=WANT

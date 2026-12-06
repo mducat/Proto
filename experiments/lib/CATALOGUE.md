@@ -8,7 +8,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/inputs`, used by 1
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 3
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 5
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 2
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
@@ -117,12 +117,14 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (3)
+**Used by** (5)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L67.1 | A wave from the goal sets a pointer on each token, the walk follows them | protocol (not pinned) |
 | L67.2 | The plan on a map the agent explored itself | protocol (not pinned) |
+| bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
+| bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
 
 **Knobs** (26), as written (`tune --knob NAME=...`); those of `lib/tour_walk` apply too
@@ -160,6 +162,8 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
+| `address` | bus | `+=` bench/map_eight_keys, bench/map_shared_binding |  |
+| `link` | state | `<-` bench/map_eight_keys, bench/map_shared_binding | bench/map_eight_keys, bench/map_shared_binding |
 | `at` | state | `until` lib/map_plan | lib/map_plan |
 | `avail` | population | `until` lib/map_plan |  |
 | `ch_clear` | population | `until` lib/map_plan |  |
@@ -170,10 +174,19 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | `moved` | state | `until` lib/map_plan |  |
 | `sel` | population | `until` lib/map_plan |  |
 | `tried` | state | `<-` lib/map_plan |  |
+| `chosen` | population |  | bench/map_eight_keys, bench/map_shared_binding, lib/map_plan |
+| `ask` | input |  | bench/map_eight_keys, bench/map_shared_binding |
+| `gap` | population |  | bench/map_eight_keys, bench/map_shared_binding |
+| `identity` | bus |  | bench/map_eight_keys, bench/map_shared_binding |
+| `kept` | population |  | bench/map_eight_keys, bench/map_shared_binding |
+| `last` | state |  | bench/map_eight_keys, bench/map_shared_binding |
+| `prev` | population |  | bench/map_eight_keys, bench/map_shared_binding |
+| `prev_id` | bus |  | bench/map_eight_keys, bench/map_shared_binding |
+| `recruited` | population |  | bench/map_eight_keys, bench/map_shared_binding |
+| `relation` | input |  | bench/map_eight_keys, bench/map_shared_binding |
 | `again` | input |  | lib/map_plan |
 | `ans_on` | population |  | lib/map_plan |
 | `answer` | register |  | lib/map_plan |
-| `chosen` | population |  | lib/map_plan |
 | `clear_prog` | input |  | lib/map_plan |
 | `done_ask` | population |  | lib/map_plan |
 | `reached` | register |  | lib/map_plan |
@@ -323,3 +336,4 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 
 - "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/tour_walk
 - "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, lib/map_plan
+- "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding

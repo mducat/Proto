@@ -1,0 +1,12 @@
+Bench: the binding shared, the permutation done once on a bus: 12 seeds (0 to 11), D:/dev/Proto/experiments/bench/map_shared_binding, on the GPU.
+
+  circuits: shared 5fb3030e799d, per token 4eff183d01f7
+
+  condition                on      back_link       junction           none          wrong
+  shared          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.92 ± 0.03    0.02 ± 0.01
+    triage: 6 of 288 questions failed, first cause of each:
+         6  (no cause found)                                
+  per token       1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.97 ± 0.02    0.01 ± 0.00
+    triage: 2 of 288 questions failed, first cause of each:
+         2  (no cause found)                                
+

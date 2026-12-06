@@ -5,6 +5,27 @@ circuit and a way to replace a library's line (which a link store held in synaps
 later, so step 2 of the order is not done now. Nothing here was run on the GPU. What
 depended on L67's run on the new `lib/map` is marked **[L67]**; that run is in (abb552f), see Questions and measures.
 
+## The two benches, done (2026-12-06)
+
+Steps 1 and 2 of the order were run on the 12 search seeds (`experiments/bench/README.md`,
+`results/bench_map_eight_keys.txt`, `results/bench_map_shared_binding.txt`); step 3 (the facts written and decoded)
+is covered by the first.
+
+- **Eight keys read as four did.** On `lib/map` with the appendix's constants, L67's tour and L68's facts written by
+  the tour's own write: every link read alone at 1.00 ± 0.00 (moves from stores of three links, `holds`, `at`,
+  `opened by`), two links through a look-alike key 1.00 ± 0.00, a relation leading nowhere answered none at
+  0.94 ± 0.03, wrong 0.01; with one key 0.00 to 0.08. So the writes of the design need no new line, and the two keys
+  that look alike get a token each.
+- **The shared binding works on the bench.** In L67's regime (four keys): links on, back and the junction's three
+  1.00 ± 0.00, as the per-token gates; a wall answered none 0.92 ± 0.03 against 0.97 ± 0.02. With eight keys and the
+  things: single links 1.00, through a key 0.96 ± 0.04, none 0.90 ± 0.04 (per token: 1.00 and 0.94 ± 0.03). One
+  fix of leaks, no value searched. Its links cost 167k neurons where the per-token gates cost about 830k.
+- **Measured cost of the per-token way**: 80 s a job for a copy of a million neurons over 37 s of simulated time, so
+  about 3 min a job for L68.1's 75 s.
+- **Still open**: the shared way is not in the libraries (it needs a line of a library replaced, or a switch, which
+  the user put off), was not run under a walk or a wave, and answers none a little less often. L68 is built on the
+  per-token gates as decided; the shared way can replace them later under the same questions.
+
 ## What it should show
 
 L65 to L67 built a map: places as tokens, the four moves as bound links, a walk, a wave that plans. A map of places

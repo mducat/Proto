@@ -1,0 +1,15 @@
+Bench: eight relation keys on the map, things at places written and read back: 12 seeds (0 to 11), D:/dev/Proto/experiments/bench/map_eight_keys, on the GPU.
+
+  circuits: eight keys c7965dc46bf1, shared 0584cebdae28, one key f837f4d4b31d
+
+  condition              move          holds          where         opened        via_key           none          wrong
+  eight keys      1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.94 ± 0.03    0.01 ± 0.01
+    triage: 3 of 240 questions failed, first cause of each:
+         3  (no cause found)                                
+  shared          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.96 ± 0.04    0.90 ± 0.04    0.02 ± 0.01
+    triage: 7 of 240 questions failed, first cause of each:
+         7  (no cause found)                                none 5, via key 2
+  one key         0.00 ± 0.00    0.02 ± 0.02    0.08 ± 0.06    0.00 ± 0.00    0.02 ± 0.02    0.92 ± 0.06    0.05 ± 0.02
+    triage: 192 of 240 questions failed, first cause of each:
+       192  (no cause found)                                at 22, holds 47, move 48, none 4, opened 24, via key 47
+

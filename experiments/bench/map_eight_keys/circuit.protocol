@@ -1,0 +1,102 @@
+# L67's world (a ring of eight places round a dead end), its tour, then L68's facts:
+#   a door at a place:  the place looked at again (`back`, no relation), the door shown with `holds`;
+#   a key at a place:   the same, then its door shown with `back` and `opens`.
+# The two keys show the same object; neither is ever shown with `back`. No thing at the junction (three links).
+# Reads, by L62's clock (the origin by its object, relations asked one at a time):
+#   move      a move from a place, drawn among places that hold a thing (three links) and the junction
+#   holds     what a place holds;  at: where a door is;  opened: what opens a door (the key's object)
+#   via key   two links through a key: door, opened by, at (the key's place); place, holds, opens (the key's door)
+#   none      a relation that leads nowhere: an empty place's `holds`, a door's `opens`, a place's `at`, a door's move
+
+experiment BENCH_K8                        # its environment: BENCH_K8_GPU, BENCH_K8_N, ...
+conditions "eight keys", "shared", "one key"   # shared: the links through bench/map_shared_binding's buses
+seeds "BENCH_K8"
+measure move = correct("move")
+measure holds = correct("holds")
+measure where = correct("at")
+measure opened = correct("opened")
+measure via_key = correct("via key")
+measure none = correct("none")
+measure wrong = wrong()
+
+DROW, DCOL = [-1, 0, 1, 0], [0, 1, 0, -1]  # N E S W
+RING = [(0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0), (0, 0)]   # from the junction
+
+def turned(rc, s):                         # one of the eight symmetries of the square
+    row, col = rc
+    for _ in range(s % 4):
+        row, col = col, 2 - row
+    return 3 * row + (2 - col if s >= 4 else col)
+
+def move_of(a, b):                         # the move from a place to the next one
+    return [(DROW[r], DCOL[r]) for r in range(4)].index((b // 3 - a // 3, b % 3 - a % 3))
+
+use "lib/map"                              # show: how a place is shown on this map
+
+def asked(first, relations, expected, kind):   # L62's clock: the origin loaded, each relation asked, the last read
+    pulse clear_x, clear_answer for T.clear
+    wait T.clear + T.gap
+    pulse origin[first] for T.load
+    wait T.load + T.gap
+    for n, r in enumerate(relations):
+        pulse ask[r] for T.ask
+        wait T.ask
+        if n == len(relations) - 1:
+            read answer over 100 above 20 as kind expect expected label " ".join(MOVES[x] for x in relations)
+            wait T.gap
+        else:
+            wait T.gap
+            pulse clear_x for T.clear      # the token reached becomes the current one
+            wait T.clear + T.gap
+            pulse copy for T.copy
+            wait T.copy + T.gap
+            pulse clear_answer for T.clear
+            wait T.clear + T.gap
+
+schedule:
+    on tonic
+    off recording
+    wait 300
+    rng = draw(68)
+    objects = list(rng.permutation(OBJECTS))
+    door, key_object = objects[9:11], objects[11]
+    s, way = int(rng.integers(8)), int(rng.integers(2))
+    ring = [turned(x, s) for x in (RING if way else RING[:1] + RING[:0:-1])]
+    tour = [4] + ring + ring[:1]           # the centre, round the ring, the junction again
+    nxt = {(tour[i], move_of(tour[i], tour[i + 1])): tour[i + 1] for i in range(9)}
+    nxt.update({(tour[i + 1], move_of(tour[i + 1], tour[i])): tour[i] for i in range(9)})
+    spots = [int(p) for p in rng.permutation([p for p in range(9) if p != ring[0]])[:4]]
+    door_place, key_place = spots[:2], spots[2:]
+    pulse clear_prog for 300
+    wait 400
+    for i in range(10):
+        show(objects[tour[i]], None if i == 0 else move_of(tour[i - 1], tour[i]), i == 9)
+    for d in range(2):                     # the doors, each at its place
+        show(objects[door_place[d]], None, True)
+        show(door[d], R_HOLDS, False)
+    for d in range(2):                     # the keys, each at its place, each opening its door
+        show(objects[key_place[d]], None, True)
+        show(key_object, R_HOLDS, False)
+        show(door[d], R_OPENS, True)
+    wait 300
+    asks = []
+    busy = door_place + key_place
+    for p in busy + [ring[0]]:             # moves from the stores of three links
+        for m in range(4):
+            if (p, m) in nxt:
+                asks.append((objects[p], (m,), objects[nxt[p, m]], "move"))
+    asks = [asks[i] for i in rng.permutation(len(asks))[:4]]
+    for d in range(2):
+        asks.append((objects[door_place[d]], (R_HOLDS,), door[d], "holds"))
+        asks.append((objects[key_place[d]], (R_HOLDS,), key_object, "holds"))
+        asks.append((door[d], (R_AT,), objects[door_place[d]], "at"))
+        asks.append((door[d], (R_OPENED,), key_object, "opened"))
+        asks.append((door[d], (R_OPENED, R_AT), objects[key_place[d]], "via key"))
+        asks.append((objects[key_place[d]], (R_HOLDS, R_OPENS), door[d], "via key"))
+    empty = [p for p in range(9) if p not in busy]
+    asks.append((objects[empty[int(rng.integers(len(empty)))]], (R_HOLDS,), None, "none"))
+    asks.append((door[0], (R_OPENS,), None, "none"))
+    asks.append((objects[busy[int(rng.integers(4))]], (R_AT,), None, "none"))
+    asks.append((door[1], (int(rng.integers(4)),), None, "none"))
+    for i in rng.permutation(len(asks)):
+        asked(*asks[i])

@@ -53,3 +53,27 @@ Both parts are at their best as written: no setting and no pair gains over 2 sta
 validate on L65 whole. What it says of L65: its parts are tuned; three values sit on narrow peaks (`L65_ASK_STALL`,
 `L65_VETO`) or edges (`FIX_LINK_REC`), where 20 % costs 0.1 to 0.4; L65's losses on long walks (0.65 on the report
 seeds) are not explained by a value of one part taken alone; the chaining of the parts, which no bench sees, is what is left to look at.
+- `map_eight_keys/`: the first bench of L68's design (`docs/design/knowledge_on_map.md`). `lib/map` without its walk,
+  with eight relation keys (the four moves, `holds` and `at`, `opens` and `opened by`), thirteen tokens and identities
+  of 5 units in 64. L67's tour is written, then two doors and two keys that look alike, each at its place, each key
+  opening its door, by the tour's own write (a place looked at again with `back`, the thing shown with `holds`; a
+  key's door shown with `back` and `opens`). Then each link is read alone by L62's clock, and chains of two links
+  through a key. Conditions: `eight keys` (the library's gates per token and relation), `shared` (the links through
+  `map_shared_binding`'s buses, copied here), `one key`. 1,070k neurons with both ways in the circuit (904k without
+  the shared one): GPU only, one copy a batch, 80 s a job, 48 min for 12 seeds of the three conditions. On the 12
+  search seeds (`results/bench_map_eight_keys.txt`): every link read at 1.00 ± 0.00 with eight keys (moves from
+  stores of three links, `holds`, `at`, `opened by`, two links through a key), a relation that leads nowhere
+  answered none at 0.94 ± 0.03; shared, 1.00 on single links, 0.96 ± 0.04 through a key, none 0.90 ± 0.04; one key,
+  0.00 to 0.08.
+- `map_shared_binding/`: the permutation of a link done once on a bus instead of once per token. Beside `lib/map`'s
+  gates (a gate per token, relation and identity unit, for the link on, the link back and the read), the identity to
+  store is permuted by the relation shown onto a bus every token writes from, and the store of the token chosen is
+  put on a bus and read through the relation asked: (tokens + relations) x units gates instead of their product.
+  Both ways are in one circuit, each cut in the other's condition, so they are compared seed by seed on the same
+  tokens; the bench does not show the saving (167k neurons for the shared links at 13 tokens, 8 relations and 64
+  units, against about 830k). L67's tour, then every link read alone: 452k neurons, 18 s a job. On the 12 search
+  seeds (`results/bench_map_shared_binding.txt`): links on, links back and the junction's three links 1.00 ± 0.00
+  both ways; a wall answered none 0.92 ± 0.03 shared against 0.97 ± 0.02 per token. Found on the first run: an
+  identity bus (160 to 410 Hz) as a gate's source leaks through a hold of 30, and an OR of the relations at a weight
+  of 20 fires at 104 Hz; the relation is the source of the shared permutation, as it is of the library's write.
+  Not done: the shared way in the libraries (it needs a line of a library replaced, or a switch), and under a walk.

@@ -289,7 +289,10 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      things whose patterns were never used, and on more things than tuned (as L46 did); the answer is then read as a
      pattern, the clean-up having a unit per object. Designed in `docs/design/knowledge_on_map.md` (approved,
      2026-12-06): two keys that look alike give the control by types its meaning; eight keys need identities in 64
-     units (found), a copy of 934k neurons against L67's 374k, accepted for now (a shared binding circuit would cut it; put off).
+     units (found), a copy of 934k neurons against L67's 374k, accepted for now (a shared binding circuit would cut it; put off). Benches done (`experiments/bench/`,
+     12 search seeds): with eight keys every link of the tour and of the facts reads at 1.00, none 0.94; a shared
+     binding circuit (the permutation once on a bus) reads the same links at 1.00 for a fifth of the neurons, not yet
+     in the libraries.
    - [ ] **L69, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
      and read as the answer, none when unrelated.
    - [ ] **L70, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):

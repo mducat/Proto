@@ -1,0 +1,33 @@
+title "Bench: eight relation keys on the map, things at places written and read back"
+# lib/map without its walk, with the constants L68 will use (docs/design/knowledge_on_map.md): eight keys (the four
+# moves, `holds` and `at`, `opens` and `opened by`), thirteen tokens, identities of 5 units in 64. L67's tour is
+# written, then two doors and two keys that look alike, each at its place, each key opening its door, by the tour's
+# own write. Then each link is read alone, as L62's clock read them, and chains of two through a key.
+use "lib/map" @ b20723579984
+only "inputs", "writing", "links:", "the agent", "the step", "coming back", "links back", "the question", "the choice", "a place seen again", "the binding shared"
+
+# The second way to write and read a link, of bench/map_shared_binding (copied): the permutation once on a bus.
+part "the binding shared: one permutation per relation, for every token"
+    related = any(relation)
+    bus bound : ID_UNITS                        # the identity of the token written now, permuted by the relation shown
+    bus bound_back : ID_UNITS                   # the identity of the token before, permuted by the inverse relation
+    bound += permute(relation[r] & identity, KEY[r])        # the relation the source, as the library's write:
+    bound_back += permute(relation[INV[r]] & prev_id, KEY[r])   # an identity (160 to 410 Hz) as the source leaked
+    in token:
+        storing = related & last & !recruited   # the token before: it stores the link on
+        storing until kept[k]
+        landing = related & last & !prev        # the token written now: it stores the link back
+        landing until gap
+        link <- storing & bound
+        link <- landing & bound_back
+    asking = any(ask)
+    bus stored : ID_UNITS                       # the link store of the token chosen, while a relation is asked
+    in token:
+        reading = asking & chosen[k]
+        stored += reading & link
+    address += unpermute(ask[r] & stored, KEY[r])
+
+part "controls"
+    lesion "eight keys": token.storing.source, token.landing.source, token.reading.source   # lib/map's gates per token and relation
+    lesion "one key": token.storing.source, token.landing.source, token.reading.source
+    lesion "shared": token.writing.source, token.coming.source, asked.source   # the shared buses instead

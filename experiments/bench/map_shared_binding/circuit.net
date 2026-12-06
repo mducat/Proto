@@ -1,0 +1,34 @@
+title "Bench: the binding shared, the permutation done once on a bus"
+# lib/map without its walk, and beside its links a second way to write and read them. In the library a link costs a
+# gate per token, relation and identity unit, three times (the link on, the link back, the read): the product that
+# makes eight relations cost 900k neurons (docs/design/knowledge_on_map.md). The permutation does not depend on the
+# token, so here it is done once: the identity to store is permuted by the relation shown onto a bus every token
+# writes from, and the store of the token chosen is put on a bus and read through the relation asked.
+# The two ways are in the same circuit, each cut in the other's condition, so that they are compared seed by seed
+# on the same tokens; the bench says whether the shared way reads as well, not what it saves (counted in the doc).
+use "lib/map" @ b20723579984
+only "inputs", "writing", "links:", "the agent", "the step", "coming back", "links back", "the question", "the choice", "a place seen again", "the binding shared"
+
+part "the binding shared: one permutation per relation, for every token"
+    related = any(relation)
+    bus bound : ID_UNITS                        # the identity of the token written now, permuted by the relation shown
+    bus bound_back : ID_UNITS                   # the identity of the token before, permuted by the inverse relation
+    bound += permute(relation[r] & identity, KEY[r])        # the relation the source, as the library's write:
+    bound_back += permute(relation[INV[r]] & prev_id, KEY[r])   # an identity (160 to 410 Hz) as the source leaked
+    in token:
+        storing = related & last & !recruited   # the token before: it stores the link on
+        storing until kept[k]
+        landing = related & last & !prev        # the token written now: it stores the link back
+        landing until gap
+        link <- storing & bound
+        link <- landing & bound_back
+    asking = any(ask)
+    bus stored : ID_UNITS                       # the link store of the token chosen, while a relation is asked
+    in token:
+        reading = asking & chosen[k]
+        stored += reading & link
+    address += unpermute(ask[r] & stored, KEY[r])
+
+part "controls"
+    lesion "shared": token.writing.source, token.coming.source, asked.source        # the library's gates per token and relation cut
+    lesion "per token": token.storing.source, token.landing.source, token.reading.source   # the shared way cut: lib/map as it is
