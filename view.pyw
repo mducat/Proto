@@ -1,5 +1,6 @@
 """A small window to build an experiment's viewer page: pick the experiment (by its id and title, or type an id, an old
 folder name or a word of its title: `proto.lif.lang.viewer.page.resolve`), optionally the ms to show, then Build.
+The experiments are listed by family (newest first), each with its steps, and a word typed in Find filters them.
 It runs `python -m proto.lif.lang page` (the GPU unless CPU is ticked), shows its output, and opens the page.
 Double-click to start it: it runs itself again with the project's .venv, without a console."""
 
@@ -25,23 +26,52 @@ from tkinter import ttk  # noqa: E402
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
-def experiments() -> list[str]:
-    """The experiments written as text that have a protocol, each as its id and title (`L66.2 The moves carried out...`), in the order of
-    their ids, then the folders without an id (`playground`)."""
+def experiments() -> list[tuple[str, str, list]]:
+    """The experiments that have a protocol, grouped: (group, its title, [(id or name, title, [its steps as (id,
+    title)])]). The families of the spiking core (`experiments/lif/08_tokens`, titled by their README in
+    docs/experiments/lif/), newest first, each experiment with its steps (L66 -> L66.1, L66.2, ...) in the order of
+    their ids; then the benches and the playground. Libraries (no schedule) and scratch copies are left out."""
     sys.path.insert(0, str(ROOT / "src"))
     from proto.lif.lang.experiments.ids import label
     from proto.lif.lang.viewer.page import folders
 
-    def order(item):
-        key, _ = item
+    def order(key):
         parts = key.split(".")
         number = parts[0][1:].rstrip("abcdefghijklmnopqrstuvwxyz") if key.startswith("l") else ""
         if not number.isdigit():
             return (1, 0, key, ())
         return (0, int(number), parts[0], tuple((0, int(p)) if p.isdigit() else (1, p) for p in parts[1:]))
 
-    return [label(folder) for _, folder in sorted(folders().items(), key=order)
-            if (folder / "circuit.protocol").is_file()]  # a library has no protocol to run
+    groups: dict[str, dict] = {}
+    for key, folder in sorted(folders().items(), key=lambda item: order(item[0])):
+        rel = folder.resolve().relative_to(ROOT / "experiments").parts
+        if not (folder / "circuit.protocol").is_file() or rel[0] == "lib" or rel[0].startswith("scratch_"):
+            continue
+        text = label(folder)
+        ident, _, title = text.partition(" ") if text[:1] == "L" else (key, "", text)
+        if rel[0] == "lif":
+            readme = ROOT / "docs" / "experiments" / "lif" / rel[1] / "README.md"
+            head = readme.read_text(encoding="utf-8").splitlines()[0].lstrip("# ") if readme.is_file() else rel[1]
+            group = (rel[1], head)
+        else:
+            group = ("~" + rel[0], {"bench": "Benches: a part of a circuit alone", "playground": "Playground"}.get(rel[0], rel[0]))
+        items = groups.setdefault(group, {})
+        stem = ident.split(".")[0] if "." in ident else ident
+        if "." in ident:
+            items.setdefault(stem, [stem, "", []])[2].append((ident, title))
+            if not items[stem][1]:  # the experiment's title: its folder's, else its first step's
+                items[stem][1] = _title(folder.parent) or title
+        else:
+            items.setdefault(stem, [stem, title, []])[1] = title
+    families = sorted((g for g in groups if not g[0].startswith("~")), reverse=True)
+    others = sorted(g for g in groups if g[0].startswith("~"))
+    return [(g[0], g[1], [tuple(v) for v in groups[g].values()]) for g in families + others]
+
+
+def _title(folder: Path) -> str:
+    """The title of an experiment with steps, from its folder's name (`l66_closed_loop`: closed loop)."""
+    _, _, words = folder.name.partition("_")
+    return words.replace("_", " ").capitalize()
 
 
 class App:
@@ -52,33 +82,86 @@ class App:
         frame.grid(sticky="nsew")
         root.columnconfigure(0, weight=1)
         root.rowconfigure(0, weight=1)
-        names = experiments()
-        ttk.Label(frame, text="Experiment").grid(row=0, column=0, sticky="w")
-        self.name = ttk.Combobox(frame, values=names, width=70)
-        self.name.grid(row=0, column=1, sticky="w")
-        with_id = [n for n in names if n[:1] == "L"]
-        if names:
-            self.name.set(with_id[-1] if with_id else names[-1])
-        ttk.Label(frame, text="Until (ms, empty: all)").grid(row=1, column=0, sticky="w")
+        self.groups = experiments()
+        ttk.Label(frame, text="Find").grid(row=0, column=0, sticky="w")
+        self.find = ttk.Entry(frame, width=40)
+        self.find.grid(row=0, column=1, sticky="w")
+        self.find.bind("<KeyRelease>", lambda _: self.fill())
+        tree_frame = ttk.Frame(frame)
+        tree_frame.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(4, 6))
+        from tkinter import font as tkfont
+
+        line = tkfont.nametofont("TkDefaultFont").metrics("linespace")
+        ttk.Style(root).configure("Treeview", rowheight=int(line * 1.4))  # rows that fit their text at any scale
+        self.tree = ttk.Treeview(tree_frame, columns=("title",), height=14, selectmode="browse")
+        self.tree.heading("#0", text="Experiment", anchor="w")
+        self.tree.heading("title", text="Title", anchor="w")
+        self.tree.column("#0", width=300, stretch=False)
+        self.tree.column("title", width=560)
+        scroll = ttk.Scrollbar(tree_frame, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=scroll.set)
+        self.tree.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+        tree_frame.columnconfigure(0, weight=1)
+        tree_frame.rowconfigure(0, weight=1)
+        self.tree.bind("<<TreeviewSelect>>", lambda _: self.picked())
+        self.tree.bind("<Double-1>", lambda _: self.build())
+        ttk.Label(frame, text="Experiment").grid(row=2, column=0, sticky="w")
+        self.name = ttk.Entry(frame, width=20)  # filled by the list, or an id, a folder or a word of a title typed
+        self.name.grid(row=2, column=1, sticky="w")
+        self.fill()
+        ttk.Label(frame, text="Until (ms, empty: all)").grid(row=3, column=0, sticky="w")
         self.until = ttk.Entry(frame, width=12)
-        self.until.grid(row=1, column=1, sticky="w")
-        ttk.Label(frame, text="Seed").grid(row=2, column=0, sticky="w")
+        self.until.grid(row=3, column=1, sticky="w")
+        ttk.Label(frame, text="Seed").grid(row=4, column=0, sticky="w")
         self.seed = ttk.Entry(frame, width=6)
         self.seed.insert(0, "0")
-        self.seed.grid(row=2, column=1, sticky="w")
+        self.seed.grid(row=4, column=1, sticky="w")
         self.cpu = tk.BooleanVar(value=False)
-        ttk.Checkbutton(frame, text="CPU (Brian2) instead of the GPU", variable=self.cpu).grid(row=3, column=1,
+        ttk.Checkbutton(frame, text="CPU (Brian2) instead of the GPU", variable=self.cpu).grid(row=5, column=1,
                                                                                                sticky="w")
         self.button = ttk.Button(frame, text="Build the page", command=self.build)
-        self.button.grid(row=4, column=1, sticky="w", pady=6)
+        self.button.grid(row=6, column=1, sticky="w", pady=6)
         self.status = ttk.Label(frame, text="Ready")
-        self.status.grid(row=5, column=0, columnspan=2, sticky="w")
-        self.log = tk.Text(frame, height=14, width=90, font=("Consolas", 9))
-        self.log.grid(row=6, column=0, columnspan=2, sticky="nsew", pady=(6, 0))
+        self.status.grid(row=7, column=0, columnspan=2, sticky="w")
+        self.log = tk.Text(frame, height=10, width=90, font=("Consolas", 9))
+        self.log.grid(row=8, column=0, columnspan=2, sticky="nsew", pady=(6, 0))
         frame.columnconfigure(1, weight=1)
-        frame.rowconfigure(6, weight=1)
+        frame.rowconfigure(1, weight=1)
+        frame.rowconfigure(8, weight=1)
         root.bind("<Return>", lambda _: self.build())
         self.poll()
+
+    def fill(self) -> None:
+        """The list, filtered by the words typed in Find (each in the id or the title); the newest family open, every
+        family open while filtering."""
+        words = self.find.get().lower().split()
+        match = lambda *texts: all(any(w in t.lower() for t in texts) for w in words)
+        self.tree.delete(*self.tree.get_children())
+        first = True
+        for key, head, items in self.groups:
+            shown = [(ident, title, [st for st in steps if match(st[0], st[1], ident, title)])
+                     for ident, title, steps in items]
+            shown = [(i, t, st) for i, t, st in shown if st or match(i, t, head)]
+            if not shown:
+                continue
+            group = self.tree.insert("", "end", text=head, open=bool(words) or first)
+            first = False
+            for ident, title, steps in reversed(shown):  # newest first
+                node = self.tree.insert(group, "end", iid=None, text=ident, values=(title,), open=bool(words))
+                for step, step_title in steps:
+                    self.tree.insert(node, "end", text=step, values=(step_title,))
+
+    def picked(self) -> None:
+        item = self.tree.focus()
+        if not item or not self.tree.parent(item):  # a family: opened or closed by its sign
+            return
+        steps = self.tree.get_children(item)
+        if steps:  # an experiment with steps runs one step: its last, unless one is picked
+            self.tree.item(item, open=True)
+            item = steps[-1]
+        self.name.delete(0, "end")
+        self.name.insert(0, self.tree.item(item, "text"))
 
     def build(self) -> None:
         if self.proc is not None:
