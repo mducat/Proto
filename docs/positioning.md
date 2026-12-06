@@ -1,7 +1,11 @@
 # Where the project stands against the literature
 
 Written 2026-12-06 after a quick search and one paper read in full; to be redone properly (a day of reading) before
-any claim is made to a supervisor. Aim: a proposal for a PhD, if possible with Chris Eliasmith's group.
+any claim is made to a supervisor. Aim: a proposal for a PhD, if possible with Chris Eliasmith's group; otherwise
+with Stanislas Dehaene's. For the second, what matters is different: the global workspace (the essay's ground, and the
+rate model here), his group's work on a "language of thought" (sequences and geometric shapes described by nested
+rules, compressibility predicting behaviour and brain signals), and contact with human data. Not searched yet: to be
+read before the framing is written for him.
 
 ## What exists
 
