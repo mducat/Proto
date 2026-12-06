@@ -27,6 +27,13 @@ needs.
   experiment's file in `docs/experiments/`, its line in the README's status table, and
   `docs/limits.md` accurate; add to `docs/tech_debt.md` a shortcut taken or a defect found, and remove what is paid. A new experiment gets its own file and a line in the table.
 - Every table of results gives a standard error with its means, over the agents or seeds it averages.
+- A circuit's value over a program that does the same task is what it predicts: how long it takes, how it fails, what
+  it can hold. So a spiking-core experiment reports, beside its rates of success, one or two measures of that kind
+  when its runs already hold them (time against the distance or the number of steps; errors against the number of
+  links a token holds or the overlap of two identities; what a lesion changes and what it leaves), with standard
+  errors, and its doc states them as predictions rather than as defects. A loss that is traced is also recorded as
+  such a law when it has one (for instance a wall read as a weak link when three stored links cover three units of
+  another identity). Positioning against the literature: `docs/positioning.md`.
 - The GPU simulator is checked against Brian2 statistically (about 8 seeds) in two cases only: before a result is
   shown to a supervisor or written into the essay, and when the GPU simulator's dynamics change (not a change that its
   own tests show to be bit-identical). Not per experiment or step; see `docs/tools.md`.
