@@ -171,3 +171,31 @@ whose `show` is L67's (`SEE`, `LOOK`). A copy has 365k neurons against 201k.
 - One run, on the GPU only. `lib/map`'s values were set on traces of two tuning seeds of L67's world and none was
   searched (`docs/tech_debt.md`); the report seeds were not used to set anything. L65 as published stays pinned on
   `lib/tour_walk`.
+
+## The map written whole (2026-12-06)
+
+`lib/map` now writes a stored unit whole or not at all, and the leaks of the walk that showed once the map was right
+are closed (`l66_lif_closed_loop.md`, "The map written whole": what the half-written links were, and each fix). L65
+run again on it, the same copy of its folder, 40 report seeds, every seed
+(`results/l65_on_lib_map_whole_gpu.txt`; a standard error over the seeds):
+
+| 40 report seeds, GPU | before | past | wrong | time (ms) |
+|---|---:|---:|---:|---:|
+| tokens, on `lib/map` as it was | 0.77 ± 0.05 | 0.68 ± 0.06 | 0.00 ± 0.00 | 3509 ± 183 |
+| tokens, the map whole | 0.96 ± 0.03 | 0.92 ± 0.04 | 0.00 ± 0.00 | 4006 ± 112 |
+| types, on `lib/map` as it was | 0.85 ± 0.04 | 0.24 ± 0.06 | 0.00 ± 0.00 | 2656 ± 181 |
+| types, the map whole | 0.96 ± 0.03 | 0.37 ± 0.07 | 0.00 ± 0.00 | 3178 ± 190 |
+| no search, the map whole | 0.57 ± 0.05 | 0.00 ± 0.00 | 0.00 ± 0.00 | 130 ± 9 |
+
+- **The walk reaches its goal nine times in ten, past the look-alike as before it** (0.92 and 0.96, from 0.68 and
+  0.77), and never answers wrong.
+- **The gap between tokens and types past the look-alike is 0.92 against 0.37.** With types, 40 of the 70 failed
+  questions have no way to the goal on the stored map (one token holds the two places that show the same object);
+  before the look-alike types equal tokens (0.96).
+- **What still fails with tokens** (12 questions of 200, by the triage's first cause): the walk left the map's way
+  (4), was still walking at the end of its window (3), gave up with no source seen (2) or no move left (1), and the
+  stored map had no way to the goal (2). Not traced: the report seeds are not looked at.
+- The control without the search answers only the goals one move away; the one without links back was not run again
+  (an `extra` condition).
+- One run, on the GPU only; the values were set on the stored map of the tuning seeds, none searched with
+  `proto.lif.lang tune` (`docs/tech_debt.md`). L65 as published stays pinned on `lib/tour_walk`.

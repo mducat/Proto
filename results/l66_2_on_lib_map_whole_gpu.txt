@@ -1,0 +1,35 @@
+L66 step 2 run again on lib/map once its stored units are whole or not written (2026-12-06): a copy of its folder whose files use "lib/map", whose show is the library's (SEE, LOOK, GAP), and whose check's veto is 120 (mismatch : w=WANT, veto=120). 40 report seeds, every seed (--full), GPU. Before these fixes: results/l66_2_on_lib_map_gpu.txt.
+
+The moves carried out in the world, the place reached checked: 40 seeds (100 to 139), D:/dev/Proto/experiments/scratch_onmap/l66_2, on the GPU.
+
+  circuits: tokens ec4b8926bdb1, types ec4b8926bdb1, no check 0b754b8a8956
+
+  condition            before           past          wrong           time   world_before     world_past    lost_before      lost_past
+  tokens          0.94 ± 0.03    0.92 ± 0.04    0.00 ± 0.00 3999.09 ± 124.27    0.94 ± 0.04    0.91 ± 0.04    0.06 ± 0.03    0.05 ± 0.03
+    triage: 17 of 200 questions failed, first cause of each:
+         7  check: lost, the place shown is not the tok...  before 4, past 3
+         5  walk: still walking at the end                  past 5
+         2  map: no way to the goal                         before 1, past 1
+         2  world: found on the map, not in the world       before 1, past 1
+         1  walk: gave up, no move left                     past 1
+      also found after the first: walk: still walking at the end 9, check: lost, the place shown is not the token's 3, map: no way to the goal 1
+  types           0.97 ± 0.02    0.35 ± 0.07    0.00 ± 0.00 2932.40 ± 186.63    0.97 ± 0.02    0.33 ± 0.07    0.03 ± 0.02    0.53 ± 0.08
+    triage: 76 of 200 questions failed, first cause of each:
+        39  map: no way to the goal                         past 39; seen on 10 that did not fail
+        29  check: lost, the place shown is not the tok...  before 3, past 26
+         3  walk: gave up, no source seen                   past 3
+         2  walk: still walking at the end                  past 2
+         1  walk: stopped on a token not the goal           past 1
+         1  walk: left the map's way                        past 1; seen on 5 that did not fail
+         1  world: found on the map, not in the world       past 1
+      also found after the first: walk: still walking at the end 67, check: lost, the place shown is not the token's 34, world: found on the map, not in the world 3, map: no way to the goal 1
+  no check        0.95 ± 0.03    0.92 ± 0.03    0.00 ± 0.00 4019.03 ± 111.82    0.94 ± 0.04    0.91 ± 0.04    0.00 ± 0.00    0.00 ± 0.00
+    triage: 17 of 200 questions failed, first cause of each:
+         5  walk: still walking at the end                  past 5
+         4  world: found on the map, not in the world       before 2, past 2
+         3  walk: left the map's way                        before 2, past 1
+         2  walk: gave up, no move left                     before 1, past 1
+         2  map: no way to the goal                         before 1, past 1
+         1  walk: gave up, no source seen                   past 1
+      also found after the first: walk: gave up, no move left 3, walk: still walking at the end 2
+  not run, extra conditions (L66W_ALL=1, or --all): no back links, no search

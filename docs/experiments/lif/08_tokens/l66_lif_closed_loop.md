@@ -173,6 +173,74 @@ Step 3 (`results/l66_3_on_lib_map_gpu.txt`), 12 moves on the torus:
 - One run each, on the GPU only; the library's values were set on two tuning seeds of L67's world and not searched;
   L66 as published stays pinned on `lib/tour_walk`.
 
+## The map written whole (2026-12-06)
+
+The triage of step 2 on `lib/map` (`results/triage_l65_l66_2_on_lib_map_tuning.txt`) had put its `lost` walks down to
+links the map held half: three units of five, some of them at 45 to 140 Hz, which a read counts as whole. The map
+decoded after the tour, seed by seed (every token's units and links against the links the tour should leave), showed
+where they came from, and `lib/map` now writes a unit whole or not at all:
+
+- **A stored unit kept any rate.** A latch with its own inhibitory population, written weakly, stays at any rate
+  from 30 to 230 Hz for good (some of its neurons hold each other). Without that inhibition it is silent or at
+  445 Hz, whatever the write (`WHOLE`).
+- **The weak writes had three sources.** The look-alike's first token matched the object shown without `back` (three
+  features against its floor, 50 to 150 Hz) and a few spikes made it the last written again, so that its identity
+  went into the links being written (`seen_again until unasked`). A write gate's hold let one neuron or two
+  through while the move was shown (10 to 16 Hz), which lit a unit beside the identity's: the write now needs a real
+  drive (a set of 8 instead of 20). And the last written, a latch that fades, came back at 8 to 35 Hz after the gap
+  that cleared it and opened the link back of a token two places before: it now holds by itself (a recurrence of
+  1.2; at 1.0 it still went out within 0.8 s, before step 3's exploration marked where the agent is), against a
+  floor, and is cleared by a gap of 250 ms between places (100 did not clear it).
+- **After the tour the stored map has no unit off on any of the 20 tuning seeds** (one seed of the first twelve
+  before), and the same 20 s later.
+
+With the map right, the failures left were the walk's and the check's, each a gate that leaked: the move back did not
+hold its veto (`came` at 45 Hz against `run` at 250; the walk went 11 10 11), the move back was written from all four
+moves at once (`heading`'s write had a gate's default hold of 4), `came` let go within half a second, and step 2's
+check called lost walks whose place agreed (`confirmed` at 276 Hz let `checking` through at 11 to 13 Hz: the false
+alarms the section above put on the comparison's window). The first three are in `lib/map`'s values; the check's
+veto (120 for 30) is step 2's own, in the copy run here. On the 20 tuning seeds, tokens
+(`results/triage_l66_2_on_lib_map_whole_tuning.txt`): 51 questions of 100 failed before, 3 after; on the eight
+validation seeds, which none of this was set on, 16 of 40 before and none after.
+
+Step 2 again, 40 report seeds, every seed (`results/l66_2_on_lib_map_whole_gpu.txt`):
+
+| Condition | World before | World past | Lost before | Lost past |
+|---|---:|---:|---:|---:|
+| tokens, on `lib/map` as it was | 0.65 ± 0.07 | 0.46 ± 0.07 | 0.19 ± 0.06 | 0.27 ± 0.06 |
+| tokens, the map whole | 0.94 ± 0.04 | 0.91 ± 0.04 | 0.06 ± 0.03 | 0.05 ± 0.03 |
+| types, on `lib/map` as it was | 0.78 ± 0.05 | 0.18 ± 0.06 | 0.09 ± 0.04 | 0.46 ± 0.07 |
+| types, the map whole | 0.97 ± 0.02 | 0.33 ± 0.07 | 0.03 ± 0.02 | 0.53 ± 0.08 |
+| no check, on `lib/map` as it was | 0.71 ± 0.06 | 0.51 ± 0.07 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| no check, the map whole | 0.94 ± 0.04 | 0.91 ± 0.04 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+
+- **The walk carried out in the world reaches the goal's place nine times in ten, before the look-alike and past
+  it** (0.94 and 0.91), where it was 0.65 and 0.46. The gap with types past the look-alike is the result: 0.91
+  against 0.33.
+- **The check no longer costs anything, and does its work.** With tokens it stops 0.06 of the walks (as many reach
+  the goal without it); with types past the look-alike, where one token holds two places, it stops half of them
+  (0.53), each with the world showing another object than the token reached.
+- **What still fails** (17 questions of 200 with tokens): lost (7), the walk still going at the end of its window (5),
+  no way on the stored map (2: the map is not right on every report seed), found on the map but not in the world
+  (2), given up (1). Not traced: the report seeds are not looked at.
+
+Step 3 again (`results/l66_3_on_lib_map_whole_gpu.txt`), the copy's relight of the last written doubled
+(`last.resumed : w=80`, against that latch's floor):
+
+| Condition | Coverage | New | Untaken | Chosen |
+|---|---:|---:|---:|---:|
+| curiosity, on `lib/map` as it was | 0.99 ± 0.01 | 0.66 ± 0.00 | 0.98 ± 0.01 | 0.99 ± 0.00 |
+| curiosity, the map whole | 0.99 ± 0.01 | 0.66 ± 0.01 | 0.97 ± 0.01 | 0.99 ± 0.01 |
+| random, the map whole | 0.77 ± 0.02 | 0.49 ± 0.01 | 0.63 ± 0.02 | |
+| no known, the map whole | 0.35 ± 0.01 | 0.18 ± 0.01 | 0.27 ± 0.01 | 0.99 ± 0.00 |
+
+- **The exploration is unchanged** (0.99 of the torus). It was the test of the last written: with that latch at a
+  recurrence of 1.0, which the tour's map and step 2 were content with, the same run covered 0.89 ± 0.02 and chose
+  a move at 0.82 of the steps only (the token written was no longer the last when the protocol marked it).
+- One run each, on the GPU only. The values were set on the stored map of the tuning seeds and on the triage of the
+  search seeds, none searched with `proto.lif.lang tune` (`docs/tech_debt.md`); L66 as published stays pinned on
+  `lib/tour_walk`. The outputs are functional markers (§9.3, §9.4).
+
 ## Next
 
 L65's walk on a map the agent explored itself (curiosity, then goals), with step 2's check; walls: L67.

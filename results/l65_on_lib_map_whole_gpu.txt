@@ -1,0 +1,33 @@
+L65 run again on lib/map once its stored units are whole or not written and the last written holds by itself (2026-12-06): a copy of its folder whose files use "lib/map" and whose show is the library's (SEE, LOOK, GAP). 40 report seeds, every seed (--full), GPU only.
+
+A tour written as tokens, a walk that searches its moves: 40 seeds (100 to 139), D:/dev/Proto/experiments/scratch_onmap/l65, on the GPU.
+
+  circuits: tokens df2e180fe98f, types df2e180fe98f, no search c9f29cd7767e
+
+  condition            before           past          wrong           time           kept
+  tokens          0.96 ± 0.03    0.92 ± 0.04    0.00 ± 0.00 4006.31 ± 112.27    1.00 ± 0.00
+    triage: 12 of 200 questions failed, first cause of each:
+         4  walk: left the map's way                        before 2, past 2
+         3  walk: still walking at the end                  past 3
+         2  walk: gave up, no source seen                   past 2
+         2  map: no way to the goal                         before 1, past 1
+         1  walk: gave up, no move left                     past 1
+      also found after the first: walk: gave up, no move left 3, walk: still walking at the end 3
+  types           0.96 ± 0.03    0.37 ± 0.07    0.00 ± 0.00 3177.50 ± 190.33    1.00 ± 0.00
+    triage: 70 of 200 questions failed, first cause of each:
+        40  map: no way to the goal                         past 40; seen on 10 that did not fail
+        13  walk: left the map's way                        past 13; seen on 5 that did not fail
+        12  walk: still walking at the end                  before 3, past 9
+         2  walk: gave up, no move left                     before 1, past 1
+         2  walk: gave up, no source seen                   past 2
+         1  walk: stopped on a token not the goal           past 1
+      also found after the first: walk: still walking at the end 30, walk: gave up, no move left 22, walk: gave up, no source seen 1
+  no search       0.57 ± 0.05    0.00 ± 0.00    0.00 ± 0.00  130.25 ± 8.60    1.00 ± 0.00
+    triage: 160 of 200 questions failed, first cause of each:
+       152  walk: gave up, no move left                     before 50, past 102
+         4  walk: still walking at the end                  before 1, past 3
+         2  map: no way to the goal                         before 1, past 1
+         1  walk: gave up, no source seen                   past 1
+         1  walk: left the map's way                        before 1
+      also found after the first: walk: gave up, no move left 3
+  not run, extra conditions (L65T_ALL=1, or --all): no back links

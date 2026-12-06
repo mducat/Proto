@@ -1,0 +1,16 @@
+L66 step 3 run again on lib/map once its stored units are whole or not written and the last written holds by itself (2026-12-06): a copy of its folder whose files use "lib/map", whose show is the library's (SEE, LOOK, GAP), and whose relight of the last written is doubled (last.resumed 80). 40 report seeds, every seed (--full), GPU only.
+
+Exploration by curiosity: 40 seeds (100 to 139), D:/dev/Proto/experiments/scratch_onmap/l66_3, on the GPU.
+
+  circuits: curiosity 54e6342b0dc7, random 54e6342b0dc7, no known 3bfbff60ec06
+
+  condition          coverage            new        untaken         chosen
+  curiosity       0.99 ± 0.01    0.66 ± 0.01    0.97 ± 0.01    0.99 ± 0.01
+    triage: 224 of 1480 questions failed, first cause of each:
+       224  (no cause found)                                chosen 6, coverage 40, new 164, untaken 14
+  random          0.77 ± 0.02    0.49 ± 0.01    0.63 ± 0.02
+    triage: 460 of 1000 questions failed, first cause of each:
+       460  (no cause found)                                coverage 40, new 243, untaken 177
+  no known        0.35 ± 0.01    0.18 ± 0.01    0.27 ± 0.01    0.99 ± 0.00
+    triage: 789 of 1480 questions failed, first cause of each:
+       789  (no cause found)                                chosen 3, coverage 40, new 394, untaken 352

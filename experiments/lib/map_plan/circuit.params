@@ -1,5 +1,5 @@
 # lib/map's values, then those of the plan (L67's, as L67.1 and L67.2 had them)
-use "lib/map" @ 8ae792ca3685
+use "lib/map" @ de22fb0fa6e2
 
 # surveying (L66.3's values)
 hop              : GATE

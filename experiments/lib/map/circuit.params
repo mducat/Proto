@@ -6,6 +6,10 @@ use "lib/tour_walk" @ 1d3a596ea816
 # a move read from the junction's token: five units against ten of its two other links (50 - 20), where a false
 # identity has three units at most against twelve
 reached          : decode=10, veto=2 ?MAP_VETO, held=SELF_REACHED
+# A stored unit is whole or not written. With a latch's own inhibition (w_ei 4, w_ie 16) a unit written weakly stayed
+# at any rate from 30 to 230 Hz for good (a part of its neurons holding each other), and a read counted it as a unit:
+# a link of three units in five, two of them half lit, was walked. Without it a unit is silent or at 445 Hz
+WHOLE = {w_ei: 0 ?MAP_STORE_EI, w_ie: 0 ?MAP_STORE_IE}
 in token:
     other.feature : gate=WRITE | {veto: 60 ?MAP_MISS_VETO}, w=WANT
     seen_again.until : w=40 ?MAP_MISS
@@ -14,14 +18,23 @@ in token:
     taken        : LATCH, write=GATE | {w_hold: 180 ?MAP_TAKEN_HOLD, w_release: 20 ?MAP_TAKEN_RELEASE}, relay=WANT
     # a token's units faded (270 Hz to 100 in 4 s, one of three out after 40 s) and the place was not found again:
     # the recurrence of the links (lib: 1.15)
-    unit         : STORE | {w_recurrent: 1.15 ?MAP_UNIT_REC}, write=WRITE | {w_relay: 30 ?MAP_UNIT_RELAY, w_hold: 120 ?MAP_UNIT_HOLD, w_release: 40}
+    unit         : STORE | {w_recurrent: 1.15 ?MAP_UNIT_REC} | WHOLE | {w_set: 8 ?MAP_UNIT_SET}, write=WRITE | {w_relay: 30 ?MAP_UNIT_RELAY, w_hold: 120 ?MAP_UNIT_HOLD, w_release: 40}
     # a place shown 300 ms left one to four units half lit (45 to 140 Hz) in each token's links, beside those of the
-    # identity: read, each counts as a whole unit against it. The write held harder
-    link         : STORE | {w_recurrent: 1.15}, write=WRITE | {w_hold: 120 ?MAP_LINK_HOLD, w_release: 40}, relay=WANT
+    # identity: read, each counts as a whole unit against it. The write held harder. Whole, a unit needs a write that
+    # means it: a write gate's hold let a neuron or two through (10 to 16 Hz while the move is shown), and at a set
+    # of 20 that lit the unit; at 8 (the relay's weight and the latch's set) it does not, and a write (350 Hz) does.
+    # Under 4 the links on are not written; `unit` the same (its gate sets it without a relay)
+    link         : STORE | {w_recurrent: 1.15} | WHOLE | {w_set: 8 ?MAP_LINK_SET}, write=WRITE | {w_hold: 120 ?MAP_LINK_HOLD, w_release: 40}, relay=8 ?MAP_LINK_RELAY
     # a token written two places before, still `last` at 2 to 6 Hz, opened its link back and stored one more
     coming       : GATE | {w_relay: 40, w_release: 8 ?MAP_COMING}, veto=W53.veto
     prev         : w=WANT, veto=120 ?MAP_PREV
     prev.until   : w=120
+    # the last written held, and let go for good: L62's latch (0.6, no floor) faded within 2 s, and came back at 8 to
+    # 35 Hz after the gap that cleared it (or from a few spikes of `recruited`), enough to open `prev` or `coming`:
+    # a link to the token two places before. Held by itself (1.2: at 1.0 it still went out in 0.8 s, before an
+    # exploration marked where it is) it needs a floor against that (4 to 8 the same; 12 loses links) and a gap of
+    # 250 ms to be cleared (at 100 ms it was not: GAP below)
+    last         : LATCH | {floor: 8 ?MAP_LAST_FLOOR, w_recurrent: 1.2 ?MAP_LAST_REC, w_set: 60 ?MAP_LAST_SET}, until=GATE, until_w=W53.reset
     # the others vetoed, the match can be generous: 48 + 30 against 50
     seen_again.feature : gate=TIGHT, w=16 ?MAP_AGAIN_MATCH
 unasked          : w=DETECT.silence
@@ -29,4 +42,17 @@ unasked          : w=DETECT.silence
 # it set `moved` before the copy, the token reached was let go and the same move asked and carried out again
 done_copy        : GATE | {w_hold: 90, w_release: 45}
 LOOK = 400 ?MAP_LOOK             # ms a place seen again is shown
+GAP = 250 ?MAP_GAP               # ms between two places: what clears the last written (above)
 SEE = 300 ?MAP_SEE               # ms a new place is shown: at L65's 150 its links were half written (50 to 230 Hz)
+# The walk's (not the map's). The move back (`came`, a register's item at 45 to 50 Hz) did not hold `avail` shut
+# against `run` (250 Hz) at L65's veto of 30: the move back was asked at 100 to 150 Hz, and taken (walked 11 10 11)
+avail            : w=WANT, veto=90 ?MAP_AVAIL_VETO
+# `heading`'s write had no values of its own and took a gate's default hold of 4: `done_ask` lit all four moves at
+# each answer, and the move back copied into `came` was any of them, or none (the walk then exhausted its moves
+# with the way on vetoed, or walked back)
+heading          : ITEM, write=TIGHT_HOLD, relay=WANT, clear=W53.prog
+# and `came` let go by itself within half a second on some seeds (an item's self-excitation of 0.7 holds it at 45 Hz
+# or not at all): the move back was asked after the moves before it. Held as the current token is
+came             : ITEM, write=TIGHT_HOLD, relay=WANT, clear=W53.prog, held=0.3 ?MAP_CAME_HELD
+in token:
+    last.kept    : w=80 ?MAP_LAST_KEPT    # a token found again lit as the last written, against that latch's floor (40 did not)

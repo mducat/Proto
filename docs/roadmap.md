@@ -275,7 +275,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    - [x] **The map library.** L67's fixes of the map (identities of 5 units in 48, held writes, the veto on a place
      found again) are in `lib/map`. L65 and L66 run again on it, 40 report seeds: past the look-alike L65's tokens
      reach the goal at 0.68 against 0.25 as published (types 0.24 against 0.06), carried out in the world (L66.2)
-     0.46 against 0.22, and curiosity (L66.3) covers 0.99 of the torus against 0.89. The Brian2 checks owed (L66,
+     0.46 against 0.22, and curiosity (L66.3) covers 0.99 of the torus against 0.89. The links the map held half (a stored unit kept
+     any rate, and a read counted it) are fixed in the library (2026-12-06, a stored unit whole or not written): L65's
+     tokens 0.96 and 0.92 past the look-alike (types 0.37), L66.2 0.94 and 0.91, L66.3 still 0.99. The Brian2 checks owed (L66,
      L67) are put off to the project's summing up (`docs/tech_debt.md`).
    - [ ] **L68, knowledge placed on the map.** L67's grid, with things at places (`holds` from the place, `at` from the
      thing) and related to each other (`opens`, `opened by`), beside the four moves: more keys to find, and a link

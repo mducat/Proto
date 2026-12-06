@@ -37,15 +37,27 @@ commit.
   tuning seeds 0 and 1. `lib/map` holds the same map, and L65 and L66 run again on it do much better (their docs,
   "On the map library"), but L67's two folders still build on `lib/tour_walk` plus their own lines. Pay off: the
   values that trade off searched with `proto.lif.lang tune`, and the experiments from L68 on built on `lib/map`.
-- **L65 and L66 on `lib/map` have no folder.** They were run from copies of their folders whose files `use
-  "lib/map"` and whose `show` is L67's (`SEE`, `LOOK`), deleted after the run; the tables are in `results/` and the
-  recipe in their docs. L66 step 2's check then calls lost a fifth of the walks before the look-alike (0.19, where
-  no check reaches as many goals): its window was set for places shown 150 ms. The triage of 4 tuning seeds
-  (`results/triage_l65_l66_2_on_lib_map_tuning.txt`) found no false alarm there: each `lost` came with the world
-  showing another object than the token reached, after the walk followed a link the map holds half (3 of 5 units,
-  token 9 to token 4 by N on seed 1), which the walk reads as whole. The other failures: the walk taking the move
-  back (11 10 11, then no move left), and a link read as two tokens. Pay off: experiments of their own on `lib/map`
-  if these numbers are to be shown; the spurious half links before the check's timing.
+- **L65 and L66 on `lib/map` have no folder.** They are run from copies of their folders whose files `use
+  "lib/map"` and whose `show` is the library's (`SEE`, `LOOK`, `GAP`), not kept; the tables are in `results/` and the
+  recipe in their docs. Two of the copies carry a value of their own that the recipe must repeat: L66.2's check
+  (`mismatch : w=WANT, veto=120`; at 30 it called lost walks whose place agreed) and L66.3's relighting of the last
+  written (`last.resumed : w=80`, against that latch's floor). Pay off: experiments of their own on `lib/map` if these
+  numbers are to be shown.
+- **`lib/map`'s new values are set on the stored map, not searched.** A stored unit whole or not written, the write's
+  threshold, the last written held and its gap (`WHOLE`, `MAP_LINK_SET`, `MAP_LINK_RELAY`, `MAP_UNIT_SET`,
+  `MAP_LAST_*`, `GAP`) were set on the map decoded after the tour on the 20 tuning seeds (no unit off on any, and the
+  same one step either side of each value), the walk's three leaks on the triage of L66.2 on the 12 search seeds,
+  confirmed on the 8 validation seeds; none by `proto.lif.lang tune`. The last written is the narrow one: the tour
+  wants it cleared within its gap, L66.3's exploration wants it held over a second, and a latch that fades (with a
+  floor against its coming back) broke one or the other; holding by itself (a recurrence of 1.2: at 1.0 it went out in
+  0.8 s and L66.3 fell to 0.89) it needs a gap of 250 ms between places. Pay
+  off: a clear of the last written that does not depend on the protocol's gap (a state of its own, set when the
+  next token is written).
+- **`lib/map_plan` and L67 are not run on the map as it is now.** `lib/map_plan` is pinned on the new `lib/map`
+  (a library pinned by a library must follow it: the catalogue's test) but no experiment uses it yet, and its wave
+  and guided walk were not run since; L67's two folders keep their own copy of the map as it was. On the report
+  seeds 2 questions of 200 of L65 and of L66.2 still find no way on the stored map. Pay off: L67.1 on `lib/map_plan` before L68
+  builds on it; the triage of those seeds.
 - **L67 step 2 holds a copy of step 1's lines** (circuit, constants, values, and the protocol's world, wave and
   walk), since an experiment uses only `lib/`: an edit to one must be made in the other. Pay off: a library for the
   wave and the guided walk once a third circuit builds on them.

@@ -1,0 +1,174 @@
+Triage (python -m proto.lif.lang triage) of L66 step 2 on lib/map, the 20 tuning seeds, tokens, GPU, 2026-12-06: first on lib/map as it was (commit f1481d7), then on lib/map with its stored units whole or not written, the last written held, and the leaks of the walk and of the check closed (docs/experiments/lif/08_tokens/l66_lif_closed_loop.md).
+
+The moves carried out in the world, the place reached checked: 20 seeds (0 to 19), D:/dev/Proto/experiments/scratch_old/l66_2, on the GPU.
+
+  circuits: tokens ba5a376ad7aa
+
+  condition            before           past          wrong           time   world_before     world_past    lost_before      lost_past
+  tokens          0.66 ± 0.09    0.38 ± 0.10    0.00 ± 0.00 2933.16 ± 378.93    0.62 ± 0.10    0.38 ± 0.10    0.23 ± 0.08    0.42 ± 0.11
+    triage: 51 of 100 questions failed, first cause of each:
+        22  check: lost, the place shown is not the tok...  before 7, past 15
+        15  walk: still walking at the end                  before 5, past 10
+         6  check: lost, though the token holds the pla...  before 4, past 2
+         4  map: no way to the goal                         past 4
+         2  walk: gave up, no move left                     past 2
+         2  world: found on the map, not in the world       before 2
+      also found after the first: walk: still walking at the end 32, check: lost, the place shown is not the token's 5, map: no way to the goal 1, check: lost, though the token holds the place shown 1
+      seed 1    d6     past     FAIL  map: no way to the goal at 6500 ms: from token 11 the links read whole reach 8 9 10 11; the goal is on token 5; token 8 key 0 reads 2 tokens (2, 7); token 8 key 2: token 3 half written (3 of 5 units lit, 1 of them half lit); token 8 key 3: token 3 half written (2 of 5 units lit)
+                                      then check: lost, the place shown is not the token's at 9930 ms: shown 3, answer 6; see from 9930.0, answer from 9830.0, agree from None, mismatch from 9930.0 ms; reached None; walked 11 10 9
+                                      then walk: still walking at the end at 10000 ms: walked 11 10 9
+      seed 1    d5     past     FAIL  map: no way to the goal at 10750 ms: from token 11 the links read whole reach 8 9 10 11; the goal is on token 6; token 8 key 0 reads 2 tokens (2, 7); token 8 key 2: token 3 half written (3 of 5 units lit, 1 of them half lit); token 8 key 3: token 3 half written (2 of 5 units lit)
+                                      then check: lost, the place shown is not the token's at 13830 ms: shown 3, answer 6; see from 13830.0, answer from 13730.0, agree from None, mismatch from 13830.0 ms; reached 4; walked 11 10 9
+                                      then walk: still walking at the end at 13900 ms: walked 11 10 9
+      seed 1    d4     past     FAIL  map: no way to the goal at 16850 ms: from token 11 the links read whole reach 8 9 10 11; the goal is on token 7; token 8 key 0 reads 2 tokens (2, 7); token 8 key 2: token 3 half written (3 of 5 units lit, 1 of them half lit); token 8 key 3: token 3 half written (2 of 5 units lit)
+                                      then check: lost, the place shown is not the token's at 20280 ms: shown 3, answer 6; see from 20280.0, answer from 20130.0, agree from None, mismatch from 20280.0 ms; reached 4; walked 11 10 9
+                                      then walk: still walking at the end at 20300 ms: walked 11 10 9
+        again, seed 1 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 1 --window 5800:10050
+        again, seed 1 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 1 --window 10050:13950
+        again, seed 1 d4: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 1 --window 16150:20350
+      seed 2    d6     past     FAIL  walk: gave up, no move left at 16770 ms: exhausted at 16750 ms; walked 11 10 11
+        again, seed 2 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 2 --window 11800:16850
+      seed 3    d5     past     FAIL  walk: still walking at the end at 25100 ms: walked 11 10 9 8
+        again, seed 3 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 3 --window 16400:25150
+      seed 5    d1     before   FAIL  check: lost, the place shown is not the token's at 6880 ms: shown 0, answer 9; see from None, answer from 6730.0, agree from None, mismatch from 6880.0 ms; reached 9; walked 11
+                                      then walk: still walking at the end at 6900 ms: walked 11
+      seed 5    d5     past     FAIL  check: lost, the place shown is not the token's at 8030 ms: shown 0, answer 9; see from 8030.0, answer from 7880.0, agree from None, mismatch from 8030.0 ms; reached 9; walked 11
+                                      then walk: still walking at the end at 8050 ms: walked 11
+      seed 5    d4     past     FAIL  check: lost, the place shown is not the token's at 9180 ms: shown 0, answer 9; see from None, answer from 9030.0, agree from None, mismatch from 9180.0 ms; reached 9; walked 11
+                                      then walk: still walking at the end at 9200 ms: walked 11
+      seed 5    d6     past     FAIL  check: lost, the place shown is not the token's at 10330 ms: shown 0, answer 9; see from None, answer from 10180.0, agree from None, mismatch from 10330.0 ms; reached 9; walked 11
+                                      then walk: still walking at the end at 10350 ms: walked 11
+      seed 5    d3     past     FAIL  check: lost, the place shown is not the token's at 11480 ms: shown 0, answer 9; see from None, answer from 11330.0, agree from None, mismatch from 11480.0 ms; reached 9; walked 11
+                                      then walk: still walking at the end at 11500 ms: walked 11
+        again, seed 5 d1: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 5 --window 5800:6950
+        again, seed 5 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 5 --window 6950:8100
+        again, seed 5 d4: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 5 --window 8100:9250
+        again, seed 5 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 5 --window 9250:10400
+        again, seed 5 d3: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 5 --window 10400:11500
+      seed 6    d6     past     FAIL  check: lost, the place shown is not the token's at 7580 ms: shown 7, answer 8; see from None, answer from 7430.0, agree from None, mismatch from 7580.0 ms; reached 8; walked 11
+                                      then walk: still walking at the end at 7600 ms: walked 11
+      seed 6    d5     past     FAIL  check: lost, the place shown is not the token's at 9380 ms: shown 7, answer 8; see from 9380.0, answer from 9280.0, agree from None, mismatch from 9380.0 ms; reached 8; walked 11
+                                      then walk: still walking at the end at 9450 ms: walked 11
+      seed 6    d2     before   FAIL  check: lost, the place shown is not the token's at 11230 ms: shown 7, answer 8; see from 11230.0, answer from 11130.0, agree from None, mismatch from 11230.0 ms; reached 8; walked 11
+                                      then walk: still walking at the end at 11300 ms: walked 11
+      seed 6    d4     past     FAIL  check: lost, the place shown is not the token's at 13090 ms: shown 7, answer 8; see from 13090.0, answer from 12990.0, agree from None, mismatch from 13090.0 ms; reached 8; walked 11
+                                      then walk: still walking at the end at 13150 ms: walked 11
+      seed 6    d1     before   FAIL  check: lost, the place shown is not the token's at 14980 ms: shown 7, answer 8; see from None, answer from 14830.0, agree from None, mismatch from 14980.0 ms; reached 8; walked 11
+                                      then walk: still walking at the end at 15000 ms: walked 11
+        again, seed 6 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 6 --window 5800:7650
+        again, seed 6 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 6 --window 7650:9500
+        again, seed 6 d2: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 6 --window 9500:11350
+        again, seed 6 d4: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 6 --window 11350:13200
+        again, seed 6 d1: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 6 --window 13200:15000
+      seed 7    d2     before   FAIL  check: lost, the place shown is not the token's at 7230 ms: shown 7, answer 9; see from 7230.0, answer from 7130.0, agree from None, mismatch from 7230.0 ms; reached 10; walked 11
+                                      then walk: still walking at the end at 7300 ms: walked 11
+      seed 7    d5     past     FAIL  check: lost, the place shown is not the token's at 8780 ms: shown 7, answer 9; see from 8780.0, answer from 8630.0, agree from None, mismatch from 8780.0 ms; reached 10; walked 11
+                                      then walk: still walking at the end at 8800 ms: walked 11
+      seed 7    d6     past     FAIL  check: lost, the place shown is not the token's at 10280 ms: shown 7, answer 9; see from None, answer from 10130.0, agree from None, mismatch from 10280.0 ms; reached 10; walked 11
+                                      then walk: still walking at the end at 10300 ms: walked 11
+      seed 7    d4     past     FAIL  check: lost, the place shown is not the token's at 11780 ms: shown 7, answer 9; see from None, answer from 11630.0, agree from None, mismatch from 11780.0 ms; reached 10; walked 11
+                                      then walk: still walking at the end at 11800 ms: walked 11
+      seed 7    d1     before   FAIL  world: found on the map, not in the world at 13230 ms: the agent at place 11, the goal at 10; walked 11
+                                      then check: lost, the place shown is not the token's at 13280 ms: shown 7, answer 9; see from None, answer from 13130.0, agree from None, mismatch from 13280.0 ms; reached 10; walked 11
+        again, seed 7 d2: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 7 --window 5800:7350
+        again, seed 7 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 7 --window 7350:8850
+        again, seed 7 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 7 --window 8850:10350
+        again, seed 7 d4: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 7 --window 10350:11850
+        again, seed 7 d1: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 7 --window 11850:13300
+      seed 8    d3     before   FAIL  world: found on the map, not in the world at 6810 ms: the agent at place 4, the goal at 8; walked 11
+                                      then check: lost, the place shown is not the token's at 6840 ms: shown 0, answer 10; see from 6840.0, answer from 6740.0, agree from None, mismatch from 6840.0 ms; reached 8; walked 11
+      seed 8    d2     before   FAIL  walk: still walking at the end at 6950 ms: walked none
+                                      then map: no way to the goal at 7650 ms: no token marked where the agent is
+      seed 8    d1     before   FAIL  check: lost, the place shown is not the token's at 7980 ms: shown 0, answer 10; see from 7980.0, answer from 7880.0, agree from None, mismatch from 7980.0 ms; reached 8; walked 11
+                                      then walk: still walking at the end at 8050 ms: walked 11
+      seed 8    d4     before   FAIL  check: lost, the place shown is not the token's at 9130 ms: shown 0, answer 10; see from 9130.0, answer from 9030.0, agree from None, mismatch from 9130.0 ms; reached 8; walked 11
+                                      then walk: still walking at the end at 9200 ms: walked 11
+      seed 8    d6     past     FAIL  check: lost, the place shown is not the token's at 10330 ms: shown 0, answer 10; see from None, answer from 10180.0, agree from None, mismatch from 10330.0 ms; reached 8; walked 11
+                                      then walk: still walking at the end at 10350 ms: walked 11
+        again, seed 8 d3: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 8 --window 5800:6950
+        again, seed 8 d2: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 8 --window 6950:7000
+        again, seed 8 d1: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 8 --window 7000:8100
+        again, seed 8 d4: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 8 --window 8100:9250
+        again, seed 8 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 8 --window 9250:10350
+      seed 9    d6     past     FAIL  walk: still walking at the end at 21350 ms: walked 11 10 9 8 7 6
+        again, seed 9 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 9 --window 12650:21400
+      seed 10   d4     past     FAIL  walk: still walking at the end at 14500 ms: walked 11 10 11
+      seed 10   d1     before   FAIL  walk: still walking at the end at 23250 ms: walked 11
+      seed 10   d5     past     FAIL  walk: still walking at the end at 32000 ms: walked 11
+      seed 10   d3     past     FAIL  walk: still walking at the end at 40750 ms: walked 11
+      seed 10   d6     past     FAIL  walk: still walking at the end at 49500 ms: walked 11
+        again, seed 10 d4: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 10 --window 5800:14550
+        again, seed 10 d1: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 10 --window 14550:23300
+        again, seed 10 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 10 --window 23300:32050
+        again, seed 10 d3: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 10 --window 32050:40800
+        again, seed 10 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 10 --window 40800:49500
+      seed 11   d6     past     FAIL  map: no way to the goal at 6500 ms: from token 11 the links read whole reach 6 7 8 9 10 11; the goal is on token 5; token 6 key 0: token 1 half written (2 of 5 units lit); token 6 key 1 reads 2 tokens (1, 5); token 6 key 2: token 5 half written (2 of 5 units lit, 1 of them half lit)
+                                      then check: lost, though the token holds the place shown at 7890 ms: shown 0, answer 0; see from 7840.0, answer from 7740.0, agree from 7840.0, mismatch from None ms; reached 10; walked 11
+                                      then walk: still walking at the end at 7950 ms: walked 11
+      seed 11   d2     before   FAIL  check: lost, though the token holds the place shown at 10090 ms: shown 0, answer 0; see from 10040.0, answer from 9990.0, agree from 10040.0, mismatch from None ms; reached 10; walked 11
+                                      then walk: still walking at the end at 10150 ms: walked 11
+      seed 11   d3     before   FAIL  check: lost, though the token holds the place shown at 14490 ms: shown 0, answer 0; see from 14440.0, answer from 14390.0, agree from 14440.0, mismatch from None ms; reached 10; walked 11
+                                      then walk: still walking at the end at 14550 ms: walked 11
+      seed 11   d4     before   FAIL  check: lost, though the token holds the place shown at 16700 ms: shown 0, answer 0; see from 16650.0, answer from 16550.0, agree from 16650.0, mismatch from None ms; reached 10; walked 11
+                                      then walk: still walking at the end at 16800 ms: walked 11
+        again, seed 11 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 11 --window 5800:8000
+        again, seed 11 d2: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 11 --window 8000:10200
+        again, seed 11 d3: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 11 --window 12450:14600
+        again, seed 11 d4: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 11 --window 14600:16800
+      seed 13   d6     past     FAIL  walk: still walking at the end at 14500 ms: walked 11 10
+      seed 13   d2     before   FAIL  walk: still walking at the end at 23250 ms: walked 11 10
+      seed 13   d5     past     FAIL  walk: still walking at the end at 32000 ms: walked 11 10
+      seed 13   d4     past     FAIL  walk: still walking at the end at 42950 ms: walked 11 10
+        again, seed 13 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 13 --window 5800:14550
+        again, seed 13 d2: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 13 --window 14550:23300
+        again, seed 13 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 13 --window 23300:32050
+        again, seed 13 d4: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 13 --window 34250:42950
+      seed 14   d5     past     FAIL  walk: still walking at the end at 35300 ms: walked 11 10 9 8 7
+        again, seed 14 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 14 --window 26600:35300
+      seed 15   d6     past     FAIL  check: lost, the place shown is not the token's at 11880 ms: shown 5, answer 6; see from 11880.0, answer from 11780.0, agree from None, mismatch from 11880.0 ms; reached 3; walked 11 10 9
+                                      then walk: still walking at the end at 11950 ms: walked 11 10 9
+      seed 15   d4     past     FAIL  check: lost, the place shown is not the token's at 19530 ms: shown 5, answer 6; see from 19530.0, answer from 19430.0, agree from None, mismatch from 19530.0 ms; reached 3; walked 11 10 9
+                                      then walk: still walking at the end at 19600 ms: walked 11 10 9
+      seed 15   d5     past     FAIL  check: lost, the place shown is not the token's at 23680 ms: shown 5, answer 6; see from None, answer from 23530.0, agree from None, mismatch from 23680.0 ms; reached 3; walked 11 10 9
+                                      then walk: still walking at the end at 23700 ms: walked 11 10 9
+        again, seed 15 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 15 --window 7950:12000
+        again, seed 15 d4: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 15 --window 15500:19650
+        again, seed 15 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 15 --window 19650:23700
+      seed 17   d3     before   FAIL  check: lost, the place shown is not the token's at 10080 ms: shown 3, answer 0; see from 10080.0, answer from 9980.0, agree from None, mismatch from 10080.0 ms; reached None; walked 11 10 9
+                                      then walk: still walking at the end at 10150 ms: walked 11 10 9
+      seed 17   d5     past     FAIL  walk: gave up, no move left at 15150 ms: exhausted at 15150 ms; walked 11 10 11
+      seed 17   d6     past     FAIL  check: lost, the place shown is not the token's at 25580 ms: shown 3, answer 0; see from 25580.0, answer from 25430.0, agree from None, mismatch from 25580.0 ms; reached 1; walked 11 10 9
+                                      then walk: still walking at the end at 25600 ms: walked 11 10 9
+        again, seed 17 d3: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 17 --window 5800:10200
+        again, seed 17 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 17 --window 10200:15250
+        again, seed 17 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 17 --window 21200:25600
+      seed 18   d5     past     FAIL  check: lost, though the token holds the place shown at 9070 ms: shown 8, answer 8; see from 8970.0, answer from 8870.0, agree from 8970.0, mismatch from None ms; reached 11; walked 11 10
+                                      then walk: still walking at the end at 9200 ms: walked 11 10
+      seed 18   d6     past     FAIL  check: lost, though the token holds the place shown at 13150 ms: shown 8, answer 8; see from 13100.0, answer from 13000.0, agree from 13100.0, mismatch from None ms; reached 11; walked 11 10
+                                      then walk: still walking at the end at 13250 ms: walked 11 10
+      seed 18   d2     before   FAIL  check: lost, though the token holds the place shown at 20250 ms: shown 8, answer 8; see from 20200.0, answer from 20100.0, agree from 20200.0, mismatch from None ms; reached 11; walked 11 10
+                                      then walk: still walking at the end at 20350 ms: walked 11 10
+      seed 18   d1     before   FAIL  walk: still walking at the end at 29100 ms: walked 11
+      seed 18   d3     before   FAIL  walk: still walking at the end at 37850 ms: walked 11
+        again, seed 18 d5: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 18 --window 5800:9250
+        again, seed 18 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 18 --window 9250:13300
+        again, seed 18 d2: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 18 --window 13300:20400
+        again, seed 18 d1: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 18 --window 20400:29150
+        again, seed 18 d3: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_old/l66_2 --condition "tokens" --gpu --seed 18 --window 29150:37850
+
+The same seeds on lib/map as it is now:
+
+The moves carried out in the world, the place reached checked: 20 seeds (0 to 19), D:/dev/Proto/experiments/scratch_onmap/l66_2, on the GPU.
+
+  circuits: tokens 96a98ab5f1fe
+
+  condition            before           past          wrong           time   world_before     world_past    lost_before      lost_past
+  tokens          1.00 ± 0.00    0.95 ± 0.03    0.00 ± 0.00 4125.40 ± 83.69    1.00 ± 0.00    0.95 ± 0.03    0.00 ± 0.00    0.00 ± 0.00
+    triage: 3 of 100 questions failed, first cause of each:
+         3  walk: still walking at the end
+      seed 1    d6     past     FAIL  walk: still walking at the end at 16300 ms: walked 11 10 9 8
+        again, seed 1 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_onmap/l66_2 --condition "tokens" --gpu --seed 1 --window 7600:16350
+      seed 3    d6     past     FAIL  walk: still walking at the end at 19750 ms: walked 11 10 9 8
+        again, seed 3 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_onmap/l66_2 --condition "tokens" --gpu --seed 3 --window 11050:19800
+      seed 14   d6     past     FAIL  walk: still walking at the end at 21950 ms: walked 11 10 9 8 7
+        again, seed 14 d6: .venv\Scripts\python -m proto.lif.lang timeline experiments/scratch_onmap/l66_2 --condition "tokens" --gpu --seed 14 --window 13250:22000

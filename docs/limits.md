@@ -317,7 +317,9 @@
     19 Hz) leave occasional self-links and extra links. Carried out in a world (L66), the walk ends on the goal's place as often as on tokens
     (0.70, 0.22), and a mismatch between the place seen and the token reached stops half the failed walks before the look-alike and a third past it (`lost`),
     but the world's answer comes 100 to 200 ms after the move (the time a hold takes to be read) and must be compared while
-    the token reached is still read; nothing repairs the map once lost. Exploring by curiosity (L66, step 3) covers a torus of nine
+    the token reached is still read; nothing repairs the map once lost. (On `lib/map`, where a stored unit is whole or
+    not written, the same tour and walk reach 0.96 and 0.92 past the look-alike, 0.94 and 0.91 in the world, on 40 report seeds:
+    one run each on the GPU, from copies of the folders, values set by hand on the tuning seeds and not searched.) Exploring by curiosity (L66, step 3) covers a torus of nine
     places better than a random walk (0.89 against 0.77 in 12 moves), with the simplest policy (the first move not made from here, one move
     ahead), no walls; a place not found again leaves the agent's mark on the wrong token. A plan made before the walk (L67: a wave from the goal's
     token sets a pointer per token) reaches goals at two moves at most at 0.90 and further ones at 0.65 on a map written by a tour, against 0.53 and 0.45

@@ -1,0 +1,12 @@
+# lib/map's protocol: no schedule, what an experiment on this map brings in with `use "lib/map"` in its protocol:
+#   lib/tour_walk's (the walk's causes for the triage, `walk_causes`), and how a place is shown on this map (L67's).
+use "lib/tour_walk"
+
+def show(o, r, again_seen):                # an object shown with the move that led to it; `back` if found again:
+    look = LOOK if again_seen else SEE     # shown longer then (its token is found only after about 100 ms)
+    pulse object[o] for look
+    if again_seen:
+        pulse back for look
+    if r is not None:                      # the move ends first when the place is found again: at the gap its token
+        pulse relation[r] for look - 100 if again_seen else look   # became the one before, and stored a link to itself
+    wait look + GAP

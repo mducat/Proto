@@ -6,7 +6,7 @@ title "A plan on the map: a wave from the goal sets a pointer on each token, the
 # taken is carried out in the world and the place reached checked against the token the move reached (L66.2). The
 # protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `clear_wave`) and reads it with
 # `probe` (`more`: a token left in the front; `home`: the agent's token reached).
-use "lib/map" @ c9e48801a49f
+use "lib/map" @ b20723579984
 
 part "surveying: every move asked from the current token, none taken (L66.3's exploring mode)"
     input survey

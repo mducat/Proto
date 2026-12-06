@@ -108,38 +108,51 @@ lib/tour_walk (L65 as published: L62's tokens and bound links, L63's way back, L
 search) with L67's fixes of the map. The tour's map as L65 writes it is wrong in ways its short walks tolerate; here
 every token keeps its three units and its links, a token with three links reads back (identities of 5 units in 48,
 circuit.consts), and a place seen again is found only by a token that has all its features, and only when asked
-(`back`). The values and the reason of each are at the end of circuit.params. Places are shown SEE ms (300), a place
-seen again LOOK ms (400), with the move ended 100 ms before.
+(`back`). A stored unit is whole or not written (no rate between: circuit.params, WHOLE), and the last written holds
+by itself until the next is. The values and the reason of each are at the end of circuit.params. Places are shown
+SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms before, GAP ms apart (250).
 
 - **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
 - **Builds on**: `lib/tour_walk` @7af16dbeae8e: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 17809 populations, 364910 neurons, 37123 projections; shape `c9e48801a49f`
+- **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
 **Used by** (1)
 
 | Experiment | Title | Pins |
 |---|---|---|
-| lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @c9e48801a49f, params @8ae792ca3685 |
+| lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
 
-**Knobs** (14), as written (`tune --knob NAME=...`); those of `lib/tour_walk` apply too
+**Knobs** (26), as written (`tune --knob NAME=...`); those of `lib/tour_walk` apply too
 
 | Knob | Line | Why |
 |---|---|---|
 | `?MAP_VETO` | `reached : decode=10, veto=2 ?MAP_VETO, held=SELF_REACHED` |  |
+| `?MAP_STORE_EI` | `WHOLE = {w_ei: 0 ?MAP_STORE_EI, w_ie: 0 ?MAP_STORE_IE}` |  |
+| `?MAP_STORE_IE` | `WHOLE = {w_ei: 0 ?MAP_STORE_EI, w_ie: 0 ?MAP_STORE_IE}` |  |
 | `?MAP_MISS_VETO` | `other.feature : gate=WRITE \| {veto: 60 ?MAP_MISS_VETO}, w=WANT` |  |
 | `?MAP_MISS` | `seen_again.until : w=40 ?MAP_MISS` |  |
 | `?MAP_TAKEN_HOLD` | `taken : LATCH, write=GATE \| {w_hold: 180 ?MAP_TAKEN_HOLD, w_release: 20 ?MAP_TAKEN_RELEASE}, relay=…` |  |
 | `?MAP_TAKEN_RELEASE` | `taken : LATCH, write=GATE \| {w_hold: 180 ?MAP_TAKEN_HOLD, w_release: 20 ?MAP_TAKEN_RELEASE}, relay=…` |  |
-| `?MAP_UNIT_REC` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC}, write=WRITE \| {w_relay: 30 ?MAP_UNIT_RELAY, w_hol…` |  |
-| `?MAP_UNIT_RELAY` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC}, write=WRITE \| {w_relay: 30 ?MAP_UNIT_RELAY, w_hol…` |  |
-| `?MAP_UNIT_HOLD` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC}, write=WRITE \| {w_relay: 30 ?MAP_UNIT_RELAY, w_hol…` |  |
-| `?MAP_LINK_HOLD` | `link : STORE \| {w_recurrent: 1.15}, write=WRITE \| {w_hold: 120 ?MAP_LINK_HOLD, w_release: 40}, rela…` |  |
+| `?MAP_UNIT_REC` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC} \| WHOLE \| {w_set: 8 ?MAP_UNIT_SET}, write=WRITE \| …` |  |
+| `?MAP_UNIT_SET` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC} \| WHOLE \| {w_set: 8 ?MAP_UNIT_SET}, write=WRITE \| …` |  |
+| `?MAP_UNIT_RELAY` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC} \| WHOLE \| {w_set: 8 ?MAP_UNIT_SET}, write=WRITE \| …` |  |
+| `?MAP_UNIT_HOLD` | `unit : STORE \| {w_recurrent: 1.15 ?MAP_UNIT_REC} \| WHOLE \| {w_set: 8 ?MAP_UNIT_SET}, write=WRITE \| …` |  |
+| `?MAP_LINK_SET` | `link : STORE \| {w_recurrent: 1.15} \| WHOLE \| {w_set: 8 ?MAP_LINK_SET}, write=WRITE \| {w_hold: 120 ?…` |  |
+| `?MAP_LINK_HOLD` | `link : STORE \| {w_recurrent: 1.15} \| WHOLE \| {w_set: 8 ?MAP_LINK_SET}, write=WRITE \| {w_hold: 120 ?…` |  |
+| `?MAP_LINK_RELAY` | `link : STORE \| {w_recurrent: 1.15} \| WHOLE \| {w_set: 8 ?MAP_LINK_SET}, write=WRITE \| {w_hold: 120 ?…` |  |
 | `?MAP_COMING` | `coming : GATE \| {w_relay: 40, w_release: 8 ?MAP_COMING}, veto=W53.veto` |  |
 | `?MAP_PREV` | `prev : w=WANT, veto=120 ?MAP_PREV` |  |
+| `?MAP_LAST_FLOOR` | `last : LATCH \| {floor: 8 ?MAP_LAST_FLOOR, w_recurrent: 1.2 ?MAP_LAST_REC, w_set: 60 ?MAP_LAST_SET},…` |  |
+| `?MAP_LAST_REC` | `last : LATCH \| {floor: 8 ?MAP_LAST_FLOOR, w_recurrent: 1.2 ?MAP_LAST_REC, w_set: 60 ?MAP_LAST_SET},…` |  |
+| `?MAP_LAST_SET` | `last : LATCH \| {floor: 8 ?MAP_LAST_FLOOR, w_recurrent: 1.2 ?MAP_LAST_REC, w_set: 60 ?MAP_LAST_SET},…` |  |
 | `?MAP_AGAIN_MATCH` | `seen_again.feature : gate=TIGHT, w=16 ?MAP_AGAIN_MATCH` |  |
 | `?MAP_LOOK` | `LOOK = 400 ?MAP_LOOK` | ms a place seen again is shown |
+| `?MAP_GAP` | `GAP = 250 ?MAP_GAP` | ms between two places: what clears the last written (above) |
 | `?MAP_SEE` | `SEE = 300 ?MAP_SEE` | ms a new place is shown: at L65's 150 its links were half written (50 to 230 Hz) |
+| `?MAP_AVAIL_VETO` | `avail : w=WANT, veto=90 ?MAP_AVAIL_VETO` |  |
+| `?MAP_CAME_HELD` | `came : ITEM, write=TIGHT_HOLD, relay=WANT, clear=W53.prog, held=0.3 ?MAP_CAME_HELD` |  |
+| `?MAP_LAST_KEPT` | `last.kept : w=80 ?MAP_LAST_KEPT` | a token found again lit as the last written, against that latch's floor (40 did not) |
 
 **Surface used**: the library's names its users' own lines touch
 
@@ -179,8 +192,8 @@ protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `c
 `probe` (`more`: a token left in the front; `home`: the agent's token reached).
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/map` @c9e48801a49f: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 18575 populations, 381160 neurons, 38904 projections; shape `50fab46b8788`
+- **Builds on**: `lib/map` @b20723579984: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 17903 populations, 374440 neurons, 37588 projections; shape `91826e9857db`
 - **Inputs**: `survey`, `seed_goal`, `expand`, `advance`, `seal`, `spread`, `clear_wave`, `probe`, `follow`, `unmark`, `see : OBJECTS`
 - **Parts**: surveying: every move asked from the current token, none taken (L66.3's exploring mode); the wave: the goal's token, then a generation of tokens at a time; what the protocol reads of the wave: a token left in the front, the agent's token reached; the walk guided: only the move the current token points to is asked; where the agent is, moved: `at` let go before the token found again is marked (L66.3); the move taken, carried out by the world (L66.2); the world seen: the object of the place moved to, against the object of the token the move reached (L66.2)
 
@@ -299,7 +312,7 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 
 - "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/tour_walk
 - "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, L67.1, L67.2, lib/map_plan
-- "a place seen again: only with `back`, and not a token that lacks a feature of the object shown" (7 statements): L67.1, L67.2, lib/map
+- "a place seen again: only with `back`, and not a token that lacks a feature of the object shown" (7 statements): L67.1, L67.2
 - "surveying: every move asked from the current token, none taken (L66.3's exploring mode)" (9 statements): L67.1, L67.2, lib/map_plan
 - "the wave: the goal's token, then a generation of tokens at a time" (22 statements): L67.1, L67.2, lib/map_plan
 - "what the protocol reads of the wave: a token left in the front, the agent's token reached" (7 statements): L67.1, L67.2, lib/map_plan
