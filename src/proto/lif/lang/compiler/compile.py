@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ...config import LIFConfig
 from ...net import Net
-from .logic import And, Logic, Not, Or, Ref, any_of
+from .logic import BOTH, GATE, And, Logic, Mark, Not, Or, Ref, any_of
 from .logic import _expr as as_expr
 from .names import Array, Decoding, Encoding, Module, State, Vec, Scope, _first_name, _is_array, _signals, _vec
 from .parse import _defined, _Names, expand, translate
@@ -17,6 +17,7 @@ from .values import Count, _merge, _strip, read_values
 
 # Python's functions a `.net` may call; any other name is a population (`set`, `copy`, `input` included)
 FUNCTIONS = {"range", "len", "min", "max", "abs", "int", "float", "list", "sorted", "enumerate", "zip", "print"}
+FIRM_HOLD = 200.0  # under it, a gate written `while` in a file of safe conjunctions may not have a held source
 STRONG_HOLD = 90.0  # a gate's hold that keeps a state's rate (about 200 Hz) shut (`Logic.check`: up to ~230 Hz)
 LATCH_KEYS = {"w_recurrent", "slow", "size", "w_set", "w_reset", "w_ei", "w_ie", "p"}
 
@@ -151,19 +152,30 @@ def _materialize(scope: Scope, expr, name: str, values: dict) -> str:
     e = as_expr(expr)
     if isinstance(e, Ref):
         return e.pop
-    terms = e.terms if isinstance(e, And) else (e,)
+    every = e.terms if isinstance(e, And) else (e,)
+    marks = tuple(t for t in every if isinstance(t, Mark))
+    terms = tuple(t for t in every if not isinstance(t, Mark))
+    both = any(m.kind == "both" for m in marks)
     positive = [t for t in terms if not isinstance(t, Not)]
     if len(positive) == 2:
         made = []
         for i, t in enumerate(terms):
-            if isinstance(t, Or) and len(t.items) > 1 and not isinstance(t, Not):
+            if isinstance(t, Or) and len(t.items) > 1 and not isinstance(t, Not) and not (both and t is positive[1]):
                 made.append(Ref(L.let(f"{name}_any" + (str(i) if i else ""), t)))
             else:
                 made.append(t)
-        e = And(tuple(made))
+        e = And(tuple(made) + marks)
     gate = {k: v for k, v in values.items() if k not in ("w", "veto", "slow")}
-    if len(positive) == 2 and isinstance(positive[0], Ref):
-        scope.gate_sources.append((name, positive[0].pop, gate.get("w_hold", 4.0)))
+    if len(positive) == 2 and both:
+        gate = {}  # a conjunction by a veto: a role's gate values (a state's `write=`) do not apply
+    elif len(positive) == 2 and isinstance(positive[0], Ref):
+        source, hold = positive[0].pop, gate.get("w_hold", 4.0)
+        scope.gate_sources.append((name, source, hold))
+        if marks and (source in scope.states or source in scope.registers) and hold < FIRM_HOLD:
+            raise SyntaxError(f"{name}: `{e.text()}` is a gate whose source {source} is held (a state or a register's "
+                              f"item, about 200 Hz for long): it leaks. Write `a & b` (a conjunction by a veto), put "
+                              f"the brief signal on the left of `while`, or give the gate a hold of {FIRM_HOLD:g} or "
+                              f"more.")
     return str(L.let(name, e, w=values.get("w"), slow=values.get("slow", False), veto=values.get("veto"), **gate))
 
 
@@ -216,7 +228,7 @@ def _lanes(scope: Scope, target) -> list[str]:
 def _helpers(scope: Scope | None, L: Logic | None) -> dict:
     """The functions the translated `.net` calls."""
     if scope is None:
-        return dict.fromkeys(["_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
+        return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
                               "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only"])
@@ -410,10 +422,12 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         if isinstance(expr, Vec):
             raise ValueError(f"{name}: a pattern is written into a state (<-) or added to an array (+=)")
         e = as_expr(expr)
-        positive = [t for t in (e.terms if isinstance(e, And) else (e,)) if not isinstance(t, Not)]
-        kind = "gate" if len(positive) == 2 else "any" if positive else "not"
+        every = e.terms if isinstance(e, And) else (e,)
+        both = any(isinstance(t, Mark) and t.kind == "both" for t in every)
+        positive = [t for t in every if not isinstance(t, (Not, Mark))]
+        kind = "gate" if len(positive) == 2 and not both else "any" if positive else "not"
         values = scope.values(scope.role(stem), inline, required=False, kind=kind)
-        if len(positive) == 2 and not {k for k in values if k not in ("veto", "w", "slow")}:
+        if kind == "gate" and not {k for k in values if k not in ("veto", "w", "slow")}:
             raise KeyError(f"no gate values for {scope.role(stem)!r}: give them in circuit.params")
         before = _snapshot(net)
         out = _materialize(scope, e, name, values)
@@ -482,7 +496,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return None
 
     helpers = {
-        "_L": L, "_N": scope.ref, "_D": define, "_free": _free, "_atleast": atleast,
+        "_BOTH": BOTH, "_GATE": GATE, "_L": L, "_N": scope.ref, "_D": define, "_free": _free, "_atleast": atleast,
         "_axis": lambda stem, count: scope.axis_counts.__setitem__(stem, (bool(scope.copy), count)),
         "_any": lambda *xs: any_of(_signals(list(xs))), "_slow": lambda e: Or(e.items, True),
         "_encode": lambda xs, codes: Encoding(_signals(xs), list(codes)),

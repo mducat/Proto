@@ -121,6 +121,16 @@ part "a named block"                            # parts group the view and the p
 
 `a while b` and `a & b` are one operator, a gate: `a` (the left operand) is the source, relayed while `b` fires;
 `while` reads better where the source is a brief signal (`cue while seen`), L62 writes `&` throughout.
+
+A file whose first lines hold `safe conjunctions` reads the two apart (the circuits written before it are unchanged):
+
+- `x = a & b` is a conjunction that cannot leak: `a` relayed, held off by the silence of `b` (the compiler makes
+  `x_off = !b` and writes `x = a & !x_off`). Values `w=` and `veto=` (20 and 250 where its role gives none: shut
+  for a left operand up to 400 Hz; `python -m proto.lif.lang FOLDER --check` shows the regime of each). It costs one
+  population more than a gate and opens a little later (the time `x_off` takes to fall silent). It needs a `tonic`
+  input.
+- `x = a while b` stays the gate by disinhibition, for a brief source. With a state or a register item as its
+  source it is refused unless its role gives a hold of 200 or more (`w_hold`), since such a gate leaks.
 `x[i, j]` is the population `x_i_j`. `def f(...):` defines a function of statements; `for` and `if` are Python's.
 Order is free: a name may be used before the line that defines it.
 
@@ -306,7 +316,8 @@ confirms it on the validation seeds. Both keep every job where `tune` does, so n
 
 - **A gate's source is its left operand** (`while` or `&`, the same). `cue while seen` relays the cue while `seen` holds; `seen while cue`
   relays the latch (about 200 Hz, for as long as it holds) and leaks through the gate. Put the brief signal on the
-  left; the compiler warns when a state or register item is a gate's source under a weak hold.
+  left; the compiler warns when a state or register item is a gate's source under a weak hold. Under `safe conjunctions` `&`
+  is a veto that does not leak and such a `while` is an error.
 - **Every projection needs values.** A missing role is an error naming it (`give token.x : ... in circuit.params`),
   unless a `default` of its kind covers it. A `+=` needs a `w` (on its edge, its target, or `default drive`).
 - **The notation hides rates.** A pattern of three units at 340 Hz onto an `any` makes 400 Hz, which a gate's hold of 30

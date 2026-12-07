@@ -94,6 +94,25 @@ def _without(lines: list[str], names: list[str], where: str) -> tuple[list[str],
     return out, counts
 
 
+SAFE = re.compile(r"\s*safe conjunctions\s*(#.*)?")
+
+
+def _marked(line: str) -> str:
+    """A line of a file that declares `safe conjunctions`, its operators marked for the compiler: `a & b` a
+    conjunction by a veto (`_BOTH`), `a while b` the gate by disinhibition (`_GATE`). The declaration itself, and
+    the lines that hold no expression, are left (the declaration as a comment)."""
+    if SAFE.fullmatch(line):
+        return re.sub(r"safe conjunctions", "# safe conjunctions", line, count=1)
+    code, sep, comment = line.partition("#")
+    if re.match(r"\s*(part|title|lesion|use|only)\b", code) or '"' in code:
+        return line
+    if re.search(r"\swhile\s", code):
+        code = re.sub(r"\s+while\s+", " & _GATE & ", code, count=1)
+    elif "&" in code:
+        code = code.replace("&", "& _BOTH &", 1)
+    return code + sep + comment
+
+
 def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int]], list[tuple[Path, str]]]:
     """A `circuit.net` with every `use "folder"` replaced by that folder's `circuit.net`, expanded in turn, between
     two comment lines: (its lines, where each comes from as (file, line), the pins `use "folder" @ shape` asks)."""
@@ -101,7 +120,10 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
     if path.resolve() in seen:
         raise RecursionError(f"{path} uses itself: {' -> '.join(str(p) for p in seen)}")
     lines, origins, pins = [], [], []
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    own = path.read_text(encoding="utf-8").splitlines()
+    if any(SAFE.fullmatch(line) for line in own):  # this file's own `&` and `while`, not those of what it uses
+        own = [_marked(line) for line in own]
+    for n, line in enumerate(own, 1):
         m = USE.fullmatch(line)
         if not m:
             lines.append(line)

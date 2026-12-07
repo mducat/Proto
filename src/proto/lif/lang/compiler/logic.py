@@ -104,7 +104,24 @@ class And(Expr):
     terms: tuple
 
     def text(self) -> str:
-        return " & ".join(t.text() for t in self.terms)
+        gate = any(isinstance(t, Mark) and t.kind == "gate" for t in self.terms)
+        shown = [t.text() for t in self.terms if not isinstance(t, Mark)]
+        return " while ".join([shown[0], " & ".join(shown[1:])]) if gate and len(shown) > 1 else " & ".join(shown)
+
+
+@dataclass(frozen=True)
+class Mark(Expr):
+    """How the `&` of an expression is to be built, in a file that declares `safe conjunctions`: "both", a
+    conjunction by a veto (`a & b`: `a` relayed, held off by the silence of `b`), which no rate of `a` passes; "gate",
+    the gate by disinhibition, written `a while b` there."""
+    kind: str
+
+    def text(self) -> str:
+        return ""
+
+
+BOTH, GATE = Mark("both"), Mark("gate")
+AND_W, AND_VETO = 20.0, 250.0  # a conjunction's relay and veto, where its role gives none
 
 
 def _expr(x) -> Expr:
@@ -208,7 +225,8 @@ class Logic:
         """`name` = the expression, as its motifs (see the module's table). `w`: the weight of an OR's inputs;
         `veto`: the weight of each veto; `gate`: the gate's values (`w_relay`, `w_hold`, ...)."""
         e = _expr(expr)
-        terms = _terms(e)
+        marks = {t.kind for t in _terms(e) if isinstance(t, Mark)}
+        terms = tuple(t for t in _terms(e) if not isinstance(t, Mark))
         positive = [t for t in terms if not isinstance(t, Not)]
         negative = [p for t in terms if isinstance(t, Not) for p in _pops(t.of)]
         if not positive:  # a NOT or a NOR, alone: the tonic drive against each
@@ -227,6 +245,20 @@ class Logic:
             for p in _pops(first):
                 self.sig(p).excites(out, w if w is not None else self.detect["on"],
                                     slow=slow or (isinstance(first, Or) and first.slow))
+        elif len(positive) == 2 and "both" in marks:  # a conjunction by a veto: the left operand relayed, held off
+            if gate:                                  # by the silence of the right one (a NOT of it, made here)
+                raise ValueError(f"{name}: a conjunction takes `w` and `veto`, not a gate's values; write "
+                                 f"`a while b` for a gate ({e.text()})")
+            source = _pops(positive[0])
+            if len(source) != 1:
+                raise ValueError(f"{name}: the left operand of a conjunction is one signal; name an OR first "
+                                 f"({e.text()})")
+            off = self.let(f"{name}_off", Not(positive[1]))
+            out = self.relay(name)
+            self.sig(source[0]).excites(out, w if w is not None else AND_W, slow=slow)
+            veto = veto if veto is not None else AND_VETO
+            self.sig(off).inhibits(out, veto)
+            self._use("and", (("w", w if w is not None else AND_W), ("veto", veto)), name)
         elif len(positive) == 2:  # a gate: the left operand relayed while the right one fires
             source, opener = (_pops(t) for t in positive)
             if len(source) != 1 or len(opener) != 1:
@@ -242,7 +274,7 @@ class Logic:
             for p in negative:
                 self.sig(p).inhibits(out, veto)
         shown = [t for t in terms if not (isinstance(t, Not) and not _pops(t.of))]  # `!any()` of nothing
-        self._say(name, And(tuple(shown)).text())
+        self._say(name, And(tuple(shown) + ((GATE,) if "gate" in marks else ())).text())
         return out
 
     def floor(self, target: str, w: float) -> str:
@@ -481,6 +513,7 @@ def regime(operator: str, values: dict, seed: int = 0, drives: tuple[float, ...]
     over the last two thirds of `ms`.
 
     - "gate" (`values` as `Net.gate` takes them): the source driven, the opener off, then on.
+    - "and" (`w`, `veto`: a conjunction by a veto): the left operand driven, the right one off, then on.
     - "not" (`tonic`, `silence`): the input driven (the output should stop), then off (it should fire).
     """
     from ...config import LIFConfig
@@ -492,6 +525,8 @@ def regime(operator: str, values: dict, seed: int = 0, drives: tuple[float, ...]
     a, b = L.source("a"), L.source("b")
     if operator == "gate":
         L.let("y", a & b, **values)
+    elif operator == "and":
+        L.let("y", _expr(a) & BOTH & b, **values)
     elif operator == "not":
         L.let("y", ~a)
     else:
@@ -509,7 +544,7 @@ def regime(operator: str, values: dict, seed: int = 0, drives: tuple[float, ...]
     rows = []
     for drive in drives:
         rate, silent = window({"a": drive})
-        firing = window({"a": drive, "b": 25.0})[1] if operator == "gate" else window({})[1]
+        firing = window({"a": drive, "b": 25.0})[1] if operator in ("gate", "and") else window({})[1]
         rows.append((float(rate), float(silent), float(firing)))
     return rows
 
@@ -521,7 +556,7 @@ def describe_regime(operator: str, values: dict, seed: int = 0,
     rows = regime(operator, values, seed, drives)
     shut = [rate for rate, silent, _ in rows if silent < SHUT]
     leaks = [(rate, silent) for rate, silent, _ in rows if silent >= SHUT]
-    if operator == "gate":
+    if operator in ("gate", "and"):
         held = f"shut up to {max(shut):.0f} Hz of its source" if shut and rows[0][1] < SHUT else "leaks at once"
         leak = f", leaks {leaks[0][1]:.0f} Hz at {leaks[0][0]:.0f} Hz" if leaks else ""
         return f"{held}{leak}; open, relays {rows[0][2]:.0f} Hz from {rows[0][0]:.0f} Hz"

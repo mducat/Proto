@@ -460,3 +460,38 @@ def test_statement_graph():
     assert all(n["frame"] for n in g["nodes"] if n["part"] == "in token ×8") and "in token ×8" in g["parts"]
     assert g["modules"]["in token ×8"] == {"name": "token", "count": 8, "cleared_by": ["clear_prog"]} and sorted({n["copy"] for n in recruited}) == list(range(8))
     assert any(n["name"] == "tonic, clear_prog, clear_x, copy, clear_answer" for n in g["nodes"])
+
+
+SAFE = """safe conjunctions
+input tonic, a, b, clear
+state held cleared by clear
+held <- a
+x = held & b
+y = a while b
+z = held & !b
+"""
+SAFE_PARAMS = "held : w_set=60, w_recurrent=1\ny : w_relay=20, w_hold=30\nz : w=20, veto=30"
+
+
+def test_safe_conjunctions_make_and_a_veto_and_keep_while_a_gate(tmp_path):
+    c, net_, L = compile_net(folder(tmp_path, SAFE, "", SAFE_PARAMS))
+    links = {(p.source, p.target) for p in net_.circuit().projections}
+    assert ("held", "x") in links and ("x_off", "x") in links and ("b", "x_off") in links  # x = held & !(!b)
+    assert not any(target == "x_hold" for _, target in links)
+    assert ("a", "y") in links and ("b", "y_hold") in links  # `while` still the gate by disinhibition
+    shown = L.view()
+    assert "x = held & b" in shown and "y = a while b" in shown
+
+
+def test_without_the_declaration_and_is_the_gate_it_was(tmp_path):
+    c, net_, L = compile_net(folder(tmp_path, SAFE.replace("safe conjunctions\n", ""), "",
+                                    SAFE_PARAMS + "\nx : w_relay=20, w_hold=30"))
+    links = {(p.source, p.target) for p in net_.circuit().projections}
+    assert ("b", "x_hold") in links and not any(source == "x_off" for source, _ in links)
+
+
+def test_a_while_on_a_held_state_asks_for_a_firm_hold_under_safe_conjunctions(tmp_path):
+    with pytest.raises(SyntaxError, match="held"):
+        compile_net(folder(tmp_path, SAFE + "leak = held while b\n", "", SAFE_PARAMS + "\nleak : w_relay=20, w_hold=30"))
+    compile_net(folder(tmp_path, SAFE + "leak = held while b\n", "",
+                       SAFE_PARAMS + "\nleak : w_relay=20, w_hold=220, w_release=110"))

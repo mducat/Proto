@@ -72,3 +72,10 @@ def test_l62_written_as_logic_is_its_circuit():
 
     for condition in l62.CONDITIONS:
         assert fingerprint(*reversed(l62_logic.build(condition))) == fingerprint(*reversed(l62.build(condition)))
+
+
+def test_a_conjunction_by_a_veto_stays_shut_at_any_rate_of_its_left_operand():
+    from proto.lif.lang.compiler.logic import AND_VETO, AND_W, SHUT, regime
+
+    rows = regime("and", {"w": AND_W, "veto": AND_VETO}, drives=(25.0, 100.0, 400.0), ms=300.0)
+    assert all(shut < SHUT for _, shut, _ in rows) and all(passed > 50 for _, _, passed in rows)
