@@ -58,6 +58,7 @@ commit.
 - **L67's two protocols share their world, wave and walk by copy** (`turned`, `reach`, `moves_between`, `stand`,
   `wave`, `walk`): the circuits share `lib/map_plan`, the protocols do not yet. Pay off: these functions in
   `lib/map_plan/circuit.protocol` when L68 needs them.
+- **L71's question of one relation is lost 6 times in 40 with the filing, 1 in 40 without** (`one slot`, the same seeds), not traced; none lost on the twelve tuning seeds. L71's firmer `due` (a veto, not a gate that leaked the next slot's relation) is not in L70, whose table was not run again. L70, L71 and L72 each copy the slots' part: to move into a library (`lib/held_question`) before a fourth use.
 - **L70 loses one question in eight, not traced** (28 of 240; 6 are loops that did not end; mostly the questions with a climb in each step, 0.82). Its
   report seeds were run three times (two leaks fixed on tuning seeds in between). Its `dictated` control does not work
   (the loop started again for each relation loses the thread), so what holding the question costs is not measured.

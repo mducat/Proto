@@ -1,0 +1,12 @@
+L71 A question told in order: each relation filed by the network into the first slot not yet full: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l71_told_order, on the GPU.
+  circuits: told f9cacf73eb9e, one slot f2c7365428a2
+  condition               one            two        swapped         two_up          three           ms_1           ms_2           ms_3
+  told            0.85 ± 0.06    0.93 ± 0.04    0.85 ± 0.06    0.88 ± 0.04    0.90 ± 0.05  852.50 ± 5.65 1571.25 ± 6.17 2321.05 ± 6.70
+    triage: 29 of 240 questions failed, first cause of each:
+        20  (no cause found)                                one 6, swapped 3, three 2, two 3, two up 6
+         9  the loop did not end                            swapped 3, three 2, two up 4
+  one slot        0.97 ± 0.02    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00  855.00 ± 5.88 1315.38 ± 18.92  858.75 ± 3.04
+    triage: 201 of 240 questions failed, first cause of each:
+       197  (no cause found)                                one 1, swapped 39, three 40, two 39, two up 78
+         4  the loop did not end                            swapped 1, two 1, two up 2
+  not run, extra conditions (L71_ALL=1, or --all): one key
