@@ -9,7 +9,8 @@ depended on L67's run on the new `lib/map` is marked **[L67]**; that run is in (
 `docs/netlang.md`), and L68.1 runs on the shared binding (`lib/map_plan_shared`, 293k neurons); its results are in
 `docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`. What follows is the design as approved. The
 experiments after L68 were numbered one higher since (L69 is now types and individuals,
-`docs/design/types_and_individuals.md`): read L69 to L73 below as L70 to L74.
+`docs/design/types_and_individuals.md`): and again when L71 (a question told in order) and L72 (a conclusion stored) were added: the current numbers are
+in `docs/roadmap.md`, which this file's L69 to L73 no longer match.
 
 ## The two benches, done (2026-12-06)
 

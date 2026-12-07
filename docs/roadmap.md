@@ -307,16 +307,21 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    - [x] **L71, a question told in order** (`docs/experiments/lif/08_tokens/l71_lif_told_order.md`): the place of each
      relation no longer given; a word is filed into the first slot not yet full. Two relations 0.93, the same two in
      the other order 0.85, three 0.90.
-   - [ ] **L73, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
+   - [x] **L72, a conclusion stored** (`docs/experiments/lif/08_tokens/l72_lif_stored_conclusion.md`): the answer
+     of a question linked to the token it started from under a name, then asked in one step (0.85 against 0.85 to
+     0.88 for the question; 0.95 s whatever the chain's length). A token that held three links is unreadable with a
+     fourth (0.33).
+   - [ ] **L73, a rule applied.** What L72 leaves: a relation defined once as a program of two (the slots filled
+     from a stored definition, not from the telling), applied to any individual on held-out fillers, its conclusion
+     stored. The key world's open problem (e15, a goal that serves another goal: the key before the door) is its
+     task in space.
+   - [ ] **L74, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
      and read as the answer, none when unrelated.
-   - [ ] **L74, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):
+   - [ ] **L75, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):
      the search runs with nothing timed from outside.
-   - [ ] **L75, one-to-many relations.** A store holds one identity per key, so two targets under one relation
+   - [ ] **L76, one-to-many relations.** A store holds one identity per key, so two targets under one relation
      superpose and the read is ambiguous; grids never raise it. Design first.
-   - [ ] **L72, a rule applied and its conclusion stored.** A relation defined as a program of two (L32's slots),
-     walked from A, the token reached linked back to A under the new key, then asked in one step; on held-out fillers.
-     The key world's open problem (e15, a goal that serves another goal: the key before the door) is its task in space.
-   - [ ] **L76, facts as tokens.** A fact as a token linked to its agent, its patient and its relation, so that a fact
+   - [ ] **L77, facts as tokens.** A fact as a token linked to its agent, its patient and its relation, so that a fact
      fills a role and the relation can be asked (§9.7). A week or more; perhaps a thesis's first chapter.
    Known risks: a bound link is right 0.74 to 0.88 of the time a step (L62) and a far goal 0.84 (L67 on the new map), so three links
    may land near 0.5 before a tuning pass; a wave takes about 15 s of simulated time on nine places.

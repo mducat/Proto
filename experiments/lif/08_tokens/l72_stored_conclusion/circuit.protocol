@@ -1,0 +1,111 @@
+# L72: the answer to a question stored as a link, then asked in one step.
+#   L71's world. A question told with a name (`name`, the relation "new", which no fact uses) is followed as in
+#   L71; at its end the token it started from stores a link to the token it ended on, under the name. Kinds, in
+#   this order for each of three starting objects, by the number of links their token held before (door 2: one;
+#   door 1: two; key A: three):
+#     before     the name asked alone, before the question: nothing to find (the rate of reading the answer: 0)
+#     derive     the question told with the name: door 2 opened by, at (the room: a climb, then two, a door is opened
+#                by a key and things are kept in the room); door 1 opened by, belongs to (the person); key A belongs
+#                to, at (the house)
+#     after      the name asked alone: one step, the answer
+#     kept       a fact the token held or inherited before, asked again: door 2 opened by (a KEY, one climb); door 1
+#                opened by (key A); key A opens (door 1)
+#   The measures end in the number of links held before the new one. Key A's case is last: its token is used by
+#   door 1's question.
+#   ms derive, ms after: the time from start to the end of the loop, the question and then its name, for door 1 (no
+#   climb) and for door 2 (`up`: three climbs in the question, none after).
+#   "no store": nothing is written at the end of a question (the lesion of what L72 adds).
+
+experiment L72                             # its environment: L72_GPU, L72_ONLY, L72_TRACE
+conditions "stored", "no store"
+extra "one key"
+seeds "L72"                                # the report seeds; L72_SEEDS=tuning, L72_N=n
+contrast after_2: "stored", "no store"
+judge "before 1", "derive 1", "after 1", "kept 1", "before 2", "derive 2", "after 2", "kept 2", "before 3", "derive 3", "after 3", "kept 3"
+measure before_1 = correct("before 1")
+measure derive_1 = correct("derive 1")
+measure after_1 = correct("after 1")
+measure kept_1 = correct("kept 1")
+measure before_2 = correct("before 2")
+measure derive_2 = correct("derive 2")
+measure after_2 = correct("after 2")
+measure kept_2 = correct("kept 2")
+measure before_3 = correct("before 3")
+measure derive_3 = correct("derive 3")
+measure after_3 = correct("after 3")
+measure kept_3 = correct("kept 3")
+measure ms_derive = mean("ms derive")
+measure ms_after = mean("ms after")
+measure ms_derive_up = mean("ms derive up")
+measure ms_after_up = mean("ms after up")
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # the question's relations, told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def ask_of(thing, relations, expected, kind, named, timed):
+    question kind + " " + ", ".join(MOVES[q] for q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    if named:
+        pulse name[R_NEW] for 200          # the name the answer is to be kept under
+        wait 300
+    tell(relations)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    took = waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as kind expect expected label ", ".join(MOVES[q] for q in relations)
+    if timed:
+        score took if ended else None as "ms " + timed expect None label kind
+    off recording
+    wait 500                               # the conclusion is stored here, the loop ended
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a key opens a door
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)             # things are kept in the room
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)           # the room belongs to its keeper
+    show(a_key, None, True)                # a key is a thing, a door is a thing
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)               # key A is a key, belongs to a person who is at a house, and opens door 1
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)              # door 1 is a door
+    show(key_b, None, False)               # key B is a key
+    show(a_key, R_ISA, True)
+    show(door_2, None, False)              # door 2 is a door
+    show(a_door, R_ISA, True)
+    wait 300
+
+    for thing, chain, answer, old, old_answer, n, timed in [
+            (door_2, (R_OPENED, R_AT), room, R_OPENED, a_key, "1", " up"),
+            (door_1, (R_OPENED, R_OWNER), person, R_OPENED, key_a, "2", ""),
+            (key_a, (R_OWNER, R_AT), house, R_OPENS, door_1, "3", None)]:
+        ask_of(thing, (R_NEW,), token[answer], "before " + n, False, None)
+        ask_of(thing, chain, token[answer], "derive " + n, True, None if timed is None else "derive" + timed)
+        ask_of(thing, (R_NEW,), token[answer], "after " + n, False, None if timed is None else "after" + timed)
+        ask_of(thing, (old,), token[old_answer], "kept " + n, False, None)
