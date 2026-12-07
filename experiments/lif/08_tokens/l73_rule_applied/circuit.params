@@ -1,0 +1,42 @@
+use "lib/map_plan_shared" @ 2d7e0575093a
+say              : rate=100
+name             : rate=100
+named            : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+concluded        : w=WANT, veto=W53.veto * 3
+busy             : w=40, veto=120
+naming           : w=W53.want / 2, veto=W53.veto * 3
+ans_id           : w=20                   # as the library's identity bus
+bound_new.naming : gate=WRITE | {w_hold: 300, w_release: 150}, w=WANT    # the name (fast, held for the writing) as the source
+saying           : w=40                    # fast: it must end the silence before the slot its word fills is marked full
+barred           : w=40, veto=120
+left_q          : w=9
+allowed.due     : w=WANT
+in token:
+    home         : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+    closing      : w=W53.want, veto=W53.veto * 3
+learn            : rate=100
+expanding        : HOLD, relay=WANT, clear=W53.reset
+expanding.until  : w=W53.reset
+untried, unruled, unexpanded : w=40, veto=120
+ruled, new_head  : w=9
+calling          : w=WANT, veto=W53.veto * 3
+defined_head     : w=WANT, veto=W53.veto * 3
+in slot:
+    rule         : HOLD, write=WRITE | {w_hold: 150, w_release: 75}, clear=W53.reset
+    has_rule, is_new : w=9
+    loading      : w=W53.want, veto=W53.veto * 3
+    settled      : READ
+    swapped      : w=9
+    want         : HOLD, write=WRITE | {w_hold: 150, w_release: 75}, relay=WANT, clear=W53.reset   # a relation told (100 Hz) leaked into the next slot through the write's own hold
+    want.until   : w=W53.reset
+    gone         : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+    filled, popped : w=9
+    waiting      : w=9
+    full         : HOLD, relay=WANT, clear=W53.reset
+    told         : w=WANT, veto=W53.veto * 3   # the word being told (100 Hz) must hold it off entirely: `full` latches on little
+    vacant         : w=40, veto=120
+    target       : w=WANT, veto=W53.veto
+    due          : w=WANT, veto=W53.veto * 3
+    own_step     : READ
+    popping      : READ | {w_hold: 220, w_release: 110}   # the slot's own step as the source, from the answer read to the move
+WINDOW_Q = 12000                            # a question's loop, from start to its end

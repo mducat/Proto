@@ -45,7 +45,9 @@ measures of that kind (CLAUDE.md).
    L71 (the order of the relations taken from the telling) and L72 (the answer stored as a link at the loop's own
    end and asked in one step afterwards, 0.85: the two angles meet, a fact written by the network's own reasoning
    while it runs; and what an entity loaded with facts costs: a token unreadable past three links under a veto, false
-   answers to what it lacks under a count).
+   answers to what it lacks under a count) L73: a definition told once is applied to any individual, computed the first time and
+   retrieved the second (2.2 s, then 1.0 s), item by item: the pattern of instance-based automatization (Logan
+   1988), here from a circuit, to be checked against that literature before it is claimed.
 3. **The whole loop in one network**: explore, map, place knowledge, query, plan, act. Integration alone is a weak
    argument.
 4. **A link store in fast synapses**, for biological realism (not started).

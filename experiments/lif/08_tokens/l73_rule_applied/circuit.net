@@ -1,0 +1,115 @@
+title "A rule applied: a name defined once as two relations, followed for any individual, its answer kept"
+# L72's circuit, and a name that is defined. The definition is told once (two relations, kept in the slots' own
+# `rule`). A question that is the name alone first asks the name as a relation: if the individual holds the link (a
+# conclusion stored before, L72), that is the answer, in one step. If it reaches nothing, the name's slot is
+# filled again from the definition, the relations are followed as a question told (L71), and the answer is stored
+# under the name (L72): retrieved if it can be, computed if not.
+use "lib/map_plan_shared" @ 57be110ff660 without bound_back
+
+part "links back, but for `is a`: a type holds no link to its individuals (L69)"
+    bus bound_back : ID_UNITS
+    for q in range(RELATIONS):
+        if q != R_INSTANCES:
+            bound_back += permute(relation[INV[q]] & prev_id, KEY[q])
+    in token:
+        link <- landing & bound_back
+
+part "the question held: a slot per relation, the first slot still filled the one asked"
+    input say : RELATIONS                       # a relation of the question, told
+    input clear_q
+    module slot : SLOTS
+    bus allowed : RELATIONS
+    saying = any(say)                           # a word is being told
+    in slot:
+        state want : RELATIONS cleared by clear_q
+        state gone cleared by clear_q           # this slot's step is taken: emptied for good
+        state full cleared by clear_q           # it took a word, and the word is over
+        vacant = tonic & !full
+        target = vacant & !any(slot[<k].vacant)     # the first slot not yet full: the one a word goes to
+        want[r] <- say[r] & target
+        filled = any(want)
+        told = filled & !saying                 # it holds a word and the word is over
+        full <- told                            # marked only then, so a word fills one slot
+        waiting = any(slot[<k].filled)          # a slot before it is still filled: not its turn
+        due[r] = want[r] & !waiting             # the first slot still filled: its relation is the one to ask. By a
+                                                # veto: through a gate opened by the head (L70), a slot behind
+                                                # leaked its relation, and the second word was asked first
+        allowed[r] += due[r]
+        for q in range(RELATIONS):              # its relation's step taken (the token reached copied in, `moved`):
+            if q != R_ISA:                      # the slot is emptied. The step's relation is the source, so a climb
+                own_step[q] = act[q] & due[q]   # by `is a` gives these gates nothing to leak: with the move as the
+                popping[q] = own_step[q] & moved    # source, a climb emptied the head slot (one question in four)
+        popped = any(popping)
+        gone <- popped
+        want[r] until gone
+    left_q = any(slot.filled)
+
+part "the relations the search may ask: the head slot's, and `is a` while a slot is left"
+    for q in range(RELATIONS):
+        if q != R_ISA:
+            barred[q] = tonic & !allowed[q]
+    barred[R_ISA] = tonic & !left_q
+    avail[r] until barred[r]
+    step[r] until barred[r]                     # nor be the step asked: the step just taken, its relation no longer
+                                                # allowed, lit again at the next ask (lib/tour_walk's hold) and two
+                                                # relations were asked at once
+
+part "on a new token, every relation is to try again: held off for as long as the move is (L69)"
+    tried[r] until moved
+
+part "a conclusion stored: the token the question started from linked to the one it ended on, under its name"
+    input name : RELATIONS                      # the relation the answer is to be stored under, told before the question
+    state named : RELATIONS cleared by clear_q
+    named[r] <- name[r]
+    concluded = dead & !left_q                  # the loop ended with every slot emptied: an answer, on the current token
+    busy = tonic & !concluded
+    bus ans_id : ID_UNITS                       # the identity of the token the loop is on
+    ans_id += encode(current, IDS)
+    naming[r] = named[r] & !busy                # the name, only once the question is answered. By vetoes, here and in
+                                                # `closing`: through gates (a held source, an opener) the name leaked
+                                                # onto the bus all along the walk and every token wrote
+    bus bound_new : ID_UNITS                    # that identity, permuted by the name's key
+    bound_new += permute(naming[r] & ans_id, KEY[r])
+    in token:
+        state home cleared by clear_q           # the token the question started from
+        home <- start & chosen[k]
+        closing = home & !busy
+        link <- closing & bound_new
+
+part "a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing"
+    input learn                                 # the relations just told are the name's definition
+    state expanding cleared by clear_q, again
+    untried = tonic & !tried[R_NEW]
+    in slot:
+        state rule : RELATIONS cleared by clear_prog
+        rule[r] <- learn & want[r]
+        has_rule = any(rule)
+        is_new = any(due[R_NEW])                # the name is the relation to ask
+    ruled = any(slot.has_rule)
+    unruled = tonic & !ruled
+    new_head = any(slot.is_new)
+    calling = new_head & !untried & !unruled    # the name asked, nothing reached, and a definition is held
+    expanding <- calling
+    expanding until moved                       # until the first step of the definition is taken
+    unexpanded = tonic & !expanding
+    named[R_NEW] <- expanding                   # the answer will be stored under the name (L72)
+    in slot:
+        loading[r] = rule[r] & !unexpanded      # the definition comes in, each relation in its slot
+        want[r] <- loading[r]
+        for q in range(RELATIONS):
+            if q != R_NEW:
+                settled[q] = loading[q] & want[q]
+        swapped = any(settled)                  # and the name leaves its slot once the slot holds its relation: left
+        want[R_NEW] until swapped               # at once, the slot was empty for 50 ms and the next slot's relation
+                                                # was asked first
+    avail[R_ISA] until new_head                 # no climb for the name: a type holds no conclusion, and the climb
+    step[R_ISA] until new_head                  # would be taken before the definition is in
+    defined_head = new_head & !unruled          # the name is to ask and has a definition: when it reaches nothing
+    exhausted until defined_head, expanding     # there is still the definition to follow, and nothing to ask
+                                                # while the slots change: not the end
+
+part "controls"
+    lesion "rule": ask.ch_ask
+    lesion "no store": ask.ch_ask, token.closing       # nothing is written at the end of a question
+    lesion "no rule": ask.ch_ask, slot.rule.write      # the definition is not kept
+    lesion "one key": ask.ch_ask

@@ -1,0 +1,97 @@
+# L73: a name defined once as two relations, applied to any individual, its answer kept.
+#   L72's world, and door 2 has its key: key B opens it and belongs to the room's keeper. The definition is told once
+#   with no object (`learn`): new = opened by, belongs to (whose key opens it). Then, for door 1 and for door 2:
+#     first      the name asked alone: nothing is stored under it, the definition is followed (the person; the
+#                keeper)
+#     again      the name asked alone once more: the answer stored the first time, one step
+#   and before the definition is told:
+#     before     the name asked alone for door 1: nothing to find (the rate of reading the answer: 0)
+#   ms first, ms again: the time from start to the end of the loop (door 1 and door 2 together).
+#   "no rule": the definition is not kept (the lesion of what L73 adds). "no store": nothing is written at the end
+#   of a question (L72's lesion): the definition is followed every time.
+
+experiment L73                             # its environment: L73_GPU, L73_ONLY, L73_TRACE
+conditions "rule", "no rule", "no store"
+extra "one key"
+seeds "L73"                                # the report seeds; L73_SEEDS=tuning, L73_N=n
+contrast again_1: "rule", "no rule"
+judge "before", "first 1", "again 1", "first 2", "again 2"
+measure before = correct("before")
+measure first_1 = correct("first 1")
+measure again_1 = correct("again 1")
+measure first_2 = correct("first 2")
+measure again_2 = correct("again 2")
+measure ms_first = mean("ms first")
+measure ms_again = mean("ms again")
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def ask_of(thing, relations, expected, kind, timed):
+    question kind + " " + ", ".join(MOVES[q] for q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    tell(relations)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    took = waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as kind expect expected label ", ".join(MOVES[q] for q in relations)
+    if timed:
+        score took if ended else None as "ms " + timed expect None label kind
+    off recording
+    wait 500                               # a conclusion is stored here, the loop ended
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a key opens a door
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)             # things are kept in the room
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)           # the room belongs to its keeper
+    show(a_key, None, True)                # a key is a thing, a door is a thing
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)               # key A is a key, belongs to a person who is at a house, and opens door 1
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)              # door 1 is a door
+    show(key_b, None, False)               # key B is a key, belongs to the keeper, and opens door 2
+    show(a_key, R_ISA, True)
+    show(key_b, None, True)
+    show(keeper, R_OWNER, True)            # (the keeper's token holds `owns` twice, superposed: never asked)
+    show(key_b, None, True)
+    show(door_2, R_OPENS, False)
+    show(a_door, R_ISA, True)              # door 2 is a door
+    wait 300
+
+    ask_of(door_1, (R_NEW,), token[person], "before", None)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    tell((R_OPENED, R_OWNER))              # the definition, told once with no object
+    pulse learn for 200
+    wait 300
+    for thing, answer, n in [(door_1, person, "1"), (door_2, keeper, "2")]:
+        ask_of(thing, (R_NEW,), token[answer], "first " + n, "first")
+        ask_of(thing, (R_NEW,), token[answer], "again " + n, "again")

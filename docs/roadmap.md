@@ -312,10 +312,10 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      0.88 for the question; 0.95 s whatever the chain's length). A token that held three links is unreadable with a
      fourth under lib/map's decoding (0.33), read under a count (0.85) that costs the climbs (0.78 against 0.88):
      to settle before the count goes into the library.
-   - [ ] **L73, a rule applied.** What L72 leaves: a relation defined once as a program of two (the slots filled
-     from a stored definition, not from the telling), applied to any individual on held-out fillers, its conclusion
-     stored. The key world's open problem (e15, a goal that serves another goal: the key before the door) is its
-     task in space.
+   - [x] **L73, a rule applied** (`docs/experiments/lif/08_tokens/l73_lif_rule_applied.md`): a name defined once as two
+     relations, asked alone for any individual; retrieved if a conclusion is stored, computed from the definition if
+     not (first ask 0.85 and 0.88, second 0.88 and 0.93; 2.2 s then 1.0 s). Left: several names, a definition that
+     uses a name, the key world's open problem (e15, the key before the door) as its task in space.
    - [ ] **L74, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
      and read as the answer, none when unrelated.
    - [ ] **L75, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):
