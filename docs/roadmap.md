@@ -302,8 +302,8 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      protocol no longer names); an individual shown once during the test inherits at once. Measured with it: the time
      to answer by levels climbed.
    - [x] **L70, a question held by the network** (`docs/experiments/lif/08_tokens/l70_lif_held_question.md`): its
-     relations in slots, followed in order with the climbs inside, the end its own. Two relations 0.78, three 0.80;
-     about 750 ms a relation. Next on this line: the losses (one in five), the order of the relations taken from the
+     relations in slots, followed in order with the climbs inside, the end its own. Two relations 0.93, three 0.85;
+     about 800 ms a relation. Next on this line: the losses (one in eight), the order of the relations taken from the
      telling rather than given, and the wave paced by the network (below).
    - [ ] **L71, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
      and read as the answer, none when unrelated.

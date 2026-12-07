@@ -20,20 +20,19 @@ part "the question held: a slot per relation, the first slot still filled the on
     input clear_q
     module slot : SLOTS
     bus allowed : RELATIONS
-    for q in range(RELATIONS):                  # a step by q taken: the token reached copied in, q the step's
-        if q != R_ISA:                          # relation. Not for `is a`: no slot holds it, and its steps (400 Hz)
-            stepped[q] = moved & act[q]         # leaked through every slot's gate and emptied them
     in slot:
         state want : RELATIONS cleared by clear_q
         state gone cleared by clear_q           # this slot's step is taken: emptied for good
         want[r] <- say[r] & place[k]
         filled = any(want)
         head = filled & !any(slot[<k].filled)   # the first slot still filled
-        due[r] = head & want[r]
+        due[r] = want[r] & head                 # the relation the source: with the head the source (264 Hz, held)
+                                                # it leaked into the other relations' gates, and one was asked
         allowed[r] += due[r]
-        for q in range(RELATIONS):
-            if q != R_ISA:
-                popping[q] = stepped[q] & due[q]    # its relation's step taken: the slot is emptied
+        for q in range(RELATIONS):              # its relation's step taken (the token reached copied in, `moved`):
+            if q != R_ISA:                      # the slot is emptied. The step's relation is the source, so a climb
+                own_step[q] = act[q] & due[q]   # by `is a` gives these gates nothing to leak: with the move as the
+                popping[q] = own_step[q] & moved    # source, a climb emptied the head slot (one question in four)
         popped = any(popping)
         gone <- popped
         want[r] until gone
