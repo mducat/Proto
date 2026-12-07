@@ -75,7 +75,12 @@ part "a conclusion stored: the token the question started from linked to the one
         closing = home & !busy
         link <- closing & bound_new
 
+part "the decoding by a count: four of an identity's five units, whatever else the store holds"
+    if FLOORED:
+        reached_in floor
+
 part "controls"
     lesion "stored": ask.ch_ask
     lesion "no store": ask.ch_ask, token.closing       # nothing is written at the end of a question
+    lesion "vetoed": ask.ch_ask                        # lib/map's decoding (circuit.params)
     lesion "one key": ask.ch_ask

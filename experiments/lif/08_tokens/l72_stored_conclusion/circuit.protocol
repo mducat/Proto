@@ -14,10 +14,11 @@
 #   door 1's question.
 #   ms derive, ms after: the time from start to the end of the loop, the question and then its name, for door 1 (no
 #   climb) and for door 2 (`up`: three climbs in the question, none after).
-#   "no store": nothing is written at the end of a question (the lesion of what L72 adds).
+#   "no store": nothing is written at the end of a question (the lesion of what L72 adds). "vetoed": lib/map's
+#   decoding of the token reached, in place of the count (circuit.params).
 
 experiment L72                             # its environment: L72_GPU, L72_ONLY, L72_TRACE
-conditions "stored", "no store"
+conditions "stored", "no store", "vetoed"
 extra "one key"
 seeds "L72"                                # the report seeds; L72_SEEDS=tuning, L72_N=n
 contrast after_2: "stored", "no store"

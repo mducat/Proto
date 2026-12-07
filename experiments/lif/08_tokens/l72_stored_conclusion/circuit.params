@@ -28,3 +28,11 @@ in slot:
     own_step     : READ
     popping      : READ | {w_hold: 220, w_release: 110}   # the slot's own step as the source, from the answer read to the move
 WINDOW_Q = 12000                            # a question's loop, from start to its end
+# The decoding of the token reached, by a count. lib/map's takes 10 from each unit of the identity and gives 2 back for
+# each unit outside it, so each link a token holds lowers every read: three links read, a fourth silenced the token
+# (0.33). Here no unit outside counts, and a floor stands against the sum: four of the identity's five units pass it,
+# whatever else the store holds. The floor searched on the search seeds (20 to 320: under 60 a relation a token lacks
+# reads a token and the climbs are lost, over 120 true links are; 100 kept), confirmed on the validation seeds.
+FLOORED = 0 if condition == "vetoed" else 1 ?L72_FLOORED
+reached          : decode=10, veto=(0.001 if FLOORED else 2), held=SELF_REACHED
+reached_in       : floor=100 ?L72_FLOOR

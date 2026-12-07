@@ -39,21 +39,43 @@ inherited before, asked again (door 2 opened by: a KEY, by a climb; door 1 opene
 Conditions: `stored`; `no store` (nothing is written at the end of a question: the lesion of what L72 adds). Extra,
 not run: `one key`.
 
+## The decoding of the token reached, by a count
+
+lib/map decodes the address read from a store by giving each identity 10 for each of its units and taking 2 back
+for each unit outside it. Every link a token holds then lowers every read of it: three links read back, and with a
+fourth the token is silent (below, `vetoed`). Here no unit outside counts, and a floor stands against the sum, so
+that four of an identity's five units pass it whatever else the store holds (`reached_in floor`, three lines of
+values). The floor was searched on the twelve search seeds (20 to 320, `results/tuning/l72_stored_conclusion.jsonl`:
+under 60 a relation a token lacks reads a token and the climbs are lost; over 120 true links are; 100 kept) and
+confirmed once on the eight validation seeds (the name on a token of four links 0.00 to 1.00, its old fact 0.12 to
+1.00; the other cases within their errors). It is in this experiment only, not in the library.
+
 ## Results (40 report seeds, GPU, `results/l72_stored_conclusion_gpu.txt`; mean ± standard error over seeds)
 
 | condition | links held | before | derive | after | kept |
 |---|---|---|---|---|---|
-| stored | 1 | 0.00 ± 0.00 | 0.88 ± 0.05 | 0.85 ± 0.06 | 0.93 ± 0.04 |
-| stored | 2 | 0.00 ± 0.00 | 0.85 ± 0.06 | 0.85 ± 0.06 | 0.90 ± 0.05 |
-| stored | 3 | 0.00 ± 0.00 | 0.85 ± 0.06 | 0.33 ± 0.07 | 0.35 ± 0.08 |
-| no store | 1 | 0.00 ± 0.00 | 0.88 ± 0.05 | 0.00 ± 0.00 | 0.93 ± 0.04 |
-| no store | 2 | 0.00 ± 0.00 | 0.88 ± 0.05 | 0.00 ± 0.00 | 0.97 ± 0.02 |
-| no store | 3 | 0.00 ± 0.00 | 0.90 ± 0.05 | 0.00 ± 0.00 | 0.95 ± 0.03 |
+| stored | 1 | 0.00 ± 0.00 | 0.78 ± 0.07 | 0.75 ± 0.07 | 0.62 ± 0.08 |
+| stored | 2 | 0.00 ± 0.00 | 0.85 ± 0.06 | 0.82 ± 0.06 | 0.93 ± 0.04 |
+| stored | 3 | 0.00 ± 0.00 | 0.82 ± 0.06 | 0.85 ± 0.06 | 0.88 ± 0.05 |
+| no store | 1 | 0.00 ± 0.00 | 0.78 ± 0.07 | 0.00 ± 0.00 | 0.90 ± 0.05 |
+| no store | 2 | 0.00 ± 0.00 | 0.80 ± 0.06 | 0.00 ± 0.00 | 0.90 ± 0.05 |
+| no store | 3 | 0.00 ± 0.00 | 0.90 ± 0.05 | 0.00 ± 0.00 | 0.93 ± 0.04 |
+| vetoed | 1 | 0.00 ± 0.00 | 0.88 ± 0.05 | 0.85 ± 0.06 | 0.93 ± 0.04 |
+| vetoed | 2 | 0.00 ± 0.00 | 0.85 ± 0.06 | 0.85 ± 0.06 | 0.90 ± 0.05 |
+| vetoed | 3 | 0.00 ± 0.00 | 0.85 ± 0.06 | 0.33 ± 0.07 | 0.35 ± 0.08 |
 
-- On a token that held one or two links, the name asked alone gives the answer as often as the question did (0.85
-  against 0.88 and 0.85), and never before the question or without the writing. What the token held before is
-  still read (0.93 and 0.90, against 0.93 and 0.97 without the writing).
-- The report seeds were run once. Not checked on Brian2. No value searched.
+- The name asked alone gives the answer about as often as the question did (0.75, 0.82, 0.85 against 0.78, 0.85,
+  0.82), and never before the question or without the writing.
+- **Three links a token is no longer the limit.** On a token that held three links, the fourth is read back 0.85
+  and the fact held before 0.88; with lib/map's decoding 0.33 and 0.35.
+- **The count costs the climbs.** door 2's questions rest on a relation asked reaching nothing, so that the search
+  goes up: the question is followed 0.78 against 0.88, and after the writing its inherited fact is read 0.62
+  against 0.93 (0.90 with nothing written: with two links in its store a relation door 2 lacks reads a token more
+  often). A count reads more of what is not there than a veto; one floor does not give both.
+
+The report seeds were run twice: with lib/map's decoding (the first table of this file's history, now the `vetoed`
+lines, which the second run gave again number for number), then with the count, after its search and its
+confirmation on other seeds. Not checked on Brian2.
 
 ### A prediction: a question answered once is answered faster the next time, whatever its length
 
@@ -61,34 +83,22 @@ Time from the start of the loop to its end (wrong answers included: a loop that 
 
 | | the question | its name, after | its name, nothing stored |
 |---|---|---|---|
-| door 1 (two relations, no climb) | 1619 ± 20 ms | 964 ± 67 ms | 2478 ± 36 ms |
-| door 2 (two relations, three climbs) | 3788 ± 73 ms | 924 ± 55 ms | 2311 ± 77 ms |
+| door 1 (two relations, no climb) | 1683 ± 22 ms | 863 ± 4 ms | 2418 ± 72 ms |
+| door 2 (two relations, three climbs) | 3953 ± 39 ms | 1182 ± 104 ms | 2451 ± 31 ms |
 
-After one answer the time no longer depends on the length of the chain: about 0.95 s, one step. Without the store
-the name costs more than the question (the search climbs to the top and finds nothing).
+After one answer the time no longer depends on the length of the chain: one step, 0.86 s when it is read at once.
+Without the store the name costs more than the question (the search climbs to the top and finds nothing).
 
-### A prediction: a token holds three links; a fourth makes all of them unreadable
+### A prediction: how many facts one entity holds, and how the limit fails
 
-The same writing on a token that already held three links (key A: `is a`, belongs to, opens) is read back 0.33 of
-the time, and the fact it held before 0.35 (0.95 without the writing). The loss is not of the new link alone: it is
-of the token. Traced on a tuning seed: the store is written whole (its five units, twenty with the others), but the
-read of twenty units through any key no longer decodes to an identity (`reached` stays silent for the new relation
-and for `opens`), since the decoding's veto counts the units outside the identity it reads, and fifteen are too
-many. Three links a token is what lib/map was tuned to read back (L67). So the circuit predicts a sharp limit on
-the facts one entity holds, with catastrophic and not graded loss past it, and that a conclusion stored on a
-loaded entity costs it what it knew. The limit trades against reading nothing where no link is. The veto's weight (`MAP_VETO`, 2 as written) tried on
-the twelve search seeds (`python -m proto.lif.lang tune`, kept in `results/tuning/l72_stored_conclusion.jsonl`):
-
-| veto | name after, 3 links held | old fact, 3 links held | question with climbs (door 2) | its old fact |
-|---|---|---|---|---|
-| 2 (as written) | 0.33 ± 0.14 | 0.17 ± 0.11 | 1.00 ± 0.00 | 0.92 ± 0.08 |
-| 1.5 | 0.92 ± 0.08 | 0.92 ± 0.08 | 0.58 ± 0.15 | 0.25 ± 0.13 |
-| 1.0 | 0.83 ± 0.11 | 0.92 ± 0.08 | 0.08 ± 0.08 | 0.33 ± 0.14 |
-
-A weaker veto reads four links, and then reads a link where a token has none: the climbs, which rest on a relation
-asked reaching nothing, are lost. No value does both, so the value as written is kept. Raising the limit (a
-decoding whose veto follows the number of units read, a second store a token) is a design question, with L76's
-one-to-many relations.
+With lib/map's decoding a token holds three links, and a fourth makes all of them unreadable: the loss is of the
+token, not of the new link (traced on a tuning seed: the store is written whole, twenty units, and no read of it
+decodes). The veto's weight alone does not move the limit without losing the climbs (search seeds, weight 2 as
+written, 1.5, 1.0: the name on four links 0.33, 0.92, 0.83; the question with climbs 1.00, 0.58, 0.08). With the
+count a fourth link costs nothing here, and the cost moves to what is absent: a relation an entity lacks is read as
+a link more often the more links it holds. Either way the circuit predicts that an entity loaded with facts is
+where errors come from, sharply and on everything it holds under a veto, by false answers to what it does not hold
+under a count. Where the count's own limit is (five links, six) was not measured.
 
 ## Limits
 
@@ -99,4 +109,5 @@ one-to-many relations.
 - A wrong answer is stored like a right one; nothing checks a conclusion.
 - No link back is written (the answer's token does not point to the home token).
 - The writing lasts until the protocol clears the question (500 ms after the loop's end).
-- About one question in eight is lost before any storing (as L70 and L71), not traced.
+- About one question in six is lost before any storing (more than L70 and L71 on the questions with climbs: the
+  count), not traced.
