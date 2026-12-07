@@ -327,6 +327,27 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    Known risks: a bound link is right 0.74 to 0.88 of the time a step (L62) and a far goal 0.84 (L67 on the new map), so three links
    may land near 0.5 before a tuning pass; a wave takes about 15 s of simulated time on nine places.
 
+**Next, agreed 2026-12-07: consolidate before any new mechanism.** In this order:
+
+1. Trace the loss common to L70 to L73 (about one question in eight, no cause found).
+2. Clean-up. The slots of a question, copied in L70 to L73, into a library. And the language's conjunction: today
+   `a & b` and `a while b` are one operator, a gate by disinhibition whose left operand is relayed while the right
+   one fires, and which leaks whenever its source is fast and held (a state, the tonic input, a latch); most
+   defects of L70 to L73 were that leak, and the text does not show it. Planned: (a) `&` becomes a conjunction safe
+   by construction, the compiler choosing the veto form (the source excites, the absence of the other term
+   inhibits) when the source is a held state; (b) `while` stays the gate by disinhibition, for a brief signal
+   relayed while a state holds; (c) a compile error, in place of today's warning, for a `while` whose source is a
+   held state, unless the line carries a hold strong enough. Opt-in for a file, so that every circuit already
+   written keeps its fingerprint (checked); two or three lines before and after shown first, for readability.
+3. One integrated demonstration: facts, a definition and mixed questions on a world of about twenty tokens;
+   accuracy, time by relations and climbs, the speed-up of a second ask and the limit of load, measured together.
+4. The check against Brian2 on that demonstration only (its cost measured on one seed first; a reduced version of
+   the same demonstration if it is too long), going back to the components only if it differs.
+5. The time predictions against human data (hierarchies, automatization, the load of an entity): a day of reading.
+
+Postponed to the thesis itself: facts as tokens, one-to-many relations, the wave paced by the network (L74 to L77
+above keep their numbers until then; the split store took L74's place in the folders).
+
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
 (§9.2, §6.3), done (e24 to e26); deliberation inside the network, at its lower priority; and Later.
