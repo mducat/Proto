@@ -58,7 +58,7 @@ commit.
 - **L67's two protocols share their world, wave and walk by copy** (`turned`, `reach`, `moves_between`, `stand`,
   `wave`, `walk`): the circuits share `lib/map_plan`, the protocols do not yet. Pay off: these functions in
   `lib/map_plan/circuit.protocol` when L68 needs them.
-- **A token with four links reads back none** (L72: the name 0.33, the old fact 0.35, against 0.95): the decoding's veto counts the units outside the identity read, and lib/map was tuned for three links. No fix tried. L72's writing lasts until the protocol's next clear, and a wrong answer is stored like a right one.
+- **A token with four links reads back none** (L72: the name 0.33, the old fact 0.35, against 0.95): the decoding's veto counts the units outside the identity read, and lib/map was tuned for three links. A weaker veto (1.5, 1.0) reads four links and then reads links that are not there (questions with climbs 0.58, 0.08; search seeds): no value does both. L72's writing lasts until the protocol's next clear, and a wrong answer is stored like a right one.
 - **L71's question of one relation is lost 6 times in 40 with the filing, 1 in 40 without** (`one slot`, the same seeds), not traced; none lost on the twelve tuning seeds. L71's firmer `due` (a veto, not a gate that leaked the next slot's relation) is not in L70, whose table was not run again. L70, L71 and L72 each copy the slots' part: to move into a library (`lib/held_question`) before a fourth use.
 - **L70 loses one question in eight, not traced** (28 of 240; 6 are loops that did not end; mostly the questions with a climb in each step, 0.82). Its
   report seeds were run three times (two leaks fixed on tuning seeds in between). Its `dictated` control does not work

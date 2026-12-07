@@ -76,8 +76,19 @@ read of twenty units through any key no longer decodes to an identity (`reached`
 and for `opens`), since the decoding's veto counts the units outside the identity it reads, and fifteen are too
 many. Three links a token is what lib/map was tuned to read back (L67). So the circuit predicts a sharp limit on
 the facts one entity holds, with catastrophic and not graded loss past it, and that a conclusion stored on a
-loaded entity costs it what it knew. Raising the limit (a decoding whose veto is scaled, a second store a token)
-is a design question, with L76's one-to-many relations.
+loaded entity costs it what it knew. The limit trades against reading nothing where no link is. The veto's weight (`MAP_VETO`, 2 as written) tried on
+the twelve search seeds (`python -m proto.lif.lang tune`, kept in `results/tuning/l72_stored_conclusion.jsonl`):
+
+| veto | name after, 3 links held | old fact, 3 links held | question with climbs (door 2) | its old fact |
+|---|---|---|---|---|
+| 2 (as written) | 0.33 ± 0.14 | 0.17 ± 0.11 | 1.00 ± 0.00 | 0.92 ± 0.08 |
+| 1.5 | 0.92 ± 0.08 | 0.92 ± 0.08 | 0.58 ± 0.15 | 0.25 ± 0.13 |
+| 1.0 | 0.83 ± 0.11 | 0.92 ± 0.08 | 0.08 ± 0.08 | 0.33 ± 0.14 |
+
+A weaker veto reads four links, and then reads a link where a token has none: the climbs, which rest on a relation
+asked reaching nothing, are lost. No value does both, so the value as written is kept. Raising the limit (a
+decoding whose veto follows the number of units read, a second store a token) is a design question, with L76's
+one-to-many relations.
 
 ## Limits
 
