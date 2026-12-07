@@ -1,0 +1,59 @@
+title "A question held by the network: its relations in slots, followed in order with no step named from outside"
+# L69's circuit and world, and the relations of a question held in the network. In L68 and L69 the protocol named
+# the relation of each step. Here the question is given once (each relation told with its place), and the network
+# follows it: the relation of the first slot still filled is the one the walk's search may ask (with `is a`, L69's
+# climb); when a step by that relation is taken, its slot is emptied, and the next slot's relation is the one
+# allowed; with no slot left nothing is allowed and the loop ends by itself (`dead`), on the answer's token.
+use "lib/map_plan_shared" @ 57be110ff660 without bound_back
+
+part "links back, but for `is a`: a type holds no link to its individuals (L69)"
+    bus bound_back : ID_UNITS
+    for q in range(RELATIONS):
+        if q != R_INSTANCES:
+            bound_back += permute(relation[INV[q]] & prev_id, KEY[q])
+    in token:
+        link <- landing & bound_back
+
+part "the question held: a slot per relation, the first slot still filled the one asked"
+    input say : RELATIONS                       # a relation of the question, told
+    input place : SLOTS                         # with its place in the question
+    input clear_q
+    module slot : SLOTS
+    bus allowed : RELATIONS
+    for q in range(RELATIONS):                  # a step by q taken: the token reached copied in, q the step's
+        if q != R_ISA:                          # relation. Not for `is a`: no slot holds it, and its steps (400 Hz)
+            stepped[q] = moved & act[q]         # leaked through every slot's gate and emptied them
+    in slot:
+        state want : RELATIONS cleared by clear_q
+        state gone cleared by clear_q           # this slot's step is taken: emptied for good
+        want[r] <- say[r] & place[k]
+        filled = any(want)
+        head = filled & !any(slot[<k].filled)   # the first slot still filled
+        due[r] = head & want[r]
+        allowed[r] += due[r]
+        for q in range(RELATIONS):
+            if q != R_ISA:
+                popping[q] = stepped[q] & due[q]    # its relation's step taken: the slot is emptied
+        popped = any(popping)
+        gone <- popped
+        want[r] until gone
+    left_q = any(slot.filled)
+
+part "the relations the search may ask: the head slot's, and `is a` while a slot is left"
+    for q in range(RELATIONS):
+        if q != R_ISA:
+            barred[q] = tonic & !allowed[q]
+    barred[R_ISA] = tonic & !left_q
+    avail[r] until barred[r]
+    step[r] until barred[r]                     # nor be the step asked: the step just taken, its relation no longer
+                                                # allowed, lit again at the next ask (lib/tour_walk's hold) and two
+                                                # relations were asked at once
+
+part "on a new token, every relation is to try again: held off for as long as the move is (L69)"
+    tried[r] until moved
+
+part "controls"
+    lesion "held": ask.ch_ask
+    lesion "dictated": ask.ch_ask
+    lesion "no pop": ask.ch_ask, slot.popping.source
+    lesion "one key": ask.ch_ask

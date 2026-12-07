@@ -1,0 +1,12 @@
+L70 A question held by the network: its relations in slots, followed in order with no step named from outside: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l70_held_question, on the GPU.
+  circuits: held fc25a8042543, no pop ce0607dcc6b9
+  condition               one         one_up            two         two_up          three           ms_1           ms_2           ms_3
+  held            0.93 ± 0.04    0.75 ± 0.07    0.78 ± 0.07    0.75 ± 0.05    0.80 ± 0.06  828.75 ± 4.34 1692.50 ± 77.57 2328.21 ± 85.99
+    triage: 50 of 240 questions failed, first cause of each:
+        44  (no cause found)                                one 3, one up 9, three 7, two 9, two up 16
+         6  the loop did not end                            one up 1, three 1, two up 4
+  no pop          0.03 ± 0.02    0.03 ± 0.02    0.12 ± 0.05    0.11 ± 0.04    0.05 ± 0.03 4175.00 ± 173.21 1905.13 ± 100.00 3857.89 ± 151.68
+    triage: 222 of 240 questions failed, first cause of each:
+       210  (no cause found)                                one 38, one up 38, three 36, two 34, two up 64
+        12  the loop did not end                            one 1, one up 1, three 2, two 1, two up 7; seen on 1 that did not fail
+  not run, extra conditions (L70_ALL=1, or --all): one key, dictated

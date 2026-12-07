@@ -58,6 +58,10 @@ commit.
 - **L67's two protocols share their world, wave and walk by copy** (`turned`, `reach`, `moves_between`, `stand`,
   `wave`, `walk`): the circuits share `lib/map_plan`, the protocols do not yet. Pay off: these functions in
   `lib/map_plan/circuit.protocol` when L68 needs them.
+- **L70 loses one question in five, not traced**, and one climb costs more there (0.75) than in L69 (0.91). Its
+  report seeds were run twice (a leak fixed on tuning seeds between the two). Its `dictated` control does not work
+  (the loop started again for each relation loses the thread), so what holding the question costs is not measured.
+  Leaks were fixed one by one with stronger holds (220 on the emptying gates, 150 on the slots' write), not searched.
 - **L69's losses are not traced.** One question in ten that needs a climb fails (15 of 27 failures: the loop gave
   up; 12 with no cause named), "none" falls to 0.80 with the climb allowed, and `tried[r] until moved` is L69's own
   line though the defect is lib/tour_walk's. It is pinned on a version of `lib/map_plan_shared` that held a veto on

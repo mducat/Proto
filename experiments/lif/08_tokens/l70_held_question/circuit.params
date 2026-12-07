@@ -1,0 +1,15 @@
+use "lib/map_plan_shared" @ 2d7e0575093a
+say, place       : rate=100
+barred           : w=40, veto=120
+stepped          : READ | {w_hold: 220, w_release: 110}   # the move's latch (260 Hz, 250 ms) as the source: it leaked through 150
+left_q          : w=9
+allowed.due     : w=WANT
+in slot:
+    want         : HOLD, write=WRITE | {w_hold: 150, w_release: 75}, clear=W53.reset   # a relation told (100 Hz) leaked into the next slot through the write's own hold
+    want.until   : w=W53.reset
+    gone         : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+    filled, popped : w=9
+    head         : w=WANT, veto=W53.veto
+    due         : READ
+    popping      : READ | {w_hold: 220, w_release: 110}   # a step taken (400 Hz) as the source
+WINDOW_Q = 12000                            # a question's loop, from start to its end

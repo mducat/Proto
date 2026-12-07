@@ -40,6 +40,8 @@ measures of that kind (CLAUDE.md).
 2. **Control by the network itself**: which relation to follow next. Today the protocol sequences the steps of a
    question and paces the wave; this is our largest gap and Crawford 2015's other stated future work. First piece
    planned: inheritance with exceptions, where the network itself goes up `is a` when its own link leads nowhere.
+   Done since: L69 (the climb is the search's own, inherited 0.91, about 1.1 s a level) and L70 (a question of up to
+   three relations held in slots and followed with nothing named from outside: 0.78 to 0.80, about 750 ms a relation).
 3. **The whole loop in one network**: explore, map, place knowledge, query, plan, act. Integration alone is a weak
    argument.
 4. **A link store in fast synapses**, for biological realism (not started).

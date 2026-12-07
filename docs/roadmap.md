@@ -301,16 +301,20 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      an individual's own link winning; the network itself goes up when its link leads nowhere (the first step the
      protocol no longer names); an individual shown once during the test inherits at once. Measured with it: the time
      to answer by levels climbed.
-   - [ ] **L70, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
+   - [x] **L70, a question held by the network** (`docs/experiments/lif/08_tokens/l70_lif_held_question.md`): its
+     relations in slots, followed in order with the climbs inside, the end its own. Two relations 0.78, three 0.80;
+     about 750 ms a relation. Next on this line: the losses (one in five), the order of the relations taken from the
+     telling rather than given, and the wave paced by the network (below).
+   - [ ] **L71, how two entities are related.** The wave on L68's graph, the relations of the guided walk kept in slots
      and read as the answer, none when unrelated.
-   - [ ] **L71, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):
+   - [ ] **L72, the wave paced by the network**, in place of the protocol's pulses (L33's ring or L51's selection):
      the search runs with nothing timed from outside.
-   - [ ] **L72, one-to-many relations.** A store holds one identity per key, so two targets under one relation
+   - [ ] **L73, one-to-many relations.** A store holds one identity per key, so two targets under one relation
      superpose and the read is ambiguous; grids never raise it. Design first.
-   - [ ] **L73, a rule applied and its conclusion stored.** A relation defined as a program of two (L32's slots),
+   - [ ] **L74, a rule applied and its conclusion stored.** A relation defined as a program of two (L32's slots),
      walked from A, the token reached linked back to A under the new key, then asked in one step; on held-out fillers.
      The key world's open problem (e15, a goal that serves another goal: the key before the door) is its task in space.
-   - [ ] **L74, facts as tokens.** A fact as a token linked to its agent, its patient and its relation, so that a fact
+   - [ ] **L75, facts as tokens.** A fact as a token linked to its agent, its patient and its relation, so that a fact
      fills a role and the relation can be asked (§9.7). A week or more; perhaps a thesis's first chapter.
    Known risks: a bound link is right 0.74 to 0.88 of the time a step (L62) and a far goal 0.84 (L67 on the new map), so three links
    may land near 0.5 before a tuning pass; a wave takes about 15 s of simulated time on nine places.

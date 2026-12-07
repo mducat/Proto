@@ -1,0 +1,110 @@
+# L70: a question of several relations, held and followed by the network.
+#   L69's world (two keys, two doors, the types KEY, DOOR and THING, things kept in a room) and two tokens more: key A
+#   belongs to a person, who is at a house. A question is an individual's object and one to three relations, each told
+#   once with its place (`say`, `place`); then `start`, and the protocol waits for the loop to end by itself and
+#   reads the token it ended on. Kinds, by the number of relations and of climbs by `is a` the answer needs:
+#     one        key A opens (door 1)
+#     one up     key B opens (a DOOR: one climb)
+#     two        key A belongs to, at (the house)
+#     two up     key B opens, at (the room: a climb in each step); door 1 opened by, at (the room: two climbs in the
+#                second step)
+#     three      door 1 opened by, belongs to, at (the house)
+#   ms 1, ms 2, ms 3: the time from start to the end of the loop for one, two and three relations with no climb.
+#   "no pop": a slot is never emptied (the lesion of what L70 adds). "dictated" (extra): the protocol gives one
+#   relation at a time and starts the loop again for each; not made to work, no claim rests on it.
+
+experiment L70                             # its environment: L70_GPU, L70_ONLY, L70_TRACE
+conditions "held", "no pop"
+extra "one key", "dictated"                 # dictated: not made to work (the loop started again for each relation)
+seeds "L70"                                # the report seeds; L70_SEEDS=tuning, L70_N=n
+contrast two: "held", "no pop"
+judge "one", "one up", "two", "two up", "three"
+measure one = correct("one")
+measure one_up = correct("one up")
+measure two = correct("two")
+measure two_up = correct("two up")
+measure three = correct("three")
+measure ms_1 = mean("ms 1")
+measure ms_2 = mean("ms 2")
+measure ms_3 = mean("ms 3")
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # the question's relations, each told with its place
+    for i, q in enumerate(relations):
+        pulse say[q], place[i] for 200
+        wait 300
+
+def ask_of(thing, relations, expected, kind, timed):
+    question kind + " " + ", ".join(MOVES[q] for q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    took = 0
+    on recording
+    if condition == "dictated":
+        for q in relations:                # one relation at a time, the loop started again for each
+            pulse clear_q for 200
+            wait 250
+            tell([q])
+            pulse again for 300            # the loop reset, the current token kept
+            wait 350
+            pulse start for 100
+            wait until dead within WINDOW_Q
+            took += waited
+            if which is None:
+                break
+    else:
+        tell(relations)
+        pulse start for 100
+        wait until dead within WINDOW_Q    # the network's own end: no slot left, or a step it could not take
+        took += waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as kind expect expected label ", ".join(MOVES[q] for q in relations)
+    if timed:
+        score took if ended else None as "ms " + str(len(relations)) expect None label kind
+    off recording
+    wait 100
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    a_key, a_door, a_thing, room, key_a, person, house, door_1, key_b, door_2 = objects[:10]
+    token = {o: i for i, o in enumerate(objects[:10])}   # tokens are recruited in the order first shown
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a key opens a door
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)             # things are kept in the room
+    show(room, R_AT, False)
+    show(a_key, None, True)                # a key is a thing, a door is a thing
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)               # key A is a key, belongs to a person who is at a house, and opens door 1
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)              # door 1 is a door
+    show(key_b, None, False)               # key B is a key
+    show(a_key, R_ISA, True)
+    show(door_2, None, False)              # door 2 is a door
+    show(a_door, R_ISA, True)
+    wait 300
+
+    asks = [(key_a, (R_OPENS,), token[door_1], "one", True),
+            (key_b, (R_OPENS,), token[a_door], "one up", False),
+            (key_a, (R_OWNER, R_AT), token[house], "two", True),
+            (key_b, (R_OPENS, R_AT), token[room], "two up", False),
+            (door_1, (R_OPENED, R_AT), token[room], "two up", False),
+            (door_1, (R_OPENED, R_OWNER, R_AT), token[house], "three", True)]
+    for i in rng.permutation(len(asks)):
+        ask_of(*asks[i])

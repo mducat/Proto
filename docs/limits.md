@@ -324,7 +324,8 @@
     ahead), no walls; a place not found again leaves the agent's mark on the wrong token. Knowledge placed on that map (L68.1: two doors, two keys that look alike, eight relations) is read across
     links of both kinds at 0.89 through a key and 0.93 over three links, and "go to what opens this door" succeeds at 0.88 near and 0.75 far, but the
     protocol names the relation of each step, the two links that give the goal miss one time in ten, nothing was searched, and the objects were all seen in tuning. Types (L69): a fact stored on a type is read for an individual at 0.91, and the climb is the search's own, but it costs about 1.1 s a level,
-    the protocol still gives the relation and allows the climb, and a type holds no link to its individuals. A plan made before the walk (L67: a wave from the goal's
+    the protocol still gives the relation and allows the climb, and a type holds no link to its individuals. A question of two or three relations held in slots is followed by the network to its answer four times in five (L70), with nothing named from
+    outside once it is told, but each relation is told with its place, and the same relation cannot come twice in a row. A plan made before the walk (L67: a wave from the goal's
     token sets a pointer per token) reaches goals at two moves at most at 0.96 and further ones at 0.84 on a map written by a tour, against 0.62 and 0.64
     for the search alone, but the wave is paced by the protocol and takes 15 s of simulated time, one far walk in six stops short after a complete
     plan, and the map had to be made readable first (identities of 5 units in 48 for a token with three links, stores whole or not written), by values set on
