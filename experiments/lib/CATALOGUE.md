@@ -8,9 +8,9 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/inputs`, used by 1
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 10
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 11
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
-- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 5
+- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 6
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
@@ -118,7 +118,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (10)
+**Used by** (11)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -129,6 +129,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | L70 | A question held by the network: its relations in slots, followed in order with no step named from outside | protocol (not pinned) |
 | L71 | A question told in order: each relation filed by the network into the first slot not yet full | protocol (not pinned) |
 | L72 | A conclusion stored: the answer to a question linked to where it started, then asked in one step | protocol (not pinned) |
+| L73 | A rule applied: a name defined once as two relations, followed for any individual, its answer kept | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
@@ -276,7 +277,7 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 - **Size**, compiled alone: 8617 populations, 188720 neurons, 18696 projections; shape `a78990cf0735`
 - **Parts**: the binding shared: one permutation per relation, for every token
 
-**Used by** (5)
+**Used by** (6)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -285,31 +286,33 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | L70 | A question held by the network: its relations in slots, followed in order with no step named from outside | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | L71 | A question told in order: each relation filed by the network into the first slot not yet full | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | L72 | A conclusion stored: the answer to a question linked to where it started, then asked in one step | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
+| L73 | A rule applied: a name defined once as two relations, followed for any individual, its answer kept | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `avail` | population | `until` L68.1, L69, L70, L71, L72 |  |
-| `link` | state | `<-` L69, L70, L71, L72 |  |
-| `tried` | state | `until` L69, L70, L71, L72 |  |
-| `step` | state | `until` L70, L71, L72 |  |
+| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73 |  |
+| `link` | state | `<-` L69, L70, L71, L72, L73 |  |
+| `tried` | state | `until` L69, L70, L71, L72, L73 | L73 |
+| `step` | state | `until` L70, L71, L72, L73 |  |
+| `exhausted` | population | `until` L73 |  |
 | `hit` | population | `until` L68.1; `+=` L68.1 |  |
-| `tonic` | input |  | L68.1, L69, L70, L71, L72 |
-| `act` | register |  | L68.1, L70, L71, L72 |
-| `landing` | population |  | L69, L70, L71, L72 |
-| `moved` | state |  | L69, L70, L71, L72 |
-| `prev_id` | bus |  | L69, L70, L71, L72 |
-| `relation` | input |  | L69, L70, L71, L72 |
-| `again` | input |  | L68.1 |
-| `chosen` | population |  | L72 |
-| `clear_prog` | input |  | L68.1 |
+| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73 |
+| `act` | register |  | L68.1, L70, L71, L72, L73 |
+| `landing` | population |  | L69, L70, L71, L72, L73 |
+| `moved` | state |  | L69, L70, L71, L72, L73 |
+| `prev_id` | bus |  | L69, L70, L71, L72, L73 |
+| `relation` | input |  | L69, L70, L71, L72, L73 |
+| `again` | input |  | L68.1, L73 |
+| `chosen` | population |  | L72, L73 |
+| `clear_prog` | input |  | L68.1, L73 |
+| `current` | register |  | L72, L73 |
+| `dead` | state |  | L72, L73 |
+| `start` | input |  | L72, L73 |
 | `clear_wave` | input |  | L68.1 |
-| `current` | register |  | L72 |
-| `dead` | state |  | L72 |
 | `reached` | register |  | L68.1 |
 | `seeded` | population |  | L68.1 |
-| `start` | input |  | L72 |
 | `survey` | input |  | L68.1 |
 
 Not touched by any user (7): asking, bound, bound_back, reading, related, stored, storing.
@@ -406,7 +409,8 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 
 - "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/tour_walk
 - "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, lib/map_plan
-- "links back, but for `is a`: a type holds no link to its individuals" (6 statements): L69, L70, L71, L72
-- "the relations the search may ask: the head slot's, and `is a` while a slot is left" (6 statements): L70, L71, L72
-- "the question held: a slot per relation, the first slot still filled the one asked" (26 statements): L71, L72
+- "links back, but for `is a`: a type holds no link to its individuals" (6 statements): L69, L70, L71, L72, L73
+- "the relations the search may ask: the head slot's, and `is a` while a slot is left" (6 statements): L70, L71, L72, L73
+- "the question held: a slot per relation, the first slot still filled the one asked" (26 statements): L71, L72, L73
+- "a conclusion stored: the token the question started from linked to the one it ended on, under its name" (15 statements): L72, L73
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

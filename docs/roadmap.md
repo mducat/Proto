@@ -330,7 +330,12 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 **Next, agreed 2026-12-07: consolidate before any new mechanism.** In this order:
 
 1. Trace the loss common to L70 to L73 (about one question in eight, no cause found).
-2. Clean-up. The slots of a question, copied in L70 to L73, into a library. And the language's conjunction: today
+   Before it, done: **L74, the store of links in two** (a token's fourth link read 0.90 against 0.33, the climbs
+   kept; `docs/experiments/lif/08_tokens/l74_lif_split_store.md`).
+2. Clean-up. The slots of a question, copied in L70 to L73, into a library (`lib/held_question`: L73's lines and
+   L74's store; being checked on L73's questions). And the language's conjunction (done, `safe conjunctions`,
+   `docs/netlang.md`: `&` a conjunction by a veto, shut up to 400 Hz of its left operand; the 23 circuits written
+   before give their fingerprints). As it was planned: today
    `a & b` and `a while b` are one operator, a gate by disinhibition whose left operand is relayed while the right
    one fires, and which leaks whenever its source is fast and held (a state, the tonic input, a latch); most
    defects of L70 to L73 were that leak, and the text does not show it. Planned: (a) `&` becomes a conjunction safe
@@ -346,7 +351,8 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 5. The time predictions against human data (hierarchies, automatization, the load of an entity): a day of reading.
 
 Postponed to the thesis itself: facts as tokens, one-to-many relations, the wave paced by the network (L74 to L77
-above keep their numbers until then; the split store took L74's place in the folders).
+above keep their numbers until then; in the folders the split store took L74's place and the integrated
+demonstration takes L75's).
 
 Apart, with no place in the order: what is left of the GPU simulator, only when running times call for it and
 grouped with a check against Brian2 already due (each change calls for one); the two cheap tests of the rate model
