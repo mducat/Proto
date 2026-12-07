@@ -1,0 +1,10 @@
+title "One network, facts, a definition and questions mixed: retrieved where it can be, computed where not"
+# The integrated demonstration: lib/held_question as it is (L73's lines, L74's store, the read of a store by
+# vetoes), on L73's world, asked in one session: questions told, climbs, a name defined, computed then retrieved,
+# a fact read again under a link more (circuit.protocol).
+use "lib/held_question" @ cd736ec190aa
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "no store": ask.ch_ask, token.closing       # nothing is written at the end of a question
+    lesion "no rule": ask.ch_ask, slot.rule.write      # the definition is not kept

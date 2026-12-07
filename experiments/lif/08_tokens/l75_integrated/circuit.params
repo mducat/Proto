@@ -1,0 +1,2 @@
+use "lib/held_question" @ 162bc7d9d7a9
+WINDOW_Q = 12000                            # a question's loop, from start to its end

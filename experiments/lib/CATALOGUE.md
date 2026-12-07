@@ -7,10 +7,11 @@ reach into it, which *Surface used* lists (read: a user's lines read the name; b
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
+- `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 1
 - `lib/inputs`, used by 1
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 11
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 13
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
-- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 6
+- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 8
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
@@ -86,6 +87,36 @@ for-line copy, with the same fingerprint).
 
 Not touched by any user (10): address, answer_unit, asked, clear_prog, match, object, origin, shown, taken, tonic.
 
+## lib/held_question: A question held and answered on the map: its relations in slots, its answer stored, a name defined
+
+What L70 to L74 built on lib/map_plan_shared, in one place: each token's links in two stores by the relation (L74);
+a question told as relations, held in slots and followed in the order told, with climbs by `is a` (L70, L71); the
+answer stored on the token the question started from, under a name (L72); a name defined once as relations,
+retrieved where a conclusion is stored and computed from its definition where not (L73). The lines are those of L73
+and L74, which stay as they were written.
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 19347 populations, 421120 neurons, 41009 projections; shape `cd736ec190aa`
+- **Inputs**: `say : RELATIONS`, `clear_q`, `name : RELATIONS`, `learn`
+- **Parts**: a pointer only from a token the survey took as reached; the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69); the question held: a slot per relation, the first slot still filled the one asked; the relations the search may ask: the head slot's, and `is a` while a slot is left; on a new token, every relation is to try again: held off for as long as the move is (L69); a conclusion stored: the token the question started from linked to the one it ended on, under its name; a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L75 | One network, facts, a definition and questions mixed: retrieved where it can be, computed where not | consts @1476d7978f78, net @cd736ec190aa, params @162bc7d9d7a9 |
+
+**Knobs** (1), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?MAP_HOP_VETO` | `HOP_VETO = W53.veto ?MAP_HOP_VETO` | 0: a pointer from any spike of `reached`, as lib/map_plan |
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
+
 ## lib/inputs
 
 The drive of the inputs (`input x` in a circuit.net), for the circuits written as text that `use "lib/inputs"`. An
@@ -118,7 +149,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (11)
+**Used by** (13)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -130,6 +161,8 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | L71 | A question told in order: each relation filed by the network into the first slot not yet full | protocol (not pinned) |
 | L72 | A conclusion stored: the answer to a question linked to where it started, then asked in one step | protocol (not pinned) |
 | L73 | A rule applied: a name defined once as two relations, followed for any individual, its answer kept | protocol (not pinned) |
+| L74 | More than three links a token: the store of links in two, by the relation | protocol (not pinned) |
+| L75 | One network, facts, a definition and questions mixed: retrieved where it can be, computed where not | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
@@ -277,7 +310,7 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 - **Size**, compiled alone: 8617 populations, 188720 neurons, 18696 projections; shape `a78990cf0735`
 - **Parts**: the binding shared: one permutation per relation, for every token
 
-**Used by** (6)
+**Used by** (8)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -287,35 +320,45 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | L71 | A question told in order: each relation filed by the network into the first slot not yet full | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | L72 | A conclusion stored: the answer to a question linked to where it started, then asked in one step | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | L73 | A rule applied: a name defined once as two relations, followed for any individual, its answer kept | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
+| L74 | More than three links a token: the store of links in two, by the relation | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
+| lib/held_question | A question held and answered on the map: its relations in slots, its answer stored, a name defined | consts @b34651cddb8f, net @a78990cf0735, params @7e99e716c8a2 |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73 |  |
-| `link` | state | `<-` L69, L70, L71, L72, L73 |  |
-| `tried` | state | `until` L69, L70, L71, L72, L73 | L73 |
-| `step` | state | `until` L70, L71, L72, L73 |  |
-| `exhausted` | population | `until` L73 |  |
+| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73, L74, lib/held_question |  |
+| `link` | state | `<-` L69, L70, L71, L72, L73, L74, lib/held_question | L74, lib/held_question |
+| `tried` | state | `until` L69, L70, L71, L72, L73, L74, lib/held_question | L73, lib/held_question |
+| `step` | state | `until` L70, L71, L72, L73, L74, lib/held_question |  |
+| `address` | bus | `+=` L74, lib/held_question |  |
+| `exhausted` | population | `until` L73, lib/held_question |  |
+| `got` | population | `until` lib/held_question |  |
 | `hit` | population | `until` L68.1; `+=` L68.1 |  |
-| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73 |
-| `act` | register |  | L68.1, L70, L71, L72, L73 |
-| `landing` | population |  | L69, L70, L71, L72, L73 |
-| `moved` | state |  | L69, L70, L71, L72, L73 |
-| `prev_id` | bus |  | L69, L70, L71, L72, L73 |
-| `relation` | input |  | L69, L70, L71, L72, L73 |
-| `again` | input |  | L68.1, L73 |
-| `chosen` | population |  | L72, L73 |
-| `clear_prog` | input |  | L68.1, L73 |
-| `current` | register |  | L72, L73 |
-| `dead` | state |  | L72, L73 |
-| `start` | input |  | L72, L73 |
+| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, lib/held_question |
+| `act` | register |  | L68.1, L70, L71, L72, L73, L74, lib/held_question |
+| `landing` | population |  | L69, L70, L71, L72, L73, L74, lib/held_question |
+| `moved` | state |  | L69, L70, L71, L72, L73, L74, lib/held_question |
+| `prev_id` | bus |  | L69, L70, L71, L72, L73, L74, lib/held_question |
+| `relation` | input |  | L69, L70, L71, L72, L73, L74, lib/held_question |
+| `chosen` | population |  | L72, L73, L74, lib/held_question |
+| `current` | register |  | L72, L73, L74, lib/held_question |
+| `dead` | state |  | L72, L73, L74, lib/held_question |
+| `start` | input |  | L72, L73, L74, lib/held_question |
+| `again` | input |  | L68.1, L73, lib/held_question |
+| `clear_prog` | input |  | L68.1, L73, lib/held_question |
+| `ask` | input |  | L74, lib/held_question |
+| `identity` | bus |  | L74, lib/held_question |
+| `storing` | population |  | L74, lib/held_question |
+| `asking` | population |  | lib/held_question |
 | `clear_wave` | input |  | L68.1 |
+| `hop` | population |  | lib/held_question |
 | `reached` | register |  | L68.1 |
+| `reading` | population |  | L74 |
 | `seeded` | population |  | L68.1 |
 | `survey` | input |  | L68.1 |
 
-Not touched by any user (7): asking, bound, bound_back, reading, related, stored, storing.
+Not touched by any user (4): bound, bound_back, related, stored.
 
 ## lib/tour_walk: A tour written as tokens, a walk that searches its moves
 
@@ -410,7 +453,8 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/tour_walk
 - "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, lib/map_plan
 - "links back, but for `is a`: a type holds no link to its individuals" (6 statements): L69, L70, L71, L72, L73
-- "the relations the search may ask: the head slot's, and `is a` while a slot is left" (6 statements): L70, L71, L72, L73
-- "the question held: a slot per relation, the first slot still filled the one asked" (26 statements): L71, L72, L73
-- "a conclusion stored: the token the question started from linked to the one it ended on, under its name" (15 statements): L72, L73
+- "the relations the search may ask: the head slot's, and `is a` while a slot is left" (6 statements): L70, L71, L72, L73, L74, lib/held_question
+- "the question held: a slot per relation, the first slot still filled the one asked" (26 statements): L71, L72, L73, L74, lib/held_question
+- "a conclusion stored: the token the question started from linked to the one it ended on, under its name" (15 statements): L72, L73, L74, lib/held_question
+- "a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing" (28 statements): L73, lib/held_question
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

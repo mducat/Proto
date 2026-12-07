@@ -1,0 +1,15 @@
+L75 One network, facts, a definition and questions mixed: retrieved where it can be, computed where not: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l75_integrated, on the GPU.
+  circuits: whole 1ab49a264e98, no rule 70a9d44cca90, no store c83057d56b02
+  condition               one            two          three             up         up_two         before        first_1        again_1        first_2        again_2          named       one_more         ms_one         ms_two       ms_three          ms_up      ms_up_two     ms_first_1     ms_again_1     ms_first_2     ms_again_2    ms_one_more
+  whole           0.97 ± 0.02    0.97 ± 0.02    0.93 ± 0.04    0.95 ± 0.03    0.95 ± 0.03    0.00 ± 0.00    0.95 ± 0.03    0.97 ± 0.02    0.97 ± 0.02    0.95 ± 0.03    0.93 ± 0.04    0.95 ± 0.03  900.00 ± 2.53 1660.00 ± 5.13 2451.25 ± 6.81 3079.49 ± 21.48 3872.37 ± 32.37 2238.75 ± 24.90 943.75 ± 55.39 2312.50 ± 62.24 1033.75 ± 107.29  902.50 ± 3.56
+    triage: 60 of 480 questions failed, first cause of each:
+        57  (no cause found)                                again 1 1, again 2 2, before 40, first 1 2, first 2 1, named 3, one 1, one more 2, three 3, two 1, up 1
+         3  the loop did not end                            up 1, up two 2
+  no rule         0.97 ± 0.02    0.97 ± 0.02    0.93 ± 0.04    0.95 ± 0.03    0.95 ± 0.03    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.97 ± 0.02    0.90 ± 0.05  900.00 ± 2.53 1660.00 ± 5.13 2451.25 ± 6.81 3079.49 ± 21.48 3872.37 ± 32.37  503.75 ± 6.79  498.75 ± 5.51  505.00 ± 9.27  495.00 ± 5.60  903.75 ± 3.30
+    triage: 214 of 480 questions failed, first cause of each:
+       211  (no cause found)                                again 1 40, again 2 40, before 40, first 1 40, first 2 40, named 1, one 1, one more 4, three 3, two 1, up 1
+         3  the loop did not end                            up 1, up two 2
+  no store        0.97 ± 0.02    0.97 ± 0.02    0.93 ± 0.04    0.95 ± 0.03    0.95 ± 0.03    0.00 ± 0.00    0.95 ± 0.03    0.95 ± 0.03    0.95 ± 0.03    0.85 ± 0.06    0.93 ± 0.04    0.95 ± 0.03  900.00 ± 2.53 1660.00 ± 5.13 2451.25 ± 6.81 3079.49 ± 21.48 3872.37 ± 32.37 2238.75 ± 24.90 2245.00 ± 23.47 2317.50 ± 58.49 2315.00 ± 56.85  897.50 ± 3.07
+    triage: 66 of 480 questions failed, first cause of each:
+        63  (no cause found)                                again 1 2, again 2 6, before 40, first 1 2, first 2 2, named 3, one 1, one more 2, three 3, two 1, up 1
+         3  the loop did not end                            up 1, up two 2

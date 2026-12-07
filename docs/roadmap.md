@@ -329,7 +329,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 
 **Next, agreed 2026-12-07: consolidate before any new mechanism.** In this order:
 
-1. Trace the loss common to L70 to L73 (about one question in eight, no cause found).
+1. Trace the loss common to L70 to L73 (about one question in eight, no cause found). Done: the read of a store,
+   through two gates that leak (`docs/experiments/lif/08_tokens/l75_lif_integrated.md`); rewritten with vetoes in
+   `lib/held_question`.
    Before it, done: **L74, the store of links in two** (a token's fourth link read 0.90 against 0.33, the climbs
    kept; `docs/experiments/lif/08_tokens/l74_lif_split_store.md`).
 2. Clean-up. The slots of a question, copied in L70 to L73, into a library (`lib/held_question`: L73's lines and
@@ -344,11 +346,17 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    relayed while a state holds; (c) a compile error, in place of today's warning, for a `while` whose source is a
    held state, unless the line carries a hold strong enough. Opt-in for a file, so that every circuit already
    written keeps its fingerprint (checked); two or three lines before and after shown first, for readability.
-3. One integrated demonstration: facts, a definition and mixed questions on a world of about twenty tokens;
+3. One integrated demonstration (done on eleven tokens, L75: 0.93 to 0.97 on every kind of question, 40 report
+   seeds; twenty tokens ask for new identities and object codes). As planned: facts, a definition and mixed questions on a world of about twenty tokens;
    accuracy, time by relations and climbs, the speed-up of a second ask and the limit of load, measured together.
 4. The check against Brian2 on that demonstration only (its cost measured on one seed first; a reduced version of
    the same demonstration if it is too long), going back to the components only if it differs.
 5. The time predictions against human data (hierarchies, automatization, the load of an entity): a day of reading.
+   A first reading is in `docs/design/predictions_human_data.md` (figures from secondary sources, to check).
+
+Then, asked 2026-12-07: a puzzle solved from what was told (L76, begun): a door to pass, its key to fetch first,
+the goal kept and taken up again; the rule told as a definition, the subgoal taken when the world says the way is
+shut.
 
 Postponed to the thesis itself: facts as tokens, one-to-many relations, the wave paced by the network (L74 to L77
 above keep their numbers until then; in the folders the split store took L74's place and the integrated
