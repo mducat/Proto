@@ -41,7 +41,10 @@ measures of that kind (CLAUDE.md).
    question and paces the wave; this is our largest gap and Crawford 2015's other stated future work. First piece
    planned: inheritance with exceptions, where the network itself goes up `is a` when its own link leads nowhere.
    Done since: L69 (the climb is the search's own, inherited 0.91, about 1.1 s a level) and L70 (a question of up to
-   three relations held in slots and followed with nothing named from outside: 0.78 to 0.80, about 750 ms a relation).
+   three relations held in slots and followed with nothing named from outside: 0.85 to 0.93, about 800 ms a relation),
+   L71 (the order of the relations taken from the telling) and L72 (the answer stored as a link at the loop's own
+   end and asked in one step afterwards, 0.85: the two angles meet, a fact written by the network's own reasoning
+   while it runs; and a sharp limit of three links a token).
 3. **The whole loop in one network**: explore, map, place knowledge, query, plan, act. Integration alone is a weak
    argument.
 4. **A link store in fast synapses**, for biological realism (not started).
