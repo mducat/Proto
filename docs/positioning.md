@@ -53,3 +53,6 @@ measures of that kind (CLAUDE.md).
 4. **A link store in fast synapses**, for biological realism (not started).
 
 Open: what the essay's theory predicts that the SPA does not. A supervisor will look for that sentence.
+
+The time and load measures against human data (hierarchies, automatization, the fan effect), a first reading:
+`docs/design/predictions_human_data.md`.
