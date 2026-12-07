@@ -447,6 +447,15 @@ a recall on a cue; its README says what to change):
 .venv\Scripts\python -m proto.lif.lang view lif/08_tokens/l62_bound_links --until 6000 --only bound
 ```
 
+### A replay of the agent in its world (`proto.lif.lang.viewer.replay`)
+
+`python -m proto.lif.lang replay L76 --gpu --seed 0 --open` runs one seed with every spike kept and writes a page:
+the scene as the protocol declares it (`world` lines: places, links, things, the agent, notes), what it chose to
+show of the network (`display` lines: a flag, one of several, a set), a log of the questions and reads, and a strip
+per display over the run, with a cursor to play or drag. The page holds its data and needs nothing else, so it can be
+sent or put on a site as it is. It is driven by the data alone (`docs/netlang.md`, "A replay of the agent in its
+world"): another world or other populations need lines in the protocol, not a change to the page.
+
 ### A circuit as a blueprint (`proto.lif.view.blueprint`)
 
 `net.graph()` reads a `Net` as a graph of motifs: a node per motif, its inputs (the populations passed to it)

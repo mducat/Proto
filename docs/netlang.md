@@ -64,6 +64,7 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang graph FOLDER --open    # the blueprint alone: a node per .net line
     .venv\Scripts\python -m proto.lif.lang rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
     .venv\Scripts\python -m proto.lif.lang timeline FOLDER --gpu --window 3500:13300 --only "run|found|step_"   # one seed as text: inputs, populations starting (+) and stopping (-), reads, failed expectations
+    .venv\Scripts\python -m proto.lif.lang replay L76 --gpu --seed 0 --open   # one seed replayed in its world: the scene and what the protocol shows of the network (`world`, `display`)
     .venv\Scripts\python -m proto.lif.lang diff L65:tokens "L65:no search" --gpu --window 0:13000   # two runs (seeds @n, conditions, folders, --b KNOB=v): the populations that diverge first
     .venv\Scripts\python -m proto.lif.lang timeline L65 --gpu --window 38500:47750 --checkpoint 38500   # the state at 38.5 s saved once (.checkpoints/), later runs go on from it (rates, timeline, diff)
     .venv\Scripts\python -m proto.lif.lang tune FOLDER --knob NAME=1,2 --gpu 2   # ?NAME knobs against the values as written, seed by seed (docs/design/tuning.md)
@@ -457,6 +458,29 @@ copy, stopped at the window's end: about half a minute for L66.2 (`view` and `ra
 stored map, the walk leaving the map's way, giving up (no move left, a step timed out), still walking at the end,
 stopped on a token that is not the goal. Their functions' locals start with `_`: a protocol's names are global, and a
 local named like a population (`start`, `goal`) would hide it everywhere (`docs/tech_debt.md`).
+
+**A replay of the agent in its world.** Two statements, which change nothing in the run, say what a replay shows
+(`python -m proto.lif.lang replay FOLDER --gpu --seed n --open`, a page alone in its file under `results/traces/`,
+`--json` its data beside it):
+
+```
+world place p with x=p % 3, y=p // 3, label=names[p]   # an entity of a kind, by its id, with fields, from now on
+world edge (a, b) with a=a, b=b                         # a later line with the same kind and id changes its fields
+world thing "key" with at=4                             # at: the id of a place; held=True: with the agent
+world agent "agent" with at=place
+world note "the way is shut"                            # a line of the page's log
+display need as flag label "a way was shut"             # a population, on or off
+display current as one label "token" names tokens       # current_0, ...: the one firing, named by names[i]
+display want as set label "asked" names asked           # those firing; names a dict by index ("0_8") or a list
+```
+
+The page knows nothing of an experiment: it draws `place` (x, y, label, lit, note), `edge` (a, b, shut), `thing`
+(at or held, label), `agent` (at) and `note`, lists an entity of any other kind and any field it does not know, and
+rings a place when a display's value is that place's id (the token the network is on, shown where it is). The world
+written there is the protocol's own bookkeeping (where it moved the agent), not a reading of the network; the
+displays are the network. A new world or a new part of the circuit needs lines in the protocol, and a change to the
+page (`viewer/replay.py`) only for a new kind of drawing; the data has a `version`, and the page skips what it does
+not know.
 
 **Waiting on the network.** `wait until found, dead within WINDOW` waits until one of these populations holds (50 Hz
 over 100 ms, the reading of `read ... at onset of`), at most WINDOW ms, and sets `waited` to the time waited and `which` to the population that held (the first to, by

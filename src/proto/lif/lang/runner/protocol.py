@@ -153,6 +153,10 @@ def _statement(s: str, line: int = 0) -> str:
                          r"(?:\s+label\s+(.+))?", s):
         above = m.group(3) or "0"
         return f"_read({m.group(1)}, {m.group(2)}, {above}, {m.group(4)}, {m.group(5)}, {m.group(6) or 'None'})"
+    if m := WORLD.fullmatch(s):
+        return f'_world("{m.group(1)}", {m.group(2)}, dict({m.group(3) or ""}))'
+    if m := DISPLAY.fullmatch(s):
+        return f'_display({m.group(1)}, "{m.group(2)}", {m.group(3) or "None"}, {m.group(4) or "None"})'
     if m := re.fullmatch(r"watch\s+(.+)", s):
         return f"_watch([{', '.join(_names(m.group(1)))}])"
     if m := re.fullmatch(r"allow\s+(.+?)\s+for\s+(.+)", s):
@@ -168,6 +172,11 @@ EXPECT = re.compile(r"expect\s+(.+?)\s+(fires|silent|holds)\s+over\s+(.+?)(?:\s+
                     r"(?:\s+label\s+(.+?))?(?:\s+cause\s+(.+))?")
 CAUSE = re.compile(r"""cause\s+(f?"[^"]*"|f?'[^']*')\s+if\s+(.+?)(?:\s+over\s+(.+))?""")  # triage (`runner.triage`)
 
+
+# a replay (`viewer.replay`): what the world holds, as the protocol's own bookkeeping has it, and what to show of
+# the network; neither changes the run
+WORLD = re.compile(r"world\s+(\w+)\s+(.+?)(?:\s+with\s+(.+))?")
+DISPLAY = re.compile(r"display\s+(\S+)\s+as\s+(flag|one|set)(?:\s+label\s+(.+?))?(?:\s+names\s+(.+))?")
 
 USE = re.compile(r'use\s+"([^"]+)"\s*(#.*)?')
 HEADER = re.compile(r'(experiment|conditions|seeds|measure|contrast)\b|(extra|judge)\s+"')
@@ -257,11 +266,13 @@ class Run:
     questions: list = field(default_factory=list)  # `question`: where each starts
     seq: int = 0  # the order of the reads, expectations and causes, for a triage without `question`
     scope: dict = field(default_factory=dict)  # the schedule's names, where a cause's condition is evaluated
+    world: list = field(default_factory=list)  # `world`: what the world holds, as it changes (a replay)
+    displays: list = field(default_factory=list)  # `display`: what a replay shows of the network
 
     def mark(self, record: dict) -> dict:
         """A read, expectation or cause, with its question (0 before the first) and its place in the run."""
         self.seq += 1
-        return record | {"q": len(self.questions), "seq": self.seq}
+        return record | {"q": len(self.questions), "seq": self.seq, "t": self.t}
 
 
 @dataclass
@@ -300,7 +311,8 @@ class Protocol:
         exec(self.program, scope)
         scope["_schedule"]()
         info = {"reads": run.reads} | ({"allowed": run.allowed} if run.allowed else {})
-        info |= {k: v for k, v in (("causes", run.causes), ("questions", run.questions)) if v}
+        info |= {k: v for k, v in (("causes", run.causes), ("questions", run.questions), ("world", run.world),
+                                   ("displays", run.displays)) if v}
         if not run.expects and not run.causes:
             return run.events, run.t, info
         events = recorded(run.events, [e["window"] for e in run.expects + run.causes])
@@ -538,6 +550,21 @@ def _seeds(prefix: str):
     return seeds[:int(os.environ[f"{prefix}_N"])] if os.environ.get(f"{prefix}_N") else seeds
 
 
+def _plain(value):
+    """A value of a protocol as JSON holds it: numbers, texts, lists and dicts of them (keys as text)."""
+    if isinstance(value, dict):
+        return {str(k): _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set, np.ndarray)):
+        return [_plain(v) for v in value]
+    if isinstance(value, (bool, np.bool_)):
+        return bool(value)
+    if isinstance(value, (int, np.integer)):
+        return int(value)
+    if isinstance(value, (float, np.floating)):
+        return float(value)
+    return None if value is None else str(value)
+
+
 def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -> dict:
     """The protocol's statements writing one seed's run. An input on is an event (t, name, on), `on` its drive in mV
     where the statement (`at`) or the circuit (`drives`, from `circuit.params`) gives one, else True (the bench's)."""
@@ -589,6 +616,15 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
                                     "text": str(text), "expr": expr, "line": line, "env": snapshot(env),
                                     "scope": run.scope}))
 
+    def world(kind, ident, fields):
+        run.world.append({"t": run.t, "kind": kind, "id": _plain(ident),
+                          "fields": {k: _plain(v) for k, v in fields.items()}})
+
+    def display(stem, kind, label, names):
+        if not any(d["stem"] == str(stem) for d in run.displays):
+            run.displays.append({"stem": str(stem), "kind": kind,
+                                 "label": str(label) if label is not None else str(stem), "names": _plain(names)})
+
     def allow(names, ms, line):
         run.allowed.append({"window": (run.t, run.t + ms), "names": [str(n) for n in names], "line": line})
 
@@ -605,6 +641,7 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
 
     return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_expect": expect,
             "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
+            "_world": world, "_display": display,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
 
 
@@ -666,7 +703,8 @@ class Live:
     @property
     def info(self) -> dict:
         return {"reads": self.run.reads, "expects": self.run.expects, "allowed": self.run.allowed,
-                "causes": self.run.causes, "questions": self.run.questions}
+                "causes": self.run.causes, "questions": self.run.questions, "world": self.run.world,
+                "displays": self.run.displays}
 
 
 def protocol(folder) -> Protocol:

@@ -1,0 +1,347 @@
+"""One seed's run replayed in its world: a page with the scene (places, links, things, the agent) as the protocol's
+own bookkeeping has it, beside what the protocol chose to show of the network, over the run's time.
+
+    .venv\\Scripts\\python -m proto.lif.lang replay L76 --gpu --seed 0 --open
+
+The page knows nothing of an experiment. The protocol says what the world holds, as it changes, and what to show:
+
+    world place p with x=p % 3, y=p // 3, label=names[p]    # an entity of a kind, by its id, with fields
+    world edge (a, b) with a=a, b=b                          # later lines with the same kind and id change its fields
+    world thing "key" with at=4, label="key"                 # `at`: the id of a place; `held=True`: with the agent
+    world agent "agent" with at=place
+    world note "the way is shut"                             # a line of the log
+    display need as flag label "a way was shut"              # a population: on or off
+    display current as one label "token" names places        # `current_0`, ...: the one firing, named by `names`
+    display want as set label "asked" names MOVES            # all of those firing
+
+Kinds the page draws: `place` (x, y, label), `edge` (a, b; shut=True dashed), `thing` (at or held, label), `agent`
+(at), `note`. An entity of any other kind is listed with its fields, and a field the page does not know is listed
+too: a new world needs no change here until it wants a new drawing. `gone=True` removes an entity. A display's value
+that is the id of a place rings that place on the scene (the token the network is on, shown where it is).
+
+Neither statement changes the run. The data (`replay_data`) is JSON with a `version`; the page ignores what it does
+not know, so a page written for a later version of the data still opens an older file. `--json` writes the data
+beside the page.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+VERSION = 1
+
+
+def members(sizes, stem: str) -> list[tuple[str, str]]:
+    """The populations a display's stem stands for, with their index as text: (`want_0_8`, "0_8"); a population
+    that is not a stem stands for itself, with no index."""
+    if stem in sizes:
+        return [(stem, "")]
+    found = [(n, m.group(1)) for n in sizes if (m := re.fullmatch(re.escape(stem) + r"_(\d+(?:_\d+)*)", n))]
+    return sorted(found, key=lambda x: [int(i) for i in x[1].split("_")])
+
+
+def named(index: str, names) -> str:
+    """A population's index as the display names it: `names[i]` of a list, `names[index]` of a dict, else the index."""
+    if isinstance(names, dict):
+        return str(names.get(index, index))
+    if isinstance(names, list) and index.isdigit() and int(index) < len(names):
+        return str(names[int(index)])
+    return index
+
+
+def series(bench, display: dict, end: float) -> list:
+    """A display's value over the run, as its changes: [[t, value], ...]. A flag's value is True or False, a `one`'s
+    the name of the most active population on (or None), a `set`'s the names of those on."""
+    from .timeline import states
+
+    found = members(bench.sizes, display["stem"])
+    if not found:
+        return []
+    edges, state = states(bench, [n for n, _ in found], 0.0, end)
+    out, last = [], object()
+    for k in range(len(edges) - 1):
+        on = [(state[n][0][k], named(i, display.get("names"))) for n, i in found if state[n][1][k]]
+        if display["kind"] == "flag":
+            value = bool(on)
+        elif display["kind"] == "one":
+            value = max(on)[1] if on else None
+        else:
+            value = [name for _, name in on]
+        if value != last:
+            out.append([float(edges[k]), value])
+            last = value
+    return out
+
+
+def replay_data(bench, info: dict, trace: list, end: float, title: str, condition: str, seed: int) -> dict:
+    """What the page shows, as JSON holds it: the world's changes, each display's changes, and the marks (the
+    questions, and each read or score with what was expected and given)."""
+    marks = [{"t": q["t"], "text": q["label"] or "question", "kind": "question"} for q in info.get("questions", [])]
+    for read, row in zip(info.get("reads", []), trace):
+        kind, label, expected, got = row[:4]
+        if expected is None:  # a number the protocol scored (a time): not an answer
+            continue
+        t = read["window"][1] if "window" in read else read.get("t", 0.0)
+        if t <= end:
+            marks.append({"t": t, "kind": "read", "ok": got == expected,
+                          "text": f"{kind}{'' if label is None else f' ({label})'}: {got} given, {expected} expected"})
+    return {"format": "proto-replay", "version": VERSION, "title": title, "condition": condition, "seed": seed,
+            "end": end, "world": [w for w in info.get("world", []) if w["t"] <= end],
+            "displays": [{**d, "changes": series(bench, d, end)} for d in info.get("displays", [])],
+            "marks": sorted(marks, key=lambda m: m["t"])}
+
+
+def page(data: dict) -> str:
+    """The page, alone in its file: the data inside it."""
+    return PAGE.replace("/*DATA*/", json.dumps(data).replace("</", "<\\/"))
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="python -m proto.lif.lang replay", description=__doc__.split("\n\n")[0])
+    parser.add_argument("folder")
+    parser.add_argument("--condition", default=None, help="the protocol's first by default")
+    parser.add_argument("--seed", type=int, default=0, help="a tuning seed by default (0)")
+    parser.add_argument("--until", type=float, default=None, help="ms: the run stops there")
+    parser.add_argument("--gpu", action="store_true", help="run on the GPU")
+    parser.add_argument("--out", default=None, help="the page's file (results/traces/ by default)")
+    parser.add_argument("--json", action="store_true", help="write the data beside the page")
+    parser.add_argument("--open", action="store_true", help="open the page in the browser")
+    args = parser.parse_args(argv)
+    from ..experiments.ids import label
+    from .page import ROOT, resolve
+    from .rates import run_one
+
+    folder = resolve(args.folder)
+    kept: dict = {}
+    bench, _, _, _, end = run_one(str(folder), args.condition, args.seed, args.gpu, args.until, None, kept)
+    info = kept["info"]
+    if not info.get("world") and not info.get("displays"):
+        raise SystemExit(f"{folder.name}: its protocol has no `world` nor `display` line: nothing to replay")
+    reads = [r for r in info.get("reads", []) if "window" not in r or r["window"][1] <= end]
+    trace = kept["spec"].measure(bench, {**info, "reads": reads, "expects": [], "causes": []})["trace"]
+    data = replay_data(bench, {**info, "reads": reads}, trace, end, label(folder), kept["condition"], args.seed)
+    out = Path(args.out) if args.out else (ROOT / "results" / "traces"
+                                           / f"{folder.name}_{kept['condition']}_{args.seed}_replay.html".replace(" ", "_"))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(data), encoding="utf-8")
+    if args.json:
+        out.with_suffix(".json").write_text(json.dumps(data), encoding="utf-8")
+    print(f"{out.as_posix()}: {end:.0f} ms, {len(data['world'])} changes of the world, "
+          f"{len(data['displays'])} displays, {len(data['marks'])} marks")
+    if args.open:
+        import webbrowser
+
+        webbrowser.open(out.resolve().as_uri())
+
+
+PAGE = r"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay</title>
+<style>
+:root { --bg:#fbfaf7; --panel:#fff; --ink:#1d1d1f; --soft:#6b6b70; --line:#d9d6cf; --accent:#2f6fde; --ok:#2e8b57;
+  --bad:#c0392b; --agent:#e07b00; --shut:#c0392b; }
+@media (prefers-color-scheme: dark) { :root { --bg:#17181b; --panel:#202226; --ink:#ececec; --soft:#9a9aa2;
+  --line:#3a3c42; --accent:#6ea0ff; --ok:#5fc88f; --bad:#ff7b6b; --agent:#ffab40; --shut:#ff7b6b; } }
+* { box-sizing:border-box; }
+body { margin:0; font:14px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+header { padding:14px 20px 6px; }
+h1 { font-size:17px; margin:0; font-weight:600; }
+header p { margin:2px 0 0; color:var(--soft); font-size:13px; }
+main { display:grid; grid-template-columns:minmax(300px, 1.1fr) minmax(280px, 1fr); gap:14px; padding:8px 20px; }
+@media (max-width: 820px) { main { grid-template-columns:1fr; } }
+section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--soft); margin:0 0 8px; font-weight:600; }
+svg { width:100%; height:auto; display:block; }
+svg text { fill:var(--ink); font:12px system-ui, sans-serif; }
+.row { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid var(--line); }
+.row:last-child { border-bottom:0; }
+.row .v { font-weight:600; text-align:right; }
+.lamp { display:inline-block; width:11px; height:11px; border-radius:50%; border:1px solid var(--soft);
+  vertical-align:-1px; margin-right:6px; }
+.dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+#log { max-height:230px; overflow:auto; font-size:13px; }
+#log div { padding:2px 6px; border-radius:5px; color:var(--soft); }
+#log div.past { color:var(--ink); } #log div.now { background:color-mix(in srgb, var(--accent) 18%, transparent); }
+#log div.past.ok { color:var(--ok); } #log div.past.bad { color:var(--bad); }
+footer { position:sticky; bottom:0; background:var(--bg); border-top:1px solid var(--line); padding:10px 20px 12px; }
+#bar { display:flex; align-items:center; gap:12px; }
+button, select { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line);
+  border-radius:7px; padding:5px 12px; cursor:pointer; }
+#t { flex:1; } #clock { min-width:92px; text-align:right; font-variant-numeric:tabular-nums; }
+#strips { margin-top:8px; }
+.strip { display:flex; align-items:center; gap:8px; font-size:11px; color:var(--soft); height:15px; }
+.strip span { width:130px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:right; }
+.strip canvas { flex:1; height:9px; border-radius:3px; background:color-mix(in srgb, var(--line) 50%, transparent); min-width:0; }
+table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; color:var(--soft); }
+</style></head><body>
+<header><h1 id="title"></h1><p id="sub"></p></header>
+<main>
+  <section><h2>The world</h2><svg id="scene"></svg><div id="others"></div></section>
+  <div style="display:flex; flex-direction:column; gap:14px">
+    <section><h2>The network</h2><div id="net"></div></section>
+    <section><h2>What happened</h2><div id="log"></div></section>
+  </div>
+</main>
+<footer><div id="bar"><button id="play">Play</button>
+  <select id="speed"><option value="1">1x</option><option value="4" selected>4x</option><option value="16">16x</option>
+  <option value="64">64x</option></select>
+  <input id="t" type="range" min="0" step="50" value="0"><span id="clock"></span></div><div id="strips"></div></footer>
+<script>
+const DATA = /*DATA*/;
+const $ = id => document.getElementById(id);
+const COLORS = ["#2f6fde", "#8e44ad", "#16a085", "#d35400", "#c2185b", "#5d7a00", "#00838f", "#795548"];
+const world = (DATA.world || []).slice().sort((a, b) => a.t - b.t);
+const displays = DATA.displays || [], marks = DATA.marks || [];
+const end = DATA.end || Math.max(0, ...world.map(w => w.t), ...marks.map(m => m.t));
+const key = w => w.kind + "\u0000" + JSON.stringify(w.id);
+const text = v => v === null || v === undefined ? "" : Array.isArray(v) ? v.join(", ") : String(v);
+const esc = s => text(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+$("title").textContent = DATA.title || "Replay";
+$("sub").textContent = [DATA.condition, DATA.seed === undefined ? "" : "seed " + DATA.seed].filter(Boolean).join(", ");
+$("t").max = end;
+
+function worldAt(t) {                      // every entity's fields at a time: each change laid over the ones before
+  const found = new Map();
+  for (const w of world) {
+    if (w.t > t) break;
+    if (w.kind === "note") continue;
+    const e = found.get(key(w)) || {kind: w.kind, id: w.id, fields: {}};
+    Object.assign(e.fields, w.fields || {});
+    found.set(key(w), e);
+  }
+  return [...found.values()].filter(e => !e.fields.gone);
+}
+function valueAt(d, t) {
+  let v = d.kind === "flag" ? false : d.kind === "set" ? [] : null;
+  for (const [at, value] of d.changes || []) { if (at > t) break; v = value; }
+  return v;
+}
+
+const places0 = world.filter(w => w.kind === "place" && w.fields && "x" in w.fields);
+const xs = places0.map(w => +w.fields.x), ys = places0.map(w => +w.fields.y);
+const x0 = Math.min(...xs, 0), x1 = Math.max(...xs, 1), y0 = Math.min(...ys, 0), y1 = Math.max(...ys, 1);
+const W = 520, H = Math.max(260, Math.min(520, W * (y1 - y0 + 1) / (x1 - x0 + 1))), PAD = 62;
+const px = x => PAD + (x - x0) / Math.max(1e-9, x1 - x0) * (W - 2 * PAD);
+const py = y => PAD + (y - y0) / Math.max(1e-9, y1 - y0) * (H - 2 * PAD);
+$("scene").setAttribute("viewBox", `0 0 ${W} ${H}`);
+if (!places0.length) $("scene").style.display = "none";
+
+function draw(t) {
+  const now = worldAt(t), by = k => now.filter(e => e.kind === k);
+  const place = new Map(by("place").map(e => [text(e.id), e]));
+  const at = id => { const p = place.get(text(id)); return p ? [px(+p.fields.x), py(+p.fields.y)] : null; };
+  let s = "";
+  for (const e of by("edge")) {
+    const a = at(e.fields.a), b = at(e.fields.b);
+    if (a && b) s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--${e.fields.shut ? "shut" : "line"})"
+      stroke-width="${e.fields.shut ? 3 : 5}" ${e.fields.shut ? 'stroke-dasharray="5 6"' : ""} stroke-linecap="round"/>`;
+  }
+  const rings = new Map();                 // a display's value that is a place: a ring there, in the display's colour
+  displays.forEach((d, i) => { for (const v of [].concat(valueAt(d, t) || [])) if (place.has(text(v)))
+    rings.set(text(v), (rings.get(text(v)) || []).concat(COLORS[i % COLORS.length])); });
+  const agents = by("agent"), things = by("thing"), stack = new Map();
+  for (const [id, e] of place) {
+    const [x, y] = at(id);
+    (rings.get(id) || []).forEach((c, k) => { s += `<circle cx="${x}" cy="${y}" r="${24 + 5 * k}" fill="none" stroke="${c}" stroke-width="3"/>`; });
+    s += `<circle cx="${x}" cy="${y}" r="18" fill="var(--panel)" stroke="var(--${e.fields.lit ? "accent" : "soft"})" stroke-width="${e.fields.lit ? 3 : 1.5}"/>`;
+    s += `<text x="${x}" y="${y + 4}" text-anchor="middle">${esc(e.fields.label === undefined ? id : e.fields.label)}</text>`;
+    if (e.fields.note) s += `<text x="${x}" y="${y + 34}" text-anchor="middle" style="fill:var(--soft); font-size:11px">${esc(e.fields.note)}</text>`;
+  }
+  for (const e of things) {
+    const holder = e.fields.held ? agents[0] && at(agents[0].fields.at) : at(e.fields.at);
+    if (!holder) continue;
+    const k = text(e.fields.held ? "held" : e.fields.at), n = stack.get(k) || 0;
+    stack.set(k, n + 1);
+    const x = holder[0] + (e.fields.held ? 22 : -22), y = holder[1] - 26 - 16 * n, label = esc(e.fields.label === undefined ? e.id : e.fields.label);
+    const w = 12 + 6.4 * label.length;
+    s += `<rect x="${x - w / 2}" y="${y - 10}" width="${w}" height="15" rx="4" fill="${e.fields.held ? "var(--agent)" : "var(--panel)"}" stroke="var(--agent)"/>`;
+    s += `<text x="${x}" y="${y + 1.5}" text-anchor="middle" style="font-size:11px${e.fields.held ? "; fill:#fff" : ""}">${label}</text>`;
+  }
+  for (const e of agents) {
+    const p = at(e.fields.at);
+    if (p) s += `<circle cx="${p[0] + 15}" cy="${p[1] + 15}" r="8" fill="var(--agent)" stroke="var(--panel)" stroke-width="2"/>`;
+  }
+  $("scene").innerHTML = s;
+  const drawn = new Set(["place", "edge", "thing", "agent"]), known = new Set(["x", "y", "label", "a", "b", "shut", "at", "held", "lit", "note", "gone"]);
+  let rows = "";
+  for (const e of now) {                    // what the page has no drawing for: listed, so that nothing is hidden
+    const fields = Object.entries(e.fields).filter(([k]) => !drawn.has(e.kind) || !known.has(k));
+    if (fields.length || !drawn.has(e.kind))
+      rows += `<tr><td>${esc(e.kind)} ${esc(e.id)}</td><td>${fields.map(([k, v]) => esc(k) + " " + esc(typeof v === "object" ? JSON.stringify(v) : v)).join(", ")}</td></tr>`;
+  }
+  $("others").innerHTML = rows ? `<table>${rows}</table>` : "";
+  $("net").innerHTML = displays.map((d, i) => {
+    const v = valueAt(d, t), c = COLORS[i % COLORS.length];
+    const shown = d.kind === "flag" ? `<span class="lamp" style="background:${v ? c : "transparent"}"></span>${v ? "on" : "off"}`
+      : (v === null || (Array.isArray(v) && !v.length)) ? `<span style="color:var(--soft); font-weight:400">none</span>` : esc(v);
+    return `<div class="row"><span><span class="dot" style="background:${c}"></span>${esc(d.label || d.stem)}</span><span class="v">${shown}</span></div>`;
+  }).join("") || `<span style="color:var(--soft)">The protocol has no display line.</span>`;
+  let last = -1;
+  logLines.forEach((m, k) => { const past = m.t <= t; m.el.className = (past ? "past " : "") + (m.cls || ""); if (past) last = k; });
+  if (last >= 0 && last !== shownLast) { logLines[last].el.className += " now"; logLines[last].el.scrollIntoView({block: "nearest"}); }
+  else if (last >= 0) logLines[last].el.className += " now";
+  shownLast = last;
+  $("clock").textContent = (t / 1000).toFixed(2) + " s";
+  cursors.forEach(c => c());
+}
+
+let shownLast = -1;
+const logLines = world.filter(w => w.kind === "note").map(w => ({t: w.t, text: text(w.id)}))
+  .concat(marks.map(m => ({t: m.t, text: m.text, cls: m.kind === "read" ? (m.ok ? "ok" : "bad") : "", head: m.kind === "question"})))
+  .sort((a, b) => a.t - b.t);
+for (const m of logLines) {
+  m.el = document.createElement("div");
+  m.el.innerHTML = `<span style="opacity:.6">${(m.t / 1000).toFixed(1)} s</span> ${m.head ? "<b>" + esc(m.text) + "</b>" : esc(m.text)}`;
+  m.el.onclick = () => seek(m.t);
+  m.el.style.cursor = "pointer";
+  $("log").appendChild(m.el);
+}
+
+const cursors = [];
+displays.forEach((d, i) => {               // one strip a display: where it is on (a flag) or holds a value
+  const row = document.createElement("div"), cv = document.createElement("canvas");
+  row.className = "strip";
+  row.innerHTML = `<span>${esc(d.label || d.stem)}</span>`;
+  row.appendChild(cv);
+  $("strips").appendChild(row);
+  cv.onclick = e => { const r = cv.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * end); };
+  cursors.push(() => {
+    const w = cv.width = cv.clientWidth, h = cv.height = cv.clientHeight, g = cv.getContext("2d");
+    const ch = d.changes || [];
+    g.fillStyle = COLORS[i % COLORS.length];
+    ch.forEach(([at, v], k) => {
+      const on = d.kind === "flag" ? v : Array.isArray(v) ? v.length : v !== null;
+      if (on) g.fillRect(at / end * w, 0, Math.max(1, ((k + 1 < ch.length ? ch[k + 1][0] : end) - at) / end * w), h);
+    });
+    g.fillStyle = getComputedStyle(document.body).color;
+    g.fillRect(now / end * w - 1, 0, 2, h);
+  });
+});
+
+let now = 0, playing = false, before = null;
+function seek(t) { now = Math.max(0, Math.min(end, t)); $("t").value = now; draw(now); }
+function frame(ts) {
+  if (!playing) return;
+  if (before !== null) seek(now + (ts - before) * +$("speed").value);
+  before = ts;
+  if (now >= end) { playing = false; $("play").textContent = "Play"; return; }
+  requestAnimationFrame(frame);
+}
+$("play").onclick = () => {
+  playing = !playing; before = null; $("play").textContent = playing ? "Pause" : "Play";
+  if (playing) { if (now >= end) seek(0); requestAnimationFrame(frame); }
+};
+$("t").oninput = () => seek(+$("t").value);
+document.onkeydown = e => { if (e.key === " ") { e.preventDefault(); $("play").click(); }
+  if (e.key === "ArrowRight") seek(now + 250); if (e.key === "ArrowLeft") seek(now - 250); };
+window.onresize = () => draw(now);
+seek(0);
+</script></body></html>
+"""
+
+
+if __name__ == "__main__":
+    main()
