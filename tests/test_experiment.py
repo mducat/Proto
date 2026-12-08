@@ -88,7 +88,7 @@ def test_a_run_with_contrasts_stops_once_each_is_established_and_says_on_how_man
     out = capsys.readouterr().out
     assert [len(r) for r in rows.values()] == [EARLY_FIRST] * 3 and len(ran) == 1  # every condition on the same seeds
     assert f"{EARLY_FIRST} of 40 seeds run (100 to {99 + EARLY_FIRST}), stopped early" in out
-    assert "x: full − lesion = +2.00 ± 0.00" in out
+    assert "x: full - lesion = +2.00 ± 0.00" in out
     # a contrast that is no difference runs every seed, a few at a time
     ran.clear()
     e = Fake("LE", None, None, measure, ("full", "lesion", "same"), ("x",), range(100, 140), with_condition=True,
