@@ -454,7 +454,9 @@ the scene as the protocol declares it (`world` lines: places, links, things, the
 show of the network (`display` lines: a flag, one of several, a set), a log of the questions and reads, and a strip
 per display over the run, with a cursor to play or drag. The page holds its data and needs nothing else, so it can be
 sent or put on a site as it is. It is driven by the data alone (`docs/netlang.md`, "A replay of the agent in its
-world"): another world or other populations need lines in the protocol, not a change to the page.
+world"): another world or other populations need lines in the protocol, not a change to the page. The experiment's
+own page (`python -m proto.lif.lang view L76 --gpu --main`) shows the same replay in a card, for each condition it
+ran, when the protocol has `world` or `display` lines.
 
 ### A circuit as a blueprint (`proto.lif.view.blueprint`)
 

@@ -143,6 +143,11 @@ pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight:
     <div id="bpExpect" class="meta" style="margin:4px 0 6px"></div>
     <div id="bpRoot" style="height:640px"></div>
   </section>
+  <section class="card" id="replayCard" style="display:none">
+    <h2>The agent in its world, replayed</h2>
+    <div class="meta" style="margin-bottom:6px">What the protocol says of the world (<code>world</code>) and what the network holds as the run goes (<code>display</code>), with the questions and the answers read: the page of <code>python -m proto.lif.lang replay</code>, for this run.</div>
+    <iframe id="replayFrame" title="replay" style="width:100%;height:720px;border:1px solid var(--line);border-radius:6px;background:var(--bg)"></iframe>
+  </section>
   <section class="card" id="rateCard" style="display:none">
     <h2>Rates by line, and the gates that leak</h2>
     <div class="meta" style="margin-bottom:6px">Each line of the <code>.net</code> files that made populations, with their mean rates over the window chosen (copies folded: the lowest, the median and the highest). A gate leaks when its output fires above 5 Hz while its opener is under 2 Hz (bins of 10 ms): its source's rate then passes what its hold holds back.</div>
@@ -341,7 +346,16 @@ function select(i) {
   document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
   document.getElementById("bpExpect").textContent = r.name + " · expected: " + r.expect + ".";
   document.getElementById("summary").textContent = r.summary;
-  kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r); factGraph(r); blueprintCard(r); rateCard(r);
+  kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r); factGraph(r); blueprintCard(r); replayCard(r); rateCard(r);
+}
+// the replay card (runs whose protocol has `world` or `display` lines): the replay's own page (D.replay_page), given the
+// run's data, in a frame
+function replayCard(r) {
+  const card = document.getElementById("replayCard");
+  if (!r.replay || !D.replay_page) { card.style.display = "none"; return; }
+  card.style.display = "";
+  const data = JSON.stringify(r.replay).replace(/<\//g, "<\\/");
+  document.getElementById("replayFrame").srcdoc = D.replay_page.replace("/*DATA*/", () => data);
 }
 // the card of rates (runs written as text): each line with its populations' rates over a window (the whole run or a
 // read's), and the gates that leak there; a click on a leak's name filters the lines by it

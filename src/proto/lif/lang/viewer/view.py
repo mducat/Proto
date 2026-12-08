@@ -151,6 +151,11 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     expect = (f"{len(reads)} reads in the first {end:.0f} ms" + (f": {answers}" if answers else "")) if reads else \
         "no read in this window"
     data["lines"], data["windows"] = rate_windows(bench, net, logic, since, data["end"], reads, trace)
+    if info.get("world") or info.get("displays"):  # the agent in its world (`world`, `display`): the replay's card
+        from .replay import replay_data
+
+        data["replay"] = replay_data(bench, {**info, "reads": reads}, trace, data["end"],
+                                     spec.name or Path(folder).name, condition, seed)
     neurons = sum(p.size for p in circuit.populations)
     return {"name": condition, "group": spec.name or Path(folder).name,
             "summary": f"{len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} "
@@ -193,7 +198,12 @@ def main(argv: list[str] | None = None) -> None:
     sources = expanded | {f.name: f.read_text(encoding="utf-8") for f in sorted(folder.glob("circuit.*"),
                key=lambda f: [".net", ".protocol", ".params", ".consts"].index(f.suffix)
                if f.suffix in (".net", ".protocol", ".params", ".consts") else 9)}
-    write_page({"seed": args.seed, "runs": runs, "sources": sources, "description": description_of(folder), "title": f"{label(folder)}: "
+    replay = {}
+    if any("replay" in r for r in runs):  # the replay's own page, once: the card shows it with the run's data
+        from .replay import PAGE
+
+        replay = {"replay_page": PAGE}
+    write_page({**replay, "seed": args.seed, "runs": runs, "sources": sources, "description": description_of(folder), "title": f"{label(folder)}: "
                 f"{folder.as_posix()}", "meta": f"Seed {args.seed} · each condition a tab · the circuit and its "
                 f"protocol written as text (proto.lif.lang), their files below"}, out)
     print(f"Wrote {out} in {time.perf_counter() - began:.0f} s")

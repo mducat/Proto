@@ -69,3 +69,13 @@ def test_the_page_holds_its_data_and_its_version():
     assert [m["kind"] for m in data["marks"]] == ["question", "read"] and data["marks"][1]["ok"]
     html = page(data)
     assert "const DATA = {" in html and '"a need"' in html and "/*DATA*/" not in html
+
+
+def test_the_experiment_page_has_a_card_for_the_replay():
+    """The page of `view` shows a run's replay in a frame: the replay's page given the run's data, escaped."""
+    from importlib import resources
+
+    template = resources.files("proto.viewers").joinpath("motifs.html").read_text(encoding="utf-8")
+    assert 'id="replayFrame"' in template and "replayCard(r);" in template
+    assert 'D.replay_page.replace("/*DATA*/", () => data)' in template
+    assert r'.replace(/<\//g, "<\\/")' in template  # a `</` of the data doesn't end the frame's script

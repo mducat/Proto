@@ -79,7 +79,8 @@ def series(bench, display: dict, end: float) -> list:
 def replay_data(bench, info: dict, trace: list, end: float, title: str, condition: str, seed: int) -> dict:
     """What the page shows, as JSON holds it: the world's changes, each display's changes, and the marks (the
     questions, and each read or score with what was expected and given)."""
-    marks = [{"t": q["t"], "text": q["label"] or "question", "kind": "question"} for q in info.get("questions", [])]
+    marks = [{"t": q["t"], "text": q["label"] or "question", "kind": "question"} for q in info.get("questions", [])
+             if q["t"] <= end]
     for read, row in zip(info.get("reads", []), trace):
         kind, label, expected, got = row[:4]
         if expected is None:  # a number the protocol scored (a time): not an answer
