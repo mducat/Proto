@@ -12,7 +12,8 @@ Run from PowerShell for Brian2 (Cython).
 
 Each condition's run is kept in results/traces/cache/, under a key made of what decides it (the folder's text files
 with those of the libraries they use and the environment's values they read, the condition, the seed, `--until`,
-`--bin`, the simulator, `--motifs`, and the code that runs and records it): asked again, the page is drawn from the
+`--bin`, `--activity-bin`, the simulator, `--motifs`, and the shape of the data kept; the code that runs and records
+it is not in the key, since other work edits it all the time: a run kept under other code is used with a warning): asked again, the page is drawn from the
 cache in seconds, with the page's code as it is now; the page's data is kept whole too, so that nothing is
 compiled then. `--fresh` runs again (and keeps the new run); `--no-cache` neither reads nor keeps.
 """
@@ -29,9 +30,11 @@ import time
 from pathlib import Path
 
 CACHE = Path("results") / "traces" / "cache"
-# the code a run's data depends on (what is simulated and how it is recorded), by path under src/proto: a change in
-# it makes a new key. The page's own code (motifs.html, blueprint.js, the replay's page) is not in it: it draws the
-# data kept, as it is when the page is asked.
+FORMAT = 2  # the shape of the data kept: raised when what is recorded changes (a new key for every run)
+# the code a run's data depends on (what is simulated and how it is recorded), by path under src/proto. It is not in
+# the key (other work edits it all the time, and a run kept would never be found again): a run kept under other code
+# is used with a warning, and `--fresh` runs it again. The page's own code (motifs.html, blueprint.js, the replay's
+# page) draws the data kept, as it is when the page is asked.
 CODE = ["lif/sim", "lif/lang/compiler", "lif/lang/runner", "lif/lang/viewer/view.py", "lif/lang/viewer/replay.py",
         "lif/lang/viewer/graph.py", "lif/lang/viewer/timeline.py", "lif/lang/viewer/rates.py",
         "viewers/motifs/common.py", "lif/circuit.py", "lif/motifs.py", "lif/config.py"]
@@ -75,14 +78,32 @@ def cache_key(folder, condition: str, seed: int, until, bin_ms: float, gpu: bool
               activity_bin: float = 100.0) -> str:
     """The key of a run kept, read from the files alone (compiling takes longer than drawing the page): the text of
     the circuit's files and of the libraries it uses, the environment's values they read (`?NAME`), the condition, the
-    seed, the options, and the code that runs and records it."""
+    seed, the options, and the shape of the data kept (`FORMAT`); not the code (`CODE`)."""
     files = _sources(Path(folder))
     names = sorted({n for text in files.values() for n in re.findall(r"\?([A-Za-z_]\w*)", text)})
     text = json.dumps({"files": files, "environment": {n: os.environ.get(n) for n in names}, "condition": condition,
                        "seed": int(seed), "until": until, "bin": bin_ms, "activity_bin": activity_bin, "gpu": bool(gpu), "motifs": bool(motifs),
-                       "code": _code_digest()}, sort_keys=True)
+                       "format": FORMAT}, sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()[:20]
 
+
+
+def _load(kept: Path, what: str):
+    """A run (or a page's data) kept, with a warning when the code that made it has changed since."""
+    made = kept.with_suffix(".code")
+    if made.is_file() and made.read_text(encoding="utf-8").strip() != _code_digest():
+        print(f"{what}: from the cache, made before the code that simulates and records changed (--fresh runs again)")
+    else:
+        print(f"{what}: from the cache ({kept.as_posix()})")
+    with gzip.open(kept, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _keep(kept: Path, data) -> None:
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(kept, "wt", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"), default=_plain)
+    kept.with_suffix(".code").write_text(_code_digest(), encoding="utf-8")
 
 
 def _phases(events: list, end: float) -> list[tuple[str, dict, float]]:
@@ -194,9 +215,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
         key = cache_key(folder, condition, seed, until, bin_ms, gpu, motifs, activity_bin)
         kept = CACHE / f"{Path(folder).name}_{condition}_s{seed}_{key}.json.gz".replace(" ", "_")
         if kept.is_file() and not fresh:
-            print(f"{condition}: from the cache ({kept.as_posix()})")
-            with gzip.open(kept, "rt", encoding="utf-8") as f:
-                return json.load(f)
+            return _load(kept, condition)
     spec = _loaded_protocol(str(folder))  # read once for the page's conditions
     c, net, logic = compile_net(folder, condition)
     circuit = net.circuit(condition)
@@ -239,9 +258,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
                        f"projections ({Path(folder).as_posix()}, seed {seed})",
             "inputs": inputs, "expect": expect, **data}
     if kept is not None:
-        kept.parent.mkdir(parents=True, exist_ok=True)
-        with gzip.open(kept, "wt", encoding="utf-8") as f:
-            json.dump(run, f, separators=(",", ":"), default=_plain)
+        _keep(kept, run)
     return run
 
 
@@ -285,9 +302,7 @@ def main(argv: list[str] | None = None) -> None:
                         args.activity_bin)
         kept = CACHE / f"{folder.name}_page_s{args.seed}_{key}.json.gz"
     if kept is not None and kept.is_file() and not args.fresh:
-        print(f"the page's data from the cache ({kept.as_posix()})")
-        with gzip.open(kept, "rt", encoding="utf-8") as f:
-            data = json.load(f)
+        data = _load(kept, "the page's data")
         runs, sources = data["runs"], data["sources"]
     else:
         spec = _loaded_protocol(args.folder)
@@ -304,9 +319,7 @@ def main(argv: list[str] | None = None) -> None:
                    key=lambda f: [".net", ".protocol", ".params", ".consts"].index(f.suffix)
                    if f.suffix in (".net", ".protocol", ".params", ".consts") else 9)}
         if kept is not None:
-            kept.parent.mkdir(parents=True, exist_ok=True)
-            with gzip.open(kept, "wt", encoding="utf-8") as f:
-                json.dump({"runs": runs, "sources": sources}, f, separators=(",", ":"), default=_plain)
+            _keep(kept, {"runs": runs, "sources": sources})
     replay = {}
     if any("replay" in r for r in runs):  # the replay's own page, once: the card shows it with the run's data
         from .replay import PAGE

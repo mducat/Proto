@@ -441,8 +441,8 @@ the blueprint shows the same). `--until` keeps the first ms of a long run, `--gp
 whole run and for each read's window (chosen in a menu), filtered by a name, a click on a leak's gate, opener or source
 filtering by it. A page asked again is drawn from results/traces/cache/ in a few seconds, without simulating or
 compiling: each condition's run and the page's data are kept under a key of what decides them (the folder's files with
-those of the libraries they use, the environment's values they read, the seed, the options, the code that runs and
-records them; not the page's own code, so a change to the page shows on the runs kept); `--fresh` runs again,
+those of the libraries they use, the environment's values they read, the seed, the options; not the code, which
+other work edits all the time: a run kept under other code is drawn with a warning); `--fresh` runs again,
 `--no-cache` neither reads nor keeps. The page carries its data compressed and inflates it as it opens (about a
 second): L78's page went from 130 MB to 39 MB. `experiments/playground/` is a small circuit to try the language on (three lights, a memory,
 a recall on a cue; its README says what to change):
