@@ -46,9 +46,11 @@ def _kind(text: str, motifs: set[str]) -> str:
         return "atleast"
     if "gate" in motifs:
         return "gate"
-    if re.search(r"=\s*!", text):
+    if re.search(r"=\s*!", text) or re.search(r"=\s*tonic\s*&\s*!", text):  # `!x`, or the tonic drive vetoed
         return "not"
-    return "any"
+    if "&" in re.sub(r"\w+\(.*?\)", "", text.split("=", 1)[-1]):  # a conjunction by a veto (`a & !b`, `a & b`)
+        return "and"
+    return "any"  # an OR: `any(...)`, `a | b`, a copy
 
 
 def _short(text: str, n: int) -> str:

@@ -140,7 +140,6 @@ pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight:
       <h2 id="bpTitle" style="flex:1;margin:0">The circuit as a blueprint: a node per motif, its inputs on the left, its outputs on the right</h2>
       <button id="bpFull" title="the blueprint on the whole screen (Esc to leave)">full screen</button>
     </div>
-    <div id="bpExpect" class="meta" style="margin:4px 0 6px"></div>
     <div id="bpRoot" style="height:640px"></div>
   </section>
   <section class="card" id="replayCard" style="display:none">
@@ -344,7 +343,6 @@ function select(i) {
   const r = D.runs[i];
   document.getElementById("title").textContent = r.name;
   document.getElementById("expect").textContent = "Expected: " + r.expect + ".";
-  document.getElementById("bpExpect").textContent = r.name + " · expected: " + r.expect + ".";
   document.getElementById("summary").textContent = r.summary;
   kindMenu(r); bindStart(r); draw(); walk(r); learnPair = 0; learn(r); learnedMap(r); binding(r); factGraph(r); blueprintCard(r); replayCard(r); rateCard(r);
 }

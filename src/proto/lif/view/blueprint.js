@@ -22,7 +22,7 @@ function Blueprint(root, G, options = {}) {
     "conjunction": "--m-binding", "association": "--m-binding", "phase ring": "--m-clock", "recruited pool": "--m-binding", "learning wave": "--m-binding", "recruited wave": "--m-binding", "pointers": "--m-latch", "written by hand": "--m-hand",
     // the kinds of statement of a circuit written as text (proto.lif.lang.viewer.graph)
     "state": "--m-latch", "register": "--m-register", "bus": "--m-population", "any": "--m-population",
-    "not": "--m-population", "until": "--m-population", "drive": "--m-population", "write": "--m-gate",
+    "not": "--m-not", "and": "--m-and", "until": "--m-population", "drive": "--m-population", "write": "--m-gate",
     "wta": "--m-binding", "atleast": "--m-binding" };
   const KIND_COLOR = kind => /input/.test(kind) ? "--m-input" : /gate/.test(kind) ? "--m-gate" : /latch/.test(kind) ? "--m-latch"
     : /competition|inhibition/.test(kind) ? "--m-population" : /conjunction|association|pool unit|comparator/.test(kind) ? "--m-binding"
@@ -61,9 +61,9 @@ function Blueprint(root, G, options = {}) {
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="rgb(var(--learn))" stroke-width="2" stroke-dasharray="5 3"/></svg>learned</span>
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="1 3"/></svg>opens a gate (🔒)</span>
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 3" opacity=".5"/></svg>cut by the lesion</span>
-        ${G.statements ? `<span title="a part's card takes the colour of most of its lines (the inputs it declares and grey ones aside); the strip at its foot gives the share of each kind">parts by their lines:
-          ${[["--m-input", "input"], ["--m-latch", "state"], ["--m-register", "register"], ["--m-gate", "gate, write"], ["--m-binding", "wta, atleast"], ["--m-population", "any, not, bus"]]
-            .map(([c, name]) => `<svg width="10" height="10"><rect width="10" height="10" rx="2" fill="rgb(var(${c}))"/></svg>${name}`).join(" ")}</span>` : ""}
+        ${G.statements ? `<span class="bp-legend-head" title="a part's card takes the colour of most of its lines (the inputs it declares and grey ones aside); the strip at its foot gives the share of each kind">parts:</span>` +
+          [["--m-input", "input"], ["--m-latch", "state"], ["--m-register", "register"], ["--m-gate", "gate, write"], ["--m-and", "a &amp; !b"], ["--m-not", "not"], ["--m-binding", "wta, atleast"], ["--m-population", "any, bus, +="]]
+            .map(([c, name]) => `<span><svg width="10" height="10"><rect width="10" height="10" rx="2" fill="rgb(var(${c}))"/></svg>${name}</span>`).join("") : ""}
       </span>
     </div>
     ${options.activity ? `<div class="bp-timebar">
