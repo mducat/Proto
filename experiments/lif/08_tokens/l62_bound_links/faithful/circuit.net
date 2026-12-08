@@ -4,6 +4,7 @@ title "Bound links, the line-for-line copy of net_of"
 # The same circuit as `l62_lif_bound_links.net_of` (tests/test_lang_text.py): an `in tok:` block runs whole for each
 # module in turn, so the blocks are cut where `net_of` makes a population for every module before the next one.
 # The line-for-line copy, kept for its fingerprint; `../l62/` is the same network written for reading.
+gate conjunctions
 
 names w "w{}_{}"                                  # as `net_of` names them (not w_k_u)
 module tok : MODULES

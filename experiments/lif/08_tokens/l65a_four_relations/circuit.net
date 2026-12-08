@@ -2,6 +2,7 @@ title "Four relations on bound links"
 # L63's circuit (L62's tokens, lib/bound_links, and L63's way back, copied), with the constants of circuit.consts:
 # four relation keys, twelve tokens, identities of 3 units in 24. The bench asks whether four keys keep a bound read
 # right, alone and superposed.
+gate conjunctions
 
 use "lib/bound_links" @ 7c5e4d3b8ee5
 

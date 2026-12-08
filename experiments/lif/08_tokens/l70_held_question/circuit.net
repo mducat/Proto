@@ -4,6 +4,7 @@ title "A question held by the network: its relations in slots, followed in order
 # follows it: the relation of the first slot still filled is the one the walk's search may ask (with `is a`, L69's
 # climb); when a step by that relation is taken, its slot is emptied, and the next slot's relation is the one
 # allowed; with no slot left nothing is allowed and the loop ends by itself (`dead`), on the answer's token.
+gate conjunctions
 use "lib/map_plan_shared" @ 57be110ff660 without bound_back
 
 part "links back, but for `is a`: a type holds no link to its individuals (L69)"

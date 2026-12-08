@@ -2,6 +2,7 @@ title "Exploration by curiosity"
 # Added to L65, an exploring mode of its search: from the token where the agent is, every move is asked in turn, a
 # move that reaches a token is noted known (and not taken), a move given up by its timer is unknown; once no move is
 # left, the first unknown move is chosen (`go`).
+gate conjunctions
 use "lib/tour_walk" @ 7af16dbeae8e
 
 part "exploring: a move that reaches a token is known, not taken"

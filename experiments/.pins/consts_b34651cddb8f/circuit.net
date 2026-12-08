@@ -5,6 +5,7 @@ title "A map written as tokens that reads back whole, a walk that searches its m
 # 5 units in 48, circuit.consts), and a place seen again is found only by a token that has all its features, and only
 # when asked (`back`). The values and the reason of each are at the end of circuit.params. Places are shown SEE ms
 # (300), a place seen again LOOK ms (400), with the move ended 100 ms before.
+gate conjunctions
 use "lib/tour_walk" @ 7af16dbeae8e
 
 # The map's (L67): a place found again by all its features, and only when asked

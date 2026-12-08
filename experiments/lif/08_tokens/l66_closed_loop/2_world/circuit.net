@@ -1,6 +1,7 @@
 title "The moves carried out in the world, the place reached checked"
 # Added to L65: the move taken (`act`), which the world carries out, and the place the world then shows, compared
 # with the token the move reached.
+gate conjunctions
 use "lib/tour_walk" @ 7af16dbeae8e
 
 part "the move taken: the move asked when it reaches a token, held until the token reached is let go"

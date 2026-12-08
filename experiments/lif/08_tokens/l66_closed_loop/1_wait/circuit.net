@@ -1,3 +1,4 @@
 title "The questions ended once answered"
 # L65's circuit unchanged; only the protocol differs: each question ends once the walk ends (`wait until`).
+gate conjunctions
 use "lib/tour_walk" @ 7af16dbeae8e

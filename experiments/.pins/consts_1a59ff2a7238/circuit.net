@@ -7,6 +7,7 @@
 # inverse move), as the one before stores the link on. Asked a goal, the walk starts on the token of the place where
 # the agent is and asks the moves one at a time, the move back excluded: a move that reaches no token is given up by
 # its timer and marked tried, a move that reaches one is taken. The walk stops on the token that holds the goal.
+gate conjunctions
 
 # L62's tokens and bound links
 module token : MODULES, cleared by clear_prog

@@ -22,7 +22,9 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
         state last until gap & next_written # ... also held off while gap & next_written
         free = !taken                       # this copy's free (free[k] outside), from this copy's taken
         recruited = shown while free & !gap & !any(token[<k].free)   # a gate: shown relayed while free fires
-                                            # (`a while b` is `a & b`: the left operand the source), vetoed
+                                            # (the left operand the source), vetoed. `a & b` is a conjunction
+                                            # by a veto, which does not leak; in a file that declares `gate
+                                            # conjunctions` (those written before) it is the same gate as `while`
         unit <- recruited & feature         # written: one gate a unit (a signal and a pattern combine unit by unit)
         taken <- any(unit) & gap
         link <- permute(writing[r] & identity, KEY[r])   # unit u written into link[KEY[r][u]]

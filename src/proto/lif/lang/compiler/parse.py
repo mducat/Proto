@@ -94,15 +94,15 @@ def _without(lines: list[str], names: list[str], where: str) -> tuple[list[str],
     return out, counts
 
 
-SAFE = re.compile(r"\s*safe conjunctions\s*(#.*)?")
+DECLARED = re.compile(r"\s*(gate|safe) conjunctions\s*(#.*)?")
+GATES = re.compile(r"\s*gate conjunctions\s*(#.*)?")
+SAFE_BY_DEFAULT = True
 
 
 def _marked(line: str) -> str:
-    """A line of a file that declares `safe conjunctions`, its operators marked for the compiler: `a & b` a
-    conjunction by a veto (`_BOTH`), `a while b` the gate by disinhibition (`_GATE`). The declaration itself, and
-    the lines that hold no expression, are left (the declaration as a comment)."""
-    if SAFE.fullmatch(line):
-        return re.sub(r"safe conjunctions", "# safe conjunctions", line, count=1)
+    """A line of a file whose `&` is the conjunction by a veto (every file that does not declare `gate
+    conjunctions`), its operators marked for the compiler: `a & b` a conjunction by a veto (`_BOTH`), `a while b` the
+    gate by disinhibition (`_GATE`). The lines that hold no expression are left."""
     code, sep, comment = line.partition("#")
     if re.match(r"\s*(part|title|lesion|use|only)\b", code) or '"' in code:
         return line
@@ -113,6 +113,23 @@ def _marked(line: str) -> str:
     return code + sep + comment
 
 
+def _own(lines: list[str]) -> list[str]:
+    """A file's own lines as the compiler reads them. A file that declares `gate conjunctions` (the circuits written
+    before the conjunction by a veto was the language's) keeps `a & b` and `a while b` as one operator, the gate by
+    disinhibition; in any other `a & b` is a conjunction by a veto and `a while b` the gate. The declaration is the
+    file's own, not that of what it uses; it becomes a comment (as `safe conjunctions`, the declaration of the
+    conjunction by a veto before it was the default, still accepted)."""
+    gates = any(GATES.fullmatch(line) for line in lines)
+    safe = not gates and (SAFE_BY_DEFAULT or any(DECLARED.fullmatch(line) for line in lines))
+    out = []
+    for line in lines:
+        if DECLARED.fullmatch(line):
+            out.append(re.sub(r"(gate|safe) conjunctions", r"# \1 conjunctions", line, count=1))
+        else:
+            out.append(_marked(line) if safe else line)
+    return out
+
+
 def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int]], list[tuple[Path, str]]]:
     """A `circuit.net` with every `use "folder"` replaced by that folder's `circuit.net`, expanded in turn, between
     two comment lines: (its lines, where each comes from as (file, line), the pins `use "folder" @ shape` asks)."""
@@ -121,8 +138,7 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
         raise RecursionError(f"{path} uses itself: {' -> '.join(str(p) for p in seen)}")
     lines, origins, pins = [], [], []
     own = path.read_text(encoding="utf-8").splitlines()
-    if any(SAFE.fullmatch(line) for line in own):  # this file's own `&` and `while`, not those of what it uses
-        own = [_marked(line) for line in own]
+    own = _own(own)  # this file's own `&` and `while`, not those of what it uses
     for n, line in enumerate(own, 1):
         m = USE.fullmatch(line)
         if not m:

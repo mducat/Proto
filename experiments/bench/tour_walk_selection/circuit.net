@@ -2,6 +2,7 @@ title "Bench: the walk's selection of channels, alone"
 # tour_walk's candidates, its selection (one channel at a time, held until done) and the ends of each channel (its
 # effect seen, or its timer), cut out of L65's circuit: what the walk's latches and detectors sent them is driven
 # here by the protocol, so that the selector's contract is tried in seconds, not in a 50 s walk.
+gate conjunctions
 use "lib/tour_walk" @ 7af16dbeae8e
 only "the candidates", "the selection", "done"
 lesion "no competition": sel.competition       # the wta without its inhibition: every candidate its channel

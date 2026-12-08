@@ -104,8 +104,12 @@ def _sort_key(folder: Path):
 # ---- reading a .net -------------------------------------------------------------------------------------------------
 
 def _own(path: Path) -> str:
-    """A `circuit.net` without its `use` lines (blank in their place), the file's own statements only."""
-    return "\n".join("" if USE.fullmatch(line) or re.fullmatch(r'\s*use\s+"[^"]*".*', line) else line
+    """A `circuit.net` without its `use` lines nor its declaration of what `&` is (blank in their place), the file's
+    own statements only."""
+    from ..compiler.parse import DECLARED
+
+    return "\n".join("" if USE.fullmatch(line) or re.fullmatch(r'\s*use\s+"[^"]*".*', line)
+                     or DECLARED.fullmatch(line) else line
                      for line in path.read_text(encoding="utf-8").splitlines())
 
 

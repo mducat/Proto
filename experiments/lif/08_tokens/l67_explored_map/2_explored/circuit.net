@@ -2,6 +2,7 @@ title "The plan on a map the agent explored itself"
 # The wave and the guided walk of lib/map_plan (L67.1's), on a map written by the agent as it explores by curiosity (L66.3): from the token
 # where it is every move is asked, a move that reaches a token is known, the first other one is chosen. The world has
 # walls: the agent sees those of the place where it stands, and a walled move is not asked.
+gate conjunctions
 use "lib/map_plan" @ 8d548895d58e
 
 part "the move chosen while exploring: the first move not made from here (L66.3)"

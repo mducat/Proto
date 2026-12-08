@@ -6,6 +6,7 @@ title "A map written as tokens that reads back whole, a walk that searches its m
 # when asked (`back`). A stored unit is whole or not written (no rate between: circuit.params, WHOLE), and the last
 # written holds by itself until the next is. The values and the reason of each are at the end of circuit.params. Places are
 # shown SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms before, GAP ms apart (250).
+gate conjunctions
 use "lib/tour_walk" @ 7af16dbeae8e
 
 # The map's (L67): a place found again by all its features, and only when asked

@@ -96,6 +96,7 @@ part "a named block"                            # parts group the view and the p
     shown = any(object)                         # an OR
     gap = !any(object)                          # a NOR (driven by tonic, inhibited by each)
     g = go while shown & !gap                   # a gate: go relayed while shown fires, vetoed by gap
+    both = held & shown                         # a conjunction by a veto: held relayed, shut while shown is silent
     in token:                                   # run once per copy, k its number
         state taken                             # a latch (cleared with the module)
         state unit : UNITS                      # UNITS latches
@@ -120,10 +121,7 @@ part "a named block"                            # parts group the view and the p
     use "L62" @ 7c5e4d3b8ee5                    # another experiment's circuit included, by id; @ pins its shape
 ```
 
-`a while b` and `a & b` are one operator, a gate: `a` (the left operand) is the source, relayed while `b` fires;
-`while` reads better where the source is a brief signal (`cue while seen`), L62 writes `&` throughout.
-
-A file whose first lines hold `safe conjunctions` reads the two apart (the circuits written before it are unchanged):
+`a & b` and `a while b` are two operators:
 
 - `x = a & b` is a conjunction that cannot leak: `a` relayed, held off by the silence of `b` (the compiler makes
   `x_off = !b` and writes `x = a & !x_off`). Values `w=` and `veto=` (20 and 250 where its role gives none: shut
@@ -132,6 +130,16 @@ A file whose first lines hold `safe conjunctions` reads the two apart (the circu
   input.
 - `x = a while b` stays the gate by disinhibition, for a brief source. With a state or a register item as its
   source it is refused unless its role gives a hold of 200 or more (`w_hold`), since such a gate leaks.
+
+**`gate conjunctions`.** The circuits written before 2026-12-08 (L62 to L79, the libraries they use, the playground,
+the benches, the copies in `.pins/`) hold a line `gate conjunctions` under their description: in such a file `a & b`
+and `a while b` are one operator, the gate by disinhibition (`a`, the left operand, relayed while `b` fires), as the
+language had it then, and they give the fingerprints they gave. The line is the file's own: it says nothing of what the
+file `use`s, nor of who uses it, so a new experiment with no such line can build on a library that has one. A new file
+does not declare it; do not remove it from a file that has it (every `&` of the file would become another motif, with
+other values and one population more: another network, to check as a new one). `safe conjunctions`, the line that
+asked for the conjunction by a veto before it was the default, is still read and changes nothing.
+
 `x[i, j]` is the population `x_i_j`. `def f(...):` defines a function of statements; `for` and `if` are Python's.
 Order is free: a name may be used before the line that defines it.
 
@@ -315,10 +323,10 @@ confirms it on the validation seeds. Both keep every job where `tune` does, so n
 
 ## Pitfalls
 
-- **A gate's source is its left operand** (`while` or `&`, the same). `cue while seen` relays the cue while `seen` holds; `seen while cue`
+- **A gate's source is its left operand** (`while`; `&` too in a file of `gate conjunctions`). `cue while seen` relays the cue while `seen` holds; `seen while cue`
   relays the latch (about 200 Hz, for as long as it holds) and leaks through the gate. Put the brief signal on the
-  left; the compiler warns when a state or register item is a gate's source under a weak hold. Under `safe conjunctions` `&`
-  is a veto that does not leak and such a `while` is an error.
+  left; such a `while` is an error (in a file of `gate conjunctions`, a warning). `&` is a veto that does not leak:
+  do not write `x_off = tonic & !b` then `x = a & !x_off` by hand, `x = a & b` is that.
 - **Every projection needs values.** A missing role is an error naming it (`give token.x : ... in circuit.params`),
   unless a `default` of its kind covers it. A `+=` needs a `w` (on its edge, its target, or `default drive`).
 - **The notation hides rates.** A pattern of three units at 340 Hz onto an `any` makes 400 Hz, which a gate's hold of 30

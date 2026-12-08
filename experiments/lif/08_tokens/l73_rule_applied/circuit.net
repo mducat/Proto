@@ -4,6 +4,7 @@ title "A rule applied: a name defined once as two relations, followed for any in
 # conclusion stored before, L72), that is the answer, in one step. If it reaches nothing, the name's slot is
 # filled again from the definition, the relations are followed as a question told (L71), and the answer is stored
 # under the name (L72): retrieved if it can be, computed if not.
+gate conjunctions
 use "lib/map_plan_shared" @ 57be110ff660 without bound_back
 
 part "links back, but for `is a`: a type holds no link to its individuals (L69)"

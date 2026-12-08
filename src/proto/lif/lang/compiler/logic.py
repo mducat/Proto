@@ -111,7 +111,7 @@ class And(Expr):
 
 @dataclass(frozen=True)
 class Mark(Expr):
-    """How the `&` of an expression is to be built, in a file that declares `safe conjunctions`: "both", a
+    """How the `&` of an expression is to be built, in a file that does not declare `gate conjunctions`: "both", a
     conjunction by a veto (`a & b`: `a` relayed, held off by the silence of `b`), which no rate of `a` passes; "gate",
     the gate by disinhibition, written `a while b` there."""
     kind: str

@@ -4,6 +4,7 @@ title "More than three links a token: the store of links in two, by the relation
 # relation's. A linear decoding of identities of five units in 64 separates a true link from a false one up to
 # three links a store (docs/experiments/lif/08_tokens/l74_lif_split_store.md): so the store is divided, not the
 # decoding changed.
+gate conjunctions
 use "lib/map_plan_shared" @ 57be110ff660 without bound, bound_back, stored
 
 part "the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69)"

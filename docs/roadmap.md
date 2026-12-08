@@ -335,7 +335,7 @@ The open items below, in the order agreed after L49 (each waits on the one befor
    Before it, done: **L74, the store of links in two** (a token's fourth link read 0.90 against 0.33, the climbs
    kept; `docs/experiments/lif/08_tokens/l74_lif_split_store.md`).
 2. Clean-up. The slots of a question, copied in L70 to L73, into a library (`lib/held_question`: L73's lines and
-   L74's store; being checked on L73's questions). And the language's conjunction (done, `safe conjunctions`,
+   L74's store; being checked on L73's questions). And the language's conjunction (done, `safe conjunctions`, the default since 2026-12-08 with `gate conjunctions` in the files written before,
    `docs/netlang.md`: `&` a conjunction by a veto, shut up to 400 Hz of its left operand; the 23 circuits written
    before give their fingerprints). As it was planned: today
    `a & b` and `a while b` are one operator, a gate by disinhibition whose left operand is relayed while the right

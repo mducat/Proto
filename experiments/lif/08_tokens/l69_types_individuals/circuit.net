@@ -4,6 +4,7 @@ title "Types and individuals: a fact on a type read for an individual, by the wa
 # question names one relation and allows `is a` beside it: the walk's search (lib/tour_walk) asks the relation
 # first, and `is a` only once the relation has reached nothing from the current token; on the type, every relation is
 # to try again. So the climb is the network's: the protocol names the relation once and reads the answer.
+gate conjunctions
 use "lib/map_plan_shared" @ 57be110ff660 without bound_back
 
 part "links back, but for `is a`: a type holds no link to its individuals"

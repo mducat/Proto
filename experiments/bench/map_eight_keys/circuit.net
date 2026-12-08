@@ -3,6 +3,7 @@ title "Bench: eight relation keys on the map, things at places written and read 
 # moves, `holds` and `at`, `opens` and `opened by`), thirteen tokens, identities of 5 units in 64. L67's tour is
 # written, then two doors and two keys that look alike, each at its place, each key opening its door, by the tour's
 # own write. Then each link is read alone, as L62's clock read them, and chains of two through a key.
+gate conjunctions
 use "lib/map" @ b20723579984
 only "inputs", "writing", "links:", "the agent", "the step", "coming back", "links back", "the question", "the choice", "a place seen again", "the binding shared"
 

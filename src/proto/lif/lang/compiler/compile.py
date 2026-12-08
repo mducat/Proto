@@ -17,7 +17,7 @@ from .values import Count, _merge, _strip, read_values
 
 # Python's functions a `.net` may call; any other name is a population (`set`, `copy`, `input` included)
 FUNCTIONS = {"range", "len", "min", "max", "abs", "int", "float", "list", "sorted", "enumerate", "zip", "print"}
-FIRM_HOLD = 200.0  # under it, a gate written `while` in a file of safe conjunctions may not have a held source
+FIRM_HOLD = 200.0  # under it, a gate written `while` in a file whose `&` is a conjunction by a veto (no `gate conjunctions`) may not have a held source
 STRONG_HOLD = 90.0  # a gate's hold that keeps a state's rate (about 200 Hz) shut (`Logic.check`: up to ~230 Hz)
 LATCH_KEYS = {"w_recurrent", "slow", "size", "w_set", "w_reset", "w_ei", "w_ie", "p"}
 

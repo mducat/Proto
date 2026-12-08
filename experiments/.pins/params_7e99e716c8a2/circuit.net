@@ -5,6 +5,7 @@ title "The map and its plan, the binding shared: one permutation per relation, f
 # once: the identity to store is permuted by the relation shown onto a bus every token writes from, and the store of
 # the token chosen is put on a bus and read through the relation asked (experiments/bench/map_shared_binding). The
 # library's three gates are taken out (`without`); what the rest reads (`link`, `address`, `reached`) is unchanged.
+gate conjunctions
 use "lib/map_plan" @ 8d548895d58e without writing, coming, asked
 
 part "the binding shared: one permutation per relation, for every token"

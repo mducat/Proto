@@ -26,9 +26,14 @@ part "after"
 """
 PARAMS = "GATE = {w_relay: 8, w_hold: 30} ?T_GATE\nBIAS = 4 ?T_BIAS\nZERO = 0 ?T_ZERO\nfar : w=BIAS\n"
 
+def gated(net: str) -> str:
+    """The text of a test's circuit with `&` as the gate by disinhibition, as these tests were written (a file with
+    no declaration reads it as a conjunction by a veto); one that declares what its `&` is is left."""
+    return net if " conjunctions" in net else net + "\ngate conjunctions\n"
+
 
 def folder(tmp_path: Path, net: str = NET, params: str = PARAMS, protocol: str | None = None) -> Path:
-    (tmp_path / "circuit.net").write_text(net, encoding="utf-8")
+    (tmp_path / "circuit.net").write_text(gated(net), encoding="utf-8")
     (tmp_path / "circuit.consts").write_text("", encoding="utf-8")
     (tmp_path / "circuit.params").write_text(params, encoding="utf-8")
     if protocol is not None:

@@ -7,6 +7,7 @@ title "A tour written as tokens, a walk that searches its moves"
 # on the token of the place where the agent is and asks the moves one at a time, the move back excluded: a move that
 # reaches no token is given up by its timer and marked tried, a move that reaches one is taken. The walk stops on
 # the token that holds the goal.
+gate conjunctions
 use "lib/bound_links" @ 7c5e4d3b8ee5
 
 # L63's way back: a token found again by content

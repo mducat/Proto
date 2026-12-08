@@ -3,6 +3,7 @@ title "A question told in order: each relation filed by the network into the fir
 # its place (`place`). Here only the relations are told, one after the other, and the network files them: a slot is
 # marked full in the silence after the word it took, and a word goes to the first slot not yet full. The order of
 # the steps is then the order of the telling.
+gate conjunctions
 use "lib/map_plan_shared" @ 57be110ff660 without bound_back
 
 part "links back, but for `is a`: a type holds no link to its individuals (L69)"

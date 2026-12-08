@@ -12,9 +12,14 @@ from proto.lif.lang.compiler.parse import translate
 
 TOKENS = Path(__file__).parent.parent / "experiments" / "lif" / "08_tokens"
 
+def gated(net: str) -> str:
+    """The text of a test's circuit with `&` as the gate by disinhibition, as these tests were written (a file with
+    no declaration reads it as a conjunction by a veto); one that declares what its `&` is is left."""
+    return net if " conjunctions" in net else net + "\ngate conjunctions\n"
+
 
 def folder(tmp_path, net: str, consts: str = "", params: str = "") -> Path:
-    (tmp_path / "circuit.net").write_text(net, encoding="utf-8")
+    (tmp_path / "circuit.net").write_text(gated(net), encoding="utf-8")
     (tmp_path / "circuit.consts").write_text(consts, encoding="utf-8")
     (tmp_path / "circuit.params").write_text(params, encoding="utf-8")
     return tmp_path
@@ -483,8 +488,16 @@ def test_safe_conjunctions_make_and_a_veto_and_keep_while_a_gate(tmp_path):
     assert "x = held & b" in shown and "y = a while b" in shown
 
 
-def test_without_the_declaration_and_is_the_gate_it_was(tmp_path):
-    c, net_, L = compile_net(folder(tmp_path, SAFE.replace("safe conjunctions\n", ""), "",
+def test_a_file_with_no_declaration_reads_and_as_a_conjunction_by_a_veto(tmp_path):
+    path = folder(tmp_path, "", "", SAFE_PARAMS)
+    (path / "circuit.net").write_text(SAFE.replace("safe conjunctions\n", ""), encoding="utf-8")
+    c, net_, L = compile_net(path)
+    links = {(p.source, p.target) for p in net_.circuit().projections}
+    assert ("x_off", "x") in links and ("b", "x_off") in links and ("b", "y_hold") in links
+
+
+def test_a_file_that_declares_gate_conjunctions_reads_and_as_the_gate_it_was(tmp_path):
+    c, net_, L = compile_net(folder(tmp_path, SAFE.replace("safe conjunctions", "gate conjunctions"), "",
                                     SAFE_PARAMS + "\nx : w_relay=20, w_hold=30"))
     links = {(p.source, p.target) for p in net_.circuit().projections}
     assert ("b", "x_hold") in links and not any(source == "x_off" for source, _ in links)

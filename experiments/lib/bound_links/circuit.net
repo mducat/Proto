@@ -7,6 +7,7 @@ title "Tokens that hold patterns, linked by bound relations"
 # permutation, and only the right relation gives back an identity.
 # The same network as `l62_lif_bound_links.net_of`, written for reading: names, order and a few relays differ
 # (`faithful/` is the line-for-line copy, with the same fingerprint).
+gate conjunctions
 
 module token : MODULES, cleared by clear_prog
 index r : RELATIONS

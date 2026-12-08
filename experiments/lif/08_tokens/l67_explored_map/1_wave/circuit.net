@@ -5,6 +5,7 @@ title "A wave from the goal sets a pointer on each token, the walk follows them"
 # move asked from it, none taken, L66.3's exploring mode), and a token reached for the first time keeps the move
 # back to the one surveyed, its pointer toward the goal. The walk then asks only the move its token points to.
 # The move taken is carried out in the world and the place reached checked (L66.2).
+gate conjunctions
 use "lib/map_plan" @ 8d548895d58e
 
 part "controls"
