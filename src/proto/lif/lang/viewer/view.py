@@ -355,8 +355,9 @@ def main(argv: list[str] | None = None) -> None:
     began = time.perf_counter()
     out = Path(args.out or Path("results") / "traces" / f"{stem(Path(args.folder))}_s{args.seed}.html")
     folder = Path(args.folder)
-    # the page's data kept whole (its runs and its sources), under the key of its runs with the conditions asked:
-    # asked again, nothing is compiled (reading the protocol and expanding the circuit compile it)
+    # the page's runs kept, under the key of its runs with the conditions asked: asked again, nothing is run; the
+    # sources are read again from the files (their uses expanded: a few seconds), so that the page shows them as they
+    # are and as the code now expands them
     kept = None
     if not args.no_cache:
         key = cache_key(folder, f"page {args.only!r} {args.main}", args.seed, args.until, args.bin, args.gpu, args.motifs,
@@ -364,7 +365,7 @@ def main(argv: list[str] | None = None) -> None:
         kept = CACHE / f"{folder.name}_page_s{args.seed}_{key}.json.gz"
     if kept is not None and kept.is_file() and not args.fresh:
         data = _load(kept, "the page's data")
-        runs, sources = data["runs"], data["sources"]
+        runs, sources = data["runs"], expanded_sources(folder)  # drawn from the files as they are now, not kept
     else:
         spec = _loaded_protocol(args.folder)
         conditions = args.only.split(",") if args.only else spec.conditions[:1] if args.main else spec.conditions
