@@ -5,7 +5,7 @@
   --learn: 140, 80, 200;
   --m-input: 217, 130, 43; --m-population: 120, 120, 112; --m-gate: 47, 95, 208; --m-latch: 20, 140, 130;
   --m-register: 46, 140, 80; --m-binding: 140, 80, 200; --m-hand: 120, 120, 112; --m-clock: 196, 60, 110;
-  --m-and: 150, 140, 30; --m-not: 190, 80, 80;
+  --m-and: 150, 140, 30; --m-not: 185, 70, 150;
   display: flex; flex-direction: column; min-height: 0; color: var(--ink); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -13,14 +13,14 @@
     --learn: 190, 140, 250;
     --m-input: 240, 160, 80; --m-population: 160, 160, 150; --m-gate: 126, 162, 255; --m-latch: 80, 200, 185;
     --m-register: 110, 200, 140; --m-binding: 190, 140, 250; --m-hand: 160, 160, 150; --m-clock: 245, 125, 170;
-    --m-and: 215, 200, 90; --m-not: 235, 125, 125;
+    --m-and: 215, 200, 90; --m-not: 235, 130, 205;
   }
 }
 :root[data-theme="dark"] .bp {
   --learn: 190, 140, 250;
   --m-input: 240, 160, 80; --m-population: 160, 160, 150; --m-gate: 126, 162, 255; --m-latch: 80, 200, 185;
   --m-register: 110, 200, 140; --m-binding: 190, 140, 250; --m-hand: 160, 160, 150; --m-clock: 245, 125, 170;
-  --m-and: 215, 200, 90; --m-not: 235, 125, 125;
+  --m-and: 215, 200, 90; --m-not: 235, 130, 205;
 }
 .bp * { box-sizing: border-box; }
 .bp-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 0 8px; }
@@ -95,3 +95,8 @@
 /* zoomed out (blueprint.js): the labels under 4 px on screen hidden; while panning, nothing under the pointer is tested */
 .bp-far .bp-port, .bp-far :not(.bp-badge) > .bp-node-motif, .bp-far .bp-box-title, .bp-far .bp-lock { display: none; }
 .bp-canvas.bp-panning .bp-world { pointer-events: none; }
+/* a node lit by its activity: the text of its header outlined in the panel's colour, readable on the band however bright */
+.bp-lit .bp-node-title, .bp-lit .bp-node-motif, .bp-lit .bp-card-title {
+  paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
+.bp-lit .bp-node-motif { fill: var(--ink); }
+.bp-lit .bp-badge .bp-node-motif { stroke: none; }

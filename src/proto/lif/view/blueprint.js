@@ -1229,7 +1229,9 @@ function Blueprint(root, G, options = {}) {
     for (const v of view.nodes.values()) {
       if (!v.band) continue;
       const own = v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops);
-      set(v.band, "fill", `rgba(${v.color}, ${(.1 + .8 * lit(maxRate(own))).toFixed(3)})`);
+      const glow = lit(maxRate(own));
+      set(v.band, "fill", `rgba(${v.color}, ${(.1 + .7 * glow).toFixed(3)})`);
+      if (v.g && (v.g.bpLit || false) !== glow > .3) { v.g.bpLit = glow > .3; v.g.classList.toggle("bp-lit", v.g.bpLit); }
       for (const p of v.portEls || []) {
         const a = lit(maxRate(p.pops));
         set(p.dot, "fill", p.side === "in" ? `rgba(${v.color}, ${(.9 * a).toFixed(3)})` : `rgba(${v.color}, ${(.2 + .8 * a).toFixed(3)})`);
