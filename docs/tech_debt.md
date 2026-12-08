@@ -109,6 +109,16 @@ commit.
 
 ## Runner and language
 
+- **A store in synapses is not read by the tools that read a store of latches.** `stored_map` (the triage's decoding
+  of what the tokens hold, `lib/tour_walk`) reads the rates of `link_k_u`; on `lib/held_question_synaptic` there is
+  no such population, the links are weights (`Bench.weights`, `bound_weights()` on the GPU). Pay off: a decoding
+  from the weights of `port_k` onto the layers, when a walk on that library is triaged.
+- **A bound synapse hears one neuron of its write signal and one of its clear** (chosen by its two ends,
+  `motifs.third`), not the population: a write signal under 50 Hz in that neuron writes nothing. Sparse signals
+  would need the population's rate (a trace per target on the GPU, a summed variable in Brian2).
+- **`lib/held_question_synaptic` keeps a population it does not use**: `idle` (a NOT per token, lib/held_question's
+  read), since `without idle` would also take out the walk's lines that name its own `idle`.
+
 - **Early stop: one clock per GPU batch.** `proto.lif.live` ends each question when the walk ends, but the copies of a
   batch share the clock, so a batch lasts as long as its slowest copy; and failed walks seldom signal `dead`, so they
   run to the end of their window. L66 step 1 saved 15 %, not the 40 to 50 % hoped. Pay off: a walk that gives up when
@@ -178,6 +188,9 @@ the project is summed up and the simplified repository is made, not before. Not 
   l67_explored_map/1_wave wave search near,far,lost`. Started on 2026-12-05 and stopped (decided: no check for
   now, it is not being shown yet): 16 runs at once hold about 9 GB and would take 6 to 9 h, since a question
   simulates a wave of 15 s. Step 2 is not to be shown as it is, so no check is owed for it.
+- **Bound synapses** (2026-12-08, `motifs.bind`; `lib/held_question_synaptic`, L80, `bench/map_link_synapses`): the
+  rule is the same on both simulators without noise (`tests/test_gpu.py`), and the GPU's dynamics changed only for
+  circuits that hold such synapses, so L80 is owed a statistical check on about 8 seeds before it is shown.
 - The GPU changes of 2026-12-04 (the spike tap; the faster neurons' kernel, b353b3d) are bit-identical on the GPU's own
   tests, so they need no check of their own.
 

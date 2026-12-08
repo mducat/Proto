@@ -159,7 +159,8 @@ def lint(folder, condition: str | None = None) -> dict:
             and p.name not in shut and p.name not in no_input]
     weights = []
     for p in circuit.projections:
-        if p.weight is not None and (not math.isfinite(p.weight) or p.weight <= 0 or p.weight > MAX_W):
+        if p.weight is not None and not p.gate and (  # a bound synapse starts at 0
+                not math.isfinite(p.weight) or p.weight <= 0 or p.weight > MAX_W):
             weights.append((p.name, f"w = {p.weight:g} mV"))
         if not (0 < p.p <= 1):
             weights.append((p.name, f"p = {p.p:g}"))

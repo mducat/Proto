@@ -298,7 +298,12 @@ def _statement(s: str) -> str:
     s, alias = (s[:m.start()], m.group(1)) if (m := re.search(r"\s+as\s+(\w+)\s*$", s)) else (s, None)
     head, opts = _split_top(s, ":")
     out = None
-    if m := re.fullmatch(r"(.+?)\s*<-\s*(.+?)\s+reset\s+(.+)", head):
+    if m := re.fullmatch(r"(.+?)\s*<~\s*(.+?)\s+when\s+(.+?)(?:\s+cleared by\s+(.+))?", head):
+        # `layer <~ port when writing cleared by wipe`: synapses from `port` onto each population of `layer`, written
+        # in one go while `port`, the population and `writing` fire together, erased by `wipe` (`motifs.bind`)
+        out = (f"_bind({_expr(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_clears(m.group(4))}, "
+               f"{_opts(opts)})")
+    elif m := re.fullmatch(r"(.+?)\s*<-\s*(.+?)\s+reset\s+(.+)", head):
         out = f"_hold({_define(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(opts)})"
     elif m := re.fullmatch(r"(.+?)\s*<-\s*(.+)", head):
         out = f"_write({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"

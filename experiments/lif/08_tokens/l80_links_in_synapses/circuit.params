@@ -1,0 +1,2 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+WINDOW_Q = 12000                            # a question's loop, from start to its end

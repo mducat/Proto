@@ -508,3 +508,41 @@ def test_a_while_on_a_held_state_asks_for_a_firm_hold_under_safe_conjunctions(tm
         compile_net(folder(tmp_path, SAFE + "leak = held while b\n", "", SAFE_PARAMS + "\nleak : w_relay=20, w_hold=30"))
     compile_net(folder(tmp_path, SAFE + "leak = held while b\n", "",
                        SAFE_PARAMS + "\nleak : w_relay=20, w_hold=220, w_release=110"))
+
+
+def test_a_link_bound_in_synapses_names_its_gate_and_its_clear(tmp_path):
+    # `layer <~ port when writing cleared by ...`: a bound projection (motifs.bind) from the port onto each population
+    # of the layer, its gate and clear by name; several clears make one OR; the weight once written from the edge's
+    # role or `default bind`; a lesion cuts them by `layer.bind`
+    net = ("input tonic, port, writing, wipe, again\nbus layer : 3\nlayer <~ port when writing cleared by wipe\n"
+           "bus other : 2\nother <~ port when writing cleared by wipe, again\nbus bare\nbare <~ port when writing\n"
+           'lesion "no links": layer.bind\n')
+    with pytest.raises(KeyError, match=r"`layer.port : w=...`"):
+        compile_net(folder(tmp_path, net))
+    params = "default bind : w=6\nother.port : w=4, window=10, p=1"
+    c, net_, L = compile_net(folder(tmp_path, net, "", params))
+    bound = {p.name: p for p in net_.circuit().projections if p.gate}
+    assert set(bound) == {f"port_binds_layer_{u}" for u in range(3)} | {"port_binds_other_0", "port_binds_other_1",
+                                                                        "port_binds_bare"}
+    link = bound["port_binds_layer_1"]
+    assert (link.source, link.target, link.gate, link.clear, link.weight, link.p) == \
+        ("port", "layer_1", "writing", "wipe", 0.0, 0.5)
+    assert "(6.0*mV - w)" in link.on_pre and "<= 20.0*ms" in link.on_pre
+    other = bound["port_binds_other_0"]
+    assert "(4.0*mV - w)" in other.on_pre and "<= 10.0*ms" in other.on_pre and other.connect == "all"
+    wipe = other.clear  # an OR of the two clears, made for the line
+    assert {p.source for p in net_.circuit().projections if p.target == wipe} == {"wipe", "again"}
+    assert bound["port_binds_bare"].clear == ""
+    assert "layer_{u} <~ port when writing cleared by wipe" in L.view()
+    assert not any(p.name.startswith("port_binds_layer") for p in net_.circuit("no links").projections)
+    # a circuit without bound synapses keeps the fingerprint it had before they were: the new fields are not in it
+    import hashlib
+    import json
+    from dataclasses import asdict
+
+    plain = compile_net(folder(tmp_path, "input tonic, a\nbus b\nb += a\n", "", "b : w=5"))[1].circuit()
+    projections = [{k: v for k, v in asdict(p).items() if k not in ("gate", "clear")} for p in plain.projections]
+    data = {"populations": [asdict(p) for p in plain.populations], "projections": projections}
+    text = json.dumps(data, sort_keys=True, separators=(",", ":"), default=repr)
+    assert fingerprint(plain) == hashlib.sha256(text.encode()).hexdigest()[:12]
+    assert fingerprint(net_.circuit()) != fingerprint(net_.circuit("no links"))

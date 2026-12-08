@@ -26,7 +26,9 @@ L31 = {"chains": "42963af1159db147", "relation kept": "42963af1159db147", "relat
 
 def fingerprint(circuit) -> str:
     populations = [dataclasses.astuple(p) for p in circuit.populations]
-    projections = [dataclasses.astuple(dataclasses.replace(p, name="")) for p in circuit.projections]
+    # the fields a projection had when these prints were taken: `gate` and `clear`, added last, are empty here
+    projections = [dataclasses.astuple(dataclasses.replace(p, name=""))[:-2] for p in circuit.projections]
+    assert not any(p.gate or p.clear for p in circuit.projections)
     return hashlib.sha256(repr((populations, projections)).encode()).hexdigest()[:16]
 
 

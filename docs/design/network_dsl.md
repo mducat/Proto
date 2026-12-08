@@ -526,7 +526,8 @@ structures again in 4228 named projections would be far more fragile.
 
 ## What it does not cover yet
 
-- **Plasticity.** The learned projections (`motifs.plastic`, `association`, the learning waves of L25, L26) have no
+- **Plasticity.** Synapses written in one go have an operator since 2026-12-08 (`x <~ y when g cleared by c`,
+  `motifs.bind`: a store of links, `docs/netlang.md`). The slowly learned projections (`motifs.plastic`, `association`, the learning waves of L25, L26) have no
   operator. The roadmap's next stage (the agent back in a world with senses, item 8) will likely need them; a
   learned edge (`y += learned(x)`, its rule's values in the parameters) must fit the IR without changing the rest.
 - **Clocks and rings** (`phase_ring`, L50's clock), position registers, move choosers: used as motifs (`wta`,

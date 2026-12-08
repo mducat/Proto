@@ -1,0 +1,4 @@
+use "lib/map" @ b34651cddb8f
+ONE_PORT = condition == "one port"              # a token's ports on the two layers fire together
+TWO_FACTORS = condition is not None and "two factors" in condition   # no write signal: the port and the unit suffice
+GUARD = condition is None or ("unguarded" not in condition and "latched" not in condition)   # no read while another token writes

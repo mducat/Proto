@@ -1,0 +1,75 @@
+title "Bench: a token's links held in synapses, written in one go by three signals"
+# lib/map without its walk, its links written and read through the shared binding (bench/map_shared_binding), and
+# beside the store of latches (`link`, a latch per identity unit and token, each with its write gates) a store in
+# synapses. The pattern to store (the identity of the other token, permuted by the relation shown) appears on a
+# layer every token shares, one layer per pattern written at one time (the link on, the link back: the token before
+# and the token written now store at once, each its own). A token has one population per layer, a port, which fires
+# while the token writes on that layer or is read. The port's synapses onto the layer start at 0 and are written
+# whole while the port, the layer's unit and the token's write signal fire together (`<~`, motifs.bind). Read, the
+# ports alone light on the layers the units they were written with.
+# The two stores are in one circuit, each read cut in the other's condition, so that they are compared seed by seed
+# on the same tokens and the same tour.
+use "lib/map" @ b20723579984 without writing, coming, asked
+only "inputs", "writing", "links:", "the agent", "the step", "coming back", "links back", "the question", "the choice", "a place seen again", "the binding shared", "the links in synapses"
+
+part "the binding shared: one permutation per relation, for every token (bench/map_shared_binding)"
+    related = any(relation)
+    bus bound : ID_UNITS                        # the identity of the token written now, permuted by the relation shown
+    bus bound_back : ID_UNITS                   # the identity of the token before, permuted by the inverse relation
+    bound += permute(relation[r] while identity, KEY[r])
+    bound_back += permute(relation[INV[r]] while prev_id, KEY[r])
+    in token:
+        storing = related while last & !recruited   # the token before: it stores the link on
+        storing until kept[k]
+        landing = related while last & !prev        # the token written now: it stores the link back
+        landing until gap
+        link <- storing while bound                 # the store of latches
+        link <- landing while bound_back
+    asking = any(ask)
+    bus stored : ID_UNITS                       # the links of the token chosen, while a relation is asked
+    in token:
+        reading = asking while chosen[k]
+        stored += reading while link
+    address += unpermute(ask[r] while stored, KEY[r])
+
+part "the links in synapses: a layer per pattern written, shared, and a port per token on each"
+    bus trace : ID_UNITS                        # the links on: written from `bound`, read back here
+    bus trace_back : ID_UNITS                   # the links back
+    trace += bound
+    trace_back += bound_back
+    writing_now = any(related, token.storing, token.landing)   # some token writes: the layers hold what it stores
+    in token:
+        if GUARD:                               # a token is not read while another writes: its links, read on the
+            reading until writing_now           # layers, would be taken by the writer with its own (the control:
+                                                # no such guard)
+        port = any(reading, storing)            # the token's end of its links on: it fires to write and to be read
+        port_back = any(reading, landing)
+        if ONE_PORT:                            # the control: a token's two ports fire together. The token before,
+            port += landing                     # storing its link on, then lights its links back on the layer the
+            port_back += storing                # token written now writes from
+        if not TWO_FACTORS:
+            trace <~ port when storing cleared by clear_prog
+            trace_back <~ port_back when landing cleared by clear_prog
+        if TWO_FACTORS:                         # the control: no write signal, the port and the unit suffice
+            trace <~ port when port cleared by clear_prog
+            trace_back <~ port_back when port_back cleared by clear_prog
+    silent = !asking
+    quiet = any(silent, writing_now)            # the layers hold the pattern being written too: read only when asked
+    stored += trace                             # as lib/held_question_synaptic: the layers straight onto the bus
+    stored += trace_back
+    for u in range(ID_UNITS):
+        stored[u] until quiet
+
+part "controls"
+    lesion "synapses": token.stored.reading             # the latches are written and not read
+    lesion "one port": token.stored.reading
+    lesion "read while written": token.stored.reading
+    lesion "read while written unguarded": token.stored.reading
+    lesion "read while written two factors": token.stored.reading
+    lesion "read while written two factors unguarded": token.stored.reading
+    lesion "move 40 ms": token.stored.reading
+    lesion "move 80 ms": token.stored.reading
+    lesion "latched": stored.trace, stored.trace_back                   # the synapses are written and not read
+    lesion "latched read while written": stored.trace, stored.trace_back
+    lesion "latched move 40 ms": stored.trace, stored.trace_back
+    lesion "latched move 80 ms": stored.trace, stored.trace_back

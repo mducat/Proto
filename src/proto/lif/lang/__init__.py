@@ -48,6 +48,8 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
     only "the selection", "sel_*"           # a bench: the circuit cut to these parts (or populations), what reached
                                             # them from the rest made inputs of the same name (`compiler.bench`)
     recruited until back                    # an inhibition added to a population defined elsewhere (a veto)
+    trace <~ port when storing cleared by wipe   # synapses from port onto trace that start at 0 and are written
+                                            # whole while port, trace and storing fire together (`motifs.bind`)
 
 `x[i, j]` is the population `x_i_j`; inside `in token:`, a name the module defines is this copy's, so `unit[u]` is
 `unit_k_u`. A state is made once everything is written into it: a latch per unit, set directly by its one writer,

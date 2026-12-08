@@ -1,0 +1,47 @@
+L80 on the 20 tuning seeds (GPU shared with another run, so the wall time is an upper bound)
+
+L80 L75's session on links held in synapses: the same questions, a third of the neurons: 20 seeds (0 to 19), D:/dev/Proto/experiments/lif/08_tokens/l80_links_in_synapses, on the GPU.
+
+  circuits: whole 2c9e8deaaf93, no store e4e3aee987d4
+
+  condition               one            two          three             up         up_two         before        first_1        again_1        first_2        again_2          named       one_more         ms_one         ms_two       ms_three          ms_up      ms_up_two     ms_first_1     ms_again_1     ms_first_2     ms_again_2    ms_one_more
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.95 ± 0.05    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.95 ± 0.05    0.95 ± 0.05    1.00 ± 0.00    1.00 ± 0.00  872.50 ± 5.71 1627.50 ± 6.76 2397.50 ± 8.49 3662.50 ± 370.15 4132.50 ± 126.14 2197.50 ± 9.92  877.50 ± 5.71 2127.50 ± 68.29  865.00 ± 5.26  900.00 ± 5.13
+    triage: 23 of 240 questions failed, first cause of each:
+        23  (no cause found)                                again 2 1, before 20, first 2 1, up 1
+  no store        1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.95 ± 0.05    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.90 ± 0.07    0.95 ± 0.05    1.00 ± 0.00    1.00 ± 0.00  872.50 ± 5.71 1627.50 ± 6.76 2397.50 ± 8.49 3665.00 ± 369.99 4130.00 ± 126.15 2197.50 ± 9.92 2197.50 ± 13.32 2145.00 ± 43.21 2197.50 ± 12.81  882.50 ± 5.47
+    triage: 24 of 240 questions failed, first cause of each:
+        24  (no cause found)                                again 2 1, before 20, first 2 2, up 1
+  not run, extra conditions (L80_ALL=1, or --all): no rule
+
+real	24m9.106s
+user	0m0.249s
+sys	0m1.030s
+
+
+The first 8 tuning seeds, `whole` alone, L80 then L75 (the same worlds), run one after the other on the shared GPU
+
+L80 L75's session on links held in synapses: the same questions, a third of the neurons: 8 seeds (0 to 7), D:/dev/Proto/experiments/lif/08_tokens/l80_links_in_synapses, on the GPU.
+
+  circuits: whole 2c9e8deaaf93
+
+  condition               one            two          three             up         up_two         before        first_1        again_1        first_2        again_2          named       one_more         ms_one         ms_two       ms_three          ms_up      ms_up_two     ms_first_1     ms_again_1     ms_first_2     ms_again_2    ms_one_more
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00  868.75 ± 9.15 1618.75 ± 9.15 2406.25 ± 11.33 3237.50 ± 37.50 4031.25 ± 59.71 2181.25 ± 16.19  881.25 ± 9.15 2181.25 ± 9.15  868.75 ± 9.15 906.25 ± 11.33
+    triage: 8 of 96 questions failed, first cause of each:
+         8  (no cause found)                                
+
+real	5m7.935s
+user	0m0.171s
+sys	0m0.170s
+
+L75 One network, facts, a definition and questions mixed: retrieved where it can be, computed where not: 8 seeds (0 to 7), D:/dev/Proto/experiments/lif/08_tokens/l75_integrated, on the GPU.
+
+  circuits: whole 1ab49a264e98
+
+  condition               one            two          three             up         up_two         before        first_1        again_1        first_2        again_2          named       one_more         ms_one         ms_two       ms_three          ms_up      ms_up_two     ms_first_1     ms_again_1     ms_first_2     ms_again_2    ms_one_more
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.88 ± 0.12    1.00 ± 0.00  900.00 ± 0.00 1643.75 ± 6.25 2450.00 ± 18.90 3181.25 ± 117.62 3887.50 ± 51.54 2218.75 ± 18.75  900.00 ± 0.00 2225.00 ± 23.15  900.00 ± 0.00  900.00 ± 9.45
+    triage: 9 of 96 questions failed, first cause of each:
+         9  (no cause found)                                before 8, named 1
+
+real	18m36.611s
+user	0m0.250s
+sys	0m1.015s

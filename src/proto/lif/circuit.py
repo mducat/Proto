@@ -190,6 +190,11 @@ class Projection:
     on_post: str = ""
     weight: float | None = None  # mV: the initial value of `w`, for a model that has one
     switches: tuple[str, ...] = ()  # shared variables that start at 1, such as "learning"
+    # for synapses bound by a third signal (`motifs.bind`): the population whose firing lets them be written, and
+    # the one whose firing erases them ("": none). Left out of the fingerprint and the shape when empty, so that the
+    # circuits written before these fields keep theirs.
+    gate: str = ""
+    clear: str = ""
 
 
 @dataclass(frozen=True)
@@ -226,13 +231,22 @@ class Circuit:
         return "\n".join(lines)
 
 
+def _fields(p: Projection) -> dict:
+    """A projection's fields, those added since the first fingerprints (`gate`, `clear`) only where given."""
+    data = asdict(p)
+    for late in ("gate", "clear"):
+        if not data[late]:
+            del data[late]
+    return data
+
+
 def fingerprint(circuit: Circuit, config: LIFConfig | None = None, digits: int = 12) -> str:
     """A hash of the circuit in canonical form: every population and projection with all its fields, in order
     (synapses are drawn from projection names and the seed, and Brian2 lays out neurons in population order),
     and the configuration if given (threshold, noise, time step). Two circuits with one fingerprint are the same
     network for a given seed; printed in the header of an experiment's results, it says which circuit gave them."""
     data = {"populations": [asdict(p) for p in circuit.populations],
-            "projections": [asdict(p) for p in circuit.projections]}
+            "projections": [_fields(p) for p in circuit.projections]}
     if config is not None:
         data["config"] = asdict(config)
     text = json.dumps(data, sort_keys=True, separators=(",", ":"), default=repr)
@@ -249,6 +263,9 @@ def shape(circuit: Circuit, config: LIFConfig | None = None, rounds: int = 12, d
     def link(p):
         return (p.model, p.on_pre, p.on_post, p.connect, p.p, p.weight, p.switches)
 
+    def third(p):  # a bound projection's gate and clear, as the colours of their populations
+        return (colour[p.gate], colour[p.clear] if p.clear else "") if p.gate else ()
+
     colour = {p.name: hashlib.sha256(json.dumps([p.size, p.equations, p.per, p.spiking, p.on_spike,
                                                  sorted(p.initial.items())], default=repr).encode()).hexdigest()
               for p in circuit.populations}
@@ -256,8 +273,12 @@ def shape(circuit: Circuit, config: LIFConfig | None = None, rounds: int = 12, d
         ins = {name: [] for name in colour}
         outs = {name: [] for name in colour}
         for p in circuit.projections:
-            ins[p.target].append(repr((link(p), colour[p.source])))
-            outs[p.source].append(repr((link(p), colour[p.target])))
+            ins[p.target].append(repr((link(p), colour[p.source]) + third(p)))
+            outs[p.source].append(repr((link(p), colour[p.target]) + third(p)))
+            if p.gate:  # what a population gates or clears is part of its colour too
+                outs[p.gate].append(repr(("gates", link(p), colour[p.target])))
+                if p.clear:
+                    outs[p.clear].append(repr(("clears", link(p), colour[p.target])))
         colour = {name: hashlib.sha256(repr((c, sorted(ins[name]), sorted(outs[name]))).encode()).hexdigest()
                   for name, c in colour.items()}
     data = sorted(colour.values()) + ([json.dumps(asdict(config), sort_keys=True, default=repr)] if config else [])
@@ -450,6 +471,8 @@ def build(circuit: Circuit, c: LIFConfig, replicas: int, constants: dict) -> tup
         if p.monitor:
             monitors[p.monitor] = b2.SpikeMonitor(objects[p.name], name=p.monitor)
     for p in circuit.projections:
+        if p.gate:
+            raise ValueError(f"{p.name}: bound synapses are built merged only (`motifs.build_merged`)")
         source, target = objects[p.source], objects[p.target]
         synapses = b2.Synapses(source, target, model=p.model, on_pre=p.on_pre or None, on_post=p.on_post or None,
                                namespace=constants, name=p.name)

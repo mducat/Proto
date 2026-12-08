@@ -66,6 +66,15 @@ class Pop(str):
         self.net._wire(motifs.excite(name, str(self), str(target), w, slow, p, depress), (str(self), "->", str(target), w))
         return name
 
+    def binds(self, target: str, w: float, gate: str, clear: str = "", slow: bool = False, p: float = 0.5,
+              window: float = motifs.BIND_WINDOW, name: str | None = None) -> str:
+        """Synapses from this population to `target` written in one go (to `w` mV) while both and `gate` fire,
+        erased by `clear` (`motifs.bind`): the name of the projection."""
+        name = name or f"{self}_binds_{target}"
+        self.net._wire(motifs.bind(name, str(self), str(target), w, str(gate), str(clear or ""), slow, p, window),
+                       (str(self), "~>", str(target), w))
+        return name
+
     def inhibits(self, target: str, w: float, p: float = 0.5, name: str | None = None) -> str:
         """Inhibition from this population to `target` (mV per spike): the name of the projection."""
         name = name or f"{self}_inhibits_{target}"
@@ -328,7 +337,7 @@ class Net:
         for p in circuit.projections:
             source, target = nodes[owner[p.source]], nodes[owner[p.target]]
             sign = "-" if "gi_post" in p.on_pre else "+"
-            plastic = "learning" in p.switches
+            plastic = "learning" in p.switches or bool(p.gate)
             if source is target:
                 source["internal"].append(p.name)
                 source["inner"].append({"name": p.name, "source": p.source, "target": p.target, "sign": sign,

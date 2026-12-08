@@ -1,0 +1,45 @@
+Bench: a token's links held in synapses, written in one go by three signals: 4 seeds (0 to 3), D:/dev/Proto/experiments/bench/map_link_synapses, on the GPU.
+
+  circuits: synapses 552ff886f2e8, latched a6ceef62acf9, one port b814f131bc85, read while written 552ff886f2e8, read while written unguarded 3913dfb05879, read while written two factors 7a06858b7918, read while written two factors unguarded 316b486395cc, latched read while written a6ceef62acf9, move 40 ms 552ff886f2e8, move 80 ms 552ff886f2e8, latched move 40 ms a6ceef62acf9, latched move 80 ms a6ceef62acf9
+
+  condition                on      back_link       junction           none          wrong         writer         reader           kept
+  synapses        1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.75 ± 0.11    0.06 ± 0.03                                             
+    triage: 6 of 96 questions failed, first cause of each:
+         6  (no cause found)                                
+  latched         1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.79 ± 0.08    0.05 ± 0.02                                             
+    triage: 5 of 96 questions failed, first cause of each:
+         5  (no cause found)                                
+  one port        0.66 ± 0.06    0.54 ± 0.11    0.25 ± 0.08    0.63 ± 0.12    0.16 ± 0.03                                             
+    triage: 42 of 96 questions failed, first cause of each:
+        42  (no cause found)                                back 13, junction 9, none 9, on 11
+  read while written    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.92 ± 0.05    0.03 ± 0.02    0.88 ± 0.12    1.00 ± 0.00    1.00 ± 0.00
+    triage: 3 of 116 questions failed, first cause of each:
+         3  (no cause found)                                none 2, writer 1
+  read while written unguarded    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.83 ± 0.10    0.10 ± 0.02    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 12 of 116 questions failed, first cause of each:
+        12  (no cause found)                                none 4, writer 8
+  read while written two factors    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.88 ± 0.08    0.03 ± 0.02    0.88 ± 0.12    1.00 ± 0.00    1.00 ± 0.00
+    triage: 4 of 116 questions failed, first cause of each:
+         4  (no cause found)                                none 3, writer 1
+  read while written two factors unguarded    1.00 ± 0.00    0.96 ± 0.04    1.00 ± 0.00    0.75 ± 0.11    0.17 ± 0.04    0.00 ± 0.00    0.00 ± 0.00    0.88 ± 0.12
+    triage: 20 of 116 questions failed, first cause of each:
+        20  (no cause found)                                back 1, kept 1, none 6, reader 4, writer 8
+  latched read while written    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.88 ± 0.12    0.04 ± 0.03    0.88 ± 0.12    0.75 ± 0.25    1.00 ± 0.00
+    triage: 5 of 116 questions failed, first cause of each:
+         5  (no cause found)                                none 3, reader 1, writer 1
+  move 40 ms      0.34 ± 0.03    0.29 ± 0.10    0.33 ± 0.00    0.79 ± 0.08    0.11 ± 0.03                                             
+    triage: 54 of 96 questions failed, first cause of each:
+        54  (no cause found)                                back 20, junction 8, none 5, on 21
+  move 80 ms      1.00 ± 0.00    1.00 ± 0.00    0.92 ± 0.08    0.75 ± 0.11    0.06 ± 0.03                                             
+    triage: 7 of 96 questions failed, first cause of each:
+         7  (no cause found)                                junction 1, none 6
+  latched move 40 ms    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00                                             
+    triage: 72 of 96 questions failed, first cause of each:
+        72  (no cause found)                                back 28, junction 12, on 32
+  latched move 80 ms    0.03 ± 0.03    0.79 ± 0.04    0.25 ± 0.16    0.92 ± 0.05    0.07 ± 0.02                                             
+    triage: 48 of 96 questions failed, first cause of each:
+        48  (no cause found)                                back 6, junction 9, none 2, on 31
+
+real	17m44.395s
+user	0m0.328s
+sys	0m0.796s

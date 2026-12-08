@@ -140,7 +140,7 @@ def statement_graph(net, logic) -> dict:
     for p in circuit.projections:
         s, t = nodes[owner[p.source]], nodes[owner[p.target]]
         sign = "-" if "gi_post" in p.on_pre else "+"
-        plastic = "learning" in p.switches
+        plastic = "learning" in p.switches or bool(p.gate)
         if s is t:
             s["internal"].append(p.name)
             s["inner"].append({"name": p.name, "source": p.source, "target": p.target, "sign": sign,

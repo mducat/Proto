@@ -430,6 +430,53 @@ def plastic(name: str, source_: str, target: str, w_max: float, a_plus: float, a
                       on_post=on_post, weight=0.0, switches=("learning",))
 
 
+BIND_WINDOW = 20.0  # ms: how recent a spike must be to count in `bind`'s coincidence
+
+
+def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str = "", slow: bool = False, p: float = 0.5,
+         window: float = BIND_WINDOW) -> Projection:
+    """Excitation written in one go by a third signal, and held in the synapse: a fast Hebbian link.
+
+    Each synapse starts at 0 and takes the weight `w` (mV) at a presynaptic spike that finds the three firing
+    within the last `window` ms: its presynaptic neuron twice (this spike and one before it), its postsynaptic
+    neuron twice (its last spike, and the one this synapse heard at its presynaptic spike before, `heard`), and one
+    neuron of `gate` once (the synapse's own, chosen once: `third`). So it takes sustained firing of both ends,
+    about 1 / window or more (50 Hz at 20 ms), under the write signal: a three-factor rule (pre, post, a write
+    signal), bounded (0 or `w`), all or none synapse by synapse. Two spikes of the postsynaptic neuron and not one:
+    with one, a stray spike of a neuron (the noise, a weak input) while the source fired fast wrote all its
+    synapses from the source, the neuron then fired with the source, and a unit crept in neuron by neuron over
+    the writes (L80). With `clear`, a spike of one neuron of it (the synapse's own) after
+    the synapse was written puts it back to 0, when the synapse is next used. Nothing else changes it: it holds
+    without activity, and reading it (the source firing alone) leaves it as it is.
+
+    A spike is transmitted at the weight before this spike's writing. On Brian2 the gate and the clear reach the
+    synapses through synapses of their own (`build_merged`); the GPU simulator reads the neurons' last spikes.
+    """
+    variable = "gn" if slow else "ga"
+    model = "\n".join(("w : volt", "seen : second", "heard : second", "written : second", "gated : second",
+                       "cleared : second"))
+    on_pre = "\n".join(("w = w * int(cleared < written)", f"{variable}_post += w",
+                        f"hit = int(t - lastspike_post <= {window}*ms) * int(lastspike_post > heard) "
+                        f"* int(t - heard <= {window}*ms) * int(t - gated <= {window}*ms) "
+                        f"* int(t - seen <= {window}*ms)",
+                        f"w = w + hit * ({w}*mV - w)", "written = written + hit * (t - written)", "seen = t",
+                        "heard = lastspike_post"))
+    return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model=model, on_pre=on_pre, weight=0.0,
+                      gate=gate, clear=clear)
+
+
+def third(p, pre: np.ndarray, post: np.ndarray, slices: dict) -> tuple[np.ndarray, np.ndarray]:
+    """For a bound projection's synapses (`pre`, `post`, numbered within their populations): the neuron of its gate
+    and the neuron of its clear (-1 with no clear) that each synapse listens to, numbered within the circuit. One
+    neuron each, by the synapse's ends, so that both simulators give a synapse the same ones."""
+    gate = slices[p.gate]
+    listens = gate.start + (pre + post) % (gate.stop - gate.start)
+    if not p.clear:
+        return listens, np.full(len(pre), -1, np.int64)
+    clear = slices[p.clear]
+    return listens, clear.start + (pre + 2 * post) % (clear.stop - clear.start)
+
+
 def held_register(c: LIFConfig, name: str, sources: list[str], gate: str, clear: str, w_relay: float = 10.0,
                   w_hold: float = 20.0, w_release: float = 10.0, w_write: float = 32.0, w_self: float = 0.65,
                   w_ei: float = 4.0, w_ie: float = 8.0, w_clear: float = 15.0, size: int = 40,
@@ -811,12 +858,16 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start
         pre, post = draw(p, seed, n_pre, n_post)
-        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], []])
+        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], [], [], []])
         entry[0].append(pre + source.start)
         entry[1].append(post + target.start)
         entry[2].append(np.full(len(pre), p.weight if p.weight is not None else 0.0))
+        if p.gate:  # bound synapses (`bind`): the neuron of the gate and of the clear each one listens to
+            gate, clear = third(p, pre, post, slices)
+            entry[3].append(gate)
+            entry[4].append(clear)
     objects = {"neurons": group, "spikes": b2.SpikeMonitor(group, name="spikes")}
-    for k, ((model, on_pre, on_post, switches), (pre, post, w)) in enumerate(kinds.items()):
+    for k, ((model, on_pre, on_post, switches), (pre, post, w, gate, clear)) in enumerate(kinds.items()):
         synapses = b2.Synapses(group, group, model=model, on_pre=on_pre or None, on_post=on_post or None,
                                namespace=constants, name=f"synapses_{k}")
         synapses.connect(i=np.concatenate(pre), j=np.concatenate(post))
@@ -824,7 +875,26 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
         for switch in switches:
             setattr(synapses, switch, 1.0)
         objects[synapses.name] = synapses
+        if gate:
+            # Brian2 numbers the synapses in the order they are connected, so the k-th pair given is synapse k. Each
+            # gate or clear neuron's spike stamps its time on the synapses that listen to it, before they transmit
+            # (order -1), as the GPU simulator reads the spikes of the same step
+            synapses.seen = synapses.heard = synapses.written = synapses.gated = -1000 * b2.second
+            synapses.cleared = -2000 * b2.second
+            gate, clear = np.concatenate(gate), np.concatenate(clear)
+            for what, neurons in (("gated", gate), ("cleared", clear)):
+                heard = np.flatnonzero(neurons >= 0)
+                if len(heard):
+                    stamps = b2.Synapses(group, synapses, on_pre=f"{what}_post = t", namespace=constants,
+                                         name=f"synapses_{k}_{what}", order=-1)
+                    stamps.connect(i=neurons[heard], j=heard)
+                    objects[stamps.name] = stamps
     return objects, slices
+
+
+def _onto_neurons(obj) -> bool:
+    """Synapses between neurons, not those that stamp a gate's or a clear's spikes on bound synapses."""
+    return isinstance(obj, b2.Synapses) and isinstance(obj.target, b2.NeuronGroup)
 
 
 class Bench:
@@ -931,11 +1001,14 @@ class Bench:
         total = np.zeros((len(sources), len(targets)))
         count = np.zeros((len(sources), len(targets)))
         for obj in self.objects.values():
-            if isinstance(obj, b2.Synapses) and (not plastic or "learning" in obj.variables):
+            if _onto_neurons(obj) and (not plastic or "learning" in obj.variables):
                 a, b = population[np.asarray(obj.i)], target_of[np.asarray(obj.j)]
                 keep = (a >= 0) & (b >= 0)
                 if keep.any():
-                    np.add.at(total, (a[keep], b[keep]), np.asarray(obj.w / b2.mV)[keep])
+                    w = np.asarray(obj.w / b2.mV)
+                    if "written" in obj.variables:  # bound synapses: one cleared since it was written reads 0
+                        w = w * (np.asarray(obj.cleared) < np.asarray(obj.written))
+                    np.add.at(total, (a[keep], b[keep]), w[keep])
                     np.add.at(count, (a[keep], b[keep]), 1)
         return np.divide(total, count, out=np.zeros_like(total), where=count > 0)
 
@@ -961,7 +1034,7 @@ class Bench:
             population[where] = index[name]
         wanted = {(index[s], index[t]): w for s, t, w in links}
         for obj in self.objects.values():
-            if isinstance(obj, b2.Synapses):
+            if _onto_neurons(obj):
                 a, b = population[np.asarray(obj.i)], population[np.asarray(obj.j)]
                 key = a * len(index) + b
                 codes = np.array([s * len(index) + t for s, t in wanted])

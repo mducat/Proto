@@ -303,6 +303,12 @@ class Logic:
         self._say(target, f"+= {source}")
         return self.sig(source).excites(target, w, slow=slow)
 
+    def bind(self, target: str, source: str, gate: str, w: float, clear: str = "", **synapse) -> str:
+        """Synapses from `source` onto `target` written in one go while both and `gate` fire, erased by `clear`
+        (`motifs.bind`): a link held in the synapses, read back by `source` firing alone."""
+        self._say(target, f"<~ {source} when {gate}" + (f" cleared by {clear}" if clear else ""))
+        return self.sig(source).binds(target, w, gate, clear, **synapse)
+
     # patterns
 
     def encode(self, xs: list, codes: list, ys: list, w: float) -> None:
@@ -356,7 +362,7 @@ class Logic:
                 last_part = part
             first_name, first = _indexed(members, self.axes)
             count = f"   (x{len(members)})" if len(members) > 1 else ""
-            sep = " " if first.startswith(("<-", "+=", "until", "floor", "atleast")) else " = "
+            sep = " " if first.startswith(("<-", "<~", "+=", "until", "floor", "atleast")) else " = "
             lines.append(f"  {first_name}{sep}{first}{count}")
         return "\n".join(lines)
 

@@ -1,0 +1,12 @@
+use "lib/held_question" @ ec97002356a4
+# the links in synapses (experiments/bench/map_link_synapses)
+BOUND = 6 ?SYN_BOUND                       # a synapse once written (mV)
+PORT = 35 ?SYN_PORT                        # what makes a token's port fire
+default bind     : w=BOUND
+writing_now      : w=40
+quiet            : w=9
+stored.trace, stored.trace_back, stored_b.trace_b, stored_b.trace_back_b : w=WANT
+stored.until, stored_b.until : w=120
+in token:
+    reading.until : w=120
+    writing_on, port, port_back : w=PORT

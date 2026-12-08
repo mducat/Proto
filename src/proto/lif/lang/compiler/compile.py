@@ -231,7 +231,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only"])
+                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind"])
     net, dry = scope.net, scope.dry
 
     def one(x) -> str:
@@ -458,6 +458,38 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         scope.cut(f"{role}.until", scope.copy[-1][1] if scope.copy else None, _created(net, before))
         return out
 
+    def bind(target, source, gate, clears, inline):
+        """`layer <~ port when writing cleared by wipe`: from `port` onto each population of `layer`, synapses that
+        start at 0 and are written whole while `port`, the population and `writing` fire together (`motifs.bind`),
+        erased by `wipe` (several: an OR of them, made here). Values: `w` (mV once written), `p`, `window` (ms),
+        `slow`, by the edge `layer.port`, then `layer`, then `default bind`."""
+        if dry:
+            return None
+        stem = _target_stem(target)
+        if stem not in scope.made:
+            _undefined(scope, stem, f"`{stem} <~ ...`")
+        role = scope.role(stem)
+        edge = f"{role}.{_first_name(source)}"
+        values = scope.values([edge, role], inline, required=False, kind="bind")
+        if "w" not in values:
+            raise KeyError(f"no weight for `{role} <~ ...`: give `{edge} : w=...` in circuit.params (the weight of "
+                           f"a synapse once written, mV)")
+        unknown = set(values) - {"w", "p", "window", "slow"}
+        if unknown:
+            raise KeyError(f"{edge}: a bound synapse takes w, p, window and slow, not {sorted(unknown)}")
+        port, opener = one(source), one(gate)
+        copy = scope.copy[-1][1] if scope.copy else None
+        wipes = [one(c) for c in clears]
+        if len(wipes) > 1:
+            wipe = str(L.let(scope.fresh(f"{port}_wipe"), any_of(wipes)))
+        else:
+            wipe = wipes[0] if wipes else ""
+        before = _snapshot(net)
+        for t in _lanes(scope, target):
+            L.bind(t, port, opener, values["w"], wipe, **{k: v for k, v in values.items() if k != "w"})
+        scope.cut(f"{role}.bind", copy, _created(net, before))
+        return None
+
     def atleast(name, n, source, inline, *others):
         """`x = atleast(n, xs) | y`: a population `x` that sums `xs` (a `+=`) against a floor (the tonic input), so
         that n of them firing together fire it and fewer do not: as tuned by its floor, which the compiler does not
@@ -516,6 +548,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
                                                                           o["w"], o["veto"]),
         "_lesion": lambda name, *items: None if dry else scope.lesions.append((name, items)),
         "_only": lambda *names: None if dry else scope.only.extend(names),
+        "_bind": bind,
     }
 
     def tracked(fn):
@@ -537,7 +570,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return run
 
     for name in ("_input", "_relay", "_state", "_register", "_write", "_let", "_until", "_hold", "_drive", "_floor",
-                 "_wta", "_atleast", "_encode_into", "_decode_into"):
+                 "_wta", "_atleast", "_encode_into", "_decode_into", "_bind"):
         helpers[name] = tracked(helpers[name])
     return helpers
 
@@ -665,8 +698,8 @@ def _check_names(scope: Scope) -> None:
     made = {p.name for p in circuit.populations}
     missing: dict[str, list[str]] = {}
     for p in circuit.projections:
-        for end in (p.source, p.target):
-            if end not in made:
+        for end in (p.source, p.target, p.gate, p.clear):
+            if end and end not in made:
                 missing.setdefault(end, []).append(p.name)
     if not missing:
         return

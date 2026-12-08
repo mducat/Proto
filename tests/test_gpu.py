@@ -158,3 +158,62 @@ def test_facilitating_synapses_transmit_as_brian2s_do():
         brian, gpu = times
         assert len(brian) == len(gpu) and np.allclose(brian, gpu, atol=0.15)
         assert (len(brian) > 100) == (facilitate is not None)
+
+
+def test_bound_synapses_are_written_by_three_signals_and_erased_as_brian2s_are():
+    # a link written in one go (`bind`): only while its source, its target and its gate fire together; read back by
+    # the source alone, which leaves it as it is; erased by its clear. Without noise both simulators give the same
+    # weights after each phase and the same spikes, to the step
+    from dataclasses import replace
+
+    from proto.lif.motifs import bind, drive_for
+
+    c = replace(LIFConfig(), noise=0.0)
+    circuit = source(c, "a") + source(c, "y") + source(c, "gate") + source(c, "clear")
+    circuit = circuit + Circuit((), (bind("a_y", "a", "y", 12.0, gate="gate", clear="clear"),))
+    phases = [({"a", "y"}, 0.0),             # no gate: nothing written
+              ({"a", "gate"}, 0.0),          # the target silent: nothing written
+              ({"y", "gate"}, 0.0),          # the source silent
+              ({"a", "y", "gate"}, 12.0),    # the three: written whole
+              ({"a"}, 12.0),                 # read: y fires through the link, which stays
+              ({"clear"}, 0.0),              # erased, before the link is used again
+              ({"a"}, 0.0)]                  # and reads nothing
+    seen = []
+    for make in (Bench, GpuBench):
+        bench = make(circuit, c, seed=0)
+        weights, rates = [], []
+        for on, _ in phases:
+            for name in ("a", "y", "gate", "clear"):
+                bench.set(name, drive_for(100.0) if name in on else False)  # over 1 / window, 50 Hz
+            start = bench.t
+            bench.run(150)
+            for name in on:  # a silence between phases, longer than the window: a spike counts for 20 ms
+                bench.set(name, False)
+            bench.run(50)
+            weights.append(float(bench.weights(["a"], ["y"])[0, 0]))
+            rates.append(bench.rate("y", start, bench.t))
+        seen.append((weights, rates, np.sort(bench.spike_times("y"))))
+    (brian_w, brian_rates, brian_y), (gpu_w, gpu_rates, gpu_y) = seen
+    assert gpu_w == pytest.approx([w for _, w in phases])
+    assert brian_w == pytest.approx(gpu_w)
+    assert gpu_rates[4] > 20 and gpu_rates[6] == 0 and gpu_rates[1] == 0
+    assert len(brian_y) == len(gpu_y) and np.allclose(brian_y, gpu_y, atol=0.15)
+
+
+def test_a_bound_synapse_needs_sustained_firing():
+    # an end under 1 / window (20 ms: 50 Hz) writes nothing, however long: two of its spikes are never within the
+    # window. A leak of a few Hz through a write signal, or a stray spike of a target, leaves the store as it was
+    from dataclasses import replace
+
+    from proto.lif.motifs import bind, drive_for
+
+    c = replace(LIFConfig(), noise=0.0)
+    circuit = source(c, "a") + source(c, "y") + source(c, "gate")
+    circuit = circuit + Circuit((), (bind("a_y", "a", "y", 12.0, gate="gate"),))
+    for hz_a, hz_y, written in ((30.0, 100.0, False), (100.0, 30.0, False), (100.0, 100.0, True)):
+        bench = GpuBench(circuit, c, seed=0)
+        bench.set("a", drive_for(hz_a))
+        bench.set("y", drive_for(hz_y))
+        bench.set("gate", drive_for(100.0))
+        bench.run(1000)
+        assert (bench.weights(["a"], ["y"])[0, 0] > 0) == written

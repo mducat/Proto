@@ -77,3 +77,48 @@ seeds) are not explained by a value of one part taken alone; the chaining of the
   identity bus (160 to 410 Hz) as a gate's source leaks through a hold of 30, and an OR of the relations at a weight
   of 20 fires at 104 Hz; the relation is the source of the shared permutation, as it is of the library's write.
   Not done: the shared way in the libraries (it needs a line of a library replaced, or a switch), and under a walk.
+- `map_link_synapses/`: a token's links held in synapses instead of latches (`x <~ y when g`, `motifs.bind`;
+  `docs/netlang.md`). `map_shared_binding`'s circuit with, beside the store of latches, two layers every token
+  shares (the link on, the link back) and two ports per token; a port's synapses onto a layer start at 0 and are
+  written whole while the port, the layer's unit and the token's write signal fire together. Both stores in one
+  circuit, each read cut in the other's condition: compared seed by seed on the same tokens. L67's tour, then every
+  link read alone; 173k neurons, about 25 s a job. On four tuning seeds (`results/bench_map_link_synapses.txt`):
+
+  | condition | on | back | junction (three links) | a wall answered none | wrong |
+  |---|---|---|---|---|---|
+  | synapses | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.75 ± 0.11 | 0.06 ± 0.03 |
+  | latched | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.79 ± 0.08 | 0.05 ± 0.02 |
+  | one port | 0.66 ± 0.06 | 0.54 ± 0.11 | 0.25 ± 0.08 | 0.63 ± 0.12 | 0.16 ± 0.03 |
+  | move shown 80 ms, synapses | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.92 ± 0.08 | 0.75 ± 0.11 | 0.06 ± 0.03 |
+  | move shown 80 ms, latched | 0.03 ± 0.03 | 0.79 ± 0.04 | 0.25 ± 0.16 | 0.92 ± 0.05 | 0.07 ± 0.02 |
+  | move shown 40 ms, synapses | 0.34 ± 0.03 | 0.29 ± 0.10 | 0.33 ± 0.00 | 0.79 ± 0.08 | 0.11 ± 0.03 |
+  | move shown 40 ms, latched | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 |
+
+  What it shows. The two stores read alike, the walls included (the wall read as a weak link is the code's, three
+  links covering units of another identity, not the store's). A token needs a port per pattern written at one
+  time: with one, the token storing its link on lights its links back on the layer the token written now writes
+  from, which takes them (`one port`). A link is written faster in synapses: whole after 80 ms of the move shown,
+  where the latches hold almost no link on; at 40 ms a third of the links read and more answers are wrong (0.11):
+  a synapse is all or none, a link is not, and under about 80 ms it is written in part.
+
+  A token read while another is written (`read while written`: the third place's token asked its move on all
+  through the seventh place's showing; then the two tokens written meanwhile asked the move it was read by,
+  `writer`, and the token read asked the move written meanwhile, `reader`; right is to answer nothing):
+
+  | condition | writer | reader | its own links kept |
+  |---|---|---|---|
+  | synapses, no read during a write | 0.88 ± 0.12 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+  | synapses, unguarded | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+  | two factors (no write signal), no read during a write | 0.88 ± 0.12 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+  | two factors, unguarded | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.88 ± 0.12 |
+  | latched | 0.88 ± 0.12 | 0.75 ± 0.25 | 1.00 ± 0.00 |
+
+  Unguarded, the writers take the links of the token read with their own, every time: the layers are shared, and
+  what a token recalls on them is a pattern like the one being stored. Holding a read off while any token writes
+  (`reading until writing_now`) removes it. The write signal protects the token read (without it and unguarded it
+  takes the link being written, every time); with the guard, the two-factor rule does as well on this test, so the
+  third factor is a second protection here, not the one that carries the result.
+
+  Found on the way (L80): with one spike of the receiving neuron enough to write, a stray spike of a layer's neuron
+  while a port fired fast wrote all its synapses from that port, the neuron then fired with the port, and units
+  crept in over the writes; the rule asks two spikes of each end within its window.

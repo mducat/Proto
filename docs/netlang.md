@@ -118,6 +118,7 @@ part "a named block"                            # parts group the view and the p
     chosen = wta(token.match)                   # one of several
     code[TO] += light[FROM]                     # two lists of indices: light[FROM[n]] onto code[TO[n]]
     others += kept[!=k]                         # all but this copy of an array (kept[<k]: those before, [>k]: after)
+    trace <~ port when storing cleared by wipe  # synapses that start at 0, written whole while the three fire together
     recruited until back                        # an inhibition added to a population defined elsewhere
     sel[0] until done_ask, timer_ask            # one from each (`done_ask | timer_ask` would add an OR population)
     lesion "no veto": reached.veto              # a condition's cut, by role and part (slot[1].seen.recurrent: one copy)
@@ -281,11 +282,29 @@ Its cut points: `x.competition` (each output's inhibition by the population), `x
 | Statement (kind) | Roles looked up | Keys |
 |---|---|---|
 | `x += y` (`drive`) | `x.y`, then `x` | `w` (mV, required), `slow` (false), `gate` (a gate set, required when `y` is `a & b`); `x += decode(...)` takes `w` and `veto` |
+| `x <~ y when g cleared by c` (`bind`) | `x.y`, then `x` | `w` (mV, required: a synapse once written), `p` (0.5), `window` (20 ms), `slow` (false) |
 | `x until c` (`until`) | `x.until`, then `x` | `w` (or `clear`): `c` onto `x` in mV; when `c` is an expression, its gate's values beside it |
 | `x floor` (`floor`) | `x` | `w` (or `floor`): the tonic input against `x`, mV |
 | `x = atleast(n, ...)` (`atleast`) | `x` | `floor` (mV, required); each input, and each `\| y`, takes the values of its `+=` edge (`match.agent : w=3`) |
 | `input x` (`input`) | `x` | `drive` (mV, 25 unless given, about 47 Hz) or `rate` (Hz, 4 to 231, through the table of `experiments/lib/inputs`) |
 | `bus x` | | none: a population of 20 that only sums what reaches it |
+
+**Links held in synapses** (`x <~ y when g cleared by c`, `motifs.bind`). The synapses from `y` onto `x` start at
+0 and transmit nothing. At a spike of `y`, a synapse is written whole (to `w`) if its `y` neuron's previous spike, its
+`x` neuron's last two spikes and the last spike of `g` all fall within `window` (20 ms): both ends firing at 50 Hz
+or more under the write signal, so an input at its default drive (47 Hz) writes nothing, a stray spike of `x` writes
+nothing either, and a signal still counts for 20 ms after it ends.
+A spike of `c` (one or several, `cleared by a, b`; optional) puts back to 0 the synapses written before it. Each
+synapse hears one neuron of `g` and one of `c`, chosen by its two ends. Nothing decays: a written synapse stays
+until cleared. The cut point is `x.bind`. Used as a store (`lib/held_question_synaptic`,
+`experiments/bench/map_link_synapses`): `x` a layer every token shares, where the pattern to store appears, `y` a
+token's port, `g` the token's write signal; read, the port alone lights on `x` the units it was written with. Two
+things the bench shows: a token needs a port per pattern written at one time (with one, the token storing its link
+on lights its links back on the layer another token writes from, which takes them), and a token must not be read
+while another writes on the same layer (`reading until writing_now`). The layers go straight onto the bus the rest
+reads (`stored += trace`, held off outside a read): each relay between the ask and the bus costs 10 to 15 ms, and a
+read that came 60 to 70 ms after the ask was too late for the walk (L80; 40 ms is not). A written weight is read by
+`Bench.weights` and, on the GPU, `bound_weights()`.
 
 ## Before, beside and after a run: lint, benches, sensitivity
 

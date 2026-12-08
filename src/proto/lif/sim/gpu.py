@@ -5,9 +5,10 @@ experiments too long on the CPU (L25, L26) can run on a GPU. It covers what the 
 
 - one neuron, `circuit.MOTIF` with current synapses: fast (`ga`), slow with the magnesium block (`gn`) and
   inhibitory (`gi`) inputs, a drive, Gaussian membrane noise, a threshold, a reset and a refractory period;
-- five synapses: plain (`excite`, `inhibit`), depressing (`excite(..., depress=...)`), facilitating
-  (`excite(..., facilitate=...)`, depressing too) and plastic (`plastic`, the minimal triplet rule), recognised
-  from the code their projections give Brian2;
+- six synapses: plain (`excite`, `inhibit`), depressing (`excite(..., depress=...)`), facilitating
+  (`excite(..., facilitate=...)`, depressing too), plastic (`plastic`, the minimal triplet rule) and bound
+  (`bind`: written in one go while a third population fires, erased by another), recognised from the code their
+  projections give Brian2;
 - `GpuBench`, with the methods of `motifs.Bench` that the experiments call.
 
 What it does as Brian2 does (`method="euler"`, the default schedule): each step of `dt`, the state update
@@ -44,7 +45,7 @@ import numpy as np  # noqa: E402
 
 from ..circuit import Circuit
 from ..config import LIFConfig
-from ..motifs import INPUT_DRIVE, _on, draw
+from ..motifs import INPUT_DRIVE, _on, draw, third
 from ..motifs import key as key_of
 
 SCALE = 1e6  # fixed-point units per mV, for the inputs summed within a step
@@ -65,6 +66,13 @@ _PLASTIC_PRE = re.compile(r"(g[an])_post \+= w\nr1 \+= 1\nw = clip\(w - learning
                           + _NUMBER + r"\*mV\)")
 _PLASTIC_POST = re.compile(r"w = clip\(w \+ learning \* " + _NUMBER + r"\*mV \* r1 \* o2, 0\*mV, " + _NUMBER
                            + r"\*mV\)\no1 \+= 1\no2 \+= 1")
+_BIND_PRE = re.compile(r"w = w \* int\(cleared < written\)\n(g[an])_post \+= w\n"
+                       r"hit = int\(t - lastspike_post <= " + _NUMBER + r"\*ms\) \* int\(lastspike_post > heard\) "
+                       r"\* int\(t - heard <= " + _NUMBER + r"\*ms\) \* int\(t - gated <= " + _NUMBER
+                       + r"\*ms\) \* int\(t - seen <= " + _NUMBER + r"\*ms\)\n"
+                       r"w = w \+ hit \* \(" + _NUMBER + r"\*mV - w\)\nwritten = written \+ hit \* \(t - written\)\n"
+                       r"seen = t\nheard = lastspike_post")
+NEVER = -(2 ** 30)  # a step no spike was at: a neuron's last spike, a bound synapse's last use, before any
 TARGET = {"ga": 0, "gn": 1, "gi": 2}
 
 _CODE = r"""
@@ -158,7 +166,10 @@ extern "C" __global__ void pre(
         const int* p_start, const int* p_post, float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last,
         const unsigned char* p_kind, const float* minus, const float* wmax, const unsigned char* p_target,
         const float* learning,
-        const unsigned short* p_copy) {
+        const unsigned short* p_copy,
+        const int* last, const int* b_start, const int* b_post, float* b_w, int* b_seen, int* b_heard, int* b_set,
+        const int* b_gate, const int* b_clear, const unsigned char* b_kind, const unsigned char* b_target,
+        const float* b_wmax, const int* b_window) {
     unsigned int step = *step_p;
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
@@ -187,6 +198,24 @@ extern "C" __global__ void pre(
             p_w[s] = fminf(fmaxf(p_w[s] - learning[p_copy[s]] * minus[q] * o1, 0.0f), wmax[q]);
             p_r1[s] = r1 + 1.0f; p_o1[s] = o1; p_o2[s] = o2; p_last[s] = step;
         }
+#if BIND
+        // bound synapses (`motifs.bind`): erased if its clear neuron spiked since it was written; transmitted; then
+        // written whole if this neuron (its spike before this one), its target (its last spike and the one heard at
+        // this neuron's spike before) and its gate neuron all spiked within the window. `last` holds this step's
+        // spikes already (the neurons' kernel ran), as Brian2's lastspike does
+        for (int s = b_start[i] + lane; s < b_start[i + 1]; s += 32) {
+            int q = b_kind[s], now = (int)step, window = b_window[q], c = b_clear[s], heard = last[b_post[s]];
+            float w = b_w[s];
+            if (c >= 0 && last[c] >= b_set[s]) w = 0.0f;
+            if (w != 0.0f) add(inputs, touched, n, b_target[q], b_post[s], w);
+            if (now - b_seen[s] <= window && now - heard <= window && heard > b_heard[s]
+                    && now - b_heard[s] <= window && now - last[b_gate[s]] <= window) {
+                w = b_wmax[q];
+                b_set[s] = now;
+            }
+            b_w[s] = w; b_seen[s] = now; b_heard[s] = heard;
+        }
+#endif
     }
 }
 
@@ -225,9 +254,13 @@ def _f(value: float) -> str:
 
 def _kind(projection) -> tuple:
     """What a projection's synapses do, from the code it gives Brian2: ("fixed", target), ("depress", target,
-    use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's) or ("plastic",
-    a_minus, a_plus, w_max, target)."""
+    use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's), ("plastic",
+    a_minus, a_plus, w_max, target) or ("bind", target, w, window in ms)."""
     model, on_pre, on_post = projection.model.strip(), projection.on_pre.strip(), projection.on_post.strip()
+    if projection.gate:
+        if not (m := _BIND_PRE.fullmatch(on_pre)) or on_post or len({m.group(2), m.group(3), m.group(4), m.group(5)}) > 1:
+            raise ValueError(f"{projection.name} has a gate and is not a synapse of `motifs.bind`")
+        return ("bind", TARGET[m.group(1)], float(m.group(6)), float(m.group(2)))
     if model == "w : volt" and not on_post and (m := _FIXED.fullmatch(on_pre)):
         return ("fixed", TARGET[m.group(1)])
     if (m := _DEPRESS_MODEL.fullmatch(model)) and (q := _DEPRESS_PRE.fullmatch(on_pre)) and not on_post:
@@ -266,7 +299,7 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
         slices[p.name] = slice(start, start + p.size)
         start += p.size
         drive.append(np.full(p.size, float(str(p.initial.get("drive", 0.0)).replace("*mV", "")), np.float32))
-    groups = {"fixed": [], "depress": [], "plastic": []}
+    groups = {"fixed": [], "depress": [], "plastic": [], "bind": []}
     kinds: dict[tuple, int] = {}  # the Brian2 objects build_merged would make, in its order
     for p in circuit.projections:
         if p.connect not in ("random", "all"):
@@ -277,8 +310,12 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
         kind = _kind(p)
         key = (p.model, p.on_pre, p.on_post, p.switches)
         kinds.setdefault(key, len(kinds))
-        groups[kind[0]].append((pre + source.start + offset, post + target.start + offset,
-                                p.weight if p.weight is not None else 0.0, kind, kinds[key]))
+        part = (pre + source.start + offset, post + target.start + offset,
+                p.weight if p.weight is not None else 0.0, kind, kinds[key])
+        if kind[0] == "bind":  # the neuron of the gate and of the clear each synapse listens to (-1: no clear)
+            gate, clear = third(p, pre, post, slices)
+            part += (gate + offset, np.where(clear >= 0, clear + offset, -1))
+        groups[kind[0]].append(part)
     return {"n": start, "slices": slices, "sizes": {p.name: p.size for p in circuit.populations},
             "drive": np.concatenate(drive) if drive else np.zeros(0, np.float32), "groups": groups}
 
@@ -328,10 +365,18 @@ class _Network:
             for part in b["groups"]["plastic"]:
                 if part[3][1:] not in plastic_kinds:
                     plastic_kinds.append(part[3][1:])
+        bind_kinds: list[tuple] = []
+        for b in built:
+            for part in b["groups"]["bind"]:
+                if part[3][1:] not in bind_kinds:
+                    bind_kinds.append(part[3][1:])
+        if len(bind_kinds) > 255:
+            raise ValueError("at most 255 kinds of bound synapses (target, weight, window)")
         self._build(built, plastic_kinds)
+        self._build_bound(built, bind_kinds)
         self.v = cp.full(n, c.rest, cp.float32)
         self.ga, self.gn, self.gi = (cp.zeros(n, cp.float32) for _ in range(3))
-        self.last = cp.full(n, -(2 ** 30), cp.int32)
+        self.last = cp.full(n, NEVER, cp.int32)
         self.inputs = cp.zeros(3 * n, cp.int64)
         self.touched = cp.zeros(max(n, 1), cp.uint8)  # the neurons that some synapse reached this step
         self.spikes = cp.zeros(max(n, 1), cp.int32)
@@ -354,7 +399,8 @@ class _Network:
                    "MG": _f(c.mg), "BLOCK_TOP": _f(block), "DT": _f(c.dt), "REST": _f(c.rest),
                    "TAU_M": _f(c.tau_m), "NOISE_STEP": _f(c.noise * np.sqrt(2 * c.dt / c.tau_m)),
                    "TAU_AMPA": _f(c.tau_ampa), "TAU_NMDA": _f(c.tau_nmda), "TAU_INH": _f(c.tau_inh),
-                   "THRESHOLD": _f(c.threshold), "RESET": _f(c.reset)}
+                   "THRESHOLD": _f(c.threshold), "RESET": _f(c.reset),
+                   "BIND": str(int(len(self.b["w"]) > 0))}  # the bound synapses' loop, compiled only with some
         pop_t = "unsigned short" if self.pop.dtype == np.uint16 else "unsigned int"
         code = "".join(f"#define {k} ({v})\n" for k, v in defines.items()) + f"typedef {pop_t} pop_t;\n" + _CODE
         module = cp.RawModule(code=code, options=("--std=c++14",))
@@ -422,6 +468,40 @@ class _Network:
             mine = copy == k
             entry["plastic_objects"] = [positions[mine & (obj == q)] - first for q in sorted(set(obj[mine].tolist()))]
 
+    def _build_bound(self, built: list[dict], kinds: list[tuple]) -> None:
+        """The bound synapses (`motifs.bind`), sorted by source as the others: each one's weight (0 at first), the
+        steps it was last used and last written at, its target's last spike as heard then, the neurons of its gate and its clear, its kind (target, weight
+        once written, window in steps)."""
+        n, dt = self.n, self.config.dt
+        parts = [(k, part) for k, b in enumerate(built) for part in b["groups"]["bind"]]
+        empty = np.zeros(0, np.int64)
+        pre = np.concatenate([q[0] for _, q in parts] or [empty]).astype(np.int32)
+        post = np.concatenate([q[1] for _, q in parts] or [empty]).astype(np.int32)
+        gate = np.concatenate([q[5] for _, q in parts] or [empty]).astype(np.int32)
+        clear = np.concatenate([q[6] for _, q in parts] or [empty]).astype(np.int32)
+        obj = np.concatenate([np.full(len(q[0]), q[4], np.int32) for _, q in parts] or [empty]).astype(np.int32)
+        copy = np.concatenate([np.full(len(q[0]), k, np.int32) for k, q in parts] or [empty]).astype(np.int32)
+        kind = np.concatenate([np.full(len(q[0]), kinds.index(q[3][1:]), np.uint8) for _, q in parts]
+                              or [np.zeros(0, np.uint8)])
+        order, start = _by_source(pre, n)
+        m = len(pre)
+        self.b = dict(start=cp.asarray(start), post=cp.asarray(post[order]), w=cp.zeros(m, cp.float32),
+                      seen=cp.full(m, NEVER, cp.int32), heard=cp.full(m, NEVER, cp.int32),
+                      set=cp.full(m, NEVER, cp.int32),
+                      gate=cp.asarray(gate[order]), clear=cp.asarray(clear[order]), kind=cp.asarray(kind[order]),
+                      target=cp.asarray(np.array([k[0] for k in kinds] or [0], np.uint8)),
+                      wmax=cp.asarray(np.array([k[1] for k in kinds] or [0], np.float32)),
+                      window=cp.asarray(np.array([int(round(k[2] / dt)) for k in kinds] or [0], np.int32)))
+        self.host["bind"] = (pre[order], post[order], copy[order], obj[order], start)
+
+    def bound_weights(self, first: int = 0, last: int | None = None):
+        """The bound synapses' weights (mV) as they stand, on the device: a synapse whose clear neuron spiked since
+        it was written is 0, though its array says so only once it is used again."""
+        b = self.b
+        w, clear, written = b["w"][first:last], b["clear"][first:last], b["set"][first:last]
+        erased = (clear >= 0) & (self.last[cp.maximum(clear, 0)] >= written)
+        return cp.where(erased, cp.float32(0), w)
+
     @property
     def t(self) -> float:
         return self.step * self.config.dt
@@ -429,7 +509,7 @@ class _Network:
     def _launch(self) -> None:
         """One step's kernels (on the current stream): the neurons, the presynaptic and postsynaptic pathways, and
         the step's number advanced."""
-        n, f, d, p = self.n, self.f, self.d, self.p
+        n, f, d, p, b = self.n, self.f, self.d, self.p, self.b
         threads = 256
         grid_n, grid_s = (n + threads - 1) // threads, WARPS * 32 // threads
         self._neurons((grid_n,), (threads,), (
@@ -442,7 +522,9 @@ class _Network:
             d["start"], d["post"], d["w"], d["target"], d["use"], d["recovery"], d["decay"], d["x"], d["z"],
             d["last"],
             p["start"], p["post"], p["w"], p["r1"], p["o1"], p["o2"], p["last"], p["kind"], p["minus"],
-            p["wmax"], p["target"], self.learning_on, p["copy"]))
+            p["wmax"], p["target"], self.learning_on, p["copy"],
+            self.last, b["start"], b["post"], b["w"], b["seen"], b["heard"], b["set"], b["gate"], b["clear"], b["kind"],
+            b["target"], b["wmax"], b["window"]))
         if len(p["w"]) > 0:
             self._post((grid_s,), (threads,), (
                 self.step_d, self.spikes, self.counts, p["c_start"], p["c_synapse"], p["w"], p["r1"], p["o1"],
@@ -511,7 +593,7 @@ class _Network:
 
     STATE = ("v", "ga", "gn", "gi", "last", "inputs", "touched", "spikes", "counts", "drive", "recording_on",
              "learning_on", "post_active", "watched")
-    SYNAPSES = {"d": ("x", "z", "last"), "p": ("w", "r1", "o1", "o2", "last")}
+    SYNAPSES = {"d": ("x", "z", "last"), "p": ("w", "r1", "o1", "o2", "last"), "b": ("w", "seen", "heard", "set")}
 
     def state(self, spikes: bool = True) -> dict[str, np.ndarray]:
         """Everything a run goes on from, as host arrays: the clock, each neuron's and synapse's variables, the
@@ -539,6 +621,8 @@ class _Network:
             getattr(self, name)[...] = cp.asarray(state[name])
         for group, names in self.SYNAPSES.items():
             for name in names:
+                if f"{group}_{name}" not in state and not len(getattr(self, group)[name]):
+                    continue  # a state saved before this group of synapses was, of a network without any
                 getattr(self, group)[name][...] = cp.asarray(state[f"{group}_{name}"])
         self.recorded.fill(0)
         self._tapped = 0
@@ -632,11 +716,14 @@ class _Copy:
 
     def _groups(self, plastic: bool):
         """Per group: its arrays, and this copy's range, sources and targets (numbered within the copy)."""
-        for name, arrays in (("fixed", self.net.f), ("depress", self.net.d), ("plastic", self.net.p)):
+        for name, arrays in (("fixed", self.net.f), ("depress", self.net.d), ("plastic", self.net.p),
+                             ("bind", self.net.b)):
             if plastic and name != "plastic":
                 continue
             a, b = self._range(name)
             pre, post = self.net.host[name][:2]
+            if name == "bind":  # read as they stand (`bound_weights`); a weight set is one written now
+                arrays = _Bound(self.net)
             yield arrays, a, b, pre[a:b] - self.offset, post[a:b] - self.offset
 
     def plastic_synapses(self, sources: list[str], targets: list[str]) -> np.ndarray:
@@ -703,6 +790,23 @@ class _Copy:
                 w = arrays["w"][first:last].get()
                 w[hit] = [lookup[k] for k in key[hit].tolist()]
                 arrays["w"][first:last] = cp.asarray(w)
+
+
+class _Bound:
+    """The bound synapses' weights for `_Copy.weights` and `set_weights`, as `arrays["w"][a:b]`: read as they stand
+    (`_Network.bound_weights`), and set as written at the present step, so that no earlier clear erases them."""
+
+    def __init__(self, net: _Network, weights: bool = False):
+        self.net, self.weights = net, weights
+
+    def __getitem__(self, item):
+        if not self.weights:  # arrays["w"]
+            return _Bound(self.net, weights=True)
+        return self.net.bound_weights(item.start, item.stop)
+
+    def __setitem__(self, item, values):
+        self.net.b["w"][item] = values
+        self.net.b["set"][item] = self.net.step
 
 
 def _play(net: _Network, copies: list[_Copy], events: list[list[tuple[float, str, bool]]], duration: float,

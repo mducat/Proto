@@ -1,0 +1,125 @@
+# L80: L75 on links held in synapses. L75: one network and one session: facts shown, questions told, a name defined, asked, asked again, and a fact
+# read again once its token holds a link more. L73's world (eleven tokens), lib/held_question.
+#   told      one, two, three: questions of one, two and three relations (key A belongs to: the person; then at: the
+#             house; door 1 opened by, belongs to, at: the house). up: door 1 at (the room: no fact of its own, two
+#             climbs by `is a`, a thing is kept in the room). up two: door 1 at, belongs to (the keeper)
+#   defined   before: the name asked of door 1 before its definition (the rate of reading the answer: 0). Then the
+#             definition told once with no object (new = opened by, belongs to), and for door 1 then door 2:
+#             first (computed from the definition), again (the answer stored the first time, one step)
+#   loaded    named: key A belongs to, at, told with the name: the answer (the house) stored on key A, whose first
+#             store then holds three links. one more: key A belongs to, asked again (told `one` before, with two)
+#   ms ...: the time from start to the end of the loop. ms first 2: door 2's first ask alone, after door 1's
+#   answer is stored (the gain is by item if it is as long as door 1's).
+#   "no rule": the definition is not kept. "no store": nothing is written at the end of a question.
+
+experiment L80                             # its environment: L80_GPU, L80_ONLY, L80_TRACE
+conditions "whole", "no store"
+extra "no rule"
+seeds "L80"                                # the report seeds; L80_SEEDS=tuning, L80_N=n
+contrast again_1: "whole", "no store"
+judge "one", "two", "three", "up", "up two", "before", "first 1", "again 1", "first 2", "again 2", "named", "one more"
+measure one = correct("one")
+measure two = correct("two")
+measure three = correct("three")
+measure up = correct("up")
+measure up_two = correct("up two")
+measure before = correct("before")
+measure first_1 = correct("first 1")
+measure again_1 = correct("again 1")
+measure first_2 = correct("first 2")
+measure again_2 = correct("again 2")
+measure named = correct("named")
+measure one_more = correct("one more")
+measure ms_one = mean("ms one")
+measure ms_two = mean("ms two")
+measure ms_three = mean("ms three")
+measure ms_up = mean("ms up")
+measure ms_up_two = mean("ms up two")
+measure ms_first_1 = mean("ms first 1")
+measure ms_again_1 = mean("ms again 1")
+measure ms_first_2 = mean("ms first 2")
+measure ms_again_2 = mean("ms again 2")
+measure ms_one_more = mean("ms one more")
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def ask_of(thing, relations, expected, kind, named):
+    question kind + " " + ", ".join(MOVES[q] for q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    if named:
+        pulse name[R_NEW] for 200          # the name the answer is to be kept under
+        wait 300
+    tell(relations)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    took = waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as kind expect expected label ", ".join(MOVES[q] for q in relations)
+    score took if ended else None as "ms " + kind expect None label kind
+    off recording
+    wait 500                               # a conclusion is stored here, the loop ended
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a key opens a door
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)             # things are kept in the room
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)           # the room belongs to its keeper
+    show(a_key, None, True)                # a key is a thing, a door is a thing
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)               # key A is a key, belongs to a person who is at a house, and opens door 1
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)              # door 1 is a door
+    show(key_b, None, False)               # key B is a key, belongs to the keeper, and opens door 2
+    show(a_key, R_ISA, True)
+    show(key_b, None, True)
+    show(keeper, R_OWNER, True)            # (the keeper's token holds `owns` twice, superposed: never asked)
+    show(key_b, None, True)
+    show(door_2, R_OPENS, False)
+    show(a_door, R_ISA, True)              # door 2 is a door
+    wait 300
+
+    ask_of(key_a, (R_OWNER,), token[person], "one", False)
+    ask_of(key_a, (R_OWNER, R_AT), token[house], "two", False)
+    ask_of(door_1, (R_OPENED, R_OWNER, R_AT), token[house], "three", False)
+    ask_of(door_1, (R_AT,), token[room], "up", False)
+    ask_of(door_1, (R_AT, R_OWNER), token[keeper], "up two", False)
+
+    ask_of(door_1, (R_NEW,), token[person], "before", False)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    tell((R_OPENED, R_OWNER))              # the definition, told once with no object
+    pulse learn for 200
+    wait 300
+    for thing, answer, n in [(door_1, person, "1"), (door_2, keeper, "2")]:
+        ask_of(thing, (R_NEW,), token[answer], "first " + n, False)
+        ask_of(thing, (R_NEW,), token[answer], "again " + n, False)
+
+    ask_of(key_a, (R_OWNER, R_AT), token[house], "named", True)
+    ask_of(key_a, (R_OWNER,), token[person], "one more", False)

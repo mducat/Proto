@@ -364,6 +364,11 @@ of the agent in its world (`python -m proto.lif.lang replay`). Next on this line
 traced in L77 moved into `lib/map` and `lib/tour_walk` and L76 run again with them; the check on Brian2, set aside on 2026-12-08 (a run of eight
 seeds of L75 on the CPU went with the machine stopping).
 
+Asked 2026-12-08: the links of a token held in synapses instead of latches (L80, done on the tuning seeds:
+`lib/held_question_synaptic`, 174k neurons against 421k, L75's session 217 of 220 as on latches). Next on this
+line: the same swap in `lib/puzzle` (one more write, `proving & bound_fact`), so that L79 is run again on it, seed
+by seed on the same worlds; L80's report seeds; its check on Brian2.
+
 Postponed to the thesis itself: facts as tokens, one-to-many relations, the wave paced by the network (L74 to L77
 above keep their numbers until then; in the folders the split store took L74's place and the integrated
 demonstration takes L75's).
