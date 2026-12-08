@@ -60,6 +60,29 @@ def populations(bench, display: dict) -> dict:
     return {named(i, display.get("names")) if i else "": [n] for n, i in members(bench.sizes, display["stem"])}
 
 
+def meanings(world: list, displays: list) -> dict:
+    """What each population shown stands for, as the protocol decodes it: `{"at_0": "where it places itself: o10
+    (place 4)"}`; a value that is a place is written as the scene labels it, a thing by its label. The blueprint shows
+    it beside the population's name."""
+    labels: dict[str, dict[str, str]] = {}
+    for w in world:  # each entity's label, as it is first given
+        if w["kind"] in ("place", "thing") and "label" in w.get("fields", {}):
+            labels.setdefault(w["kind"], {}).setdefault(str(w["id"]), str(w["fields"]["label"]))
+
+    def shown(value: str) -> str:
+        place = labels.get("place", {}).get(value)
+        if place is not None:
+            return value if place == value else f"{place} (place {value})"
+        return labels.get("thing", {}).get(value, value)
+
+    out = {}
+    for d in displays:
+        for value, pops in d.get("pops", {}).items():
+            for pop in pops:
+                out[pop] = f"{d.get('label') or d['stem']}" + (f": {shown(value)}" if value else "")
+    return out
+
+
 def series(bench, display: dict, end: float) -> list:
     """A display's value over the run, as its changes: [[t, value], ...]. A flag's value is True or False, a `one`'s
     the name of the most active population on (or None), a `set`'s the names of those on."""
@@ -97,10 +120,10 @@ def replay_data(bench, info: dict, trace: list, end: float, title: str, conditio
         if t <= end:
             marks.append({"t": t, "kind": "read", "ok": got == expected,
                           "text": f"{kind}{'' if label is None else f' ({label})'}: {got} given, {expected} expected"})
+    world = [w for w in info.get("world", []) if w["t"] <= end]
+    displays = [{**d, "changes": series(bench, d, end), "pops": populations(bench, d)} for d in info.get("displays", [])]
     return {"format": "proto-replay", "version": VERSION, "title": title, "condition": condition, "seed": seed,
-            "end": end, "world": [w for w in info.get("world", []) if w["t"] <= end],
-            "displays": [{**d, "changes": series(bench, d, end), "pops": populations(bench, d)}
-                         for d in info.get("displays", [])],
+            "end": end, "world": world, "displays": displays, "names": meanings(world, displays),
             "marks": sorted(marks, key=lambda m: m["t"])}
 
 

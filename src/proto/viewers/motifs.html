@@ -413,7 +413,8 @@ function blueprintCard(r) {
   document.getElementById("bpTitle").textContent = "The circuit as a blueprint: a node per " +
     (r.blueprint.statements ? "line of circuit.net" : "motif") + ", its inputs on the left, its outputs on the right";
   bpView = Blueprint(document.getElementById("bpRoot"), r.blueprint, { lesion: r.blueprint_lesion,
-    activity: r.activity, phases: r.phases, end: r.end, time: bindT, onTime: setBindT });
+    activity: r.activity, phases: r.phases, end: r.end, time: bindT, onTime: setBindT,
+    names: r.replay && r.replay.names });  // what the protocol's displays decode each population as
   bpRun = r;
 }
 // full screen: the card over the whole window, and the screen itself where the browser grants it (Esc leaves both)

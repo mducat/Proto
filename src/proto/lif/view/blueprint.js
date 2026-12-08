@@ -9,7 +9,9 @@
 // options.end), a time bar lights nodes, ports, populations and links by their rates at the time chosen; the time
 // can be shared with a page (options.time, options.onTime, bp.setTime).
 //
-//   const bp = Blueprint(element, graph, { title, lesion, activity, phases, end, time, onTime });
+//   const bp = Blueprint(element, graph, { title, lesion, activity, phases, end, time, onTime, names });
+// options.names: what a population stands for ({at_0: "where it places itself: o10 (place 4)"}, from a protocol's
+// `display` lines), shown beside its name. In a module's block, a copy's index is named by the module (`token k=3`).
 //   bp.fit(), bp.setTime(t), bp.reveal(populations), bp.destroy()
 // bp.reveal opens the parts that hold the populations given, chooses their node (its details and chart in the panel)
 // and centres the view on it; it returns false when no node holds them.
@@ -114,6 +116,12 @@ function Blueprint(root, G, options = {}) {
   // ---- the view: raw nodes, with folded families merged, and the nodes opened ----
   const unfolded = new Set(), opened = new Set();
   let lesion = options.lesion && G.lesions[options.lesion] ? options.lesion : "", showHolds = false;
+  const NAMES = options.names || {};
+  const meant = p => NAMES[p] ? ` = ${NAMES[p]}` : "";  // a population's name with what it stands for
+  const named = p => esc(p) + (NAMES[p] ? ` <span class="bp-tag">= ${esc(NAMES[p])}</span>` : "");
+  // a line's copy in a module's block: its index named by the module (`at · k=0` -> `at · token k=0`)
+  const copyName = n => n.copy != null && (G.modules || {})[n.part] ? n.name.replace(/(^| )([a-z]\w*)=(\d+)/,
+    (all, sp, v, k) => +k === n.copy ? `${sp}${G.modules[n.part].name} ${v}=${k}` : all) : n.name;
   let view = null, pos = {}, portRel = {}, selected = null, hovered = null, hoveredBox = null, layers = {}, generation = 0, destroyed = false;
   // a module's block (statements: `in token ×8`) unfolds into one block per copy (`token[3]`)
   const unfoldedModules = new Set(), MODULES = G.modules || {};
@@ -148,7 +156,7 @@ function Blueprint(root, G, options = {}) {
       const key = familyKey(n), folded = key && !unfolded.has(key);
       const id = folded ? "g:" + key : "n" + n.id;
       idOf[n.id] = id;
-      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, values: n.values, frame: n.frame, part, family: key,
+      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : copyName(n), motif: n.motif, kind: n.kind, text: n.text, where: n.where, values: n.values, frame: n.frame, part, family: key,
         folded, members: [], inputs: new Map(), outputs: new Map(), internal: [] });
       const v = nodes.get(id);
       v.members.push(n);
@@ -384,7 +392,7 @@ function Blueprint(root, G, options = {}) {
     const m = moduleOf(v.part), copy = copyOf.get(v.part);
     const lines = new Set(v.members.map(n => n.where || n.text)).size, pops = v.members.reduce((s, n) => s + n.pops.length, 0);
     const names = [...new Set(v.members.map(n => (n.group || n.name).replace(/​/g, "").split(" · ")[0]))];
-    const title = m ? [copy ? `module ${m.name} · k=${copy.k}` : `module ${m.name} ×${m.count}`, ...(m.cleared_by.length ? [`cleared by ${m.cleared_by.join(", ")}`] : [])]
+    const title = m ? [copy ? `${m.name} k=${copy.k} (module ${m.name}, copy k)` : `module ${m.name} ×${m.count} (k: the ${m.name}'s index)`, ...(m.cleared_by.length ? [`cleared by ${m.cleared_by.join(", ")}`] : [])]
       : wrap(v.part, CARD_CH, 4);
     const stats = `${lines} line${lines > 1 ? "s" : ""} · ${pops} population${pops > 1 ? "s" : ""}`;
     return (v.cardText = { title, stats, names: wrap(names.join(", "), CARD_CH + 12, 2), module: !!m });
@@ -534,7 +542,7 @@ function Blueprint(root, G, options = {}) {
       "stroke-width": 1.6 }, layers.frames);
     el("path", { d: `M${x} ${y + 10} a10 10 0 0 1 10 -10 H${x + w - 10} a10 10 0 0 1 10 10 V${y + 26} H${x} z`,
       fill: "var(--accent)", "fill-opacity": .18 }, layers.frames);
-    const label = copy ? `module ${m.name} · k=${copy.k}` : `module ${m.name} ×${m.count}`;
+    const label = copy ? `${m.name} k=${copy.k} (module ${m.name}, copy k)` : `module ${m.name} ×${m.count} (k: the ${m.name}'s index)`;
     el("text", { x: x + 10, y: y + 17, class: "bp-frame-label", style: "font-weight:600;fill:var(--ink)" }, layers.frames).textContent = label;
     if (extra) {  // its clears: an input of the block, as a node's (a port on its border, its name beside it)
       el("circle", { cx: x, cy: y + 37, r: PORT_R, fill: "var(--panel)", stroke: "var(--bad)", "stroke-width": 1.5 }, layers.frames);
@@ -851,6 +859,7 @@ function Blueprint(root, G, options = {}) {
       v.boxPaint = v.boxPaint || {};
       v.boxPaint[pop] = { rect, color };
       el("text", { x: 7, y: 13, class: "bp-box-title" }, bg).textContent = pop;
+      if (NAMES[pop]) titled(bg, pop + meant(pop));
       el("text", { x: 7, y: 24, class: "bp-node-motif" }, bg).textContent = kind;
       const lk = ins.locks.get(pop);
       if (lk) {
@@ -942,7 +951,7 @@ function Blueprint(root, G, options = {}) {
   }
 
   // ---- the side panel: a node's ports, populations and links; or a population of a node opened ----
-  const list = (arr, max = 14) => arr.slice(0, max).map(esc).join(", ") + (arr.length > max ? `, … (${arr.length})` : "");
+  const list = (arr, max = 14) => arr.slice(0, max).map(named).join(", ") + (arr.length > max ? `, … (${arr.length})` : "");
   const none = "<li class='bp-tag'>none</li>";
   // what a node's activity is read from: its outputs (else all its populations), at most 12
   const watched = v => (v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops)).slice(0, 12);
@@ -998,6 +1007,7 @@ function Blueprint(root, G, options = {}) {
       .map(([s, t], k) => [s, t, l.projections[k], l]).filter(([s, t]) => (dir === "in" ? t : s) === pop))
       .map(([s, t, name, l]) => `<li>${dir === "in" ? esc(s) : esc(t)} <span class="bp-tag">(${l.plastic ? "learned" : l.sign === "-" ? "inhibits" : "excites"}; ${named({ name })})</span></li>`).join("");
     side.innerHTML = `<h3 class="bp-name">${esc(pop)}</h3><div class="bp-meta">${esc(kind)} · in ${esc(raw.name)} (${esc(raw.motif)})</div>` +
+      (NAMES[pop] ? `<div class="bp-meta">stands for <b>${esc(NAMES[pop])}</b> (the protocol's display)</div>` : "") +
       (A ? `<h4>activity (Hz)</h4><div class="bp-panel-chart"></div>` : "") +
       (hold ? `<h4>its hold</h4><div>${esc(hold)} keeps it shut; what inhibits ${esc(hold)} opens it:</div><ul>${
         raw.inner.filter(x => x.target === hold).map(x => `<li>${esc(x.source)} <span class="bp-tag">(${x.w} mV)</span></li>`).join("") +
@@ -1100,7 +1110,7 @@ function Blueprint(root, G, options = {}) {
     const canvas = document.createElement("canvas"), legend = document.createElement("div");
     canvas.className = "bp-chart"; legend.className = "bp-chart-legend";
     host.appendChild(canvas); host.appendChild(legend);
-    legend.innerHTML = pops.length > 1 ? pops.map((p, k) => `<span><i style="background:${PALETTE[k % PALETTE.length]}"></i>${esc(p)}</span>`).join("") : "";
+    legend.innerHTML = pops.length > 1 ? pops.map((p, k) => `<span><i style="background:${PALETTE[k % PALETTE.length]}"></i>${esc(p + meant(p))}</span>`).join("") : "";
     const c = { host, canvas, pops, draw() {
       if (!canvas.isConnected) { charts.delete(c); return; }
       const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
