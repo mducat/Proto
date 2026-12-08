@@ -17,7 +17,9 @@ The page knows nothing of an experiment. The protocol says what the world holds,
 Kinds the page draws: `place` (x, y, label), `edge` (a, b; shut=True dashed), `thing` (at or held, label), `agent`
 (at), `note`. An entity of any other kind is listed with its fields, and a field the page does not know is listed
 too: a new world needs no change here until it wants a new drawing. `gone=True` removes an entity. A display's value
-that is the id of a place rings that place on the scene (the token the network is on, shown where it is).
+that is the id of a place, or of a thing on a place, rings that place on the scene (the token the network is on, shown
+where it is); the network's card writes such a value as the scene labels it, with the place's id (`o3 (place 2)`),
+and a place whose label is not its id shows its id small beside it, so the two cards name places alike.
 
 Neither statement changes the run. The data (`replay_data`) is JSON with a `version`; the page ignores what it does
 not know, so a page written for a later version of the data still opens an older file. `--json` writes the data
@@ -240,15 +242,21 @@ function draw(t) {
     if (a && b) s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--${e.fields.shut ? "shut" : "line"})"
       stroke-width="${e.fields.shut ? 3 : 5}" ${e.fields.shut ? 'stroke-dasharray="5 6"' : ""} stroke-linecap="round"/>`;
   }
-  const rings = new Map();                 // a display's value that is a place: a ring there, in the display's colour
-  displays.forEach((d, i) => { for (const v of [].concat(valueAt(d, t) || [])) if (place.has(text(v)))
-    rings.set(text(v), (rings.get(text(v)) || []).concat(COLORS[i % COLORS.length])); });
   const agents = by("agent"), things = by("thing"), stack = new Map();
+  const thing = new Map(things.map(e => [text(e.id), e]));
+  const where = v => place.has(text(v)) ? text(v) : thing.has(text(v)) && !thing.get(text(v)).fields.held
+    && place.has(text(thing.get(text(v)).fields.at)) ? text(thing.get(text(v)).fields.at) : null;
+  const rings = new Map();                 // a display's value that is a place, or a thing on one: a ring there
+  displays.forEach((d, i) => { for (const v of [].concat(valueAt(d, t) || [])) { const w = where(v);
+    if (w !== null && !(rings.get(w) || []).includes(COLORS[i % COLORS.length]))
+      rings.set(w, (rings.get(w) || []).concat(COLORS[i % COLORS.length])); } });
   for (const [id, e] of place) {
     const [x, y] = at(id);
     (rings.get(id) || []).forEach((c, k) => { s += `<circle cx="${x}" cy="${y}" r="${24 + 5 * k}" fill="none" stroke="${c}" stroke-width="3"/>`; });
     s += `<circle cx="${x}" cy="${y}" r="18" fill="var(--panel)" stroke="var(--${e.fields.lit ? "accent" : "soft"})" stroke-width="${e.fields.lit ? 3 : 1.5}"/>`;
     s += `<text x="${x}" y="${y + 4}" text-anchor="middle">${esc(e.fields.label === undefined ? id : e.fields.label)}</text>`;
+    if (e.fields.label !== undefined && text(e.fields.label) !== id)   // the place's own id, which displays name
+      s += `<text x="${x - 20}" y="${y + 27}" text-anchor="end" style="fill:var(--soft); font-size:10px">${esc(id)}</text>`;
     if (e.fields.note) s += `<text x="${x}" y="${y + 34}" text-anchor="middle" style="fill:var(--soft); font-size:11px">${esc(e.fields.note)}</text>`;
   }
   for (const e of things) {
@@ -274,10 +282,16 @@ function draw(t) {
       rows += `<tr><td>${esc(e.kind)} ${esc(e.id)}</td><td>${fields.map(([k, v]) => esc(k) + " " + esc(typeof v === "object" ? JSON.stringify(v) : v)).join(", ")}</td></tr>`;
   }
   $("others").innerHTML = rows ? `<table>${rows}</table>` : "";
+  const asShown = v => {                   // a place as the scene labels it (with its id), a thing by its label
+    const p = place.get(text(v)), e = thing.get(text(v));
+    if (p) return p.fields.label === undefined || text(p.fields.label) === text(v) ? text(v) : `${text(p.fields.label)} (place ${text(v)})`;
+    return e && e.fields.label !== undefined ? text(e.fields.label) : text(v);
+  };
   $("net").innerHTML = displays.map((d, i) => {
     const v = valueAt(d, t), c = COLORS[i % COLORS.length];
     const shown = d.kind === "flag" ? `<span class="lamp" style="background:${v ? c : "transparent"}"></span>${v ? "on" : "off"}`
-      : (v === null || (Array.isArray(v) && !v.length)) ? `<span style="color:var(--soft); font-weight:400">none</span>` : esc(v);
+      : (v === null || (Array.isArray(v) && !v.length)) ? `<span style="color:var(--soft); font-weight:400">none</span>`
+      : [].concat(v).map(x => esc(asShown(x))).join(", ");
     return `<div class="row"><span><span class="dot" style="background:${c}"></span>${esc(d.label || d.stem)}</span><span class="v">${shown}</span></div>`;
   }).join("") || `<span style="color:var(--soft)">The protocol has no display line.</span>`;
   let last = -1;
