@@ -74,6 +74,67 @@ def _sources(folder: Path) -> dict[str, str]:
     return found
 
 
+USE = re.compile(r'\s*use\s+"([^"]+)"(?:\s*@\s*(\w+))?\s*(#.*)?')
+
+
+def expand_values(path: Path, seen: tuple = ()) -> str:
+    """A `.consts` or `.params` file with each `use "folder" @ pin` replaced by the file it reads, between two
+    comments: the copy kept at that pin (`experiments/.pins`), which reads as the folder did when it was pinned, or
+    the folder itself when nothing is pinned. A file met twice is read once, as the compiler does."""
+    from ..compiler.values import find_folder
+    from ..experiments.pins import ROOT, kept
+
+    def shown(f: Path) -> str:
+        try:
+            return f.resolve().relative_to(ROOT).as_posix()
+        except ValueError:
+            return f.as_posix()
+
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = USE.fullmatch(line)
+        if not m:
+            out.append(line)
+            continue
+        pinned = kept(path.suffix[1:], m.group(2)) if m.group(2) else None
+        used = (pinned or find_folder(path.parent, m.group(1))) / path.name
+        if used.resolve() in seen:
+            out.append(f"# {line.strip()}: read above")
+            continue
+        seen += (used.resolve(),)
+        out.append(f"# ---- {line.strip()}: {shown(used)}")
+        out += (expand_values(used, seen) if used.exists() else f"# (no {path.name} there)").splitlines()
+        out.append(f"# ---- end of {m.group(1)}")
+    return "\n".join(out)
+
+
+def expanded_sources(folder: Path) -> dict[str, str]:
+    """The experiment's files as written (`circuit.net`, `.protocol`, `.params`, `.consts`, in that order), each
+    that `use`s another preceded by itself with its uses expanded."""
+    from ..compiler.parse import expand
+    from ..runner.protocol import expand as expand_protocol
+
+    order = [".net", ".protocol", ".params", ".consts"]
+    files = sorted(folder.glob("circuit.*"), key=lambda f: order.index(f.suffix) if f.suffix in order else 9)
+    out = {}
+    for f in files:
+        text = f.read_text(encoding="utf-8")
+        if f.suffix not in order or f.suffix != ".net" and not any(USE.fullmatch(line) for line in text.splitlines()):
+            out[f.name] = text
+            continue
+        if f.suffix == ".net":
+            lines, origins, _ = expand(f)
+            wide = "\n".join(lines) if any(o[0] != str(f) for o in origins) else None
+        elif f.suffix == ".protocol":
+            wide = expand_protocol(f)
+        else:
+            wide = expand_values(f)
+        if wide and wide != text:
+            out[f"{f.name}, uses expanded"] = wide
+        out[f.name] = text
+    return out
+
+
 def cache_key(folder, condition: str, seed: int, until, bin_ms: float, gpu: bool, motifs: bool,
               activity_bin: float = 100.0) -> str:
     """The key of a run kept, read from the files alone (compiling takes longer than drawing the page): the text of
@@ -310,14 +371,7 @@ def main(argv: list[str] | None = None) -> None:
         runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.motifs,
                            cache=not args.no_cache, fresh=args.fresh, activity_bin=args.activity_bin)
                 for condition in conditions]
-        from ..compiler.parse import expand
-
-        lines, origins, _ = expand(folder / "circuit.net")
-        expanded = {"circuit.net, uses expanded": "\n".join(lines)} if any(o[0] != str(folder / "circuit.net")
-                                                                           for o in origins) else {}
-        sources = expanded | {f.name: f.read_text(encoding="utf-8") for f in sorted(folder.glob("circuit.*"),
-                   key=lambda f: [".net", ".protocol", ".params", ".consts"].index(f.suffix)
-                   if f.suffix in (".net", ".protocol", ".params", ".consts") else 9)}
+        sources = expanded_sources(folder)
         if kept is not None:
             _keep(kept, {"runs": runs, "sources": sources})
     replay = {}
