@@ -1,184 +1,289 @@
-# Synthesis: where Proto stands (November 2026)
+# Synthesis: where Proto stands (December 2026)
 
-A short account of this project for a prospective supervisor: the question, what has been shown so far, what
-has not, and what comes next. The details are in the essay (`essay_v0.0.3.md`), the README's status table and
-one file per experiment in `docs/experiments/`. Every number below is a mean with its standard error over seeds,
-on seeds never used for tuning unless said otherwise. All outputs are functional markers; nothing here bears on
-experience (essay §9.3, §9.4).
+A short account of this project for a prospective supervisor: the question, what has been shown so far, what has
+not, and what a thesis would take up. The details are in the essay (`essay_v0.0.3.md`), the README's status table
+and one file per experiment in `docs/experiments/`. Every number below is a mean with its standard error over seeds,
+on seeds never used for tuning, unless it says otherwise; where a result comes from tuning seeds only, it says so.
+All outputs are functional markers; nothing here bears on experience (essay §9.3, §9.4).
+
+## In one paragraph
+
+A network of about 400 thousand LIF neurons, built from a handful of circuit motifs (gates by disinhibition,
+latches, winner-take-all, vetoes) and written in a small text language that compiles to Brian2 or to a GPU
+simulator, is shown facts once while it runs and then, with nothing sequenced from outside once a question is told,
+answers questions of one to three relations, inherits properties up a hierarchy of types, applies a rule told once
+to individuals it was never told for, and stores the conclusion so that the second ask is a retrieval: 420 of 440
+questions right (0.95) on 40 held-out seeds, in one session per seed (L75). Put in a small world that answers, the
+same network solves a puzzle of doors and keys from a goal and a rule it was told: 0.81 with one door (L76), 0.95
+with two doors once it keeps what is left to do (L78); and it can find by trying a fact it was not told and write
+it itself (L79, report pending). The links can be held in fast three-factor synapses instead of latches at no loss
+and 2.4 times fewer neurons (L80, tuning seeds). Beside its rates of success each result gives what a program doing
+the same task would not: times that grow linearly with the relations of a question and the levels climbed, a
+computed-then-retrieved pattern item by item, an abrupt capacity of three links a store, and lesions that remove
+one ability and leave the others. The positioning against Eliasmith's Semantic Pointer Architecture is in its own
+section below: what this adds is knowledge written online in one showing and the control of the steps by the
+network itself, the two pieces Crawford, Gingerich and Eliasmith (2015) leave as future work; not scale.
 
 ## The question
 
-Can compositional reasoning (holding facts with roles, chaining them, searching for a path between two things)
-be built from biologically plausible parts, organised around a global workspace?
+Can compositional reasoning (holding facts with roles, chaining them, applying a rule, searching for a path between
+two things, acting on the result) be built from biologically plausible parts, organised around a global workspace?
 
-The essay proposes an architecture: a mesh of replicated units linked by learning, an inhibitory layer that
-selects which units win, a workspace that broadcasts the selected set as one **coherent state**, a recorder that
-feeds recent states back, input modules that return a match and a residual, and goal units that evaluate what
-the workspace holds. Its claim is that this organisation yields a *succession of coherent states* that goals can
-steer, and that each functional marker of that succession (ignition, selection, succession, binding, recall,
-deliberation) depends on a named part. The essay states 16 claims (C1 to C16), each with what would count
-against it.
+The essay proposes an architecture: a mesh of replicated units linked by learning, an inhibitory layer that selects
+which units win, a workspace that broadcasts the selected set as one **coherent state**, a recorder that feeds
+recent states back, input modules that return a match and a residual, and goal units that evaluate what the
+workspace holds. It states 16 claims (C1 to C16), each with what would count against it.
 
-The method is the same throughout: build the smallest circuit that should show a marker, remove the part the
-claim names (a **lesioned control**), and measure both on fixed seeds. Settings are tuned on one set of seeds and
-reported on another.
+The method is the same throughout: build the smallest circuit that should show a marker, remove the part the claim
+names (a **lesioned control**), and measure both on fixed seeds. Settings are tuned on one set of seeds and reported
+on another; since L66 a value that trades one thing against another is searched on a third set and kept only if its
+gain, seed by seed, is over two standard errors (`docs/design/tuning.md`).
 
-## Two implementations
+## The tools
 
-1. **A rate model** (experiments e01 to e26): the whole loop in a few hundred lines, to test the architecture's
-   dynamics quickly.
-2. **A spiking core** in Brian2 with LIF neurons (L01 to L51), which replaces the rate model's hand-written rules
+1. **A rate model** (e01 to e26): the whole loop in a few hundred lines, to test the architecture's dynamics.
+2. **A spiking core** in Brian2 with LIF neurons (L01 to L80), which replaces the rate model's hand-written rules
    with local mechanisms, one at a time. A CuPy simulator of the same equations runs batches of seeds on one GPU
-   (RTX 4070): 16 runs of L49 take 8 minutes there against 3 h 20 min on Brian2 over 24 cores. It is checked
-   against Brian2 statistically, on about 8 seeds (`docs/tools.md`).
+   (RTX 4070); it is checked against Brian2 statistically, on about 8 seeds, before a result is shown and when its
+   dynamics change (`docs/tools.md`). Checked so far up to L65; not yet from L66 on (see the limits).
+3. **A text language for circuits** (`proto.lif.lang`, `docs/netlang.md`): populations, gates, latches, vetoes and
+   plastic synapses written as lines (`reading = asking & !unread`, `layer <~ port when writing`), with libraries,
+   pinned versions, protocols that wait on the network (`wait until found`), lesions by name, and debugging tools
+   (watches, timelines, triage of failures, replay of a session in its world). Every experiment since L64 is
+   written in it; a test checks that the circuits already written keep their fingerprint when it changes.
 
-## What the rate model shows
+## What the rate model shows (e01 to e26)
 
-- **The workspace's dynamics hold, each with a part whose removal undoes it** (C1 to C7, e01 to e07): ignition
-  has a threshold, inhibition selects one of two equal stimuli, states end and follow each other, links learned
-  during a state bind concepts, learned successor links give chains, and inhibitory weights steer a branch.
-  These are known behaviours of recurrent networks with inhibition and adaptation; they show the architecture is
-  workable, not that it is right.
+- **The workspace's dynamics hold, each with a part whose removal undoes it** (C1 to C7): ignition has a threshold,
+  inhibition selects, states end and follow each other, links learned during a state bind and chain. Known
+  behaviours of recurrent networks; they show the architecture is workable, not that it is right.
 - **The recorder's feedback matters** (C9, e11): without it a stream with no input never returns to a recent
-  concept (0.00 against 0.72 ± 0.05).
-- **A first sense and its residual** (C11, C12, C16; e12 to e17): the match holds a state and the residual
-  displaces it, each lesion failing as predicted; a residual that persists becomes a subcategory that predicts
-  new input better than plain allocation (error 0.049 against 0.111).
-- **Two streams need two workspaces** (essay §9.2; e24, e26). Cutting the shared inhibition between two halves of
-  the mesh gives two independent streams (onsets 0.03 ± 0.08 above chance), but the one workspace then records
-  nothing: two unrelated concepts at once stay below ignition (e24). A workspace and recorder per half record both
-  streams, about 17 states each (34.50 ± 0.11 in all, against 1.50 ± 0.11 for one workspace), with independent
-  onsets (−0.07 ± 0.07) (e26). So the unity of the stream is kept by the coherence measure, and a second stream
-  is recorded only by an observer of its own.
-- **A negative result** (essay §6.3; e25). The essay predicts that weaker inhibition on the loops gives longer
-  states *and* looser associations. Inhibition shortens states (184 ± 3 to 138 ± 1 steps) but leaves the
-  associations that follow unchanged (about 0.2 at every level); adaptation, the control, moves both. The
-  prediction is not met in this form, and the essay must change.
-- **Where the rate model stops: roles and use.** It can recite facts with roles (e18 to e21: a fact and its
-  reverse told apart, chains and backward questions at 1.00 ± 0.00), but the direction of a chain comes from a
-  scan order given by hand, and it cannot *use* bound facts: planning on a grid reaches the goal less often than
-  a random walk (0.17 ± 0.02 against 0.29 ± 0.03, e22). It lacks operations: a node that needs all its parts, a
-  register, a gated write, a selector. That is why the work moved to the spiking core.
+  concept (0.00 against 0.72 ± 0.05). **A sense and its residual** (C11, C12, C16; e12 to e17) behave as
+  predicted under lesions. **Two streams need two workspaces** (e24, e26).
+- **A negative result** (e25): weaker inhibition on the loops shortens states but does not loosen associations, as
+  the essay predicted it would. The essay must change.
+- **Where it stops**: it recites facts with roles but cannot *use* them; planning on a grid does worse than a random
+  walk (0.17 ± 0.02 against 0.29 ± 0.03, e22). It lacks operations, which is why the work moved to spikes.
 
 ## What the spiking core shows
 
-**The rate model's results again in spikes** (L01 to L18): selection and succession in LIF assemblies, chains by
-STDP, binding by the triplet rule, a spiking agent in a world with needs. Low firing rates and competition pull
-against each other, and each new mechanism needed earlier ones tuned again.
+### From operations to search (L01 to L52)
 
-**Operations as small circuits** (L19 to L26). An AND, a latch, a selector and a gated register, each tested alone
-with its lesions, then composed. A planner built from them reaches the goal on a 5 by 5 grid with walls on every
-walk, in 1.01 ± 0.01 times the fewest steps, guided by a wave from the goal that sets pointers (L24; 0.10 ± 0.07
-without the wave's pointers). Its transitions can be learned by exploring (L25: 0.96 ± 0.03 of steps right), and
-planning on what was learned reaches the goal where the exploration went (L26: 0.70 ± 0.15).
+The rate model's results again in spikes (L01 to L18), then **operations as small circuits** (L19 to L26: an AND, a
+latch, a selector, a gated register, each tested alone with its lesions, composed into a planner guided by a wave
+from the goal that reaches the goal around walls in 1.01 times the fewest steps). **Facts with roles** stored in one
+presentation, recalled by either filler and chained across relations (L27 to L37), with binding units recruited by
+use. **Search for a path between two objects** (L38 to L47): asked how A relates to C, the network tries programs of
+two relations ordered by a wave learned while storing the facts; on 40 report seeds it finds 0.95 ± 0.01 of the
+paths, 0.93 ± 0.01 with 9 objects instead of 6 and 0.95 ± 0.01 with 3 relations instead of 2, a wrong program almost
+never accepted. **A path walked one step at a time** (L50) removes the wired programs, so a three-step question can
+be asked for the first time. **Control by selection** (L51, L52): each command a channel, candidates driven by
+detectors of the network's state, a winner-take-all whose winner releases its command and holds until its effect
+is seen (the basal ganglia's scheme, as in Spaun); alone on a bench it does as well as a clock (0.99 ± 0.01) in
+1.2 s against 2.0 s, and run on the walk and on storage it replaces every timed command but the cues of the facts.
 
-**Facts with roles, recalled and chained** (L27 to L37). A register per role tells "A acts on B" from "B acts on
-A" (L27); several facts of several relations are kept in synapses learned in one presentation and recalled by
-either filler (L28, L30); recalls are chained across relations (L31); the program of a chain is held and stepped
-through by the network on its own clock, and stops when no answer comes instead of inventing one (L32, L33). The
-binding units are recruited by use rather than wired for every pair (L34 to L37), at some cost (chains 0.82 to
-0.99 against 0.97 to 0.99).
+### Tokens: two things that look alike (L53 to L65)
 
-**Search for a path between two objects** (L38 to L47). Asked how A relates to C, the network tries programs of
-two relations and stops on the one whose answer is the goal. The tries are ordered by a wave learned while
-storing the facts, so the first try is usually right (L41). On recruited units, with each step's unit amplified
-(L45):
+A localist code has one population per object, so it cannot hold two keys that look alike, nor a path that passes
+the same object twice: Jackendoff's "problem of two". From L53 an object met in a fact gets a **token**, a module
+recruited on the fly, and facts are links between tokens. Links became pointers (L60), then bound patterns: a link
+stored as its target's identity permuted by the relation and read through the inverse permutation (L62, the analogue
+of the SPA's binding by circular convolution, with a veto as the clean-up), two to four relations superposed in one
+store (L63, L65a). The control that makes a claim is always the same: **types**, one population per kind of object.
+On a tour of a grid with two places that look alike (L65, rerun on the current map library), goals past the
+look-alike are reached at 0.92 ± 0.04 with tokens against 0.37 ± 0.07 with types, and 0.96 ± 0.03 against
+0.96 ± 0.03 before it.
 
-| L45, 40 seeds | Paths found | Tries | Unlinked pairs answered "none" |
-|---|---:|---:|---:|
-| full circuit | 0.94 ± 0.01 | 1.37 ± 0.07 | 0.96 ± 0.02 |
-| without the amplifying loop | 0.92 ± 0.02 | | 0.99 ± 0.01 |
-| without the learned wave (exhaustive order) | 0.95 ± 0.01 | 3.33 | |
+### A map, a plan, a world that answers (L66, L67)
 
-A wrong program is almost never accepted. Run unchanged on 40 report seeds never used for tuning (L46), it finds
-0.95 ± 0.01 of the paths as tuned, 0.93 ± 0.01 with 9 objects instead of 6, and 0.95 ± 0.01 with 3 relations
-(nine programs) instead of 2. Scaled one setting at a time (L47), six of eight hand-set parameters hold over
-±20 %; the registers' self-excitation is fragile (−5 % to +10 %).
+The protocol waits on the network (a question ends when the walk ends), and the moves the network takes are carried
+out in a world that shows the place reached; a mismatch stops the walk (L66). Exploring a torus by curiosity covers
+0.89 ± 0.02 of the places in 12 moves against 0.77 ± 0.02 for a random walk. A plan made before the walk (L67): a
+wave from the goal's token sets a pointer on each token, and the walk follows the pointers: on a map written by a
+tour, goals at two moves at most 0.96 ± 0.02 and further ones 0.84 ± 0.04, always by a shortest path, against
+0.62 ± 0.06 and 0.64 ± 0.05 for the search alone. On a map the agent explored itself behind walls, still weak
+(0.49 ± 0.07).
 
-**Working memory in synapses** (L48, L49). Prompted by that fragility, the origin and goal registers are held
-silently in facilitating synapses and read by pulses, as in the synaptic theory of working memory (Mongillo, Barak and Tsodyks 2008). In L45's circuit
-(L49, 40 seeds) the search finds 0.88 ± 0.02 of the paths against L45's 0.95 ± 0.01, and 0.05 ± 0.01 without
-facilitation, the lesion. The trade-off: the weak side of the margin is gone (self-excitation at ×0.75 still finds
-0.93 against 0.94), but too strong now fails (0.76 at ×1.25), and writing a question takes 1.4 s instead of 200 ms.
-Checked against Brian2 on 8 seeds, the cost is larger there: −0.083 ± 0.031 against L45, paired by seed, against
-−0.016 ± 0.010 on the GPU for the same seeds, while L45 itself agrees on both simulators. The sign holds on both;
-the size is not settled. L45's registers are kept as the base for now.
+### Knowledge placed on the map, then reasoning over it (L68 to L73)
 
-**A path walked one step at a time** (L50). The program list replaced by one step repeated: follow the pointer the
-wave set at the current object, ask, copy the answer in as the new agent, until the goal. Path length is no longer
-wired, so a three-step question can be asked for the first time. On 40 report seeds, with no setting changed:
+The map circuit pointed at knowledge other than places: doors and keys that look alike stand at places, with eight
+relations (moves, `holds`, `at`, `opens`, `opened by`). "Go to the place of what opens this door" (two links give a
+token, the wave is seeded on it, the walk carried out in the world) is done at 0.88 ± 0.05 near and 0.75 ± 0.07 far,
+always by a shortest path; with one token for the two keys (`types`) the question through a key falls to 0.44 ± 0.06
+(L68). Then, one capability at a time, each with the lesion that removes it:
 
-| L50, 40 seeds | Two steps | Three steps | Wrong (three steps) |
-|---|---:|---:|---:|
-| repeated step | 0.80 ± 0.03 | 0.63 ± 0.05 | 0.16 ± 0.04 |
-| without the wave's pointers | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
-| without the copy | 0.05 ± 0.01 | 0.01 ± 0.01 | 0.13 ± 0.04 |
+| | what the network does | 40 report seeds | lesion |
+|---|---|---|---|
+| L69 | inherits a fact stored once on a type, climbing `is a` when the relation asked reaches nothing | inherited 0.91 ± 0.04, from the type's type 0.90 ± 0.04 | no climb: 0.00 |
+| L70 | holds a question of up to three relations told once, and follows it with nothing named from outside | 0.82 to 0.97 | slots never emptied: 0.00 to 0.15 |
+| L71 | takes the order of the steps from the order of the telling | two words swapped (another answer) 0.85 ± 0.06 | one slot: 0.00 |
+| L72 | stores the answer it reached as a link under a name, so the name is one step afterwards | 0.75 to 0.85 | nothing written: 0.00 |
+| L73 | applies a definition told once with no object to individuals it was never told for | first ask 0.85 to 0.88, second 0.88 to 0.93 | definition not kept: 0.00 |
 
-The lesions are clean: the walk is the pointers', and a path is compounded from steps. On the two-step task the walk
-finds fewer paths than L45 (0.80 against 0.94): it is as sure as L45's guided try alone (0.79), and L45's programs were
-the fallback that found the rest. Three steps fall a little short of compounding a step (0.72 expected): a dead end
-cannot be undone yet, and each step adds a chance of a wrong relation. With every fact reversed (the mirror task) the
-walk finds as many paths (+0.017 ± 0.019), but *which* paths it misses agrees with the original task hardly more than
-chance (0.73 against 0.70): misses depend on the network's random draws, not on the structure of the question.
+### More than three links a token (L74)
 
-**Control by selection, on a bench** (L51a). The essay's "inhibition as control" (§3), as in the basal ganglia: each
-command a channel, candidates driven by detectors of the network's state compete in a winner-take-all, and the winner
-releases its command's gate and holds until a detector sees its effect. Alone on a bench (a chain of six objects, one
-relation, 40 report seeds on Brian2), with nothing given after `start`, it finds 0.93 ± 0.02 of the paths in 1.3 s,
-against 0.99 ± 0.01 in 2.0 s for the clock with L50's times; without competition 0.14, without the detector of
-completion 0.03. Selection works as a mechanism and is faster, but is not yet as sure as the clock.
+A token read back three links in one store and was silent with a fourth (0.33). The cause is measured, not guessed:
+a store of n links read with one relation gives the true link a share 1/n of what is lit, and a relation the token
+lacks gives any identity about 1/4; at n = 4 they cross, and no weight of a linear decoding separates them. So the
+store is divided by relation rather than the decoding changed: the fourth link is read **0.90 ± 0.05 against
+0.33 ± 0.07**, the fact held before 0.97 ± 0.02 against 0.35 ± 0.08, and the climbs are kept (445k neurons against
+314k). Stated as a prediction: what an entity can hold is three links a store, stores are paid in neurons, and
+which relations share a store predicts which facts interfere.
+
+### The central figure: one network, one session (L75)
+
+What L69 to L74 showed one at a time, in one network (`lib/held_question`, 421k neurons) and one session per seed:
+facts shown; questions of one to three relations told and followed; a property inherited by two climbs; a name
+defined once, computed for two individuals and retrieved at the second ask; a fact read again once its token holds
+a link more. Building it traced the loss L70 to L73 shared (about one question in eight): the read of a store
+leaked through gates whose source was a fast held state; both are vetoes now, and fixing it is what lifted the questions from about 0.85 to 0.95.
+
+| L75, 40 report seeds | one | two | three | inherited (2 climbs) | rule, first ask | rule, again | a link more |
+|---|---|---|---|---|---|---|---|
+| right | 0.97 ± 0.02 | 0.97 ± 0.02 | 0.93 ± 0.04 | 0.95 ± 0.03 | 0.95 ± 0.03 | 0.97 ± 0.02 | 0.95 ± 0.03 |
+| time (ms) | 900 ± 3 | 1660 ± 5 | 2451 ± 7 | 3079 ± 21 | 2239 ± 25 | 944 ± 55 | 903 ± 4 |
+
+420 of 440 questions right. Lesions: without the definition kept the name is never answered (0.00) and the rest is
+untouched; with nothing written at the end of a question the second ask takes as long as the first (2245 ms).
+
+**Against human data** (`docs/design/predictions_human_data.md`; a first reading from secondary sources, to check on
+the papers before it is claimed):
+
+- **Hierarchies (Collins and Quillian 1969)**: the same in kind, a property stored once at the type and a time
+  linear in the climbs; ten times slower in size (about 750 to 1090 ms a climb against a textbook slope near 75 ms,
+  itself to be checked). What the circuit predicts is a ratio: a climb costs about what a relation of the question
+  costs, since both are one turn of the same loop. It has no typicality, so it inherits the hierarchy model's known
+  failure (Rips, Shoben and Smith 1973); the claim is the mechanism, not the hierarchy as a theory of semantic
+  memory.
+- **Automatization (Logan 1988; Rickard 1997)**: the same in kind, computed where nothing is stored, retrieved where
+  it is, item by item; the gain does not transfer (door 2's first ask is as long as door 1's, 2313 ms). Retrieval is
+  tried first and the procedure only when it reaches nothing, Rickard's exclusive choice rather than Logan's race.
+  Different: the gain is whole at the second ask, so no power law; the circuit predicts two modes per item.
+- **The fan effect (Anderson 1974)**: **absent**. A fact is read in 903 ± 4 ms on a token holding three links in its
+  store and 900 ± 3 ms with two. The human cost of load is in time and graded; the circuit's is in accuracy and
+  abrupt (L74). A difference from the data, stated as such.
+
+### Acting on what was worked out: puzzles (L76 to L78)
+
+A goal is told once and kept, a rule told once with no object (`new` = `opened by`, `at`: where what opens a thing
+is), and then attempts all alike, in which the protocol gives the same ticks and names no relation and no object:
+the network chooses what to ask (the goal, or the rule's name when the world said the way is shut), follows it to a
+token, and a wave and a walk take the agent there in L68's world. About 520k neurons.
+
+| 40 or 20 report seeds | solved | questions right | attempts | rule computed / retrieved (ms) | lesions |
+|---|---|---|---|---|---|
+| L76, one door (80 puzzles) | 0.81 ± 0.05 | 0.96 ± 0.03 | 3.00 | 2249 ± 21 / (one ask) | no goal kept 0.00; no rule 0.00, first question still 0.94 |
+| L77, two doors, no list (20) | 0.75 ± 0.10 | goal 0.95, fetch 0.92 | 6.07 ± 0.07 | 2250 ± 40 / 1047 ± 40 | nothing seen to bar 0.00 |
+| L78, what is left kept (20) | 0.95 ± 0.05 | goal 0.95, fetch 0.96 | 5.00 ± 0.00 | 2274 ± 18 / 1011 ± 11 | no last one met: fetch 0.49 ± 0.07 |
+
+What these show beyond the rates: **what fails is the acting, not the working out** (questions right 0.96, puzzles
+0.81, about what three waves and walks in a row leave); **the rule transfers** to a door it was never asked of (L77:
+door B is met on the way and its key fetched by the same definition); **memory has a cost that can be counted**:
+with one barring token n doors take 3n attempts, with a list of what is left 2n + 1 (measured for n = 2: 6.07
+against 5.00 on the same worlds, seed by seed); and a lesion of the list's order leaves an agent that knows what is
+left but not what comes first, at chance on the fetch.
+
+### Facts found by trying (L79)
+
+In L76 to L78 every fact was shown, so a reader can say the puzzle is a search in a table written by hand. In L79
+the fact that matters (which of one to four look-alike keys opens the door) is not shown. The network says when it
+does not know (its loop ends with a relation still to ask: 1306 ± 33 ms, against 2313 ± 24 ms for the name computed
+when the fact is there), tries the first key the door did not refuse, keeps those refused, and when the door opens
+writes `opened by` on the door's token by the same write a shown fact uses; a second episode then needs no search.
+
+*Tuning seeds only, not a result:* with three keys, 7 of 8 first episodes solved, each in exactly the attempts of a
+search with no repeat (1 + 2 × the rank of the right key), and the second episode in three attempts on 6 of 7.
+Without the trace of refused keys, the first key is taken again each time.
+
+> **[Slot for the report, due the morning of 2026-12-09:** 20 report seeds, 1 to 4 keys, `told`, `no trace`,
+> `no fact written`; attempts against the ideal search (n + 2 on average) and a search with no memory (2n + 1); the
+> second episode.**]**
+
+### Links held in fast plastic synapses (L80)
+
+Until L79 a token kept its links as activity: latches, 25 to 30 thousand of a token's 43 thousand neurons. L80 holds
+them in synapses written in one go by a three-factor rule (both ends firing at 50 Hz or more while a write signal is
+on; cleared by a fourth signal; the same on both simulators), the relatives being fast weights (von der Malsburg
+1981; Ba et al. 2016), fast Hebbian working memory (Fiebig and Lansner 2017) and three-factor rules (Frémaux and
+Gerstner 2016). What is ours is its use: the synapses hold a permuted identity written from a layer every token
+shares, read back through the relation asked.
+
+*Tuning seeds only (twenty), not yet on report seeds nor on Brian2:* L75's session as written gives **217 of 220
+questions right, the same count as on latches** on the same worlds, the same times to within 50 ms (873, 1628, 2398
+ms for one to three relations), a conclusion retrieved in 878 ms against 2198 ms computed, with **173,520 neurons
+against 421,120**, and about 3.6 times faster to simulate (a rough ratio, on a shared GPU). Two predictions come
+with it: a link shown for 80 ms is written whole where latches need longer, and since the layers are shared, a
+token cannot be read while another is written (a question asked during a fact waits for its end), a constraint
+with a parallel in the hippocampus's separation of encoding and retrieval (Hasselmo et al. 2002), cited as a
+parallel, not a claim. Capacity is unchanged (three links a store): the limit is the code's, not the latches'.
+
+## Against the literature
+
+Each brick exists: binding in spiking neurons and action selection by a basal ganglia model (Eliasmith's SPA and
+Spaun); a WordNet of 117,659 items in 2.5 million spiking neurons with hierarchies of 13 levels at 98 % (Crawford,
+Gingerich and Eliasmith 2015, read in full); wavefront planning (Ponulak and Hopfield 2013); assemblies (Papadimitriou
+et al. 2020; Müller et al. 2020); cognitive maps over relations (the Tolman-Eichenbaum Machine). No work in this
+field wins on capability, this one included: a dictionary and a breadth-first search answer every question here
+exactly and at once. What a program does not give is what each experiment reports beside its rates: times, patterns
+of error, capacity, and what a lesion removes and leaves.
+
+Against Crawford et al. 2015, whose own stated future work is online learning and control:
+
+- **Knowledge written online, in one showing**: new individuals, new facts, and conclusions the network reached
+  itself (L72, L73) or found by acting (L79), written while it runs by the same mechanism; there the weights are
+  derived offline.
+- **The steps controlled by the network**: which relation to ask next, when to climb, when a question is done, when
+  to apply a rule, what to fetch; there the experimenter sequences each step.
+- **Individuals that look alike** kept apart by tokens, with a `types` control that fails where it should (L65, L68).
+- **Scale is theirs, not ours**: 11 to 14 tokens here against 117,659 items.
+
+`docs/positioning.md` keeps the fuller list; a proper reading day is still owed before these claims are made.
 
 ## Honest limits
 
-- **Much is built in.** Weights are set by hand, circuit by circuit, and many settings sit between failures found
-  in probes. The results show that the architecture can be made to work and which parts it needs, not that the
-  theory is right. A change is judged against its own lesion, because a circuit's random draws alone move the paths
-  found by about as much as some of the gains (L45).
-- **The control is still a clock.** Every command of the search is a gate opened at a fixed time for a fixed time
-  (selection replaces it only on a bench so far, L51a).
-  In L46, at least 21 of 34 failures on the larger task come from a command ending before its effect, not from
-  recall. Loading the question, the explore mode and the three moments of binding are cued from outside.
-- **The walk cannot go back.** L50 removes the wired programs, but a walk stops on a dead end, the number of steps is
-  the schedule's (four), and only one question form is asked.
-- **The code is localist.** One population per object; systematicity over objects never met is not tested.
-- **Deliberation in the agent is a hand-written loop** (C8 not established). Only when to deliberate and which
-  need a plan serves have moved into the network (L16 to L18).
-- **The worlds and tasks are small**: 6 to 9 objects, 2 or 3 relations, 12 facts.
-- **The GPU simulator agrees with Brian2 on most measures, not all**: on L44 and L49 the gain over the previous
-  circuit differed between simulators by about two standard errors, on 8 seeds.
-
-## Next steps
-
-In the agreed order (`docs/roadmap.md`):
-
-1. **Control by selection on the walk (L51b).** First the failing walks of L51a on the tuning seeds, then the
-   selection loop on L50's step, so that the walk can stop by itself and go back at a dead end, the gap L50 shows.
-   Design agreed (`docs/design/control_by_selection.md`).
-2. **The three moments of binding cued by the network**, on that selection loop, removing the last cues from
-   outside in storage.
-3. **The question chosen as well as the relation**, and the paths a recruited search still misses.
-4. **Distributed codes and binding**, once three-step paths on the selection loop show where the localist code stops. Proposed form:
-   replicated modules, objects held as tokens in identical slots linked in a direction
-   (`docs/design/replicated_modules.md`, under discussion), first tested on a bench of four modules (L53), with
-   patterns inside the modules after, so that role-filler binding can be tested on objects never met (essay §9.7).
-
-## Pending at the time of writing
-
-- **L51b**, selection on L50's walk, is not built; L51a's gap to the clock is being traced first.
-- **The replicated-modules design (L53)** awaits agreement.
+- **Much is built in.** Weights are set by hand, circuit by circuit, and the relations, their permutation keys and
+  the assignment of relations to stores are chosen. The results show that the architecture can be made to work and
+  which parts it needs, not that the essay's theory is right. Of what the network does, only the binding units'
+  recruitment, the facts and the conclusions are learned; the circuits that control it are not.
+- **The scale is small**: 11 to 14 tokens, 8 to 10 relations, nine places. A token costs about 16 thousand neurons
+  on synapses (38 thousand on latches); Crawford et al. spend about 21 neurons an item on average.
+- **Some pacing is still the protocol's**: the ticks of an attempt and the generations of the planning wave (13 to 17
+  s of a 25 s attempt), the cues that tell a fact, and in L79 the tick that follows "not known". The world's part
+  (doors, keys, what bars the way) is written in the protocol.
+- **About one question in twenty is still lost** in L75, not traced; in the puzzles most losses are waves and walks.
+- **Brian2 has not checked anything from L66 on.** The GPU simulator agreed with Brian2 statistically on L45 to L65 (not L65a)
+  (within one or two standard errors, on 8 seeds); from L66 on everything is on the GPU only. A check of L75 on
+  Brian2 (421k neurons, about 3 h a seed) was attempted and stopped when the machine failed; L80's three-factor rule
+  is identical on both simulators without noise, but its statistical check is owed. All are owed before a result is
+  shown, and will be run on the integrated demonstration first.
+- **Reports on 20 seeds** for L77 and L78 (a night's budget), 40 elsewhere; L79 and L80 on tuning seeds only so far.
+- **The human comparisons** come from secondary sources and differ in size everywhere and in form for the fan effect.
+- **The rate model's own limits remain** (deliberation as a hand-written loop, C8 not established; senses and
+  attention in probes only).
 
 ## What a thesis would ask
 
-The project so far is a proof of concept of a method (lesioned controls, seeds held out, two simulators) and of a
-first result: a spiking network, made of a handful of circuit motifs, stores facts with roles in one presentation,
-chains them, and searches for a path between two objects, mostly guided right on its first try, now over paths
-of three steps that no wired program could ask. The questions it
-opens:
+The project so far is a proof of concept of a method (lesioned controls, held-out seeds, two simulators, circuits
+as readable text) and of a result: a spiking network of a few motifs stores knowledge online, reasons over it under
+its own control, and acts on the conclusions, with predictions of time, capacity and lesion. The questions it opens,
+the first three raised by its latest results:
 
-- Can the control of such a network be moved from a clock to selection by disinhibition, and does that make it
-  robust on tasks it was not tuned on (longer paths, more objects, new question forms)?
-- How far does a localist code go, and what does role-filler binding over distributed codes cost in a spiking
-  network?
-- Can the same architecture be learned rather than wired: units recruited by use (already in part), the wave
-  learned while storing (already), the programs and their control (not yet)?
-- Which of the essay's predictions fail (e25 already does), and what does that change in the architecture?
+- **Neuromorphic hardware.** The circuits are discrete spiking signals, and L80's store is a local three-factor rule:
+  the kind of rule Loihi 2's programmable learning engine is built for (local rules on pre- and postsynaptic traces,
+  with a third factor). Eliasmith's group already runs Nengo models on Loihi. Can the integrated network run on such
+  a chip, in real time, and what of the rule (a gate within 20 ms, a clear) survives its constraints? The text
+  language would need a back end to an interchange format such as NIR.
+- **Neurons per fact.** A token costs thousands of neurons here and an item tens in Crawford et al. Where does the
+  cost go (gates per relation, latches, copies of the read path), what is the least a token needs, and does the
+  brain's budget for an entity constrain the design? L74's "three links a store" and L80's 2.4-fold saving are the
+  first two data points.
+- **A planning wave paced by the network.** The wave is the one long step still paced from outside. Making it the
+  network's own would save little time (about a fifth), but would remove the last clock in an attempt; it is a claim
+  about control, not speed.
+- **Learning the control.** The facts and conclusions are learned; the circuits that sequence a question are wired.
+  Can the selection of the next step be learned from reward, as in models of the basal ganglia?
+- **Distributed codes and scale.** From 14 tokens to hundreds: identities, stores and the read path as the number of
+  entities grows, against a human capacity limit.
+- **Human data.** Typicality, a fan effect by relation (a prediction a program does not make), two modes of
+  response time per item, tested on the papers rather than secondary sources.
+- **The essay.** Which of its predictions fail (e25 already does), and what that changes in the architecture.
