@@ -1,0 +1,20 @@
+L78 What is left to do, kept: every token that bars the way and the last one met, no return to the first door: 20 seeds (100 to 119), D:/dev/Proto/experiments/lif/08_tokens/l78_what_is_left, on the GPU.
+
+  circuits: whole a691db508bd7, no last one 3aa346946807, no goal kept 94b1e2c28490
+
+  condition            solved           goal          fetch       attempts        ms_goal    ms_computed   ms_retrieved        ms_wave        ms_walk      ms_puzzle
+  whole           0.95 ± 0.05    0.95 ± 0.05    0.96 ± 0.03    5.00 ± 0.00 1042.50 ± 32.25 2273.75 ± 18.18 1010.53 ± 11.20 17391.83 ± 823.07 1969.17 ± 88.25 107005.26 ± 4383.74
+    triage: 5 of 118 questions failed, first cause of each:
+         3  (no cause found)                                goal 2, solved 1
+         2  the loop did not end                            fetch 2
+      also found after the first: the walk did not stop on a token 1
+  no last one     0.50 ± 0.11    0.95 ± 0.05    0.49 ± 0.07    6.00 ± 0.00 1047.50 ± 33.14 1986.25 ± 72.47 1029.71 ± 25.34 14044.77 ± 1408.84 1452.98 ± 149.62 133780.00 ± 10457.26
+    triage: 74 of 155 questions failed, first cause of each:
+        72  (no cause found)                                fetch 60, goal 2, solved 10
+         2  the loop did not end                            fetch 2
+  no goal kept    0.00 ± 0.00    0.00 ± 0.00                                100.00 ± 0.00                               5567.50 ± 22.73  100.00 ± 0.00               
+    triage: 40 of 40 questions failed, first cause of each:
+        20  the wave did not reach the agent                goal 20
+        20  (no cause found)                                solved 20
+      also found after the first: the walk did not stop on a token 20
+  not run, extra conditions (L78_ALL=1, or --all): no rule

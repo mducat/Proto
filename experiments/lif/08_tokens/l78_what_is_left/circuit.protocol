@@ -1,0 +1,290 @@
+# L78: what is left to do, kept. L77's puzzle (door B on the only way to key A) and its worlds, seed by seed, with
+#   the network keeping every token that still bars the way and which one it met last, in place of one flag and one
+#   barring token. While a token bars, a need holds; the last one met is asked about first; what the world gives
+#   (`gained`) clears the token the attempt was about and no other, so the one met before is still there.
+#   With nothing lost, five attempts where L77 takes six: door A (shut), key A (shut on the way by door B), key B
+#   (taken), key A (taken, the name retrieved: no return to door A), door A (through).
+#   solved, attempts, goal, fetch, ms_computed, ms_retrieved: as in L77.
+#   "no last one": the tokens that bar are kept, not which was met last. "no goal kept". "no rule" (extra).
+
+experiment L78                             # its environment: L78_GPU, L78_ONLY, L78_TRACE
+conditions "whole", "no last one", "no goal kept"
+extra "no rule"
+seeds "L78"                                # the report seeds; L78_SEEDS=tuning, L78_N=n
+contrast solved: "whole", "no last one"
+judge "solved", "goal", "fetch"
+measure solved = correct("solved")
+measure goal = correct("goal")
+measure fetch = correct("fetch")
+measure attempts = mean("attempts")
+measure ms_goal = mean("ms goal")
+measure ms_computed = mean("ms computed")
+measure ms_retrieved = mean("ms retrieved")
+measure ms_wave = mean("ms wave")
+measure ms_walk = mean("ms walk")
+measure ms_puzzle = mean("ms puzzle")
+
+DROW, DCOL = [-1, 0, 1, 0], [0, 1, 0, -1]  # N E S W
+RING = [(0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0), (0, 0)]   # from the junction
+GENERATIONS = 6                            # the farthest place is five moves away
+ACTED = 150                                # ms after a move is seen before the next wait (its latch let go)
+
+def turned(rc, s):                         # one of the eight symmetries of the square
+    row, col = rc
+    for _ in range(s % 4):
+        row, col = col, 2 - row
+    return 3 * row + (2 - col if s >= 4 else col)
+
+def move_of(a, b):                         # the move from a place to the next one
+    return [(DROW[r], DCOL[r]) for r in range(4)].index((b // 3 - a // 3, b % 3 - a % 3))
+
+def reach(edges, a, r):                    # the place a move leads to, or the same place at a wall
+    row, col = a // 3 + DROW[r], a % 3 + DCOL[r]
+    b = 3 * row + col
+    return b if 0 <= row < 3 and 0 <= col < 3 and (a, b) in edges else a
+
+def moves_between(edges, a, b):            # the fewest moves from a to b
+    depth, queue = {a: 0}, [a]
+    while queue:
+        x = queue.pop(0)
+        for r in range(4):
+            y = reach(edges, x, r)
+            if y not in depth:
+                depth[y] = depth[x] + 1
+                queue.append(y)
+    return depth[b]
+
+use "lib/map"                              # show: how a place is shown on this map; the walk's causes
+
+def a_move(rng, edges, p):                # a move open from a place, drawn
+    open_moves = [x for x in range(4) if reach(edges, p, x) != p]
+    return open_moves[int(rng.integers(len(open_moves)))]
+
+def stand(o):                              # the agent finds itself on a place: its token found again by content,
+    show(o, None, True)                    # and marked as where it is (L66.3)
+    pulse unmark for 400
+    wait 600
+    pulse mark for 200
+    wait 300
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500
+
+def walk_to(edges, objects, p0, shut):     # L67's walk, carried out in the world; where it stopped, and how
+    pulse again, clear_x, clear_answer for 400     # (`shut`: a move the world refuses, (from, to), or None)
+    wait 450
+    pulse here for 200                     # the walk starts on the token where the agent is
+    on follow
+    wait 250
+    pulse start for 100
+    place, left, used, barred = p0, WINDOW, 0, False
+    while True:                            # each move taken carried out, until the walk ends
+        wait until act[0], act[1], act[2], act[3], found, dead, lost within left
+        used, left = used + waited, left - waited
+        if which is None or which in ("found", "dead", "lost"):
+            break
+        there = reach(edges, place, int(which.split("_")[1]))
+        if (place, there) == shut:         # the way is shut: the agent stays where it is
+            barred = True
+            break
+        place = there
+        world agent "agent" with at=place
+        pulse see[objects[place]] for ACTED    # the world shows the object of the place reached
+        wait ACTED
+        used, left = used + ACTED, left - ACTED
+    off follow
+    wait 50
+    return place, which == "found", barred, used
+
+def wave_from_current():                   # L67's wave, seeded on the current token rather than on an object's
+    pulse again for 400                    # the loop reset; the current token kept
+    wait 450
+    pulse seed_goal for 200
+    wait 300
+    took = 750
+    for generation in range(GENERATIONS):
+        surveyed = 0
+        for _ in range(MODULES):           # each token of the front, surveyed in turn
+            pulse again, clear_x, clear_answer for 400
+            wait 450
+            pulse probe for 300
+            wait until more within 300
+            took += 450 + waited
+            if which is None:
+                break
+            wait 150
+            on expand, survey, spread      # the first token of the front the current one, held for its survey
+            wait 250
+            pulse start for 100
+            wait until dead within WINDOW  # every move asked
+            off expand, survey, spread
+            took += 400 + waited
+            surveyed += 1
+        if surveyed == 0:                  # nothing left to survey: the agent's token is not linked to the goal's
+            return False, took
+        pulse advance for 250
+        wait 300
+        pulse seal for 250
+        wait 300
+        pulse probe for 300
+        wait until home within 300
+        took += 600 + waited
+        if which is not None:
+            wait 150
+            return True, took
+    return False, took
+
+def says_shut(door_object, name):          # the world: the way is shut, and what shuts it is seen
+    pulse blocked for 400                  # 200 ms cleared the last one met and it rose again (seed 1), as the need did in L76
+    wait 450
+    world note "the way is shut by door " + name
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[door_object] for 300
+    wait 250
+    pulse barrier for 200
+    wait 300
+
+def puzzle(edges, objects, p0, door, door_at, key_at, behind, token_of):
+    pulse clear_goal for 300               # door[0] is A, the goal; door[1] is B, which shuts the move `behind`
+    wait 400
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[door[0]] for 300          # the goal is told once: door A, `at`
+    wait 250
+    tell((R_AT,))
+    pulse intend for 200
+    wait 300
+    world note "the goal: be at door A"
+    world agent "agent" with at=p0
+    place, holds, solved, attempts, total = p0, [False, False], False, 0, 0
+    left, asked = [], [0, 0]               # the doors met shut and not yet opened, the last met last (the protocol's
+    bars = None                            # own count, to say what is expected); times each key was asked
+    for attempt in range(int(ATTEMPTS)):
+        bars = left[-1] if left else None
+        kind = "goal" if bars is None else "fetch"
+        question kind + " " + str(attempt + 1) + ("" if bars is None else " " + "AB"[bars])
+        stand(objects[place])              # the agent finds itself where it is
+        pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+        wait 450
+        pulse recall for 200               # the goal's object, or what bars the way: the network's own trace
+        wait 250
+        pulse refill for 200               # the slots filled by the network: the goal, or the name
+        wait 300
+        on recording
+        pulse start for 100
+        wait until dead within WINDOW_Q
+        took = waited
+        ended = which == "dead"
+        cause "the loop did not end" if not ended
+        expected = door_at[0] if bars is None else key_at[bars]
+        read current over 100 above 20 as kind expect token_of[expected] label kind + " " + str(attempt + 1)
+        timed = "ms goal" if bars is None else ("ms computed", "ms retrieved")[min(asked[bars], 1)]
+        score took if ended else None as timed expect None label attempt + 1
+        if bars is not None:
+            asked[bars] += 1
+        wait 500                           # a conclusion is stored here, the loop ended
+        pulse clear_q for 300              # the question let go (L76)
+        wait 350
+        for r in range(4):
+            on via[r]                      # the wave and the walk ask the moves only
+        lit_home, wave_took = wave_from_current()
+        score wave_took as "ms wave" expect None label kind
+        cause "the wave did not reach the agent" if not lit_home
+        there, stopped, barred, walk_took = walk_to(edges, objects, place, None if holds[1] else behind)
+        score walk_took as "ms walk" expect None label kind
+        for r in range(4):
+            off via[r]
+        off recording
+        attempts, total = attempts + 1, total + took + wave_took + walk_took
+        cause "the walk did not stop on a token" if not stopped and not barred
+        if not stopped and not barred:
+            break
+        place = there
+        if barred:                         # door B shuts the move to the centre
+            left = [x for x in left if x != 1] + [1]
+            says_shut(door[1], "B")
+        elif there == door_at[0] and not holds[0]:
+            left = [x for x in left if x != 0] + [0]
+            says_shut(door[0], "A")
+        elif there == door_at[0]:
+            solved = True
+            world note "through door A"
+            world thing "door A" with label="door A, open"
+            break
+        elif bars is not None and there == key_at[bars]:
+            holds[bars] = True
+            world note "key " + "AB"[bars] + " taken"
+            world thing "key " + "AB"[bars] with held=True
+            if bars == 1:
+                world edge behind with shut=False
+            left = [x for x in left if x != bars]
+            pulse gained for 400
+            wait 300
+    question "solved"
+    score solved as "solved" expect True label "door A"
+    score attempts if solved else None as "attempts" expect None label "A"
+    score total if solved else None as "ms puzzle" expect None label "A"
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(77)                         # L77's worlds
+    objects = list(rng.permutation(OBJECTS))
+    door, key_object = objects[9:11], objects[11]
+    s, way = int(rng.integers(8)), int(rng.integers(2))
+    ring = [turned(x, s) for x in (RING if way else RING[:1] + RING[:0:-1])]
+    tour = [4] + ring + ring[:1]           # the centre, round the ring, the junction again
+    edges = {(tour[i], tour[i + 1]) for i in range(9)} | {(tour[i + 1], tour[i]) for i in range(9)}
+    spots = [int(p) for p in rng.permutation(ring[1:])[:3]]
+    door_at = [spots[0], ring[0]]          # door A on the ring; door B on the junction, shutting the way in
+    key_at = [4, spots[1]]                 # key A on the centre, behind door B; key B on the ring
+    behind = (ring[0], 4)
+    token_of = {tour[i]: i for i in range(9)}      # tokens are recruited in the order shown
+    pulse clear_prog for 300
+    wait 400
+    for i in range(10):
+        show(objects[tour[i]], None if i == 0 else move_of(tour[i - 1], tour[i]), i == 9)
+    for d in range(2):                     # the doors, each at its place
+        show(objects[door_at[d]], None, True)
+        show(door[d], R_HOLDS, False)
+    for d in range(2):                     # the keys, each at its place, each opening its door
+        show(objects[key_at[d]], None, True)
+        show(key_object, R_HOLDS, False)
+        show(door[d], R_OPENS, True)
+    wait 300
+
+    for p in range(9):                     # the replay's scene (`proto.lif.lang replay`): no effect on the run
+        world place p with x=p % 3, y=p // 3, label="o" + str(objects[p])
+    for a, b in sorted(edges):
+        if a < b:
+            world edge (a, b) with a=a, b=b
+    world edge behind with a=behind[0], b=behind[1], shut=True
+    world edge (behind[1], behind[0]) with gone=True
+    for d in range(2):
+        world thing "door " + "AB"[d] with at=door_at[d], label="door " + "AB"[d]
+        world thing "key " + "AB"[d] with at=key_at[d], label="key " + "AB"[d]
+    tokens = [tour[i] for i in range(9)] + ["door A", "door B", "key A", "key B"]
+    asked = {str(k) + "_" + str(r): MOVES[r] for k in range(SLOTS) for r in range(RELATIONS)}
+    display goal as set label "goal kept" names asked
+    display subject as one label "the goal's object" names tokens
+    display need as flag label "something bars the way: a need"
+    display barring as set label "what still bars the way" names tokens
+    display latest as one label "the last one met" names tokens
+    display recalled as one label "what this attempt is about" names tokens
+    display want as set label "question asked" names asked
+    display current as one label "token the network is on" names tokens
+    display lit as set label "the wave" names tokens
+    display at as one label "where it places itself" names tokens
+    display act as one label "move taken" names MOVES
+
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    tell((R_OPENED, R_AT))                 # the definition, told once with no object
+    pulse learn for 200
+    wait 300
+    p0 = spots[2]                          # a place of the ring that holds nothing
+    puzzle(edges, objects, p0, door, door_at, key_at, behind, token_of)
