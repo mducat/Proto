@@ -97,7 +97,7 @@
 .bp-canvas.bp-panning .bp-world { pointer-events: none; }
 /* a node lit by its activity: the text of its header outlined in the panel's colour, readable on the band however bright */
 .bp-lit .bp-node-title, .bp-lit .bp-node-motif, .bp-lit .bp-card-title {
-  paint-order: stroke; stroke: var(--panel); stroke-width: 1.5px; stroke-linejoin: round; stroke-opacity: .85; }
+  paint-order: stroke; stroke: var(--panel); stroke-width: 0.5px; stroke-linejoin: round; stroke-opacity: .85; }
 /* zoomed out, the outline would be thicker than the letters: left out */
 .bp-far .bp-lit .bp-node-title, .bp-far .bp-lit .bp-card-title { stroke: none; }
 .bp-lit .bp-node-motif { fill: var(--ink); }
