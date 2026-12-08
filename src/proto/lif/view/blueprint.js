@@ -409,9 +409,11 @@ function Blueprint(root, G, options = {}) {
     }
     return [...by.values()].sort((a, b) => b.n - a.n);
   }
+  // the band of its title: 9 px above the capitals of the first line and below the descenders of the last
+  const CARD_HEAD = t => 14 + t.title.length * 16;
   function elkCard(v) {
     const t = cardText(v);
-    return { id: v.id, width: CARD_W, height: 12 + t.title.length * 16 + 18 + t.names.length * 14 + 20 };
+    return { id: v.id, width: CARD_W, height: CARD_HEAD(t) + 18 + t.names.length * 14 + 20 };
   }
   function partChildren(nodes, k, edges) {
     const loose = nodes.filter(v => !v.frame).map(v => elkNode(v, edges)), framed = new Map();
@@ -517,7 +519,7 @@ function Blueprint(root, G, options = {}) {
       t.textContent = part.length > room ? part.slice(0, room - 1) + "…" : part;
       titled(t, part);
       frameGrip(part, b[0] - 16, b[1] - 36, b[2] - b[0] + 32);
-      if (collapsing) collapseButton(part, b[2] + 16 - 8, b[1] - 36 + 5);
+      if (collapsing) collapseButton(part, b[2] + 16 - 8, b[1] - 36 + 10);  // level with the label
     }
     for (const [key, b] of inner) {  // a frame within a part (a part of a module's block)
       const name = key.split("\u0000")[1];
@@ -785,7 +787,7 @@ function Blueprint(root, G, options = {}) {
     const accent = `rgb(${v.color})`;
     el("rect", { width: p.w, height: p.h, rx: 9, fill: "var(--panel)", stroke: accent,
       "stroke-width": selected === v.id ? 2.6 : t.module ? 2.2 : 1.5 }, g);
-    v.band = el("path", { d: `M0 9 a9 9 0 0 1 9 -9 H${p.w - 9} a9 9 0 0 1 9 9 V${12 + t.title.length * 16} H0 z`,
+    v.band = el("path", { d: `M0 9 a9 9 0 0 1 9 -9 H${p.w - 9} a9 9 0 0 1 9 9 V${CARD_HEAD(t)} H0 z`,
       fill: `rgba(${v.color}, .32)` }, g);
     const total = mix.reduce((n, m) => n + m.n, 0), strip = el("g", {}, g);
     let x = 10;
@@ -796,9 +798,9 @@ function Blueprint(root, G, options = {}) {
     }
     titled(strip, mix.map(m => `${m.n} ${m.kinds.join("/")}`).join(" · "));
     t.title.forEach((line, k) => {
-      el("text", { x: 12, y: 24 + k * 16, class: "bp-card-title" }, g).textContent = line;
+      el("text", { x: 12, y: 18 + k * 16, class: "bp-card-title" }, g).textContent = line;
     });
-    const y0 = 12 + t.title.length * 16;
+    const y0 = CARD_HEAD(t);
     el("text", { x: 12, y: y0 + 15, class: "bp-card-stats" }, g).textContent = t.stats;
     t.names.forEach((line, k) => {
       el("text", { x: 12, y: y0 + 30 + k * 14, class: "bp-node-motif" }, g).textContent = line;
