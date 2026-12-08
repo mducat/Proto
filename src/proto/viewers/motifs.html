@@ -145,7 +145,7 @@ pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight:
   </section>
   <section class="card" id="replayCard" style="display:none">
     <h2>The agent in its world, replayed</h2>
-    <div class="meta" style="margin-bottom:6px">What the protocol says of the world (<code>world</code>) and what the network holds as the run goes (<code>display</code>), with the questions and the answers read: the page of <code>python -m proto.lif.lang replay</code>, for this run.</div>
+    <div class="meta" style="margin-bottom:6px">What the protocol says of the world (<code>world</code>) and what the network holds as the run goes (<code>display</code>), with the questions and the answers read: the page of <code>python -m proto.lif.lang replay</code>, for this run. Its time is the page's (the blueprint's time bar and the trace's), both ways; a display's <b>link</b> opens on the blueprint the part that holds the populations of the value shown, its node chosen and centred.</div>
     <iframe id="replayFrame" title="replay" style="width:100%;height:720px;border:1px solid var(--line);border-radius:6px;background:var(--bg)"></iframe>
   </section>
   <section class="card" id="rateCard" style="display:none">
@@ -355,7 +355,9 @@ function replayCard(r) {
   if (!r.replay || !D.replay_page) { card.style.display = "none"; return; }
   card.style.display = "";
   const data = JSON.stringify(r.replay).replace(/<\//g, "<\\/");
-  document.getElementById("replayFrame").srcdoc = D.replay_page.replace("/*DATA*/", () => data);
+  const frame = document.getElementById("replayFrame");
+  frame.onload = tellReplay;  // it opens at the page's time
+  frame.srcdoc = D.replay_page.replace("/*DATA*/", () => data);
 }
 // the card of rates (runs written as text): each line with its populations' rates over a window (the whole run or a
 // read's), and the gates that leak there; a click on a leak's name filters the lines by it
@@ -609,11 +611,24 @@ function bindStart(r) {
   const q = r.phases.find(isAsk);
   bindT = q && r.binding ? q.end - 60 : 0;  // the fact graph from the start, as the facts come
 }
-function setBindT(t) {
+function setBindT(t, fromReplay) {
   const r = D.runs[current];
   bindT = Math.max(0, Math.min(r.end - 1, t)); draw(); binding(r); factGraph(r);
   if (bpView) bpView.setTime(bindT);  // the blueprint's activity at the same time
+  if (!fromReplay) tellReplay();       // and the replay's
 }
+// the replay's iframe shares the page's time, both ways, and asks the blueprint to show a display's populations
+const replayWindow = () => { const f = document.getElementById("replayFrame"); return f && f.contentWindow; };
+function tellReplay() {
+  const w = replayWindow();
+  if (w && D.runs[current].replay) w.postMessage({ replay: true, time: bindT }, "*");
+}
+window.addEventListener("message", ev => {
+  if (!ev.data || !ev.data.replay || ev.source !== replayWindow()) return;
+  if (typeof ev.data.time === "number") setBindT(ev.data.time, true);
+  if (Array.isArray(ev.data.reveal) && bpView && bpView.reveal(ev.data.reveal))
+    document.getElementById("bpCard").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 function binding(r) {
   const card = document.getElementById("bindCard");
   if (!r.binding) { card.style.display = "none"; return; }

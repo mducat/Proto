@@ -10,7 +10,9 @@
 // can be shared with a page (options.time, options.onTime, bp.setTime).
 //
 //   const bp = Blueprint(element, graph, { title, lesion, activity, phases, end, time, onTime });
-//   bp.fit(), bp.setTime(t), bp.destroy()
+//   bp.fit(), bp.setTime(t), bp.reveal(populations), bp.destroy()
+// bp.reveal opens the parts that hold the populations given, chooses their node (its details and chart in the panel)
+// and centres the view on it; it returns false when no node holds them.
 function Blueprint(root, G, options = {}) {
   const NS = "http://www.w3.org/2000/svg", uid = "bp" + Math.random().toString(36).slice(2, 8);
   const css = name => getComputedStyle(root).getPropertyValue(name).trim();
@@ -1303,6 +1305,20 @@ function Blueprint(root, G, options = {}) {
   return {
     fit: () => fit(),
     setTime(t) { now = Math.max(0, Math.min(end - 1, t)); if (stopped) { stopped = false; render(); } else paint(); },
+    reveal(populations) {
+      const want = new Set(populations), raws = new Set(G.nodes.filter(n => n.pops.some(p => want.has(p))));
+      if (!raws.size) return false;
+      let changed = false;
+      if (collapsing) for (const n of raws) if (!expanded.has(partOf(n))) { expanded.add(partOf(n)); changed = true; }
+      (changed ? layout() : Promise.resolve()).then(() => {
+        if (destroyed) return;
+        const shown = [...view.nodes.values()].filter(v => v.members.some(m => raws.has(m)));
+        if (!shown.length) return;
+        selected = shown[0].id; details(shown[0]); drawNodes(); emphasize();
+        fitTo(shown.map(v => pos[v.id]), 1);
+      });
+      return true;
+    },
     destroy() {
       destroyed = true; stopPlay(); closeMenu(); if (applying) cancelAnimationFrame(applying);
       if (emphasizing) cancelAnimationFrame(emphasizing); clearTimeout(leaving);

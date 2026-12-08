@@ -54,6 +54,12 @@ def named(index: str, names) -> str:
     return index
 
 
+def populations(bench, display: dict) -> dict:
+    """The populations behind each value a display can take, by its name (`{"o3": ["current_6"]}`; a flag's under
+    ""): the page's link opens them on the blueprint."""
+    return {named(i, display.get("names")) if i else "": [n] for n, i in members(bench.sizes, display["stem"])}
+
+
 def series(bench, display: dict, end: float) -> list:
     """A display's value over the run, as its changes: [[t, value], ...]. A flag's value is True or False, a `one`'s
     the name of the most active population on (or None), a `set`'s the names of those on."""
@@ -93,7 +99,8 @@ def replay_data(bench, info: dict, trace: list, end: float, title: str, conditio
                           "text": f"{kind}{'' if label is None else f' ({label})'}: {got} given, {expected} expected"})
     return {"format": "proto-replay", "version": VERSION, "title": title, "condition": condition, "seed": seed,
             "end": end, "world": [w for w in info.get("world", []) if w["t"] <= end],
-            "displays": [{**d, "changes": series(bench, d, end)} for d in info.get("displays", [])],
+            "displays": [{**d, "changes": series(bench, d, end), "pops": populations(bench, d)}
+                         for d in info.get("displays", [])],
             "marks": sorted(marks, key=lambda m: m["t"])}
 
 
@@ -162,6 +169,7 @@ svg text { fill:var(--ink); font:12px system-ui, sans-serif; }
 .row { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid var(--line); }
 .row:last-child { border-bottom:0; }
 .row .v { font-weight:600; text-align:right; }
+button.link { font-size:11px; padding:0 7px; margin-left:8px; border-radius:5px; color:var(--accent); vertical-align:1px; }
 .lamp { display:inline-block; width:11px; height:11px; border-radius:50%; border:1px solid var(--soft);
   vertical-align:-1px; margin-right:6px; }
 .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
@@ -292,7 +300,9 @@ function draw(t) {
     const shown = d.kind === "flag" ? `<span class="lamp" style="background:${v ? c : "transparent"}"></span>${v ? "on" : "off"}`
       : (v === null || (Array.isArray(v) && !v.length)) ? `<span style="color:var(--soft); font-weight:400">none</span>`
       : [].concat(v).map(x => esc(asShown(x))).join(", ");
-    return `<div class="row"><span><span class="dot" style="background:${c}"></span>${esc(d.label || d.stem)}</span><span class="v">${shown}</span></div>`;
+    const link = EMBEDDED && d.pops && Object.keys(d.pops).length
+      ? `<button class="link" data-i="${i}" title="open on the blueprint the populations of the value shown (all of the display's when none is)">link</button>` : "";
+    return `<div class="row"><span><span class="dot" style="background:${c}"></span>${esc(d.label || d.stem)}</span><span class="v">${shown}${link}</span></div>`;
   }).join("") || `<span style="color:var(--soft)">The protocol has no display line.</span>`;
   let last = -1;
   logLines.forEach((m, k) => { const past = m.t <= t; m.el.className = (past ? "past " : "") + (m.cls || ""); if (past) last = k; });
@@ -336,8 +346,24 @@ displays.forEach((d, i) => {               // one strip a display: where it is o
   });
 });
 
+// inside the experiment's page (an iframe of its replay card): the time is the page's, both ways, and a display's
+// link opens its populations on the page's blueprint. A time that comes from the page is not sent back to it.
+const EMBEDDED = window.parent !== window;
+const tell = message => { if (EMBEDDED) window.parent.postMessage({replay: true, ...message}, "*"); };
 let now = 0, playing = false, before = null;
-function seek(t) { now = Math.max(0, Math.min(end, t)); $("t").value = now; draw(now); }
+function seek(t, quiet) { now = Math.max(0, Math.min(end, t)); $("t").value = now; draw(now); if (!quiet) tell({time: now}); }
+window.addEventListener("message", e => {
+  if (e.source === window.parent && e.data && e.data.replay && typeof e.data.time === "number") seek(e.data.time, true);
+});
+$("net").addEventListener("click", e => {
+  const b = e.target.closest("button.link");
+  if (!b) return;
+  const d = displays[+b.dataset.i], v = valueAt(d, now);
+  const keys = d.kind === "flag" ? [""] : [].concat(v === null ? [] : v).map(text);
+  let pops = keys.flatMap(k => d.pops[k] || []);
+  if (!pops.length) pops = Object.values(d.pops).flat();
+  tell({reveal: pops});
+});
 function frame(ts) {
   if (!playing) return;
   if (before !== null) seek(now + (ts - before) * +$("speed").value);
@@ -353,7 +379,7 @@ $("t").oninput = () => seek(+$("t").value);
 document.onkeydown = e => { if (e.key === " ") { e.preventDefault(); $("play").click(); }
   if (e.key === "ArrowRight") seek(now + 250); if (e.key === "ArrowLeft") seek(now - 250); };
 window.onresize = () => draw(now);
-seek(0);
+seek(0, true);
 </script></body></html>
 """
 
