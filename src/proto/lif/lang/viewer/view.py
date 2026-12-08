@@ -9,13 +9,78 @@ blueprint lit by its activity over time, and the rates by line. It is the motif 
 `--until` keeps the first ms of the run (a long run makes a heavy page); `--only` picks conditions. The page goes to results/traces/ unless `--out` says otherwise;
 `--open` opens it in the browser.
 Run from PowerShell for Brian2 (Cython).
+
+Each condition's run is kept in results/traces/cache/, under a key made of what decides it (the folder's text files
+with those of the libraries they use and the environment's values they read, the condition, the seed, `--until`,
+`--bin`, the simulator, `--motifs`, and the code that runs and records it): asked again, the page is drawn from the
+cache in seconds, with the page's code as it is now; the page's data is kept whole too, so that nothing is
+compiled then. `--fresh` runs again (and keeps the new run); `--no-cache` neither reads nor keeps.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
+import hashlib
+import json
+import os
+import re
 import time
 from pathlib import Path
+
+CACHE = Path("results") / "traces" / "cache"
+# the code a run's data depends on (what is simulated and how it is recorded), by path under src/proto: a change in
+# it makes a new key. The page's own code (motifs.html, blueprint.js, the replay's page) is not in it: it draws the
+# data kept, as it is when the page is asked.
+CODE = ["lif/sim", "lif/lang/compiler", "lif/lang/runner", "lif/lang/viewer/view.py", "lif/lang/viewer/replay.py",
+        "lif/lang/viewer/graph.py", "lif/lang/viewer/timeline.py", "lif/lang/viewer/rates.py",
+        "viewers/motifs/common.py", "lif/circuit.py", "lif/motifs.py", "lif/config.py"]
+
+
+def _code_digest() -> str:
+    root = Path(__file__).resolve().parents[3]  # src/proto
+    h = hashlib.sha256()
+    for name in CODE:
+        path = root / name
+        for f in sorted(path.rglob("*.py")) if path.is_dir() else [path]:
+            if f.is_file():
+                h.update(f.relative_to(root).as_posix().encode() + b"|" + f.read_bytes())
+    return h.hexdigest()
+
+
+def _sources(folder: Path) -> dict[str, str]:
+    """The text files a folder's circuit is made of: its own and those of every folder it `use`s, through the
+    libraries, with the copy kept at a pin beside the folder pinned (which of the two is read depends on both)."""
+    from ..compiler.values import find_folder
+    from ..experiments.pins import kept
+
+    found, todo = {}, [Path(folder)]
+    while todo:
+        here = todo.pop()
+        for f in sorted(here.glob("circuit.*")):
+            if f.suffix not in (".net", ".protocol", ".params", ".consts") or f.as_posix() in found:
+                continue
+            found[f.as_posix()] = text = f.read_text(encoding="utf-8")
+            for m in re.finditer(r'^\s*use\s+"([^"]+)"(?:\s*@\s*(\w+))?', text, re.M):
+                try:
+                    todo.append(find_folder(here, m.group(1), m.group(2), f.suffix[1:]))
+                except (FileNotFoundError, ValueError):
+                    pass
+                if m.group(2) and (copy := kept(f.suffix[1:], m.group(2))) is not None:
+                    todo.append(copy)
+    return found
+
+
+def cache_key(folder, condition: str, seed: int, until, bin_ms: float, gpu: bool, motifs: bool) -> str:
+    """The key of a run kept, read from the files alone (compiling takes longer than drawing the page): the text of
+    the circuit's files and of the libraries it uses, the environment's values they read (`?NAME`), the condition, the
+    seed, the options, and the code that runs and records it."""
+    files = _sources(Path(folder))
+    names = sorted({n for text in files.values() for n in re.findall(r"\?([A-Za-z_]\w*)", text)})
+    text = json.dumps({"files": files, "environment": {n: os.environ.get(n) for n in names}, "condition": condition,
+                       "seed": int(seed), "until": until, "bin": bin_ms, "gpu": bool(gpu), "motifs": bool(motifs),
+                       "code": _code_digest()}, sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()[:20]
 
 
 
@@ -115,13 +180,21 @@ def _recorded(bench, names: list[str], schedule: list, since: float, end: float,
 
 
 def record_run(folder, condition: str, seed: int, until: float | None = None, bin_ms: float = 10.0,
-               gpu: bool = False, motifs: bool = False) -> dict:
+               gpu: bool = False, motifs: bool = False, cache: bool = True, fresh: bool = False) -> dict:
     """One condition run on one seed with its protocol, as a run of the motif viewer's page; its blueprint a node per
     statement of `circuit.net` (`proto.lif.lang.viewer.graph`), or per motif (`motifs`)."""
     from ....viewers.motifs.common import make_bench, packed_rates, record
     from ..compiler.compile import compile_net
     from ..runner.protocol import _loaded_protocol
 
+    kept = None
+    if cache:  # the run kept, if it was made with all that decides it as it is now
+        key = cache_key(folder, condition, seed, until, bin_ms, gpu, motifs)
+        kept = CACHE / f"{Path(folder).name}_{condition}_s{seed}_{key}.json.gz".replace(" ", "_")
+        if kept.is_file() and not fresh:
+            print(f"{condition}: from the cache ({kept.as_posix()})")
+            with gzip.open(kept, "rt", encoding="utf-8") as f:
+                return json.load(f)
     spec = _loaded_protocol(str(folder))  # read once for the page's conditions
     c, net, logic = compile_net(folder, condition)
     circuit = net.circuit(condition)
@@ -157,10 +230,20 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
         data["replay"] = replay_data(bench, {**info, "reads": reads}, trace, data["end"],
                                      spec.name or Path(folder).name, condition, seed)
     neurons = sum(p.size for p in circuit.populations)
-    return {"name": condition, "group": spec.name or Path(folder).name,
+    run = {"name": condition, "group": spec.name or Path(folder).name,
             "summary": f"{len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} "
                        f"projections ({Path(folder).as_posix()}, seed {seed})",
             "inputs": inputs, "expect": expect, **data}
+    if kept is not None:
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(kept, "wt", encoding="utf-8") as f:
+            json.dump(run, f, separators=(",", ":"), default=_plain)
+    return run
+
+
+def _plain(x):
+    """A value JSON does not know (a number of numpy's) as Python's."""
+    return x.item() if hasattr(x, "item") else x.tolist() if hasattr(x, "tolist") else str(x)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -178,26 +261,44 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--motifs", action="store_true", help="the blueprint a node per motif, not per statement")
     parser.add_argument("--out", default=None)
     parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
+    parser.add_argument("--fresh", action="store_true", help="run again, though the run is in the cache")
+    parser.add_argument("--no-cache", action="store_true", help="neither read nor keep the run in the cache")
     args = parser.parse_args(argv)
     from ..experiments.ids import description_of, label, stem
     from .page import resolve
 
     args.folder = str(resolve(args.folder))
-    spec = _loaded_protocol(args.folder)
-    conditions = args.only.split(",") if args.only else spec.conditions[:1] if args.main else spec.conditions
     began = time.perf_counter()
-    runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.motifs)
-            for condition in conditions]
     out = Path(args.out or Path("results") / "traces" / f"{stem(Path(args.folder))}_s{args.seed}.html")
-    from ..compiler.parse import expand
-
     folder = Path(args.folder)
-    lines, origins, _ = expand(folder / "circuit.net")
-    expanded = {"circuit.net, uses expanded": "\n".join(lines)} if any(o[0] != str(folder / "circuit.net")
-                                                                       for o in origins) else {}
-    sources = expanded | {f.name: f.read_text(encoding="utf-8") for f in sorted(folder.glob("circuit.*"),
-               key=lambda f: [".net", ".protocol", ".params", ".consts"].index(f.suffix)
-               if f.suffix in (".net", ".protocol", ".params", ".consts") else 9)}
+    # the page's data kept whole (its runs and its sources), under the key of its runs with the conditions asked:
+    # asked again, nothing is compiled (reading the protocol and expanding the circuit compile it)
+    kept = None
+    if not args.no_cache:
+        key = cache_key(folder, f"page {args.only!r} {args.main}", args.seed, args.until, args.bin, args.gpu, args.motifs)
+        kept = CACHE / f"{folder.name}_page_s{args.seed}_{key}.json.gz"
+    if kept is not None and kept.is_file() and not args.fresh:
+        print(f"the page's data from the cache ({kept.as_posix()})")
+        with gzip.open(kept, "rt", encoding="utf-8") as f:
+            data = json.load(f)
+        runs, sources = data["runs"], data["sources"]
+    else:
+        spec = _loaded_protocol(args.folder)
+        conditions = args.only.split(",") if args.only else spec.conditions[:1] if args.main else spec.conditions
+        runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.motifs,
+                           cache=not args.no_cache, fresh=args.fresh) for condition in conditions]
+        from ..compiler.parse import expand
+
+        lines, origins, _ = expand(folder / "circuit.net")
+        expanded = {"circuit.net, uses expanded": "\n".join(lines)} if any(o[0] != str(folder / "circuit.net")
+                                                                           for o in origins) else {}
+        sources = expanded | {f.name: f.read_text(encoding="utf-8") for f in sorted(folder.glob("circuit.*"),
+                   key=lambda f: [".net", ".protocol", ".params", ".consts"].index(f.suffix)
+                   if f.suffix in (".net", ".protocol", ".params", ".consts") else 9)}
+        if kept is not None:
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            with gzip.open(kept, "wt", encoding="utf-8") as f:
+                json.dump({"runs": runs, "sources": sources}, f, separators=(",", ":"), default=_plain)
     replay = {}
     if any("replay" in r for r in runs):  # the replay's own page, once: the card shows it with the run's data
         from .replay import PAGE

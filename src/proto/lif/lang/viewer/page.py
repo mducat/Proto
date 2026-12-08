@@ -7,7 +7,8 @@ opened in the browser.
     .venv\\Scripts\\python -m proto.lif.lang page L64 --until 12000  # the rest goes to proto.lif.lang.viewer.view
     view.pyw (double-click)                                          # the same in a small window
 
-`--cpu` runs on Brian2 instead of the GPU; `--no-open` writes the page without opening it.
+`--cpu` runs on Brian2 instead of the GPU; `--no-open` writes the page without opening it. A run asked again is
+drawn from the cache (`proto.lif.lang.viewer.view`); `--fresh` runs it again.
 """
 
 from __future__ import annotations

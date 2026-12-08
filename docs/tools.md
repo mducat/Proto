@@ -439,7 +439,11 @@ and writes the motif viewer's page (results/traces/): the phases, each read with
 the circuit as a blueprint lit by its activity (the card that drew every population's rate as a trace was dropped:
 the blueprint shows the same). `--until` keeps the first ms of a long run, `--gpu` runs on the GPU. Its card *rates by line, and the gates that leak* gives `.rates`' lines and leaks for the
 whole run and for each read's window (chosen in a menu), filtered by a name, a click on a leak's gate, opener or source
-filtering by it. `experiments/playground/` is a small circuit to try the language on (three lights, a memory,
+filtering by it. A page asked again is drawn from results/traces/cache/ in a few seconds, without simulating or
+compiling: each condition's run and the page's data are kept under a key of what decides them (the folder's files with
+those of the libraries they use, the environment's values they read, the seed, the options, the code that runs and
+records them; not the page's own code, so a change to the page shows on the runs kept); `--fresh` runs again,
+`--no-cache` neither reads nor keeps. `experiments/playground/` is a small circuit to try the language on (three lights, a memory,
 a recall on a cue; its README says what to change):
 
 ```
@@ -456,7 +460,9 @@ per display over the run, with a cursor to play or drag. The page holds its data
 sent or put on a site as it is. It is driven by the data alone (`docs/netlang.md`, "A replay of the agent in its
 world"): another world or other populations need lines in the protocol, not a change to the page. The experiment's
 own page (`python -m proto.lif.lang view L76 --gpu --main`) shows the same replay in a card, for each condition it
-ran, when the protocol has `world` or `display` lines.
+ran, when the protocol has `world` or `display` lines. There its time is the page's (the blueprint's time bar, the trace), both ways, and each
+display has a *link* that opens on the blueprint the part holding the populations of the value shown, its node chosen
+and centred.
 
 ### A circuit as a blueprint (`proto.lif.view.blueprint`)
 
