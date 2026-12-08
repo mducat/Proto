@@ -96,8 +96,8 @@ function Blueprint(root, G, options = {}) {
   const decoded = {};
   function series(pop) {
     if (!(pop in decoded)) {
-      const b64 = A && A.rates[pop];
-      decoded[pop] = b64 ? Uint8Array.from(atob(b64), c => c.charCodeAt(0)) : null;
+      const b64 = A && A.rates[pop];  // a population's bytes already inflated by the page (A.bytes), else its base64
+      decoded[pop] = A && A.bytes ? A.bytes[pop] || null : b64 ? Uint8Array.from(atob(b64), c => c.charCodeAt(0)) : null;
     }
     return decoded[pop];
   }

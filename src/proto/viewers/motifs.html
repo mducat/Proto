@@ -173,9 +173,22 @@ pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight:
 /*BLUEPRINT_JS*/
 </script>
 <script id="data" type="application/json">/*DATA*/null</script>
-<script>
-"use strict";
-const D = JSON.parse(document.getElementById("data").textContent);
+<script type="module">
+// the data comes compressed (`deflated`: JSON, deflate, then base64), and each run's activity apart (`blobs`: every
+// population's bytes in the order of its `names`): inflated once as the page opens, each population's bytes then a
+// view of them (`bytes`). A page written before holds the data as it is.
+const inflate = async b64 => new Uint8Array(await new Response((await (await fetch("data:application/octet-stream;base64," + b64)).blob())
+  .stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+const P = JSON.parse(document.getElementById("data").textContent);
+const D = P && typeof P.deflated === "string" ? JSON.parse(new TextDecoder().decode(await inflate(P.deflated))) : P;
+for (const r of D.runs || []) {
+  const a = r.activity;
+  if (!a || typeof a.packed !== "number") continue;
+  const raw = await inflate(P.blobs[a.packed]);
+  a.bytes = {};
+  a.names.forEach((n, k) => { a.bytes[n] = raw.subarray(k * a.n, (k + 1) * a.n); });
+  delete a.packed;
+}
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 let current = 0, layout = null;
 document.getElementById("meta").textContent = D.meta || `Seed ${D.seed} · each run as its experiment runs it (L19 to L40), with a lesion beside it`;
@@ -733,7 +746,7 @@ const actCache = new WeakMap();
 function activityAt(r, name, t) {  // a population's rate (Hz) from the run's packed activity, over three bins
   const a = r.activity; if (!a) return rateAt(r, name, t);
   let m = actCache.get(r); if (!m) { m = {}; actCache.set(r, m); }
-  if (!(name in m)) { const s = a.rates[name]; m[name] = s ? Uint8Array.from(atob(s), ch => ch.charCodeAt(0)) : null; }
+  if (!(name in m)) { const s = a.rates[name]; m[name] = a.bytes ? a.bytes[name] || null : s ? Uint8Array.from(atob(s), ch => ch.charCodeAt(0)) : null; }
   const v = m[name]; if (!v) return 0;
   const i = Math.floor(t / a.bin); let s = 0, n = 0;
   for (let k = i - 1; k <= i + 1; k++) if (k >= 0 && k < v.length) { s += v[k]; n++; }

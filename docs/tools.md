@@ -443,7 +443,8 @@ filtering by it. A page asked again is drawn from results/traces/cache/ in a few
 compiling: each condition's run and the page's data are kept under a key of what decides them (the folder's files with
 those of the libraries they use, the environment's values they read, the seed, the options, the code that runs and
 records them; not the page's own code, so a change to the page shows on the runs kept); `--fresh` runs again,
-`--no-cache` neither reads nor keeps. `experiments/playground/` is a small circuit to try the language on (three lights, a memory,
+`--no-cache` neither reads nor keeps. The page carries its data compressed and inflates it as it opens (about a
+second): L78's page went from 130 MB to 39 MB. `experiments/playground/` is a small circuit to try the language on (three lights, a memory,
 a recall on a cue; its README says what to change):
 
 ```
@@ -569,10 +570,18 @@ repeated", when the search's circuit can run them.
 
 `proto.lif.sim.gpu.GpuBench` runs the circuits of `proto.lif.motifs` on an NVIDIA GPU, with the methods of
 `motifs.Bench` the experiments call. Brian2 stays the reference; the GPU simulator is written for the motifs
-alone (one neuron, plain, depressing, facilitating and plastic synapses), and does each step as Brian2 does it
+alone (one neuron, plain, depressing, facilitating, plastic and bound synapses), and does each step as Brian2 does it
 (see the module's docstring). It draws the same synapses as `Bench` for the same seed; only the noise differs. It
 computes in single precision, and sums the inputs of a step in fixed point, so that a run is reproducible to
 the bit.
+
+**Bound synapses** (`motifs.bind`, written `x <~ y when g cleared by c` in a circuit: `docs/netlang.md`) are the one
+rule with three factors: a synapse at 0 until its two ends and a neuron of a third population fire within 20 ms, then
+at its full weight until a spike of a fourth clears it. On the GPU they are a group of their own in the kernel of
+the presynaptic spikes (compiled in only when a circuit has some: the circuits without are bit-identical to what
+they were, checked by hashing spikes and state on three of them); in Brian2 the third and fourth populations stamp
+a time on each synapse through synapses onto synapses. `tests/test_gpu.py` checks, without noise, that both give
+the same weights and the same spikes. Not checked statistically on a circuit yet (`docs/tech_debt.md`).
 
 **The batch's size (profiled after L49).** Copies run together share the step, so a batch is faster per copy
 up to a point, then slower. On L45's circuit (18.8k neurons a copy; 20 s of a seed's schedule, `L45`'s first),

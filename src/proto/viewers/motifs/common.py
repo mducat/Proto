@@ -175,8 +175,30 @@ def _experiment(name: str):
     return module
 
 
+def _deflate(raw: bytes) -> str:
+    import zlib
+
+    return base64.b64encode(zlib.compress(raw, 6)).decode("ascii")
+
+
 def write_page(data: dict, out: Path) -> None:
+    """The page with its data compressed, which it inflates as it opens: the data as JSON (deflate, then base64), and
+    each run's activity apart, every population's bytes one after the other in the order of its `names` (`packed`:
+    the index of its blob). A page of L78 held 119 MB of activity as base64 a population and 10 MB of blueprint: 38 MB
+    and 1 MB so (most bins repeat)."""
     from proto.lif.view.blueprint import assets
+
+    blobs, runs = [], []
+    for r in data.get("runs", []):
+        a = r.get("activity") or {}
+        if a.get("rates"):
+            names = list(a["rates"])
+            blobs.append(_deflate(b"".join(base64.b64decode(a["rates"][n]) for n in names)))
+            r = {**r, "activity": {**{k: v for k, v in a.items() if k != "rates"}, "rates": {}, "names": names,
+                                   "packed": len(blobs) - 1}}
+        runs.append(r)
+    data = {"deflated": _deflate(json.dumps({**data, "runs": runs}, separators=(",", ":")).encode("utf-8")),
+            "blobs": blobs}
 
     style, script = assets()  # the blueprint card's component
     template = resources.files("proto.viewers").joinpath("motifs.html").read_text(encoding="utf-8")
