@@ -13,6 +13,12 @@ part "a pointer only from a token the survey took as reached"
     in token:
         got until unhopped
 
+part "two losses of the walks, traced in L77"
+    for k in range(MODULES):                    # one unit of an address alone reached a token (a move asked at a wall
+        reached_in[k] floor                     # of a token whose store holds three links): a floor under the decoding
+    ch_clear until moved                        # `fresh` outlasts the copy of the token reached by 50 to 100 ms: the
+                                                # clearing was asked again and the new current token let go at times
+
 part "the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69)"
     bus bound : ID_UNITS                        # the identity of the token written now, permuted by the relation shown
     bus bound_b : ID_UNITS

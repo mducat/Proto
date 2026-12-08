@@ -97,23 +97,24 @@ and L74, which stay as they were written.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
 - **Builds on**: `lib/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 19347 populations, 421120 neurons, 41009 projections; shape `cd736ec190aa`
+- **Size**, compiled alone: 19347 populations, 421120 neurons, 41021 projections; shape `f4093f90ab2f`
 - **Inputs**: `say : RELATIONS`, `clear_q`, `name : RELATIONS`, `learn`
-- **Parts**: a pointer only from a token the survey took as reached; the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69); the question held: a slot per relation, the first slot still filled the one asked; the relations the search may ask: the head slot's, and `is a` while a slot is left; on a new token, every relation is to try again: held off for as long as the move is (L69); a conclusion stored: the token the question started from linked to the one it ended on, under its name; a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing
+- **Parts**: a pointer only from a token the survey took as reached; two losses of the walks, traced in L77; the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69); the question held: a slot per relation, the first slot still filled the one asked; the relations the search may ask: the head slot's, and `is a` while a slot is left; on a new token, every relation is to try again: held off for as long as the move is (L69); a conclusion stored: the token the question started from linked to the one it ended on, under its name; a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing
 
 **Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L75 | One network, facts, a definition and questions mixed: retrieved where it can be, computed where not | consts @1476d7978f78, net @cd736ec190aa, params @162bc7d9d7a9 |
-| L76 | A puzzle solved from what was told: a door to pass, its key to fetch first, the goal taken up again | consts @1476d7978f78, net @cd736ec190aa, params @162bc7d9d7a9 |
-| L77 | A puzzle two deep: the key behind a second door, the rule applied to what bars the way, one goal kept | consts @1476d7978f78, net @cd736ec190aa, params @162bc7d9d7a9 |
+| L75 | One network, facts, a definition and questions mixed: retrieved where it can be, computed where not | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| L76 | A puzzle solved from what was told: a door to pass, its key to fetch first, the goal taken up again | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| L77 | A puzzle two deep: the key behind a second door, the rule applied to what bars the way, one goal kept | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
 
-**Knobs** (1), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
+**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
 
 | Knob | Line | Why |
 |---|---|---|
 | `?MAP_HOP_VETO` | `HOP_VETO = W53.veto ?MAP_HOP_VETO` | 0: a pointer from any spike of `reached`, as lib/map_plan |
+| `?MAP_REACH_FLOOR` | `REACH_FLOOR = 12 ?MAP_REACH_FLOOR` | a little over one unit of an address (decode 10); 0: none, as lib/map |
 
 **Surface used**: the library's names its users' own lines touch
 
@@ -367,6 +368,7 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | `step` | state | `until` L70, L71, L72, L73, L74, lib/held_question |  |
 | `address` | bus | `+=` L74, lib/held_question |  |
 | `exhausted` | population | `until` L73, lib/held_question |  |
+| `ch_clear` | population | `until` lib/held_question |  |
 | `got` | population | `until` lib/held_question |  |
 | `hit` | population | `until` L68.1; `+=` L68.1 |  |
 | `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, lib/held_question |

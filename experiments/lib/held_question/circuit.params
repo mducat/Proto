@@ -1,6 +1,8 @@
 use "lib/map_plan_shared" @ 7e99e716c8a2
 HOP_VETO = W53.veto ?MAP_HOP_VETO        # 0: a pointer from any spike of `reached`, as lib/map_plan
 unhopped         : w=40, veto=120
+REACH_FLOOR = 12 ?MAP_REACH_FLOOR         # a little over one unit of an address (decode 10); 0: none, as lib/map
+reached_in       : floor=REACH_FLOOR
 in token:
     got.until    : w=HOP_VETO
 say              : rate=100
