@@ -1,0 +1,69 @@
+title "A puzzle solved from what was told: a door to pass, its key to fetch first, the goal taken up again"
+# L68's world on lib/held_question, with a goal kept (its relations in a state of each slot, its object a state of
+# its token), a flag set when the world says the way is shut and cleared when what was missing is held, and what
+# to ask at each attempt taken from them: the goal, or the name the definition gives (circuit.protocol).
+use "lib/held_question" @ cd736ec190aa without sent, sent_b
+
+part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"
+    quiet = tonic & !asking                     # the library's read waits for `reading` then for `idle` to let go
+    in token:                                   # (150 ms): in a walk the token reached fired at 80 Hz when it was
+        for u in range(ID_UNITS):               # copied in, the new current token held weakly and let go
+            sent[u] = link[u] & !unread & !quiet
+            sent_b[u] = link_b[u] & !unread & !quiet
+        stored += sent
+        stored_b += sent_b
+
+part "the moves, allowed while a wave or a walk runs"
+    input via : RELATIONS                       # held by the protocol over a wave or a walk: the four moves
+    allowed[r] += via[r]
+
+part "the walk stops on a token: the one the wave was seeded on (L68)"
+    bus on_target
+    in token:
+        state goal_here cleared by clear_wave, clear_prog       # (L68's `target`; the name is a slot's here)
+        goal_here <- seeded
+        on_target += reached[k] & goal_here
+    taken = any(act)
+    hit += on_target & taken               # the stop waits for the move to be given to the world
+    hit until survey
+
+part "the wave's pointer, written from the move back noted at the answer too"
+    in token:                                   # the library writes it from the move still being asked (`step`),
+        for q in range(RELATIONS):              # which a token reached ends (`tried`): on this read path the token
+            back_aim[q] = got & heading[q] & !lit   # reached is marked 50 ms later, and one pointer in two was lost
+            toward[q] <- back_aim[q]
+
+part "no end of the loop while no token is chosen"
+    picked = any(chosen)                        # after a move the token copied in was chosen weakly at first (55 Hz):
+    unpicked = tonic & !picked                  # it let go for 50 ms, no move was pointed to, and the walk ended as
+    exhausted until unpicked                    # one with no move left
+    settling = slow(any(moved))                 # and for a while after a move: the guard above comes 50 ms late
+    exhausted until settling
+
+part "a goal kept, and taken up again: what to ask at each attempt is the network's"
+    input intend                                # the relations just told are the goal's
+    input blocked, got                          # the world's answers: the way is shut; what was missing is held
+    input clear_goal
+    input refill, recall                        # the ticks of an attempt: the slots filled, the goal's object recalled
+    state need cleared by got, clear_goal, clear_prog       # the goal met a wall: what is missing comes first
+    need <- blocked
+    fine = tonic & !need
+    resume = refill & !need                     # the goal itself is asked
+    unresumed = tonic & !resume
+    fetching = refill & !fine                   # the name is asked: retrieved or computed from its definition (L73)
+    in slot:
+        state goal : RELATIONS cleared by clear_goal, clear_prog
+        goal[r] <- intend & want[r]
+        filling[r] = goal[r] & !unresumed       # by a veto, as a definition is loaded (L73): through a gate, `resume`
+        want[r] <- filling[r]                   # (fast) as its source, a relation the goal lacks was filled in
+    want[0, R_NEW] <- fetching
+    in token:
+        state subject cleared by clear_goal, clear_prog     # the token the goal was told about
+        noting = intend & !unread               # by a veto: through a gate a second token was noted
+        subject <- noting
+        current[k] <- recall & subject
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "no goal kept": ask.ch_ask, slot.goal.write   # nothing to take up again once the key is held
+    lesion "no rule": ask.ch_ask, slot.rule.write        # the definition is not kept: nothing to do at the wall

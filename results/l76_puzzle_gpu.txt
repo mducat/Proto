@@ -1,0 +1,22 @@
+L76 A puzzle solved from what was told: a door to pass, its key to fetch first, the goal taken up again: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l76_puzzle, on the GPU.
+  circuits: whole 6727a0047e5d, no goal kept 7f59dba921f5, no rule 2e2211ecec1e
+  condition            solved          first          fetch          again       attempts       ms_first       ms_fetch       ms_again        ms_wave        ms_walk      ms_puzzle
+  whole           0.81 ± 0.05    0.96 ± 0.03    0.96 ± 0.03    0.96 ± 0.02    3.00 ± 0.00 1037.50 ± 25.91 2248.75 ± 20.99 1020.95 ± 20.86 13262.27 ± 559.23 1472.25 ± 73.44 51255.56 ± 2252.29
+    triage: 23 of 305 questions failed, first cause of each:
+        16  (no cause found)                                first 1, solved 15
+         6  the loop did not end                            again 3, fetch 1, first 2
+         1  the walk did not stop on a token                fetch 1; seen on 8 that did not fail
+      also found after the first: the walk did not stop on a token 6, the wave did not reach the agent 5
+  no goal kept    0.00 ± 0.00    0.00 ± 0.00                                                80.00 ± 1.60                               5600.62 ± 41.83 115.62 ± 15.62               
+    triage: 160 of 160 questions failed, first cause of each:
+        80  (no cause found)                                solved 80
+        79  the wave did not reach the agent                first 79
+         1  the walk did not stop on a token                first 1
+      also found after the first: the walk did not stop on a token 79
+  no rule         0.00 ± 0.00    0.94 ± 0.03    0.00 ± 0.00                               1043.12 ± 27.37 496.25 ± 32.63                8977.50 ± 438.90 770.62 ± 69.10               
+    triage: 158 of 233 questions failed, first cause of each:
+        81  (no cause found)                                first 1, solved 80
+        70  the wave did not reach the agent                fetch 70
+         4  the loop did not end                            first 4
+         3  the walk did not stop on a token                fetch 3; seen on 3 that did not fail
+      also found after the first: the walk did not stop on a token 74, the wave did not reach the agent 3

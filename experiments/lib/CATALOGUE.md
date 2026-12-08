@@ -7,9 +7,9 @@ reach into it, which *Surface used* lists (read: a user's lines read the name; b
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
-- `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 1
+- `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 3
 - `lib/inputs`, used by 1
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 13
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 15
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 8
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
@@ -101,11 +101,13 @@ and L74, which stay as they were written.
 - **Inputs**: `say : RELATIONS`, `clear_q`, `name : RELATIONS`, `learn`
 - **Parts**: a pointer only from a token the survey took as reached; the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69); the question held: a slot per relation, the first slot still filled the one asked; the relations the search may ask: the head slot's, and `is a` while a slot is left; on a new token, every relation is to try again: held off for as long as the move is (L69); a conclusion stored: the token the question started from linked to the one it ended on, under its name; a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing
 
-**Used by** (1)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L75 | One network, facts, a definition and questions mixed: retrieved where it can be, computed where not | consts @1476d7978f78, net @cd736ec190aa, params @162bc7d9d7a9 |
+| L76 | A puzzle solved from what was told: a door to pass, its key to fetch first, the goal taken up again | consts @1476d7978f78, net @cd736ec190aa, params @162bc7d9d7a9 |
+| L77 | A puzzle two deep: the key behind a second door, the rule applied to what bars the way, one goal kept | consts @1476d7978f78, net @cd736ec190aa, params @162bc7d9d7a9 |
 
 **Knobs** (1), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
 
@@ -115,7 +117,37 @@ and L74, which stay as they were written.
 
 **Surface used**: the library's names its users' own lines touch
 
-None: its users add no lines of their own.
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `allowed` | bus | `+=` L76, L77 |  |
+| `current` | register | `<-` L76, L77 |  |
+| `exhausted` | population | `until` L76, L77 |  |
+| `hit` | population | `until` L76, L77; `+=` L76, L77 |  |
+| `stored` | bus | `+=` L76, L77 |  |
+| `stored_b` | bus | `+=` L76, L77 |  |
+| `toward` | state | `<-` L76, L77 |  |
+| `want` | state | `<-` L76, L77 | L76, L77 |
+| `ch_clear` | population | `until` L77 |  |
+| `act` | register |  | L76, L77 |
+| `asking` | population |  | L76, L77 |
+| `chosen` | population |  | L76, L77 |
+| `clear_prog` | input |  | L76, L77 |
+| `clear_wave` | input |  | L76, L77 |
+| `heading` | register |  | L76, L77 |
+| `link` | state |  | L76, L77 |
+| `link_b` | state |  | L76, L77 |
+| `lit` | state |  | L76, L77 |
+| `moved` | state |  | L76, L77 |
+| `reached` | register |  | L76, L77 |
+| `seeded` | population |  | L76, L77 |
+| `survey` | input |  | L76, L77 |
+| `tonic` | input |  | L76, L77 |
+| `unread` | population |  | L76, L77 |
+
+Not touched by any user (49): ans_id, barred, bound, bound_b, bound_back, bound_back_b, bound_new, busy, calling,
+clear_q, closing, concluded, defined_head, due, expanding, filled, full, gone, has_rule, home, idle, is_new, learn,
+left_q, loading, name, named, naming, new_head, own_step, popped, popping, reading, rule, ruled, say, saying, sent,
+sent_b, settled, swapped, target, told, unexpanded, unhopped, unruled, untried, vacant, waiting.
 
 ## lib/inputs
 
@@ -149,7 +181,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (13)
+**Used by** (15)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -163,6 +195,8 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | L73 | A rule applied: a name defined once as two relations, followed for any individual, its answer kept | protocol (not pinned) |
 | L74 | More than three links a token: the store of links in two, by the relation | protocol (not pinned) |
 | L75 | One network, facts, a definition and questions mixed: retrieved where it can be, computed where not | protocol (not pinned) |
+| L76 | A puzzle solved from what was told: a door to pass, its key to fetch first, the goal taken up again | protocol (not pinned) |
+| L77 | A puzzle two deep: the key behind a second door, the rule applied to what bars the way, one goal kept | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
@@ -457,4 +491,8 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the question held: a slot per relation, the first slot still filled the one asked" (26 statements): L71, L72, L73, L74, lib/held_question
 - "a conclusion stored: the token the question started from linked to the one it ended on, under its name" (15 statements): L72, L73, L74, lib/held_question
 - "a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing" (28 statements): L73, lib/held_question
+- "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked" (7 statements): L76, L77
+- "the walk stops on a token: the one the wave was seeded on (L68)" (8 statements): L76, L77
+- "the wave's pointer, written from the move back noted at the answer too" (4 statements): L76, L77
+- "no end of the loop while no token is chosen" (5 statements): L76, L77
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

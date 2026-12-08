@@ -354,9 +354,14 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 5. The time predictions against human data (hierarchies, automatization, the load of an entity): a day of reading.
    A first reading is in `docs/design/predictions_human_data.md` (figures from secondary sources, to check).
 
-Then, asked 2026-12-07: a puzzle solved from what was told (L76, begun): a door to pass, its key to fetch first,
-the goal kept and taken up again; the rule told as a definition, the subgoal taken when the world says the way is
-shut.
+Then, asked 2026-12-07: a puzzle solved from what was told (L76, done: 0.81 ± 0.05 on 40 report seeds, the
+questions 0.96): a door to pass, its key to fetch first, the goal kept and taken up again; the rule told as a
+definition, the subgoal taken when the world says the way is shut. Two deep (L77, done: 0.75 ± 0.10 on 20 report
+seeds, six attempts): the key behind a second door, the rule applied to what bars the way, no list kept. A replay
+of the agent in its world (`python -m proto.lif.lang replay`). Next on this line: the two losses of the walks
+traced in L77 moved into `lib/map` and `lib/tour_walk` and L76 run again with them; a list of what is left to do
+(two barring tokens), against the return it saves; the check on Brian2, set aside on 2026-12-08 (a run of eight
+seeds of L75 on the CPU went with the machine stopping).
 
 Postponed to the thesis itself: facts as tokens, one-to-many relations, the wave paced by the network (L74 to L77
 above keep their numbers until then; in the folders the split store took L74's place and the integrated

@@ -1,0 +1,21 @@
+L77 A puzzle two deep: the key behind a second door, the rule applied to what bars the way, one goal kept: 20 seeds (100 to 119), D:/dev/Proto/experiments/lif/08_tokens/l77_two_doors, on the GPU.
+  circuits: whole 5a7faf2e7703, nothing seen to bar aaf881f99640, no goal kept 391f40b73ea6
+  condition            solved           goal          fetch       attempts        ms_goal    ms_computed   ms_retrieved        ms_wave        ms_walk      ms_puzzle
+  whole           0.75 ± 0.10    0.95 ± 0.05    0.92 ± 0.04    6.07 ± 0.07 1047.50 ± 34.95 2250.00 ± 39.82 1046.88 ± 39.91 17492.62 ± 838.06 1998.15 ± 146.04 127576.67 ± 7228.81
+    triage: 13 of 127 questions failed, first cause of each:
+        10  (no cause found)                                fetch 2, goal 3, solved 5
+         2  the loop did not end                            fetch 2
+         1  the walk did not stop on a token                fetch 1; seen on 3 that did not fail
+      also found after the first: the walk did not stop on a token 1, the wave did not reach the agent 1
+  nothing seen to bar    0.00 ± 0.00    0.95 ± 0.05    0.04 ± 0.02                1045.00 ± 33.42 4616.67 ± 1060.21 4049.79 ± 957.83 11054.47 ± 804.19 963.07 ± 74.97               
+    triage: 77 of 100 questions failed, first cause of each:
+        42  (no cause found)                                fetch 21, goal 1, solved 20
+        30  the loop did not end                            fetch 30; seen on 1 that did not fail
+         5  the walk did not stop on a token                fetch 5
+      also found after the first: the walk did not stop on a token 12, the wave did not reach the agent 3
+  no goal kept    0.00 ± 0.00    0.00 ± 0.00                                100.00 ± 0.00                               5567.50 ± 22.73  100.00 ± 0.00               
+    triage: 40 of 40 questions failed, first cause of each:
+        20  the wave did not reach the agent                goal 20
+        20  (no cause found)                                solved 20
+      also found after the first: the walk did not stop on a token 20
+  not run, extra conditions (L77_ALL=1, or --all): no rule
