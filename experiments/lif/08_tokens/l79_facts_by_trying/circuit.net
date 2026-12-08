@@ -1,0 +1,70 @@
+title "Facts found by trying: keys tried on a door, the one that opens written by the network, then used as a fact told"
+# L76's puzzle (a door to pass, its key to fetch first) with no fact told of what opens the door, and keys that
+# open nothing among the one that does. On lib/puzzle (L78's goal and what bars the way). Added: a thing seen as
+# one that can be taken (`loose`); the loop of a question ended with a relation still to ask (`stuck`: the
+# definition's first relation reached nothing, the network does not know); a key to try, the first that can be
+# taken and was not refused (`trying`, `spent`); and, when the world says the door opened, the door's token
+# storing the token tried under `opened by`, as a fact shown is stored. The next time the name is asked of the
+# door, its definition reads that link (circuit.protocol).
+gate conjunctions
+use "lib/puzzle" @ 645f3872ae9d
+
+part "what can be taken: a thing seen as one the agent can carry"
+    input takeable                              # the world, while the thing is shown
+    in token:
+        state loose cleared by clear_prog
+        unrecruited = tonic & !recruited
+        grasp = takeable & !unrecruited         # the token written now, by a veto
+        loose <- grasp
+
+part "not known: a definition whose relation reaches nothing ends the loop, a relation still to ask"
+    bus given_up                                # a relation of the question asked and given up (not the name, whose
+    for q in range(RELATIONS):                  # failure calls the definition, nor a climb)
+        if q != R_NEW and q != R_ISA:
+            given_up += tried[q]
+    expanding until given_up                    # the library holds the loop's end off while a definition comes in,
+                                                # until its first step is taken: with no fact, for ever
+    unleft = tonic & !left_q
+    stuck = dead & !unleft                      # the loop ended and a slot is still filled: no answer
+    unstuck = tonic & !stuck
+    doubt = probe & !unstuck                    # read by the protocol; by a veto: through a gate the probe alone
+                                                # gave 40 Hz, and an answer was taken as none
+
+part "a key to try: the first thing that can be taken and that the door did not refuse"
+    input choose                                # the tick that follows a question with no answer
+    in token:
+        state spent cleared by clear_goal, clear_prog       # tried, and the way was still shut
+        state trying cleared by barrier, clear_goal, clear_prog     # the one tried now
+        fit = loose & !spent
+        head = fit & !any(token[<k].fit)        # the first, by vetoes (as a token is recruited)
+        unhead = tonic & !head
+        picking = choose & !unhead
+        current[k] <- choose & head             # the question that follows starts on it
+        trying <- picking
+        untrying = tonic & !trying
+        refused = blocked & !untrying           # the way shut again with it in hand
+        spent <- refused
+    want[0, R_AT] <- choose                     # where it is: the place to go to
+
+part "the fact found: the token of what was barring stores the token tried, under `opened by`"
+    input opened                                # the world: the door opened with what is held
+    in token:
+        state hoped cleared by blocked, clear_goal, clear_prog   # it barred the way, and something to try is held
+        hoped <- done_here
+    bus tried_id : ID_UNITS                     # the identity of the token tried
+    tried_id += encode(token.trying, IDS)
+    bus bound_fact : ID_UNITS                   # permuted by the key of `opened by`: what a fact shown writes
+    bound_fact += permute(opened & tried_id, KEY[R_OPENED])
+    in token:
+        unhoped = tonic & !hoped
+        proving = opened & !unhoped
+        link_b <- proving & bound_fact          # `opened by` is kept in the second store
+
+part "controls"
+    lesion "1 key": ask.ch_ask                  # the number of keys is the protocol's
+    lesion "2 keys": ask.ch_ask
+    lesion "3 keys": ask.ch_ask
+    lesion "4 keys": ask.ch_ask
+    lesion "told": ask.ch_ask                   # the fact shown, as in L76
+    lesion "no trace": ask.ch_ask, token.spent.write             # the keys refused are not kept
+    lesion "no fact written": ask.ch_ask, token.proving.inputs

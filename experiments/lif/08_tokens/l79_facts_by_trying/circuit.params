@@ -1,0 +1,16 @@
+use "lib/puzzle" @ 6dccec8e1b6c
+takeable, choose, opened : rate=100
+given_up         : w=9
+unleft           : w=40, veto=120
+stuck            : w=WANT, veto=W53.veto * 3
+unstuck          : w=40, veto=120
+doubt            : w=WANT, veto=W53.veto * 3
+tried_id         : w=20                    # as the library's identity bus
+bound_fact.opened : gate=WRITE, w=WANT     # the world's signal as the source, as a relation shown is (lib/held_question)
+in token:
+    loose, spent, trying, hoped : HOLD, relay=WANT, clear=W53.reset
+    unrecruited, unhead, untrying, unhoped : w=40, veto=120
+    grasp, picking, refused, proving : w=WANT, veto=W53.veto * 3
+    fit          : w=WANT, veto=W53.veto * 3
+    head         : w=WANT, veto=W53.veto * 4        # at 30 the second key showed at 21 Hz under the first, and both were taken as the one tried
+SPARE = 2                        # attempts over what a search with no repeat needs at most

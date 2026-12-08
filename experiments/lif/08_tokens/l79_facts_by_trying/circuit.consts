@@ -1,0 +1,5 @@
+# lib/puzzle's constants, with a token more: nine places, one door, up to four keys.
+use "lib/puzzle" @ add2d4aa23f8
+
+MODULES = 14
+IDS = ALL_IDS[:MODULES]
