@@ -59,6 +59,9 @@ function Blueprint(root, G, options = {}) {
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="rgb(var(--learn))" stroke-width="2" stroke-dasharray="5 3"/></svg>learned</span>
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="1 3"/></svg>opens a gate (🔒)</span>
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 3" opacity=".5"/></svg>cut by the lesion</span>
+        ${G.statements ? `<span title="a part's card takes the colour of most of its lines (the inputs it declares and grey ones aside); the strip at its foot gives the share of each kind">parts by their lines:
+          ${[["--m-input", "input"], ["--m-latch", "state"], ["--m-register", "register"], ["--m-gate", "gate, write"], ["--m-binding", "wta, atleast"], ["--m-population", "any, not, bus"]]
+            .map(([c, name]) => `<svg width="10" height="10"><rect width="10" height="10" rx="2" fill="rgb(var(${c}))"/></svg>${name}`).join(" ")}</span>` : ""}
       </span>
     </div>
     ${options.activity ? `<div class="bp-timebar">
@@ -384,9 +387,21 @@ function Blueprint(root, G, options = {}) {
     const stats = `${lines} line${lines > 1 ? "s" : ""} · ${pops} population${pops > 1 ? "s" : ""}`;
     return (v.cardText = { title, stats, names: wrap(names.join(", "), CARD_CH + 12, 2), module: !!m });
   }
+  // the kinds of its lines, by their colour, most first: [{ colour, n, kinds }]
+  const GREY = "--m-population";
+  function cardMix(v) {
+    const lines = new Map(), by = new Map();
+    for (const n of v.members) if (!lines.has(n.where || n.text)) lines.set(n.where || n.text, n.kind);
+    for (const kind of lines.values()) {
+      const colour = MOTIF_COLOR[kind] || GREY, m = by.get(colour) || { colour, n: 0, kinds: [] };
+      m.n++; if (!m.kinds.includes(kind)) m.kinds.push(kind);
+      by.set(colour, m);
+    }
+    return [...by.values()].sort((a, b) => b.n - a.n);
+  }
   function elkCard(v) {
     const t = cardText(v);
-    return { id: v.id, width: CARD_W, height: 12 + t.title.length * 16 + 18 + t.names.length * 14 + 12 };
+    return { id: v.id, width: CARD_W, height: 12 + t.title.length * 16 + 18 + t.names.length * 14 + 20 };
   }
   function partChildren(nodes, k, edges) {
     const loose = nodes.filter(v => !v.frame).map(v => elkNode(v, edges)), framed = new Map();
@@ -751,12 +766,25 @@ function Blueprint(root, G, options = {}) {
   }
   // a part not opened: its title, what it holds, the names its lines define, a button that opens it
   function drawCard(g, v, p) {
-    const t = cardText(v), accent = t.module ? "var(--accent)" : "var(--muted)";
-    v.color = css("--m-population"); v.portEls = [];
+    const t = cardText(v), mix = cardMix(v);
+    // coloured by what its lines compute: the kind most of them are (the inputs it declares, then grey ones, only
+    // when there is nothing else), and a strip along its foot with the share of each kind
+    const main = (mix.find(m => m.colour !== GREY && m.colour !== "--m-input") || mix.find(m => m.colour !== GREY)
+      || mix[0] || { colour: GREY }).colour;
+    v.color = css(main); v.portEls = [];
+    const accent = `rgb(${v.color})`;
     el("rect", { width: p.w, height: p.h, rx: 9, fill: "var(--panel)", stroke: accent,
-      "stroke-width": selected === v.id ? 2.6 : t.module ? 1.6 : 1.1 }, g);
+      "stroke-width": selected === v.id ? 2.6 : t.module ? 2.2 : 1.5 }, g);
     v.band = el("path", { d: `M0 9 a9 9 0 0 1 9 -9 H${p.w - 9} a9 9 0 0 1 9 9 V${12 + t.title.length * 16} H0 z`,
-      fill: t.module ? "var(--accent)" : "var(--muted)", "fill-opacity": .14 }, g);
+      fill: `rgba(${v.color}, .32)` }, g);
+    const total = mix.reduce((n, m) => n + m.n, 0), strip = el("g", {}, g);
+    let x = 10;
+    for (const m of mix) {
+      const w = (p.w - 20) * m.n / total;
+      el("rect", { x, y: p.h - 9, width: Math.max(1, w - 1.5), height: 4, rx: 2, fill: `rgb(${css(m.colour)})` }, strip);
+      x += w;
+    }
+    titled(strip, mix.map(m => `${m.n} ${m.kinds.join("/")}`).join(" · "));
     t.title.forEach((line, k) => {
       el("text", { x: 12, y: 24 + k * 16, class: "bp-card-title" }, g).textContent = line;
     });
@@ -1216,6 +1244,7 @@ function Blueprint(root, G, options = {}) {
       bar.max = Math.max(0, end - 1); bar.value = now;
       const ph = phases.find(p => now >= p.start && now < p.end);
       at.textContent = `${Math.round(now)} ms${ph ? " · " + ph.label : ""}`;
+      at.title = at.textContent;  // the label keeps its width (cut short), so that the time bar does not move
     }
   }
   const resume = () => { if (stopped) { stopped = false; render(); } };  // the static drawing again, then painted
