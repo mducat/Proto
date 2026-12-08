@@ -748,8 +748,8 @@ function activityAt(r, name, t) {  // a population's rate (Hz) from the run's pa
   let m = actCache.get(r); if (!m) { m = {}; actCache.set(r, m); }
   if (!(name in m)) { const s = a.rates[name]; m[name] = a.bytes ? a.bytes[name] || null : s ? Uint8Array.from(atob(s), ch => ch.charCodeAt(0)) : null; }
   const v = m[name]; if (!v) return 0;
-  const i = Math.floor(t / a.bin); let s = 0, n = 0;
-  for (let k = i - 1; k <= i + 1; k++) if (k >= 0 && k < v.length) { s += v[k]; n++; }
+  const i = Math.floor(t / a.bin), w = a.bin < 50 ? 1 : 0; let s = 0, n = 0;  // one bin from 50 ms a bin
+  for (let k = i - w; k <= i + w; k++) if (k >= 0 && k < v.length) { s += v[k]; n++; }
   return n ? s / n : 0;
 }
 const FACT_NODES = [

@@ -71,14 +71,15 @@ def _sources(folder: Path) -> dict[str, str]:
     return found
 
 
-def cache_key(folder, condition: str, seed: int, until, bin_ms: float, gpu: bool, motifs: bool) -> str:
+def cache_key(folder, condition: str, seed: int, until, bin_ms: float, gpu: bool, motifs: bool,
+              activity_bin: float = 100.0) -> str:
     """The key of a run kept, read from the files alone (compiling takes longer than drawing the page): the text of
     the circuit's files and of the libraries it uses, the environment's values they read (`?NAME`), the condition, the
     seed, the options, and the code that runs and records it."""
     files = _sources(Path(folder))
     names = sorted({n for text in files.values() for n in re.findall(r"\?([A-Za-z_]\w*)", text)})
     text = json.dumps({"files": files, "environment": {n: os.environ.get(n) for n in names}, "condition": condition,
-                       "seed": int(seed), "until": until, "bin": bin_ms, "gpu": bool(gpu), "motifs": bool(motifs),
+                       "seed": int(seed), "until": until, "bin": bin_ms, "activity_bin": activity_bin, "gpu": bool(gpu), "motifs": bool(motifs),
                        "code": _code_digest()}, sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()[:20]
 
@@ -180,7 +181,8 @@ def _recorded(bench, names: list[str], schedule: list, since: float, end: float,
 
 
 def record_run(folder, condition: str, seed: int, until: float | None = None, bin_ms: float = 10.0,
-               gpu: bool = False, motifs: bool = False, cache: bool = True, fresh: bool = False) -> dict:
+               gpu: bool = False, motifs: bool = False, cache: bool = True, fresh: bool = False,
+               activity_bin: float = 100.0) -> dict:
     """One condition run on one seed with its protocol, as a run of the motif viewer's page; its blueprint a node per
     statement of `circuit.net` (`proto.lif.lang.viewer.graph`), or per motif (`motifs`)."""
     from ....viewers.motifs.common import make_bench, packed_rates, record
@@ -189,7 +191,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
 
     kept = None
     if cache:  # the run kept, if it was made with all that decides it as it is now
-        key = cache_key(folder, condition, seed, until, bin_ms, gpu, motifs)
+        key = cache_key(folder, condition, seed, until, bin_ms, gpu, motifs, activity_bin)
         kept = CACHE / f"{Path(folder).name}_{condition}_s{seed}_{key}.json.gz".replace(" ", "_")
         if kept.is_file() and not fresh:
             print(f"{condition}: from the cache ({kept.as_posix()})")
@@ -213,7 +215,9 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     # the activity is shown on the blueprint (`activity`), not as a trace of every population (the page's first card
     # draws `rates` only for runs without a blueprint): left out, which makes the page smaller
     data["rates"] = {}
-    data["activity"] = packed_rates(bench, names, since, data["end"])
+    # in bins of `activity_bin` (100 ms by default): the blueprint shows how the circuit behaves as a whole, not each
+    # spike, and a long run's page stays light (L78's: 119 MB of activity in bins of 20 ms, 8 MB in bins of 100)
+    data["activity"] = packed_rates(bench, names, since, data["end"], activity_bin)
     from .graph import statement_graph
 
     data["blueprint"], data["blueprint_lesion"] = net.graph() if motifs else statement_graph(net, logic), condition
@@ -255,6 +259,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--until", type=float, default=None, help="ms of the run to show (default: all of it)")
     parser.add_argument("--bin", type=float, default=10.0, help="ms per bin of the rates")
+    parser.add_argument("--activity-bin", type=float, default=100.0,
+                        help="ms per bin of the activity the blueprint shows (100: the whole behaviour, a light page)")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--main", action="store_true", help="the main condition only (the protocol's first)")
     parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.sim.gpu)")
@@ -275,7 +281,8 @@ def main(argv: list[str] | None = None) -> None:
     # asked again, nothing is compiled (reading the protocol and expanding the circuit compile it)
     kept = None
     if not args.no_cache:
-        key = cache_key(folder, f"page {args.only!r} {args.main}", args.seed, args.until, args.bin, args.gpu, args.motifs)
+        key = cache_key(folder, f"page {args.only!r} {args.main}", args.seed, args.until, args.bin, args.gpu, args.motifs,
+                        args.activity_bin)
         kept = CACHE / f"{folder.name}_page_s{args.seed}_{key}.json.gz"
     if kept is not None and kept.is_file() and not args.fresh:
         print(f"the page's data from the cache ({kept.as_posix()})")
@@ -286,7 +293,8 @@ def main(argv: list[str] | None = None) -> None:
         spec = _loaded_protocol(args.folder)
         conditions = args.only.split(",") if args.only else spec.conditions[:1] if args.main else spec.conditions
         runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.motifs,
-                           cache=not args.no_cache, fresh=args.fresh) for condition in conditions]
+                           cache=not args.no_cache, fresh=args.fresh, activity_bin=args.activity_bin)
+                for condition in conditions]
         from ..compiler.parse import expand
 
         lines, origins, _ = expand(folder / "circuit.net")

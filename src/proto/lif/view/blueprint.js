@@ -101,12 +101,12 @@ function Blueprint(root, G, options = {}) {
     }
     return decoded[pop];
   }
-  function rateAt(pop, t = now) {  // the mean over three bins around t
+  function rateAt(pop, t = now) {  // the mean over three bins around t (the bin itself, from 50 ms a bin)
     const s = series(pop);
     if (!s) return 0;
-    const i = Math.floor(t / A.bin);
+    const i = Math.floor(t / A.bin), w = A.bin < 50 ? 1 : 0;
     let sum = 0, n = 0;
-    for (let k = i - 1; k <= i + 1; k++) if (k >= 0 && k < s.length) { sum += s[k]; n++; }
+    for (let k = i - w; k <= i + w; k++) if (k >= 0 && k < s.length) { sum += s[k]; n++; }
     return n ? sum / n : 0;
   }
   const maxRate = (pops, t = now) => pops.reduce((m, p) => Math.max(m, rateAt(p, t)), 0);
