@@ -76,7 +76,11 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
 FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64_bound_walk`), or a folder's name (`l64`) or a prefix
 only one folder has. The blueprint (on the page, or alone with `.graph`) draws a node per line of `circuit.net` and copy, its copies
 folded (×N), its inputs named by what reaches them (`in`, `opener`, `inhibits`, `reset`, `floor`), the values its
-roles gave it (resolved) under its text; each part laid out alone, the parts packed. `--motifs` draws a node per motif
+roles gave it (resolved) under its text; each part laid out alone, its links routed. Past 60 nodes each part (a section
+under its comment, a module's block) starts as a card, opened by its button or a double click; between parts, one link
+per pair of parts (as wide as its projections, grey when of several kinds, faint when it runs back against the flow),
+the parts laid out left to right by those links; a node's own links to other parts show when it is hovered or chosen.
+`--motifs` draws a node per motif
 instead. The page's card *rates by line* shows the same rates and leaks as `.rates`, over the whole run or
 any read's window. Run from PowerShell (Brian2 compiles with MSVC there). An experiment written so needs no Python file; it gets its
 `docs/experiments/` file and its README line like any other.

@@ -35,7 +35,11 @@ function Blueprint(root, G, options = {}) {
   const STATEMENTS = "A node per line of circuit.net (per copy, for a line run in a module or a loop): the name it " +
     "defines, its text under it. Its inputs on the left are named by what reaches them: in (excitation), opener (what " +
     "opens a gate, dotted), inhibits (a veto, an until, a clear), reset (a state's first clear), tonic, floor. A " +
-    "line's copies are folded (×N): click the badge to unfold them; open a node (⤢) to see its populations. ";
+    "line's copies are folded (×N): click the badge to unfold them; open a node (⤢) to see its populations. " +
+    "A large circuit starts with each part of circuit.net (a section under its comment, a module's block) as one card: " +
+    "open it (▸, or a double click) for its lines. Between parts, one link per pair of parts, as wide as the " +
+    "projections it stands for (grey when they are of several kinds); hover or click a node for its own links to " +
+    "other parts, hover a card or a link between parts to bring its links forward. ";
   root.classList.add("bp");
   root.innerHTML = `
     <div class="bp-bar">
@@ -44,6 +48,8 @@ function Blueprint(root, G, options = {}) {
       <button class="bp-fold">fold all</button><button class="bp-unfold">unfold all</button>
       <button class="bp-open" title="open every node shown that has more than one population (families folded stay folded: unfold them first to open their members); the layout can take a few seconds">open all</button>
       <button class="bp-close" title="close every node opened">close all</button><button class="bp-fit">fit</button>
+      ${G.statements ? `<button class="bp-parts-close" title="each part of circuit.net as one card, the links between parts one per pair">close parts</button>
+      <button class="bp-parts-open" title="every part opened: a node per line (the links between parts still one per pair; hover a node for its own)">open parts</button>` : ""}
       <label class="bp-meta" title="a gate by disinhibition is a gate and its hold: drawn as a lock on the gate, or as two populations">
         <input type="checkbox" class="bp-holds"> show holds</label>
       <input class="bp-find" placeholder="find a node" aria-label="find a node" size="14">
@@ -109,14 +115,35 @@ function Blueprint(root, G, options = {}) {
   let copyOf = new Map();  // a copy's block -> { module (its module's block), k }
   const partOf = n => n.copy != null && unfoldedModules.has(n.part) ? `${MODULES[n.part].name}[${n.copy}]` : n.part;
   const familyKey = n => n.group ? `${partOf(n)}|${n.group}` : null;
+  // a circuit written as text, past a few dozen nodes: each part (a section of circuit.net, a module's block) drawn
+  // as one card until it is opened, and the links between parts drawn as one link per pair of parts (`partLinks`),
+  // routed by ELK between the parts; the links between nodes of two parts are drawn only for the node hovered or chosen
+  const expanded = new Set();
+  const nodeCount = () => new Set(G.nodes.map(n => familyKey(n) || n.id)).size;
+  let collapsing = !!G.statements && nodeCount() > 60;
+  const isCollapsed = part => collapsing && !expanded.has(part);
+  const LINK_KIND = l => l.plastic ? "learned" : l.kind === "opens" ? "opens" : l.sign;
   function buildView() {
-    const nodes = new Map(), idOf = {};
+    const nodes = new Map(), idOf = {}, partOfRaw = {};
     copyOf = new Map(G.nodes.filter(n => n.copy != null && unfoldedModules.has(n.part)).map(n => [partOf(n), { module: n.part, k: n.copy }]));
     for (const n of G.nodes) {
+      const part = partOf(n);
+      partOfRaw[n.id] = part;
+      if (isCollapsed(part)) {  // the part's card
+        const id = "P:" + part;
+        idOf[n.id] = id;
+        if (!nodes.has(id)) nodes.set(id, { id, card: true, name: part, motif: "", kind: "part", part, frame: null, family: null,
+          folded: false, members: [], inputs: new Map([["in", []]]), outputs: new Map([["out", []]]), internal: [] });
+        const v = nodes.get(id);
+        v.members.push(n);
+        for (const pops of Object.values(n.outputs)) v.outputs.get("out").push(...pops);
+        v.internal.push(...n.internal);
+        continue;
+      }
       const key = familyKey(n), folded = key && !unfolded.has(key);
       const id = folded ? "g:" + key : "n" + n.id;
       idOf[n.id] = id;
-      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, values: n.values, frame: n.frame, part: partOf(n), family: key,
+      if (!nodes.has(id)) nodes.set(id, { id, name: folded ? n.group : n.name, motif: n.motif, kind: n.kind, text: n.text, where: n.where, values: n.values, frame: n.frame, part, family: key,
         folded, members: [], inputs: new Map(), outputs: new Map(), internal: [] });
       const v = nodes.get(id);
       v.members.push(n);
@@ -124,18 +151,34 @@ function Blueprint(root, G, options = {}) {
       for (const [p, pops] of Object.entries(n.outputs)) v.outputs.set(p, (v.outputs.get(p) || []).concat(pops));
       v.internal.push(...n.internal);
     }
-    const links = new Map();
+    const links = new Map(), partLinks = new Map();
     for (const l of G.links) {
-      const s = idOf[l.source], t = idOf[l.target];
-      if (s === t) { nodes.get(s).internal.push(...l.projections); continue; }  // within a folded family
-      const key = [s, l.out, t, l.into, l.sign, l.plastic, l.kind || "", l.clears || ""].join("|");
-      if (!links.has(key)) links.set(key, { key, source: s, out: l.out, target: t, into: l.into, sign: l.sign,
-        plastic: l.plastic, kind: l.kind || null, clears: !!l.clears, projections: [], ends: [], w: [Infinity, -Infinity] });
+      const s = idOf[l.source], t = idOf[l.target], ps = partOfRaw[l.source], pt = partOfRaw[l.target];
+      if (G.statements && ps !== pt) {  // one link per pair of parts, whatever is drawn of them
+        const key = ps + "\u0000" + pt;
+        if (!partLinks.has(key)) partLinks.set(key, { key, from: ps, to: pt, n: 0, kinds: {}, sources: new Set(), projections: [] });
+        const pl = partLinks.get(key), k = LINK_KIND(l);
+        pl.n += l.projections.length; pl.kinds[k] = (pl.kinds[k] || 0) + l.projections.length;
+        l.ends.forEach(([src]) => pl.sources.add(src)); pl.projections.push(...l.projections);
+      }
+      if (s === t) { nodes.get(s).internal.push(...l.projections); continue; }  // within a folded family, or a card
+      const sn = nodes.get(s), tn = nodes.get(t);
+      if (sn.card && tn.card) continue;  // between two cards: their parts' link stands for it
+      const out = sn.card ? "out" : l.out, into = tn.card ? "in" : l.into;
+      if (tn.card) l.ends.forEach(([src]) => { const ins = tn.inputs.get("in"); if (!ins.includes(src)) ins.push(src); });
+      const key = [s, out, t, into, l.sign, l.plastic, l.kind || "", l.clears || ""].join("|");
+      if (!links.has(key)) links.set(key, { key, source: s, out, target: t, into, sign: l.sign,
+        plastic: l.plastic, kind: l.kind || null, clears: !!l.clears && !tn.card, projections: [], ends: [], w: [Infinity, -Infinity],
+        // between two parts, or two frames of a module's block: drawn for the node hovered or chosen only
+        external: G.statements && (sn.part !== tn.part || (sn.frame || tn.frame || null) !== null && sn.frame !== tn.frame) });
       const v = links.get(key);
       v.projections.push(...l.projections); v.ends.push(...l.ends);
       v.w = [Math.min(v.w[0], l.w[0]), Math.max(v.w[1], l.w[1])];
     }
-    const result = { nodes, links: [...links.values()] };
+    const result = { nodes, links: [...links.values()], partLinks: [...partLinks.values()] };
+    // a few links between parts (a few): drawn as they are, without the parts' links
+    result.detailed = result.links.filter(l => l.external).length <= 12 && !collapsing;
+    if (result.detailed) result.partLinks = [];
     for (const v of nodes.values()) {
       v.raw = v.members.length === 1 ? v.members[0] : null;
       v.openable = !!(elk && v.raw && v.raw.pops.length > 1);
@@ -218,18 +261,24 @@ function Blueprint(root, G, options = {}) {
     const rank = p => G.parts.indexOf(p) >= 0 ? G.parts.indexOf(p) : copyOf.has(p)
       ? G.parts.indexOf(copyOf.get(p).module) + (copyOf.get(p).k + 1) / 1000 : 1e9;
     if (G.statements && G.parts) parts.sort((a, b) => rank(a) - rank(b));  // as written, a module's copies in order
-    const edges = next.links.filter(l => !l.clears).map((l, k) => ({ id: "e" + k, sources: [portId({ id: l.source }, "out", l.out)],
-      targets: [portId({ id: l.target }, "in", l.into)] }));
+    const linkOf = new Map();  // an ELK edge's id -> the link it routes (a link between nodes, or between parts)
+    const edges = next.links.filter(l => !l.clears && !(G.statements && l.external)).map((l, k) => {
+      linkOf.set("e" + k, l);
+      return { id: "e" + k, sources: [portId({ id: l.source }, "out", l.out)], targets: [portId({ id: l.target }, "in", l.into)] };
+    });
+    const cardOf = part => next.nodes.get("P:" + part);
     const graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "RIGHT",
         "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": "70",
         "elk.spacing.nodeNode": "22", "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
       },
-      children: parts.map((part, k) => ({ id: "part" + k, layoutOptions: { "elk.padding": "[top=36,left=16,bottom=16,right=16]" },
+      children: parts.map((part, k) => cardOf(part) ? elkCard(cardOf(part)) : ({ id: "part" + k, layoutOptions: { "elk.padding": "[top=36,left=16,bottom=16,right=16]" },
         children: partChildren([...next.nodes.values()].filter(v => v.part === part), k, edges) })),
       edges };
-    if (G.statements) {  // a few dozen nodes: each part laid out alone (its own links), the parts packed in rows
+    if (G.statements) {
+      // each part laid out alone (its own links, routed), the parts laid out by the links between them, left to
+      // right, each pair of parts joined by one link (`partLinks`); a card stands for a part not opened
       const LAYERED = { "elk.algorithm": "layered", "elk.direction": "RIGHT", "elk.hierarchyHandling": "INCLUDE_CHILDREN",
-        "elk.layered.spacing.nodeNodeBetweenLayers": "60", "elk.spacing.nodeNode": "18" };
+        "elk.layered.spacing.nodeNodeBetweenLayers": "60", "elk.spacing.nodeNode": "18", "elk.edgeRouting": "ORTHOGONAL" };
       const packed = (ratio, spacing) => ({ "elk.algorithm": "rectpacking", "elk.hierarchyHandling": "SEPARATE_CHILDREN",
         "elk.aspectRatio": ratio, "elk.spacing.nodeNode": spacing });
       // each of `boxes` gets the links that stay within it (between its nodes, `nodesOf(box)`), the others dropped
@@ -237,9 +286,10 @@ function Blueprint(root, G, options = {}) {
         const boxOf = new Map(boxes.flatMap(b => nodesOf(b).map(c => [c.id, b.id]))), at = id => boxOf.get(id.split("::")[0]);
         for (const b of boxes) b.edges = links.filter(e => at(e.sources[0]) === b.id && at(e.targets[0]) === b.id);
       };
-      graph.layoutOptions = { ...packed("1.6", "40"), "elk.padding": "[top=50,left=20,bottom=20,right=20]" };
-      within(graph.children, edges, part => part.children.flatMap(c => isFrame(c) ? c.children : [c]));
+      const boxes = graph.children.filter(c => !isCard(c));
+      within(boxes, edges, part => part.children.flatMap(c => isFrame(c) ? c.children : [c]));
       graph.children.forEach((part, k) => {
+        if (isCard(part)) return;
         Object.assign(part.layoutOptions, LAYERED);
         if (clearsOf(parts[k]).length) part.layoutOptions["elk.padding"] = "[top=58,left=16,bottom=16,right=16]";
         if (part.children.length && part.children.every(isFrame)) {
@@ -250,27 +300,56 @@ function Blueprint(root, G, options = {}) {
           part.edges = [];
         }
       });
-      graph.edges = [];
+      const itemOf = new Map(graph.children.map((c, k) => [parts[k], c.id]));
+      graph.edges = next.partLinks.filter(pl => itemOf.has(pl.from) && itemOf.has(pl.to)).map((pl, k) => {
+        linkOf.set("pe" + k, pl);
+        return { id: "pe" + k, sources: [itemOf.get(pl.from)], targets: [itemOf.get(pl.to)] };
+      });
+      graph.layoutOptions = next.detailed && !graph.edges.length
+        ? { ...packed("1.6", "40"), "elk.padding": "[top=50,left=20,bottom=20,right=20]" }
+        : { "elk.algorithm": "layered", "elk.direction": "RIGHT", "elk.hierarchyHandling": "SEPARATE_CHILDREN",
+            "elk.edgeRouting": "SPLINES", "elk.layered.spacing.nodeNodeBetweenLayers": "90", "elk.spacing.nodeNode": "28",
+            "elk.layered.spacing.edgeNodeBetweenLayers": "20", "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
+            "elk.aspectRatio": "1.6", "elk.padding": "[top=50,left=20,bottom=20,right=20]" };
     }
     const placed = {}, rel = {};
     // a frame within a part (statements) holds nodes: its children, offset by its place in the part
     const flat = part => part.children.flatMap(c => isFrame(c)
       ? c.children.map(d => ({ ...d, x: (c.x || 0) + (d.x || 0), y: (c.y || 0) + (d.y || 0) })) : [c]);
+    // the routes ELK found, in the drawing's coordinates (an edge's are relative to the node that holds it)
+    const routes = (holder, x0, y0) => {
+      for (const e of holder.edges || []) {
+        const s = e.sections && e.sections[0], l = linkOf.get(e.id);
+        if (s && l) l.route = [s.startPoint, ...(s.bendPoints || []), s.endPoint].map(p => [x0 + p.x, y0 + p.y]);
+      }
+      for (const c of holder.children || []) if (c.children && c.children.length && !c.id.includes("::")) routes(c, x0 + c.x, y0 + c.y);
+    };
+    for (const l of [...next.links, ...next.partLinks]) delete l.route;
     if (elk) {
       const out = await elk.layout(graph);
-      for (const part of out.children) for (const c of flat(part)) {
-        placed[c.id] = { x: part.x + c.x, y: part.y + c.y, w: c.width, h: c.height, boxes: {} };
-        for (const p of c.ports || []) rel[p.id] = [p.x + p.width / 2, p.y + p.height / 2];
-        if (c.children && c.children.length) inOrder(c);
-        for (const b of c.children || []) placed[c.id].boxes[b.id] = { x: b.x, y: b.y, w: b.width, h: b.height };
+      for (const part of out.children) {
+        if (isCard(part)) {  // a part not opened: one node, its links in on its left, out on its right
+          placed[part.id] = { x: part.x, y: part.y, w: part.width, h: part.height, boxes: {} };
+          rel[portId({ id: part.id }, "in", "in")] = [0, part.height / 2];
+          rel[portId({ id: part.id }, "out", "out")] = [part.width, part.height / 2];
+          continue;
+        }
+        for (const c of flat(part)) {
+          placed[c.id] = { x: part.x + c.x, y: part.y + c.y, w: c.width, h: c.height, boxes: {} };
+          for (const p of c.ports || []) rel[p.id] = [p.x + p.width / 2, p.y + p.height / 2];
+          if (c.children && c.children.length) inOrder(c);
+          for (const b of c.children || []) placed[c.id].boxes[b.id] = { x: b.x, y: b.y, w: b.width, h: b.height };
+        }
       }
+      if (G.statements) routes(out, 0, 0);
     } else {  // no ELK (offline): the parts in columns
       let x = 0;
       for (const part of graph.children) {
         let y = 40, w = 0;
-        for (const c of flat(part)) {
+        for (const c of isCard(part) ? [part] : flat(part)) {
           placed[c.id] = { x, y, w: c.width, h: c.height, boxes: {} };
-          for (const p of c.ports) rel[p.id] = [p.x + 1, p.y + 1];
+          for (const p of c.ports || []) rel[p.id] = [p.x + 1, p.y + 1];
+          if (isCard(c)) { rel[portId(c, "in", "in")] = [0, c.height / 2]; rel[portId(c, "out", "out")] = [c.width, c.height / 2]; }
           y += c.height + 20; w = Math.max(w, c.width);
         }
         x += w + 120;
@@ -283,6 +362,32 @@ function Blueprint(root, G, options = {}) {
   }
   // a part's nodes for ELK; those with a frame (statements: in a module's block, the part of their line) framed
   const isFrame = c => c.id.startsWith("frame:");
+  const isCard = c => c.id.startsWith("P:");
+  // a part not opened, as a card: its title (the comment that opens the part in circuit.net) on up to three lines,
+  // how many lines and populations it holds, and the names its lines define
+  const wrap = (text, n, max) => {
+    const words = String(text).split(/\s+/), lines = [];
+    for (const w of words) {
+      if (lines.length && (lines[lines.length - 1] + " " + w).length <= n) lines[lines.length - 1] += " " + w;
+      else lines.push(w);
+    }
+    return lines.length > max ? [...lines.slice(0, max - 1), lines.slice(max - 1).join(" ").slice(0, n - 1) + "…"] : lines;
+  };
+  const CARD_W = 250, CARD_CH = 30;  // its width, and the characters of a line of its title
+  function cardText(v) {
+    if (v.cardText) return v.cardText;
+    const m = moduleOf(v.part), copy = copyOf.get(v.part);
+    const lines = new Set(v.members.map(n => n.where || n.text)).size, pops = v.members.reduce((s, n) => s + n.pops.length, 0);
+    const names = [...new Set(v.members.map(n => (n.group || n.name).replace(/​/g, "").split(" · ")[0]))];
+    const title = m ? [copy ? `module ${m.name} · k=${copy.k}` : `module ${m.name} ×${m.count}`, ...(m.cleared_by.length ? [`cleared by ${m.cleared_by.join(", ")}`] : [])]
+      : wrap(v.part, CARD_CH, 4);
+    const stats = `${lines} line${lines > 1 ? "s" : ""} · ${pops} population${pops > 1 ? "s" : ""}`;
+    return (v.cardText = { title, stats, names: wrap(names.join(", "), CARD_CH + 12, 2), module: !!m });
+  }
+  function elkCard(v) {
+    const t = cardText(v);
+    return { id: v.id, width: CARD_W, height: 12 + t.title.length * 16 + 18 + t.names.length * 14 + 12 };
+  }
   function partChildren(nodes, k, edges) {
     const loose = nodes.filter(v => !v.frame).map(v => elkNode(v, edges)), framed = new Map();
     for (const v of nodes.filter(v => v.frame)) {
@@ -348,6 +453,7 @@ function Blueprint(root, G, options = {}) {
     };
     for (const v of view.nodes.values()) {
       const p = pos[v.id];
+      if (v.card) continue;  // a part not opened: its card is its frame
       if (v.frame) {
         grow(inner, `${v.part}\u0000${v.frame}`, p.x, p.y, p.x + p.w, p.y + p.h);
         grow(boxes, v.part, p.x - MOD[0], p.y - MOD[1], p.x + p.w + MOD[2], p.y + p.h + MOD[3]);
@@ -367,8 +473,11 @@ function Blueprint(root, G, options = {}) {
     marker("learned", "M0 0 L8 4 L0 8 z", 8, 8, 7, 4, { fill: "rgb(var(--learn))" });
     marker("bar", "M1.5 0 V10", 3, 10, 2, 5, { stroke: "var(--bad)", "stroke-width": 2.5 });
     marker("lock", "M1 1 L7 4 L1 7", 8, 8, 7, 4, { stroke: "var(--muted)", fill: "none", "stroke-width": 1.2 });
-    layers = { frames: el("g", {}, world), links: el("g", {}, world), nodes: el("g", {}, world) };
-    drawFrames(); drawLinks(); drawNodes(); emphasize(); paint();
+    for (const [kind, colour] of Object.entries(STROKE)) if (kind !== "opens")  // the arrows of the parts' links
+      marker(`part-${kind}`, "M0 0 L10 5 L0 10 z", 10, 10, 9, 5, { fill: colour });
+    marker("part-mixed", "M0 0 L10 5 L0 10 z", 10, 10, 9, 5, { fill: "var(--muted)" });
+    layers = { frames: el("g", {}, world), parts: el("g", {}, world), links: el("g", {}, world), nodes: el("g", {}, world) };
+    drawFrames(); drawPartLinks(); drawLinks(); drawNodes(); emphasize(); paint();
   }
   function drawFrames() {
     layers.frames.innerHTML = "";
@@ -383,12 +492,16 @@ function Blueprint(root, G, options = {}) {
       t.textContent = part.length > room ? part.slice(0, room - 1) + "…" : part;
       titled(t, part);
       frameGrip(part, b[0] - 16, b[1] - 36, b[2] - b[0] + 32);
+      if (collapsing) collapseButton(part, b[2] + 16 - 8, b[1] - 36 + 5);
     }
     for (const [key, b] of inner) {  // a frame within a part (a part of a module's block)
       const name = key.split("\u0000")[1];
       el("rect", { x: b[0] - MOD[0], y: b[1] - MOD[1], width: b[2] - b[0] + MOD[0] + MOD[2], height: b[3] - b[1] + MOD[1] + MOD[3],
         rx: 8, fill: "var(--panel)", "fill-opacity": .5, stroke: "var(--line)", "stroke-dasharray": "5 3" }, layers.frames);
-      el("text", { x: b[0] - MOD[0] + 8, y: b[1] - MOD[1] + 17, class: "bp-frame-label" }, layers.frames).textContent = name;
+      const t = el("text", { x: b[0] - MOD[0] + 8, y: b[1] - MOD[1] + 17, class: "bp-frame-label" }, layers.frames);
+      const room = Math.max(8, Math.floor((b[2] - b[0] + MOD[0] + MOD[2] - 12) / 6.6));  // cut to the frame's width
+      t.textContent = name.length > room ? name.slice(0, room - 1) + "…" : name;
+      titled(t, name);
     }
   }
   // a module's block, or one of its copies: a solid frame with a header, and a button that unfolds it into its
@@ -424,6 +537,26 @@ function Blueprint(root, G, options = {}) {
       unfoldedModules.has(module) ? unfoldedModules.delete(module) : unfoldedModules.add(module);
       selected = null; layout().then(() => fit());
     });
+    if (collapsing) collapseButton(part, x + w - bw - 12, y + 5);
+  }
+  // a part opened, back into its card: a button at the right of its header, ending at `right`
+  function collapseButton(part, right, y) {
+    const text = "◂ close the part", bw = text.length * 6.2 + 14;
+    const b = el("g", { class: "bp-badge", transform: `translate(${right - bw},${y})`, style: "cursor:pointer" }, layers.frames);
+    el("rect", { width: bw, height: 16, rx: 8, fill: "var(--muted)", "fill-opacity": .25 }, b);
+    el("text", { x: bw / 2, y: 11.5, "text-anchor": "middle", class: "bp-node-motif", style: "fill:var(--ink)" }, b).textContent = text;
+    titled(b, "draw the part as one card again");
+    b.addEventListener("mousedown", ev => ev.stopPropagation());
+    b.addEventListener("click", ev => { ev.stopPropagation(); setPart(part, false); });
+  }
+  // a part opened or closed: laid out again, the view kept on the part
+  function setPart(part, open) {
+    open ? expanded.add(part) : expanded.delete(part);
+    selected = null;
+    layout().then(() => {
+      const mine = [...view.nodes.values()].filter(v => v.part === part).map(v => pos[v.id]);
+      if (open && mine.length) fitTo(mine, 1); else fit();
+    });
   }
   // a frame's header: dragged, it moves the frame's nodes (a part, a module's block or one of its copies)
   function frameGrip(part, x, y, w) {
@@ -439,7 +572,29 @@ function Blueprint(root, G, options = {}) {
     const c = Math.max(30, Math.abs(x2 - x1) / 2);
     return `M${x1} ${y1} C${x1 + c} ${y1}, ${x2 - c - 6} ${y2}, ${x2 - 6} ${y2}`;
   };
+  // a route of ELK's (orthogonal, or the points of a spline), drawn with its corners rounded, ended `cut` short of its
+  // last point (where the arrow is drawn)
+  function routePath(points, cut = 6, spline = false) {
+    const pts = points.map(p => [...p]), n = pts.length, [a, b] = [pts[n - 2], pts[n - 1]];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    pts[n - 1] = [b[0] - (b[0] - a[0]) / len * Math.min(cut, len / 2), b[1] - (b[1] - a[1]) / len * Math.min(cut, len / 2)];
+    if (spline && n >= 4 && (n - 1) % 3 === 0) {  // ELK's splines: cubic Béziers, three points a piece
+      let d = `M${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 1; i < n; i += 3) d += ` C${pts[i][0]} ${pts[i][1]}, ${pts[i + 1][0]} ${pts[i + 1][1]}, ${pts[i + 2][0]} ${pts[i + 2][1]}`;
+      return d;
+    }
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < n - 1; i++) {
+      const [p, q, r] = [pts[i - 1], pts[i], pts[i + 1]];
+      const r1 = Math.min(8, Math.hypot(q[0] - p[0], q[1] - p[1]) / 2, Math.hypot(r[0] - q[0], r[1] - q[1]) / 2);
+      const u = (s, t) => { const L = Math.hypot(t[0] - s[0], t[1] - s[1]) || 1; return [(t[0] - s[0]) / L, (t[1] - s[1]) / L]; };
+      const [ux, uy] = u(q, p), [vx, vy] = u(q, r);
+      d += ` L${q[0] + ux * r1} ${q[1] + uy * r1} Q${q[0]} ${q[1]}, ${q[0] + vx * r1} ${q[1] + vy * r1}`;
+    }
+    return d + ` L${pts[n - 1][0]} ${pts[n - 1][1]}`;
+  }
   function linkPath(l) {
+    if (l.route) return routePath(l.route);
     const t = view.nodes.get(l.target), port = l.clears && framePorts.get(t.part);
     const [x1, y1] = portAt(view.nodes.get(l.source), "out", l.out), [x2, y2] = port ? [port[0] + 6, port[1]] : portAt(t, "in", l.into);
     return curve(x1, y1, x2, y2);
@@ -463,8 +618,59 @@ function Blueprint(root, G, options = {}) {
       hit.addEventListener("mousemove", ev => showTip(ev, linkTip(l, gone)));
       hit.addEventListener("mouseleave", () => { tip.style.display = "none"; });
       l.hit = hit;
+      l.hidden = l.external && !view.detailed;  // between two parts: shown for the node hovered or chosen only
+      if (l.hidden) { l.el.style.display = "none"; hit.style.display = "none"; }
     }
     paint();
+  }
+  // a part's box: its card, or the frame drawn around its nodes
+  function partBox(part) {
+    const card = view.nodes.get("P:" + part);
+    if (card) { const p = pos[card.id]; return [p.x, p.y, p.x + p.w, p.y + p.h]; }
+    const b = frames().boxes.get(part);
+    if (!b) return null;
+    const extra = moduleOf(part) && clearsOf(part).length ? 22 : 0;
+    return [b[0] - 16, b[1] - 36 - extra, b[2] + 16, b[3] + 16];
+  }
+  // the links between parts: one per pair, as wide as the projections it stands for (on a log scale), coloured by
+  // their kind (grey when they are of several kinds), along ELK's route between the two parts
+  const partKind = pl => { const ks = Object.keys(pl.kinds); return ks.length === 1 ? ks[0] : "mixed"; };
+  function partLinkPath(pl, boxes) {
+    if (pl.route) return routePath(pl.route, 9, true);
+    const a = boxes(pl.from), b = boxes(pl.to);
+    if (!a || !b) return "";
+    const [x1, y1] = [a[2], (a[1] + a[3]) / 2], [x2, y2] = [b[0], (b[1] + b[3]) / 2];
+    const c = Math.max(40, Math.abs(x2 - x1) / 2);
+    return `M${x1} ${y1} C${x1 + c} ${y1}, ${x2 - c - 9} ${y2}, ${x2 - 9} ${y2}`;
+  }
+  function drawPartLinks() {
+    layers.parts.innerHTML = "";
+    const boxes = new Map(), boxOf = part => { if (!boxes.has(part)) boxes.set(part, partBox(part)); return boxes.get(part); };
+    for (const pl of view.partLinks) {
+      const d = partLinkPath(pl, boxOf), kind = partKind(pl);
+      if (!d) continue;
+      // a link back (to a part drawn before its source, against the flow): drawn faint until its part is hovered
+      const a = boxOf(pl.from), b = boxOf(pl.to);
+      pl.back = !!(a && b) && b[0] + b[2] <= a[0] + a[2];
+      pl.el = el("path", { d, fill: "none", stroke: kind === "mixed" ? "var(--muted)" : STROKE[kind],
+        "stroke-width": Math.min(7, 1.2 + Math.log2(Math.max(1, pl.n)) * .55), "stroke-opacity": .9,
+        "stroke-dasharray": kind === "learned" ? "7 4" : kind === "opens" ? "2 4" : "none",
+        "marker-end": kind === "opens" ? "" : `url(#${uid}-part-${kind})` }, layers.parts);
+      pl.hit = el("path", { d, fill: "none", stroke: "transparent", "stroke-width": 12, style: "cursor:help" }, layers.parts);
+      pl.hit.addEventListener("mousemove", ev => showTip(ev, partLinkTip(pl)));
+      pl.hit.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+      pl.hit.addEventListener("mouseenter", () => hover(null, null, pl));
+      pl.hit.addEventListener("mouseleave", unhover);
+      pl.srcs = [...pl.sources];
+    }
+  }
+  const KIND_WORD = { "+": "excite", "-": "inhibit", learned: "learned", opens: "open a gate" };
+  function partLinkTip(pl) {
+    const cut = cutSet(), gone = lesion ? pl.projections.filter(p => cut.has(p)).length : 0;
+    return `<b>${esc(pl.from)}</b><br>→ <b>${esc(pl.to)}</b><br>${pl.n} projection${pl.n > 1 ? "s" : ""}: ` +
+      Object.entries(pl.kinds).map(([k, n]) => `${n} ${KIND_WORD[k] || k}`).join(", ") +
+      (gone ? `<br><span style="color:var(--bad)">${gone} cut by the lesion “${esc(lesion)}”</span>` : "") +
+      `<br><span class="bp-tag">open the parts (their cards, ▸) to see which lines they join</span>`;
   }
   const kindWord = l => l.plastic || l.kind === "learned" ? "learned excitation" : l.kind === "opens" ? "opens a gate (inhibits its hold)"
     : (l.sign || l.kind) === "-" ? "inhibition" : "excitation";
@@ -514,6 +720,15 @@ function Blueprint(root, G, options = {}) {
       const p = pos[v.id], color = css(MOTIF_COLOR[v.kind || v.motif] || "--m-hand");
       const g = el("g", { transform: `translate(${p.x},${p.y})`, style: "cursor:pointer" }, layers.nodes);
       v.g = g;
+      if (v.card) {
+        drawCard(g, v, p);
+        g.addEventListener("mousedown", ev => startDrag(ev, v));
+        g.addEventListener("dblclick", ev => { ev.stopPropagation(); setPart(v.part, true); });
+        g.addEventListener("mouseenter", () => hover(v.id, null));
+        g.addEventListener("mouseleave", unhover);
+        g.dataset.node = v.id;
+        continue;
+      }
       el("rect", { width: p.w, height: p.h, rx: 7, fill: v.open ? `rgba(${color}, .05)` : "var(--panel)", stroke: `rgb(${color})`,
         "stroke-width": selected === v.id ? 2.5 : 1.2 }, g);
       header(g, v, p.w, color);
@@ -533,6 +748,35 @@ function Blueprint(root, G, options = {}) {
       g.dataset.node = v.id;
     }
     paint();
+  }
+  // a part not opened: its title, what it holds, the names its lines define, a button that opens it
+  function drawCard(g, v, p) {
+    const t = cardText(v), accent = t.module ? "var(--accent)" : "var(--muted)";
+    v.color = css("--m-population"); v.portEls = [];
+    el("rect", { width: p.w, height: p.h, rx: 9, fill: "var(--panel)", stroke: accent,
+      "stroke-width": selected === v.id ? 2.6 : t.module ? 1.6 : 1.1 }, g);
+    v.band = el("path", { d: `M0 9 a9 9 0 0 1 9 -9 H${p.w - 9} a9 9 0 0 1 9 9 V${12 + t.title.length * 16} H0 z`,
+      fill: t.module ? "var(--accent)" : "var(--muted)", "fill-opacity": .14 }, g);
+    t.title.forEach((line, k) => {
+      el("text", { x: 12, y: 24 + k * 16, class: "bp-card-title" }, g).textContent = line;
+    });
+    const y0 = 12 + t.title.length * 16;
+    el("text", { x: 12, y: y0 + 15, class: "bp-card-stats" }, g).textContent = t.stats;
+    t.names.forEach((line, k) => {
+      el("text", { x: 12, y: y0 + 30 + k * 14, class: "bp-node-motif" }, g).textContent = line;
+    });
+    for (const [side, x] of [["in", 0], ["out", p.w]]) {  // where the links of its lines come in and go out
+      const dot = el("circle", { cx: x, cy: p.h / 2, r: PORT_R, fill: side === "in" ? "var(--panel)" : accent, stroke: accent, "stroke-width": 1.4 }, g);
+      v.portEls.push({ dot, pops: side === "in" ? v.inputs.get("in") : v.outputs.get("out"), side });
+    }
+    const label = "open ▸", bw = label.length * 6.5 + 14;
+    const b = el("g", { class: "bp-badge", transform: `translate(${p.w - bw - 8},${y0 + 3})` }, g);
+    el("rect", { width: bw, height: 16, rx: 8, fill: accent, "fill-opacity": .3 }, b);
+    el("text", { x: bw / 2, y: 11.5, "text-anchor": "middle", class: "bp-node-motif", style: "fill:var(--ink)" }, b).textContent = label;
+    titled(b, "open the part: a node per line, with the links between them (or double-click the card)");
+    b.addEventListener("mousedown", ev => ev.stopPropagation());
+    b.addEventListener("click", ev => { ev.stopPropagation(); setPart(v.part, true); });
+    titled(g, v.part);
   }
   // inside a node opened, in the node's own coordinates (so that it moves with the node)
   function drawInside(g, v) {
@@ -601,11 +845,16 @@ function Blueprint(root, G, options = {}) {
   // repaints thousands of elements)
   let leaving = 0, emphasizing = 0;
   const emphasizeSoon = () => { if (!emphasizing) emphasizing = requestAnimationFrame(() => { emphasizing = 0; emphasize(); }); };
-  function hover(node, box) { clearTimeout(leaving); leaving = 0; hovered = node; hoveredBox = box; emphasizeSoon(); }
+  let hoveredPart = null;  // a link between parts, hovered
+  function hover(node, box, partLink = null) {
+    clearTimeout(leaving); leaving = 0; hovered = node; hoveredBox = box; hoveredPart = partLink; emphasizeSoon();
+  }
   function unhover() {
     clearTimeout(leaving);
-    leaving = setTimeout(() => { leaving = 0; hovered = null; hoveredBox = null; emphasizeSoon(); }, 120);
+    leaving = setTimeout(() => { leaving = 0; hovered = null; hoveredBox = null; hoveredPart = null; emphasizeSoon(); }, 120);
   }
+  // shown or hidden (a link between parts drawn line by line: only for the node hovered or chosen)
+  const showEl = (e, on) => { const v = on ? "" : "none"; if (e && e.style.display !== v) e.style.display = v; };
   // an opacity set only when it changes: the elements whose emphasis is the same are not repainted
   const fade = (e, v) => { if (e.bpFade !== v) { e.bpFade = v; e.style.opacity = v; } };
   // the links of the node hovered or chosen, and the nodes found; or, for a population of a node opened (hovered
@@ -618,9 +867,22 @@ function Blueprint(root, G, options = {}) {
     const boxRaw = box && view.nodes.get(boxNode) && view.nodes.get(boxNode).raw;
     const theBox = new Set(box ? [boxPop, ...(boxRaw && !showHolds ? Object.keys(boxRaw.holds).filter(h => boxRaw.holds[h] === boxPop) : [])] : []);
     const focus = hovered || (selected && selected.split("::pop::")[0]), q = find.value.trim().toLowerCase();
-    for (const l of view.links) if (l.el) fade(l.el, box
-      ? ((l.source === boxNode || l.target === boxNode) && l.ends.some(([s, t]) => theBox.has(s) || theBox.has(t)) ? "" : .1)
-      : !focus || l.source === focus || l.target === focus ? "" : .12);
+    const along = pl => l => view.nodes.get(l.source).part === pl.from && view.nodes.get(l.target).part === pl.to;
+    const onPart = hoveredPart && along(hoveredPart);
+    for (const l of view.links) if (l.el) {
+      const on = onPart ? onPart(l) : box
+        ? (l.source === boxNode || l.target === boxNode) && l.ends.some(([s, t]) => theBox.has(s) || theBox.has(t))
+        : !focus || l.source === focus || l.target === focus;
+      if (l.hidden) { showEl(l.el, on && (onPart || box || focus)); showEl(l.hit, on && (onPart || box || focus)); }
+      fade(l.el, on && !(onPart && !l.hidden) ? "" : .1);
+    }
+    // the links between parts: those of the part hovered or chosen (its card, or a node of it) brought forward
+    const focusPart = box ? view.nodes.get(boxNode).part : focus && view.nodes.get(focus) ? view.nodes.get(focus).part : null;
+    const focusCard = focus && view.nodes.get(focus) && view.nodes.get(focus).card;
+    for (const pl of view.partLinks) if (pl.el) {
+      const mine = hoveredPart ? pl === hoveredPart : focusPart && (pl.from === focusPart || pl.to === focusPart);
+      fade(pl.el, hoveredPart || focusPart ? (mine ? (focusCard || hoveredPart ? 1 : .35) : .07) : pl.back ? .14 : .55);
+    }
     // inside the nodes opened: in the population's own node, what touches it; in the others, the links across their
     // border whose far end is the population, and the populations they reach. A node focused (hovered or chosen, not
     // a population of it) does the same with all its populations, in the nodes opened other than itself
@@ -654,7 +916,23 @@ function Blueprint(root, G, options = {}) {
   const none = "<li class='bp-tag'>none</li>";
   // what a node's activity is read from: its outputs (else all its populations), at most 12
   const watched = v => (v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops)).slice(0, 12);
+  function cardDetails(v) {
+    const t = cardText(v), lines = new Map();
+    for (const n of v.members) if (!lines.has(n.where || n.text)) lines.set(n.where || n.text, n);
+    const byPart = dir => view.partLinks.filter(pl => (dir === "in" ? pl.to : pl.from) === v.part)
+      .sort((a, b) => b.n - a.n).map(pl => `<li>${esc(dir === "in" ? pl.from : pl.to)} <span class="bp-tag">(${
+        Object.entries(pl.kinds).map(([k, n]) => `${n} ${KIND_WORD[k] || k}`).join(", ")})</span></li>`).join("");
+    side.innerHTML = `<h3 class="bp-name">${esc(t.module ? t.title[0] : v.part)}</h3><div class="bp-meta">a part of circuit.net, closed · ${esc(t.stats)}</div>` +
+      `<p><button class="bp-open-part">open the part ▸</button></p>` +
+      (A ? `<h4>activity (its outputs, Hz)</h4><div class="bp-panel-chart"></div>` : "") +
+      `<h4>its lines (${lines.size})</h4><ul>${[...lines.values()].slice(0, 60).map(n =>
+        `<li><b>${esc((n.group || n.name).replace(/​/g, "").split(" · ")[0])}</b> <span class="bp-tag">${esc(n.text || "")}</span></li>`).join("")}${lines.size > 60 ? "<li>…</li>" : ""}</ul>` +
+      `<h4>from the parts</h4><ul>${byPart("in") || none}</ul><h4>to the parts</h4><ul>${byPart("out") || none}</ul>`;
+    side.querySelector(".bp-open-part").onclick = () => setPart(v.part, true);
+    panelChart(watched(v));
+  }
   function details(v) {
+    if (v.card) return cardDetails(v);
     const kinds = G.kinds, cut = cutSet();
     const pops = v.members.flatMap(m => m.pops), byKind = {};
     pops.forEach(p => { (byKind[kinds[p] || "?"] ||= []).push(p); });
@@ -747,8 +1025,17 @@ function Blueprint(root, G, options = {}) {
       v.g.setAttribute("transform", `translate(${p.x},${p.y})`);
     }
     drawFrames();
+    // a route of ELK's moves with its two ends, and is given up for a curve when only one of them moves
+    const shift = l => { l.route = l.route.map(([x, y]) => [x + dx / T.k, y + dy / T.k]); };
     for (const l of view.links) if (l.clears || ids.has(l.source) || ids.has(l.target)) {
+      if (l.route) ids.has(l.source) && ids.has(l.target) ? shift(l) : delete l.route;
       const d = linkPath(l); l.el.setAttribute("d", d); l.hit.setAttribute("d", d);
+    }
+    const parts = new Set(moved.map(v => v.part)), whole = !!drag.nodes || moved[0].card;
+    const boxes = new Map(), boxOf = part => { if (!boxes.has(part)) boxes.set(part, partBox(part)); return boxes.get(part); };
+    for (const pl of view.partLinks) if (pl.el && (parts.has(pl.from) || parts.has(pl.to))) {
+      if (pl.route) whole && parts.has(pl.from) && parts.has(pl.to) ? shift(pl) : delete pl.route;
+      const d = partLinkPath(pl, boxOf); pl.el.setAttribute("d", d); pl.hit.setAttribute("d", d);
     }
   };
   const onUp = ev => {
@@ -766,12 +1053,13 @@ function Blueprint(root, G, options = {}) {
     const k = Math.min(3, Math.max(.05, T.k * Math.exp(-ev.deltaY * .0015)));
     T.x = mx - (mx - T.x) * k / T.k; T.y = my - (my - T.y) * k / T.k; T.k = k; apply();
   }, { passive: false });
-  function fit(only) {  // the whole graph, or one node
-    const xs = only ? [pos[only]] : Object.values(pos), r = svg.getBoundingClientRect();
+  function fit(only) { fitTo(only ? [pos[only]] : Object.values(pos)); }  // the whole graph, or one node
+  function fitTo(xs, most = 1.2) {  // the boxes `xs` in view, zoomed in at most `most`
+    const r = svg.getBoundingClientRect();
     if (!xs.length || !xs[0] || !r.width) return;
     const x0 = Math.min(...xs.map(p => p.x)) - 40, y0 = Math.min(...xs.map(p => p.y)) - 60;
     const x1 = Math.max(...xs.map(p => p.x + p.w)) + 40, y1 = Math.max(...xs.map(p => p.y + p.h)) + 40;
-    T.k = Math.min(1.2, r.width / (x1 - x0), r.height / (y1 - y0));
+    T.k = Math.min(most, r.width / (x1 - x0), r.height / (y1 - y0));
     T.x = (r.width - (x1 - x0) * T.k) / 2 - x0 * T.k; T.y = (r.height - (y1 - y0) * T.k) / 2 - y0 * T.k; apply();
   }
 
@@ -897,6 +1185,7 @@ function Blueprint(root, G, options = {}) {
     root.classList.toggle("bp-stopped", stopped);
     if (stopped) { const at = $(".bp-at"); if (at) at.textContent = "stopped: no activity shown"; return; }
     for (const l of view.links) if (l.el && !l.gone) set(l.el, "stroke-opacity", (.12 + .83 * lit(maxRate(l.sources))).toFixed(3));
+    for (const pl of view.partLinks) if (pl.el) set(pl.el, "stroke-opacity", (.3 + .7 * lit(maxRate(pl.srcs))).toFixed(3));
     for (const v of view.nodes.values()) {
       if (!v.band) continue;
       const own = v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops);
@@ -970,6 +1259,14 @@ function Blueprint(root, G, options = {}) {
   };
   $(".bp-close").onclick = () => { opened.clear(); selected = null; layout().then(() => fit()); };
   $(".bp-fit").onclick = () => fit();
+  if (G.statements) {
+    $(".bp-parts-close").onclick = () => { collapsing = true; expanded.clear(); selected = null; layout().then(() => fit()); };
+    $(".bp-parts-open").onclick = () => {
+      collapsing = true; G.nodes.forEach(n => expanded.add(partOf(n))); selected = null;
+      loading.textContent = "laying out every part…";
+      layout().then(() => { loading.textContent = "laying out…"; fit(); });
+    };
+  }
   $(".bp-holds").addEventListener("change", ev => { showHolds = ev.target.checked; if (opened.size) layout(); });
   find.addEventListener("input", emphasize);
   if (!elk) loading.textContent = "ELK could not be loaded (offline?): a plain layout instead, and nodes don't open";
