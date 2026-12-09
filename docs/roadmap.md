@@ -372,6 +372,24 @@ lost in the base's walk, `done_copy` leaking): 0.85 to 0.90 solved against 0.75 
 `done_copy` moved into `lib/tour_walk`'s successors and L76 to L78 run again on `lib/puzzle_synaptic`, which
 then takes `lib/puzzle`'s place; the questions with no fact taken as answered (0.90 to 0.97 said not known); L80's report seeds; its check on Brian2.
 
+Asked 2026-12-09, in this order after L81 (a thing's kind deduced from its traits, `lib/kinds`):
+
+1. **A perception stage: kinds seen (L82).** The traits L81 is given as localist inputs come from a spiking eye that
+   looks at an image: glyphs of 3 to 4 parts out of 8, trait = part present; a dense eye trained as rates on the
+   simulator's f–I curve, then run as spikes; a clean-up gated by `examine` onto `trait`. Conditions `seen`, `told`
+   (the oracle, L81), `blind` (the eye lesioned); the law to measure: kinds deduced against p³ of the per-trait
+   rate. Needs dense weights from a file in `proto.lif.lang`. Later: N-MNIST by saccades (spike-time inputs), an eye
+   whose features are learned online. Design: `docs/design/perception.md`.
+2. **Induction: a rule on kinds written from a few trials.** In L79 the network finds by trying which key opens a
+   door and writes that fact. Next: after two or three successes with different keys (each written as L79 writes
+   it), it writes by itself the rule on the kinds, a KEY opens a DOOR (L69's fact on a type), and applies it at once
+   to a key never seen, with no search. Lesion: nothing written on the kind (every new key searched again).
+   Compared with human generalisation from few examples (the number of successes before the rule, and what one
+   counter-example does).
+
+A later candidate, with no place yet: binding by permutation (one store, the relation as a key) against a port per
+relation, compared on their signatures in time (a fan effect by relation, `docs/design/predictions_human_data.md`).
+
 Postponed to the thesis itself: facts as tokens, one-to-many relations, the wave paced by the network (L74 to L77
 above keep their numbers until then; in the folders the split store took L74's place and the integrated
 demonstration takes L75's).
