@@ -533,7 +533,7 @@ docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
 - **Builds on**: `lib/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 10782 populations, 223970 neurons, 27457 projections; shape `7aef40b61062`
+- **Size**, compiled alone: 9585 populations, 199940 neurons, 25063 projections; shape `a1e9881891dd`
 - **Inputs**: `say : RELATIONS`, `clear_q`, `via : RELATIONS`, `name : RELATIONS`, `learn`, `intend`, `blocked`, `gained`, `barrier`, `clear_goal`, `refill`, `recall`
 - **Parts**: links written: a pattern on a layer every token shares, a token's port onto the layer; links read: the chosen token's ports light its links, while no token writes; the question held: a slot per relation told, the first slot still filled is the one to ask; what the search may ask: the first slot's relation, `is a` while a slot is filled, the moves of a walk; a conclusion stored: the token the question started from links to the one it ended on, under its name; a name defined: its definition kept, and put into the slots when the name itself reaches nothing; a goal kept, and what bars the way kept: what an attempt asks about is the network's; a walk to a token: it stops on the one the wave was seeded on; guards on the base's walk and wave (timing; each one's history is in the experiment's doc)
 
@@ -541,7 +541,7 @@ docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L79.synaptic | Facts found by trying, the links held in synapses | consts @6eaf2024749f, net @7aef40b61062, params @74c658d83845 |
+| L79.synaptic | Facts found by trying, the links held in synapses | consts @6eaf2024749f, net @7aef40b61062 (stale: now a1e9881891dd), params @74c658d83845 |
 
 **Knobs** (4), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
 

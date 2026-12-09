@@ -99,14 +99,16 @@ part "what the search may ask: the first slot's relation, `is a` while a slot is
     step[r] until forbidden[r]
 
 part "a conclusion stored: the token the question started from links to the one it ended on, under its name"
+    # A conclusion is stored under one name, R_CONCLUSION, the only one a protocol tells or a definition calls: its
+    # write is one gate per unit (a gate per relation and unit before, 23 thousand neurons that never fired).
     input name : RELATIONS                      # the relation the answer is stored under, told before the question
-    state named : RELATIONS cleared by clear_q
-    named[r] <- name[r]
+    state named cleared by clear_q              # the answer is to be stored under the name
+    named <- name[R_CONCLUSION]
     concluded = dead & !words_left              # the loop ended with every slot emptied: the current token answers
-    naming[r] = named[r] & concluded
+    naming = named & concluded
     bus answer_id : ID_UNITS                    # the identity of the current token
     answer_id += encode(current, IDS)
-    links_a += permute(naming[r] while answer_id, KEY[r])
+    links_a += permute(naming while answer_id, KEY[R_CONCLUSION])
     in token:
         state asked_from cleared by clear_q     # the token the question started from
         asked_from <- start while chosen[k]
@@ -126,7 +128,7 @@ part "a name defined: its definition kept, and put into the slots when the name 
     calling = name_failed & has_definition
     expanding <- calling
     expanding until moved                       # until the definition's first step is taken
-    named[R_CONCLUSION] <- expanding            # the answer will be stored under the name
+    named <- expanding                          # the answer will be stored under the name
     in slot:
         loading[r] = definition[r] & expanding
         word[r] <- loading[r]
