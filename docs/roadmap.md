@@ -366,8 +366,10 @@ seeds of L75 on the CPU went with the machine stopping).
 
 Asked 2026-12-08: the links of a token held in synapses instead of latches (L80, done on the tuning seeds:
 `lib/held_question_synaptic`, 174k neurons against 421k, L75's session 217 of 220 as on latches). Next on this
-line: the same swap in `lib/puzzle` (one more write, `proving & bound_fact`), so that L79 is run again on it, seed
-by seed on the same worlds; L80's report seeds; its check on Brian2.
+line: L79 was run again on synapses, seed by seed on the same worlds (L79.synaptic, on `lib/puzzle_synaptic`,
+written anew for reading): the questions and the use of the fact found as on latches, fewer episodes solved (0.65 to
+0.70 against 0.75 to 0.95), lost in waves and walks. Next: trace those walks (the synapses or the rewriting?), then
+`lib/puzzle_synaptic` in `lib/puzzle`'s place; L80's report seeds; its check on Brian2.
 
 Postponed to the thesis itself: facts as tokens, one-to-many relations, the wave paced by the network (L74 to L77
 above keep their numbers until then; in the folders the split store took L74's place and the integrated

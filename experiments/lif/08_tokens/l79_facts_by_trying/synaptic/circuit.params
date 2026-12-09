@@ -1,0 +1,11 @@
+use "lib/puzzle_synaptic" @ b9248faae174
+takeable, choose, opened : rate=100
+gave_up          : w=9
+tried_id         : w=20                    # as the base's identity bus
+links_b.opened   : gate=WRITE, w=WANT      # the world's signal as the source, as a relation shown is
+in token:
+    can_take, key_refused, key_tried, awaiting_proof : HOLD, relay=WANT, clear=W53.reset
+    key_tried.until : w=W53.reset
+    candidate    : w=WANT, veto=W53.veto * 3
+    first_candidate : w=WANT, veto=W53.veto * 4    # at 30 a second key showed under the first, and both were tried
+SPARE = 2                        # attempts over what a search with no repeat needs at most

@@ -1,0 +1,58 @@
+title "Facts found by trying, the links held in synapses"
+# L79 on lib/puzzle_synaptic. No fact says what opens the door. When a question about what bars the way ends with no
+# answer, the network picks a thing it can take and has not seen refused, and asks where it is; the door refusing
+# it is kept; the door opening with it in hand writes the fact, as a link like any other.
+use "lib/puzzle_synaptic" @ 9e97301ea906
+
+part "what can be taken: a thing seen as one the agent can carry"
+    input takeable                              # the world, while the thing is shown
+    in token:
+        state can_take cleared by clear_prog
+        shown_takeable = takeable & recruited   # the token written now
+        can_take <- shown_takeable
+
+part "not known: a question that ends with a relation still to ask has no answer"
+    bus gave_up                                 # a relation of the question asked, and nothing reached (not the
+    for q in range(RELATIONS):                  # name, whose failure calls the definition, nor a climb)
+        if q != R_CONCLUSION and q != R_ISA:
+            gave_up += tried[q]
+    expanding until gave_up                     # the definition is in and its relation fails: the loop may end
+    no_answer = dead & words_left
+    doubt = probe & no_answer                   # read by the protocol
+
+part "a key to try: the first thing that can be taken and that the door did not refuse"
+    input choose                                # the tick that follows a question with no answer
+    in token:
+        state key_refused cleared by clear_goal, clear_prog         # tried, and the way was still shut
+        state key_tried cleared by barrier, clear_goal, clear_prog  # the one tried now
+        candidate = can_take & !key_refused
+        first_candidate = candidate & !any(token[<k].candidate)
+        picked = choose & first_candidate
+        current[k] <- picked                    # the question that follows starts on it
+        key_tried <- picked
+        refused_now = blocked & key_tried       # the way shut again with it in hand
+        key_refused <- refused_now
+        key_tried until key_refused             # a key refused is no longer the one tried
+    word[0, R_AT] <- choose                     # the question: where it is
+
+part "the fact found: the obstacle's token stores the key tried, under `opened by`"
+    input opened                                # the world: the door opened with what is held
+    in token:
+        state awaiting_proof cleared by blocked, clear_goal, clear_prog   # it barred the way, and a key was fetched for it
+        awaiting_proof <- resolved
+    bus tried_id : ID_UNITS                     # the identity of the key tried
+    tried_id += encode(token.key_tried, IDS)
+    links_b += permute(opened while tried_id, KEY[R_OPENED])    # what a fact shown writes
+    in token:
+        proven = opened & awaiting_proof
+        writes_on += proven                     # the obstacle's port fires, and its synapses are written
+        some_write += proven                    # no token is read meanwhile
+
+part "controls"
+    lesion "1 key": ask.ch_ask                  # the number of keys is the protocol's
+    lesion "2 keys": ask.ch_ask
+    lesion "3 keys": ask.ch_ask
+    lesion "4 keys": ask.ch_ask
+    lesion "told": ask.ch_ask                   # the fact shown, as in L76
+    lesion "no trace": ask.ch_ask, token.key_refused.write      # the keys refused are not kept
+    lesion "no fact written": ask.ch_ask, token.proven.inputs

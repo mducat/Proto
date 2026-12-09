@@ -167,7 +167,8 @@ def _materialize(scope: Scope, expr, name: str, values: dict) -> str:
         e = And(tuple(made) + marks)
     gate = {k: v for k, v in values.items() if k not in ("w", "veto", "slow")}
     if len(positive) == 2 and both:
-        gate = {}  # a conjunction by a veto: a role's gate values (a state's `write=`) do not apply
+        # a conjunction by a veto: a role's gate values (a state's `write=`) do not apply, only its NOT's own
+        gate = {k: values[k] for k in ("tonic", "silence") if k in values}
     elif len(positive) == 2 and isinstance(positive[0], Ref):
         source, hold = positive[0].pop, gate.get("w_hold", 4.0)
         scope.gate_sources.append((name, source, hold))
@@ -425,7 +426,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         every = e.terms if isinstance(e, And) else (e,)
         both = any(isinstance(t, Mark) and t.kind == "both" for t in every)
         positive = [t for t in every if not isinstance(t, (Not, Mark))]
-        kind = "gate" if len(positive) == 2 and not both else "any" if positive else "not"
+        kind = "and" if len(positive) == 2 and both else "gate" if len(positive) == 2 else "any" if positive else "not"
         values = scope.values(scope.role(stem), inline, required=False, kind=kind)
         if kind == "gate" and not {k for k in values if k not in ("veto", "w", "slow")}:
             raise KeyError(f"no gate values for {scope.role(stem)!r}: give them in circuit.params")

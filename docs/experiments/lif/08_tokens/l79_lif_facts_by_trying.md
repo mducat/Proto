@@ -5,7 +5,7 @@ the puzzle is a search in a table written by hand. Here the fact that matters is
 goal and the definition as before, sees the map and where things are, and has to find which key opens the door by
 trying keys on it; when the door opens it writes the fact itself, and the fact then serves as a fact shown does.
 Keys that open nothing are added, one to three, so that the cost of not knowing can be read against their number.
-600k neurons, on `lib/puzzle` (the parts L76 to L78 shared, put in a library for this experiment).
+600,670 neurons, on `lib/puzzle` (the parts L76 to L78 shared, put in a library for this experiment).
 
 ## The world and what is told
 
@@ -64,18 +64,121 @@ which draws a key at random each time (2n + 1 on average).
 
 ## Results
 
-The report (the twenty report seeds L77 and L78 ran, every condition) is running; this section is from the tuning
-seeds until it ends, and is not a result.
+The twenty report seeds (100 to 119, the worlds L77 and L78 ran), on the GPU, each condition run alone;
+`results/l79_facts_by_trying_gpu.txt`. Means with their standard error over the seeds (over the episodes solved for
+the attempts, over the questions answered for the times). Not checked on Brian2.
 
-Tuning seeds 0 to 7, `3 keys`, before the last correction below: the first episode solved on 7 of 8, each in the
-attempts of a search with no repeat on its world (3, 5 or 7; the eighth lost in a walk that did not stop on a
-token); every one of the 17 questions with no fact answered `not known`, every one of the 17 keys chosen the first
-not refused; the second episode in three attempts on 6 of the 7. `told` on seeds 0 to 3: 4 of 4 in three attempts.
-One seed of each other condition: `1 key` and `4 keys` solved in the ideal attempts; `no trace` not solved (the
-first key taken again each time); `no fact written` solved in seven attempts, its second episode not in three.
+| condition | solved | attempts | search with no repeat | no memory (2n + 1) | says `not known` rightly | key chosen right |
+|---|---|---|---|---|---|---|
+| 1 key | 0.80 ± 0.09 | 3.00 ± 0.00 | 3.00 ± 0.00 | 3 | 1.00 ± 0.00 | 0.95 ± 0.05 |
+| 2 keys | 0.95 ± 0.05 | 4.05 ± 0.24 | 4.10 ± 0.23 | 5 | 1.00 ± 0.00 | 0.95 ± 0.05 |
+| 3 keys | 0.95 ± 0.05 | 5.53 ± 0.37 | 5.40 ± 0.37 | 7 | 1.00 ± 0.00 | 0.95 ± 0.05 |
+| 4 keys | 0.75 ± 0.10 | 5.67 ± 0.57 | 5.80 ± 0.53 | 9 | 1.00 ± 0.00 | 0.95 ± 0.05 |
+| told (4 keys) | 0.85 ± 0.08 | 3.00 ± 0.00 | 5.80 ± 0.53 | | 1.00 ± 0.00 | |
+| no trace (3 keys) | 0.20 ± 0.09 | 3.00 ± 0.00 | 5.40 ± 0.37 | | 1.00 ± 0.00 | 0.48 ± 0.07 |
 
-Times on those seeds (ms, over the questions answered right): the goal 1040 ± 16, the name computed from the
-definition 2313 ± 24 (`told`), not known 1306 ± 33, the place of the key chosen 1019 ± 12.
+(The attempts are over the episodes solved, the search with no repeat over all twenty worlds: with four keys the
+episodes lost are the longer ones, which a longer episode has more chances to be.)
+
+The second episode, in the same world (three keys):
+
+| condition | first solved | second solved | its attempts | in three attempts |
+|---|---|---|---|---|
+| 3 keys | 0.95 ± 0.05 | 0.84 ± 0.09 | 3.00 ± 0.00 | 0.84 ± 0.09 |
+| no fact written | 0.95 ± 0.05 | 0.42 ± 0.12 | 4.25 ± 0.37 | 0.16 ± 0.09 |
+
+Times of a question (ms, `3 keys`): the goal 1014 ± 11; `not known` 1380 ± 57; the place of the key chosen 1007 ±
+12; the name computed from the definition through the fact the network wrote 2249 ± 38 (through a fact shown, `told`:
+2268 ± 16). An attempt's wave takes 13.5 ± 1.0 s and its walk 1.5 ± 0.1 s; a puzzle with three keys 77 ± 4 s.
+
+What the numbers say:
+
+- **Trying costs what a search with no repeat costs.** The attempts follow that search on the same worlds, key by
+  key (3.00, 4.05, 5.53, 5.67 against 3.00, 4.10, 5.40, 5.80), under the 2n + 1 of a search that forgets what it
+  tried. Without the mark on the keys refused (`no trace`) the first key is taken again each time: only the worlds
+  where the first key opens are solved (0.20, in three attempts), and the key chosen is the one expected half the time.
+- **A fact found serves as a fact shown.** Once written, the second episode takes three attempts every time it is
+  solved (0.84), as `told` does, and the name is computed through it in the time a fact shown gives (2249 against
+  2268 ms). Without the writing the second episode is a search again (0.16 in three attempts: the worlds where the
+  first key opens).
+- **Not knowing is said, and sooner than an answer.** Every question about what bars the way with no fact held ended
+  as `not known` (1.00), in 1380 ms, against 2249 ms for the same question answered: the definition's first relation
+  reaches nothing and the loop ends there.
+
+Predictions, as the circuit gives them: the number of attempts grows by one for two keys more on average (n + 2),
+and by two per key for the rank of the right one; `not known` comes about 0.9 s sooner than the answer computed and
+does not depend on the number of keys; a fact found once is used at the cost of a fact told, with no sign of how it
+was got; an agent that loses the mark on what it tried perseverates on the first candidate instead of drawing at
+random.
+
+What is lost: of the 225 questions of `3 keys`, 18 failed, 17 with no cause the protocol names (6 goals, 4 fetches,
+3 `not known`, 3 second episodes, 1 first); the episodes not solved are walks and waves that end early, as in L76
+to L78 (0.81, 0.75), more of them with four keys since an episode is longer (0.75) and, with one key, a sample of
+twenty (0.80 ± 0.09). Not traced further here.
+
+## The same on links held in synapses (`synaptic/`, L79.synaptic)
+
+L80's store (a token's links as synapses from its two ports onto layers every token shares, written whole by three
+signals) in place of the latches: 240,850 neurons against 600,670, about three times faster to simulate. The
+circuit is not L79's with a store swapped: the library under it, `lib/puzzle_synaptic`, is written anew for
+reading, in one file on the map and its walk (`lib/map_plan_shared`), where `lib/puzzle` stacks L70 to L78 as they
+were written. Conjunctions are the language's `a & b` (no pair of named negations), a population is named by what
+it stands for (`obstacle`, `last_met`, `word`, `to_ask`, `asked_from`, `key_tried`, `key_refused`), and the guards
+on the walk's timing are one part at the end. The fact found is written as every link is: its pattern on the second
+store's layer, the obstacle's port opened by `proven`.
+
+The same twenty worlds, `results/l79_facts_by_trying_synaptic_gpu.txt`:
+
+| condition | solved, latches | solved, synapses | attempts, synapses | `not known` rightly | key chosen right |
+|---|---|---|---|---|---|
+| 1 key | 0.80 ± 0.09 | 0.65 ± 0.11 | 3.00 ± 0.00 | 1.00 ± 0.00 | 0.94 ± 0.06 |
+| 2 keys | 0.95 ± 0.05 | 0.70 ± 0.11 | 3.86 ± 0.27 | 1.00 ± 0.00 | 0.95 ± 0.05 |
+| 3 keys | 0.95 ± 0.05 | 0.70 ± 0.11 | 5.14 ± 0.49 | 0.99 ± 0.01 | 0.94 ± 0.06 |
+| 4 keys | 0.75 ± 0.10 | 0.65 ± 0.11 | 5.62 ± 0.69 | 1.00 ± 0.00 | 0.94 ± 0.06 |
+| told (4 keys) | 0.85 ± 0.08 | 0.80 ± 0.09 | 3.12 ± 0.12 | 0.97 ± 0.03 | |
+| no trace (3 keys) | 0.20 ± 0.09 | 0.25 ± 0.10 | 3.00 ± 0.00 | 1.00 ± 0.00 | 0.62 ± 0.08 |
+
+| second episode | first solved | second solved | its attempts | in three attempts |
+|---|---|---|---|---|
+| 3 keys | 0.70 ± 0.11 | 0.86 ± 0.10 | 3.00 ± 0.00 | 0.86 ± 0.10 |
+| no fact written | 0.70 ± 0.11 | 0.36 ± 0.13 | 3.80 ± 0.49 | 0.21 ± 0.11 |
+
+The questions are answered as on latches (the goal 0.95, the fetch 0.92, `not known` 0.99, the key chosen 0.94), in
+the same times (1051, 2354, 1430 and 1044 ms), and the three claims above hold (the cost of a search with no repeat,
+the fact found used in three attempts, 0.86 against 0.21 without the writing). **Fewer episodes are solved**: 0.65 to
+0.70 against 0.75 to 0.95. The losses are after a question answered right, in the wave or the walk (`the walk did
+not stop on a token`, also seen on six to eight episodes that did not fail). On the eight tuning seeds the two
+circuits were level (7 of 8 solved, the second episode 6 of 7, as the first synaptic variant, a store swapped under
+`lib/puzzle`, which was not run on the report seeds): the level did not hold on the report seeds, and whether the
+synapses or the rewriting lose the walks is not known. To trace before this library replaces `lib/puzzle`.
+
+What the rewriting needed, traced on the tuning seeds:
+
+- **A conjunction took an OR's weight.** `a & b` with no values of its own was given `default any`'s (8, set by
+  `lib/tour_walk` for every file on it) and relayed too weakly. Conjunctions are now a kind of their own (`and`).
+- **The language's conjunction let a state through.** Its NOT of the right operand fires near 50 Hz (12 mV of tonic
+  drive); a state at 200 Hz as the left operand passed at 26 to 57 Hz, and a question answered was read as `not
+  known`. A conjunction now takes `tonic=` and `silence=` for its NOT; the library gives the values the pairs written
+  by hand had (`default and : w=20, veto=90, tonic=40, silence=120`).
+- **Links were read in transients.** `!asking` as a plain NOT is not silenced by a move asked at 40 to 60 Hz: the
+  port of the token read fired only as the ask began and ended (so too in `lib/held_question_synaptic`). Written
+  `tonic & !asking` with a strong veto, the port fires for the whole ask.
+- **A key refused stayed the one tried.** Cleared by a pulse of 200 ms, its latch rose again once in a run, and the
+  door stored two keys under `opened by`. A key refused now holds off its own mark (`key_tried until key_refused`).
+
+The guards of `lib/puzzle_synaptic`'s last part, and where each was traced: one unit of an address alone reached a
+token, and `fresh` outlasting the copy asked the clearing twice (L77); a wall read as a weak link wrote a pointer
+(L73); a token copied in is chosen weakly at first and the loop ended as one with no move left, and one pointer in
+two was lost when written from the move still asked (L76); the stop on the wave's seed (L68); every relation to try
+again on a new token (L69); no climb for a name (L73); a token surveyed keeps no conclusion (each survey's end wrote
+them all together and each port took the others' links: found with the first synaptic variant).
+
+## Tuning seeds, before the report
+
+Tuning seeds 0 to 7, `3 keys`, on latches: the first episode solved on 7 of 8, each in the attempts of a search
+with no repeat on its world; every one of the 17 questions with no fact answered `not known`, every one of the 17
+keys chosen the first not refused; the second episode in three attempts on 6 of the 7. The same counts on synapses,
+before and after the rewriting.
 
 ## What was traced on the way
 
@@ -94,4 +197,5 @@ definition 2313 ± 24 (`told`), not known 1306 ± 33, the place of the key chose
 - The world's `opened` is trusted: a door that opens for another reason would write a wrong fact.
 - Only `opened by` is written, on the door; a fact shown also writes `opens` on the key.
 - The pace of an attempt is the protocol's, and it reads `doubt` to give the tick `choose`.
-- Not checked on Brian2.
+- Not checked on Brian2. Report seeds, each condition once; the synaptic circuit solves fewer episodes and the
+  cause is not traced.

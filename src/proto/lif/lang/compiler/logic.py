@@ -221,7 +221,7 @@ class Logic:
     # logic
 
     def let(self, name: str, expr, w: float | None = None, slow: bool = False, veto: float | None = None,
-            **gate) -> Sig:
+            tonic: float | None = None, silence: float | None = None, **gate) -> Sig:
         """`name` = the expression, as its motifs (see the module's table). `w`: the weight of an OR's inputs;
         `veto`: the weight of each veto; `gate`: the gate's values (`w_relay`, `w_hold`, ...)."""
         e = _expr(expr)
@@ -253,7 +253,12 @@ class Logic:
             if len(source) != 1:
                 raise ValueError(f"{name}: the left operand of a conjunction is one signal; name an OR first "
                                  f"({e.text()})")
-            off = self.let(f"{name}_off", Not(positive[1]))
+            kept = self.detect  # the NOT of the right operand, with the conjunction's own `tonic` and `silence`
+            self.detect = {**kept, **{k: v for k, v in (("tonic", tonic), ("silence", silence)) if v is not None}}
+            try:
+                off = self.let(f"{name}_off", Not(positive[1]))
+            finally:
+                self.detect = kept
             out = self.relay(name)
             self.sig(source[0]).excites(out, w if w is not None else AND_W, slow=slow)
             veto = veto if veto is not None else AND_VETO

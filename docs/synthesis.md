@@ -195,9 +195,13 @@ writes `opened by` on the door's token by the same write a shown fact uses; a se
 search with no repeat (1 + 2 × the rank of the right key), and the second episode in three attempts on 6 of 7.
 Without the trace of refused keys, the first key is taken again each time.
 
-> **[Slot for the report, due the morning of 2026-12-09:** 20 report seeds, 1 to 4 keys, `told`, `no trace`,
-> `no fact written`; attempts against the ideal search (n + 2 on average) and a search with no memory (2n + 1); the
-> second episode.**]**
+On the twenty report seeds: solved 0.80 ± 0.09, 0.95 ± 0.05, 0.95 ± 0.05 and 0.75 ± 0.10 with one to four keys,
+in 3.00, 4.05, 5.53 and 5.67 attempts against 3.00, 4.10, 5.40 and 5.80 for a search with no repeat on the same
+worlds (2n + 1 for a search with no memory: 3, 5, 7, 9); 0.20 ± 0.09 without the trace of the keys refused. The
+second episode is solved in three attempts on 0.84 ± 0.09, as with the fact told, against 0.16 ± 0.09 when the
+fact is not written. Not known is said in 1380 ± 57 ms, against 2249 ± 38 ms for the name computed. On links held
+in synapses (L79.synaptic, 241k neurons against 601k) the questions and the second episode are the same (0.86 ± 0.10
+against 0.21 ± 0.11) and fewer episodes are solved (0.65 to 0.70), lost in waves and walks not yet traced.
 
 ### Links held in fast plastic synapses (L80)
 

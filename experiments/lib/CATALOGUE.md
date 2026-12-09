@@ -12,8 +12,9 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/inputs`, used by 1
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 19
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
-- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 8
-- `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 1
+- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
+- `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 3
+- `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 1
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
@@ -402,7 +403,7 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 - **Size**, compiled alone: 8617 populations, 188720 neurons, 18696 projections; shape `a78990cf0735`
 - **Parts**: the binding shared: one permutation per relation, for every token
 
-**Used by** (8)
+**Used by** (9)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -414,44 +415,49 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | L73 | A rule applied: a name defined once as two relations, followed for any individual, its answer kept | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | L74 | More than three links a token: the store of links in two, by the relation | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | lib/held_question | A question held and answered on the map: its relations in slots, its answer stored, a name defined | consts @b34651cddb8f, net @a78990cf0735, params @7e99e716c8a2 |
+| lib/puzzle_synaptic | A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept | net @a78990cf0735, params @7e99e716c8a2 |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73, L74, lib/held_question |  |
+| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |  |
+| `tried` | state | `until` L69, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic | L73, lib/held_question, lib/puzzle_synaptic |
 | `link` | state | `<-` L69, L70, L71, L72, L73, L74, lib/held_question | L74, lib/held_question |
-| `tried` | state | `until` L69, L70, L71, L72, L73, L74, lib/held_question | L73, lib/held_question |
-| `step` | state | `until` L70, L71, L72, L73, L74, lib/held_question |  |
-| `address` | bus | `+=` L74, lib/held_question |  |
-| `exhausted` | population | `until` L73, lib/held_question |  |
-| `ch_clear` | population | `until` lib/held_question |  |
-| `got` | population | `until` lib/held_question |  |
-| `hit` | population | `until` L68.1; `+=` L68.1 |  |
-| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, lib/held_question |
-| `act` | register |  | L68.1, L70, L71, L72, L73, L74, lib/held_question |
-| `landing` | population |  | L69, L70, L71, L72, L73, L74, lib/held_question |
-| `moved` | state |  | L69, L70, L71, L72, L73, L74, lib/held_question |
-| `prev_id` | bus |  | L69, L70, L71, L72, L73, L74, lib/held_question |
-| `relation` | input |  | L69, L70, L71, L72, L73, L74, lib/held_question |
-| `chosen` | population |  | L72, L73, L74, lib/held_question |
-| `current` | register |  | L72, L73, L74, lib/held_question |
-| `dead` | state |  | L72, L73, L74, lib/held_question |
-| `start` | input |  | L72, L73, L74, lib/held_question |
-| `again` | input |  | L68.1, L73, lib/held_question |
-| `clear_prog` | input |  | L68.1, L73, lib/held_question |
-| `ask` | input |  | L74, lib/held_question |
-| `identity` | bus |  | L74, lib/held_question |
-| `storing` | population |  | L74, lib/held_question |
-| `asking` | population |  | lib/held_question |
-| `clear_wave` | input |  | L68.1 |
-| `hop` | population |  | lib/held_question |
-| `reached` | register |  | L68.1 |
+| `step` | state | `until` L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |  |
+| `current` | register | `<-` lib/puzzle_synaptic | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `address` | bus | `+=` L74, lib/held_question, lib/puzzle_synaptic |  |
+| `exhausted` | population | `until` L73, lib/held_question, lib/puzzle_synaptic |  |
+| `ch_clear` | population | `until` lib/held_question, lib/puzzle_synaptic |  |
+| `got` | population | `until` lib/held_question, lib/puzzle_synaptic | lib/puzzle_synaptic |
+| `hit` | population | `until` L68.1, lib/puzzle_synaptic; `+=` L68.1, lib/puzzle_synaptic |  |
+| `toward` | state | `<-` lib/puzzle_synaptic |  |
+| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `act` | register |  | L68.1, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `landing` | population |  | L69, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `moved` | state |  | L69, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `prev_id` | bus |  | L69, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `relation` | input |  | L69, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `chosen` | population |  | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `dead` | state |  | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `start` | input |  | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
+| `again` | input |  | L68.1, L73, lib/held_question, lib/puzzle_synaptic |
+| `clear_prog` | input |  | L68.1, L73, lib/held_question, lib/puzzle_synaptic |
+| `ask` | input |  | L74, lib/held_question, lib/puzzle_synaptic |
+| `identity` | bus |  | L74, lib/held_question, lib/puzzle_synaptic |
+| `storing` | population |  | L74, lib/held_question, lib/puzzle_synaptic |
+| `asking` | population |  | lib/held_question, lib/puzzle_synaptic |
+| `clear_wave` | input |  | L68.1, lib/puzzle_synaptic |
+| `hop` | population |  | lib/held_question, lib/puzzle_synaptic |
+| `reached` | register |  | L68.1, lib/puzzle_synaptic |
+| `seeded` | population |  | L68.1, lib/puzzle_synaptic |
+| `survey` | input |  | L68.1, lib/puzzle_synaptic |
+| `heading` | register |  | lib/puzzle_synaptic |
+| `lit` | state |  | lib/puzzle_synaptic |
 | `reading` | population |  | L74 |
-| `seeded` | population |  | L68.1 |
-| `survey` | input |  | L68.1 |
+| `related` | population |  | lib/puzzle_synaptic |
 
-Not touched by any user (4): bound, bound_back, related, stored.
+Not touched by any user (3): bound, bound_back, stored.
 
 ## lib/puzzle: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on
 
@@ -470,11 +476,13 @@ walk carried out in it.
 - **Inputs**: `via : RELATIONS`, `intend`, `blocked`, `gained`, `barrier`, `clear_goal`, `refill`, `recall`
 - **Parts**: a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked; the moves, allowed while a wave or a walk runs; the walk stops on a token: the one the wave was seeded on (L68); the wave's pointer, written from the move back noted at the answer too; no end of the loop while no token is chosen; a goal kept, and what bars the way kept: what to ask at each attempt is the network's
 
-**Used by** (1)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L79 | Facts found by trying: keys tried on a door, the one that opens written by the network, then used as a fact told | consts @add2d4aa23f8, net @645f3872ae9d, params @6dccec8e1b6c, protocol (not pinned) |
+| L79.synaptic | Facts found by trying, the links held in synapses | protocol (not pinned) |
+| lib/puzzle_synaptic | A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept | consts @add2d4aa23f8 |
 
 **Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/held_question` apply too
 
@@ -507,6 +515,70 @@ Not touched by any user (37): back_aim, barring, fetching, filling, fine, gained
 need, newest, noting, on_target, picked, quiet, re_new, re_old, recall, recall_goal, recall_new, recall_old,
 recalled, refill, resume, seeing, sent, sent_b, settling, stale, subject, taken, unbarring, unlatest, unpicked,
 unresumed, via.
+
+## lib/puzzle_synaptic: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept
+
+What L70 to L78 built on the map and its walk (lib/map_plan_shared), written once, with a token's links held in
+synapses (L80). A token is a place or a thing; a link is the identity of another token, permuted by the key of a
+relation. A question is a list of relations held in slots and asked in the order told, from the current token; its
+answer is the token the loop ends on, and is stored on the token the question started from, under the name
+`R_CONCLUSION`. A name with a definition is retrieved where a conclusion is stored and computed from the definition
+where not. A goal is told once; a token that shuts the way is kept, and each attempt recalls what to ask about. The
+protocol gives the ticks (`say`, `name`, `learn`, `intend`, `recall`, `refill`, `start`) and the world's answers
+(`blocked`, `barrier`, `gained`); lib/puzzle's protocol holds the world, the wave and the walk. In this file `a & b`
+is the conjunction that cannot leak and `a while b` the gate, for a brief signal. Why each guard is there:
+docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 10783 populations, 223990 neurons, 27458 projections; shape `9e97301ea906`
+- **Inputs**: `say : RELATIONS`, `clear_q`, `via : RELATIONS`, `name : RELATIONS`, `learn`, `intend`, `blocked`, `gained`, `barrier`, `clear_goal`, `refill`, `recall`
+- **Parts**: links written: a pattern on a layer every token shares, a token's port onto the layer; links read: the chosen token's ports light its links, while a relation is asked and no token writes; the question held: a slot per relation told, the first slot still filled is the one to ask; what the search may ask: the first slot's relation, `is a` while a slot is filled, the moves of a walk; a conclusion stored: the token the question started from links to the one it ended on, under its name; a name defined: its definition kept, and put into the slots when the name itself reaches nothing; a goal kept, and what bars the way kept: what an attempt asks about is the network's; a walk to a token: it stops on the one the wave was seeded on; guards on the base's walk and wave (timing; each one's history is in the experiment's doc)
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L79.synaptic | Facts found by trying, the links held in synapses | consts @6eaf2024749f, net @9e97301ea906, params @b9248faae174 |
+
+**Knobs** (4), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?SYN_BOUND` | `BOUND = 6 ?SYN_BOUND` | a synapse once written (mV) |
+| `?SYN_PORT` | `PORT = 35 ?SYN_PORT` | what makes a token's port fire |
+| `?MAP_HOP_VETO` | `HOP_VETO = W53.veto ?MAP_HOP_VETO` |  |
+| `?MAP_REACH_FLOOR` | `REACH_FLOOR = 12 ?MAP_REACH_FLOOR` | a little over one unit of an address (decode 10) |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `current` | register | `<-` L79.synaptic |  |
+| `expanding` | state | `until` L79.synaptic |  |
+| `links_b` | bus | `+=` L79.synaptic |  |
+| `some_write` | population | `+=` L79.synaptic |  |
+| `word` | state | `<-` L79.synaptic |  |
+| `writes_on` | population | `+=` L79.synaptic |  |
+| `barrier` | input |  | L79.synaptic |
+| `blocked` | input |  | L79.synaptic |
+| `clear_goal` | input |  | L79.synaptic |
+| `clear_prog` | input |  | L79.synaptic |
+| `dead` | state |  | L79.synaptic |
+| `probe` | input |  | L79.synaptic |
+| `recruited` | population |  | L79.synaptic |
+| `resolved` | population |  | L79.synaptic |
+| `tried` | state |  | L79.synaptic |
+| `words_left` | population |  | L79.synaptic |
+
+Not touched by any user (77): answer_id, any_last_met, any_obstacle, arrived, ask_goal, ask_name, asked_from,
+back_a, back_b, behind, calling, clear_q, concluded, concluding, defined, defined_name, definition, emptied,
+empties, emptying, first_unfilled, forbidden, full, gained, goal_subject, goal_word, has_definition, holds_word,
+intend, just_moved, last_met, learn, links_a, loading, may_ask, move_given, name, name_failed, name_next,
+name_to_ask, named, naming, no_ask, no_hop, no_token_chosen, obstacle, on_seed, pointing, port, port_back, read_a,
+read_b, read_barred, read_now, recall, recall_goal, recall_last_met, recall_obstacle, recalled, recalled_goal,
+recalled_last, recalled_obstacle, refill, refilling, say, seed_reached, seen_barring, settled, step_taken, swapped,
+to_ask, told_about, unfilled, via, wave_seed, word_on, word_over.
 
 ## lib/tour_walk: A tour written as tokens, a walk that searches its moves
 

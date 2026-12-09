@@ -130,7 +130,7 @@ part "a named block"                            # parts group the view and the p
 
 - `x = a & b` is a conjunction that cannot leak: `a` relayed, held off by the silence of `b` (the compiler makes
   `x_off = !b` and writes `x = a & !x_off`). Values `w=` and `veto=` (20 and 250 where its role gives none: shut
-  for a left operand up to 400 Hz; `python -m proto.lif.lang FOLDER --check` shows the regime of each). It costs one
+  for a left operand up to 400 Hz; its kind is `and`, so a `default any` does not reach it, and it also takes `tonic=` and `silence=` for its own NOT (the set `DETECT`'s where it gives none: at 12 and 8 that NOT fires near 50 Hz and a state at 200 Hz gets through at times; `default and : w=WANT, veto=90, tonic=40, silence=120` is what lib/puzzle_synaptic uses); `python -m proto.lif.lang FOLDER --check` shows the regime of each). It costs one
   population more than a gate and opens a little later (the time `x_off` takes to fall silent). It needs a `tonic`
   input.
 - `x = a while b` stays the gate by disinhibition, for a brief source. With a state or a register item as its
@@ -157,7 +157,7 @@ STORE = HOLD | {w_set: 20, floor: 2}   # a set: GATE | {...} changes some of its
 READ = GATE | {w_hold: 150 ?L62_READ_HOLD}   # ?NAME: overridden by that environment variable
 
 default gate     : GATE             # the values of every gate, under those of its role
-default state    : HOLD             # kinds: gate, any, not, state, register, wta, drive (+=), floor, until, atleast, input
+default state    : HOLD             # kinds: gate, and, any, not, state, register, wta, drive (+=), floor, until, atleast, input
 default drive    : w=WANT
 default input    : drive=25         # an input on: its drive in mV (25, about 47 Hz, unless given), or rate=Hz
                                     # (experiments/lib/inputs: the sets and the table of rate against drive)

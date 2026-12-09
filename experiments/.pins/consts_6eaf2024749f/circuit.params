@@ -1,0 +1,82 @@
+use "lib/map_plan_shared" @ 7e99e716c8a2
+# A conjunction (`a & b`) with no role here takes the language's values (w=20, veto=250).
+
+# links in synapses (experiments/bench/map_link_synapses)
+BOUND = 6 ?SYN_BOUND                       # a synapse once written (mV)
+PORT = 35 ?SYN_PORT                        # what makes a token's port fire
+default bind     : w=BOUND
+links_a.relation, links_b.relation, back_a.relation, back_b.relation : gate=WRITE, w=WANT
+links_a.naming   : gate=WRITE | {w_hold: 300, w_release: 150}, w=WANT    # the name is held for the writing
+some_write       : w=40
+read_barred      : w=9
+read_a.links_a, read_a.back_a, read_b.links_b, read_b.back_b : w=WANT
+read_a.until, read_b.until : w=120
+in token:
+    writes_on, port, port_back : w=PORT
+    read_now     : w=40, veto=250          # a steady source: the port must not follow the rate of the ask
+
+# the question held
+say, name, learn, via : rate=100
+word_on          : w=40                    # fast: it must end the silence before the slot is marked full
+words_left       : w=9
+may_ask.to_ask, may_ask.via : w=WANT
+forbidden        : w=40, veto=120
+in slot:
+    word         : HOLD, write=WRITE | {w_hold: 150, w_release: 75}, relay=WANT, clear=W53.reset
+    word.until   : w=W53.reset
+    full         : HOLD, relay=WANT, clear=W53.reset
+    emptied      : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+    unfilled     : w=40, veto=120
+    first_unfilled : w=WANT, veto=W53.veto
+    holds_word, behind, empties : w=9
+    word_over    : w=WANT, veto=W53.veto * 3
+    to_ask       : w=WANT, veto=W53.veto * 3
+
+# a conclusion stored
+named            : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+concluded        : w=WANT, veto=W53.veto * 3
+naming           : w=W53.want / 2
+answer_id        : w=20                    # as the base's identity bus
+in token:
+    asked_from   : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+    asked_from.until : w=W53.reset
+
+# a name defined
+expanding        : HOLD, relay=WANT, clear=W53.reset
+expanding.until  : w=W53.reset
+has_definition, name_to_ask : w=9
+in slot:
+    definition   : HOLD, write=WRITE | {w_hold: 150, w_release: 75}, clear=W53.reset
+    defined, name_next, swapped : w=9
+    loading      : w=W53.want
+
+# a goal kept
+intend, blocked, gained, barrier, refill, recall, clear_goal : rate=100
+any_obstacle, any_last_met : w=9
+ask_goal, recall_goal : w=WANT, veto=W53.veto * 3
+in slot:
+    goal_word    : HOLD, write=WRITE | {w_hold: 150, w_release: 75}, clear=W53.reset
+    refilling    : w=W53.want
+in token:
+    obstacle, last_met, recalled, goal_subject : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+    resolved     : GATE
+
+# a walk to a token
+on_seed, move_given : w=9
+hit.arrived      : w=WANT
+in token:
+    wave_seed    : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+
+# guards
+HOP_VETO = W53.veto ?MAP_HOP_VETO
+REACH_FLOOR = 12 ?MAP_REACH_FLOOR          # a little over one unit of an address (decode 10)
+no_token_chosen, no_hop : w=40, veto=120
+just_moved       : w=1
+reached_in       : floor=REACH_FLOOR
+hit.until        : w=W53.reset
+in token:
+    got.until    : w=HOP_VETO
+    pointing     : GATE, veto=W53.veto
+
+WINDOW_Q = 12000                           # a question's loop, from start to its end
+WINDOW_STEP = 2500

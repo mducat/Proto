@@ -1,0 +1,33 @@
+L79 on latches (lib/puzzle), report seeds, each condition run alone from a frozen copy of commit ff46cb9, 2026-12-08/09
+
+L79 Facts found by trying: keys tried on a door, the one that opens written by the network, then used as a fact told: 20 seeds (100 to 119), experiments/lif/08_tokens/l79_facts_by_trying, on the GPU.
+
+  condition            solved       attempts          ideal        unknown           pick           goal          fetch           both          again     attempts_2         direct        ms_goal    ms_computed     ms_unknown        ms_pick        ms_wave        ms_walk      ms_puzzle
+  1 key           0.80 ± 0.09    3.00 ± 0.00    3.00 ± 0.00    1.00 ± 0.00    0.95 ± 0.05    0.90 ± 0.07                                                                            1008.33 ± 11.25                1373.68 ± 62.52 1022.37 ± 12.81 12803.75 ± 1515.07 1263.75 ± 151.63 48765.62 ± 4765.51
+    triage: 8 of 96 questions failed, first cause of each:
+         7  (no cause found)                                goal 2, solved 4, unknown 1
+         1  the loop did not end                            goal 1
+      also found after the first: the walk did not stop on a token 1, the wave did not reach the agent 1
+  2 keys          0.95 ± 0.05    4.05 ± 0.24    4.10 ± 0.23    1.00 ± 0.00    0.95 ± 0.05    0.95 ± 0.05                                                                            1013.75 ± 11.25                1427.50 ± 91.48 1011.25 ± 11.54 13225.25 ± 1296.48 1355.83 ± 127.58 68134.21 ± 7605.17
+    triage: 4 of 119 questions failed, first cause of each:
+         4  (no cause found)                                goal 2, solved 1, unknown 1
+  3 keys          0.95 ± 0.05    5.53 ± 0.37    5.40 ± 0.37    1.00 ± 0.00    0.95 ± 0.05    0.94 ± 0.05    0.84 ± 0.09    0.80 ± 0.09    0.84 ± 0.09    3.00 ± 0.00    0.84 ± 0.09 1014.12 ± 10.68 2248.68 ± 38.07 1380.00 ± 57.00 1007.08 ± 12.02 13541.83 ± 975.54 1468.19 ± 105.62 76938.16 ± 4452.39
+    triage: 18 of 225 questions failed, first cause of each:
+        17  (no cause found)                                again 3, fetch 4, goal 6, solved 1, unknown 3
+         1  the loop did not end                            goal 1
+      also found after the first: the walk did not stop on a token 1, the wave did not reach the agent 1
+  4 keys          0.75 ± 0.10    5.67 ± 0.57    5.80 ± 0.53    1.00 ± 0.00    0.95 ± 0.05    0.95 ± 0.05                                                                            1013.33 ± 11.01                1387.50 ± 59.93 1013.75 ± 10.85 13098.31 ± 1136.07 1275.62 ± 130.55 94723.33 ± 10855.28
+    triage: 8 of 140 questions failed, first cause of each:
+         8  (no cause found)                                goal 2, solved 5, unknown 1
+  told            0.85 ± 0.08    3.00 ± 0.00    5.80 ± 0.53    1.00 ± 0.00           1.00    0.95 ± 0.05    0.95 ± 0.05                                                             1013.16 ± 12.15 2268.42 ± 15.86        1650.00        1000.00 13113.75 ± 1174.51 1458.75 ± 180.92 46405.88 ± 3629.39
+    triage: 6 of 99 questions failed, first cause of each:
+         5  (no cause found)                                fetch 1, goal 1, solved 3
+         1  the walk did not stop on a token                goal 1; seen on 2 that did not fail
+  no trace        0.20 ± 0.09    3.00 ± 0.00    5.40 ± 0.37    1.00 ± 0.00    0.48 ± 0.07    0.95 ± 0.05                                                                            1006.58 ± 10.13                1377.08 ± 57.08 1007.50 ± 12.12 13114.58 ± 1728.02 1368.81 ± 174.44 59412.50 ± 12823.93
+    triage: 51 of 159 questions failed, first cause of each:
+        51  (no cause found)                                goal 4, solved 16, unknown 31
+  no fact written    0.95 ± 0.05    5.53 ± 0.37    5.40 ± 0.37    0.97 ± 0.03    0.95 ± 0.05    0.95 ± 0.05                   0.40 ± 0.11    0.42 ± 0.12    4.25 ± 0.37    0.16 ± 0.09 1011.50 ± 10.77                1385.00 ± 56.40 1004.88 ± 11.27 12926.96 ± 767.39 1388.42 ± 89.33 93338.16 ± 6219.03
+    triage: 25 of 252 questions failed, first cause of each:
+        24  (no cause found)                                again 11, goal 7, solved 1, unknown 5
+         1  the loop did not end                            unknown 1
+      also found after the first: the wave did not reach the agent 1, the walk did not stop on a token 1
