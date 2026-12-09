@@ -10,11 +10,12 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
 - `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 1
 - `lib/inputs`, used by 1
+- `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 2
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 19
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
-- `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 3
-- `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 1
+- `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
+- `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
@@ -220,6 +221,63 @@ mV`, `pulse seen[k] for SHOW at 120 Hz`.
 | Experiment | Title | Pins |
 |---|---|---|
 | playground |  | params (not pinned) |
+
+## lib/kinds: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles
+
+lib/puzzle_synaptic with what L81's two steps share. A kind is shown once with its traits (inputs of the world,
+beside the object) and the word `kind`: its token keeps the traits in synapses onto one population, `resembles`,
+under a floor that every one of them is needed to pass (each trait seen also inhibits it a little, so that a trait
+the kind lacks counts against). A thing looked at later lights the kinds it has all the traits of, and its own token
+stores `is a` to the kind, by the write every link uses: afterwards nothing tells a kind deduced from a kind shown
+(L69's `is a`). Also here: a question that ends with a relation still to ask is read as not known (L79's). The
+protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`).
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/puzzle_synaptic` @7aef40b61062: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 11081 populations, 229950 neurons, 28340 projections; shape `da07f609e244`
+- **Inputs**: `examine`, `trait : TRAITS`, `kind`
+- **Parts**: a kind's traits: kept in synapses when the kind is shown, matched whole by what is looked at later; the kind deduced: the thing looked at stores `is a` to the kind it resembles, as a link shown is stored; not known: a question that ends with a relation still to ask has no answer (L79)
+
+**Used by** (2)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L81.1 | A thing's kind deduced from its traits, and what is known of the kind read for the thing | consts @b728aacc9771, net @da07f609e244, params @54685a3af538, protocol (not pinned) |
+| L81.2 | A door never met, opened by what looks like a key | consts @b728aacc9771, net @da07f609e244, params @54685a3af538, protocol (not pinned) |
+
+**Knobs** (6), as written (`tune --knob NAME=...`); those of `lib/puzzle_synaptic` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?KIND_TRAIT` | `TRAIT = 30 ?KIND_TRAIT` | a trait's synapse once written: three of them pass the floor |
+| `?KIND_AGAINST` | `AGAINST = 7 ?KIND_AGAINST` | each trait seen, against every kind |
+| `?KIND_FLOOR` | `RESEMBLE_FLOOR = 140 ?KIND_FLOOR` | between two traits and three (alone: 2 Hz against 103; 61 with a trait more) |
+| `?KIND_TEACH` | `TEACH = 240 ?KIND_TEACH` | over the floor alone, so that the synapses are written |
+| `?KIND_ID` | `KIND_ID = 40 ?KIND_ID` | a kind resembled onto its identity's units |
+| `?KIND_ID_FLOOR` | `KIND_ID_FLOOR = 30 ?KIND_ID_FLOOR` | under a kind at 100 Hz, over one at 25 to 50 (two traits of three in the circuit) |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `current` | register | `<-` L81.2 | L81.2 |
+| `kind_id` | bus | `+=` L81.2 | L81.2 |
+| `links_b` | bus | `+=` L81.2 |  |
+| `some_write` | population | `+=` L81.2 |  |
+| `word` | state | `<-` L81.2 |  |
+| `writes_on` | population | `+=` L81.2 |  |
+| `barrier` | input |  | L81.2 |
+| `blocked` | input |  | L81.2 |
+| `clear_goal` | input |  | L81.2 |
+| `clear_prog` | input |  | L81.2 |
+| `no_answer` | population |  | L81.2 |
+| `read_now` | population |  | L81.2 |
+| `recall` | input |  | L81.2 |
+| `recruited` | population |  | L81.2 |
+| `resolved` | population |  | L81.2 |
+| `sorting` | population |  | L81.2 |
+
+Not touched by any user (9): doubt, examine, gave_up, kind, looked_at, recognised, resembles, taught, trait.
 
 ## lib/map: A map written as tokens that reads back whole, a walk that searches its moves
 
@@ -478,12 +536,13 @@ walk carried out in it.
 - **Inputs**: `via : RELATIONS`, `intend`, `blocked`, `gained`, `barrier`, `clear_goal`, `refill`, `recall`
 - **Parts**: a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked; the moves, allowed while a wave or a walk runs; the walk stops on a token: the one the wave was seeded on (L68); the wave's pointer, written from the move back noted at the answer too; no end of the loop while no token is chosen; a goal kept, and what bars the way kept: what to ask at each attempt is the network's
 
-**Used by** (3)
+**Used by** (4)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L79 | Facts found by trying: keys tried on a door, the one that opens written by the network, then used as a fact told | consts @add2d4aa23f8, net @645f3872ae9d, params @6dccec8e1b6c, protocol (not pinned) |
 | L79.synaptic | Facts found by trying, the links held in synapses | protocol (not pinned) |
+| lib/kinds | Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles | protocol (not pinned) |
 | lib/puzzle_synaptic | A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept | consts @add2d4aa23f8 |
 
 **Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/held_question` apply too
@@ -537,11 +596,12 @@ docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
 - **Inputs**: `say : RELATIONS`, `clear_q`, `via : RELATIONS`, `name : RELATIONS`, `learn`, `intend`, `blocked`, `gained`, `barrier`, `clear_goal`, `refill`, `recall`
 - **Parts**: links written: a pattern on a layer every token shares, a token's port onto the layer; links read: the chosen token's ports light its links, while no token writes; the question held: a slot per relation told, the first slot still filled is the one to ask; what the search may ask: the first slot's relation, `is a` while a slot is filled, the moves of a walk; a conclusion stored: the token the question started from links to the one it ended on, under its name; a name defined: its definition kept, and put into the slots when the name itself reaches nothing; a goal kept, and what bars the way kept: what an attempt asks about is the network's; a walk to a token: it stops on the one the wave was seeded on; guards on the base's walk and wave (timing; each one's history is in the experiment's doc)
 
-**Used by** (1)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L79.synaptic | Facts found by trying, the links held in synapses | consts @6eaf2024749f, net @7aef40b61062 (stale: now a1e9881891dd), params @74c658d83845 |
+| lib/kinds | Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles | consts @6eaf2024749f, net @7aef40b61062 (stale: now a1e9881891dd), params @74c658d83845 |
 
 **Knobs** (4), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
 
@@ -556,31 +616,33 @@ docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
+| `expanding` | state | `until` L79.synaptic, lib/kinds |  |
+| `links_b` | bus | `+=` L79.synaptic, lib/kinds |  |
+| `some_write` | population | `+=` L79.synaptic, lib/kinds |  |
+| `writes_on` | population | `+=` L79.synaptic, lib/kinds |  |
 | `current` | register | `<-` L79.synaptic |  |
-| `expanding` | state | `until` L79.synaptic |  |
-| `links_b` | bus | `+=` L79.synaptic |  |
-| `some_write` | population | `+=` L79.synaptic |  |
+| `links_a` | bus | `+=` lib/kinds |  |
 | `word` | state | `<-` L79.synaptic |  |
-| `writes_on` | population | `+=` L79.synaptic |  |
+| `clear_prog` | input |  | L79.synaptic, lib/kinds |
+| `dead` | state |  | L79.synaptic, lib/kinds |
+| `probe` | input |  | L79.synaptic, lib/kinds |
+| `tried` | state |  | L79.synaptic, lib/kinds |
+| `words_left` | population |  | L79.synaptic, lib/kinds |
 | `barrier` | input |  | L79.synaptic |
 | `blocked` | input |  | L79.synaptic |
 | `clear_goal` | input |  | L79.synaptic |
-| `clear_prog` | input |  | L79.synaptic |
-| `dead` | state |  | L79.synaptic |
-| `probe` | input |  | L79.synaptic |
+| `last` | state |  | lib/kinds |
 | `recruited` | population |  | L79.synaptic |
 | `resolved` | population |  | L79.synaptic |
-| `tried` | state |  | L79.synaptic |
-| `words_left` | population |  | L79.synaptic |
 
-Not touched by any user (76): answer_id, any_last_met, any_obstacle, arrived, ask_goal, ask_name, asked_from,
+Not touched by any user (75): answer_id, any_last_met, any_obstacle, arrived, ask_goal, ask_name, asked_from,
 back_a, back_b, behind, calling, clear_q, concluded, concluding, defined, defined_name, definition, emptied,
 empties, emptying, first_unfilled, forbidden, full, gained, goal_subject, goal_word, has_definition, holds_word,
-intend, just_moved, last_met, learn, links_a, loading, may_ask, move_given, name, name_failed, name_next,
-name_to_ask, named, naming, no_copy, no_hop, no_token_chosen, obstacle, on_seed, pointing, port, port_back, read_a,
-read_b, read_now, recall, recall_goal, recall_last_met, recall_obstacle, recalled, recalled_goal, recalled_last,
-recalled_obstacle, refill, refilling, say, seed_reached, seen_barring, settled, step_taken, swapped, to_ask,
-told_about, unfilled, via, wave_seed, word_on, word_over.
+intend, just_moved, last_met, learn, loading, may_ask, move_given, name, name_failed, name_next, name_to_ask, named,
+naming, no_copy, no_hop, no_token_chosen, obstacle, on_seed, pointing, port, port_back, read_a, read_b, read_now,
+recall, recall_goal, recall_last_met, recall_obstacle, recalled, recalled_goal, recalled_last, recalled_obstacle,
+refill, refilling, say, seed_reached, seen_barring, settled, step_taken, swapped, to_ask, told_about, unfilled, via,
+wave_seed, word_on, word_over.
 
 ## lib/tour_walk: A tour written as tokens, a walk that searches its moves
 
@@ -685,4 +747,6 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the wave's pointer, written from the move back noted at the answer too" (4 statements): L76, L77, L78, lib/puzzle
 - "no end of the loop while no token is chosen" (5 statements): L76, L77, L78, lib/puzzle
 - "a goal kept, and what bars the way kept: what to ask at each attempt is the network's" (42 statements): L78, lib/puzzle
+- "what can be taken: a thing seen as one the agent can carry" (5 statements): L79.synaptic, L81.2
+- "not known: a question that ends with a relation still to ask has no answer" (7 statements): L79.synaptic, lib/kinds
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

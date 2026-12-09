@@ -372,6 +372,11 @@ lost in the base's walk, `done_copy` leaking): 0.85 to 0.90 solved against 0.75 
 `done_copy` moved into `lib/tour_walk`'s successors and L76 to L78 run again on `lib/puzzle_synaptic`, which
 then takes `lib/puzzle`'s place; the questions with no fact taken as answered (0.90 to 0.97 said not known); L80's report seeds; its check on Brian2.
 
+L81 (done 2026-12-09, report seeds): a thing's kind deduced from its traits, `is a` written by the network
+(`lib/kinds`); inherited facts 0.93 ± 0.02 against 0.99 told; in the puzzle the search is among the things of the kind
+sought (3.8 attempts against 5.7, no coin fetched) but no more episodes are solved (0.68 against 0.75). Owed: the 13
+episodes lost with no cause found, the fixes of L81.2 moved into the libraries, Brian2.
+
 Asked 2026-12-09, in this order after L81 (a thing's kind deduced from its traits, `lib/kinds`):
 
 1. **A perception stage: kinds seen (L82).** The traits L81 is given as localist inputs come from a spiking eye that

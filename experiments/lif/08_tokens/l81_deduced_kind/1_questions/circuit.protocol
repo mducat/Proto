@@ -1,0 +1,102 @@
+# L81: a thing's kind deduced from its traits. Three kinds are shown once, each with its three traits and the word
+#   `kind`: KEY, DOOR and COIN (COIN shares a trait with each of the other two). What is told of the kinds: a KEY
+#   opens a DOOR, a DOOR is at the house, COINs are kept in the purse. Then six things are shown, each with an
+#   object of its own, and looked at: nothing says what they are. Two keys (one with a trait more), a door, a
+#   coin, a thing with two of a key's three traits (and two of a coin's), a thing with traits of no kind. Questions
+#   of one or two relations follow, each about a thing; the network climbs by `is a` when the thing holds no fact
+#   of its own (L69).
+#   own: KEY opens, asked of the kind itself (no climb): a DOOR.
+#   inherited: key A opens, key B opens (a DOOR), door A opened by (a KEY), coin A at (the purse): one climb, by
+#     the link the network wrote. two: key A opens, at (the house: a climb, then two facts of the kinds).
+#   other: coin A opens, and the thing of no kind: no answer (a coin is not taken for a key by the trait it shares).
+#   partial: the thing with two of a key's traits, asked what it opens: no answer if it was sorted as nothing.
+#   ms ...: the time from start to the end of the loop.
+#   "told": `is a` shown for the five things that have a kind, none looked at (L69's way). "no deduction": the thing
+#   looked at stores nothing. "any trait": no floor under the match.
+
+experiment L81                             # its environment: L81_GPU, L81_ONLY, L81_TRACE
+conditions "deduced", "told", "no deduction"
+extra "any trait"
+seeds "L81"                                # the report seeds; L81_SEEDS=tuning, L81_N=n
+contrast inherited: "deduced", "no deduction"
+judge "own", "inherited", "two", "other", "partial"
+measure own = correct("own")
+measure inherited = correct("inherited")
+measure two = correct("two")
+measure other = correct("other")
+measure partial = correct("partial")
+measure ms_own = mean("ms own")
+measure ms_inherited = mean("ms inherited")
+measure ms_two = mean("ms two")
+measure ms_other = mean("ms other")
+
+use "lib/kinds"                            # look_at, tell; lib/map's show
+
+def ask_of(thing, relations, expected, measured, label):       # expected: a token, or None for no answer
+    question measured + " " + label
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    tell(relations)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    took = waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    if expected is not None:
+        read current over 100 above 20 as measured expect expected label label
+    wait 300
+    pulse probe for 300                    # does the network say it has no answer?
+    wait until doubt within 300
+    unsure = which is not None
+    wait 150
+    if expected is None:
+        score unsure as measured expect True label label
+    cause "an answer taken as none" if unsure and expected is not None
+    cause "an answer where none is" if not unsure and expected is None
+    score took if ended else None as "ms " + measured expect None label label
+    off recording
+    wait 300
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(81)
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    a_key, a_door, house, a_coin, purse, key_a, key_b, door_a, coin_a, half_key, stranger = objects[:11]
+    t = [int(f) for f in rng.permutation(TRAITS)]
+    KEY, DOOR, COIN = (t[0], t[1], t[2]), (t[3], t[4], t[5]), (t[0], t[3], t[6])
+    things = [(key_a, KEY, a_key), (key_b, KEY + (t[7],), a_key), (door_a, DOOR, a_door), (coin_a, COIN, a_coin),
+              (half_key, (t[0], t[1], t[6]), None), (stranger, (t[1], t[4], t[7]), None)]
+    order = [things[int(i)] for i in rng.permutation(len(things))]
+    token = {o: i for i, o in enumerate([a_key, a_door, house, a_coin, purse] + [thing for thing, _, _ in order])}
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a KEY, and what a key is like
+    look_at(KEY, True)
+    show(a_door, R_OPENS, False)           # a KEY opens a DOOR, and what a door is like
+    look_at(DOOR, True)
+    show(house, R_AT, False)               # a DOOR is at the house
+    show(a_coin, None, False)              # a COIN, and what a coin is like
+    look_at(COIN, True)
+    show(purse, R_AT, False)               # COINs are kept in the purse
+    for thing, traits, its_kind in order:  # the things: shown and looked at; `told`: shown, then its kind named
+        show(thing, None, False)
+        if condition != "told":
+            look_at(traits, False)
+        elif its_kind is not None:
+            show(its_kind, R_ISA, True)
+    wait 300
+
+    ask_of(a_key, (R_OPENS,), token[a_door], "own", "KEY opens")
+    ask_of(key_a, (R_OPENS,), token[a_door], "inherited", "key A opens")
+    ask_of(key_b, (R_OPENS,), token[a_door], "inherited", "key B opens")
+    ask_of(door_a, (R_OPENED,), token[a_key], "inherited", "door A opened by")
+    ask_of(coin_a, (R_AT,), token[purse], "inherited", "coin A at")
+    ask_of(key_a, (R_OPENS, R_AT), token[house], "two", "key A opens, at")
+    ask_of(coin_a, (R_OPENS,), None, "other", "coin A opens")
+    ask_of(stranger, (R_OPENS,), None, "other", "no kind opens")
+    ask_of(half_key, (R_OPENS,), None, "partial", "two traits of a key opens")

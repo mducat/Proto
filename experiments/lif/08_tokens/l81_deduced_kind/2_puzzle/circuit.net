@@ -1,0 +1,72 @@
+title "A door never met, opened by what looks like a key"
+# L79's puzzle with nothing said of what the things are. Kinds are shown once with their traits, and what is told
+# is told of kinds: a KEY opens a DOOR. The door on the ring and the things at their places are shown and looked at.
+# When the way is shut, the question about the obstacle climbs to its kind (deduced: a DOOR), reads what opens a
+# DOOR (a KEY) and ends there, with no answer: a KEY is at no place. That kind is what the network then looks for:
+# the first thing of that kind the obstacle did not refuse is tried, the things of no such kind are left where they
+# are, and the fact found is written on the door itself (L79). On lib/kinds.
+use "lib/kinds" @ da07f609e244
+
+part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"
+    in token:
+        bus answers                             # this thing is of the kind whose identity is on `kind_id`
+        answers += sorting                      # it fires while sorted, and its synapses are written
+        for u in range(ID_UNITS):
+            answers <~ kind_id[u] when sorting cleared by clear_prog
+        answers floor                           # a kind that shares a unit or two of the identity stays under it
+
+part "what to look for: a question that ends with no answer on a token leaves it as what is sought"
+    input choose                                # the tick that follows a question with no answer
+    input take                                  # within it, once the things of the kind have answered: one is taken
+    in token:
+        state sought cleared by recall, clear_goal, clear_prog
+        ended_here = no_answer & current[k]
+        sought <- ended_here
+    bus sought_id : ID_UNITS
+    sought_id += encode(token.sought, IDS)
+    kind_id += choose while sought_id           # the kind sought called: its things answer
+
+part "what can be taken: a thing seen as one the agent can carry (L79's rule, the comparison)"
+    input takeable                              # the world, while the thing is shown
+    in token:
+        state can_take cleared by clear_prog
+        shown_takeable = takeable & recruited
+        can_take <- shown_takeable
+
+part "a thing to try: the first one of the kind sought that the obstacle did not refuse"
+    in token:
+        state refused cleared by clear_goal, clear_prog             # tried, and the way was still shut
+        state tried_now cleared by barrier, clear_goal, clear_prog  # the one tried now
+        if BY_KIND:
+            candidate = answers & !refused
+        if not BY_KIND:                         # L79's: anything that can be taken
+            candidate = can_take & !refused
+        first_candidate = candidate & !any(token[<k].candidate)
+        picked = take & first_candidate          # after the call has settled: two that answer at once
+                                                # were both taken at its onset
+        current[k] <- picked                    # the question that follows starts on it
+        tried_now <- picked
+        refused_now = blocked & tried_now       # the way shut again with it in hand
+        refused <- refused_now
+        tried_now until refused                 # a thing refused is no longer the one tried
+    word[0, R_AT] <- choose                     # the question: where it is
+
+part "the fact found: the obstacle's token stores the thing tried, under `opened by` (L79)"
+    input opened                                # the world: the door opened with what is held
+    in token:
+        state awaiting_proof cleared by blocked, clear_goal, clear_prog   # it barred the way, and a thing was fetched for it
+        awaiting_proof <- resolved
+    bus tried_id : ID_UNITS                     # the identity of the thing tried
+    tried_id += encode(token.tried_now, IDS)
+    links_b += permute(opened while tried_id, KEY[R_OPENED])    # what a fact shown writes
+    some_read = any(token.read_now)             # a token still read when the door opens (the walk's last one)
+    in token:
+        proven = opened & awaiting_proof & !some_read   # the port waits for the read to end: opened at once, it
+                                                # took the units of the token read with the fact (seed 0)
+        writes_on += proven                     # the obstacle's port fires, and its synapses are written
+    some_write += opened                        # no token is read meanwhile
+
+part "controls"
+    lesion "by kind": ask.ch_ask
+    lesion "anything takeable": ask.ch_ask      # L79's rule (BY_KIND off, in circuit.consts)
+    lesion "no deduction": ask.ch_ask, token.looked_at.inputs     # a thing looked at stores nothing

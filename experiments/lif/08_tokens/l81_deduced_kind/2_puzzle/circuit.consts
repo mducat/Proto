@@ -1,0 +1,12 @@
+# lib/kinds's constants for sixteen tokens: nine places, a door, two keys, two coins, the kinds KEY and DOOR.
+use "lib/kinds" @ b728aacc9771
+
+MODULES = 16
+IDS = ALL_IDS[:MODULES]
+CODES = CODES + [(1, 2, 7), (3, 4, 7)]      # two objects more, for the kinds (never found again by content)
+OBJECTS = len(CODES)
+BY_KIND = condition != "anything takeable"
+# The door ends with three links (`at`, `is a`, then `opened by` once found): in one store they were fifteen units
+# of 64 and more, and `at` was no longer read from it (seed 0). `is a` goes to the other store, which the door's
+# own links leave empty.
+STORE_OF = [0 if q == R_ISA else STORE_OF[q] for q in range(RELATIONS)]

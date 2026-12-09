@@ -1,0 +1,5 @@
+# lib/kinds's constants, for eleven tokens (three kinds, a house, a purse, six things).
+use "lib/kinds" @ b728aacc9771
+
+MODULES = 11
+IDS = ALL_IDS[:MODULES]
