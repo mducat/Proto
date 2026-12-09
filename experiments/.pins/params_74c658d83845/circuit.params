@@ -10,8 +10,6 @@ default bind     : w=BOUND
 links_a.relation, links_b.relation, back_a.relation, back_b.relation : gate=WRITE, w=WANT
 links_a.naming   : gate=WRITE | {w_hold: 300, w_release: 150}, w=WANT    # the name is held for the writing
 some_write       : w=40
-no_ask           : w=40, veto=120          # silenced by a weak ask too (a move asked fires at 40 to 60 Hz)
-read_barred      : w=9
 read_a.links_a, read_a.back_a, read_b.links_b, read_b.back_b : w=WANT
 read_a.until, read_b.until : w=120
 in token:
@@ -73,7 +71,8 @@ in token:
 # guards
 HOP_VETO = W53.veto ?MAP_HOP_VETO
 REACH_FLOOR = 12 ?MAP_REACH_FLOOR          # a little over one unit of an address (decode 10)
-no_token_chosen, no_hop : w=40, veto=120
+no_token_chosen, no_hop, no_copy : w=40, veto=120
+done_copy.until  : w=W53.reset
 just_moved       : w=1
 reached_in       : floor=REACH_FLOOR
 hit.until        : w=W53.reset

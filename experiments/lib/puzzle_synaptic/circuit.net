@@ -38,12 +38,12 @@ part "links written: a pattern on a layer every token shares, a token's port ont
         back_a <~ port_back when landing cleared by clear_prog
         back_b <~ port_back when landing cleared by clear_prog
 
-part "links read: the chosen token's ports light its links, while a relation is asked and no token writes"
+part "links read: the chosen token's ports light its links, while no token writes"
+    # A token read while another writes would hand it its links. The read does not wait for a relation to be asked:
+    # the links are on the layers as soon as a token is chosen, and the ask alone opens the address.
     some_write = any(related, concluded, token.storing, token.landing)
-    no_ask = tonic & !asking
-    read_barred = any(no_ask, some_write)       # a token read while another writes would hand it its links
     in token:
-        read_now = tonic & chosen[k] & !read_barred
+        read_now = tonic & chosen[k] & !some_write
     bus read_a : ID_UNITS                       # the chosen token's links, per store
     bus read_b : ID_UNITS
     read_a += links_a
@@ -51,8 +51,8 @@ part "links read: the chosen token's ports light its links, while a relation is 
     read_b += links_b
     read_b += back_b
     for u in range(ID_UNITS):
-        read_a[u] until read_barred             # the layers hold what is being written too
-        read_b[u] until read_barred
+        read_a[u] until some_write              # the layers hold what is being written too
+        read_b[u] until some_write
     for q in range(RELATIONS):                  # the link under the relation asked: the address of a token
         if STORE_OF[q] == 0:
             address += unpermute(ask[q] while read_a, KEY[q])
@@ -201,6 +201,9 @@ part "guards on the base's walk and wave (timing; each one's history is in the e
     avail[R_ISA] until name_to_ask                      # no climb for the name
     step[R_ISA] until name_to_ask
     ch_clear until moved                                # the clearing is not asked twice
+    no_copy = tonic & !ch_copy
+    done_copy until no_copy                             # no copy seen done while none is asked: the base's gate
+                                                        # lets the agent through, and `moved` rose with no copy
     for k in range(MODULES):
         reached_in[k] floor                             # one unit of an address alone reaches no token
     # the wave

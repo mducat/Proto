@@ -1,4 +1,4 @@
-use "lib/puzzle_synaptic" @ b9248faae174
+use "lib/puzzle_synaptic" @ 74c658d83845
 takeable, choose, opened : rate=100
 gave_up          : w=9
 tried_id         : w=20                    # as the base's identity bus

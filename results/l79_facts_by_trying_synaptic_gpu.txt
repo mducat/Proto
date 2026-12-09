@@ -1,38 +1,41 @@
-L79.synaptic (lib/puzzle_synaptic, the readable rewrite), report seeds, each condition run alone from a frozen copy of the files as committed, 2026-12-09
+L79.synaptic (lib/puzzle_synaptic, links read as soon as a token is chosen, the guard on done_copy), report seeds, each condition run alone from a frozen copy of the files as committed, 2026-12-09. The run before these two corrections is in the git history of this file (a939a9d).
 
 L79.synaptic Facts found by trying, the links held in synapses: 20 seeds (100 to 119), experiments/lif/08_tokens/l79_facts_by_trying/synaptic, on the GPU.
 
   condition            solved       attempts          ideal        unknown           pick           goal          fetch           both          again     attempts_2         direct        ms_goal    ms_computed     ms_unknown        ms_pick        ms_wave        ms_walk      ms_puzzle
-  1 key           0.65 ± 0.11    3.00 ± 0.00    3.00 ± 0.00    1.00 ± 0.00    0.94 ± 0.06    0.95 ± 0.05                                                                            1055.00 ± 10.82                1413.89 ± 83.22 1041.67 ± 12.94 15390.42 ± 1299.97 1415.00 ± 174.90 52192.31 ± 5526.90
-    triage: 10 of 94 questions failed, first cause of each:
-         9  (no cause found)                                goal 1, solved 7, unknown 1
-         1  the walk did not stop on a token                goal 1; seen on 6 that did not fail
-  2 keys          0.70 ± 0.11    3.86 ± 0.27    4.10 ± 0.23    1.00 ± 0.00    0.95 ± 0.05    0.95 ± 0.05                                                                            1057.50 ± 10.98                1415.79 ± 74.64 1053.95 ± 13.69 15046.50 ± 1354.08 1464.79 ± 159.59 66314.29 ± 9483.15
-    triage: 9 of 108 questions failed, first cause of each:
-         8  (no cause found)                                goal 1, solved 6, unknown 1
-         1  the walk did not stop on a token                goal 1; seen on 5 that did not fail
-  3 keys          0.70 ± 0.11    5.14 ± 0.49    5.40 ± 0.37    0.99 ± 0.01    0.94 ± 0.06    0.95 ± 0.05    0.92 ± 0.08    0.60 ± 0.11    0.86 ± 0.10    3.00 ± 0.00    0.86 ± 0.10 1051.42 ± 11.14 2354.17 ± 25.72 1430.39 ± 83.69 1043.63 ± 12.77 16276.06 ± 1291.62 1527.42 ± 184.29 76364.29 ± 6003.22
-    triage: 11 of 174 questions failed, first cause of each:
-         9  (no cause found)                                again 2, goal 1, solved 6
-         2  the walk did not stop on a token                fetch 1, unknown 1; seen on 6 that did not fail
-  4 keys          0.65 ± 0.11    5.62 ± 0.69    5.80 ± 0.53    1.00 ± 0.00    0.94 ± 0.06    0.95 ± 0.05                                                                            1053.88 ± 11.89                1427.94 ± 85.30 1047.30 ± 13.27 14965.88 ± 1331.30 1809.45 ± 362.98 98384.62 ± 13781.12
-    triage: 10 of 134 questions failed, first cause of each:
-         9  (no cause found)                                goal 1, solved 7, unknown 1
-         1  the walk did not stop on a token                goal 1; seen on 6 that did not fail
-  told            0.80 ± 0.09    3.12 ± 0.12    5.80 ± 0.53    0.97 ± 0.03           1.00    0.95 ± 0.05    0.92 ± 0.06                                                             1053.33 ± 12.08 2339.47 ± 19.71        2450.00        1000.00 14036.58 ± 960.70 1467.25 ± 137.10 50446.88 ± 3269.56
-    triage: 8 of 99 questions failed, first cause of each:
-         7  (no cause found)                                fetch 2, goal 1, solved 4
-         1  the walk did not stop on a token                goal 1; seen on 3 that did not fail
-  no trace        0.25 ± 0.10    3.00 ± 0.00    5.40 ± 0.37    1.00 ± 0.00    0.62 ± 0.08    0.93 ± 0.05                                                                            1050.00 ± 10.61                1442.65 ± 91.11 1041.67 ± 13.18 15943.37 ± 1750.02 1383.55 ± 205.22 66520.00 ± 6361.58
-    triage: 33 of 119 questions failed, first cause of each:
-        29  (no cause found)                                goal 1, solved 15, unknown 13
-         2  the wave did not reach the agent                unknown 2; seen on 4 that did not fail
-         1  the loop did not end                            goal 1
-         1  the walk did not stop on a token                unknown 1; seen on 5 that did not fail
-      also found after the first: the walk did not stop on a token 3, the wave did not reach the agent 1
-  no fact written    0.70 ± 0.11    5.14 ± 0.49    5.40 ± 0.37    1.00 ± 0.00    0.93 ± 0.06    0.95 ± 0.05                   0.25 ± 0.10    0.36 ± 0.13    3.80 ± 0.49    0.21 ± 0.11 1049.80 ± 10.59                1437.65 ± 87.74 1043.38 ± 12.40 15864.69 ± 1317.14 1501.06 ± 198.24 91766.07 ± 8674.93
-    triage: 18 of 185 questions failed, first cause of each:
-        16  (no cause found)                                again 9, goal 1, solved 6
+  1 key           0.85 ± 0.08    3.00 ± 0.00    3.00 ± 0.00    0.90 ± 0.07    0.94 ± 0.06    0.95 ± 0.05                                                                            891.25 ± 11.22        1075.00 1433.33 ± 86.51 886.11 ± 12.66 13712.92 ± 1584.06 1188.33 ± 132.53 51267.65 ± 5338.62
+    triage: 9 of 99 questions failed, first cause of each:
+         6  (no cause found)                                goal 1, solved 3, unknown 2
+         2  the walk did not stop on a token                goal 1, unknown 1
          1  the loop did not end                            unknown 1
-         1  the walk did not stop on a token                unknown 1; seen on 8 that did not fail
       also found after the first: the wave did not reach the agent 1, the walk did not stop on a token 1
+  2 keys          0.90 ± 0.07    4.11 ± 0.24    4.10 ± 0.23    0.95 ± 0.05    0.95 ± 0.05    0.95 ± 0.05                                                                             900.42 ± 8.94        1000.00 1436.84 ± 87.55 888.16 ± 12.00 12968.17 ± 1260.03 1136.58 ± 113.56 65088.89 ± 7680.79
+    triage: 5 of 118 questions failed, first cause of each:
+         4  (no cause found)                                goal 1, solved 2, unknown 1
+         1  the walk did not stop on a token                unknown 1; seen on 1 that did not fail
+  3 keys          0.85 ± 0.08    5.24 ± 0.42    5.40 ± 0.37    0.97 ± 0.02    0.95 ± 0.05    0.95 ± 0.05    1.00 ± 0.00    0.80 ± 0.09    0.94 ± 0.06    3.00 ± 0.00    0.94 ± 0.06 895.38 ± 11.08 2002.78 ± 53.55 1421.67 ± 76.48 895.42 ± 10.32 14203.70 ± 967.48 1396.78 ± 148.91 72045.59 ± 4785.83
+    triage: 8 of 210 questions failed, first cause of each:
+         6  (no cause found)                                again 1, goal 1, solved 3, unknown 1
+         1  the walk did not stop on a token                goal 1; seen on 2 that did not fail
+         1  the wave did not reach the agent                unknown 1
+      also found after the first: the walk did not stop on a token 1
+  4 keys          0.85 ± 0.08    5.94 ± 0.62    5.80 ± 0.53    0.95 ± 0.03    0.93 ± 0.05    0.95 ± 0.05                                                                            901.25 ± 10.24 1037.50 ± 12.50 1419.79 ± 73.84 895.83 ± 10.50 14012.82 ± 1055.87 1354.59 ± 144.16 101385.29 ± 12468.68
+    triage: 10 of 153 questions failed, first cause of each:
+         8  (no cause found)                                goal 1, solved 3, unknown 4
+         2  the walk did not stop on a token                goal 1, unknown 1; seen on 1 that did not fail
+  told            0.95 ± 0.05    3.00 ± 0.00    5.80 ± 0.53    1.00 ± 0.00                   0.95 ± 0.05    0.95 ± 0.05                                                             906.25 ± 10.40 2045.00 ± 15.35                               12830.83 ± 1082.00 1240.83 ± 160.11 44150.00 ± 3295.22
+    triage: 4 of 100 questions failed, first cause of each:
+         3  (no cause found)                                fetch 1, goal 1, solved 1
+         1  the walk did not stop on a token                goal 1
+  no trace        0.25 ± 0.10    3.00 ± 0.00    5.40 ± 0.37    0.97 ± 0.02    0.53 ± 0.07    0.95 ± 0.05                                                                            890.00 ± 11.13        1150.00 1423.75 ± 76.83 897.08 ± 10.14 13397.62 ± 1630.14 1262.53 ± 188.44 59830.00 ± 9229.85
+    triage: 44 of 150 questions failed, first cause of each:
+        41  (no cause found)                                goal 1, solved 15, unknown 25
+         2  the walk did not stop on a token                goal 1, unknown 1; seen on 1 that did not fail
+         1  the wave did not reach the agent                unknown 1
+      also found after the first: the walk did not stop on a token 1
+  no fact written    0.85 ± 0.08    5.24 ± 0.42    5.40 ± 0.37    0.97 ± 0.02    0.95 ± 0.05    0.95 ± 0.05                   0.45 ± 0.11    0.53 ± 0.12    3.89 ± 0.35    0.29 ± 0.11 892.77 ± 10.85        1150.00 1428.12 ± 78.70  895.79 ± 9.74 14021.02 ± 951.45 1376.11 ± 149.55 89101.47 ± 6914.64
+    triage: 15 of 235 questions failed, first cause of each:
+        13  (no cause found)                                again 8, goal 1, solved 3, unknown 1
+         1  the walk did not stop on a token                goal 1; seen on 2 that did not fail
+         1  the wave did not reach the agent                unknown 1
+      also found after the first: the walk did not stop on a token 1

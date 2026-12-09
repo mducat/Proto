@@ -2,7 +2,7 @@ title "Facts found by trying, the links held in synapses"
 # L79 on lib/puzzle_synaptic. No fact says what opens the door. When a question about what bars the way ends with no
 # answer, the network picks a thing it can take and has not seen refused, and asks where it is; the door refusing
 # it is kept; the door opening with it in hand writes the fact, as a link like any other.
-use "lib/puzzle_synaptic" @ 9e97301ea906
+use "lib/puzzle_synaptic" @ 7aef40b61062
 
 part "what can be taken: a thing seen as one the agent can carry"
     input takeable                              # the world, while the thing is shown
@@ -46,7 +46,8 @@ part "the fact found: the obstacle's token stores the key tried, under `opened b
     in token:
         proven = opened & awaiting_proof
         writes_on += proven                     # the obstacle's port fires, and its synapses are written
-        some_write += proven                    # no token is read meanwhile
+    some_write += opened                        # no token is read meanwhile (the input: it bars the read before
+                                                # `proven` opens the port)
 
 part "controls"
     lesion "1 key": ask.ch_ask                  # the number of keys is the protocol's

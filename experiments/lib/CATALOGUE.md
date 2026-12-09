@@ -431,6 +431,7 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | `ch_clear` | population | `until` lib/held_question, lib/puzzle_synaptic |  |
 | `got` | population | `until` lib/held_question, lib/puzzle_synaptic | lib/puzzle_synaptic |
 | `hit` | population | `until` L68.1, lib/puzzle_synaptic; `+=` L68.1, lib/puzzle_synaptic |  |
+| `done_copy` | population | `until` lib/puzzle_synaptic |  |
 | `toward` | state | `<-` lib/puzzle_synaptic |  |
 | `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
 | `act` | register |  | L68.1, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
@@ -446,12 +447,13 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | `ask` | input |  | L74, lib/held_question, lib/puzzle_synaptic |
 | `identity` | bus |  | L74, lib/held_question, lib/puzzle_synaptic |
 | `storing` | population |  | L74, lib/held_question, lib/puzzle_synaptic |
-| `asking` | population |  | lib/held_question, lib/puzzle_synaptic |
 | `clear_wave` | input |  | L68.1, lib/puzzle_synaptic |
 | `hop` | population |  | lib/held_question, lib/puzzle_synaptic |
 | `reached` | register |  | L68.1, lib/puzzle_synaptic |
 | `seeded` | population |  | L68.1, lib/puzzle_synaptic |
 | `survey` | input |  | L68.1, lib/puzzle_synaptic |
+| `asking` | population |  | lib/held_question |
+| `ch_copy` | population |  | lib/puzzle_synaptic |
 | `heading` | register |  | lib/puzzle_synaptic |
 | `lit` | state |  | lib/puzzle_synaptic |
 | `reading` | population |  | L74 |
@@ -531,15 +533,15 @@ docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
 - **Builds on**: `lib/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 10783 populations, 223990 neurons, 27458 projections; shape `9e97301ea906`
+- **Size**, compiled alone: 10782 populations, 223970 neurons, 27457 projections; shape `7aef40b61062`
 - **Inputs**: `say : RELATIONS`, `clear_q`, `via : RELATIONS`, `name : RELATIONS`, `learn`, `intend`, `blocked`, `gained`, `barrier`, `clear_goal`, `refill`, `recall`
-- **Parts**: links written: a pattern on a layer every token shares, a token's port onto the layer; links read: the chosen token's ports light its links, while a relation is asked and no token writes; the question held: a slot per relation told, the first slot still filled is the one to ask; what the search may ask: the first slot's relation, `is a` while a slot is filled, the moves of a walk; a conclusion stored: the token the question started from links to the one it ended on, under its name; a name defined: its definition kept, and put into the slots when the name itself reaches nothing; a goal kept, and what bars the way kept: what an attempt asks about is the network's; a walk to a token: it stops on the one the wave was seeded on; guards on the base's walk and wave (timing; each one's history is in the experiment's doc)
+- **Parts**: links written: a pattern on a layer every token shares, a token's port onto the layer; links read: the chosen token's ports light its links, while no token writes; the question held: a slot per relation told, the first slot still filled is the one to ask; what the search may ask: the first slot's relation, `is a` while a slot is filled, the moves of a walk; a conclusion stored: the token the question started from links to the one it ended on, under its name; a name defined: its definition kept, and put into the slots when the name itself reaches nothing; a goal kept, and what bars the way kept: what an attempt asks about is the network's; a walk to a token: it stops on the one the wave was seeded on; guards on the base's walk and wave (timing; each one's history is in the experiment's doc)
 
 **Used by** (1)
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L79.synaptic | Facts found by trying, the links held in synapses | consts @6eaf2024749f, net @9e97301ea906, params @b9248faae174 |
+| L79.synaptic | Facts found by trying, the links held in synapses | consts @6eaf2024749f, net @7aef40b61062, params @74c658d83845 |
 
 **Knobs** (4), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
 
@@ -571,14 +573,14 @@ docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
 | `tried` | state |  | L79.synaptic |
 | `words_left` | population |  | L79.synaptic |
 
-Not touched by any user (77): answer_id, any_last_met, any_obstacle, arrived, ask_goal, ask_name, asked_from,
+Not touched by any user (76): answer_id, any_last_met, any_obstacle, arrived, ask_goal, ask_name, asked_from,
 back_a, back_b, behind, calling, clear_q, concluded, concluding, defined, defined_name, definition, emptied,
 empties, emptying, first_unfilled, forbidden, full, gained, goal_subject, goal_word, has_definition, holds_word,
 intend, just_moved, last_met, learn, links_a, loading, may_ask, move_given, name, name_failed, name_next,
-name_to_ask, named, naming, no_ask, no_hop, no_token_chosen, obstacle, on_seed, pointing, port, port_back, read_a,
-read_b, read_barred, read_now, recall, recall_goal, recall_last_met, recall_obstacle, recalled, recalled_goal,
-recalled_last, recalled_obstacle, refill, refilling, say, seed_reached, seen_barring, settled, step_taken, swapped,
-to_ask, told_about, unfilled, via, wave_seed, word_on, word_over.
+name_to_ask, named, naming, no_copy, no_hop, no_token_chosen, obstacle, on_seed, pointing, port, port_back, read_a,
+read_b, read_now, recall, recall_goal, recall_last_met, recall_obstacle, recalled, recalled_goal, recalled_last,
+recalled_obstacle, refill, refilling, say, seed_reached, seen_barring, settled, step_taken, swapped, to_ask,
+told_about, unfilled, via, wave_seed, word_on, word_over.
 
 ## lib/tour_walk: A tour written as tokens, a walk that searches its moves
 
