@@ -1,0 +1,4 @@
+# lib/puzzle's constants (the ring's world: nine places, doors and keys, ten relations in two stores).
+use "lib/puzzle" @ add2d4aa23f8
+
+R_CONCLUSION = R_NEW             # the relation a conclusion is stored under, and the name a definition is given to

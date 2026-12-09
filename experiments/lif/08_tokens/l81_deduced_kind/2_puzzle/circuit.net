@@ -5,7 +5,7 @@ title "A door never met, opened by what looks like a key"
 # DOOR (a KEY) and ends there, with no answer: a KEY is at no place. That kind is what the network then looks for:
 # the first thing of that kind the obstacle did not refuse is tried, the things of no such kind are left where they
 # are, and the fact found is written on the door itself (L79). On lib/kinds.
-use "lib/kinds" @ da07f609e244
+use "lib/kinds" @ 68c8be29981a
 
 part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"
     in token:

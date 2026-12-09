@@ -164,6 +164,15 @@ second episode from 0 to 4 of 4):
   is stored in the other store in this step. This is L74's law (three links a store at most) met by an
   individual that has a kind: a link to the kind is one of the three.
 
+## The circuit as committed, and the one reported
+
+The reports above were run with `lib/kinds` on `lib/puzzle_synaptic` as pinned at 7aef40b61062 (217,390 and
+266,770 neurons). The library has since lost a store it did not need (a conclusion written under its one name
+only), and `lib/kinds` is pinned at that version (a1e9881891dd): 193,360 and 242,740 neurons. On the four tuning
+seeds the circuits as committed give the same: L81.1 inherited 0.94 ± 0.06 deduced, 0.94 ± 0.06 told, 0.00
+lesioned; L81.2 `by kind` 4 of 4 solved, 4 of 4 second episodes in three attempts. The report seeds were not
+run again.
+
 ## Positioning
 
 Matching a thing against stored sets of features under a vigilance-like threshold is old (adaptive resonance,

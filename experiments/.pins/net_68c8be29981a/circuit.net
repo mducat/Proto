@@ -6,7 +6,7 @@ title "Kinds known by their traits: a thing looked at stores `is a` to the kind 
 # traits of, and its own token stores `is a` to the kind, by the write every link uses: afterwards nothing tells
 # a kind deduced from a kind shown (L69's `is a`). Also here: a question that ends with a relation still to ask is
 # read as not known (L79's). The protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`).
-use "lib/puzzle_synaptic" @ 7aef40b61062
+use "lib/puzzle_synaptic" @ a1e9881891dd
 
 part "a kind's traits: kept in synapses when the kind is shown, matched whole by what is looked at later"
     input examine                               # the world: what was just shown is looked at, its traits on `trait`

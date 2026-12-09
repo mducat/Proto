@@ -233,8 +233,8 @@ stores `is a` to the kind, by the write every link uses: afterwards nothing tell
 protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`).
 
 - **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/puzzle_synaptic` @7aef40b61062: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 11081 populations, 229950 neurons, 28340 projections; shape `da07f609e244`
+- **Builds on**: `lib/puzzle_synaptic` @a1e9881891dd: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 9884 populations, 205920 neurons, 25946 projections; shape `68c8be29981a`
 - **Inputs**: `examine`, `trait : TRAITS`, `kind`
 - **Parts**: a kind's traits: kept in synapses when the kind is shown, matched whole by what is looked at later; the kind deduced: the thing looked at stores `is a` to the kind it resembles, as a link shown is stored; not known: a question that ends with a relation still to ask has no answer (L79)
 
@@ -242,8 +242,8 @@ protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`).
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L81.1 | A thing's kind deduced from its traits, and what is known of the kind read for the thing | consts @b728aacc9771, net @da07f609e244, params @54685a3af538, protocol (not pinned) |
-| L81.2 | A door never met, opened by what looks like a key | consts @b728aacc9771, net @da07f609e244, params @54685a3af538, protocol (not pinned) |
+| L81.1 | A thing's kind deduced from its traits, and what is known of the kind read for the thing | consts @b728aacc9771, net @68c8be29981a, params @54685a3af538, protocol (not pinned) |
+| L81.2 | A door never met, opened by what looks like a key | consts @b728aacc9771, net @68c8be29981a, params @54685a3af538, protocol (not pinned) |
 
 **Knobs** (6), as written (`tune --knob NAME=...`); those of `lib/puzzle_synaptic` apply too
 
@@ -601,7 +601,7 @@ docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
 | Experiment | Title | Pins |
 |---|---|---|
 | L79.synaptic | Facts found by trying, the links held in synapses | consts @6eaf2024749f, net @7aef40b61062 (stale: now a1e9881891dd), params @74c658d83845 |
-| lib/kinds | Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles | consts @6eaf2024749f, net @7aef40b61062 (stale: now a1e9881891dd), params @74c658d83845 |
+| lib/kinds | Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles | consts @6eaf2024749f, net @a1e9881891dd, params @74c658d83845 |
 
 **Knobs** (4), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
 

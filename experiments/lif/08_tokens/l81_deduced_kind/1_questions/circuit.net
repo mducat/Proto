@@ -3,7 +3,7 @@ title "A thing's kind deduced from its traits, and what is known of the kind rea
 # kinds are shown once with their traits, things are shown and looked at, and nothing says what a thing is: its
 # token stores `is a` to the kind it resembles (lib/kinds). Questions about a thing are then answered by what was
 # told of its kind, by L69's climb. No map here: lib/kinds's questions alone, on eleven tokens.
-use "lib/kinds" @ da07f609e244
+use "lib/kinds" @ 68c8be29981a
 
 part "controls"
     lesion "deduced": ask.ch_ask
