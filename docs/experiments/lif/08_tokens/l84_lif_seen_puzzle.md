@@ -70,31 +70,53 @@ never on the report seeds. Four causes, in the order found:
    50 ms left, or not (`DECIDE` = 150).
 4. **The eye's stray traits**, above (L82.2's loss on clean images).
 
-## Results
+## Results (report seeds 100 to 139, GPU, run once; mean ± standard error over seeds)
 
-Tuning seeds only so far (GPU, mean ± standard error over seeds); the report seeds are being run
-(`results/l84_1_sorted_gpu.txt`, `results/l84_2_puzzle_gpu.txt`) and replace these.
-
-L84.1, the things of a session sorted from images (twelve tuning seeds, 0 to 11): a key or a door resembles its
+L84.1, the things of a session sorted from images (`results/l84_1_sorted_gpu.txt`): a key or a door resembles its
 kind and only it (`sorted`), the coin none (`unsorted`), every thing of the seed right (`whole`), and what a kind
 was taught, read back by a bare look (a trait it was shown with lit, one it was not silent):
 
 | condition | sorted | unsorted | whole session | taught: hits | taught: rejections |
 |---|---|---|---|---|---|
-| cleaned | 0.99 ± 0.01 | 1.00 ± 0.00 | 0.92 ± 0.08 | 1.00 ± 0.00 | 1.00 ± 0.00 |
-| raw (L82.2's wiring) | 0.85 ± 0.06 | 1.00 ± 0.00 | 0.58 ± 0.15 | 1.00 ± 0.00 | 0.95 ± 0.02 |
+| cleaned | 0.98 ± 0.01 | 1.00 ± 0.00 | 0.90 ± 0.05 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| raw (L82.2's wiring) | 0.87 ± 0.03 | 1.00 ± 0.00 | 0.70 ± 0.07 | 1.00 ± 0.00 | 0.97 ± 0.01 |
 | traits given | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| noisy (extra) | 0.80 ± 0.03 | 1.00 ± 0.00 | 0.38 ± 0.08 | 0.95 ± 0.01 | 0.99 ± 0.00 |
+| noisy raw (extra) | 0.51 ± 0.05 | 1.00 ± 0.00 | 0.12 ± 0.05 | 1.00 ± 0.00 | 0.84 ± 0.02 |
+| blind (extra) | 0.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 |
 
-L84.2, `seen`, seven tuning seeds (0 to 6): the three doors are opened on six, the first door lost on one (a walk
-that the world carried one move too far: a move's signal counted twice by the protocol, not traced further). Every
-key and door but one is sorted (0.98 ± 0.02 over seeds 1 to 6). On five seeds the rule is written after the
-second door and the third door, with a key never tried, is opened in three attempts with no coin fetched. On one
-seed (3) the eye missed a trait of a key at its one look: that key has no kind, the door it opened founds no rule,
-and the three doors are opened by search (five attempts each, the coin fetched each time). Questions with the way
-shut answered "not known": 1.00.
+L84.2, the session (`results/l84_2_puzzle_gpu.txt`):
 
-L83 with the same fixes and no eye (`after two`, tuning seeds 12 to 25): the three episodes solved 14 times of 14,
-the rule written 14 of 14, the third door in 3.00 ± 0.00 attempts, 0 questions failed of 212.
+| condition | door 1 | door 2 | door 3 | rule read after door 2 | things sorted |
+|---|---|---|---|---|---|
+| seen | 1.00 ± 0.00 | 0.95 ± 0.03 | 0.95 ± 0.03 | 0.93 ± 0.04 | 0.99 ± 0.00 |
+| traits given | 0.97 ± 0.02 | 0.97 ± 0.02 | 0.97 ± 0.02 | 0.95 ± 0.03 | |
+| blind | 0.97 ± 0.02 | 0.93 ± 0.04 | 0.95 ± 0.03 | 0.00 ± 0.00 | 0.14 ± 0.00 |
+
+The third door (a door and a key seen after the second episode; a search with no repeat takes 5.00 attempts):
+
+| condition | attempts when solved | in three attempts | coins fetched |
+|---|---|---|---|
+| seen | 3.21 ± 0.10 | 0.85 ± 0.06 | 0.10 ± 0.05 |
+| traits given | 3.05 ± 0.05 | 0.95 ± 0.03 | 0.03 ± 0.02 |
+| blind | 5.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 |
+
+The first two doors cost what a search costs in every condition (3.55 ± 0.14 then 4.26 ± 0.16 attempts `seen`,
+the search with no repeat 3.60 ± 0.15 and 4.30 ± 0.15). Questions (`seen`): the goal 983 ± 2 ms, the question
+that ends with no fact on DOOR 2457 ± 16 ms, the one that ends on KEY by the rule 3059 ± 70 ms. With the way shut
+the network says it does not know on 1.00 of the questions; the thing picked is the one expected on 0.96 ± 0.02.
+
+Against L83's report before the fixes (0.85, 0.80, 0.65 solved `after two`; the rule told 0.90, 0.75, 0.70), the
+same session with its things seen is solved 1.00, 0.95, 0.95. What is left: 12 questions failed of 598 `seen` (4
+of 595 with the traits given), among them walks that do not stop on a token (2) and one call of the kind nothing
+answers; on tuning seed 6 such a walk was a move's signal counted twice by the protocol (the world one move
+ahead of the network), not traced further. Seeing costs 0.10 of the third doors in three attempts (0.85 against
+0.95): a key or a door whose trait the eye missed at its one look has no kind (tuning seed 3), founds no rule or
+answers no call, and is found by search.
+
+On tuning seeds (as run before the report): L84.1 `cleaned` sorted 0.99 ± 0.01, whole 0.92 ± 0.08 (twelve
+seeds); L84.2 `seen` three doors on six seeds of seven; L83 `after two` with the same fixes and no eye, seeds 12
+to 25: three episodes solved 14 times of 14, the rule written 14 of 14, no question failed of 212.
 
 ## Predictions
 

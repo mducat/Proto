@@ -1,0 +1,22 @@
+# L84.2, report seeds, GPU, run L84.2 --gpu --full, 2026-12-10 (commit ea00645)
+L84.2 From pixels to a rule: things seen as images, their kinds deduced, a rule on kinds induced and used: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l84_seen_puzzle/2_puzzle, on the GPU.
+
+  circuits: seen 25daf2b59fd3, traits given 3fbe52740ea9, blind 55423a7529a3
+
+  condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3       search_1       search_2       search_3       direct_2       direct_3        coins_2        coins_3           rule         sorted        unknown           pick           goal        ms_goal     ms_no_fact        ms_kind        ms_pick
+  seen            1.00 ± 0.00    0.95 ± 0.03    0.95 ± 0.03    3.55 ± 0.14    4.26 ± 0.16    3.21 ± 0.10    3.60 ± 0.15    4.30 ± 0.15    5.00 ± 0.00    0.35 ± 0.08    0.85 ± 0.06    0.62 ± 0.08    0.10 ± 0.05    0.93 ± 0.04    0.99 ± 0.00    1.00 ± 0.00    0.96 ± 0.02    1.00 ± 0.00  982.85 ± 1.55 2457.44 ± 16.25 3058.55 ± 69.90  970.58 ± 2.61
+    triage: 12 of 598 questions failed, first cause of each:
+         9  (no cause found)                                solved 2 2, solved 3 2, unknown 5
+         2  the walk did not stop on a token                unknown 2; seen on 1 that did not fail
+         1  nothing to try                                  unknown 1
+  traits given    0.97 ± 0.02    0.97 ± 0.02    0.97 ± 0.02    3.62 ± 0.15    4.28 ± 0.16    3.05 ± 0.05    3.60 ± 0.15    4.30 ± 0.15    4.95 ± 0.05    0.35 ± 0.08    0.95 ± 0.03    0.65 ± 0.08    0.03 ± 0.02    0.95 ± 0.03                   1.00 ± 0.00    0.99 ± 0.00    1.00 ± 0.00  983.33 ± 1.29 2495.17 ± 11.76 3167.11 ± 10.71  971.02 ± 2.13
+    triage: 4 of 595 questions failed, first cause of each:
+         3  (no cause found)                                solved 1 1, solved 2 1, solved 3 1
+         1  nothing to try                                  unknown 1
+  blind           0.97 ± 0.02    0.93 ± 0.04    0.95 ± 0.03    3.56 ± 0.15    4.24 ± 0.16    5.00 ± 0.00    3.60 ± 0.15    4.30 ± 0.15    5.00 ± 0.00    0.35 ± 0.08    0.00 ± 0.00    0.60 ± 0.08    1.00 ± 0.00    0.00 ± 0.00    0.14 ± 0.00    0.97 ± 0.01    1.00 ± 0.00    1.00 ± 0.00  981.47 ± 1.30 1326.88 ± 12.35                 968.29 ± 1.64
+    triage: 13 of 667 questions failed, first cause of each:
+         7  (no cause found)                                solved 1 1, solved 2 3, solved 3 2, unknown 1
+         4  the wave did not reach the agent                unknown 4
+         2  the walk did not stop on a token                unknown 2
+      also found after the first: the walk did not stop on a token 4
+  not run, extra conditions (L84_ALL=1, or --all): no rule
