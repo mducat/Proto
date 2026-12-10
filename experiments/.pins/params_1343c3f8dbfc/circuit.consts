@@ -1,4 +1,0 @@
-# lib/puzzle_synaptic's constants, and the number of traits a thing can show.
-use "lib/puzzle_synaptic" @ 6eaf2024749f
-
-TRAITS = 8

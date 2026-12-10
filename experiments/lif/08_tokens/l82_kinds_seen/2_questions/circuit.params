@@ -1,4 +1,4 @@
-use "lib/kinds" @ 1343c3f8dbfc
+use "lib/kinds" @ 215d461fdeed
 pixel            : size=4
 looking          : size=LOOKING_SIZE, rate=100
 hidden           : size=300
