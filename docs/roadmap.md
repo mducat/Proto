@@ -385,7 +385,7 @@ Asked 2026-12-09, in this order after L81 (a thing's kind deduced from its trait
    (the oracle, L81), `blind` (the eye lesioned); the law to measure: kinds deduced against p³ of the per-trait
    rate. Needs dense weights from a file in `proto.lif.lang`. Later: N-MNIST by saccades (spike-time inputs), an eye
    whose features are learned online. Design: `docs/design/perception.md`.
-2. **Induction: a rule on kinds written from a few trials.** In L79 the network finds by trying which key opens a
+2. [x] **Induction: a rule on kinds written from a few trials (L83, done 2026-12-10).** The rule is written 13 times of the 14 where two doors were opened and never otherwise; a door and a key shown afterwards are dealt with in three attempts against five, no coin fetched; after one success instead of two, from the second door on. Open: the base's losses over three episodes (a third door opened on 0.65 against 0.55, the rule told 0.70), a counter-example (a key that fails) and a rule taken back, the count as more than a latch, Brian2. As asked: In L79 the network finds by trying which key opens a
    door and writes that fact. Next: after two or three successes with different keys (each written as L79 writes
    it), it writes by itself the rule on the kinds, a KEY opens a DOOR (L69's fact on a type), and applies it at once
    to a key never seen, with no search. Lesion: nothing written on the kind (every new key searched again).

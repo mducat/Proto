@@ -1,0 +1,33 @@
+use "lib/kinds" @ 215d461fdeed
+takeable, choose, take, opened, consider, generalise, note_success : rate=100
+ANSWER = 12 ?KIND_ANSWER                   # a unit of the kind's identity once written: five of them pass the floor
+ANSWER_FLOOR = 110 ?KIND_ANSWER_FLOOR      # between two units of an identity and five
+some_read, place_to_ask, opener_to_ask, kind_sought, enough : w=9
+tried_id, sought_id, rule_id : w=20        # as the base's identity bus
+kind_id.choose   : gate=WRITE, w=WANT
+links_a.decide   : gate=WRITE, w=WANT      # `is a` in the first store here (circuit.consts)
+links_b.opened   : gate=WRITE, w=WANT      # the world's signal as the source, as a relation shown is
+links_b.generalise : gate=WRITE, w=WANT    # the rule written as the fact is
+kind_read.consider : gate=WRITE, w=WANT    # as a link read into the address
+OPENER_FLOOR = 22 ?RULE_OPENER_FLOOR       # three units of an identity (lib/kinds's reach)
+opener_kind      : decode=10, veto=2, clear=W53.reset
+opener_kind_in   : floor=OPENER_FLOOR
+in slot:
+    place_next, opener_next : w=9
+in token:
+    # a second thing that looks like the first recruited two tokens (`taken` set during the show, L81.2): held harder
+    taken        : LATCH, write=GATE | {w_hold: 260 ?KIND_TAKEN_HOLD, w_release: 14 ?KIND_TAKEN_RELEASE}, relay=WANT
+    answers.sorting : w=TEACH
+    answers.kind_id : w=ANSWER, p=1
+    answers      : floor=ANSWER_FLOOR
+    can_take, refused, tried_now, awaiting_proof, sought, fact_missing, used, opened_before : HOLD, relay=WANT, clear=W53.reset
+    tried_now.until : w=W53.reset
+    open_search  : w=WANT, veto=W53.veto * 3
+    worth_trying : w=9
+    candidate    : w=WANT, veto=W53.veto * 3
+    first_candidate : w=WANT, veto=W53.veto * 4
+    port.thought_of : w=PORT
+SPARE = 2                        # attempts over what a search with no repeat needs at most
+CONSIDER = 200 ?RULE_CONSIDER     # ms the thing tried is read back
+GENERALISE = 150 ?RULE_GENERALISE # ms the rule is written (a link is whole after 80 ms, L80)
+reached_in       : floor=22 ?RULE_REACH_FLOOR   # lib/kinds's value: at 27 two shared units of an identity still reached a token

@@ -1,0 +1,87 @@
+# L83, report seeds 100 to 119 (20), GPU, run L83 --gpu --full --all, 2026-12-10; lib/kinds at f79bd3531d13
+L83 A rule on kinds written from a few successes: a KEY opens a DOOR: 20 seeds (100 to 119), D:/dev/Proto/experiments/lif/08_tokens/l83_induced_rule, on the GPU.
+
+  circuits: after two 57cc2fb49885, after one 60b552846ced, no rule f27fa89606c2, told 57cc2fb49885
+
+  condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3       search_1       search_2       search_3       direct_2       direct_3        coins_2        coins_3           rule        unknown           pick           goal        ms_goal     ms_no_fact        ms_kind        ms_pick
+  after two       0.85 ┬▒ 0.08    0.80 ┬▒ 0.09    0.65 ┬▒ 0.11    3.71 ┬▒ 0.24    4.38 ┬▒ 0.24    3.31 ┬▒ 0.21    3.70 ┬▒ 0.22    4.40 ┬▒ 0.21    4.80 ┬▒ 0.14    0.25 ┬▒ 0.10    0.55 ┬▒ 0.11    0.65 ┬▒ 0.11    0.15 ┬▒ 0.08    0.65 ┬▒ 0.11    0.98 ┬▒ 0.01    0.85 ┬▒ 0.08    1.00 ┬▒ 0.00  894.62 ┬▒ 9.56 2499.00 ┬▒ 39.49 3083.33 ┬▒ 94.21 884.83 ┬▒ 10.66
+    triage: 29 of 291 questions failed, first cause of each:
+        20  (no cause found)                                solved 1 3, solved 2 4, solved 3 7, unknown 6
+         7  the walk did not stop on a token                unknown 7; seen on 6 that did not fail
+         2  the loop did not end                            unknown 2
+      also found after the first: the wave did not reach the agent 1, the walk did not stop on a token 1
+  after one       0.85 ┬▒ 0.08    0.70 ┬▒ 0.11    0.60 ┬▒ 0.11    3.71 ┬▒ 0.24    3.00 ┬▒ 0.00    3.00 ┬▒ 0.00    3.70 ┬▒ 0.22    4.40 ┬▒ 0.21    4.70 ┬▒ 0.16    0.70 ┬▒ 0.11    0.60 ┬▒ 0.11    0.05 ┬▒ 0.05    0.00 ┬▒ 0.00    0.85 ┬▒ 0.08    0.94 ┬▒ 0.03    0.77 ┬▒ 0.08    1.00 ┬▒ 0.00  897.01 ┬▒ 9.47 2471.84 ┬▒ 33.37 3118.06 ┬▒ 41.71 883.42 ┬▒ 10.85
+    triage: 37 of 260 questions failed, first cause of each:
+        23  (no cause found)                                solved 1 3, solved 2 6, solved 3 8, unknown 6
+         6  the walk did not stop on a token                unknown 6; seen on 4 that did not fail
+         5  nothing to try                                  unknown 5
+         3  the loop did not end                            unknown 3
+      also found after the first: the wave did not reach the agent 2, the walk did not stop on a token 2
+  no rule         0.85 ┬▒ 0.08    0.80 ┬▒ 0.09    0.55 ┬▒ 0.11    3.71 ┬▒ 0.24    4.38 ┬▒ 0.24    5.00 ┬▒ 0.00    3.70 ┬▒ 0.22    4.40 ┬▒ 0.21    4.80 ┬▒ 0.14    0.25 ┬▒ 0.10    0.00 ┬▒ 0.00    0.65 ┬▒ 0.11    0.75 ┬▒ 0.10    0.00 ┬▒ 0.00    0.97 ┬▒ 0.02    0.85 ┬▒ 0.08    1.00 ┬▒ 0.00  895.03 ┬▒ 9.78 2499.00 ┬▒ 39.38                 885.67 ┬▒ 9.98
+    triage: 32 of 313 questions failed, first cause of each:
+        21  (no cause found)                                solved 1 3, solved 2 4, solved 3 9, unknown 5
+         7  the walk did not stop on a token                unknown 7; seen on 6 that did not fail
+         3  the loop did not end                            unknown 3
+         1  nothing to try                                  unknown 1
+      also found after the first: the wave did not reach the agent 2, the walk did not stop on a token 2
+  told            0.90 ┬▒ 0.07    0.75 ┬▒ 0.10    0.70 ┬▒ 0.11    3.11 ┬▒ 0.11    3.00 ┬▒ 0.00    3.14 ┬▒ 0.14    3.70 ┬▒ 0.22    4.50 ┬▒ 0.20    4.80 ┬▒ 0.14    0.75 ┬▒ 0.10    0.65 ┬▒ 0.11    0.05 ┬▒ 0.05    0.15 ┬▒ 0.08    1.00 ┬▒ 0.00    0.96 ┬▒ 0.03    0.73 ┬▒ 0.07    1.00 ┬▒ 0.00 898.11 ┬▒ 10.54                3151.67 ┬▒ 75.49 883.33 ┬▒ 11.07
+    triage: 34 of 257 questions failed, first cause of each:
+        24  (no cause found)                                solved 1 2, solved 2 5, solved 3 6, unknown 11
+         7  nothing to try                                  unknown 7
+         2  the loop did not end                            unknown 2
+         1  the walk did not stop on a token                unknown 1; seen on 4 that did not fail
+      also found after the first: the wave did not reach the agent 1, the walk did not stop on a token 1
+
+# Seed by seed (what follows what), from the run's records:
+
+after two: 20 seeds
+  0 successes in the first two episodes: 1 seeds, rule read 0
+  1 successes in the first two episodes: 5 seeds, rule read 0
+  2 successes in the first two episodes: 14 seeds, rule read 13
+  rule due on 14, read on 13; not due 6, read on 0
+  episode 3 with the rule read: solved 0.85 +- 0.10 (n=13), attempts when solved 3.00 +- 0.00 (n=11), search 5.00 +- 0.00 (n=11), coins 0.00 +- 0.00 (n=13), direct 0.85 +- 0.10 (n=13)
+  episode 3 without: solved 0.29 +- 0.18 (n=7), attempts when solved 5.00 +- 0.00 (n=2), search 5.00 +- 0.00 (n=2), coins 0.43 +- 0.20 (n=7), direct 0.00 +- 0.00 (n=7)
+  episode 1: solved 0.85 +- 0.08 (n=20), attempts 3.71 +- 0.24 (n=17), search on the same 3.71 +- 0.24 (n=17), coins 0.30 +- 0.11 (n=20)
+  episode 2: solved 0.80 +- 0.09 (n=20), attempts 4.38 +- 0.24 (n=16), search on the same 4.38 +- 0.24 (n=16), coins 0.65 +- 0.11 (n=20)
+  episode 3: solved 0.65 +- 0.11 (n=20), attempts 3.31 +- 0.21 (n=13), search on the same 5.00 +- 0.00 (n=13), coins 0.15 +- 0.08 (n=20)
+  all three solved 0.55 +- 0.11 (n=20)
+  picks wrong: [(100, ('3.2', 10, 8)), (101, ('1.2', 4, 5)), (101, ('2.2', 4, 5)), (101, ('2.3', 4, 5)), (101, ('3.2', 4, 5)), (101, ('3.3', 4, 5)), (108, ('2.2', 7, 5)), (108, ('2.3', 7, 5)), (108, ('3.2', 7, 5)), (108, ('3.3', 7, 5)), (112, ('1.2', 9, 6)), (112, ('3.2', 4, 5)), (112, ('3.3', 4, 5))]
+
+after one: 20 seeds
+  0 successes in the first two episodes: 1 seeds, rule read 0
+  1 successes in the first two episodes: 7 seeds, rule read 5
+  2 successes in the first two episodes: 12 seeds, rule read 12
+  rule due on 19, read on 17; not due 1, read on 0
+  episode 3 with the rule read: solved 0.71 +- 0.11 (n=17), attempts when solved 3.00 +- 0.00 (n=12), search 4.83 +- 0.17 (n=12), coins 0.00 +- 0.00 (n=17), direct 0.71 +- 0.11 (n=17)
+  episode 3 without: solved 0.00 +- 0.00 (n=3), attempts when solved none, search none, coins 0.00 +- 0.00 (n=3), direct 0.00 +- 0.00 (n=3)
+  episode 1: solved 0.85 +- 0.08 (n=20), attempts 3.71 +- 0.24 (n=17), search on the same 3.71 +- 0.24 (n=17), coins 0.30 +- 0.11 (n=20)
+  episode 2: solved 0.70 +- 0.11 (n=20), attempts 3.00 +- 0.00 (n=14), search on the same 4.43 +- 0.25 (n=14), coins 0.05 +- 0.05 (n=20)
+  episode 3: solved 0.60 +- 0.11 (n=20), attempts 3.00 +- 0.00 (n=12), search on the same 4.83 +- 0.17 (n=12), coins 0.00 +- 0.00 (n=20)
+  all three solved 0.50 +- 0.11 (n=20)
+  picks wrong: [(101, ('1.2', 4, 5)), (101, ('2.2', 4, 5)), (101, ('2.3', 4, 5)), (101, ('3.2', 4, 5)), (101, ('3.3', 4, 5)), (104, ('3.2', 7, None)), (105, ('3.2', 4, None)), (106, ('2.2', 7, 6)), (108, ('2.2', 7, 5)), (108, ('2.3', 7, 5)), (108, ('3.2', 7, 5)), (108, ('3.3', 7, 5)), (112, ('1.2', 9, 6)), (112, ('3.2', 7, None)), (115, ('2.2', 8, None)), (119, ('2.2', 4, None))]
+
+no rule: 20 seeds
+  0 successes in the first two episodes: 1 seeds, rule read 0
+  1 successes in the first two episodes: 5 seeds, rule read 0
+  2 successes in the first two episodes: 14 seeds, rule read 0
+  rule due on 0, read on 0; not due 20, read on 0
+  episode 3 with the rule read: solved none, attempts when solved none, search none, coins none, direct none
+  episode 3 without: solved 0.55 +- 0.11 (n=20), attempts when solved 5.00 +- 0.00 (n=11), search 5.00 +- 0.00 (n=11), coins 0.75 +- 0.10 (n=20), direct 0.00 +- 0.00 (n=20)
+  episode 1: solved 0.85 +- 0.08 (n=20), attempts 3.71 +- 0.24 (n=17), search on the same 3.71 +- 0.24 (n=17), coins 0.30 +- 0.11 (n=20)
+  episode 2: solved 0.80 +- 0.09 (n=20), attempts 4.38 +- 0.24 (n=16), search on the same 4.38 +- 0.24 (n=16), coins 0.65 +- 0.11 (n=20)
+  episode 3: solved 0.55 +- 0.11 (n=20), attempts 5.00 +- 0.00 (n=11), search on the same 5.00 +- 0.00 (n=11), coins 0.75 +- 0.10 (n=20)
+  all three solved 0.45 +- 0.11 (n=20)
+  picks wrong: [(101, ('1.2', 4, 5)), (101, ('2.2', 4, 5)), (101, ('2.3', 4, 5)), (101, ('3.2', 4, 5)), (101, ('3.3', 4, 5)), (108, ('2.2', 7, 5)), (108, ('2.3', 7, 5)), (108, ('3.2', 7, 5)), (108, ('3.3', 7, 5)), (112, ('1.2', 9, 6)), (112, ('3.2', 4, 5)), (112, ('3.3', 4, 5)), (114, ('3.4', 6, None))]
+
+told: 20 seeds
+  0 successes in the first two episodes: 0 seeds, rule read 0
+  1 successes in the first two episodes: 7 seeds, rule read 7
+  2 successes in the first two episodes: 13 seeds, rule read 13
+  rule due on 20, read on 20; not due 0, read on 0
+  episode 3 with the rule read: solved 0.70 +- 0.11 (n=20), attempts when solved 3.14 +- 0.14 (n=14), search 4.86 +- 0.14 (n=14), coins 0.15 +- 0.08 (n=20), direct 0.65 +- 0.11 (n=20)
+  episode 3 without: solved none, attempts when solved none, search none, coins none, direct none
+  episode 1: solved 0.90 +- 0.07 (n=20), attempts 3.11 +- 0.11 (n=18), search on the same 3.67 +- 0.23 (n=18), coins 0.05 +- 0.05 (n=20)
+  episode 2: solved 0.75 +- 0.10 (n=20), attempts 3.00 +- 0.00 (n=15), search on the same 4.47 +- 0.24 (n=15), coins 0.05 +- 0.05 (n=20)
+  episode 3: solved 0.70 +- 0.11 (n=20), attempts 3.14 +- 0.14 (n=14), search on the same 4.86 +- 0.14 (n=14), coins 0.15 +- 0.08 (n=20)
+  all three solved 0.45 +- 0.11 (n=20)
+  picks wrong: [(106, ('1.2', 4, 6)), (106, ('2.2', 7, 6)), (106, ('3.2', 7, 6)), (108, ('2.2', 7, 5)), (108, ('2.3', 7, 5)), (108, ('3.4', 7, 5)), (109, ('3.2', 7, 9)), (110, ('2.2', 6, None)), (110, ('3.2', 6, None)), (112, ('2.2', 7, None)), (112, ('3.2', 7, 10)), (114, ('1.2', 7, None)), (115, ('2.2', 8, None)), (115, ('3.2', 8, 10)), (116, ('1.2', 5, 8)), (118, ('3.2', 9, None)), (119, ('3.2', 6, None))]

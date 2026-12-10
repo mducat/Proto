@@ -246,7 +246,7 @@ once the look has settled).
 |---|---|---|
 | L81.1 | A thing's kind deduced from its traits, and what is known of the kind read for the thing | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
 | L81.2 | A door never met, opened by what looks like a key | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L82.2 | Kinds seen: L81's questions with the traits read by a spiking eye from images | consts @b728aacc9771, net @f79bd3531d13, params @1343c3f8dbfc, protocol (not pinned) |
+| L82.2 | Kinds seen: L81's questions with the traits read by a spiking eye from images | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
 
 **Knobs** (9), as written (`tune --knob NAME=...`); those of `lib/puzzle_synaptic` apply too
 
