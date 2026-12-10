@@ -10,7 +10,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
 - `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 1
 - `lib/inputs`, used by 2
-- `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 3
+- `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 4
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 19
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
@@ -240,13 +240,14 @@ once the look has settled).
 - **Inputs**: `examine`, `trait : TRAITS`, `kind`, `decide`
 - **Parts**: a kind's traits: kept in synapses when the kind is shown, none of them lacking in what resembles it; the kind deduced: the thing looked at stores `is a` to the kind it resembles, as a link shown is stored; not known: a question that ends with a relation still to ask has no answer (L79)
 
-**Used by** (3)
+**Used by** (4)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L81.1 | A thing's kind deduced from its traits, and what is known of the kind read for the thing | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
 | L81.2 | A door never met, opened by what looks like a key | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
 | L82.2 | Kinds seen: L81's questions with the traits read by a spiking eye from images | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L83 | A rule on kinds written from a few successes: a KEY opens a DOOR | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
 
 **Knobs** (9), as written (`tune --knob NAME=...`); those of `lib/puzzle_synaptic` apply too
 
@@ -266,23 +267,27 @@ once the look has settled).
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `current` | register | `<-` L81.2 | L81.2 |
-| `kind_id` | bus | `+=` L81.2 | L81.2 |
-| `links_b` | bus | `+=` L81.2 |  |
-| `some_write` | population | `+=` L81.2 |  |
+| `current` | register | `<-` L81.2, L83 | L81.2, L83 |
+| `kind_id` | bus | `+=` L81.2, L83 | L81.2, L83 |
+| `links_b` | bus | `+=` L81.2, L83 |  |
+| `some_write` | population | `+=` L81.2, L83 |  |
+| `word` | state | `<-` L81.2, L83 |  |
+| `writes_on` | population | `+=` L81.2, L83 |  |
+| `port` | population | `+=` L83 |  |
 | `trait` | input | `+=` L82.2 |  |
-| `word` | state | `<-` L81.2 |  |
-| `writes_on` | population | `+=` L81.2 |  |
-| `barrier` | input |  | L81.2 |
-| `blocked` | input |  | L81.2 |
-| `clear_goal` | input |  | L81.2 |
-| `clear_prog` | input |  | L81.2 |
-| `no_answer` | population |  | L81.2 |
-| `read_now` | population |  | L81.2 |
-| `recall` | input |  | L81.2 |
-| `recruited` | population |  | L81.2 |
-| `resolved` | population |  | L81.2 |
-| `sorting` | population |  | L81.2 |
+| `barrier` | input |  | L81.2, L83 |
+| `blocked` | input |  | L81.2, L83 |
+| `clear_goal` | input |  | L81.2, L83 |
+| `clear_prog` | input |  | L81.2, L83 |
+| `no_answer` | population |  | L81.2, L83 |
+| `read_now` | population |  | L81.2, L83 |
+| `recall` | input |  | L81.2, L83 |
+| `recruited` | population |  | L81.2, L83 |
+| `resolved` | population |  | L81.2, L83 |
+| `sorting` | population |  | L81.2, L83 |
+| `links_a` | bus |  | L83 |
+| `to_ask` | population |  | L83 |
+| `tonic` | input |  | L83 |
 
 Not touched by any user (15): complete, decide, doubt, examine, gave_up, kind, lacking, lacks, looked_at,
 recognised, resembles, shown_with, taught, typical, typical_some.
@@ -755,6 +760,7 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the wave's pointer, written from the move back noted at the answer too" (4 statements): L76, L77, L78, lib/puzzle
 - "no end of the loop while no token is chosen" (5 statements): L76, L77, L78, lib/puzzle
 - "a goal kept, and what bars the way kept: what to ask at each attempt is the network's" (42 statements): L78, lib/puzzle
-- "what can be taken: a thing seen as one the agent can carry" (5 statements): L79.synaptic, L81.2
+- "what can be taken: a thing seen as one the agent can carry" (5 statements): L79.synaptic, L81.2, L83
 - "not known: a question that ends with a relation still to ask has no answer" (7 statements): L79.synaptic, lib/kinds
+- "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called" (6 statements): L81.2, L83
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

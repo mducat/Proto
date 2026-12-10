@@ -869,6 +869,10 @@ def draw(p, seed: int, n_pre: int, n_post: int) -> tuple[np.ndarray, np.ndarray]
     if p.connect == "all":
         return np.nonzero(np.ones((n_pre, n_post), bool))
     rng = np.random.default_rng((seed, 1, key(p.name)))
+    if p.connect == "even":  # each target neuron has the same number of synapses, from sources drawn: none is left
+        k = min(n_pre, max(1, round(p.p * n_pre)))  # with 0 or 3 of the 10 it has on average (`wiring even`)
+        scores = rng.random((n_pre, n_post))
+        return np.nonzero(scores <= np.partition(scores, k - 1, axis=0)[k - 1])
     return np.nonzero(rng.random((n_pre, n_post)) < p.p)
 
 
@@ -899,7 +903,7 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
             getattr(group, name)[slices[p.name]] = value
     kinds: dict[tuple, list] = {}
     for p in circuit.projections:
-        if p.connect not in ("random", "all", "matrix"):
+        if p.connect not in ("random", "even", "all", "matrix"):
             raise ValueError(f"{p.name} is not a projection of motifs")
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start

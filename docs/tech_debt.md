@@ -69,6 +69,8 @@ commit.
 - **The language's conjunction with its default values leaks for a held left operand** (its NOT fires near 50 Hz: a state at 200 Hz passed at 26 to 57 Hz in L79.synaptic). `lib/puzzle_synaptic` sets `default and` with a NOT at 40 and 120; the language's own default (`DETECT`'s 12 and 8) is unchanged, so that the circuits written keep their fingerprint, and `docs/netlang.md` still says it holds up to 400 Hz in isolation (`--check`).
 - **L81 was tuned by hand** on eight (L81.1) and twenty (L81.2) tuning seeds, nothing searched (`ANSWER`, its floor, the hold of `taken`, the reach floor of three units); its report seeds were run three times (once by mistake before tuning, a first report, the report after its losses were traced on tuning seeds: stated in its doc). L81.2 `by kind` solves 0.75 against 0.88 for L79's rule: 7 episodes of 40 are a call of the kind no key answers, not traced (none on the tuning seeds). `taken` held harder, the pick as a tick of its own and the fact's port waiting for the read to end are in L81.2 only, not in `lib/map`, `lib/puzzle_synaptic` nor L79 (where two keys that look alike can recruit two tokens the same way); the reach floor of three units is in `lib/kinds` only. Not checked on Brian2.
 - **L83 copies L81.2's parts** (the things of a kind, what can be taken, the thing to try, the fact found) instead of taking them from a library: two experiments share them now, they belong in `lib/kinds` or a library over it. Its two identities more (`circuit.consts`) are fitted to the links it stores and the keys it reads them with, not far apart in general: another experiment with eighteen tokens needs its own, or more identity units. Nothing in it was searched; its report (20 report seeds, run once) shows the base losing an episode in four to five in every condition (walks that do not stop, calls of the kind nothing answers, three seeds with a wrong pick everywhere), more than on its twelve tuning seeds, not traced; one loss seen on a tuning seed is not traced either (a slot holding the definition's relation again beside the name). A question asked outside an episode must be let go (`again`, `clear_q`) before anything is shown: left ended, the token it started from keeps writing. Not checked on Brian2.
+- **L84.2 copies L83's parts** in turn (and L84.1 the eye's wiring of L82.2): three experiments share the things of a kind, the thing to try and the rule; the clean-up stage between the eye and the traits (`glimpse`, `in_view`) belongs in a library with the eye once a `.consts` matrix can live in one.
+- **Three fixes found in L84 live in L83's and L84's files, not in the libraries**: `WIRING = "even"`, the call of the kind (`CALL`, the take 250 ms into a call of 400 ms) and `DECIDE` = 150. `lib/kinds` and L81.2 still hold the old values, and L81, L82.2 lose episodes by them.
 - **L78 was reported on twenty report seeds**, tuned by hand on eight tuning seeds, and its gain in puzzles solved over L77 (0.95 against 0.75) is not paired nor explained beyond one attempt less; its three unexplained failures (`no cause found`: the goal twice, the puzzle once) are not traced.
 - **L77 was reported on twenty report seeds**, tuned on six tuning seeds; its values (the floor, the read's veto) were tried by hand, not searched.
 - **L70 to L74 keep the read of a store that leaks** (traced in L75: `reading` and `stored` as gates; an empty store lets two units through and a token is reached). `lib/held_question` has it by vetoes; the older experiments were not rerun on it, and `lib/map_plan_shared` still has the gates (L68 reads through them).
@@ -112,6 +114,16 @@ commit.
   does), or it silently runs without the search. Pay off: a default lesion set, or conditions that inherit one.
 
 ## Runner and language
+
+- **Every report made with a protocol that waits on the network was run with a wait that looked back too far**
+  (fixed 2026-12-10, `proto.lif.live`: a wait on other populations than the wait before ended at once on a signal
+  fired earlier, and set the protocol's clock back). L66, L67, L79, L81.2, L82.2 and L83 are concerned; how many of
+  their runs met it is not known (L83: one tuning seed in fourteen). L83's report is run again with L84's; the
+  others are owed, with the tour and L66.3 checked first on their tuning seeds.
+- **Wiring drawn link by link leaves neurons that one input does not reach** (one pair of a neuron and a population
+  in a million has no synapse, one in 770 has 3 or fewer of 20: L84's doc). `WIRING = "even"` in a circuit's params
+  cures it for that circuit; every circuit written before keeps the drawn wiring, so that its results stand as they
+  were, and holds these faults in proportion to its size. The default is not changed.
 
 - **`weights(xs, M)` keeps its matrices in `.matrices/`** (each by the hash of its values, so that a worker process
   finds it; ignored by git, rebuilt from the `.npz` of the folder at each compile). A matrix is a `.consts` value read

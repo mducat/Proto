@@ -309,6 +309,11 @@ class Net:
     def circuit(self, condition: str | None = None) -> Circuit:
         """The circuit, with the links of `condition`'s lesion removed (none if it declared none)."""
         circuit = self._motifs + Circuit((), tuple(self._wires))
+        if getattr(self, "even", False):  # `WIRING = "even"`: every random projection with the same number of
+            from dataclasses import replace  # synapses on each target neuron
+
+            circuit = Circuit(circuit.populations, tuple(replace(p, connect="even") if p.connect == "random" else p
+                                                         for p in circuit.projections))
         links = self._lesions.get(condition, [])
         return circuit.without(*links) if links else circuit
 

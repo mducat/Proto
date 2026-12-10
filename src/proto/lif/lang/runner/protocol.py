@@ -545,10 +545,17 @@ def wrong(*kinds: str) -> float:
 
 def _seeds(prefix: str):
     """An experiment's seeds as the Python experiments read them: the report seeds, the tuning ones with
-    `{prefix}_SEEDS=tuning`, the first n with `{prefix}_N=n`."""
+    `{prefix}_SEEDS=tuning`, the first n with `{prefix}_N=n`. `{prefix}_SEEDS=a:b` or `a,b,c`: those seeds, for
+    tracing on seeds no setting was tuned on (never the report seeds, which are the default)."""
     from ...config import REPORT_SEEDS, TUNING_SEEDS
 
-    seeds = TUNING_SEEDS if os.environ.get(f"{prefix}_SEEDS") == "tuning" else REPORT_SEEDS
+    asked = os.environ.get(f"{prefix}_SEEDS", "")
+    if asked and asked != "tuning":
+        from .tune import seeds_of
+
+        seeds = seeds_of(asked)
+    else:
+        seeds = TUNING_SEEDS if asked == "tuning" else REPORT_SEEDS
     return seeds[:int(os.environ[f"{prefix}_N"])] if os.environ.get(f"{prefix}_N") else seeds
 
 
@@ -660,6 +667,7 @@ class Live:
         self.which = None
         self.since = None  # where the next wait starts to look: just after the onset that ended the last one
         self.last = None  # the population that ended it, which counts again only once it has let go
+        self.names = None  # the populations the last wait was on: the next looks back only if it is on the same
         self.done = False
         self.error: BaseException | None = None
         self._turn = threading.Semaphore(0)  # the schedule's turn

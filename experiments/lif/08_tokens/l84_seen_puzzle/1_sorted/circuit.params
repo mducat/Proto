@@ -1,0 +1,21 @@
+use "lib/kinds" @ 215d461fdeed
+WIRING = "even"                  # each neuron of a projection's target with the same number of synapses (L83, seed 17:
+                                 # drawn link by link, a neuron no veto reached ended a walk; docs/netlang.md)
+pixel            : size=4
+looking          : size=LOOKING_SIZE, rate=100
+hidden           : size=300
+hidden.pixel, hidden.looking : w=1    # the matrices are in mV per spike
+glimpse.hidden, glimpse.looking : w=1
+trait.hidden, trait.looking : w=1     # "raw": L82.2's wiring
+GLIMPSE_FLOOR = 10 ?EYE_GLIMPSE_FLOOR       # the tonic input against a glimpse (mV)
+glimpse          : floor=GLIMPSE_FLOOR
+IN_VIEW_SILENCE = 120 ?EYE_IN_VIEW_SILENCE # a glimpse onto the NOT that holds a trait off
+in_view          : w=WANT, veto=90, tonic=40, silence=IN_VIEW_SILENCE
+IN_VIEW = 4 ?EYE_IN_VIEW                  # a trait in view onto lib/kinds's line: about the rate of a trait given
+trait.in_view    : w=IN_VIEW
+SHOWN = 300 ?EYE_SHOWN                     # ms the image is on before the look (LEAD of them with the word `kind`)
+ON_RATE = 100                              # Hz of a pixel at intensity 1
+NOISY = (0.8, 0.04, 0.05)                  # contrast, noise, drop: the middle of the ranges the eye was trained on
+# the kind read for 150 ms (lib/kinds: 100): a thing's `sorting` rises 100 ms after the kind it resembles, and the
+# synapses by which it answers its kind's call were written in the 50 ms left, or not (L83, seed 14: the third key)
+DECIDE = 150 ?KIND_DECIDE

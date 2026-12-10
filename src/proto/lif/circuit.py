@@ -182,7 +182,8 @@ class Projection:
     target: str
     # "same_assembly", "same_assembly_but_self", "other_assembly", "same_area" (other assemblies of its area), "other_area",
     # "reads_target" (each goal from the assembly it wants), "same_need", "all", "pool" (each neuron into its assembly's
-    # sum), "random" (with probability `p`) or "matrix" (the synapses and weights of `matrix`).
+    # sum), "random" (with probability `p`), "even" (each target neuron from the same number of sources drawn,
+    # `p` of them: `motifs.draw`) or "matrix" (the synapses and weights of `matrix`).
     connect: str
     p: float = 1.0
     model: str = ""
@@ -228,7 +229,7 @@ class Circuit:
             lines.append(f"  {p.name:<12} {p.size:>4} {unit}{'' if p.spiking else ' (summed variable, no neurons)'}")
         lines.append("Projections:")
         for p in self.projections:
-            how = f"random, p={p.p}" if p.connect == "random" else p.connect
+            how = f"{p.connect}, p={p.p}" if p.connect in ("random", "even") else p.connect
             learned = f"  [{', '.join(p.switches)}]" if p.switches else ""
             lines.append(f"  {p.name:<12} {p.source + ' -> ' + p.target:<24} {how}{learned}")
         return "\n".join(lines)

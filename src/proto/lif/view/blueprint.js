@@ -73,7 +73,8 @@ function Blueprint(root, G, options = {}) {
       <button class="bp-stop" title="stop: the drawing without its activity; moving the time or playing brings it back">stop</button>
       <select class="bp-speed" title="the speed of play, in the run's time per second" aria-label="speed of play">
         <option value="100">×0.1</option><option value="250">×0.25</option><option value="500" selected>×0.5</option>
-        <option value="1000">×1</option><option value="2000">×2</option><option value="4000">×4</option></select>
+        <option value="1000">×1</option><option value="2000">×2</option><option value="4000">×4</option>
+        <option value="8000">×8</option><option value="16000">×16</option><option value="32000">×32</option><option value="64000">×64</option></select>
       <button class="bp-step" data-dir="-1" title="the phase before">◀</button>
       <button class="bp-step" data-dir="1" title="the phase after">▶</button>
       <input type="range" class="bp-time" min="0" step="10" aria-label="time in the run">
@@ -1268,6 +1269,10 @@ function Blueprint(root, G, options = {}) {
   function stopPlay() { if (playing) { clearInterval(playing); playing = null; } const b = $(".bp-play"); if (b) b.textContent = "play"; }
   if (A) {
     $(".bp-time").addEventListener("input", ev => setNow(+ev.target.value));
+    {  // the speed at first: the slowest that plays the whole run in two minutes or less (×0.5 for a run of a
+      const speeds = [...$(".bp-speed").options].map(o => +o.value);  // minute; a session of minutes was 8 minutes long at ×0.5)
+      $(".bp-speed").value = String(speeds.find(s => s >= 500 && end / s <= 120) || speeds[speeds.length - 1]);
+    }
     $(".bp-play").onclick = () => {
       if (playing) { stopPlay(); return; }
       resume();

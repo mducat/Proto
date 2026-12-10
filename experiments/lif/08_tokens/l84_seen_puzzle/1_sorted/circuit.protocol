@@ -1,0 +1,101 @@
+# L84.1: L83's kinds and things sorted from images. Two kinds are taught from one image each (KEY, DOOR, three
+#   parts each, with the word `kind`); three keys, three doors and a coin (a part of each kind and one of its own)
+#   are then shown, each as its own image (the parts in cells drawn again), and looked at. Read at each look: the
+#   kind resembled while the network decides (`resembles`), and each trait line as lib/kinds reads it.
+#   sorted: a key or a door resembles its kind, and only it. unsorted: the coin resembles none.
+#   taught: after the session a bare look lights each kind's own traits again (lib/kinds's `typical`): a trait the
+#     kind was shown with is lit (taught_hits), one it was not is silent (taught_rejections).
+#   trait_hits, trait_rejections: the trait lines 50 to 150 ms into each look (above 50 Hz: seen).
+#   whole: every key and door of the seed sorted and the coin left out: what a session of L83 needs.
+#   "cleaned": the look relayed for each trait glimpsed. "raw": L82.2's wiring, the eye's output as the traits.
+#   "noisy", "noisy raw": the same on degraded images (NOISY). "traits given": L81's inputs. "blind": the eye cut.
+
+experiment L84S                            # its environment: L84S_GPU, L84S_ONLY, L84S_TRACE
+conditions "cleaned", "raw", "traits given"
+extra "noisy", "noisy raw", "blind"
+seeds "L84S"                               # the report seeds; L84S_SEEDS=tuning, L84S_N=n
+contrast sorted: "cleaned", "raw"
+judge "sorted", "unsorted"
+measure sorted = correct("sorted")
+measure unsorted = correct("unsorted")
+measure whole = float(correct("sorted") == 1 and correct("unsorted") == 1)
+measure taught_hits = correct("taught hit")
+measure taught_rejections = correct("taught rejection")
+measure trait_hits = correct("trait hit")
+measure trait_rejections = correct("trait rejection")
+
+use "lib/kinds"                            # look_at; lib/map's show
+
+def view(traits, as_kind, rng):             # look_at, the traits read by the eye from an image of the thing
+    on recording
+    if condition == "traits given":
+        if as_kind:
+            pulse kind for LEAD + LOOK_AT
+            wait LEAD
+        pulse examine for LOOK_AT
+        for _f in traits:
+            pulse trait[_f] for LOOK_AT
+    else:
+        contrast, noise, drop = NOISY if condition.startswith("noisy") else (1.0, 0.0, 0.0)
+        image = glyphs.draw(sorted(traits), rng, contrast, noise, drop).ravel()
+        pulse looking for SHOWN + LOOK_AT  # the image comes SHOWN ms before the look: at its onset every trait is
+        for _i in range(PIXELS):           # glimpsed for 50 to 250 ms (L82.1)
+            if image[_i] * ON_RATE >= 4:
+                pulse pixel[_i] for SHOWN + LOOK_AT at image[_i] * ON_RATE Hz
+        wait SHOWN - LEAD
+        if as_kind:
+            pulse kind for LEAD + LOOK_AT
+        wait LEAD
+        pulse examine for LOOK_AT
+    wait SETTLE                            # the kinds' traits come back, and what lacks one is known
+    for f in range(TRAITS):                # the trait lines by now
+        if f in traits:
+            read trait[f] over 100 above 50 as "trait hit" expect 0
+        else:
+            read trait[f] over 100 above 50 as "trait rejection" expect None
+    pulse decide for DECIDE
+    wait DECIDE
+
+schedule:
+    display pixel as image width 16 label "what the eye is shown"
+    display glimpse as set label "traits glimpsed by the eye"
+    display trait as set label "traits in view (lib/kinds's `trait`)"
+    on tonic
+    off recording
+    wait 300
+    rng = draw(84)
+    eye = draw(84, 1)                      # the images
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    a_key, a_door, key_object, coin_object = objects[:4]
+    door_object = objects[4:7]
+    t = [int(f) for f in rng.permutation(TRAITS)]
+    KEY, DOOR, COIN = (t[0], t[1], t[2]), (t[3], t[4], t[5]), (t[0], t[3], t[6])   # a coin shares a trait with each
+    things = [(key_object, KEY, 0)] * 3 + [(door_object[d], DOOR, 1) for d in range(3)] + [(coin_object, COIN, None)]
+    order = [things[int(i)] for i in rng.permutation(len(things))]
+    pulse clear_prog for 300
+    wait 400
+    for o, traits in ((a_key, KEY), (a_door, DOOR)):       # the kinds, each taught from one image
+        show(o, None, False)
+        view(traits, True, eye)
+        wait LOOK_AT - SETTLE - DECIDE
+        off recording
+        wait GAP
+    for o, traits, its_kind in order:      # the things: shown and looked at
+        show(o, None, False)
+        view(traits, False, eye)
+        question "a key" if its_kind == 0 else "a door" if its_kind == 1 else "the coin"
+        read resembles over DECIDE above 20 as ("unsorted" if its_kind is None else "sorted") expect its_kind
+        wait LOOK_AT - SETTLE - DECIDE
+        off recording
+        wait GAP
+    wait 300
+    on recording
+    pulse examine for 300                  # a bare look: each kind's own traits come back
+    wait 300
+    for k, traits in ((0, KEY), (1, DOOR)):
+        for f in range(TRAITS):
+            if f in traits:
+                read typical[k,f] over 150 above 30 as "taught hit" expect 0
+            else:
+                read typical[k,f] over 150 above 30 as "taught rejection" expect None
+    off recording

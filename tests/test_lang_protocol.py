@@ -204,6 +204,19 @@ def test_a_protocol_that_waits_on_the_network_goes_on_once_a_population_holds_on
             assert quiet == 600 and got is None, (sim, r)  # nothing held: the whole wait
 
 
+def test_a_wait_on_other_populations_than_the_wait_before_looks_at_nothing_earlier(tmp_path):
+    # `quiet` holds between the first wait's end and the second wait's start, and has let go by then: looking back
+    # to the first wait's end, the second wait ended before it began and the clock went back (L83, seed 12).
+    (tmp_path / "circuit.net").write_text("input go, quiet\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment LIW\nconditions "intact"\nseeds "LIW"\nmeasure whole = correct("late")\n'
+        "schedule:\n    pulse go for 250 at 150 Hz\n    wait until go within 1000\n"
+        "    pulse quiet for 200 at 150 Hz\n    wait 600\n    before = waited\n    wait until quiet within 500\n"
+        '    score waited as "late" expect 500 label which\n', encoding="utf-8")
+    r = experiment(tmp_path).run(("intact", 100))
+    assert r["whole"] == 1.0, r
+
+
 def test_mean_averages_the_numbers_a_protocol_scored():
     from proto.lif.lang.runner import protocol as p
 

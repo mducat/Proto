@@ -259,7 +259,7 @@ footer { position:sticky; bottom:0; background:var(--bg); border-top:1px solid v
 button, select { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line);
   border-radius:7px; padding:5px 12px; cursor:pointer; }
 #t { flex:1; } #clock { min-width:92px; text-align:right; font-variant-numeric:tabular-nums; }
-#strips { margin-top:8px; }
+#strips { margin-top:8px; max-height:21vh; overflow-y:auto; }
 .strip { display:flex; align-items:center; gap:8px; font-size:11px; color:var(--soft); height:15px; }
 .strip span { width:130px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:right; }
 .images { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:6px; }
@@ -280,7 +280,9 @@ table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; 
 <footer><div id="bar"><button id="play">Play</button>
   <select id="speed"><option value="1">1x</option><option value="4" selected>4x</option><option value="16">16x</option>
   <option value="64">64x</option></select>
-  <input id="t" type="range" min="0" step="50" value="0"><span id="clock"></span></div><div id="strips"></div></footer>
+  <input id="t" type="range" min="0" step="50" value="0"><span id="clock"></span>
+  <button id="more" title="a strip per input given, under those of the network">inputs</button></div>
+  <div id="strips"><div id="shown"></div><div id="instrips" hidden></div></div></footer>
 <script>
 const DATA = /*DATA*/;
 const $ = id => document.getElementById(id);
@@ -444,7 +446,7 @@ displays.forEach((d, i) => {               // one strip a display: where it is o
   row.className = "strip";
   row.innerHTML = `<span>${esc(d.label || d.stem)}</span>`;
   row.appendChild(cv);
-  $("strips").appendChild(row);
+  $("shown").appendChild(row);
   cv.onclick = e => { const r = cv.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * end); };
   cursors.push(() => {
     const w = cv.width = cv.clientWidth, h = cv.height = cv.clientHeight, g = cv.getContext("2d");
@@ -466,9 +468,10 @@ stems.forEach(st => {                       // one strip an input (or array of i
   row.className = "strip";
   row.innerHTML = `<span title="an input">&#9655; ${esc(st)}</span>`;
   row.appendChild(cv);
-  $("strips").appendChild(row);
+  $("instrips").appendChild(row);
   cv.onclick = e => { const r = cv.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * end); };
   cursors.push(() => {
+    if ($("instrips").hidden) return;       // the inputs' strips: shown when asked (the button `inputs`)
     const w = cv.width = cv.clientWidth, h = cv.height = cv.clientHeight, g = cv.getContext("2d");
     g.fillStyle = "#888";
     for (const n of names) {
@@ -510,6 +513,8 @@ $("play").onclick = () => {
   if (playing) { if (now >= end) seek(0); requestAnimationFrame(frame); }
 };
 $("t").oninput = () => seek(+$("t").value);
+if (!stems.length) $("more").hidden = true;
+$("more").onclick = () => { $("instrips").hidden = !$("instrips").hidden; draw(now); };
 document.onkeydown = e => { if (e.key === " ") { e.preventDefault(); $("play").click(); }
   if (e.key === "ArrowRight") seek(now + 250); if (e.key === "ArrowLeft") seek(now - 250); };
 window.onresize = () => draw(now);

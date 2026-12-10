@@ -39,6 +39,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
         c = config or LIFConfig()
         net = Net(c)
         net.drives = {}  # an input's drive when on (mV), where its role or `default input` gives one
+        net.even = env.get("WIRING") == "even"  # each neuron of a projection's target with the same number of synapses
         detect = env.get("DETECT", {"on": 8.0, "tonic": 12.0, "silence": 8.0})
         L = Logic(net, detect={k: float(v) for k, v in detect.items()})
         scope = Scope(net, L, env["_roles"], env.get("_defaults"))

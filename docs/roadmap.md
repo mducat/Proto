@@ -391,6 +391,7 @@ Asked 2026-12-09, in this order after L81 (a thing's kind deduced from its trait
    to a key never seen, with no search. Lesion: nothing written on the kind (every new key searched again).
    Compared with human generalisation from few examples (the number of successes before the rule, and what one
    counter-example does).
+3. [x] **The three in one session, and the base's losses traced (L84, 2026-12-10).** Kinds taught and things seen as images, kinds deduced, the rule induced and used; the losses of L81 to L83 traced to the runner (a wait that looked back), to wiring drawn link by link (`WIRING = "even"`), to three timings and to the eye's stray traits. On tuning seeds L83 then solves everything (14 of 14). Owed: the reports (running), L81 and L82.2 with the fixes moved into `lib/kinds`, the tour and L66.3 checked with the runner fixed, Brian2.
 
 A later candidate, with no place yet: binding by permutation (one store, the relation as a key) against a port per
 relation, compared on their signatures in time (a fan effect by relation, `docs/design/predictions_human_data.md`).

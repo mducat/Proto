@@ -1,0 +1,34 @@
+title "Things sorted from images: what the eye glimpses made into clean traits before the kinds read them"
+# L82.2 wired the eye's output straight onto lib/kinds's `trait`: a trait seen fired at 100 to 300 Hz, one not seen
+# at times under 50 Hz, every trait for 50 to 250 ms when an image came on, and the kinds, built on lines at 100 Hz
+# or silent, sorted a thing right 0.83 of the time on clean images. Here the eye's output is a glimpse, and a trait
+# is what a look makes of it: the look itself (`examine`, a line at 100 Hz) relayed for each trait glimpsed over a
+# floor. So a trait is on or off, at the rate of a trait given, and only during a look. Two kinds are taught from
+# one image each, then doors, keys and a coin are looked at (L83's things): which kind each resembles is read.
+use "lib/kinds" @ f79bd3531d13
+
+part "the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait"
+    input pixel : PIXELS                        # the world: the image, a rate per pixel
+    input looking                               # on while an image is shown: the biases
+    bus hidden
+    bus glimpse : TRAITS                        # what the eye makes of the image: graded, and wrong at the onset
+    hidden += weights(pixel, EYE_IN)
+    hidden += weights(looking, EYE_BIAS_IN)
+    glimpse += weights(hidden, EYE_OUT)
+    glimpse += weights(looking, EYE_BIAS_OUT)
+
+part "a trait in view: the look relayed for each trait glimpsed over a floor"
+    for f in range(TRAITS):
+        glimpse[f] floor                        # a trait the thing lacks, glimpsed faintly, stays under it
+        in_view[f] = examine & glimpse[f]       # on or off, at the look's rate, and only during a look
+        trait[f] += in_view[f]                  # lib/kinds's trait lines
+    trait += weights(hidden, EYE_OUT)           # L82.2's wiring, the eye straight onto the traits ("raw")
+    trait += weights(looking, EYE_BIAS_OUT)
+
+part "controls"
+    lesion "cleaned": trait.hidden, trait.looking           # as written above
+    lesion "noisy": trait.hidden, trait.looking             # the same on degraded images (the protocol's)
+    lesion "raw": trait.in_view                             # L82.2: the eye's output as the traits
+    lesion "noisy raw": trait.in_view
+    lesion "traits given": trait.hidden, trait.looking, trait.in_view   # L81: the traits as inputs (the protocol's)
+    lesion "blind": trait.hidden, trait.looking, hidden.pixel           # the image reaches nothing

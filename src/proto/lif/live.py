@@ -5,8 +5,8 @@ out beforehand.
 Each job's schedule runs in a thread of its own (`proto.lif.lang.runner.protocol.Live`). It writes events as a fixed
 schedule does, and stops at each wait. The runner applies each copy's events at the start of the tick they fall
 in, as `Bench.play` and `GpuBatch.play` do, runs a tick, and lets a copy waiting go on once one of its populations
-starts to hold (`hold`: the reading of `read ... at onset of`, counted from the onset that ended the wait before;
-the population that ended it must let go first) or its time is up. The copy's clock then moves to the tick
+starts to hold (`hold`: the reading of `read ... at onset of`; in a loop of waits on the same populations, counted
+from the onset that ended the wait before, and the population that ended it must let go first) or its time is up. The copy's clock then moves to the tick
 where it went on: a question answered early ends early, and the next starts then. On the GPU the copies of a batch
 share the clock, so a batch takes as long as its slowest copy; a copy that has ended is frozen (`_Copy.freeze`), so
 that it no longer costs the others.
@@ -105,10 +105,16 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0, st
                     _apply(copies[k], name, on)
                 if live.waiting is not None:
                     names, t0, until = live.waiting
-                    start = t0 if live.since is None else min(t0, live.since)
+                    # A wait on the populations the wait before was on (a loop: the moves of a walk) looks back to
+                    # the onset that ended that one, so that what rose in between counts. A wait on others starts
+                    # where it starts: looking back, a latch of the question before that flickered after that
+                    # onset (`dead`, at 86 Hz) ended the next question's wait before it began, and the schedule's
+                    # clock went back by 900 ms (L83, seed 12: the events written after it fell in the past).
+                    back = live.since is not None and tuple(names) == live.names
+                    start = min(t0, live.since) if back else t0
                     def rise(n):  # since the last wait ended: a population starting to hold; the one that ended it
                         # must let go first
-                        return "" if live.since is None else "let go" if n == live.last else "rise"
+                        return "" if not back else "let go" if n == live.last else "rise"
 
                     onsets = [(at, n) for n in names
                               if (at := hold(times(k, n), copies[k].sizes[n], start, now, rise(n))) is not None]
@@ -116,6 +122,7 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0, st
                         at, which = min(onsets) if onsets else (None, None)
                         live.go_on(now, which)
                         live.since, live.last = (None, None) if at is None else (at + BIN, which)
+                        live.names = tuple(names)
                         changed = True
                 if live.done and not pending[k] and now >= live.run.t - 1e-6 and k not in over:
                     over.add(k)  # on the GPU, a copy that has ended costs nothing more while the others go on

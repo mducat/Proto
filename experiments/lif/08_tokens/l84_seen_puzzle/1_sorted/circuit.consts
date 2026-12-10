@@ -1,0 +1,11 @@
+# lib/kinds's constants for nine tokens (two kinds, three doors, three keys, a coin), and L82.1's eye.
+use "lib/kinds" @ b728aacc9771
+
+MODULES = 9
+IDS = ALL_IDS[:MODULES]
+PIXELS = 256
+LOOKING_SIZE = 20
+EYE_IN = matrix("../../l82_kinds_seen/eye.npz", "in")
+EYE_OUT = matrix("../../l82_kinds_seen/eye.npz", "out")
+EYE_BIAS_IN = matrix("../../l82_kinds_seen/eye.npz", "bias_in").repeat(LOOKING_SIZE, 0)
+EYE_BIAS_OUT = matrix("../../l82_kinds_seen/eye.npz", "bias_out").repeat(LOOKING_SIZE, 0)

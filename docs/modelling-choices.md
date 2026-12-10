@@ -27,6 +27,11 @@ connections and learned weights, on 13 variants of the configuration and one sho
    threshold, and a compute slot (§3) isn't involved yet.
 6. **Rate model.** Units have amplitude but no frequency, so the coupling in §2 is only half
    represented until the LIF prototype exists.
+9. **Even wiring (L83 and L84, `WIRING = "even"`)**: each neuron of a projection's target gets the same number of
+   synapses (the probability times the source's size), from sources drawn. Drawn link by link, a few neurons of a
+   network of 300,000 have none from one of their inputs, and one such neuron ended walks. A brain has neither
+   independent draws nor exact counts; what is assumed is only that no neuron of a population is left out of an
+   input the population is meant to get, which homeostatic scaling or a few more neurons would also give.
 8. **The eye (L82)** is trained offline, as rates, by gradient descent (`proto.perception.eye`), and run as spikes
    with no change: a front end, like the hand-set weights of every circuit, not something the network learns. Its
    neurons keep no Dale's law (a neuron excites some targets and inhibits others through one matrix); routing the

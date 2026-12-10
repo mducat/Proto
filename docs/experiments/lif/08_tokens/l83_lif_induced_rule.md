@@ -106,6 +106,14 @@ of its rule in every condition. None is traced here. On the twelve tuning seeds 
 lost of 36). What this experiment adds is to be read on the seeds where its premises hold: the rule written 13
 times of 14 when two doors were opened, never otherwise, and used whenever it is there.
 
+**Traced since (2026-12-10, L84's doc):** the base's losses had three causes, none of them in what this experiment
+adds: a defect of the runner (a wait that looked back), wiring drawn link by link (a neuron that a veto does not
+reach), and three timings of the call of the kind. With the three fixed (this folder's `circuit.params` and
+`circuit.protocol`), `after two` on tuning seeds 12 to 25 solves the three episodes 14 times of 14 (0.79, 0.93,
+0.86 before), writes the rule 14 times of 14 and opens the third door in 3.00 ± 0.00 attempts; no question fails
+of 212. The tables above are the report as run before; the report run again is in
+`results/l83_induced_rule_gpu.txt` once done.
+
 ## Predictions
 
 - **Generalisation is a step, not a slope.** Before the rule the cost of a door is that of a search among

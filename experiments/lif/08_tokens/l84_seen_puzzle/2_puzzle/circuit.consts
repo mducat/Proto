@@ -1,0 +1,25 @@
+# L83's constants (eighteen tokens: the kinds KEY and DOOR, nine places, three doors, three keys, a coin), and
+# L82.1's eye.
+use "lib/kinds" @ b728aacc9771
+
+MODULES = 18
+# Two identities more than the sixteen found by annealing (lib/held_question), for the door and the key shown
+# last. 64 units do not hold eighteen identities that share one unit at most under every pair of keys (the best
+# found: 26 pairs of units each), and two shared units reach a token (seed 0: a door's `at` link read under
+# `opened by` reached the token of the door not yet shown). These two share one unit at most with any identity,
+# and no two units with any link this experiment stores read under another key it asks in the same store (a
+# place's moves and `holds`; a thing's `is a` and conclusion; its `at` and `opened by`).
+IDS = ALL_IDS + [(2, 7, 19, 41, 57), (7, 12, 35, 47, 50)]
+# the kinds' objects (12, 13: never found again by content), then two doors' more (each door its own object: the
+# goal and what bars the way are told by the door's object)
+CODES = CODES + [(1, 2, 7), (3, 4, 7), (1, 6, 7), (2, 5, 7)]
+OBJECTS = len(CODES)
+# A door ends with three links (`at`, `is a`, then `opened by` once found): `is a` goes to the first store, which
+# a thing's own links leave empty (L81.2).
+STORE_OF = [0 if q == R_ISA else STORE_OF[q] for q in range(RELATIONS)]
+PIXELS = 256
+LOOKING_SIZE = 20
+EYE_IN = matrix("../../l82_kinds_seen/eye.npz", "in")
+EYE_OUT = matrix("../../l82_kinds_seen/eye.npz", "out")
+EYE_BIAS_IN = matrix("../../l82_kinds_seen/eye.npz", "bias_in").repeat(LOOKING_SIZE, 0)
+EYE_BIAS_OUT = matrix("../../l82_kinds_seen/eye.npz", "bias_out").repeat(LOOKING_SIZE, 0)

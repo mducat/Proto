@@ -302,7 +302,7 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
     groups = {"fixed": [], "depress": [], "plastic": [], "bind": []}
     kinds: dict[tuple, int] = {}  # the Brian2 objects build_merged would make, in its order
     for p in circuit.projections:
-        if p.connect not in ("random", "all", "matrix"):
+        if p.connect not in ("random", "even", "all", "matrix"):
             raise ValueError(f"{p.name} is not a projection of motifs")
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start

@@ -1,0 +1,131 @@
+title "From pixels to a rule: things seen as images, their kinds deduced, a rule on kinds induced and used"
+# One session with what L81 to L83 built. Nothing says what a thing is nor what opens what. Two kinds are taught
+# from one image each (L82's eye, its glimpses made into clean traits: L84.1); doors, keys and a coin are shown as
+# images at their places, and the network writes each one's `is a` link from what its eye saw (lib/kinds, L81). A
+# door bars the way: with no rule anything that can be taken is tried (L79); when a door opens the kind of what
+# opened it is read back, and after two successes the rule is written on the kind, DOOR `opened by` KEY (L83). A
+# door and a key seen afterwards are dealt with at once. The parts below the eye are L83's, copied (an experiment
+# uses only libraries); on lib/kinds.
+use "lib/kinds" @ f79bd3531d13
+
+part "the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait"
+    input pixel : PIXELS                        # the world: the image, a rate per pixel
+    input looking                               # on while an image is shown: the biases
+    bus hidden
+    bus glimpse : TRAITS                        # what the eye makes of the image: graded, and wrong at the onset
+    hidden += weights(pixel, EYE_IN)
+    hidden += weights(looking, EYE_BIAS_IN)
+    glimpse += weights(hidden, EYE_OUT)
+    glimpse += weights(looking, EYE_BIAS_OUT)
+
+part "a trait in view: the look relayed for each trait glimpsed over a floor (L84.1)"
+    for f in range(TRAITS):
+        glimpse[f] floor                        # a trait the thing lacks, glimpsed faintly, stays under it
+        in_view[f] = examine & glimpse[f]       # on or off, at the look's rate, and only during a look
+        trait[f] += in_view[f]                  # lib/kinds's trait lines
+
+part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"
+    in token:
+        bus answers                             # this thing is of the kind whose identity is on `kind_id`
+        answers += sorting                      # it fires while sorted, and its synapses are written
+        for u in range(ID_UNITS):
+            answers <~ kind_id[u] when sorting cleared by clear_prog
+        answers floor                           # a kind that shares a unit or two of the identity stays under it
+
+part "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing"
+    input choose                                # the tick that follows a question with no answer
+    input take                                  # within it, once the things of the kind have answered: one is taken
+    in slot:
+        place_next = any(to_ask[R_AT])          # the relation left to ask is `at`
+        opener_next = any(to_ask[R_OPENED])     # it is `opened by`
+    place_to_ask = any(slot.place_next)
+    opener_to_ask = any(slot.opener_next)
+    in token:
+        state sought cleared by recall, clear_goal, clear_prog          # what to look for: a kind that is nowhere
+        state fact_missing cleared by clear_goal, clear_prog            # nothing said here what opens it
+        ended_here = no_answer & current[k]
+        kind_nowhere = ended_here & place_to_ask
+        no_fact_here = ended_here & opener_to_ask
+        sought <- kind_nowhere
+        fact_missing <- no_fact_here
+    bus sought_id : ID_UNITS
+    sought_id += encode(token.sought, IDS)
+    kind_id += choose while sought_id           # the kind sought called: its things answer
+    kind_sought = any(token.sought)
+
+part "what can be taken: a thing seen as one the agent can carry (L79)"
+    input takeable                              # the world, while the thing is shown
+    in token:
+        state can_take cleared by clear_prog
+        shown_takeable = takeable & recruited
+        can_take <- shown_takeable
+
+part "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one refused or used"
+    in token:
+        state refused cleared by clear_goal, clear_prog             # tried, and the way was still shut
+        state tried_now cleared by barrier, clear_goal, clear_prog  # the one tried now
+        state used cleared by clear_prog        # it opened a door, and stays in its lock
+        open_search = can_take & !kind_sought   # L79's rule, while nothing says what kind to look for
+        worth_trying = any(answers, open_search)
+        candidate = worth_trying & !refused & !used
+        first_candidate = candidate & !any(token[<k].candidate)
+        picked = take & first_candidate         # after the call has settled (L81.2)
+        current[k] <- picked                    # the question that follows starts on it
+        tried_now <- picked
+        refused_now = blocked & tried_now       # the way shut again with it in hand
+        refused <- refused_now
+        tried_now until refused                 # a thing refused is no longer the one tried
+    word[0, R_AT] <- choose                     # the question: where it is
+
+part "the fact found: the obstacle's token stores the thing tried, under `opened by` (L79)"
+    input opened                                # the world: the door opened with what is held
+    in token:
+        state awaiting_proof cleared by blocked, clear_goal, clear_prog   # it barred the way, and a thing was fetched for it
+        awaiting_proof <- resolved
+    bus tried_id : ID_UNITS                     # the identity of the thing tried
+    tried_id += encode(token.tried_now, IDS)
+    links_b += permute(opened while tried_id, KEY[R_OPENED])    # what a fact shown writes
+    some_read = any(token.read_now)             # a token still read when the door opens (the walk's last one)
+    in token:
+        proven = opened & awaiting_proof & !some_read   # the port waits for the read to end (L81.2)
+        writes_on += proven                     # the obstacle's port fires, and its synapses are written
+        spent = opened & tried_now
+        used <- spent
+    some_write += opened                        # no token is read meanwhile
+
+part "the kind of what opened it: read back from the thing's own `is a` link"
+    input consider                              # the tick after a door opened
+    in token:
+        thought_of = consider & tried_now       # the thing tried: its port fires, its links come on the layers
+        port += thought_of
+    some_write += consider                      # no other token is read meanwhile, nor the buses the search reads
+    bus kind_read : ID_UNITS                    # its `is a` link, unpermuted: the identity of its kind
+    kind_read += unpermute(consider while links_a, KEY[R_ISA])
+    register opener_kind : MODULES cleared by clear_goal, clear_prog    # the kind of what opened the door
+    opener_kind <- decode(kind_read, IDS)
+    for k in range(MODULES):
+        opener_kind_in[k] floor                 # a unit or two of an identity is no kind
+
+part "the rule: once a kind has opened before, it is written on the token where the fact was missing"
+    input generalise                            # the tick after `consider`
+    input note_success                          # the tick after `generalise`: the success is counted
+    in token:
+        state opened_before cleared by clear_prog       # a thing of this kind opened a door
+        counted = note_success & opener_kind[k]
+        opened_before <- counted
+        backed = opened_before & opener_kind[k]         # and one does again
+    enough = any(token.backed)
+    bus rule_id : ID_UNITS                      # the identity of the kind that opens
+    rule_id += encode(opener_kind, IDS)
+    links_b += permute(generalise while rule_id, KEY[R_OPENED])     # the link a rule told writes (L69)
+    due = generalise & enough
+    in token:
+        inducing = due & fact_missing & !awaiting_proof     # not on the obstacle itself (a door
+        writes_on += inducing                   # of no kind: the question ended on it, and it holds the fact)
+    some_write += generalise
+
+part "controls"
+    lesion "seen": ask.ch_ask                               # as written: images, the rule after two successes
+    lesion "traits given": ask.ch_ask, trait.in_view        # L83: the traits as inputs (the protocol's), no eye
+    lesion "blind": ask.ch_ask, hidden.pixel                # the image reaches nothing: no trait, no kind, no rule
+    lesion "no rule": ask.ch_ask, token.inducing.inputs     # nothing written on the kind (L83's lesion), with the eye

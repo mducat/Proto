@@ -179,6 +179,15 @@ values pinned with `@` checks what it gives: the print is a hash of the names, r
 written (no environment variable, no condition), so writing them otherwise keeps it. A new `use`: write `@ x`, read
 the print in the error.
 
+**`WIRING = "even"`.** A projection between two populations is drawn link by link (each with probability 0.5 by
+default), so the number of synapses a neuron gets from a population of 20 varies: 10 on average, 3 or fewer for one
+neuron in 770, none for one in a million. A network of 300,000 neurons holds a few neurons with none, and one
+neuron that a veto or a gate's hold does not reach fires alone and can set a latch (L83, seed 17: a walk ended before
+its first step). With the line `WIRING = "even"` in its `circuit.params`, every projection of the circuit gives each
+neuron of its target the same number of synapses (the probability times the source's size, rounded, one at least),
+from sources still drawn by the seed (`motifs.draw`). It is another circuit, with another fingerprint: the circuits
+written without the line are as they were. From L83 on.
+
 Old experiments keep running when what they use changes (`proto.lif.lang.experiments.pins`). Each time a pinned `use` (of a
 `.net` at its shape, or of values at their print) resolves, the folder's `circuit.*` files are copied to
 `experiments/.pins/<kind>_<print>/`, unless a copy is there. Once the folder changes, a `use` still pinned at the old
@@ -524,9 +533,12 @@ not know.
 **Waiting on the network.** `wait until found, dead within WINDOW` waits until one of these populations holds (50 Hz
 over 100 ms, the reading of `read ... at onset of`), at most WINDOW ms, and sets `waited` to the time waited and `which` to the population that held (the first to, by
 its onset; None if none did), so that the protocol can answer what the network did: a world in the loop, a move
-`act[r]` held moving the agent and showing it the next place. After a wait ended on a population, the next wait
-counts a population once it starts to hold after that onset, and the one that ended it (the move just carried out)
-only once it has let go (under 25 Hz over 50 ms) and holds again; `found` just after the move counts.
+`act[r]` held moving the agent and showing it the next place. In a loop of waits on the same populations (the moves
+of a walk), after a wait ended on a population the next wait counts a population once it starts to hold after that
+onset, and the one that ended it (the move just carried out) only once it has let go (under 25 Hz over 50 ms) and
+holds again; `found` just after the move counts. A wait on other populations than the wait before starts where it
+starts and looks at nothing earlier (since 2026-12-10: looking back, the latch that ended one question, flickering
+before it was cleared, ended the next question's wait before it began, and the schedule's clock went back).
 `score x as kind expect y label z` counts what the protocol itself saw (where the world left the agent) as a read
 that gave `x` (`correct(kind)` the share equal to `y`, `mean(kind)` the mean of the `x`, a number such as a coverage); `python -m proto.lif.lang rates` runs such protocols too. The
 spikes are recorded over the wait, so the read after it reads that span:

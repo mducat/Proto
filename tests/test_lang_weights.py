@@ -65,3 +65,25 @@ def test_the_replay_shows_the_inputs_given_and_an_image():
     assert inputs["pixel_0"] == [[100.0, 100.1], [200.0, 0.0]] and "recording" not in inputs
     series = image_series(inputs, {"pixel_0": 4, "pixel_1": 4}, {"stem": "pixel", "kind": "image"})
     assert series == [[100.0, [100.1, 47.5]], [200.0, [0.0, 47.5]], [300.0, None]]
+
+
+def test_even_wiring_gives_each_target_neuron_the_same_number_of_synapses(tmp_path):
+    from proto.lif.circuit import fingerprint
+
+    def made(params):
+        (tmp_path / "circuit.net").write_text("input tonic, a, b\nx = a & !b\n", encoding="utf-8")
+        (tmp_path / "circuit.consts").write_text("", encoding="utf-8")
+        (tmp_path / "circuit.params").write_text(params + "x : w=8, veto=30\n", encoding="utf-8")
+        c, net, _ = compile_net(tmp_path)
+        return c, net.circuit()
+
+    c, drawn = made("")
+    _, even = made('WIRING = "even"\n')
+    assert fingerprint(drawn, c) != fingerprint(even, c)  # another circuit: the ones written before are untouched
+    veto = next(p for p in even.projections if p.source == "b" and p.target == "x")
+    assert veto.connect == "even" and {p.connect for p in drawn.projections} == {"random"}
+    for seed in range(50):
+        pre, post = draw(veto, seed, 20, 20)
+        assert np.bincount(post, minlength=20).tolist() == [10] * 20  # none with 0 or 3 of them: no neuron unheld
+        assert np.all(np.diff(pre) >= 0)  # sorted by source, as the simulators take them
+    assert len({tuple(draw(veto, seed, 20, 20)[0]) for seed in range(5)}) == 5  # still drawn, by the seed

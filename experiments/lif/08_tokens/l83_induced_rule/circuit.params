@@ -1,10 +1,18 @@
 use "lib/kinds" @ 215d461fdeed
+# every projection drawn with the same number of synapses on each of its target's neurons. Drawn link by link (one in
+# two), one neuron in a million has none of the 20 from a population, and this network holds a few such: a veto that
+# did not hold one neuron of `exhausted` ended a walk before its first step, a gate that leaked 1 to 4 Hz marked the
+# agent at a second place (seed 17)
+WIRING = "even"
 takeable, choose, take, opened, consider, generalise, note_success : rate=100
 ANSWER = 12 ?KIND_ANSWER                   # a unit of the kind's identity once written: five of them pass the floor
 ANSWER_FLOOR = 110 ?KIND_ANSWER_FLOOR      # between two units of an identity and five
 some_read, place_to_ask, opener_to_ask, kind_sought, enough : w=9
 tried_id, sought_id, rule_id : w=20        # as the base's identity bus
-kind_id.choose   : gate=WRITE, w=WANT
+# the kind called onto its identity's units, over their floor: at WANT (20) the call sat at the floor and came in
+# bursts (20 to 125 Hz), and a thing of the kind answered on one call in two
+CALL = 30 ?KIND_CALL
+kind_id.choose   : gate=WRITE, w=CALL
 links_a.decide   : gate=WRITE, w=WANT      # `is a` in the first store here (circuit.consts)
 links_b.opened   : gate=WRITE, w=WANT      # the world's signal as the source, as a relation shown is
 links_b.generalise : gate=WRITE, w=WANT    # the rule written as the fact is
@@ -31,3 +39,6 @@ SPARE = 2                        # attempts over what a search with no repeat ne
 CONSIDER = 200 ?RULE_CONSIDER     # ms the thing tried is read back
 GENERALISE = 150 ?RULE_GENERALISE # ms the rule is written (a link is whole after 80 ms, L80)
 reached_in       : floor=22 ?RULE_REACH_FLOOR   # lib/kinds's value: at 27 two shared units of an identity still reached a token
+# the kind read for 150 ms (lib/kinds: 100): a thing's `sorting` rises 100 ms after the kind it resembles, and the
+# synapses by which it answers its kind's call were written in the 50 ms left, or not (L83, seed 14: the third key)
+DECIDE = 150 ?KIND_DECIDE
