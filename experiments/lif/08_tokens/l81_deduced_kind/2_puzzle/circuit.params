@@ -1,11 +1,11 @@
-use "lib/kinds" @ 54685a3af538
+use "lib/kinds" @ 215d461fdeed
 takeable, choose, take, opened : rate=100
 ANSWER = 12 ?KIND_ANSWER                   # a unit of the kind's identity once written: five of them pass the floor
 ANSWER_FLOOR = 110 ?KIND_ANSWER_FLOOR      # between two units of an identity and five
 some_read        : w=9
 tried_id, sought_id : w=20                 # as the base's identity bus
 kind_id.choose   : gate=WRITE, w=WANT
-links_a.examine  : gate=WRITE, w=WANT      # `is a` in the first store here (circuit.consts)
+links_a.decide   : gate=WRITE, w=WANT      # `is a` in the first store here (circuit.consts)
 links_b.opened   : gate=WRITE, w=WANT      # the world's signal as the source, as a relation shown is
 in token:
     # a second thing that looks like the first recruited two tokens (`taken` set during the show, seed 2): held harder

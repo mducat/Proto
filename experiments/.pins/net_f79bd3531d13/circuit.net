@@ -1,14 +1,15 @@
 title "Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles"
 # lib/puzzle_synaptic with what L81's two steps share. A kind is shown once with its traits (inputs of the world,
-# beside the object) and the word `kind`: its token keeps the traits in synapses onto one population, `resembles`,
-# under a floor that every one of them is needed to pass (each trait seen also inhibits it a little, so that a
-# trait the kind lacks counts against). A thing looked at later lights the kinds it has all the
-# traits of, and its own token stores `is a` to the kind, by the write every link uses: afterwards nothing tells
-# a kind deduced from a kind shown (L69's `is a`). Also here: a question that ends with a relation still to ask is
-# read as not known (L79's). The protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`).
+# beside the object) and the word `kind`: for each trait it was shown with, its token keeps a synapse from the look
+# itself onto a small population (`typical`), so that any later look lights the kind's traits again. A thing looked
+# at resembles a kind when it lacks none of them (`lacking`: a trait of the kind lit, the same trait not seen); it
+# may have others. Its own token then stores `is a` to the kind, by the write every link uses: afterwards nothing
+# tells a kind deduced from a kind shown (L69's `is a`). Also here: a question that ends with a relation still to
+# ask is read as not known (L79's). The protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`,
+# and `decide` once the look has settled).
 use "lib/puzzle_synaptic" @ a1e9881891dd
 
-part "a kind's traits: kept in synapses when the kind is shown, matched whole by what is looked at later"
+part "a kind's traits: kept in synapses when the kind is shown, none of them lacking in what resembles it"
     input examine                               # the world: what was just shown is looked at, its traits on `trait`
     input trait : TRAITS
     input kind                                  # the world: it is a kind, and these are its traits

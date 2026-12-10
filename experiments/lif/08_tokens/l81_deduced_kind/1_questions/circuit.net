@@ -3,10 +3,10 @@ title "A thing's kind deduced from its traits, and what is known of the kind rea
 # kinds are shown once with their traits, things are shown and looked at, and nothing says what a thing is: its
 # token stores `is a` to the kind it resembles (lib/kinds). Questions about a thing are then answered by what was
 # told of its kind, by L69's climb. No map here: lib/kinds's questions alone, on eleven tokens.
-use "lib/kinds" @ 68c8be29981a
+use "lib/kinds" @ f79bd3531d13
 
 part "controls"
     lesion "deduced": ask.ch_ask
     lesion "told": ask.ch_ask                   # `is a` shown for each thing, as in L69: the protocol's
     lesion "no deduction": ask.ch_ask, token.looked_at.inputs     # a thing looked at stores nothing
-    lesion "any trait": ask.ch_ask, token.resembles.floor       # a kind resembled by a part of its traits
+    lesion "any trait": ask.ch_ask, token.lacks.inputs       # a kind resembled by a part of its traits

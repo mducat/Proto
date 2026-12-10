@@ -12,7 +12,7 @@
 #   partial: the thing with two of a key's traits, asked what it opens: no answer if it was sorted as nothing.
 #   ms ...: the time from start to the end of the loop.
 #   "told": `is a` shown for the five things that have a kind, none looked at (L69's way). "no deduction": the thing
-#   looked at stores nothing. "any trait": no floor under the match.
+#   looked at stores nothing. "any trait": a trait the kind has and the thing lacks no longer counts.
 
 experiment L81                             # its environment: L81_GPU, L81_ONLY, L81_TRACE
 conditions "deduced", "told", "no deduction"

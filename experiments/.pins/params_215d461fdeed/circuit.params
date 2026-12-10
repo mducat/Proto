@@ -1,0 +1,23 @@
+use "lib/puzzle_synaptic" @ 74c658d83845
+examine, trait, kind, decide : rate=100
+TEACH = 240 ?KIND_TEACH                    # a trait the kind is shown with: over the floor, so that its synapse is written
+KIND_ID = 40 ?KIND_ID                      # a kind resembled onto its identity's units
+KIND_ID_FLOOR = 30 ?KIND_ID_FLOOR          # under a kind resembled (135 to 155 Hz)
+kind_id          : w=KIND_ID, floor=KIND_ID_FLOOR
+links_b.decide   : gate=WRITE, w=WANT      # the tick of the look as the source: `examine`, held 400 ms, leaked onto two units
+reached_in       : floor=22 ?KIND_REACH_FLOOR   # three units of an address: `is a` read under another key reached a token by two
+gave_up, recognised : w=9
+TYPICAL = 60 ?KIND_TYPICAL                 # the look's synapse onto a trait of the kind, once written: over the floor
+TYPICAL_FLOOR = 110 ?KIND_TYPICAL_FLOOR    # unwritten, it stays silent
+LACK_VETO = 8 ?KIND_LACK_VETO              # the trait seen silences `lacking` (at 3 times the veto it leaked at 42 Hz)
+in token:
+    typical.shown_with : w=TEACH
+    lacks, typical_some : w=9
+    typical.examine  : w=TYPICAL, p=1
+    typical          : floor=TYPICAL_FLOOR
+    lacking      : w=WANT, veto=W53.veto * LACK_VETO
+    complete     : w=WANT, veto=W53.veto * 3
+LOOK_AT = 400 ?KIND_LOOK                   # ms a thing is looked at
+SETTLE = 150                               # ms of a look before the kinds are read
+DECIDE = 100 ?KIND_DECIDE                  # ms the kind is read and the link written (whole after 80 ms, L80)
+LEAD = 100                                 # ms the word `kind` comes before the traits

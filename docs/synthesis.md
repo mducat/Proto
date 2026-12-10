@@ -226,14 +226,14 @@ parallel, not a claim. Capacity is unchanged (three links a store): the limit is
 ### A kind deduced from traits (L81)
 
 From L69 on `is a` was told, one link for each thing. In L81 nothing says what a thing is: a kind is shown once
-with its traits (localist inputs, kept in bound synapses), a thing looked at later is matched whole against them,
+with its traits (localist inputs, kept in bound synapses), a thing looked at later resembles it when it lacks none,
 and the network writes the thing's `is a` link itself by the write every link uses. A fact of the kind asked of a
-thing is then right 0.93 ± 0.02 of the time against 0.99 ± 0.01 by a link told and 0.00 with the deduction
-lesioned, in the same time (1936 ± 23 against 1979 ± 8 ms); two traits of three sort nothing. In L79's puzzle
+thing is then right 0.99 ± 0.01 of the time, as by a link told, and 0.00 with the deduction
+lesioned, in the same time (1991 ± 9 against 1987 ± 9 ms); two traits of three sort nothing. In L79's puzzle
 among two keys and two coins, the question about the door ends "not known" on the kind KEY and only things of
-that kind are tried: 3.81 ± 0.19 attempts against 5.73 ± 0.45 by L79's rule, a coin fetched in 0.03 of the
-episodes against 0.78; the rate of episodes solved is not better (0.68 ± 0.07 against 0.75 ± 0.07) and a third
-of the losses are not traced. Report seeds, GPU, not checked on Brian2.
+that kind are tried: 3.87 ± 0.18 attempts against 5.80 ± 0.40 by L79's rule, no coin fetched against
+0.95 an episode; fewer episodes are solved (0.75 ± 0.07 against 0.88 ± 0.05), 7 of the 10 lost being a call of
+the kind that no key answers, not traced. Report seeds, GPU, not checked on Brian2.
 
 ## Against the literature
 

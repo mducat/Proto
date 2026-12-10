@@ -10,4 +10,6 @@ def look_at(traits, as_kind):              # what was just shown is looked at: i
     pulse examine for LOOK_AT
     for _f in traits:
         pulse trait[_f] for LOOK_AT
-    wait LOOK_AT + GAP
+    wait SETTLE                            # the kinds' traits come back, and what lacks one is known
+    pulse decide for DECIDE                # the kind that lacks none is read, briefly: a long write took stray units
+    wait LOOK_AT - SETTLE + GAP

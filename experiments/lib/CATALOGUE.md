@@ -9,8 +9,8 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
 - `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 1
-- `lib/inputs`, used by 1
-- `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 2
+- `lib/inputs`, used by 2
+- `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 3
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 19
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
@@ -216,45 +216,51 @@ mV`, `pulse seen[k] for SHOW at 120 Hz`.
 
 - **Files**: circuit.params
 
-**Used by** (1)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
+| L82.1 | The eye alone: the traits of a thing read from an image of 16 by 16 pixels | params (not pinned) |
 | playground |  | params (not pinned) |
 
 ## lib/kinds: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles
 
 lib/puzzle_synaptic with what L81's two steps share. A kind is shown once with its traits (inputs of the world,
-beside the object) and the word `kind`: its token keeps the traits in synapses onto one population, `resembles`,
-under a floor that every one of them is needed to pass (each trait seen also inhibits it a little, so that a trait
-the kind lacks counts against). A thing looked at later lights the kinds it has all the traits of, and its own token
-stores `is a` to the kind, by the write every link uses: afterwards nothing tells a kind deduced from a kind shown
-(L69's `is a`). Also here: a question that ends with a relation still to ask is read as not known (L79's). The
-protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`).
+beside the object) and the word `kind`: for each trait it was shown with, its token keeps a synapse from the look
+itself onto a small population (`typical`), so that any later look lights the kind's traits again. A thing looked at
+resembles a kind when it lacks none of them (`lacking`: a trait of the kind lit, the same trait not seen); it may
+have others. Its own token then stores `is a` to the kind, by the write every link uses: afterwards nothing tells a
+kind deduced from a kind shown (L69's `is a`). Also here: a question that ends with a relation still to ask is read
+as not known (L79's). The protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`, and `decide`
+once the look has settled).
 
 - **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
 - **Builds on**: `lib/puzzle_synaptic` @a1e9881891dd: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 9884 populations, 205920 neurons, 25946 projections; shape `68c8be29981a`
-- **Inputs**: `examine`, `trait : TRAITS`, `kind`
-- **Parts**: a kind's traits: kept in synapses when the kind is shown, matched whole by what is looked at later; the kind deduced: the thing looked at stores `is a` to the kind it resembles, as a link shown is stored; not known: a question that ends with a relation still to ask has no answer (L79)
+- **Size**, compiled alone: 10353 populations, 215300 neurons, 26934 projections; shape `f79bd3531d13`
+- **Inputs**: `examine`, `trait : TRAITS`, `kind`, `decide`
+- **Parts**: a kind's traits: kept in synapses when the kind is shown, none of them lacking in what resembles it; the kind deduced: the thing looked at stores `is a` to the kind it resembles, as a link shown is stored; not known: a question that ends with a relation still to ask has no answer (L79)
 
-**Used by** (2)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L81.1 | A thing's kind deduced from its traits, and what is known of the kind read for the thing | consts @b728aacc9771, net @68c8be29981a, params @54685a3af538, protocol (not pinned) |
-| L81.2 | A door never met, opened by what looks like a key | consts @b728aacc9771, net @68c8be29981a, params @54685a3af538, protocol (not pinned) |
+| L81.1 | A thing's kind deduced from its traits, and what is known of the kind read for the thing | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L81.2 | A door never met, opened by what looks like a key | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L82.2 | Kinds seen: L81's questions with the traits read by a spiking eye from images | consts @b728aacc9771, net @f79bd3531d13, params @1343c3f8dbfc, protocol (not pinned) |
 
-**Knobs** (6), as written (`tune --knob NAME=...`); those of `lib/puzzle_synaptic` apply too
+**Knobs** (9), as written (`tune --knob NAME=...`); those of `lib/puzzle_synaptic` apply too
 
 | Knob | Line | Why |
 |---|---|---|
-| `?KIND_TRAIT` | `TRAIT = 30 ?KIND_TRAIT` | a trait's synapse once written: three of them pass the floor |
-| `?KIND_AGAINST` | `AGAINST = 7 ?KIND_AGAINST` | each trait seen, against every kind |
-| `?KIND_FLOOR` | `RESEMBLE_FLOOR = 140 ?KIND_FLOOR` | between two traits and three (alone: 2 Hz against 103; 61 with a trait more) |
-| `?KIND_TEACH` | `TEACH = 240 ?KIND_TEACH` | over the floor alone, so that the synapses are written |
+| `?KIND_TEACH` | `TEACH = 240 ?KIND_TEACH` | a trait the kind is shown with: over the floor, so that its synapse is written |
 | `?KIND_ID` | `KIND_ID = 40 ?KIND_ID` | a kind resembled onto its identity's units |
-| `?KIND_ID_FLOOR` | `KIND_ID_FLOOR = 30 ?KIND_ID_FLOOR` | under a kind at 100 Hz, over one at 25 to 50 (two traits of three in the circuit) |
+| `?KIND_ID_FLOOR` | `KIND_ID_FLOOR = 30 ?KIND_ID_FLOOR` | under a kind resembled (135 to 155 Hz) |
+| `?KIND_REACH_FLOOR` | `reached_in : floor=22 ?KIND_REACH_FLOOR` | three units of an address: `is a` read under another key reached a token by two |
+| `?KIND_TYPICAL` | `TYPICAL = 60 ?KIND_TYPICAL` | the look's synapse onto a trait of the kind, once written: over the floor |
+| `?KIND_TYPICAL_FLOOR` | `TYPICAL_FLOOR = 110 ?KIND_TYPICAL_FLOOR` | unwritten, it stays silent |
+| `?KIND_LACK_VETO` | `LACK_VETO = 8 ?KIND_LACK_VETO` | the trait seen silences `lacking` (at 3 times the veto it leaked at 42 Hz) |
+| `?KIND_LOOK` | `LOOK_AT = 400 ?KIND_LOOK` | ms a thing is looked at |
+| `?KIND_DECIDE` | `DECIDE = 100 ?KIND_DECIDE` | ms the kind is read and the link written (whole after 80 ms, L80) |
 
 **Surface used**: the library's names its users' own lines touch
 
@@ -264,6 +270,7 @@ protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`).
 | `kind_id` | bus | `+=` L81.2 | L81.2 |
 | `links_b` | bus | `+=` L81.2 |  |
 | `some_write` | population | `+=` L81.2 |  |
+| `trait` | input | `+=` L82.2 |  |
 | `word` | state | `<-` L81.2 |  |
 | `writes_on` | population | `+=` L81.2 |  |
 | `barrier` | input |  | L81.2 |
@@ -277,7 +284,8 @@ protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`).
 | `resolved` | population |  | L81.2 |
 | `sorting` | population |  | L81.2 |
 
-Not touched by any user (9): doubt, examine, gave_up, kind, looked_at, recognised, resembles, taught, trait.
+Not touched by any user (15): complete, decide, doubt, examine, gave_up, kind, lacking, lacks, looked_at,
+recognised, resembles, shown_with, taught, typical, typical_some.
 
 ## lib/map: A map written as tokens that reads back whole, a walk that searches its moves
 
