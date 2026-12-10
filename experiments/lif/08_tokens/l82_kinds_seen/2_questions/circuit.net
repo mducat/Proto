@@ -14,7 +14,9 @@ part "the eye (L82.1's): pixels, a hidden layer, the traits"
     trait += weights(looking, EYE_BIAS_OUT)
 
 part "controls"
-    lesion "seen": ask.ch_ask
+    lesion "seen": ask.ch_ask                   # clean images
+    lesion "noisy": ask.ch_ask                  # images degraded (the protocol's): the eye's errors
+    lesion "very noisy": ask.ch_ask
     lesion "traits given": ask.ch_ask           # L81 as it was: the traits as inputs (the protocol's)
-    lesion "blind": ask.ch_ask, hidden.pixel    # the image reaches nothing: no trait, no kind
+    lesion "blind": ask.ch_ask, hidden.pixel, trait.hidden, trait.looking     # the eye cut: no trait, no kind
     lesion "no deduction": ask.ch_ask, token.looked_at.inputs     # a thing seen stores nothing

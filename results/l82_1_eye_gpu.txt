@@ -1,0 +1,7 @@
+﻿L82.1 The eye alone: the traits of a thing read from an image of 16 by 16 pixels: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l82_kinds_seen/1_eye, on the GPU.
+
+  circuits: seen 0428cd8c3fbc, blind 9f9ca1cca193
+
+  condition              hits     rejections          onset onset_rejections
+  seen            0.96 ± 0.00    0.97 ± 0.00   14.02 ± 0.17    0.00 ± 0.00
+  blind           0.00 ± 0.00    1.00 ± 0.00         250.00    1.00 ± 0.00

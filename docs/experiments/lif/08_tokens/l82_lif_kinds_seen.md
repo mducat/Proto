@@ -48,19 +48,51 @@ As spikes the eye does what it did as rates (0.97 and 0.97 on the combinations t
 a point of hits. A trait holds 14 ms after the image comes on (50 Hz over 100 ms, the onset of that window), well
 inside the 150 ms lib/kinds waits before it decides.
 
-GPU_1
+On the GPU, the same seeds (`results/l82_1_eye_gpu.txt`): 0.96 ± 0.00, 0.97 ± 0.00, 14.0 ± 0.2 ms, the same to the
+second decimal. The onset is not clean: over the first 50 ms of an image every trait it lacks fires (rejected 0.00 ±
+0.00 there), up to 300 Hz, for 50 to 250 ms, before the hidden layer's inhibition settles. A circuit that reads the
+traits at the onset reads every trait as seen; L82.2 shows the image 300 ms before the look for that reason.
 
 ## L82.2: L81's questions, the traits seen
 
 L81.1's session as it is (`lib/kinds`, pinned as L81 ran it): three kinds shown once with their traits and the word
 `kind` (KEY, DOOR, COIN, COIN sharing a trait with each), what is told of them, six things looked at, questions of
 one or two relations about the things, answered through the kind the network deduced. Each kind and thing is now shown
-as an image (contrast 0.8, noise 0.04, drop 0.05: the middle of the ranges of training) and its traits are what the
-eye makes of it. Conditions: "seen"; "traits given" (L81 as it was: the comparison); "blind" (the eye's input cut:
-no trait, no kind); "no deduction" (L81's lesion, with the eye; `extra`). Beside L81's measures, each trait is read
-at the time lib/kinds decides (150 ms into the look).
+as an image, 300 ms before it is looked at (the onset burst above has passed; tried on the four tuning seeds:
+inherited facts 0.81 against 0.62 with the image coming with the look), and its traits are what the eye makes of it.
+Conditions: "seen" (clean images); "noisy" (contrast 0.8, noise 0.04, drop 0.05: the middle of the ranges of
+training); "traits given" (L81 as it was: the comparison); "blind" (the eye cut: no trait, no kind); `extra`: "very
+noisy" (0.6, 0.08, 0.1: the ends of the ranges) and "no deduction" (L81's lesion, with the eye). Beside L81's
+measures, each trait is read at the time lib/kinds decides (150 ms into the look: 50 Hz over 100 ms). 202,644
+neurons. A lower gain on the eye's output (its traits fire up to 300 Hz where lib/kinds' inputs fire at 100) was tried
+on the tuning seeds (0.6, 0.4) and left at 1: no gain beyond the noise of four seeds.
 
-RESULTS_2
+On the GPU, the report seeds (`results/l82_2_kinds_seen.txt`; stopped after 12 seeds, every contrast established),
+means with their standard error over the seeds:
+
+| condition | own fact | inherited (by the kind deduced) | two relations | other | partial (none) | ms inherited | traits seen | traits rejected |
+|---|---|---|---|---|---|---|---|---|
+| seen | 0.92 ± 0.08 | 0.83 ± 0.06 | 0.92 ± 0.08 | 1.00 ± 0.00 | 0.83 ± 0.11 | 1845 ± 41 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| noisy | 0.92 ± 0.08 | 0.42 ± 0.07 | 0.42 ± 0.15 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1394 ± 73 | 0.98 ± 0.01 | 0.97 ± 0.01 |
+| traits given | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1976 ± 18 | | |
+| blind | 0.92 ± 0.08 | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 906 ± 55 | 0.00 | 1.00 |
+| very noisy | 0.92 ± 0.08 | 0.27 ± 0.06 | 0.25 ± 0.13 | 1.00 ± 0.00 | 0.92 ± 0.08 | 1204 ± 65 | 0.89 ± 0.01 | 0.92 ± 0.01 |
+| no deduction | 0.92 ± 0.08 | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 906 ± 55 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+
+Inherited, seen against blind: +0.83 ± 0.06 on 12 seeds, p = 5e-8. From pixels to an answer the session works most
+of the time on clean images: a fact of the kind, asked of a thing whose kind the network deduced from what its eye
+saw, is right 0.83 of the time, against 1.00 with the traits given, in the same time (1845 ± 41 against 1976 ± 18 ms;
+the failures are answered as none, sooner, which lowers the mean). Lesioned (the eye cut, or the deduction), 0.00.
+Nearly every loss is an answer taken as none: no kind was deduced for the thing, or the kind was not deduced right.
+
+Two losses are not accounted for yet:
+- On clean images, the traits read at decide are right (1.00 and 1.00 at 50 Hz over 100 ms) and still 0.17 of the
+  inherited facts are lost. The read is coarse: a trait of the eye fires at 100 to 300 Hz where lib/kinds' inputs fire
+  at 100, and an absent one may fire under 50 Hz; `lacking = typical & !trait` sees rates, not the read. Not traced.
+- With noise the loss is larger than the law below predicts from the reads: with p = 0.98 and r = 0.97 per trait,
+  a thing sorted about p³ r⁵ ≈ 0.81 and its kind taught right about as often, 0.65 together, against 0.42 observed.
+- "own" is 0.92 ± 0.08 in every condition with the eye: one seed of twelve loses its own fact, the same seed each
+  time (a fact told of a kind before any thing is seen; not traced).
 
 ## What it predicts
 
@@ -77,4 +109,6 @@ of ms) inside the 150 ms lib/kinds waits before it decides, so the questions tak
   here are set by hand. What is learned online is still only the kinds and the facts.
 - Images are synthetic and the parts have fixed places in their cells; no event camera, no real data.
 - No Dale's law in the eye; one hidden neuron sends single synapses of up to about 80 mV onto a trait's neurons.
+- The eye's output is not at the rates lib/kinds was built on (100 Hz, clean): a stage that cleans it (a
+  winner-take-all per trait, or a floor) is the obvious next step.
 - The protocol draws the images (`glyphs` is in the scope of every protocol).

@@ -1,15 +1,16 @@
 # L82.2's protocol: L81's (three kinds shown once with their traits, six things looked at, questions of one or two
 #   relations about them, answered through the kind the network deduced), each kind and thing now shown as an image
-#   (`glyphs.draw`, its parts the traits: contrast CONTRAST, noise NOISE, drop DROP) and its traits read by the eye.
-#   "seen": as described. "traits given": L81 as it was, the traits as inputs (the comparison). "blind": the eye's
-#   input cut (every thing sorted as nothing). "no deduction": L81's lesion, with the eye.
+#   (`glyphs.draw`, its parts the traits) and its traits read by the eye.
+#   "seen": clean images. "noisy": contrast, noise and drop at the middle of the eye's training (NOISY); "very noisy"
+#   at their ends. "traits given": L81 as it was, the traits as inputs (the comparison). "blind": the eye cut (no
+#   trait: every thing sorted as nothing). "no deduction": L81's lesion, with the eye.
 #   Beside L81's measures, the eye's: each trait read at the end of a look (above 50 Hz: seen), a trait of the thing
 #   seen (`trait_hits`) and one it lacks not seen (`trait_rejections`), over every image of the session.
 #   L81's kinds and things, the questions, their kinds of answer: see L81's protocol.
 
 experiment L82                             # its environment: L82_GPU, L82_ONLY, L82_TRACE
-conditions "seen", "traits given", "blind"
-extra "no deduction"
+conditions "seen", "noisy", "traits given", "blind"
+extra "very noisy", "no deduction"
 seeds "L82"                                # the report seeds; L82_SEEDS=tuning, L82_N=n
 contrast inherited: "seen", "blind"
 judge "own", "inherited", "two", "other", "partial"
@@ -31,12 +32,14 @@ def see(traits, as_kind, rng):             # look_at, the traits read by the eye
     if condition == "traits given":
         look_at(traits, as_kind)
         return
-    image = glyphs.draw(sorted(traits), rng, CONTRAST, NOISE, DROP).ravel()
+    contrast, noise, drop = NOISY if condition == "noisy" else VERY_NOISY if condition == "very noisy" else (1.0, 0.0, 0.0)
+    image = glyphs.draw(sorted(traits), rng, contrast, noise, drop).ravel()
     on recording
-    pulse looking for LEAD + LOOK_AT       # the image comes LEAD ms before the look: at its onset every trait
-    for _i in range(PIXELS):               # fires for about 50 ms (L82.1), which a look would read as seen
+    pulse looking for SHOWN + LOOK_AT      # the image comes SHOWN ms before the look: at its onset every trait
+    for _i in range(PIXELS):               # fires for 50 to 250 ms (L82.1), which a kind shown would keep as its own
         if image[_i] * ON_RATE >= 4:
-            pulse pixel[_i] for LEAD + LOOK_AT at image[_i] * ON_RATE Hz
+            pulse pixel[_i] for SHOWN + LOOK_AT at image[_i] * ON_RATE Hz
+    wait SHOWN - LEAD
     if as_kind:
         pulse kind for LEAD + LOOK_AT
     wait LEAD

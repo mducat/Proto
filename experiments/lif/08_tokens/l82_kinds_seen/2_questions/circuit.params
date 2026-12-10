@@ -2,8 +2,10 @@ use "lib/kinds" @ 1343c3f8dbfc
 pixel            : size=4
 looking          : size=LOOKING_SIZE, rate=100
 hidden           : size=300
-hidden.pixel, hidden.looking, trait.hidden, trait.looking : w=1    # the matrices are in mV per spike
+hidden.pixel, hidden.looking : w=1    # the matrices are in mV per spike
+EYE_GAIN = 1 ?EYE_GAIN                     # the eye's traits at lib/kinds' rate (its lines at 100 Hz): trained to 100 Hz or more
+trait.hidden, trait.looking : w=EYE_GAIN
+SHOWN = 300 ?EYE_SHOWN                      # ms the image is on before the look (LEAD of them with the word `kind`)
 ON_RATE = 100                              # Hz of a pixel at intensity 1
-CONTRAST = 0.8 ?EYE_CONTRAST               # the images: the middle of the ranges the eye was trained on
-NOISE = 0.04 ?EYE_NOISE
-DROP = 0.05 ?EYE_DROP
+NOISY = (0.8, 0.04, 0.05)                  # contrast, noise, drop: the middle of the ranges the eye was trained on
+VERY_NOISY = (0.6, 0.08, 0.1)              # their ends
