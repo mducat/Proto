@@ -13,6 +13,7 @@ The page knows nothing of an experiment. The protocol says what the world holds,
     display need as flag label "a way was shut"              # a population: on or off
     display current as one label "token" names places        # `current_0`, ...: the one firing, named by `names`
     display want as set label "asked" names MOVES            # all of those firing
+    display pixel as image width 16 label "what the eye is shown"   # an array of inputs: the rate each is given
 
 Kinds the page draws: `place` (x, y, label), `edge` (a, b; shut=True dashed), `thing` (at or held, label), `agent`
 (at), `note`. An entity of any other kind is listed with its fields, and a field the page does not know is listed
@@ -20,6 +21,11 @@ too: a new world needs no change here until it wants a new drawing. `gone=True` 
 that is the id of a place, or of a thing on a place, rings that place on the scene (the token the network is on, shown
 where it is); the network's card writes such a value as the scene labels it, with the place's id (`o3 (place 2)`),
 and a place whose label is not its id shows its id small beside it, so the two cards name places alike.
+
+Every input the protocol turns on is shown too, with no line needed (the card "The inputs": at each time, each input
+on with the rate it is given, grouped by array, `object: 3`, `trait: 1, 4, 6 (100 Hz)`), and its strip below. An
+`image` display draws an array of inputs as a grid of `width` columns, each the rate its input is given, from the
+protocol's events (what the network is shown, not what it does with it).
 
 Neither statement changes the run. The data (`replay_data`) is JSON with a `version`; the page ignores what it does
 not know, so a page written for a later version of the data still opens an older file. `--json` writes the data
@@ -33,7 +39,11 @@ import json
 import re
 from pathlib import Path
 
-VERSION = 1
+import numpy as np
+
+VERSION = 2  # 2: `inputs`, and displays `as image`
+
+SWITCHES = {"recording", "learning"}  # events that are not inputs
 
 
 def members(sizes, stem: str) -> list[tuple[str, str]]:
@@ -107,7 +117,50 @@ def series(bench, display: dict, end: float) -> list:
     return out
 
 
-def replay_data(bench, info: dict, trace: list, end: float, title: str, condition: str, seed: int) -> dict:
+def given(events: list, end: float) -> dict[str, list]:
+    """Each input the events turn on, its rate (Hz) as it changes: {"trait_3": [[t, 100.0], [t2, 0.0], ...]}; the rate
+    of its drive through `INPUT_RATES` (a drive under the table's first, a few Hz, and over its last, as its ends)."""
+    from ...motifs import INPUT_DRIVE, INPUT_RATES
+
+    mv, hz = zip(*INPUT_RATES)
+    out: dict[str, list] = {}
+    for t, name, on in sorted(events, key=lambda e: e[0]):
+        if name in SWITCHES or t > end:
+            continue
+        drive = 0.0 if on is False or on is None else INPUT_DRIVE if on is True else float(on)
+        rate = round(float(np.interp(drive, mv, hz)), 1) if drive > 0 else 0.0
+        changes = out.setdefault(str(name), [])
+        if changes and changes[-1][0] == float(t):
+            changes[-1][1] = rate
+        elif not changes or changes[-1][1] != rate:
+            changes.append([float(t), rate])
+    return {name: ch for name, ch in out.items() if any(r > 0 for _, r in ch)}
+
+
+def image_series(inputs: dict, sizes, display: dict) -> list:
+    """An image display's value over the run: [[t, [rate of each member input, in order]], ...], or None while all
+    are off."""
+    found = [n for n, _ in members(sizes, display["stem"])]
+    times = sorted({t for n in found for t, _ in inputs.get(n, [])})
+    out, last = [], object()
+    for t in times:
+        value = []
+        for n in found:
+            r = 0.0
+            for at, rate in inputs.get(n, []):
+                if at > t:
+                    break
+                r = rate
+            value.append(r)
+        value = value if any(value) else None
+        if value != last:
+            out.append([t, value])
+            last = value
+    return out
+
+
+def replay_data(bench, info: dict, trace: list, end: float, title: str, condition: str, seed: int,
+                events: list | None = None) -> dict:
     """What the page shows, as JSON holds it: the world's changes, each display's changes, and the marks (the
     questions, and each read or score with what was expected and given)."""
     marks = [{"t": q["t"], "text": q["label"] or "question", "kind": "question"} for q in info.get("questions", [])
@@ -121,9 +174,11 @@ def replay_data(bench, info: dict, trace: list, end: float, title: str, conditio
             marks.append({"t": t, "kind": "read", "ok": got == expected,
                           "text": f"{kind}{'' if label is None else f' ({label})'}: {got} given, {expected} expected"})
     world = [w for w in info.get("world", []) if w["t"] <= end]
-    displays = [{**d, "changes": series(bench, d, end), "pops": populations(bench, d)} for d in info.get("displays", [])]
+    inputs = given(events or [], end)
+    displays = [{**d, "changes": image_series(inputs, bench.sizes, d) if d["kind"] == "image" else series(bench, d, end),
+                 "pops": populations(bench, d)} for d in info.get("displays", [])]
     return {"format": "proto-replay", "version": VERSION, "title": title, "condition": condition, "seed": seed,
-            "end": end, "world": world, "displays": displays, "names": meanings(world, displays),
+            "end": end, "world": world, "displays": displays, "names": meanings(world, displays), "inputs": inputs,
             "marks": sorted(marks, key=lambda m: m["t"])}
 
 
@@ -151,11 +206,10 @@ def main(argv: list[str] | None = None) -> None:
     kept: dict = {}
     bench, _, _, _, end = run_one(str(folder), args.condition, args.seed, args.gpu, args.until, None, kept)
     info = kept["info"]
-    if not info.get("world") and not info.get("displays"):
-        raise SystemExit(f"{folder.name}: its protocol has no `world` nor `display` line: nothing to replay")
     reads = [r for r in info.get("reads", []) if "window" not in r or r["window"][1] <= end]
     trace = kept["spec"].measure(bench, {**info, "reads": reads, "expects": [], "causes": []})["trace"]
-    data = replay_data(bench, {**info, "reads": reads}, trace, end, label(folder), kept["condition"], args.seed)
+    data = replay_data(bench, {**info, "reads": reads}, trace, end, label(folder), kept["condition"], args.seed,
+                       kept.get("events"))
     out = Path(args.out) if args.out else (ROOT / "results" / "traces"
                                            / f"{folder.name}_{kept['condition']}_{args.seed}_replay.html".replace(" ", "_"))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -163,7 +217,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.json:
         out.with_suffix(".json").write_text(json.dumps(data), encoding="utf-8")
     print(f"{out.as_posix()}: {end:.0f} ms, {len(data['world'])} changes of the world, "
-          f"{len(data['displays'])} displays, {len(data['marks'])} marks")
+          f"{len(data['displays'])} displays, {len(data['inputs'])} inputs given, {len(data['marks'])} marks")
     if args.open:
         import webbrowser
 
@@ -208,13 +262,17 @@ button, select { font:inherit; color:var(--ink); background:var(--panel); border
 #strips { margin-top:8px; }
 .strip { display:flex; align-items:center; gap:8px; font-size:11px; color:var(--soft); height:15px; }
 .strip span { width:130px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:right; }
+.images { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:6px; }
+.images figure { margin:0; font-size:11px; color:var(--soft); }
+.images canvas { display:block; image-rendering:pixelated; border:1px solid var(--line); border-radius:4px; background:#000; }
 .strip canvas { flex:1; height:9px; border-radius:3px; background:color-mix(in srgb, var(--line) 50%, transparent); min-width:0; }
 table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; color:var(--soft); }
 </style></head><body>
 <header><h1 id="title"></h1><p id="sub"></p></header>
 <main>
-  <section><h2>The world</h2><svg id="scene"></svg><div id="others"></div></section>
+  <section id="worldcard"><h2>The world</h2><svg id="scene"></svg><div id="others"></div></section>
   <div style="display:flex; flex-direction:column; gap:14px">
+    <section><h2>The inputs</h2><div id="images"></div><div id="given"></div></section>
     <section><h2>The network</h2><div id="net"></div></section>
     <section><h2>What happened</h2><div id="log"></div></section>
   </div>
@@ -228,7 +286,19 @@ const DATA = /*DATA*/;
 const $ = id => document.getElementById(id);
 const COLORS = ["#2f6fde", "#8e44ad", "#16a085", "#d35400", "#c2185b", "#5d7a00", "#00838f", "#795548"];
 const world = (DATA.world || []).slice().sort((a, b) => a.t - b.t);
-const displays = DATA.displays || [], marks = DATA.marks || [];
+const allDisplays = DATA.displays || [], marks = DATA.marks || [], inputs = DATA.inputs || {};
+const images = allDisplays.filter(d => d.kind === "image"), displays = allDisplays.filter(d => d.kind !== "image");
+const stemOf = n => n.replace(/(_\d+)+$/, ""), indexOf = n => (n.match(/((_\d+)+)$/) || ["", ""])[1].slice(1).replace(/_/g, ",");
+const inImage = new Set(images.map(d => d.stem));
+function rateAt(ch, t) { let r = 0; for (const [at, v] of ch) { if (at > t) break; r = v; } return r; }
+function givenAt(t) {                      // the inputs on at t, by array: [[stem, [[index, rate], ...]], ...]
+  const by = new Map();
+  for (const [n, ch] of Object.entries(inputs)) {
+    const r = rateAt(ch, t);
+    if (r > 0) { const s = stemOf(n); if (!by.has(s)) by.set(s, []); by.get(s).push([indexOf(n), r]); }
+  }
+  return [...by.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1);
+}
 const end = DATA.end || Math.max(0, ...world.map(w => w.t), ...marks.map(m => m.t));
 const key = w => w.kind + "\u0000" + JSON.stringify(w.id);
 const text = v => v === null || v === undefined ? "" : Array.isArray(v) ? v.join(", ") : String(v);
@@ -262,6 +332,7 @@ const px = x => PAD + (x - x0) / Math.max(1e-9, x1 - x0) * (W - 2 * PAD);
 const py = y => PAD + (y - y0) / Math.max(1e-9, y1 - y0) * (H - 2 * PAD);
 $("scene").setAttribute("viewBox", `0 0 ${W} ${H}`);
 if (!places0.length) $("scene").style.display = "none";
+if (!world.length) $("worldcard").style.display = "none";   // a protocol with no `world` line: the inputs and the network
 
 function draw(t) {
   const now = worldAt(t), by = k => now.filter(e => e.kind === k);
@@ -318,6 +389,25 @@ function draw(t) {
     if (p) return p.fields.label === undefined || text(p.fields.label) === text(v) ? text(v) : `${text(p.fields.label)} (place ${text(v)})`;
     return e && e.fields.label !== undefined ? text(e.fields.label) : text(v);
   };
+  $("images").className = images.length ? "images" : "";
+  $("images").innerHTML = images.map((d, i) => `<figure><canvas id="image${i}"></canvas>${esc(d.label || d.stem)}</figure>`).join("");
+  images.forEach((d, i) => {                // each input of the array a cell, as bright as the rate it is given
+    const n = Math.max(1, ...(d.changes || []).map(c => (c[1] || []).length)), v = valueAt(d, t) || [];
+    const w = d.width || Math.ceil(Math.sqrt(n)), h = Math.ceil(n / w);
+    const cv = $("image" + i), cell = Math.max(4, Math.floor(160 / Math.max(w, h)));
+    cv.width = w * cell; cv.height = h * cell;
+    const g = cv.getContext("2d"), top = Math.max(1, ...v);
+    g.fillStyle = "#000"; g.fillRect(0, 0, cv.width, cv.height);
+    v.forEach((r, k) => { if (r > 0) { const b = Math.round(255 * r / top);
+      g.fillStyle = `rgb(${b},${b},${b})`; g.fillRect((k % w) * cell, Math.floor(k / w) * cell, cell, cell); } });
+  });
+  const on = givenAt(t);
+  $("given").innerHTML = on.map(([s, items]) => {
+    const rates = [...new Set(items.map(x => Math.round(x[1])))];
+    const what = inImage.has(s) ? `${items.length} on (the image)` : items[0][0] === "" ? "on"
+      : items.map(x => esc(x[0])).join(", ");
+    return `<div class="row"><span>${esc(s)}</span><span class="v">${what} <span style="color:var(--soft); font-weight:400">${rates.length === 1 ? rates[0] : Math.min(...rates) + " to " + Math.max(...rates)} Hz</span></span></div>`;
+  }).join("") || `<span style="color:var(--soft)">No input on.</span>`;
   $("net").innerHTML = displays.map((d, i) => {
     const v = valueAt(d, t), c = COLORS[i % COLORS.length];
     const shown = d.kind === "flag" ? `<span class="lamp" style="background:${v ? c : "transparent"}"></span>${v ? "on" : "off"}`
@@ -364,6 +454,27 @@ displays.forEach((d, i) => {               // one strip a display: where it is o
       const on = d.kind === "flag" ? v : Array.isArray(v) ? v.length : v !== null;
       if (on) g.fillRect(at / end * w, 0, Math.max(1, ((k + 1 < ch.length ? ch[k + 1][0] : end) - at) / end * w), h);
     });
+    g.fillStyle = getComputedStyle(document.body).color;
+    g.fillRect(now / end * w - 1, 0, 2, h);
+  });
+});
+
+const stems = [...new Set(Object.keys(inputs).map(stemOf))].sort();
+stems.forEach(st => {                       // one strip an input (or array of inputs): when it is given
+  const names = Object.keys(inputs).filter(n => stemOf(n) === st);
+  const row = document.createElement("div"), cv = document.createElement("canvas");
+  row.className = "strip";
+  row.innerHTML = `<span title="an input">&#9655; ${esc(st)}</span>`;
+  row.appendChild(cv);
+  $("strips").appendChild(row);
+  cv.onclick = e => { const r = cv.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * end); };
+  cursors.push(() => {
+    const w = cv.width = cv.clientWidth, h = cv.height = cv.clientHeight, g = cv.getContext("2d");
+    g.fillStyle = "#888";
+    for (const n of names) {
+      const ch = inputs[n];
+      ch.forEach(([at, r], k) => { if (r > 0) g.fillRect(at / end * w, 0, Math.max(1, ((k + 1 < ch.length ? ch[k + 1][0] : end) - at) / end * w), h); });
+    }
     g.fillStyle = getComputedStyle(document.body).color;
     g.fillRect(now / end * w - 1, 0, 2, h);
   });

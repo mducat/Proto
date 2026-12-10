@@ -119,6 +119,7 @@ part "a named block"                            # parts group the view and the p
     code[TO] += light[FROM]                     # two lists of indices: light[FROM[n]] onto code[TO[n]]
     others += kept[!=k]                         # all but this copy of an array (kept[<k]: those before, [>k]: after)
     trace <~ port when storing cleared by wipe  # synapses that start at 0, written whole while the three fire together
+    hidden += weights(pixel, EYE_IN)            # by a matrix of the .consts (matrix("eye.npz", "in")): a trained network
     recruited until back                        # an inhibition added to a population defined elsewhere
     sel[0] until done_ask, timer_ask            # one from each (`done_ask | timer_ask` would add an OR population)
     lesion "no veto": reached.veto              # a condition's cut, by role and part (slot[1].seen.recurrent: one copy)
@@ -286,7 +287,8 @@ Its cut points: `x.competition` (each output's inhibition by the population), `x
 | `x until c` (`until`) | `x.until`, then `x` | `w` (or `clear`): `c` onto `x` in mV; when `c` is an expression, its gate's values beside it |
 | `x floor` (`floor`) | `x` | `w` (or `floor`): the tonic input against `x`, mV |
 | `x = atleast(n, ...)` (`atleast`) | `x` | `floor` (mV, required); each input, and each `\| y`, takes the values of its `+=` edge (`match.agent : w=3`) |
-| `input x` (`input`) | `x` | `drive` (mV, 25 unless given, about 47 Hz) or `rate` (Hz, 4 to 231, through the table of `experiments/lib/inputs`) |
+| `input x` (`input`) | `x` | `drive` (mV, 25 unless given, about 47 Hz) or `rate` (Hz, 4 to 231, through the table of `experiments/lib/inputs`); `size` (neurons, 20 unless given; also for a `bus`) |
+| `x += weights(xs, M)` (`drive`) | `x.xs` | `w` (required): a factor on `M`, the matrix of the `.consts` (`matrix("file.npz", "key")`, a file of the folder), units of `xs` by units of `x` in mV per spike, signed (positive onto the fast excitation, negative onto the inhibition); the units of a list of populations are its populations, those of one population its neurons. A synapse where `M` is not 0, whatever the seed (L82's eye) |
 | `bus x` | | none: a population of 20 that only sums what reaches it |
 
 **Links held in synapses** (`x <~ y when g cleared by c`, `motifs.bind`). The synapses from `y` onto `x` start at
@@ -503,7 +505,13 @@ world note "the way is shut"                            # a line of the page's l
 display need as flag label "a way was shut"             # a population, on or off
 display current as one label "token" names tokens       # current_0, ...: the one firing, named by names[i]
 display want as set label "asked" names asked           # those firing; names a dict by index ("0_8") or a list
+display pixel as image width 16 label "the image"       # an array of inputs as a grid: the rate each is given
 ```
+
+Every input the protocol turns on is shown with no line needed: the card *The inputs* lists, at each time, each
+input on with the rate it is given, grouped by array (`trait: 1, 4, 6  100 Hz`), and each has a strip under the
+others. An `image` display draws an array of inputs as a grid of `width` columns from the protocol's events: what the
+network is shown, not what it makes of it (L82's eye).
 
 The page knows nothing of an experiment: it draws `place` (x, y, label, lit, note), `edge` (a, b, shut), `thing`
 (at or held, label), `agent` (at) and `note`, lists an entity of any other kind and any field it does not know, and

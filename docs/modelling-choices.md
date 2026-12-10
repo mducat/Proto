@@ -27,3 +27,7 @@ connections and learned weights, on 13 variants of the configuration and one sho
    threshold, and a compute slot (§3) isn't involved yet.
 6. **Rate model.** Units have amplitude but no frequency, so the coupling in §2 is only half
    represented until the LIF prototype exists.
+8. **The eye (L82)** is trained offline, as rates, by gradient descent (`proto.perception.eye`), and run as spikes
+   with no change: a front end, like the hand-set weights of every circuit, not something the network learns. Its
+   neurons keep no Dale's law (a neuron excites some targets and inhibits others through one matrix); routing the
+   negative weights through an inhibitory pool would cost about a quarter more neurons (`docs/design/perception.md`).

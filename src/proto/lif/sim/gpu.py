@@ -45,7 +45,7 @@ import numpy as np  # noqa: E402
 
 from ..circuit import Circuit
 from ..config import LIFConfig
-from ..motifs import INPUT_DRIVE, _on, draw, third
+from ..motifs import INPUT_DRIVE, _on, draw, third, weights_of
 from ..motifs import key as key_of
 
 SCALE = 1e6  # fixed-point units per mV, for the inputs summed within a step
@@ -302,7 +302,7 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
     groups = {"fixed": [], "depress": [], "plastic": [], "bind": []}
     kinds: dict[tuple, int] = {}  # the Brian2 objects build_merged would make, in its order
     for p in circuit.projections:
-        if p.connect not in ("random", "all"):
+        if p.connect not in ("random", "all", "matrix"):
             raise ValueError(f"{p.name} is not a projection of motifs")
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start
@@ -311,7 +311,7 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
         key = (p.model, p.on_pre, p.on_post, p.switches)
         kinds.setdefault(key, len(kinds))
         part = (pre + source.start + offset, post + target.start + offset,
-                p.weight if p.weight is not None else 0.0, kind, kinds[key])
+                weights_of(p, pre, post), kind, kinds[key])
         if kind[0] == "bind":  # the neuron of the gate and of the clear each synapse listens to (-1: no clear)
             gate, clear = third(p, pre, post, slices)
             part += (gate + offset, np.where(clear >= 0, clear + offset, -1))

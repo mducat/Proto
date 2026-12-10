@@ -1,0 +1,19 @@
+title "The eye alone: the traits of a thing read from an image of 16 by 16 pixels"
+# A thing is an image of three or four parts among eight (`proto.perception.glyphs`), and its trait f is "part f is
+# in it". The eye is pixels (an input of 4 neurons each, its rate the pixel's intensity), a hidden layer of 300
+# neurons and a population of 20 neurons per trait, wired by matrices trained as rates on the neurons' rate curve
+# (`proto.perception.eye`, `docs/design/perception.md`); `looking` (the eye's own input while it looks) carries the
+# biases. What it should give lib/kinds: a trait seen at about 100 Hz, one not seen silent.
+
+part "the eye"
+    input pixel : PIXELS                        # the world: the image, a rate per pixel
+    input looking                               # on while an image is shown: the biases
+    bus hidden
+    bus trait : TRAITS
+    hidden += weights(pixel, EYE_IN)
+    hidden += weights(looking, EYE_BIAS_IN)
+    trait += weights(hidden, EYE_OUT)
+    trait += weights(looking, EYE_BIAS_OUT)
+
+part "controls"
+    lesion "blind": hidden.pixel                # the image reaches nothing

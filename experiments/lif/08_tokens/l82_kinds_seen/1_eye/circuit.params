@@ -1,0 +1,8 @@
+use "lib/inputs"
+pixel            : size=4                  # neurons per pixel (proto.perception.eye.PIXEL_SIZE)
+looking          : size=LOOKING_SIZE, rate=100
+hidden           : size=300, w=1           # the matrices are in mV per spike already
+trait            : w=1
+ON_RATE = 100                              # Hz of a pixel at intensity 1
+SHOW = 400                                 # ms an image is shown (L81's LOOK_AT)
+GAP = 300

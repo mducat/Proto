@@ -1,0 +1,122 @@
+# L82.2's protocol: L81's (three kinds shown once with their traits, six things looked at, questions of one or two
+#   relations about them, answered through the kind the network deduced), each kind and thing now shown as an image
+#   (`glyphs.draw`, its parts the traits: contrast CONTRAST, noise NOISE, drop DROP) and its traits read by the eye.
+#   "seen": as described. "traits given": L81 as it was, the traits as inputs (the comparison). "blind": the eye's
+#   input cut (every thing sorted as nothing). "no deduction": L81's lesion, with the eye.
+#   Beside L81's measures, the eye's: each trait read at the end of a look (above 50 Hz: seen), a trait of the thing
+#   seen (`trait_hits`) and one it lacks not seen (`trait_rejections`), over every image of the session.
+#   L81's kinds and things, the questions, their kinds of answer: see L81's protocol.
+
+experiment L82                             # its environment: L82_GPU, L82_ONLY, L82_TRACE
+conditions "seen", "traits given", "blind"
+extra "no deduction"
+seeds "L82"                                # the report seeds; L82_SEEDS=tuning, L82_N=n
+contrast inherited: "seen", "blind"
+judge "own", "inherited", "two", "other", "partial"
+measure own = correct("own")
+measure inherited = correct("inherited")
+measure two = correct("two")
+measure other = correct("other")
+measure partial = correct("partial")
+measure ms_own = mean("ms own")
+measure ms_inherited = mean("ms inherited")
+measure ms_two = mean("ms two")
+measure ms_other = mean("ms other")
+measure trait_hits = correct("trait hit")
+measure trait_rejections = correct("trait rejection")
+
+use "lib/kinds"                            # look_at, tell; lib/map's show
+
+def see(traits, as_kind, rng):             # look_at, the traits read by the eye from an image of the thing
+    if condition == "traits given":
+        look_at(traits, as_kind)
+        return
+    image = glyphs.draw(sorted(traits), rng, CONTRAST, NOISE, DROP).ravel()
+    on recording
+    pulse looking for LEAD + LOOK_AT       # the image comes LEAD ms before the look: at its onset every trait
+    for _i in range(PIXELS):               # fires for about 50 ms (L82.1), which a look would read as seen
+        if image[_i] * ON_RATE >= 4:
+            pulse pixel[_i] for LEAD + LOOK_AT at image[_i] * ON_RATE Hz
+    if as_kind:
+        pulse kind for LEAD + LOOK_AT
+    wait LEAD
+    pulse examine for LOOK_AT
+    wait SETTLE                            # the kinds' traits come back, and what lacks one is known
+    for f in range(TRAITS):                # what the eye sees by now
+        if f in traits:
+            read trait[f] over 100 above 50 as "trait hit" expect 0
+        else:
+            read trait[f] over 100 above 50 as "trait rejection" expect None
+    pulse decide for DECIDE
+    wait LOOK_AT - SETTLE
+    off recording
+    wait GAP
+
+def ask_of(thing, relations, expected, measured, label):       # expected: a token, or None for no answer
+    question measured + " " + label
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    tell(relations)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    took = waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    if expected is not None:
+        read current over 100 above 20 as measured expect expected label label
+    wait 300
+    pulse probe for 300                    # does the network say it has no answer?
+    wait until doubt within 300
+    unsure = which is not None
+    wait 150
+    if expected is None:
+        score unsure as measured expect True label label
+    cause "an answer taken as none" if unsure and expected is not None
+    cause "an answer where none is" if not unsure and expected is None
+    score took if ended else None as "ms " + measured expect None label label
+    off recording
+    wait 300
+
+schedule:
+    display pixel as image width 16 label "what the eye is shown"
+    display trait as set label "traits seen (lib/kinds's `trait`)"
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(81)                         # L81's worlds, seed by seed
+    eye = draw(82)                         # the images
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    a_key, a_door, house, a_coin, purse, key_a, key_b, door_a, coin_a, half_key, stranger = objects[:11]
+    t = [int(f) for f in rng.permutation(TRAITS)]
+    KEY, DOOR, COIN = (t[0], t[1], t[2]), (t[3], t[4], t[5]), (t[0], t[3], t[6])
+    things = [(key_a, KEY, a_key), (key_b, KEY + (t[7],), a_key), (door_a, DOOR, a_door), (coin_a, COIN, a_coin),
+              (half_key, (t[0], t[1], t[6]), None), (stranger, (t[1], t[4], t[7]), None)]
+    order = [things[int(i)] for i in rng.permutation(len(things))]
+    token = {o: i for i, o in enumerate([a_key, a_door, house, a_coin, purse] + [thing for thing, _, _ in order])}
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a KEY, and what a key is like
+    see(KEY, True, eye)
+    show(a_door, R_OPENS, False)           # a KEY opens a DOOR, and what a door is like
+    see(DOOR, True, eye)
+    show(house, R_AT, False)               # a DOOR is at the house
+    show(a_coin, None, False)              # a COIN, and what a coin is like
+    see(COIN, True, eye)
+    show(purse, R_AT, False)               # COINs are kept in the purse
+    for thing, traits, its_kind in order:  # the things: shown and looked at; `told`: shown, then its kind named
+        show(thing, None, False)
+        see(traits, False, eye)
+    wait 300
+
+    ask_of(a_key, (R_OPENS,), token[a_door], "own", "KEY opens")
+    ask_of(key_a, (R_OPENS,), token[a_door], "inherited", "key A opens")
+    ask_of(key_b, (R_OPENS,), token[a_door], "inherited", "key B opens")
+    ask_of(door_a, (R_OPENED,), token[a_key], "inherited", "door A opened by")
+    ask_of(coin_a, (R_AT,), token[purse], "inherited", "coin A at")
+    ask_of(key_a, (R_OPENS, R_AT), token[house], "two", "key A opens, at")
+    ask_of(coin_a, (R_OPENS,), None, "other", "coin A opens")
+    ask_of(stranger, (R_OPENS,), None, "other", "no kind opens")
+    ask_of(half_key, (R_OPENS,), None, "partial", "two traits of a key opens")

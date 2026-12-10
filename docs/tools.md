@@ -456,12 +456,13 @@ a recall on a cue; its README says what to change):
 
 `python -m proto.lif.lang replay L76 --gpu --seed 0 --open` runs one seed with every spike kept and writes a page:
 the scene as the protocol declares it (`world` lines: places, links, things, the agent, notes), what it chose to
-show of the network (`display` lines: a flag, one of several, a set), a log of the questions and reads, and a strip
-per display over the run, with a cursor to play or drag. The page holds its data and needs nothing else, so it can be
+show of the network (`display` lines: a flag, one of several, a set), every input given to the network with its rate
+(an array drawn as an image with `display x as image width n`), a log of the questions and reads, and a strip
+per display and per input over the run, with a cursor to play or drag. The page holds its data and needs nothing else, so it can be
 sent or put on a site as it is. It is driven by the data alone (`docs/netlang.md`, "A replay of the agent in its
 world"): another world or other populations need lines in the protocol, not a change to the page. The experiment's
 own page (`python -m proto.lif.lang view L76 --gpu --main`) shows the same replay in a card, for each condition it
-ran, when the protocol has `world` or `display` lines. There its time is the page's (the blueprint's time bar, the trace), both ways, and each
+ran (for every protocol since the inputs are shown: those with no `world` line show the inputs and the displays). There its time is the page's (the blueprint's time bar, the trace), both ways, and each
 display has a *link* that opens on the blueprint the part holding the populations of the value shown, its node chosen
 and centred.
 

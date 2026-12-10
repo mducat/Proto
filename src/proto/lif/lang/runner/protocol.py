@@ -156,7 +156,8 @@ def _statement(s: str, line: int = 0) -> str:
     if m := WORLD.fullmatch(s):
         return f'_world("{m.group(1)}", {m.group(2)}, dict({m.group(3) or ""}))'
     if m := DISPLAY.fullmatch(s):
-        return f'_display({m.group(1)}, "{m.group(2)}", {m.group(3) or "None"}, {m.group(4) or "None"})'
+        return (f'_display({m.group(1)}, "{m.group(2)}", {m.group(4) or "None"}, {m.group(5) or "None"}, '
+                f'{m.group(3) or "None"})')
     if m := re.fullmatch(r"watch\s+(.+)", s):
         return f"_watch([{', '.join(_names(m.group(1)))}])"
     if m := re.fullmatch(r"allow\s+(.+?)\s+for\s+(.+)", s):
@@ -176,7 +177,8 @@ CAUSE = re.compile(r"""cause\s+(f?"[^"]*"|f?'[^']*')\s+if\s+(.+?)(?:\s+over\s+(.
 # a replay (`viewer.replay`): what the world holds, as the protocol's own bookkeeping has it, and what to show of
 # the network; neither changes the run
 WORLD = re.compile(r"world\s+(\w+)\s+(.+?)(?:\s+with\s+(.+))?")
-DISPLAY = re.compile(r"display\s+(\S+)\s+as\s+(flag|one|set)(?:\s+label\s+(.+?))?(?:\s+names\s+(.+))?")
+DISPLAY = re.compile(r"display\s+(\S+)\s+as\s+(flag|one|set|image)(?:\s+width\s+(\S+))?(?:\s+label\s+(.+?))?"
+                     r"(?:\s+names\s+(.+))?")
 
 USE = re.compile(r'use\s+"([^"]+)"\s*(#.*)?')
 HEADER = re.compile(r'(experiment|conditions|seeds|measure|contrast)\b|(extra|judge)\s+"')
@@ -620,10 +622,11 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
         run.world.append({"t": run.t, "kind": kind, "id": _plain(ident),
                           "fields": {k: _plain(v) for k, v in fields.items()}})
 
-    def display(stem, kind, label, names):
+    def display(stem, kind, label, names, width=None):
         if not any(d["stem"] == str(stem) for d in run.displays):
             run.displays.append({"stem": str(stem), "kind": kind,
-                                 "label": str(label) if label is not None else str(stem), "names": _plain(names)})
+                                 "label": str(label) if label is not None else str(stem), "names": _plain(names)}
+                                | ({"width": int(width)} if width is not None else {}))
 
     def allow(names, ms, line):
         run.allowed.append({"window": (run.t, run.t + ms), "names": [str(n) for n in names], "line": line})

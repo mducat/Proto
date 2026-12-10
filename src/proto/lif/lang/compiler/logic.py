@@ -17,6 +17,7 @@ expansion:
 | `drive(x, s, w)` | `s` excites `x`: an input of an OR written elsewhere, or a relay into a latch's set |
 | `encode(xs, CODES, ys, w)` | `xs[i]` excites `ys[u]` for every unit u of `CODES[i]` |
 | `decode(xs, CODES, ys, w, veto)` | `ys[i]` excited by the units of its code, inhibited by the others; the vetoes returned |
+| `weights(xs, M, ys, w)` | `xs` onto `ys` by a matrix (units of xs x units of ys, signed, times w): a trained network |
 | `pair(xs, KEY)` | no neurons: `xs` reindexed, unit u standing for `xs[KEY[u]]` (a permutation of the links) |
 
 The operators are logic only by their tuning: a gate is an AND as long as its hold outweighs its source, an OR
@@ -322,6 +323,32 @@ class Logic:
             for u in code:
                 self.sig(x).excites(ys[u], w)
         self._say(f"{_stem(ys)}[u]", f"encode({_stem(xs)}, codes)")
+
+    def weights(self, xs: list, values, ys: list, w: float = 1.0) -> list[str]:
+        """`xs` onto `ys` by a matrix of weights (units of `xs` x units of `ys`, signed, times `w` mV per spike):
+        the units of a list of several populations are its populations (each neuron of one with its row or column),
+        those of one population its neurons. A network trained elsewhere (L82's eye). The projections made."""
+        import numpy as np
+
+        values = np.asarray(values, dtype=float) * w
+        sizes = {p.name: p.size for p in self.net._populations}
+        rows = [(x, None) for x in xs] if len(xs) > 1 else [(xs[0], u) for u in range(sizes[str(xs[0])])]
+        cols = [(y, None) for y in ys] if len(ys) > 1 else [(ys[0], u) for u in range(sizes[str(ys[0])])]
+        if values.shape != (len(rows), len(cols)):
+            raise ValueError(f"a matrix of {values.shape} from {len(rows)} units onto {len(cols)}")
+        made = []
+        for x in dict.fromkeys(x for x, _ in rows):
+            r = [i for i, (q, _) in enumerate(rows) if q == x]
+            for y in dict.fromkeys(y for y, _ in cols):
+                c = [j for j, (q, _) in enumerate(cols) if q == y]
+                block = values[np.ix_(r, c)]
+                if len(r) == 1:  # a population of the list: every neuron of it with its row
+                    block = np.repeat(block, sizes[str(x)], axis=0)
+                if len(c) == 1:
+                    block = np.repeat(block, sizes[str(y)], axis=1)
+                made += self.sig(x).weighs(y, block)
+        self._say(f"{_stem(ys)}", f"weights({_stem(xs)}, matrix)")
+        return made
 
     def decode(self, xs: list, codes: list, ys: list, w: float, veto: float) -> list[str]:
         """Each `ys[i]` excited by the units of `xs` in its code and inhibited by the others: the one code the

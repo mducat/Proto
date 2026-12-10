@@ -182,7 +182,7 @@ class Projection:
     target: str
     # "same_assembly", "same_assembly_but_self", "other_assembly", "same_area" (other assemblies of its area), "other_area",
     # "reads_target" (each goal from the assembly it wants), "same_need", "all", "pool" (each neuron into its assembly's
-    # sum) or "random" (with probability `p`).
+    # sum), "random" (with probability `p`) or "matrix" (the synapses and weights of `matrix`).
     connect: str
     p: float = 1.0
     model: str = ""
@@ -195,6 +195,9 @@ class Projection:
     # circuits written before these fields keep theirs.
     gate: str = ""
     clear: str = ""
+    # for connect "matrix": the key of a weight matrix (source neurons x target neurons, mV per spike, 0 for no
+    # synapse) kept by `motifs.matrix` (a hash of its values). Left out of the fingerprint when empty.
+    matrix: str = ""
 
 
 @dataclass(frozen=True)
@@ -234,7 +237,7 @@ class Circuit:
 def _fields(p: Projection) -> dict:
     """A projection's fields, those added since the first fingerprints (`gate`, `clear`) only where given."""
     data = asdict(p)
-    for late in ("gate", "clear"):
+    for late in ("gate", "clear", "matrix"):
         if not data[late]:
             del data[late]
     return data
@@ -261,7 +264,7 @@ def shape(circuit: Circuit, config: LIFConfig | None = None, rounds: int = 12, d
     random draws (synapses drawn from projection names, neurons laid out in another order), so statistically the
     same, not to the bit. `fingerprint` says when they are the same to the bit."""
     def link(p):
-        return (p.model, p.on_pre, p.on_post, p.connect, p.p, p.weight, p.switches)
+        return (p.model, p.on_pre, p.on_post, p.connect, p.p, p.weight, p.switches) + ((p.matrix,) if p.matrix else ())
 
     def third(p):  # a bound projection's gate and clear, as the colours of their populations
         return (colour[p.gate], colour[p.clear] if p.clear else "") if p.gate else ()

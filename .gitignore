@@ -27,3 +27,4 @@ results/tuning/*.prints.jsonl
 # Scratch folders: copies and runs kept while working, not results
 results/scratch/
 experiments/scratch_*/
+.matrices/

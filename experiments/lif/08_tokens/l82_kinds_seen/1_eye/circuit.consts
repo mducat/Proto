@@ -1,0 +1,8 @@
+# The eye's sizes and its matrices (`proto.perception.eye`, trained once, kept in ../eye.npz).
+PIXELS = 256
+TRAITS = 8
+LOOKING_SIZE = 20                          # neurons of `looking`, each with the bias's row
+EYE_IN = matrix("../eye.npz", "in")        # pixel x hidden, mV per spike (negative: onto the inhibition)
+EYE_OUT = matrix("../eye.npz", "out")      # hidden x trait
+EYE_BIAS_IN = matrix("../eye.npz", "bias_in").repeat(LOOKING_SIZE, 0)
+EYE_BIAS_OUT = matrix("../eye.npz", "bias_out").repeat(LOOKING_SIZE, 0)

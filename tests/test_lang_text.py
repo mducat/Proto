@@ -541,7 +541,8 @@ def test_a_link_bound_in_synapses_names_its_gate_and_its_clear(tmp_path):
     from dataclasses import asdict
 
     plain = compile_net(folder(tmp_path, "input tonic, a\nbus b\nb += a\n", "", "b : w=5"))[1].circuit()
-    projections = [{k: v for k, v in asdict(p).items() if k not in ("gate", "clear")} for p in plain.projections]
+    projections = [{k: v for k, v in asdict(p).items() if k not in ("gate", "clear", "matrix")}
+                   for p in plain.projections]
     data = {"populations": [asdict(p) for p in plain.populations], "projections": projections}
     text = json.dumps(data, sort_keys=True, separators=(",", ":"), default=repr)
     assert fingerprint(plain) == hashlib.sha256(text.encode()).hexdigest()[:12]

@@ -11,7 +11,7 @@ from ...config import LIFConfig
 from ...net import Net
 from .logic import BOTH, GATE, And, Logic, Mark, Not, Or, Ref, any_of
 from .logic import _expr as as_expr
-from .names import Array, Decoding, Encoding, Module, State, Vec, Scope, _first_name, _is_array, _signals, _vec
+from .names import Array, Decoding, Encoding, Weighted, Module, State, Vec, Scope, _first_name, _is_array, _signals, _vec
 from .parse import _defined, _Names, expand, translate
 from .values import Count, _merge, _strip, read_values
 
@@ -135,7 +135,9 @@ _shapes: dict[tuple, str] = {}
 
 
 def _values(folder: Path, condition) -> dict:
-    env: dict = {"condition": condition}
+    from ....perception import glyphs  # images a protocol can show (L82)
+
+    env: dict = {"condition": condition, "matrix": lambda file, key: _matrix(folder, file, key), "glyphs": glyphs}
     read_values(folder / "circuit.consts", env)
     for name, value in list(env.items()):  # a count of the consts is iterated as its range
         if type(value) is int:
@@ -143,6 +145,14 @@ def _values(folder: Path, condition) -> dict:
     read_values(folder / "circuit.params", env)
     env.setdefault("_roles", {})
     return env
+
+
+def _matrix(folder: Path, file: str, key: str):
+    """`matrix("eye.npz", "in_exc")` in a `.consts`: an array of a file of the folder (`weights(xs, M)`)."""
+    import numpy as np
+
+    with np.load(Path(folder) / file) as data:
+        return data[key]
 
 
 def _materialize(scope: Scope, expr, name: str, values: dict) -> str:
@@ -232,7 +242,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind"])
+                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind", "_weights"])
     net, dry = scope.net, scope.dry
 
     def one(x) -> str:
@@ -251,8 +261,19 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
                 if not dry:
                     make(name)
 
-    def make_input(name):
-        L.source(name)
+    def size_of(stem):
+        """A bus's or an input's size from `size=` on its role (L82's eye), else the motifs' 20."""
+        return int(scope.roles.get(scope.role(stem), {}).get("size", 20))
+
+    def declare_buses(items):
+        for stem, index, count in items:
+            for i in ([None] if count is None else range(int(count))):
+                name = define(stem, index if i is None else index + (i,))
+                if not dry:
+                    L.relay(name, size_of(stem))
+
+    def make_input(name, size=20):
+        L.source(name, size)
         if name == "tonic":
             L.tonic = name
 
@@ -276,7 +297,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             for i in ([None] if count is None else range(int(count))):
                 name = define(stem, index if i is None else index + (i,))
                 if not dry:
-                    make_input(name)
+                    make_input(name, size_of(stem))
                     if (mv := input_drive(stem)) is not None:
                         net.drives[name] = mv
 
@@ -400,6 +421,8 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             return L.encode(source.sources, source.codes, targets, values["w"])
         if isinstance(source, Decoding):
             return L.decode(source.units, source.codes, targets, values["w"], values["veto"])
+        if isinstance(source, Weighted):
+            return L.weights(source.sources, source.values, targets, values["w"])
         if _is_array(source):  # every population of an array, summed or unit by unit
             source = _vec(source)
         exprs = source.lanes if isinstance(source, Vec) else _broadcast(source, len(targets))
@@ -533,12 +556,13 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_axis": lambda stem, count: scope.axis_counts.__setitem__(stem, (bool(scope.copy), count)),
         "_any": lambda *xs: any_of(_signals(list(xs))), "_slow": lambda e: Or(e.items, True),
         "_encode": lambda xs, codes: Encoding(_signals(xs), list(codes)),
+        "_weights": lambda xs, values: Weighted(_signals(xs), values),
         "_decode": lambda xs, codes: Decoding(_signals(xs), list(codes)),
         "_permute": lambda v, key: _permute(_vec(v), key, inverse=False),
         "_unpermute": lambda v, key: _permute(_vec(v), key, inverse=True),
         "_opts": _merge, "_module": module, "_enter": scope.enter,
         "_names": lambda stem, template: scope.templates.__setitem__(stem, template),
-        "_input": lambda *items: declare_inputs(items), "_relay": lambda *items: declare(L.relay, items),
+        "_input": lambda *items: declare_inputs(items), "_relay": lambda *items: declare_buses(items),
         "_state": state, "_register": register, "_write": write, "_let": let, "_until": until,
         "_hold": lambda name, set_, reset, o: None if dry else L.hold(name, set=one(set_), reset=one(reset),
                                                                       **(o or {})),

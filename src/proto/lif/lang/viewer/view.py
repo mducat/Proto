@@ -308,11 +308,12 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     expect = (f"{len(reads)} reads in the first {end:.0f} ms" + (f": {answers}" if answers else "")) if reads else \
         "no read in this window"
     data["lines"], data["windows"] = rate_windows(bench, net, logic, since, data["end"], reads, trace)
-    if info.get("world") or info.get("displays"):  # the agent in its world (`world`, `display`): the replay's card
+    if info.get("world") or info.get("displays") or events:  # the replay's card: the agent in its world (`world`,
+        # `display`), and the inputs given (every protocol)
         from .replay import replay_data
 
         data["replay"] = replay_data(bench, {**info, "reads": reads}, trace, data["end"],
-                                     spec.name or Path(folder).name, condition, seed)
+                                     spec.name or Path(folder).name, condition, seed, events)
     neurons = sum(p.size for p in circuit.populations)
     run = {"name": condition, "group": spec.name or Path(folder).name,
             "summary": f"{len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} "

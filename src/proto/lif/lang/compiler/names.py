@@ -156,6 +156,13 @@ class Encoding:
         self.sources, self.codes = sources, [tuple(c) for c in codes]
 
 
+class Weighted:
+    """`weights(xs, M)`: `xs` onto the units of what it is written into, by the matrix M (`Logic.weights`)."""
+
+    def __init__(self, sources: list[str], values):
+        self.sources, self.values = sources, values
+
+
 class Decoding:
     """`decode(pattern, CODES)`: each code's item excited by its units and vetoed by the others."""
 
@@ -297,6 +304,8 @@ def _first_name(x) -> str:
         return _first_name(x.lanes[0])
     if isinstance(x, (Encoding, Decoding)):
         return "encode" if isinstance(x, Encoding) else "decode"
+    if isinstance(x, Weighted):  # `weights(xs, M)`: named by its sources, as `hidden.pixel`
+        return re.sub(r"(_\d+)+$", "", str(x.sources[0]))
     e = as_expr(x)
     while not isinstance(e, Ref):
         e = e.terms[0] if isinstance(e, And) else e.items[0] if isinstance(e, Or) else e.of

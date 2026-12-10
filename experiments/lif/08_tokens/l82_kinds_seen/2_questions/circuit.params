@@ -1,0 +1,9 @@
+use "lib/kinds" @ 1343c3f8dbfc
+pixel            : size=4
+looking          : size=LOOKING_SIZE, rate=100
+hidden           : size=300
+hidden.pixel, hidden.looking, trait.hidden, trait.looking : w=1    # the matrices are in mV per spike
+ON_RATE = 100                              # Hz of a pixel at intensity 1
+CONTRAST = 0.8 ?EYE_CONTRAST               # the images: the middle of the ranges the eye was trained on
+NOISE = 0.04 ?EYE_NOISE
+DROP = 0.05 ?EYE_DROP

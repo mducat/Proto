@@ -10,7 +10,9 @@ one blocked by magnesium at rest, inhibition, and a drive for the inputs.
 `Bench` runs a motif, sets its inputs on and off, and reads the rates of its populations.
 """
 
+import hashlib
 import zlib
+from pathlib import Path
 
 import brian2 as b2
 import numpy as np
@@ -76,6 +78,13 @@ def excite(name: str, source_: str, target: str, w: float, slow: bool = False, p
                       model="\n".join(("w : volt", f"dx/dt = (1 - x) / ({recovery}*ms) : 1 (event-driven)")),
                       on_pre="\n".join((f"{variable}_post += w * {use} * x", f"x -= {use} * x")),
                       weight=w, switches=("x",))
+
+
+def by_matrix(name: str, source_: str, target: str, weights: np.ndarray, inhibitory: bool = False) -> Projection:
+    """Fast excitation (or inhibition) from one population to another through a matrix of weights, source neurons
+    x target neurons in mV per spike (0: no synapse): a network trained elsewhere (L82's eye)."""
+    return Projection(name, source_, target, "matrix", model="w : volt",
+                      on_pre=("gi_post" if inhibitory else "ga_post") + " += w", matrix=matrix(weights))
 
 
 def inhibit(name: str, source_: str, target: str, w: float, p: float = 1.0) -> Projection:
@@ -816,10 +825,47 @@ def key(name: str) -> int:
     return zlib.crc32(name.encode())
 
 
+MATRICES: dict[str, np.ndarray] = {}
+MATRIX_FOLDER = Path(__file__).resolve().parents[3] / ".matrices"  # each matrix kept by its key, for other processes
+
+
+def matrix(values: np.ndarray) -> str:
+    """The key of a weight matrix (source neurons x target neurons, mV per spike, 0 for no synapse), kept for
+    `draw` and `weights_of`: a hash of its values, so that a circuit's fingerprint says which weights it has."""
+    values = np.ascontiguousarray(values, dtype=np.float32)
+    k = hashlib.sha256(repr(values.shape).encode() + values.tobytes()).hexdigest()[:16]
+    if k not in MATRICES:
+        MATRICES[k] = values
+        MATRIX_FOLDER.mkdir(exist_ok=True)
+        path = MATRIX_FOLDER / f"{k}.npy"
+        if not path.exists():
+            np.save(path, values)
+    return k
+
+
+def matrix_of(k: str) -> np.ndarray:
+    if k not in MATRICES:
+        MATRICES[k] = np.load(MATRIX_FOLDER / f"{k}.npy")
+    return MATRICES[k]
+
+
+def weights_of(p, pre: np.ndarray, post: np.ndarray):
+    """The initial weights of a projection's synapses: its matrix's at (pre, post), else its one weight."""
+    if p.connect == "matrix":
+        return matrix_of(p.matrix)[pre, post].astype(float)
+    return p.weight if p.weight is not None else 0.0
+
+
 def draw(p, seed: int, n_pre: int, n_post: int) -> tuple[np.ndarray, np.ndarray]:
     """A projection's synapses (pre, post), drawn from a generator of its own, keyed by the seed and its name, so
     that adding or removing other projections leaves its synapses as they were (from L46; before, one generator
-    for the whole circuit drew the projections in order, and any change to the circuit redrew those after it)."""
+    for the whole circuit drew the projections in order, and any change to the circuit redrew those after it).
+    A projection by a matrix has its nonzero entries, whatever the seed."""
+    if p.connect == "matrix":
+        m = matrix_of(p.matrix)
+        if m.shape != (n_pre, n_post):
+            raise ValueError(f"{p.name}: a matrix of {m.shape} between {n_pre} and {n_post} neurons")
+        return np.nonzero(m)
     if p.connect == "all":
         return np.nonzero(np.ones((n_pre, n_post), bool))
     rng = np.random.default_rng((seed, 1, key(p.name)))
@@ -853,7 +899,7 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
             getattr(group, name)[slices[p.name]] = value
     kinds: dict[tuple, list] = {}
     for p in circuit.projections:
-        if p.connect not in ("random", "all"):
+        if p.connect not in ("random", "all", "matrix"):
             raise ValueError(f"{p.name} is not a projection of motifs")
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start
@@ -861,7 +907,7 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
         entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], [], [], []])
         entry[0].append(pre + source.start)
         entry[1].append(post + target.start)
-        entry[2].append(np.full(len(pre), p.weight if p.weight is not None else 0.0))
+        entry[2].append(np.full(len(pre), weights_of(p, pre, post)))
         if p.gate:  # bound synapses (`bind`): the neuron of the gate and of the clear each one listens to
             gate, clear = third(p, pre, post, slices)
             entry[3].append(gate)

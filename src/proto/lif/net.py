@@ -75,6 +75,23 @@ class Pop(str):
                        (str(self), "~>", str(target), w))
         return name
 
+    def weighs(self, target: str, weights, name: str | None = None) -> list[str]:
+        """Synapses from this population to `target` by a matrix (its neurons x the target's, mV per spike, signed):
+        the positive weights onto the fast excitation, the negative ones onto the inhibition. The names of the
+        projections made (none for a matrix of zeros)."""
+        import numpy as np
+
+        weights = np.asarray(weights, dtype=float)
+        name = name or f"{self}_weighs_{target}"
+        made = []
+        for suffix, part, inhibitory, op in (("exc", np.where(weights > 0, weights, 0.0), False, "->"),
+                                             ("inh", np.where(weights < 0, -weights, 0.0), True, "-|")):
+            if part.any():
+                made.append(f"{name}_{suffix}")
+                self.net._wire(motifs.by_matrix(made[-1], str(self), str(target), part, inhibitory),
+                               (str(self), op, str(target), float(part[part > 0].mean())))
+        return made
+
     def inhibits(self, target: str, w: float, p: float = 0.5, name: str | None = None) -> str:
         """Inhibition from this population to `target` (mV per spike): the name of the projection."""
         name = name or f"{self}_inhibits_{target}"

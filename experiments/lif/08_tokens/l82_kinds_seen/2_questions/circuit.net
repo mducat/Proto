@@ -1,0 +1,20 @@
+title "Kinds seen: L81's questions with the traits read by a spiking eye from images"
+# L81's session (lib/kinds) with the traits of each kind and thing no longer given as inputs of the world: they are
+# read by L82.1's eye from an image of the thing (`proto.perception.glyphs`), whose trait populations are lib/kinds's
+# `trait`. A kind is taught from one image; a thing is sorted by what the eye saw of it. Nothing else changes.
+use "lib/kinds" @ f79bd3531d13
+
+part "the eye (L82.1's): pixels, a hidden layer, the traits"
+    input pixel : PIXELS                        # the world: the image, a rate per pixel
+    input looking                               # on while an image is shown: the biases
+    bus hidden
+    hidden += weights(pixel, EYE_IN)
+    hidden += weights(looking, EYE_BIAS_IN)
+    trait += weights(hidden, EYE_OUT)           # lib/kinds's trait inputs, driven by the eye
+    trait += weights(looking, EYE_BIAS_OUT)
+
+part "controls"
+    lesion "seen": ask.ch_ask
+    lesion "traits given": ask.ch_ask           # L81 as it was: the traits as inputs (the protocol's)
+    lesion "blind": ask.ch_ask, hidden.pixel    # the image reaches nothing: no trait, no kind
+    lesion "no deduction": ask.ch_ask, token.looked_at.inputs     # a thing seen stores nothing

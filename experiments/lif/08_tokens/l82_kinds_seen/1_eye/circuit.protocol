@@ -1,0 +1,48 @@
+# L82.1's protocol: images of things, each shown for SHOW ms, each trait read over the last 250 ms of it.
+#   A thing has three or four traits drawn at random; contrast, noise and drop are drawn in the ranges of training.
+#   A trait counts as seen above 50 Hz. "blind": the pixels reach nothing (every trait should stay silent).
+#   Measures: hits (a trait the thing has, seen), rejections (a trait it lacks, not seen), and the time from the
+#   onset of the image to a trait seen holding (50 Hz over 100 ms); rejections over the first 50 ms of the image.
+
+experiment L82E                            # its environment: L82E_GPU, L82E_ONLY, L82E_TRACE
+conditions "seen", "blind"
+seeds "L82"                                # the report seeds; L82_SEEDS=tuning, L82_N=n
+measure hits = correct("hit")
+measure rejections = correct("rejection")
+measure onset = time("onset")
+measure onset_rejections = correct("onset rejection")
+
+THINGS = 20
+ONSET = 50                                 # ms
+
+def look(image, traits):                   # an image shown: its pixels at their rates, the eye looking
+    for _i in range(PIXELS):
+        if image[_i] * ON_RATE >= 4:
+            pulse pixel[_i] for SHOW at image[_i] * ON_RATE Hz
+    pulse looking for SHOW
+    wait ONSET
+    for f in range(TRAITS):                # the onset: a trait it lacks, not seen in the first ONSET ms
+        if f not in traits:
+            read trait[f] over ONSET above 50 as "onset rejection" expect None
+    wait SHOW - ONSET
+
+schedule:
+    display pixel as image width 16 label "what the eye is shown"
+    display trait as set label "traits seen (lib/kinds's `trait`)"
+    off recording
+    wait 200
+    rng = draw(82)
+    for n in range(THINGS):
+        k = int(rng.integers(3, 5))
+        traits = sorted(int(f) for f in rng.permutation(TRAITS)[:k])
+        image = glyphs.draw(traits, rng, rng.uniform(0.6, 1.0), rng.uniform(0.0, 0.08), rng.uniform(0.0, 0.1)).ravel()
+        on recording
+        look(image, traits)
+        off recording
+        for f in range(TRAITS):
+            if f in traits:
+                read trait[f] over 250 above 50 as "hit" expect 0
+                read trait[f] at onset of trait[f] over SHOW above 20 as "onset" expect 0
+            else:
+                read trait[f] over 250 above 50 as "rejection" expect None
+        wait GAP
