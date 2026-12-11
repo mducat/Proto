@@ -1,0 +1,346 @@
+# L88: a door that opens with a key, but not while a card is held. L85's world (a ring of eight places round a
+#   centre) with three doors, a card, a key and a coin, each at its place, the card seen before the key. A door
+#   opens to who holds a key and holds no card. Things taken stay in hand until the door is through or they are
+#   put down; once through, they go back to their places. Three kinds are shown once with their traits (KEY, CARD,
+#   DOOR), and nothing is told of them. The definition (`new` = `opened by`, `at`) is told once. Three episodes.
+#   Episode 1: no rule. The things are tried in turn (L79); the card comes before the key, so the door stays shut
+#     to all three. With nothing left to try the network puts down the first thing the door refused, and tries
+#     again, until the door opens. DOOR `opened by` KEY is written, and beside it what had been put down: CARD.
+#   Episode 2: the card is put in the agent's hand at the start. The key is fetched; the question finds nothing
+#     lacking, reads what the door does not open with, and the card is put down (`encumbered`); then the door.
+#   Episode 3: nothing in hand at the start: the key, then the door, and nothing is put down.
+#   solved_e, attempts_e: episode e, and the attempts it took when solved (a walk to the door or to a thing: one
+#     each). drops_e: the things put down. rule: after the first episode, DOOR asked what it is opened by: KEY.
+#   unknown: where the door bars the way and something is lacking or nothing is known, the network says it does
+#     not know. ready: where nothing is lacking and nothing in hand is of a kind to put down, it says so.
+#   burdened: where nothing is lacking and a thing in hand is of such a kind, it says that instead.
+#   drop: the thing let go of is the one expected. pick: the thing taken is the one expected.
+#   "banned": as written. "no ban": the kinds of what was put down are not written: in episode 2 the door is tried
+#     with the key and the card, the rule is contradicted (L86), and the card is put down by trying again.
+
+experiment L88                             # its environment: L88_GPU, L88_ONLY, L88_TRACE
+conditions "banned", "no ban"
+seeds "L88"                                # the report seeds; L88_SEEDS=tuning, L88_N=n
+contrast attempts_2: "banned", "no ban"
+judge "solved 1", "solved 2", "solved 3", "goal", "unknown", "ready", "burdened", "drop", "pick"
+measure solved_1 = correct("solved 1")
+measure solved_2 = correct("solved 2")
+measure solved_3 = correct("solved 3")
+measure attempts_1 = mean("attempts 1")
+measure attempts_2 = mean("attempts 2")
+measure attempts_3 = mean("attempts 3")
+measure drops_1 = mean("drops 1")
+measure drops_2 = mean("drops 2")
+measure drops_3 = mean("drops 3")
+measure vain_2 = mean("vain 2")
+measure rule = correct("rule")
+measure unknown = correct("unknown")
+measure ready = correct("ready")
+measure burdened = correct("burdened")
+measure drop = correct("drop")
+measure pick = correct("pick")
+measure goal = correct("goal")
+measure ms_goal = mean("ms goal")
+measure ms_no_fact = mean("ms no fact")
+measure ms_kind = mean("ms kind")
+measure ms_ready = mean("ms ready")
+measure ms_burdened = mean("ms burdened")
+measure ms_pick = mean("ms pick")
+
+use "lib/kinds"                            # look_at; lib/puzzle's world, the agent placing itself, the wave, the walk
+
+def show_thing(place_object, thing_object, traits, carried):   # a thing at its place, looked at
+    show(place_object, None, True)
+    if carried:
+        pulse takeable for SEE
+    show(thing_object, R_HOLDS, False)
+    look_at(traits, False)
+
+def episode(e, edges, objects, p0, door_object, door_at, thing_at, thing_object, kind_of, handed_first, rule, ban, token_of):
+    # kind_of: each thing's kind ("key", "card", None for the coin), in the order seen; handed_first: the things put
+    # in the agent's hand at the start; rule: the kinds the rule is expected to name by now (None: no rule); ban:
+    # those it is expected to hold as not to be held. Returns whether solved, where the agent is, the things in
+    # hand and those put down
+    pulse clear_goal for 300               # what the last episode left: the goal, what barred, the things refused
+    wait 400
+    in_hand, laid, turned_down, bars = [], [], [], False   # the protocol's own account: the things in hand, those
+    for j in handed_first:                                 # put down, those the door refused, the door seen shut
+        pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+        wait 450
+        pulse origin[thing_object[j]] for 300      # the thing, and the world's word that it is in hand
+        wait 250
+        pulse handed for 300
+        wait 350
+        in_hand = in_hand + [j]
+        world note "thing " + str(j + 1) + " is put in the agent's hand"
+        world thing "thing " + str(j + 1) with held=True
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[door_object] for 300      # the goal is told once: the door, `at`
+    wait 250
+    tell((R_AT,))
+    pulse intend for 200
+    wait 300
+    world note "episode " + str(e + 1) + ": be at the door"
+    world agent "agent" with at=p0
+    cap = 2 * len(thing_at) + 4 + int(SPARE)
+    place, solved, attempts, drops, vain = p0, False, 0, 0, 0
+    supplied, doubted = [], False          # the kinds fetched because sought; the rule contradicted for this door
+    for attempt in range(cap):
+        tag = str(e + 1) + "." + str(attempt + 1)
+        stand(objects[place])              # the agent finds itself where it is
+        said, going, seeking, halted = None, False, None, False
+        for again_asked in range(5):       # a question; one more after "nothing lacking" and after a thing put down
+            trusted = rule is not None and not doubted
+            lacking = [c for c in ["key", "card"] if trusted and c in rule and c not in supplied]
+            burden = [j for j in sorted(in_hand) if kind_of[j] in ban]
+            asked = "goal" if not bars else ("unknown" if lacking or not trusted else ("burdened" if burden else "ready"))
+            question asked + " " + tag + "." + str(again_asked)
+            pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+            wait 450
+            pulse recall for 200           # the goal's object, or what bars the way: the network's own trace
+            wait 250
+            pulse refill for 200           # the slots filled by the network: the goal, or the name
+            wait 300
+            on recording
+            pulse start for 100
+            wait until dead within WINDOW_Q
+            took = waited
+            ended = which == "dead"
+            cause "the loop did not end" if not ended
+            if asked == "goal":
+                read current over 100 above 20 as "goal" expect token_of[door_at] label tag
+            wait 500                       # a conclusion is stored here, the loop ended
+            pulse weigh for 200            # what is not to be held, read where the question ended
+            wait 250
+            pulse probe for 300            # no answer (`doubt`), nothing lacking (`equipped`), or a thing to put down
+            wait until doubt, equipped, encumbered within 300
+            said = which
+            wait 150
+            if asked == "unknown":
+                score said == "doubt" as "unknown" expect True label tag
+            if asked == "ready":
+                score said == "equipped" as "ready" expect True label tag
+            if asked == "burdened":
+                score said == "encumbered" as "burdened" expect True label tag
+            if said is None:
+                score took if ended else None as "ms goal" expect None label tag
+                break
+            if said == "equipped":
+                score took if ended else None as "ms ready" expect None label tag
+                world note "nothing lacking: the door is to be tried"
+                bars = False               # the network let go of what barred the way
+                wait 200
+                continue
+            let_go = None                  # the thing the world takes from the agent's hand, if one is let go of
+            if said == "encumbered":
+                score took if ended else None as "ms burdened" expect None label tag
+                let_go = burden[0] if burden else None
+                cause "a thing to put down, and none expected" if let_go is None
+            else:                          # no answer: a thing is chosen by the network, and where it is asked
+                score took if ended else None as ("ms kind" if lacking else "ms no fact") expect None label tag
+                seeking = lacking[0] if lacking else None
+                world note "not known: " + ("a " + seeking + " to find" if seeking else "a thing to try")
+                pulse again, clear_x, clear_answer, clear_q for 400
+                wait 450
+                pulse choose for 400       # the kind sought is called, if there is one, and its things answer
+                wait 250                   # 100 to 150 ms after the call (at 150 the take came as they rose)
+                pulse take for 100         # the first not refused is taken
+                wait until nobody within 250
+                if which == "nobody":      # nothing to take: with no kind sought, a thing is put down
+                    wait 300
+                    droppable = [j for j in sorted(in_hand) if j in turned_down]
+                    let_go = droppable[0] if droppable and seeking is None else None
+                    cause "nothing to try, and nothing to put down" if let_go is None
+                else:
+                    if seeking is None:    # L79's rule: the first thing the door has not refused
+                        options = [j for j in range(len(thing_at)) if j not in turned_down and j not in in_hand and j not in laid][:1]
+                    else:
+                        options = [j for j in range(len(thing_at)) if kind_of[j] == seeking and j not in in_hand and j not in laid]
+                    pulse start for 100
+                    wait until dead within WINDOW_Q
+                    if len(options) == 1:
+                        read current over 100 above 20 as "pick" expect token_of[thing_at[options[0]]] label tag
+                    score waited if which == "dead" else None as "ms pick" expect None label tag
+                    cause "nothing to try" if which != "dead"
+                    going = which == "dead"
+                    wait 500
+                    break
+            if let_go is None:             # nothing to go to and nothing put down
+                halted = True
+                break
+            read letting_go over 100 above 20 as "drop" expect 15 + let_go label tag
+            world note "thing " + str(let_go + 1) + " is put down"
+            world thing "thing " + str(let_go + 1) with held=False
+            pulse dropped for 300          # the world: it is no longer in hand
+            wait 400
+            in_hand = [j for j in in_hand if j != let_go]
+            laid = laid + [let_go]
+            drops = drops + 1
+            bars = False                   # a thing less in hand: the network lets go of what barred the way
+        if halted or said == "equipped" or said == "encumbered" or (said == "doubt" and not going):
+            cause "the questions did not end on a walk" if not halted
+            off recording
+            break
+        pulse clear_q for 300              # the question let go (L76)
+        wait 350
+        if said is None and place == door_at:      # the goal, and the agent stands at the door (a thing was put
+            there, stopped = place, True           # down there): no walk, the door is tried again
+            world note "at the door already: it is tried again"
+        else:
+            for r in range(4):
+                on via[r]                  # the wave and the walk ask the moves only
+            lit_home, wave_took = wave_from_current()
+            cause "the wave did not reach the agent" if not lit_home
+            there, stopped, barred, walk_took = walk_to(edges, objects, place, None)
+            for r in range(4):
+                off via[r]
+        off recording
+        attempts = attempts + 1
+        cause "the walk did not stop on a token" if not stopped
+        if not stopped:
+            break
+        place = there
+        kinds_in_hand = [kind_of[j] for j in in_hand]
+        if there == door_at and "key" in kinds_in_hand and "card" not in kinds_in_hand:    # the world: a key, no card
+            solved = True
+            world note "the door opened"
+            on opened                      # held until the kinds are read (L86)
+            wait SEE + GAP
+            pulse consider for CONSIDER    # the kinds of what is in hand, read back from the things' own links
+            wait CONSIDER + 150
+            pulse reconsider for CONSIDER  # then those of what was put down
+            wait CONSIDER + 150
+            off opened
+            pulse generalise for GENERALISE    # both written where the fact was missing, each under its key
+            wait GENERALISE + 150
+            pulse note_success for 200     # these kinds were in hand when a door opened
+            wait 300
+            break
+        elif there == door_at:
+            against = rule is not None and not doubted and all(c in kinds_in_hand for c in rule)
+            vain += 1 if against else 0
+            doubted = doubted or against   # the door shut to all the rule names: the search is taken up again (L86)
+            turned_down = turned_down + [j for j in in_hand if j not in turned_down]
+            bars = True
+            says_shut(door_object, str(e + 1))
+        elif there in thing_at and thing_at.index(there) not in in_hand:
+            j = thing_at.index(there)
+            in_hand = in_hand + [j]
+            supplied = supplied + ([seeking] if seeking else [])
+            bars = bars and seeking is not None    # with no kind sought, the thing in hand lets the door be tried
+            world note "thing " + str(j + 1) + " taken"
+            world thing "thing " + str(j + 1) with held=True
+            pulse gained for 400
+            wait 300
+    question "solved " + str(e + 1)
+    score solved as "solved " + str(e + 1) expect True label "door"
+    score attempts if solved else None as "attempts " + str(e + 1) expect None label "door"
+    score drops as "drops " + str(e + 1) expect None label "door"
+    score vain as "vain " + str(e + 1) expect None label "door"
+    for j in in_hand:                      # once through, or given up: the things go back to their places
+        world thing "thing " + str(j + 1) with held=False
+    return solved, place, in_hand, laid
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(88)
+    a_key, a_card, a_door = 12, 13, 14     # the kinds' objects
+    others = [o for o in range(OBJECTS) if o not in (a_key, a_card, a_door)]
+    objects = [others[int(i)] for i in rng.permutation(len(others))]   # the places' objects, the doors', the things'
+    door_object, thing_object = objects[9:12], objects[12:15]
+    t = [int(f) for f in rng.permutation(TRAITS)]
+    KEY, CARD, DOOR = (t[0], t[1], t[2]), (t[3], t[4], t[5]), (t[6], t[7], t[8])
+    COIN = (t[0], t[3], t[9])              # a coin shares a trait with a key and one with a card
+    s, way = int(rng.integers(8)), int(rng.integers(2))
+    ring = [turned(x, s) for x in (RING if way else RING[:1] + RING[:0:-1])]
+    tour = [4] + ring + ring[:1]           # the centre, round the ring, the junction again
+    edges = {(tour[i], tour[i + 1]) for i in range(9)} | {(tour[i + 1], tour[i]) for i in range(9)}
+    spots = [int(p) for p in rng.permutation(ring[1:])]    # three doors and three things: every place but the centre,
+    door_at, thing_at = spots[0:3], spots[3:6]             # the junction, where the agent starts, and one more
+    kind_of = [["card", "key", None], ["card", None, "key"], [None, "card", "key"]][int(rng.integers(3))]
+    traits_of = {"key": KEY, "card": CARD, None: COIN}     # the things in an order drawn, the card before the key
+    token_of = {tour[i]: 3 + i for i in range(9)}          # tokens are recruited in the order shown: the kinds first
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a KEY, and what a key is like
+    look_at(KEY, True)
+    show(a_card, None, False)              # a CARD
+    look_at(CARD, True)
+    show(a_door, None, False)              # a DOOR: nothing is told of what opens one
+    look_at(DOOR, True)
+    for i in range(10):
+        show(objects[tour[i]], None if i == 0 else move_of(tour[i - 1], tour[i]), i == 9)
+    for d in range(3):                     # the doors at their places, looked at
+        show_thing(objects[door_at[d]], door_object[d], DOOR, False)
+    for j in range(3):                     # the three things, each at its place, looked at
+        show_thing(objects[thing_at[j]], thing_object[j], traits_of[kind_of[j]], True)
+    wait 300
+
+    for p in range(9):                     # the replay's scene (`proto.lif.lang replay`): no effect on the run
+        world place p with x=p % 3, y=p // 3, label="o" + str(objects[p])
+    for a, b in sorted(edges):
+        if a < b:
+            world edge (a, b) with a=a, b=b
+    for d in range(3):
+        world thing "door " + str(d + 1) with at=door_at[d], label="door " + str(d + 1)
+    for j in range(3):
+        world thing "thing " + str(j + 1) with at=thing_at[j], label=kind_of[j] or "coin"
+    tokens = ["KEY", "CARD", "DOOR"] + [tour[i] for i in range(9)] + ["door 1", "door 2", "door 3", "thing 1", "thing 2", "thing 3"]
+    told = {str(k) + "_" + str(r): MOVES[r] for k in range(SLOTS) for r in range(RELATIONS)}
+    display goal_word as set label "goal kept" names told
+    display obstacle as set label "what still bars the way" names tokens
+    display no_answer as flag label "the question ended with no answer"
+    display fact_missing as one label "where a fact was missing" names tokens
+    display sought as one label "the kind looked for" names tokens
+    display provided as set label "kinds the door needs, in hand" names tokens
+    display nothing_lacking as flag label "nothing lacking: the door is to be tried"
+    display set_down as set label "things put down for this door" names tokens
+    display letting_go as one label "the thing it lets go of" names tokens
+    display kept_away as set label "kinds of what was put down when the door opened" names tokens
+    display rule_short as flag label "the rule contradicted: the door stayed shut"
+    display tried_now as set label "fetched since the door was seen shut" names tokens
+    display refused as set label "in hand when the door stayed shut" names tokens
+    display opened_with as set label "kinds in hand when the door opened" names tokens
+    display opened_before as set label "kinds in hand at an earlier opening" names tokens
+    display word as set label "question asked" names told
+    display current as one label "token the network is on" names tokens
+    display lit as set label "the wave" names tokens
+    display at as one label "where it places itself" names tokens
+    display act as one label "move taken" names MOVES
+
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    tell((R_OPENED, R_AT))                 # the definition, told once with no object
+    pulse learn for 200
+    wait 300
+    place, rule, ban = tour[0], None, []   # the agent starts at the centre
+    for e in range(3):
+        if e == 1:                         # the rule asked of the kind itself
+            question "rule"
+            pulse clear_goal for 300       # the kinds provided for the last door: no longer in hand
+            wait 400
+            pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+            wait 450
+            pulse origin[a_door] for 300   # DOOR, `opened by`
+            wait 250
+            on recording
+            tell((R_OPENED,))
+            pulse start for 100
+            wait until dead within WINDOW_Q
+            wait until current[0], current[1] within 200       # KEY (or CARD): the loop ended on a kind
+            score which == "current_0" as "rule" expect rule is not None label "DOOR opened by"
+            off recording
+            wait 300
+            pulse again, clear_x, clear_answer, clear_q for 400    # the question let go (L83)
+            wait 450
+        handed_first = [kind_of.index("card")] if e == 1 else []   # in episode 2 the agent starts with the card
+        solved, place, in_hand, laid = episode(e, edges, objects, place, door_object[e], door_at[e], thing_at, thing_object, kind_of, handed_first, rule, ban, token_of)
+        if solved:                         # what the circuit is expected to write: the kinds in hand at the opening
+            now = [kind_of[j] for j in in_hand]            # under `opened by`, those of what was put down beside it
+            rule = [c for c in ("key", "card") if c in now or c in (rule or [])]
+            if condition == "banned":
+                away = [kind_of[j] for j in laid]
+                ban = [c for c in ("key", "card") if c in away or c in ban]
