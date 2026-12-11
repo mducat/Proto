@@ -536,6 +536,12 @@ sleeping while they run (`proto.awake`, `SetThreadExecutionState`). The request 
 with the run, killed or not: no power setting is changed, and the screen may still turn off. A run started from
 code older than this is not covered.
 
+For anything else (a script that does not go through `Experiment`, older code, a whole night),
+`scripts\keep_awake.ps1` holds the same request from PowerShell: by default while any python process runs,
+`-Forever` until `-Stop`, `-Id` for given processes, `-Background` in a hidden window, `-Display` to keep the screen
+on too. `-Status` shows the power plan's sleep timeout; `-SleepAfter N` changes it (the one option that does), for
+instance to undo an earlier `powercfg /change standby-timeout-ac 0`.
+
 ## The suite (`proto.lif.suite`)
 
 A small fixed set of tasks, run on a circuit of the search (L39 on) with its lesions, so that a fix that breaks
