@@ -236,14 +236,13 @@ parallel, not a claim. Capacity is unchanged (three links a store): the limit is
 From L69 on `is a` was told, one link for each thing. In L81 nothing says what a thing is: a kind is shown once
 with its traits (localist inputs, kept in bound synapses), a thing looked at later resembles it when it lacks none,
 and the network writes the thing's `is a` link itself by the write every link uses. A fact of the kind asked of a
-thing is then right 0.99 ± 0.01 of the time, as by a link told, and 0.00 with the deduction
-lesioned, in the same time (1991 ± 9 against 1987 ± 9 ms); two traits of three sort nothing. In L79's puzzle
-among two keys and two coins, the question about the door ends "not known" on the kind KEY and only things of
-that kind are tried: 3.87 ± 0.18 attempts against 5.80 ± 0.40 by L79's rule, no coin fetched against
-0.95 an episode; fewer episodes are solved (0.75 ± 0.07 against 0.88 ± 0.05), 7 of the 10 lost being a call of
-the kind that no key answers (traced since, in L84: timings of the call, met through the wiring below). 40 report
-seeds, GPU, not checked on Brian2. Run again with the fixes of L84, the questions (L81.1) are right 1.00 on every
-kind, none failed of 360; the puzzle (L81.2) is being run again. Predictions: a link deduced costs and
+thing is then right 1.00 of the time, as by a link told, and 0.00 with the deduction lesioned, in the same time
+(1991 ± 9 against 1987 ± 9 ms in the first report); two traits of three sort nothing; none of 360 questions failed.
+In L79's puzzle among two keys and two coins, the question about the door ends "not known" on the kind KEY and only
+things of that kind are tried: every episode is solved (1.00, as by L79's rule) in 3.98 ± 0.17 attempts against
+5.83 ± 0.37, no coin fetched against 0.93 an episode, the second episode 1.00 in 3.00 attempts, none of 399
+questions failed; without the deduction 0.00. 40 report seeds, GPU, run with the fixes of L84 (the first report,
+before them, had solved 0.75 and 0.88, the losses being the base's); not checked on Brian2. Predictions: a link deduced costs and
 serves as a link told; the match is all or none, a subset test (no "almost a key", no typicality); not knowing has a
 content, the kind of what is missing, which is what the search is given.
 
@@ -253,9 +252,10 @@ The traits come from an image of 16 by 16 pixels through a spiking eye (pixels, 
 1,504 neurons), its matrices trained once offline as rates on the neuron's own rate curve (the method of Hunsberger
 and Eliasmith 2015) and then run as spikes unchanged. On 40 report seeds **on Brian2**, a trait the image has is
 seen 0.96 ± 0.00 of the time and one it lacks rejected 0.97 ± 0.00, 14 ms after the image comes on; the GPU gives
-the same to the second decimal. Put in front of L81's questions (L82.2, 12 report seeds), a fact of the kind asked
-of a thing whose kind was deduced from what the eye saw is right 0.83 ± 0.06 on clean images (traits given: 1.00;
-eye cut: 0.00), 0.42 ± 0.07 on noisy ones. The prediction is a product: a kind needs every one of its traits, so a
+the same to the second decimal. Put in front of L81's questions (L82.2, 40 report seeds, with the eye's output taken as the
+traits, before L84's clean-up stage), a fact of the kind asked of a thing whose kind was deduced from what the eye
+saw is right 0.89 ± 0.02 on clean images (two relations 0.88 ± 0.05; traits given: 1.00; eye cut: 0.00), 0.53 ± 0.05
+on noisy ones, against 0.61 predicted from the reads of single traits. The prediction is a product: a kind needs every one of its traits, so a
 thing is sorted with probability about p³ for traits seen with probability p, and a kind taught from one image with
 a trait missed or made up is wrong for all its things.
 
@@ -386,15 +386,14 @@ the loop of questions and the puzzle use them with no change. These references a
 - **About one question in twenty is still lost** in L75, not traced; in L84, 12 of 598 questions (walks that do not
   stop on a token, a call no thing answers).
 - **Reports to run again.** The runner's defect touched every protocol that waits on the network (L66 on), and L81
-  to L83 ran with drawn wiring. L83, L84 and L81.1 are reported with both fixed; L81.2, L82.2, the tour (L65) and L66.3
-  are being run again; the numbers above for L66 to L80 are as reported and may move a little.
+  to L83 ran with drawn wiring. L81 to L84 are reported with both fixed; the tour (L65) and L66.3 are being run again,
+  and L67 and L76 to L79 are still owed: their numbers above are as reported and may move a little.
 - **Brian2 has checked little from L66 on.** The GPU simulator agreed with Brian2 statistically on L45 to L65 (not
   L65a; within one or two standard errors, on 8 seeds), and the eye of L82 was run on Brian2 on its 40 report seeds
   (the same as the GPU to the second decimal). The sessions from L66 on are on the GPU only. A check of L75 (421k
   neurons, about 3 h a seed) was stopped when the machine failed; one seed of L84 on Brian2 is under way. L80's
   three-factor rule is identical on both simulators without noise. All are owed before a result is shown.
-- **Reports on 20 seeds** for L77 to L79 (a night's budget), 12 for L82.2 (stopped once every contrast was
-  established), 40 elsewhere; L80 on tuning seeds only.
+- **Reports on 20 seeds** for L77 to L79 (a night's budget), 40 elsewhere; L80 on tuning seeds only.
 - **The human comparisons** come from secondary sources and differ in size everywhere and in form for the fan effect.
 - **The rate model's own limits remain** (deliberation as a hand-written loop, C8 not established; senses and
   attention in probes only).
