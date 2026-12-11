@@ -95,8 +95,8 @@ def episode(e, cap, knows, edges, objects, p0, door_object, door_at, thing_at, i
             world note "not known: a thing to try"
             pulse again, clear_x, clear_answer, clear_q for 400
             wait 450
-            pulse choose for 300           # the kind sought is called, and its things answer
-            wait 150
+            pulse choose for 400          # the kind sought is called, and its things answer
+            wait 250                       # the take 250 ms into the call (at 150 it came as the things rose: L84's doc)
             pulse take for 100             # the first not refused is taken
             wait 250
             pulse start for 100

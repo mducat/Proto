@@ -1,10 +1,14 @@
 use "lib/kinds" @ 215d461fdeed
+WIRING = "even"                  # each neuron of a projection's target with the same number of synapses (L84's doc:
+                                 # drawn link by link, a neuron no veto reached ended a walk; docs/netlang.md)
 takeable, choose, take, opened : rate=100
 ANSWER = 12 ?KIND_ANSWER                   # a unit of the kind's identity once written: five of them pass the floor
 ANSWER_FLOOR = 110 ?KIND_ANSWER_FLOOR      # between two units of an identity and five
 some_read        : w=9
 tried_id, sought_id : w=20                 # as the base's identity bus
-kind_id.choose   : gate=WRITE, w=WANT
+# the kind called over the floor of its identity's units (at WANT the call came in bursts: L84's doc)
+CALL = 30 ?KIND_CALL
+kind_id.choose   : gate=WRITE, w=CALL
 links_a.decide   : gate=WRITE, w=WANT      # `is a` in the first store here (circuit.consts)
 links_b.opened   : gate=WRITE, w=WANT      # the world's signal as the source, as a relation shown is
 in token:
@@ -18,3 +22,6 @@ in token:
     candidate    : w=WANT, veto=W53.veto * 3
     first_candidate : w=WANT, veto=W53.veto * 4
 SPARE = 2                        # attempts over what a search with no repeat needs at most
+# the kind read for 150 ms (lib/kinds: 100): a thing's `sorting` rises 100 ms after the kind it resembles, and the
+# synapses by which it answers its kind's call were written in the 50 ms left, or not (L84's doc)
+DECIDE = 150 ?KIND_DECIDE

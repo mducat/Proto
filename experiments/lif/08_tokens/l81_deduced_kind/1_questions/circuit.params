@@ -1,1 +1,6 @@
 use "lib/kinds" @ 215d461fdeed
+WIRING = "even"                  # each neuron of a projection's target with the same number of synapses (L84's doc:
+                                 # drawn link by link, a neuron no veto reached ended a walk; docs/netlang.md)
+# the kind read for 150 ms (lib/kinds: 100): a thing's `sorting` rises 100 ms after the kind it resembles, and the
+# synapses by which it answers its kind's call were written in the 50 ms left, or not (L84's doc)
+DECIDE = 150 ?KIND_DECIDE

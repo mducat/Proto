@@ -71,7 +71,7 @@ commit.
 - **L83 copies L81.2's parts** (the things of a kind, what can be taken, the thing to try, the fact found) instead of taking them from a library: two experiments share them now, they belong in `lib/kinds` or a library over it. Its two identities more (`circuit.consts`) are fitted to the links it stores and the keys it reads them with, not far apart in general: another experiment with eighteen tokens needs its own, or more identity units. Nothing in it was searched; its report (20 report seeds, run once) shows the base losing an episode in four to five in every condition (walks that do not stop, calls of the kind nothing answers, three seeds with a wrong pick everywhere), more than on its twelve tuning seeds, not traced; one loss seen on a tuning seed is not traced either (a slot holding the definition's relation again beside the name). A question asked outside an episode must be let go (`again`, `clear_q`) before anything is shown: left ended, the token it started from keeps writing. Not checked on Brian2.
 - **L84.2 copies L83's parts** in turn (and L84.1 the eye's wiring of L82.2): three experiments share the things of a kind, the thing to try and the rule; the clean-up stage between the eye and the traits (`glimpse`, `in_view`) belongs in a library with the eye once a `.consts` matrix can live in one.
 - **L85 copies L83's parts too** (the things of a kind, the thing to try, where a question ended), with its own changes (no `used`, `provided`, the kinds read back together): a fourth copy. The library these belong in should take L85's forms where they are the general ones (several kinds read back at once holds L83's one).
-- **Three fixes found in L84 live in L83's and L84's files, not in the libraries**: `WIRING = "even"`, the call of the kind (`CALL`, the take 250 ms into a call of 400 ms) and `DECIDE` = 150. `lib/kinds` and L81.2 still hold the old values, and L81, L82.2 lose episodes by them.
+- **Three fixes found in L84 live in L83's and L84's files, not in the libraries**: `WIRING = "even"`, the call of the kind (`CALL`, the take 250 ms into a call of 400 ms) and `DECIDE` = 150. L81.1, L81.2 and L82.2 set them in their own files too since 2026-12-11 (their reports run again); `lib/kinds` and `lib/puzzle` still hold the old values, so each experiment over them repeats the lines.
 - **L78 was reported on twenty report seeds**, tuned by hand on eight tuning seeds, and its gain in puzzles solved over L77 (0.95 against 0.75) is not paired nor explained beyond one attempt less; its three unexplained failures (`no cause found`: the goal twice, the puzzle once) are not traced.
 - **L77 was reported on twenty report seeds**, tuned on six tuning seeds; its values (the floor, the read's veto) were tried by hand, not searched.
 - **L70 to L74 keep the read of a store that leaks** (traced in L75: `reading` and `stored` as gates; an empty store lets two units through and a token is reached). `lib/held_question` has it by vetoes; the older experiments were not rerun on it, and `lib/map_plan_shared` still has the gates (L68 reads through them).
@@ -118,9 +118,9 @@ commit.
 
 - **Every report made with a protocol that waits on the network was run with a wait that looked back too far**
   (fixed 2026-12-10, `proto.lif.live`: a wait on other populations than the wait before ended at once on a signal
-  fired earlier, and set the protocol's clock back). L66, L67, L79, L81.2, L82.2 and L83 are concerned; how many of
-  their runs met it is not known (L83: one tuning seed in fourteen). L83's report is run again with L84's; the
-  others are owed, with the tour and L66.3 checked first on their tuning seeds.
+  fired earlier, and set the protocol's clock back). Concerned: protocols where a wait follows a wait on other
+  populations (L67, L76 to L79, L81.2, L83). L81, L82.2 and L83 were run again on 2026-12-11 with L84's fixes; L67 and
+  L76 to L79 are owed. The tour (L65, no wait) and L66 (one kind of wait a protocol) are not concerned.
 - **Wiring drawn link by link leaves neurons that one input does not reach** (one pair of a neuron and a population
   in a million has no synapse, one in 770 has 3 or fewer of 20: L84's doc). `WIRING = "even"` in a circuit's params
   cures it for that circuit; every circuit written before keeps the drawn wiring, so that its results stand as they

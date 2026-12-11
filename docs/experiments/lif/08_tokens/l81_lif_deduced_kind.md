@@ -63,10 +63,10 @@ kind. Nine questions a seed.
 
 | condition | own | inherited | two | other | partial |
 |---|---|---|---|---|---|
-| deduced | 1.00 ± 0.00 | 0.99 ± 0.01 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
-| told | 1.00 ± 0.00 | 0.99 ± 0.01 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| deduced | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| told | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
 | no deduction | 1.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
-| any trait (extra) | 1.00 ± 0.00 | 0.59 ± 0.04 | 0.28 ± 0.07 | 0.70 ± 0.07 | 0.60 ± 0.08 |
+| any trait (extra, before the fixes) | 1.00 ± 0.00 | 0.59 ± 0.04 | 0.28 ± 0.07 | 0.70 ± 0.07 | 0.60 ± 0.08 |
 
 `own`: a fact asked of the kind itself. `inherited`: a fact of the kind asked of a thing (four questions a
 seed). `two`: two relations from a thing (what this key opens, and where that is). `other`: no answer said for a
@@ -78,12 +78,18 @@ Time from the start of the loop to its end (ms):
 
 | condition | own | inherited | two | other |
 |---|---|---|---|---|
-| deduced | 913 ± 7 | 1991 ± 9 | 2640 ± 14 | 1436 ± 13 |
-| told | 913 ± 8 | 1987 ± 9 | 2648 ± 16 | 1448 ± 15 |
-| no deduction | 913 ± 7 | 885 ± 11 | 920 ± 20 | 894 ± 13 |
+| deduced | 995 ± 3 | 2069 ± 2 | 2728 ± 5 | 1380 ± 11 |
+| told | 995 ± 3 | 2069 ± 2 | 2731 ± 6 | 1398 ± 11 |
+| no deduction | 995 ± 3 | 843 ± 2 | 845 ± 3 | 838 ± 3 |
 
-Failures: `deduced`, 1 of 360 questions (an answer taken as none); `told`, 2 of 360; `no deduction`, the 200
-questions that need the climb, all said not known.
+Failures: `deduced`, 0 of 360 questions; `told`, 0 of 360; `no deduction`, the 200 questions that need the climb,
+all said not known.
+
+Both steps were run again on 2026-12-11 with what L84 traced (even wiring, the kind read for 150 ms, and for L81.2
+the call of the kind and the take 250 ms into it; the runner's wait fixed): the tables are that run. The reports
+before are kept (`results/l81_1_deduced_kind_questions_before_fixes_gpu.txt`,
+`results/l81_2_deduced_kind_puzzle_before_fixes_gpu.txt`): there `inherited` was 0.99 ± 0.01 with 1 and 2 questions
+failed, times about a tenth shorter (drawn wiring), and L81.2 solved 0.75 ± 0.07 by kind, 0.88 ± 0.05 by L79's rule.
 
 ## Results, L81.2 (report seeds 100 to 139, GPU, `results/l81_2_deduced_kind_puzzle_gpu.txt`)
 
@@ -93,9 +99,9 @@ shown (KEY, DOOR) and one fact told: a KEY opens a DOOR. The door and the things
 
 | condition | solved | attempts | ideal, keys alone | ideal, all four | coins fetched | pick | not known said |
 |---|---|---|---|---|---|---|---|
-| by kind | 0.75 ± 0.07 | 3.87 ± 0.18 | 3.95 ± 0.16 | 5.80 ± 0.37 | 0.00 ± 0.00 | 0.88 ± 0.05 | 0.99 ± 0.01 |
-| anything takeable | 0.88 ± 0.05 | 5.80 ± 0.40 | 3.95 ± 0.16 | 5.80 ± 0.37 | 0.95 ± 0.12 | 0.97 ± 0.02 | 1.00 ± 0.00 |
-| no deduction | 0.03 ± 0.02 | | 3.95 ± 0.16 | 5.80 ± 0.37 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.95 ± 0.03 |
+| by kind | 1.00 ± 0.00 | 3.98 ± 0.17 | 3.95 ± 0.16 | 5.80 ± 0.37 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| anything takeable | 1.00 ± 0.00 | 5.83 ± 0.37 | 3.95 ± 0.16 | 5.80 ± 0.37 | 0.93 ± 0.13 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| no deduction | 0.00 ± 0.00 | | 3.95 ± 0.16 | 5.80 ± 0.37 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.97 ± 0.02 |
 
 `solved`: the door opened within the attempts allowed (two more than a search with no repeat needs at most).
 `attempts`: those it took when solved (a walk to the door, to a thing, back to the door: one each). `ideal`: a
@@ -103,18 +109,19 @@ search with no repeat in the order seen, among the keys alone and among everythi
 the thing chosen is the first of the rule not yet refused. `not known said`: on the questions where no fact is
 held.
 
-The second episode, the same world again, run for `by kind` after an episode solved: solved 0.90 ± 0.06, each
+The second episode, the same world again, run for `by kind` after an episode solved: solved 1.00 ± 0.00, each
 time in three attempts (3.00 ± 0.00: the door, the key, the door), by the fact the network wrote on the door.
-Both episodes: 0.68 ± 0.07.
+Both episodes: 1.00 ± 0.00.
 
-Questions (ms from the start of the loop to its end): the goal 904 ± 7; the question that ends not known 3056 ±
-33 (the name, its definition, the climb to DOOR, a KEY read there, `at` failing on a kind); the pick 877 ± 8.
+Questions (ms from the start of the loop to its end): the goal 986 ± 2; the question that ends not known 3176 ±
+10 (the name, its definition, the climb to DOOR, a KEY read there, `at` failing on a kind); the pick 971 ± 3.
 
-**Searching by kind does not solve more episodes than L79's rule; it solves somewhat fewer** (0.75 ± 0.07
-against 0.88 ± 0.05). What it changes is the search: two attempts fewer, and no coin fetched. Of the 10
-episodes lost by kind, 7 are a call of the kind that no key answers (`nothing to try`: not traced; on the
-tuning seeds the call was answered each time), the others are the base's (the walk on the map, the loop), which
-`anything takeable` loses too (5 episodes). `no deduction` solved one episode of 40.
+**Searching by kind solves as many episodes as L79's rule (every one, 40 of 40 each) and changes the search**:
+3.98 ± 0.17 attempts against 5.83 ± 0.37, the ideal of each (3.95 ± 0.16 among the keys, 5.80 ± 0.37 among all
+four), and no coin fetched against 0.93 ± 0.13 an episode. No question failed of 399 by kind, of 313 by L79's
+rule. `no deduction` solved no episode of 40: the call of the kind has nothing to answer it (`nothing to try`, 39).
+Before the fixes 10 episodes of 40 were lost by kind (7 a call of the kind that no key answered) and 5 by L79's
+rule; they were the losses L84 traced, not a cost of searching by kind.
 
 ## Predictions
 

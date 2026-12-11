@@ -67,32 +67,34 @@ measures, each trait is read at the time lib/kinds decides (150 ms into the look
 neurons. A lower gain on the eye's output (its traits fire up to 300 Hz where lib/kinds' inputs fire at 100) was tried
 on the tuning seeds (0.6, 0.4) and left at 1: no gain beyond the noise of four seeds.
 
-On the GPU, the report seeds (`results/l82_2_kinds_seen.txt`; stopped after 12 seeds, every contrast established),
+On the GPU, the 40 report seeds (`results/l82_2_kinds_seen.txt`), run again on 2026-12-11 with what L84 traced
+(even wiring, the kind read for 150 ms, the runner's wait fixed; the eye wired as before, with no clean-up stage),
 means with their standard error over the seeds:
 
 | condition | own fact | inherited (by the kind deduced) | two relations | other | partial (none) | ms inherited | traits seen | traits rejected |
 |---|---|---|---|---|---|---|---|---|
-| seen | 0.92 ± 0.08 | 0.83 ± 0.06 | 0.92 ± 0.08 | 1.00 ± 0.00 | 0.83 ± 0.11 | 1845 ± 41 | 1.00 ± 0.00 | 1.00 ± 0.00 |
-| noisy | 0.92 ± 0.08 | 0.42 ± 0.07 | 0.42 ± 0.15 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1394 ± 73 | 0.98 ± 0.01 | 0.97 ± 0.01 |
-| traits given | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1976 ± 18 | | |
-| blind | 0.92 ± 0.08 | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 906 ± 55 | 0.00 | 1.00 |
-| very noisy | 0.92 ± 0.08 | 0.27 ± 0.06 | 0.25 ± 0.13 | 1.00 ± 0.00 | 0.92 ± 0.08 | 1204 ± 65 | 0.89 ± 0.01 | 0.92 ± 0.01 |
-| no deduction | 0.92 ± 0.08 | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 906 ± 55 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| seen | 1.00 ± 0.00 | 0.89 ± 0.02 | 0.88 ± 0.05 | 1.00 ± 0.00 | 0.93 ± 0.04 | 1940 ± 28 | 0.99 ± 0.00 | 1.00 ± 0.00 |
+| noisy | 1.00 ± 0.00 | 0.53 ± 0.05 | 0.62 ± 0.08 | 1.00 ± 0.00 | 0.95 ± 0.03 | 1490 ± 57 | 0.97 ± 0.00 | 0.97 ± 0.00 |
+| traits given | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 2069 ± 2 | | |
+| blind | 1.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 845 ± 2 | 0.00 ± 0.00 | 1.00 ± 0.00 |
 
-Inherited, seen against blind: +0.83 ± 0.06 on 12 seeds, p = 5e-8. From pixels to an answer the session works most
-of the time on clean images: a fact of the kind, asked of a thing whose kind the network deduced from what its eye
-saw, is right 0.83 of the time, against 1.00 with the traits given, in the same time (1845 ± 41 against 1976 ± 18 ms;
-the failures are answered as none, sooner, which lowers the mean). Lesioned (the eye cut, or the deduction), 0.00.
-Nearly every loss is an answer taken as none: no kind was deduced for the thing, or the kind was not deduced right.
+From pixels to an answer the session works most of the time on clean images: a fact of the kind, asked of a thing
+whose kind the network deduced from what its eye saw, is right 0.89 ± 0.02 of the time, against 1.00 with the traits
+given and 0.00 with the eye cut (the failures are answered as none, sooner, which lowers the mean time: 1940 ± 28
+against 2069 ± 2 ms). 25 questions failed of 360 `seen`: 22 answers taken as none (no kind deduced for the thing, or
+not the right one) and 3 answers where none is (the thing with two of a key's three traits sorted as a key).
 
-Two losses are not accounted for yet:
-- On clean images, the traits read at decide are right (1.00 and 1.00 at 50 Hz over 100 ms) and still 0.17 of the
-  inherited facts are lost. The read is coarse: a trait of the eye fires at 100 to 300 Hz where lib/kinds' inputs fire
-  at 100, and an absent one may fire under 50 Hz; `lacking = typical & !trait` sees rates, not the read. Not traced.
-- With noise the loss is larger than the law below predicts from the reads: with p = 0.98 and r = 0.97 per trait,
-  a thing sorted about p³ r⁵ ≈ 0.81 and its kind taught right about as often, 0.65 together, against 0.42 observed.
-- "own" is 0.92 ± 0.08 in every condition with the eye: one seed of twelve loses its own fact, the same seed each
-  time (a fact told of a kind before any thing is seen; not traced).
+What the fixes changed and what they left (the report before, 12 seeds, `results/l82_2_kinds_seen_before_fixes.txt`:
+inherited 0.83 ± 0.06 seen, 0.42 ± 0.07 noisy, own 0.92 ± 0.08 in every condition with the eye; the extra
+conditions "very noisy" and "no deduction" were run there only):
+- `own` is 1.00 in every condition: the seed that lost its own fact was a loss of the base.
+- The loss on clean images is the eye's, and L84 traced it: an absent trait glimpsed at about 20 Hz at the look is
+  written as a trait of the kind or lacks from none, and a trait missed at the one look leaves the thing with no
+  kind. With L84.1's clean-up stage between the eye and the traits, things are sorted 0.98 ± 0.01 against 0.87 ±
+  0.03 with this step's wiring (0.80 ± 0.03 against 0.51 ± 0.05 on noisy images). This step keeps the raw wiring.
+- With noise the loss is still larger than the law below predicts from the reads: with p = 0.97 and r = 0.97 per
+  trait, a thing sorted about p³ r⁵ ≈ 0.78 and its kind taught right about as often, 0.61 together, against 0.53 ±
+  0.05 observed.
 
 ## What it predicts
 

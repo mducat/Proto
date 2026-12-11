@@ -1,26 +1,20 @@
-L82.2 Kinds seen: L81's questions with the traits read by a spiking eye from images: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l82_kinds_seen/2_questions, on the GPU.
+# L82.2, report seeds, GPU, run L82.2 --gpu --full, 2026-12-11: even wiring, DECIDE 150, the runner's wait fixed
+L82.2 Kinds seen: L81's questions with the traits read by a spiking eye from images: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l82_kinds_seen/2_questions, on the GPU.
 
-  circuits: seen 84787316a9f0, noisy 84787316a9f0, traits given 84787316a9f0, blind 5212c93b90ff, very noisy 84787316a9f0, no deduction ab57b7f6374a
+  circuits: seen 8e6f7c5ffa78, noisy 8e6f7c5ffa78, traits given 8e6f7c5ffa78, blind 8e3dea00cb6c
 
   condition               own      inherited            two          other        partial         ms_own   ms_inherited         ms_two       ms_other     trait_hits trait_rejections
-  seen            0.92 ± 0.08    0.83 ± 0.06    0.92 ± 0.08    1.00 ± 0.00    0.83 ± 0.11 887.50 ± 19.58 1844.79 ± 41.21 2550.00 ± 69.63 1420.83 ± 28.68    1.00 ± 0.00    1.00 ± 0.00
-    triage: 12 of 108 questions failed, first cause of each:
-        10  an answer taken as none                         inherited 8, own 1, two 1
+  seen            1.00 ± 0.00    0.89 ± 0.02    0.88 ± 0.05    1.00 ± 0.00    0.93 ± 0.04  998.75 ± 2.82 1940.00 ± 28.28 2487.50 ± 100.44 1352.50 ± 24.63    0.99 ± 0.00    1.00 ± 0.00
+    triage: 25 of 360 questions failed, first cause of each:
+        22  an answer taken as none                         inherited 17, two 5
+         3  an answer where none is                         partial 3
+  noisy           1.00 ± 0.00    0.53 ± 0.05    0.62 ± 0.08    1.00 ± 0.00    0.95 ± 0.03  998.75 ± 2.82 1490.00 ± 56.77 2032.50 ± 146.74 1091.25 ± 44.97    0.97 ± 0.00    0.97 ± 0.00
+    triage: 93 of 360 questions failed, first cause of each:
+        91  an answer taken as none                         inherited 76, two 15
          2  an answer where none is                         partial 2
-  noisy           0.92 ± 0.08    0.42 ± 0.07    0.42 ± 0.15    1.00 ± 0.00    1.00 ± 0.00 887.50 ± 19.58 1393.75 ± 73.15 1725.00 ± 252.68 1164.58 ± 82.43    0.98 ± 0.01    0.97 ± 0.01
-    triage: 36 of 108 questions failed, first cause of each:
-        36  an answer taken as none                         inherited 28, own 1, two 7
-  traits given    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 912.50 ± 12.50 1976.04 ± 18.43 2620.83 ± 19.90 1408.33 ± 22.05                              
-    triage: 0 of 108 questions failed
-  blind           0.92 ± 0.08    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 887.50 ± 19.58 906.25 ± 55.17 883.33 ± 32.76 854.17 ± 17.09    0.00 ± 0.00    1.00 ± 0.00
-    triage: 61 of 108 questions failed, first cause of each:
-        61  an answer taken as none                         inherited 48, own 1, two 12
-  very noisy      0.92 ± 0.08    0.27 ± 0.06    0.25 ± 0.13    1.00 ± 0.00    0.92 ± 0.08 887.50 ± 19.58 1204.17 ± 64.54 1333.33 ± 237.84 1175.00 ± 91.49    0.89 ± 0.01    0.92 ± 0.01
-    triage: 46 of 108 questions failed, first cause of each:
-        45  an answer taken as none                         inherited 35, own 1, two 9
-         1  an answer where none is                         partial 1
-  no deduction    0.92 ± 0.08    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 887.50 ± 19.58 906.25 ± 55.17 883.33 ± 32.76 854.17 ± 17.09    1.00 ± 0.00    1.00 ± 0.00
-    triage: 61 of 108 questions failed, first cause of each:
-        61  an answer taken as none                         inherited 48, own 1, two 12
-  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; L82_FULL=1 or --full: every seed)
-    inherited: seen - blind = +0.83 ± 0.06 on 12 seeds, p = 5.1e-08
+  traits given    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00  995.00 ± 3.49 2068.75 ± 2.05 2727.50 ± 4.72 1380.00 ± 11.15                              
+    triage: 0 of 360 questions failed
+  blind           1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00  998.75 ± 2.82  845.00 ± 2.09  840.00 ± 3.20  838.75 ± 2.82    0.00 ± 0.00    1.00 ± 0.00
+    triage: 200 of 360 questions failed, first cause of each:
+       200  an answer taken as none                         inherited 160, two 40
+  not run, extra conditions (L82_ALL=1, or --all): very noisy, no deduction

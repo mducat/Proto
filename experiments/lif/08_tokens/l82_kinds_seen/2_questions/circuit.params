@@ -1,4 +1,6 @@
 use "lib/kinds" @ 215d461fdeed
+WIRING = "even"                  # each neuron of a projection's target with the same number of synapses (L84's doc:
+                                 # drawn link by link, a neuron no veto reached ended a walk; docs/netlang.md)
 pixel            : size=4
 looking          : size=LOOKING_SIZE, rate=100
 hidden           : size=300
@@ -9,3 +11,6 @@ SHOWN = 300 ?EYE_SHOWN                      # ms the image is on before the look
 ON_RATE = 100                              # Hz of a pixel at intensity 1
 NOISY = (0.8, 0.04, 0.05)                  # contrast, noise, drop: the middle of the ranges the eye was trained on
 VERY_NOISY = (0.6, 0.08, 0.1)              # their ends
+# the kind read for 150 ms (lib/kinds: 100): a thing's `sorting` rises 100 ms after the kind it resembles, and the
+# synapses by which it answers its kind's call were written in the 50 ms left, or not (L84's doc)
+DECIDE = 150 ?KIND_DECIDE
