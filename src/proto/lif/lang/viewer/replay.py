@@ -243,6 +243,7 @@ section { background:var(--panel); border:1px solid var(--line); border-radius:1
 h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--soft); margin:0 0 8px; font-weight:600; }
 svg { width:100%; height:auto; display:block; }
 svg text { fill:var(--ink); font:12px system-ui, sans-serif; }
+#scene { max-height:calc(79vh - 195px); }   /* the whole world in view above the footer (its strips 21vh at most) */
 .row { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid var(--line); }
 .row:last-child { border-bottom:0; }
 .row .v { font-weight:600; text-align:right; }
