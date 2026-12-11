@@ -321,7 +321,7 @@ L81 to L83 lost episodes in every condition alike, the rule told included. Trace
 the losses had three causes, none in what those experiments add:
 
 - **The runner**: a wait on the network looked back to an earlier signal and ended at once, the clock set back. A
-  defect of the tool, fixed with a test; it touched every protocol that waits on the network (L66 on).
+  defect of the tool, fixed with a test; it touched protocols that chain waits on the network (L67, L76 on).
 - **The wiring.** A projection was drawn link by link with probability 0.5: a neuron gets 10 of a population's 20
   synapses on average, three or fewer once in 770 pairs, **none once in about a million**. A network of 290,000
   neurons holds several million such pairs, so a few neurons in every network are not reached by one of their inputs.
@@ -385,9 +385,9 @@ the loop of questions and the puzzle use them with no change. These references a
   (doors, keys, what bars the way) is written in the protocol.
 - **About one question in twenty is still lost** in L75, not traced; in L84, 12 of 598 questions (walks that do not
   stop on a token, a call no thing answers).
-- **Reports to run again.** The runner's defect touched every protocol that waits on the network (L66 on), and L81
-  to L83 ran with drawn wiring. L81 to L84 are reported with both fixed; the tour (L65) and L66.3 are being run again,
-  and L67 and L76 to L79 are still owed: their numbers above are as reported and may move a little.
+- **Reports to run again.** The runner's defect touched protocols that chain waits on the network (L67, L76 on),
+  and L81 to L83 ran with drawn wiring. L81 to L84 are reported with both fixed; L67 and L76 to L79 are still owed
+  (the tour and L66 chain no waits and stand as reported): their numbers above may move a little.
 - **Brian2 has checked little from L66 on.** The GPU simulator agreed with Brian2 statistically on L45 to L65 (not
   L65a; within one or two standard errors, on 8 seeds), and the eye of L82 was run on Brian2 on its 40 report seeds
   (the same as the GPU to the second decimal). The sessions from L66 on are on the GPU only. A check of L75 (421k
