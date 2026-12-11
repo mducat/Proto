@@ -1,0 +1,39 @@
+use "lib/kinds" @ 215d461fdeed
+WIRING = "even"                            # each neuron of a target the same number of synapses (L83, L84)
+takeable, choose, take, opened, consider, generalise, note_success : rate=100
+ANSWER = 12 ?KIND_ANSWER                   # a unit of the kind's identity once written: five of them pass the floor
+ANSWER_FLOOR = 110 ?KIND_ANSWER_FLOOR      # between two units of an identity and five
+place_to_ask, opener_to_ask, kind_sought, enough, some_provided : w=9
+sought_id, rule_id : w=20                  # as the base's identity bus
+CALL = 30 ?KIND_CALL                       # the kind called onto its identity's units, over their floor (L83)
+kind_id.choose   : gate=WRITE, w=CALL
+links_a.decide   : gate=WRITE, w=WANT      # `is a` in the first store here (circuit.consts)
+links_b.generalise : gate=WRITE, w=WANT    # the rule written as a fact shown is
+kind_read.consider : gate=WRITE, w=WANT    # as a link read into the address
+HELD_FLOOR = 22 ?BOTH_HELD_FLOOR           # three units of an identity (lib/kinds's reach)
+kind_held.decode : w=10, veto=2            # as the token reached is decoded (lib/map): two identities together pass
+kind_held        : floor=HELD_FLOOR
+doubt.until      : w=W53.reset
+in slot:
+    place_next, opener_next : w=9
+in token:
+    # a second thing that looks like the first recruited two tokens (`taken` set during the show, L81.2): held harder
+    taken        : LATCH, write=GATE | {w_hold: 260 ?KIND_TAKEN_HOLD, w_release: 14 ?KIND_TAKEN_RELEASE}, relay=WANT
+    answers.sorting : w=TEACH
+    answers.kind_id : w=ANSWER, p=1
+    answers      : floor=ANSWER_FLOOR
+    can_take, refused, tried_now, sought, fact_missing, opened_before, provided, opened_with : HOLD, relay=WANT, clear=W53.reset
+    tried_now.until : w=W53.reset
+    open_search  : w=WANT, veto=W53.veto * 3
+    worth_trying, fetched, outranked : w=9
+    candidate    : w=WANT, veto=W53.veto * 3
+    first_candidate : w=WANT, veto=W53.veto * 4
+    port.thought_of : w=PORT
+    reached_in.until : w=W53.reset         # a kind provided is not reached, whatever its link's five units give
+    resolved.until : w=W53.reset
+    resolved.all_there : w=WANT
+SPARE = 2                        # attempts over what a search with no repeat needs at most
+CONSIDER = 200 ?RULE_CONSIDER     # ms the things in hand are read back
+GENERALISE = 150 ?RULE_GENERALISE # ms the rule is written (a link is whole after 80 ms, L80)
+reached_in       : floor=22 ?RULE_REACH_FLOOR   # lib/kinds's value
+DECIDE = 150 ?KIND_DECIDE         # the kind read for 150 ms (L83: a thing's `sorting` rises 100 ms after its kind)
