@@ -1,7 +1,7 @@
 # Experiment L87: a door that opens to either of two things (`experiments/lif/08_tokens/l87_either_thing/`)
 
-**State (2026-12-11): the session runs on two tuning seeds for each condition (GPU); no report seeds, not checked
-on Brian2.** The numbers below are those runs, not a result to quote.
+**State (2026-12-11): a short report on the first twelve report seeds (GPU, `results/l87_either_thing_gpu.txt`);
+not checked on Brian2.** Before it, two tuning seeds for each condition.
 
 L85's rule is a conjunction: a door needs a KEY **and** a CARD, and the rule is one link that holds both kinds.
 Here a door opens to a KEY **or** a CARD. The two cannot be stored the same way, or the network would fetch both.
@@ -50,6 +50,22 @@ what opens what. The card is shown after the first episode. Four episodes (the f
   then reads KEY and CARD. Episode 3 goes the same way (KEY unavailable, CARD reached). In episode 4 both things
   are fetched: the same two kinds, stored together, are a conjunction.
 - `no alternative`: nothing is written when the door opens without the rule's kind. Episode 3 is a search again.
+
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | doors opened, 1 to 4 | attempts, episodes 1, 2, 3, 4 | things fetched, episodes 3, 4 | coins, episodes 2, 3 | questions failed |
+|---|---|---|---|---|---|
+| either | 1.00 ± 0.00, 1.00 ± 0.00, 1.00 ± 0.00, 0.92 ± 0.08 | 4.00 ± 0.30, 6.00 ± 0.00, 4.17 ± 0.17, 3.00 ± 0.00 | 1.08 ± 0.08, 0.92 ± 0.08 | 1.00 ± 0.00, 0.08 ± 0.08 | 2 of 312 |
+| added | 1.00 ± 0.00 each | 4.00 ± 0.30, 6.00 ± 0.00, 4.17 ± 0.17, 3.92 ± 0.08 | 1.08 ± 0.08, 1.92 ± 0.08 | 1.00 ± 0.00, 0.08 ± 0.08 | 2 of 326 |
+| no alternative | 1.00 ± 0.00, 1.00 ± 0.00, 1.00 ± 0.00, 0.92 ± 0.08 | 4.00 ± 0.30, 6.00 ± 0.00, 6.00 ± 0.00, 3.00 ± 0.00 | 2.00 ± 0.00, 1.00 ± 0.00 | 1.00 ± 0.00, 1.00 ± 0.00 | 1 of 326 |
+
+(Mean ± standard error over the twelve seeds; attempts over the doors opened.) The two contrasts hold as on the
+tuning seeds. With the key gone a second time (episode 3) the alternative is read and the card fetched at once:
+4.17 ± 0.17 attempts against 6.00 ± 0.00 when it is not written. With the key back (episode 4) the key alone is
+fetched, 0.92 ± 0.08 thing, against 1.92 ± 0.08 when the card was added to the rule's own link. Questions (ms,
+`either`): the goal 982 ± 2; no fact on DOOR 2477 ± 16; ending on a kind 3172 ± 8; nothing lacking 2498 ± 25.
+Not traced: on one seed of `either` the coin is fetched once in episode 3 (one question ended "not known" where
+the alternative was expected), and the fourth door is not opened on one seed of `either` and of `no alternative`.
 
 ## First runs (tuning seeds 0 and 1, GPU; `results/scratch`, not a report)
 

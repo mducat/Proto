@@ -1,0 +1,15 @@
+﻿# L87, the first 12 report seeds (L87_N=12), GPU, run L87 --gpu, 2026-12-11 20:46
+L87 A door that opens to either of two things: an alternative written beside the rule, read when the rule's thing is gone: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l87_either_thing, on the GPU.
+
+  circuits: either e6d1945f2956, added cdc2249eda45, no alternative 955f1741343c
+
+  condition          solved_1       solved_2       solved_3       solved_4     attempts_1     attempts_2     attempts_3     attempts_4       things_3       things_4        coins_2        coins_3           rule        unknown          ready         absent           pick           goal        ms_goal     ms_no_fact        ms_kind       ms_ready        ms_pick
+  either          1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.92 ▒ 0.08    4.00 ▒ 0.30    6.00 ▒ 0.00    4.17 ▒ 0.17    3.00 ▒ 0.00    1.08 ▒ 0.08    0.92 ▒ 0.08    1.00 ▒ 0.00    0.08 ▒ 0.08    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.99 ▒ 0.01    1.00 ▒ 0.00    1.00 ▒ 0.00  981.53 ▒ 2.03 2477.08 ▒ 15.70 3171.53 ▒ 7.71 2497.73 ▒ 25.33  970.72 ▒ 2.62
+    triage: 2 of 312 questions failed, first cause of each:
+         2  (no cause found)                                solved 4 1, unknown 1
+  added           1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    4.00 ▒ 0.30    6.00 ▒ 0.00    4.17 ▒ 0.17    3.92 ▒ 0.08    1.08 ▒ 0.08    1.92 ▒ 0.08    1.00 ▒ 0.00    0.08 ▒ 0.08    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.98 ▒ 0.02    1.00 ▒ 0.00    1.00 ▒ 0.00  983.07 ▒ 1.83 2491.32 ▒ 12.28 3173.81 ▒ 8.12 2485.42 ▒ 27.43  971.59 ▒ 2.10
+    triage: 2 of 326 questions failed, first cause of each:
+         2  (no cause found)                                
+  no alternative    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.92 ▒ 0.08    4.00 ▒ 0.30    6.00 ▒ 0.00    6.00 ▒ 0.00    3.00 ▒ 0.00    2.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00  983.26 ▒ 1.87 2494.44 ▒ 11.87 3186.67 ▒ 5.95 2495.83 ▒ 50.17  973.03 ▒ 2.03
+    triage: 1 of 326 questions failed, first cause of each:
+         1  (no cause found)                                
