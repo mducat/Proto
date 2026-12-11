@@ -1,7 +1,7 @@
 # Experiment L88: a door that opens with a key, but not while a card is held (`experiments/lif/08_tokens/l88_not_in_hand/`)
 
-**State (2026-12-11): the session runs on two tuning seeds for each condition (GPU); no report seeds, not checked
-on Brian2.** The numbers below are those runs, not a result to quote.
+**State (2026-12-12): a short report on the first twelve report seeds (GPU, `results/l88_not_in_hand_gpu.txt`);
+not checked on Brian2.** Before it, two tuning seeds for each condition.
 
 After a conjunction (L85) and an alternative (L87), a negation: a door opens to who holds a KEY and holds **no**
 CARD. Until now the network only ever added to what it holds; here it has to put a thing down, find out by doing
@@ -43,6 +43,20 @@ episodes, one door each; in the second the card is put in the agent's hand at th
   card and stays shut: the rule is contradicted (L86), the search is taken up again, the coin is fetched, and with
   nothing left to try things are put down in turn until the door opens.
 
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | doors opened, 1, 2, 3 | attempts, episodes 1, 2, 3 | things put down, episodes 1, 2, 3 | door tried against the rule, episode 2 | questions failed |
+|---|---|---|---|---|---|
+| banned | 1.00 ± 0.00 each | 8.42 ± 0.15, 3.00 ± 0.00, 3.00 ± 0.00 | 1.42 ± 0.15, 1.00 ± 0.00, 0.00 ± 0.00 | 0.00 ± 0.00 | 0 of 262 |
+| no ban | 1.00 ± 0.00 each | 8.42 ± 0.15, 6.42 ± 0.15, 3.00 ± 0.00 | 1.42 ± 0.15, 1.42 ± 0.15, 0.00 ± 0.00 | 1.00 ± 0.00 | 0 of 320 |
+
+(Mean ± standard error over the twelve seeds.) As on the tuning seeds, with no question failed in either
+condition: with the kind of what was put down written, the card in hand is put down before the door is tried
+(3.00 ± 0.00 attempts, no vain try); without it the same door costs 6.42 ± 0.15, after one try against the rule.
+Where no card is in hand (episode 3) nothing is put down and the door costs the same three attempts. Every thing
+let go of and every thing taken is the one expected. Questions (ms, `banned`): the goal 979 ± 3; no fact on DOOR
+2490 ± 12; ending on a kind 3158 ± 16; nothing lacking 2550 ± 28; a thing to put down 2517 ± 15.
+
 ## First runs (tuning seeds 0 and 1, GPU; `results/scratch`, not a report)
 
 | condition | doors opened, 1, 2, 3 | attempts, episodes 1, 2, 3 | things put down, episodes 1, 2, 3 | door tried against the rule, episode 2 | questions failed |
@@ -81,7 +95,7 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Two tuning seeds for each condition; no report seeds, no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - The card is always seen before the key: with the key first the door opens before the card is ever taken, and
   nothing is learnt (that case is L83's).
 - The card is put in the agent's hand by the world in episode 2 (`handed`): nothing in this world makes the agent

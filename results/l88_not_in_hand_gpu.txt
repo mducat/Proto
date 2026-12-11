@@ -1,0 +1,10 @@
+﻿# L88, the first 12 report seeds (L88_N=12), GPU, run L88 --gpu, 2026-12-11 23:24
+L88 A door that opens with a key, but not while a card is held: a thing put down, and a kind written as one not to hold: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l88_not_in_hand, on the GPU.
+
+  circuits: banned 3f0eb14c0c9d, no ban f000230c9ce0
+
+  condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3        drops_1        drops_2        drops_3         vain_2           rule        unknown          ready       burdened           drop           pick           goal        ms_goal     ms_no_fact        ms_kind       ms_ready    ms_burdened        ms_pick
+  banned          1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    8.42 ▒ 0.15    3.00 ▒ 0.00    3.00 ▒ 0.00    1.42 ▒ 0.15    1.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00  978.84 ▒ 3.43 2489.58 ▒ 12.11 3158.33 ▒ 16.09 2550.00 ▒ 28.20 2516.67 ▒ 15.49  970.83 ▒ 4.52
+    triage: 0 of 262 questions failed
+  no ban          1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    8.42 ▒ 0.15    6.42 ▒ 0.15    3.00 ▒ 0.00    1.42 ▒ 0.15    1.42 ▒ 0.15    0.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00                   1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00  981.56 ▒ 1.95 2500.35 ▒ 7.95 3179.17 ▒ 13.35 2510.42 ▒ 11.70                 967.36 ▒ 3.15
+    triage: 0 of 320 questions failed
