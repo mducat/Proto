@@ -54,7 +54,53 @@ are in L81.2.
 - `after one`: the rule after one success (`SUCCESSES = 1`) against two as written (`after two`).
 - `told` (extra): a KEY opens a DOOR shown with the kinds, as in L81.2; nothing is left to induce.
 
-## Results (report seeds 100 to 119, GPU, `results/l83_induced_rule_gpu.txt`; mean ± standard error over seeds)
+## Results (report seeds 100 to 139, GPU, `results/l83_induced_rule_gpu.txt`; mean ± standard error over seeds)
+
+The report run again on 2026-12-11 with the base's losses fixed (below, "What was fixed"): 40 seeds, run once.
+
+The three episodes, the share solved and the attempts when solved:
+
+| condition | episode 1 | episode 2 | episode 3 |
+|---|---|---|---|
+| after two | 0.97 ± 0.02, 3.62 ± 0.15 | 0.97 ± 0.02, 4.28 ± 0.16 | 0.97 ± 0.02, 3.05 ± 0.05 |
+| after one | 0.97 ± 0.02, 3.62 ± 0.15 | 1.00 ± 0.00, 3.00 ± 0.00 | 1.00 ± 0.00, 3.00 ± 0.00 |
+| no rule | 0.97 ± 0.02, 3.62 ± 0.15 | 0.97 ± 0.02, 4.28 ± 0.16 | 1.00 ± 0.00, 4.95 ± 0.05 |
+| told (extra) | 1.00 ± 0.00, 3.00 ± 0.00 | 1.00 ± 0.00, 3.00 ± 0.00 | 1.00 ± 0.00, 3.00 ± 0.00 |
+| search with no repeat | 3.60 ± 0.15 | 4.30 ± 0.15 | 4.95 ± 0.05 |
+
+The rule, asked of the kind itself after the second episode (DOOR, `opened by`: the token KEY), and the third
+episode (a door and a key shown after the second episode; the coin was seen before that key on 39 seeds of 40,
+where a search with no repeat fetches the coin first and takes five attempts):
+
+| condition | rule read | third door in three attempts | coins fetched, episode 3 |
+|---|---|---|---|
+| after two | 0.95 ± 0.03 | 0.95 ± 0.03 | 0.03 ± 0.02 |
+| after one | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 |
+| no rule | 0.00 ± 0.00 | 0.03 ± 0.02 (the seed where the key is seen first) | 0.97 ± 0.02 |
+| told (extra) | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 |
+
+The second episode is solved in three attempts on 1.00 ± 0.00 of the seeds `after one` against 0.35 ± 0.08
+`after two` (there, the seeds where the key left happens to be seen before the coin).
+
+Questions (ms from the start of the loop to its end, `after two`): the goal 983 ± 1; the question that ends with
+no answer on DOOR, no rule held, 2495 ± 12; the one that ends on KEY, by the rule, 3167 ± 11; where the thing
+picked is, 971 ± 2. The network says it does not know on 1.00 ± 0.00 of the questions asked with the way shut,
+and the thing picked is the one expected on 0.99 ± 0.00.
+
+What is left: 4 questions failed of 595 `after two` (one episode lost on each of three seeds or on one seed three
+times, the run's table does not say which; one call of the kind that nothing answers), 1 of 544 `after one`, 2 of
+672 `no rule`, 0 of 520 `told`. Not traced. The crossing seed by seed (the rule against the successes the network
+had) was not kept for this run: with 0.97 of the first two episodes solved and the rule read on 0.95 `after two`,
+it is written on 38 seeds of the 38 or 39 where it is due.
+
+**What was fixed (2026-12-10, L84's doc).** The base's losses had three causes, none of them in what this
+experiment adds: a defect of the runner (a wait that looked back), wiring drawn link by link (a neuron that a veto
+does not reach), and three timings of the call of the kind. They are fixed in this folder's `circuit.params` and
+`circuit.protocol`. On tuning seeds 12 to 25, `after two` then solved the three episodes 14 times of 14 (0.79,
+0.93, 0.86 before) with no question failed of 212. Signals rise about a tenth slower with even wiring (the goal
+983 ms against 895).
+
+### The report before the fixes (seeds 100 to 119, `results/l83_induced_rule_before_fixes_gpu.txt`)
 
 The rule, asked of the kind itself after the second episode (DOOR, `opened by`: the token KEY), against the
 successes the network had by then:
@@ -105,14 +151,6 @@ a rule), loops that do not end (2 to 3), and three seeds (101, 108, 112) where t
 of its rule in every condition. None is traced here. On the twelve tuning seeds they were rarer (two episodes
 lost of 36). What this experiment adds is to be read on the seeds where its premises hold: the rule written 13
 times of 14 when two doors were opened, never otherwise, and used whenever it is there.
-
-**Traced since (2026-12-10, L84's doc):** the base's losses had three causes, none of them in what this experiment
-adds: a defect of the runner (a wait that looked back), wiring drawn link by link (a neuron that a veto does not
-reach), and three timings of the call of the kind. With the three fixed (this folder's `circuit.params` and
-`circuit.protocol`), `after two` on tuning seeds 12 to 25 solves the three episodes 14 times of 14 (0.79, 0.93,
-0.86 before), writes the rule 14 times of 14 and opens the third door in 3.00 ± 0.00 attempts; no question fails
-of 212. The tables above are the report as run before; the report run again is in
-`results/l83_induced_rule_gpu.txt` once done.
 
 ## Predictions
 
