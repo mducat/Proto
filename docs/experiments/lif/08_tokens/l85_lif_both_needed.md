@@ -1,7 +1,7 @@
 # Experiment L85: a door that needs two things (`experiments/lif/08_tokens/l85_both_needed/`)
 
-**State (2026-12-11): the session runs on tuning seeds (eight for the main condition, one for each control); no
-report seeds yet, not checked on Brian2.** The numbers below are those runs, not a result to quote.
+**State (2026-12-11): a short report on the first 12 report seeds (100 to 111, GPU, `results/l85_both_needed_gpu.txt`),
+after eight tuning seeds; not checked on Brian2.**
 
 In L83 the network writes a rule on kinds from a few successes: DOOR `opened by` KEY. One thing opens a door there.
 Here a door has a condition: it opens to who holds a KEY **and** a CARD, and stays shut to one of the two alone.
@@ -58,6 +58,30 @@ so (`alone_e`).
 
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
+Short report, 12 report seeds (mean ± standard error over the seeds):
+
+| condition | doors opened, 1, 2, 3 | attempts, doors 1, 2, 3 | third door in four attempts | third door tried with one thing alone | coins fetched, door 3 | questions failed |
+|---|---|---|---|---|---|---|
+| both | 1.00, 1.00, 1.00 ± 0.00 | 6.33 ± 0.28, 6.33 ± 0.28, 4.25 ± 0.25 | 0.92 ± 0.08 | 0.17 ± 0.17 | 0.08 ± 0.08 | 4 of 262 |
+| one kind | 1.00, 1.00, 0.08 ± 0.08 | 6.33 ± 0.28, 6.33 ± 0.28, 7 (one seed) | 0.00 | 1.08 ± 0.08 | 0.08 ± 0.08 | 16 of 273 |
+| no rule | 1.00, 1.00, 1.00 ± 0.00 | 6.33 ± 0.28, 6.33 ± 0.28, 6.33 ± 0.28 | 0.00 | 1.50 ± 0.15 | 0.67 ± 0.14 | 0 of 276 |
+
+The first two doors cost what a search with no repeat costs on each seed (5 attempts when the key and the card are
+seen before the coin, 7 otherwise: `search` equals `attempts` on the 36 runs). With the rule of two kinds the third
+door is opened on the 12 seeds, in four attempts on 11; with a rule of one kind it stays shut on 11; with no rule
+it is opened by the same search as the first two (6.33 against 4.25 attempts). The rule is read after the second
+door on every seed of every condition that writes one.
+One seed of `both` takes seven attempts at the third door, tries it twice with one thing and fetches the coin; in
+that condition one "nothing lacking" and three "not known" are not what was expected (4 questions of 262, no
+cause found by the triage). The same count in `one kind` (one "nothing lacking", four "not known", and the one
+seed that opens the third door, in seven attempts) says it is the same seed in both: read from the measures, the
+question that should have ended "nothing lacking" ended "not known", and the network went back to trying what the
+door had not refused, which opens the door all the same. Not traced on the network (the run kept no rows).
+Questions (ms, `both`): the goal 985 ± 1; no fact on DOOR 2514 ± 11; ending on a kind 3019 ± 154; nothing lacking
+2582 ± 63.
+
+Tuning seeds (0 to 7 for `both`, seed 0 for the controls):
+
 | condition | seeds | doors opened | attempts, doors 1, 2, 3 | third door tried with one thing alone | questions failed |
 |---|---|---|---|---|---|
 | both | 0 to 7 | 3 of 3 on the eight | 5.50 ± 0.33, 5.50 ± 0.33, 4.00 ± 0.00 | never | 0 of 160 |
@@ -93,7 +117,7 @@ search goes on and opens the door).
 
 ## Limits
 
-- Tuning seeds only (eight, and one for each control): no report seeds, no Brian2.
+- A short report (12 report seeds), no Brian2. One seed of the 12 falls back to the search at the third door (not traced).
 - The distractor is of no kind, so it cannot enter a rule; the intersection over two openings, which would leave
   out a distractor that has a kind, is not put to the test. A nineteenth token does not fit the identity code.
 - Which kinds may be reached together is tied to `opened_before`: a rule told (L69) with two kinds would not be

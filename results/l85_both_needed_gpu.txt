@@ -1,0 +1,15 @@
+﻿# L85, the first 12 report seeds (L85_N=12), GPU, run L85 --gpu, 2026-12-11 (commit ff5ba75)
+L85 A door that needs two things: the rule written as two kinds together, both fetched before the door is tried: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l85_both_needed, on the GPU.
+
+  circuits: both 267a16fc0d49, one kind 8fe51b389cca, no rule 5d839d5585fd
+
+  condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3       search_1       search_2       search_3       direct_3        alone_1        alone_2        alone_3        coins_3           rule        unknown          ready           pick           goal        ms_goal     ms_no_fact        ms_kind       ms_ready        ms_pick
+  both            1.00 ┬▒ 0.00    1.00 ┬▒ 0.00    1.00 ┬▒ 0.00    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    4.25 ┬▒ 0.25    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    0.92 ┬▒ 0.08    1.50 ┬▒ 0.15    1.50 ┬▒ 0.15    0.17 ┬▒ 0.17    0.08 ┬▒ 0.08    1.00 ┬▒ 0.00    0.98 ┬▒ 0.02    0.92 ┬▒ 0.08    0.99 ┬▒ 0.01    1.00 ┬▒ 0.00  985.21 ┬▒ 1.26 2514.24 ┬▒ 10.96 3019.44 ┬▒ 153.54 2581.82 ┬▒ 62.98  970.31 ┬▒ 2.47
+    triage: 4 of 262 questions failed, first cause of each:
+         4  (no cause found)                                ready 1, unknown 3
+  one kind        1.00 ┬▒ 0.00    1.00 ┬▒ 0.00    0.08 ┬▒ 0.08    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28           7.00    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    0.00 ┬▒ 0.00    1.50 ┬▒ 0.15    1.50 ┬▒ 0.15    1.08 ┬▒ 0.08    0.08 ┬▒ 0.08    1.00 ┬▒ 0.00    0.98 ┬▒ 0.02    0.92 ┬▒ 0.08    0.98 ┬▒ 0.02    1.00 ┬▒ 0.00  982.80 ┬▒ 1.60 2514.24 ┬▒ 10.96 2981.94 ┬▒ 150.92 2595.45 ┬▒ 103.56  971.59 ┬▒ 2.51
+    triage: 16 of 273 questions failed, first cause of each:
+        16  (no cause found)                                ready 1, solved 3 11, unknown 4
+  no rule         1.00 ┬▒ 0.00    1.00 ┬▒ 0.00    1.00 ┬▒ 0.00    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    6.33 ┬▒ 0.28    0.00 ┬▒ 0.00    1.50 ┬▒ 0.15    1.50 ┬▒ 0.15    1.50 ┬▒ 0.15    0.67 ┬▒ 0.14    1.00 ┬▒ 0.00    1.00 ┬▒ 0.00                   1.00 ┬▒ 0.00    1.00 ┬▒ 0.00  982.64 ┬▒ 1.87 2502.31 ┬▒ 11.74                                970.37 ┬▒ 2.66
+    triage: 0 of 276 questions failed
+  not run, extra conditions (L85_ALL=1, or --all): after one
