@@ -250,7 +250,7 @@ button.link { font-size:11px; padding:0 7px; margin-left:8px; border-radius:5px;
 .lamp { display:inline-block; width:11px; height:11px; border-radius:50%; border:1px solid var(--soft);
   vertical-align:-1px; margin-right:6px; }
 .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
-#log { max-height:230px; overflow:auto; font-size:13px; }
+#log { position:relative; max-height:230px; overflow:auto; font-size:13px; }
 #log div { padding:2px 6px; border-radius:5px; color:var(--soft); }
 #log div.past { color:var(--ink); } #log div.now { background:color-mix(in srgb, var(--accent) 18%, transparent); }
 #log div.past.ok { color:var(--ok); } #log div.past.bad { color:var(--bad); }
@@ -392,12 +392,15 @@ function draw(t) {
     return e && e.fields.label !== undefined ? text(e.fields.label) : text(v);
   };
   $("images").className = images.length ? "images" : "";
-  $("images").innerHTML = images.map((d, i) => `<figure><canvas id="image${i}"></canvas>${esc(d.label || d.stem)}</figure>`).join("");
+  if (!$("images").children.length)         // the canvases made once, then redrawn (made anew at each frame, they
+                                            // emptied the card for a moment and the page jumped)
+    $("images").innerHTML = images.map((d, i) => `<figure><canvas id="image${i}"></canvas>${esc(d.label || d.stem)}</figure>`).join("");
   images.forEach((d, i) => {                // each input of the array a cell, as bright as the rate it is given
     const n = Math.max(1, ...(d.changes || []).map(c => (c[1] || []).length)), v = valueAt(d, t) || [];
     const w = d.width || Math.ceil(Math.sqrt(n)), h = Math.ceil(n / w);
     const cv = $("image" + i), cell = Math.max(4, Math.floor(160 / Math.max(w, h)));
-    cv.width = w * cell; cv.height = h * cell;
+    if (cv.width !== w * cell) cv.width = w * cell;
+    if (cv.height !== h * cell) cv.height = h * cell;
     const g = cv.getContext("2d"), top = Math.max(1, ...v);
     g.fillStyle = "#000"; g.fillRect(0, 0, cv.width, cv.height);
     v.forEach((r, k) => { if (r > 0) { const b = Math.round(255 * r / top);
@@ -421,7 +424,7 @@ function draw(t) {
   }).join("") || `<span style="color:var(--soft)">The protocol has no display line.</span>`;
   let last = -1;
   logLines.forEach((m, k) => { const past = m.t <= t; m.el.className = (past ? "past " : "") + (m.cls || ""); if (past) last = k; });
-  if (last >= 0 && last !== shownLast) { logLines[last].el.className += " now"; logLines[last].el.scrollIntoView({block: "nearest"}); }
+  if (last >= 0 && last !== shownLast) { logLines[last].el.className += " now"; showInLog(logLines[last].el); }
   else if (last >= 0) logLines[last].el.className += " now";
   shownLast = last;
   $("clock").textContent = (t / 1000).toFixed(2) + " s";
@@ -429,6 +432,11 @@ function draw(t) {
 }
 
 let shownLast = -1;
+function showInLog(el) {                   // the line read in the log's own box: scrollIntoView would move the page too
+  const box = $("log"), top = el.offsetTop, bottom = top + el.offsetHeight;   // (and, in an iframe, the page around it)
+  if (top < box.scrollTop) box.scrollTop = top;
+  else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+}
 const logLines = world.filter(w => w.kind === "note").map(w => ({t: w.t, text: text(w.id)}))
   .concat(marks.map(m => ({t: m.t, text: m.text, cls: m.kind === "read" ? (m.ok ? "ok" : "bad") : "", head: m.kind === "question"})))
   .sort((a, b) => a.t - b.t);

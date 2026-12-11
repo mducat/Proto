@@ -48,6 +48,10 @@ svg { display: block; }
 #bpCard.bp-full { position: fixed; inset: 0; z-index: 50; margin: 0; border-radius: 0; padding: 12px 16px;
                   background: var(--bg); display: flex; flex-direction: column; }
 #bpCard.bp-full #bpRoot { height: auto; flex: 1; min-height: 0; }
+#replayCard.bp-full { position: fixed; inset: 0; z-index: 50; margin: 0; border-radius: 0; padding: 12px 16px;
+                      background: var(--bg); display: flex !important; flex-direction: column; }
+#replayCard.bp-full .meta { display: none; }
+#replayCard.bp-full #replayFrame { height: auto !important; flex: 1; min-height: 0; margin-top: 8px; }
 pre.src { color: var(--ink); font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre; overflow-x: auto;
            background: var(--bg); border: 1px solid var(--grid); border-radius: 6px; padding: 8px 10px; max-height: 560px; }
 pre.src .c { color: var(--muted); font-style: italic; } pre.src .k { color: var(--accent); font-weight: 600; }
@@ -143,7 +147,10 @@ pre.src .s { color: var(--good); } pre.src .f { color: var(--prim); font-weight:
     <div id="bpRoot" style="height:640px"></div>
   </section>
   <section class="card" id="replayCard" style="display:none">
-    <h2>The inputs, and the agent in its world, replayed</h2>
+    <div style="display:flex;align-items:center;gap:8px">
+      <h2 style="flex:1;margin:0">The inputs, and the agent in its world, replayed</h2>
+      <button id="replayFull" title="the replay on the whole screen (Esc to leave)">full screen</button>
+    </div>
     <div class="meta" style="margin-bottom:6px">Every input the protocol gives the network, with its rate (an array of inputs drawn as an image where the protocol says <code>display x as image width n</code>), what the protocol says of the world (<code>world</code>) and what the network holds as the run goes (<code>display</code>), with the questions and the answers read: the page of <code>python -m proto.lif.lang replay</code>, for this run. Its time is the page's (the blueprint's time bar and the trace's), both ways; a display's <b>link</b> opens on the blueprint the part that holds the populations of the value shown, its node chosen and centred.</div>
     <iframe id="replayFrame" title="replay" style="width:100%;height:720px;border:1px solid var(--line);border-radius:6px;background:var(--bg)"></iframe>
   </section>
@@ -363,7 +370,7 @@ function select(i) {
 // run's data, in a frame
 function replayCard(r) {
   const card = document.getElementById("replayCard");
-  if (!r.replay || !D.replay_page) { card.style.display = "none"; return; }
+  if (!r.replay || !D.replay_page) { if (card.classList.contains("bp-full")) replayFull(false); card.style.display = "none"; return; }
   card.style.display = "";
   const data = JSON.stringify(r.replay).replace(/<\//g, "<\\/");
   const frame = document.getElementById("replayFrame");
@@ -446,6 +453,20 @@ document.addEventListener("keydown", ev => {
 });
 document.addEventListener("fullscreenchange", () => {  // the browser's own exit (Esc) leaves the full window too
   if (!document.fullscreenElement && document.getElementById("bpCard").classList.contains("bp-full")) blueprintFull(false);
+  if (!document.fullscreenElement && document.getElementById("replayCard").classList.contains("bp-full")) replayFull(false);
+});
+// the replay on the whole screen, as the blueprint (Esc leaves; a key pressed inside the replay's frame is the frame's)
+function replayFull(on) {
+  const card = document.getElementById("replayCard");
+  card.classList.toggle("bp-full", on);
+  document.body.style.overflow = on ? "hidden" : "";
+  document.getElementById("replayFull").textContent = on ? "leave full screen" : "full screen";
+  if (on && card.requestFullscreen && !document.fullscreenElement) card.requestFullscreen().catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+document.getElementById("replayFull").onclick = () => replayFull(!document.getElementById("replayCard").classList.contains("bp-full"));
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && document.getElementById("replayCard").classList.contains("bp-full")) replayFull(false);
 });
 // the kinds of populations (runs written with proto.lif.net): a menu that shows one kind at a time
 let kindShown = "";
