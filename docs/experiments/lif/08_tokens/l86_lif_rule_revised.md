@@ -1,7 +1,7 @@
 # Experiment L86: a rule revised by a counter-example (`experiments/lif/08_tokens/l86_rule_revised/`)
 
-**State (2026-12-11): the session runs on two tuning seeds for each condition (GPU); no report seeds, not checked
-on Brian2.** The numbers below are those runs, not a result to quote.
+**State (2026-12-11): a short report on the first twelve report seeds (GPU, `results/l86_rule_revised_gpu.txt`);
+not checked on Brian2.** Before it, two tuning seeds for each condition.
 
 L83 and L85 name the same limit: a rule, once written, is never put in doubt. Here a rule written too early is
 contradicted by the world, and the network completes it. The first door opens to a KEY alone, and the network
@@ -45,6 +45,21 @@ third door after the second episode. Three episodes, one door each.
 - `no revision`: `rule_short` silences nothing. After the door stays shut the question still finds nothing
   lacking; the protocol ends the episode when it is said twice in a row. The rule stays KEY, and the third door
   fails the same way.
+
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | doors opened, 1, 2, 3 | attempts, doors 1, 2, 3 | door tried with all the rule named, and shut (doors 2, 3) | coins fetched (doors 2, 3) | rule read after door 2 | questions failed |
+|---|---|---|---|---|---|---|
+| revised | 1.00 ± 0.00 each | 4.17 ± 0.30, 7.00 ± 0.00, 4.00 ± 0.00 | 1.00 ± 0.00, 0.00 ± 0.00 | 1.00 ± 0.00, 0.00 ± 0.00 | 1.00 ± 0.00 | 0 of 254 |
+| no revision | 1.00 ± 0.00, 0.00 ± 0.00, 0.08 ± 0.08 | 4.17 ± 0.30, none, 7.00 (one seed) | 1.00 ± 0.00, 1.08 ± 0.08 | 0.00 ± 0.00, 0.17 ± 0.11 | 1.00 ± 0.00 | 31 of 242 |
+
+(Mean ± standard error over the twelve seeds.) `revised` is as on the tuning seeds, with no question failed: the
+second door costs seven attempts on every seed, one of them the vain visit, and the third the minimum of four, the
+card never fetched alone and no coin. Questions (ms): the goal 982 ± 2; no fact on DOOR 2475 ± 31; ending on a
+kind 3197 ± 14; nothing lacking 2465 ± 32. `no revision`: the second door is opened on no seed and the third on
+one of twelve; of its 31 failed questions 23 are the two doors themselves. On the seed that opens the third door,
+and on a few others, the network said it did not know where "nothing lacking" was expected (`ready` 0.90 ± 0.07),
+and fell back on the search: not traced.
 
 ## First runs (tuning seeds 0 and 1, GPU; `results/scratch`, not a report)
 

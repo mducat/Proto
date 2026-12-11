@@ -1,0 +1,12 @@
+﻿# L86, the first 12 report seeds (L86_N=12), GPU, run L86 --gpu, 2026-12-11 19:22
+L86 A rule revised by a counter-example: a door stays shut to what the rule names, and the rule is completed: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l86_rule_revised, on the GPU.
+
+  circuits: revised 840b3a8ac133, no revision a67930a4b821
+
+  condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3       direct_3         vain_2         vain_3        alone_2        alone_3        coins_2        coins_3           rule        unknown          ready           pick           goal        ms_goal     ms_no_fact        ms_kind       ms_ready        ms_pick
+  revised         1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    4.17 ▒ 0.30    7.00 ▒ 0.00    4.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.00 ▒ 0.00    2.00 ▒ 0.00    0.00 ▒ 0.00    1.00 ▒ 0.00    0.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00  981.60 ▒ 1.78 2475.35 ▒ 30.63 3197.22 ▒ 14.48 2464.58 ▒ 32.05  969.54 ▒ 1.86
+    triage: 0 of 254 questions failed
+  no revision     1.00 ▒ 0.00    0.00 ▒ 0.00    0.08 ▒ 0.08    4.17 ▒ 0.30                          7.00    0.00 ▒ 0.00    1.00 ▒ 0.00    1.08 ▒ 0.08    1.00 ▒ 0.00    1.08 ▒ 0.08    0.00 ▒ 0.00    0.17 ▒ 0.11    1.00 ▒ 0.00    0.99 ▒ 0.01    0.90 ▒ 0.07    0.98 ▒ 0.02    1.00 ▒ 0.00  981.42 ▒ 2.08 2518.75 ▒ 21.35 2959.38 ▒ 147.77 2461.46 ▒ 23.10  969.79 ▒ 3.81
+    triage: 31 of 242 questions failed, first cause of each:
+        30  (no cause found)                                ready 5, solved 2 12, solved 3 11, unknown 2
+         1  the door tried with all the rule names, and...  ready 1
