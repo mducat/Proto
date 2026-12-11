@@ -1,7 +1,7 @@
 # Experiment L85: a door that needs two things (`experiments/lif/08_tokens/l85_both_needed/`)
 
-**State (2026-12-11): the session runs on tuning seeds (two for the main condition, one for each control); no
-report seeds yet, not checked on Brian2.** The numbers below are those first runs, not a result to quote.
+**State (2026-12-11): the session runs on tuning seeds (eight for the main condition, one for each control); no
+report seeds yet, not checked on Brian2.** The numbers below are those runs, not a result to quote.
 
 In L83 the network writes a rule on kinds from a few successes: DOOR `opened by` KEY. One thing opens a door there.
 Here a door has a condition: it opens to who holds a KEY **and** a CARD, and stays shut to one of the two alone.
@@ -60,23 +60,26 @@ so (`alone_e`).
 
 | condition | seeds | doors opened | attempts, doors 1, 2, 3 | third door tried with one thing alone | questions failed |
 |---|---|---|---|---|---|
-| both | 0, 1 | 3 of 3 on both | 5, 5, 4 on both | never | 0 of 38 |
+| both | 0 to 7 | 3 of 3 on the eight | 5.50 ± 0.33, 5.50 ± 0.33, 4.00 ± 0.00 | never | 0 of 160 |
 | no rule | 0 | 3 of 3 | 5, 5, 5 | once | 0 of 19 |
 | one kind | 0 | 2 of 3 | 5, 5, not opened | once, then given up | the third door only |
 
-On both seeds the key and the card were seen before the coin, so a search with no repeat takes five attempts (the
-door, a thing, the door, a thing, the door); with the coin seen before the second of the two it takes seven. `both`:
-the rule is read after the second door on both seeds, and the third door is opened in four attempts, the minimum
-(the door, the key, the card, the door), each kind sought said "not known" and the end "nothing lacking" said once.
-`one kind`: the rule names one kind, its thing is fetched, the network says nothing is lacking, the door stays
-shut, it says so again, and the episode ends there (the walk from the door to the door does not stop on a token).
-Questions (ms, `both`, two seeds, mean and standard error over the seeds): the goal 975 ± 0; no fact on DOOR 2519 ± 6;
-ending on a kind 3213 ± 13; nothing lacking 2525 ± 75.
+(Mean ± standard error over the seeds.) A search with no repeat takes five attempts when the key and the card are
+seen before the coin (the door, a thing, the door, a thing, the door: six seeds of the eight) and seven when the
+coin comes before the second of the two (two seeds: the coin is then in hand when the door opens, and is left out
+of the rule, being of no kind). `both`: the first two doors cost what that search costs on every seed; the rule is
+read after the second door on the eight seeds; the third door is opened in four attempts, the minimum (the door,
+the key, the card, the door), on the eight, no coin fetched, each kind sought said "not known" and the end "nothing
+lacking" said once. `one kind`: the rule names one kind, its thing is fetched, the network says nothing is
+lacking, the door stays shut, it says so again, and the episode ends there (the walk from the door to the door
+does not stop on a token).
+Questions (ms, `both`, seeds 2 to 7, mean and standard error over the seeds): the goal 985 ± 4; no fact on DOOR
+2483 ± 35; ending on a kind 3196 ± 25; nothing lacking 2400 ± 71.
 
 To be stated as predictions once measured on report seeds: the cost of a door falls from a search to the number of
 things the rule names plus two walks; the door is never tried with a part of what the rule names; the question
-that finds nothing lacking takes the time of the one that finds no rule (it ends the same way, on DOOR: 2525
-against 2519 ms here); a rule that names one kind of two fails in a way a search does not (it stops, where the
+that finds nothing lacking takes the time of the one that finds no rule (it ends the same way, on DOOR: 2400 ± 71
+against 2483 ± 35 ms here); a rule that names one kind of two fails in a way a search does not (it stops, where the
 search goes on and opens the door).
 
 ## What was traced
@@ -90,8 +93,7 @@ search goes on and opens the door).
 
 ## Limits
 
-- Tuning seeds only (two, and one for each control): no report seeds, no Brian2. Both seeds show the key and the
-  card before the coin: the case where the coin is in hand at an opening has not been run.
+- Tuning seeds only (eight, and one for each control): no report seeds, no Brian2.
 - The distractor is of no kind, so it cannot enter a rule; the intersection over two openings, which would leave
   out a distractor that has a kind, is not put to the test. A nineteenth token does not fit the identity code.
 - Which kinds may be reached together is tied to `opened_before`: a rule told (L69) with two kinds would not be
