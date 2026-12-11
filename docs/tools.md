@@ -540,7 +540,9 @@ For anything else (a script that does not go through `Experiment`, older code, a
 `scripts\keep_awake.ps1` holds the same request from PowerShell: by default while any python process runs,
 `-Forever` until `-Stop`, `-Id` for given processes, `-Background` in a hidden window, `-Display` to keep the screen
 on too. `-Status` shows the power plan's sleep timeout; `-SleepAfter N` changes it (the one option that does), for
-instance to undo an earlier `powercfg /change standby-timeout-ac 0`.
+instance to undo an earlier `powercfg /change standby-timeout-ac 0`. Where the execution policy blocks `.ps1` files,
+`scripts\keep_awake.cmd` runs it with `-ExecutionPolicy Bypass` (no setting changed) and passes its arguments on;
+with none, as on a double-click, it starts `-Background`.
 
 ## The suite (`proto.lif.suite`)
 
