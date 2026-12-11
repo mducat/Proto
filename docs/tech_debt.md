@@ -73,6 +73,7 @@ commit.
 - **`sought` cleared by `recall` alone lights again** (L83, L84.2, L81.2: found in L85, seed 0): 200 ms of clear silence the latch and it comes back 150 ms later by its slow recurrence. Harmless where one kind only is ever sought; L85 clears it by `clear_wave` too. Other latches cleared by a pulse of 200 ms may do the same: not looked for.
 - **L85 copies L83's parts too** (the things of a kind, the thing to try, where a question ended), with its own changes (no `used`, `provided`, the kinds read back together): a fourth copy. The library these belong in should take L85's forms where they are the general ones (several kinds read back at once holds L83's one).
 - **L86 copies L85's parts** (and adds the rule contradicted): a library for the rule on kinds (L83, L85, L86) is owed.
+- **L87 copies them again** (and adds a thing gone, a kind that cannot be had, the alternative). A population only a protocol reads is not seen by `wait until` (L87's `none_left`): the compiler or the lint should say so.
 - **L85 lets go of `opened` before the kinds in hand are read** (found in L86, seed 0): in the gap the token the agent stands on is read
   again and its links come among the kinds. L85's rule needs a kind at two openings, which hides it; L86's protocol holds `opened`
   until `consider` ends. L85's protocol is left as run (its report stands); to change with its next run.
