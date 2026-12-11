@@ -242,7 +242,8 @@ among two keys and two coins, the question about the door ends "not known" on th
 that kind are tried: 3.87 ± 0.18 attempts against 5.80 ± 0.40 by L79's rule, no coin fetched against
 0.95 an episode; fewer episodes are solved (0.75 ± 0.07 against 0.88 ± 0.05), 7 of the 10 lost being a call of
 the kind that no key answers (traced since, in L84: timings of the call, met through the wiring below). 40 report
-seeds, GPU, not checked on Brian2; to be run again with the fixes of L84. Predictions: a link deduced costs and
+seeds, GPU, not checked on Brian2. Run again with the fixes of L84, the questions (L81.1) are right 1.00 on every
+kind, none failed of 360; the puzzle (L81.2) is being run again. Predictions: a link deduced costs and
 serves as a link told; the match is all or none, a subset test (no "almost a key", no typicality); not knowing has a
 content, the kind of what is missing, which is what the search is given.
 
@@ -266,22 +267,28 @@ a door opens it reads back from its own memory the kind of what opened it (the `
 the key), counts the success on that kind (a latch), and at the second success writes DOOR `opened by` KEY on the
 token where its failed question had ended, by the write every link uses. 288,560 neurons, eighteen tokens.
 
-On 20 report seeds (run before the fixes of L84), the rule is written and read on 13 of the 14 seeds where two
-doors had been opened and on none of the 6 where they had not; on those 13 the third door is opened 0.85 ± 0.10 of
-the time, each time in three attempts (the door, the key never tried, the door) with no coin fetched, where the
-lesion takes 5.00 ± 0.00 and fetches the coin on 0.75 ± 0.10 of the seeds. A rule after one success instead of two
-gives three attempts from the second door. The episodes themselves were lost in every condition alike (0.85, 0.80,
-then 0.55 to 0.70, the rule told included): the base's losses, traced in L84. With the fixes, on tuning seeds 12 to
-25, the three episodes are solved 14 times of 14 and the rule written 14 of 14.
+On 40 report seeds, run with the fixes of L84 (the runner, even wiring, three timings; below):
 
-> **[Report run again with the fixes, due the night of 2026-12-10: to be filled in from
-> `results/l83_induced_rule_gpu.txt`.]**
+| L83, 40 report seeds | episodes solved (each of 3) | rule read after door 2 | door 3 in three attempts | attempts, door 3 | coin fetched, door 3 |
+|---|---|---|---|---|---|
+| rule after two successes | 0.97 ± 0.02 | 0.95 ± 0.03 | 0.95 ± 0.03 | 3.05 ± 0.05 | 0.03 ± 0.02 |
+| rule after one | 0.97 to 1.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 3.00 ± 0.00 | 0.00 ± 0.00 |
+| no rule (lesion) | 0.97 to 1.00 | 0.00 ± 0.00 | 0.03 ± 0.02 | 4.95 ± 0.05 | 0.97 ± 0.02 |
+| rule told (extra) | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 3.00 ± 0.00 | 0.00 ± 0.00 |
+
+Before the rule, a door costs what a search with no repeat costs (3.62 then 4.28 attempts against 3.60 and 4.30);
+from the success that writes it, the minimum. With the rule after one success the second door is already opened in
+three attempts on 1.00 of the seeds, against 0.35 ± 0.08 after two. The network says it does not know on 1.00 of the
+questions asked with the way shut, and 4 questions of 595 failed (`after two`). The same report before the fixes (20
+seeds) had lost episodes in every condition alike (0.85, 0.80, then 0.55 to 0.70, the rule told included): those
+were the base's losses, traced in L84 and gone here.
 
 Predictions: **generalisation is a step, not a slope** (a search's cost until the success that writes the rule,
 then the minimum, three attempts); **without the rule experience does not transfer** (two facts about individuals
 are no knowledge about a third: the third door is searched as the first); **a rule induced serves as a rule told**
-(3083 ± 94 ms against 3152 ± 75 ms for the question it answers); **knowing the rule makes the question longer and
-the search shorter** (the question goes one step further, about 600 ms, and saves two attempts of about 25 s). Against
+(the third door in three attempts as often as with the rule told); **knowing the rule makes the question longer
+and the search shorter** (the question goes one step further, 3167 ± 11 against 2495 ± 12 ms, and saves two attempts
+of about 25 s). Against
 human few-shot generalisation (Gick and Holyoak 1983: two analogs induce a schema one does not; Xu and Tenenbaum
 2007) the shape is that of a step after one or two instances; nothing here is graded or weighs a counter-example,
 and the number of successes is set by hand.
@@ -379,14 +386,14 @@ the loop of questions and the puzzle use them with no change. These references a
 - **About one question in twenty is still lost** in L75, not traced; in L84, 12 of 598 questions (walks that do not
   stop on a token, a call no thing answers).
 - **Reports to run again.** The runner's defect touched every protocol that waits on the network (L66 on), and L81
-  to L83 ran with drawn wiring. L84 is reported with both fixed; L81, L82.2, L83, the tour (L65) and L66.3 are being
-  run again; the numbers above for L66 to L80 are as reported and may move a little.
+  to L83 ran with drawn wiring. L83, L84 and L81.1 are reported with both fixed; L81.2, L82.2, the tour (L65) and L66.3
+  are being run again; the numbers above for L66 to L80 are as reported and may move a little.
 - **Brian2 has checked little from L66 on.** The GPU simulator agreed with Brian2 statistically on L45 to L65 (not
   L65a; within one or two standard errors, on 8 seeds), and the eye of L82 was run on Brian2 on its 40 report seeds
   (the same as the GPU to the second decimal). The sessions from L66 on are on the GPU only. A check of L75 (421k
   neurons, about 3 h a seed) was stopped when the machine failed; one seed of L84 on Brian2 is under way. L80's
   three-factor rule is identical on both simulators without noise. All are owed before a result is shown.
-- **Reports on 20 seeds** for L77 to L79 and L83 (a night's budget), 12 for L82.2 (stopped once every contrast was
+- **Reports on 20 seeds** for L77 to L79 (a night's budget), 12 for L82.2 (stopped once every contrast was
   established), 40 elsewhere; L80 on tuning seeds only.
 - **The human comparisons** come from secondary sources and differ in size everywhere and in form for the fan effect.
 - **The rate model's own limits remain** (deliberation as a hand-written loop, C8 not established; senses and
