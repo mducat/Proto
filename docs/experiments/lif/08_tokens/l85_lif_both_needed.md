@@ -1,8 +1,7 @@
 # Experiment L85: a door that needs two things (`experiments/lif/08_tokens/l85_both_needed/`)
 
-**State (2026-12-11): written, compiled and linted; not yet run on a network. No result below is measured.** The
-protocol's own bookkeeping was run against an oracle that answers its waits as the circuit is meant to (four
-conditions, three seeds): the counts under *What is expected* come from that, not from spiking neurons.
+**State (2026-12-11): the session runs on tuning seeds (two for the main condition, one for each control); no
+report seeds yet, not checked on Brian2.** The numbers below are those first runs, not a result to quote.
 
 In L83 the network writes a rule on kinds from a few successes: DOOR `opened by` KEY. One thing opens a door there.
 Here a door has a condition: it opens to who holds a KEY **and** a CARD, and stays shut to one of the two alone.
@@ -57,23 +56,42 @@ door's `at` crowd its store, and the fact serves no later question.
 That one of the two alone does not open a door is the world's rule; each run counts the times the door was tried
 so (`alone_e`).
 
-## What is expected (not measured)
+## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
-With the key and the card seen before the coin, from the oracle: `both` opens the first two doors in five attempts
-(the door, a thing, the door, a thing, the door), each with one try of the door with one thing alone, and the
-third in four (the door, the key, the card, the door) with none; `no rule` takes five for the third, with one try
-alone; `one kind` does not open the third, and tries it twice with one thing alone. With the coin seen before the
-second of the two, a search takes seven attempts.
+| condition | seeds | doors opened | attempts, doors 1, 2, 3 | third door tried with one thing alone | questions failed |
+|---|---|---|---|---|---|
+| both | 0, 1 | 3 of 3 on both | 5, 5, 4 on both | never | 0 of 38 |
+| no rule | 0 | 3 of 3 | 5, 5, 5 | once | 0 of 19 |
+| one kind | 0 | 2 of 3 | 5, 5, not opened | once, then given up | the third door only |
 
-To be stated as predictions once measured: the cost of a door falls from a search to the number of things the rule
-names plus two walks; the door is never tried with a part of what the rule names; the question that finds nothing
-lacking takes the time of the one that finds no rule (it ends the same way, on DOOR); a rule that names one kind
-of two fails in a way a search does not (it stops, where the search goes on).
+On both seeds the key and the card were seen before the coin, so a search with no repeat takes five attempts (the
+door, a thing, the door, a thing, the door); with the coin seen before the second of the two it takes seven. `both`:
+the rule is read after the second door on both seeds, and the third door is opened in four attempts, the minimum
+(the door, the key, the card, the door), each kind sought said "not known" and the end "nothing lacking" said once.
+`one kind`: the rule names one kind, its thing is fetched, the network says nothing is lacking, the door stays
+shut, it says so again, and the episode ends there (the walk from the door to the door does not stop on a token).
+Questions (ms, `both`, two seeds, mean and standard error over the seeds): the goal 975 ± 0; no fact on DOOR 2519 ± 6;
+ending on a kind 3213 ± 13; nothing lacking 2525 ± 75.
+
+To be stated as predictions once measured on report seeds: the cost of a door falls from a search to the number of
+things the rule names plus two walks; the door is never tried with a part of what the rule names; the question
+that finds nothing lacking takes the time of the one that finds no rule (it ends the same way, on DOOR: 2525
+against 2519 ms here); a rule that names one kind of two fails in a way a search does not (it stops, where the
+search goes on and opens the door).
+
+## What was traced
+
+- *The kind sought lit again after it was let go* (seed 0, the first run): `sought` was cleared by the 200 ms of
+  `recall` (L83's line), fell silent and came back 150 ms later by its slow recurrence. With the key in hand and
+  CARD sought, KEY was sought too: both kinds were called at once, three doors answered the call beside the two
+  things (ten units on `kind_id`, two of them DOOR's), a door was picked; and at the end the obstacle was not let
+  go, since a kind was still sought. `sought` is now cleared by `clear_wave` too (400 ms, at the next question's
+  start). L83 and L84.2 hold the same line; there one kind only is ever sought, so it changed nothing seen.
 
 ## Limits
 
-- Not run. What the first run must settle: a link of two identities read back (ten units on the address, two
-  tokens driven alike before the tie is broken), three ports read at once, the latch `provided` against the read.
+- Tuning seeds only (two, and one for each control): no report seeds, no Brian2. Both seeds show the key and the
+  card before the coin: the case where the coin is in hand at an opening has not been run.
 - The distractor is of no kind, so it cannot enter a rule; the intersection over two openings, which would leave
   out a distractor that has a kind, is not put to the test. A nineteenth token does not fit the identity code.
 - Which kinds may be reached together is tied to `opened_before`: a rule told (L69) with two kinds would not be

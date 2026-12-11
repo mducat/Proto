@@ -28,7 +28,10 @@ part "where a question with no answer ended: on a kind whose place is asked, or 
     place_to_ask = any(slot.place_next)
     opener_to_ask = any(slot.opener_next)
     in token:
-        state sought cleared by recall, clear_goal, clear_prog          # what to look for: a kind that is nowhere
+        # what to look for: a kind that is nowhere. Let go at the next question's start (`clear_wave`, 400 ms): the
+        # 200 ms of `recall` alone (L83) silenced it and it lit again 150 ms later, by its slow recurrence, so two
+        # kinds were sought at once and what was provided did not let go of the obstacle (seed 0)
+        state sought cleared by clear_wave, recall, clear_goal, clear_prog
         state fact_missing cleared by clear_goal, clear_prog            # nothing said here what opens it
         ended_here = no_answer & current[k]
         kind_nowhere = ended_here & place_to_ask

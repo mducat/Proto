@@ -293,6 +293,7 @@ once the look has settled).
 | `to_ask` | population |  | L83, L84.2, L85 |
 | `examine` | input |  | L84.1, L84.2 |
 | `tonic` | input |  | L83, L85 |
+| `clear_wave` | input |  | L85 |
 | `gained` | input |  | L85 |
 | `probe` | input |  | L85 |
 | `recalled` | state |  | L85 |
@@ -771,9 +772,9 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "what can be taken: a thing seen as one the agent can carry" (5 statements): L79.synaptic, L81.2, L83, L84.2, L85
 - "not known: a question that ends with a relation still to ask has no answer" (7 statements): L79.synaptic, lib/kinds
 - "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called" (6 statements): L81.2, L83, L84.2, L85
+- "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing" (19 statements): L83, L84.2
 - "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one refused or used" (15 statements): L83, L84.2
 - "the fact found: the obstacle's token stores the thing tried, under `opened by` (L79)" (14 statements): L83, L84.2
 - "the kind of what opened it: read back from the thing's own `is a` link" (11 statements): L83, L84.2
-- "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing" (19 statements): L83, L84.2, L85
 - "the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait" (8 statements): L84.1, L84.2
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared
