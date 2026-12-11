@@ -286,7 +286,7 @@ were the base's losses, traced in L84 and gone here.
 Predictions: **generalisation is a step, not a slope** (a search's cost until the success that writes the rule,
 then the minimum, three attempts); **without the rule experience does not transfer** (two facts about individuals
 are no knowledge about a third: the third door is searched as the first); **a rule induced serves as a rule told**
-(the third door in three attempts as often as with the rule told); **knowing the rule makes the question longer
+(the third door in three attempts 0.95 against 1.00 with the rule told, the gap being the seeds where the rule was not read); **knowing the rule makes the question longer
 and the search shorter** (the question goes one step further, 3167 ± 11 against 2495 ± 12 ms, and saves two attempts
 of about 25 s). Against
 human few-shot generalisation (Gick and Holyoak 1983: two analogs induce a schema one does not; Xu and Tenenbaum
