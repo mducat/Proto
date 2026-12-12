@@ -6,6 +6,7 @@ N_QUESTIONS = 2 ?L67_QUESTIONS   # questions of each kind a seed
 # exploring (L66.3's values)
 known            : HOLD, write=TIGHT_HOLD, relay=WANT, clear=W53.reset
 unknown          : w=WANT, veto=90
+wall             : rate=150          # at the default 47 Hz a walled move was asked, and chosen, before its wall took it away
 choice           : w=WANT, veto=60
 ending           : GATE
 go               : GATE

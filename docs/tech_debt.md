@@ -114,11 +114,11 @@ commit.
   protocol sends, each after a fixed wait or a `wait until`; a survey lasts until `dead`, and a wave 12 to 30 s of
   simulated time. Pay off: a clock or a sequencer in the network, and a survey that ends when its four moves are
   asked.
-- **L67's far walks and its exploration are not traced.** In step 1 one far goal in six is missed after a complete
-  plan (a third before the map's rewrite); in step 2 curiosity behind walls covers no more than a random walk (0.66
-  both, on both versions of the map, where it covers 0.99 of L66.3's torus) and its maps are planned on less well
-  (0.76 against 0.93). Seen on the report seeds only, so not looked at there. Pay off: the same runs on more tuning
-  seeds, the stored map decoded after the exploration, then the fix; the walls first.
+- **L67's far walks are not traced.** In step 1 one far goal in six is missed after a complete plan (a third before
+  the map's rewrite); in step 2, since the walls are seen (2026-12-12), one near goal in eight and one far in five.
+  Curiosity is local: on a place whose open moves are all made the protocol draws the move (a quarter of the steps).
+  Pay off: trace them on tuning seeds; send the agent to a place where a move is left (a wave from it), as L90 sends
+  it to a place not stood on.
 - **Lesions are per condition.** L65's `tokens` and `types` conditions cut `ask.ch_ask` (otherwise every move is
   asked: the `no search` behaviour). A new condition in a folder built on L65 must repeat that cut (L66's `no check`
   does), or it silently runs without the search. Pay off: a default lesion set, or conditions that inherit one.

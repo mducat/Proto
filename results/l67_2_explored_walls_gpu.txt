@@ -1,0 +1,18 @@
+﻿# L67.2 with the walls' input at 150 Hz, the 40 report seeds, GPU, run L67.2 --gpu, 2026-12-12 09:38
+L67.2 The plan on a map the agent explored itself: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/08_tokens/l67_explored_map/2_explored, on the GPU.
+
+  circuits: curiosity 4a1f6d130dc9, random 4a1f6d130dc9, search 693e664177aa
+
+  condition          coverage         chosen           near            far     short_near      short_far          wrong           lost        planned        wave_ms        walk_ms
+  curiosity       0.97 ▒ 0.01    0.76 ▒ 0.01    0.88 ▒ 0.04    0.80 ▒ 0.05    0.86 ▒ 0.04    0.78 ▒ 0.06    0.00 ▒ 0.00    0.01 ▒ 0.01    0.98 ▒ 0.02 15143.75 ▒ 466.73 1166.94 ▒ 48.34
+    triage: 557 of 1480 questions failed, first cause of each:
+       557  (no cause found)                                answer 26, chosen 114, coverage 40, far 16, lost 159, near 10, planned 3, short far 18, short near 11, wave ms 160
+  random          0.66 ▒ 0.03                   0.70 ▒ 0.05    0.24 ▒ 0.05    0.69 ▒ 0.05    0.21 ▒ 0.05    0.00 ▒ 0.00    0.01 ▒ 0.01    0.92 ▒ 0.03 10114.06 ▒ 705.34 922.61 ▒ 96.79
+    triage: 630 of 1000 questions failed, first cause of each:
+       630  (no cause found)                                answer 85, coverage 40, far 61, lost 159, near 24, planned 13, short far 63, short near 25, wave ms 160
+  search          0.97 ▒ 0.01    0.76 ▒ 0.01    0.54 ▒ 0.07    0.68 ▒ 0.06    0.39 ▒ 0.06    0.51 ▒ 0.06    0.00 ▒ 0.00    0.05 ▒ 0.02                               3311.57 ▒ 188.75
+    triage: 519 of 1160 questions failed, first cause of each:
+       519  (no cause found)                                answer 62, chosen 114, coverage 40, far 26, lost 152, near 37, short far 39, short near 49
+  40 of 40 seeds run (100 to 139), all of them (paired, two-sided, 0.05 over 8 looks; L67X_FULL=1 or --full: every seed)
+    far: curiosity - search = +0.12 ▒ 0.07 on 40 seeds, p = 0.067 (not under 0.0063)
+    near: curiosity - search = +0.34 ▒ 0.07 on 40 seeds, p = 5.6e-05

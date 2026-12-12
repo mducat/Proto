@@ -112,6 +112,37 @@ place, visited or not; a place never visited cannot be reached.
 Conditions: `curiosity`; `random` (the exploration's moves drawn by the protocol among the open ones, the plan as
 before); `search` (explored by curiosity, no wave: L65's walk).
 
+**With the walls seen (2026-12-12).** The weakness reported below was traced on tuning seed 0 to the walls' input,
+not to the exploration or the plan: `wall[r]` was driven as any input (25 mV, about 47 Hz), too little to take
+`avail[r]` away before the walk asked that move. The walled move was asked once, reached no token, counted as a move
+not made yet, and was chosen; the world left the agent where it stood, and the same choice came again (nine of
+twelve steps on that seed). With the walls' input at 150 Hz (`circuit.params`), and a walled move never counted as one
+to choose (`circuit.net`), on six tuning seeds the places visited go from 0.74 ± 0.15 to 0.98 ± 0.02. On the 40 report
+seeds on the GPU (`results/l67_2_explored_walls_gpu.txt`, 93 min; a standard error over the seeds):
+
+| | Places visited | Moves chosen | Near | Far | Near, shortest | Far, shortest | Wrong | Lost | Plan complete | Wave (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| curiosity | 0.97 ± 0.01 | 0.76 ± 0.01 | 0.88 ± 0.04 | 0.80 ± 0.05 | 0.86 ± 0.04 | 0.78 ± 0.06 | 0.00 ± 0.00 | 0.01 ± 0.01 | 0.98 ± 0.02 | 15144 ± 467 |
+| random | 0.66 ± 0.03 | | 0.70 ± 0.05 | 0.24 ± 0.05 | 0.69 ± 0.05 | 0.21 ± 0.05 | 0.00 ± 0.00 | 0.01 ± 0.01 | 0.92 ± 0.03 | 10114 ± 705 |
+| search | 0.97 ± 0.01 | 0.76 ± 0.01 | 0.54 ± 0.07 | 0.68 ± 0.06 | 0.39 ± 0.06 | 0.51 ± 0.06 | 0.00 ± 0.00 | 0.05 ± 0.02 | | |
+
+- **Curiosity covers the map**: 0.97 ± 0.01 of the nine places in 12 moves against 0.66 ± 0.03 for a random walk (a
+  perfect exploration covers 0.96).
+- **The whole chain holds**: an agent that explored by itself, wrote its map, planned on it and walked the plan
+  reaches 0.88 ± 0.04 of the near goals and 0.80 ± 0.05 of the far ones, nearly all by a shortest path, with a
+  complete plan in 0.98 ± 0.02 of the questions; on a map explored at random 0.70 and 0.24 (the far places were
+  seldom visited).
+- **The plan's gain is the shortest path**: on the same explorations the search alone reaches 0.54 ± 0.07 and
+  0.68 ± 0.06, by a shortest path 0.39 and 0.51 only.
+- **Moves chosen falls to 0.76 ± 0.01** (0.90 before): on a place whose open moves are all made, nothing is left to
+  choose and the protocol draws the move. Curiosity is local: it does not go to a place where a move is left. A
+  prediction: the steps with no choice grow with the share of the map already known.
+- What the first two reports left not understood (a map explored by curiosity planned on less well than one
+  explored at random) is gone with the fault: plan complete 0.98 against 0.92. Why the stuck explorations gave
+  incomplete plans was not looked at.
+
+The first two reports, before that fix:
+
 On the 40 report seeds on the GPU (`results/l67_2_explored_gpu.txt`, 81 min; four goals a seed, two near and two
 far, from where the agent is; a standard error over the seeds), on `lib/map_plan`:
 
@@ -151,8 +182,8 @@ that condition, which had left on the veto of the moves not pointed):
 
 ## Limits
 
-- **Step 2 is not a result to show**: weak scores on both versions of the map, an exploration behind walls no
-  better than a random walk, and none of it traced.
+- **Step 2 since the walls are seen**: one report on the 40 report seeds; its values are L66.3's and the plan's, with
+  the walls' input set on one traced seed. The losses left (one near goal in eight, one far in five) are not traced.
 - **The wave is paced by the protocol**, and slow (10 to 15 s of simulated time a plan).
 - **One map per seed, one world.** A ring with a dead end: no look-alike places (content alone would merge them), one
   junction, nine places. A token holds three links at most with these identities; a fourth was not tried.

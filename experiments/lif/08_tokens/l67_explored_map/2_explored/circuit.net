@@ -9,7 +9,8 @@ part "the move chosen while exploring: the first move not made from here (L66.3)
     input explore
     state known : RELATIONS cleared by again, start
     known[r] <- hop & step[r]
-    unknown[r] = tried[r] & !known[r]           # asked and given up: nothing written there
+    unknown[r] = tried[r] & !known[r] & !wall[r]  # asked and given up: nothing written there; never a walled move,
+                                                # which is asked once before its wall takes it away
     choice[r] = unknown[r] & !any(unknown[<r])
     ending = dead & explore                     # no move left to ask
     go[r] = choice[r] & ending
