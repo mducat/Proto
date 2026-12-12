@@ -1,0 +1,21 @@
+# lib/kinds's constants for eighteen tokens: the kinds KEY, CARD and DOOR, nine places, three doors, a key, a card
+# and a coin.
+use "lib/kinds" @ b728aacc9771
+
+MODULES = 18
+# L83's eighteen identities: the sixteen of the libraries (one shared unit at most under every pair of keys) and two
+# more, here the card's (shown after the first episode) and the third door's. Checked for this experiment's
+# links (a place's moves and `holds`, a thing's and a door's `at` and `is a`, the rule's two kinds under `opened
+# by`): no link read under another key of its store shares more with an identity than L83's own stores of three
+# links do (three units among thirteen to fifteen lit, under the floor).
+IDS = ALL_IDS + [(2, 7, 19, 41, 57), (7, 12, 35, 47, 50)]
+# eighteen objects: the libraries' twelve and six more (the kinds' are 12, 13, 14: never found again by content)
+CODES = CODES + [(1, 2, 7), (3, 4, 7), (1, 6, 7), (2, 5, 7), (3, 5, 6), (0, 6, 7)]
+OBJECTS = len(CODES)
+TRAITS = 10                      # three kinds of three traits each, and one more for the coin
+ALTERNATIVE = 1
+EXPLORE = 0 if condition == "no return" else 1
+ALT_KEY = PERM[2]                # the alternative's key: one no relation of the second store uses (S, W, `at`, `opened by`:
+                                 # 5, 6, 7, 0); read under the rule's key it shares three units at most with an identity
+# `is a` in the first store, which a thing's own links leave empty (L81.2)
+STORE_OF = [0 if q == R_ISA else STORE_OF[q] for q in range(RELATIONS)]
