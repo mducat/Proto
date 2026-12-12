@@ -206,6 +206,12 @@ commit.
   a weight that matters in one gate and not in another shows as their sum. Pay off: knobs per role, generated, if a
   search ever needs them.
 
+- **A job started hidden runs Brian2 on NumPy.** In a process started with `Start-Process -WindowStyle Hidden`, the
+  lookup of MSVC's environment (`_compiler_works`, `src/proto/lif/core.py`) comes back empty and Brian2 falls back to
+  NumPy, about 1.7 times slower, with no error. Worked around by loading the variables saved from a working shell,
+  with `DISTUTILS_USE_SDK=1`, in the launcher. Pay off: the core saves and reuses them itself, or says which target
+  it took.
+
 ## Checks owed
 
 Brian2 checks are run only before a result is shown to a supervisor or written into the essay, and when the GPU
@@ -222,6 +228,11 @@ the project is summed up and the simplified repository is made, not before. Not 
 - **Bound synapses** (2026-12-08, `motifs.bind`; `lib/held_question_synaptic`, L80, `bench/map_link_synapses`): the
   rule is the same on both simulators without noise (`tests/test_gpu.py`), and the GPU's dynamics changed only for
   circuits that hold such synapses, so L80 is owed a statistical check on about 8 seeds before it is shown.
+- **L84** (the integrated puzzle): one tuning seed agrees (`crosscheck_seed.py`, its doc), which is not a statistical
+  check. "seen" on about 8 report seeds is owed before it is shown. One run took 16 h 11 on Brian2 (6 min on the GPU)
+  and holds about 1 GB with `crosscheck_seed.py`, which empties Brian2's monitor at each tick; `crosscheck.py` goes
+  through `Experiment.run`, which keeps every spike recorded (28 GB when a first run was stopped), so it cannot do it as it is. Pay
+  off: the emptied monitor moved into `Experiment.run`, then 8 runs at once.
 - The GPU changes of 2026-12-04 (the spike tap; the faster neurons' kernel, b353b3d) are bit-identical on the GPU's own
   tests, so they need no check of their own.
 

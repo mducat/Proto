@@ -145,4 +145,11 @@ to 25: three episodes solved 14 times of 14, the rule written 14 of 14, no quest
   synapses, where a brain has neither that nor independent draws. L81 to L83's reports were made with drawn
   wiring and the runner's defect; they are to be run again.
 - The three timings above are the protocol's ticks (as in L81.2 and L83).
-- Not checked on Brian2 (owed before this is shown, as L79 to L83).
+- Checked on Brian2 on one tuning seed only (seed 0, "seen", every population recorded; `crosscheck_seed.py`,
+  2026-12-12): the same sortings, goals, things picked, rule read (DOOR `opened by` KEY) and attempts (3, 5, 3) as on
+  the GPU, the three doors opened on both. Of the 53 values the protocol read or scored, 44 are identical; the 9
+  others are times, 8 of them 50 or 100 ms apart and one 500 ms (the first `not known`, 2050 against 2550 ms). Over
+  all the time recorded the rates of the 6,309 active populations correlate at 1.000 (mean 78.6 Hz on both); in the
+  windows of the 19 reads, at 0.995, with 66 pairs of population and window of 89,873 firing above 20 Hz on one
+  simulator only. One seed compares two draws of the noise and gives no rate of success: the statistical check, on
+  about 8 report seeds, is still owed before this is shown (`docs/tech_debt.md`).

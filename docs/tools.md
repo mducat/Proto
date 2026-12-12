@@ -721,6 +721,10 @@ How the GPU is checked against Brian2, from L45 on:
   is no longer run: a seed draws the same synapses on both but not the same noise, and a spiking network soon
   diverges, so one seed compares two draws of the noise. Even idle populations change 65 linked questions of 292
   (L45), as much as the differences seen on seed 0.
+  `experiments/lif/08_tokens/crosscheck_seed.py` still compares one job on both, when asked: what the protocol read
+  and scored, then the rates of every population, by read and over the run (L84's "seen", seed 0: 16 h 11 on Brian2
+  with Cython, 6 min on the GPU). It shows that a circuit does the same thing on both, not that its rates of success
+  are the same.
 - **In two cases only** (since 2026-12-04: a result about to be shown to a supervisor or written into the essay, and a
   change of the GPU simulator's dynamics), a statistical check; until then it was every four or five experiments: about 8 seeds of the latest condition and of the one
   before it on Brian2, and the gain paired by seed, with its standard error, against the GPU's on the same seeds.
