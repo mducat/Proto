@@ -1,0 +1,15 @@
+﻿# L89, the first 12 report seeds (L89_N=12), GPU, run L89 --gpu, 2026-12-12 01:35
+L89 A rule that mixes and, or and not: a door opens with a badge, or with a key and a card, and not while a magnet is held: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l89_mixed_rule, on the GPU.
+
+  circuits: mixed dc74c32673e4, no ban 9cf244d92504, no alternative 441c124271bf
+
+  condition          solved_1       solved_2       solved_3       solved_4       solved_5     attempts_1     attempts_2     attempts_3     attempts_4     attempts_5        drops_1        drops_2        drops_3        drops_4        drops_5         vain_3         vain_4         vain_5           rule        unknown          ready       burdened         absent           drop           pick           goal        ms_goal     ms_no_fact        ms_kind       ms_ready    ms_burdened        ms_pick
+  mixed           1.00 ▒ 0.00    1.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    0.92 ▒ 0.08    3.00 ▒ 0.00    6.00 ▒ 0.00    8.00 ▒ 0.00    3.42 ▒ 0.42    5.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    0.08 ▒ 0.08    0.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00  983.33 ▒ 2.46 2476.59 ▒ 14.24 3175.60 ▒ 8.04 2435.42 ▒ 65.75 2475.00 ▒ 23.60  969.32 ▒ 2.25
+    triage: 2 of 443 questions failed, first cause of each:
+         2  (no cause found)                                solved 3 1, solved 5 1
+  no ban          1.00 ▒ 0.00    1.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    0.92 ▒ 0.08    3.00 ▒ 0.00    6.00 ▒ 0.00    8.00 ▒ 0.00    8.00 ▒ 0.00    6.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    1.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00                   1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00  984.56 ▒ 2.31 2491.31 ▒ 12.25 3188.54 ▒ 9.26 2485.42 ▒ 23.71                 967.42 ▒ 1.99
+    triage: 2 of 531 questions failed, first cause of each:
+         2  (no cause found)                                solved 3 1, solved 5 1
+  no alternative    1.00 ▒ 0.00    1.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    1.00 ▒ 0.00    3.00 ▒ 0.00    6.00 ▒ 0.00    8.00 ▒ 0.00    3.42 ▒ 0.42    7.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.08 ▒ 0.08    0.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00  981.39 ▒ 2.33 2475.09 ▒ 16.85 3169.44 ▒ 8.54 2447.92 ▒ 66.03 2490.91 ▒ 21.13  968.06 ▒ 2.24
+    triage: 1 of 470 questions failed, first cause of each:
+         1  (no cause found)                                

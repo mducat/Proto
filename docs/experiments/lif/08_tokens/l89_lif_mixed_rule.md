@@ -1,7 +1,7 @@
 # Experiment L89: a rule that mixes and, or and not (`experiments/lif/08_tokens/l89_mixed_rule/`)
 
-**State (2026-12-12): the session runs on two tuning seeds for each condition (GPU); no report seeds yet, not
-checked on Brian2.** The numbers below are those runs, not a result to quote.
+**State (2026-12-12): a short report on the first twelve report seeds (GPU, `results/l89_mixed_rule_gpu.txt`);
+not checked on Brian2.** Before it, two tuning seeds for each condition.
 
 L85 (a conjunction), L87 (an alternative) and L88 (a prohibition) each learn one connective in its own experiment.
 Here one door rule holds the three, learnt in one session by one circuit and used together: a door opens to who
@@ -51,6 +51,28 @@ MAGNET). The badge is seen before the key and the card (whose order is drawn). F
 - `no alternative`: what opened the door without the rule's kind is not written. Episode 5: with the badge gone
   the things are tried in turn again.
 
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | doors opened, 1 to 5 | attempts, episodes 1 to 5 | things put down, episodes 3, 4, 5 | door tried against the rule, episodes 3, 4, 5 | questions failed |
+|---|---|---|---|---|---|
+| mixed | 1.00 ± 0.00, 1.00 ± 0.00, 0.92 ± 0.08, 1.00 ± 0.00, 0.92 ± 0.08 | 3.00 ± 0.00, 6.00 ± 0.00, 8.00 ± 0.00, 3.42 ± 0.42, 5.00 ± 0.00 | 0.92 ± 0.08, 1.00 ± 0.00, 0.92 ± 0.08 | 1.00 ± 0.00, 0.08 ± 0.08, 0.00 ± 0.00 | 2 of 443 |
+| no ban | 1.00 ± 0.00, 1.00 ± 0.00, 0.92 ± 0.08, 1.00 ± 0.00, 0.92 ± 0.08 | 3.00 ± 0.00, 6.00 ± 0.00, 8.00 ± 0.00, 8.00 ± 0.00, 6.00 ± 0.00 | 0.92 ± 0.08, 1.00 ± 0.00, 0.92 ± 0.08 | 1.00 ± 0.00, 1.00 ± 0.00, 0.92 ± 0.08 | 2 of 531 |
+| no alternative | 1.00 ± 0.00, 1.00 ± 0.00, 0.92 ± 0.08, 1.00 ± 0.00, 1.00 ± 0.00 | 3.00 ± 0.00, 6.00 ± 0.00, 8.00 ± 0.00, 3.42 ± 0.42, 7.00 ± 0.00 | 0.92 ± 0.08, 1.00 ± 0.00, 1.00 ± 0.00 | 1.00 ± 0.00, 0.08 ± 0.08, 0.00 ± 0.00 | 1 of 470 |
+
+(Mean ± standard error over the twelve seeds; attempts over the doors opened.) The two contrasts hold. With the
+magnet in hand (episode 4) the door costs 3.42 ± 0.42 attempts with the prohibition written against 8.00 ± 0.00
+without; with the magnet in hand and the badge gone (episode 5), 5.00 ± 0.00 attempts with the three links read
+against 6.00 ± 0.00 with no prohibition and 7.00 ± 0.00 with no alternative. Every question that says what the
+network knows is answered as expected (not known, nothing lacking, a thing to put down, a kind that cannot be
+had: 1.00 ± 0.00 each), and every thing taken or let go of is the one expected. Questions (ms, `mixed`): the goal
+983 ± 2; no fact on DOOR 2477 ± 14; ending on a kind 3176 ± 8; nothing lacking 2435 ± 66; a thing to put down
+2475 ± 24.
+
+Not traced: the third door is not opened on one seed in each condition (the episode where the prohibition is
+learnt); on that seed the prohibition is not written, and episode 4 costs eight attempts in `mixed` as it does
+without it (hence 3.42 ± 0.42 and one vain try). The fifth door is not opened on one seed of `mixed` and of
+`no ban`.
+
 ## First runs (tuning seeds 0 and 1, GPU; `results/scratch`, not a report)
 
 | condition | doors opened, 1 to 5 | attempts, episodes 1 to 5 | things put down, episodes 3, 4, 5 | door tried against the rule, episodes 3, 4, 5 | questions failed |
@@ -91,7 +113,8 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Two tuning seeds for each condition; no report seeds, no Brian2.
+- Twelve report seeds, a short report; no Brian2. The doors lost (one seed at the third, one at the fifth) are
+  not traced.
 - The order in which things are seen is arranged: the badge before the key and the card (with the key first the
   door would open to the key and the badge together, and the rule would hold both), and the magnet before all of
   them, so that it is the first put down (the circuit puts down the first thing the door refused in the order
