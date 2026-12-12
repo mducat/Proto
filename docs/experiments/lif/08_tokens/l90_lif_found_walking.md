@@ -1,7 +1,7 @@
 # Experiment L90: things found by walking (`experiments/lif/08_tokens/l90_found_walking/`)
 
-**State (2026-12-12): the session runs on eight tuning seeds (GPU), two of them on the three conditions; no report
-seeds yet, not checked on Brian2.** The numbers below are those runs, not a result to quote.
+**State (2026-12-12): a short report on the first twelve report seeds (GPU, `results/l90_found_walking_gpu.txt`);
+not checked on Brian2.** Before it, eight tuning seeds, two of them on the three conditions.
 
 From L76 on the network is shown, before the first question, everything a puzzle needs: the places, the doors,
 and each thing at its place. What it finds out by itself is what opens what (L79, L83 to L89). Here it is no
@@ -44,6 +44,25 @@ first door again; in episodes 2 and 3 the thing that opened the first door is no
 - `found`: as written.
 - `shown`: the same circuit, the three things shown at the start (L87's way).
 - `no wander`: the things not shown and no place gone to for its own sake: nothing can be tried.
+
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | doors opened, 1 to 4 | attempts, episodes 1 to 4 | places gone to for their own sake, episodes 1, 2 | things seen | questions failed |
+|---|---|---|---|---|---|
+| found | 1.00 ± 0.00 each | 6.75 ± 0.59, 8.83 ± 0.42, 4.17 ± 0.17, 3.00 ± 0.00 | 3.25 ± 0.39, 3.17 ± 0.30 | 3.00 ± 0.00 | 3 of 380 |
+| shown | 1.00 ± 0.00 each | 3.33 ± 0.22, 10.17 ± 0.27, 4.00 ± 0.00, 3.00 ± 0.00 | 0.00 ± 0.00, 4.83 ± 0.11 | 3.00 ± 0.00 | 0 of 354 |
+| no wander | 0.00 ± 0.00 each | none | 0.00 ± 0.00, 0.00 ± 0.00 | 0.00 ± 0.00 | the 48 doors, of 156 |
+
+(Mean ± standard error over the twelve seeds.) With nothing shown of the things the four doors are opened on
+every seed, and the three things are seen on every seed by the end of the second episode. The first door costs
+6.75 ± 0.59 attempts against 3.33 ± 0.22 when the things are shown: 3.25 ± 0.39 places gone to, and the thing
+taken where it is seen. The second door, where the rule's thing is gone, costs 8.83 ± 0.42 against 10.17 ± 0.27:
+every place left is stood on before the kind is given up, 3.17 ± 0.30 places when the first episode has already
+covered some, 4.83 ± 0.11 when the things were shown and none was. The last two doors cost the same in both
+(4.17 ± 0.17 and 3.00 ± 0.00 against 4.00 and 3.00). Every place gone to is the first of the map not stood on
+(`explore` 1.00 ± 0.00). With no place gone to for its own sake no door is opened. Questions (ms, `found`): the
+goal 979 ± 2; no fact on DOOR 2505 ± 16; ending on a kind 3176 ± 8; nothing lacking 2490 ± 11. Not traced: three
+questions of `found` (twice "not known" said where nothing was lacking, `ready` 0.94 ± 0.06; no door lost).
 
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
@@ -90,7 +109,7 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Eight tuning seeds, two of them on the controls; no report seeds, no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - The places are still given: the map is shown as a tour before the first episode, and the doors with it. Only
   the things are found. Finding the map itself by walking (L67 writes it in a guided walk) is the next step.
 - A thing is seen only where the agent stops, not on a place a walk passes through.
