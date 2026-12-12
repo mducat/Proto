@@ -75,6 +75,7 @@ commit.
 - **L86 copies L85's parts** (and adds the rule contradicted): a library for the rule on kinds (L83, L85, L86) is owed.
 - **L87 copies them again** (and adds a thing gone, a kind that cannot be had, the alternative). A population only a protocol reads is not seen by `wait until` (L87's `none_left`): the compiler or the lint should say so.
 - **L88 copies them too** (and adds a thing put down, the kinds not to hold). Three experiments (L86, L87, L88) each give DOOR a second link under a key picked by hand against the identities; a library should hold the rule on kinds with its second links, and the choice of a key should be checked by a tool (the overlap of two links of one token read under each other's key).
+- **L89 copies them once more**, all of them together. Its first run lost the rule because three links in one store put 18 units on the address at a read: no tool says how many units a token's store will hold once an experiment's links are written (the linter could count them from the protocol's expectations).
 - **L85 lets go of `opened` before the kinds in hand are read** (found in L86, seed 0): in the gap the token the agent stands on is read
   again and its links come among the kinds. L85's rule needs a kind at two openings, which hides it; L86's protocol holds `opened`
   until `consider` ends. L85's protocol is left as run (its report stands); to change with its next run.

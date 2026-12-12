@@ -1,0 +1,226 @@
+title "A rule that mixes and, or and not: a door opens with a badge, or with a key and a card, and not while a magnet is held"
+# L85's conjunction, L87's alternative and L88's prohibition in one circuit and one session. A door opens to who
+# holds a badge, or a key and a card together, and holds no magnet. The first door is opened with the badge: DOOR
+# `opened by` BADGE is written (L83). Then the badge is gone: its kind cannot be had (`unavailable`, L87), the
+# things are tried and kept (L79), and the door opens to the key and the card together: both kinds are written
+# under a second key (ALT_KEY), one link holding two identities (L85). Then a magnet is put in the agent's hand:
+# the door stays shut to the badge, the rule is contradicted (L86), the things are tried, and with nothing left to
+# try the first thing the door refused is put down (L88): the door opens, and the kind of what was put down is
+# written under a third key (NOT_KEY); nothing is added to the rule, since the door opened once a thing was put
+# down. In the last episode the three are read in one go: the badge is gone, the key and the card are fetched one
+# after the other, the magnet is put down, and the door is tried once. On lib/kinds; the parts of L85 to L88
+# copied in (docs/tech_debt.md).
+use "lib/kinds" @ f79bd3531d13
+
+part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"
+    in token:
+        bus answers                             # this thing is of the kind whose identity is on `kind_id`
+        answers += sorting                      # it fires while sorted, and its synapses are written
+        for u in range(ID_UNITS):
+            answers <~ kind_id[u] when sorting cleared by clear_prog
+        answers floor                           # a kind that shares a unit or two of the identity stays under it
+
+part "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing"
+    input choose                                # the tick that follows a question with no answer
+    input take                                  # within it, once the things of the kind have answered: one is taken
+    in slot:
+        place_next = any(to_ask[R_AT])          # the relation left to ask is `at`
+        opener_next = any(to_ask[R_OPENED])     # it is `opened by`
+    place_to_ask = any(slot.place_next)
+    opener_to_ask = any(slot.opener_next)
+    in token:
+        # what to look for: a kind that is nowhere. Let go at the next question's start (`clear_wave`, 400 ms): the
+        # 200 ms of `recall` alone (L83) silenced it and it lit again 150 ms later, by its slow recurrence, so two
+        # kinds were sought at once and what was provided did not let go of the obstacle (seed 0)
+        state sought cleared by clear_wave, recall, clear_goal, clear_prog
+        state fact_missing cleared by clear_goal, clear_prog            # nothing said here what opens it
+        ended_here = no_answer & current[k]
+        kind_nowhere = ended_here & place_to_ask
+        no_fact_here = ended_here & opener_to_ask
+        sought <- kind_nowhere
+        fact_missing <- no_fact_here
+    bus sought_id : ID_UNITS
+    sought_id += encode(token.sought, IDS)
+    kind_id += choose while sought_id           # the kind sought called: its things answer
+    kind_sought = any(token.sought)
+
+part "what can be taken: a thing seen as one the agent can carry (L79)"
+    input takeable                              # the world, while the thing is shown
+    in token:
+        state can_take cleared by clear_prog
+        shown_takeable = takeable & recruited
+        can_take <- shown_takeable
+
+part "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused"
+    in token:
+        state refused cleared by clear_goal, clear_prog             # in hand, and the way was still shut
+        state tried_now cleared by barrier, clear_goal, clear_prog  # fetched since the door was last seen shut
+        state gone cleared by clear_goal, clear_prog    # gone for this door: its place was found empty
+        found_gone = missing & tried_now        # the world: nothing there to take
+        gone <- found_gone
+        tried_now until gone                    # it is not in hand
+        open_search = can_take & !kind_sought   # L79's rule, while nothing says what kind to look for
+        worth_trying = any(answers, open_search)
+        candidate = worth_trying & !refused
+        candidate until gone
+        first_candidate = candidate & !any(token[<k].candidate)
+        picked = take & first_candidate         # after the call has settled (L81.2)
+        current[k] <- picked                    # the question that follows starts on it
+        tried_now <- picked
+        refused_now = blocked & tried_now       # the way shut again with it in hand
+        refused <- refused_now
+        tried_now until refused
+        fetched = any(refused, tried_now)       # everything fetched for this door, or handed
+        state set_down cleared by clear_goal, clear_prog    # put down for this door: no longer in hand
+        in_hand = fetched & !set_down
+        candidate until set_down                # and not taken again
+        given = handed & chosen[k]              # the world: this thing is put in the agent's hand
+        tried_now <- given
+    word[0, R_AT] <- choose                     # the question: where it is
+
+part "nothing left to try: the first thing the door refused is put down, and the door is tried without it"
+    input handed                                # the world: the thing shown is now in hand
+    input dropped                               # the world: the thing let go of is put down
+    any_candidate = any(token.candidate)
+    nobody = take & !any_candidate              # the call has settled and nothing is taken (read by the protocol)
+    stuck = nobody & !kind_sought               # and no kind was looked for: everything has been tried
+    in token:
+        state letting_go cleared by clear_goal, clear_prog  # the thing the network puts down (read by the world)
+        could_drop = refused & !set_down
+        first_drop = could_drop & !any(token[<k].could_drop)
+        dropping = stuck & first_drop
+        letting_go <- dropping
+        put_down = dropped & letting_go
+        set_down <- put_down
+        letting_go until set_down
+        freed = dropped & recalled              # a thing less in hand: what barred the way is worth trying again
+        resolved += freed
+
+part "a kind that cannot be had: it is called and no thing answers that can still be tried (L87)"
+    input missing                               # the world: the agent is where the thing was, and it is not there
+    in token:
+        state unavailable cleared by clear_goal, clear_prog     # for this door, no thing of this kind is to be had
+        lost = nobody & sought
+        unavailable <- lost
+        reached_in[k] until unavailable         # the rule's link no longer leads to it
+    rule_fails = any(token.unavailable)         # a kind the rule names cannot be had
+
+part "the alternative: a second link of the same token, read with the rule once a kind of the rule cannot be had"
+    if ALTERNATIVE == 1:
+        alt_ask = ask[R_OPENED] & rule_fails
+        address += unpermute(alt_ask while read_a, ALT_KEY)     # in the first store, which a kind's token leaves
+                                                # empty: with the three links in one store its 18 units
+                                                # came on the address together and the rule reached nothing
+        in token:                               # only a kind that was in hand at an opening is reached that way
+            not_named = alt_ask & !opened_before
+            reached_in[k] until not_named
+
+part "what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached"
+    in token:
+        state provided cleared by clear_goal, clear_prog    # a thing of this kind is in hand for the door
+        fetched_for = gained & sought           # the world: what was sought is held; this kind was the one sought
+        provided <- fetched_for
+        reached_in[k] until provided            # the rule's link then reaches the kinds still lacking only
+        resolved until kind_sought              # one thing of a rule fetched does not make the way worth trying:
+                                                # the question about the door is asked again
+
+part "one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached"
+    in token:
+        claim = reached_in[k] & opened_before   # a kind that was in hand at an opening: one a rule may name
+        outranked = any(token[<k].claim)
+        reached_in[k] until outranked           # two identities on the address drove two tokens alike
+
+part "nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried"
+    some_provided = any(token.provided)
+    rule_spent = opener_to_ask & some_provided  # `opened by` reached nothing more, and not for want of a rule
+    nothing_lacking = no_answer & rule_spent
+    equipped = probe & nothing_lacking          # read by the protocol, in place of `doubt`
+    doubt until nothing_lacking                 # this end is not "not known"
+    in token:
+        all_there = equipped & recalled         # what barred the way bars it no longer, as far as is known
+        resolved += all_there
+
+part "what must not be held: read where the question found nothing lacking, its things in hand are put down first"
+    input weigh                                 # the tick before `probe`: what the token the question ended on
+    if BAN == 1:                                # holds under NOT_KEY is called, as a kind sought is (a brief
+        kind_id += unpermute(weigh while read_a, NOT_KEY)       # tick: `nothing_lacking` itself, long and fast,
+    in token:                                                   # opened the gate on all 64 units)
+        banned_here = answers & nothing_lacking # a thing of a kind the door does not open with
+        must_go = banned_here & in_hand
+        letting_go <- must_go
+    encumbered = any(token.letting_go)          # read by the protocol, in place of `equipped`
+    equipped until encumbered                   # the door is not to be tried yet
+
+part "the rule contradicted: the way shut after the network had said nothing was lacking"
+    state said_equipped cleared by clear_goal, clear_prog   # for this door, it said nothing was lacking
+    said_equipped <- equipped
+    contradicted = blocked & said_equipped      # the world: the way is shut, all the same
+    state rule_short cleared by clear_goal, clear_prog      # for this door the rule names too little
+    rule_short <- contradicted
+    nothing_lacking until rule_short            # the same end is "not known" again: `doubt`, and the open search
+
+part "the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it"
+    input opened                                # the world: the door opened with what is held
+    input consider                              # the tick after a door opened
+    in token:
+        thought_of = consider & in_hand         # their ports fire together, their links come on the layers
+        port += thought_of
+        thought_back = reconsider & set_down    # then those of what was put down for this door
+        port += thought_back
+    input reconsider                            # the tick after `consider`
+    some_write += opened                        # no token is read meanwhile
+    some_write += consider
+    some_write += reconsider
+    bus kind_read : ID_UNITS                    # their `is a` links, unpermuted: the identities of their kinds
+    kind_read += unpermute(consider while links_a, KEY[R_ISA])
+    kind_read += unpermute(reconsider while links_a, KEY[R_ISA])
+    bus kind_held : MODULES                     # each kind whose identity is there whole
+    kind_held += decode(kind_read, IDS)
+    for k in range(MODULES):
+        kind_held[k] floor                      # a unit or two of an identity is no kind
+    in token:
+        state opened_with cleared by clear_goal, clear_prog     # a thing of this kind was in hand at this opening
+        held_now = kind_held[k] & consider
+        opened_with <- held_now
+        state kept_away cleared by clear_goal, clear_prog       # a thing of this kind had been put down
+        left_now = kind_held[k] & reconsider
+        kept_away <- left_now
+
+part "the rule: the kinds in hand at this opening and at one before, written together where the fact was missing"
+    input generalise                            # the tick after `consider`
+    input note_success                          # the tick after `generalise`: the success is counted
+    in token:
+        state opened_before cleared by clear_prog       # a thing of this kind was in hand when a door opened
+        counted = note_success & opened_with
+        opened_before <- counted
+        backed = tonic & opened_with            # one opening is enough here: a rule is written early, and revised
+    enough = any(token.backed)
+    bus rule_id : ID_UNITS                      # the identities of the kinds backed, together
+    rule_id += encode(token.backed, IDS)
+    put_aside = any(token.set_down)
+    no_addition = put_aside & rule_short        # the rule was contradicted and the door opened once a thing was put
+                                                # down: what was put down is blamed, nothing is added to the rule
+    bus rule_kinds : ID_UNITS                   # the identities sorted before the tick (L87)
+    rule_kinds += rule_id
+    for u in range(ID_UNITS):
+        rule_kinds[u] until rule_fails          # the door opened without a kind the rule names: not the rule's
+        rule_kinds[u] until no_addition
+    links_b += permute(generalise while rule_kinds, KEY[R_OPENED])
+    if ALTERNATIVE == 1:                        # another way, written apart: one link, two identities here (L85)
+        for u in range(ID_UNITS):
+            other_kinds[u] = rule_id[u] & rule_fails
+        links_a += permute(generalise while other_kinds, ALT_KEY)
+    if BAN == 1:                                # what the door opened without, on the same token under another key
+        bus ban_id : ID_UNITS
+        ban_id += encode(token.kept_away, IDS)
+        links_a += permute(generalise while ban_id, NOT_KEY)
+    due = generalise & enough
+    in token:
+        inducing = due & fact_missing
+        writes_on += inducing
+    some_write += generalise
+
+part "controls"
+    lesion "mixed": ask.ch_ask
+    lesion "no ban": ask.ch_ask                 # BAN = 0 (circuit.consts): what was put down is not written
+    lesion "no alternative": ask.ch_ask         # ALTERNATIVE = 0: what opens the door without the rule's kind is not written

@@ -1,0 +1,27 @@
+# lib/kinds's constants for eighteen tokens: five kinds (KEY, BADGE, CARD, DOOR, MAGNET), seven places, two doors,
+# a magnet, a badge, a key and a card.
+use "lib/kinds" @ b728aacc9771
+
+MODULES = 18
+# L83's eighteen identities: the sixteen of the libraries (one shared unit at most under every pair of keys) and two
+# more, here the card's (shown after the first episode) and the third door's. Checked for this experiment's
+# links (a place's moves and `holds`, a thing's and a door's `at` and `is a`, the rule's two kinds under `opened
+# by`): no link read under another key of its store shares more with an identity than L83's own stores of three
+# links do (three units among thirteen to fifteen lit, under the floor).
+IDS = ALL_IDS + [(2, 7, 19, 41, 57), (7, 12, 35, 47, 50)]
+# eighteen objects: the libraries' twelve and six more (the kinds' are 12, 13, 14: never found again by content)
+CODES = CODES + [(1, 2, 7), (3, 4, 7), (1, 6, 7), (2, 5, 7), (3, 5, 6), (0, 6, 7)]
+OBJECTS = len(CODES)
+TRAITS = 15                      # five kinds of three traits each
+BAN = 0 if condition == "no ban" else 1          # the control: the kinds of what was put down are not written
+ALTERNATIVE = 0 if condition == "no alternative" else 1     # the control: what opens the door without the rule's kind is not written
+# The two other links of DOOR are kept in the first store, which a kind's token leaves empty, under keys its
+# relations leave free there (they use PERM 0 to 4). Searched with the order the kinds are shown in (KEY, BADGE,
+# CARD, DOOR, MAGNET: tokens 0 to 4) over every order and pair of keys: with the alternative (KEY, CARD) and the
+# prohibition (MAGNET) stored, the alternative read beside the rule gives two units at most of an identity it does
+# not hold, the prohibition one unit at most of another kind's (two of KEY's made the key answer in L88), and a
+# read under a relation's key two at most.
+ALT_KEY = PERM[6]
+NOT_KEY = PERM[7]
+# `is a` in the first store, which a thing's own links leave empty (L81.2)
+STORE_OF = [0 if q == R_ISA else STORE_OF[q] for q in range(RELATIONS)]
