@@ -1,0 +1,186 @@
+title "Things found by walking: nothing shows where the things are, and the network goes where it has not stood yet"
+# L87's circuit in a world where the things are not shown. The places are given as a map (the tour) and the doors
+# are shown at their places; the key, the card and the coin are seen only when the agent stands where one is. Each
+# place of the map is kept as one (`on_map`), and each place the agent has stood on (`visited`). When a call is not
+# answered (a kind is sought and no thing of it is known, or nothing known is left to try), the first place of the
+# map not stood on yet becomes the current token (`heading_out`), and the wave and the walk take the agent there,
+# as to a thing. What is there is then shown by the world, and its token written as any thing shown: its place, and
+# its kind by its traits (L81). Only when no place is left does a kind sought become one that cannot be had (L87).
+# On lib/kinds; L85's and L87's parts copied in (docs/tech_debt.md).
+use "lib/kinds" @ f79bd3531d13
+
+part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"
+    in token:
+        bus answers                             # this thing is of the kind whose identity is on `kind_id`
+        answers += sorting                      # it fires while sorted, and its synapses are written
+        for u in range(ID_UNITS):
+            answers <~ kind_id[u] when sorting cleared by clear_prog
+        answers floor                           # a kind that shares a unit or two of the identity stays under it
+
+part "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing"
+    input choose                                # the tick that follows a question with no answer
+    input take                                  # within it, once the things of the kind have answered: one is taken
+    in slot:
+        place_next = any(to_ask[R_AT])          # the relation left to ask is `at`
+        opener_next = any(to_ask[R_OPENED])     # it is `opened by`
+    place_to_ask = any(slot.place_next)
+    opener_to_ask = any(slot.opener_next)
+    in token:
+        # what to look for: a kind that is nowhere. Let go at the next question's start (`clear_wave`, 400 ms): the
+        # 200 ms of `recall` alone (L83) silenced it and it lit again 150 ms later, by its slow recurrence, so two
+        # kinds were sought at once and what was provided did not let go of the obstacle (seed 0)
+        state sought cleared by clear_wave, recall, clear_goal, clear_prog
+        state fact_missing cleared by clear_goal, clear_prog            # nothing said here what opens it
+        ended_here = no_answer & current[k]
+        kind_nowhere = ended_here & place_to_ask
+        no_fact_here = ended_here & opener_to_ask
+        sought <- kind_nowhere
+        fact_missing <- no_fact_here
+    bus sought_id : ID_UNITS
+    sought_id += encode(token.sought, IDS)
+    kind_id += choose while sought_id           # the kind sought called: its things answer
+    kind_sought = any(token.sought)
+
+part "what can be taken: a thing seen as one the agent can carry (L79)"
+    input takeable                              # the world, while the thing is shown
+    in token:
+        state can_take cleared by clear_prog
+        shown_takeable = takeable & recruited
+        can_take <- shown_takeable
+
+part "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused"
+    in token:
+        state refused cleared by clear_goal, clear_prog             # in hand, and the way was still shut
+        state tried_now cleared by barrier, clear_goal, clear_prog  # fetched since the door was last seen shut
+        open_search = can_take & !kind_sought   # L79's rule, while nothing says what kind to look for
+        worth_trying = any(answers, open_search)
+        state gone cleared by clear_goal, clear_prog    # gone for: its place was found empty
+        found_gone = missing & tried_now        # the world: nothing there to take
+        gone <- found_gone
+        tried_now until gone                    # it is not in hand
+        candidate = worth_trying & !refused
+        candidate until gone
+        first_candidate = candidate & !any(token[<k].candidate)
+        picked = take & first_candidate         # after the call has settled (L81.2)
+        current[k] <- picked                    # the question that follows starts on it
+        tried_now <- picked
+        refused_now = blocked & tried_now       # the way shut again with it in hand
+        refused <- refused_now
+        tried_now until refused
+    word[0, R_AT] <- choose                     # the question: where it is
+
+part "places not stood on yet: each place of the map, until the agent has placed itself there"
+    input mapped                                # the world, while a place of the map is shown
+    in token:
+        state on_map cleared by clear_prog      # a place of the map
+        given_as_place = mapped & recruited
+        on_map <- given_as_place
+        state visited cleared by clear_prog     # the agent has stood here
+        visited <- at
+        unvisited = on_map & !visited
+        first_unvisited = unvisited & !any(token[<k].unvisited)
+    any_unvisited = any(token.unvisited)
+
+part "a kind that cannot be had: it is called and no thing answers that can still be tried"
+    input missing                               # the world: the agent is where the thing was, and it is not there
+    any_candidate = any(token.candidate)
+    nobody = take & !any_candidate              # the call has settled, and nothing is taken (read by the protocol:
+                                                # nothing to go to, the question is asked again)
+    nowhere_left = nobody & !any_unvisited
+    wander = nobody & any_unvisited             # nothing to take, and places not stood on yet: one is gone to
+    in token:
+        heading_out = wander & first_unvisited
+        if EXPLORE == 1:
+            current[k] <- heading_out           # the wave and the walk that follow start on it, as on a thing's place
+    in token:
+        state unavailable cleared by clear_goal, clear_prog     # for this door, no thing of this kind is to be had
+        lost = nowhere_left & sought            # and no place is left where one might be
+        unavailable <- lost
+        reached_in[k] until unavailable         # the rule's link no longer leads to it
+    rule_fails = any(token.unavailable)         # a kind the rule names cannot be had
+
+part "the alternative: a second link of the same token, read with the rule once a kind of the rule cannot be had"
+    if ALTERNATIVE == 1:
+        alt_ask = ask[R_OPENED] & rule_fails
+        address += unpermute(alt_ask while read_b, ALT_KEY)
+        in token:                               # only a kind that was in hand at an opening is reached that way: on
+            not_named = alt_ask & !opened_before    # the door itself, which is asked first, its own links read
+            reached_in[k] until not_named           # under this key reached a thing (seed 0: three units)
+
+part "what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached"
+    in token:
+        state provided cleared by clear_goal, clear_prog    # a thing of this kind is in hand for the door
+        fetched_for = gained & sought           # the world: what was sought is held; this kind was the one sought
+        provided <- fetched_for
+        reached_in[k] until provided            # the rule's link then reaches the kinds still lacking only
+        resolved until kind_sought              # one thing of a rule fetched does not make the way worth trying:
+                                                # the question about the door is asked again
+
+part "one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached"
+    in token:
+        claim = reached_in[k] & opened_before   # a kind that was in hand at an opening: one a rule may name
+        outranked = any(token[<k].claim)
+        reached_in[k] until outranked           # two identities on the address drove two tokens alike
+
+part "nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried"
+    some_provided = any(token.provided)
+    rule_spent = opener_to_ask & some_provided  # `opened by` reached nothing more, and not for want of a rule
+    nothing_lacking = no_answer & rule_spent
+    equipped = probe & nothing_lacking          # read by the protocol, in place of `doubt`
+    doubt until nothing_lacking                 # this end is not "not known"
+    in token:
+        all_there = equipped & recalled         # what barred the way bars it no longer, as far as is known
+        resolved += all_there
+
+part "the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it"
+    input opened                                # the world: the door opened with what is held
+    input consider                              # the tick after a door opened
+    in token:
+        fetched = any(refused, tried_now)       # everything fetched for this door is still in hand
+        thought_of = consider & fetched         # their ports fire together, their links come on the layers
+        port += thought_of
+    some_write += opened                        # no token is read meanwhile
+    some_write += consider
+    bus kind_read : ID_UNITS                    # their `is a` links, unpermuted: the identities of their kinds
+    kind_read += unpermute(consider while links_a, KEY[R_ISA])
+    bus kind_held : MODULES                     # each kind whose identity is there whole
+    kind_held += decode(kind_read, IDS)
+    for k in range(MODULES):
+        kind_held[k] floor                      # a unit or two of an identity is no kind
+    in token:
+        state opened_with cleared by clear_goal, clear_prog     # a thing of this kind was in hand at this opening
+        opened_with <- kind_held[k]
+
+part "the rule: the kinds in hand at this opening, written where the fact was missing"
+    input generalise                            # the tick after `consider`
+    input note_success                          # the tick after `generalise`: the success is counted
+    in token:
+        state opened_before cleared by clear_prog       # a thing of this kind was in hand when a door opened
+        counted = note_success & opened_with
+        opened_before <- counted
+        backed = tonic & opened_with            # one opening is enough here: a rule is written early, and revised
+    enough = any(token.backed)
+    bus rule_id : ID_UNITS                      # the identities of the kinds backed, together
+    rule_id += encode(token.backed, IDS)
+    if ALTERNATIVE == 2:                        # the control: what opened the door is added to the rule (L86)
+        links_b += permute(generalise while rule_id, KEY[R_OPENED])
+    if ALTERNATIVE != 2:                        # the door opened with what the rule names, or with no rule yet
+        bus rule_kinds : ID_UNITS               # (the identities sorted before the tick: a conjunction on the tick
+        rule_kinds += rule_id                   # itself came late and left the link half written)
+        for u in range(ID_UNITS):
+            rule_kinds[u] until rule_fails
+        links_b += permute(generalise while rule_kinds, KEY[R_OPENED])
+    if ALTERNATIVE == 1:                        # it opened without a kind the rule names: another way, written apart
+        for u in range(ID_UNITS):
+            other_kinds[u] = rule_id[u] & rule_fails
+        links_b += permute(generalise while other_kinds, ALT_KEY)
+    due = generalise & enough
+    in token:
+        inducing = due & fact_missing
+        writes_on += inducing
+    some_write += generalise
+
+part "controls"
+    lesion "found": ask.ch_ask
+    lesion "shown": ask.ch_ask                  # the things shown at the start, as in L87 (the protocol)
+    lesion "no wander": ask.ch_ask              # EXPLORE = 0 (circuit.consts): no place is gone to for its own sake
