@@ -1,7 +1,7 @@
 # Experiment L91: the map found by walking (`experiments/lif/08_tokens/l91_map_walked/`)
 
-**State (2026-12-12): the session runs on seven tuning seeds (GPU), three of them on the `random` control; no
-report seeds yet, not checked on Brian2.** The numbers below are those runs, not a result to quote.
+**State (2026-12-12): a short report on the first twelve report seeds (GPU, `results/l91_map_walked_gpu.txt`);
+not checked on Brian2.** Before it, seven tuning seeds.
 
 In L90 the things are found by walking, on a map that is given: the places are shown as a tour, and the doors at
 their places. Here nothing of the world is shown before the agent stands on it: the places, the doors and the
@@ -38,6 +38,22 @@ episodes 2 and 3 the thing that opened the first door is not at its place.
 - `random`: the same circuit; the exploration's moves are drawn by the protocol among the open ones.
 - `given`: L90's way (the map shown as a tour, the doors at their places, the things found by walking).
 
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | places reached, of nine | doors met | things met | doors opened, 1 to 4 | attempts, episodes 1 to 4 | questions failed |
+|---|---|---|---|---|---|---|
+| walked | 1.00 ± 0.00 | 3.00 ± 0.00 | 3.00 ± 0.00 | 0.92 ± 0.08, 1.00 ± 0.00, 0.92 ± 0.08, 1.00 ± 0.00 | 3.18 ± 0.18, 5.25 ± 0.33, 4.00 ± 0.00, 3.00 ± 0.00 | 2 of 285 |
+| random | 0.70 ± 0.05 | 1.83 ± 0.32 | 1.92 ± 0.23 | 0.50 ± 0.15, 0.50 ± 0.15, 0.33 ± 0.14, 0.50 ± 0.15 | 3.67 ± 0.42, 4.33 ± 0.56, 3.75 ± 0.25, 3.00 ± 0.00 | 26 of 182 |
+| given | all shown | all shown | 3.00 ± 0.00 | 1.00 ± 0.00 each | 6.75 ± 0.59, 8.83 ± 0.42, 4.17 ± 0.17, 3.00 ± 0.00 | 3 of 380 |
+
+(Mean ± standard error over the twelve seeds; attempts over the doors opened.) With no place shown, the network
+finds the nine places, the three doors and the three things on every seed in its 14 moves, and opens 46 doors of
+48; it chose its move on 0.64 ± 0.00 of the steps. A random walk of the same length reaches 0.70 ± 0.05 of the
+places and opens under half the doors. On the map it explored the first door costs 3.18 ± 0.18 attempts and the
+second 5.25 ± 0.33, against 6.75 ± 0.59 and 8.83 ± 0.42 when the map is given and the things are still to be
+found (`given`, L90's numbers on the same seeds): the walk that wrote the map has already met the things and stood
+everywhere. The two doors lost are not traced.
+
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
 | condition | seeds | places reached, of nine | doors met | things met | doors opened, 1 to 4 | attempts, episodes 1 to 4 |
@@ -73,7 +89,7 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Seven tuning seeds; no report seeds, no Brian2.
+- Twelve report seeds, a short report; no Brian2. The exploration's 14 moves are not counted in the attempts.
 - The exploration comes first and has a fixed length (14 moves, set by the protocol): the agent does not go back to
   exploring when something is lacking, and L90's going to a place not stood on has nothing to do here. Joining the
   two (a move not made yet as a place to go to) is the next step.

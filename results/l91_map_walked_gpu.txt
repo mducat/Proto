@@ -1,0 +1,15 @@
+﻿# L91, the first 12 report seeds (L91_N=12), GPU, run L91 --gpu, 2026-12-12 13:52
+L91 The map found by walking: no place is shown before the agent stands on it: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l91_map_walked, on the GPU.
+
+  circuits: walked ee1a9954b8ab, random ee1a9954b8ab, given ee1a9954b8ab
+
+  condition          coverage         chosen          doors       solved_1       solved_2       solved_3       solved_4     attempts_1     attempts_2     attempts_3     attempts_4     explored_1     explored_2     explored_3     explored_4           seen           rule        unknown          ready         absent        explore           pick           goal        ms_goal     ms_no_fact        ms_kind       ms_ready        ms_pick
+  walked          1.00 ▒ 0.00    0.64 ▒ 0.00    3.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    3.18 ▒ 0.18    5.25 ▒ 0.33    4.00 ▒ 0.00    3.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    3.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00                   1.00 ▒ 0.00    1.00 ▒ 0.00  978.22 ▒ 2.71 2482.29 ▒ 21.48 3162.15 ▒ 7.90 2512.50 ▒ 16.14  967.04 ▒ 3.23
+    triage: 2 of 285 questions failed, first cause of each:
+         2  (no cause found)                                solved 1 1, solved 3 1
+  random          0.70 ▒ 0.05                   1.83 ▒ 0.32    0.50 ▒ 0.15    0.50 ▒ 0.15    0.33 ▒ 0.14    0.50 ▒ 0.15    3.67 ▒ 0.42    4.33 ▒ 0.56    3.75 ▒ 0.25    3.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    1.92 ▒ 0.23    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00                   1.00 ▒ 0.00    1.00 ▒ 0.00  987.29 ▒ 3.35 2496.25 ▒ 31.87 3154.05 ▒ 14.77 2504.17 ▒ 29.87  966.90 ▒ 5.37
+    triage: 26 of 182 questions failed, first cause of each:
+        26  (no cause found)                                solved 1 6, solved 2 6, solved 3 8, solved 4 6
+  given                                         3.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    6.75 ▒ 0.59    8.83 ▒ 0.42    4.17 ▒ 0.17    3.00 ▒ 0.00    3.25 ▒ 0.39    3.17 ▒ 0.30    0.00 ▒ 0.00    0.00 ▒ 0.00    3.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.94 ▒ 0.06    1.00 ▒ 0.00    1.00 ▒ 0.00    0.99 ▒ 0.01    1.00 ▒ 0.00  978.98 ▒ 2.35 2505.46 ▒ 16.43 3175.63 ▒ 7.74 2489.58 ▒ 10.86  971.23 ▒ 2.61
+    triage: 3 of 380 questions failed, first cause of each:
+         3  (no cause found)                                ready 2, unknown 1
