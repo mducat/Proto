@@ -1,0 +1,16 @@
+﻿# L92, the first 12 report seeds (L92_N=12), GPU, run L92 --gpu, 2026-12-12 21:43
+L92 Exploring by need: the network goes back to exploring when something is lacking: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l92_explore_by_need, on the GPU.
+
+  circuits: by need 72d954f57873, first 72d954f57873, no return 5eee70de4f95
+
+  condition          coverage          moves          doors       solved_1       solved_2       solved_3       solved_4     attempts_1     attempts_2     attempts_3     attempts_4     explored_1     explored_2     explored_3     explored_4           seen           rule        unknown          ready         absent        explore           pick           goal        ms_goal     ms_no_fact        ms_kind       ms_ready        ms_pick
+  by need         1.00 ▒ 0.00    9.00 ▒ 0.00    3.00 ▒ 0.00    1.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    1.00 ▒ 0.00    4.08 ▒ 0.50    9.82 ▒ 0.63    4.33 ▒ 0.33    3.00 ▒ 0.00    0.33 ▒ 0.14    2.00 ▒ 0.28    0.08 ▒ 0.08    0.00 ▒ 0.00    3.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.99 ▒ 0.01    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00  982.29 ▒ 2.48 2474.17 ▒ 24.30 3165.94 ▒ 7.90 2525.00 ▒ 25.19  976.09 ▒ 3.82
+    triage: 2 of 317 questions failed, first cause of each:
+         2  (no cause found)                                solved 2 1, unknown 1
+  first           1.00 ▒ 0.00    9.00 ▒ 0.00    3.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.92 ▒ 0.08    1.00 ▒ 0.00    3.17 ▒ 0.17    5.33 ▒ 0.28    4.00 ▒ 0.00    3.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    3.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00  982.44 ▒ 3.05 2521.18 ▒ 15.31 3177.08 ▒ 7.89 2491.67 ▒ 19.05  972.31 ▒ 3.09
+    triage: 1 of 289 questions failed, first cause of each:
+         1  (no cause found)                                
+  no return       0.86 ▒ 0.05    6.75 ▒ 0.41    2.92 ▒ 0.08    0.67 ▒ 0.14    0.25 ▒ 0.13    0.00 ▒ 0.00    0.92 ▒ 0.08    3.00 ▒ 0.00    3.67 ▒ 0.67                   3.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    0.00 ▒ 0.00    2.00 ▒ 0.28    1.00 ▒ 0.00    1.00 ▒ 0.00    1.00 ▒ 0.00    0.84 ▒ 0.03                   1.00 ▒ 0.00    1.00 ▒ 0.00  982.29 ▒ 2.52 2829.44 ▒ 49.49 3176.06 ▒ 9.20 2504.55 ▒ 19.60  970.38 ▒ 4.48
+    triage: 41 of 229 questions failed, first cause of each:
+        26  (no cause found)                                solved 1 4, solved 2 9, solved 3 12, solved 4 1
+        15  nothing to try, and nowhere to go               unknown 15; seen on 10 that did not fail

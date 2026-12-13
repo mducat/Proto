@@ -1,7 +1,7 @@
 # Experiment L92: exploring by need (`experiments/lif/08_tokens/l92_explore_by_need/`)
 
-**State (2026-12-12): the session runs on seven tuning seeds (GPU), three of them on the `no return` control; no
-report seeds yet, not checked on Brian2.** The numbers below are those runs, not a result to quote.
+**State (2026-12-13): a short report on the first twelve report seeds (GPU,
+`results/l92_explore_by_need_gpu.txt`); not checked on Brian2.** Before it, seven tuning seeds.
 
 In L91 the agent explores first, for a number of moves the protocol sets, and solves afterwards. Here nothing is
 explored beforehand: the network goes exploring when something is lacking (the door named is not known, or a kind
@@ -38,6 +38,26 @@ episodes, each naming a door; in episodes 2 and 3 the thing that opened the firs
 - `first`: L91's way, the same circuit: 14 moves of exploration before the first door.
 - `no return`: no place to finish is gone to: the agent explores from where it stands only.
 
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | moves made exploring | places reached, of nine | doors opened, 1 to 4 | attempts, episodes 1 to 4 | questions failed |
+|---|---|---|---|---|---|
+| by need | 9.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00, 0.92 ± 0.08, 1.00 ± 0.00, 1.00 ± 0.00 | 4.08 ± 0.50, 9.82 ± 0.63, 4.33 ± 0.33, 3.00 ± 0.00 | 2 of 317 |
+| first | 9.00 ± 0.00, before the first door | 1.00 ± 0.00 | 1.00 ± 0.00, 1.00 ± 0.00, 0.92 ± 0.08, 1.00 ± 0.00 | 3.17 ± 0.17, 5.33 ± 0.28, 4.00 ± 0.00, 3.00 ± 0.00 | 1 of 289 |
+| no return | 6.75 ± 0.41 | 0.86 ± 0.05 | 0.67 ± 0.14, 0.25 ± 0.13, 0.00 ± 0.00, 0.92 ± 0.08 | 3.00 ± 0.00, 3.67 ± 0.67, none, 3.00 ± 0.00 | 41 of 229 |
+
+(Mean ± standard error over the twelve seeds; attempts over the doors opened. In `by need` an attempt is L90's or a
+move made exploring in the episode; in `first` the nine moves made beforehand are not in the attempts.) Exploring
+only when something is lacking, the network finds the whole world on every seed and opens 47 doors of 48, as many
+as when it explores first (47). The exploring costs the same nine moves either way: what changes is when they are
+made. By need the first door is opened in 4.08 ± 0.50 attempts with part of the map still unknown (0.33 ± 0.14
+places gone back to in the first episode), against nine moves and then 3.17 ± 0.17; the rest is paid in the second
+episode, when the rule's thing is gone and the network goes back to 2.00 ± 0.28 places to finish before giving its
+kind up (9.82 ± 0.63 attempts against 5.33 ± 0.28). Over the four doors: 21.2 attempts by need, against 15.5 and
+the nine moves beforehand. With no return to the places to finish, 0.86 ± 0.05 of the places are reached and the
+third door is never opened. Each place the network named to go back to was the first with a move left (`explore`
+1.00 ± 0.00). The door lost in each of the two first conditions is not traced.
+
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
 | condition | seeds | moves made exploring | places reached, of nine | doors opened, 1 to 4 | attempts, episodes 1 to 4 |
@@ -52,8 +72,8 @@ episode's door included.) Seed 0, `by need`, the first run of the circuit: the w
 1.00 ± 0.00).
 
 To be stated as predictions once on report seeds:
-- *The exploring is paid when it is needed.* The world is explored whole in 9 moves, of which only those to the
-  first door come before anything is tried; L91 makes 14 beforehand.
+- *The exploring is paid when it is needed.* The world is explored whole in 9 moves either way; by need, only
+  those to the first door come before anything is tried.
 - *It stops when the need is met*: the first episode ends with part of the map unknown whenever the door and a
   key or a card lie on the same side; the rest is explored in the second episode, when the rule's thing is gone
   and its kind is looked for everywhere before being given up.
@@ -68,7 +88,7 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Seven tuning seeds; no report seeds, no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - The protocol still paces the exploring: it asks for a place to finish when the door named is not known (`roam`),
   and it decides when what was lacking is met (a door or a thing shown). The network decides where to go back
   to, which move to make, and when a kind is given up.
