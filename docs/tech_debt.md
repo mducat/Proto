@@ -8,14 +8,14 @@ commit.
 
 Reviewed on 2026-12-13, after L92 (L93 was being written and is not covered). The order is by what it gives the next
 proofs of concept (`docs/methodology.md`), not by how wrong the code is. Paid since: a
-run keeps its rows, so that a failure in a report is looked at without running it again.
+run keeps its rows, so that a failure in a report is looked at without running it again; what L85 to L94 copied from
+each other is in a library, `lib/kind_rules`.
 
 | | Debt | What it costs now | Size |
 |---|---|---|---|
-| 1 | L83 to L92 copy each other ("Circuits") | most of each new experiment is copied lines, and a fix reaches one copy | medium; after L93 |
-| 2 | A wall read as a link (L68.1, L90, L91, L92) | the one loss of these experiments that is traced and comes back | small to try, on tuning seeds |
-| 3 | Eighteen tokens, three links a store, keys picked by hand | worlds made smaller to fit (L89); abilities that stay in separate experiments | a tool: small; more identities: medium |
-| 4 | No way to run from a commit | a long report can pick up another thread's edits | small |
+| 1 | A wall read as a link (L68.1, L90, L91, L92) | the one loss of these experiments that is traced and comes back | small to try, on tuning seeds |
+| 2 | Eighteen tokens, three links a store, keys picked by hand | worlds made smaller to fit (L89); abilities that stay in separate experiments | a tool: small; more identities: medium |
+| 3 | No way to run from a commit | a long report can pick up another thread's edits | small |
 
 Before anything is shown to a supervisor, and not before: the Brian2 checks ("Checks owed"), and the reports of L67.1
 and L76 to L79 run again if their numbers are quoted. The items on L65 to L74 slow nothing that is being built: leave
@@ -23,18 +23,14 @@ them until one of those experiments is taken up again.
 
 ## Circuits
 
-- **L83 to L92 copy each other: the rule on kinds, the episode, the exploring.** Each took the last one's folder and
-  changed it. Of L92's 185 lines of circuit 171 are in an earlier experiment of the family, and 335 of its 442 lines
-  of protocol (comments and blanks aside; L89: 183 of 193 and 287 of 367). `experiments/lib/CATALOGUE.md`, "Parts
-  written twice", lists the parts: "what can be taken" is in twelve folders, "the things of a kind" in eleven, and
-  "one kind at a time", "nothing lacking" and "what the door needs" in the eight from L85 on; in the protocols,
-  `show_thing` is copied in each, and `episode` (over a hundred lines) is rewritten in each from L85 on. Pay off, in
-  this order: (a) a library over `lib/kinds` with the parts that are identical from L85 on, and L85's forms where they
-  are the general ones; (b) in the same library, as parts that a value turns on, the alternative (L87), the thing put
-  down (L88), the rule contradicted (L86); (c) exploring (`look_round`, `step_out`, the places to finish: L91 and L92
-  share the choice of the move, and L92's forms are the general ones); (d) the episode's steps as functions of the
-  library's protocol. The experiments reported keep their files; the library is checked by giving L92's fingerprint,
-  or by L92's tuning seeds if it cannot.
+- **`lib/kind_rules` has no experiment of its own yet.** It holds what L85 to L94 copied from each other, and gives
+  their circuits with their constants (compared by `shape`, without a run: all of L85 to L87, L89, L92, L93 and L94;
+  L88's but for L89's fix, nothing added to a rule when a thing put down opened the door). Its protocol's steps were
+  checked by playing L89, L92, L93 and L94 written with them against the originals, the waits answered by the same
+  draws: the same inputs at the same times. Left out: L83's and L84's own forms, L85's control `one kind`, and the
+  places marked by standing on them (L90, L91), which L92's form replaced. Not run together: `PUT_DOWN` with `CHAINED`
+  (the two say differently what is in hand), and `PLACES` with either. L93 and L94 were compared as they stood on
+  2026-12-13, before their reports: compare again if they change.
 - **A wall read as a link sends the walk the wrong way** (traced in L68.1 and on L91's tuning seed 0; L90's seed 1 and
   L92's seed 0 are the same loss): a place that holds three links, asked for a move that is walled, gives enough units
   of another place's identity; the wave writes a pointer through the wall. Stronger vetoes were tried in L68.1 and
@@ -48,10 +44,10 @@ them until one of those experiments is taken up again.
   a protocol's links (who stores what, under which key) and prints, for each read, the units lit and the largest
   overlap with another identity; then more identity units, searched as the sixteen were, when a world needs a
   nineteenth token.
-- **Three fixes found in L84 live in the experiments, not in the libraries**: `WIRING = "even"`, the call of the kind
-  (`CALL`, the take 250 ms into a call of 400 ms) and `DECIDE` = 150. Each experiment over `lib/kinds` or `lib/puzzle`
-  repeats the lines, and one that forgets them has the losses back. With them `taken` held harder (260, 14) and the
-  pick as a tick of its own, from L81.2. Pay off: in the library above, so that `lib/kinds` keeps its pins.
+- **Three fixes found in L84 are in `lib/kind_rules`, not under it**: `WIRING = "even"`, the call of the kind (`CALL`,
+  the take 250 ms into a call of 400 ms) and `DECIDE` = 150; with them `taken` held harder (260, 14) and the pick as a
+  tick of its own, from L81.2. An experiment over `lib/kinds` or `lib/puzzle` alone still has to repeat the lines.
+  Pay off: build on `lib/kind_rules`.
 - **What the protocol still decides in L90 to L92.** A thing is seen only where the agent stops, not on a place a walk
   passes; the walk is skipped when the agent already stands where it is to go (it ends on no token); L92's protocol
   says when to explore for a door not known (`roam`), when the moves are all asked (`settle`) and when what was

@@ -62,6 +62,20 @@ def test_lint_flags_what_cannot_fire(tmp_path):
     assert "gates never opened (2)" in lint.report(found)
 
 
+def test_lint_finds_where_a_protocol_that_waits_stops(tmp_path):
+    """Its waits answered by chance reach the branches a wait that runs out does not: an input hidden by a variable
+    of the same name is found with no run."""
+    waiting = PROTOCOL + """    wait until o within 300
+    if which is not None:
+        pulse c for 100
+"""
+    found = lint.lint(folder(tmp_path, protocol=waiting))
+    assert found["stops"] == [] and found["never on"] == []    # c is turned on, once `o` has answered
+    found = lint.lint(folder(tmp_path, protocol=waiting + "        c = 3\n"))
+    assert len(found["stops"]) == 1 and "'c'" in found["stops"][0] and "`pulse c for 100`" in found["stops"][0]
+    assert "the protocol stops (1)" in lint.report(found)
+
+
 def test_lint_weights_out_of_range(tmp_path):
     found = lint.lint(folder(tmp_path, params=PARAMS.replace("w_hold: 30", "w_hold: 400")))
     assert {name for name, _ in found["weights"]} == {"g_held", "h_held", "p_held"}

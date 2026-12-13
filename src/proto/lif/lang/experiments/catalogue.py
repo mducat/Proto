@@ -268,7 +268,7 @@ def _size(lib: Path) -> tuple[str, str] | None:
     import logging
     import warnings
 
-    from ...circuit import shape
+    from ..compiler.compile import shape_of
     from ..compiler.compile import compile_net
 
     logging.getLogger("brian2").setLevel(logging.ERROR)
@@ -278,7 +278,7 @@ def _size(lib: Path) -> tuple[str, str] | None:
         circuit = net.circuit()
     neurons = sum(p.size for p in circuit.populations)
     return (f"{len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} projections",
-            shape(circuit)[:12])
+            shape_of(lib))
 
 
 # ---- writing it -----------------------------------------------------------------------------------------------------

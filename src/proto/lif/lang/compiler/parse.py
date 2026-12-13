@@ -170,7 +170,19 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
 
 INDEX = re.compile(r"index\s+(.+)")
 # statements a free index does not loop over: blocks and declarations
-BLOCKS = re.compile(r"(part|module|in|state|register|names|def|for|if|elif|else|input|bus|lesion|index|use|title|only)\b")
+BLOCKS = re.compile(r"(part|module|in|state|register|names|def|for|if|elif|else|input|bus|lesion|index|use|title|only|"
+                    r"switches)\b")
+SWITCHES = re.compile(r"switches\s+([A-Z]\w*(?:\s*,\s*[A-Z]\w*)*)")  # the constants that turn a library's parts on
+
+
+def switched(source: str) -> str | None:
+    """The statements of a `.net` that declares `switches`, without comments, title and part names; None for one that
+    does not. A part that is off as the library gives it is not in the library's shape: this says whether it changed."""
+    lines = [_strip(raw).rstrip() for raw in source.splitlines()]
+    if not any(SWITCHES.fullmatch(line.strip()) for line in lines):
+        return None
+    return "\n".join(re.sub(r'part\s+"[^"]*"', "part", line) for line in lines
+                     if line.strip() and not line.startswith("title"))
 
 
 def translate(source: str) -> str:
@@ -258,6 +270,8 @@ def _statement(s: str) -> str:
     if s == "pass":  # a library's line taken out by `use ... without name`
         return "pass"
     if re.fullmatch(r'title\s+"[^"]*"', s):  # the circuit's title (`proto.lif.lang.experiments.ids`): it makes nothing
+        return "pass"
+    if SWITCHES.fullmatch(s):  # what a pin covers beside the shape (`compile.shape_of`): it makes nothing
         return "pass"
     if m := re.fullmatch(r'part\s+("[^"]*")\s*:?', s):
         return f"with _L.part({m.group(1)}):"

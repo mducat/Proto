@@ -426,7 +426,8 @@ the search seeds times the conditions (L65's 61 numbers: 122 settings, about 4 h
 with `--knob`); a pair four settings more. On the selection bench (Brian2, 12 jobs of 6 s simulated): 2 min a setting.
 
 `python -m proto.lif.lang lint FOLDER` checks a circuit before it runs (`docs/netlang.md`): no simulation, about 1 min
-for L65 (two compiles and the protocol's schedules). A bench (`only "part", ...`, `experiments/bench/`) runs a
+for L65 (two compiles and the protocol's schedules; a thousand plays of a protocol that waits, its waits answered by
+chance, take 3 to 6 s). A bench (`only "part", ...`, `experiments/bench/`) runs a
 library's module alone on synthetic inputs: the selection's bench, 49 populations, 16 jobs in 2.5 min on Brian2.
 
 Every tool of the package (`proto.lif.lang`, `.view`, `.run`, `.rates`, `.page`, and `view.pyw`) takes its folder as

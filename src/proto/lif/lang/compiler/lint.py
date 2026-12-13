@@ -6,8 +6,10 @@
 No simulation: the circuit's graph, its values and the inputs its protocol switches on. What it flags:
 
 - **no input**: a population (not an input) that nothing excites: nothing projects to it, or only inhibition does;
-- **inputs never switched on**: an input of the circuit its protocol never turns on (the schedules of its first 20 seeds; a protocol
-  that waits on the network is read with every wait running to its end);
+- **the protocol stops**: an error on one of the branches its waits lead to. With no network, each `wait until` runs
+  to its end (the first 20 seeds), then is answered by chance (a thousand draws): a variable that hides an input's
+  name, or a name never set, shows here rather than on the first run;
+- **inputs never switched on**: an input of the circuit its protocol never turns on (in those same schedules);
 - **gates never opened**: a gate whose source can fire but whose opener cannot (nothing that the protocol turns on
   reaches it by excitation): the gate's output never fires, and the line is dead in the circuit as wired;
 - **never fire**: every other population no excitation reaches from what the protocol turns on and the tonic
@@ -26,9 +28,11 @@ from __future__ import annotations
 import argparse
 import math
 import re
+import traceback
 import warnings
 from pathlib import Path
 
+DRAWS = 1000  # runs of a protocol that waits, its waits answered by chance: a few seconds
 MAX_W = 300.0  # mV: above every weight the libraries use (a reset, a hold: 150 to 220)
 
 
@@ -91,39 +95,35 @@ def reached(circuit, start: set[str]) -> set[str]:
     return on
 
 
-def switched_on(folder: Path, condition: str | None, seeds: int = 20) -> tuple[set[str] | None, str]:
+def switched_on(folder: Path, condition: str | None, seeds: int = 20) -> tuple[set[str] | None, str, list[str]]:
     """The inputs the protocol turns on in the schedules of its first `seeds` seeds (a seed may show only some
-    objects), and a note; None with no protocol."""
+    objects), a note, and the errors that stopped it (each once, with the line and its first seed); None with no
+    protocol."""
     if not (folder / "circuit.protocol").is_file():
-        return None, "no protocol: every input counted as on"
-    from ..runner.protocol import Run, _runtime, protocol
+        return None, "no protocol: every input counted as on", []
+    from ..runner.protocol import expand, protocol
 
     spec = protocol(folder)
     condition = condition or (spec.conditions[0] if spec.conditions else None)
     chosen = list(spec.seeds[:seeds]) if spec.seeds else [0]
     note = f"inputs as the protocol switches them over {len(chosen)} seeds"
     on: set[str] = set()
-    for seed in chosen:
-        if not spec.waits:
-            events, _, _ = spec.schedule((condition, seed))
-        else:  # every `wait until` runs to its end, as if nothing held
-            run = Run(seed)
-
-            class Timeout:
-                def wait(self, names, t0, until, run=run):
-                    run.t = until
-                    return None
-
-            scope = dict(spec.scope)
-            scope.update(_runtime(run, spec.drives, Timeout()))
-            scope.update({"seed": seed, "condition": condition})
-            exec(spec.program, scope)
-            scope["_schedule"]()
-            events = run.events
-        on |= {name for _, name, value in events if value is not False and value != 0}
+    stops: dict[str, int] = {}
+    path = folder / "circuit.protocol"
+    draws = [(seed, None) for seed in chosen]
     if spec.waits:
-        note += "; its waits run to their end (a branch a wait would take is not seen)"
-    return on, note
+        draws += [(chosen[i % len(chosen)], i) for i in range(DRAWS)]
+        note += f", its waits run to their end, then answered by chance, {DRAWS} draws (a branch none took is not seen)"
+    for seed, draw in draws:
+        try:
+            events = spec.played((condition, seed), draw).events
+        except Exception as error:
+            frames = [f.lineno for f in traceback.extract_tb(error.__traceback__) if f.filename == str(path)]
+            text = expand(path).splitlines()[frames[-1] - 1].strip() if frames else ""
+            stops.setdefault(f"{type(error).__name__}: {error}, at `{text}`", seed)
+            continue
+        on |= {name for _, name, value in events if value is not False and value != 0}
+    return on, note, [f"{what} (seed {seed})" for what, seed in stops.items()]
 
 
 def lint(folder, condition: str | None = None) -> dict:
@@ -139,7 +139,7 @@ def lint(folder, condition: str | None = None) -> dict:
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         c, net, L = compile_net(folder, condition)
-        on, note = switched_on(folder, condition)
+        on, note, stops = switched_on(folder, condition)
     circuit = net.circuit(condition)
     kinds = net.kinds
     inputs = {p.name for p in circuit.populations if kinds.get(p.name, "").startswith("input")}
@@ -166,7 +166,8 @@ def lint(folder, condition: str | None = None) -> dict:
             weights.append((p.name, f"p = {p.p:g}"))
     return {"folder": folder, "condition": condition, "logic": L, "circuit": circuit, "no input": no_input,
             "never on": never_on, "gates": {g: the_gates[g] for g in shut}, "dead": dead, "weights": weights,
-            "warnings": list(dict.fromkeys(str(w.message) for w in caught)), "note": note, "fires": fires}
+            "warnings": list(dict.fromkeys(str(w.message) for w in caught)), "note": note, "fires": fires,
+            "stops": stops}
 
 
 def _by_line(logic, names: list[str]) -> list[str]:
@@ -199,6 +200,7 @@ def report(found: dict, every: bool = False) -> str:
             out.append(f"\n  {title}:")
             out.extend(body)
 
+    section(f"the protocol stops ({len(found['stops'])})", [f"    {what}" for what in found["stops"]])
     section(f"no input ({len(found['no input'])}): nothing excites them",
             _by_line(found["logic"], found["no input"]))
     section(f"inputs never switched on ({len(found['never on'])})",

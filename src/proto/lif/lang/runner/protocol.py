@@ -320,6 +320,20 @@ class Protocol:
         events = recorded(run.events, [e["window"] for e in run.expects + run.causes])
         return events, run.t, info | ({"expects": run.expects} if run.expects else {})
 
+    def played(self, job, draw: int | None = None) -> Run:
+        """One (condition, seed) with no network: every `wait until` runs to its end or, with `draw` (which one: a
+        number), is answered by chance (`Drawn`). What the protocol does on each of its branches, with nothing simulated: a name that is not
+        one, an input turned on (`compiler.lint`); two protocols that should do the same compared."""
+        condition, seed = job
+        run = Run(seed)
+        scope = dict(self.scope)
+        scope.update(_runtime(run, self.drives, Drawn(run, draw)))
+        scope.update({"seed": seed, "condition": condition})
+        run.scope = scope
+        exec(self.program, scope)
+        scope["_schedule"]()
+        return run
+
     def live(self, job) -> "Live":
         """One (condition, seed) as a schedule run as the simulation goes (`proto.lif.live.play_live`)."""
         condition, seed = job
@@ -653,6 +667,35 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
             "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
             "_world": world, "_display": display,
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
+
+
+class Drawn:
+    """In place of a network, for a protocol that waits on one: each wait ends on one of its populations, somewhere
+    in its window, or runs out. How readily each population answers is drawn once a run, so that over the draws each
+    branch is the common one now and then. No `draw`: every wait runs out."""
+
+    MOST = 20000  # waits answered; the rest run out (a `while True` that only a wait ends)
+
+    def __init__(self, run: Run, draw: int | None):
+        self.run, self.rng = run, None if draw is None else np.random.default_rng((run.seed, draw))
+        self.ready: dict[str, float] = {}  # by stem: `go`, for go_0 to go_3
+        self.answered = 0
+
+    def wait(self, names: list[str], t0: float, until: float) -> str | None:
+        self.run.t = until
+        if self.rng is None or not names or self.answered >= self.MOST:
+            return None
+        self.answered += 1
+        stems = [re.sub(r"(_\d+)+$", "", n) for n in names]
+        for stem in stems:
+            if stem not in self.ready:
+                self.ready[stem] = float(self.rng.beta(0.5, 0.5))
+        weights = np.array([self.ready[s] / stems.count(s) for s in stems])
+        if self.rng.random() >= 1 - np.prod([1 - self.ready[s] for s in dict.fromkeys(stems)]):
+            return None
+        which = names[int(self.rng.choice(len(names), p=weights / weights.sum()))]
+        self.run.t = t0 + (until - t0) * float(self.rng.uniform(0.05, 0.95))
+        return which
 
 
 class Live:

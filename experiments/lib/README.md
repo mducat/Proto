@@ -22,6 +22,16 @@ holds its own lines, so that what it adds reads alone (`python -m proto.lif.lang
   taken), the wave from the goal that sets a pointer on each token, what the protocol reads of it, the walk guided by
   the pointers, `at` let go, the move carried out by the world and the place reached checked (L66.2). L67.1 and L67.2
   are built on it since 2026-12-06 (their own lines: the conditions, and step 2's exploring).
+- `map_plan_shared/`: `map_plan` with a token's links permuted once for every token rather than in each (L68).
+- `held_question/`: on `map_plan_shared`, what L70 to L74 built: a question of several relations held in slots, its
+  answer stored, a name defined. `held_question_synaptic/`: the same with a token's links in synapses (L80).
+- `puzzle/`: on `held_question`, what L76 to L78 built: a goal kept, what bars the way, the attempts.
+  `puzzle_synaptic/`: the same in one file, its links in synapses. Its protocol is the world of the puzzles.
+- `kinds/`: on `puzzle_synaptic`, kinds known by their traits; a thing looked at stores its `is a` (L81).
+- `kind_rules/`: on `kinds`, what L85 to L94 built, each part turned on by a constant: rules on kinds found by trying
+  and revised, another way, what is not to be held, places found by walking, several doors in an episode. Its
+  protocol holds the steps of an episode. With an experiment's constants it gives that experiment's circuit
+  (`tests/test_lib_kind_rules.py`); L85 to L94 keep their own files, as reported.
 - `inputs/circuit.params`: the drive of the inputs (`default input : INPUT`, 25 mV, about 47 Hz) and the table of
   an input's rate against its drive, with sets for slower and faster inputs. A role gives one input its own
   (`seen : rate=80`, in Hz, or `drive=` in mV).

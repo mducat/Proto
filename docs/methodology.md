@@ -40,6 +40,8 @@ is not traded for speed: seeds kept for reporting, a control, standard errors, a
 - Name populations by what they stand for. Open the protocol with its conditions and measures in words.
 - Put `judge`, `cause` and `expect` lines in the protocol from the start: they are what `triage` reads when a seed
   fails. Put `contrast` lines for the claims.
+- Rules on kinds, doors, things fetched or put down, places found by walking: `lib/kind_rules` holds what L85 to L94
+  wrote, circuit and protocol. Turn its parts on by its constants and write only what is new.
 - Parts copied from another experiment go into `docs/tech_debt.md`, with what would pay them off.
 
 ### 3 and 4. Develop, then look wider

@@ -47,7 +47,9 @@ is written into it, what reads it), and the user writes its own in their place (
 written and read through a shared binding). The names the rest of the library reads must still be defined (an unknown
 name is an error, as anywhere); a name no line mentions, or a declaration of several names (`state a, b`), is refused.
 `--expanded` shows each line taken out as `pass  # without name: the line`. The pin is the library's own shape, as
-without `without`.
+without `without`. A library whose parts are turned on by constants (`if PUT_DOWN == 1:`, given by the experiment after
+its `use`) names them on a line `switches PUT_DOWN, ...`: a part that is off is not in its shape, so its pin is then a
+hash of the shape and of the file's statements (`lib/kind_rules`).
 What each library builds, its inputs, knobs, users and the names its users read or bend: `experiments/lib/CATALOGUE.md`,
 generated (`python -m proto.lif.lang catalogue`; a test fails when it is not current). Read it before writing a part,
 and give a new library a `title` and a description, the only part of its entry written by hand. The copies kept for pinned `use`s (`experiments/.pins/`) are pruned each time a new
@@ -321,8 +323,10 @@ read that came 60 to 70 ms after the ask was too late for the walk (L80; 40 ms i
 ## Before, beside and after a run: lint, benches, sensitivity
 
 **`lint`** (`proto.lif.lang.compiler.lint`) reads the circuit's graph, its values and the inputs its protocol turns on
-(the schedules of 20 seeds; a protocol that waits on the network with every wait run to its end), and lists, with no
-simulation: the populations nothing excites; the inputs never turned on; the gates never opened (their source can
+(the schedules of 20 seeds; a protocol that waits on the network with every wait run to its end, then a thousand
+times with its waits answered by chance), and lists, with no simulation: an error that stops the protocol on one of
+those branches (a variable called `here` hides the input `here` from a library's function: L94, found this way
+rather than on its first run); the populations nothing excites; the inputs never turned on; the gates never opened (their source can
 fire, their opener cannot: nothing the protocol turns on reaches it by excitation); how many other populations no
 excitation reaches (`--all` lists them, by line); weights over 300 mV, zero or below; the compiler's warnings. The
 reachability is an upper bound: a population reached may still stay silent (that needs `rates`), one not reached
@@ -495,6 +499,32 @@ leaves the batches it had done. A report's rows go beside its table (`--save res
 A failed question with no cause of its own is put down to what went wrong before it in its seed, if anything did, as
 `earlier: ...`: the first question with a cause, or that failed, since the last one of the same kind ("solved 3" looks
 back to "solved 2"). It says what came before, which need not be the reason.
+
+**Steps to write an episode with.** `use "lib/kind_rules"` in a protocol, over the circuit of the same name, brings the
+steps L85 to L94 wrote out each time: showing a kind or a thing, naming the door, asking until the network names a
+place (`next_place`), going there, and what the world answers. The experiment writes its world and its loop:
+
+```
+for attempt in range(int(MOST)):
+    stand(objects[spot])                                    # the agent finds itself where it is
+    target, why = next_place(str(attempt), place_of_token)  # the network's: where to go, or why it names no place
+    if target is None:
+        break
+    spot, stopped, barred = go_to(edges, objects, spot, target, None)
+    off recording
+    if spot == door_at and "key" in [kind_of[j] for j in holding]:    # the world's: what opens the door
+        door_opened(door_object, "gate")
+        break
+    elif spot == door_at:
+        says_shut(door_object, "gate")
+    elif spot in thing_at:
+        holding = holding + [thing_at.index(spot)]
+        thing_taken(holding[-1])
+```
+
+The circuit's parts are turned on by constants (`experiments/lib/kind_rules/circuit.net`), given in the experiment's
+`circuit.consts` after its `use`. A step's name is never a population's (a test checks it): `go` would have hidden
+`go_0` to `go_3` from every `wait until`.
 
 For an episode on `lib/kinds`, `ending_causes(asked, said, ended)` in its protocol names the ways a question ends wrong
 (an answer where none is known, "not known" with nothing lacking...), with the token the network is on; L92 calls it

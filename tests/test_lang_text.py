@@ -222,6 +222,22 @@ def test_use_includes_another_circuit_pins_its_shape_and_points_at_its_lines(tmp
     assert any("base" in note and "line 3" in note for note in getattr(caught.value, "__notes__", []))
 
 
+def test_a_pin_covers_the_parts_a_switch_leaves_off(tmp_path):
+    from proto.lif.lang.compiler.compile import shape_of
+
+    net = "input tonic, a, b\n{}if MORE == 1:\n    g = a while {}\n"
+    folder(tmp_path, net.format("", "b"), "MORE = 0", "g : w_relay=8, w_hold=30")
+    plain = shape_of(tmp_path)
+    (tmp_path / "circuit.net").write_text(net.format("", "tonic"), encoding="utf-8")
+    assert shape_of(tmp_path) == plain                  # `g` is off: the shape says nothing of it
+    (tmp_path / "circuit.net").write_text(net.format("switches MORE\n", "b"), encoding="utf-8")
+    pin = shape_of(tmp_path)
+    (tmp_path / "circuit.net").write_text(net.format("switches MORE  # a comment\n\n", "b"), encoding="utf-8")
+    assert shape_of(tmp_path) == pin != plain
+    (tmp_path / "circuit.net").write_text(net.format("switches MORE\n", "tonic"), encoding="utf-8")
+    assert shape_of(tmp_path) != pin
+
+
 def test_use_without_takes_out_the_library_lines_that_name_a_population(tmp_path):
     base, top = tmp_path / "base", tmp_path / "top"
     base.mkdir(), top.mkdir()

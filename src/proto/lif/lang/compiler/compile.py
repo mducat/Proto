@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import re
 from pathlib import Path
 
@@ -122,13 +123,17 @@ def _traceback(error: BaseException) -> list:
 
 
 def shape_of(folder) -> str:
-    """The shape a `use "folder" @ ...` pins: the folder's circuit compiled alone, with no condition."""
+    """The shape a `use "folder" @ ...` pins: the folder's circuit compiled alone, with no condition. For one that
+    declares `switches`, a hash of that shape and of its statements, so that a pin also covers the parts that are off."""
     from ...circuit import shape
+    from .parse import switched
 
     files = sorted(Path(folder).glob("circuit.*"))  # compiled once per process while its files stay as they are (a
     key = (str(Path(folder).resolve()), tuple((f.name, f.stat().st_mtime_ns, f.stat().st_size) for f in files))
     if key not in _shapes:  # report compiles each condition, and each `use` of the folder asks again)
-        _shapes[key] = shape(compile_net(folder)[1].circuit())
+        found = shape(compile_net(folder)[1].circuit())
+        text = switched((Path(folder) / "circuit.net").read_text(encoding="utf-8"))
+        _shapes[key] = found if text is None else hashlib.sha256((found + "\n" + text).encode()).hexdigest()[:len(found)]
     return _shapes[key]
 
 
