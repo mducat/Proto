@@ -11,7 +11,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 1
 - `lib/inputs`, used by 2
 - `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 0
-- `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 15
+- `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 19
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
@@ -288,7 +288,7 @@ once the look has settled).
 - **Inputs**: `examine`, `trait : TRAITS`, `kind`, `decide`
 - **Parts**: a kind's traits: kept in synapses when the kind is shown, none of them lacking in what resembles it; the kind deduced: the thing looked at stores `is a` to the kind it resembles, as a link shown is stored; not known: a question that ends with a relation still to ask has no answer (L79)
 
-**Used by** (15)
+**Used by** (17)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -306,6 +306,8 @@ once the look has settled).
 | L90 | Things found by walking: nothing shows where the things are, and the network goes where it has not stood yet | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
 | L91 | The map found by walking: no place is shown before the agent stands on it | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
 | L92 | Exploring by need: the network goes back to exploring when something is lacking | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L93 | Rules learnt and chained: the key that opens the gate lies behind a hatch that opens with a card | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L94 | A rule applied to what was never seen: a thing met after the rule was written, and then a door | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
 | lib/kind_rules | Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
 
 **Knobs** (9), as written (`tune --knob NAME=...`); those of `lib/puzzle_synaptic` apply too
@@ -326,39 +328,39 @@ once the look has settled).
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `current` | register | `<-` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `kind_id` | bus | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `links_b` | bus | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |  |
-| `resolved` | population | `until` L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules; `+=` L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules | L81.2, L83, L84.2 |
-| `some_write` | population | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |  |
-| `word` | state | `<-` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |  |
-| `writes_on` | population | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |  |
-| `links_a` | bus | `+=` L89, lib/kind_rules | L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `port` | population | `+=` L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |  |
-| `doubt` | population | `until` L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |  |
-| `address` | bus | `+=` L87, L89, L90, L91, L92, lib/kind_rules |  |
+| `current` | register | `<-` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `kind_id` | bus | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `links_b` | bus | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
+| `resolved` | population | `until` L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules; `+=` L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules | L81.2, L83, L84.2 |
+| `some_write` | population | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
+| `word` | state | `<-` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
+| `writes_on` | population | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
+| `links_a` | bus | `+=` L89, lib/kind_rules | L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `port` | population | `+=` L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
+| `doubt` | population | `until` L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
+| `address` | bus | `+=` L87, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
 | `avail` | population | `until` L91, L92, lib/kind_rules |  |
 | `last` | state | `+=` L91, L92, lib/kind_rules |  |
 | `trait` | input | `+=` L82.2, L84.1, L84.2 |  |
-| `barrier` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `blocked` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `clear_goal` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `clear_prog` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `no_answer` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `recall` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `recruited` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `sorting` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `to_ask` | population |  | L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `tonic` | input |  | L83, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `clear_wave` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `gained` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `probe` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `recalled` | state |  | L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules |
-| `ask` | input |  | L87, L89, L90, L91, L92, lib/kind_rules |
-| `read_b` | bus |  | L87, L88, L90, L91, L92, lib/kind_rules |
+| `barrier` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `blocked` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `clear_goal` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `clear_prog` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `no_answer` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `recall` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `recruited` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `sorting` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `to_ask` | population |  | L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `tonic` | input |  | L83, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `clear_wave` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `gained` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `probe` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `recalled` | state |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `ask` | input |  | L87, L89, L90, L91, L92, L93, L94, lib/kind_rules |
+| `read_b` | bus |  | L87, L88, L90, L91, L92, L93, L94, lib/kind_rules |
+| `chosen` | population |  | L88, L89, L93, L94, lib/kind_rules |
 | `at` | state |  | L90, L91, L92, lib/kind_rules |
 | `again` | input |  | L91, L92, lib/kind_rules |
-| `chosen` | population |  | L88, L89, lib/kind_rules |
 | `dead` | state |  | L91, L92, lib/kind_rules |
 | `hop` | population |  | L91, L92, lib/kind_rules |
 | `read_now` | population |  | L81.2, L83, L84.2 |
@@ -840,27 +842,30 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the wave's pointer, written from the move back noted at the answer too" (4 statements): L76, L77, L78, lib/puzzle
 - "no end of the loop while no token is chosen" (5 statements): L76, L77, L78, lib/puzzle
 - "a goal kept, and what bars the way kept: what to ask at each attempt is the network's" (42 statements): L78, lib/puzzle
-- "what can be taken: a thing seen as one the agent can carry" (5 statements): L79.synaptic, L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules
+- "what can be taken: a thing seen as one the agent can carry" (5 statements): L79.synaptic, L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
 - "not known: a question that ends with a relation still to ask has no answer" (7 statements): L79.synaptic, lib/kinds
-- "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called" (6 statements): L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules
+- "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called" (6 statements): L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
 - "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing" (19 statements): L83, L84.2
 - "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one refused or used" (15 statements): L83, L84.2
 - "the fact found: the obstacle's token stores the thing tried, under `opened by` (L79)" (14 statements): L83, L84.2
 - "the kind of what opened it: read back from the thing's own `is a` link" (11 statements): L83, L84.2
 - "the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait" (8 statements): L84.1, L84.2
 - "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused" (14 statements): L85, L86
-- "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing" (19 statements): L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules
-- "what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached" (6 statements): L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules
-- "one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached" (4 statements): L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules
-- "nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried" (8 statements): L85, L86, L87, L88, L89, L90, L91, L92, lib/kind_rules
+- "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing" (19 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
+- "what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached" (6 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
+- "one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached" (4 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
+- "nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried" (8 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
 - "the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it" (17 statements): L86, L87, L90, L91, L92
 - "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused" (19 statements): L87, L90, L91, L92
-- "the alternative: a second link of the same token, read with the rule once a kind of the rule cannot be had" (6 statements): L87, L90, L91, L92
 - "the rule: the kinds in hand at this opening, written where the fact was missing" (27 statements): L87, L90, L91, L92
+- "the alternative: a second link of the same token, read with the rule once a kind of the rule cannot be had" (6 statements): L87, L90, L91, L92, L93, L94
+- "a kind that cannot be had: it is called and no thing answers that can still be tried" (9 statements): L87, L93, L94
 - "nothing left to try: the first thing the door refused is put down, and the door is tried without it" (16 statements): L88, L89
 - "the rule contradicted: the way shut after the network had said nothing was lacking" (6 statements): L88, L89
 - "the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it" (25 statements): L88, L89
 - "places not stood on yet: each place of the map, until the agent has placed itself there" (10 statements): L90, L91
 - "a kind that cannot be had: it is called and no thing answers that can still be tried" (15 statements): L90, L91, L92
 - "the move chosen while exploring: the first open move not made from here (L66.3, L67.2)" (10 statements): L91, L92
+- "the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it" (27 statements): L93, L94
+- "the rule: the kinds in hand at this opening, written where the fact was missing" (31 statements): L93, L94
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

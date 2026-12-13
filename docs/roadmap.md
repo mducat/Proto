@@ -437,10 +437,10 @@ each, on the GPU, none on Brian2):
 
 **Next, from 2026-12-13** (proofs of concept first, the machine spared: `docs/methodology.md`):
 
-1. [ ] **Learned rules chained (L93, being written).** A gate opens to a KEY, and the KEY lies behind a hatch that
+1. [x] **Learned rules chained (L93; tuning seeds, report to come).** A gate opens to a KEY, and the KEY lies behind a hatch that
    opens to a CARD. Each rule is found by trying, then the two are used one after the other: what L77 and L78 did with
    facts shown.
-2. [ ] **A learned rule applied to a thing never seen (L94, to follow).** The rule learned on one key; a new thing
+2. [x] **A learned rule applied to a thing never seen (L94; tuning seeds, report to come).** The rule learned on one key; a new thing
    with a key's traits, or of a kind of key, used at the first try.
 
 Proposed, not decided: a rule with a variable (a door opens to the thing of its own colour: the rule names no kind, it
