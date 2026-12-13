@@ -29,8 +29,8 @@ them until one of those experiments is taken up again.
   checked by playing L89, L92, L93 and L94 written with them against the originals, the waits answered by the same
   draws: the same inputs at the same times. Left out: L83's and L84's own forms, L85's control `one kind`, and the
   places marked by standing on them (L90, L91), which L92's form replaced. Not run together: `PUT_DOWN` with `CHAINED`
-  (the two say differently what is in hand), and `PLACES` with either. L93 and L94 were compared as they stood on
-  2026-12-13, before their reports: compare again if they change.
+  (the two say differently what is in hand), and `PLACES` with either. L93 and L94 were compared again once
+  final (562447b): the same circuits, the same inputs at the same times.
 - **A wall read as a link sends the walk the wrong way** (traced in L68.1 and on L91's tuning seed 0; L90's seed 1 and
   L92's seed 0 are the same loss): a place that holds three links, asked for a move that is walled, gives enough units
   of another place's identity; the wave writes a pointer through the wall. Stronger vetoes were tried in L68.1 and
