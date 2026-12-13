@@ -2,7 +2,8 @@
 
 `experiments/lif/08_tokens/l98_cycle_foreseen/` (text form, on `lib/kind_rules`; fourteen tokens, no kind).
 
-**State (2026-12-14): tuning seeds only (GPU, `results/scratch`, not a report); not checked on Brian2.**
+**State (2026-12-14): a short report on the first twelve report seeds (GPU, `results/l98_cycle_foreseen_gpu.txt`,
+rows in `results/l98_cycle_foreseen_gpu.json`); not checked on Brian2.** Before it, eight tuning seeds.
 
 The worlds of L68 to L97 stand still: what the network learns of them is true whenever it acts. Here one thing
 moves by itself, and the goal can only be reached by knowing what it will be *later*: a gate is open under one
@@ -48,6 +49,25 @@ Added to `lib/kind_rules` (its map, goal, wave and walk; no kind is shown and no
   moves on only with the ticks waited. The agent leaves when the sign it sees is the one that opens the gate.
 - `at once` (extra): the agent never waits. Chance: one sign in four.
 
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | gate open on arrival, episodes 2 to 5 | by distance: 1, 2, 3, 4 moves | sign foreseen right | ticks waited | beyond the fewest | questions failed |
+|---|---|---|---|---|---|---|
+| foreseen | 1.00 ± 0.00 (48 of 48) | 12 of 12, 15 of 15, 13 of 13, 8 of 8 | 1.00 ± 0.00 | 1.56 ± 0.20 | 0.00 ± 0.00 | 0 of 168 |
+| as seen | 0.17 ± 0.04 (8 of 48) | 0 of 12, 0 of 15, 0 of 13, 8 of 8 | 0.17 ± 0.04 | 1.42 ± 0.17 | | 90 of 168 |
+
+(Mean ± standard error over the twelve seeds; the counts are episodes.) The predictions, on these seeds:
+
+- *The gate is open as the agent arrives*: 48 episodes of 48, at every distance, and no tick is waited beyond the
+  fewest that allow it. The sign foreseen as it leaves is the sign found at the gate in 60 plans of 60 (the first
+  episodes too).
+- *Acting on the sign seen arrives late by the length of the walk*: 0 of 40 at one, two and three moves, 8 of 8 at
+  four, the length of the cycle.
+- *The time to plan grows by the same amount for each move*: 7,114 ± 13 ms at one move, 16,394 ± 206 at two,
+  26,372 ± 428 at three, 36,175 ± 411 at four (about 9.7 s a move), the same with and without the model's steps
+  counted in.
+- *One passage writes the sign that opens*: the first episode passes by chance (four seeds of twelve).
+
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
 | condition | seeds | gate open on arrival, episodes 2 to 5 | by distance: 1, 2, 3, 4 moves | sign foreseen right | ticks waited beyond the fewest | questions failed |
@@ -82,7 +102,7 @@ touch a run that never waits.) With the model the agent waits 1.56 ± 0.25 ticks
 
 ## Limits
 
-- Tuning seeds only; no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - *Time is the agent's own moves.* The sign moves on when the agent moves or waits a tick, and a generation of the
   wave is one move: the plan can clock the model because both count the same thing. A world with its own pace,
   faster or slower than a move, needs a rhythm the network does not have.

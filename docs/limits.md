@@ -402,5 +402,8 @@
     - *A rule with a variable (L96) ties by sameness only*, on any shared trait, as one bit on the kind; a world
       where the colour does not matter was not run. Its report solves 36 episodes of 36; on one seed of twelve
       the gate of the colour never seen was not sorted as a GATE, and its keys were tried in the order shown.
+    - *A world that moves (L98) moves at the agent's pace*: the sign moves on at each move and each tick waited,
+      and a generation of the plan's wave is one move, so the plan can clock the model; the model is not checked
+      against what is found, and only the time of arrival is foreseen (not a thing crossing the path).
     - *Losses*: two questions of 1,225 in the full circuits, both on seed 108 (a walk that did not stop on a token
       in L93; two things fetched before the key at L94's gate never seen); located, not traced.

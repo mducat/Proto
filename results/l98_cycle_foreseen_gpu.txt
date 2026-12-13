@@ -1,0 +1,16 @@
+﻿# L98, the first 12 report seeds (L98_N=12), GPU, run L98 --gpu --save results/l98_cycle_foreseen_gpu.json, 2026-12-14 00:02
+L98 A cycle foreseen: a learned model of the gate's sign, stepped by the plan's wave, says when to leave: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l98_cycle_foreseen, on the GPU.
+
+  circuits: foreseen eb3c57058023, as seen 9df5c2503013
+
+  condition              pass     pass_naive     sign_right        arrived          waits     waits_over        pass_d1        pass_d2        pass_d3        pass_d4     ms_plan_d1     ms_plan_d2     ms_plan_d3     ms_plan_d4    ms_question
+  foreseen        1.00 ± 0.00    0.33 ± 0.14    1.00 ± 0.00    1.00 ± 0.00    1.56 ± 0.20    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 7113.89 ± 12.58 16393.75 ± 206.30 26372.22 ± 428.43 36175.00 ± 410.68  976.67 ± 3.10
+    triage: 0 of 168 questions failed
+  as seen         0.17 ± 0.04    0.33 ± 0.14    0.17 ± 0.04    1.00 ± 0.00    1.42 ± 0.17    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00 7127.78 ± 14.70 16412.50 ± 204.14 26372.22 ± 442.01 36225.00 ± 420.99  985.83 ± 3.13
+    triage: 90 of 168 questions failed, first cause of each:
+        40  earlier: sign foreseen wrong                    pass 40
+        25  (no cause found)                                sign foreseen 25
+        25  earlier: pass wrong                             sign foreseen 25
+      on seeds 100 (7), 101 (7), 102 (9), 103 (7), 104 (7), 105 (9), 106 (6), 107 (9), 108 (9), 109 (6), 110 (7), 111 (7)
+  not run, extra conditions (L98_ALL=1, or --all): at once
+  rows kept: results/l98_cycle_foreseen_gpu.json (each failed question: triage --from it)
