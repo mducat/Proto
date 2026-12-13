@@ -1,0 +1,197 @@
+# L97: a tie written by contrast. L96's world and its three episodes (two gates and two keys, then a third gate and
+#   a third key of a colour never seen), in two worlds: in one a gate opens to the key of its own colour only (L96);
+#   in the other any key opens any gate, and the colours are idle. The protocol is the world only.
+#   A gate opens to the key of its colour: the tie is written the first time a key of another colour is turned
+#     away and the right one then opens: in the first episode when the first key shown is of the second gate's
+#     colour, in the second otherwise. At the third gate the key of the colour never seen is fetched first.
+#   Any key opens: no key is ever turned away, no tie is written, and the first key shown is fetched each time.
+#   solved_e, attempts_e, shut_e: as L96. like_e: the first key fetched in episode e has the gate's colour.
+#   tie_e: after episode e the gate's kind holds the tie.
+#   "by contrast": as written, a gate opens to the key of its colour. "by contrast where any key opens": the same
+#   network where the colours are idle. "at once where any key opens": L96's tie there, written at the first opening
+#   where a thing in hand shares a trait with the gate. (L96 itself is "at once" where the colours matter.)
+
+experiment L97                             # its environment: L97_GPU, L97_ONLY, L97_TRACE
+conditions "by contrast", "by contrast where any key opens", "at once where any key opens"
+seeds "L97"                                # the report seeds; L97_SEEDS=tuning, L97_N=n
+contrast like_3: "by contrast where any key opens", "at once where any key opens"
+contrast tie_3: "by contrast where any key opens", "at once where any key opens"
+judge "solved 1", "solved 2", "solved 3", "rule"
+measure solved_1 = correct("solved 1")
+measure solved_2 = correct("solved 2")
+measure solved_3 = correct("solved 3")
+measure attempts_1 = mean("attempts 1")
+measure attempts_2 = mean("attempts 2")
+measure attempts_3 = mean("attempts 3")
+measure like_1 = mean("like 1")
+measure like_2 = mean("like 2")
+measure like_3 = mean("like 3")
+measure tie_1 = mean("tie 1")
+measure tie_2 = mean("tie 2")
+measure tie_3 = mean("tie 3")
+measure shut_1 = mean("shut 1")
+measure shut_2 = mean("shut 2")
+measure shut_3 = mean("shut 3")
+measure rule = correct("rule")
+measure ms_question = mean("ms question")
+measure ms_pick = mean("ms pick")
+
+use "lib/kind_rules"                       # the steps of an episode; lib/kinds's and lib/puzzle's with them
+
+def call_agreeing():                       # lib/kind_rules's call_thing, the call held longer: the things called are
+    question_over()                        # brought to mind with the door, and those that share no trait with it
+    pulse choose for 700                   # leave before one is taken
+    wait 500
+    pulse take for 100
+    wait until nobody within 250
+    unanswered = which == "nobody"
+    wait 50
+    return not unanswered
+
+def place_to_go(tag, place_of_token):      # lib/kind_rules's next_place with that call
+    _why = "nothing lacking, again and again"
+    for _asked in range(4):
+        question "ask " + tag + "." + str(_asked)
+        _ended, _took = ask_question()
+        score _took if _ended else None as "ms question" expect None label tag + "." + str(_asked)
+        _said = conclude()
+        if _said == "equipped":
+            world note "nothing lacking: the gate is to be tried"
+            wait 200
+            continue
+        if _said == "doubt":
+            if not call_agreeing():
+                world note "a call not answered"
+                _why = "a call not answered"
+                wait 300
+                continue
+            _ended, _took = ask_its_place()
+            score _took if _ended else None as "ms pick" expect None label tag + "." + str(_asked)
+            wait 300
+        wait until *[current[_k] for _k in place_of_token] within 200
+        if which is None:
+            _why = "no place to go to"
+            break
+        _place = place_of_token[int(which.split("_")[1])]
+        wait 200
+        return _place, None
+    cause "no next place" if _why
+    off recording
+    return None, _why
+
+def episode(e, g, edges, objects, p0, gate_object, gate_at, key_object, key_at, colour_of, places_by_token):
+    forget_door()                          # what the last episode left: the goal, what barred, the things refused
+    be_at(gate_object[g])
+    world note "episode " + str(e + 1) + ": be at gate " + str(g + 1)
+    world agent "agent" with at=p0
+    spot, solved, attempts, times_shut, why = p0, False, 0, 0, None
+    holding, first_fetched = [], None
+    for attempt in range(int(MOST)):
+        tag = str(e + 1) + "." + str(attempt + 1)
+        stand(objects[spot])               # the agent finds itself where it is
+        target, why = place_to_go(tag, places_by_token)
+        if target is None:
+            break
+        why = None
+        spot, stopped, barred = go_to(edges, objects, spot, target, None)
+        off recording
+        attempts = attempts + 1
+        if not stopped:
+            why = "the walk did not stop on a token"
+            break
+        fetched_here = [j for j in range(len(key_at)) if key_at[j] == spot and j not in holding]
+        any_key = condition.endswith("where any key opens")    # the world: the colours idle
+        opens = len(holding) > 0 if any_key else g in [colour_of[j] for j in holding]
+        if spot == gate_at[g] and opens:
+            solved = True
+            door_opened(gate_object[g], "gate")
+            in_view(gate_object[g])        # the gate and what is in hand, brought to mind together
+            pulse compare for 400
+            wait 500
+            break
+        elif spot == gate_at[g]:
+            times_shut = times_shut + 1
+            says_shut(gate_object[g], "gate " + str(g + 1))
+        elif fetched_here:
+            j = fetched_here[0]
+            holding = holding + [j]
+            first_fetched = j if first_fetched is None else first_fetched
+            thing_taken(j)
+    off recording
+    question "solved " + str(e + 1)
+    held_then = " ".join(sorted("key " + str(colour_of[j] + 1) for j in holding)) or "nothing"
+    told_why = (why or "the walks ran out") + ", holding " + held_then
+    cause "unsolved" if (not solved) and told_why
+    score solved as "solved " + str(e + 1) expect True label "gate"
+    score attempts if solved else None as "attempts " + str(e + 1) expect None label "gate"
+    score times_shut if solved else None as "shut " + str(e + 1) expect None label "gate"
+    like_first = None if first_fetched is None else int(colour_of[first_fetched] == g)
+    score like_first as "like " + str(e + 1) expect None label "key"
+    wait until tied[0], tied[1] within 200  # the tie, on a kind's token: a state, firing once written
+    score int(which is not None) if solved else None as "tie " + str(e + 1) expect None label "kind"
+    for j in range(len(key_at)):           # once through, or given up: the keys go back to their places
+        world thing "key " + str(j + 1) with held=False
+    return spot
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(96)
+    a_key, a_gate = 12, 13                 # the kinds' objects
+    others = [o for o in range(OBJECTS) if o not in (a_key, a_gate)]
+    objects = [others[int(i)] for i in rng.permutation(len(others))]   # the places' objects, the gates', the keys'
+    gate_object, key_object = [objects[9], objects[10], objects[13]], [objects[11], objects[12], objects[14]]
+    t = [int(f) for f in rng.permutation(TRAITS)]
+    KEY, GATE, COLOUR = (t[0], t[1], t[2]), (t[3], t[4], t[5]), (t[6], t[7], t[8])
+    ring, tour, edges = ring_world(rng)
+    spots = [int(q) for q in rng.permutation(ring[1:])]
+    gate_at = [spots[0], spots[1], spots[2]]
+    first_two = [int(i) for i in rng.permutation(2)]       # the order the first two keys are shown in
+    colour_of = first_two + [2]            # key j has the colour of gate colour_of[j]
+    key_at = [spots[3], spots[4], spots[5]]
+    place_of_token = {2 + i: tour[i] for i in range(9)}    # tokens are recruited in the order shown: the kinds first
+    pulse clear_prog for 300
+    wait 400
+    show_kind(a_key, KEY)                  # a KEY, and what a key is like
+    show_kind(a_gate, GATE)                # a GATE: nothing is told of what opens it
+    show_tour(objects, tour)
+    for i in range(2):                     # two gates, each at its place, looked at: a gate's traits and its colour
+        show_thing(objects[gate_at[i]], gate_object[i], GATE + (COLOUR[i],), False)
+    for j in range(2):                     # two keys: a key's traits and a colour
+        show_thing(objects[key_at[j]], key_object[j], KEY + (COLOUR[colour_of[j]],), True)
+    wait 300
+
+    scene(edges, objects)
+    for i in range(2):
+        world thing "gate " + str(i + 1) with at=gate_at[i], label="gate " + "ABC"[i]
+    for j in range(2):
+        world thing "key " + str(j + 1) with at=key_at[j], label="key " + "ABC"[colour_of[j]]
+    tokens = ["KEY", "GATE"] + [tour[i] for i in range(9)] + ["gate 1", "gate 2", "key 1", "key 2", "gate 3", "key 3"]
+    show_network(tokens)
+    display tied as set label "kinds whose opener shares a trait with the door" names tokens
+    display must_agree as flag label "what is fetched must agree with the door"
+    display agrees as set label "things that share a trait with the door" names tokens
+
+    quiet()
+    tell((R_OPENED, R_AT))                 # the definition, told once with no object
+    pulse learn for 200
+    wait 300
+    spot = 4                               # the agent starts on the centre
+    spot = episode(0, 0, edges, objects, spot, gate_object, gate_at, key_object, key_at[:2], colour_of, place_of_token)
+    spot = episode(1, 1, edges, objects, spot, gate_object, gate_at, key_object, key_at[:2], colour_of, place_of_token)
+    forget_door()                          # nothing left read: the gate just opened is still the current token, and a
+    quiet()                                # place that stores a link meanwhile took that gate's `is a` with it (L83)
+    show_thing(objects[gate_at[2]], gate_object[2], GATE + (COLOUR[2],), False)    # a gate and a key of a colour never seen
+    show_thing(objects[key_at[2]], key_object[2], KEY + (COLOUR[2],), True)
+    world thing "gate 3" with at=gate_at[2], label="gate C"
+    world thing "key 3" with at=key_at[2], label="key C"
+    wait 300
+    spot = episode(2, 2, edges, objects, spot, gate_object, gate_at, key_object, key_at, colour_of, place_of_token)
+    question "rule"                        # the kind asked what it is opened by
+    ended = ask_rule(a_gate)
+    wait 100
+    read current over 100 above 20 as "rule" expect 0 label "opened by"
+    off recording
+    wait 300
+    question_over()

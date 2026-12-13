@@ -1,0 +1,19 @@
+use "lib/kind_rules"
+
+compare          : rate=100
+some_agree, tie_seen, tie_read, wanting : w=9
+some_unlike, contrast : w=9
+door_trait       : w=9
+must_agree       : HOLD, relay=WANT, clear=W53.reset
+in token:
+    tied         : HOLD, relay=WANT, clear=W53.reset
+    door_minded, door_called, thing_minded, thing_called, as_door, as_thing, tie_now, tie_met : w=9
+    seen_with, door_shows, shared, sharing, agrees : w=9
+    mind         : w=20
+    its_traits.seen_with : w=TEACH               # as a kind's `typical` (lib/kinds)
+    its_traits.mind    : w=TYPICAL, p=1
+    its_traits         : floor=TYPICAL_FLOOR
+    unfit        : w=WANT, veto=W53.veto * 3
+    sent_back    : w=9
+    unlike       : w=WANT, veto=W53.veto * 3
+MOST = 12 ?L97_MOST                        # walks an episode may take

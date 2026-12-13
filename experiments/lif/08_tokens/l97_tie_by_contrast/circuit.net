@@ -1,0 +1,68 @@
+title "A tie written by contrast: kept only where a thing that shared nothing with the door was turned away first"
+# L96's tie (a gate opens to the key that shares a trait with it) was written at the first opening where a thing in
+# hand shared a trait with the door: one coincidence. Here it is written by a contrast: at the opening, a thing in
+# hand that the same door had turned away shares no trait with it, and another thing in hand does. In L96's world
+# that is seen the first time a key of another colour is tried; in a world where any key opens any gate no key is
+# ever turned away, and no tie is written. `refused` is lib/kind_rules's (in hand, and the way was still shut).
+# L96's parts, copied; added: `sent_back`, `unlike`, `contrast` (built in every condition, read where CONTRAST is 1). "at once": L96's tie, on one coincidence.
+use "lib/kind_rules"
+
+part "a thing's own traits: kept in synapses when it is looked at, lit again when it is brought to mind"
+    input compare                               # the tick after an opening: the door in view and what is in hand
+    in token:
+        door_minded = compare & chosen[k]       # at an opening, the door in view
+        door_called = choose & recalled         # at a call, the door the question is about
+        as_door = any(door_minded, door_called)
+        thing_minded = compare & in_hand        # at an opening, what is in hand
+        thing_called = choose & answers         # at a call, the things of the kind called
+        as_thing = any(thing_minded, thing_called)
+        bus mind                                # this thing is brought to mind
+        mind += looked_at
+        mind += as_door
+        mind += as_thing
+        bus its_traits : TRAITS                       # the traits it was seen with
+        for f in range(TRAITS):
+            seen_with[f] = trait[f] & looked_at
+            its_traits[f] += seen_with[f]             # it fires while the thing is looked at with the trait, and its synapse
+            its_traits[f] <~ mind when looked_at cleared by clear_prog    # from the thing's own `mind` is written
+            its_traits[f] floor
+            door_shows[f] = its_traits[f] & as_door
+
+part "a thing agrees with the door: it has a trait the door has"
+    bus door_trait : TRAITS                     # the traits of the door brought to mind
+    for f in range(TRAITS):
+        door_trait[f] += any([token[j].door_shows[f] for j in range(MODULES)])     # trait f of whichever token is the door
+    in token:
+        for f in range(TRAITS):
+            shared[f] = its_traits[f] & door_trait[f]
+        sharing = any(shared)
+        agrees = sharing & as_thing             # (the door shares its own traits)
+        sent_back = thing_minded & refused      # in hand at this opening, and in hand when the door stayed shut
+        unlike = sent_back & !sharing           # and it shares no trait with the door
+    some_agree = any(token.agrees)
+    some_unlike = any(token.unlike)
+
+part "the tie: at an opening a thing in hand agrees with the door, and one the door had turned away does not; kept on the kind of the door, read when a question passes by it"
+    contrast = some_agree & some_unlike         # what opened agrees, what was turned away does not
+    if CONTRAST == 1:
+        tie_seen = compare & contrast
+    if CONTRAST == 0:
+        tie_seen = compare & some_agree         # L96: one thing in hand that agrees
+    in token:
+        state tied cleared by clear_prog        # a door of this kind opened to a thing that shared a trait with it
+        tie_now = tie_seen & opening_kind
+        tied <- tie_now
+        tie_met = tied & current[k]
+    tie_read = any(token.tie_met)
+    state must_agree cleared by clear_wave, clear_goal, clear_prog  # for this question: what is fetched must agree
+    must_agree <- tie_read
+
+part "the kind called under a tie: a thing that does not agree with the door is not a candidate, when one agrees"
+    wanting = must_agree & some_agree
+    in token:
+        unfit = wanting & !agrees
+        candidate until unfit
+
+lesion "by contrast": ask.ch_ask
+lesion "by contrast where any key opens": ask.ch_ask
+lesion "at once where any key opens": ask.ch_ask
