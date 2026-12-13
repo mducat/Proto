@@ -2,7 +2,8 @@
 
 `experiments/lif/08_tokens/l96_same_value/` (text form, on `lib/kind_rules`).
 
-**State (2026-12-13): tuning seeds only (GPU, `results/scratch`, not a report); not checked on Brian2.**
+**State (2026-12-13): a short report on the first twelve report seeds (GPU, `results/l96_same_value_gpu.txt`,
+rows in `results/l96_same_value_gpu.json`); not checked on Brian2.** Before it, eight tuning seeds.
 
 Every rule so far names a kind: GATE `opened by` KEY (L83), with and, or and not (L85 to L89). Here that is not
 enough: each gate opens to one key only, the one that has the gate's own colour. What has to be found ties two
@@ -44,6 +45,35 @@ one fetched; in the third the same happens with a gate and a key seen once, of a
 - `no tie`: nothing is kept on the kind beside the rule. KEY is called and the first key shown is fetched; when
   the gate stays shut the rule is found to name too little (L86) and the other keys are tried in the order shown.
 
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | episodes solved, 1 to 3 | tries, episodes 1 to 3 | right key fetched first, 2 and 3 | rule read back | questions failed |
+|---|---|---|---|---|---|
+| tied | 1.00 ± 0.00, 1.00 ± 0.00, 0.75 ± 0.13 | 3.67 ± 0.28, 3.00 ± 0.00, 3.00 ± 0.00 | 1.00 ± 0.00, 0.83 ± 0.11 | 1.00 ± 0.00 | 5 of 207 |
+| no tie | 1.00 ± 0.00, 1.00 ± 0.00, 0.67 ± 0.14 | 3.67 ± 0.28, 4.33 ± 0.28, 7.00 ± 0.00 | 0.33 ± 0.14, 0.00 ± 0.00 | 1.00 ± 0.00 | 24 of 262 |
+
+(Mean ± standard error over the twelve seeds; tries over the episodes solved. "Right key first" counts an episode
+where no key was fetched as failed.) The predictions, on these seeds:
+
+- *A value never seen costs nothing more*: at the third gate a key is fetched on ten seeds, and on the ten it is
+  the key of the gate's colour, first; the nine episodes that end take 3.00 ± 0.00 tries. At the second gate the
+  right key is first on twelve seeds of twelve.
+- *Without the tie the search grows with the keys*: the right key is first on four seeds of twelve at the second
+  gate (4.33 ± 0.28 tries) and on none at the third, 7.00 ± 0.00 tries on the eight episodes solved.
+- *One opening writes it*: the tie acts at the second gate on every seed, whether the first episode took three
+  tries or five.
+
+No episode is lost to the rule. The three lost with the tie, and the four without, are all third episodes lost
+to the map, in a walk:
+- seeds 100 and 106, in both conditions: the wave does not leave the place of the third gate (100) or of the
+  third key (106). With tuning seed 5 these are the three seeds of twenty where a thing shown after the second
+  episode lies on a place whose two moves are N and E, the store of `holds`: three of three lost, and none of the
+  things shown at the start on such places (thirteen, over the twenty seeds). L94 passed two cases of the kind
+  (report seeds 109 and 110), so the place's three links are not the whole of it; not traced further
+  (`docs/tech_debt.md`).
+- seed 103 with the tie (the right key in hand), 101 and 110 without: a walk that did not stop on a token, as
+  L93's one loss.
+
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
 | condition | seeds | episodes solved, 1 to 3 | tries, episodes 1 to 3 | right key fetched first, 1 to 3 | rule read back | questions failed |
@@ -59,7 +89,7 @@ the eight tuning seeds 23 episodes of 24 are solved; at the gate of a colour nev
 first on the seven seeds where a key is fetched at all, in three tries. The episode lost (seed 5, the third) ends
 before any key is called: see below.
 
-To be stated as predictions once on report seeds:
+The predictions, as first written:
 - *A value never seen costs nothing more.* At the third gate, of a colour no thing had when the tie was written,
   the key of that colour is fetched first, in three tries: the tie holds no colour, it holds that the two agree.
 - *Without the tie, the kind is not enough and the search grows with the keys.* KEY is called and the first key
@@ -86,7 +116,8 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Tuning seeds only so far; no Brian2.
+- Twelve report seeds, a short report; no Brian2.
+- *A quarter of the third episodes are lost to the map* (above): the claim rests on which key is fetched first.
 - *Any shared trait counts.* The tie does not say which trait: a key that shared another trait with the gate would
   agree as well. Here the kinds' traits are apart, and the colour is the one trait a gate and a key can share.
 - *The relation is sameness, and only that.* "The key of another colour", or of the colour next to the gate's,
