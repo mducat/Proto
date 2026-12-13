@@ -1,0 +1,88 @@
+title "A cycle foreseen: a learned model of the gate's sign, stepped by the plan's wave, says when to leave"
+# The worlds of L68 to L97 stand still. Here a gate is open under one sign of a cycle of four, shown wherever the
+# agent is, and the sign moves on by one at each move the agent makes and each tick it waits. To come to the gate as
+# it is open the agent must know what the sign will be when it arrives. Three things are kept. A sign watched just
+# after another keeps that one's identity in synapses (as L95's door keeps the place aimed at): the cycle, learned
+# by watching it once. The sign seen when the gate was found open keeps that. And a sign foreseen: it starts as the
+# sign seen now, and at each step the sign that follows it takes its place. The step is given once for each
+# generation of the wave that plans the walk (a generation is a move of the path), and once for each tick waited:
+# when the wave reaches the agent the sign foreseen is the sign on arrival. The agent leaves if the gate was seen
+# open under that sign, and waits a tick if not. Nothing counts: the plan is the clock.
+# Added to lib/kind_rules: `sign_now`, `sign_before`, `comes_after`, `foreseen`, `upcoming`, `lets_through`, `leave`, `hold_back`.
+use "lib/kind_rules"
+
+part "the sign seen: the one the world shows now, and the one watched just before it"
+    input see_sign                              # the world: a sign is shown (its token is the last written)
+    input pass_on                               # the tick before the next sign is watched: the sign seen becomes the one before
+    input drop_sign                             # the sign seen is let go
+    input drop_before                           # the sign before is let go
+    in token:
+        state sign_now cleared by drop_sign, clear_prog
+        state sign_before cleared by drop_before, clear_prog
+        seen_now = see_sign & last
+        sign_now <- seen_now
+        handed_on = pass_on & sign_now
+        sign_before <- handed_on
+
+part "what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue"
+    input note                                  # the tick while a sign is watched just after another
+    input tick_plan                             # the model moves on by one sign: a generation of the plan's wave
+    input tick_wait                             # the same: a tick waited
+    input forget_fore                           # the sign foreseen is let go (a new plan)
+    plan_tick = tick_plan & tonic
+    ticking = any(plan_tick, tick_wait)
+    in token:
+        state foreseen cleared by forget_fore, clear_prog   # the sign expected as the agent arrives
+        takes_note = note & sign_now
+        cue_seen = note & sign_before           # while noted: the sign before
+        cue_fore = ticking & foreseen           # while the model moves on: the sign foreseen
+        cue = any(cue_seen, cue_fore)
+    bus cue_id : ID_UNITS                       # the identity of the cue
+    cue_id += encode(token.cue, IDS)
+    in token:
+        bus comes_after                         # it fires when the cue is the sign it was watched after
+        comes_after += takes_note
+        for u in range(ID_UNITS):
+            comes_after <~ cue_id[u] when takes_note cleared by clear_prog
+        comes_after floor
+
+part "the sign foreseen: it starts as the sign seen now; at a step the sign that follows it takes its place"
+    input imagine                               # the tick as a plan starts
+    input shift_out                             # after a step: the sign foreseen is let go, if another follows it
+    input move_on                               # then: the sign that follows is the sign foreseen
+    input drop_next
+    in token:
+        state upcoming cleared by drop_next, clear_prog     # the sign that follows the one foreseen
+        begun = imagine & sign_now
+        foreseen <- begun
+        comes_next = ticking & comes_after
+        upcoming <- comes_next
+        shifted = move_on & upcoming
+        foreseen <- shifted
+    some_upcoming = any(token.upcoming)
+    stepped_on = shift_out & some_upcoming      # a model that names no next sign leaves the sign foreseen as it is
+    in token:
+        foreseen until stepped_on
+
+part "the gate found open: the sign seen then keeps it"
+    input went_through                          # the world: the gate was open as the agent came to it
+    in token:
+        state lets_through cleared by clear_prog
+        open_seen = went_through & sign_now
+        lets_through <- open_seen
+
+part "leave or wait: the agent leaves when the gate was seen open under the sign foreseen"
+    input time_it                               # the tick once the plan is made, and after each tick waited
+    in token:
+        open_then = foreseen & lets_through
+    arrival_open = any(token.open_then)
+    knows_open = any(token.lets_through)
+    sees_ahead = any(token.foreseen)
+    informed = knows_open & sees_ahead          # with no sign known to open the gate, or none foreseen, it leaves
+    leave = time_it & arrival_open
+    weighing = time_it & informed
+    hold_back = weighing & !arrival_open
+
+lesion "foreseen": ask.ch_ask
+lesion "as seen": ask.ch_ask, plan_tick.inputs
+lesion "at once": ask.ch_ask, hold_back.inputs

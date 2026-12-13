@@ -1,0 +1,15 @@
+use "lib/kind_rules"
+
+see_sign, pass_on, drop_sign, drop_before, note, tick_plan, tick_wait, forget_fore : rate=100
+imagine, shift_out, move_on, drop_next, went_through, time_it : rate=100
+plan_tick, ticking, some_upcoming, stepped_on, arrival_open, knows_open, sees_ahead, informed, leave, weighing : w=9
+cue_id           : w=20
+FOLLOW = 8 ?L98_FOLLOW                     # a synapse from a unit of the cue's identity (L95's GUARD)
+hold_back        : w=WANT, veto=W53.veto * 3
+in token:
+    sign_now, sign_before, foreseen, upcoming, lets_through : HOLD, relay=WANT, clear=W53.reset
+    seen_now, handed_on, takes_note, cue_seen, cue_fore, cue, begun, comes_next, shifted, open_seen, open_then : w=9
+    comes_after.takes_note : w=TEACH
+    comes_after.cue_id : w=FOLLOW, p=1
+    comes_after      : floor=ANSWER_FLOOR
+    foreseen.until   : w=W53.reset

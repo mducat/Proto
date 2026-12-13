@@ -1,0 +1,241 @@
+# L98: a cycle foreseen. L76's world: a ring of eight places round a centre, and a gate on the ring. A sign is seen
+#   from every place: one of four, in a fixed order, moving on by one at each move the agent makes and at each tick
+#   it waits. The gate is open under one sign only. The map is shown, the gate at its place; the agent watches the
+#   sign through one cycle. Nothing is told of the order of the signs nor of the one that opens the gate.
+#   The protocol is the world only: it moves the sign, carries out the walk, and waits a tick when the network says so.
+#   Episode 1 (from the centre): no sign is known to open the gate: the agent leaves at once, and waits at the gate
+#     until it opens; the sign seen then keeps it.
+#   Episodes 2 to 5: the agent is put on another place, the sign anywhere in its cycle. It plans its walk; each
+#     generation of the wave moves the sign foreseen on by one; when the plan is made the agent leaves if the gate
+#     was seen open under the sign foreseen, and waits a tick if not (the sign foreseen moves on with it).
+#   pass: episodes 2 to 5, the gate is open as the agent comes to it. pass_naive: the same in episode 1.
+#   sign_right: as the agent leaves, the sign foreseen is the one it will find at the gate.
+#   waits: the ticks waited before leaving; waits_over: those beyond the fewest that let it pass.
+#   pass_dN, ms_plan_dN: the same passes, and the time the plan took, with the gate N moves away (1 to 4).
+#   "foreseen": as written. "as seen": the plan's wave does not move the sign foreseen on: the agent leaves when the
+#   sign it sees is the one that opens the gate. "at once": it never waits.
+
+experiment L98                             # its environment: L98_GPU, L98_ONLY, L98_TRACE
+conditions "foreseen", "as seen"
+extra "at once"                            # left out of a report (chance: one sign in four): --all or --only runs it
+seeds "L98"                                # the report seeds; L98_SEEDS=tuning, L98_N=n
+contrast pass: "foreseen", "as seen"
+judge "pass", "sign foreseen", "arrived"
+measure pass = correct("pass")
+measure pass_naive = mean("pass naive")
+measure sign_right = correct("sign foreseen")
+measure arrived = correct("arrived")
+measure waits = mean("waits")
+measure waits_over = mean("waits over")
+measure pass_d1 = mean("pass d1")
+measure pass_d2 = mean("pass d2")
+measure pass_d3 = mean("pass d3")
+measure pass_d4 = mean("pass d4")
+measure ms_plan_d1 = mean("ms plan d1")
+measure ms_plan_d2 = mean("ms plan d2")
+measure ms_plan_d3 = mean("ms plan d3")
+measure ms_plan_d4 = mean("ms plan d4")
+measure ms_question = mean("ms question")
+
+use "lib/kind_rules"                       # the steps of an episode; lib/kinds's and lib/puzzle's with them
+
+STEP_MS = 2400                             # a step of the model: its four ticks
+
+def moves_between(edges, a, b):            # the fewest moves from a place to another
+    _far, _front = {a: 0}, [a]
+    while _front:
+        _p = _front.pop(0)
+        for _x, _y in sorted(edges):
+            if _x == _p and _y not in _far:
+                _far[_y] = _far[_p] + 1
+                _front.append(_y)
+    return _far[b]
+
+def sign_found(sign_object, seen_before):  # the sign as the agent finds it: nothing says what came between
+    pulse drop_before, drop_sign for 400
+    wait 450
+    show(sign_object, None, seen_before)
+    pulse see_sign for 200
+    wait 250
+
+def sign_watched(sign_object, seen_before):    # a tick watched: the sign seen becomes the one before, and the next
+    pulse drop_before for 400                  # is seen after it: it keeps what it follows
+    wait 450
+    pulse pass_on for 200
+    wait 250
+    pulse drop_sign for 400
+    wait 450
+    show(sign_object, None, seen_before)
+    pulse see_sign for 200
+    wait 250
+    pulse note for 300
+    wait 600
+
+def model_step(by_plan):                   # the sign foreseen moves on by one: the sign that follows it takes its place
+    if by_plan:
+        pulse tick_plan for 300
+    else:
+        pulse tick_wait for 300
+    wait 350
+    pulse shift_out for 400
+    wait 450
+    pulse move_on for 200
+    wait 250
+    pulse drop_next for 400
+    wait 450
+
+def wave_clocking():                       # lib/puzzle's wave_from_current, the model stepped once a generation
+    pulse again for 400
+    wait 450
+    pulse seed_goal for 200
+    wait 300
+    _took = 750
+    for _generation in range(GENERATIONS):
+        _surveyed = 0
+        for _ in range(MODULES):           # each token of the front, surveyed in turn
+            pulse again, clear_x, clear_answer for 400
+            wait 450
+            pulse probe for 300
+            wait until more within 300
+            _took += 450 + waited
+            if which is None:
+                break
+            wait 150
+            on expand, survey, spread
+            wait 250
+            pulse start for 100
+            wait until dead within WINDOW
+            off expand, survey, spread
+            _took += 400 + waited
+            _surveyed += 1
+        if _surveyed == 0:
+            return False, _took
+        pulse advance for 250
+        wait 300
+        pulse seal for 250
+        wait 300
+        model_step(True)                   # a generation of the wave is a move of the walk: the sign moves on by one
+        pulse probe for 300
+        wait until home within 300
+        _took += 600 + STEP_MS + waited
+        if which is not None:
+            wait 150
+            return True, _took
+    return False, _took
+
+def episode(e, edges, objects, p0, gate_object, gate_at, sign_object, sign_token, phase, open_phase, place_of_token):
+    forget_door()
+    be_at(gate_object)
+    tag = str(e + 1)
+    far = moves_between(edges, p0, gate_at)
+    world note "episode " + tag + ": be at the gate, " + str(far) + " moves away; the sign is " + "ABCD"[phase]
+    world agent "agent" with at=p0
+    sign_found(sign_object[phase], True)   # the sign as it is now
+    stand(objects[p0])                     # the agent finds itself where it is
+    target, why = next_place(tag, place_of_token)
+    spot, stopped, ticks, plan_ms, planned, phase_first = p0, False, 0, None, False, phase
+    if target is not None:
+        pulse clear_q for 300
+        wait 350
+        pulse forget_fore for 400          # a new plan: the sign foreseen starts as the sign seen now
+        wait 450
+        pulse imagine for 200
+        wait 250
+        for r in range(4):
+            on via[r]                      # the wave and the walk ask the moves only
+        planned, plan_ms = wave_clocking()
+        cause "the wave did not reach the agent" if not planned
+        while planned:
+            pulse time_it for 300          # leave, or wait a tick?
+            wait until leave, hold_back within 300
+            said = which
+            wait 300
+            if said != "hold_back" or ticks >= 2 * PHASES:
+                break
+            ticks = ticks + 1
+            phase = (phase + 1) % PHASES   # a tick waited: the sign moves on, watched, and the sign foreseen with it
+            world note "waits a tick: the sign is " + "ABCD"[phase]
+            model_step(False)              # before the sign is watched: the sign noted answered for 100 ms more,
+            sign_watched(sign_object[phase], True)     # and a step given then took it for the sign that follows
+        if planned:
+            wait 100
+            read foreseen over 100 above 20 as "sign foreseen" expect sign_token[(phase + far) % PHASES] label "d" + str(far)
+            spot, stopped, barred, used = walk_to(edges, objects, p0, None)
+            cause "the walk did not stop on a token" if not stopped
+        for r in range(4):
+            off via[r]
+    off recording
+    arrived_there = stopped and spot == gate_at
+    passes = False
+    if arrived_there:
+        phase = (phase + far) % PHASES     # the sign moved on at each move
+        sign_found(sign_object[phase], True)
+        passes = phase == open_phase
+        world note "at the gate under sign " + "ABCD"[phase] + [": shut", ": open"][int(passes)]
+        while phase != open_phase:         # shut: the agent waits there, watching, until it opens
+            phase = (phase + 1) % PHASES
+            sign_watched(sign_object[phase], True)
+        pulse went_through for 300         # the gate found open: the sign seen then keeps it
+        wait 350
+    question "arrived " + tag
+    cause "not at the gate" if (not arrived_there) and (why or "the walk went elsewhere")
+    score arrived_there as "arrived" expect True label "d" + str(far)
+    fewest = (open_phase - phase_first - far) % PHASES    # the ticks to wait so that the walk ends on the open sign
+    if e == 0:
+        score int(passes) if arrived_there else None as "pass naive" expect None label "d" + str(far)
+    else:
+        question "pass " + tag
+        score passes as "pass" expect True label "d" + str(far)
+        score int(passes) as "pass d" + str(far) expect None label tag
+        score ticks if arrived_there else None as "waits" expect None label tag
+        score ticks - fewest if arrived_there and passes else None as "waits over" expect None label tag
+        score plan_ms if planned else None as "ms plan d" + str(far) expect None label tag
+    return gate_at if arrived_there else spot, phase
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(98)
+    others = [o for o in range(OBJECTS) if o not in (12, 13)]      # (the kinds' objects are never found again by content)
+    objects = [others[int(i)] for i in rng.permutation(len(others))]   # the places' objects, the gate's, the signs'
+    gate_object, sign_object = objects[9], objects[10:14]
+    ring, tour, edges = ring_world(rng)
+    spots = [int(q) for q in rng.permutation(ring)]
+    gate_at = spots[0]
+    starts = [4] + [int(q) for q in rng.permutation([p for p in range(9) if p != gate_at and p != 4])][:4]
+    open_phase, phase = int(rng.integers(PHASES)), int(rng.integers(PHASES))
+    jumps = [int(q) for q in rng.integers(PHASES, size=5)]         # the sign as each episode begins
+    place_of_token = {i: tour[i] for i in range(9)}                # tokens are recruited in the order shown
+    pulse clear_prog for 300
+    wait 400
+    show_tour(objects, tour)
+    show(objects[gate_at], None, True)     # the gate at its place
+    show(gate_object, R_HOLDS, False)
+    sign_token = {(phase + i) % PHASES: 10 + i for i in range(PHASES)}     # the signs, in the order first seen
+    sign_found(sign_object[phase], False)  # the sign watched through one cycle: each sign after the one before
+    for i in range(PHASES):
+        phase = (phase + 1) % PHASES
+        sign_watched(sign_object[phase], i == PHASES - 1)
+    wait 300
+
+    scene(edges, objects)
+    world thing "gate" with at=gate_at, label="gate (open under " + "ABCD"[open_phase] + ")"
+    tokens = [tour[i] for i in range(9)] + ["gate"] + ["sign " + "ABCD"[(phase + i) % PHASES] for i in range(PHASES)]
+    show_network(tokens)
+    display sign_now as one label "the sign seen" names tokens
+    display foreseen as one label "the sign foreseen on arrival" names tokens
+    display lets_through as set label "signs the gate was seen open under" names tokens
+    display hold_back as flag label "it waits a tick"
+
+    quiet()
+    tell((R_OPENED, R_AT))                 # the definition, told once with no object
+    pulse learn for 200
+    wait 300
+    spot = 4
+    for e in range(5):
+        phase = jumps[e] if e > 0 else phase       # between episodes the sign goes on unwatched
+        spot, phase = episode(e, edges, objects, starts[e], gate_object, gate_at, sign_object, sign_token, phase, open_phase, place_of_token)
+    off recording
+    wait 300
+    question_over()

@@ -448,6 +448,12 @@ each, on the GPU, none on Brian2):
 4. [x] **A rule with a variable (L96).** A gate opens to the key of its own colour:
    beside the kind, the rule ties two roles by a value it does not name, and a colour never seen is dealt with at the
    first try.
+5. [x] **The tie only where it holds (L97; tuning seeds, report to come).** Written by a contrast (a key turned away
+   that shares nothing with the gate, one that opens and does): in a world where any key opens no tie is written,
+   where L96's is a superstition. Asked for on 2026-12-13.
+6. [x] **A world that moves (L98; tuning seeds, report to come).** A gate open under one sign of a cycle; the cycle learned by watching, and a
+   model of it stepped by the plan's wave, so that the agent leaves when the gate will be open as it arrives.
+   Asked for on 2026-12-13.
 
 Proposed, not decided: a rule told, combined with learned ones; a chain three rules deep. Open since L89,
 with no place in the order: a failure that can mean several things, so that the network has to choose between a
