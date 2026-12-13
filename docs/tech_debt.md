@@ -23,7 +23,14 @@ them until one of those experiments is taken up again.
 
 ## Circuits
 
-- **`lib/kind_rules` has no experiment of its own yet.** It holds what L85 to L94 copied from each other, and gives
+- **`lib/kind_rules`: L95 and L96 are its first experiments, and each adds parts and steps of its own.** L95 keeps
+  the place aimed at, the door's synapses from it and the door expected in its own `circuit.net`, with five ticks in
+  its protocol; L96 keeps a thing's own traits, the agreement with the door and the tie, and copies `next_place` to
+  hold the call 300 ms longer (`place_to_go`, `call_agreeing`). L96 runs `REVISE` with `CHAINED`, not run together
+  before (its control alone uses the revision; 9 episodes of 9 on tuning seeds). Pay off when a third experiment
+  needs either: the parts under a constant of the library (`FORESEE`, `TIE`), the call's length as a parameter of
+  `call_thing`. The library
+  holds what L85 to L94 copied from each other, and gives
   their circuits with their constants (compared by `shape`, without a run: all of L85 to L87, L89, L92, L93 and L94;
   L88's but for L89's fix, nothing added to a rule when a thing put down opened the door). Its protocol's steps were
   checked by playing L89, L92, L93 and L94 written with them against the originals, the waits answered by the same
@@ -44,6 +51,9 @@ them until one of those experiments is taken up again.
   a protocol's links (who stores what, under which key) and prints, for each read, the units lit and the largest
   overlap with another identity; then more identity units, searched as the sixteen were, when a world needs a
   nineteenth token.
+  Met again in L96 (tuning seed 5, third episode): the place of the gate shown last holds N, E and `holds` in its
+  first store, and the wave seeded on it reads neither move (17 and 13 units on the address): no walk. A place
+  passed through is gone round; the place the wave starts from is not.
 - **Three fixes found in L84 are in `lib/kind_rules`, not under it**: `WIRING = "even"`, the call of the kind (`CALL`,
   the take 250 ms into a call of 400 ms) and `DECIDE` = 150; with them `taken` held harder (260, 14) and the pick as a
   tick of its own, from L81.2. An experiment over `lib/kinds` or `lib/puzzle` alone still has to repeat the lines.

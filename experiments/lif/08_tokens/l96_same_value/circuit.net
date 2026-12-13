@@ -1,0 +1,62 @@
+title "A rule with a variable: a gate opens to the key that shares a trait with it, whatever the trait"
+# L83's rule names a kind: GATE `opened by` KEY. Here each gate opens to one key only, the one that has the gate's
+# own colour, and the colours are traits like the others. The rule to find ties two roles by a value it does not
+# name: the key must share a trait with the gate. Each thing looked at keeps its own traits in synapses, lit again
+# when the thing is brought to mind. At an opening the door seen and what is in hand are brought to mind together;
+# when a thing in hand shares a trait with the door, the door's kind keeps that (`tied`). At a later gate the
+# question passes by the kind, the tie is read, and when KEY is called the keys that share no trait with the gate
+# the question is about are not candidates. A gate and a key of a colour never seen are dealt with at the first try.
+# Added to lib/kind_rules (CHAINED, REVISE): `mind`, `its_traits`, `door_trait`, `agrees`, `tied`, `must_agree`, `unfit`.
+use "lib/kind_rules"
+
+part "a thing's own traits: kept in synapses when it is looked at, lit again when it is brought to mind"
+    input compare                               # the tick after an opening: the door in view and what is in hand
+    in token:
+        door_minded = compare & chosen[k]       # at an opening, the door in view
+        door_called = choose & recalled         # at a call, the door the question is about
+        as_door = any(door_minded, door_called)
+        thing_minded = compare & in_hand        # at an opening, what is in hand
+        thing_called = choose & answers         # at a call, the things of the kind called
+        as_thing = any(thing_minded, thing_called)
+        bus mind                                # this thing is brought to mind
+        mind += looked_at
+        mind += as_door
+        mind += as_thing
+        bus its_traits : TRAITS                       # the traits it was seen with
+        for f in range(TRAITS):
+            seen_with[f] = trait[f] & looked_at
+            its_traits[f] += seen_with[f]             # it fires while the thing is looked at with the trait, and its synapse
+            its_traits[f] <~ mind when looked_at cleared by clear_prog    # from the thing's own `mind` is written
+            its_traits[f] floor
+            door_shows[f] = its_traits[f] & as_door
+
+part "a thing agrees with the door: it has a trait the door has"
+    bus door_trait : TRAITS                     # the traits of the door brought to mind
+    for f in range(TRAITS):
+        door_trait[f] += any([token[j].door_shows[f] for j in range(MODULES)])     # trait f of whichever token is the door
+    in token:
+        for f in range(TRAITS):
+            shared[f] = its_traits[f] & door_trait[f]
+        sharing = any(shared)
+        agrees = sharing & as_thing             # (the door shares its own traits)
+    some_agree = any(token.agrees)
+
+part "the tie: at an opening a thing in hand agrees with the door; kept on the kind of the door, read when a question passes by it"
+    tie_seen = compare & some_agree
+    in token:
+        state tied cleared by clear_prog        # a door of this kind opened to a thing that shared a trait with it
+        tie_now = tie_seen & opening_kind
+        tied <- tie_now
+        tie_met = tied & current[k]
+    tie_read = any(token.tie_met)
+    state must_agree cleared by clear_wave, clear_goal, clear_prog  # for this question: what is fetched must agree
+    must_agree <- tie_read
+
+part "the kind called under a tie: a thing that does not agree with the door is not a candidate, when one agrees"
+    wanting = must_agree & some_agree
+    in token:
+        unfit = wanting & !agrees
+        candidate until unfit
+
+lesion "tied": ask.ch_ask
+lesion "no tie": ask.ch_ask, token.tie_now.inputs

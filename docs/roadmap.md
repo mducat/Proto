@@ -445,8 +445,9 @@ each, on the GPU, none on Brian2):
 3. [x] **A shut way foreseen (L95).** L93 met the hatch again in every episode. A
    door seen shutting the way keeps the place the agent was going to, and is expected there before any walk: the
    chain is unrolled from the goal, four walks for six.
-4. [ ] **A rule with a variable (L96, decided 2026-12-13).** A door opens to the thing of its own colour: the rule
-   names no kind, it ties two roles by a value. The least certain.
+4. [x] **A rule with a variable (L96; tuning seeds, report to come).** A gate opens to the key of its own colour:
+   beside the kind, the rule ties two roles by a value it does not name, and a colour never seen is dealt with at the
+   first try.
 
 Proposed, not decided: a rule told, combined with learned ones; a chain three rules deep. Open since L89,
 with no place in the order: a failure that can mean several things, so that the network has to choose between a

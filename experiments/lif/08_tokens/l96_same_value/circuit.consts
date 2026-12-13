@@ -1,0 +1,7 @@
+# lib/kind_rules's constants: the kinds KEY and GATE, nine places, three gates and three keys (seventeen tokens).
+use "lib/kind_rules"
+
+REVISE = 1                       # a gate shut though a key is in hand: the rule names too little, and things are tried
+GONE = 1
+CHAINED = 1                      # what is in hand is what the world gave, and the kind of the door seen opening is kept
+TRAITS = 10                      # a key's three, a gate's three, and three values (colours), one more unused
