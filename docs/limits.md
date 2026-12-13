@@ -385,3 +385,19 @@
       2,515 questions judged failed, the doors among them; none is traced, the reports having kept their means only.
       On tuning seeds one loss is: on a place that holds three links a walled move is read as a link, and the walk
       sets off through the wall (L68.1, L90 to L92); the walls are seen while exploring but not kept by the token.
+28. **Rules chained, applied to what was never seen, and foreseen: two rules deep, in L93's one world.** L93 to L95
+    (twelve report seeds each, GPU, none checked on Brian2): two rules found by trying and chained (L93, 35 episodes
+    of 36), a rule reaching a key and a gate never seen (L94, 36 of 36, the new key fetched first in 23 of 24), and
+    the chain unrolled from the goal once each door has shut the way (L95, 36 of 36, four walks for six).
+    - *The chain is two rules deep*, the two doors of two kinds with one instance each, and eighteen tokens are the
+      ceiling (item 27).
+    - *Foresight is a memory of one trial, by place*: a door is expected where it shut the way once, whether or not it
+      is shut now; nothing is checked against what is seen, and a door that opened the first time it was met is not
+      expected. The plan is not held as a whole: the order comes from the list of what bars the way, filled before
+      the walk.
+    - *A kind is all or none*: a thing that lacks one trait of a key is never tried as a key (L94); a graded
+      generalisation is not there.
+    - *Still the protocol's*: the ticks after an opening and of an expectation, that a door keeps what opened it, the
+      new things shown between episodes.
+    - *Losses*: two questions of 1,225 in the full circuits, both on seed 108 (a walk that did not stop on a token
+      in L93; two things fetched before the key at L94's gate never seen); located, not traced.

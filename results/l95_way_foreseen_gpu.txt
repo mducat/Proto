@@ -1,0 +1,11 @@
+﻿# L95, the first 12 report seeds (L95_N=12), GPU, run L95 --gpu --save results/l95_way_foreseen_gpu.json, 2026-12-13 14:57
+L95 A shut way foreseen: the door that shut the way to a place is expected there, and what it needs fetched first: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l95_way_foreseen, on the GPU.
+
+  circuits: foreseen 7af070c12ff9, no foresight e417732f32d1
+
+  condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3         shut_1         shut_2         shut_3   hatch_shut_1   hatch_shut_2     foreseen_1     foreseen_2     foreseen_3        coins_1        coins_2        coins_3      gate_rule     hatch_rule    ms_question        ms_pick
+  foreseen        1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    7.83 ± 0.17    4.50 ± 0.15    4.00 ± 0.00    2.92 ± 0.08    0.50 ± 0.15    0.00 ± 0.00    0.67 ± 0.22    0.50 ± 0.15    0.00 ± 0.00    1.50 ± 0.15    2.00 ± 0.00    0.92 ± 0.08    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 2255.71 ± 13.77  970.03 ± 2.61
+    triage: 0 of 346 questions failed
+  no foresight    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    7.83 ± 0.17    6.00 ± 0.00    6.00 ± 0.00    2.92 ± 0.08    2.00 ± 0.00    2.00 ± 0.00    0.67 ± 0.22    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.92 ± 0.08    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 2263.10 ± 14.59  969.81 ± 2.48
+    triage: 0 of 346 questions failed
+  rows kept: results/l95_way_foreseen_gpu.json (each failed question: triage --from it)

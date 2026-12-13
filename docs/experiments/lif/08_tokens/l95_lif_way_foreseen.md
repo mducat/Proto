@@ -2,7 +2,8 @@
 
 `experiments/lif/08_tokens/l95_way_foreseen/` (text form, on `lib/kind_rules`).
 
-**State (2026-12-13): tuning seeds only (GPU, `results/scratch`, not a report); not checked on Brian2.**
+**State (2026-12-13): a short report on the first twelve report seeds (GPU, `results/l95_way_foreseen_gpu.txt`,
+rows in `results/l95_way_foreseen_gpu.json`); not checked on Brian2.** Before it, eight tuning seeds.
 
 L93 chains two rules it has learnt and foresees nothing: with both rules written it still walks to the key, finds
 the hatch shut, and only then goes for the card, in every episode. Here a door that has shut the way is expected
@@ -41,6 +42,25 @@ and no door found shut.
 - `foreseen`: as written.
 - `no foresight`: no door answers the place aimed at (`foreseen_now` cut): L93's circuit, six walks an episode.
 
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | episodes solved, 1 to 3 | walks, episodes 1 to 3 | times found shut, 1 to 3 | doors expected, 2 and 3 | gate's rule, hatch's rule | questions failed |
+|---|---|---|---|---|---|---|
+| foreseen | 1.00 ± 0.00, 1.00 ± 0.00, 1.00 ± 0.00 | 7.83 ± 0.17, 4.50 ± 0.15, 4.00 ± 0.00 | 2.92 ± 0.08, 0.50 ± 0.15, 0.00 ± 0.00 | 1.50 ± 0.15, 2.00 ± 0.00 | 1.00 ± 0.00, 1.00 ± 0.00 | 0 of 346 |
+| no foresight | 1.00 ± 0.00, 1.00 ± 0.00, 1.00 ± 0.00 | 7.83 ± 0.17, 6.00 ± 0.00, 6.00 ± 0.00 | 2.92 ± 0.08, 2.00 ± 0.00, 2.00 ± 0.00 | 0.00 ± 0.00, 0.00 ± 0.00 | 1.00 ± 0.00, 1.00 ± 0.00 | 0 of 346 |
+
+(Mean ± standard error over the twelve seeds.) Both conditions solve the 36 episodes and lose no question; the
+first episode is the same in both, seed by seed. The predictions, on these seeds:
+
+- *With foresight a chain costs two walks a rule, and no door is found shut*: 4.00 ± 0.00 walks in the third
+  episode against 6.00 ± 0.00, and the way found shut 0.00 ± 0.00 times against 2.00 ± 0.00, on every seed.
+- *A door is expected only where it has shut the way*: in the first episode the hatch was found shut on six seeds
+  of twelve (the key tried before the card), and opened the first time it was met on the other six. In the second
+  episode the first six expect both doors and take four walks; the other six expect the gate alone, find the
+  hatch shut once and take five: 4.50 ± 0.15, with no exception. In the third all twelve expect both.
+- *One trial writes it*: a door found shut once is expected at the next episode on every seed (18 doors of 18 in
+  the second episode, 24 of 24 in the third).
+
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
 | condition | seeds | episodes solved, 1 to 3 | walks, episodes 1 to 3 | times found shut, 1 to 3 | doors expected, 2 and 3 | gate's rule, hatch's rule | questions failed |
@@ -54,7 +74,7 @@ door expected costs no walk.) Seed 0 was the first run of the circuit, with the 
 table is with 8 (below). Over the eight tuning seeds the 24 episodes are solved and no question of 228 fails. In
 the third episode both doors are expected on every seed: four walks, and no door found shut.
 
-To be stated as predictions once on report seeds:
+The predictions, as first written:
 - *With foresight a chain costs two walks a rule, and no door is found shut.* Four walks in the third episode
   (card; key, where the hatch opens; key; gate) against L93's six, and the way found shut twice there, never here.
   The rules are now chained from the goal, before the first step.
@@ -74,7 +94,7 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Tuning seeds only so far; no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - One door is kept per place aimed at, and a door keeps places, not things: a key moved elsewhere would be
   expected behind the hatch no longer, and one behind another hatch not at all before that hatch is met.
 - A door expected is believed: nothing checks it against what is seen (the error of habit above).
