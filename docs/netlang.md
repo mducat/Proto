@@ -68,7 +68,8 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang diff L65:tokens "L65:no search" --gpu --window 0:13000   # two runs (seeds @n, conditions, folders, --b KNOB=v): the populations that diverge first
     .venv\Scripts\python -m proto.lif.lang timeline L65 --gpu --window 38500:47750 --checkpoint 38500   # the state at 38.5 s saved once (.checkpoints/), later runs go on from it (rates, timeline, diff)
     .venv\Scripts\python -m proto.lif.lang tune FOLDER --knob NAME=1,2 --gpu 2   # ?NAME knobs against the values as written, seed by seed (docs/design/tuning.md)
-    .venv\Scripts\python -m proto.lif.lang triage FOLDER --gpu 2  # each failed question put down to where it broke, a histogram per condition (`question`, `cause`)
+    .venv\Scripts\python -m proto.lif.lang triage --from results/rows/L92_2026-12-13_021500.json   # the rows a run kept: each failed question, where it broke, no run
+    .venv\Scripts\python -m proto.lif.lang triage FOLDER --gpu 2  # the same on a run of its own (`question`, `cause`)
     .venv\Scripts\python -m proto.lif.lang lint FOLDER           # before a run: what cannot fire, gates never opened, weights out of range
     .venv\Scripts\python -m proto.lif.lang sensitivity FOLDER --gpu 2   # every ?NAME moved by ±20 %, ranked by what the objective feels
     .venv\Scripts\python -m proto.lif.lang pairs FOLDER --gpu 2  # the knobs that matter, two at a time, and their interaction
@@ -473,8 +474,8 @@ key reads from it, from the rates of `unit_k_u` and `link_k_j`: `.way(start, goa
 r)`), with the values the schedule's variables had when the line ran. It gives False, True, a time (ms), a detail
 (text) or `(time, detail)`. A failed expectation is a cause too, at the time it went wrong (a `silent` one when it
 first fired). Causes from before the first question (the tour) count in every question of the seed. `run` prints
-the histogram under each condition's row; `triage` also a line per failed question (`--ok`: every question; `--save
-F`, then `--from F`: printed again without a run):
+the histogram under each condition's row, with the seeds that hold a failed question; `triage` also a line per failed
+question (`--ok`: every question), with what its judged reads gave:
 
 ```
   tokens          0.83 ± 0.17    0.46 ± 0.21 ...
@@ -484,6 +485,20 @@ F`, then `--from F`: printed again without a run):
       seed 1    d6     past     FAIL  walk: left the map's way at 10050 ms: token 4 from 9 (...); the map's way 11 10 9 8 7 6 5, walked 11 10 9 4 3 4 3
                                       then walk: still walking at the end at 14500 ms: walked 11 10 9 4 3 4 3
 ```
+
+**The rows of a run are kept** (`runner.rows`): each seed's measures, questions with their causes, reads, and the
+expectations that failed, with the commit, the files not committed and the circuits' fingerprints. `run` writes them
+as its batches finish, in `results/rows/` (ignored by git) or in the file `--save` names, and says where on its last
+line; `triage --from FILE` (`--only C`, `--ok`) then lists the failed questions without a run. A run that is stopped
+leaves the batches it had done. A report's rows go beside its table (`--save results/lNN_<slug>_gpu.json`).
+
+A failed question with no cause of its own is put down to what went wrong before it in its seed, if anything did, as
+`earlier: ...`: the first question with a cause, or that failed, since the last one of the same kind ("solved 3" looks
+back to "solved 2"). It says what came before, which need not be the reason.
+
+For an episode on `lib/kinds`, `ending_causes(asked, said, ended)` in its protocol names the ways a question ends wrong
+(an answer where none is known, "not known" with nothing lacking...), with the token the network is on; L92 calls it
+once each question is probed.
 
 Under each failed question, `triage` prints the command that runs it again alone, with every spike kept, up to the
 end of that question:

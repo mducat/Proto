@@ -23,18 +23,23 @@ question (the tour) belong to each question of the seed.
 A question fails when one of its reads (or scores) of a judged kind did not give what it expected. Without
 `question` statements, each read is a question, with what came between it and the read before.
 
-    .venv\\Scripts\\python -m proto.lif.lang triage L65 --gpu 2 --only tokens --save results/scratch/l65.json
-    .venv\\Scripts\\python -m proto.lif.lang triage --from results/scratch/l65.json      # printed again, no run
+    .venv\\Scripts\\python -m proto.lif.lang triage --from results/rows/L92_2026-12-13_021500.json   # a run's rows, no run
+    .venv\\Scripts\\python -m proto.lif.lang triage L65 --gpu 2 --only tokens                     # run, then the same
 
-`run` prints the histogram under each condition; `triage` also prints a line per failed question (`--ok`: per
-question).
+`run` prints the histogram under each condition and keeps the rows (`runner.rows`); `triage` also prints a line per
+failed question (`--ok`: per question), from the rows a run kept (`--from`) or from a run of its own.
+
+A failed question with no cause of its own is put down to what went wrong before it in its seed, if anything did:
+the first question with a cause, or that failed, since the last question of the same kind (kinds that differ by their
+last number are one: "solved 3" looks back to "solved 2"). It is shown as `earlier: ...`: what came before, which need
+not be the reason.
 """
 
 from __future__ import annotations
 
 import ast
 import copy as _copy
-import json
+import re
 from collections import Counter
 
 import numpy as np
@@ -256,16 +261,14 @@ def evaluate(cause: dict, bench, populations: dict):
 
 def _fault_time(e: dict) -> float:
     """When a failed expectation went wrong: a `silent` one when its population first fired, else its window's end."""
-    import re
-
     if e["how"] == "silent" and (m := re.search(r" from (\d+) ms", e["detail"])):
         return float(m.group(1))
     return float(e["window"][1])
 
 
 def questions(spec, bench, info: dict, results: list, checked: list) -> list[dict]:
-    """Each question of a run: its label, kind, whether it failed, and its causes in order of time ({"cause",
-    "time", "detail"}), the first where it broke."""
+    """Each question of a run: its label, kind, whether it failed, the judged reads that went wrong ([kind, expected,
+    got]), and its causes in order of time ({"cause", "time", "detail"}), the first where it broke."""
     reads = info["reads"]
     judged = set(spec.judged) if spec.judged else None
     found = []  # (q, seq, time, order, cause, detail)
@@ -307,11 +310,12 @@ def questions(spec, bench, info: dict, results: list, checked: list) -> list[dic
     out = []
     for g in groups.values():
         mine = [r for r in g["reads"] if judged is None or r[0] in judged]
-        failed = any(got != expected for _, expected, got, _ in mine)
+        wrong = [[kind, expected, got] for kind, expected, got, _ in mine if got != expected]
         causes = sorted(before + g["causes"], key=lambda f: (f[2], f[3]))
         label = g["label"]
         out.append({"label": None if label is None else str(label), "kind": mine[0][0] if mine else None,
-                    "failed": failed, "causes": [{"cause": f[4], "time": round(f[2]), "detail": f[5]} for f in causes],
+                    "failed": bool(wrong), "wrong": wrong,
+                    "causes": [{"cause": f[4], "time": round(f[2]), "detail": f[5]} for f in causes],
                     "window": None if g["span"][1] is None else [round(g["span"][0]), round(g["span"][1])]})
     return out
 
@@ -321,19 +325,50 @@ def questions(spec, bench, info: dict, results: list, checked: list) -> list[dic
 UNEXPLAINED = "(no cause found)"
 
 
+def _wrong(q: dict) -> str:
+    """What a question's judged reads gave, where they went wrong: `pick: 5, not 12`."""
+    return "; ".join(f"{kind}: {'nothing' if got is None else got}, not {'nothing' if expected is None else expected}"
+                     for kind, expected, got in q.get("wrong", []))
+
+
+def earlier(qs: list[dict], i: int) -> dict | None:
+    """What went wrong before a seed's question `i`: the first question with a cause, or that failed, since the last of
+    the same kind (but for its last number), or None."""
+    def stem(q):
+        return re.sub(r"\s*\d+$", "", q["kind"]) if q["kind"] else None
+
+    first = 0
+    if stem(qs[i]) is not None:
+        first = next((j + 1 for j in range(i - 1, -1, -1) if stem(qs[j]) == stem(qs[i])), 0)
+    return next((q for q in qs[first:i] if q["causes"] or q["failed"]), None)
+
+
+def reason(qs: list[dict], i: int) -> str:
+    """What a seed's failed question `i` is counted under: its first cause, else what went wrong earlier, else none."""
+    if qs[i]["causes"]:
+        return qs[i]["causes"][0]["cause"]
+    q = earlier(qs, i)
+    if q is None:
+        return UNEXPLAINED
+    return "earlier: " + (q["causes"][0]["cause"] if q["causes"] else f"{q['kind']} wrong")
+
+
 def histogram(rows: list[dict], seeds: list[int], width: int = 46) -> list[str]:
     """A condition's failed questions by their first cause: how many, by kind, and on how many questions that did
-    not fail the same cause was seen (a cause seen as often on successes explains little)."""
+    not fail the same cause was seen (a cause seen as often on successes explains little); then the seeds that hold a
+    failed question, with how many."""
     qs = [q for row in rows for q in row.get("questions", [])]
     if not qs:
         return []
     failed = [q for q in qs if q["failed"]]
-    first = Counter(q["causes"][0]["cause"] if q["causes"] else UNEXPLAINED for q in failed)
+    reasons = [(q, reason(row["questions"], i)) for row in rows for i, q in enumerate(row.get("questions", []))
+               if q["failed"]]
+    first = Counter(why for _, why in reasons)
     kinds = sorted({q["kind"] for q in failed if q["kind"] is not None})
     on_ok = Counter(c for q in qs if not q["failed"] for c in {c["cause"] for c in q["causes"]})
     out = [f"    triage: {len(failed)} of {len(qs)} questions failed" + (", first cause of each:" if failed else "")]
     for cause, n in first.most_common():
-        by = Counter(q["kind"] for q in failed if (q["causes"][0]["cause"] if q["causes"] else UNEXPLAINED) == cause)
+        by = Counter(q["kind"] for q, why in reasons if why == cause)
         split = ", ".join(f"{k} {by[k]}" for k in kinds if by[k]) if len(kinds) > 1 else ""
         also = f"; seen on {on_ok[cause]} that did not fail" if on_ok.get(cause) else ""
         out.append(f"      {n:4d}  {_cut(cause, width):<{width}}  {split}{also}")
@@ -341,6 +376,9 @@ def histogram(rows: list[dict], seeds: list[int], width: int = 46) -> list[str]:
                    for c in {c["cause"] for c in q["causes"][1:]} - {q["causes"][0]["cause"]})
     if seen:
         out.append("      also found after the first: " + ", ".join(f"{c} {n}" for c, n in seen.most_common(6)))
+    if failed:
+        of = [(seed, sum(q["failed"] for q in row.get("questions", []))) for seed, row in zip(seeds, rows)]
+        out.append("      on seeds " + ", ".join(f"{seed} ({n})" if n > 1 else f"{seed}" for seed, n in of if n))
     return out
 
 
@@ -351,21 +389,30 @@ def lines(rows: list[dict], seeds: list[int], every: bool = False, again: str | 
     is the same to the bit, so the trace is the failed question's own."""
     out = []
     for seed, row in zip(seeds, rows):
-        for q in row.get("questions", []):
+        qs = row.get("questions", [])
+        for i, q in enumerate(qs):
             if not (q["failed"] or every):
                 continue
             head = f"      seed {seed:<4} {q['label'] or '':<6} {q['kind'] or '':<8} {'FAIL' if q['failed'] else 'ok  '}"
+            gave = f" ({_wrong(q)})" if q.get("wrong") else ""
             if not q["causes"]:
-                out.append(head + "  " + (UNEXPLAINED if q["failed"] else ""))
+                before = earlier(qs, i) if q["failed"] else None
+                text = reason(qs, i) + (f", question {before['label']}" if before and before["label"] else "")
+                out.append(head + "  " + (text + gave if q["failed"] else ""))
                 continue
-            for i, c in enumerate(q["causes"]):
+            for n, c in enumerate(q["causes"]):
                 text = f"{c['cause']} at {c['time']} ms" + (f": {c['detail']}" if c["detail"] else "")
-                out.append((head + "  " if i == 0 else " " * len(head) + "  then ") + text)
-        for q in row.get("questions", []) if again else []:
-            if q["failed"] and q.get("window"):
+                out.append((head + "  " if n == 0 else " " * len(head) + "  then ") + text + (gave if n == 0 else ""))
+        for q in qs if again else []:
+            if q["failed"] and q.get("window") and q["window"][1] > q["window"][0]:  # none lasts nothing: a tally
                 out.append(f"        again, seed {seed} {q['label'] or ''}: {again} --seed {seed} "
                            f"--window {q['window'][0]}:{q['window'][1]}")
     return out
+
+
+def timeline_of(folder: str) -> str:
+    """`lines`' command that runs a failed question's seed again (a `timeline`), but for the condition."""
+    return rf'.venv\Scripts\python -m proto.lif.lang timeline {folder} --condition "{{condition}}" --gpu'
 
 
 def _cut(text: str, width: int) -> str:
@@ -373,7 +420,7 @@ def _cut(text: str, width: int) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """`python -m proto.lif.lang triage FOLDER [--gpu] [--only C] [--all] [--ok] [--save F]`, or `--from F`."""
+    """`python -m proto.lif.lang triage FOLDER [--gpu] [--only C] [--all] [--ok] [--save F]`, or `--from F [--only C] [--ok]`."""
     import argparse
     import os
     from pathlib import Path
@@ -384,22 +431,34 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--all", action="store_true", help="the protocol's extra conditions too")
     parser.add_argument("--ok", action="store_true", help="a line per question, not only those that failed")
-    parser.add_argument("--save", default=None, help="the rows written as JSON, for --from")
-    parser.add_argument("--from", dest="source", default=None, help="print the triage of rows saved, without a run")
+    parser.add_argument("--save", default=None, help="the file of the rows, for --from (by default one in results/rows/)")
+    parser.add_argument("--from", dest="source", default=None, help="print the triage of the rows a run kept, without a run")
     args = parser.parse_args(argv)
+    from .rows import Rows, load
+
     if args.source:
-        saved = json.loads(Path(args.source).read_text(encoding="utf-8"))
+        saved = load(args.source)
         print(saved["header"] + "\n")
+        if saved.get("commit"):
+            print(f"  {saved['date']}, commit {saved['commit']}"
+                  + (f" and {len(saved['changed'])} files not committed ({', '.join(saved['changed'][:4])})"
+                     if saved["changed"] else "") + f"\n  {saved['circuits']}\n")
         for condition, rows in saved["rows"].items():
-            print(f"  {condition}")
+            if args.only and condition not in args.only.split(","):
+                continue
+            seeds = [row["seed"] for row in rows]
+            print(f"  {condition}" + (f" ({len(rows)} of {len(saved['seeds'])} seeds)"
+                                      if len(rows) < len(saved["seeds"]) else ""))
             again = saved["again"].format(condition=condition) if saved.get("again") else None
-            print("\n".join(histogram(rows, saved["seeds"]) + lines(rows, saved["seeds"], args.ok, again)))
+            print("\n".join(histogram(rows, seeds) + lines(rows, seeds, args.ok, again)))
         return
+    if not args.folder:
+        parser.error("a folder to run, or --from the rows of a run")
     from ..experiments.ids import label
     from ..viewer.page import resolve
     from .protocol import experiment
 
-    again = rf'.venv\Scripts\python -m proto.lif.lang timeline {args.folder} --condition "{{condition}}" --gpu'
+    again = timeline_of(args.folder)
     args.folder = str(resolve(args.folder))
     e = experiment(args.folder)
     for key, value in (("GPU", args.gpu), ("ONLY", args.only), ("ALL", "1" if args.all else None)):
@@ -408,18 +467,11 @@ def main(argv: list[str] | None = None) -> None:
     seeds = list(e.seeds)
     header = f"{label(Path(args.folder))}: {len(seeds)} seeds ({min(seeds)} to {max(seeds)}), {Path(args.folder).as_posix()}"
 
-    keep: dict = {}
+    keep = Rows(e.name, header, seeds, e.keys, again, args.save)
 
-    def after(condition, rows):  # saved first: a run is not lost to a fault of the printing
-        keep[condition] = [{"questions": r.get("questions", []), "trace": r.get("trace", [])} for r in rows]
-        if args.save:
-            Path(args.save).parent.mkdir(parents=True, exist_ok=True)
-            Path(args.save).write_text(json.dumps({"header": header, "seeds": seeds, "rows": keep, "again": again},
-                                                  default=str),
-                                       encoding="utf-8")
+    def after(condition, rows):
         print("\n".join(histogram(rows, seeds) + lines(rows, seeds, args.ok, again.format(condition=condition))),
               flush=True)
 
-    e.main(header, width=12, after=after)
-    if args.save:
-        print(f"\nsaved: {args.save}")
+    e.main(header, width=12, after=after, keep=keep)
+    print(f"\nrows kept: {keep.shown()}")

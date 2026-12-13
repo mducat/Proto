@@ -84,7 +84,9 @@ To be stated as predictions once on report seeds:
 ## What was traced
 
 - Nothing new: seed 0's lost door is L91's (the wave reads a walled move as a link on a place that holds three).
-  Seed 1's lost door (episode 2, nothing left to try) is not traced.
+  Seed 1's lost door (episode 2) is located since a run keeps its rows (2026-12-13, the same circuit): when the call
+  for the kind that is gone should have gone unanswered, something was taken (`absent` wrong, question 2.3.0), and the
+  question that followed did not end. What answered the call is not traced.
 
 ## Limits
 

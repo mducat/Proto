@@ -218,6 +218,7 @@ def episode(W, C, e, edges, objects, tour, p0, door_object, door_at, thing_at, t
             wait until doubt, equipped within 300
             said = which
             wait 150
+            ending_causes(asked, said, ended)
             if asked == "unknown":
                 score said == "doubt" as "unknown" expect True label tag
             if asked == "ready":

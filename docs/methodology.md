@@ -57,9 +57,9 @@ $env:L93_SEEDS = "0"; .venv\Scripts\python -m proto.lif.lang run L93 --gpu --onl
 
 (`--only` takes the condition's name; `L93_SEEDS` also takes `1:7` or `tuning`.)
 
-- **Trace a failure before changing a value.** `triage` gives the first cause of each failed question and the command
-  that replays that seed; then `timeline`, `rates`, `diff` ([netlang.md](netlang.md)). Guessing a weight costs more
-  runs than finding the cause.
+- **Trace a failure before changing a value.** `triage --from` the rows the run kept (its last line says where) gives
+  the first cause of each failed question and the command that replays that seed; then `timeline`, `rates`, `diff`
+  ([netlang.md](netlang.md)). Guessing a weight costs more runs than finding the cause.
 - A gate that leaks is fixed on what the rates show. A value that trades one thing against another is searched with
   `tune` ([design/tuning.md](design/tuning.md)), never by eye on a few seeds.
 - A loss that is traced is written down with its seed and cause (the doc's "What was traced"); when it follows a law
@@ -73,13 +73,15 @@ The doc carries the tuning runs under "First runs (... not a report)". See "Done
 ### 6. Short report
 
 ```powershell
-Remove-Item Env:L93_SEEDS -ErrorAction SilentlyContinue; $env:L93_N = "12"; .venv\Scripts\python -m proto.lif.lang run L93 --gpu
+Remove-Item Env:L93_SEEDS -ErrorAction SilentlyContinue; $env:L93_N = "12"; .venv\Scripts\python -m proto.lif.lang run L93 --gpu --save results/l93_chained_rules_gpu.json
 ```
 
 - The circuit is frozen: what is reported is what was committed. Report seeds are never tuned on or used to choose
   between settings; a failure seen there is traced on tuning seeds.
 - If a defect is found and fixed afterwards, the report is run again whole, and the doc says it is a second run and
   what changed (L83).
+- `--save` keeps the rows of the report (every seed's measures, questions and causes), committed beside the table: a
+  door lost is then looked at with `triage --from`, not by running the report again.
 - Keep the output in `results/`, its first line giving the seeds, the command and the date; the table's header holds
   the circuits' fingerprints. To redirect it from PowerShell set both `$env:PYTHONUTF8 = "1"` and
   `[Console]::OutputEncoding = [Text.Encoding]::UTF8`: with one of them alone the ± is garbled, as it is in the files of

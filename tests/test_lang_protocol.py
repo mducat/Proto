@@ -408,6 +408,63 @@ def test_a_failed_question_is_put_down_to_its_first_cause_in_time_and_counted_by
     assert shown[1].split()[:4] == ["2", "b", "fired", "in"] and "a fired 2" in shown[2]
     listed = lines([row], [3])
     assert listed[0].split()[:5] == ["seed", "3", "n1", "q", "FAIL"] and "then a fired at 800 ms" in listed[1]
+    assert listed[0].endswith("(q: 0, not 1)") and shown[-1] == "      on seeds 3, 4"
+
+
+def test_a_failed_question_with_no_cause_is_put_down_to_what_went_wrong_before_it():
+    from proto.lif.lang.runner.triage import UNEXPLAINED, histogram, lines, reason
+
+    def q(label, kind, failed, *causes):
+        return {"label": label, "kind": kind, "failed": failed, "window": [0, 100], "wrong": [[kind, True, False]] * failed,
+                "causes": [{"cause": c, "time": 50, "detail": ""} for c in causes]}
+
+    qs = [q("goal 1", "goal", False, "the walk was lost"), q("solved 1", "solved 1", True),
+          q("goal 2", "goal", False), q("solved 2", "solved 2", True),        # nothing wrong since "solved 1"
+          q("goal 3", "goal", False), q("unknown 3", "unknown", True), q("solved 3", "solved 3", True)]
+    assert [reason(qs, i) for i in (1, 3, 5, 6)] == ["earlier: the walk was lost", UNEXPLAINED,
+                                                     "earlier: the walk was lost", "earlier: unknown wrong"]
+    shown = histogram([{"questions": qs}, {"questions": qs[:1]}], [7, 8])
+    assert shown[0].startswith("    triage: 4 of 8 questions failed") and shown[-1] == "      on seeds 7 (4)"
+    listed = lines([{"questions": qs}], [7])
+    assert listed[0].endswith("earlier: the walk was lost, question goal 1 (solved 1: False, not True)")
+
+
+def test_a_run_keeps_its_rows_and_the_triage_reads_them_without_a_run(tmp_path, monkeypatch, capsys):
+    import json
+
+    from proto.lif.lang.runner import rows, run, triage
+
+    (tmp_path / "circuit.net").write_text("input tonic\ninput answer : 2\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment KEP\nconditions "intact", "other"\nseeds "KEP"\nmeasure right = correct("q")\njudge "q"\n'
+        "schedule:\n    off recording\n"
+        '    question "n0"\n    on answer[seed % 2]\n    wait 300\n'
+        '    read answer over 200 above 20 as "q" expect 1\n    cause "an even seed" if seed % 2 == 0\n',
+        encoding="utf-8")
+    monkeypatch.setenv("KEP_SEEDS", "0,1")
+    monkeypatch.setattr(rows, "ROWS", tmp_path / "rows")
+    run.main([str(tmp_path), "--strict"])  # a question that failed is not an expectation that failed
+    out = capsys.readouterr().out
+    (kept,) = (tmp_path / "rows").iterdir()
+    assert kept.name.startswith("KEP_") and kept.name in out and "      on seeds 0\n" in out
+    data = json.loads(kept.read_text(encoding="utf-8"))
+    assert data["circuits"].startswith("circuits: intact ") and list(data["rows"]) == ["intact", "other"]
+    assert [(r["seed"], r["measures"]) for r in data["rows"]["intact"]] == [(0, {"right": 0.0}), (1, {"right": 1.0})]
+    triage.main(["--from", str(kept), "--only", "other"])
+    out = capsys.readouterr().out
+    assert "an even seed at 300 ms (q: 0, not 1)" in out and "  other\n" in out and "  intact\n" not in out
+    monkeypatch.setenv("KEP_ONLY", "intact")
+    run.main([str(tmp_path), "--save", str(tmp_path / "mine.json")])
+    assert list(rows.load(tmp_path / "mine.json")["rows"]) == ["intact"]
+    # the rows are written as the batches come: a run stopped half way leaves those it had
+    half = rows.Rows("KEP", "h", [0, 1], ["right"], path=tmp_path / "half.json")
+    half.add([("intact", 0)], [{"right": float("nan"), "questions": [], "trace": [("q", None, 1, np.int64(0), None)]}])
+    (row,) = rows.load(tmp_path / "half.json")["rows"]["intact"]
+    assert row["measures"] == {"right": None} and row["trace"] == [["q", None, 1, 0, None]]
+    # files `triage --save` wrote before held no seed in a row
+    (tmp_path / "old.json").write_text(json.dumps({"header": "h", "seeds": [5], "rows": {"c": [{"questions": []}]}}),
+                                       encoding="utf-8")
+    assert rows.load(tmp_path / "old.json")["rows"]["c"][0]["seed"] == 5
 
 
 def test_the_populations_a_protocol_may_read_are_those_its_text_names(tmp_path, monkeypatch):
@@ -461,3 +518,29 @@ def test_a_failed_question_is_given_the_command_that_runs_it_again_and_a_run_tha
     assert again["trace"] == row["trace"] and len(reads) == 2
     bench, _, _, reads, end = run_one(tmp_path, "intact", 100, gpu=False, until=reads[0]["window"][1])
     assert end == reads[0]["window"][1] and len(reads) == 1
+
+
+def test_lib_kinds_names_the_ways_a_question_of_an_episode_ends_wrong():
+    from proto.lif.lang.runner.protocol import Name, Run, _runtime
+    from proto.lif.lang.runner.triage import evaluate
+
+    spec = protocol(TOKENS / "l81_deduced_kind" / "1_questions")
+
+    class Bench:
+        sizes = {f"current_{k}": 20 for k in range(9)}
+
+        def rate(self, name, t0, t1):
+            return 90.0 if name == "current_4" else 0.0
+
+    def found(asked, said, ended=True):
+        run = Run(0)
+        scope = {**spec.scope, **_runtime(run, spec.drives), "seed": 0, "condition": None}
+        run.scope = scope
+        exec(spec.program, scope)
+        scope["ending_causes"](asked, None if said is None else Name(said), ended)
+        return [(c["text"], got[1]) for c in run.causes if (got := evaluate(c, Bench(), spec.populations))]
+
+    assert [found("goal", None), found("unknown", "doubt"), found("ready", "equipped")] == [[], [], []]
+    assert found("ready", "doubt") == [("not known, with nothing lacking", "on token 4")]
+    assert found("unknown", None) == [("an answer where none is known", "on token 4")]
+    assert found("unknown", None, ended=False) == []

@@ -36,7 +36,7 @@ def test_main_prints_a_row_per_condition_and_returns_the_rows(monkeypatch, capsy
         return {"x": float(bench[1]) + (condition == "lesion"), "trace": bench}
 
     class Fake(Experiment):
-        def results(self, jobs, built=None):
+        def results(self, jobs, built=None, keep=None):
             return [self._measure(job, None, job[0]) for job in jobs]
 
         def fingerprints(self, names=None, built=None):
@@ -74,7 +74,7 @@ def test_a_run_with_contrasts_stops_once_each_is_established_and_says_on_how_man
         return {"x": noise + (2.0 if condition == "full" else 0.0), "trace": bench}
 
     class Fake(Experiment):
-        def results(self, jobs, built=None):
+        def results(self, jobs, built=None, keep=None):
             ran.append(jobs)
             return [self._measure(job, None, job[0]) for job in jobs]
 

@@ -11,7 +11,9 @@ experiment's environment (`L62T_GPU`, `L62T_ONLY`, `L62T_ALL`, `L62T_FULL`, `L62
 Brian2 (Cython).
 
 The protocol's expectations (`expect found holds over WINDOW`) that failed are listed under each condition's row, by
-line, with the seeds and what was seen; `--strict` exits with 1 if one failed (a regression test:
+line, with the seeds and what was seen. The rows of the run (every seed's measures, questions, causes and reads) are
+kept as its batches finish in `results/rows/`, or in the file `--save` names (a report's, beside its table); the last
+line says where, and `triage --from` that file lists each failed question without a run (`runner.rows`). `--strict` exits with 1 if one failed (a regression test:
 `--only tokens --strict` with `L65_N=2`).
 """
 
@@ -24,6 +26,8 @@ from pathlib import Path
 
 from ..experiments.ids import label
 from .protocol import experiment
+from .rows import Rows
+from .triage import timeline_of
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -38,9 +42,11 @@ def main(argv: list[str] | None = None) -> None:
                         help="on the GPU, keep every population's spikes, not only those the protocol may read")
     parser.add_argument("--trace", action="store_true", help="print each seed's reads")
     parser.add_argument("--strict", action="store_true", help="exit with 1 if an expectation of the protocol failed")
+    parser.add_argument("--save", default=None, help="the file of the rows (by default one of its own in results/rows/)")
     args = parser.parse_args(argv)
     from ..viewer.page import resolve
 
+    again = timeline_of(args.folder)
     args.folder = str(resolve(args.folder))
     e = experiment(args.folder)
     for key, value in (("GPU", args.gpu), ("ONLY", args.only), ("TRACE", "1" if args.trace else None),
@@ -54,14 +60,16 @@ def main(argv: list[str] | None = None) -> None:
     def after(condition, rows):
         from .triage import histogram
 
-        lines = failures(rows, seeds) + histogram(rows, seeds)  # with `question` or `cause`: `runner.triage`
-        failed.extend(lines)
+        failed.extend(expectations := failures(rows, seeds))
+        lines = expectations + histogram(rows, seeds)  # with `question` or `cause`: `runner.triage`
         if lines:
             print("\n".join(lines))
 
     upto = "up to " if e.looks(e.env("ONLY", ",".join(e.conditions)).split(","))[0] else ""
-    e.main(f"{label(Path(args.folder))}: {upto}{len(seeds)} seeds ({min(seeds)} to {max(seeds)}), "
-           f"{Path(args.folder).as_posix()}", width=12, after=after)
+    header = f"{label(Path(args.folder))}: {upto}{len(seeds)} seeds ({min(seeds)} to {max(seeds)}), {Path(args.folder).as_posix()}"
+    keep = Rows(e.name, header, seeds, e.keys, again, args.save)
+    e.main(header, width=12, after=after, keep=keep)
+    print(f"  rows kept: {keep.shown()} (each failed question: triage --from it)")
     if args.strict and failed:
         sys.exit(1)
 

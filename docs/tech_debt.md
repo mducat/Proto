@@ -7,15 +7,15 @@ commit.
 ## What to pay first
 
 Reviewed on 2026-12-13, after L92 (L93 was being written and is not covered). The order is by what it gives the next
-proofs of concept (`docs/methodology.md`), not by how wrong the code is. Nothing below is started.
+proofs of concept (`docs/methodology.md`), not by how wrong the code is. Paid since: a
+run keeps its rows, so that a failure in a report is looked at without running it again.
 
 | | Debt | What it costs now | Size |
 |---|---|---|---|
-| 1 | Reports keep no rows, and their failures have no cause ("Runner and language") | a door lost in a report cannot be traced without running it again: none of the losses of L85 to L92's reports is | small |
-| 2 | L83 to L92 copy each other ("Circuits") | most of each new experiment is copied lines, and a fix reaches one copy | medium; after L93 |
-| 3 | A wall read as a link (L68.1, L90, L91, L92) | the one loss of these experiments that is traced and comes back | small to try, on tuning seeds |
-| 4 | Eighteen tokens, three links a store, keys picked by hand | worlds made smaller to fit (L89); abilities that stay in separate experiments | a tool: small; more identities: medium |
-| 5 | No way to run from a commit | a long report can pick up another thread's edits | small |
+| 1 | L83 to L92 copy each other ("Circuits") | most of each new experiment is copied lines, and a fix reaches one copy | medium; after L93 |
+| 2 | A wall read as a link (L68.1, L90, L91, L92) | the one loss of these experiments that is traced and comes back | small to try, on tuning seeds |
+| 3 | Eighteen tokens, three links a store, keys picked by hand | worlds made smaller to fit (L89); abilities that stay in separate experiments | a tool: small; more identities: medium |
+| 4 | No way to run from a commit | a long report can pick up another thread's edits | small |
 
 Before anything is shown to a supervisor, and not before: the Brian2 checks ("Checks owed"), and the reports of L67.1
 and L76 to L79 run again if their numbers are quoted. The items on L65 to L74 slow nothing that is being built: leave
@@ -161,13 +161,10 @@ them until one of those experiments is taken up again.
 
 ## Runner and language
 
-- **A report keeps no rows, and most of its failures have no cause.** `run` prints means and a histogram: neither the
-  seeds that failed nor their questions are kept, so L85's lost rule could only be guessed at from the means ("the run
-  kept no rows"). `triage --save F` keeps them, but is a run of its own. In the main conditions of L85 to L92's
-  reports, 15 questions failed and all 15 are under "no cause found": the protocols name causes for the wave and the
-  walk, none for a question that ends the wrong way (a rule not read, a kind not reached, "not known" in place of
-  "nothing lacking"). Pay off: `run` writes the rows triage saves beside its table, by default; the failed seeds on a
-  line under each condition; and a cause per wrong ending, written once in the library's episode.
+- **The reports of L85 to L92 kept no rows**, so the 15 questions lost in their main conditions are not traced. Since
+  2026-12-13 `run` keeps them (`runner.rows`) and a question that ends wrong has a cause (`ending_causes` in `lib/kinds`'s
+  protocol), but only L92's protocol calls it. Pay off: the library's episode calls it for all; a lost door of L92 is
+  traced from its rows at its next run.
 - **No way to run from a commit.** Several threads share the checkout, and a report of two to three and a half hours
   compiles files another thread may be editing. L79's ran from a copy made by hand (`git checkout-index`). Pay off: a
   `--at COMMIT` for `run` that exports the sources to a scratch folder and runs there, its commit in the table's

@@ -24,6 +24,8 @@ results/l49_part*.txt
 # Checkpoints of runs (proto.lif.lang.runner.checkpoint): large, regenerated
 .checkpoints/
 results/tuning/*.prints.jsonl
+# The rows of each run (proto.lif.lang.runner.rows): a report's are saved beside its table instead (--save)
+results/rows/
 # Scratch folders: copies and runs kept while working, not results
 results/scratch/
 experiments/scratch_*/

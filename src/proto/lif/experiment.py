@@ -140,8 +140,8 @@ class Experiment:
         if names:
             copy.watch([name for name in names if name in copy.sizes])
 
-    def run_gpu(self, jobs: list[tuple], built: dict | None = None) -> list[dict]:
-        """Every job on the GPU, `batch_size` copies at a time, one network per batch."""
+    def run_gpu(self, jobs: list[tuple], built: dict | None = None, keep=None) -> list[dict]:
+        """Every job on the GPU, `batch_size` copies at a time, one network per batch; `keep.add(jobs, rows)` after each."""
         from .sim.gpu import GpuBatch
 
         built = {} if built is None else built
@@ -155,6 +155,8 @@ class Experiment:
             mine = jobs[first:first + per]
             if self.live is not None:
                 results += self._run_gpu_live(mine, build)
+                if keep:
+                    keep.add(mine, results[first:])
                 continue
             plans = [self.schedule(job) for job in mine]
             batch = GpuBatch([(build(condition)[1], seed) for condition, seed in mine], build(self.conditions[0])[0])
@@ -164,6 +166,8 @@ class Experiment:
             batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
             results += [self._measure(copy, info, condition)
                         for copy, (_, _, info), (condition, _) in zip(batch.copies, plans, mine)]
+            if keep:
+                keep.add(mine, results[first:])
             del batch
             gc.collect()
         return results
@@ -189,14 +193,20 @@ class Experiment:
         gc.collect()
         return results
 
-    def results(self, jobs: list[tuple], built: dict | None = None) -> list[dict]:
+    def results(self, jobs: list[tuple], built: dict | None = None, keep=None) -> list[dict]:
         """The jobs on the GPU if `{name}_GPU` is set, else on Brian2 in parallel processes; the computer kept
-        from sleeping meanwhile (`proto.awake`)."""
+        from sleeping meanwhile (`proto.awake`). `keep.add(jobs, rows)` is given the rows as they come: after each
+        batch on the GPU, at the end on Brian2."""
         from .. import parallel_map
         from ..awake import awake
 
         with awake():
-            return self.run_gpu(jobs, built) if self.env("GPU") else parallel_map(self.run, jobs)
+            if self.env("GPU"):
+                return self.run_gpu(jobs, built, keep)
+            rows = parallel_map(self.run, jobs)
+            if keep:
+                keep.add(jobs, rows)
+            return rows
 
     def looks(self, names: Sequence[str]) -> tuple[list[int], list[tuple[str, str, str]]]:
         """How many seeds are run before each look at the contrasts between the conditions `names`, and those
@@ -237,9 +247,10 @@ class Experiment:
         return "  circuits: " + ", ".join(prints)
 
     def main(self, header: str, width: int = 16, column: int = 14, digits: dict[str, int] | None = None,
-             after: Callable[[str, list[dict]], None] | None = None) -> dict[str, list[dict]]:
+             after: Callable[[str, list[dict]], None] | None = None, keep=None) -> dict[str, list[dict]]:
         """Run every condition (or `{name}_ONLY`'s) on every seed and print a row of means with standard errors
-        per condition; `after(condition, rows)` prints more below a row. Returns the rows by condition.
+        per condition; `after(condition, rows)` prints more below a row. Returns the rows by condition. `keep`
+        (`proto.lif.lang.runner.rows.Rows`) is told the circuits (`start`), then the rows as they come (`add`).
 
         With `contrasts`, the seeds are run in their order a few at a time (`looks`), every condition on the same
         ones, and the run stops at the first look where each contrast is established; the lines under the table
@@ -252,7 +263,10 @@ class Experiment:
         print(header + (", on the GPU" if self.env("GPU") else "") + ".\n")
         names = self.env("ONLY", ",".join((*self.conditions, *(self.extra if self.env("ALL") else ())))).split(",")
         built: dict[str, tuple] = {}  # each condition's circuit, made once for its fingerprint and its run
-        print(self.fingerprints(names, built) + "\n")
+        circuits = self.fingerprints(names, built)
+        print(circuits + "\n")
+        if keep:
+            keep.start(circuits)
         print(f"  {'condition':<{width}}" + "".join(f" {k:>{column}}" for k in self.keys))
         seeds = list(self.seeds)
         looks, contrasts = self.looks(names)
@@ -260,7 +274,7 @@ class Experiment:
         done, verdict = 0, []
         for upto in looks or [len(seeds)]:
             new = seeds[done:upto]
-            results = self.results([(name, s) for name in names for s in new], built)
+            results = self.results([(name, s) for name in names for s in new], built, keep)
             for k, name in enumerate(names):
                 out[name] += results[k * len(new):(k + 1) * len(new)]
             done = upto
