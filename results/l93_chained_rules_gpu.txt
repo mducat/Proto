@@ -1,0 +1,21 @@
+﻿# L93, the first 12 report seeds (L93_N=12), GPU, run L93 --gpu --save results/l93_chained_rules_gpu.json, 2026-12-13 07:09
+L93 Rules learnt and chained: the key that opens the gate lies behind a hatch that opens with a card: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l93_chained_rules, on the GPU.
+
+  circuits: chained 4e00fd1c71d5, no credit d33b4ab4de24, no setting aside da6b168f2fb4
+
+  condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3         shut_1         shut_2         shut_3        coins_1        coins_2        coins_3      gate_rule     hatch_rule    ms_question        ms_pick
+  chained         1.00 ± 0.00    0.92 ± 0.08    1.00 ± 0.00    7.33 ± 0.28    6.00 ± 0.00    6.00 ± 0.00    2.67 ± 0.14    2.00 ± 0.00    2.00 ± 0.00    0.67 ± 0.14    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 2276.93 ± 21.41  970.58 ± 1.68
+    triage: 1 of 335 questions failed, first cause of each:
+         1  unsolved                                        
+      on seeds 108
+  no credit       1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    7.33 ± 0.28                                  2.67 ± 0.14                                  0.67 ± 0.14                                  0.00 ± 0.00    0.50 ± 0.15 1793.42 ± 8.42  974.06 ± 2.50
+    triage: 42 of 853 questions failed, first cause of each:
+        24  unsolved                                        solved 2 12, solved 3 12
+        18  earlier: unsolved                               gate rule 12, hatch rule 6
+      on seeds 100 (3), 101 (3), 102 (3), 103 (3), 104 (3), 105 (4), 106 (3), 107 (4), 108 (4), 109 (4), 110 (4), 111 (4)
+  no setting aside    0.50 ± 0.15    0.00 ± 0.00    0.08 ± 0.08    7.67 ± 0.33                          6.00    2.83 ± 0.17                          2.00    0.83 ± 0.17                          0.00    0.50 ± 0.15    0.50 ± 0.15 2140.89 ± 76.80  973.54 ± 1.35
+    triage: 41 of 701 questions failed, first cause of each:
+        29  unsolved                                        solved 1 6, solved 2 12, solved 3 11
+        12  earlier: unsolved                               gate rule 6, hatch rule 6
+      on seeds 100 (5), 101 (5), 102 (5), 103 (5), 104 (5), 105 (2), 106 (5), 107, 108 (2), 109 (2), 110 (2), 111 (2)
+  rows kept: results/l93_chained_rules_gpu.json (each failed question: triage --from it)

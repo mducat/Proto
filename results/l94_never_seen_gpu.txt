@@ -1,0 +1,16 @@
+﻿# L94, the first 12 report seeds (L94_N=12), GPU, run L94 --gpu --save results/l94_never_seen_gpu.json, 2026-12-13 10:36
+L94 A rule applied to what was never seen: a thing met after the rule was written, and then a door: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l94_never_seen, on the GPU.
+
+  circuits: rule 2d9a2697daec, no rule d6ee66438a0d
+
+  condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3       direct_2       direct_3       others_1       others_2       others_3           rule    ms_question        ms_pick
+  rule            1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    4.17 ± 0.30    3.00 ± 0.00    3.33 ± 0.33    1.00 ± 0.00    0.92 ± 0.08    0.58 ± 0.15    0.00 ± 0.00    0.17 ± 0.17    1.00 ± 0.00 1788.91 ± 5.71  970.28 ± 4.00
+    triage: 1 of 198 questions failed, first cause of each:
+         1  (no cause found)                                
+      on seeds 108
+  no rule         1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    4.17 ± 0.30    5.67 ± 0.28    7.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.58 ± 0.15    1.33 ± 0.14    2.00 ± 0.00    0.00 ± 0.00 1583.98 ± 16.85  976.26 ± 3.79
+    triage: 36 of 250 questions failed, first cause of each:
+        24  (no cause found)                                solved 2 12, solved 3 12
+        12  earlier: solved 2 wrong                         rule 12
+      on seeds 100 (3), 101 (3), 102 (3), 103 (3), 104 (3), 105 (3), 106 (3), 107 (3), 108 (3), 109 (3), 110 (3), 111 (3)
+  rows kept: results/l94_never_seen_gpu.json (each failed question: triage --from it)

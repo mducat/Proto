@@ -1,6 +1,8 @@
 # Experiment L93: rules learnt and chained (`experiments/lif/08_tokens/l93_chained_rules/`)
 
-**State (2026-12-13): tuning seeds only (GPU, `results/scratch`, not a report); not checked on Brian2.**
+**State (2026-12-13): a short report on the first twelve report seeds (GPU,
+`results/l93_chained_rules_gpu.txt`, rows in `results/l93_chained_rules_gpu.json`); not checked on Brian2.** Before
+it, eight tuning seeds.
 
 From L83 to L92 the network writes one rule by trying (a door of a kind opens to a thing of a kind) and uses it.
 Each puzzle is one rule deep. Here two rules are found by trying, each on its own kind, and then used together:
@@ -78,6 +80,31 @@ Found on tuning seeds 0 to 3 while the circuit was written, each seen in a timel
 - *The protocol carried out a move twice*: the spikes were no longer recorded over the walk, and its waits read
   the move before. The recording is kept over the walk, as in L87.
 
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | episodes solved, 1 to 3 | tries, episodes 1 to 3 | times found shut, 1 to 3 | coins fetched, 1 to 3 | gate's rule, hatch's rule | questions failed |
+|---|---|---|---|---|---|---|
+| chained | 1.00 ± 0.00, 0.92 ± 0.08, 1.00 ± 0.00 | 7.33 ± 0.28, 6.00 ± 0.00, 6.00 ± 0.00 | 2.67 ± 0.14, 2.00 ± 0.00, 2.00 ± 0.00 | 0.67 ± 0.14, 0.00 ± 0.00, 0.00 ± 0.00 | 1.00 ± 0.00, 1.00 ± 0.00 | 1 of 335 |
+| no credit | 1.00 ± 0.00, 0.00 ± 0.00, 0.00 ± 0.00 | 7.33 ± 0.28, none, none | 2.67 ± 0.14, none, none | 0.67 ± 0.14, none, none | 0.00 ± 0.00, 0.50 ± 0.15 | 42 of 853 |
+| no setting aside | 0.50 ± 0.15, 0.00 ± 0.00, 0.08 ± 0.08 | 7.67 ± 0.33, none, 6.00 | 2.83 ± 0.17, none, 2.00 | 0.83 ± 0.17, none, 0.00 | 0.50 ± 0.15, 0.50 ± 0.15 | 41 of 701 |
+
+(Mean ± standard error over the twelve seeds; tries, times shut and coins over the episodes solved.) The two rules
+are found by trying on every seed and read back right on every seed; 35 episodes of 36 are solved. The predictions,
+on these seeds:
+
+- *A chain costs three tries a rule, and nothing is foreseen*: 6.00 ± 0.00 tries in the second episode and
+  6.00 ± 0.00 in the third, with the way found shut twice in each (the gate, then the hatch), although both rules
+  were known the second time.
+- *The rules buy the mean, not the best case*: 7.33 ± 0.28 tries by trying, 6.00 with the rules; the coin is
+  fetched in 0.67 ± 0.14 of the first episodes and never afterwards.
+- *Credit is what makes the chain*: with the rule written where a fact was missing, the first episode is solved on
+  every seed and none of the 24 that follow; the gate's rule is wrong on every seed.
+- *Without the setting aside* half the first episodes are solved (the seeds where the card was seen before the
+  key), and one of the 24 that follow.
+
+The episode lost (seed 108, second episode) is a walk that did not stop on a token, on its first try; not traced
+further. It is the library's walk, not the chain.
+
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
 | condition | seeds | episodes solved, 1 to 3 | tries, episodes 1 to 3 | times found shut, 1 to 3 | gate's rule, hatch's rule | questions failed |
@@ -92,7 +119,7 @@ thing fetched, or a walk the hatch stopped.) Over the eight tuning seeds the 24 
 of 228 fails. The first episode, by trying, takes 6 or 8 tries with the order the things were seen in; with both
 rules written every episode takes 6, the least this circuit can do.
 
-To be stated as predictions once on report seeds:
+The predictions, as first written:
 - *A chain costs three tries a rule, and nothing is foreseen.* One rule costs three tries (the door found shut, its
   thing fetched, the door); two chained cost six. The third episode costs what the second did: the network knows
   both rules and still walks to the key before it fetches the card, because what bars the way is known only by
@@ -108,7 +135,7 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Tuning seeds only so far; no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - The chain is two rules deep, and the two doors are of two kinds with one instance each.
 - Nothing is foreseen: the hatch is met again in every episode before the card is fetched. Keeping "the hatch shuts
   the way to the centre" as a fact would be the next step.
