@@ -400,7 +400,7 @@
     - *Still the protocol's*: the ticks after an opening and of an expectation, that a door keeps what opened it, the
       new things shown between episodes.
     - *A rule with a variable (L96) ties by sameness only*, on any shared trait, as one bit on the kind; a world
-      where the colour does not matter was not run. Its report loses three third episodes of twelve to the map (a
-      thing shown late on a place with three links in one store, twice; a walk, once), none to the rule.
+      where the colour does not matter was not run. Its report solves 36 episodes of 36; on one seed of twelve
+      the gate of the colour never seen was not sorted as a GATE, and its keys were tried in the order shown.
     - *Losses*: two questions of 1,225 in the full circuits, both on seed 108 (a walk that did not stop on a token
       in L93; two things fetched before the key at L94's gate never seen); located, not traced.

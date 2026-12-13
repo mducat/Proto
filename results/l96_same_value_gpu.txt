@@ -1,19 +1,17 @@
-﻿# L96, the first 12 report seeds (L96_N=12), GPU, run L96 --gpu --save results/l96_same_value_gpu.json, 2026-12-13 18:32
+﻿# L96, the first 12 report seeds (L96_N=12), GPU, run L96 --gpu --save results/l96_same_value_gpu.json, 2026-12-13 20:28
 L96 A rule with a variable: a gate opens to the key that shares a trait with it, whatever the trait: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l96_same_value, on the GPU.
 
   circuits: tied 3d2dd8792ec2, no tie 51f88287c48d
 
   condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3        first_1        first_2        first_3         shut_1         shut_2         shut_3           rule    ms_question        ms_pick
-  tied            1.00 ± 0.00    1.00 ± 0.00    0.75 ± 0.13    3.67 ± 0.28    3.00 ± 0.00    3.00 ± 0.00    0.67 ± 0.14    1.00 ± 0.00    0.83 ± 0.11    1.33 ± 0.14    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 1775.32 ± 12.04  971.88 ± 3.67
-    triage: 5 of 207 questions failed, first cause of each:
-         3  unsolved                                        solved 3 3
-         2  earlier: the wave did not reach the agent       first 3 2
-      on seeds 100 (2), 103, 106 (2)
-  no tie          1.00 ± 0.00    1.00 ± 0.00    0.67 ± 0.14    3.67 ± 0.28    4.33 ± 0.28    7.00 ± 0.00    0.67 ± 0.14    0.33 ± 0.14    0.00 ± 0.00    1.33 ± 0.14    1.67 ± 0.14    3.00 ± 0.00    1.00 ± 0.00 1767.01 ± 11.21  969.79 ± 3.04
-    triage: 24 of 262 questions failed, first cause of each:
-        16  (no cause found)                                first 2 8, first 3 8
-         4  unsolved                                        solved 3 4
-         2  earlier: the wave did not reach the agent       first 3 2
-         2  earlier: the walk did not stop on a token       first 3 2
-      on seeds 100 (2), 101 (3), 102 (2), 103, 104 (2), 105, 106 (3), 107 (2), 108, 109 (2), 110 (3), 111 (2)
+  tied            1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.67 ± 0.28    3.00 ± 0.00    3.33 ± 0.33    0.67 ± 0.14    1.00 ± 0.00    0.92 ± 0.08    1.33 ± 0.14    1.00 ± 0.00    1.17 ± 0.17    1.00 ± 0.00 1759.24 ± 28.83  973.26 ± 3.82
+    triage: 1 of 215 questions failed, first cause of each:
+         1  (no cause found)                                
+      on seeds 108
+  no tie          1.00 ± 0.00    1.00 ± 0.00    0.92 ± 0.08    3.67 ± 0.28    4.33 ± 0.28    7.09 ± 0.09    0.67 ± 0.14    0.33 ± 0.14    0.00 ± 0.00    1.33 ± 0.14    1.67 ± 0.14    3.00 ± 0.00    1.00 ± 0.00 1731.04 ± 27.55  971.53 ± 2.98
+    triage: 21 of 276 questions failed, first cause of each:
+        19  (no cause found)                                first 2 8, first 3 11
+         1  unsolved                                        solved 3 1
+         1  earlier: the walk did not stop on a token       first 3 1
+      on seeds 100, 101 (2), 102 (2), 103, 104 (2), 105, 106 (2), 107 (2), 108, 109 (2), 110 (3), 111 (2)
   rows kept: results/l96_same_value_gpu.json (each failed question: triage --from it)

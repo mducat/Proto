@@ -180,6 +180,8 @@ schedule:
     spot = 4                               # the agent starts on the centre
     spot = episode(0, 0, edges, objects, spot, gate_object, gate_at, key_object, key_at[:2], colour_of, place_of_token)
     spot = episode(1, 1, edges, objects, spot, gate_object, gate_at, key_object, key_at[:2], colour_of, place_of_token)
+    forget_door()                          # nothing left read: the gate just opened is still the current token, and a
+    quiet()                                # place that stores a link meanwhile took that gate's `is a` with it (L83)
     show_thing(objects[gate_at[2]], gate_object[2], GATE + (COLOUR[2],), False)    # a gate and a key of a colour never seen
     show_thing(objects[key_at[2]], key_object[2], KEY + (COLOUR[2],), True)
     world thing "gate 3" with at=gate_at[2], label="gate C"

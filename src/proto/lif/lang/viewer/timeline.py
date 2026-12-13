@@ -19,6 +19,7 @@ the protocol switched them. `--only` keeps the populations whose name matches a 
 
 from __future__ import annotations
 
+import os
 import argparse
 import re
 from pathlib import Path
@@ -66,7 +67,7 @@ def states(bench, names: list[str], t0: float, t1: float) -> tuple[np.ndarray, d
 
 
 def fold(names: list[str]) -> str:
-    """Populations as their stems and indices: `taken 3, link 3_1, 3_4`, `link x24` past six."""
+    """Populations as their stems and indices: `taken 3, link 3_1, 3_4`, `link x24` past six (`TIMELINE_FOLD`: another count)."""
     groups: dict[str, list[str]] = {}
     for n in names:
         m = re.fullmatch(r"(.*?)_(\d+(?:_\d+)*)", n)
@@ -75,7 +76,7 @@ def fold(names: list[str]) -> str:
     parts = []
     for stem, idx in groups.items():
         idx = [i for i in idx if i]
-        parts.append(stem if not idx else f"{stem} x{len(idx)}" if len(idx) > 6 else f"{stem} {', '.join(idx)}")
+        parts.append(stem if not idx else f"{stem} x{len(idx)}" if len(idx) > int(os.environ.get("TIMELINE_FOLD", 6)) else f"{stem} {', '.join(idx)}")
     return ", ".join(parts)
 
 

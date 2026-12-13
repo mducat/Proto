@@ -49,54 +49,30 @@ one fetched; in the third the same happens with a gate and a key seen once, of a
 
 | condition | episodes solved, 1 to 3 | tries, episodes 1 to 3 | right key fetched first, 2 and 3 | rule read back | questions failed |
 |---|---|---|---|---|---|
-| tied | 1.00 ± 0.00, 1.00 ± 0.00, 0.75 ± 0.13 | 3.67 ± 0.28, 3.00 ± 0.00, 3.00 ± 0.00 | 1.00 ± 0.00, 0.83 ± 0.11 | 1.00 ± 0.00 | 5 of 207 |
-| no tie | 1.00 ± 0.00, 1.00 ± 0.00, 0.67 ± 0.14 | 3.67 ± 0.28, 4.33 ± 0.28, 7.00 ± 0.00 | 0.33 ± 0.14, 0.00 ± 0.00 | 1.00 ± 0.00 | 24 of 262 |
+| tied | 1.00 ± 0.00, 1.00 ± 0.00, 1.00 ± 0.00 | 3.67 ± 0.28, 3.00 ± 0.00, 3.33 ± 0.33 | 1.00 ± 0.00, 0.92 ± 0.08 | 1.00 ± 0.00 | 1 of 215 |
+| no tie | 1.00 ± 0.00, 1.00 ± 0.00, 0.92 ± 0.08 | 3.67 ± 0.28, 4.33 ± 0.28, 7.09 ± 0.09 | 0.33 ± 0.14, 0.00 ± 0.00 | 1.00 ± 0.00 | 21 of 276 |
 
-(Mean ± standard error over the twelve seeds; tries over the episodes solved. "Right key first" counts an episode
-where no key was fetched as failed.) The predictions, on these seeds:
+(Mean ± standard error over the twelve seeds; tries over the episodes solved.) This is the second run on these
+seeds: the first lost three third episodes of twelve with the tie and four without, to a defect of the protocol
+found on tuning seed 5 and corrected ("What was traced"); its table is in the history of this file. The
+predictions, on these seeds:
 
-- *A value never seen costs nothing more*: at the third gate a key is fetched on ten seeds, and on the ten it is
-  the key of the gate's colour, first; the nine episodes that end take 3.00 ± 0.00 tries. At the second gate the
-  right key is first on twelve seeds of twelve.
+- *A value never seen costs nothing more*: at the third gate the key of the gate's colour is fetched first on
+  eleven seeds of twelve, in three tries. At the second gate it is first on twelve of twelve.
 - *Without the tie the search grows with the keys*: the right key is first on four seeds of twelve at the second
-  gate (4.33 ± 0.28 tries) and on none at the third, 7.00 ± 0.00 tries on the eight episodes solved.
+  gate (4.33 ± 0.28 tries) and on none at the third, 7.09 ± 0.09 tries on the eleven episodes solved.
 - *One opening writes it*: the tie acts at the second gate on every seed, whether the first episode took three
   tries or five.
 
-No episode is lost to the rule. The three lost with the tie, and the four without, are all third episodes lost
-to the map, in a walk:
-- seeds 100 and 106, in both conditions: the wave does not leave the place of the third gate (100) or of the
-  third key (106). With tuning seed 5 these are the three seeds of twenty where a thing shown after the second
-  episode lies on a place whose two moves are N and E, the store of `holds`: three of three lost, and none of the
-  things shown at the start on such places (fourteen, over the twenty seeds). L94 passed two cases of the kind
-  (report seeds 109 and 110), so the place's three links are not the whole of it; not traced further
+The two losses:
+- seed 108 with the tie: the third gate opens after seven tries, the keys fetched in the order shown. The tie is
+  held and is not what fails: the third gate was not sorted as a GATE when it was shown. GATE's traits came back
+  150 to 200 ms into the look, the kind was resembled for the last 50 ms of `decide`, and the `is a` link was
+  written for 150 ms after it, not whole; the question about that gate finds no kind, so no rule and no tie
+  apply, and anything that can be taken is tried (L79). `lib/kinds`'s look, not this experiment's parts
   (`docs/tech_debt.md`).
-- seed 103 with the tie (the right key in hand), 101 and 110 without: a walk that did not stop on a token, as
-  L93's one loss.
-
-## First runs (tuning seeds, GPU; `results/scratch`, not a report)
-
-| condition | seeds | episodes solved, 1 to 3 | tries, episodes 1 to 3 | right key fetched first, 1 to 3 | rule read back | questions failed |
-|---|---|---|---|---|---|---|
-| tied | 0 to 3 | 1.00 ± 0.00, 1.00 ± 0.00, 1.00 ± 0.00 | 4.00 ± 0.58, 3.00 ± 0.00, 3.00 ± 0.00 | 0.50 ± 0.29, 1.00 ± 0.00, 1.00 ± 0.00 | 1.00 ± 0.00 | 0 of 72 |
-| tied | 4 to 7 | 1.00 ± 0.00, 1.00 ± 0.00, 0.75 ± 0.25 | 4.50 ± 0.50, 3.00 ± 0.00, 3.00 ± 0.00 | 0.25 ± 0.25, 1.00 ± 0.00, 0.75 ± 0.25 | 1.00 ± 0.00 | 2 of 71 |
-| no tie | 0 to 2 | 1.00 ± 0.00, 1.00 ± 0.00, 1.00 ± 0.00 | 3.67 ± 0.67, 4.33 ± 0.67, 7.00 ± 0.00 | 0.67 ± 0.33, 0.33 ± 0.33, 0.00 ± 0.00 | 1.00 ± 0.00 | 5 of 69 |
-
-(Mean ± standard error over the seeds. A try is the gate tried or a key fetched; three is the least: the gate
-found shut, the key, the gate. In `no tie` the questions counted as failed are the ones the tie would pass: the
-right key first.) In the first episode nothing is known and the right key comes first by the order shown. Over
-the eight tuning seeds 23 episodes of 24 are solved; at the gate of a colour never seen the right key is fetched
-first on the seven seeds where a key is fetched at all, in three tries. The episode lost (seed 5, the third) ends
-before any key is called: see below.
-
-The predictions, as first written:
-- *A value never seen costs nothing more.* At the third gate, of a colour no thing had when the tie was written,
-  the key of that colour is fetched first, in three tries: the tie holds no colour, it holds that the two agree.
-- *Without the tie, the kind is not enough and the search grows with the keys.* KEY is called and the first key
-  shown is fetched: right on about half the seeds at the second gate, never at the third, where the new key is
-  the last shown: seven tries, the least a search in that order can take.
-- *One opening writes it.* The tie is written at the first opening, when a key in hand agrees with the gate,
-  whether it was the first key tried or the second (the one refused is in hand too, and does not agree).
+- seed 110 without the tie: a walk that did not stop on a token (the third episode, its seventh walk), as L93's
+  one loss; not traced.
 
 ## What was traced
 
@@ -105,19 +81,23 @@ The predictions, as first written:
 - Seed 0, as it runs: the tie is written 250 ms into `compare`; at the second gate the question passes by GATE for
   about 500 ms and `must_agree` rises; 250 ms into the call the key of the other colour is `unfit` and leaves the
   candidates, 150 ms before one is taken. The call is held 700 ms for that (400 in `lib/kind_rules`).
-- *The episode lost on seed 5* is the first walk of the third episode, to the gate shown just before: the wave
-  seeded on the gate's place lights no other place, so no walk is made. That place holds three links in its first
-  store (two moves, N and E, and `holds`, written when the gate was shown): 13 units stand on the layer; asked
-  for N the address shows 17 units, for E 13, and no place is reached by either. It is the ceiling of three links
-  a store (`docs/tech_debt.md`), met where the wave starts: a place passed through is gone round by the other
-  side of the ring, the place the wave starts from is not. The map's, before anything this experiment adds takes
-  part. As a law: a goal on a place whose two moves and whose thing share a store is not reached.
+- *The episode lost on tuning seed 5, and six third episodes of the first report*, were the protocol's. The second
+  episode ends with the gate just opened in view (`compare`), and the third gate and key were shown next with that
+  gate still the current token, its links lit on the layer every token writes from. The place that stores `holds`
+  to the thing shown wrote with it three units of that gate's `is a` link (the read stops 100 ms after the write
+  starts). In `lib/kind_rules` `is a` is kept in the first store under the key of the move E: the place then
+  holds, read as its move E, four units of GATE's identity beside the place to the east. With N and E both in
+  that store the address shows 17 units and the wave seeded there reads no move (seeds 5, 100, 106); with E alone
+  a walk through the place does not stop on a token (seeds 101, 103, 110 of the first report). Corrected by
+  letting the gate go before anything is shown (`forget_door`, `quiet`), as L94 does: tuning seed 5 then solves
+  its three episodes, and the report above loses none of these. As a law: a token read while another writes
+  hands it its links (L83 met it with a question left ended); a store's ceiling was not the cause.
 - `mine` is a name of the base (`lib/map_plan`): a thing's traits are `its_traits`.
 
 ## Limits
 
 - Twelve report seeds, a short report; no Brian2.
-- *A quarter of the third episodes are lost to the map* (above): the claim rests on which key is fetched first.
+- The report seeds were run twice, the protocol corrected between (a defect found on a tuning seed).
 - *Any shared trait counts.* The tie does not say which trait: a key that shared another trait with the gate would
   agree as well. Here the kinds' traits are apart, and the colour is the one trait a gate and a key can share.
 - *The relation is sameness, and only that.* "The key of another colour", or of the colour next to the gate's,

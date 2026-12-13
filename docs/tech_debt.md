@@ -51,12 +51,6 @@ them until one of those experiments is taken up again.
   a protocol's links (who stores what, under which key) and prints, for each read, the units lit and the largest
   overlap with another identity; then more identity units, searched as the sixteen were, when a world needs a
   nineteenth token.
-  Met again in L96 (tuning seed 5, third episode): the place of the gate shown last holds N, E and `holds` in its
-  first store, and the wave seeded on it reads neither move (17 and 13 units on the address): no walk. A place
-  passed through is gone round; the place the wave starts from is not. On L96's report seeds the same on 100 (the third gate) and 106 (the
-  third key): with tuning seed 5, three of three things shown after the second episode on a place whose moves are N
-  and E, none of fourteen shown at the start on such places, and L94 passed two late ones (seeds 109, 110). To
-  trace: what the late `holds` leaves on the layer (17 units on the address where 13 stand on the layer).
 - **Three fixes found in L84 are in `lib/kind_rules`, not under it**: `WIRING = "even"`, the call of the kind (`CALL`,
   the take 250 ms into a call of 400 ms) and `DECIDE` = 150; with them `taken` held harder (260, 14) and the pick as a
   tick of its own, from L81.2. An experiment over `lib/kinds` or `lib/puzzle` alone still has to repeat the lines.
@@ -120,6 +114,15 @@ them until one of those experiments is taken up again.
   with L84's fixes (its doc). In L79 two keys that look alike can recruit two tokens the same way.
 - **A question asked outside an episode must be let go** (`again`, `clear_q`) before anything is shown: left ended, the
   token it started from keeps writing (L83). Nothing checks it.
+  The same with a token left in view: L96 showed a gate and a key with the gate just opened still the current
+  token, and the place storing `holds` took three units of that gate's `is a` link (first store, the key of E): the
+  wave or the walk failed there on six third episodes of its first report. Corrected in L96's protocol
+  (`forget_door`, `quiet` before showing). Pay off: `show_thing` checks that no token is chosen (an `expect`), or
+  the write waits for the read to stop in `lib/puzzle_synaptic`.
+- **A kind's traits can come back too late for the look** (L96, report seed 108): GATE's `typical` traits lit 150
+  to 200 ms into `examine`, the kind was resembled for the last 50 ms of `decide` and its `is a` link written for
+  150 ms, not whole: the gate had no kind, and no rule applied to it. One thing of 72 shown in that report.
+  Pay off: `decide` given once `complete` has held, not at a fixed time (`lib/kinds`, `SETTLE`).
 - **The clean-up stage between the eye and the traits** (`glimpse`, `in_view`) is written in L84.1 and L84.2. It
   belongs in a library with the eye, once a `.consts` matrix can live in one ("Runner and language").
 - **`sought` cleared by `recall` alone lights again** (L83, L84.2, L81.2: found in L85, seed 0): 200 ms of clear silence the latch and it comes back 150 ms later by its slow recurrence. Harmless where one kind only is ever sought; L85 clears it by `clear_wave` too. Other latches cleared by a pulse of 200 ms may do the same: not looked for.
