@@ -68,7 +68,7 @@ to the map, in a walk:
 - seeds 100 and 106, in both conditions: the wave does not leave the place of the third gate (100) or of the
   third key (106). With tuning seed 5 these are the three seeds of twenty where a thing shown after the second
   episode lies on a place whose two moves are N and E, the store of `holds`: three of three lost, and none of the
-  things shown at the start on such places (thirteen, over the twenty seeds). L94 passed two cases of the kind
+  things shown at the start on such places (fourteen, over the twenty seeds). L94 passed two cases of the kind
   (report seeds 109 and 110), so the place's three links are not the whole of it; not traced further
   (`docs/tech_debt.md`).
 - seed 103 with the tie (the right key in hand), 101 and 110 without: a walk that did not stop on a token, as

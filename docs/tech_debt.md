@@ -55,7 +55,7 @@ them until one of those experiments is taken up again.
   first store, and the wave seeded on it reads neither move (17 and 13 units on the address): no walk. A place
   passed through is gone round; the place the wave starts from is not. On L96's report seeds the same on 100 (the third gate) and 106 (the
   third key): with tuning seed 5, three of three things shown after the second episode on a place whose moves are N
-  and E, none of thirteen shown at the start on such places, and L94 passed two late ones (seeds 109, 110). To
+  and E, none of fourteen shown at the start on such places, and L94 passed two late ones (seeds 109, 110). To
   trace: what the late `holds` leaves on the layer (17 units on the address where 13 stand on the layer).
 - **Three fixes found in L84 are in `lib/kind_rules`, not under it**: `WIRING = "even"`, the call of the kind (`CALL`,
   the take 250 ms into a call of 400 ms) and `DECIDE` = 150; with them `taken` held harder (260, 14) and the pick as a
