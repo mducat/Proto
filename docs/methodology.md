@@ -15,7 +15,7 @@ is not traded for speed: seeds kept for reporting, a control, standard errors, a
 | Step | Seeds | What comes out |
 |---|---|---|
 | 1. Question | none | one ability the last experiment lacked, its control, what would count against it |
-| 2. Write | none | `circuit.net`, `.consts`, `.params`, `.protocol`; `lint` clean |
+| 2. Write | none | `circuit.net`, `.consts`, `.params`, `.protocol`; the output of `lint` read (the libraries give known warnings) |
 | 3. Develop | 1 or 2 tuning seeds, one condition | a circuit that runs, its failures traced |
 | 4. Look wider | about 6 to 8 tuning seeds, the main condition; 2 or 3 for the controls | losses that fall on some seeds only |
 | 5. First commit | | doc, README line, debt, tests, pushed |
