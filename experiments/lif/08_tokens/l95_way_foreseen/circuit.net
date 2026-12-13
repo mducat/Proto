@@ -1,0 +1,54 @@
+title "A shut way foreseen: the door that shut the way to a place is expected there, and what it needs fetched first"
+# L93 chains two rules it has learnt, and foresees nothing: knowing both, it walks to the key, finds the hatch shut,
+# and only then fetches the card. Here a door seen shutting the way keeps, in synapses, the identity of the place
+# the agent was going to: "the way to this place is shut by me". When a question later names that place, the door
+# answers before any walk; it is taken as barring the way, as if it had been met, and the next question is about it.
+# The rules are then chained from the goal: the gate needs a key, the way to the key is shut by the hatch, the hatch
+# needs a card; card, key, gate. A door met or expected once in an episode is not expected again in it.
+# Added to lib/kind_rules (CHAINED): the place aimed at (`aimed`), the door's synapses from it (`guards`), the
+# door expected (`warned`, taken in at `admit`), and the thing picked behind it set aside as if the way had been
+# found shut. The protocol gives the ticks and reads `forewarned`; which door, and what to do next, are the network's.
+use "lib/kind_rules"
+
+part "the place aimed at: the token a question ended on, kept while the agent goes there"
+    input drop_aim                                 # the tick before a question: the last place aimed at is let go
+    input set_aim                                   # the tick after it has named a place
+    in token:
+        state aimed cleared by drop_aim, clear_goal, clear_prog
+        aimed_now = set_aim & current[k]
+        aimed <- aimed_now
+    bus aim_id : ID_UNITS
+    aim_id += encode(token.aimed, IDS)          # its identity, while it is aimed at
+
+part "a door keeps the place whose way it shut: synapses from that place's identity, written when it is seen shut"
+    input note_way                              # the tick after a door has been seen shutting the way
+    in token:
+        noting = note_way & last_met            # the door just met
+        bus guards                              # the place aimed at is one whose way this door shut
+        guards += noting                        # it fires while its synapses are written
+        for u in range(ID_UNITS):
+            guards <~ aim_id[u] when noting cleared by clear_prog
+        guards floor                            # a place that shares a unit or two of the identity stays under it
+
+part "the door expected: it answers when the place is aimed at again, and bars the way before it is met"
+    input expect                                # the tick after `set_aim`: does a door shut the way there?
+    input admit                                 # the tick after it, when one answered: it is taken as barring the way
+    in token:
+        state met cleared by clear_goal, clear_prog     # seen shut or expected, for this goal: not expected again
+        met <- seen_barring
+        state warned cleared by drop_aim, clear_goal, clear_prog
+        foreseen_now = expect & guards & !met
+        warned <- foreseen_now
+        taken_in = admit & warned
+        obstacle <- taken_in                    # as a door seen shutting the way is (lib/puzzle_synaptic)
+        last_met <- taken_in
+        met <- taken_in
+        last_met until forewarned               # the one met before is no longer the last
+    forewarned = any(token.foreseen_now)        # read by the protocol: no walk, the question is asked again
+    admitted = any(token.taken_in)
+    in token:
+        kept_back = admitted & not_reached      # the thing picked lies behind it: set aside, as when the way is found
+        beyond <- kept_back                     # shut (lib/kind_rules)
+
+lesion "foreseen": ask.ch_ask
+lesion "no foresight": ask.ch_ask, token.foreseen_now.inputs

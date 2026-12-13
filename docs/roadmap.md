@@ -442,9 +442,13 @@ each, on the GPU, none on Brian2):
    facts shown.
 2. [x] **A learned rule applied to a thing never seen (L94).** The rule learned on one key; a new thing
    with a key's traits, or of a kind of key, used at the first try.
+3. [x] **A shut way foreseen (L95; tuning seeds, report to come).** L93 met the hatch again in every episode. A
+   door seen shutting the way keeps the place the agent was going to, and is expected there before any walk: the
+   chain is unrolled from the goal, four walks for six.
+4. [ ] **A rule with a variable (L96, decided 2026-12-13).** A door opens to the thing of its own colour: the rule
+   names no kind, it ties two roles by a value. The least certain.
 
-Proposed, not decided: a rule with a variable (a door opens to the thing of its own colour: the rule names no kind, it
-ties two roles by a value; the least certain, about a week); a rule told, combined with learned ones. Open since L89,
+Proposed, not decided: a rule told, combined with learned ones; a chain three rules deep. Open since L89,
 with no place in the order: a failure that can mean several things, so that the network has to choose between a
 condition, an alternative and a prohibition, and a kind taken out of a rule (`docs/limits.md`, item 27).
 

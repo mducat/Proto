@@ -1,0 +1,15 @@
+use "lib/kind_rules"
+
+drop_aim, set_aim, expect, admit, note_way : rate=100
+aim_id           : w=20                    # as the base's identity bus
+GUARD = 8 ?L95_GUARD
+forewarned, admitted : w=9
+in token:
+    aimed, met, warned : HOLD, relay=WANT, clear=W53.reset
+    aimed_now, noting, taken_in, kept_back : w=9
+    foreseen_now : w=WANT, veto=W53.veto * 3
+    guards.noting : w=TEACH                # as a thing's `answers` (lib/kind_rules)
+    guards.aim_id : w=GUARD, p=1          # five units of the place aimed at; one shared with another place gave 43 to 61 Hz at 12
+    guards       : floor=ANSWER_FLOOR
+    last_met.until : w=W53.reset
+MOST = 16 ?L95_MOST                        # walks an episode may take
