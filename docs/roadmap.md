@@ -4,9 +4,10 @@ Claims C1 to C16 and section numbers are those of the essay (`essay_v0.0.3.md`, 
 
 The ultimate aim: symbolic structures that allow compositional reasoning (operations, inference) in
 biologically plausible networks. The essay's compute slot (§3: comparison, combination, substitution)
-is where it would happen. Nothing here does it yet. A bound coalition such as `A+B` is a conjunction
+is where it would happen. The rate model does none of it: a bound coalition such as `A+B` is a conjunction
 with no roles, so "A acts on B" and "B acts on A" are the same state, and the deliberation that
-composes steps into a plan is written by hand.
+composes steps into a plan is written by hand. The spiking core does a part of it, since its facts have
+roles (L27 on) and its objects are tokens (L53 on).
 
 ## Where things stand
 
@@ -22,6 +23,12 @@ composes steps into a plan is written by hand.
 - The two tracks meet in part. The planner's transitions are learned (L25, L26), but each pair (place, move)
   has its node and comparator in advance, the place reached is shown, and the exploration is random; and
   the planner chooses moves, it doesn't bind roles. The order below closes those gaps.
+- Since then (December 2026) the work is on the spiking core's tokens: bound links (L53 to L65); a map explored,
+  written and planned on (L66, L67); knowledge placed on it, inherited, told as rules and reasoned over (L68 to L75);
+  puzzles solved by acting, facts found by trying (L76 to L79); links held in synapses (L80); kinds deduced and seen,
+  a rule induced (L81 to L84); rules with and, or and not (L85 to L89); the world itself found by walking (L90 to
+  L92). `docs/synthesis.md` gives the account, the README's table the numbers; what comes next is under "Next, from
+  2026-12-13" below.
 
 ## Next, in order
 
@@ -261,8 +268,9 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      most 0.96, further 0.84, all by a shortest path, against 0.62 and 0.64 for L65's search (on `lib/map_plan`,
      2026-12-06; 0.90 and 0.65 against 0.53 and 0.45 on the map before its rewrite). Most of the work was
      the map (identities of 5 units in 48, held writes, a stricter match of a place seen again). Step 2
-     (`2_explored/`): the same on a map explored by curiosity behind walls, weak on both versions of the map (0.49
-     and 0.46, the search alone 0.12 and 0.16; curiosity covers 0.66 of the places, no more than a random walk). The wave is paced by the protocol.
+     (`2_explored/`): the same on a map explored by curiosity behind walls: 0.88 and 0.80 since the walls are seen
+     (2026-12-12; 0.49 and 0.46 before), the search alone 0.54 and 0.68; curiosity covers 0.97 of the places, a random
+     walk 0.66. The wave is paced by the protocol.
      Not checked on Brian2.
 9. **Back to compositional reasoning, on the map circuit** (agreed after L67, December 2026). A map of places joined
    by moves and a set of facts joined by relations are the same structure, a labelled graph: tokens are entities, bound
@@ -372,26 +380,77 @@ lost in the base's walk, `done_copy` leaking): 0.85 to 0.90 solved against 0.75 
 `done_copy` moved into `lib/tour_walk`'s successors and L76 to L78 run again on `lib/puzzle_synaptic`, which
 then takes `lib/puzzle`'s place; the questions with no fact taken as answered (0.90 to 0.97 said not known); L80's report seeds; its check on Brian2.
 
-L81 (done 2026-12-09, report seeds): a thing's kind deduced from its traits, `is a` written by the network
-(`lib/kinds`); inherited facts 0.99 ± 0.01 as told; in the puzzle the search is among the things of the kind
-sought (3.9 attempts against 5.8, no coin fetched) but fewer episodes are solved (0.75 against 0.88). Owed: the 7
-calls of the kind no key answers, the fixes of L81.2 moved into the libraries, Brian2.
+L81 (done 2026-12-09, report seeds; run again on 2026-12-11 with L84's fixes): a thing's kind deduced from its traits,
+`is a` written by the network (`lib/kinds`); inherited facts 1.00, as told; in the puzzle the search is among the
+things of the kind sought (3.98 ± 0.17 attempts against 5.83 ± 0.37, no coin fetched), every episode solved either way
+(0.75 against 0.88 before the fixes). Owed: its fixes moved into the libraries (`docs/tech_debt.md`), Brian2.
 
 Asked 2026-12-09, in this order after L81 (a thing's kind deduced from its traits, `lib/kinds`):
 
-1. **A perception stage: kinds seen (L82).** The traits L81 is given as localist inputs come from a spiking eye that
+1. [x] **A perception stage: kinds seen (L82, done 2026-12-10).** On 40 report seeds a trait the image has is seen
+   0.96 of the time and one it lacks rejected 0.97 (Brian2 and the GPU alike); a fact of a kind deduced from an image
+   is right 0.89 ± 0.02 on clean images, 0.53 ± 0.05 on noisy ones (0.61 predicted); L84 adds a clean-up stage. Still
+   open: N-MNIST by saccades, an eye whose features are learned online. As asked:
+   the traits L81 is given as localist inputs come from a spiking eye that
    looks at an image: glyphs of 3 to 4 parts out of 8, trait = part present; a dense eye trained as rates on the
    simulator's f–I curve, then run as spikes; a clean-up gated by `examine` onto `trait`. Conditions `seen`, `told`
    (the oracle, L81), `blind` (the eye lesioned); the law to measure: kinds deduced against p³ of the per-trait
    rate. Needs dense weights from a file in `proto.lif.lang`. Later: N-MNIST by saccades (spike-time inputs), an eye
    whose features are learned online. Design: `docs/design/perception.md`.
-2. [x] **Induction: a rule on kinds written from a few trials (L83, done 2026-12-10).** The rule is written 13 times of the 14 where two doors were opened and never otherwise; a door and a key shown afterwards are dealt with in three attempts against five, no coin fetched; after one success instead of two, from the second door on. Open: the base's losses over three episodes (a third door opened on 0.65 against 0.55, the rule told 0.70), a counter-example (a key that fails) and a rule taken back, the count as more than a latch, Brian2. As asked: In L79 the network finds by trying which key opens a
-   door and writes that fact. Next: after two or three successes with different keys (each written as L79 writes
-   it), it writes by itself the rule on the kinds, a KEY opens a DOOR (L69's fact on a type), and applies it at once
-   to a key never seen, with no search. Lesion: nothing written on the kind (every new key searched again).
-   Compared with human generalisation from few examples (the number of successes before the rule, and what one
+2. [x] **Induction: a rule on kinds written from a few trials (L83, done 2026-12-10).** Run again on 2026-12-11 with
+   L84's fixes, 40 report seeds: each episode solved 0.97 ± 0.02, the rule read after the second door 0.95 ± 0.03,
+   never with the write lesioned; a door and a key shown afterwards are dealt with in three attempts on 0.95 ± 0.03
+   (the coin fetched on 0.03 ± 0.02), against five attempts and the coin on 0.97 ± 0.02 with no rule; after one
+   success instead of two, from the second door on. Open: a rule taken back (a counter-example completes one in L86,
+   nothing is ever removed), the count as more than a latch, Brian2. As asked: In L79 the network finds by trying
+   which key opens a door and writes that fact. Next: after two or three successes with different keys (each written
+   as L79 writes it), it writes by itself the rule on the kinds, a KEY opens a DOOR (L69's fact on a type), and
+   applies it at once to a key never seen, with no search. Lesion: nothing written on the kind (every new key searched
+   again). Compared with human generalisation from few examples (the number of successes before the rule, and what one
    counter-example does).
-3. [x] **The three in one session, and the base's losses traced (L84, 2026-12-10).** Kinds taught and things seen as images, kinds deduced, the rule induced and used; the losses of L81 to L83 traced to the runner (a wait that looked back), to wiring drawn link by link (`WIRING = "even"`), to three timings and to the eye's stray traits. On tuning seeds L83 then solves everything (14 of 14). Owed: the reports (running), L81 and L82.2 with the fixes moved into `lib/kinds`, the tour and L66.3 checked with the runner fixed, Brian2.
+3. [x] **The three in one session, and the base's losses traced (L84, 2026-12-10).** Kinds taught and things seen as
+   images, kinds deduced, the rule induced and used; the losses of L81 to L83 traced to the runner (a wait that looked
+   back), to wiring drawn link by link (`WIRING = "even"`), to three timings and to the eye's stray traits. On 40
+   report seeds the three doors are opened 1.00, 0.95 and 0.95 of the time from pixels, the third in three attempts
+   0.85 ± 0.06; L81, L82.2 and L83 were run again with the fixes. Owed: the fixes moved from the experiments into the
+   libraries (`docs/tech_debt.md`); Brian2 (one tuning seed agrees, the check on about 8 seeds is owed).
+
+Done from 2026-12-11 to 2026-12-13, each from a limit of the one before (`docs/synthesis.md`; twelve report seeds
+each, on the GPU, none on Brian2):
+
+- [x] **A rule with a condition (L85).** A door needs a KEY and a CARD: the two kinds in one link, both fetched before
+  the door is tried; the third door in 4.25 ± 0.25 attempts against 6.33 ± 0.28 with no rule.
+- [x] **A rule completed by a counter-example (L86).** Seven attempts at the door that contradicts it, four at the
+  next; with no revision neither is opened (0.00 and 0.08 ± 0.08).
+- [x] **A rule with an alternative (L87).** A KEY or a CARD: the second kind written apart, read when the first cannot
+  be had; 4.17 ± 0.17 attempts against 6.00 ± 0.00.
+- [x] **A rule with a prohibition (L88).** No CARD held: the kind of what was put down is kept; 3.00 ± 0.00 attempts
+  with a card in hand against 6.42 ± 0.15.
+- [x] **The three in one rule (L89).** 58 doors of 60 opened; its world had to shrink, the identity code being full at
+  eighteen tokens.
+- [x] **Things found by walking (L90)**, the map and the doors given: 48 doors of 48, the first at twice the price
+  (6.75 ± 0.59 attempts against 3.33 ± 0.22 with the things shown).
+- [x] **The map found by walking (L91)**, the doors with it, once L67.2's walls were seen: the whole world found on
+  every seed and 46 doors of 48 opened, against 22 after a random walk.
+- [x] **Exploring by need (L92)**: nothing explored beforehand, a return to the places left to finish; 47 doors of 48,
+  in the same nine moves as when exploring first, paid later.
+
+**Next, from 2026-12-13** (proofs of concept first, the machine spared: `docs/methodology.md`):
+
+1. [ ] **Learned rules chained (L93, being written).** A gate opens to a KEY, and the KEY lies behind a hatch that
+   opens to a CARD. Each rule is found by trying, then the two are used one after the other: what L77 and L78 did with
+   facts shown.
+2. [ ] **A learned rule applied to a thing never seen (L94, to follow).** The rule learned on one key; a new thing
+   with a key's traits, or of a kind of key, used at the first try.
+
+Proposed, not decided: a rule with a variable (a door opens to the thing of its own colour: the rule names no kind, it
+ties two roles by a value; the least certain, about a week); a rule told, combined with learned ones. Open since L89,
+with no place in the order: a failure that can mean several things, so that the network has to choose between a
+condition, an alternative and a prohibition, and a kind taken out of a rule (`docs/limits.md`, item 27).
+
+Put off: the Brian2 checks of L84 to L92, until there is more to show (decided 2026-12-13); the walls seen kept by the
+token, against the one loss traced in L90 to L92; a library for what L85 to L92 copy from each other
+(`docs/tech_debt.md`).
 
 A later candidate, with no place yet: binding by permutation (one store, the relation as a key) against a port per
 relation, compared on their signatures in time (a fan effect by relation, `docs/design/predictions_human_data.md`).

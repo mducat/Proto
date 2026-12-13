@@ -111,6 +111,8 @@ A piece of work is done when:
 - [ ] the experiment's doc is written or brought up to date, and its README line with it;
 - [ ] `docs/limits.md` is updated if the result changes what the project can claim, `docs/tech_debt.md` for what was
       copied, cut short or paid off;
+- [ ] `docs/roadmap.md` says it is done and what it opens; `docs/synthesis.md` is brought up to date when a group of
+      experiments ends (L85 to L89, then L90 to L92), not at each one;
 - [ ] `experiments/lib/CATALOGUE.md` is generated again if the circuits changed
       (`.venv\Scripts\python -m proto.lif.lang catalogue`);
 - [ ] the tests pass (`.venv\Scripts\python -m pytest`);

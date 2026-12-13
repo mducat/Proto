@@ -6,7 +6,7 @@ and one file per experiment in `docs/experiments/`. Every number below is a mean
 on seeds never used for tuning, unless it says otherwise; where a result comes from tuning seeds only, it says so.
 All outputs are functional markers; nothing here bears on experience (essay §9.3, §9.4).
 
-## In one paragraph
+## In short
 
 A network of about 400 thousand LIF neurons, built from a handful of circuit motifs (gates by disinhibition,
 latches, winner-take-all, vetoes) and written in a small text language that compiles to Brian2 or to a GPU
@@ -17,19 +17,28 @@ questions right (0.95) on 40 held-out seeds, in one session per seed (L75). Put 
 same network solves a puzzle of doors and keys from a goal and a rule it was told: 0.81 with one door (L76), 0.95
 with two doors once it keeps what is left to do (L78); it finds by trying a fact it was not told and writes it
 itself (L79). The links can be held in fast three-factor synapses instead of latches at no loss and 2.4 times fewer
-neurons (L80). Then nothing is told any more but two kinds, each taught from one image (L84, 290 thousand neurons):
-a spiking eye reads the things of a small world from pixels, the network writes what kind each one is (L81, L82),
-opens two doors by trying, writes the rule "a KEY opens a DOOR" itself after two successes (L83), and opens a third
-door and a key it has never seen in the fewest attempts: the three doors are opened 1.00, 0.95 and 0.95 of the time
-on 40 held-out seeds, the third in three attempts 0.85 ± 0.06 (never with the eye cut, which leaves a search of
-five). Beside its rates of success each result gives what a program doing the same task would not: times that grow
-linearly with the relations of a question and the levels climbed, a computed-then-retrieved pattern item by item,
-an abrupt capacity of three links a store, generalisation as a step after one or two successes rather than a slope,
-and lesions that remove one ability and leave the others. Tracing the last losses gave a law of its own: with
-wiring drawn link by link, faults that depend on the seed alone grow with the size of the network, and a rule of
-wiring, not a stronger weight, removes them. The positioning against Eliasmith's Semantic Pointer Architecture is in its own
-section below: what this adds is knowledge written online in one showing and the control of the steps by the
-network itself, the two pieces Crawford, Gingerich and Eliasmith (2015) leave as future work; not scale.
+neurons (L80).
+
+Then nothing is told any more but two kinds, each taught from one image (L84, 290 thousand neurons): a spiking eye
+reads the things of a small world from pixels, the network writes what kind each one is (L81, L82), opens two doors by
+trying, writes the rule "a KEY opens a DOOR" itself after two successes (L83), and opens a third door and a key it has
+never seen in the fewest attempts: the three doors are opened 1.00, 0.95 and 0.95 of the time on 40 held-out seeds,
+the third in three attempts 0.85 ± 0.06 (never with the eye cut, which leaves a search of five). Two things were added
+since, on twelve held-out seeds each, on the GPU simulator only and with kinds known by their traits rather than seen.
+The rule the network writes can hold a condition, an alternative or a prohibition, or be completed after a
+counter-example, each learned by trying (L85 to L88), and one rule holds the three at once (a BADGE, or a KEY and a
+CARD, and no MAGNET: 58 doors of 60 opened, L89). And the world is no longer shown: the network finds the things, then
+the places and the doors, by walking (L90, L91), and explores only when something is lacking, opening 47 doors of 48
+on a map it wrote itself (L92).
+
+Beside its rates of success each result gives what a program doing the same task would not: times that grow linearly
+with the relations of a question and the levels climbed, a computed-then-retrieved pattern item by item, an abrupt
+capacity of three links a store, generalisation as a step after one or two successes rather than a slope, and lesions
+that remove one ability and leave the others. Tracing the last losses gave a law of its own: with wiring drawn link by
+link, faults that depend on the seed alone grow with the size of the network, and a rule of wiring, not a stronger
+weight, removes them. The positioning against Eliasmith's Semantic Pointer Architecture is in its own section below:
+what this adds is knowledge written online in one showing and the control of the steps by the network itself, the two
+pieces Crawford, Gingerich and Eliasmith (2015) leave as future work; not scale.
 
 ## The question
 
@@ -49,10 +58,11 @@ gain, seed by seed, is over two standard errors (`docs/design/tuning.md`).
 ## The tools
 
 1. **A rate model** (e01 to e26): the whole loop in a few hundred lines, to test the architecture's dynamics.
-2. **A spiking core** in Brian2 with LIF neurons (L01 to L80), which replaces the rate model's hand-written rules
+2. **A spiking core** in Brian2 with LIF neurons (L01 to L92), which replaces the rate model's hand-written rules
    with local mechanisms, one at a time. A CuPy simulator of the same equations runs batches of seeds on one GPU
    (RTX 4070); it is checked against Brian2 statistically, on about 8 seeds, before a result is shown and when its
-   dynamics change (`docs/tools.md`). Checked so far up to L65; not yet from L66 on (see the limits).
+   dynamics change (`docs/tools.md`). Checked so far up to L65; from L66 on only the eye of L82, and one seed of L84
+   (see the limits).
 3. **A text language for circuits** (`proto.lif.lang`, `docs/netlang.md`): populations, gates, latches, vetoes and
    plastic synapses written as lines (`reading = asking & !unread`, `layer <~ port when writing`), with libraries,
    pinned versions, protocols that wait on the network (`wait until found`), lesions by name, and debugging tools
@@ -110,8 +120,10 @@ out in a world that shows the place reached; a mismatch stops the walk (L66). Ex
 0.89 ± 0.02 of the places in 12 moves against 0.77 ± 0.02 for a random walk. A plan made before the walk (L67): a
 wave from the goal's token sets a pointer on each token, and the walk follows the pointers: on a map written by a
 tour, goals at two moves at most 0.96 ± 0.02 and further ones 0.84 ± 0.04, always by a shortest path, against
-0.62 ± 0.06 and 0.64 ± 0.05 for the search alone. On a map the agent explored itself behind walls, still weak
-(0.49 ± 0.07).
+0.62 ± 0.06 and 0.64 ± 0.05 for the search alone. On a map the agent explored itself behind walls, 0.88 ± 0.04 and
+0.80 ± 0.05, its twelve moves covering 0.97 ± 0.01 of the places; on a map explored at random 0.70 ± 0.05 and
+0.24 ± 0.05, for 0.66 ± 0.03 of the places. (The first report had 0.49 and 0.46: the input that shows a wall was too
+weak, so walled moves were asked and chosen.)
 
 ### Knowledge placed on the map, then reasoning over it (L68 to L73)
 
@@ -290,8 +302,8 @@ are no knowledge about a third: the third door is searched as the first); **a ru
 and the search shorter** (the question goes one step further, 3167 ± 11 against 2495 ± 12 ms, and saves two attempts
 of about 25 s). Against
 human few-shot generalisation (Gick and Holyoak 1983: two analogs induce a schema one does not; Xu and Tenenbaum
-2007) the shape is that of a step after one or two instances; nothing here is graded or weighs a counter-example,
-and the number of successes is set by hand.
+2007) the shape is that of a step after one or two instances; nothing here is graded or weighs a counter-example
+(L86, below, completes a rule after one), and the number of successes is set by hand.
 
 ### The second central figure: from pixels to a rule, in one session (L84)
 
@@ -338,6 +350,78 @@ once in 10¹²), not stronger weights. This is a scaling law for spiking circuit
 matters for the next order of magnitude; and even wiring is a modelling choice (a brain has neither exact counts nor
 independent draws), stated in `docs/modelling-choices.md`.
 
+### Rules with and, or and not (L85 to L89)
+
+L83's rule names one kind, and once written it is never put in doubt. Five experiments go on from there, one step each,
+on the same base (289 to 330 thousand neurons, eighteen tokens, kinds given by their traits). Nothing is told of what
+opens what. When a door opens the network reads back the kinds of what it holds, or of what it has put down, and writes
+them on DOOR; the next doors are dealt with by what it wrote. Twelve report seeds each, GPU.
+
+| | a door opens to | what the network writes | attempts where it serves | without it (lesion) |
+|---|---|---|---|---|
+| L85 | a KEY **and** a CARD | the two kinds in one link | 4.25 ± 0.25 (the least possible is 4) | no rule 6.33 ± 0.28; a rule of one kind, the door opened on 0.08 ± 0.08 |
+| L86 | a KEY, then a KEY and a CARD | a rule too short, completed once the door stayed shut to it | 7.00 ± 0.00 at that door, 4.00 ± 0.00 at the next | no revision: the two doors opened on 0.00 ± 0.00 and 0.08 ± 0.08 |
+| L87 | a KEY **or** a CARD | the second kind apart, under a key of its own | KEY gone 4.17 ± 0.17; KEY back 3.00 ± 0.00 | 6.00 ± 0.00 with the KEY gone |
+| L88 | a KEY, **no** CARD held | the kind of what was put down, under a third key | a CARD in hand 3.00 ± 0.00 | 6.42 ± 0.15 |
+| L89 | a BADGE, or a KEY and a CARD, and no MAGNET | the three links, on one token | MAGNET in hand 3.42 ± 0.42; BADGE gone too 5.00 ± 0.00 | no prohibition 8.00 ± 0.00 and 6.00 ± 0.00; no alternative 3.42 ± 0.42 and 7.00 ± 0.00 |
+
+The full circuits opened 213 doors of 216. The write and the read are those of every other link; what makes an "and",
+an "or" or a "not" is where a kind is written, and the state of the network when the door opens settles that. Two kinds
+in hand go into one link, and both are fetched. A kind that opened a door while the rule's could not be had goes under a
+second key, read only when the rule's kind cannot be had; written in the rule's own link instead, the same two kinds are
+an "and", and both things are fetched where one would do (1.92 ± 0.08 against 0.92 ± 0.08). A kind put down before the
+door opened goes under a third key, and a thing of that kind in hand is put down before the next door is tried.
+
+Predictions, as measured on the report seeds: **each connective is paid for once, at its own price** (in L89 three
+attempts for the first rule, six for the conjunction beside it, eight for the prohibition, since a thing is put down
+only when nothing is left to try); **a counter-example costs one vain visit, then the search over what is left** (seven
+attempts on the twelve seeds of L86), because what the rule named stays in hand; **the order of learning stays the order
+of trying** (each time the KEY is gone, its empty place is visited before the alternative is read); **a prohibition
+costs nothing where it does not apply** (three attempts with it and without it). L74's capacity was met again on a
+tuning seed: with the three links of L89 in one store the rule could no longer be read, and two of them went to the
+token's other store.
+
+What is arranged: the order in which things are seen, a card or a magnet put in the agent's hand by the world, one
+connective an episode. Each kind of failure leads to its connective by a wired path, in a fixed order, and no case here
+needs the network to choose: whether it could tell what a failure means is not shown.
+
+### A world nobody shows (L90 to L92)
+
+Until L89 the places, the doors and the things were shown before the first question. In L90 the things are not: when a
+call is not answered the network goes to a place it has not stood on, and what it meets there is a token like any other.
+In L91 the places and the doors are not shown either: the agent starts on the only place it has seen, explores by
+curiosity behind walls (L67), and the doors are opened on the map it wrote. In L92 nothing is explored beforehand: a
+place stays one to finish until every open move from it is made, and when something is lacking (the door named is not
+known, or a call is not answered) the network goes back to the first such place and explores from there until it is met.
+A door opens to a KEY or a CARD (L87); four episodes, the thing that opened the first door gone in the second and third.
+
+| 12 report seeds, GPU | places found | doors opened | attempts, episodes 1 to 4 |
+|---|---|---|---|
+| L90: things to find, the map shown | (shown) | 48 of 48 | 6.75 ± 0.59, 8.83 ± 0.42, 4.17 ± 0.17, 3.00 ± 0.00 |
+| the things shown too | (shown) | 48 of 48 | 3.33 ± 0.22, 10.17 ± 0.27, 4.00 ± 0.00, 3.00 ± 0.00 |
+| no new place gone to (lesion) | (shown) | 0 of 48 | none |
+| L91: 14 moves by curiosity, then the doors | 1.00 ± 0.00 | 46 of 48 | 3.18 ± 0.18, 5.25 ± 0.33, 4.00 ± 0.00, 3.00 ± 0.00 |
+| 14 moves drawn at random | 0.70 ± 0.05 | 22 of 48 | 3.67 ± 0.42, 4.33 ± 0.56, 3.75 ± 0.25, 3.00 ± 0.00 |
+| L92: exploring by need | 1.00 ± 0.00 | 47 of 48 | 4.08 ± 0.50, 9.82 ± 0.63, 4.33 ± 0.33, 3.00 ± 0.00 |
+| exploring first, the same circuit | 1.00 ± 0.00 | 47 of 48 | 3.17 ± 0.17, 5.33 ± 0.28, 4.00 ± 0.00, 3.00 ± 0.00 |
+| no return to a place to finish (lesion) | 0.86 ± 0.05 | 22 of 48 | 3.00 ± 0.00, 3.67 ± 0.67, none, 3.00 ± 0.00 |
+
+(Attempts over the doors opened. Exploring by need counts its moves among them; the two that explore first do not.)
+
+Predictions, as measured: **a world not shown is paid for at the first door** (6.75 ± 0.59 attempts against 3.33 ±
+0.22 with the things shown; the last two doors cost the same within an error); **giving a kind up costs every place
+left, once** (before it looks for another way than its rule the network goes everywhere it has not been: 3.17 ± 0.30
+places in L90, 4.83 ± 0.11 when the things were shown and nothing had been walked, 2.00 ± 0.28 places to finish in
+L92), which should make that failure grow with the world; **exploring by need costs the same moves, paid later** (nine
+either way: 21.2 attempts over the four doors, its moves included, against 15.5 and nine moves beforehand), so the
+first door is opened with part of the map unknown; **without the return the agent is stuck once every move from where
+it stands is made** (the third door is never opened).
+
+What is still given: the walls and what is at a place are inputs from the world while the agent stands there, a place is
+recognised by its content (two that look alike would be merged), and the protocol decides when a door not known is to be
+looked for and when what was lacking is met. One loss has a known form, seen on tuning seeds in the three experiments: on
+a place that holds three links, a walled move can be read as a link, which is L74's capacity once more.
+
 ## Against the literature
 
 Each brick exists: binding in spiking neurons and action selection by a basal ganglia model (Eliasmith's SPA and
@@ -350,20 +434,27 @@ of error, capacity, and what a lesion removes and leaves.
 
 Against Crawford et al. 2015, whose own stated future work is online learning and control:
 
-- **Knowledge written online, in one showing**: new individuals, new facts, conclusions the network reached
-  itself (L72, L73), facts found by acting (L79), the kind of a thing seen (L81, L84) and a rule induced from two
-  successes (L83), all written while it runs by the same three-factor write; there the weights are derived offline.
-  The eye is the exception, trained offline by the method Eliasmith's group uses (Hunsberger and Eliasmith 2015).
-- **The steps controlled by the network**: which relation to ask next, when to climb, when a question is done, when
-  to apply a rule, what to fetch; there the experimenter sequences each step.
+- **Knowledge written online, in one showing**: new individuals, new facts, conclusions the network reached itself
+  (L72, L73), facts found by acting (L79), the kind of a thing seen (L81, L84), a rule induced from one or two
+  successes (L83) with its alternative and its prohibition (L87 to L89), and the map of the world it walks in (L91,
+  L92), all written while it runs by the same three-factor write; there the weights are derived offline. The eye is
+  the exception, trained offline by the method Eliasmith's group uses (Hunsberger and Eliasmith 2015).
+- **The steps controlled by the network**: which relation to ask next, when to climb, when a question is done, when to
+  apply a rule, what to fetch or put down, which place to go back to and explore; there the experimenter sequences
+  each step.
 - **Individuals that look alike** kept apart by tokens, with a `types` control that fails where it should (L65, L68).
 - **Scale is theirs, not ours**: 11 to 18 tokens here against 117,659 items.
 
 The matching of a thing against stored traits is old (adaptive resonance, Carpenter and Grossberg 1987;
 feature-comparison models, Smith, Shoben and Rips 1974), as is the induction of a schema from a few cases (Gick and
-Holyoak 1983) and its Bayesian accounts (Xu and Tenenbaum 2007; Lake, Salakhutdinov and Tenenbaum 2015). What is
-ours is narrow: the outcome of the match and the rule induced are links written in the store every fact uses, so
-the loop of questions and the puzzle use them with no change. These references are cited from memory.
+Holyoak 1983) and its Bayesian accounts (Xu and Tenenbaum 2007; Lake, Salakhutdinov and Tenenbaum 2015). So are
+learning rules with connectives (people learn a conjunction more easily than a disjunction: Bruner, Goodnow and Austin
+1956; Haygood and Bourne 1965; no comparison is made, since the costs of L85 to L89 follow the order their episodes
+are arranged in), a rule kept beside what escapes it (Nosofsky, Palmeri and McKinley 1994), and going back to the edge
+of the known map (frontier-based exploration, Yamauchi 1997). What is ours is narrow: the outcome of the match and the
+rule induced are links written in the store every fact uses, so the loop of questions and the puzzle use them with no
+change. These references are cited from memory, and those on connectives and exploration from abstracts and citations
+found by a search; none was read in full.
 
 `docs/positioning.md` keeps the fuller list; a proper reading day is still owed before these claims are made.
 
@@ -373,27 +464,35 @@ the loop of questions and the puzzle use them with no change. These references a
   the assignment of relations to stores are chosen. The results show that the architecture can be made to work and
   which parts it needs, not that the essay's theory is right. Of what the network does, only the binding units'
   recruitment, the facts and the conclusions are learned; the circuits that control it are not.
-- **The scale is small**: 11 to 18 tokens, 8 to 10 relations, nine places, two or three kinds, eight traits. A
-  token costs about 16 thousand neurons on synapses (38 thousand on latches); Crawford et al. spend about 21 neurons
-  an item on average. At eighteen tokens the identity code is full: 64 units do not hold more identities that stay
-  apart under every pair of relation keys, and L83's two last ones were annealed against the links it stores.
+- **The scale is small**: 11 to 18 tokens, 8 to 10 relations, nine places, two to five kinds, eight to fifteen traits.
+  A token costs about 16 to 18 thousand neurons on synapses (38 thousand on latches); Crawford et al. spend about 21
+  neurons an item on average. At eighteen tokens the identity code is full: 64 units do not hold more identities that
+  stay apart under every pair of relation keys, and L83's two last ones were annealed against the links it stores.
+  L89, with five kinds, had to give up two places and a door to fit.
 - **The world is small and kind.** Images are synthetic (parts at fixed places in a 3 by 3 grid), a thing gets one
-  look, the eye is trained offline, a match is all or none, and in L83 any key opens any door: no counter-example is
-  weighed and a rule once written is never taken back.
+  look, the eye is trained offline, a match is all or none, and in L83 any key opens any door. L85 to L92 take their
+  traits as given, not from the eye, and their worlds are arranged so that each connective comes up. A rule is only
+  ever added to: a counter-example completes it (L86), nothing weighs it, and no kind is ever taken out of a rule.
 - **Some pacing is still the protocol's**: the ticks of an attempt and the generations of the planning wave (13 to 17
-  s of a 25 s attempt), the cues that tell a fact, and in L79 the tick that follows "not known". The world's part
-  (doors, keys, what bars the way) is written in the protocol.
+  s of a 25 s attempt), the cues that tell a fact, in L79 the tick that follows "not known", and in L92 when to look
+  for a door not known and when to stop. The world's part (doors, keys, what bars the way) is written in the protocol.
 - **About one question in twenty is still lost** in L75, not traced; in L84, 12 of 598 questions (walks that do not
-  stop on a token, a call no thing answers).
-- **Reports to run again.** The runner's defect touched protocols that chain waits on the network (L67, L76 on),
-  and L81 to L83 ran with drawn wiring. L81 to L84 are reported with both fixed; L67 and L76 to L79 are still owed
-  (the tour and L66 chain no waits and stand as reported): their numbers above may move a little.
+  stop on a token, a call no thing answers). In L85 to L92 the full circuits lost 6 doors of 360 on the report seeds,
+  not traced (the reports kept only their means).
+- **Reports to run again.** The runner's defect touched protocols that chain waits on the network (L67, L76 on), and
+  L81 to L83 ran with drawn wiring. L81 to L84 are reported with both fixed, and L67's explored map was run again with
+  the runner fixed; L67's plan on the tour's map and L76 to L79 are still owed (the tour and L66 chain no waits and
+  stand as reported): their numbers above may move a little.
 - **Brian2 has checked little from L66 on.** The GPU simulator agreed with Brian2 statistically on L45 to L65 (not
   L65a; within one or two standard errors, on 8 seeds), and the eye of L82 was run on Brian2 on its 40 report seeds
   (the same as the GPU to the second decimal). The sessions from L66 on are on the GPU only. A check of L75 (421k
-  neurons, about 3 h a seed) was stopped when the machine failed; one seed of L84 on Brian2 is under way. L80's
-  three-factor rule is identical on both simulators without noise. All are owed before a result is shown.
-- **Reports on 20 seeds** for L77 to L79 (a night's budget), 40 elsewhere; L80 on tuning seeds only.
+  neurons, about 3 h a seed) was stopped when the machine failed. One tuning seed of L84 was run on Brian2 (16 h): the
+  same doors opened in the same attempts, the same things picked and the same rule as on the GPU, which is an
+  agreement on one seed, not a statistical check. L80's three-factor rule is identical on both simulators without
+  noise. L85 to L92 have not been run on it. All are owed before a result is shown; they wait until there is more to
+  show.
+- **Reports on 12 seeds** for L85 to L92 (one seed lost moves a rate by 0.08), 20 for L77 to L79 (a night's budget), 40
+  elsewhere; L80 on tuning seeds only.
 - **The human comparisons** come from secondary sources and differ in size everywhere and in form for the fan effect.
 - **The rate model's own limits remain** (deliberation as a hand-written loop, C8 not established; senses and
   attention in probes only).
@@ -403,7 +502,7 @@ the loop of questions and the puzzle use them with no change. These references a
 The project so far is a proof of concept of a method (lesioned controls, held-out seeds, two simulators, circuits
 as readable text) and of a result: a spiking network of a few motifs stores knowledge online, reasons over it under
 its own control, and acts on the conclusions, with predictions of time, capacity and lesion. The questions it opens,
-the first three raised by its latest results:
+the first four raised by its latest results:
 
 - **Neuromorphic hardware.** The circuits are discrete spiking signals, and L80's store is a local three-factor rule:
   the kind of rule Loihi 2's programmable learning engine is built for (local rules on pre- and postsynaptic traces,
@@ -417,6 +516,11 @@ the first three raised by its latest results:
 - **Faults and scale.** L84's law says that a network built from small populations with drawn wiring holds faults
   that grow with its size. What wiring rule, population size or redundancy keeps a network of millions of neurons
   as reliable as one of thousands, and is there a biological counterpart (a homeostatic count of inputs)?
+- **What a failure means.** A door that stays shut can mean a condition the rule lacks, a thing that should not be
+  held, or a rule that is wrong. Here each failure leads to its one reading by a wired path, in worlds where only that
+  reading fits (L86 to L89). What lets a network choose between readings, keep two until a case decides, and take a
+  kind out of a rule? How hard people find each form of rule is known (Haygood and Bourne 1965), and would be the data
+  to set it against.
 - **Perception learned online.** The eye is trained offline on synthetic parts; kinds are taught from one image and
   matched all or none. A thesis would learn the features while the network runs and grade the match (typicality),
   which would also answer the Rips, Shoben and Smith objection to the hierarchy.
@@ -425,8 +529,8 @@ the first three raised by its latest results:
   about control, not speed.
 - **Learning the control.** The facts and conclusions are learned; the circuits that sequence a question are wired.
   Can the selection of the next step be learned from reward, as in models of the basal ganglia?
-- **Distributed codes and scale.** From 14 tokens to hundreds: identities, stores and the read path as the number of
-  entities grows, against a human capacity limit.
+- **Distributed codes and scale.** From eighteen tokens, where the identity code is full, to hundreds: identities,
+  stores and the read path as the number of entities grows, against a human capacity limit.
 - **Human data.** Typicality, a fan effect by relation (a prediction a program does not make), two modes of
   response time per item, tested on the papers rather than secondary sources.
 - **The essay.** Which of its predictions fail (e25 already does), and what that changes in the architecture.

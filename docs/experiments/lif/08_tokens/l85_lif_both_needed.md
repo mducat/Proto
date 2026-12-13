@@ -56,9 +56,9 @@ door's `at` crowd its store, and the fact serves no later question.
 That one of the two alone does not open a door is the world's rule; each run counts the times the door was tried
 so (`alone_e`).
 
-## First runs (tuning seeds, GPU; `results/scratch`, not a report)
+## Short report (report seeds 100 to 111, GPU)
 
-Short report, 12 report seeds (mean ± standard error over the seeds):
+(Mean ± standard error over the twelve seeds.)
 
 | condition | doors opened, 1, 2, 3 | attempts, doors 1, 2, 3 | third door in four attempts | third door tried with one thing alone | coins fetched, door 3 | questions failed |
 |---|---|---|---|---|---|---|
@@ -80,7 +80,9 @@ door had not refused, which opens the door all the same. Not traced on the netwo
 Questions (ms, `both`): the goal 985 ± 1; no fact on DOOR 2514 ± 11; ending on a kind 3019 ± 154; nothing lacking
 2582 ± 63.
 
-Tuning seeds (0 to 7 for `both`, seed 0 for the controls):
+## First runs (tuning seeds, GPU; `results/scratch`, not a report)
+
+Seeds 0 to 7 for `both`, seed 0 for the controls:
 
 | condition | seeds | doors opened | attempts, doors 1, 2, 3 | third door tried with one thing alone | questions failed |
 |---|---|---|---|---|---|
