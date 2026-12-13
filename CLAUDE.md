@@ -8,6 +8,9 @@ limits and known problems in `docs/limits.md`, technical debt in `docs/tech_debt
 the order of work in `docs/roadmap.md`, running times in `docs/tools.md`. Read only the files a task
 needs.
 
+Before starting or continuing an experiment, read `docs/methodology.md`: the cycle from a question to a pushed result
+(seeds at each step, short report, what "done" means, when to ask).
+
 - Use `.venv\Scripts\python`. `python` is not on PATH in Claude's shells. Run the spiking core's
   experiments from PowerShell: there Brian2 can compile with MSVC (Cython); from Git Bash it falls
   back to NumPy, about 1.7 times slower.

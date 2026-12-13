@@ -43,6 +43,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/tech_debt.md](docs/tech_debt.md) | Technical debt: shortcuts and known defects in the code, and checks owed |
 | [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
+| [docs/methodology.md](docs/methodology.md) | How an experiment is carried out, from the question to the pushed result |
 | [docs/roadmap.md](docs/roadmap.md) | What is done and what comes next |
 | [docs/tools.md](docs/tools.md) | Running times, the speed-ups, and the viewers that replay an agent's life or show role binding |
 | [docs/netlang.md](docs/netlang.md) | A quick reference for writing a circuit and its protocol as text (netlang), as new experiments are |

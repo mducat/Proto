@@ -96,7 +96,7 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Two tuning seeds for each condition; no report seeds, no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - The revision adds and never removes: a rule that names too much (a kind in hand by chance) is not corrected,
   and a rule that is wrong rather than short (the door needs a CARD, the rule says KEY) would end naming both.
 - `rule_short` is kept for the door in hand only (cleared with the goal): what is carried to the next door is the

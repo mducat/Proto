@@ -105,7 +105,7 @@ To be stated as predictions once on report seeds:
 
 ## Limits
 
-- Two tuning seeds for each condition; no report seeds, no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - One alternative of one level: the rule, then what is beside it. A third way would be added to the alternative's
   link and read as a conjunction with the second.
 - The alternative is read only after the rule's kind was called in vain: a card nearer than the key is not
