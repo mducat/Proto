@@ -81,7 +81,9 @@ Remove-Item Env:L93_SEEDS -ErrorAction SilentlyContinue; $env:L93_N = "12"; .ven
 - If a defect is found and fixed afterwards, the report is run again whole, and the doc says it is a second run and
   what changed (L83).
 - Keep the output in `results/`, its first line giving the seeds, the command and the date; the table's header holds
-  the circuits' fingerprints. Set `PYTHONUTF8=1` when redirecting it (the ± is garbled in the files of L85 to L92).
+  the circuits' fingerprints. To redirect it from PowerShell set both `$env:PYTHONUTF8 = "1"` and
+  `[Console]::OutputEncoding = [Text.Encoding]::UTF8`: with one of them alone the ± is garbled, as it is in the files of
+  L85 to L92.
 - Twelve seeds are the default. The full 40 (no `L93_N`; `--full` for a number quoted for its size) are for a result
   that becomes a central figure, at night.
 
