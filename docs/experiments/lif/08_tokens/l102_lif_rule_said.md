@@ -2,8 +2,8 @@
 
 `experiments/lif/08_tokens/l102_rule_said/` (text form, on `lib/rule_told`; two agents of eighteen tokens, four kinds).
 
-**State (2026-12-14): written; the words alone checked on two tuning seeds (GPU, not a report); the whole episodes
-are running; not checked on Brian2.**
+**State (2026-12-14): written, checked on four tuning seeds (GPU, not a report); a short report on twelve report
+seeds is running; not checked on Brian2.**
 
 L101 read a sentence: three words write the link an opening writes. Here the sentence is produced. One agent finds two
 rules by trying and says them; another, which was told nothing else, uses them in its first episode. It is the first
@@ -44,7 +44,17 @@ The protocol gives the turns and the time of each word, not what is said nor in 
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
 `passed on`, seeds 0 and 1: two sentences said each time, the eight names the right ones, and both rules answered right
-by B, on its own tokens. It ran as first written.
+by B, on its own tokens.
+
+The whole episodes, seeds 0 to 3 (mean ± standard error over the seeds):
+
+| condition | episode solved, A, B | walks, A, B | times found shut, A, B | coins fetched, A, B | sentences said | B's answers, gate, hatch | questions failed |
+|---|---|---|---|---|---|---|---|
+| said | 1.00, 1.00 (± 0.00) | 8.00 ± 0.00, 6.00 ± 0.00 | 3.00 ± 0.00, 2.00 ± 0.00 | 1.00 ± 0.00, 0.00 ± 0.00 | 2.00 ± 0.00 | 1.00, 1.00 (± 0.00) | 0 of 92 |
+| not heard | not run, 1.00 ± 0.00 | not run, 8.00 ± 0.00 | not run, 3.00 ± 0.00 | not run, 1.00 ± 0.00 | not run | 1.00, 1.00 (± 0.00) | 0 of 44 |
+
+B, which never saw a door open, lives its first episode in six walks, the fewest the chain can do; A needed eight, and
+so does B when it hears nothing. What A paid for by trying, B does not pay again. It ran as first written.
 
 ## Limits
 
