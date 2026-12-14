@@ -5,7 +5,7 @@ written in a file, so the two cannot drift:
 
     experiments/lif/08_tokens/l64_bound_walk/                 L64
     experiments/lif/08_tokens/l65a_four_relations/            L65a     (a letter: an experiment inserted)
-    experiments/lif/08_tokens/l66_closed_loop/2_world/        L66.2    (a number: a step, ordered in time)
+    experiments/lif/09_map/l66_closed_loop/2_world/        L66.2    (a number: a step, ordered in time)
     experiments/lif/08_tokens/l62_bound_links/faithful/       L62.faithful  (a word: a variant)
 
 A circuit's title is the `title "..."` directive of its `circuit.net` (it makes nothing: fingerprints and shapes do

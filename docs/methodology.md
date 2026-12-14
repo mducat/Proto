@@ -103,7 +103,7 @@ Remove-Item Env:L93_SEEDS -ErrorAction SilentlyContinue; $env:L93_N = "12"; .ven
 
 ## The experiment's doc
 
-In the order used by [L92](experiments/lif/08_tokens/l92_lif_explore_by_need.md): **State** (date, seeds, simulator,
+In the order used by [L92](experiments/lif/12_rules/l92_lif_explore_by_need.md): **State** (date, seeds, simulator,
 results file, "not checked on Brian2"); what is new against the previous experiment; the world; what the network does;
 controls; short report; first runs; predictions; what was traced; limits. About a hundred lines. When the report
 arrives, reread the whole doc: the State and the Limits both name the seeds.

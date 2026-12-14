@@ -7,7 +7,7 @@ depended on L67's run on the new `lib/map` is marked **[L67]**; that run is in (
 
 **Update, same day:** the way to replace a library's lines was decided after all (`use "lib" without name, ...`,
 `docs/netlang.md`), and L68.1 runs on the shared binding (`lib/map_plan_shared`, 293k neurons); its results are in
-`docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`. What follows is the design as approved. The
+`docs/experiments/lif/09_map/l68_lif_placed_knowledge.md`. What follows is the design as approved. The
 experiments after L68 were numbered one higher since (L69 is now types and individuals,
 `docs/design/types_and_individuals.md`): and again when L71 (a question told in order) and L72 (a conclusion stored) were added: the current numbers are
 in `docs/roadmap.md`, which this file's L69 to L73 no longer match.
@@ -59,8 +59,8 @@ Three claims, each with its lesion:
 Step 2 runs the same circuit, no value changed, on things whose patterns no tuning run showed and on more things
 (systematic binding on fillers never met, as L46 did for the search).
 
-Names (`docs/design/experiment_naming.md`): `experiments/lif/08_tokens/l68_placed_knowledge/`, steps `1_things/` (L68.1)
-and `2_held_out/` (L68.2); doc `docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`; two benches under
+Names (`docs/design/experiment_naming.md`): `experiments/lif/09_map/l68_placed_knowledge/`, steps `1_things/` (L68.1)
+and `2_held_out/` (L68.2); doc `docs/experiments/lif/09_map/l68_lif_placed_knowledge.md`; two benches under
 `experiments/bench/` (below).
 
 ## The world

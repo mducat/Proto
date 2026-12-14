@@ -786,7 +786,7 @@ where not. A goal is told once; a token that shuts the way is kept, and each att
 protocol gives the ticks (`say`, `name`, `learn`, `intend`, `recall`, `refill`, `start`) and the world's answers
 (`blocked`, `barrier`, `gained`); lib/puzzle's protocol holds the world, the wave and the walk. In this file `a & b`
 is the conjunction that cannot leak and `a while b` the gate, for a brief signal. Why each guard is there:
-docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
+docs/experiments/lif/11_puzzles/l79_lif_facts_by_trying.md.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
 - **Builds on**: `lib/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on

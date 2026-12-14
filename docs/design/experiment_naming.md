@@ -26,7 +26,7 @@ segment.
 |---|---|---|---|
 | an experiment | `L64` | `08_tokens/l64_bound_walk/` | `l64_lif_bound_walk.md` (unchanged) |
 | an inserted experiment | `L65a` | `08_tokens/l65a_four_relations/` | `l65a_lif_four_relations.md` |
-| a step (ordered in time) | `L66.2` | `08_tokens/l66_closed_loop/2_world/` | a section of `l66_lif_closed_loop.md` |
+| a step (ordered in time) | `L66.2` | `09_map/l66_closed_loop/2_world/` | a section of `l66_lif_closed_loop.md` |
 | a variant (unordered: another writing, a circuit-level lesion) | `L62.faithful` | `08_tokens/l62_bound_links/faithful/` | a paragraph of `l62_lif_bound_links.md` |
 
 - Steps are numbered (`1_wait/`, `2_world/`, `3_explore/`), variants are named: the digit tells which it is. An

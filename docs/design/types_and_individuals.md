@@ -1,7 +1,7 @@
 # Types and individuals (L69): a design
 
 Status: agreed in outline with Mathias (2026-12-06: type and instances, inheritance, exception, an individual never
-seen); the details below are mine and not reviewed. Follows L68.1 (`docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`)
+seen); the details below are mine and not reviewed. Follows L68.1 (`docs/experiments/lif/09_map/l68_lif_placed_knowledge.md`)
 and replaces the step 2 planned for L68 (objects never used). Positioning: `docs/positioning.md`.
 
 ## What it should show

@@ -7,13 +7,14 @@ from proto.lif.lang.viewer.page import resolve
 from proto.lif.lang.compiler.parse import translate
 
 TOKENS = LIF / "08_tokens"
+MAP = LIF / "09_map"
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "experiments" / "lif"
 
 
 def test_ids_come_from_the_path():
     assert id_of(TOKENS / "l64_bound_walk") == "L64"
     assert id_of(TOKENS / "l65a_four_relations") == "L65a"
-    assert id_of(TOKENS / "l66_closed_loop" / "2_world") == "L66.2"
+    assert id_of(MAP / "l66_closed_loop" / "2_world") == "L66.2"
     assert id_of(TOKENS / "l62_bound_links" / "faithful") == "L62.faithful"
     assert id_of(LIF.parent / "playground") is None
 
@@ -32,7 +33,7 @@ def test_every_circuit_has_an_id_a_title_and_a_doc():
 def test_old_names_and_ids_find_the_same_folders():
     for old, ident in ALIASES.items():
         assert find(old) == find(ident) == resolve(old) == resolve(ident.lower())
-    assert resolve("world") == TOKENS / "l66_closed_loop" / "2_world"
+    assert resolve("world") == MAP / "l66_closed_loop" / "2_world"
 
 
 def test_the_title_makes_nothing():
@@ -76,8 +77,8 @@ def test_a_stray_copy_does_not_shadow_an_experiment():
     from proto.lif.lang.viewer import page
     stray = page.EXPERIMENTS / "_stray_copy_test" / "l65"
     try:
-        shutil.copytree(TOKENS / "l66_closed_loop" / "2_world", stray)
+        shutil.copytree(MAP / "l66_closed_loop" / "2_world", stray)
         assert resolve("l65") == TOKENS / "l65_tour_walk"
-        assert resolve("world") == TOKENS / "l66_closed_loop" / "2_world"
+        assert resolve("world") == MAP / "l66_closed_loop" / "2_world"
     finally:
         shutil.rmtree(stray.parent, ignore_errors=True)

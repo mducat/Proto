@@ -8,7 +8,7 @@ from proto.lif.circuit import shape
 from proto.lif.lang import compile_net
 
 EXPERIMENTS = Path(__file__).parents[1] / "experiments"
-L101, LIBRARY = EXPERIMENTS / "lif" / "08_tokens" / "l101_rule_told", EXPERIMENTS / "lib" / "rule_told"
+L101, LIBRARY = EXPERIMENTS / "lif" / "14_communication" / "l101_rule_told", EXPERIMENTS / "lib" / "rule_told"
 
 
 def test_the_library_gives_the_circuit_of_l101():

@@ -5,13 +5,14 @@ An experiment builds on earlier ones by importing them by name (`import l45_lif_
 whichever family: `on_path()` puts every family's folder on `sys.path` first. `lif_path(name)` finds an experiment's
 file (the viewers load circuits from them)."""
 
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]  # src/proto/experiments.py -> the project's root
 LIF = ROOT / "experiments" / "lif"
 
-# family: (first, last) experiment, what it asks
+# family: (first, last) experiment, what it asks; the last family is open (999), a new one closes it
 FAMILIES = {
     "01_core": (1, 18, "the spiking workspace, chains, a world with needs: the rate model's results again in spikes"),
     "02_motifs": (19, 26, "small circuits tested alone and composed, a planner on a grid, its transitions learned"),
@@ -20,7 +21,13 @@ FAMILIES = {
     "05_search": (38, 47, "a path between two objects found by trying, guided by a wave; its generalization, margins"),
     "06_memory": (48, 49, "working memory held in the synapses, read by pulses"),
     "07_walk": (50, 52, "a path walked one step at a time, the step repeated in place of the programs listed"),
-    "08_tokens": (53, 99, "replicated modules: objects held as tokens in identical modules linked in a direction"),
+    "08_tokens": (53, 65, "replicated modules: objects held as tokens in identical modules linked in a direction"),
+    "09_map": (66, 68, "acting in a world, a map explored and stored, knowledge of other kinds placed on it"),
+    "10_questions": (69, 75, "questions of several relations held by the network, conclusions stored, definitions applied"),
+    "11_puzzles": (76, 80, "a goal barred by doors: what is left to do, taken up again; facts found by trying"),
+    "12_rules": (81, 97, "kinds deduced from traits, rules on kinds learnt, revised, chained, used while exploring"),
+    "13_time": (98, 100, "cycles foreseen, a clock of the network's own, when to leave"),
+    "14_communication": (101, 999, "rules told in sentences, then said by one agent to another"),
 }
 
 
@@ -39,7 +46,7 @@ def on_path() -> None:
 
 def lif_path(name: str) -> Path:
     """The file of experiment `name` (e.g. "l45_lif_amplified_steps")."""
-    path = LIF / family_of(int(name[1:3])) / f"{name}.py"
+    path = LIF / family_of(int(re.match(r"l(\d+)", name)[1])) / f"{name}.py"
     if not path.exists():
         raise FileNotFoundError(f"{path} not found")
     return path

@@ -255,14 +255,14 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      look-alike 0.69, past it 0.25 with tokens against 0.06 with types, wrong 0.01; nothing without links back or the
      search. Weak on long walks; leaks inherited from L62's writing. Next, L66: a `world:` mode in the protocol language
      and an early stop of each question on `found` or dead, then the closed loop and curiosity.
-   - **L66, the closed loop.** Step 1 done (`08_tokens/l66_closed_loop/1_wait/`): `wait until` in the protocol, run as the simulation goes;
+   - **L66, the closed loop.** Step 1 done (`09_map/l66_closed_loop/1_wait/`): `wait until` in the protocol, run as the simulation goes;
      L65's questions ended when the walk ends give L65's answers 15 % faster (failed walks seldom give up). Step 2 done
-     (`08_tokens/l66_closed_loop/2_world/`): the moves carried out in the world, the place reached shown and compared with the token
+     (`09_map/l66_closed_loop/2_world/`): the moves carried out in the world, the place reached shown and compared with the token
      reached (`lost`); on tokens the goal's place at 0.70 and 0.22 (types 0.53 and 0.00), half the failures before the look-alike signalled as
-     lost. Step 3 done (`08_tokens/l66_closed_loop/3_explore/`): exploration by curiosity on a torus of 3 by 3 places (the first
+     lost. Step 3 done (`09_map/l66_closed_loop/3_explore/`): exploration by curiosity on a torus of 3 by 3 places (the first
      move not made from the token where the agent is), 12 moves cover 0.89 of the places against 0.77 for a random walk
      and 0.41 without the memory of the moves made.
-   - **L67, a plan on a map the agent explored itself.** Done (`08_tokens/l67_explored_map/`), on a ring of eight
+   - **L67, a plan on a map the agent explored itself.** Done (`09_map/l67_explored_map/`), on a ring of eight
      places with a dead end. Step 1 (`1_wave/`): a wave from the goal's token sets a pointer on each token, and the
      walk asks only the move pointed. On a map written by a tour the plan is always complete; goals at two moves at
      most 0.96, further 0.84, all by a shortest path, against 0.62 and 0.64 for L65's search (on `lib/map_plan`,
@@ -300,27 +300,27 @@ The open items below, in the order agreed after L49 (each waits on the one befor
      units (found), a copy of 934k neurons against L67's 374k, accepted for now (a shared binding circuit would cut it; put off). Benches done (`experiments/bench/`,
      12 search seeds): with eight keys every link of the tour and of the facts reads at 1.00, none 0.94; a shared
      binding circuit (the permutation once on a bus) reads the same links at 1.00 for a fifth of the neurons.
-     **Step 1 done** (`docs/experiments/lif/08_tokens/l68_lif_placed_knowledge.md`), on the shared binding
+     **Step 1 done** (`docs/experiments/lif/09_map/l68_lif_placed_knowledge.md`), on the shared binding
      (`lib/map_plan_shared`, 293k neurons; `use ... without` added to the language for it): through a key 0.89,
      three links 0.93, fetches 0.88 near and 0.75 far, against 0.44 with one token for the two keys. Next: trace the
      losses (the goal's token 0.90, far fetches). Step 2 as planned is replaced by L69.
-   - [x] **L69, types and individuals** (done: `docs/experiments/lif/08_tokens/l69_lif_types_individuals.md`; inherited 0.91, second level 0.90, new individual 0.90, about 1.1 s a level) (`docs/design/types_and_individuals.md`; in place of L68's step 2). A token
+   - [x] **L69, types and individuals** (done: `docs/experiments/lif/10_questions/l69_lif_types_individuals.md`; inherited 0.91, second level 0.90, new individual 0.90, about 1.1 s a level) (`docs/design/types_and_individuals.md`; in place of L68's step 2). A token
      per type, `is a` from each individual; a fact stored once on the type and read for an individual that lacks it,
      an individual's own link winning; the network itself goes up when its link leads nowhere (the first step the
      protocol no longer names); an individual shown once during the test inherits at once. Measured with it: the time
      to answer by levels climbed.
-   - [x] **L70, a question held by the network** (`docs/experiments/lif/08_tokens/l70_lif_held_question.md`): its
+   - [x] **L70, a question held by the network** (`docs/experiments/lif/10_questions/l70_lif_held_question.md`): its
      relations in slots, followed in order with the climbs inside, the end its own. Two relations 0.93, three 0.85;
      about 800 ms a relation. Next on this line: the losses (one in eight), and the wave paced by the network (below).
-   - [x] **L71, a question told in order** (`docs/experiments/lif/08_tokens/l71_lif_told_order.md`): the place of each
+   - [x] **L71, a question told in order** (`docs/experiments/lif/10_questions/l71_lif_told_order.md`): the place of each
      relation no longer given; a word is filed into the first slot not yet full. Two relations 0.93, the same two in
      the other order 0.85, three 0.90.
-   - [x] **L72, a conclusion stored** (`docs/experiments/lif/08_tokens/l72_lif_stored_conclusion.md`): the answer
+   - [x] **L72, a conclusion stored** (`docs/experiments/lif/10_questions/l72_lif_stored_conclusion.md`): the answer
      of a question linked to the token it started from under a name, then asked in one step (0.85 against 0.85 to
      0.88 for the question; 0.95 s whatever the chain's length). A token that held three links is unreadable with a
      fourth under lib/map's decoding (0.33), read under a count (0.85) that costs the climbs (0.78 against 0.88):
      to settle before the count goes into the library.
-   - [x] **L73, a rule applied** (`docs/experiments/lif/08_tokens/l73_lif_rule_applied.md`): a name defined once as two
+   - [x] **L73, a rule applied** (`docs/experiments/lif/10_questions/l73_lif_rule_applied.md`): a name defined once as two
      relations, asked alone for any individual; retrieved if a conclusion is stored, computed from the definition if
      not (first ask 0.85 and 0.88, second 0.88 and 0.93; 2.2 s then 1.0 s). Left: several names, a definition that
      uses a name, the key world's open problem (e15, the key before the door) as its task in space.
@@ -338,10 +338,10 @@ The open items below, in the order agreed after L49 (each waits on the one befor
 **Next, agreed 2026-12-07: consolidate before any new mechanism.** In this order:
 
 1. Trace the loss common to L70 to L73 (about one question in eight, no cause found). Done: the read of a store,
-   through two gates that leak (`docs/experiments/lif/08_tokens/l75_lif_integrated.md`); rewritten with vetoes in
+   through two gates that leak (`docs/experiments/lif/10_questions/l75_lif_integrated.md`); rewritten with vetoes in
    `lib/held_question`.
    Before it, done: **L74, the store of links in two** (a token's fourth link read 0.90 against 0.33, the climbs
-   kept; `docs/experiments/lif/08_tokens/l74_lif_split_store.md`).
+   kept; `docs/experiments/lif/10_questions/l74_lif_split_store.md`).
 2. Clean-up. The slots of a question, copied in L70 to L73, into a library (`lib/held_question`: L73's lines and
    L74's store; being checked on L73's questions). And the language's conjunction (done, `safe conjunctions`, the default since 2026-12-08 with `gate conjunctions` in the files written before,
    `docs/netlang.md`: `&` a conjunction by a veto, shut up to 400 Hz of its left operand; the 23 circuits written

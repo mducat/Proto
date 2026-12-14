@@ -13,7 +13,7 @@ from proto.lif.lang import compile_net
 from proto.lif.lang.runner.protocol import Drawn, protocol, translate
 
 EXPERIMENTS = Path(__file__).parents[1] / "experiments"
-TOKENS, LIBRARY = EXPERIMENTS / "lif" / "08_tokens", EXPERIMENTS / "lib" / "kind_rules"
+RULES, LIBRARY = EXPERIMENTS / "lif" / "12_rules", EXPERIMENTS / "lib" / "kind_rules"
 SECOND = "SECOND_STORE = 1\nALT_KEY = PERM[2]\n"  # L87's and L92's alternative; L89 put it in the first store
 
 # each part of the library once; the other controls (L85 to L94) were compared by hand when it was written
@@ -36,9 +36,9 @@ def folder(path: Path, consts: str = "", text: str | None = None) -> Path:
 
 @pytest.mark.parametrize("name, condition, consts", CASES, ids=[f"{n.split('_')[0]} {c}" for n, c, _ in CASES])
 def test_the_library_gives_the_circuit_of_the_experiment(tmp_path, name, condition, consts):
-    if not (TOKENS / name / "circuit.net").is_file():
+    if not (RULES / name / "circuit.net").is_file():
         pytest.skip(f"{name} is not in this checkout")
-    theirs = compile_net(TOKENS / name, condition)[1].circuit()
+    theirs = compile_net(RULES / name, condition)[1].circuit()
     assert shape(compile_net(folder(tmp_path, consts))[1].circuit()) == shape(theirs)
 
 

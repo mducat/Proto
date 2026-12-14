@@ -8,7 +8,7 @@ title "A puzzle's attempts on the map: a question held in slots, a conclusion st
 # ask about. The protocol gives the ticks (`say`, `name`, `learn`, `intend`, `recall`, `refill`, `start`) and the
 # world's answers (`blocked`, `barrier`, `gained`); lib/puzzle's protocol holds the world, the wave and the walk.
 # In this file `a & b` is the conjunction that cannot leak and `a while b` the gate, for a brief signal.
-# Why each guard is there: docs/experiments/lif/08_tokens/l79_lif_facts_by_trying.md.
+# Why each guard is there: docs/experiments/lif/11_puzzles/l79_lif_facts_by_trying.md.
 use "lib/map_plan_shared" @ a78990cf0735 without link, bound, bound_back, stored, reading
 
 part "links written: a pattern on a layer every token shares, a token's port onto the layer"

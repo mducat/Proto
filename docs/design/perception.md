@@ -131,7 +131,7 @@ memory-bound (`docs/tools.md`); 1.5 M synapses is small beside the core's. Train
 
 ## A first experiment
 
-**L82, kinds seen** (`lif/08_tokens/l82_kinds_seen/`, or the first of a family `09_senses` if more follow).
+**L82, kinds seen** (`lif/12_rules/l82_kinds_seen/`, or the first of a family `09_senses` if more follow).
 L81's `1_questions` session, the traits coming from images of glyphs (A) through `lib/eye` (rates, then spikes).
 
 Before it, without the core (no GPU needed for the first two):

@@ -7,13 +7,12 @@ A seed draws the same synapses on both simulators but not the same noise, and a 
 different times. So the comparison is by read (the n-th read of a kind and label on each), not by spike.
 
 Run from the project root, in PowerShell (Brian2 compiles with MSVC there):
-    .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck_seed.py run l84_seen_puzzle/2_puzzle seen 0 brian2 results/scratch/l84_seen_0_brian2.npz
-    .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck_seed.py run l84_seen_puzzle/2_puzzle seen 0 gpu results/scratch/l84_seen_0_gpu.npz
+    .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck_seed.py run L84.2 seen 0 brian2 results/scratch/l84_seen_0_brian2.npz
+    .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck_seed.py run L84.2 seen 0 gpu results/scratch/l84_seen_0_gpu.npz
     .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck_seed.py compare results/scratch/l84_seen_0_brian2.npz results/scratch/l84_seen_0_gpu.npz
 """
 
 import json
-import os
 import sys
 import time
 
@@ -126,8 +125,7 @@ def run(folder: str, condition: str, seed: int, sim: str, out: str) -> None:
     from proto.lif.lang.runner.protocol import experiment as from_folder
     from proto.lif.live import play_live
 
-    here = os.path.dirname(os.path.abspath(__file__))
-    experiment = from_folder(os.path.join(here, folder) if os.path.isdir(os.path.join(here, folder)) else folder)
+    experiment = from_folder(folder)
     job = (condition, seed)
     c, circuit = experiment.build(condition)
     names = [p.name for p in circuit.populations]

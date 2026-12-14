@@ -28,7 +28,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 def experiments() -> list[tuple[str, str, list]]:
     """The experiments that have a protocol, grouped: (group, its title, [(id or name, title, [its steps as (id,
-    title)])]). The families of the spiking core (`experiments/lif/08_tokens`, titled by their README in
+    title)])]). The families of the spiking core (`experiments/lif/12_rules`, titled by their README in
     docs/experiments/lif/), newest first, each experiment with its steps (L66 -> L66.1, L66.2, ...) in the order of
     their ids; then the benches and the playground. Libraries (no schedule) and scratch copies are left out."""
     sys.path.insert(0, str(ROOT / "src"))

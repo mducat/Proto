@@ -524,7 +524,7 @@ def test_lib_kinds_names_the_ways_a_question_of_an_episode_ends_wrong():
     from proto.lif.lang.runner.protocol import Name, Run, _runtime
     from proto.lif.lang.runner.triage import evaluate
 
-    spec = protocol(TOKENS / "l81_deduced_kind" / "1_questions")
+    spec = protocol(TOKENS.parent / "12_rules" / "l81_deduced_kind" / "1_questions")
 
     class Bench:
         sizes = {f"current_{k}": 20 for k in range(9)}

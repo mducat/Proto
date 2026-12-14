@@ -1,11 +1,11 @@
-"""The statistical check of the GPU against Brian2 for an experiment of this family (`docs/tools.md`): about 8 report
+"""The statistical check of the GPU against Brian2 for an experiment of any family (`docs/tools.md`): about 8 report
 seeds of two conditions on both simulators, each measure's mean, and the gain of the first condition over the
 second paired by seed, with its standard error, on each simulator and their difference.
 
 Run from the project root, in PowerShell (Brian2 compiles with MSVC there):
     .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck.py l53_lif_tokens "tokens" "types" repeat,plain
     .venv\\Scripts\\python experiments/lif/08_tokens/crosscheck.py l64 "selection" "no competition" two,four
-(a name that is a folder here: an experiment written as text).
+(`l64`: the id of an experiment written as text, in any family).
 Options by environment: CHECK_N seeds (8), CHECK_GPU copies a batch (8).
 """
 
@@ -23,12 +23,13 @@ on_path()
 def main() -> None:
     name, first, second, keys = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4].split(",")
     from proto.lif.config import REPORT_SEEDS
+    from proto.lif.lang.experiments.ids import is_id
     from proto.parallel import parallel_map
     from proto.report import mean_se
 
-    if os.path.isdir(os.path.join(os.path.dirname(__file__), name)):  # an experiment written as text (`l64`)
+    if is_id(name):  # an experiment written as text (`l64`)
         from proto.lif.lang.runner.protocol import experiment as from_folder
-        experiment = from_folder(os.path.join(os.path.dirname(__file__), name))
+        experiment = from_folder(name)
     else:
         experiment = __import__(name).EXPERIMENT
     seeds = list(REPORT_SEEDS[:int(os.environ.get("CHECK_N", "8"))])

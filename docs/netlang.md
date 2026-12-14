@@ -17,7 +17,8 @@ An experiment is a folder of four files:
 | `circuit.protocol` | conditions, seeds, measures, and one seed's schedule (what is shown when, what is read) |
 
 Names (`docs/design/experiment_naming.md`): one experiment is one id, one folder, one doc, one line of the README's
-table. The folder is `lNN_<slug>/` under its family (`08_tokens/l64_bound_walk/`, the doc's slug without `lif_`);
+table. The folder is `lNN_<slug>/` under its family, a folder per question, with consecutive numbers (`FAMILIES` in
+`src/proto/experiments.py`: `08_tokens/l64_bound_walk/`, the doc's slug without `lif_`);
 its steps are numbered subfolders (`l66_closed_loop/2_world/` is L66.2), its variants named ones
 (`l62_bound_links/faithful/` is L62.faithful). The id comes from the path (`proto.lif.lang.experiments.ids`); every tool takes an
 id (`L66.2`), a path, a folder's name from before the ids (`l66_world`) or a word only one folder has (`world`).
