@@ -14,6 +14,12 @@ Before starting or continuing an experiment, read `docs/methodology.md`: the cyc
 - Use `.venv\Scripts\python`. `python` is not on PATH in Claude's shells. Run the spiking core's
   experiments from PowerShell: there Brian2 can compile with MSVC (Cython); from Git Bash it falls
   back to NumPy, about 1.7 times slower.
+- A run of more than a few minutes (a report, a set of tuning seeds) is started with `python -m proto.jobs start NAME
+  [--out FILE] [--env K=V] [--after JOB] -- COMMAND` (detached, no window), the next ones queued with `--after`. Then, as a
+  background command of the session, `python -m proto.jobs wait NAME`: it wakes the thread when the job ends, fails or
+  disappears, and every 40 minutes otherwise. When it says STILL RUNNING, start the same wait again before ending the
+  turn, and post nothing. When the job has ended, go on with the next step (docs, commit, next run) without
+  waiting to be asked. No `until [ -f x.done ]` loops: past an hour of silence the app closes the session and they are lost.
 - A spiking-core experiment gives its circuit, trials and measures to `proto.lif.experiment.Experiment`, which
   runs the jobs on Brian2 or the GPU and prints the table (`docs/tools.md`); it doesn't copy those runners.
 - All parameters live in `src/proto/config.py` and `src/proto/lif/config.py`. Experiments vary them

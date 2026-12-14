@@ -530,6 +530,30 @@ and of the `LIFConfig`. Two circuits with one fingerprint are the same network f
 which circuit gave its numbers, and a rewrite of a circuit (`proto.lif.lang.compiler.logic`) can be checked against the one it
 replaces without running anything. Results written before 2026-12-02 have no such line.
 
+## Waiting for a long run
+
+`proto.jobs` starts a run that outlives the Claude session, and wakes the session when the run ends:
+
+    .venv\Scripts\python -m proto.jobs start L101 --out results/l101_rule_told_gpu.txt --env L101_N=12 -- python -m proto.lif.lang run L101 --gpu --save results/l101_rule_told_gpu.json
+    .venv\Scripts\python -m proto.jobs start L102 --after L101 -- python -m proto.lif.lang run L102 --gpu
+    .venv\Scripts\python -m proto.jobs wait L101        # as a background command of the session
+    .venv\Scripts\python -m proto.jobs status
+
+- `start` runs the command detached and hidden. `--after` starts it when another job has ended, well or not, so one
+  that fails does not leave the GPU idle. States, errors and outputs without `--out` are in `results/scratch/jobs/`.
+- `wait` exits, which is what wakes the session, when one of its jobs is done (exit code 0), has failed or was killed
+  (1; a job cut by a restart of the PC is "lost", found by its lock), or after 40 minutes with all still running (3).
+  In that last case the session starts the same wait again before ending its turn.
+
+Why the 40 minutes: the desktop app closes a session left silent for about an hour, and its background commands with
+it. In the transcripts of 12 to 14 December 2026, waits with up to 56 minutes of silence were heard of, and the six with 63
+minutes or more were reported as stopped only when the user next wrote. On the night of the 14th this left the GPU idle
+from 6:12 to 13:34. A turn every 40 minutes keeps the session open.
+
+What it does not cover: the app closed, the PC restarted or offline, or a usage limit reached. The queued jobs then go
+on if the PC does, and the thread learns of them at its next message. On Brian2, a hidden detached process may not find
+MSVC (NumPy, about 1.7 times slower): start those as a background command of the PowerShell tool.
+
 ## Sleep during a run
 
 On Windows, `Experiment.results` (every run, Brian2 or the GPU) and each task of the suite keep the computer from

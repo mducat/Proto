@@ -129,9 +129,10 @@ Several threads share this checkout. Commit with explicit paths (`git commit -m 
 ## Sparing the machine
 
 - One GPU run at a time: ask or check (`nvidia-smi`) before launching. Two reports at once each run about twice slower.
-- Estimate a run before launching it, and launch long ones hidden (no visible window), their output in a file: the run
-  survives a session that drops, its notification does not. After a reconnection, look at the files and the running
-  processes before launching anything again.
+- Estimate a run before launching it. Launch long ones with `python -m proto.jobs start` and wait for them with
+  `python -m proto.jobs wait` in the background (`docs/tools.md`, "Waiting for a long run"): no window, and the thread
+  is woken when the run ends. Queue what comes next with `--after`, so that the GPU works even if the thread does not.
+  After a reconnection, `python -m proto.jobs status` before launching anything again.
 - **Brian2 checks are batched and not proposed per experiment.** They wait until many real advances have
   accumulated and Mathias asks for them; the ones owed are listed in `docs/tech_debt.md`, "Checks owed". Until then
   each doc says "not checked on Brian2". The check stays due before a result is shown to a supervisor or written into
