@@ -3,7 +3,8 @@
 `experiments/lif/08_tokens/l100_time_to_leave/` (text form, on `lib/cycle_clock`, L98's and L99's parts; fourteen
 tokens, no kind).
 
-**State (2026-12-14): tuning seeds only (GPU, `results/scratch`, not a report); not checked on Brian2.**
+**State (2026-12-14): a short report on the first twelve report seeds (GPU, `results/l100_time_to_leave_gpu.txt`,
+rows in `results/l100_time_to_leave_gpu.json`); not checked on Brian2.** Before it, eight tuning seeds.
 
 L98 chose when to leave in a world that moved one step at each move of the agent: the plan could count. L99 gave the
 network a clock of its own, but the agent went to the gate and waited there. Here both are needed at once: the sign
@@ -45,6 +46,24 @@ clock has been moved, and the moment comes by itself.
 - `in time`: as written.
 - `as now`: the plan's wave does not move the clock on (`generation` cut, the lesion of what is added): L99's clock,
   right about the present; the agent leaves when the gate is open as it leaves.
+
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | gate open on arrival | by distance: 1, 2, 3, 4 moves | sign foreseen right | into the sign on arrival, ms | waited, plan made, s | left for the first passage | questions failed |
+|---|---|---|---|---|---|---|---|
+| in time | 1.00 ± 0.00 (48 of 48) | 12, 12, 12, 12 of 12 | 1.00 ± 0.00 | 1,215 ± 79 | 10.3 ± 0.4 | 0.81 ± 0.06 | 0 of 156 |
+| as now | 0.25 ± 0.03 (12 of 48) | 11, 1, 0, 0 of 12 | 0.25 ± 0.03 | 2,544 ± 139 | 7.8 ± 0.9 | | 72 of 156 |
+
+(Mean ± standard error over the twelve seeds; the counts are episodes.) The predictions, on these seeds:
+
+- *The gate is open as the agent arrives*: 48 episodes of 48, the sign last seen 7.9 ± 0.2 periods before (3.2 to
+  11.4), with signs of 4.0 to 5.6 s and moves of 1.6 to 3.2 s.
+- *The error does not grow with the length of the walk*: 1,263 ± 76, 1,229 ± 88, 1,192 ± 85 and 1,175 ± 101 ms into the
+  sign at one, two, three and four moves (550 to 1,750 ms over the 48).
+- *Acting on the present is right only when the walk is shorter than what is left of the sign*: 11 of 12 at one move,
+  1 of 12 at two (moves of 1.6 s under a sign of 5.0 s), 0 of 24 farther. The miss at one move left late in the sign.
+- *The wait is bought by safety*: 9 departures of 48 let a first passage go and waited a cycle, about one in
+  five; the 39 others left 550 to 1,750 ms after the first moment that would have done.
 
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 

@@ -1,0 +1,15 @@
+﻿# L100, the first 12 report seeds (L100_N=12), GPU, run L100 --gpu --save results/l100_time_to_leave_gpu.json, 2026-12-14 13:34
+L100 When to leave: the plan's wave moves the clock on by the length of each move, and the agent leaves when the gate will be open: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l100_time_to_leave, on the GPU.
+
+  circuits: in time a44b8761b600, as now 588c2a0eba26
+
+  condition              pass     sign_right        arrived         opened           left      waited_ms           over   first_chance      into_sign         unseen        pass_d1        pass_d2        pass_d3        pass_d4        into_d1        into_d2        into_d3        into_d4          tries    late_choice      ms_period        ms_move    ms_question
+  in time         1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 10323.96 ± 394.27 4329.17 ± 1005.06    0.81 ± 0.06 1214.58 ± 79.46    7.94 ± 0.23    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 1262.50 ± 75.66 1229.17 ± 88.22 1191.67 ± 85.02 1175.00 ± 100.85    2.33 ± 0.28    0.00 ± 0.00 4966.67 ± 147.37 2416.67 ± 140.26  977.08 ± 3.38
+    triage: 0 of 156 questions failed
+  as now          0.25 ± 0.03    0.25 ± 0.03    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 7794.79 ± 888.81 2922.73 ± 440.83    1.00 ± 0.00 2543.75 ± 139.32    7.43 ± 0.30    0.92 ± 0.08    0.08 ± 0.08    0.00 ± 0.00    0.00 ± 0.00 3454.17 ± 300.66 1537.50 ± 334.80 3195.83 ± 360.74 1987.50 ± 379.80    2.33 ± 0.28    0.00 ± 0.00 4966.67 ± 147.37 2416.67 ± 140.26  978.12 ± 3.48
+    triage: 72 of 156 questions failed, first cause of each:
+        36  earlier: sign foreseen wrong                    pass 36
+        20  earlier: pass wrong                             sign foreseen 20
+        16  (no cause found)                                sign foreseen 16
+      on seeds 100 (6), 101 (6), 102 (6), 103 (6), 104 (6), 105 (4), 106 (6), 107 (6), 108 (8), 109 (6), 110 (6), 111 (6)
+  rows kept: results/l100_time_to_leave_gpu.json (each failed question: triage --from it)
