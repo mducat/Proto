@@ -402,6 +402,9 @@
     - *A rule with a variable (L96) ties by sameness only*, on any shared trait, as one bit on the kind; a world
       where the colour does not matter was not run. Its report solves 36 episodes of 36; on one seed of twelve
       the gate of the colour never seen was not sorted as a GATE, and its keys were tried in the order shown.
+    - *A world at its own pace (L99) is tracked, not foreseen*: the clock gives the sign now, unseen; leaving so as
+      to arrive as the gate opens needs the walk's length in the clock's beats. One period, learned from one
+      interval, never corrected; the clock drifts up to 75 ms a period.
     - *A world that moves (L98) moves at the agent's pace*: the sign moves on at each move and each tick waited,
       and a generation of the plan's wave is one move, so the plan can clock the model; the model is not checked
       against what is found, and only the time of arrival is foreseen (not a thing crossing the path).

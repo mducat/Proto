@@ -1,0 +1,29 @@
+use "lib/kind_rules"
+
+see_sign, pass_on, drop_sign, drop_before, note, forget_fore, imagine, went_through, at_gate, changed, pacing : rate=100
+some_upcoming, stepped_on, open_now, knows_open, pressing, certain, push : w=9
+tick, shift_out, move_on, drop_next, push_beat : w=1
+attempt          : w=WANT, veto=W53.veto * 3
+cue_id           : w=20
+FOLLOW = 8 ?L98_FOLLOW                     # a synapse from a unit of the cue's identity (L95's GUARD)
+PACE = 24 ?L99_PACE                        # a synapse from the beat kept: the turn comes whatever that beat's rate
+PACE_FLOOR = 10 ?L99_PACE_FLOOR            # against the noise of the population that says the time is over
+BEAT = 4 ?L99_BEAT                        # by how much a beat holds the next off: how long it lasts (about 100 ms)
+TURN = 40 ?L99_TURN                        # a turn onto the first beat: over what the beat running holds it off by
+beat             : hold=BEAT, w_start=TURN
+DUE = 0.3 ?L99_DUE                         # the turn onto its latch, slowly: some tens of ms
+turn_due         : w=DUE
+turning          : HOLD, clear=W53.reset
+turning.until    : w=W53.reset
+beat.until       : w=W53.reset
+period_over.changed : w=TEACH
+period_over.beat : w=PACE, p=1
+period_over      : floor=PACE_FLOOR
+in token:
+    sign_now, sign_before, foreseen, upcoming, lets_through : HOLD, relay=WANT, clear=W53.reset
+    seen_now, handed_on, takes_note, cue_seen, cue_fore, cue, begun, comes_next, shifted, open_seen, open_then : w=9
+    comes_after.takes_note : w=TEACH
+    comes_after.cue_id : w=FOLLOW, p=1
+    comes_after      : floor=ANSWER_FLOOR
+    foreseen.until   : w=W53.reset
+    upcoming.until   : w=W53.reset

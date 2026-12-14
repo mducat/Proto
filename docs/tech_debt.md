@@ -26,7 +26,7 @@ them until one of those experiments is taken up again.
 - **`lib/kind_rules`: L95 and L96 are its first experiments, and each adds parts and steps of its own.** L95 keeps
   the place aimed at, the door's synapses from it and the door expected in its own `circuit.net`, with five ticks in
   its protocol; L96 keeps a thing's own traits, the agreement with the door and the tie, and copies `next_place` to
-  hold the call 300 ms longer (`place_to_go`, `call_agreeing`). L97 copies L96's parts whole (the tie by contrast): the third experiment, so the move is due. L96 runs `REVISE` with `CHAINED`, not run together
+  hold the call 300 ms longer (`place_to_go`, `call_agreeing`). L99 copies L98's signs and model, and restarts its ring by a latch and a delay set by hand (`turning`, `turn_due`): to go into a library with the ring once a second experiment keeps time. L97 copies L96's parts whole (the tie by contrast): the third experiment, so the move is due. L96 runs `REVISE` with `CHAINED`, not run together
   before (its control alone uses the revision; 9 episodes of 9 on tuning seeds). Pay off when a third experiment
   needs either: the parts under a constant of the library (`FORESEE`, `TIE`), the call's length as a parameter of
   `call_thing`. The library

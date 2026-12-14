@@ -10,7 +10,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
 - `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 1
 - `lib/inputs`, used by 2
-- `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 2
+- `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 4
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 19
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
@@ -248,12 +248,14 @@ constants, by condition, and its lesions. Each circuit was compared with that of
 - **Inputs**: `choose`, `take`, `takeable`, `used`, `missing`, `handed`, `dropped`, `weigh`, `opened`, `consider`, `forget`, `whose`, `reconsider`, `generalise`, `note_success`, `mapped`, `settle`, `roam`, `explore`, `wall : 4`, `resume`
 - **Parts**: the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called; where a question with no answer ended: on a kind whose place is asked, or where a fact is missing; what can be taken: a thing seen as one the agent can carry (L79); a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused; what is in hand is what the world gave; a thing whose way is shut is set aside; a door keeps what opened it (L93); a thing gone, and a kind that cannot be had: it is called and no thing answers that can still be tried (L87); the alternative: a second link of the same token, read with the rule once a kind of the rule cannot be had (L87); nothing left to try: the first thing the door refused is put down, and the door is tried without it (L88); what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached; one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached; nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried; what must not be held: read where the question found nothing lacking, its things in hand are put down first (L88); the rule contradicted: the way shut after the network had said nothing was lacking (L86); the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it; the rule: the kinds in hand at this opening, written together where the fact was missing; places to finish: each place written, until every open move from it is made (L92); the move chosen while exploring: the first open move not made from here (L66.3, L67.2); the token where the agent is, the last written again before the world shows the place reached (L66.3)
 
-**Used by** (2)
+**Used by** (4)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L95 | A shut way foreseen: the door that shut the way to a place is expected there, and what it needs fetched first | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
 | L96 | A rule with a variable: a gate opens to the key that shares a trait with it, whatever the trait | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L97 | A tie written by contrast: kept only where a thing that shared nothing with the door was turned away first | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L98 | A cycle foreseen: a learned model of the gate's sign, stepped by the plan's wave, says when to leave | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
 
 **Knobs** (10), as written (`tune --knob NAME=...`); those of `lib/kinds` apply too
 
@@ -274,26 +276,29 @@ constants, by condition, and its lesions. Each circuit was compared with that of
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
+| `candidate` | population | `until` L96, L97 |  |
 | `beyond` | state | `<-` L95 |  |
-| `candidate` | population | `until` L96 |  |
 | `last_met` | state | `until` L95; `<-` L95 | L95 |
 | `obstacle` | state | `<-` L95 |  |
-| `clear_goal` | input |  | L95, L96 |
-| `clear_prog` | input |  | L95, L96 |
-| `current` | register |  | L95, L96 |
-| `answers` | bus |  | L96 |
-| `choose` | input |  | L96 |
-| `chosen` | population |  | L96 |
-| `clear_wave` | input |  | L96 |
-| `in_hand` | population |  | L96 |
-| `looked_at` | population |  | L96 |
+| `clear_prog` | input |  | L95, L96, L97, L98 |
+| `clear_goal` | input |  | L95, L96, L97 |
+| `current` | register |  | L95, L96, L97 |
+| `answers` | bus |  | L96, L97 |
+| `choose` | input |  | L96, L97 |
+| `chosen` | population |  | L96, L97 |
+| `clear_wave` | input |  | L96, L97 |
+| `in_hand` | population |  | L96, L97 |
+| `looked_at` | population |  | L96, L97 |
+| `opening_kind` | state |  | L96, L97 |
+| `recalled` | state |  | L96, L97 |
+| `trait` | input |  | L96, L97 |
+| `last` | state |  | L98 |
 | `not_reached` | population |  | L95 |
-| `opening_kind` | state |  | L96 |
-| `recalled` | state |  | L96 |
+| `refused` | state |  | L97 |
 | `seen_barring` | population |  | L95 |
-| `trait` | input |  | L96 |
+| `tonic` | input |  | L98 |
 
-Not touched by any user (123): all_there, alt_ask, any_candidate, any_unknown, any_unvisited, backed, ban_id,
+Not touched by any user (122): all_there, alt_ask, any_candidate, any_unknown, any_unvisited, backed, ban_id,
 banned_here, can_take, choice, claim, consider, contradicted, could_drop, counted, door_seen, dropped, dropping,
 due, encumbered, ended_here, ending, enough, equipped, explore, fact_missing, fetched, fetched_for, finished,
 first_candidate, first_drop, first_unvisited, forget, found_gone, freed, generalise, given, given_as_place, go,
@@ -301,10 +306,10 @@ gone, grasped, grasped_now, handed, heading_out, held_now, held_then, inducing, 
 kind_nowhere, kind_read, kind_sought, known, left_now, letting_go, lost, mapped, missing, must_go, no_addition,
 no_fact_here, nobody, none_left, not_named, note_success, nothing_lacking, nowhere_left, on_map, open_search,
 opened, opened_before, opened_with, opener_next, opener_to_ask, other_kinds, out_of_reach, outranked, picked,
-place_next, place_to_ask, provided, put_aside, put_down, reconsider, refused, refused_now, resume, resumed, roam,
-roaming, rule_fails, rule_id, rule_kinds, rule_short, rule_spent, said_equipped, set_down, settle, settled,
-shown_takeable, some_provided, sought, sought_id, spent, spent_now, stuck, take, takeable, thought_back, thought_of,
-to_write, tried_now, unavailable, unknown, unvisited, used, visited, wall, wander, weigh, whose, worth_trying.
+place_next, place_to_ask, provided, put_aside, put_down, reconsider, refused_now, resume, resumed, roam, roaming,
+rule_fails, rule_id, rule_kinds, rule_short, rule_spent, said_equipped, set_down, settle, settled, shown_takeable,
+some_provided, sought, sought_id, spent, spent_now, stuck, take, takeable, thought_back, thought_of, to_write,
+tried_now, unavailable, unknown, unvisited, used, visited, wall, wander, weigh, whose, worth_trying.
 
 ## lib/kinds: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles
 
@@ -903,4 +908,6 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the move chosen while exploring: the first open move not made from here (L66.3, L67.2)" (10 statements): L91, L92
 - "the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it" (27 statements): L93, L94
 - "the rule: the kinds in hand at this opening, written where the fact was missing" (31 statements): L93, L94
+- "a thing's own traits: kept in synapses when it is looked at, lit again when it is brought to mind" (19 statements): L96, L97
+- "the kind called under a tie: a thing that does not agree with the door is not a candidate, when one agrees" (4 statements): L96, L97
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

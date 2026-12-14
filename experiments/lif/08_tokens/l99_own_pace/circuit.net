@@ -1,0 +1,104 @@
+title "A sign that moves at its own pace: a clock of beats learns how long a sign lasts, and steps the model of the cycle unseen"
+# In L98 the sign moved on at each move of the agent, and the plan's wave could clock the model. Here the sign moves
+# on by the world's clock, whatever the agent does, and it is hidden once the agent sets out: at the gate nothing
+# shows it. The network has a clock of its own: beats that follow one another, each ended as its own synapses run down (L33's ring). A sign
+# seen to change starts the clock again from its first beat; the beat it had reached when the next change is seen
+# is kept in synapses: how long a sign lasts, in the clock's own beats, learned from one interval watched. Unseen,
+# the clock starts itself again each time it comes to that beat, and the first beats of each turn step L98's model:
+# the sign that was watched after the one foreseen takes its place. At the gate the agent pushes, at a fixed beat
+# of a turn, when the gate was seen open under the sign foreseen (or when no sign is known to open it: it tries).
+# Added to lib/kind_rules: `beat`, `period_over`, L98's `sign_now` to `lets_through`, `push`.
+use "lib/kind_rules"
+
+part "the sign seen: the one the world shows now, and the one watched just before it"
+    input see_sign                              # the world: a sign is shown (its token is the last written)
+    input pass_on                               # the tick before the next sign is watched: the sign seen becomes the one before
+    input drop_sign                             # the sign seen is let go
+    input drop_before                           # the sign before is let go
+    in token:
+        state sign_now cleared by drop_sign, clear_prog
+        state sign_before cleared by drop_before, clear_prog
+        seen_now = see_sign & last
+        sign_now <- seen_now
+        handed_on = pass_on & sign_now
+        sign_before <- handed_on
+
+part "the clock: beats that follow one another by themselves; a turn starts it again from the first"
+    input changed                               # the world: the sign is seen to change
+    bus period_over                             # a turn: the sign seen to change, or the time learned run out
+    period_over += changed
+    state turning cleared by clear_prog         # held until the first beat fires: a turn's own burst is too brief to start it
+    turn_due = slow(any(period_over))            # a moment later: the beat the clock had reached is kept first (below)
+    turning <- turn_due
+    ring beat : BEATS started by turning stopped by clear_prog   # with no turn the last beat carries the first on: its own pace
+    for b in range(4):
+        turning until beat[b]
+    for b in range(4, BEATS):                   # the beat running is silenced: left on, it holds the first off and its next goes on
+        beat[b] until turning
+
+part "how long a sign lasts: the beat the clock had reached when the sign was seen to change, kept in synapses"
+    input pacing                                # the world: the sign has been watched since it last changed
+    for b in range(max(DROP) + 1, BEATS):       # written as the turn comes, before the first beat silences that one
+        period_over <~ beat[b] when pacing cleared by clear_prog
+    period_over floor
+
+part "what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue"
+    input note                                  # the tick while a sign is watched just after another
+    input forget_fore                           # the sign foreseen is let go
+    tick = slow(any([beat[b] for b in TICK]))                   # the first beats of a turn: the model moves on by one sign
+    in token:
+        state foreseen cleared by forget_fore, clear_prog   # the sign the model holds for now
+        takes_note = note & sign_now
+        cue_seen = note & sign_before           # while noted: the sign before
+        cue_fore = tick & foreseen              # while the model moves on: the sign foreseen
+        cue = any(cue_seen, cue_fore)
+    bus cue_id : ID_UNITS                       # the identity of the cue
+    cue_id += encode(token.cue, IDS)
+    in token:
+        bus comes_after                         # it fires when the cue is the sign it was watched after
+        comes_after += takes_note
+        for u in range(ID_UNITS):
+            comes_after <~ cue_id[u] when takes_note cleared by clear_prog
+        comes_after floor
+
+part "the sign foreseen: it starts as the sign seen; at each turn of the clock the sign that follows it takes its place"
+    input imagine                               # the tick as the sign is last seen
+    shift_out = slow(any([beat[b] for b in SHIFT]))             # after the tick: the sign foreseen is let go, if another follows it
+    move_on = slow(any([beat[b] for b in MOVE]))                # then: the sign that follows is the sign foreseen
+    drop_next = slow(any([beat[b] for b in DROP]))
+    in token:
+        state upcoming cleared by clear_prog    # the sign that follows the one foreseen
+        upcoming until drop_next
+        begun = imagine & sign_now
+        foreseen <- begun
+        comes_next = tick & comes_after
+        upcoming <- comes_next
+        shifted = move_on & upcoming
+        foreseen <- shifted
+    some_upcoming = any(token.upcoming)
+    stepped_on = shift_out & some_upcoming      # a model that names no next sign leaves the sign foreseen as it is
+    in token:
+        foreseen until stepped_on
+
+part "the gate found open: the sign foreseen then keeps it"
+    input went_through                          # the world: the gate was open as the agent pushed it
+    in token:
+        state lets_through cleared by clear_prog
+        open_seen = went_through & foreseen
+        lets_through <- open_seen
+
+part "at the gate: it is pushed at a fixed beat of a turn, when the gate was seen open under the sign foreseen"
+    input at_gate                               # the world: the agent stands at the gate
+    push_beat = slow(any([beat[b] for b in PUSH]))
+    pressing = at_gate & push_beat
+    in token:
+        open_then = foreseen & lets_through
+    open_now = any(token.open_then)
+    knows_open = any(token.lets_through)
+    certain = pressing & open_now
+    attempt = pressing & !knows_open            # no sign is known to open the gate: it is tried at each turn
+    push = any(certain, attempt)
+
+lesion "tracked": ask.ch_ask
+lesion "own pace": ask.ch_ask, period_over.bind
+lesion "last seen": ask.ch_ask, tick.inputs
