@@ -80,7 +80,7 @@ Five departures of 32 let a first passage of the open sign go and waited a cycle
 
 - *The gate is open as the agent arrives, at every distance*, whatever the two lengths of the world.
 - *The error does not grow with the length of the walk*: the agent arrives as far into the sign from four moves as
-  from one (the moves are each learned and used as one length in beats, and the cuts add no visible error).
+  from one (a move is used as one length in beats, and the cuts add no visible error).
 - *Acting on the present is right only when the walk is shorter than what is left of the sign*: the control passes at
   one move and fails at every other distance.
 - *The wait is bought by safety.* The agent leaves so as to arrive about 1.2 s after the gate opens, so it waits that
@@ -92,7 +92,7 @@ Five departures of 32 let a first passage of the open sign go and waited a cycle
 
 ## Limits
 
-- *Seeds*: see State; no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - *One length for every move*, learned from one move that the world makes as the sign changes; moves of different
   lengths (a slow path) would need a length kept by each link.
 - *A move has to be shorter than a sign by at least 2 s* (the first beats of a turn step the model, and the cut comes
