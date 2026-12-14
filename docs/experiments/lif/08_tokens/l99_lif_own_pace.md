@@ -2,7 +2,8 @@
 
 `experiments/lif/08_tokens/l99_own_pace/` (text form, on `lib/kind_rules`; fourteen tokens, no kind; L98's model).
 
-**State (2026-12-14): tuning seeds only (GPU, `results/scratch`, not a report); not checked on Brian2.**
+**State (2026-12-14): a short report on the first twelve report seeds (GPU, `results/l99_own_pace_gpu.txt`, rows in
+`results/l99_own_pace_gpu.json`); not checked on Brian2.** Before it, eight tuning seeds.
 
 In L98 the sign of the cycle moved on at each move of the agent, and the wave that plans the walk could clock the
 model: both counted the same thing. Here the sign moves on by the world's clock, every 4.0 to 5.6 s (drawn by
@@ -47,6 +48,24 @@ Added to `lib/kind_rules`, beside L98's signs and its chain of what follows what
 - `own pace`: the beat kept is not written (the lesion of what this experiment adds): the clock goes round at its
   own pace, a lap of 8.2 s, and steps the model once a lap.
 - `last seen` (extra): the model is never stepped: the sign foreseen stays the last one seen.
+
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | gate open at the first push, episodes 2 to 5 | by distance: 1, 2, 3, 4 moves | sign foreseen right at that push | periods unseen | the model's turn before the world's, ms | questions failed |
+|---|---|---|---|---|---|---|
+| tracked | 1.00 ± 0.00 (48 of 48) | 16 of 16, 12 of 12, 15 of 15, 5 of 5 | 1.00 ± 0.00 (60 of 60) | 6.62 ± 0.25 (3.4 to 11.4) | −194 ± 68 (−650 to 450) | 0 of 168 |
+| own pace | 0.19 ± 0.06 (9 of 48) | 4 of 16, 2 of 12, 1 of 15, 2 of 5 | 0.08 ± 0.03 (5 of 60) | 7.83 ± 0.34 | 127 ± 299 | 94 of 168 |
+
+(Mean ± standard error over the twelve seeds, whose worlds' periods run from 4.0 to 5.6 s, 5.03 ± 0.16; the counts
+are episodes.) The predictions, on these seeds:
+
+- *The sign is known unseen*: 48 first pushes of 48 find the gate open, at every distance and every period, the
+  sign the model is at right in 60 of 60 (the first episodes too), after 3.4 to 11.4 periods with nothing shown.
+- *The clock drifts by a part of a beat each period*: here mostly late, −32 ± 10 ms a period, 650 ms at most
+  (seeds 103 and 109), the gap of a seed the same way in its four episodes.
+- *A clock is not enough*: at its own pace the gate is open at 9 first pushes of 48, under chance for one sign in
+  four, and the sign foreseen is right in 5 of 60.
+- *The first episode costs up to four tries*: 2.33 ± 0.31.
 
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
@@ -94,7 +113,7 @@ try (3.1 ± 0.4).
 
 ## Limits
 
-- Tuning seeds only; no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - *One interval watched, one period.* A sign that lasts longer than a lap of the clock (8.2 s), or signs of
   unequal lengths, are not handled; the period is not corrected afterwards (the clock is not set again by what
   is found at the gate, and a world that changed its pace would not be noticed).

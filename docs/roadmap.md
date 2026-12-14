@@ -454,7 +454,7 @@ each, on the GPU, none on Brian2):
 6. [x] **A world that moves (L98).** A gate open under one sign of a cycle; the cycle learned by watching, and a
    model of it stepped by the plan's wave, so that the agent leaves when the gate will be open as it arrives.
    Asked for on 2026-12-13.
-7. [x] **A world with its own pace (L99; tuning seeds, report to come).** The sign moves on by the world's clock and
+7. [x] **A world with its own pace (L99).** The sign moves on by the world's clock and
    is hidden once the agent sets out: a clock of beats learns how long a sign lasts and steps the model unseen.
    Asked for on 2026-12-14.
 
