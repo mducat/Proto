@@ -1,17 +1,12 @@
-﻿# L101, the first 12 report seeds (L101_N=12), GPU, run L101 --gpu --save results/l101_rule_told_gpu.json, 2026-12-14 14:10
+# -m proto.lif.lang run L101 --gpu --save results/l101_rule_told_gpu.json {'L101_N': '12'} 2026-12-14T18:36:08
 L101 A rule told: a sentence writes the link that an opening writes, and the two kinds of rule are chained: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l101_rule_told, on the GPU.
 
-  circuits: told 1c22da5f4c80, not kept 72e85a5d4d8e
+  circuits: told b64467faa19f, not kept 3ec67d00f4b7
 
   condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3         shut_1         shut_2         shut_3        coins_1        coins_2        coins_3      gate_rule     hatch_rule   ms_gate_rule  ms_hatch_rule    ms_question
-  told            0.92 ± 0.08    0.92 ± 0.08    0.92 ± 0.08    3.55 ± 0.28    6.00 ± 0.00    6.00 ± 0.00    1.27 ± 0.14    2.00 ± 0.00    2.00 ± 0.00    0.27 ± 0.14    0.00 ± 0.00    0.00 ± 0.00    0.92 ± 0.08    1.00 ± 0.00 987.50 ± 12.50 1004.17 ± 7.43 2252.59 ± 40.83
-    triage: 4 of 337 questions failed, first cause of each:
-         3  unsolved                                        solved 1 1, solved 2 1, solved 3 1
-         1  earlier: the walk did not stop on a token       gate rule 1
-      on seeds 106 (4)
-  not kept        0.92 ± 0.08    1.00 ± 0.00    1.00 ± 0.00    3.55 ± 0.28    8.00 ± 0.00    6.00 ± 0.00    1.27 ± 0.14    3.00 ± 0.00    2.00 ± 0.00    0.27 ± 0.14    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00  995.83 ± 4.17 1008.33 ± 5.62 2284.25 ± 10.36
-    triage: 1 of 304 questions failed, first cause of each:
-         1  unsolved                                        
-      on seeds 106
-  not run, extra conditions (L101_ALL=1, or --all): all told, no relation word
+  told            1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.50 ± 0.26    6.00 ± 0.00    6.00 ± 0.00    1.25 ± 0.13    2.00 ± 0.00    2.00 ± 0.00    0.25 ± 0.13    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 1000.00 ± 0.00 1008.33 ± 5.62 2292.22 ± 7.39
+    triage: 0 of 294 questions failed
+  not kept        1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.50 ± 0.26    8.00 ± 0.00    6.00 ± 0.00    1.25 ± 0.13    3.00 ± 0.00    2.00 ± 0.00    0.25 ± 0.13    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00  995.83 ± 4.17  991.67 ± 5.62 2293.47 ± 10.11
+    triage: 0 of 306 questions failed
+  not run, extra conditions (L101_ALL=1, or --all): all told, told first, any kind in hand, no relation word
   rows kept: results/l101_rule_told_gpu.json (each failed question: triage --from it)
