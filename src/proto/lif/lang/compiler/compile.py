@@ -39,6 +39,7 @@ def compile_net(folder, condition: str | None = None, config: LIFConfig | None =
     for dry in (True, False):  # first the names, then the circuit
         c = config or LIFConfig()
         net = Net(c)
+        net.agents, net.channels = [], []  # `agents "a", "b"` and `channel heard <- said : w=...` (`several`)
         net.drives = {}  # an input's drive when on (mV), where its role or `default input` gives one
         net.even = env.get("WIRING") == "even"  # each neuron of a projection's target with the same number of synapses
         detect = env.get("DETECT", {"on": 8.0, "tonic": 12.0, "silence": 8.0})
@@ -248,7 +249,8 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind", "_weights", "_ring"])
+                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind", "_weights", "_ring",
+                              "_agents", "_channel"])
     net, dry = scope.net, scope.dry
 
     def one(x) -> str:
@@ -603,6 +605,8 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_decode_into": lambda xs, codes, ys, o: [] if dry else L.decode(_signals(xs), list(codes), _signals(ys),
                                                                           o["w"], o["veto"]),
         "_lesion": lambda name, *items: None if dry else scope.lesions.append((name, items)),
+        "_agents": lambda *names: None if dry else net.agents.extend(names),
+        "_channel": lambda heard, said, o: None if dry else net.channels.append((heard, said, float(o["w"]))),
         "_only": lambda *names: None if dry else scope.only.extend(names),
         "_bind": bind,
     }
@@ -813,6 +817,40 @@ def _lesions(scope: Scope) -> None:
             scope.net.lesion(condition, *found)
 
 
+def several(circuit, agents: list[str], channels: list[tuple[str, str, float]]):
+    """One network of several agents, each the whole of `circuit` under its name (`a_current_3`), its synapses drawn
+    for itself, joined by the channels alone: in each agent `heard` (an array, or one population) is driven by the
+    `said` of every other, unit by unit, at `w` mV (0: no synapse, the channel cut)."""
+    from dataclasses import replace
+
+    from ...circuit import Circuit
+    from ...motifs import excite
+
+    names = [p.name for p in circuit.populations]
+
+    def members(stem):
+        found = [n for n in names if re.fullmatch(re.escape(stem) + r"(_\d+)?", n)]
+        if not found:
+            raise KeyError(f"channel: no population {stem!r}")
+        return found
+
+    populations, projections = [], []
+    for a in agents:
+        populations += [replace(p, name=f"{a}_{p.name}", monitor=f"{a}_{p.monitor}" if p.monitor else "")
+                        for p in circuit.populations]
+        projections += [replace(p, name=f"{a}_{p.name}", source=f"{a}_{p.source}", target=f"{a}_{p.target}",
+                                gate=f"{a}_{p.gate}" if p.gate else "", clear=f"{a}_{p.clear}" if p.clear else "")
+                        for p in circuit.projections]
+    for heard, said, w in channels:
+        ears, mouths = members(heard), members(said)
+        if len(ears) != len(mouths):
+            raise ValueError(f"channel {heard} <- {said}: {len(mouths)} populations onto {len(ears)}")
+        if w:
+            projections += [excite(f"{b}_{e}_hears_{a}_{m}", f"{a}_{m}", f"{b}_{e}", w)
+                            for a in agents for b in agents if a != b for e, m in zip(ears, mouths)]
+    return Circuit(tuple(populations), tuple(projections))
+
+
 class build:
     """An experiment's `build(condition)` from a circuit's folder: (config, circuit). An object, not a closure, so
     that it can be sent to the processes that run the jobs on Brian2."""
@@ -822,4 +860,5 @@ class build:
 
     def __call__(self, condition: str):
         c, net, _ = compile_net(self.folder, condition)
-        return c, net.circuit(condition)
+        circuit = net.circuit(condition)
+        return c, several(circuit, net.agents, net.channels) if net.agents else circuit

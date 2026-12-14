@@ -463,6 +463,22 @@ each, on the GPU, none on Brian2):
 9. [x] **A rule told, with one found by trying (L101).** Three words write the link an opening writes,
    and the two rules are chained at the first episode that needs both. Asked for on 2026-12-14.
 
+Then, agents that communicate (five steps, agreed on 2026-12-14). The medium is spikes on a channel the two networks
+share; what a message means is in how each reads it.
+
+1. [ ] **An agent that states a rule (L102).** A finds a rule by trying and says it: L101's reading turned round, the
+   link of a kind unrolled into words. B, which was told nothing else, uses it in its first episode. Measured: B's
+   walks with and without the message. A fixed vocabulary, a population for each word, heard one after the other.
+2. [ ] **Cooperation with knowledge split in two.** A sees the keys, B the doors: neither can succeed alone, and the
+   pair succeeds only by exchanging what each knows. Same fixed vocabulary. Controls: the channel cut, and the
+   messages shuffled.
+3. [ ] **A vocabulary that emerges.** A narrower channel, a few neurons and patterns in time with no meaning given at
+   first; success shared by the two is what fixes the signs. The riskiest step.
+4. [ ] **Sound.** Each neuron of the channel drives a tone, and B hears it through a bank of filters that gives spikes,
+   a simplified cochlea. Measured: success against the noise added to the sound.
+5. [ ] **Gesture, and a bridge to human words.** A position or a movement shown as the message, read on the map; then
+   the signs tied to real words, so that a person can speak to the agent.
+
 Proposed, not decided: a rule told that experience contradicts; a chain three rules deep. Open since L89,
 with no place in the order: a failure that can mean several things, so that the network has to choose between a
 condition, an alternative and a prohibition, and a kind taken out of a rule (`docs/limits.md`, item 27).

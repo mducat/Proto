@@ -130,6 +130,8 @@ def _statement(s: str, line: int = 0) -> str:
         return f"_cause({m.group(1)}, {m.group(2)!r}, {m.group(3) or 'None'}, {line}, locals())"
     if m := re.fullmatch(r"measure\s+(\w+)\s*=\s*(.+)", s):
         return f'_measure("{m.group(1)}", lambda: {m.group(2)})'
+    if m := re.fullmatch(r"agent\s+(.+)", s):  # what follows is done to this agent, and read from it
+        return f"_agent({m.group(1)})"
     if re.fullmatch(r"schedule\s*:", s):
         return "def _schedule():"
     if m := re.fullmatch(r"on\s+(.+?)" + AT, s):
@@ -598,17 +600,25 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
     def drive(n, mv):
         return float(mv) if mv is not None else drives.get(str(n), True)
 
+    who = [""]  # the agent spoken to (`agent "a"`, in a run of several): what its populations' names start with
+
+    def agent(name):
+        who[0] = f"{name}_" if name else ""
+
+    def of(n):
+        return str(n) if str(n) in ("recording", "learning") else who[0] + str(n)
+
     recording = [True]  # as a bench starts: whether the protocol has recording on
 
     def switch(names, on, mv=None):
-        run.events += [(run.t, str(n), drive(n, mv) if on else False) for n in names]
+        run.events += [(run.t, of(n), drive(n, mv) if on else False) for n in names]
         if "recording" in names:
             recording[0] = on
 
     def pulse(names, ms, mv=None):
         for n in names:
-            run.events += [(run.t, str(n), drive(n, mv)),
-                           (run.t + ms, str(n), False)]
+            run.events += [(run.t, of(n), drive(n, mv)),
+                           (run.t + ms, of(n), False)]
 
     def wait(ms):
         run.t += ms
@@ -616,15 +626,15 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
     def read(stem, over, above, kind, expected, label, onset=None):
         if live is None:  # run as it goes, a read reads what the waits recorded: it cannot record the past
             run.events += [(run.t - over, "recording", True), (run.t, "recording", False)]
-        run.reads.append(run.mark({"window": (run.t - over, run.t), "stem": str(stem), "above": above, "kind": kind,
+        run.reads.append(run.mark({"window": (run.t - over, run.t), "stem": of(stem), "above": above, "kind": kind,
                                    "expected": None if expected is None else int(expected), "label": label,
-                                   "onset": None if onset is None else str(onset)}))
+                                   "onset": None if onset is None else of(onset)}))
 
     def score(got, kind, expected, label):
         run.reads.append(run.mark({"got": got, "kind": kind, "expected": expected, "label": label}))
 
     def expect(names, how, over, rate, label, text, line, cause=None):
-        run.expects.append(run.mark({"window": (run.t - over, run.t), "names": [str(n) for n in names], "how": how,
+        run.expects.append(run.mark({"window": (run.t - over, run.t), "names": [of(n) for n in names], "how": how,
                                      "rate": None if rate is None else float(rate), "label": label, "text": text,
                                      "line": line, "cause": None if cause is None else str(cause)}))
 
@@ -644,13 +654,13 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
                           "fields": {k: _plain(v) for k, v in fields.items()}})
 
     def display(stem, kind, label, names, width=None):
-        if not any(d["stem"] == str(stem) for d in run.displays):
-            run.displays.append({"stem": str(stem), "kind": kind,
+        if not any(d["stem"] == of(stem) for d in run.displays):
+            run.displays.append({"stem": of(stem), "kind": kind,
                                  "label": str(label) if label is not None else str(stem), "names": _plain(names)}
                                 | ({"width": int(width)} if width is not None else {}))
 
     def allow(names, ms, line):
-        run.allowed.append({"window": (run.t, run.t + ms), "names": [str(n) for n in names], "line": line})
+        run.allowed.append({"window": (run.t, run.t + ms), "names": [of(n) for n in names], "line": line})
 
     def until(names, ms):
         if live is None:
@@ -658,13 +668,13 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
         t0, mine = run.t, not recording[0]  # recorded over the wait, unless the protocol records already
         if mine:
             run.events.append((t0, "recording", True))
-        which = live.wait([str(n) for n in names], t0, t0 + ms)
+        which = live.wait([of(n) for n in names], t0, t0 + ms)
         if mine:
             run.events.append((run.t, "recording", False))
-        return run.t - t0, None if which is None else Name(which)
+        return run.t - t0, None if which is None else Name(which[len(who[0]):])
 
     return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_expect": expect,
-            "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
+            "_agent": agent, "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
             "_world": world, "_display": display,
             "now": lambda: run.t,  # the clock, in ms: a world that moves at its own pace (L99)
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
@@ -799,8 +809,13 @@ def protocol(folder) -> Protocol:
     for p in net.circuit().populations:
         if m := re.fullmatch(r"(.+)_(\d+)", p.name):
             spec.populations[m.group(1)] = max(spec.populations.get(m.group(1), 0), int(m.group(2)) + 1)
+    single = dict(spec.populations)
+    for a in net.agents:  # each agent's, under its name
+        spec.populations |= {f"{a}_{stem}": n for stem, n in single.items()}
     # a cause's helpers read `unit_k` and `link_k` unless told other names (`triage.stored_map`)
     spec.reads = referenced(tree, [p.name for p in net.circuit().populations], ("unit", "link"))
+    if net.agents:
+        spec.reads = [f"{a}_{name}" for a in net.agents for name in spec.reads]
     return spec
 
 

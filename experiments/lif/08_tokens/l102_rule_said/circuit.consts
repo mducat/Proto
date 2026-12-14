@@ -1,0 +1,4 @@
+# L102: lib/rule_told's constants (L93's world, eighteen tokens), and the channel between the two agents.
+use "lib/rule_told"
+
+HEARD = 0 if condition == "not heard" else 20   # mV, a word said onto the other's word heard (0: the channel cut)

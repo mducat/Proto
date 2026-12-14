@@ -1,4 +1,4 @@
-use "lib/kind_rules" @ f10fa83dc0f5
+use "lib/kind_rules" @ 2b11b7ea95d3
 
 see_sign, pass_on, drop_sign, drop_before, note, forget_fore, imagine, went_through, at_gate, changed, pacing : rate=100
 some_upcoming, stepped_on, open_now, knows_open, pressing, certain, push : w=9

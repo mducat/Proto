@@ -12,12 +12,17 @@ title "Rules on kinds learnt by trying: what opens a door written on its kind, r
 # door opens (L88). BAN, with PUT_DOWN: the kinds of what was put down are written as not to hold, a link of its own
 # (L88). PLACES: places are found by walking, the moves explored, and places to finish gone back to (L90 to L92).
 # CHAINED, with GONE: several doors in an episode, one on the way to what another needs (L93, L94); not run with
-# PUT_DOWN, the two say differently what is in hand. An experiment's controls are those constants, by condition, and
+# PUT_DOWN, the two say differently what is in hand. OWN_RULE: nothing is lacking only where a rule was read that names
+# what is in hand (L101). An experiment's controls are those constants, by condition, and
 # its lesions. Each circuit was compared with that of the experiment it comes from (tests/test_lib_kind_rules.py).
 use "lib/kinds" @ f79bd3531d13
 switches REVISE, CONTRADICTED, GONE, ALTERNATIVE, ADDED, SECOND_STORE, OPENINGS
-switches PUT_DOWN, BAN, PLACES, RETURN, CHAINED, CREDIT, BEYOND, LOST
+switches PUT_DOWN, BAN, PLACES, RETURN, CHAINED, CREDIT, BEYOND, LOST, OWN_RULE, STRAY_STEP
 
+if STRAY_STEP == 1:
+    part "the guided walk: a move taken is let go once the token stood on points elsewhere (L101)"
+        step[r] until stray[r]                  # a few spikes left in its hold lit it again at the next ask, two moves
+                                                # were carried out, and the walk was lost
 part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"
     in token:
         bus answers                             # this thing is of the kind whose identity is on `kind_id`
@@ -172,8 +177,20 @@ part "one kind at a time: of the kinds a rule's link reaches together, the first
         reached_in[k] until outranked           # two identities on the address drove two tokens alike
 
 part "nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried"
-    some_provided = any(token.provided)
-    rule_spent = opener_to_ask & some_provided  # `opened by` reached nothing more, and not for want of a rule
+    if OWN_RULE == 0:
+        some_provided = any(token.provided)
+        rule_spent = opener_to_ask & some_provided  # `opened by` reached nothing more, and not for want of a rule
+    if OWN_RULE == 1:                           # of this door's rule: a card in hand for the hatch said nothing was
+        bus named_here : MODULES                # lacking at a gate of which nothing was known (L101)
+        named_here += decode(address, IDS)      # the kinds the link read names, those in hand with the others
+        for k in range(MODULES):
+            named_here[k] floor
+        in token:
+            named_and_held = named_here[k] & provided
+        rule_met = any(token.named_and_held)
+        state rule_read cleared by clear_wave, clear_goal, clear_prog   # in this question, a rule named what is in hand
+        rule_read <- rule_met
+        rule_spent = opener_to_ask & rule_read
     nothing_lacking = no_answer & rule_spent
     equipped = probe & nothing_lacking          # read by the protocol, in place of `doubt`
     doubt until nothing_lacking                 # this end is not "not known"

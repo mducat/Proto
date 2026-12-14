@@ -1,0 +1,12 @@
+use "lib/rule_told"
+
+take_turn, said_it, say_name, say_relation : rate=100
+in token:
+    has_rule, told_it, spoken_of : HOLD, relay=WANT, clear=W53.reset
+    to_say       : w=WANT, veto=W53.veto * 3
+    next_said    : w=WANT, veto=W53.veto * 4
+    taken_up, now_told, voiced : w=WANT
+    name_unit.voiced : gate=READ, w=WANT
+something_to_say, any_subject : w=9
+name_said        : w=12, veto=30                # as an answer is decoded
+opened_said, opened_heard : w=WANT

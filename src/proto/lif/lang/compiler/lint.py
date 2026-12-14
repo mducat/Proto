@@ -140,7 +140,11 @@ def lint(folder, condition: str | None = None) -> dict:
         warnings.simplefilter("always")
         c, net, L = compile_net(folder, condition)
         on, note, stops = switched_on(folder, condition)
-    circuit = net.circuit(condition)
+    circuit = net.circuit(condition)  # of one agent, where there are several
+    ears = {p.name for p in circuit.populations for heard, _, w in net.channels
+            if w and re.fullmatch(re.escape(heard) + r"(_\d+)?", p.name)}  # what the other agents' words excite
+    if on is not None and net.agents:
+        on = {re.sub(rf"^({'|'.join(net.agents)})_", "", name) for name in on}
     kinds = net.kinds
     inputs = {p.name for p in circuit.populations if kinds.get(p.name, "").startswith("input")}
     if on is None:
@@ -148,9 +152,9 @@ def lint(folder, condition: str | None = None) -> dict:
     excited = {p.target for p in circuit.projections if not inhibitory(p)}
     targeted = {p.target for p in circuit.projections}
     no_input = [p.name for p in circuit.populations
-                if p.spiking and p.name not in inputs and p.name not in excited and p.name not in spontaneous(circuit)]
+                if p.spiking and p.name not in inputs and p.name not in excited | ears and p.name not in spontaneous(circuit)]
     never_on = [n for n in inputs if n not in on and kinds.get(n) in ("input", "input (bench)") and n not in targeted]
-    start = (on & inputs) | spontaneous(circuit) | {n for n in inputs if kinds.get(n) == "input, driven from inside"}
+    start = (on & inputs) | ears | spontaneous(circuit) | {n for n in inputs if kinds.get(n) == "input, driven from inside"}
     fires = reached(circuit, start)
     the_gates = gates(circuit)
     shut = [g for g, gate in the_gates.items()

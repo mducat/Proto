@@ -25,4 +25,6 @@ part "a rule told: the order of the words gives each name its role, and the name
 lesion "told": ask.ch_ask
 lesion "not kept": ask.ch_ask, token.name_heard.inputs
 lesion "all told": ask.ch_ask
+lesion "told first": ask.ch_ask
+lesion "any kind in hand": ask.ch_ask       # OWN_RULE = 0 (circuit.consts)
 lesion "no relation word": ask.ch_ask, relation_said.inputs

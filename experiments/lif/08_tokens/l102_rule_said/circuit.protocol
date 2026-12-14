@@ -1,0 +1,124 @@
+# L102: a rule said. Two agents, each in a world of its own: L93's ring, with a gate, a hatch on the way to the key, a
+#   card and a coin, laid out apart for each, and the kinds shown to each in another order, so that a word does not mean
+#   the same token in the two.
+#   A lives first: one episode with nothing known but what things are like. It finds both rules by trying.
+#   Then A speaks, until it has no more to say, and B, which was told nothing, hears. Then B lives its first episode.
+#   The protocol is the two worlds, and the turns of the conversation (whose turn it is, a word's time). What is said,
+#   in what order, and what is done of it are the networks'.
+#   "said": as written. "not heard": the words reach nobody. B then lives as if alone, whatever A does, so A's life is
+#   left out (a run's time is that of both networks).
+#   "passed on": the words alone, a short run. The world tells A both rules, as in L101; A passes them on to B, which is
+#   asked them. Nobody sets out.
+#   solved_a, solved_b: the episode; attempts, shut, coins: the walks it took when solved, the times the way was found
+#   shut, the coins fetched (a thing no rule names).
+#   sentences: how many A says. words: the share of the words said that are the ones expected, in their place.
+#   gate_b, hatch_b: after its episode each kind asked of B what it is opened by.
+
+experiment L102                            # its environment: L102_GPU, L102_ONLY, L102_TRACE
+conditions "said", "not heard"
+extra "passed on"                          # left out of a report: --all or --only runs them
+seeds "L102"                               # the report seeds; L102_SEEDS=tuning, L102_N=n
+contrast attempts_b: "said", "not heard"
+judge "solved a", "solved b", "word", "gate b", "hatch b"
+measure solved_a = correct("solved a")
+measure solved_b = correct("solved b")
+measure attempts_a = mean("attempts a")
+measure attempts_b = mean("attempts b")
+measure shut_a = mean("shut a")
+measure shut_b = mean("shut b")
+measure coins_a = mean("coins a")
+measure coins_b = mean("coins b")
+measure sentences = mean("sentences")
+measure words = correct("word")
+measure gate_b = correct("gate b")
+measure hatch_b = correct("hatch b")
+measure ms_question = mean("ms question")
+
+use "lib/rule_told"
+
+KEY_WORD, CARD_WORD, GATE_WORD, HATCH_WORD = KIND_OBJECTS
+
+def a_word(place, right):                  # the speaker names the token it is on; the listener hears, and takes it in
+    agent "b"
+    quiet()
+    agent "a"
+    on recording
+    pulse say_name for 300
+    wait 250
+    agent "b"
+    pulse name_told for 200
+    agent "a"
+    wait 50
+    read name_said over 200 above 20 as "word" expect right label place
+    off recording
+    wait 250
+
+def speak():                               # A says what it has to say, one sentence after the other: how many
+    _said = 0
+    for _turn in range(4):
+        agent "b"                          # the listener lets go of what its last opening, or sentence, left
+        pulse clear_goal for 300
+        pulse forget for 400
+        agent "a"
+        forget_door()
+        quiet()
+        agent "b"
+        on statement
+        agent "a"
+        question "sentence " + str(_turn + 1)
+        pulse take_turn for 200
+        wait until something_to_say within 300
+        if which is None:
+            agent "b"
+            off statement
+            break
+        wait 300
+        _about = [GATE_WORD, HATCH_WORD][_turn] if _turn < 2 else None
+        a_word("about", _about)
+        pulse say_relation for 200
+        wait 450
+        on recording
+        pulse start for 100
+        wait until dead within WINDOW_Q
+        off recording
+        cause "the loop did not end" if which != "dead"
+        wait 300
+        a_word("needs", {GATE_WORD: KEY_WORD, HATCH_WORD: CARD_WORD}.get(_about))
+        pulse said_it for 200
+        wait 300
+        agent "b"                          # the sentence is over: the ticks that end an opening
+        off statement
+        quiet()
+        pulse generalise for GENERALISE
+        wait GENERALISE + 150
+        pulse note_success for 200
+        wait 300
+        _said = _said + 1
+    return _said
+
+schedule:
+    for who in ("a", "b"):
+        agent who
+        on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    land_a = locked_ring(draw(102, 0), (0, 1, 2, 3))
+    land_b = locked_ring(draw(102, 1), (1, 0, 3, 2))
+    if condition != "not heard":
+        agent "a"
+        show_locked_ring(land_a)
+        if condition == "passed on":
+            sentence(GATE_WORD, KEY_WORD, "a GATE is opened by a KEY")
+            sentence(HATCH_WORD, CARD_WORD, "a HATCH is opened by a CARD")
+        else:
+            episode("a", land_a, land_a["ring"][0], False)
+    agent "b"
+    show_locked_ring(land_b)
+    if condition != "not heard":
+        sentences = speak()
+        score sentences as "sentences" expect None
+    agent "b"
+    if condition != "passed on":
+        episode("b", land_b, land_b["ring"][0], False)
+    asked_of("gate b", GATE_WORD, 1)       # B was shown CARD, KEY, HATCH, GATE: its tokens 0 to 3
+    asked_of("hatch b", HATCH_WORD, 0)

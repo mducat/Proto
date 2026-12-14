@@ -30,6 +30,10 @@ in token:
 
 # the rule, one kind at a time, and the end where nothing is lacking
 some_provided    : w=9
+named_here.decode : w=10, veto=2           # as the token reached is decoded
+named_here       : floor=22                # as reached_in: the same address
+rule_met         : w=9
+rule_read        : HOLD, relay=WANT, clear=W53.reset
 doubt.until, nothing_lacking.until : w=W53.reset
 said_equipped, rule_short : HOLD, relay=WANT, clear=W53.reset
 in token:

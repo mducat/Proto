@@ -42,6 +42,9 @@ are unchanged.
 - `told`: as written.
 - `not kept`: the sentence is said and its names find no role (`name_heard` cut): the hatch's rule is found by trying.
 - `all told` (extra): the gate's rule is told too, before the first episode.
+- `told first` (extra): the sentence about the hatch comes before the first episode and the hatch is shut from then on,
+  so that the gate's rule is to be found by trying behind a hatch whose rule is known.
+- `any kind in hand` (extra): the same, with L93's reading of `nothing lacking` (see What was traced).
 - `no relation word` (extra): `opened by` is not heard in the sentence, so both names are what it is about.
 
 ## Short report (report seeds 100 to 111, GPU)
@@ -91,7 +94,21 @@ of 50 ms).
 
 ## What was traced
 
-Nothing had to be corrected: the circuit ran as first written. Not traced:
+The circuit ran as first written. The first report (seed 106) then showed two faults of the library, corrected after
+it (`OWN_RULE` and `STRAY_STEP` in `lib/kind_rules`, off for the experiments before this one):
+
+- *A rule known for one door stopped the search for the other.* `Nothing lacking` fired when the question about a door
+  reached no kind still to fetch while any kind was in hand for any door. With a card in hand for the hatch, the
+  question about the gate, of which nothing was known, ended the same way: the agent went to the gate, found it shut,
+  asked again. It now fires only where the link just read names a kind in hand. Reproduced on purpose by `told first`:
+  before, 0 episodes of 6 (seeds 0 and 1); after, 23 of 24 (seeds 0 to 7), 6.75 ± 0.37 walks in the first.
+- *A move made twice.* Where the map turns after several moves the same way, a few spikes left in the hold of the last
+  move lit it again at the next ask: two moves were carried out and the walk was lost (seed 0, `told first`). In a
+  guided walk a move the current token does not point to is now let go.
+
+Walks lost since, 2 episodes of 48 on tuning seeds (`told` and `told first`), each traced to another cause of the
+library: a link of the map that read as two tokens (seed 7), a token reached let go before it was copied (seed 5).
+Not corrected. Not traced:
 
 - `all told`, seed 0, third episode: a walk that did not stop on a token, holding the card (the loss L93 met on seed
   108; the library's walk, not the rule).

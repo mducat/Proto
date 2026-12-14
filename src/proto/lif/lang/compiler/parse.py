@@ -170,7 +170,7 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
 
 INDEX = re.compile(r"index\s+(.+)")
 # statements a free index does not loop over: blocks and declarations
-BLOCKS = re.compile(r"(part|module|in|state|register|names|def|for|if|elif|else|input|bus|lesion|index|use|title|only|"
+BLOCKS = re.compile(r"(part|module|in|state|register|names|def|for|if|elif|else|input|bus|lesion|index|use|title|only|agents|channel|"
                     r"switches)\b")
 SWITCHES = re.compile(r"switches\s+([A-Z]\w*(?:\s*,\s*[A-Z]\w*)*)")  # the constants that turn a library's parts on
 
@@ -307,6 +307,10 @@ def _statement(s: str) -> str:
         return axes + f"_{'input' if m.group(1) == 'input' else 'relay'}({_declared(m.group(2))})"
     if m := re.fullmatch(r'only\s+("[^"]*"(?:\s*,\s*"[^"]*")*)', s):  # a bench: the circuit cut to these parts
         return f"_only({m.group(1)})"
+    if m := re.fullmatch(r'agents\s+("\w+"(?:\s*,\s*"\w+")+)', s):  # the circuit is one agent's: the run has one of each
+        return f"_agents({m.group(1)})"
+    if m := re.fullmatch(r"channel\s+(\w+)\s*<-\s*(\w+)\s*:\s*(.+)", s):  # what the others' `said` drives in an agent
+        return f'_channel("{m.group(1)}", "{m.group(2)}", {_opts(m.group(3))})'
     if m := re.fullmatch(r'lesion\s+("[^"]*")\s*:\s*(.+)', s):  # paths to cut points, or lists of projections
         items = [f'"{i}"' if re.fullmatch(r"\w+(\[\d+\])?(\.\w+)+", i) else i for i in _commas(m.group(2))]
         return f"_lesion({m.group(1)}, {', '.join(items)})"

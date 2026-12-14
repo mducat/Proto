@@ -6,7 +6,7 @@ title "A cycle of signs and a clock of its own: what follows what, how long a si
 # after the one foreseen takes its place. The sign foreseen when the gate was found open keeps it, and at the gate the
 # agent pushes when that sign is foreseen (or at each turn while none is known). L99's circuit, to the synapse
 # (tests/test_lib_cycle_clock.py); its protocol holds how a sign is found and watched. The world is the experiment's.
-use "lib/kind_rules" @ 40f9895b70a1
+use "lib/kind_rules" @ 88da32e18193
 
 part "the sign seen: the one the world shows now, and the one watched just before it"
     input see_sign                              # the world: a sign is shown (its token is the last written)

@@ -27,6 +27,8 @@ CHAINED = 0
 CREDIT = 1                       # 0: L93's control, a rule is written wherever a fact was missing
 BEYOND = 1                       # 0: L93's control, a thing behind what shuts the way is picked again at once
 LOST = 0                         # 1: what a door keeps is lost for the session, not for the episode (L94)
+OWN_RULE = 0                     # 1: a door is tried for want of nothing only where its own rule names what is in hand
+STRAY_STEP = 0                   # 1: in a guided walk, a move the token does not point to is let go
 OPENINGS = 1                     # how many openings a kind must have been in hand at to be named by the rule (L85: 2)
 # The kind's two other links, the alternative and what is not to be held, each under a key of its own. In the first store
 # (0), which a kind's token leaves empty, they are read apart from the rule, under keys its relations leave free there

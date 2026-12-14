@@ -1,0 +1,55 @@
+title "A rule said: an agent that found two rules by trying says them, and another uses them in its first episode"
+# L101's reading turned round. The network holds which kinds it has written a rule on; asked to speak, it takes one it
+# has not said yet, and its name goes out: the pattern of the kind's token, read as the one object it is, on a channel
+# of words. Then the word `opened by`, and, the same tick, the question put to itself: what is this opened by. The loop
+# that answers it (L83) ends on the kind the rule names, and that name goes out. The rule is said; the next is taken,
+# until none is left. A word is a population; a sentence, three of them one after the other. The other agent hears them
+# as it would be told them by the world: a name finds the token of its object by content, so what is shared between the
+# two is what things look like, not which token stands for them. Both agents are this whole circuit, their synapses
+# drawn apart, joined by the words alone.
+use "lib/rule_told"
+
+agents "a", "b"
+
+part "what there is to say: the kinds a rule was written on, each said once"
+    input take_turn                             # the conversation's tick: it is this agent's turn to speak
+    input said_it                               # the tick after the sentence
+    in token:
+        state has_rule cleared by clear_prog    # a rule was written on this kind
+        state told_it cleared by clear_prog     # and the other was told
+        state spoken_of cleared by clear_goal, clear_prog   # what the sentence being said is about
+        has_rule <- inducing
+        to_say = has_rule & !told_it
+        next_said = to_say & !any(token[<k].to_say)
+        taken_up = take_turn & next_said
+        current[k] <- taken_up
+        spoken_of <- taken_up
+        now_told = said_it & spoken_of
+        told_it <- now_told
+    something_to_say = any(token.taken_up)      # read by the protocol: silent, the sentences are over
+
+part "the words said: the name of the token the network is on, and the relation, which it asks itself at once"
+    input say_name                              # the ticks of a sentence: a name,
+    input say_relation                          # `opened by`, then a name again
+    bus name_unit : UNITS                       # the current token, read back as its object's pattern
+    in token:
+        voiced = say_name & current[k]
+        name_unit += voiced while unit
+    bus name_said : OBJECTS                     # the one object the pattern is
+    name_said += decode(name_unit, CODES)
+    any_subject = any(token.spoken_of)
+    opened_said = say_relation & any_subject
+    word[0, R_OPENED] <- opened_said            # the question, in its first slot
+
+part "the words heard: a name as its object would be seen, the relation as the world says it"
+    bus name_word : OBJECTS
+    bus opened_word
+    channel name_word <- name_said : w=HEARD
+    channel opened_word <- opened_said : w=HEARD
+    agent <- encode(name_word, CODES)
+    opened_heard = opened_word & statement
+    relation_heard <- opened_heard
+
+lesion "said": ask.ch_ask
+lesion "not heard": ask.ch_ask
+lesion "passed on": ask.ch_ask

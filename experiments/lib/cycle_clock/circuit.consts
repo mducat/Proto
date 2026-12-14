@@ -1,6 +1,6 @@
 # lib/kind_rules's constants for fourteen tokens: nine places, a gate, and the four signs of its cycle (L98's). No
 # kind is shown and no rule is learned here: the library gives the map, the goal, the wave and the walk.
-use "lib/kind_rules" @ 99cdfa99f0f2
+use "lib/kind_rules" @ 5e05fa87e041
 
 MODULES = 14
 IDS = IDS[:MODULES]

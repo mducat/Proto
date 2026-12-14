@@ -14,11 +14,14 @@
 #   gate_rule, hatch_rule: after the last episode, each kind asked what it is opened by: KEY, CARD. ms_...: in how long.
 #   "told": as written. "not kept": the sentence is said, and its names find no role: the hatch's rule is found by
 #   trying, as in L93. "all told": the gate's rule is told too, before the first episode: nothing is tried.
+#   "told first": the sentence about the hatch comes before the first episode, and the hatch is shut from then on: the
+#   gate's rule is found by trying behind a hatch whose rule is known. "any kind in hand": the same, and a kind in hand
+#   for the hatch says that nothing is lacking at the gate too.
 #   "no relation word": `opened by` is not heard: both names are what the sentence is about.
 
 experiment L101                            # its environment: L101_GPU, L101_ONLY, L101_TRACE
 conditions "told", "not kept"
-extra "all told", "no relation word"       # left out of a report: --all or --only runs them
+extra "all told", "told first", "any kind in hand", "no relation word"       # left out of a report: --all or --only runs them
 seeds "L101"                               # the report seeds; L101_SEEDS=tuning, L101_N=n
 contrast attempts_2: "told", "not kept"
 judge "solved 1", "solved 2", "solved 3", "gate rule", "hatch rule"
@@ -204,10 +207,11 @@ schedule:
     spot = ring[0]                         # the agent starts on the junction, beside the hatch
     if condition == "all told":
         sentence(a_gate, a_key, "a GATE is opened by a KEY")
+    hatch_first = condition in ("told first", "any kind in hand")
     for e in range(3):
-        if e == 1:                         # between the first episode and the second, the sentence
+        if e == (0 if hatch_first else 1):   # between the first episode and the second, the sentence
             sentence(a_hatch, a_card, "a HATCH is opened by a CARD")
-        spot = episode(e, edges, objects, spot, gate_object, gate_at, hatch_object, hatch_edge, thing_at, thing_object, kind_of, place_of_token, e == 0)
+        spot = episode(e, edges, objects, spot, gate_object, gate_at, hatch_object, hatch_edge, thing_at, thing_object, kind_of, place_of_token, e == 0 and not hatch_first)
     for name, kind_object, right in (("gate rule", a_gate, 0), ("hatch rule", a_hatch, 1)):    # each kind asked what it is opened by
         question name
         pulse clear_goal for 300

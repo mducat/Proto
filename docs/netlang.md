@@ -128,8 +128,15 @@ part "a named block"                            # parts group the view and the p
     sel[0] until done_ask, timer_ask            # one from each (`done_ask | timer_ask` would add an OR population)
     lesion "no veto": reached.veto              # a condition's cut, by role and part (slot[1].seen.recurrent: one copy)
     only "the selection", "done"                # a bench: the circuit cut down to these parts, the rest made inputs
+    agents "a", "b"                             # the run holds one whole copy of this circuit for each (below)
+    channel ear <- mouth : w=HEARD              # what an agent's `mouth` drives in every other (0: the channel cut)
     use "L62" @ 7c5e4d3b8ee5                    # another experiment's circuit included, by id; @ pins its shape
 ```
+
+**Several agents** (L102): with `agents`, `circuit.net` is still one agent's, and every tool that reads a circuit shows
+one; a run has a copy for each, `a_current_3` and `b_current_3`, with synapses of its own, joined by the `channel` lines
+alone (two arrays of one length, unit by unit). In the protocol `agent "a"` says to whom what follows is done, and from
+whom it is read; the names are written as ever. `timeline --only` sees the names with their agent's.
 
 `a & b` and `a while b` are two operators:
 

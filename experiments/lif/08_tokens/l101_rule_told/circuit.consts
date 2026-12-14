@@ -4,4 +4,6 @@ use "lib/kind_rules"
 
 GONE = 1
 CHAINED = 1
+STRAY_STEP = 1                   # a move taken leaves nothing that the next ask can light again
+OWN_RULE = 0 if condition == "any kind in hand" else 1   # nothing lacking: read in the rule of the door asked about
 TRAITS = 13                      # four kinds of three traits each, and one more for the coin
