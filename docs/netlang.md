@@ -119,6 +119,7 @@ part "a named block"                            # parts group the view and the p
     register reached : MODULES cleared by clear_answer  # one item of several, held
     reached <- decode(address, IDS)             # the one code the pattern is, or none (vetoes)
     chosen = wta(token.match)                   # one of several
+    ring beat : BEATS started by turn stopped by halt   # phases that follow one another by themselves: a clock
     code[TO] += light[FROM]                     # two lists of indices: light[FROM[n]] onto code[TO[n]]
     others += kept[!=k]                         # all but this copy of an array (kept[<k]: those before, [>k]: after)
     trace <~ port when storing cleared by wipe  # synapses that start at 0, written whole while the three fire together
@@ -290,6 +291,33 @@ other through one population.
 
 Its cut points: `x.competition` (each output's inhibition by the population), `x.self` (the self-excitation).
 
+**ring** (`ring x : N started by a stopped by b`, kind `ring`): N phases `x[0]` to `x[N-1]` that follow one another
+in a ring, one at a time, with nothing from outside (L33's clock, `motifs.phase_ring`). Each phase holds by its own
+slow excitation through depressing synapses and collapses as they run down; its inhibition silences the other
+phases and holds the next one off, which its slow excitation then carries on. `a` sets the first phase; `b` silences
+them all. With no other signal the last phase carries the first on. A phase read by a gate or an OR is read through
+slow synapses (`slow(any(x[2], x[3]))`): its rate falls as its synapses run down. Starting the ring again while a
+phase runs needs that phase silenced too (`x[k] until a`), and `a` held until the first phase fires (L99's `turning`).
+
+<!-- keys: proto.lif.motifs:phase_ring -->
+| Key | Unit | Default | Effect |
+|---|---|---|---|
+| `hold` | mV | required | by how much a phase holds the next off: how long it lasts (4: about 100 ms, 16: about 200); one value, or one per phase |
+| `w_recurrent` | mV | 1.2 | a phase's slow self-excitation, through the depressing synapses |
+| `use` | | 0.15 | the share of a synapse's resources a spike uses |
+| `recovery` | ms | 500.0 | the time they take to come back |
+| `w_forward` | mV | 0.8 | a phase onto the next, slowly: what carries it on |
+| `w_others` | mV | 16.0 | a phase's inhibition onto every phase but the next |
+| `w_ei` | mV | 4.0 | a phase onto its inhibitory population (a quarter of its size) |
+| `w_ie` | mV | 8.0 | that population back onto it |
+| `w_start` | mV | 10.0 | `a` onto the first phase |
+| `w_stop` | mV | 40.0 | `b` onto every phase |
+| `size` | neurons | 40 | each phase |
+| `p` | | 0.5 | |
+
+Its cut points: `x.forward` (what carries the next phase on: removed, the ring stops after a phase), `x.hold` (what
+holds it off: removed, the phases rush on).
+
 **The others**
 
 | Statement (kind) | Roles looked up | Keys |
@@ -410,6 +438,7 @@ schedule:                           # one seed, one condition (`seed`, `conditio
     off recording                   # spikes kept only over the reads
     for trial in TRIALS:
         rng = draw(64, trial)       # seeded by the seed and these numbers
+        t = now()                   # the clock, in ms: for a world that moves at its own pace (`wait max(0, t1 - now())`)
         o = rng.integers(OBJECTS)
         show(o)
         read answer over 100 above 20 as "recall" expect o

@@ -369,6 +369,12 @@ class Logic:
         self._say(f"{name}[k]", f"wta({_stem(inputs)})")
         return out
 
+    def ring(self, name: str, holds: list[float], start: str, stop: str, **values) -> list[Sig]:
+        """Phases that follow one another in a ring by themselves (`motifs.phase_ring`)."""
+        out = [self.sig(p) for p in self.net.phase_ring(name, holds, start, stop, **values).phases]
+        self._say(f"{name}[k]", f"ring of {len(holds)} phases, started by {start}, stopped by {stop}")
+        return out
+
     def register(self, name: str, count: int, **values) -> tuple[list[Sig], list[Sig]]:
         """One item of `count`, held by self-excitation and competition (`motifs.written_register`), written through
         relays `{name}_in_{k}`. Returns (items, relays)."""

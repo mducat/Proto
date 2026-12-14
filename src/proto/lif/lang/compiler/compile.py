@@ -248,7 +248,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind", "_weights"])
+                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind", "_weights", "_ring"])
     net, dry = scope.net, scope.dry
 
     def one(x) -> str:
@@ -557,6 +557,31 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         scope.cut(f"{scope.role(stem)}.self", scope.copy, [p for p in made if p.endswith("_self")])
         return None
 
+    def ring(stem, count, start, stop):
+        """`ring x : N started by a stopped by b`: N phases that follow one another in a ring, one at a time, each
+        ended by its own synapses running down (`motifs.phase_ring`, L33's clock). `hold` (mV, one value or one per
+        phase) says how long a phase lasts; `a` sets the first phase, also while another runs (the ring starts
+        again from it); `b` silences them all. Its cut points: `x.forward` (what carries the next phase on) and
+        `x.hold` (what holds it off)."""
+        if scope.copy:
+            raise ValueError("a ring is declared outside modules")
+        for k in range(int(count)):
+            scope.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
+        if dry:
+            return
+        values = dict(scope.values(stem, None, kind="ring"))
+        if "hold" not in values:
+            raise KeyError(f"no hold for `ring {stem}`: give `{stem} : hold=...` in circuit.params")
+        hold = values.pop("hold")
+        holds = [float(h) for h in hold] if isinstance(hold, (list, tuple)) else [float(hold)] * int(count)
+        if len(holds) != int(count):
+            raise ValueError(f"ring {stem}: {int(count)} phases, {len(holds)} holds")
+        before = _snapshot(net)
+        L.ring(stem, holds, one(start), one(stop), **values)
+        made = _created(net, before)
+        scope.cut(f"{stem}.forward", None, [p for p in made if p.endswith("_forward")])
+        scope.cut(f"{stem}.hold", None, [p for p in made if p.endswith("_hold")])
+
     helpers = {
         "_BOTH": BOTH, "_GATE": GATE, "_L": L, "_N": scope.ref, "_D": define, "_free": _free, "_atleast": atleast,
         "_axis": lambda stem, count: scope.axis_counts.__setitem__(stem, (bool(scope.copy), count)),
@@ -572,7 +597,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_state": state, "_register": register, "_write": write, "_let": let, "_until": until,
         "_hold": lambda name, set_, reset, o: None if dry else L.hold(name, set=one(set_), reset=one(reset),
                                                                       **(o or {})),
-        "_drive": drive, "_floor": floor, "_wta": wta,
+        "_drive": drive, "_floor": floor, "_wta": wta, "_ring": ring,
         "_encode_into": lambda xs, codes, ys, o: None if dry else L.encode(_signals(xs), list(codes), _signals(ys),
                                                                            o["w"]),
         "_decode_into": lambda xs, codes, ys, o: [] if dry else L.decode(_signals(xs), list(codes), _signals(ys),
@@ -601,7 +626,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return run
 
     for name in ("_input", "_relay", "_state", "_register", "_write", "_let", "_until", "_hold", "_drive", "_floor",
-                 "_wta", "_atleast", "_encode_into", "_decode_into", "_bind"):
+                 "_wta", "_atleast", "_encode_into", "_decode_into", "_bind", "_ring"):
         helpers[name] = tracked(helpers[name])
     return helpers
 

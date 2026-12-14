@@ -666,6 +666,7 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
     return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_expect": expect,
             "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
             "_world": world, "_display": display,
+            "now": lambda: run.t,  # the clock, in ms: a world that moves at its own pace (L99)
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
 
 

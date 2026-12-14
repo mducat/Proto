@@ -112,7 +112,7 @@ class _AsValues(ast.NodeTransformer):
 
 DEFAULT = re.compile(r"default\s+(\w+)\s*:\s*(.+)")
 # the kinds of statement a `default KIND : values` line gives values to, under those of each role
-KINDS = {"gate", "and", "any", "not", "state", "register", "wta", "drive", "floor", "until", "atleast", "input", "bind"}
+KINDS = {"gate", "and", "any", "not", "state", "register", "wta", "drive", "floor", "until", "atleast", "input", "bind", "ring"}
 NAME = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*"
 ROLE = re.compile(rf"({NAME}(?:\s*,\s*{NAME})*)\s*:\s*(.+)")  # a role, or several with the same values
 BLOCK = re.compile(r"in\s+(\w+)\s*:")  # `in token:`: the roles indented under it are the module's

@@ -37,7 +37,7 @@ INPUT = re.compile(r"\s*input\s+([^#]+?)\s*(#.*)?")
 KNOB = re.compile(r"\?([A-Z]\w*)")
 KINDS = {".net": "net", ".consts": "consts", ".params": "params", ".protocol": "protocol"}
 # the compiler's calls that define a population (`parse.translate`), and those that act on one defined elsewhere
-DEFINE = {"_D", "_state", "_register", "_wta", "_module"}
+DEFINE = {"_D", "_state", "_register", "_wta", "_module", "_ring"}
 DECLARE = {"_input", "_relay"}
 BEND = {"_until": "until", "_drive": "+=", "_write": "<-", "_hold": "<-", "_floor": "floor"}
 WIDTH = 116

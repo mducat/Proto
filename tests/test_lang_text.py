@@ -119,6 +119,29 @@ item : w_write=20, w_self=1, w_ei=4, w_ie=8, clear=150, write=GATE, relay=20"""
             ("item_in_1_w0", "item_in_1", 20.0)} <= links
 
 
+def test_a_ring_is_a_phase_ring_with_one_hold_or_one_a_phase(tmp_path):
+    net = """
+input tonic, go, halt
+ring beat : 4 started by go stopped by halt
+late = slow(any(beat[2], beat[3]))
+beat[3] until go
+lesion "no hold": beat.hold
+"""
+    params = "beat : hold=6, w_start=30\nbeat.until : w=150\nlate : w=1"
+    c, net_, L = compile_net(folder(tmp_path, net, "", params))
+    links = {(p.source, p.target, p.weight) for p in net_.circuit().projections}
+    assert {("go", "beat_0", 30.0), ("halt", "beat_2", 40.0), ("beat_1_inh", "beat_2", 6.0), ("beat_3", "beat_0", 0.8),
+            ("beat_1_inh", "beat_3", 16.0), ("go", "beat_3", 150.0), ("beat_2", "late", 1.0)} <= links
+    lesioned = {(p.source, p.target) for p in compile_net(folder(tmp_path, net, "", params), "no hold")[1]
+                .circuit("no hold").projections}
+    assert ("beat_1_inh", "beat_2") not in lesioned and ("beat_1_inh", "beat_3") in lesioned
+    several = "beat : hold=[4, 16, 4, 16]\nbeat.until : w=150\nlate : w=1"
+    links = {(p.source, p.target, p.weight) for p in compile_net(folder(tmp_path, net, "", several))[1].circuit().projections}
+    assert {("beat_0_inh", "beat_1", 4.0), ("beat_1_inh", "beat_2", 16.0)} <= links
+    with pytest.raises(KeyError, match="no hold"):
+        compile_net(folder(tmp_path, net, "", "beat : w_start=30\nbeat.until : w=150\nlate : w=1"))
+
+
 def test_l62_written_line_for_line_is_its_circuit():
     on_path()
     import l62_lif_bound_links as l62
@@ -385,7 +408,7 @@ def test_netlang_keys_match_the_code():
 
     doc = (pathlib.Path(__file__).parent.parent / "docs" / "netlang.md").read_text(encoding="utf-8")
     tables = re.findall(r"<!-- keys: (.+?) -->\n((?:\|.*\n)+)", doc)
-    assert len(tables) == 4
+    assert len(tables) == 5
     for refs, table in tables:
         signatures = []
         for ref in refs.split():

@@ -530,7 +530,8 @@ structures again in 4228 named projections would be far more fragile.
   `motifs.bind`: a store of links, `docs/netlang.md`). The slowly learned projections (`motifs.plastic`, `association`, the learning waves of L25, L26) have no
   operator. The roadmap's next stage (the agent back in a world with senses, item 8) will likely need them; a
   learned edge (`y += learned(x)`, its rule's values in the parameters) must fit the IR without changing the rest.
-- **Clocks and rings** (`phase_ring`, L50's clock), position registers, move choosers: used as motifs (`wta`,
+- **Clocks and rings**: `phase_ring` has a statement since 2026-12-14 (`ring x : N started by a stopped by b`, L99's
+  clock of beats; `docs/netlang.md`). L50's clock, position registers, move choosers: used as motifs (`wta`,
   `register`), not written as logic. They stay calls to `Net`, as any motif without an operator does.
 - **The protocol**: schedules and measures stay Python, by design.
 

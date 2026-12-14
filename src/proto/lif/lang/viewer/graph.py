@@ -26,7 +26,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-DECLARED = re.compile(r"(state|register|bus|input|module|index)\s+(\w+)")
+DECLARED = re.compile(r"(state|register|ring|bus|input|module|index)\s+(\w+)")
 PORTS = ["in", "opener", "inhibits", "reset", "tonic", "floor", "learned"]  # a node's inputs, in this order
 
 

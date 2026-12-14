@@ -289,6 +289,10 @@ def _statement(s: str) -> str:
     if m := re.fullmatch(r"register\s+(\w+)\s*:\s*(\S+)(?:\s+cleared by\s+(.+))?", s):
         register = f'_register("{m.group(1)}", {_expr(m.group(2))}, {_clears(m.group(3))}, None)'
         return _axis(m.group(1), m.group(2)) + register
+    if m := re.fullmatch(r"ring\s+(\w+)\s*:\s*(\S+)\s+started by\s+(.+?)\s+stopped by\s+(.+)", s):
+        # `ring beat : N started by go stopped by halt`: phases that follow one another by themselves (L33's clock)
+        ring = f'_ring("{m.group(1)}", {_expr(m.group(2))}, {_expr(m.group(3))}, {_expr(m.group(4))})'
+        return _axis(m.group(1), m.group(2)) + ring
     if m := re.fullmatch(r'names\s+(\w+)\s+("[^"]*")', s):
         return f'_names("{m.group(1)}", {m.group(2)})'
     if m := re.fullmatch(r"def\s+(\w+)\((.*)\)\s*:", s):
