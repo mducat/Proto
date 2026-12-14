@@ -548,7 +548,8 @@ replaces without running anything. Results written before 2026-12-02 have no suc
 Why the 40 minutes: the desktop app closes a session left silent for about an hour, and its background commands with
 it. In the transcripts of 12 to 14 December 2026, waits with up to 56 minutes of silence were heard of, and the seven with 63
 minutes or more were reported as stopped only when the user next wrote. On the night of the 14th this left the GPU idle
-from 6:12 to 13:34. A turn every 40 minutes keeps the session open.
+from 6:12 to 13:34. A turn every 40 minutes keeps the session open: on the 14th, a
+job of 100 minutes with nobody writing woke its session at 40 and 80 minutes, then when it ended.
 
 What it does not cover: the app closed, the PC restarted or offline, or a usage limit reached. The queued jobs then go
 on if the PC does, and the thread learns of them at its next message. On Brian2, a hidden detached process may not find
