@@ -1,0 +1,15 @@
+﻿# L97, the first 12 report seeds (L97_N=12), GPU, run L97 --gpu --save results/l97_tie_by_contrast_gpu.json, 2026-12-14 00:37
+L97 A tie written by contrast: kept only where a thing that shared nothing with the door was turned away first: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l97_tie_by_contrast, on the GPU.
+
+  circuits: by contrast b743dec85a1c, by contrast where any key opens b743dec85a1c, at once where any key opens fa0860b582fc
+
+  condition          solved_1       solved_2       solved_3     attempts_1     attempts_2     attempts_3         like_1         like_2         like_3          tie_1          tie_2          tie_3         shut_1         shut_2         shut_3           rule    ms_question        ms_pick
+  by contrast     1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.67 ± 0.28    4.33 ± 0.28    3.67 ± 0.45    0.67 ± 0.14    0.33 ± 0.14    0.83 ± 0.11    0.33 ± 0.14    1.00 ± 0.00    1.00 ± 0.00    1.33 ± 0.14    1.67 ± 0.14    1.33 ± 0.22    1.00 ± 0.00 1756.62 ± 29.58  967.36 ± 2.94
+    triage: 0 of 211 questions failed
+  by contrast where any key opens    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.00 ± 0.00    3.00 ± 0.00    3.08 ± 0.08    0.67 ± 0.14    0.33 ± 0.14    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 1775.89 ± 22.48  973.26 ± 3.89
+    triage: 0 of 180 questions failed
+  at once where any key opens    1.00 ± 0.00    1.00 ± 0.00    0.92 ± 0.08    3.00 ± 0.00    3.00 ± 0.00    3.00 ± 0.00    0.67 ± 0.14    1.00 ± 0.00    1.00 ± 0.00    0.67 ± 0.14    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 1774.38 ± 13.02  975.00 ± 5.62
+    triage: 1 of 178 questions failed, first cause of each:
+         1  unsolved                                        
+      on seeds 108
+  rows kept: results/l97_tie_by_contrast_gpu.json (each failed question: triage --from it)
