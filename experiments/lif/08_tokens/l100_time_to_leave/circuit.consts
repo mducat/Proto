@@ -1,0 +1,6 @@
+# lib/cycle_clock's constants: fourteen tokens (nine places, a gate, the four signs of its cycle), a clock of 64 beats.
+use "lib/cycle_clock"
+
+ARM = (11, 12)                   # the beats of a turn at which a move to come is taken up: the next turn is cut short
+CUT_OVER = (2, 3)                # the beats after a turn cut short: that move is counted
+LEAVE_AT = range(10, 20)            # the beats at which the agent may leave: it arrives well inside the sign foreseen

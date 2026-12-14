@@ -1,0 +1,13 @@
+use "lib/cycle_clock"
+
+move_over, timing, under_way : rate=100
+period_over.move_over : w=TEACH
+period_over.cut_short : w=TEACH
+left_after_move.changed : w=TEACH
+left_after_move.beat : w=PACE, p=1
+left_after_move  : floor=PACE_FLOOR
+generation, counting, in_time, arming, cut_short, leave : w=9
+arm_beat, counted_beat, leave_beat : w=1
+all_counted      : w=WANT, veto=W53.veto * 3
+to_count, armed, plan_made : HOLD, relay=WANT, clear=W53.reset
+to_count.until, armed.until, want_ask.until : w=W53.reset

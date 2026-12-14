@@ -1,0 +1,54 @@
+title "When to leave: the plan's wave moves the clock on by the length of each move, and the agent leaves when the gate will be open"
+# In L99 the clock says what the sign is now, and the agent waits at the gate. Here it leaves so as to arrive as the
+# gate is open, after a walk whose every move takes a time of its own (the world's, drawn by seed, not a whole number
+# of signs). What is added is one length kept in synapses and one way to use it. The length: a move made as the sign
+# changed, then the beat reached at the sign's next change, the clock started again as the move ended: what is left
+# of a sign once a move is made. Its use: a turn of the clock that comes at that beat rather than at the sign's end
+# comes early by exactly one move. Each generation of the wave that plans the walk (a move of the path) cuts one turn
+# short: once the wave has reached the agent, the clock is ahead of the world by the length of the walk, and the sign
+# foreseen is the one the agent would find if it left at this moment. It goes on turning at the world's pace: the
+# agent waits until the sign foreseen is one the gate was found open under, and leaves. Nothing counts the moves nor
+# adds the times, and no moment of departure is worked out: it comes.
+# Added to lib/cycle_clock: `left_after_move`, `to_count`, `armed`, `plan_made`, `leave`; and the walk held while a
+# move is under way.
+use "lib/cycle_clock"
+
+part "what is left of a sign once a move is made: the beat reached at the sign's change, the clock restarted as the move ended"
+    input move_over                             # the world: a move ends
+    input timing                                # the world: the sign has been watched since that move ended
+    period_over += move_over                    # the clock starts again
+    bus left_after_move                         # it fires at that beat of every turn, once written
+    left_after_move += changed
+    for b in range(max(ARM) + 1, BEATS):
+        left_after_move <~ beat[b] when timing cleared by clear_prog
+    left_after_move floor
+
+part "the plan moves the clock on: for each generation of the wave one turn comes early, by the length of a move"
+    generation = any(seal)                      # a generation of the wave is done: the walk is one move longer
+    arm_beat = slow(any([beat[b] for b in ARM]))
+    counted_beat = slow(any([beat[b] for b in CUT_OVER]))
+    state to_count cleared by forget_fore, clear_prog       # a move not yet counted
+    state armed cleared by forget_fore, clear_prog          # it is, at this turn's end: taken up at a fixed beat, so
+    to_count <- generation                                  # that the cut never begins halfway through its own beat
+    arming = arm_beat & to_count
+    armed <- arming
+    to_count until armed
+    cut_short = left_after_move & armed
+    period_over += cut_short
+    armed until counted_beat                    # the turn has come
+
+part "when to leave: the plan made and every move counted, as the gate would be open on arrival"
+    state plan_made cleared by clear_wave, clear_prog
+    plan_made <- home                           # the wave has reached the agent
+    leave_beat = slow(any([beat[b] for b in LEAVE_AT]))
+    in_time = leave_beat & plan_made
+    counting = any(to_count, armed)
+    all_counted = in_time & !counting
+    leave = all_counted & open_now
+
+part "the walk held while a move is under way"
+    input under_way                             # the world: the agent is between two places
+    want_ask until under_way
+
+lesion "in time": ask.ch_ask
+lesion "as now": ask.ch_ask, generation.inputs

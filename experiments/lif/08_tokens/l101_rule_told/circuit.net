@@ -1,0 +1,28 @@
+title "A rule told: a sentence writes the link that an opening writes, and the two kinds of rule are chained"
+# In L83 to L97 a rule is found by trying: a door opens, the kinds of what is in hand are read back and written on the
+# kind of the door, `opened by`. Here a rule can also be told, in three words: HATCH, `opened by`, CARD. Each name is
+# heard as any object is, and finds its kind's token by content. The order of the words gives the roles: a name heard
+# before the relation is what the sentence is about, a name heard after it is what it says. The first is held where
+# the kind of a door seen opening is held, the second where a kind in hand at an opening is held; the tick that writes
+# a rule after an opening writes this one, by the same synapses, under the same key. Nothing marks a rule as told, so
+# the question, the search and the chain (L93) use it as they use the others.
+# Added to lib/kind_rules: `relation_heard`, `is_subject`, `is_needed`.
+use "lib/kind_rules"
+
+part "a rule told: the order of the words gives each name its role, and the names are held as an opening's kinds are"
+    input statement                             # the world: a sentence is being told
+    input name_told                             # within it, the tick while a name is heard
+    state relation_heard cleared by forget, clear_prog      # `opened by` has been said in this sentence
+    relation_said = say[R_OPENED] & statement
+    relation_heard <- relation_said
+    in token:
+        name_heard = name_told & chosen[k]
+        is_subject = name_heard & !relation_heard
+        is_needed = name_heard & relation_heard
+        opening_kind <- is_subject
+        opened_with <- is_needed
+
+lesion "told": ask.ch_ask
+lesion "not kept": ask.ch_ask, token.name_heard.inputs
+lesion "all told": ask.ch_ask
+lesion "no relation word": ask.ch_ask, relation_said.inputs

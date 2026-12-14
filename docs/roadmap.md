@@ -457,8 +457,13 @@ each, on the GPU, none on Brian2):
 7. [x] **A world with its own pace (L99).** The sign moves on by the world's clock and
    is hidden once the agent sets out: a clock of beats learns how long a sign lasts and steps the model unseen.
    Asked for on 2026-12-14.
+8. [x] **When to leave (L100; report to come).** L98's plan and L99's clock together: each generation of the plan's
+   wave moves the clock on by the length of a move, learned from one, and the agent leaves when the gate will be
+   open as it arrives. Asked for on 2026-12-14.
+9. [x] **A rule told, with one found by trying (L101; report to come).** Three words write the link an opening writes,
+   and the two rules are chained at the first episode that needs both. Asked for on 2026-12-14.
 
-Proposed, not decided: a rule told, combined with learned ones; a chain three rules deep. Open since L89,
+Proposed, not decided: a rule told that experience contradicts; a chain three rules deep. Open since L89,
 with no place in the order: a failure that can mean several things, so that the network has to choose between a
 condition, an alternative and a prohibition, and a kind taken out of a rule (`docs/limits.md`, item 27).
 

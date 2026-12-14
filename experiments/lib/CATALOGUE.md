@@ -7,10 +7,11 @@ reach into it, which *Surface used* lists (read: a user's lines read the name; b
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
+- `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
 - `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 1
 - `lib/inputs`, used by 2
-- `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 4
+- `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 7
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 19
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
@@ -91,6 +92,59 @@ for-line copy, with the same fingerprint).
 | `relation` | input |  | lib/tour_walk |
 
 Not touched by any user (10): address, answer_unit, asked, clear_prog, match, object, origin, shown, taken, tonic.
+
+## lib/cycle_clock: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen
+
+lib/kind_rules with what L98 and L99 built. A sign watched just after another keeps that one's identity in synapses:
+the cycle, learned by watching it once. A clock of beats that follow one another by themselves (L33's ring) starts
+again when a sign is seen to change, and the beat it had reached is kept in synapses: how long a sign lasts. Unseen,
+the clock turns by itself at that pace, and the first beats of each turn step the model: the sign that was watched
+after the one foreseen takes its place. The sign foreseen when the gate was found open keeps it, and at the gate the
+agent pushes when that sign is foreseen (or at each turn while none is known). L99's circuit, to the synapse
+(tests/test_lib_cycle_clock.py); its protocol holds how a sign is found and watched. The world is the experiment's.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/kind_rules` @40f9895b70a1: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 13009 populations, 271470 neurons, 40050 projections; shape `e292881ce8a7`
+- **Inputs**: `see_sign`, `pass_on`, `drop_sign`, `drop_before`, `changed`, `pacing`, `note`, `forget_fore`, `imagine`, `went_through`, `at_gate`
+- **Parts**: the sign seen: the one the world shows now, and the one watched just before it; the clock: beats that follow one another by themselves; a turn starts it again from the first; how long a sign lasts: the beat the clock had reached when the sign was seen to change, kept in synapses; what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue; the sign foreseen: it starts as the sign seen; at each turn of the clock the sign that follows it takes its place; the gate found open: the sign foreseen then keeps it; at the gate: it is pushed at a fixed beat of a turn, when the gate was seen open under the sign foreseen
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L100 | When to leave: the plan's wave moves the clock on by the length of each move, and the agent leaves when the gate will be open | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+
+**Knobs** (6), as written (`tune --knob NAME=...`); those of `lib/kind_rules` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?L98_FOLLOW` | `FOLLOW = 8 ?L98_FOLLOW` | a synapse from a unit of the cue's identity (L95's GUARD) |
+| `?L99_PACE` | `PACE = 24 ?L99_PACE` | a synapse from the beat kept: the turn comes whatever that beat's rate |
+| `?L99_PACE_FLOOR` | `PACE_FLOOR = 10 ?L99_PACE_FLOOR` | against the noise of the population that says the time is over |
+| `?L99_BEAT` | `BEAT = 4 ?L99_BEAT` | by how much a beat holds the next off: how long it lasts (about 100 ms) |
+| `?L99_TURN` | `TURN = 40 ?L99_TURN` | a turn onto the first beat: over what the beat running holds it off by |
+| `?L99_DUE` | `DUE = 0.3 ?L99_DUE` | the turn onto its latch, slowly: some tens of ms |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `period_over` | bus | `+=` L100 |  |
+| `want_ask` | population | `until` L100 |  |
+| `beat` | ring |  | L100 |
+| `changed` | input |  | L100 |
+| `clear_prog` | input |  | L100 |
+| `clear_wave` | input |  | L100 |
+| `forget_fore` | input |  | L100 |
+| `home` | population |  | L100 |
+| `open_now` | population |  | L100 |
+| `seal` | input |  | L100 |
+
+Not touched by any user (41): at_gate, attempt, begun, certain, comes_after, comes_next, cue, cue_fore, cue_id,
+cue_seen, drop_before, drop_next, drop_sign, foreseen, handed_on, imagine, knows_open, lets_through, move_on, note,
+open_seen, open_then, pacing, pass_on, pressing, push, push_beat, see_sign, seen_now, shift_out, shifted,
+sign_before, sign_now, some_upcoming, stepped_on, takes_note, tick, turn_due, turning, upcoming, went_through.
 
 ## lib/held_question: A question held and answered on the map: its relations in slots, its answer stored, a name defined
 
@@ -248,7 +302,7 @@ constants, by condition, and its lesions. Each circuit was compared with that of
 - **Inputs**: `choose`, `take`, `takeable`, `used`, `missing`, `handed`, `dropped`, `weigh`, `opened`, `consider`, `forget`, `whose`, `reconsider`, `generalise`, `note_success`, `mapped`, `settle`, `roam`, `explore`, `wall : 4`, `resume`
 - **Parts**: the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called; where a question with no answer ended: on a kind whose place is asked, or where a fact is missing; what can be taken: a thing seen as one the agent can carry (L79); a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused; what is in hand is what the world gave; a thing whose way is shut is set aside; a door keeps what opened it (L93); a thing gone, and a kind that cannot be had: it is called and no thing answers that can still be tried (L87); the alternative: a second link of the same token, read with the rule once a kind of the rule cannot be had (L87); nothing left to try: the first thing the door refused is put down, and the door is tried without it (L88); what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached; one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached; nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried; what must not be held: read where the question found nothing lacking, its things in hand are put down first (L88); the rule contradicted: the way shut after the network had said nothing was lacking (L86); the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it; the rule: the kinds in hand at this opening, written together where the fact was missing; places to finish: each place written, until every open move from it is made (L92); the move chosen while exploring: the first open move not made from here (L66.3, L67.2); the token where the agent is, the last written again before the world shows the place reached (L66.3)
 
-**Used by** (4)
+**Used by** (7)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -256,6 +310,9 @@ constants, by condition, and its lesions. Each circuit was compared with that of
 | L96 | A rule with a variable: a gate opens to the key that shares a trait with it, whatever the trait | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
 | L97 | A tie written by contrast: kept only where a thing that shared nothing with the door was turned away first | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
 | L98 | A cycle foreseen: a learned model of the gate's sign, stepped by the plan's wave, says when to leave | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L99 | A sign that moves at its own pace: a clock of beats learns how long a sign lasts, and steps the model of the cycle unseen | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L101 | A rule told: a sentence writes the link that an opening writes, and the two kinds of rule are chained | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| lib/cycle_clock | A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen | consts @99cdfa99f0f2, net @40f9895b70a1, params @f10fa83dc0f5, protocol (not pinned) |
 
 **Knobs** (10), as written (`tune --knob NAME=...`); those of `lib/kinds` apply too
 
@@ -276,38 +333,41 @@ constants, by condition, and its lesions. Each circuit was compared with that of
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
+| `opening_kind` | state | `<-` L101 | L96, L97 |
 | `candidate` | population | `until` L96, L97 |  |
 | `beyond` | state | `<-` L95 |  |
 | `last_met` | state | `until` L95; `<-` L95 | L95 |
 | `obstacle` | state | `<-` L95 |  |
-| `clear_prog` | input |  | L95, L96, L97, L98 |
+| `opened_with` | state | `<-` L101 |  |
+| `clear_prog` | input |  | L95, L96, L97, L98, L99, L101, lib/cycle_clock |
+| `chosen` | population |  | L96, L97, L101 |
 | `clear_goal` | input |  | L95, L96, L97 |
 | `current` | register |  | L95, L96, L97 |
+| `last` | state |  | L98, L99, lib/cycle_clock |
 | `answers` | bus |  | L96, L97 |
 | `choose` | input |  | L96, L97 |
-| `chosen` | population |  | L96, L97 |
 | `clear_wave` | input |  | L96, L97 |
 | `in_hand` | population |  | L96, L97 |
 | `looked_at` | population |  | L96, L97 |
-| `opening_kind` | state |  | L96, L97 |
 | `recalled` | state |  | L96, L97 |
 | `trait` | input |  | L96, L97 |
-| `last` | state |  | L98 |
+| `forget` | input |  | L101 |
 | `not_reached` | population |  | L95 |
 | `refused` | state |  | L97 |
+| `say` | input |  | L101 |
 | `seen_barring` | population |  | L95 |
 | `tonic` | input |  | L98 |
 
-Not touched by any user (122): all_there, alt_ask, any_candidate, any_unknown, any_unvisited, backed, ban_id,
+Not touched by any user (120): all_there, alt_ask, any_candidate, any_unknown, any_unvisited, backed, ban_id,
 banned_here, can_take, choice, claim, consider, contradicted, could_drop, counted, door_seen, dropped, dropping,
 due, encumbered, ended_here, ending, enough, equipped, explore, fact_missing, fetched, fetched_for, finished,
-first_candidate, first_drop, first_unvisited, forget, found_gone, freed, generalise, given, given_as_place, go,
-gone, grasped, grasped_now, handed, heading_out, held_now, held_then, inducing, is_opening, kept_away, kind_held,
+first_candidate, first_drop, first_unvisited, found_gone, freed, generalise, given, given_as_place, go, gone,
+grasped, grasped_now, handed, heading_out, held_now, held_then, inducing, is_opening, kept_away, kind_held,
 kind_nowhere, kind_read, kind_sought, known, left_now, letting_go, lost, mapped, missing, must_go, no_addition,
 no_fact_here, nobody, none_left, not_named, note_success, nothing_lacking, nowhere_left, on_map, open_search,
-opened, opened_before, opened_with, opener_next, opener_to_ask, other_kinds, out_of_reach, outranked, picked,
-place_next, place_to_ask, provided, put_aside, put_down, reconsider, refused_now, resume, resumed, roam, roaming,
-rule_fails, rule_id, rule_kinds, rule_short, rule_spent, said_equipped, set_down, settle, settled, shown_takeable,
+opened, opened_before, opener_next, opener_to_ask, other_kinds, out_of_reach, outranked, picked, place_next,
+place_to_ask, provided, put_aside, put_down, reconsider, refused_now, resume, resumed, roam, roaming, rule_fails,
+rule_id, rule_kinds, rule_short, rule_spent, said_equipped, set_down, settle, settled, shown_takeable,
 some_provided, sought, sought_id, spent, spent_now, stuck, take, takeable, thought_back, thought_of, to_write,
 tried_now, unavailable, unknown, unvisited, used, visited, wall, wander, weigh, whose, worth_trying.
 
@@ -910,4 +970,11 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the rule: the kinds in hand at this opening, written where the fact was missing" (31 statements): L93, L94
 - "a thing's own traits: kept in synapses when it is looked at, lit again when it is brought to mind" (19 statements): L96, L97
 - "the kind called under a tie: a thing that does not agree with the door is not a candidate, when one agrees" (4 statements): L96, L97
+- "the sign seen: the one the world shows now, and the one watched just before it" (11 statements): L98, L99, lib/cycle_clock
+- "the clock: beats that follow one another by themselves; a turn starts it again from the first" (11 statements): L99, lib/cycle_clock
+- "how long a sign lasts: the beat the clock had reached when the sign was seen to change, kept in synapses" (4 statements): L99, lib/cycle_clock
+- "what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue" (17 statements): L99, lib/cycle_clock
+- "the sign foreseen: it starts as the sign seen; at each turn of the clock the sign that follows it takes its place" (17 statements): L99, lib/cycle_clock
+- "the gate found open: the sign foreseen then keeps it" (5 statements): L99, lib/cycle_clock
+- "at the gate: it is pushed at a fixed beat of a turn, when the gate was seen open under the sign foreseen" (10 statements): L99, lib/cycle_clock
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

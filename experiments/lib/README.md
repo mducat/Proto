@@ -32,6 +32,9 @@ holds its own lines, so that what it adds reads alone (`python -m proto.lif.lang
   and revised, another way, what is not to be held, places found by walking, several doors in an episode. Its
   protocol holds the steps of an episode. With an experiment's constants it gives that experiment's circuit
   (`tests/test_lib_kind_rules.py`); L85 to L94 keep their own files, as reported.
+- `cycle_clock/`: on `kind_rules`, what L98 and L99 built: a cycle of signs learned by watching, a clock of beats that
+  learns how long a sign lasts, and the sign foreseen stepped by it. It gives L99's circuit
+  (`tests/test_lib_cycle_clock.py`). Used by L100.
 - `inputs/circuit.params`: the drive of the inputs (`default input : INPUT`, 25 mV, about 47 Hz) and the table of
   an input's rate against its drive, with sets for slower and faster inputs. A role gives one input its own
   (`seen : rate=80`, in Hz, or `drive=` in mV).

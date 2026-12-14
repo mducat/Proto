@@ -1,0 +1,229 @@
+# L101: a rule told, with a rule found by trying. L93's world: a ring of eight places round a centre, a gate on the ring,
+#   a key on the centre, a hatch on the only way there, a card and a coin on the ring. The gate opens to who holds a key;
+#   the hatch opens to who holds a card, and keeps it. Four kinds are shown once with their traits (KEY, CARD, GATE,
+#   HATCH), then the map, the doors and the three things. Nothing is said at first of what opens what.
+#   Episode 1: the hatch stands open. The gate is found shut, things are tried, and the gate's rule is written as it
+#     opens (the hatch is not met).
+#   Then a sentence, three words one after the other: HATCH, `opened by`, CARD.
+#   Episodes 2 and 3: the hatch is shut. To be at the gate the agent needs the key, found by trying, and to reach the
+#     key it needs the card, which it was only told of: a chain of two rules never used together.
+#   The card is the last thing shown: trying meets the coin first, so a rule not known costs its full price.
+#   The protocol is the world only: it says the words, and carries out what the network chose.
+#   solved_e, attempts_e: episode e, and the walks it took when solved. shut_e: the times the way was found shut.
+#   coins_e: the coins fetched (a thing no rule names).
+#   gate_rule, hatch_rule: after the last episode, each kind asked what it is opened by: KEY, CARD. ms_...: in how long.
+#   "told": as written. "not kept": the sentence is said, and its names find no role: the hatch's rule is found by
+#   trying, as in L93. "all told": the gate's rule is told too, before the first episode: nothing is tried.
+#   "no relation word": `opened by` is not heard: both names are what the sentence is about.
+
+experiment L101                            # its environment: L101_GPU, L101_ONLY, L101_TRACE
+conditions "told", "not kept"
+extra "all told", "no relation word"       # left out of a report: --all or --only runs them
+seeds "L101"                               # the report seeds; L101_SEEDS=tuning, L101_N=n
+contrast attempts_2: "told", "not kept"
+judge "solved 1", "solved 2", "solved 3", "gate rule", "hatch rule"
+measure solved_1 = correct("solved 1")
+measure solved_2 = correct("solved 2")
+measure solved_3 = correct("solved 3")
+measure attempts_1 = mean("attempts 1")
+measure attempts_2 = mean("attempts 2")
+measure attempts_3 = mean("attempts 3")
+measure shut_1 = mean("shut 1")
+measure shut_2 = mean("shut 2")
+measure shut_3 = mean("shut 3")
+measure coins_1 = mean("coins 1")
+measure coins_2 = mean("coins 2")
+measure coins_3 = mean("coins 3")
+measure gate_rule = correct("gate rule")
+measure hatch_rule = correct("hatch rule")
+measure ms_gate_rule = mean("ms gate rule")
+measure ms_hatch_rule = mean("ms hatch rule")
+measure ms_question = mean("ms question")
+
+use "lib/kind_rules"                       # the steps of an episode; lib/kinds's and lib/puzzle's with them
+
+def sentence(about, needs, words):         # a rule told: a name, `opened by`, a name
+    world note "told: " + words
+    forget_door()
+    pulse forget for 400                   # what the last opening left is let go, as before any opening
+    wait 450
+    on statement
+    in_view(about)                         # a name is heard as its object is seen: its token is found by content
+    pulse name_told for 200
+    wait 300
+    pulse say[R_OPENED] for 200
+    wait 300
+    in_view(needs)
+    pulse name_told for 200
+    wait 300
+    off statement
+    quiet()
+    pulse generalise for GENERALISE        # the ticks that end an opening (`door_opened`)
+    wait GENERALISE + 150
+    pulse note_success for 200
+    wait 300
+
+def episode(e, edges, objects, p0, gate_object, gate_at, hatch_object, hatch_edge, thing_at, thing_object, kind_of, place_of_token, stands_open):
+    forget_door()                          # what the last episode left: the goal, what barred, the things refused
+    be_at(gate_object)
+    world note "episode " + str(e + 1) + ": be at the gate"
+    world agent "agent" with at=p0
+    spot, solved, attempts, times_shut, coins = p0, False, 0, 0, 0
+    holding, hatch_open, why = [], stands_open, None
+    for turn in range(int(MOST)):
+        if solved:
+            break
+        tag = str(e + 1) + "." + str(turn + 1)
+        stand(objects[spot])               # the agent finds itself where it is
+        target, why = next_place(tag, place_of_token)
+        if target is None:
+            break
+        why = None
+        spot, stopped, barred = go_to(edges, objects, spot, target, None if hatch_open else hatch_edge)
+        off recording
+        attempts = attempts + 1
+        kinds_held = [kind_of[j] for j in holding]
+        if barred and "card" in kinds_held:        # the hatch, and a card in hand: it opens, and keeps the card
+            hatch_open = True
+            door_opened(hatch_object, "hatch")
+            j = kind_of.index("card")
+            holding = [x for x in holding if x != j]
+            door_keeps(thing_object[j])
+            world thing "thing " + str(j + 1) with held=False, label="card, kept by the hatch"
+        elif barred:
+            times_shut = times_shut + 1
+            says_shut(hatch_object, "hatch")
+        elif not stopped:
+            why = "the walk did not stop on a token"
+            break
+        elif spot == gate_at and "key" in kinds_held:
+            solved = True
+            door_opened(gate_object, "gate")
+        elif spot == gate_at:
+            times_shut = times_shut + 1
+            says_shut(gate_object, "gate")
+        elif spot in thing_at and thing_at.index(spot) not in holding and not (kind_of[thing_at.index(spot)] == "card" and hatch_open and not stands_open):
+            j = thing_at.index(spot)
+            holding = holding + [j]
+            coins = coins + (1 if kind_of[j] is None else 0)
+            thing_taken(j)
+    off recording
+    question "solved " + str(e + 1)
+    held_then = " ".join(sorted(str(kind_of[j] or "coin") for j in holding)) or "nothing"
+    told_why = (why or "the walks ran out") + ", holding " + held_then + [", hatch shut", ", hatch open"][int(hatch_open)]
+    cause "unsolved" if (not solved) and told_why
+    score solved as "solved " + str(e + 1) expect True label "gate"
+    score attempts if solved else None as "attempts " + str(e + 1) expect None label "gate"
+    score times_shut if solved else None as "shut " + str(e + 1) expect None label "gate"
+    score coins if solved else None as "coins " + str(e + 1) expect None label "gate"
+    for j in range(3):                     # once through, or given up: the things go back to their places
+        world thing "thing " + str(j + 1) with held=False, label=kind_of[j] or "coin"
+    return spot
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(101)
+    a_key, a_card, a_gate, a_hatch = 12, 13, 14, 15    # the kinds' objects
+    others = [o for o in range(OBJECTS) if o not in (a_key, a_card, a_gate, a_hatch)]
+    objects = [others[int(i)] for i in rng.permutation(len(others))]   # the places' objects, the doors', the things'
+    gate_object, hatch_object, thing_object = objects[9], objects[10], objects[11:14]
+    t = [int(f) for f in rng.permutation(TRAITS)]
+    KEY, CARD, GATE, HATCH = (t[0], t[1], t[2]), (t[3], t[4], t[5]), (t[6], t[7], t[8]), (t[9], t[10], t[11])
+    COIN = (t[0], t[3], t[12])             # a coin shares a trait with a key and one with a card
+    s, way = int(rng.integers(8)), int(rng.integers(2))
+    ring = [turned(x, s) for x in (RING if way else RING[:1] + RING[:0:-1])]
+    tour = [4] + ring + ring[:1]           # the centre, round the ring, the junction again
+    edges = {(tour[i], tour[i + 1]) for i in range(9)} | {(tour[i + 1], tour[i]) for i in range(9)}
+    hatch_edge = (ring[0], 4)              # the hatch shuts the move from the junction to the centre
+    spots = [int(q) for q in rng.permutation(ring[1:])]
+    gate_at = spots[0]
+    kind_of = [["key", None][int(i)] for i in rng.permutation(2)] + ["card"]   # the order the things are shown in: the card last
+    thing_at = [4 if kind_of[j] == "key" else spots[1 + j] for j in range(3)] # the key on the centre
+    traits_of = {"key": KEY, "card": CARD, None: COIN}
+    place_of_token = {4 + i: tour[i] for i in range(9)}    # tokens are recruited in the order shown: the kinds first
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a KEY, and what a key is like
+    look_at(KEY, True)
+    show(a_card, None, False)              # a CARD
+    look_at(CARD, True)
+    show(a_gate, None, False)              # a GATE and a HATCH: nothing is told of what opens either
+    look_at(GATE, True)
+    show(a_hatch, None, False)
+    look_at(HATCH, True)
+    for i in range(10):
+        show(objects[tour[i]], None if i == 0 else move_of(tour[i - 1], tour[i]), i == 9)
+    show_thing(objects[gate_at], gate_object, GATE, False)     # the gate at its place, looked at
+    show(hatch_object, None, False)        # the hatch, looked at: it stands on no place of its own
+    look_at(HATCH, False)
+    for j in range(3):                     # the three things, each at its place, looked at
+        show_thing(objects[thing_at[j]], thing_object[j], traits_of[kind_of[j]], True)
+    wait 300
+
+    for q in range(9):                     # the replay's scene (`proto.lif.lang replay`): no effect on the run
+        world place q with x=q % 3, y=q // 3, label="o" + str(objects[q])
+    for a, b in sorted(edges):
+        if a < b:
+            world edge (a, b) with a=a, b=b
+    world thing "gate" with at=gate_at, label="gate"
+    world thing "hatch" with at=ring[0], label="hatch"
+    for j in range(3):
+        world thing "thing " + str(j + 1) with at=thing_at[j], label=kind_of[j] or "coin"
+    tokens = ["KEY", "CARD", "GATE", "HATCH"] + [tour[i] for i in range(9)] + ["gate", "hatch", "thing 1", "thing 2", "thing 3"]
+    told = {str(k) + "_" + str(r): MOVES[r] for k in range(SLOTS) for r in range(RELATIONS)}
+    display goal_word as set label "goal kept" names told
+    display obstacle as set label "what still bars the way" names tokens
+    display no_answer as flag label "the question ended with no answer"
+    display fact_missing as one label "where a fact was missing" names tokens
+    display sought as one label "the kind looked for" names tokens
+    display provided as set label "kinds the door needs, in hand" names tokens
+    display nothing_lacking as flag label "nothing lacking: the door is to be tried"
+    display tried_now as set label "fetched since the door was seen shut" names tokens
+    display refused as set label "in hand when the door stayed shut" names tokens
+    display opened_with as set label "kinds in hand when the door opened" names tokens
+    display opened_before as set label "kinds in hand at an earlier opening" names tokens
+    display last_met as one label "what barred the way last" names tokens
+    display grasped as set label "given by the world" names tokens
+    display spent as set label "kept by a door" names tokens
+    display beyond as set label "behind what shuts the way" names tokens
+    display opening_kind as one label "the kind of the door that opened" names tokens
+    display relation_heard as flag label "in a sentence, `opened by` has been said"
+    display word as set label "question asked" names told
+    display current as one label "token the network is on" names tokens
+    display lit as set label "the wave" names tokens
+    display at as one label "where it places itself" names tokens
+    display act as one label "move taken" names MOVES
+
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    tell((R_OPENED, R_AT))                 # the definition, told once with no object
+    pulse learn for 200
+    wait 300
+    spot = ring[0]                         # the agent starts on the junction, beside the hatch
+    if condition == "all told":
+        sentence(a_gate, a_key, "a GATE is opened by a KEY")
+    for e in range(3):
+        if e == 1:                         # between the first episode and the second, the sentence
+            sentence(a_hatch, a_card, "a HATCH is opened by a CARD")
+        spot = episode(e, edges, objects, spot, gate_object, gate_at, hatch_object, hatch_edge, thing_at, thing_object, kind_of, place_of_token, e == 0)
+    for name, kind_object, right in (("gate rule", a_gate, 0), ("hatch rule", a_hatch, 1)):    # each kind asked what it is opened by
+        question name
+        pulse clear_goal for 300
+        wait 400
+        pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+        wait 450
+        pulse origin[kind_object] for 300
+        wait 250
+        on recording
+        tell((R_OPENED,))
+        pulse start for 100
+        wait until dead within WINDOW_Q
+        score waited if which == "dead" else None as "ms " + name expect None label "opened by"
+        wait 100
+        read current over 100 above 20 as name expect right label "opened by"
+        off recording
+        wait 300
+        pulse again, clear_x, clear_answer, clear_q for 400
+        wait 450

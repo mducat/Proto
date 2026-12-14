@@ -26,7 +26,7 @@ them until one of those experiments is taken up again.
 - **`lib/kind_rules`: L95 and L96 are its first experiments, and each adds parts and steps of its own.** L95 keeps
   the place aimed at, the door's synapses from it and the door expected in its own `circuit.net`, with five ticks in
   its protocol; L96 keeps a thing's own traits, the agreement with the door and the tie, and copies `next_place` to
-  hold the call 300 ms longer (`place_to_go`, `call_agreeing`). L99 copies L98's signs and model, and restarts its ring by a latch and a delay set by hand (`turning`, `turn_due`): to go into a library with the ring once a second experiment keeps time. L97 copies L96's parts whole (the tie by contrast): the third experiment, so the move is due. L96 runs `REVISE` with `CHAINED`, not run together
+  hold the call 300 ms longer (`place_to_go`, `call_agreeing`). L98's signs and model and L99's clock are in `lib/cycle_clock` since L100 (L99's circuit, by `shape`; L98 and L99 keep their own files); its ring is still restarted by a latch and a delay set by hand (`turning`, `turn_due`). L101's schedule (the map, the kinds and the things of L93's world) is copied from L95's protocol: a fourth copy, to become a step of `lib/kind_rules`. L97 copies L96's parts whole (the tie by contrast): the third experiment, so the move is due. L96 runs `REVISE` with `CHAINED`, not run together
   before (its control alone uses the revision; 9 episodes of 9 on tuning seeds). Pay off when a third experiment
   needs either: the parts under a constant of the library (`FORESEE`, `TIE`), the call's length as a parameter of
   `call_thing`. The library
@@ -295,7 +295,7 @@ the project is summed up and the simplified repository is made, not before. Not 
   and holds about 1 GB with `crosscheck_seed.py`, which empties Brian2's monitor at each tick; `crosscheck.py` goes
   through `Experiment.run`, which keeps every spike recorded (28 GB when a first run was stopped), so it cannot do it as it is. Pay
   off: the emptied monitor moved into `Experiment.run`, then 8 runs at once.
-- **L81 to L83 and L85 to L92**: GPU only (but for L82.1's eye, also run on Brian2). L85 to L88 hold 289,000 to
+- **L81 to L83 and L85 to L101**: GPU only (but for L82.1's eye, also run on Brian2). L85 to L88 hold 289,000 to
   310,000 neurons and their circuits are of L84's kind, so a run would be long (L84's took 16 h). Pay off: one or two
   of them chosen for what is shown (L92, the most complete, or L89), not all.
 - The GPU changes of 2026-12-04 (the spike tap; the faster neurons' kernel, b353b3d) are bit-identical on the GPU's own
