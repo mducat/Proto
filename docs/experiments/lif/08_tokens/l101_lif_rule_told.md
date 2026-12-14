@@ -2,7 +2,8 @@
 
 `experiments/lif/08_tokens/l101_rule_told/` (text form, on `lib/kind_rules`; eighteen tokens, four kinds).
 
-**State (2026-12-14): tuning seeds only (GPU, `results/scratch`, not a report); not checked on Brian2.**
+**State (2026-12-14): a short report on the first twelve report seeds (GPU, `results/l101_rule_told_gpu.txt`, rows
+in `results/l101_rule_told_gpu.json`); not checked on Brian2.** Before it, eight tuning seeds.
 
 From L83 to L97 every rule is found by trying: a door opens, and what was in hand is written on its kind. Facts and
 definitions have been told since L70, a rule on kinds never. Here one rule is found by trying and another is told in
@@ -43,6 +44,25 @@ are unchanged.
 - `all told` (extra): the gate's rule is told too, before the first episode.
 - `no relation word` (extra): `opened by` is not heard in the sentence, so both names are what it is about.
 
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | episodes solved, 1 to 3 | walks, episodes 1 to 3 | times found shut, 1 to 3 | coins fetched, 1 to 3 | gate's rule, hatch's rule | questions failed |
+|---|---|---|---|---|---|---|
+| told | 0.92 ± 0.08, 0.92 ± 0.08, 0.92 ± 0.08 | 3.55 ± 0.28, 6.00 ± 0.00, 6.00 ± 0.00 | 1.27 ± 0.14, 2.00 ± 0.00, 2.00 ± 0.00 | 0.27 ± 0.14, 0.00 ± 0.00, 0.00 ± 0.00 | 0.92 ± 0.08, 1.00 ± 0.00 | 4 of 337 |
+| not kept | 0.92 ± 0.08, 1.00 ± 0.00, 1.00 ± 0.00 | 3.55 ± 0.28, 8.00 ± 0.00, 6.00 ± 0.00 | 1.27 ± 0.14, 3.00 ± 0.00, 2.00 ± 0.00 | 0.27 ± 0.14, 1.00 ± 0.00, 0.00 ± 0.00 | 1.00 ± 0.00, 1.00 ± 0.00 | 1 of 304 |
+
+(Mean ± standard error over the twelve seeds; walks, times shut and coins over the episodes solved.) On these seeds:
+
+- *A rule told serves at once, chained with one found by trying*: six walks and no coin in the episode after the
+  sentence, on the 11 seeds of 12 where the gate's rule had been found, against eight walks and a coin on 12 of 12
+  when the sentence is not kept. From the third episode on, six and six.
+- *Being told leaves no trace in the answer*: the gate's kind (rule found) answers in 988 ± 13 ms, the hatch's (rule
+  told) in 1,004 ± 7.
+- *The loss, seed 106.* A walk of the first episode did not stop on a token, in both conditions, so the gate's rule was
+  not found. With the sentence not kept the network then finds both rules by trying, in the second episode. With the
+  hatch's rule told it does not: in the second and third episodes it fetches the card, then its sixteen walks run out
+  with the card in hand. A rule told for one door while nothing is known of the other stops the search (below).
+
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
 | condition | seeds | episodes solved, 1 to 3 | walks, episodes 1 to 3 | times found shut, 1 to 3 | coins fetched, 1 to 3 | gate's rule, hatch's rule | questions failed |
@@ -79,7 +99,7 @@ Nothing had to be corrected: the circuit ran as first written. Not traced:
 
 ## Limits
 
-- *Seeds*: see State; no Brian2.
+- Twelve report seeds, a short report; no Brian2.
 - *The sentence is three words of one form*: a name, `opened by`, a name. The names are the kinds' objects, known
   beforehand; no other relation, no `and`, no negation, though the link can hold two kinds (L85) and a ban (L88).
 - *The order things are shown in is chosen* (the card last): with the card before the coin, trying would find the

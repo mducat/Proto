@@ -460,7 +460,7 @@ each, on the GPU, none on Brian2):
 8. [x] **When to leave (L100).** L98's plan and L99's clock together: each generation of the plan's
    wave moves the clock on by the length of a move, learned from one, and the agent leaves when the gate will be
    open as it arrives. Asked for on 2026-12-14.
-9. [x] **A rule told, with one found by trying (L101; report to come).** Three words write the link an opening writes,
+9. [x] **A rule told, with one found by trying (L101).** Three words write the link an opening writes,
    and the two rules are chained at the first episode that needs both. Asked for on 2026-12-14.
 
 Proposed, not decided: a rule told that experience contradicts; a chain three rules deep. Open since L89,
