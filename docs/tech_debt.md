@@ -295,7 +295,7 @@ the project is summed up and the simplified repository is made, not before. Not 
   and holds about 1 GB with `crosscheck_seed.py`, which empties Brian2's monitor at each tick; `crosscheck.py` goes
   through `Experiment.run`, which keeps every spike recorded (28 GB when a first run was stopped), so it cannot do it as it is. Pay
   off: the emptied monitor moved into `Experiment.run`, then 8 runs at once.
-- **L81 to L83 and L85 to L101**: GPU only (but for L82.1's eye, also run on Brian2). L85 to L88 hold 289,000 to
+- **L81 to L83 and L85 to L102**: GPU only (but for L82.1's eye, also run on Brian2). L85 to L88 hold 289,000 to
   310,000 neurons and their circuits are of L84's kind, so a run would be long (L84's took 16 h). Pay off: one or two
   of them chosen for what is shown (L92, the most complete, or L89), not all.
 - The GPU changes of 2026-12-04 (the spike tap; the faster neurons' kernel, b353b3d) are bit-identical on the GPU's own

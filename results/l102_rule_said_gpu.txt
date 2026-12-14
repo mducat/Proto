@@ -1,0 +1,12 @@
+# -m proto.lif.lang run L102 --gpu --save results/l102_rule_said_gpu.json {'L102_N': '12'} 2026-12-14T21:15:17
+L102 A rule said: an agent that found two rules by trying says them, and another uses them in its first episode: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/08_tokens/l102_rule_said, on the GPU.
+
+  circuits: said e150caccff61, not heard ca376cc83e45
+
+  condition          solved_a       solved_b     attempts_a     attempts_b         shut_a         shut_b        coins_a        coins_b      sentences          words         gate_b        hatch_b    ms_question
+  said            1.00 ± 0.00    1.00 ± 0.00    8.00 ± 0.00    6.00 ± 0.00    3.00 ± 0.00    2.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    2.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 2241.15 ± 16.73
+    triage: 0 of 276 questions failed
+  not heard                      1.00 ± 0.00                   8.00 ± 0.00                   3.00 ± 0.00                   1.00 ± 0.00                                  1.00 ± 0.00    1.00 ± 0.00 2038.54 ± 27.62
+    triage: 0 of 132 questions failed
+  not run, extra conditions (L102_ALL=1, or --all): passed on
+  rows kept: results/l102_rule_said_gpu.json (each failed question: triage --from it)

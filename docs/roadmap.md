@@ -466,7 +466,7 @@ each, on the GPU, none on Brian2):
 Then, agents that communicate (five steps, agreed on 2026-12-14). The medium is spikes on a channel the two networks
 share; what a message means is in how each reads it.
 
-1. [ ] **An agent that states a rule (L102).** A finds a rule by trying and says it: L101's reading turned round, the
+1. [x] **An agent that states a rule (L102).** A finds a rule by trying and says it: L101's reading turned round, the
    link of a kind unrolled into words. B, which was told nothing else, uses it in its first episode. Measured: B's
    walks with and without the message. A fixed vocabulary, a population for each word, heard one after the other.
 2. [ ] **Cooperation with knowledge split in two.** A sees the keys, B the doors: neither can succeed alone, and the
