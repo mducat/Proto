@@ -1,0 +1,37 @@
+title "Knowledge split in two: an agent that knows the doors asks another, which knows the things, where to go"
+# Neither of two agents can do the task alone. One has the goal and the rules of the doors, and has seen no thing; the
+# other has seen where the things are, and knows of no door, no rule and no goal. The network's own question ends where
+# it lacks something (L83): on a kind that is sought, and no thing it knows answers the call. Until now the kind was
+# then given up (L87). Here, while there is someone to ask, it is named aloud. The other hears the name, which finds
+# its own token of that kind, and takes it as the kind it seeks itself: its things are called, the first that answers
+# is picked, its place asked, and the token that question ends on is named in turn. The first hears the name of a
+# place, and goes there. What is said is each time the token a question ended on; nothing else passes between the two.
+# What it finds there it sees and sorts by its traits as any thing shown (L90), and its next question finds it known.
+# With no answer the kind is given up, as by an agent alone.
+use "lib/spoken_names"
+
+agents "a", "b"
+
+part "a kind sought and not known: named aloud, while there is someone to ask"
+    input company                               # the world: someone is there who can be asked
+    input ask_aloud                             # the conversation's tick: what is missing is asked
+    in token:
+        lost until company                      # the kind is not given up yet (L87)
+        wanting = ask_aloud & sought
+        current[k] <- wanting                   # and named, as any token the network is on (lib/spoken_names)
+
+part "a kind asked for: sought as if it were one's own question"
+    input asked_to                              # the conversation's tick: the name heard is a request
+    in token:
+        wanted = asked_to & chosen[k]
+        sought <- wanted
+
+part "a place told: the next one to go to"
+    input take_heed                             # the conversation's tick: the name heard is an answer
+    in token:
+        heeded = take_heed & chosen[k]
+        current[k] <- heeded
+
+lesion "answered": ask.ch_ask
+lesion "not heard": ask.ch_ask
+lesion "other names": ask.ch_ask

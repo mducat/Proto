@@ -469,7 +469,7 @@ share; what a message means is in how each reads it.
 1. [x] **An agent that states a rule (L102).** A finds a rule by trying and says it: L101's reading turned round, the
    link of a kind unrolled into words. B, which was told nothing else, uses it in its first episode. Measured: B's
    walks with and without the message. A fixed vocabulary, a population for each word, heard one after the other.
-2. [ ] **Cooperation with knowledge split in two.** A sees the keys, B the doors: neither can succeed alone, and the
+2. [ ] **Cooperation with knowledge split in two (L103).** A sees the keys, B the doors: neither can succeed alone, and the
    pair succeeds only by exchanging what each knows. Same fixed vocabulary. Controls: the channel cut, and the
    messages shuffled.
 3. [ ] **A vocabulary that emerges.** A narrower channel, a few neurons and patterns in time with no meaning given at

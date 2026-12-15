@@ -1,0 +1,240 @@
+# L103: knowledge split in two. One world, L93's ring, and two agents that know different parts of it. Both have been
+#   shown its places and what a KEY, a CARD, a GATE and a HATCH are like, in another order each, so that a name does not
+#   mean the same token in the two.
+#   B has the goal (be at the gate), has seen the gate and the hatch, and is told both rules. It has seen no thing.
+#   A has seen the key, the card and the coin, each at its place. It knows of no door, no rule and no goal, and stays
+#   where it is: it only answers.
+#   B walks. When its question ends on a kind no thing it knows is of, it names the kind; A names a place; B goes there,
+#   sees what is there, and asks itself again. The protocol is the world, and the turns of the conversation.
+#   "answered": as written. "not heard": the words reach nobody, each agent works as it would alone. "other names": A
+#   has learnt the places under names that are not B's (each place has the name of the next along the tour): the same
+#   words, as many spikes, and no shared meaning.
+#   solved, walks, shut: the episode; the walks it took when solved; the times the way was found shut.
+#   requests: the kinds B named. asked: the share that are the kind the door lacks. told: the share of A's answers that
+#   are the place of a thing of that kind, under A's own name for it. ms_exchange: from B's name to the place taken in.
+
+experiment L103                            # its environment: L103_GPU, L103_ONLY, L103_TRACE
+conditions "answered", "not heard", "other names"
+seeds "L103"                               # the report seeds; L103_SEEDS=tuning, L103_N=n
+contrast solved: "answered", "not heard"
+judge "solved", "asked", "told"
+measure solved = correct("solved")
+measure walks = mean("walks")
+measure shut = mean("shut")
+measure requests = mean("requests")
+measure asked = correct("asked")
+measure told = correct("told")
+measure ms_exchange = mean("ms exchange")
+measure ms_question = mean("ms question")
+
+use "lib/spoken_names"
+
+KEY_WORD, CARD_WORD, GATE_WORD, HATCH_WORD = KIND_OBJECTS
+WORD_OF = {"key": KEY_WORD, "card": CARD_WORD}
+
+def know_the_places(land, objects):        # what both know: what the kinds are like, and the map
+    pulse clear_prog for 300
+    wait 400
+    for _k in land["order"]:
+        show_kind(KIND_OBJECTS[_k], land["traits"][NAMES[_k]])
+    show_tour(objects, land["tour"])
+
+def definition_told():                     # what a question about a door is (L101), told once with no object
+    wait 300
+    quiet()
+    tell((R_OPENED, R_AT))
+    pulse learn for 200
+    wait 300
+
+def ask_the_other(land, names, need):      # B names the kind it seeks, A answers with a place, B takes it in: the place,
+    agent "a"                              # or None (nothing said, or nothing heard)
+    quiet()
+    agent "b"
+    question_over()
+    pulse ask_aloud for 200                # what is sought becomes the current token, and is named
+    wait 300
+    _t0 = now()
+    pulse say_name for 300
+    wait 250
+    agent "a"
+    pulse asked_to for 200
+    agent "b"
+    wait 50
+    read name_said over 200 above 20 as "asked" expect WORD_OF[need] label need
+    wait 250
+    quiet()
+    agent "a"
+    wait until kind_sought within 300
+    if which is None:                      # A has heard no kind
+        agent "b"
+        return None
+    world note "B asks for a " + need
+    _known = call_thing()
+    if not _known:                         # A knows no such thing, and stays silent
+        agent "b"
+        return None
+    _ended, _took = ask_its_place()
+    cause "A: the loop did not end" if not _ended
+    wait 300
+    pulse say_name for 300
+    wait 250
+    agent "b"
+    pulse take_heed for 200
+    agent "a"
+    wait 50
+    read name_said over 200 above 20 as "told" expect names[land["thing_at"][land["kind_of"].index(need)]] label need
+    wait 250
+    agent "b"
+    question_after_heard()
+    wait until *[current[_k] for _k in land["place_of_token"]] within 200
+    if which is None:
+        return None
+    _place = land["place_of_token"][int(which.split("_")[1])]
+    score now() - _t0 as "ms exchange" expect None label need
+    world note "A names a place"
+    wait 200
+    return _place
+
+def question_after_heard():                # the name heard let go, the token it found kept as the current one
+    pulse again for 400
+    wait 450
+
+def next_place_asked(tag, land, names, need):  # next_place (lib/kind_rules), with someone to ask: the place, whether it
+    _why, _asked_aloud = "nothing lacking, again and again", 0     # was told, how many requests, and why none
+    for _asked in range(5):
+        question "ask " + tag + "." + str(_asked)
+        _ended, _took = ask_question()
+        score _took if _ended else None as "ms question" expect None label tag + "." + str(_asked)
+        _said = conclude()
+        if _said == "equipped":
+            world note "nothing lacking: the door is to be tried"
+            wait 200
+            continue
+        if _said == "doubt":
+            if call_thing():               # a thing it knows itself
+                _ended, _took = ask_its_place()
+                wait 300
+            else:
+                _why = "a call not answered"
+                if _asked_aloud > 0:       # it was asked, and nobody said anything
+                    continue
+                _asked_aloud = 1
+                _place = ask_the_other(land, names, need)
+                if _place is not None:
+                    return _place, True, _asked_aloud, None
+                off company                # nobody answers: the kind will be given up, and the question asked again
+                wait 100
+                continue
+        wait until *[current[_k] for _k in land["place_of_token"]] within 200
+        if which is None:
+            _why = "no place to go to"
+            break
+        _place = land["place_of_token"][int(which.split("_")[1])]
+        wait 200
+        return _place, False, _asked_aloud, None
+    cause "no next place" if _why
+    return None, False, _asked_aloud, _why
+
+def errand(land, names):                   # B's episode: rule_told's, with the things unseen until it stands by them
+    _edges, _objects, _thing_at, _kind_of = land["edges"], land["objects"], land["thing_at"], land["kind_of"]
+    forget_door()
+    be_at(land["gate_object"])
+    on company
+    _spot, _solved, _walks, _shut, _requests = land["ring"][0], False, 0, 0, 0
+    world note "B: be at the gate"
+    world agent "agent" with at=_spot
+    _holding, _met, _open, _card_used, _why, _got = [], [], False, False, None, []
+    for _turn in range(int(MOST)):
+        if _solved:
+            break
+        _tag = str(_turn + 1)
+        stand(_objects[_spot])
+        _held = [_kind_of[_j] for _j in _holding]
+        _need = "card" if (_shut_by_hatch(_got) and not _open and "card" not in _held) else "key"
+        _target, _was_told, _asks, _why = next_place_asked(_tag, land, names, _need)
+        _requests = _requests + _asks
+        if _target is None:
+            break
+        _why = None
+        if _was_told and _target == _spot and _got and _got[-1] == ("empty", _spot):
+            _why = "sent again to a place with nothing for it"
+            break
+        _walks = _walks + (1 if _target != _spot else 0)
+        _from = _spot
+        _spot, _stopped, _barred = go_to(_edges, _objects, _spot, _target, None if _open else land["hatch_edge"])
+        _j = _thing_at.index(_spot) if _spot in _thing_at else None
+        _there = _j is not None and _j not in _holding and not (_kind_of[_j] == "card" and _card_used)
+        if _barred and "card" in _held:
+            _open, _card_used = True, True
+            door_opened(land["hatch_object"], "hatch")
+            _c = _kind_of.index("card")
+            _holding = [_x for _x in _holding if _x != _c]
+            door_keeps(land["thing_object"][_c])
+            world thing "thing " + str(_c + 1) with held=False, label="card, kept by the hatch"
+        elif _barred:
+            _shut = _shut + 1
+            _got = _got + [("hatch", _spot)]
+            says_shut(land["hatch_object"], "hatch")
+        elif not _stopped:
+            _why = "the walk did not stop on a token"
+            break
+        elif _spot == land["gate_at"] and "key" in _held:
+            _solved = True
+            door_opened(land["gate_object"], "gate")
+        elif _spot == land["gate_at"] and not _was_told:
+            _shut = _shut + 1
+            says_shut(land["gate_object"], "gate")
+        elif _there and _j not in _met:    # seen for the first time: shown as it stands there, with its traits
+            _met = _met + [_j]
+            quiet()
+            show_thing(_objects[_spot], land["thing_object"][_j], land["traits"][_kind_of[_j]], True)
+            wait 300
+            world note "thing " + str(_j + 1) + " is seen here"
+            world thing "thing " + str(_j + 1) with at=_spot, label=_kind_of[_j] or "coin"
+            _got = _got + [("seen", _spot)]
+        elif _there and not _was_told:     # gone to as a thing it knows: it is taken
+            _holding = _holding + [_j]
+            thing_taken(_j)
+        else:
+            _got = _got + [("empty", _spot)]
+            world note "nothing here"
+            quiet()
+    off recording
+    off company
+    question "solved"
+    _told = (_why or "the walks ran out") + ", holding " + (" ".join(sorted(str(_kind_of[_j] or "coin") for _j in _holding)) or "nothing") + [", hatch shut", ", hatch open"][int(_open)]
+    cause "unsolved" if (not _solved) and _told
+    score _solved as "solved" expect True label "gate"
+    score _walks if _solved else None as "walks" expect None label "gate"
+    score _shut if _solved else None as "shut" expect None label "gate"
+    score _requests as "requests" expect None label "gate"
+
+def _shut_by_hatch(got):
+    return any(_what == "hatch" for _what, _p in got)
+
+schedule:
+    for who in ("a", "b"):
+        agent who
+        on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    land = locked_ring(draw(103, 0), (0, 1, 2, 3))
+    tour = land["tour"]
+    names = {p: land["objects"][p] for p in range(9)}      # A's names for the places
+    if condition == "other names":         # each place under the name B has for the next along the tour
+        names = {tour[i]: land["objects"][tour[(i + 1) % 9]] for i in range(9)}
+    objects_a = [names[p] if p < 9 else o for p, o in enumerate(land["objects"])]
+    agent "a"                              # the things, and no door
+    know_the_places(dict(land, order=(1, 0, 3, 2)), objects_a)
+    for j in range(3):
+        show_thing(objects_a[land["thing_at"][j]], land["thing_object"][j], land["traits"][land["kind_of"][j]], True)
+    definition_told()
+    agent "b"                              # the doors and what opens them, and no thing
+    know_the_places(land, land["objects"])
+    show_thing(land["objects"][land["gate_at"]], land["gate_object"], land["traits"]["gate"], False)
+    show(land["hatch_object"], None, False)
+    look_at(land["traits"]["hatch"], False)
+    definition_told()
+    sentence(GATE_WORD, KEY_WORD, "a GATE is opened by a KEY")
+    sentence(HATCH_WORD, CARD_WORD, "a HATCH is opened by a CARD")
+    errand(land, names)

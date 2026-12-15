@@ -1,0 +1,7 @@
+use "lib/rule_told" @ 4d82b98ed070
+
+say_name : rate=100
+in token:
+    voiced           : w=WANT
+    name_unit.voiced : gate=READ, w=WANT
+name_said        : w=12, veto=30                # as an answer is decoded

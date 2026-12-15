@@ -18,7 +18,8 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
-- `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 1
+- `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 2
+- `lib/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
@@ -861,11 +862,12 @@ the search and the chain (L93) use it as they use the others. Added to lib/kind_
 - **Inputs**: `statement`, `name_told`
 - **Parts**: a rule told: the order of the words gives each name its role, and the names are held as an opening's kinds are
 
-**Used by** (1)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L102 | A rule said: an agent that found two rules by trying says them, and another uses them in its first episode | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| lib/spoken_names | Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen | consts @0da571cf141f, net @6f5128701a92, params @4d82b98ed070, protocol (not pinned) |
 
 **Knobs** (1), as written (`tune --knob NAME=...`); those of `lib/kind_rules` apply too
 
@@ -877,17 +879,48 @@ the search and the chain (L93) use it as they use the others. Added to lib/kind_
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `agent` | state | `<-` L102 |  |
-| `current` | register | `<-` L102 | L102 |
+| `agent` | state | `<-` L102, lib/spoken_names |  |
+| `current` | register | `<-` L102 | L102, lib/spoken_names |
 | `relation_heard` | state | `<-` L102 |  |
 | `word` | state | `<-` L102 |  |
+| `unit` | state |  | L102, lib/spoken_names |
 | `clear_goal` | input |  | L102 |
 | `clear_prog` | input |  | L102 |
 | `inducing` | population |  | L102 |
 | `statement` | input |  | L102 |
-| `unit` | state |  | L102 |
 
 Not touched by any user (5): is_needed, is_subject, name_heard, name_told, relation_said.
+
+## lib/spoken_names: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen
+
+What an agent needs to say and hear a name, for the experiments where several talk (`agents`, L102 on): a word is a
+population, one for each object, the same for all. Said: the pattern of the current token, read back as the one
+object it is. Heard: what another says drives the ear as that object would drive the eye, and the token is found by
+content. So what two agents share is what things look like, not which token stands for them. Whose turn it is, and
+what a name heard is for, are the experiment's.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/rule_told` @6f5128701a92: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 15447 populations, 322140 neurons, 44629 projections; shape `fe276125028f`
+- **Inputs**: `say_name`
+- **Parts**: a name said: the token the network is on, read back as its object's pattern; a name heard: as its object would be seen
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L103 | Knowledge split in two: an agent that knows the doors asks another, which knows the things, where to go | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `current` | register | `<-` L103 |  |
+| `lost` | state | `until` L103 |  |
+| `sought` | state | `<-` L103 | L103 |
+| `chosen` | population |  | L103 |
+
+Not touched by any user (5): name_said, name_unit, name_word, say_name, voiced.
 
 ## lib/tour_walk: A tour written as tokens, a walk that searches its moves
 

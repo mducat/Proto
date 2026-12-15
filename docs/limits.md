@@ -409,7 +409,8 @@
     - *A rule told (L101) is one sentence of one form* (a name, `opened by`, a name), on kinds already known, and is
       believed: a wrong one, or one that goes against a rule found by trying, was not tried.
     - *A rule said (L102) is in a vocabulary given to both agents*, a population a word, the turns and a word's time
-      set by the protocol; each agent has a world of its own.
+      set by the protocol; each agent has a world of its own. In L103 (knowledge split in two) the roles are fixed
+      (one asks, the other answers) and a place told is not kept.
     - *A world that moves (L98) moves at the agent's pace*: the sign moves on at each move and each tick waited,
       and a generation of the plan's wave is one move, so the plan can clock the model; the model is not checked
       against what is found, and only the time of arrival is foreseen (not a thing crossing the path).

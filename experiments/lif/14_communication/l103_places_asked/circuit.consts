@@ -1,0 +1,4 @@
+# L103: lib/spoken_names's constants (L93's world, eighteen tokens, a channel of names between the two agents).
+use "lib/spoken_names"
+
+HEARD = 0 if condition == "not heard" else 20   # mV, a word said onto the other's word heard (0: the channel cut)

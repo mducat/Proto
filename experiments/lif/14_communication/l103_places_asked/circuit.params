@@ -1,0 +1,6 @@
+use "lib/spoken_names"
+
+company, ask_aloud, asked_to, take_heed : rate=100
+in token:
+    wanting, wanted, heeded : w=WANT
+    lost.until : w=W53.reset

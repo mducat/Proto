@@ -1,0 +1,131 @@
+# lib/rule_told's protocol: no schedule. A rule told by the world (`sentence`, L101), and L93's world as steps, for the
+#   experiments where agents talk (`use "lib/rule_told"` brings in lib/kind_rules's steps with them).
+#   locked_ring(rng, order)     the world: a ring of eight places round a centre, a gate on the ring, a key on the centre,
+#                               a hatch on the only way there, a card and a coin on the ring. The gate opens to who
+#                               holds a key; the hatch opens to who holds a card, and keeps it. `order`: the order in
+#                               which KEY, CARD, GATE and HATCH (0 to 3) are shown, and so the tokens they take
+#   show_locked_ring(land)      the four kinds with their traits, the map, the doors and the three things (the card last:
+#                               trying meets the coin first)
+#   episode(label, land, p0, stands_open)   from the gate named to the gate open, or given up; where the agent ends
+#   asked_of(name, kind, right)             a kind asked what it is opened by
+use "lib/kind_rules"
+
+KIND_OBJECTS = (12, 13, 14, 15)            # what KEY, CARD, GATE and HATCH look like, and the names they are called by
+NAMES = ("key", "card", "gate", "hatch")
+
+def sentence(about, needs, words):         # a rule told by the world: a name, `opened by`, a name
+    world note "told: " + words
+    forget_door()
+    pulse forget for 400                   # what the last opening left is let go, as before any opening
+    wait 450
+    on statement
+    in_view(about)                         # a name is heard as its object is seen: its token is found by content
+    pulse name_told for 200
+    wait 300
+    pulse say[R_OPENED] for 200
+    wait 300
+    in_view(needs)
+    pulse name_told for 200
+    wait 300
+    off statement
+    quiet()
+    pulse generalise for GENERALISE        # the ticks that end an opening (`door_opened`)
+    wait GENERALISE + 150
+    pulse note_success for 200
+    wait 300
+
+def locked_ring(rng, order):
+    _others = [_o for _o in range(OBJECTS) if _o not in KIND_OBJECTS]
+    _objects = [_others[int(_i)] for _i in rng.permutation(len(_others))]   # the places' objects, the doors', the things'
+    _t = [int(_f) for _f in rng.permutation(TRAITS)]
+    _traits = {"key": (_t[0], _t[1], _t[2]), "card": (_t[3], _t[4], _t[5]), "gate": (_t[6], _t[7], _t[8]), "hatch": (_t[9], _t[10], _t[11])}
+    _traits[None] = (_t[0], _t[3], _t[12])     # a coin shares a trait with a key and one with a card
+    _ring, _tour, _edges = ring_world(rng)
+    _spots = [int(_q) for _q in rng.permutation(_ring[1:])]
+    _kind_of = [["key", None][int(_i)] for _i in rng.permutation(2)] + ["card"]
+    _thing_at = [4 if _kind_of[_j] == "key" else _spots[1 + _j] for _j in range(3)]    # the key on the centre
+    return {"objects": _objects, "traits": _traits, "ring": _ring, "tour": _tour, "edges": _edges, "order": order, "gate_object": _objects[9], "hatch_object": _objects[10], "thing_object": _objects[11:14], "hatch_edge": (_ring[0], 4), "gate_at": _spots[0], "kind_of": _kind_of, "thing_at": _thing_at, "place_of_token": {4 + _i: _tour[_i] for _i in range(9)}}
+
+def show_locked_ring(land):
+    pulse clear_prog for 300
+    wait 400
+    for _k in land["order"]:               # the kinds, and what each is like: nothing is told of what opens what
+        show_kind(KIND_OBJECTS[_k], land["traits"][NAMES[_k]])
+    show_tour(land["objects"], land["tour"])
+    show_thing(land["objects"][land["gate_at"]], land["gate_object"], land["traits"]["gate"], False)
+    show(land["hatch_object"], None, False)    # the hatch, looked at: it stands on no place of its own
+    look_at(land["traits"]["hatch"], False)
+    for _j in range(3):
+        show_thing(land["objects"][land["thing_at"][_j]], land["thing_object"][_j], land["traits"][land["kind_of"][_j]], True)
+    wait 300
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    tell((R_OPENED, R_AT))                 # the definition, told once with no object
+    pulse learn for 200
+    wait 300
+
+def episode(label, land, p0, stands_open):
+    _edges, _objects, _thing_at, _kind_of = land["edges"], land["objects"], land["thing_at"], land["kind_of"]
+    forget_door()                          # what the last episode left: the goal, what barred, the things refused
+    be_at(land["gate_object"])
+    world note label + ": be at the gate"
+    world agent "agent" with at=p0
+    _spot, _solved, _attempts, _shut, _coins = p0, False, 0, 0, 0
+    _holding, _open, _why = [], stands_open, None
+    for _turn in range(int(MOST)):
+        if _solved:
+            break
+        _tag = label + "." + str(_turn + 1)
+        stand(_objects[_spot])             # the agent finds itself where it is
+        _target, _why = next_place(_tag, land["place_of_token"])
+        if _target is None:
+            break
+        _why = None
+        _spot, _stopped, _barred = go_to(_edges, _objects, _spot, _target, None if _open else land["hatch_edge"])
+        off recording
+        _attempts = _attempts + 1
+        _held = [_kind_of[_j] for _j in _holding]
+        if _barred and "card" in _held:    # the hatch, and a card in hand: it opens, and keeps the card
+            _open = True
+            door_opened(land["hatch_object"], "hatch")
+            _j = _kind_of.index("card")
+            _holding = [_x for _x in _holding if _x != _j]
+            door_keeps(land["thing_object"][_j])
+            world thing "thing " + str(_j + 1) with held=False, label="card, kept by the hatch"
+        elif _barred:
+            _shut = _shut + 1
+            says_shut(land["hatch_object"], "hatch")
+        elif not _stopped:
+            _why = "the walk did not stop on a token"
+            break
+        elif _spot == land["gate_at"] and "key" in _held:
+            _solved = True
+            door_opened(land["gate_object"], "gate")
+        elif _spot == land["gate_at"]:
+            _shut = _shut + 1
+            says_shut(land["gate_object"], "gate")
+        elif _spot in _thing_at and _thing_at.index(_spot) not in _holding and not (_kind_of[_thing_at.index(_spot)] == "card" and _open and not stands_open):
+            _j = _thing_at.index(_spot)
+            _holding = _holding + [_j]
+            _coins = _coins + (1 if _kind_of[_j] is None else 0)
+            thing_taken(_j)
+    off recording
+    question "solved " + label
+    _then = " ".join(sorted(str(_kind_of[_j] or "coin") for _j in _holding)) or "nothing"
+    _told = (_why or "the walks ran out") + ", holding " + _then + [", hatch shut", ", hatch open"][int(_open)]
+    cause "unsolved" if (not _solved) and _told
+    score _solved as "solved " + label expect True label "gate"
+    score _attempts if _solved else None as "attempts " + label expect None label "gate"
+    score _shut if _solved else None as "shut " + label expect None label "gate"
+    score _coins if _solved else None as "coins " + label expect None label "gate"
+    return _spot
+
+def asked_of(name, kind_object, right):    # a kind asked what it is opened by: the token expected
+    question name
+    _ended = ask_rule(kind_object)
+    cause "the loop did not end" if not _ended
+    wait 100
+    read current over 100 above 20 as name expect right label "opened by"
+    off recording
+    wait 300
+    question_over()

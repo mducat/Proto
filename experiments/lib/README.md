@@ -38,6 +38,8 @@ holds its own lines, so that what it adds reads alone (`python -m proto.lif.lang
 - `rule_told/`: on `kind_rules`, what L101 adds: a rule told in three words, and L93's world as steps (the ring with a
   gate, a hatch, a key, a card and a coin; an episode). It gives L101's circuit (`tests/test_lib_rule_told.py`). Used by
   L102.
+- `spoken_names/`: on `rule_told`, a name said (the current token read back as its object) and heard (as its object
+  would be seen), over a `channel` between agents. L102 keeps its own copy of these lines (written before). Used by L103.
 - `inputs/circuit.params`: the drive of the inputs (`default input : INPUT`, 25 mV, about 47 Hz) and the table of
   an input's rate against its drive, with sets for slower and faster inputs. A role gives one input its own
   (`seen : rate=80`, in Hz, or `drive=` in mV).

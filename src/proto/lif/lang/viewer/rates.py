@@ -42,12 +42,17 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     spec = protocol(folder)
     condition = condition or spec.conditions[0]
     c, net, logic = compile_net(folder, condition)
+    whole = net.circuit(condition)
+    if net.agents:  # every agent's copy, joined by the channels, as a run builds them
+        from ..compiler.compile import several
+
+        whole = several(whole, net.agents, net.channels)
     if spec.waits and checkpoint is not None:
         raise ValueError("checkpoints are for fixed schedules: this protocol waits on the network")
     if spec.waits:  # a protocol that waits on the network: run as it goes, every spike kept
         from ...live import AllRecorded, play_live
 
-        bench = make_bench(net.circuit(condition), c, seed, gpu)
+        bench = make_bench(whole, c, seed, gpu)
         bench.learning(False)
         live = spec.live((condition, seed))
 
@@ -68,7 +73,7 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
         return bench, net, logic, [r for r in live.info["reads"] if "window" in r and r["window"][1] <= end], end
     events, end, info = spec.schedule((condition, seed))
     end = min(end, until) if until else end
-    bench = make_bench(net.circuit(condition), c, seed, gpu)
+    bench = make_bench(whole, c, seed, gpu)
     bench.learning(False)
     events = [(0.0, "recording", True)] + [e for e in events if e[1] != "recording" and e[0] < end]
     if checkpoint is None:

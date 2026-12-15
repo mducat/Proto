@@ -1,0 +1,4 @@
+# lib/rule_told's constants (L93's world, eighteen tokens), and the channel of names between the agents.
+use "lib/rule_told" @ 0da571cf141f
+
+HEARD = 20                       # mV, a word said onto the others' word heard (0: the channel cut)
