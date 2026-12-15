@@ -857,8 +857,13 @@ class build:
 
     def __init__(self, folder):
         self.folder = str(folder)
+        self.compiled = {}  # condition: (net, logic) of the last call, for a run as logic (--lite) not to compile again
+
+    def __getstate__(self):  # sent to Brian2's processes without what was compiled
+        return {"folder": self.folder, "compiled": {}}
 
     def __call__(self, condition: str):
-        c, net, _ = compile_net(self.folder, condition)
+        c, net, logic = compile_net(self.folder, condition)
+        self.compiled[condition] = (net, logic)
         circuit = net.circuit(condition)
         return c, several(circuit, net.agents, net.channels) if net.agents else circuit

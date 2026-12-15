@@ -214,7 +214,9 @@ class Experiment:
         results = []
         for condition, seed in jobs:
             if condition not in nets:
-                nets[condition] = LiteNet.from_folder(folder, condition)
+                compiled = getattr(self.build, "compiled", {}).get(condition)  # compiled for the fingerprints
+                nets[condition] = (LiteNet.from_compiled(*compiled, condition) if compiled
+                                   else LiteNet.from_folder(folder, condition))
             copy = LiteCopy(nets[condition])
             if self.live is not None:
                 live = self.live((condition, seed))

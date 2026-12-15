@@ -245,9 +245,16 @@ class LiteNet:
     @classmethod
     def from_folder(cls, folder, condition: str | None = None) -> "LiteNet":
         """The circuit of a folder for a condition, as `compiler.compile.build` makes it (its agents too)."""
-        from ..lang.compiler.compile import compile_net, several
+        from ..lang.compiler.compile import compile_net
 
-        c, net, logic = compile_net(folder, condition)
+        _, net, logic = compile_net(folder, condition)
+        return cls.from_compiled(net, logic, condition)
+
+    @classmethod
+    def from_compiled(cls, net, logic, condition: str | None = None) -> "LiteNet":
+        """The circuit of a net and its logic already compiled (`compile_net`) for a condition."""
+        from ..lang.compiler.compile import several
+
         circuit = net.circuit(condition)
         kinds = dict(net.kinds)
         atleast = {}
