@@ -549,6 +549,26 @@ def test_a_while_on_a_held_state_asks_for_a_firm_hold_under_safe_conjunctions(tm
                        SAFE_PARAMS + "\nleak : w_relay=20, w_hold=220, w_release=110"))
 
 
+def test_a_clear_added_to_synapses_bound_elsewhere(tmp_path):
+    # `layer <~ port cleared by x` with no `when`: the synapses a `<~` made before the line take one clear more (an OR
+    # of the one they had and of these); the other bound synapses keep theirs, and with no `<~ ... when` before it the
+    # line is refused
+    net = ("input tonic, port, writing, wipe, refuted\nbus layer : 2\nlayer <~ port when writing cleared by wipe\n"
+           "bus other\nother <~ port when writing cleared by wipe\n")
+    params = "default bind : w=6"
+    c, net_, L = compile_net(folder(tmp_path, net + "layer <~ port cleared by refuted\n", "", params))
+    bound = {p.name: p for p in net_.circuit().projections if p.gate}
+    wipe = bound["port_binds_layer_0"].clear
+    assert wipe == bound["port_binds_layer_1"].clear and wipe != "wipe"
+    assert {p.source for p in net_.circuit().projections if p.target == wipe} == {"wipe", "refuted"}
+    assert bound["port_binds_other"].clear == "wipe"
+    assert bound["port_binds_layer_0"].on_pre == compile_net(folder(tmp_path, net, "", params))[1].circuit().projections[
+        [p.name for p in compile_net(folder(tmp_path, net, "", params))[1].circuit().projections].index(
+            "port_binds_layer_0")].on_pre
+    with pytest.raises(KeyError, match="no synapses written by"):
+        compile_net(folder(tmp_path, "input tonic, port, refuted\nbus layer\nlayer <~ port cleared by refuted\n"))
+
+
 def test_a_link_bound_in_synapses_names_its_gate_and_its_clear(tmp_path):
     # `layer <~ port when writing cleared by ...`: a bound projection (motifs.bind) from the port onto each population
     # of the layer, its gate and clear by name; several clears make one OR; the weight once written from the edge's

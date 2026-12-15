@@ -325,6 +325,12 @@ def _statement(s: str) -> str:
         # in one go while `port`, the population and `writing` fire together, erased by `wipe` (`motifs.bind`)
         out = (f"_bind({_expr(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_clears(m.group(4))}, "
                f"{_opts(opts)})")
+    elif m := re.fullmatch(r"(.+?)\s*<~\s*(.+?)\s+cleared by\s+(.+)", head):
+        # `layer <~ port cleared by wipe` (no `when`): one more clear for synapses declared elsewhere (a library's)
+        out = f"_unbind({_expr(m.group(1))}, {_expr(m.group(2))}, {_clears(m.group(3))})"
+    elif m := re.fullmatch(r"(.+?)\s*<~\s*(.+?)\s+cleared by\s+(.+)", head):
+        # `layer <~ port cleared by wipe` (no `when`): one more clear for synapses declared elsewhere (a library's)
+        out = f"_unbind({_expr(m.group(1))}, {_expr(m.group(2))}, {_clears(m.group(3))})"
     elif m := re.fullmatch(r"(.+?)\s*<-\s*(.+?)\s+reset\s+(.+)", head):
         out = f"_hold({_define(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(opts)})"
     elif m := re.fullmatch(r"(.+?)\s*<-\s*(.+)", head):

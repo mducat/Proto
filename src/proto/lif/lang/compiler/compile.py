@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ast
+import dataclasses
 import hashlib
 import re
 from pathlib import Path
@@ -328,7 +329,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind", "_weights", "_ring",
+                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
                               "_agents", "_channel"])
     net, dry = scope.net, scope.dry
 
@@ -600,6 +601,46 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         scope.cut(f"{role}.bind", copy, _names(net.since(before)))
         return None
 
+    def unbind(target, source, clears):
+        """`layer <~ port cleared by wipe`, with no `when`: one more clear for the synapses a `<~` written before it
+        made (a library's, to which an experiment adds what erases a link): the projections take an OR of the clear
+        they had and of these. A circuit without the line is as it was."""
+        if dry:
+            return None
+        port = one(source)
+        wires = {p.name: i for i, p in enumerate(net._wires)}
+        mine = [f"{port}_binds_{t}" for t in _lanes(scope, target)]
+        missing = [n for n in mine if n not in wires or not net._wires[wires[n]].gate]
+        if missing:
+            raise KeyError(f"`{_target_stem(target)} <~ {port} cleared by ...`: no synapses written by "
+                           f"`{_target_stem(target)} <~ {port} when ...` before this line")
+        had = sorted({net._wires[wires[n]].clear for n in mine} - {""})
+        wipe = str(L.let(scope.fresh(f"{port}_wipe"), any_of(had + [one(c) for c in clears])))
+        for n in mine:
+            net._wires[wires[n]] = dataclasses.replace(net._wires[wires[n]], clear=wipe)
+        net._joined = None
+        return None
+
+    def unbind(target, source, clears):
+        """`layer <~ port cleared by wipe`, with no `when`: one more clear for the synapses a `<~` written before it
+        made (a library's, to which an experiment adds what erases a link): the projections take an OR of the clear
+        they had and of these. A circuit without the line is as it was."""
+        if dry:
+            return None
+        port = one(source)
+        wires = {p.name: i for i, p in enumerate(net._wires)}
+        mine = [f"{port}_binds_{t}" for t in _lanes(scope, target)]
+        missing = [n for n in mine if n not in wires or not net._wires[wires[n]].gate]
+        if missing:
+            raise KeyError(f"`{_target_stem(target)} <~ {port} cleared by ...`: no synapses written by "
+                           f"`{_target_stem(target)} <~ {port} when ...` before this line")
+        had = sorted({net._wires[wires[n]].clear for n in mine} - {""})
+        wipe = str(L.let(scope.fresh(f"{port}_wipe"), any_of(had + [one(c) for c in clears])))
+        for n in mine:
+            net._wires[wires[n]] = dataclasses.replace(net._wires[wires[n]], clear=wipe)
+        net._joined = None
+        return None
+
     def atleast(name, n, source, inline, *others):
         """`x = atleast(n, xs) | y`: a population `x` that sums `xs` (a `+=`) against a floor (the tonic input), so
         that n of them firing together fire it and fewer do not: as tuned by its floor, which the compiler does not
@@ -688,6 +729,8 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_channel": lambda heard, said, o: None if dry else net.channels.append((heard, said, float(o["w"]))),
         "_only": lambda *names: None if dry else scope.only.extend(names),
         "_bind": bind,
+        "_unbind": unbind,
+        "_unbind": unbind,
     }
 
     def tracked(fn):
@@ -709,7 +752,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return run
 
     for name in ("_input", "_relay", "_state", "_register", "_write", "_let", "_until", "_hold", "_drive", "_floor",
-                 "_wta", "_atleast", "_encode_into", "_decode_into", "_bind", "_ring"):
+                 "_wta", "_atleast", "_encode_into", "_decode_into", "_bind", "_unbind", "_ring"):
         helpers[name] = tracked(helpers[name])
     return helpers
 

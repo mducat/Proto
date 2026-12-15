@@ -50,6 +50,8 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
     recruited until back                    # an inhibition added to a population defined elsewhere (a veto)
     trace <~ port when storing cleared by wipe   # synapses from port onto trace that start at 0 and are written
                                             # whole while port, trace and storing fire together (`motifs.bind`)
+    trace <~ port cleared by refuted        # (no `when`) one clear more for synapses a `<~ ... when` made before,
+                                            # a library's: what erases a link, added by who uses it
 
 `x[i, j]` is the population `x_i_j`; inside `in token:`, a name the module defines is this copy's, so `unit[u]` is
 `unit_k_u`. A state is made once everything is written into it: a latch per unit, set directly by its one writer,

@@ -356,3 +356,9 @@ the project is summed up and the simplified repository is made, not before. Not 
   which one a new experiment should start from.
 - **The results files of L85 to L92 have their ± garbled** (the console's encoding; the cure is in
   `docs/methodology.md`). The numbers are whole, and the docs have them.
+- **L111 and L112 (2026-12-15).** `lib/surprise_write`'s `gate_episode` is `lib/rule_told`'s `episode` copied without
+  its hatch, with the ticks at a door seen shut: a third episode of that world. L112 copies L98's lines for the sign
+  seen and what follows what (they are also in `lib/cycle_clock`, with a clock L112 has no use for); its wipe and its
+  write by what was not foretold are L111's rule written again on signs, not shared with `lib/surprise_write`. The wipe
+  of a rule clears the whole second store of the kind's token (the only link there today). Neither was linted
+  (`lint` plays a protocol a thousand times: L109's took 86 minutes).

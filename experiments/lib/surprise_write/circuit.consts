@@ -1,0 +1,2 @@
+# lib/rule_told's constants (L93's world: the kinds KEY, CARD, GATE and HATCH, nine places, two doors, three things).
+use "lib/rule_told" @ 0da571cf141f

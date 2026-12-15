@@ -356,7 +356,9 @@ or more under the write signal, so an input at its default drive (47 Hz) writes 
 nothing either, and a signal still counts for 20 ms after it ends.
 A spike of `c` (one or several, `cleared by a, b`; optional) puts back to 0 the synapses written before it. Each
 synapse hears one neuron of `g` and one of `c`, chosen by its two ends. Nothing decays: a written synapse stays
-until cleared. The cut point is `x.bind`. Used as a store (`lib/held_question_synaptic`,
+until cleared. A line with no `when`, `x <~ y cleared by d`, adds a clear to the synapses a `<~ ... when` made
+before it (a library's: `lib/surprise_write` wipes a rule's link when its prediction fails); the synapses then hear an
+OR of the clears. The cut point is `x.bind`. Used as a store (`lib/held_question_synaptic`,
 `experiments/bench/map_link_synapses`): `x` a layer every token shares, where the pattern to store appears, `y` a
 token's port, `g` the token's write signal; read, the port alone lights on `x` the units it was written with. Two
 things the bench shows: a token needs a port per pattern written at one time (with one, the token storing its link

@@ -9,11 +9,11 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
-- `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 1
+- `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 2
 - `lib/inputs`, used by 3
-- `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 8
+- `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 9
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 19
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 20
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
@@ -246,11 +246,12 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 - **Size**, compiled alone: 8375 populations, 173520 neurons, 20710 projections; shape `88f4a7be48b6`
 - **Parts**: the links in synapses: a layer per store and per pattern written at one time, a port per token on each
 
-**Used by** (1)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L80 | L75's session on links held in synapses: the same questions on 174k neurons instead of 421k | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L110 | The workspace in the network that reasons: an object gets in whole or not at all, one of two, one thing at a time | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
 
 **Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/held_question` apply too
 
@@ -261,7 +262,12 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 
 **Surface used**: the library's names its users' own lines touch
 
-None: its users add no lines of their own.
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `timer_ask` | population | `until` L110 |  |
+| `writing_now` | population |  | L110 |
+
+Not touched by any user (9): port, port_back, quiet, silent, trace, trace_b, trace_back, trace_back_b, writing_on.
 
 ## lib/inputs
 
@@ -306,7 +312,7 @@ and its lesions. Each circuit was compared with that of the experiment it comes 
 - **Inputs**: `choose`, `take`, `takeable`, `used`, `missing`, `handed`, `dropped`, `weigh`, `opened`, `consider`, `forget`, `whose`, `reconsider`, `generalise`, `note_success`, `mapped`, `settle`, `roam`, `explore`, `wall : 4`, `resume`
 - **Parts**: the guided walk: a move taken is let go once the token stood on points elsewhere (L101); the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called; where a question with no answer ended: on a kind whose place is asked, or where a fact is missing; what can be taken: a thing seen as one the agent can carry (L79); a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused; what is in hand is what the world gave; a thing whose way is shut is set aside; a door keeps what opened it (L93); a thing gone, and a kind that cannot be had: it is called and no thing answers that can still be tried (L87); the alternative: a second link of the same token, read with the rule once a kind of the rule cannot be had (L87); nothing left to try: the first thing the door refused is put down, and the door is tried without it (L88); what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached; one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached; nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried; what must not be held: read where the question found nothing lacking, its things in hand are put down first (L88); the rule contradicted: the way shut after the network had said nothing was lacking (L86); the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it; the rule: the kinds in hand at this opening, written together where the fact was missing; places to finish: each place written, until every open move from it is made (L92); the move chosen while exploring: the first open move not made from here (L66.3, L67.2); the token where the agent is, the last written again before the world shows the place reached (L66.3)
 
-**Used by** (8)
+**Used by** (9)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -316,6 +322,7 @@ and its lesions. Each circuit was compared with that of the experiment it comes 
 | L98 | A cycle foreseen: a learned model of the gate's sign, stepped by the plan's wave, says when to leave | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
 | L99 | A sign that moves at its own pace: a clock of beats learns how long a sign lasts, and steps the model of the cycle unseen | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
 | L101 | A rule told: a sentence writes the link that an opening writes, and the two kinds of rule are chained | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L112 | Curiosity speaks for the screen where the error is falling, not for the one where it is high | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
 | lib/cycle_clock | A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen | consts @5e05fa87e041, net @88da32e18193, params @2b11b7ea95d3, protocol (not pinned) |
 | lib/rule_told | A rule told in three words: the sentence writes the link that an opening writes | consts @5e05fa87e041, net @88da32e18193, params @2b11b7ea95d3, protocol (not pinned) |
 
@@ -344,11 +351,11 @@ and its lesions. Each circuit was compared with that of the experiment it comes 
 | `beyond` | state | `<-` L95 |  |
 | `last_met` | state | `until` L95; `<-` L95 | L95 |
 | `obstacle` | state | `<-` L95 |  |
-| `clear_prog` | input |  | L95, L96, L97, L98, L99, L101, lib/cycle_clock, lib/rule_told |
-| `chosen` | population |  | L96, L97, L101, lib/rule_told |
+| `clear_prog` | input |  | L95, L96, L97, L98, L99, L101, L112, lib/cycle_clock, lib/rule_told |
+| `chosen` | population |  | L96, L97, L101, L112, lib/rule_told |
+| `last` | state |  | L98, L99, L112, lib/cycle_clock |
 | `clear_goal` | input |  | L95, L96, L97 |
 | `current` | register |  | L95, L96, L97 |
-| `last` | state |  | L98, L99, lib/cycle_clock |
 | `answers` | bus |  | L96, L97 |
 | `choose` | input |  | L96, L97 |
 | `clear_wave` | input |  | L96, L97 |
@@ -357,11 +364,11 @@ and its lesions. Each circuit was compared with that of the experiment it comes 
 | `looked_at` | population |  | L96, L97 |
 | `recalled` | state |  | L96, L97 |
 | `say` | input |  | L101, lib/rule_told |
+| `tonic` | input |  | L98, L112 |
 | `trait` | input |  | L96, L97 |
 | `not_reached` | population |  | L95 |
 | `refused` | state |  | L97 |
 | `seen_barring` | population |  | L95 |
-| `tonic` | input |  | L98 |
 
 Not touched by any user (124): all_there, alt_ask, any_candidate, any_unknown, any_unvisited, backed, ban_id,
 banned_here, can_take, choice, claim, consider, contradicted, could_drop, counted, door_seen, dropped, dropping,
@@ -495,7 +502,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (19)
+**Used by** (20)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -513,6 +520,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | L77 | A puzzle two deep: the key behind a second door, the rule applied to what bars the way, one goal kept | protocol (not pinned) |
 | L78 | What is left to do, kept: every token that bars the way and the last one met, no return to the first door | protocol (not pinned) |
 | L80 | L75's session on links held in synapses: the same questions on 174k neurons instead of 421k | protocol (not pinned) |
+| L110 | The workspace in the network that reasons: an object gets in whole or not at all, one of two, one thing at a time | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_link_synapses | Bench: a token's links held in synapses, written in one go by three signals | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
@@ -1113,7 +1121,7 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the rule: the kinds in hand at this opening, written where the fact was missing" (31 statements): L93, L94
 - "a thing's own traits: kept in synapses when it is looked at, lit again when it is brought to mind" (19 statements): L96, L97
 - "the kind called under a tie: a thing that does not agree with the door is not a candidate, when one agrees" (4 statements): L96, L97
-- "the sign seen: the one the world shows now, and the one watched just before it" (11 statements): L98, L99, lib/cycle_clock
+- "the sign seen: the one the world shows now, and the one watched just before it" (11 statements): L98, L99, L112, lib/cycle_clock
 - "the clock: beats that follow one another by themselves; a turn starts it again from the first" (11 statements): L99, lib/cycle_clock
 - "how long a sign lasts: the beat the clock had reached when the sign was seen to change, kept in synapses" (4 statements): L99, lib/cycle_clock
 - "what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue" (17 statements): L99, lib/cycle_clock
