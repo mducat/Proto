@@ -27,7 +27,8 @@ FAMILIES = {
     "11_puzzles": (76, 80, "a goal barred by doors: what is left to do, taken up again; facts found by trying"),
     "12_rules": (81, 97, "kinds deduced from traits, rules on kinds learnt, revised, chained, used while exploring"),
     "13_time": (98, 100, "cycles foreseen, a clock of the network's own, when to leave"),
-    "14_communication": (101, 999, "two agents: rules told and said, knowledge split, signs agreed, heard, taught, ordered"),
+    "14_communication": (101, 109, "two agents: rules told and said, knowledge split, signs agreed, heard, taught, ordered"),
+    "15_essay": (110, 999, "back to the essay: the workspace in the network that reasons, writing by what was not predicted"),
 }
 
 

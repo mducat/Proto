@@ -1,0 +1,8 @@
+# Back to the essay: L110 on
+
+The essay's own claims (`docs/essay_v0.0.3.md`, §1.2) asked of the network that reasons: its workspace, and writing
+by what was not predicted.
+The code is in `experiments/lif/15_essay/`; each experiment's main result is in the README's status table, kept
+there only, and the limits in `docs/limits.md`. On the tokens and bound links of `08_tokens`, by the libraries in
+`experiments/lib/`.
+
