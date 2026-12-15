@@ -1,6 +1,7 @@
 """Ids and titles of the experiments written as text (`docs/design/experiment_naming.md`).
 
-One experiment is one id, one folder, one doc, one line of the README's table. The id comes from the path, never
+One experiment is one id, one folder, one doc, one line of the status table
+(`docs/experiments/README.md`). The id comes from the path, never
 written in a file, so the two cannot drift:
 
     experiments/lif/08_tokens/l64_bound_walk/                 L64

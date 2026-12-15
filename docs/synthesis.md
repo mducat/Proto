@@ -1,8 +1,8 @@
 # Synthesis: where Proto stands (December 2026)
 
 A short account of this project for a prospective supervisor: the question, what has been shown so far, what has
-not, and what a thesis would take up. The details are in the essay (`essay_v0.0.3.md`), the README's status table
-and one file per experiment in `docs/experiments/`. Every number below is a mean with its standard error over seeds,
+not, and what a thesis would take up. The details are in the essay (`essay_v0.0.3.md`), the status table
+(`docs/experiments/README.md`) and one file per experiment in `docs/experiments/`. Every number below is a mean with its standard error over seeds,
 on seeds never used for tuning, unless it says otherwise; where a result comes from tuning seeds only, it says so.
 All outputs are functional markers; nothing here bears on experience (essay §9.3, §9.4).
 

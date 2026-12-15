@@ -1,7 +1,7 @@
 # Proto
 
-Research code for the essay in `docs/essay_v0.0.3.md`. `README.md` gives the setup, layout and a
-status table with one line per experiment. Details live in `docs/`: one file per experiment in
+Research code for the essay in `docs/essay_v0.0.3.md`. `README.md` gives the setup, layout and the
+families of experiments; `docs/experiments/README.md` the status table, one line per experiment. Details live in `docs/`: one file per experiment in
 `docs/experiments/` (`rate/` for the rate model, `lif/` for the spiking core, as in `experiments/`; `lif/` has a folder
 per family, `01_core` to `14_communication`, each with a README, listed in `src/proto/experiments.py`),
 limits and known problems in `docs/limits.md`, technical debt in `docs/tech_debt.md`, open modelling choices in `docs/modelling-choices.md`,
@@ -33,7 +33,8 @@ Before starting or continuing an experiment, read `docs/methodology.md`: the cyc
 - New mechanisms get a lesioned control in their experiment. A report runs only the controls that make a claim (the
   comparison a result is stated against, the lesion of what the experiment adds); one that adds little goes on the
   protocol's `extra` line (run with `--all`). When numbers change, keep the
-  experiment's file in `docs/experiments/`, its line in the README's status table, and
+  experiment's file in `docs/experiments/`, its line in the status table
+  (`docs/experiments/README.md`), and
   `docs/limits.md` accurate; add to `docs/tech_debt.md` a shortcut taken or a defect found, and remove what is paid. A new experiment gets its own file and a line in the table.
 - Every table of results gives a standard error with its means, over the agents or seeds it averages.
 - A circuit's value over a program that does the same task is what it predicts: how long it takes, how it fails, what

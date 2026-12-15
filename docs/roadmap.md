@@ -30,7 +30,7 @@ theirs.
   their turns and their noise the circuits' own and an ear of spiking neurons (L101 to L109).
 - **Checks.** From L66 on the results are the GPU simulator's; on Brian2 only the eye of L82, one seed of L84 and L104
   to L106 have been run since. The checks owed are listed in `docs/tech_debt.md` ("Checks owed").
-- `docs/synthesis.md` gives the account, the README's table the numbers, `docs/limits.md` what they do not show.
+- `docs/synthesis.md` gives the account, the status table (`docs/experiments/README.md`) the numbers, `docs/limits.md` what they do not show.
 
 ## Last done
 

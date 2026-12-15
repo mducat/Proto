@@ -18,9 +18,9 @@ is not traded for speed: seeds kept for reporting, a control, standard errors, a
 | 2. Write | none | `circuit.net`, `.consts`, `.params`, `.protocol`; the output of `lint` read (the libraries give known warnings) |
 | 3. Develop | 1 or 2 tuning seeds, one condition | a circuit that runs, its failures traced |
 | 4. Look wider | about 6 to 8 tuning seeds, the main condition; 2 or 3 for the controls | losses that fall on some seeds only |
-| 5. First commit | | doc, README line, debt, tests, pushed |
+| 5. First commit | | doc, status line, debt, tests, pushed |
 | 6. Short report | the first 12 report seeds (100 to 111), every condition that makes a claim | `results/lNN_<slug>_gpu.txt` |
-| 7. Second commit | | the report in the doc and the README line, pushed |
+| 7. Second commit | | the report in the doc and the status line, pushed |
 
 ### 1. Question
 
@@ -36,7 +36,8 @@ is not traded for speed: seeds kept for reporting, a control, standard errors, a
 ### 2. Write
 
 - In the text form, on the libraries: read `experiments/lib/CATALOGUE.md` and [netlang.md](netlang.md) first. Names
-  follow [design/experiment_naming.md](design/experiment_naming.md): one id, one folder, one doc, one README line.
+  follow [design/experiment_naming.md](design/experiment_naming.md): one id, one folder, one doc, one line in
+  the status table (`docs/experiments/README.md`).
 - Name populations by what they stand for. Open the protocol with its conditions and measures in words.
 - Put `judge`, `cause` and `expect` lines in the protocol from the start: they are what `triage` reads when a seed
   fails. Put `contrast` lines for the claims.
@@ -112,7 +113,7 @@ arrives, reread the whole doc: the State and the Limits both name the seeds.
 
 A piece of work is done when:
 
-- [ ] the experiment's doc is written or brought up to date, and its README line with it;
+- [ ] the experiment's doc is written or brought up to date, and its line in the status table (`docs/experiments/README.md`) with it;
 - [ ] `docs/limits.md` is updated if the result changes what the project can claim, `docs/tech_debt.md` for what was
       copied, cut short or paid off;
 - [ ] `docs/roadmap.md` says it is done and what it opens; `docs/synthesis.md` is brought up to date when a group of

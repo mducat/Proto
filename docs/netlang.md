@@ -16,8 +16,8 @@ An experiment is a folder of four files:
 | `circuit.params` | what changes only quantities: weights, by role (`token.unit : STORE, write=WRITE`) |
 | `circuit.protocol` | conditions, seeds, measures, and one seed's schedule (what is shown when, what is read) |
 
-Names (`docs/design/experiment_naming.md`): one experiment is one id, one folder, one doc, one line of the README's
-table. The folder is `lNN_<slug>/` under its family, a folder per question, with consecutive numbers (`FAMILIES` in
+Names (`docs/design/experiment_naming.md`): one experiment is one id, one folder, one doc, one line of
+the status table (`docs/experiments/README.md`). The folder is `lNN_<slug>/` under its family, a folder per question, with consecutive numbers (`FAMILIES` in
 `src/proto/experiments.py`: `08_tokens/l64_bound_walk/`, the doc's slug without `lif_`);
 its steps are numbered subfolders (`l66_closed_loop/2_world/` is L66.2), its variants named ones
 (`l62_bound_links/faithful/` is L62.faithful). The id comes from the path (`proto.lif.lang.experiments.ids`); every tool takes an
@@ -90,7 +90,7 @@ the parts laid out left to right by those links; a node's own links to other par
 `--motifs` draws a node per motif
 instead. The page's card *rates by line* shows the same rates and leaks as `.rates`, over the whole run or
 any read's window. Run from PowerShell (Brian2 compiles with MSVC there). An experiment written so needs no Python file; it gets its
-`docs/experiments/` file and its README line like any other.
+`docs/experiments/` file and its line in the status table like any other.
 
 ## `circuit.net` in one screen
 
