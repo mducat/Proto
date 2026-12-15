@@ -1,7 +1,8 @@
 # Experiment L110: the workspace in the network that reasons (`experiments/lif/15_essay/l110_workspace/`)
 
-**State (2026-12-15): first runs on four tuning seeds (GPU); the short report on twelve report seeds is running. Not
-checked on Brian2.**
+**State (2026-12-15): a short report on the first twelve report seeds, four conditions (GPU,
+`results/l110_workspace_gpu.txt`, rows in `results/l110_workspace_gpu.json`); not checked on Brian2.** Before it,
+four tuning seeds, which gave the same picture.
 
 The essay's central object is a workspace: one content at a time, which gets in by crossing a threshold and holding
 itself (C1), chosen among several by inhibition (C2). Its claims were tested on the rate model and on the first
@@ -47,58 +48,70 @@ timer off while a token writes: the question waits.
 - `no rivalry`: the winner-take-all's inhibition is cut, every token that matches is chosen (C2's lesion).
 - `no wait`: the line added is cut, which is L80's circuit as it was.
 
-## First runs (four tuning seeds, GPU; not a report)
+## Report (twelve report seeds, GPU)
+
+Means over seeds, ± standard error. 36 questions a level for access (three objects a seed), 48 trials a pair for
+rivalry, 60 questions with a link written during them.
 
 **Access: whole or not at all, and slower near the threshold.**
 
 | object shown for 300 ms at | 14 mV | 16 | 17 | 18 | 19 | 20 | 22 | 25 | 32 | 40 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| answered right | 0.00 ± 0.00 | 0.08 ± 0.08 | 0.58 ± 0.08 | 0.92 ± 0.08 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.92 ± 0.08 |
-| answered wrong | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
-| token chosen after (ms) | never | 430 (one) | 405 ± 30 | 298 ± 35 | 198 ± 16 | 168 ± 11 | 105 ± 4 | 73 ± 0 | 59 ± 1 | 50 ± 0 |
+| answered right | 0.00 ± 0.00 | 0.06 ± 0.04 | 0.64 ± 0.10 | 0.94 ± 0.04 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 |
+| answered wrong | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.03 ± 0.03 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| token chosen after (ms) | never | 380 ± 80 (2 seeds) | 414 ± 23 | 290 ± 15 | 202 ± 10 | 156 ± 7 | 97 ± 2 | 76 ± 1 | 60 ± 0 | 52 ± 1 |
+| `no hold`: answered right | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.06 ± 0.04 |
+| `no rivalry`: right / wrong | 0.00 / 0.00 | 0.08 / 0.00 | 0.47 / 0.08 | 0.69 / 0.14 | 0.58 / 0.22 | 0.47 / 0.31 | 0.39 / 0.39 | 0.22 / 0.50 | 0.00 / 0.42 | 0.00 / 0.31 |
 
-Between 16 and 18 mV the share of questions answered goes from 0.08 to 0.92; below, nothing is held and nothing is
-answered; a question is never answered by another token. Shown at 25 mV for 50 ms an object gets in 0.75 ± 0.16 of
-the time (one seed answers wrong there, 0.17 ± 0.17), for 100 ms or more always. At 17 mV the token is chosen about
-100 ms after the object is gone (300 ms): what was shown is held by the latches and goes on spreading. With `no hold`
-(one seed) no question is answered at any strength.
+Between 16 and 18 mV the share of questions answered goes from 0.06 to 0.94; below, nothing is held and nothing is
+answered. One question of 360 is answered by another token (at 17 mV). Shown at 25 mV for 50 ms an object gets in
+0.89 ± 0.05 of the time (wrong 0.03 ± 0.03), for 100 ms or more always. At 17 mV the token is chosen about 100 ms
+after the object is gone (300 ms): what was shown is held by the latches and goes on spreading.
 
-**Rivalry: the stronger wins; at equal strength, sometimes neither.**
+With `no hold` the token is still chosen while the object is shown (after 85 ± 1 ms at 25 mV, 201 ± 19 at 22) but
+nothing outlasts the object and no question is answered (2 of 36 at 40 mV, where the input alone lasts long enough).
+With `no rivalry` the questions answered right fall as the object gets stronger (0.69 ± 0.06 at 18 mV, 0.22 ± 0.06
+at 25, none at 32) and the wrong ones rise to a half: the tokens that share two units with the object are read too,
+the more the stronger the pattern. (Standard errors of that row: 0.04 to 0.10.)
+
+**Rivalry: the stronger wins; at equal strength, often neither.**
 
 | second object at (first at 25 mV) | 25 mV | 22 | 20 | 18 | 16 |
 |---|---|---|---|---|---|
-| the first's answer | 0.38 ± 0.07 | 0.75 ± 0.14 | 0.94 ± 0.06 | 1.00 ± 0.00 | 1.00 ± 0.00 |
-| the second's answer | 0.38 ± 0.07 | 0.06 ± 0.06 | 0.00 | 0.00 | 0.00 |
-| no answer | 0.12 ± 0.12 | 0.06 ± 0.06 | 0.06 ± 0.06 | 0.00 | 0.00 |
+| the first's answer | 0.21 ± 0.05 | 0.58 ± 0.06 | 0.79 ± 0.05 | 0.94 ± 0.03 | 0.98 ± 0.02 |
+| the second's answer | 0.27 ± 0.06 | 0.10 ± 0.05 | 0.06 ± 0.04 | 0.02 ± 0.02 | 0.02 ± 0.02 |
+| no answer | 0.27 ± 0.11 | 0.12 ± 0.06 | 0.10 ± 0.04 | 0.04 ± 0.03 | 0.00 ± 0.00 |
+| another answer (the rest) | 0.25 | 0.20 | 0.05 | 0.00 | 0.00 |
 
-One token is chosen every time (two at first, one let go within a second). At equal strength it is one of the two
-objects three times in four; the rest of the time a third token is chosen, whose object was not shown: the two
-patterns held together (five or six of the eight feature units) contain the pattern of other objects. Traced on seed
-0: the person's token chosen for the two keys shown together. With `no rivalry` (one seed) no rivalry trial is
-answered, and questions about one object are answered wrong a third of the time (0.00 with the competition): the
-tokens that share two units with the object are read too.
+At equal strength the answer is that of one of the two objects about half the time (0.21 and 0.27, no side
+favoured); the rest of the time a third token is chosen, whose object was not shown, and the question gives its
+answer or none: the two patterns held together (five or six of the eight feature units) contain the pattern of
+other objects. Traced on tuning seed 0: the person's token chosen for the two keys shown together. Three mV of
+difference are enough for the stronger to win six times in ten, seven for nineteen in twenty. With `no hold` or
+`no rivalry` no trial gives either object's answer.
 
 **Overlap: a question waits for a write.**
 
-| 20 questions with a link written during them | right | ends after (ms) | the link written |
+| 60 questions with a link written during them | right | ends after (ms) | the link written |
 |---|---|---|---|
-| whole | 1.00 ± 0.00 | 2464 ± 29 | 0.95 ± 0.05 |
-| `no wait` (L80's circuit) | 0.70 ± 0.06 | 2432 ± 61 (those right) | 0.95 ± 0.05 |
-| nothing shown | 1.00 ± 0.00 | 2358 ± 11 | |
+| whole | 1.00 ± 0.00 | 2480 ± 17 | 0.93 ± 0.04 |
+| `no wait` (L80's circuit) | 0.68 ± 0.03 | 2428 ± 27 (those right) | 0.93 ± 0.04 |
+| nothing shown (24) | 0.96 ± 0.04 | 2366 ± 12 | |
 
-The time to the question's end against the time the link's showing starts, one question each (whole): 2500, 2660 and
-2760 ms at 0, 100 and 200 ms, then 2340 at 300; 2400, 2440, 2530 at 600 to 800 and 2730 at 1000, then 2370; 2480,
-2580, 2690 at 1500 to 1700, then 2340; from 1800 on about 2350. Three stretches, one for each relation of the
-question: a write that falls on a read delays the question by what is left of the write, up to 400 ms, and one that
-falls between two reads costs nothing. With `no wait` the six questions lost are in those stretches (0, 100, 200,
-800, 1000 and 1700 ms).
+The time to the question's end against the time the link's showing starts (whole, two or three questions a time):
+2530 to 2730 ms at 0 to 200 ms, then 2330 to 2380 at 300 and 400; rising again from 2410 at 700 to 2770 at 1000,
+then 2310 to 2400 from 1100 to 1400; 2480 to 2680 at 1500 to 1700, then about 2350 (two questions of nineteen
+later, 2830 and 2510). Three stretches, one for each relation of the question: a write that falls on a read delays
+the question by what is left of the write, up to 400 ms, and one that falls between two reads costs nothing. With
+`no wait` 19 of the 60 questions are lost. One question with nothing shown is lost in both (not traced), and four
+links of 60 are not written.
 
-## To be stated as predictions (numbers from the report)
+## Predictions
 
 - **Access is all or none, with a threshold, and never partial.** A weak object gives no answer, not a wrong one.
 - **The time to get in grows toward the threshold** (50 ms far above it, over 400 ms just above), and near it the
   content gets in after the object is gone.
-- **Two objects at once: one content, the stronger's; at equal strength a third, never shown, one time in four.** An
+- **Two objects at once: one content, the stronger's; at equal strength a third, never shown, about half the time.** An
   object made of the features of two others is the illusory conjunction of feature-integration accounts (Treisman
   and Schmidt 1982, cited from memory, not read): here it follows from features held as one pattern with nothing
   that says which belong together. The essay's answer is an eye that takes one object at a time (§9.7).

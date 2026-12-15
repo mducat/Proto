@@ -48,6 +48,13 @@ After the five steps (asked for on 2026-12-15):
 4. [x] **The agent that waits at rest**, for the cost of a run with two agents: `rest` and `rouse` in a protocol, L102
    and L103 about 1.7 and 1.6 times faster with the same measures (`docs/tools.md`).
 
+Back to the essay (asked for on 2026-12-15, family `15_essay`):
+
+- [x] **The workspace in the network that reasons (L110).** L80's network asked C1 and C2: access whole or not at
+  all with a threshold and a time that grows toward it, one of two objects, a question that waits for a write; each
+  with its lesion. It opens: an eye that takes one object at a time against the third token chosen for two objects
+  held together (essay §9.7), a lesion of the broadcast, the same measures under a puzzle.
+
 ## Next
 
 Proposed, not decided: a rule told that experience contradicts; a chain three rules deep. Open since L89,

@@ -425,3 +425,9 @@
       against what is found, and only the time of arrival is foreseen (not a thing crossing the path).
     - *Losses*: two questions of 1,225 in the full circuits, both on seed 108 (a walk that did not stop on a token
       in L93; two things fetched before the key at L94's gate never seen); located, not traced.
+    - *The workspace's markers in the network that reasons (L110)* are measured where an object enters a question,
+      on L80's circuit only: a threshold of access and a choice of one token, with their lesions. Two objects held
+      at once give, at equal strength, a third token never shown about half the time (the features are held as one
+      pattern, with nothing saying which belong together); two questions at once cannot be asked (one set of
+      slots); the broadcast is not lesioned; a write goes before a read and delays the question by up to 400 ms,
+      the opposite order to the human refractory period. One question of 24 with nothing shown lost, not traced.
