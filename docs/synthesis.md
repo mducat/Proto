@@ -40,7 +40,12 @@ with a place (10 seeds of 12 solved, none without the channel, L103). Then no wo
 signs for five objects from shared successes alone (0.84 ± 0.06 of the last rounds right against 0.15 with the channel
 cut, L104), also through sound and filters like a cochlea's (0.88 clean, 0.82 at 10 dB of noise, L105), and words a
 person names while pointing are learnt in one round each (0.99 ± 0.01 understood alone, L106). These are on twelve
-held-out seeds; L104 to L106 are confirmed on Brian2 seed by seed, L102 and L103 are on the GPU simulator only.
+held-out seeds; L104 to L106 are confirmed on Brian2 seed by seed, L102 and L103 are on the GPU simulator only. Since,
+on the GPU only: two signs in an order carry two roles, the order itself agreed by the first shared success (0.98 ±
+0.01 of sentences understood with no roles exchanged, against 0.47 ± 0.04 with the order cut, L107); the turns and the
+variability of the game come from the circuits, the neurons' own noise picking a sign (0.89 ± 0.04, L108); and an ear
+of spiking resonators and fibres holds the agreement at 0 dB of noise, where computed filters fell to chance (0.64 ±
+0.09 against 0.26 ± 0.04, L109).
 
 Beside its rates of success each result gives what a program doing the same task would not: times that grow linearly
 with the relations of a question and the levels climbed, a computed-then-retrieved pattern item by item, an abrupt
@@ -69,7 +74,7 @@ gain, seed by seed, is over two standard errors (`docs/design/tuning.md`).
 ## The tools
 
 1. **A rate model** (e01 to e26): the whole loop in a few hundred lines, to test the architecture's dynamics.
-2. **A spiking core** in Brian2 with LIF neurons (L01 to L106), which replaces the rate model's hand-written rules
+2. **A spiking core** in Brian2 with LIF neurons (L01 to L109), which replaces the rate model's hand-written rules
    with local mechanisms, one at a time. A CuPy simulator of the same equations runs batches of seeds on one GPU
    (RTX 4070); it is checked against Brian2 statistically, on about 8 seeds, before a result is shown and when its
    dynamics change (`docs/tools.md`). Checked so far up to L65; from L66 on the eye of L82, one seed of L84, and L104
@@ -465,7 +470,7 @@ the walk taking time too (L100), the clock is moved ahead by the length of the w
 leaves when the sign it foresees will open the gate as it arrives: 48 of 48, about 1.2 s into the sign whatever the
 distance, against 12 of 48 with the clock not moved on by the plan.
 
-### Agents that communicate (L101 to L106)
+### Agents that communicate (L101 to L109)
 
 The last family puts two whole circuits in one network, each with a world of its own, joined by a channel. Each step
 has its lesion: the channel cut. Twelve held-out seeds each on the GPU. L104 to L106 were run again on Brian2 on
@@ -502,10 +507,26 @@ every band through, wrote noise onto objects at every level, and only a winner-t
 a gesture (L106) **one round per word is enough** (fast mapping); by trial and error the same twenty rounds teach two
 words in three, and pointing without words teaches nothing that lasts.
 
-What stays arranged: the noise that makes a speaker babble or a listener guess is drawn by the protocol (the circuits
-have no variability of their own); the turns and a word's time are the protocol's; a sign is one population, made one
-at a time (no combination, no order); roles are fixed; the ear's filters are computed, not neurons; pointing is
-perfect; the listener believes what it hears.
+Three steps followed, on twelve held-out seeds each, on the GPU only:
+
+| | what changes | result | control |
+|---|---|---|---|
+| L107 | after L104's single signs, scenes of two objects told in two signs one after the other; which role the first word is for is written by the first shared success | 0.98 ± 0.01 of the last twenty sentences understood, no roles exchanged (0 of 240); scenes never shown 0.92 ± 0.04 | the order's synapses cut: 0.47 ± 0.04 understood, 0.45 ± 0.04 exchanged, the two objects still right in 0.92 |
+| L108 | L104's game with the turns and the noise in the circuits: the neurons' membrane noise picks a sign or a guess, each agent speaks, points and lets the round go by itself | 0.89 ± 0.04 of the last ten rounds right; a sign agreed answered in 309 ms, a new one in 512 ± 4 ms | 0.84 ± 0.06 paced by the protocol; 0.00 with the channel cut |
+| L109 | L105's game, draw for draw, heard through sixteen resonators and twenty spiking fibres a band in place of computed filters | 0.91 ± 0.05 clean and at 10 dB; 0.64 ± 0.09 at 0 dB; chance at -10 dB | L105's filters: 0.88, 0.82 and 0.26 ± 0.04 at 0 dB (+0.38 ± 0.09 seed by seed) |
+
+Predictions: **the order costs one success, the words many** (the order agreed by sentence 1.75 ± 0.33, against
+about sixty rounds for five words), and an error of order is an exchange of roles with the right objects; the order
+is arbitrary (each convention arises, 5 and 7 seeds of 12). **A guess takes about 200 ms longer than a recall**, the
+time the noise takes to break a tie, and a listener of L108's kind does not guess into silence. **The ear's threshold
+moves 10 dB lower** with fibres whose rate is capped by their refractory time, and the tones lost first are those
+between two bands.
+
+What stays arranged: in L104 to L107 the noise that makes a speaker babble or a listener guess is drawn by the
+protocol, and only L108 has moved it and the turns into the circuits (as the neurons' membrane noise, a term of the
+model); a word's time in a sentence is the protocol's (L107); a sentence has two words for two roles, every scene of
+one form, and no word for the relation; roles are fixed by the world; L109's cochlea is simulated beside the network,
+one rate a band crossing over, its phase unused; pointing is perfect; the listener believes what it hears.
 
 ## Against the literature
 
@@ -577,12 +598,12 @@ found by a search; none was read in full.
   neurons, about 3 h a seed) was stopped when the machine failed. One tuning seed of L84 was run on Brian2 (16 h): the
   same doors opened in the same attempts, the same things picked and the same rule as on the GPU, which is an
   agreement on one seed, not a statistical check. L80's three-factor rule is identical on both simulators without
-  noise. L85 to L101 have not been run on it. All are owed before a result is shown; they wait until there is more to
+  noise. L85 to L103 and L107 to L109 have not been run on it. All are owed before a result is shown; they wait until there is more to
   show.
 - **Communication on Brian2: the signs, not the sentences.** L104 to L106 agree with the GPU round by round on 8
   report seeds (L105: 3,891 rounds of 4,000), but their noise is the protocol's, so this checks the computation, not
   robustness to the neurons' own variability. L101 to L103 are on the GPU only, left owed by choice (days of CPU).
-- **Reports on 12 seeds** for L85 to L106 (one seed lost moves a rate by 0.08), 20 for L77 to L79 (a night's budget), 40
+- **Reports on 12 seeds** for L85 to L109 (one seed lost moves a rate by 0.08), 20 for L77 to L79 (a night's budget), 40
   elsewhere; L80 on tuning seeds only.
 - **The human comparisons** come from secondary sources and differ in size everywhere and in form for the fan effect.
 - **The rate model's own limits remain** (deliberation as a hand-written loop, C8 not established; senses and
@@ -622,10 +643,11 @@ the first four raised by its latest results:
   Can the selection of the next step be learned from reward, as in models of the basal ganglia?
 - **Distributed codes and scale.** From eighteen tokens, where the identity code is full, to hundreds: identities,
   stores and the read path as the number of entities grows, against a human capacity limit.
-- **Language from agreement.** L104 to L106 agree on single signs. Can two networks agree on signs combined in an
-  order, so that roles are carried by the sequence (a sentence of L101 invented rather than given), and does that
-  shed light on the "language of thought" in Dehaene's sense? The step from a convention for objects to one for
-  relations is the open one; the noise a speaker babbles with should become the network's own.
+- **Language from agreement.** L104 to L106 agree on single signs, L107 on two signs whose order carries two roles,
+  L108 with its own noise and turns. Can words and order be agreed together, with a word for the relation and
+  sentences of other lengths, the place in the sentence counted by the listener rather than marked by the protocol,
+  and does that shed light on the "language of thought" in Dehaene's sense? The step from a convention for objects to
+  one for relations has begun with two roles; the rest is open.
 - **Human data.** Typicality, a fan effect by relation (a prediction a program does not make), two modes of
   response time per item, tested on the papers rather than secondary sources.
 - **The essay.** Which of its predictions fail (e25 already does), and what that changes in the architecture.

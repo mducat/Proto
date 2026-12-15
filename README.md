@@ -3,10 +3,14 @@
 Computational experiments for the essay *An Architecture for a Cognitive System Built Around a
 Workspace of Coherent States* ([docs/essay_v0.0.3.md](docs/essay_v0.0.3.md)).
 
-The essay says to build the workspace first and grow the rest around it (§5.1).
-This code does that: a minimal automaton of mesh, inhibition, workspace and recorder. A second
-version, a spiking core in Brian2, replaces its hand-written rules with local mechanisms one at a
-time. Every result here is a functional marker, not evidence of experience (§9.3, §9.4).
+The essay says to build the workspace first and grow the rest around it (§5.1). This code does that in two
+stages. A rate model (e01 to e26) is a minimal automaton of mesh, inhibition, workspace and recorder. A spiking core
+(L01 to L109), LIF neurons in Brian2 and a GPU simulator of the same equations, replaces its hand-written rules with
+local mechanisms one at a time; since L64 its circuits and protocols are written in a small text language
+(`proto.lif.lang`). It has grown from single motifs to networks of a few hundred thousand neurons that store facts
+shown once, reason over them under their own control, act in a small world, induce rules from a few successes and,
+last, agree on signs with a second network. [docs/synthesis.md](docs/synthesis.md) gives the account. Every result
+here is a functional marker, not evidence of experience (§9.3, §9.4).
 
 ## Setup
 
@@ -37,21 +41,26 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 
 | File | What it holds |
 |---|---|
+| [docs/essay_v0.0.3.md](docs/essay_v0.0.3.md) | The essay: the architecture and its claims C1 to C16 |
 | [docs/synthesis.md](docs/synthesis.md) | A short account for a prospective supervisor: the question, results so far, limits, next steps |
+| [docs/positioning.md](docs/positioning.md) | Where the project stands against the literature, and what it could add |
 | [docs/experiments/](docs/experiments/) | One file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e26), `lif/` for the spiking core (L01 on), by family (`01_core` to `14_communication`, each with a README) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/tech_debt.md](docs/tech_debt.md) | Technical debt: shortcuts and known defects in the code, and checks owed |
 | [docs/modelling-choices.md](docs/modelling-choices.md) | Choices the essay leaves open, made to get the code running |
 | [docs/methodology.md](docs/methodology.md) | How an experiment is carried out, from the question to the pushed result |
-| [docs/roadmap.md](docs/roadmap.md) | What is done and what comes next |
-| [docs/tools.md](docs/tools.md) | Running times, the speed-ups, and the viewers that replay an agent's life or show role binding |
+| [docs/roadmap.md](docs/roadmap.md) | Where things stand, what was done last and what comes next |
+| [docs/tools.md](docs/tools.md) | Running times, the simulators (Brian2, GPU, `--lite`), long runs, and the viewers and pages that show a run |
 | [docs/netlang.md](docs/netlang.md) | A quick reference for writing a circuit and its protocol as text (netlang), as new experiments are |
+| [docs/design/](docs/design/) | Designs agreed before an experiment was built (tokens, the map, tuning, perception, the text language) |
+| [docs/archive/](docs/archive/) | Documents no longer kept up to date: the essay's previous version, the orders of work followed until L109 |
 
 ## Status
 
-All runs use 20 seeds per condition. Each line gives the main result; the file gives the controls
-and the conditions under which it holds.
+The rate model's runs use 20 seeds per condition. Each spiking-core line says its seeds (40 report seeds for a
+central figure, the first twelve for a short report, as from L85 on) and its simulator. Each line gives the main
+result; the file gives the controls and the conditions under which it holds.
 
 | Experiment | Main result |
 |---|---|
@@ -227,13 +236,16 @@ and the conditions under which it holds.
 | `lif/motifs.py` | §9.7, §9.9 | A library of motifs (AND, with depressing synapses as an option, a gate by disinhibition, latch, selector, gated register) and their compositions (a position register, a chooser of the move toward a goal, a value field built from the goal, a wave from the goal that sets pointers, a register and a wave whose transitions are learned), each a fragment of a circuit, and a bench that runs one alone, built as a few large Brian2 objects (`build_merged`) |
 | `lif/sim/gpu.py`, `profile_gpu.py` | §9.9 | The motifs on an NVIDIA GPU (CuPy): `GpuBench`, with `Bench`'s methods, the same synapses and the same step as Brian2, single precision and its own noise; and `GpuBatch`, many seeds and conditions as one network; checked against Brian2 on the motifs' tests, L19, L25 and L26, which run on it in 30 minutes instead of 4 to 5 hours (`docs/tools.md`) |
 | `lif/suite.py` | §9.7 | The suite: a fixed set of tasks (L46's, and the facts mirrored for systematicity) run on any circuit of the search with its lesions, saved and compared with another run (`docs/tools.md`) |
+| `lif/experiment.py` | | `Experiment`: an experiment's circuit, trials and measures, run on Brian2 or the GPU, its table printed (`docs/tools.md`) |
+| `lif/sim/lite.py` | | A circuit run as logic (`--lite`), each population on or off a step, for development: the same outcomes as the LIF runs on L62 to L101 except the clocks (`docs/tools.md`) |
+| `src/proto/jobs.py` | | Long runs started detached and waited on (`python -m proto.jobs start`, `wait`, `status`) |
 | `lif/circuit.py` | §4 | The spiking network described as data (populations and projections, with no control flow), and lesions; `python -m proto.lif` prints it; `fingerprint` hashes a circuit, printed under every experiment's header |
 | `lif/lang/` | §9.7 | Circuits written as logic (`a & b`, `!x`, `any(...)`, states written into, patterns, modules as functions), in Python or as text (`circuit.net`, `.consts`, `.params` with values by role, and `circuit.protocol` for the trials and measures, run by `python -m proto.lif.lang run FOLDER`, tuned by `python -m proto.lif.lang tune FOLDER` (`docs/design/tuning.md`), and shown as a page by `python -m proto.lif.lang view FOLDER`; a playground in `experiments/playground/`; libraries in `experiments/lib/`, standing alone, the only folders an experiment `use`s (`use "lib/bound_links"`); L62's in `08_tokens/l62_bound_links/`, the same network as its Python by `circuit.shape`), each construct with one fixed expansion (`python -m proto.lif.lang FOLDER` prints the equations, `--sources` the populations each line made); each operator's regime tested alone (quick reference `docs/netlang.md`; `docs/tools.md`, `docs/design/network_dsl.md`); syntax highlighting for PyCharm and VS Code in `editors/proto-dsl/` |
 | `lif/view/` | §8 | The agent viewer for the spiking agent (`viewer.py`, `viewer.html`), with spikes, voices, a neuron's variables and learned weights; circuits drawn as blueprints (`blueprint.py` and its page) |
 | `src/proto/config.py` | | Every parameter of the rate model (`lif/config.py` for the spiking core) |
 | `src/proto/report.py` | | Means with standard errors, for the experiments' tables |
 | `src/proto/parallel.py` | | `parallel_map` over seeds, and the request for fast cores on Windows |
-| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e26) and `lif/` (L01 on), in a folder per family as their docs |
+| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e26) and `lif/` (L01 on), in a folder per family as their docs; `lib/`, the text libraries experiments `use` (`lib/CATALOGUE.md`); `bench/`, benches of single parts; `playground/` |
 | `src/proto/experiments.py` | | The families of the spiking core's experiments; `on_path()` lets an experiment import an earlier one by name, from any family |
 | `results/` | | Their figures, and pages written by the viewer (`traces/`) |
 | `docs/` | | The essay, and the documentation above |

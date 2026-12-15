@@ -59,9 +59,9 @@
 - **The key world is tested with walks, not with the agent** (experiment 15). The deliberating agent
   can't use a key: it has no goal that serves another goal.
 - **Alternation is too regular.** Real perceptual rivalry has variable durations.
-- **From L66 on the spiking results are the GPU simulator's.** On Brian2 only L82's eye (its 40 report seeds) and one
-  tuning seed of L84 have been run since, and both agree; a statistical check is owed for every result shown
-  (`docs/tech_debt.md`). L85 to L92 are short reports, on twelve report seeds each, where one seed lost moves a rate
+- **From L66 on the spiking results are the GPU simulator's.** On Brian2 only L82's eye (its 40 report seeds), one
+  tuning seed of L84 and L104 to L106 (report seeds 100 to 107, seed by seed) have been run since, and all agree; a statistical check is owed for every result shown
+  (`docs/tech_debt.md`). L85 to L109 are short reports, on twelve report seeds each, where one seed lost moves a rate
   by 0.08.
 - **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
 
