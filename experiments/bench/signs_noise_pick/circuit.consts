@@ -1,0 +1,3 @@
+use "lib/signs"
+OWN_NOISE = 1
+TRIALS = 24

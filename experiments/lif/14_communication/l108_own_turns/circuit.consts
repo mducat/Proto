@@ -1,0 +1,6 @@
+# L108: lib/signs's constants, and what is the agents' own.
+use "lib/signs"
+
+OWN_NOISE = 0 if condition in ("paced", "own turns") else 1    # 1: the neurons' noise picks a sign or a guess
+OWN_TURNS = 0 if condition == "paced" else 1    # 1: the ticks of a round are the agent's own
+HEARD = 0 if condition == "not heard" else 20                  # mV (0: the channel cut)

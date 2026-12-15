@@ -1,0 +1,101 @@
+# L108: L104's game with nobody pacing. Two agents, five objects, eight signs with no meaning.
+#   "own": the world shows A an object and leaves it; A makes a sign by itself, B points by itself; the world tells both
+#     of a success, then takes the object away, and each lets the round go by itself. The noise that picks a sign or a
+#     guess where nothing is written is the neurons' own.
+#   "paced": L104 as it was: the protocol draws the noise and gives every tick.
+#   "not heard": "own" with the channel cut.
+#   extra, "own turns": the agents' ticks, the protocol's noise.
+#   first, last, success, settled, signs: as in L104.
+#   varied: how many signs A made over the first twenty rounds. time_new, time_known: from the object shown to B's
+#     pointing (ms), for an object with no success yet, and for one with a success before.
+
+experiment L108                            # its environment: L108_GPU, L108_ONLY, L108_TRACE
+conditions "own", "paced", "not heard"
+extra "own turns"
+seeds "L108"                               # the report seeds; L108_SEEDS=tuning, L108_N=n
+contrast last: "own", "not heard"
+measure first = mean("first")
+measure last = mean("last")
+measure success = mean("success")
+measure settled = mean("settled")
+measure signs = mean("signs")
+measure varied = mean("varied")
+measure time_new = mean("time new")
+measure time_known = mean("time known")
+
+schedule:
+    own_noise, own_turns = condition not in ("paced", "own turns"), condition != "paced"
+    for who in ("a", "b"):
+        agent who
+        on tonic
+    off recording
+    wait 300
+    rng = draw(104)                        # L104's draws: the same objects in the same rounds
+    _run, _settled, _made_late, _made_early, _agreed = 0, None, [], [], []
+    for n in range(ROUNDS):
+        o = int(rng.integers(OBJECTS))
+        noise_sign, noise_object = int(rng.integers(SIGNS)), int(rng.integers(OBJECTS))
+        t_shown = now()
+        if not own_noise:
+            agent "a"
+            on babble[noise_sign]
+        if own_turns and not own_noise:
+            agent "b"
+            on guess[noise_object]
+        agent "a"
+        if own_turns:
+            on shown[o]                    # the object stays until the world takes it away
+        else:
+            pulse shown[o] for 400
+            wait 300
+            pulse speak for 200
+        wait until uttered[0], uttered[1], uttered[2], uttered[3], uttered[4], uttered[5], uttered[6], uttered[7] within (1000 if own_turns else 300)
+        _sign = None if which is None else int(which.split("_")[-1])
+        agent "b"
+        if not own_turns:
+            if not own_noise:
+                on guess[noise_object]
+            wait 300
+            pulse choose for 200
+        wait until choice[0], choice[1], choice[2], choice[3], choice[4] within (1000 if own_turns else 300)
+        _pointed = None if which is None else int(which.split("_")[-1])
+        _time = now() - t_shown
+        if not own_noise:
+            agent "a"
+            off babble[noise_sign]
+            agent "b"
+            off guess[noise_object]
+        _ok = _pointed == o
+        world note "round " + str(n + 1) + ": shown " + str(o) + ", sign " + str(_sign) + ", pointed " + str(_pointed) + ", " + str(int(_time)) + " ms"
+        if _ok:
+            for who in ("a", "b"):
+                agent who
+                pulse success for 300
+            wait 400
+        if own_turns:
+            agent "a"
+            off shown[o]                   # the world takes the object away: each lets the round go
+            wait 700
+        else:
+            for who in ("a", "b"):
+                agent who
+                pulse clear_round for 300
+            wait 400
+        score float(_ok) as "success" expect None label str(n + 1)
+        if _pointed is not None:
+            score _time as ("time known" if o in _agreed else "time new") expect None label str(n + 1)
+        if _ok and o not in _agreed:
+            _agreed = _agreed + [o]
+        if n < 10:
+            score float(_ok) as "first" expect None label str(n + 1)
+        if n < 20:
+            _made_early = _made_early + [_sign]
+        if n >= ROUNDS - 10:
+            score float(_ok) as "last" expect None label str(n + 1)
+            _made_late = _made_late + [_sign]
+        _run = _run + 1 if _ok else 0
+        if _run == 10 and _settled is None:
+            _settled = n + 1
+    score _settled as "settled" expect None label "ten in a row"
+    score len({_s for _s in _made_late if _s is not None}) as "signs" expect None label "last ten"
+    score len({_s for _s in _made_early if _s is not None}) as "varied" expect None label "first twenty"

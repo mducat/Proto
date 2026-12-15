@@ -1,0 +1,7 @@
+use "lib/signs"
+
+WIRING = "even"                  # every neuron of a sign gets as many synapses as another's: the noise decides, not the draw
+speak, choose          : w=9, veto=250
+said, pointing         : w=9
+clear_round            : w=40
+seen, uttered, choice  : write=WRITE, w_reset=300

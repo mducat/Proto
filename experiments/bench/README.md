@@ -122,3 +122,7 @@ seeds) are not explained by a value of one part taken alone; the chaining of the
   Found on the way (L80): with one spike of the receiving neuron enough to write, a stray spike of a layer's neuron
   while a port fired fast wrote all its synapses from that port, the neuron then fired with the port, and units
   crept in over the writes; the rule asks two spikes of each end within its window.
+- `signs_noise_pick/`: `lib/signs`'s pick of a sign by the neurons' own noise (`OWN_NOISE = 1`), eight signs urged alike and a
+  winner-take-all; 25 populations, 24 trials a seed. What is asked: one sign a trial, and not the same one each trial.
+  Tuning seeds 0 to 3 on the GPU: a sign every trial, never a second, 6.5 ± 0.3 different signs over the 24 trials, in
+  350 ms; with the input to the winner-take-all doubled (`PICK_IN=8`) 180 ms and 3.75 signs.

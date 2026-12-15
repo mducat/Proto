@@ -1,0 +1,11 @@
+# -m proto.lif.lang run L108 --gpu --full --all --save results/l108_own_turns_gpu.json {'L108_N': '12', 'PYTHONUTF8': '1'} 2026-12-15T13:54:13
+L108 Signs agreed with nobody pacing: the agents' own noise picks, and each makes its sign, points and lets go by itself: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/14_communication/l108_own_turns, on the GPU.
+
+  circuits: own d5a0096fadbe, paced c2792da7f8e2, not heard 0c0df3803159, own turns 21d5d2f62bf1
+
+  condition             first           last        success        settled          signs         varied       time_new     time_known
+  own             0.27 ± 0.08    0.89 ± 0.04    0.71 ± 0.05   45.60 ± 4.43    4.33 ± 0.22    6.75 ± 0.28  511.50 ± 3.81  309.23 ± 0.43
+  paced           0.26 ± 0.04    0.84 ± 0.06    0.68 ± 0.04   57.78 ± 7.90    4.25 ± 0.22    7.00 ± 0.25  800.09 ± 0.09  800.00 ± 0.00
+  not heard       0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                   5.92 ± 0.15    7.67 ± 0.14                              
+  own turns       0.26 ± 0.04    0.84 ± 0.06    0.69 ± 0.04   60.00 ± 7.41    4.33 ± 0.22    7.00 ± 0.25  393.33 ± 1.50  376.56 ± 0.93
+  rows kept: results/l108_own_turns_gpu.json (each failed question: triage --from it)

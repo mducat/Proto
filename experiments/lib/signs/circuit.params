@@ -32,3 +32,14 @@ knows, points    : w=9
 babbling, guessing : w=WANT, veto=90
 uttered          : write=WRITE
 choice           : write=WRITE
+
+# the agent's own noise and turns (OWN_NOISE, OWN_TURNS; L108)
+# on the bench (experiments/bench/signs_noise_pick, tuning seeds 0 to 3): one sign a trial, 6.75 of 8 over 24 trials, in 350 ms;
+# w_in 8 picks in 180 ms and over fewer signs (3.75)
+NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}
+wanting, hearing, looking, listening : w=9
+urge, hunch            : w=20 ?URGE, veto=250
+scene_gone, sign_gone  : w=20, veto=250
+whim, fancy            : NOISE_PICK
+whim.until, fancy.until : w=300
+sign.until, pick.until : w=300

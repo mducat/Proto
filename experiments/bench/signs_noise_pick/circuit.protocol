@@ -1,0 +1,31 @@
+# The pick's contract: an object seen with nothing recalled, TRIALS times. One sign should win each time, and not the
+# same one. picked: the share of trials where a sign held; distinct: how many different signs won over the trials;
+# second: the share of trials where another sign held after the first.
+
+experiment BENCH_PICK
+conditions "intact"
+seeds "BENCH_PICK"
+measure picked = mean("picked")
+measure distinct = mean("distinct")
+measure second = mean("second")
+measure time = mean("time")
+
+schedule:
+    on tonic
+    off recording
+    wait 300
+    _won = []
+    for n in range(TRIALS):
+        on seen[n % OBJECTS] at 200 Hz
+        wait until whim[0], whim[1], whim[2], whim[3], whim[4], whim[5], whim[6], whim[7] within 600
+        _first = which
+        score float(which is not None) as "picked" expect None label str(n)
+        if which is not None:
+            score waited as "time" expect None label str(n)
+            _won = _won + [which]
+        wait until whim[0], whim[1], whim[2], whim[3], whim[4], whim[5], whim[6], whim[7] within 300
+        score float(which is not None and which != _first) as "second" expect None label str(n)
+        off seen[n % OBJECTS]
+        pulse clear_round for 300
+        wait 500
+    score len(set(_won)) as "distinct" expect None label "signs"

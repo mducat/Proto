@@ -1,0 +1,5 @@
+title "Bench: a sign picked by the neurons' own noise, alone"
+# lib/signs's pick of a sign where nothing is recalled (OWN_NOISE = 1), cut out: eight signs urged alike while an
+# object is seen, a winner-take-all among them. What is asked of it: one sign a trial, and not the same one each trial.
+use "lib/signs"
+only "a sign picked"

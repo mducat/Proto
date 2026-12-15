@@ -10,16 +10,23 @@ title "Signs agreed from shared successes: a sign made for an object seen, an ob
 # One speaks and the other listens (the protocol gives the turns). What the listener hears: the signs themselves, over a
 # `channel` (SOUND = 0), or a sound, through a bank of filters each of which gives spikes (SOUND = 1, L105): the protocol
 # makes the sound of the sign made and plays it into the ear. With GESTURE = 1 the listener can also see what the other
-# points at (L106).
+# points at (L106). With OWN_NOISE = 1 the noise is the neurons' own: every sign (or object) is driven alike where nothing
+# is written, and the one that wins is the one their membrane noise favours then. With OWN_TURNS = 1 the ticks are the
+# agent's own: it makes its sign once one has won, points once an object has, and lets the round go when what it saw is
+# gone or what it heard has stopped (L108).
 index o : OBJECTS
 index s : SIGNS
 index c : BANDS
 
 part "the round: what is shown, the ticks of a sign and of a choice, and the shared success"
-    input tonic, clear_round, speak, choose, success
+    input tonic
+    if OWN_TURNS == 0:
+        input clear_round, speak, choose
+    input success
     input shown : OBJECTS                       # the world: the object this agent sees
-    input babble : SIGNS                        # the agent's own noise: one sign's drive, at random each round
-    input guess : OBJECTS                       # the same, for the objects
+    if OWN_NOISE == 0:
+        input babble : SIGNS                    # the agent's own noise: one sign's drive, at random each round
+        input guess : OBJECTS                   # the same, for the objects
 
 part "the speaker: the sign its synapses recall for the object seen, or, with none, one of its noise"
     state seen : OBJECTS cleared by clear_round
@@ -30,7 +37,10 @@ part "the speaker: the sign its synapses recall for the object seen, or, with no
             recalled[i] <~ seen[j] when success
         recalled[i] floor                       # unwritten, silent
     knows = any(recalled)
-    babbling[s] = babble[s] & !knows            # noise only where nothing is recalled
+    if OWN_NOISE == 0:
+        babbling[s] = babble[s] & !knows        # noise only where nothing is recalled
+    if OWN_NOISE == 1:
+        babbling[s] = whim[s] & !knows
     bus candidate : SIGNS
     candidate[s] += recalled[s]
     candidate[s] += babbling[s]
@@ -55,7 +65,10 @@ part "the listener: the object its synapses point to from the sign heard, or, wi
             pointed[j] <~ heard[i] when success
         pointed[j] floor
     points = any(pointed)
-    guessing[o] = guess[o] & !points
+    if OWN_NOISE == 0:
+        guessing[o] = guess[o] & !points
+    if OWN_NOISE == 1:
+        guessing[o] = fancy[o] & !points
     bus option : OBJECTS
     option[o] += pointed[o]
     option[o] += guessing[o]
@@ -67,3 +80,31 @@ part "the listener: the object its synapses point to from the sign heard, or, wi
     choice[o] <- choose & pick[o]
     rewarded[o] = success & choice[o]
     pointed[o] += rewarded[o]
+
+part "a sign picked by the agent's own noise (L108)"
+    if OWN_NOISE == 1:                          # every sign urged alike while nothing is recalled: the first to take
+        wanting = any(seen)                     # hold, by its neurons' membrane noise, silences the others
+        urge[s] = wanting & !knows
+        whim = wta(urge)
+        whim[s] until clear_round               # the winner holds by itself: let go with the round
+
+part "an object picked by the agent's own noise (L108)"
+    if OWN_NOISE == 1:
+        hearing = any(heard)
+        hunch[o] = hearing & !points
+        fancy = wta(hunch)
+        fancy[o] until clear_round
+
+part "the turns, the agent's own (L108): a sign made once one has won, an object pointed to once one has, the round let go"
+    if OWN_TURNS == 1:
+        said = any(uttered)
+        speak = any(sign) & !said               # once a sign is made, no other is
+        pointing = any(choice)
+        choose = any(pick) & !pointing
+        looking = any(shown)
+        scene_gone = any(seen, uttered, sign) & !looking    # what it saw is gone: until nothing of the round is held
+        listening = any(heard)
+        sign_gone = any(choice, pick) & !listening          # what it heard has stopped
+        clear_round = any(scene_gone, sign_gone)
+        sign[s] until clear_round               # a winner holds by itself, and would be made again
+        pick[o] until clear_round

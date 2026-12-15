@@ -19,7 +19,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
 - `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 2
-- `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 3
+- `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 4
 - `lib/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
@@ -905,24 +905,47 @@ the object seen and the sign made in the speaker, the sign heard and the object 
 Nothing else is learnt; nothing is unlearnt. One speaks and the other listens (the protocol gives the turns). What
 the listener hears: the signs themselves, over a `channel` (SOUND = 0), or a sound, through a bank of filters each
 of which gives spikes (SOUND = 1, L105): the protocol makes the sound of the sign made and plays it into the ear.
-With GESTURE = 1 the listener can also see what the other points at (L106).
+With GESTURE = 1 the listener can also see what the other points at (L106). With OWN_NOISE = 1 the noise is the
+neurons' own: every sign (or object) is driven alike where nothing is written, and the one that wins is the one
+their membrane noise favours then. With OWN_TURNS = 1 the ticks are the agent's own: it makes its sign once one has
+won, points once an object has, and lets the round go when what it saw is gone or what it heard has stopped (L108).
 
 - **Files**: circuit.consts, circuit.net, circuit.params
 - **Size**, compiled alone: 193 populations, 4300 neurons, 435 projections; shape `aa1fae0f8eae`
 - **Inputs**: `tonic`, `clear_round`, `speak`, `choose`, `success`, `shown : OBJECTS`, `babble : SIGNS`, `guess : OBJECTS`, `ear : BANDS`, `look : OBJECTS`
-- **Parts**: the round: what is shown, the ticks of a sign and of a choice, and the shared success; the speaker: the sign its synapses recall for the object seen, or, with none, one of its noise; the listener: the object its synapses point to from the sign heard, or, with none, one of its noise
+- **Parts**: the round: what is shown, the ticks of a sign and of a choice, and the shared success; the speaker: the sign its synapses recall for the object seen, or, with none, one of its noise; the listener: the object its synapses point to from the sign heard, or, with none, one of its noise; a sign picked by the agent's own noise (L108); an object picked by the agent's own noise (L108); the turns, the agent's own (L108): a sign made once one has won, an object pointed to once one has, the round let go
 
-**Used by** (3)
+**Used by** (4)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L104 | Signs agreed: two agents settle what each sign means, from the successes they share | consts (not pinned), net (not pinned), params (not pinned) |
 | L105 | Signs heard: the sign made is a tone, and the listener hears it through a bank of filters | consts (not pinned), net (not pinned), params (not pinned) |
 | L106 | Words taught by pointing: a person names things and points at them, and the agent learns the names | consts (not pinned), net (not pinned), params (not pinned) |
+| L107 | Signs in an order: which of two objects acts and which is acted on, told by which sign comes first | consts (not pinned), net (not pinned), params (not pinned) |
+
+**Knobs** (5), as written (`tune --knob NAME=...`); those of `lib/inputs` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?PICK_IN` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
+| `?PICK_SELF` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
+| `?PICK_EI` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
+| `?PICK_IE` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
+| `?URGE` | `urge, hunch : w=20 ?URGE, veto=250` |  |
 
 **Surface used**: the library's names its users' own lines touch
 
-None: its users add no lines of their own.
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `choice` | state | `<-` L107 | L107 |
+| `seen` | state | `<-` L107 |  |
+| `uttered` | state | `<-` L107 | L107 |
+| `success` | input |  | L107 |
+
+Not touched by any user (35): babble, babbling, band, candidate, choose, clear_round, ear, fancy, guess, guessing,
+heard, hearing, hunch, knows, listening, look, looking, option, pick, pointed, pointing, points, praised, recalled,
+rewarded, said, scene_gone, shown, sign, sign_gone, speak, tonic, urge, wanting, whim.
 
 ## lib/spoken_names: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen
 

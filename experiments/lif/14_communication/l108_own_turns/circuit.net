@@ -1,0 +1,10 @@
+title "Signs agreed with nobody pacing: the agents' own noise picks, and each makes its sign, points and lets go by itself"
+# L104's game (lib/signs) with what its protocol still decided moved into the circuits. The noise: where no synapse is
+# written, every sign (for the speaker) or every object (for the listener) is driven alike, and the one that wins is the
+# one the neurons' membrane noise favours at that moment (OWN_NOISE). The turns: the speaker makes its sign once one has
+# won, the listener points once an object has, and each lets the round go, the speaker when the object is taken away,
+# the listener when the sign stops (OWN_TURNS). The world shows an object, watches where the listener points, tells
+# both of a success and takes the object away; it gives no tick and draws nothing but the object.
+use "lib/signs"
+
+agents "a", "b"

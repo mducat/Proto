@@ -416,6 +416,8 @@
       filters) is computed in the protocol, not in neurons, and fails between 10 and 0 dB of white noise; L106's pointing is never wrong.
       *Signs in an order (L107)* are two signs for two roles, every scene of that form: the order has two values, the
       protocol marks the time of each word, the single signs are agreed first, and no word stands for the relation.
+      *With nobody pacing (L108)* the noise and the turns of L104's game are the circuits' own, but the world still
+      judges and tells of a success, who speaks is who is shown the object, and L105 to L107 keep the protocol's noise and ticks.
     - *A world that moves (L98) moves at the agent's pace*: the sign moves on at each move and each tick waited,
       and a generation of the plan's wave is one move, so the plan can clock the model; the model is not checked
       against what is found, and only the time of arrival is foreseen (not a thing crossing the path).

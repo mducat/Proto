@@ -484,7 +484,9 @@ After the five steps (asked for on 2026-12-15):
 1. [x] **Signs in an order (L107).** Two signs one after the other for a scene of two objects, the order saying which
    acts and which is acted on; the order itself agreed by a shared success. It opens: a word for the relation, a
    sentence of another length, words and order agreed together, the place in the sentence counted by the listener.
-2. [ ] **The turns and the noise from the circuits**, not the protocol (L108).
+2. [x] **The turns and the noise from the circuits**, not the protocol (L108): L104's game with the neurons' own noise
+   picking a sign or a guess, and each agent making its sign, pointing and letting the round go by itself. It opens:
+   the same for a sentence (L107), whose words' times are still the protocol's, and roles that turn.
 3. [ ] **An ear of neurons** in place of L105's computed filters (L109).
 4. [ ] **The agent that waits frozen**, for the cost of a run with two agents.
 
