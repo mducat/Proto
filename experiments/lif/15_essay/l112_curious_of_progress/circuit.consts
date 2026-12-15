@@ -1,0 +1,5 @@
+# lib/kind_rules's constants and eighteen tokens: three screens, and the fifteen signs they show. No kind is shown, no
+# rule is learned and no map is walked here: the library gives the tokens, found again by what they look like.
+use "lib/kind_rules"
+
+SCREENS = 3

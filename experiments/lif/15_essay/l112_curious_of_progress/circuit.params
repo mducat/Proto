@@ -1,0 +1,20 @@
+use "lib/kind_rules"
+
+see_sign, pass_on, drop_sign, drop_before, predict, note, compare, arrive, depart : rate=100
+drop_promise, weigh, drop_last, carry_over, is_screen, new_round, choose_screen, drop_going : rate=100
+cue_id           : w=20
+FOLLOW = 8 ?L112_FOLLOW                    # a synapse from a unit of the cue's identity (L98's)
+fulfilled, surprised, any_in_line, any_drawn : w=9
+round_over       : w=WANT, veto=W53.veto * 3
+matched_now, surprised_now : HOLD, relay=WANT, clear=W53.reset
+in token:
+    sign_now, sign_before, expected, unforeseen, watched, surprised_last, promising, screen, in_line, going : HOLD, relay=WANT, clear=W53.reset
+    seen_now, handed_on, takes_note, cue_seen, cue_fore, cue, foretold, as_foretold, came_true, not_foretold, mistaken : w=9
+    facing, dropping, troubled, falling, worth, earned, shedding, to_carry, carried, shown_screen, renewed : w=9
+    by_progress, by_error, drawn, option, opted : w=9
+    strange, let_down, first_drawn, first_in_line, in_turn : w=WANT, veto=W53.veto * 3
+    comes_after.takes_note : w=TEACH
+    comes_after.cue_id : w=FOLLOW, p=1
+    comes_after      : floor=ANSWER_FLOOR
+    promising.until, surprised_last.until, in_line.until : w=W53.reset
+VISITS = 18 ?L112_VISITS                   # the visits of a session

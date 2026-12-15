@@ -1,0 +1,13 @@
+title "A thing in hand at an opening that was predicted stays out of the rule"
+# A gate opens to who holds a key. In the first episode the rule is found by trying: GATE `opened by` KEY. In the second
+# the world puts a card in the agent's hand as it takes the key, and the gate opens with both. In lib/rule_told a rule
+# is written at every opening with the kinds of all that is in hand, so the card would enter the rule and be fetched
+# from then on. Here the question had ended with nothing lacking, the opening was predicted, and nothing is written
+# (lib/surprise_write): the third episode fetches the key alone. Kamin's blocking (1969), from the rule that only what
+# was not predicted is written (essay §5.2, C16).
+# Nothing is added to lib/surprise_write; the conditions are its lesions.
+use "lib/surprise_write"
+
+lesion "blocked": ask.ch_ask
+lesion "written at every opening": ask.ch_ask, token.inducing.until
+lesion "together from the first": ask.ch_ask

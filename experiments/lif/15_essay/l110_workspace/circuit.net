@@ -1,0 +1,19 @@
+title "The workspace in the network that reasons: an object gets in whole or not at all, one of two, one thing at a time"
+# L80's network as it is (lib/held_question_synaptic), asked what the essay claims of a workspace (§1.2, §5.1). The
+# object a question starts from is held by latches (`agent`), one token is chosen among those that match it
+# (`chosen`), and its links are read on layers every token shares, which another token may be writing on. So: does a
+# weak object get in whole or not at all (C1), does one of two objects shown together win (C2), and what does a fact
+# shown during a question cost. Each with the part removed.
+use "lib/held_question_synaptic" @ 88f4a7be48b6
+
+part "a question waits for a write"
+    # A token is not read while another writes (the layers are shared), and lib/tour_walk's ask gives a relation up
+    # when nothing is reached in about 200 ms: a link shown during an ask was read as no link, and the question
+    # went on without it (L110's first runs). The ask's timer is held off while a token writes.
+    timer_ask until writing_now
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "no hold": ask.ch_ask, agent.recurrent          # the object's latches do not hold themselves
+    lesion "no rivalry": ask.ch_ask, chosen.competition    # every token that matches is chosen
+    lesion "no wait": ask.ch_ask, timer_ask.until          # the ask's timer runs on during a write (L80's circuit)

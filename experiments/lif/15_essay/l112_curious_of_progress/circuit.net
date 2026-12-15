@@ -1,0 +1,123 @@
+title "Curiosity speaks for the screen where the error is falling, not for the one where it is high"
+# Three screens, each showing signs one after another when watched: one repeats two signs, one runs through a cycle of
+# six, one draws its signs at random. The network predicts each sign from the one before (L98's link: a sign keeps in
+# synapses the sign it was watched after), writes a link only where the sign seen was not the one foretold, and wipes
+# the links of a sign foretold that did not come (lib/surprise_write's rule, here on signs). After each visit the
+# screen keeps whether a sign was not foretold there (`surprised_last`). Curiosity speaks for a screen (`promising`)
+# when a prediction came true there in a visit that still surprised, or that follows one that did: the error is
+# falling. A screen where all is foretold, twice in a row, is known, and one where nothing is has only noise: for
+# neither does it speak, and the screens are then taken in turn. Essay §4, C13 (Schmidhuber 1991; Oudeyer, Kaplan and
+# Hafner 2007). The protocol is the world and paces the ticks; which screen to watch next is the network's.
+# Added to lib/kind_rules: L98's `sign_now`, `sign_before`, `comes_after` (copied), then `expected`, `unforeseen`,
+# `mistaken`, `watched`, `surprised_last`, `promising`, `in_line`, `going`.
+use "lib/kind_rules"
+
+part "the sign seen: the one the screen shows now, and the one watched just before it (L98)"
+    input see_sign                              # the world: a sign is shown (its token is the last written)
+    input pass_on                               # the tick before the next sign is watched: the sign seen becomes the one before
+    input drop_sign                             # the sign seen is let go
+    input drop_before                           # the sign before, what was foretold and what was not, are let go
+    in token:
+        state sign_now cleared by drop_sign, clear_prog
+        state sign_before cleared by drop_before, clear_prog
+        seen_now = see_sign & last
+        sign_now <- seen_now
+        handed_on = pass_on & sign_now
+        sign_before <- handed_on
+
+part "what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue"
+    input predict                               # the tick before the next sign is shown: what follows the last one?
+    input note                                  # the tick after it is seen: it keeps what it follows, if not foretold
+    in token:
+        takes_note = note & unforeseen          # only what was not predicted is written
+        cue_seen = note & sign_before
+        cue_fore = predict & sign_before
+        cue = any(cue_seen, cue_fore)
+    bus cue_id : ID_UNITS                       # the identity of the cue
+    cue_id += encode(token.cue, IDS)
+    in token:
+        bus comes_after                         # it fires when the cue is a sign it was watched after
+        comes_after += takes_note
+        for u in range(ID_UNITS):
+            comes_after <~ cue_id[u] when takes_note cleared by clear_prog, mistaken
+        comes_after floor
+        state expected cleared by drop_before, clear_prog   # the sign foretold
+        foretold = predict & comes_after
+        expected <- foretold
+
+part "the sign seen against the sign foretold: a prediction come true, a sign not foretold, a prediction that failed"
+    input compare                               # the tick once the sign is seen
+    in token:
+        as_foretold = sign_now & expected
+        came_true = compare & as_foretold
+        strange = sign_now & !expected
+        not_foretold = compare & strange
+        state unforeseen cleared by drop_before, clear_prog
+        unforeseen <- not_foretold
+        let_down = expected & !sign_now
+        mistaken = compare & let_down           # it was foretold and did not come: its links are wiped
+    fulfilled = any(token.came_true)                # read by the protocol
+    surprised = any(token.not_foretold)
+
+part "the screen watched, and what the visit showed: a prediction come true, a sign not foretold"
+    input arrive                                # the world: the agent is in front of the screen in view
+    input depart                                # the visit is over
+    state matched_now, surprised_now cleared by arrive, clear_prog
+    matched_now <- fulfilled
+    surprised_now <- surprised
+    in token:
+        state watched cleared by depart, clear_prog
+        facing = arrive & chosen[k]
+        watched <- facing
+
+part "curiosity: the error is falling where a prediction came true in a visit that surprised, or follows one that did"
+    input drop_promise                          # the ticks that end a visit, in this order
+    input weigh
+    input drop_last
+    input carry_over
+    in token:
+        state surprised_last cleared by clear_prog          # at the last visit here a sign was not foretold
+        state promising cleared by clear_prog               # curiosity speaks for this screen
+        dropping = drop_promise & watched
+        promising until dropping
+        troubled = any(surprised_now, surprised_last)
+        falling = matched_now & troubled
+        worth = watched & falling
+        earned = weigh & worth
+        promising <- earned
+        shedding = drop_last & watched
+        surprised_last until shedding
+        to_carry = watched & surprised_now
+        carried = carry_over & to_carry
+        surprised_last <- carried
+
+part "the screen to watch next: one curiosity speaks for, or else each in turn"
+    input is_screen                             # the world, while a screen is shown for the first time
+    input new_round                             # the tick before a choice: when every screen has had its turn, all are in line again
+    input choose_screen                                  # the tick of the choice
+    input drop_going
+    in token:
+        state screen cleared by clear_prog
+        shown_screen = is_screen & last
+        screen <- shown_screen
+        state in_line cleared by clear_prog         # its turn has not come in this round
+        in_line until facing
+        renewed = round_over & screen
+        in_line <- renewed
+        by_progress = promising & tonic         # (the cut points of the controls)
+        by_error = surprised_last & tonic
+        drawn = any(by_progress, by_error)
+        first_drawn = drawn & !any(token[<k].drawn)
+        first_in_line = in_line & !any(token[<k].in_line)
+        in_turn = first_in_line & !any_drawn
+        option = any(first_drawn, in_turn)
+        opted = choose_screen & option
+        state going cleared by drop_going, clear_prog       # the screen chosen (read by the world)
+        going <- opted
+    any_in_line = any(token.in_line)
+    round_over = new_round & !any_in_line
+    any_drawn = any(token.drawn)
+
+lesion "curious": ask.ch_ask, token.by_error.inputs
+lesion "drawn by error": ask.ch_ask, token.by_progress.inputs
+lesion "in turn": ask.ch_ask, token.by_error.inputs, token.by_progress.inputs

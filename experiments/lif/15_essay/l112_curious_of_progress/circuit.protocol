@@ -1,0 +1,172 @@
+# L112: curiosity follows the fall of the error. Three screens, each showing signs one after another when watched:
+#   "steady"  two signs in turn;
+#   "cycle"   six signs in a fixed order;
+#   "noise"   seven signs drawn at random (never the same twice running).
+#   The screens move on while nobody watches: a visit finds each anywhere in its order. A visit is three signs, so two
+#   predictions: before the second and the third sign the network foretells what follows the sign before, then sees.
+#   Each screen is shown once, then eighteen visits: before each the network names the screen to watch.
+#   The protocol is the world: it shows the screen named and its signs, and paces the ticks.
+#   "curious": curiosity speaks where the error is falling. "drawn by error": it speaks where a sign was not foretold
+#   at the last visit. "in turn": it never speaks, and each screen has its turn.
+#   to_steady, to_cycle, to_noise: the share of the visits made to each screen.
+#   covered: every transition of the cycle has been shown in the session. covered_at: at which visit, where it has.
+#   known: after the session the cycle is shown once round: the share of its six signs foretold.
+#   steady_known: the same for the two signs of the steady screen.
+#   right_late: over the last six visits, the share of predictions that came true.
+#   noise_stay: of the visits to the noise, the share followed at once by another visit to it.
+
+experiment L112
+conditions "curious", "drawn by error", "in turn"
+seeds "L112"                               # the report seeds; L112_SEEDS=tuning, L112_N=n
+contrast to_noise: "drawn by error", "curious"
+contrast covered_at: "in turn", "curious"
+judge "choice"
+measure chose = correct("choice")
+measure to_steady = mean("to steady")
+measure to_cycle = mean("to cycle")
+measure to_noise = mean("to noise")
+measure covered = mean("covered")
+measure covered_at = mean("covered at")
+measure known = mean("known")
+measure steady_known = mean("steady known")
+measure right_late = mean("right late")
+measure noise_stay = mean("noise stay")
+
+use "lib/kind_rules"                       # how things are shown and found again (lib/map's `show`, `in_view`, `quiet`)
+
+KINDS_OF = ("steady", "cycle", "noise")
+PLACE_OBJECTS = (12, 13, 14)               # the screens' own looks, never found again by content: they are named (`origin`)
+
+def first_sign(sign_object, seen_before):  # the first sign of a visit: nothing is foretold
+    pulse drop_before, drop_sign for 400
+    wait 450
+    show(sign_object, None, seen_before)
+    pulse see_sign for 200
+    wait 250
+
+def next_sign(sign_object, seen_before):   # the sign seen becomes the one before, what follows it is foretold, the
+    pulse drop_before for 400              # next is seen and compared, and written where it was not foretold
+    wait 450
+    pulse pass_on for 200
+    wait 250
+    pulse drop_sign for 400
+    wait 450
+    pulse predict for 300
+    wait 350
+    show(sign_object, None, seen_before)
+    pulse see_sign for 200
+    wait 250
+    pulse compare for 300
+    wait until fulfilled, surprised within 350
+    _said = {"fulfilled": "right", "surprised": "wrong"}.get(which)
+    wait 100
+    pulse note for 300
+    wait 600
+    return _said
+
+def watch(place_object, signs, seen):      # a visit: the screen in view, its signs one after another, then the ticks
+    in_view(place_object)                  # that end a visit. What each prediction gave: "right", "wrong" or None
+    pulse arrive for 200
+    wait 250
+    quiet()                                # no token is read while the signs are shown
+    _gave = []
+    for _i, _s in enumerate(signs):
+        if _i == 0:
+            first_sign(_s, _s in seen)
+        else:
+            _gave = _gave + [next_sign(_s, _s in seen)]
+        seen.add(_s)
+    pulse drop_before, drop_sign for 400
+    wait 450
+    pulse drop_promise for 400
+    wait 450
+    pulse weigh for 300
+    wait 350
+    pulse drop_last for 400
+    wait 450
+    pulse carry_over for 300
+    wait 350
+    pulse depart for 400
+    wait 450
+    return _gave
+
+def choose(tag):                           # the network names the screen to watch next: its token (0 to 2), or None
+    question "choice " + tag
+    pulse drop_going for 400
+    wait 450
+    pulse new_round for 200
+    wait 300
+    pulse choose_screen for 300
+    wait until going[0], going[1], going[2] within 400
+    _token = None if which is None else int(which.split("_")[1])
+    cause "no screen named" if _token is None
+    score _token is not None as "choice" expect True label tag
+    wait 100
+    return _token
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the waits
+    wait 300
+    rng = draw(112)
+    others = [o for o in range(OBJECTS) if o not in PLACE_OBJECTS]
+    objects = [others[int(i)] for i in rng.permutation(len(others))]
+    signs_of = {"steady": objects[0:2], "cycle": objects[2:8], "noise": objects[8:15]}
+    order = [KINDS_OF[int(i)] for i in rng.permutation(SCREENS)]   # the order the screens are shown in: tokens 0 to 2
+    phase = {"steady": int(rng.integers(2)), "cycle": int(rng.integers(6)), "noise": int(rng.integers(7))}
+    pulse clear_prog for 300
+    wait 400
+    for q in range(SCREENS):               # each screen shown once: a token each
+        pulse is_screen for SEE
+        show(PLACE_OBJECTS[q], None, False)
+    wait 300
+    tokens = ["screen " + order[q] for q in range(SCREENS)] + ["sign " + str(i) for i in range(15)]
+    display watched as one label "the screen watched" names tokens
+    display sign_before as one label "the sign before" names tokens
+    display expected as set label "the sign foretold" names tokens
+    display sign_now as one label "the sign seen" names tokens
+    display unforeseen as one label "a sign not foretold" names tokens
+    display surprised_last as set label "screens where a sign was not foretold at the last visit" names tokens
+    display promising as set label "screens curiosity speaks for" names tokens
+    display in_line as set label "screens whose turn has not come" names tokens
+    display going as one label "the screen chosen" names tokens
+
+    seen, shown, visits, gave_all, covered_at = set(), set(), [], [], None
+    for v in range(int(VISITS)):
+        q = choose(str(v + 1))
+        if q is None:
+            break
+        kind = order[q]
+        signs = signs_of[kind]
+        if kind == "noise":                # three signs at random, never the same twice running
+            run = [int(rng.integers(7))]
+            while len(run) < 3:
+                nxt = int(rng.integers(7))
+                if nxt != run[-1]:
+                    run = run + [nxt]
+        else:                              # the screen moved on while nobody watched: anywhere in its order
+            start = int(rng.integers(len(signs)))
+            run = [(start + i) % len(signs) for i in range(3)]
+        world note "visit " + str(v + 1) + ": the " + kind + " screen shows " + " ".join(str(i) for i in run)
+        gave = watch(PLACE_OBJECTS[q], [signs[i] for i in run], seen)
+        visits = visits + [kind]
+        gave_all = gave_all + [gave]
+        if kind == "cycle":
+            shown = shown | {run[0], run[1]}                # the transitions shown, each by the sign it starts from
+            if covered_at is None and len(shown) == 6:
+                covered_at = v + 1
+    off recording
+    n = max(1, len(visits))
+    for kind in KINDS_OF:
+        score visits.count(kind) / n as "to " + kind expect None label "session"
+    score int(covered_at is not None) as "covered" expect None label "session"
+    score covered_at as "covered at" expect None label "session"
+    late = [g for gave in gave_all[-6:] for g in gave]
+    score sum(1 for g in late if g == "right") / max(1, len(late)) as "right late" expect None label "session"
+    stays = [visits[i + 1] == "noise" for i in range(len(visits) - 1) if visits[i] == "noise"]
+    score sum(stays) / len(stays) if stays else None as "noise stay" expect None label "session"
+    for kind, name in (("cycle", "known"), ("steady", "steady known")):      # each learnable screen shown once round
+        signs = signs_of[kind]
+        question name
+        gave = watch(PLACE_OBJECTS[order.index(kind)], [signs[i % len(signs)] for i in range(len(signs) + 1)], seen)
+        score sum(1 for g in gave if g == "right") / len(gave) as name expect None label "test"

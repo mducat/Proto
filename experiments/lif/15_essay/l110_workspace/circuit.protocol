@@ -1,0 +1,181 @@
+# L110: the workspace in the network that reasons. L80's world and facts (eleven tokens), then three kinds of trial.
+#   access    a question of one relation whose object is shown weakly (300 ms at 14 to 40 mV; the circuit's own is
+#             25) or briefly (50 to 200 ms at 25 mV). held N: its token is chosen 200 ms after the object is gone, over
+#             20 Hz (hard N: over 100 Hz). got N: the question is answered right. wrong N: by another token.
+#             lat N: the time from the object's onset to its token chosen (50 Hz over 100 ms), where it is.
+#   rivalry   two objects shown at once as the one the question starts from, each at its own strength; the question
+#             has another answer for each. Before the start, the token chosen: sees first, sees second, sees none
+#             (ghost: a third token, whose object was not shown). The answer: first, second, none.
+#   overlap   a link written while a question of three relations runs: the object it ends on shown with its
+#             relation (400 ms, the relation 300) S ms after the question's start, five links a session, S from 0 to
+#             2400 by the seed (the read's label). over: the question right; ms over: the time to its end.
+#             alone: the same question with nothing shown, before and after. fact: each link, asked afterwards.
+#   "no hold": the object's latches do not hold themselves. "no rivalry": every token that matches is chosen.
+#   "no wait": the ask's timer runs on while a token writes (L80's circuit as it is).
+
+experiment L110                            # its environment: L110_GPU, L110_ONLY, L110_TRACE
+conditions "whole", "no hold", "no rivalry", "no wait"
+seeds "L110"                               # the report seeds; L110_SEEDS=tuning, L110_N=n
+
+DRIVES = [14, 16, 17, 18, 19, 20, 22, 25, 32, 40]  # mV, for 300 ms
+SPANS = [50, 100, 150, 200]                # ms, at 25 mV
+PAIRS = [(25, 25), (25, 22), (25, 20), (25, 18), (25, 16)]
+WINDOW_A = 2500                            # a question of one relation ends in 0.9 s, or never starts
+WINDOW_O = 3600                            # the question of three relations ends in 2.4 s
+
+judge "q alone"
+for _n in ["d" + str(d) for d in DRIVES] + ["s" + str(s) for s in SPANS]:
+    _measure("held_" + _n, lambda n=_n: correct("held " + n))
+    _measure("hard_" + _n, lambda n=_n: correct("hard " + n))
+    _measure("lat_" + _n, lambda n=_n: time("lat " + n))
+    _measure("got_" + _n, lambda n=_n: correct("got " + n))
+    _measure("wrong_" + _n, lambda n=_n: wrong("got " + n))
+for _a, _b in PAIRS:
+    for _k in ["sees first", "sees second", "sees none", "first", "second", "none"]:
+        _measure("%s_%d_%d" % (_k.replace(" ", "_"), _a, _b), lambda n="%s %d %d" % (_k, _a, _b): correct(n))
+measure alone = correct("q alone")
+measure ms_alone = time("q alone")
+measure fact = correct("fact")
+measure over = correct("q over")
+measure ms_over = time("q over")
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def reset():
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+
+def run_question(relations, window):       # told, started, followed to the loop's own end
+    tell(relations)
+    pulse start for 100
+    wait until dead within window
+    return waited, which == "dead"
+
+def ask_of(thing, relations, expected, kind):   # after the overlaps: no wait on the network (a wait on `dead` after
+    question kind                          # a question that ended unwaited looked back to it, and the clock went back)
+    reset()
+    pulse origin[thing] for 300
+    wait 250
+    on recording
+    tell(relations)
+    pulse start for 100
+    wait WINDOW_A
+    read current over 100 above 20 as kind expect expected label ", ".join(MOVES[q] for q in relations)
+    off recording
+    wait 500
+
+def access(thing, its, _rel, expected, _name, mv, ms):
+    question "access " + _name
+    reset()
+    on recording
+    pulse origin[thing] for ms at mv mV
+    wait ms + 350
+    read chosen at onset of chosen[its] over ms + 350 above 20 as "lat " + _name expect its label _name
+    read chosen over 150 above 20 as "held " + _name expect its label _name
+    read chosen over 150 above 100 as "hard " + _name expect its label _name
+    took, ended = run_question((_rel,), WINDOW_A)
+    read current over 100 above 20 as "got " + _name expect expected label _name
+    off recording
+    wait 300
+
+def rivalry(_first, _second, its, mv_first, mv_second, _rel, _answers):
+    _name = "%d %d" % (mv_first, mv_second)
+    question "rivalry " + _name
+    reset()
+    pulse origin[_first] for 300 at mv_first mV
+    pulse origin[_second] for 300 at mv_second mV
+    wait 400
+    on recording
+    wait 1600                              # two tokens may be chosen at first: one is let go within a second
+    read chosen over 100 above 20 as "sees first " + _name expect its[0] label _name
+    read chosen over 100 above 20 as "sees second " + _name expect its[1] label _name
+    read chosen over 100 above 20 as "sees none " + _name expect None label _name
+    took, ended = run_question((_rel,), WINDOW_A)
+    read current over 100 above 20 as "first " + _name expect _answers[0] label _name
+    read current over 100 above 20 as "second " + _name expect _answers[1] label _name
+    read current over 100 above 20 as "none " + _name expect None label _name
+    off recording
+    wait 300
+
+def overlap(thing, relations, expected, fact, soa):
+    _name = "alone" if soa is None else "over"
+    question "overlap " + ("alone" if soa is None else str(soa))
+    if soa is not None:
+        show(fact[0], None, True)          # the object the link starts from, found again: the last one written
+    reset()
+    pulse origin[thing] for 300
+    wait 250
+    on recording
+    tell(relations)
+    pulse start for 100
+    t0 = now()
+    if soa is not None:
+        wait soa
+        show(fact[2], fact[1], True)       # the link is written here
+    wait max(0, WINDOW_O - (now() - t0))
+    read current at onset of dead over WINDOW_O above 20 as "q " + _name expect expected label str(soa)
+    off recording
+    wait 500
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # L80's facts
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)
+    show(a_key, None, True)
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(key_b, None, False)
+    show(a_key, R_ISA, True)
+    show(key_b, None, True)
+    show(keeper, R_OWNER, True)
+    show(key_b, None, True)
+    show(door_2, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    wait 300
+
+    items = [(key_a, R_OWNER, token[person]), (key_b, R_OWNER, token[keeper]), (door_1, R_OPENED, token[key_a])]
+    for d in DRIVES:
+        for thing, _rel, _ans in items:
+            access(thing, token[thing], _rel, _ans, "d" + str(d), d, 300)
+    for s in SPANS:
+        for thing, _rel, _ans in items:
+            access(thing, token[thing], _rel, _ans, "s" + str(s), 25, s)
+
+    for a, b in PAIRS:
+        for x, y, q in [(key_a, key_b, R_OWNER), (key_b, key_a, R_OWNER), (door_1, door_2, R_OPENED), (door_2, door_1, R_OPENED)]:
+            ans = {key_a: token[person], key_b: token[keeper], door_1: token[key_a], door_2: token[key_b]}
+            rivalry(x, y, (token[x], token[y]), a, b, q, (ans[x], ans[y]))
+
+    three = (R_OPENED, R_OWNER, R_AT)
+    facts = [(keeper, R_AT, house), (room, R_AT, house), (house, R_OWNER, person), (a_thing, R_OWNER, keeper),
+             (door_2, R_OWNER, person)]
+    overlap(door_1, three, token[house], None, None)
+    for i, fact in enumerate(facts):
+        overlap(door_1, three, token[house], fact, 500 * i + 100 * (seed % 5))
+        ask_of(fact[0], (fact[1],), token[fact[2]], "fact")
+    overlap(door_1, three, token[house], None, None)

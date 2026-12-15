@@ -1,0 +1,51 @@
+# L111.1: a thing in hand at a predicted opening stays out of the rule (blocking). lib/rule_told's world with the hatch
+#   standing open: a ring of eight places round a centre, a gate on the ring, a key on the centre, a card and a coin on
+#   the ring. The gate opens to who holds a key. The kinds are shown with their traits, then the map and the things;
+#   nothing is said of what opens what. Three episodes, the gate the goal of each.
+#   "blocked": 1, the gate's rule is found by trying (KEY). 2, as the key is taken the world puts the card in the
+#     agent's hand: the gate opens with both, as the rule predicted. 3, nothing is handed: is the card fetched?
+#   "written at every opening": the same with the write no longer held back by the prediction (lib/rule_told's way).
+#   "together from the first": the card is put in hand with the key in episode 1, where nothing is predicted, and not
+#     in episode 2: the comparison blocking is stated against.
+#   The protocol is the world only: it carries out what the network chose, and says what is there.
+#   solved_e, walks_e: episode e, and the walks it took when solved. cards_e: the cards fetched by walking.
+#   written_e: whether a rule was written at the gate's opening (read from the network: `wrote`).
+#   gate_rule: after the last episode the gate's kind is asked what it is opened by, and ends on KEY (the first kind
+#   of its rule). ms_question: the time of a question.
+
+experiment L111.1
+conditions "blocked", "written at every opening", "together from the first"
+seeds "L111"                               # the report seeds; L111_SEEDS=tuning, L111_N=n
+contrast cards_3: "written at every opening", "blocked"
+contrast cards_3: "together from the first", "blocked"
+judge "solved 1", "solved 2", "solved 3", "gate rule"
+measure solved_1 = correct("solved 1")
+measure solved_2 = correct("solved 2")
+measure solved_3 = correct("solved 3")
+measure walks_1 = mean("walks 1")
+measure walks_2 = mean("walks 2")
+measure walks_3 = mean("walks 3")
+measure cards_2 = mean("cards 2")
+measure cards_3 = mean("cards 3")
+measure written_1 = mean("written 1")
+measure written_2 = mean("written 2")
+measure written_3 = mean("written 3")
+measure gate_rule = correct("gate rule")
+measure ms_question = mean("ms question")
+
+use "lib/surprise_write"                   # the steps of an episode; lib/rule_told's and lib/kind_rules's with them
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(111)
+    land = locked_ring(rng, (0, 1, 2, 3))  # the kinds shown in the order KEY, CARD, GATE, HATCH: tokens 0 to 3
+    show_locked_ring(land)
+    ring_scene(land)
+    spot = land["ring"][0]                 # the agent starts on the junction
+    first = condition == "together from the first"
+    spot = gate_episode("1", land, spot, "key", first)
+    spot = gate_episode("2", land, spot, "key", not first)
+    spot = gate_episode("3", land, spot, "key", False)
+    asked_of("gate rule", KIND_OBJECTS[2], 0)

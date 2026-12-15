@@ -1,0 +1,18 @@
+title "A rule that predicts wrongly is wiped, told or found, and the search starts again"
+# A gate opens to who holds a key, and the network is told first, in three words, that a GATE is `opened by` a CARD.
+# It fetches the card, finds nothing lacking, and the gate stays shut: the prediction failed, and the rule's link is
+# wiped (lib/surprise_write), synapses put back to 0. Things are then tried as if nothing were known, the gate opens
+# to the key, and the rule written names the key alone: the card, in hand when the gate stayed shut, is not credited.
+# The same with a rule found by trying when the world changes: the gate opens to a key, then to a card only.
+# In lib/kind_rules a rule once written is believed (L101's limit), or added to (L86): the roadmap's "a rule told that
+# experience contradicts". Essay §5.2: the residual of a prediction is what drives learning.
+# Nothing is added to lib/surprise_write; the conditions are its lesions.
+use "lib/surprise_write"
+
+lesion "told wrong": ask.ch_ask
+lesion "told wrong and believed": ask.ch_ask, token.refuted.inputs
+lesion "world changed": ask.ch_ask
+lesion "world changed and believed": ask.ch_ask, token.refuted.inputs
+lesion "nothing told": ask.ch_ask
+lesion "told wrong and all credited": ask.ch_ask, token.thought_of.until
+lesion "world changed and all credited": ask.ch_ask, token.thought_of.until

@@ -1,0 +1,54 @@
+# L111.2: a rule that predicts wrongly is wiped. lib/rule_told's world with the hatch standing open: a ring of eight
+#   places round a centre, a gate on the ring, a key on the centre, a card and a coin on the ring (the card shown last).
+#   The kinds are shown with their traits, then the map and the things. Three episodes, the gate the goal of each.
+#   "told wrong": a sentence first, a GATE is `opened by` a CARD; the gate opens to who holds a key. 1, the card is
+#     fetched, the gate stays shut, the rule is wiped, things are tried, the gate opens to the key. 2 and 3, the key.
+#   "world changed": nothing is told. 1, the gate opens to a key, found by trying. From 2 on it opens to a card only:
+#     the key is fetched, the gate stays shut, the rule is wiped, the gate opens to the card. 3, the card.
+#   "... and believed": the failed prediction wipes nothing (the lesion of `refuted`).
+#   "nothing told" (extra): the first condition without its sentence, for what a wrong rule costs over no rule.
+#   "... and all credited" (extra): what was in hand when the gate stayed shut is written into the rule too.
+#   The protocol is the world only: it says the words, carries out what the network chose, and says what is there.
+#   solved_e, walks_e: episode e, and the walks it took when solved. wiped_e: a rule was wiped (read from the network:
+#   `given_up`). cards_e, keys_e: fetched by walking. gate_rule: after the last episode the gate's kind is asked what
+#   it is opened by: KEY, or CARD once the world has changed. ms_question: the time of a question.
+
+experiment L111.2
+conditions "told wrong", "told wrong and believed", "world changed", "world changed and believed"
+extra "nothing told", "told wrong and all credited", "world changed and all credited"
+seeds "L111"                               # the report seeds; L111_SEEDS=tuning, L111_N=n
+contrast solved_1: "told wrong", "told wrong and believed"
+contrast solved_2: "world changed", "world changed and believed"
+judge "solved 1", "solved 2", "solved 3", "gate rule"
+measure solved_1 = correct("solved 1")
+measure solved_2 = correct("solved 2")
+measure solved_3 = correct("solved 3")
+measure walks_1 = mean("walks 1")
+measure walks_2 = mean("walks 2")
+measure walks_3 = mean("walks 3")
+measure wiped_1 = mean("wiped 1")
+measure wiped_2 = mean("wiped 2")
+measure wiped_3 = mean("wiped 3")
+measure cards_2 = mean("cards 2")
+measure cards_3 = mean("cards 3")
+measure keys_3 = mean("keys 3")
+measure gate_rule = correct("gate rule")
+measure ms_question = mean("ms question")
+
+use "lib/surprise_write"                   # the steps of an episode; lib/rule_told's and lib/kind_rules's with them
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(111)
+    land = locked_ring(rng, (0, 1, 2, 3))  # the kinds shown in the order KEY, CARD, GATE, HATCH: tokens 0 to 3
+    show_locked_ring(land)
+    ring_scene(land)
+    spot = land["ring"][0]                 # the agent starts on the junction
+    changes = condition.startswith("world changed")
+    if condition.startswith("told wrong"):
+        sentence(KIND_OBJECTS[2], KIND_OBJECTS[1], "a GATE is opened by a CARD")
+    for e in range(3):
+        spot = gate_episode(str(e + 1), land, spot, "card" if changes and e > 0 else "key", False)
+    asked_of("gate rule", KIND_OBJECTS[2], 1 if changes else 0)
