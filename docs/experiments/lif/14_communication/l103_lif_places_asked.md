@@ -2,8 +2,8 @@
 
 `experiments/lif/14_communication/l103_places_asked/` (text form, on `lib/spoken_names`; two agents of eighteen tokens).
 
-**State (2026-12-15): checked on four tuning seeds (GPU, not a report); a short report on twelve report seeds is
-running; not checked on Brian2.**
+**State (2026-12-15): a short report on the first twelve report seeds (GPU, `results/l103_places_asked_gpu.txt`,
+rows in `results/l103_places_asked_gpu.json`); not checked on Brian2.** Before it, four tuning seeds.
 
 The second of the five steps toward agents that communicate (`docs/roadmap.md`). In L102 one agent passed on what it
 knew, all of it, at a turn the protocol set. Here neither can do the task alone, and what passes between them is what
@@ -39,6 +39,20 @@ time; not what is asked, nor when B asks, nor what A answers.
 - `not heard`: the channel cut. Each agent is as it would be alone.
 - `other names`: A has learnt the places under names that are not B's (each place under B's name for the next along the
   tour). The same words, as many spikes, as many exchanges; no shared meaning.
+
+## Short report (report seeds 100 to 111, GPU)
+
+| condition | solved | walks | times found shut | requests | kinds asked right | places told right | ms an exchange |
+|---|---|---|---|---|---|---|---|
+| answered | 0.83 ± 0.11 | 6.00 ± 0.00 | 2.00 ± 0.00 | 3.83 ± 0.17 | 1.00 ± 0.00 | 1.00 ± 0.00 | 4,423 ± 4 |
+| not heard | 0.00 ± 0.00 | | | 1.00 ± 0.00 | 1.00 ± 0.00 | | |
+| other names | 0.00 ± 0.00 | | | 2.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 4,419 ± 7 |
+
+(Mean ± standard error over the twelve seeds; walks and times shut over the episodes solved.) Solved on 10 seeds of 12
+with the channel, in six walks each time; on none without it, nor with other names. Every request named the kind the
+door lacked and every answer the place of a thing of that kind (240 words). Lost, not traced: seed 106, a walk of the
+library that did not stop on a token (the loss L93 met); seed 100, sent back to a place where nothing was found, the
+hatch still shut (perhaps the look's timing, as seed 3 below).
 
 ## First runs (tuning seeds 0 to 3, GPU; `results/scratch`, not a report)
 
