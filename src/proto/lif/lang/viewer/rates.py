@@ -34,8 +34,16 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     """One condition of a folder run on one seed with its protocol, every spike kept: (bench, net, logic, reads, end).
     The protocol's expectations, checked, are added to `expects` where one is given; `keep` is given the protocol
     (`spec`), the condition, the schedule's `info` (reads, expectations, windows allowed) and its `events`. With
-    `checkpoint` (ms, on the GPU), the state at that time is saved, or loaded if saved before (`runner.checkpoint`)."""
-    from ....viewers.motifs.common import make_bench
+    `checkpoint` (ms, on the GPU), the state at that time is saved, or loaded if saved before (`runner.checkpoint`).
+    `gpu="lite"`: as logic, one boolean per population (`proto.lif.sim.lite`)."""
+    from ....viewers.motifs.common import make_bench as _make
+
+    def make_bench(whole, c, seed, gpu):
+        if gpu == "lite":
+            from ...sim.lite import LiteCopy, LiteNet
+
+            return LiteCopy(LiteNet.from_folder(folder, condition))
+        return _make(whole, c, seed, gpu)
     from ..compiler.compile import compile_net
     from ..runner.protocol import check, protocol
 
@@ -57,14 +65,14 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
         live = spec.live((condition, seed))
 
         kept = AllRecorded(bench)
-        if gpu:  # the waits' populations tapped as they come, as the experiment's run does, not every spike read
+        if gpu and gpu != "lite":  # the waits' populations tapped as they come, as the experiment's run does, not every spike read
             from ...sim.gpu import listen  # again at each tick
 
             advance, hear = listen(bench.net, [bench])
         else:
             advance, hear = bench.run, lambda k, name: bench.spike_times(name)
         end = play_live([live], [kept], advance, lambda k, name: kept.heard(hear(k, name)), stop=until)
-        if gpu:
+        if gpu and gpu != "lite":
             bench.net._flush(only_if_full=False)
         if expects is not None:
             expects += [check(bench, e, spec.populations) for e in live.info["expects"] if e["window"][1] <= end]

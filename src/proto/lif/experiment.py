@@ -52,6 +52,14 @@ def events_of(phases, window: Callable[[object, float], float]) -> tuple[list, f
     return events, t, reads
 
 
+def _looked_from(live) -> float:
+    """Where a wait of `live` may look back to (`proto.lif.live.play_live`): its start, or the onset before it."""
+    if live.waiting is None:
+        return 0.0
+    t0 = live.waiting[1]
+    return min(t0, live.since) if live.since is not None else t0
+
+
 @dataclass(frozen=True)
 class Experiment:
     """An experiment's circuit, trials and measures, and how its jobs are run and reported.
@@ -193,6 +201,33 @@ class Experiment:
         gc.collect()
         return results
 
+    def run_lite(self, jobs: list[tuple], keep=None) -> list[dict]:
+        """Every job as logic, one boolean per population (`proto.lif.sim.lite`): a circuit written as text only (its
+        `build` knows its folder). Never a result to report: what it checks is the logic."""
+        from .live import play_live
+        from .sim.lite import LiteCopy, LiteNet
+
+        folder = getattr(self.build, "folder", None)
+        if folder is None:
+            raise ValueError(f"{self.name}: --lite runs a circuit written as text")
+        nets: dict[str, LiteNet] = {}
+        results = []
+        for condition, seed in jobs:
+            if condition not in nets:
+                nets[condition] = LiteNet.from_folder(folder, condition)
+            copy = LiteCopy(nets[condition])
+            if self.live is not None:
+                live = self.live((condition, seed))
+                play_live([live], [copy], copy.run, lambda k, name: copy.spike_times(name, _looked_from(live)))
+                info = live.info
+            else:
+                events, end, info = self.schedule((condition, seed))
+                copy.play(events, end)
+            results.append(self._measure(copy, info, condition))
+            if keep:
+                keep.add([(condition, seed)], results[-1:])
+        return results
+
     def results(self, jobs: list[tuple], built: dict | None = None, keep=None) -> list[dict]:
         """The jobs on the GPU if `{name}_GPU` is set, else on Brian2 in parallel processes; the computer kept
         from sleeping meanwhile (`proto.awake`). `keep.add(jobs, rows)` is given the rows as they come: after each
@@ -201,6 +236,8 @@ class Experiment:
         from ..awake import awake
 
         with awake():
+            if self.env("LITE"):
+                return self.run_lite(jobs, keep)
             if self.env("GPU"):
                 return self.run_gpu(jobs, built, keep)
             rows = parallel_map(self.run, jobs)
@@ -260,7 +297,8 @@ class Experiment:
         from ..report import mean_se
 
         digits = digits or {}
-        print(header + (", on the GPU" if self.env("GPU") else "") + ".\n")
+        print(header + (", as logic (--lite: a check, not a result)" if self.env("LITE") else ", on the GPU" if self.env("GPU")
+                        else "") + ".\n")
         names = self.env("ONLY", ",".join((*self.conditions, *(self.extra if self.env("ALL") else ())))).split(",")
         built: dict[str, tuple] = {}  # each condition's circuit, made once for its fingerprint and its run
         circuits = self.fingerprints(names, built)

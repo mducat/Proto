@@ -179,6 +179,7 @@ class Logic:
     modules: dict = field(default_factory=dict)  # a population made in a module -> (name, count, copy) (the text form)
     module_clears: dict = field(default_factory=dict)  # a module -> what clears its states (the text form)
     axes: dict = field(default_factory=dict)  # an array -> the letter of each index, for the view (the text form)
+    decoded: list = field(default_factory=list)  # the populations made by `decode`, for `proto.lif.sim.lite`
 
     # names
 
@@ -361,6 +362,7 @@ class Logic:
                 else:
                     vetoes.append(self.sig(x).inhibits(y, veto))
         self._say(f"{_stem(ys)}[i]", f"decode({_stem(xs)}, codes)")
+        self.decoded += [str(y) for y in ys]
         return vetoes
 
     def wta(self, name: str, inputs: list, **selector) -> list[Sig]:

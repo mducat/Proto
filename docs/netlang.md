@@ -65,6 +65,7 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang page L62 --until 12000   # the same by id (asks if none), GPU, opened; `--main`: the main condition only (the protocol's first), `--only a,b`: those named
     view.pyw (double-click)                                       # the same in a small window, no terminal
     .venv\Scripts\python -m proto.lif.lang run FOLDER --gpu       # the experiment: all seeds, its table (batches sized by the circuit; `--gpu n`: n copies at a time; `--all`: its extra conditions too)
+    .venv\Scripts\python -m proto.lif.lang run FOLDER --lite      # the same as logic, a boolean per population, on the CPU in seconds: a check of the logic, never a result (docs/tools.md); `timeline --lite` too
     .venv\Scripts\python -m proto.lif.lang graph FOLDER --open    # the blueprint alone: a node per .net line
     .venv\Scripts\python -m proto.lif.lang rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
     .venv\Scripts\python -m proto.lif.lang timeline FOLDER --gpu --window 3500:13300 --only "run|found|step_"   # one seed as text: inputs, populations starting (+) and stopping (-), reads, failed expectations

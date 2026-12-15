@@ -173,6 +173,14 @@ them until one of those experiments is taken up again.
 
 ## Runner and language
 
+- **`--lite` (`proto.lif.sim.lite`) is checked on a few circuits only, and misses what rates decide.** Its rules and
+  constants were set on the playground, L62, L65, L66.3 and L83 (2026-12-15), and L77, L93, L99, L100, L101 compared
+  once on 2 to 4 seeds (`docs/tools.md`). Not traced: why the rules told in L93 and L101 are never read, and L83's call
+  that sits at its floor; L99 and L100 (timing by rates) are out of its reach. Floors are compared to the excitation
+  in w p N, with no rate of the source, so a floor tuned against a slow or a fast source can be wrong here. It
+  compiles each condition a second time (the table's fingerprints compile it once), about 10 s of the 28 a seed of
+  L83 takes. A ring's phase lasts what its hold gives by a table of two points. Pay off: a row per family in a test
+  comparing lite with the last LIF report, and the compiled net kept for both.
 - **The reports of L85 to L92 kept no rows**, so the 15 questions lost in their main conditions are not traced. Since
   2026-12-13 `run` keeps them (`runner.rows`) and a question that ends wrong has a cause (`ending_causes` in `lib/kinds`'s
   protocol), but only L92's protocol calls it. Pay off: the library's episode calls it for all; a lost door of L92 is

@@ -541,6 +541,52 @@ and of the `LIFConfig`. Two circuits with one fingerprint are the same network f
 which circuit gave its numbers, and a rewrite of a circuit (`proto.lif.lang.compiler.logic`) can be checked against the one it
 replaces without running anything. Results written before 2026-12-02 have no such line.
 
+## A circuit run as logic (`--lite`, `proto.lif.sim.lite`)
+
+    .venv\Scripts\python -m proto.lif.lang run L62 --lite                 # every seed and condition, on the CPU
+    .venv\Scripts\python -m proto.lif.lang timeline L66.3 --lite --window 2500:5000   # one seed, step by step
+
+The circuit a text experiment compiles to (its lesions and agents too) and its protocol (events, `wait until`, reads,
+measures, expectations, triage) unchanged, with each population a boolean instead of its neurons, a step of 5 ms a
+layer. The kind of each population (set by its motif) gives its rule: a gate open while its source fires and nothing
+inhibits it, a latch set by its input held 10 ms and held by its own loop until a clear, a register or a selector
+taking the strongest input held 20 ms (a selector keeps its winner while its input holds), a NOT shut by any input, a
+`decode` weighing its vetoes against its code as the weights give (so that superposed links are read as in LIF),
+`atleast n` by the `n` of the file, slow synapses as timers (a weak `slow` projection fires its target after w p N
+gathers 245 mV ms: about 350 ms for L65's `STALL`), `<~` synapses written while their three ends fire at 50 Hz or
+more, a ring's phase for the time its hold gives. When nothing changes the run jumps to the next event: L62's three
+conditions on 40 seeds take 36 s with their compilation (about 0.1 s a seed), against about 5 s a seed on the GPU.
+
+What it is for: the logic of a circuit before a run (a line that never fires, a lesion that changes nothing, a
+protocol waiting for what never comes), in seconds and with no GPU; and the losses of the LIF run that are not the
+logic's. It reproduces what the lesions do (L62: one key, none 0.00 and wrong 0.33 against 0.14 and 0.31; no veto,
+nothing right; the playground's memory lost without its loop; L66.3 without the moves known, 0.33 of the torus
+against 0.41) and gives every seed the same answer where the logic is right (L62 1.00 at one to four steps, against
+0.88 to 0.74). A loss of the LIF run that lite does not have is a loss of rates or noise; one that lite has too is the
+logic's: L65's walk, which tries its moves in a fixed order and remembers no place passed, goes round a loop of four
+tokens until its window ends (lite: 0.49 of the goals before the look-alike, LIF 0.69), and noise is what gets the LIF
+walk out of it.
+
+On the circuits after them (2 to 4 seeds each): L77's two doors solved with their goal on every seed, and nothing
+solved without what is seen to bar or without the goal kept, as in LIF. L83 solves every puzzle, writes its rule after
+two successes and not without its rule part; its third door, which should then be reached by the kind's call alone,
+fails here (nothing answers the call: `CALL` sits at `kind_id`'s floor, tuned at LIF rates). L93 and L101 solve every
+puzzle by search, but the rules they are told are never read (`gate_rule`, `hatch_rule` 0.00); L93 without its setting
+aside solves nothing. L99 and L100, whose world has its own clock, are lost (pass 0.00 to 0.12): their timing is
+rates and depression, which lite does not have. A floor (the tonic input under a population) is passed by an
+excitation as strong as it (a kind resembled onto its identity in lib/kinds, five units of an identity in L83's
+`answers`); no single rule for floors fits all of them, since their weights were tuned at the rates of their sources
+(L66.3's `seen_again` needs two features with `back`; at the rates of LIF, 145 Hz against the tonic's 47, one would do).
+A seed of L83 takes about 28 s (10 s of compilation, 17 s of 24 000 steps at 0.6 ms a step), about as much as the GPU;
+L62's take 0.1 s. Where the time goes is the compilation and the steps that do move: a faster engine (Rust) would
+gain on the second only.
+
+What it does not model: rates (a gate that leaks a fast source, a latch grown from its noise, a NOT a weak input does
+not silence), noise, the depression that times a phase (`RING_MS`: 4 mV about 100 ms, 16 about 200), weights by a
+matrix (the eye of L82: lite runs what comes after the pixels, not the pixels). Its constants (`THETA`, `KAPPA`,
+`GN`, `CHARGE`, `SETTLE`) were set on the playground, L62, L65, L66.3 and L83, not tuned per experiment. Never a result
+to report: a row of a lite run says so in its header (`as logic (--lite: a check, not a result)`).
+
 ## Waiting for a long run
 
 `proto.jobs` starts a run that outlives the Claude session, and wakes the session when the run ends:
