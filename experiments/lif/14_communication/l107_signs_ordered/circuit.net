@@ -1,0 +1,78 @@
+title "Signs in an order: which of two objects acts and which is acted on, told by which sign comes first"
+# Added to lib/signs (L104's agreement on single signs): a scene of two objects, one that acts and one acted on (a key
+# and the door it opens), told in two signs, one after the other. The signs are the ones agreed for the objects alone;
+# nothing in a sign says which role its object has. What says it is the place of the sign in the sentence, and that
+# convention is not given either: which role the first word is for comes from a synapse written by a shared success
+# and, while none is written, from the agent's own noise. The speaker loads the object of the role whose turn it is as
+# lib/signs's object seen, so the word is made as a single sign is; the listener points for the word as for a single
+# sign and keeps the object under the role whose turn it is. Each keeps its sentence for the round (the signs made,
+# the objects pointed to), and at a success both go through it again word by word while the success is told, so that
+# the synapses of each word are written apart, and the order's with them.
+use "lib/signs"
+
+index r : ROLES
+
+part "the scene and the ticks of a sentence"
+    input acts : OBJECTS                        # the world: the object that acts
+    input acted_on : OBJECTS                    # the world: the object acted on
+    input beat : WORDS                          # the time of the first word, of the second
+    input load, keep, rehearse, clear_scene
+    input lead_noise : ROLES                    # the agent's own noise: which role comes first (0: the one that acts)
+    state actor : OBJECTS cleared by clear_scene
+    actor[o] <- acts[o]
+    state target : OBJECTS cleared by clear_scene
+    target[o] <- acted_on[o]
+
+part "the order: the role the first word is for, by a synapse a success wrote or, with none, by its noise"
+    state sentence cleared by clear_scene       # a sentence is being made or heard
+    sentence <- beat[0]
+    bus lead_kept : ROLES
+    for i in range(ROLES):
+        lead_kept[i] <~ sentence when success
+        lead_kept[i] floor                      # unwritten, silent
+    lead_known = any(lead_kept)
+    lead_guess[r] = lead_noise[r] & !lead_known
+    bus lead_option : ROLES
+    lead_option[r] += lead_kept[r]
+    lead_option[r] += lead_guess[r]
+    lead = wta(lead_option)
+    lead_praised[r] = success & lead[r]         # at a success the role that led fires again, so its synapse is written
+    lead_kept[r] += lead_praised[r]
+    first_actor = beat[0] & lead[0]
+    second_actor = beat[1] & lead[1]
+    actor_now = any(first_actor, second_actor)  # this word is for the object that acts
+    first_target = beat[0] & lead[1]
+    second_target = beat[1] & lead[0]
+    target_now = any(first_target, second_target)
+
+part "the speaker: the object of the role whose turn it is, seen; each sign made kept at its place"
+    load_actor = load & actor_now
+    load_target = load & target_now
+    seen[o] <- load_actor & actor[o]
+    seen[o] <- load_target & target[o]
+    state said_first : SIGNS cleared by clear_scene
+    state said_second : SIGNS cleared by clear_scene
+    keep_first = keep & beat[0]
+    keep_second = keep & beat[1]
+    said_first[s] <- keep_first & uttered[s]
+    said_second[s] <- keep_second & uttered[s]
+    again_first = rehearse & beat[0]
+    again_second = rehearse & beat[1]
+    uttered[s] <- again_first & said_first[s]
+    uttered[s] <- again_second & said_second[s]
+
+part "the listener: the object pointed to for each word, kept under the role whose turn it is"
+    state got_actor : OBJECTS cleared by clear_scene
+    state got_target : OBJECTS cleared by clear_scene
+    keep_actor = keep & actor_now
+    keep_target = keep & target_now
+    got_actor[o] <- keep_actor & choice[o]
+    got_target[o] <- keep_target & choice[o]
+    again_actor = rehearse & actor_now
+    again_target = rehearse & target_now
+    choice[o] <- again_actor & got_actor[o]
+    choice[o] <- again_target & got_target[o]
+
+lesion "order not kept": lead_kept.bind
+
+agents "a", "b"

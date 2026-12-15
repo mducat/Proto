@@ -1,0 +1,7 @@
+# L107: lib/signs's constants, and the sentence.
+use "lib/signs"
+
+ROLES = 2                        # the object that acts, the object acted on
+WORDS = 2                        # a sentence: two signs, one after the other
+ROUNDS = 100                     # single signs first, as in L104
+SENTENCES = 40                   # then scenes of two objects

@@ -1,0 +1,158 @@
+# L107: signs in an order. Two agents, five objects, eight signs with no meaning, as in L104.
+#   First ROUNDS rounds of L104: one object shown to A, one sign, B points, both told of a success.
+#   Then SENTENCES scenes of two objects, one that acts and one acted on. A makes two signs, one after the other; B
+#   points to an object for each and keeps it under a role; both are told when each role holds the right object. Which
+#   role the first word is for is each agent's own: a synapse a success wrote or, with none, its noise (drawn by the
+#   protocol, as the noise of a sign or of a guess is). The protocol gives the time of each word (`beat`) and the ticks.
+#   "ordered": as written. "order not kept": the order's synapses cut in both, so each draws its order every round.
+#   words: success over the last ten single rounds.
+#   understood, objects, swapped: over the last twenty sentences, each role right; the two objects pointed to are the
+#     two shown, in either role; the two roles exchanged.
+#   order: understood over understood and swapped: the roles right where the words were.
+#   agreed: the first sentence understood. new: after it, success on the scenes never shown before (the same two
+#     objects the other way round is another scene). actor_first: 1 where the listener's first word is for the object
+#     that acts, at the last sentence.
+
+experiment L107                            # its environment: L107_GPU, L107_ONLY, L107_TRACE
+conditions "ordered", "order not kept"
+seeds "L107"                               # the report seeds; L107_SEEDS=tuning, L107_N=n
+contrast understood: "ordered", "order not kept"
+measure words = mean("words")
+measure understood = mean("understood")
+measure objects = mean("objects")
+measure swapped = mean("swapped")
+measure order = mean("order")
+measure agreed = mean("agreed")
+measure new = mean("new")
+measure actor_first = mean("actor first")
+
+def both_on_beat(p):
+    for _who in ("a", "b"):
+        agent _who
+        on beat[p]
+
+def both_off_beat(p):
+    for _who in ("a", "b"):
+        agent _who
+        off beat[p]
+        pulse clear_round for 300
+    wait 400
+
+schedule:
+    for who in ("a", "b"):
+        agent who
+        on tonic
+    off recording
+    wait 300
+    rng = draw(107)
+    for n in range(ROUNDS):                # L104's rounds: single signs
+        o = int(rng.integers(OBJECTS))
+        noise_sign, noise_object = int(rng.integers(SIGNS)), int(rng.integers(OBJECTS))
+        agent "a"
+        pulse shown[o] for 400
+        on babble[noise_sign]
+        wait 300
+        pulse speak for 200
+        wait until uttered[0], uttered[1], uttered[2], uttered[3], uttered[4], uttered[5], uttered[6], uttered[7] within 300
+        off babble[noise_sign]
+        agent "b"
+        on guess[noise_object]
+        wait 300
+        pulse choose for 200
+        wait until choice[0], choice[1], choice[2], choice[3], choice[4] within 300
+        _pointed = None if which is None else int(which.split("_")[-1])
+        off guess[noise_object]
+        _ok = _pointed == o
+        if _ok:
+            for who in ("a", "b"):
+                agent who
+                pulse success for 300
+            wait 400
+        if n >= ROUNDS - 10:
+            score float(_ok) as "words" expect None label str(n + 1)
+        for who in ("a", "b"):
+            agent who
+            pulse clear_round for 300
+        wait 400
+    _agreed, _scenes, _late, _b_leads = None, [], [], None
+    for n in range(SENTENCES):             # scenes of two objects
+        _two = rng.permutation(OBJECTS)[:2]
+        o_acts, o_on = int(_two[0]), int(_two[1])
+        noise_lead = {"a": int(rng.integers(ROLES)), "b": int(rng.integers(ROLES))}
+        agent "a"
+        pulse acts[o_acts] for 400
+        pulse acted_on[o_on] for 400
+        for who in ("a", "b"):
+            agent who
+            on lead_noise[noise_lead[who]]
+        _signs = []
+        for p in range(WORDS):
+            noise_sign, noise_object = int(rng.integers(SIGNS)), int(rng.integers(OBJECTS))
+            both_on_beat(p)
+            wait 300
+            if p == 0:
+                agent "b"
+                wait until first_actor, first_target within 300
+                _b_leads = None if which is None else (0 if which.endswith("first_actor") else 1)
+            agent "a"
+            pulse load for 200
+            on babble[noise_sign]
+            wait 300
+            pulse speak for 200
+            wait until uttered[0], uttered[1], uttered[2], uttered[3], uttered[4], uttered[5], uttered[6], uttered[7] within 300
+            _signs = _signs + [None if which is None else int(which.split("_")[-1])]
+            off babble[noise_sign]
+            agent "b"
+            on guess[noise_object]
+            wait 300
+            pulse choose for 200
+            wait until choice[0], choice[1], choice[2], choice[3], choice[4] within 300
+            off guess[noise_object]
+            for who in ("a", "b"):
+                agent who
+                pulse keep for 200
+            wait 300
+            both_off_beat(p)
+        agent "b"                          # what the listener holds under each role
+        wait until got_actor[0], got_actor[1], got_actor[2], got_actor[3], got_actor[4] within 200
+        _held_actor = None if which is None else int(which.split("_")[-1])
+        wait until got_target[0], got_target[1], got_target[2], got_target[3], got_target[4] within 200
+        _held_target = None if which is None else int(which.split("_")[-1])
+        _ok = _held_actor == o_acts and _held_target == o_on
+        _swapped = _held_actor == o_on and _held_target == o_acts
+        world note "sentence " + str(n + 1) + ": " + str(o_acts) + " acts on " + str(o_on) + ", signs " + str(_signs) + ", understood as " + str(_held_actor) + " acts on " + str(_held_target)
+        if _ok:                            # both go through the sentence again while the success is told
+            for p in range(WORDS):
+                both_on_beat(p)
+                wait 200
+                for who in ("a", "b"):
+                    agent who
+                    pulse load for 200
+                    pulse rehearse for 200
+                wait 300
+                for who in ("a", "b"):
+                    agent who
+                    pulse success for 300
+                wait 400
+                both_off_beat(p)
+        if _ok and _agreed is None:
+            _agreed = n + 1
+        elif _agreed is not None and (o_acts, o_on) not in _scenes:
+            score float(_ok) as "new" expect None label str(n + 1)
+        _scenes = _scenes + [(o_acts, o_on)]
+        if n >= SENTENCES - 20:
+            score float(_ok) as "understood" expect None label str(n + 1)
+            score float(_ok or _swapped) as "objects" expect None label str(n + 1)
+            score float(_swapped) as "swapped" expect None label str(n + 1)
+            _late = _late + [(_ok, _swapped)]
+        for who in ("a", "b"):
+            agent who
+            off lead_noise[noise_lead[who]]
+            pulse clear_scene for 300
+        wait 400
+    score _agreed as "agreed" expect None label "first sentence understood"
+    _right, _wrong = len([1 for _o, _s in _late if _o]), len([1 for _o, _s in _late if _s])
+    if _right + _wrong > 0:
+        score _right / (_right + _wrong) as "order" expect None label "last twenty"
+    if _b_leads is not None:
+        score float(_b_leads == 0) as "actor first" expect None label "listener"

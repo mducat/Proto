@@ -1,0 +1,10 @@
+use "lib/signs"
+
+acts, acted_on, beat, load, keep, rehearse, clear_scene, lead_noise : rate=100
+seen, said_first, said_second, got_actor, got_target : write=WRITE
+lead_kept.sentence     : w=BOUND, p=1
+lead_kept.lead_praised : w=TEACH
+lead_kept              : floor=FLOOR
+lead_known             : w=9
+lead_guess             : w=WANT, veto=90
+actor_now, target_now  : w=9

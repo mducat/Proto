@@ -1,0 +1,9 @@
+# -m proto.lif.lang run L107 --gpu --full --save results/l107_signs_ordered_gpu.json {'L107_N': '12', 'PYTHONUTF8': '1'} 2026-12-15T12:32:56
+L107 Signs in an order: which of two objects acts and which is acted on, told by which sign comes first: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/14_communication/l107_signs_ordered, on the GPU.
+
+  circuits: ordered 5cc313c3c427, order not kept ef7d090141e7
+
+  condition             words     understood        objects        swapped          order         agreed            new    actor_first
+  ordered         0.95 ± 0.03    0.98 ± 0.01    0.98 ± 0.01    0.00 ± 0.00    1.00 ± 0.00    1.75 ± 0.33    0.92 ± 0.04    0.42 ± 0.15
+  order not kept    0.95 ± 0.03    0.47 ± 0.04    0.92 ± 0.05    0.45 ± 0.04    0.51 ± 0.03    1.75 ± 0.33    0.46 ± 0.05    0.50 ± 0.15
+  rows kept: results/l107_signs_ordered_gpu.json (each failed question: triage --from it)

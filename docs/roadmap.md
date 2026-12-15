@@ -479,6 +479,15 @@ share; what a message means is in how each reads it.
 5. [x] **Gesture, and a bridge to human words (L106).** A position or a movement shown as the message, read on the map; then
    the signs tied to real words, so that a person can speak to the agent.
 
+After the five steps (asked for on 2026-12-15):
+
+1. [x] **Signs in an order (L107).** Two signs one after the other for a scene of two objects, the order saying which
+   acts and which is acted on; the order itself agreed by a shared success. It opens: a word for the relation, a
+   sentence of another length, words and order agreed together, the place in the sentence counted by the listener.
+2. [ ] **The turns and the noise from the circuits**, not the protocol (L108).
+3. [ ] **An ear of neurons** in place of L105's computed filters (L109).
+4. [ ] **The agent that waits frozen**, for the cost of a run with two agents.
+
 Proposed, not decided: a rule told that experience contradicts; a chain three rules deep. Open since L89,
 with no place in the order: a failure that can mean several things, so that the network has to choose between a
 condition, an alternative and a prohibition, and a kind taken out of a rule (`docs/limits.md`, item 27).
