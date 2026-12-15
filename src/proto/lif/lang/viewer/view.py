@@ -108,6 +108,22 @@ def expand_values(path: Path, seen: tuple = ()) -> str:
     return "\n".join(out)
 
 
+def flat_cached(folder: Path) -> str:
+    """`viewer.flat`'s view of the circuit, kept in the cache under the text of its files and of the view's code: it
+    compiles the circuit (half a minute for L101), and a page drawn again from the cache should not."""
+    from . import flat
+
+    code = Path(flat.__file__).read_bytes() + Path(__file__.replace("view.py", "../compiler/parse.py")).read_bytes()
+    key = hashlib.sha256(json.dumps(_sources(Path(folder)), sort_keys=True).encode() + code).hexdigest()[:20]
+    kept = CACHE / f"{Path(folder).name}_flat_{key}.net"
+    if kept.is_file():
+        return kept.read_text(encoding="utf-8")
+    text = flat.flat_view(folder)
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    kept.write_text(text, encoding="utf-8")
+    return text
+
+
 def expanded_sources(folder: Path) -> dict[str, str]:
     """The experiment's files as written (`circuit.net`, `.protocol`, `.params`, `.consts`, in that order), each
     that `use`s another preceded by itself with its uses expanded."""
@@ -125,6 +141,8 @@ def expanded_sources(folder: Path) -> dict[str, str]:
         if f.suffix == ".net":
             lines, origins, _ = expand(f)
             wide = "\n".join(lines) if any(o[0] != str(f) for o in origins) else None
+            if wide:  # the circuit and its libraries as one block, by population (`viewer.flat`)
+                out[f"{f.name}, one block (flat)"] = flat_cached(folder)
         elif f.suffix == ".protocol":
             wide = expand_protocol(f)
         else:

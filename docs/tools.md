@@ -397,7 +397,8 @@ parts; a population declared on one side and changed on the other has a group on
 other. The lines taken out by a `without` or turned off by a constant are left out. `--declarations`: each part's
 declarations first, a blank line, then the rest (a survey of what each part declares). It is generated, never edited
 or used, and does not compile as it is shown (a write into a state may come before its declaration); with those
-writes put last, it compiles to the circuit's own shape (`tests/test_lang_flat.py`; L62 to L102 checked).
+writes put last, it compiles to the circuit's own shape (`tests/test_lang_flat.py`; L62 to L102 checked). The run's page (`view`, `page`) shows it as
+the first of its sources, `circuit.net, one block (flat)`, kept in `results/traces/cache` under the text of the files.
 
 L62's protocol gives the events, reads and measures of its Python experiment, seed by seed
 (`tests/test_lang_protocol.py`). A condition's lesion is written in `circuit.net` by the cut points it removes, a role
