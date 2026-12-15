@@ -18,9 +18,10 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
-- `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 2
+- `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 3
 - `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 7
 - `lib/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
+- `lib/surprise_write`: A rule written only by what was not predicted, and wiped by a prediction that fails, used by 2
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
@@ -872,12 +873,13 @@ the search and the chain (L93) use it as they use the others. Added to lib/kind_
 - **Inputs**: `statement`, `name_told`
 - **Parts**: a rule told: the order of the words gives each name its role, and the names are held as an opening's kinds are
 
-**Used by** (2)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L102 | A rule said: an agent that found two rules by trying says them, and another uses them in its first episode | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
 | lib/spoken_names | Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen | consts @0da571cf141f, net @6f5128701a92, params @4d82b98ed070, protocol (not pinned) |
+| lib/surprise_write | A rule written only by what was not predicted, and wiped by a prediction that fails | consts @0da571cf141f, net @6f5128701a92, params @4d82b98ed070, protocol (not pinned) |
 
 **Knobs** (1), as written (`tune --knob NAME=...`); those of `lib/kind_rules` apply too
 
@@ -891,12 +893,22 @@ the search and the chain (L93) use it as they use the others. Added to lib/kind_
 |---|---|---|---|
 | `agent` | state | `<-` L102, lib/spoken_names |  |
 | `current` | register | `<-` L102 | L102, lib/spoken_names |
+| `inducing` | population | `until` lib/surprise_write | L102, lib/surprise_write |
+| `grasped` | state | `<-` lib/surprise_write |  |
 | `relation_heard` | state | `<-` L102 |  |
+| `thought_of` | population | `until` lib/surprise_write |  |
 | `word` | state | `<-` L102 |  |
+| `clear_goal` | input |  | L102, lib/surprise_write |
+| `clear_prog` | input |  | L102, lib/surprise_write |
 | `unit` | state |  | L102, lib/spoken_names |
-| `clear_goal` | input |  | L102 |
-| `clear_prog` | input |  | L102 |
-| `inducing` | population |  | L102 |
+| `chosen` | population |  | lib/surprise_write |
+| `ended_here` | population |  | lib/surprise_write |
+| `forget` | input |  | lib/surprise_write |
+| `links_b` | bus |  | lib/surprise_write |
+| `nothing_lacking` | population |  | lib/surprise_write |
+| `opening_kind` | state |  | lib/surprise_write |
+| `port` | population |  | lib/surprise_write |
+| `refused` | state |  | lib/surprise_write |
 | `statement` | input |  | L102 |
 
 Not touched by any user (5): is_needed, is_subject, name_heard, name_told, relation_said.
@@ -988,6 +1000,36 @@ what a name heard is for, are the experiment's.
 | `chosen` | population |  | L103 |
 
 Not touched by any user (5): name_said, name_unit, name_word, say_name, voiced.
+
+## lib/surprise_write: A rule written only by what was not predicted, and wiped by a prediction that fails
+
+What L111 adds to lib/rule_told (lib/kind_rules with a rule told). There a rule is written at every opening, with
+the kinds of everything in hand, and once written is believed. Here the network's own prediction decides (essay
+§5.2: the residual drives learning). A question that ends with nothing lacking is a prediction: a door of this kind
+will open. It is kept on the kind's token (`vouching`). - The door opens as predicted: nothing is written. A thing
+that happens to be in hand then stays out of the rule. - The door stays shut: the kind's rule is wiped, the synapses
+of its link put back to 0, and the search starts again as if nothing were known. - The door opens with no
+prediction: the rule is written, with the kinds of what was not in hand when the door last stayed shut (what was
+there when it failed does not account for its opening). The protocol paces the ticks (`whose` and `reckon` at a door
+seen shut, as `whose`, `consider` and `generalise` at one seen opening); whether anything is written or wiped is the
+network's. Added to lib/rule_told: `vouching`, `refuted`, `given_up`, `trusted`, `wrote`, `put_in_hand`.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/rule_told` @6f5128701a92: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 15422 populations, 322180 neurons, 44593 projections; shape `0ee7619da44d`
+- **Inputs**: `reckon`, `handed`
+- **Parts**: the prediction: the question ended on this kind with nothing lacking, so a door of this kind is to open; the prediction fails: a door of a kind that vouched is seen shut, and the kind's rule is wiped; the opening predicted: nothing is written; what is credited: not a thing that was in hand when the door stayed shut; a thing put in the agent's hand by the world, not fetched
+
+**Used by** (2)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L111.1 | A thing in hand at an opening that was predicted stays out of the rule | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L111.2 | A rule that predicts wrongly is wiped, told or found, and the search starts again | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
 
 ## lib/tour_walk: A tour written as tokens, a walk that searches its moves
 

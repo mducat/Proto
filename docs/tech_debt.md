@@ -173,6 +173,14 @@ them until one of those experiments is taken up again.
 
 ## Runner and language
 
+- **A wait on the network after a question that was not waited on sets the clock back** (L110, 2026-12-15). A
+  protocol whose questions end on fixed windows, followed by one that waits on the same population (`wait until
+  dead`), had the wait look back to an earlier onset of `dead`: the schedule's clock went back by several seconds and
+  the events that followed fell on top of earlier ones (the rows' question windows end before they start). Not
+  traced in the runner; L110 uses fixed windows from its overlaps on. The fix of 2026-12-10 covers a wait on other
+  populations than the wait before, not this case. Pay off: a wait never looks before the time it is called, with a
+  test.
+- **L110's lesion of the broadcast is missing**, and its protocol is not linted (lint plays a protocol 1,020 times).
 - **`--lite` (`proto.lif.sim.lite`) is checked on a few circuits only, and misses what rates decide.** Its rules and
   constants were set on the playground, L62, L65, L66.3, L83 and L101 (2026-12-15), and L77, L93, L99, L100 compared
   on 2 to 4 seeds (`docs/tools.md`). L99 and L100 (timing by rates) are out of its reach. Floors are compared to the
