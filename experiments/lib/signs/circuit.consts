@@ -8,3 +8,4 @@ BANDS = 16                       # the filters
 ROUNDS = 100
 OWN_NOISE = 0                    # 1: the noise that picks a sign or a guess is the neurons' own (L108)
 OWN_TURNS = 0                    # 1: the ticks of a round are the agent's own (L108)
+LOUDEST = 1                      # 0: every band of the sound goes on to the listener, not the loudest alone

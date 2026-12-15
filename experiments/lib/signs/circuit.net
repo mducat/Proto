@@ -56,9 +56,13 @@ part "the listener: the object its synapses point to from the sign heard, or, wi
         channel heard <- uttered : w=HEARD
     if SOUND == 1:
         input ear : BANDS                       # the world: a band of the sound, its spikes
-        bus band : BANDS
-        band[c] += ear[c]
-        heard = wta(band)                       # the loudest band alone: one band a tone, over the noise
+        if LOUDEST == 1:
+            bus band : BANDS
+            band[c] += ear[c]
+            heard = wta(band)                   # the loudest band alone: one band a tone, over the noise
+        if LOUDEST == 0:                        # every band goes on as it comes (L105's first circuit; L109's extra)
+            bus heard : BANDS
+            heard[c] += ear[c]
     bus pointed : OBJECTS                       # an object the sign heard has a synapse onto
     for j in range(OBJECTS):
         for i in range(SIGNS if SOUND == 0 else BANDS):

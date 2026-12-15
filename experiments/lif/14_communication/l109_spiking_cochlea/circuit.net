@@ -1,0 +1,11 @@
+title "Signs heard through a cochlea of spiking resonators"
+# L105 with the ear's front made of neurons that spike. In L105 the filters were computed: the energy of each band of
+# the sound's spectrum, turned into a rate. Here each of the sixteen bands is a hair cell that resonates at its own
+# frequency (a damped oscillator driven by the sound) and twenty nerve fibres on it, each with a threshold and a
+# refractory time of its own, which spike once a cycle while the oscillation passes their threshold. The fibres' spikes
+# over the sound give the rate of the band's input to the listener. The resonators and fibres are simulated beside the
+# network, sample by sample, in the protocol (the network's simulator has no resonating neuron and takes no waveform);
+# the listener and the speaker are L105's.
+use "lib/signs"
+
+agents "a", "b"

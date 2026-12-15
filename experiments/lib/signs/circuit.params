@@ -43,3 +43,4 @@ scene_gone, sign_gone  : w=20, veto=250
 whim, fancy            : NOISE_PICK
 whim.until, fancy.until : w=300
 sign.until, pick.until : w=300
+heard.ear        : w=20

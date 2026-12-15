@@ -282,6 +282,14 @@ them until one of those experiments is taken up again.
   with `DISTUTILS_USE_SDK=1`, in the launcher. Pay off: the core saves and reuses them itself, or says which target
   it took.
 
+- **`rest` and `rouse` are placed by hand, and nothing checks them.** A protocol says when an agent is at rest
+  (L102, L103; `docs/tools.md`); what is sent to an agent at rest is dropped and a read of it finds silence, with no
+  warning. The run is not the one without rests to the bit (L103: one tick on one exchange in twelve seeds). Brian2
+  ignores the lines. Pay off: a warning when an input is switched or a read is made on an agent at rest, and the
+  rests found by the runner where a protocol's `agent` lines leave one agent idle.
+- **`lint` plays the protocol 1,020 times** (20 seeds and 1,000 draws of its waits) to see which inputs it switches:
+  seconds for most protocols, 86 minutes for L109, whose protocol simulates a cochlea at each round (0.1 s). Pay off:
+  fewer draws when a schedule is slow, or a line that tells lint what a function returns.
 ## Checks owed
 
 Brian2 checks are run only before a result is shown to a supervisor or written into the essay, and when the GPU
@@ -303,6 +311,8 @@ the project is summed up and the simplified repository is made, not before. Not 
   and holds about 1 GB with `crosscheck_seed.py`, which empties Brian2's monitor at each tick; `crosscheck.py` goes
   through `Experiment.run`, which keeps every spike recorded (28 GB when a first run was stopped), so it cannot do it as it is. Pay
   off: the emptied monitor moved into `Experiment.run`, then 8 runs at once.
+- **L109** (lib/signs, `LOUDEST`): GPU only. Its cochlea is in the protocol (NumPy, sample by sample), so it is no
+  part of what a check on Brian2 would check, and its protocol is L105's copied with another `heard_rates`.
 - **L107 and L108** (lib/signs): GPU only. L107's protocol repeats L104's round for the single signs (a function of
   `lib/signs`'s protocol would hold it once two experiments need it) and draws the noise of the order as well. L108
   moves the noise and the ticks of L104's game into lib/signs (OWN_NOISE, OWN_TURNS); L105 to L107 are not run that

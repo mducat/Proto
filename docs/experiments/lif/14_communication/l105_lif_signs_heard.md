@@ -70,6 +70,6 @@ differences can tip it; L104 and L106, without the ear, are the same to the roun
 ## Limits
 
 - *The ear's front is the protocol's*: filters and rates computed, not a cochlea in neurons; one rate a band for the
-  whole tone, no spikes locked to the phase.
+  whole tone, no spikes locked to the phase. L109 puts resonators and fibres that spike in their place.
 - *A tone per sign*, given: what the speaker can make is fixed; no articulation is learnt.
 - *One band a sign*: a sign made of several tones, or a sequence, is not here.

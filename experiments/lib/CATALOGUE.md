@@ -19,7 +19,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
 - `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 2
-- `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 4
+- `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 6
 - `lib/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
@@ -915,7 +915,7 @@ won, points once an object has, and lets the round go when what it saw is gone o
 - **Inputs**: `tonic`, `clear_round`, `speak`, `choose`, `success`, `shown : OBJECTS`, `babble : SIGNS`, `guess : OBJECTS`, `ear : BANDS`, `look : OBJECTS`
 - **Parts**: the round: what is shown, the ticks of a sign and of a choice, and the shared success; the speaker: the sign its synapses recall for the object seen, or, with none, one of its noise; the listener: the object its synapses point to from the sign heard, or, with none, one of its noise; a sign picked by the agent's own noise (L108); an object picked by the agent's own noise (L108); the turns, the agent's own (L108): a sign made once one has won, an object pointed to once one has, the round let go
 
-**Used by** (4)
+**Used by** (6)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -923,6 +923,8 @@ won, points once an object has, and lets the round go when what it saw is gone o
 | L105 | Signs heard: the sign made is a tone, and the listener hears it through a bank of filters | consts (not pinned), net (not pinned), params (not pinned) |
 | L106 | Words taught by pointing: a person names things and points at them, and the agent learns the names | consts (not pinned), net (not pinned), params (not pinned) |
 | L107 | Signs in an order: which of two objects acts and which is acted on, told by which sign comes first | consts (not pinned), net (not pinned), params (not pinned) |
+| L108 | Signs agreed with nobody pacing: the agents' own noise picks, and each makes its sign, points and lets go by itself | consts (not pinned), net (not pinned), params (not pinned) |
+| bench/signs_noise_pick | Bench: a sign picked by the neurons' own noise, alone | consts (not pinned), net (not pinned), params (not pinned) |
 
 **Knobs** (5), as written (`tune --knob NAME=...`); those of `lib/inputs` apply too
 

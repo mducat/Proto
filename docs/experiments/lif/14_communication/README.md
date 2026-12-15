@@ -13,3 +13,4 @@ there only, and the limits in `docs/limits.md`. On the tokens and bound links of
 - [L106 Words taught](l106_lif_words_taught.md)
 - [L107 Signs in an order](l107_lif_signs_ordered.md)
 - [L108 Signs agreed with nobody pacing](l108_lif_own_turns.md)
+- [L109 Signs heard through spiking resonators](l109_lif_spiking_cochlea.md)

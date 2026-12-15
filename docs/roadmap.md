@@ -42,8 +42,11 @@ After the five steps (asked for on 2026-12-15):
 2. [x] **The turns and the noise from the circuits**, not the protocol (L108): L104's game with the neurons' own noise
    picking a sign or a guess, and each agent making its sign, pointing and letting the round go by itself. It opens:
    the same for a sentence (L107), whose words' times are still the protocol's, and roles that turn.
-3. [ ] **An ear of neurons** in place of L105's computed filters (L109).
-4. [ ] **The agent that waits frozen**, for the cost of a run with two agents.
+3. [x] **An ear of neurons** in place of L105's computed filters (L109): resonators and fibres that spike, simulated
+   beside the network; the agreement holds at 0 dB of noise, 10 dB lower than with the filters. It opens: the cochlea
+   inside the network's simulator (a resonating neuron, a waveform as input), and the fibres' phase used.
+4. [x] **The agent that waits at rest**, for the cost of a run with two agents: `rest` and `rouse` in a protocol, L102
+   and L103 about 1.7 and 1.6 times faster with the same measures (`docs/tools.md`).
 
 ## Next
 

@@ -413,7 +413,9 @@
       (one asks, the other answers) and a place told is not kept. *Signs agreed (L104 to L106)* are one population
       each, made one at a time (no combination, no order); the variability that picks a sign or a guess where nothing
       is written is drawn by the protocol, one draw a round; nothing agreed is ever unlearnt. L105's ear front (the
-      filters) is computed in the protocol, not in neurons, and fails between 10 and 0 dB of white noise; L106's pointing is never wrong.
+      filters) is computed in the protocol, not in neurons, and fails between 10 and 0 dB of white noise; L109's is
+      neurons that spike (resonators and fibres), simulated beside the network with one rate a band crossing over, and
+      fails between 0 and -10 dB; L106's pointing is never wrong.
       *Signs in an order (L107)* are two signs for two roles, every scene of that form: the order has two values, the
       protocol marks the time of each word, the single signs are agreed first, and no word stands for the relation.
       *With nobody pacing (L108)* the noise and the turns of L104's game are the circuits' own, but the world still

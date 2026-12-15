@@ -1,0 +1,116 @@
+# L109: signs heard through spiking resonators. L105's rounds, sounds and noise (the same draws), with the ear's front
+#   made of neurons that spike instead of filters that are computed.
+#   The sound of a round is the sign's tone, 300 ms, with white noise at the condition's ratio of signal to noise. Each
+#   of the sixteen bands is a resonator at its frequency (250 to 4,000 Hz, quality Q: a tone at its frequency drives it
+#   to an amplitude of 1) and FIBRES nerve fibres. A fibre spikes when the oscillation rises through its threshold
+#   (spread evenly in dB from LOWEST to 1) unless it spiked less than its refractory time ago (REFRACTORY to 1.5 times
+#   it): locked to the tone's phase, a cycle skipped now and then. The mean rate of a band's fibres over the sound is
+#   the rate of that band's input, on while the sign is made, as in L105.
+#   "clean", "noise 10 dB", "noise 0 dB", "noise -10 dB": the noise. "no sound": the ear hears nothing.
+#   extra, "every band clean", "every band 10 dB": every band goes on to the listener, not the loudest alone (L105's
+#   first circuit, which failed with noise); "wide 0 dB": thresholds over 40 dB instead of LOWEST.
+#   success, first, last, settled, signs: as L104.
+
+experiment L109                            # its environment: L109_GPU, L109_ONLY, L109_TRACE
+conditions "clean", "noise 10 dB", "noise 0 dB", "noise -10 dB", "no sound"
+extra "every band clean", "every band 10 dB", "wide 0 dB"
+seeds "L109"                               # the report seeds; L109_SEEDS=tuning, L109_N=n
+contrast last: "clean", "no sound"
+measure first = mean("first")
+measure last = mean("last")
+measure success = mean("success")
+measure settled = mean("settled")
+measure signs = mean("signs")
+measure lit = mean("lit")
+
+
+RATE = 16000                               # samples a second
+TONES = np.geomspace(350.0, 3000.0, SIGNS)
+CENTRES = np.geomspace(250.0, 4000.0, BANDS)
+Q = 8.0                                    # a resonator's quality: its band is its frequency over Q
+FIBRES = 20                                # nerve fibres a band
+LOWEST = 0.01 if str(condition).startswith("wide") else 0.2     # the lowest threshold: 40 dB, or 14 dB, under a clean tone
+REFRACTORY = 4.0                           # ms
+
+_t = np.arange(int(RATE * 0.3)) / RATE
+SNR = {"noise 10 dB": 10, "noise 0 dB": 0, "noise -10 dB": -10, "every band 10 dB": 10, "wide 0 dB": 0}
+
+def fibres(rng):                           # each fibre's threshold and refractory time (samples), drawn once a seed
+    return np.exp(rng.uniform(np.log(LOWEST), 0.0, (BANDS, FIBRES))), rng.uniform(1.0, 1.5, (BANDS, FIBRES)) * REFRACTORY * RATE / 1000
+
+def heard_rates(sign, rng, snr, nerve):    # the rate of each band's fibres, for the sign made (None: silence)
+    _x = np.zeros(len(_t)) if sign is None else np.sin(2 * np.pi * TONES[sign] * _t)
+    if snr is not None:
+        _x = _x + rng.normal(0.0, (0.5 / 10 ** (snr / 10.0)) ** 0.5, len(_t))
+    _w = 2 * np.pi * CENTRES
+    _step, _gain = np.exp((-_w / (2 * Q) + 1j * _w) / RATE)[:, None], (_w / Q / RATE)[:, None]
+    _theta, _gap = nerve
+    _z, _was = np.zeros((BANDS, 1), complex), np.zeros((BANDS, FIBRES), bool)
+    _last, _spikes = np.full((BANDS, FIBRES), -1e9), np.zeros((BANDS, FIBRES))
+    for _n in range(len(_x)):              # sample by sample: the resonators, then each fibre
+        _z = _z * _step + _gain * _x[_n]
+        _over = _z.imag >= _theta
+        _fire = _over & ~_was & (_n - _last >= _gap)       # a rise through the threshold, the fibre not refractory
+        _spikes, _last, _was = _spikes + _fire, np.where(_fire, _n, _last), _over
+    _rates = _spikes.mean(axis=1) / 0.3
+    return [int(round(min(_r, 200.0))) for _r in _rates]
+
+schedule:
+    for who in ("a", "b"):
+        agent who
+        on tonic
+    off recording
+    wait 300
+    rng = draw(105)                        # L105's draws: the same objects, noise of the agents and noise in the air
+    air = draw(105, 1)
+    nerve = fibres(draw(109))
+    _run, _settled, _made_late, _lit_all = 0, None, [], []
+    for r in range(ROUNDS):
+        o = int(rng.integers(OBJECTS))
+        noise_sign, noise_object = int(rng.integers(SIGNS)), int(rng.integers(OBJECTS))
+        agent "a"
+        pulse shown[o] for 400
+        on babble[noise_sign]
+        wait 300
+        pulse speak for 200
+        wait until uttered[0], uttered[1], uttered[2], uttered[3], uttered[4], uttered[5], uttered[6], uttered[7] within 300
+        _sign = None if which is None else int(which.split("_")[-1])
+        off babble[noise_sign]
+        agent "b"
+        _rates = heard_rates(None if condition == "no sound" else _sign, air, SNR.get(condition), nerve)
+        _lit = [_c for _c in range(BANDS) if _rates[_c] > 4]
+        _lit_all = _lit_all + [len(_lit)]
+        for _c in _lit:
+            on ear[_c] at _rates[_c] Hz
+        on guess[noise_object]
+        wait 300
+        pulse choose for 200
+        wait until choice[0], choice[1], choice[2], choice[3], choice[4] within 300
+        _pointed = None if which is None else int(which.split("_")[-1])
+        off guess[noise_object]
+        _ok = _pointed == o
+        world note "round " + str(r + 1) + ": shown " + str(o) + ", sign " + str(_sign) + ", pointed " + str(_pointed)
+        if _ok:
+            agent "a"
+            pulse success for 300
+            agent "b"
+            pulse success for 300
+            wait 400
+        for _c in _lit:
+            off ear[_c]
+        score float(_ok) as "success" expect None label str(r + 1)
+        if r < 10:
+            score float(_ok) as "first" expect None label str(r + 1)
+        if r >= ROUNDS - 10:
+            score float(_ok) as "last" expect None label str(r + 1)
+            _made_late = _made_late + [(o, _sign)]
+        _run = _run + 1 if _ok else 0
+        if _run == 10 and _settled is None:
+            _settled = r + 1
+        for who in ("a", "b"):
+            agent who
+            pulse clear_round for 300
+        wait 400
+    score _settled as "settled" expect None label "ten in a row"
+    score len({_s for _o, _s in _made_late if _s is not None}) as "signs" expect None label "last ten"
+    score float(np.mean(_lit_all)) as "lit" expect None label "bands lit a round"
