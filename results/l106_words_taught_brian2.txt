@@ -1,0 +1,21 @@
+﻿L106 Words taught by pointing: a person names things and points at them, and the agent learns the names: 8 seeds (100 to 107), D:/dev/Proto/experiments/lif/14_communication/l106_words_taught.
+
+  circuits: pointed and named e6ca8f77739f, named only e6ca8f77739f, pointed only a8a10185f10e
+
+  condition          teaching           test     first_test
+  pointed and named    1.00 ± 0.00    0.99 ± 0.01    1.00 ± 0.00
+    triage: 320 of 320 questions failed, first cause of each:
+       312  (no cause found)                                teaching 160, test 152
+         8  earlier: teaching wrong                         test 8
+      on seeds 100 (40), 101 (40), 102 (40), 103 (40), 104 (40), 105 (40), 106 (40), 107 (40)
+  named only      0.38 ± 0.04    0.64 ± 0.06    0.48 ± 0.10
+    triage: 320 of 320 questions failed, first cause of each:
+       312  (no cause found)                                teaching 160, test 152
+         8  earlier: teaching wrong                         test 8
+      on seeds 100 (40), 101 (40), 102 (40), 103 (40), 104 (40), 105 (40), 106 (40), 107 (40)
+  pointed only    1.00 ± 0.00    0.26 ± 0.02    0.20 ± 0.08
+    triage: 320 of 320 questions failed, first cause of each:
+       312  (no cause found)                                teaching 160, test 152
+         8  earlier: teaching wrong                         test 8
+      on seeds 100 (40), 101 (40), 102 (40), 103 (40), 104 (40), 105 (40), 106 (40), 107 (40)
+  rows kept: results/l106_words_taught_brian2.json (each failed question: triage --from it)

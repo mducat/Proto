@@ -818,6 +818,9 @@ How the GPU is checked against Brian2, from L45 on:
   and scored, then the rates of every population, by read and over the run (L84's "seen", seed 0: 16 h 11 on Brian2
   with Cython, 6 min on the GPU). It shows that a circuit does the same thing on both, not that its rates of success
   are the same.
+  `experiments/lif/08_tokens/crosscheck_rows.py` compares two files of rows already saved (`run ... --save`), a Brian2
+  run on about 8 report seeds against the GPU report's own rows: each measure paired by seed, and each
+  condition's gain over the first on both (L104 to L106, 2026-12-15: 55 min, 1 h 44 and 18 min on Brian2).
 - **In two cases only** (since 2026-12-04: a result about to be shown to a supervisor or written into the essay, and a
   change of the GPU simulator's dynamics), a statistical check; until then it was every four or five experiments: about 8 seeds of the latest condition and of the one
   before it on Brian2, and the gain paired by seed, with its standard error, against the GPU's on the same seeds.

@@ -3,7 +3,8 @@
 `experiments/lif/14_communication/l104_signs_agreed/` (text form, on `lib/signs`; two agents of 193 populations each).
 
 **State (2026-12-15): a short report on the first twelve report seeds, 100 rounds (GPU, `results/l104_signs_agreed_gpu.txt`,
-rows in `.json`); not checked against Brian2 on those. Before it, four tuning seeds of 60 rounds on Brian2.**
+rows in `.json`); checked on Brian2 on report seeds 100 to 107, every condition: the same rows to the round. Before it,
+four tuning seeds of 60 rounds on Brian2.**
 
 The third of the five steps toward agents that communicate (`docs/roadmap.md`), the riskiest. Until L103 a word was
 given: a population for each object, the same for both agents. Here no sign means anything at first.
@@ -48,6 +49,17 @@ nearly is right. Two did not settle: seed 100 climbs slowly (0.7 over the last r
 by round 50, falls back after round 60, though nothing is unlearnt (not traced; perhaps a sign written onto a second
 object in the listener, so that its pointers tie). Fewer signs than objects in the last ten rounds is partly objects
 not shown then, partly a sign kept for two objects (a homonym the listener cannot split).
+
+## Checked on Brian2 (report seeds 100 to 107, 2026-12-15)
+
+`run L104 --full` without `--gpu`, `L104_N=8` (55 min; `results/l104_signs_agreed_brian2.txt`, rows in `.json`),
+compared seed by seed with the GPU report's rows (`experiments/lif/08_tokens/crosscheck_rows.py`,
+`results/l104_signs_agreed_crosscheck.txt`): all 2,400 rounds of the three conditions give the same outcome on both,
+so every measure and every gain is the same to the digit (agreed 0.90 ± 0.06 of the last ten rounds on these eight
+seeds). The circuits have no variability of their own: the noise that picks where nothing is written is the
+protocol's, drawn alike on both, and the populations' rates are far from any threshold. This checks that both
+simulators compute the same circuit; it says nothing of how the game fares under neural noise (L108 lets the
+neurons' noise pick).
 
 ## First runs (tuning seeds 0 to 3, 60 rounds, Brian2; `results/scratch`, not a report)
 

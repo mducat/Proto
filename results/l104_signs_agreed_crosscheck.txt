@@ -1,0 +1,28 @@
+L104: Brian2 (a12cb06) against the GPU (d29e937), seeds 100 to 107 (8)
+
+  agreed
+    first        Brian2 0.21 ± 0.05      GPU 0.21 ± 0.05      Brian2 - GPU 0.000 ± 0.000
+    last         Brian2 0.90 ± 0.06      GPU 0.90 ± 0.06      Brian2 - GPU 0.000 ± 0.000
+    success      Brian2 0.70 ± 0.05      GPU 0.70 ± 0.05      Brian2 - GPU 0.000 ± 0.000
+    settled      Brian2 56.29 ± 9.94     GPU 56.29 ± 9.94     Brian2 - GPU 0.000 ± 0.000 (7 seeds)
+    signs        Brian2 4.25 ± 0.31      GPU 4.25 ± 0.31      Brian2 - GPU 0.000 ± 0.000
+  not heard
+    first        Brian2 0.15 ± 0.04      GPU 0.15 ± 0.04      Brian2 - GPU 0.000 ± 0.000
+    last         Brian2 0.11 ± 0.04      GPU 0.11 ± 0.04      Brian2 - GPU 0.000 ± 0.000
+    success      Brian2 0.17 ± 0.02      GPU 0.17 ± 0.02      Brian2 - GPU 0.000 ± 0.000
+    signs        Brian2 3.25 ± 0.25      GPU 3.25 ± 0.25      Brian2 - GPU 0.000 ± 0.000
+    agreed over not heard, first: Brian2 0.062 ± 0.037, GPU 0.062 ± 0.037, difference 0.000 ± 0.000
+    agreed over not heard, last: Brian2 0.788 ± 0.074, GPU 0.788 ± 0.074, difference 0.000 ± 0.000
+    agreed over not heard, success: Brian2 0.530 ± 0.037, GPU 0.530 ± 0.037, difference 0.000 ± 0.000
+    agreed over not heard, signs: Brian2 1.000 ± 0.327, GPU 1.000 ± 0.327, difference 0.000 ± 0.000
+  listener alone
+    first        Brian2 0.14 ± 0.03      GPU 0.14 ± 0.03      Brian2 - GPU 0.000 ± 0.000
+    last         Brian2 0.28 ± 0.05      GPU 0.28 ± 0.05      Brian2 - GPU 0.000 ± 0.000
+    success      Brian2 0.20 ± 0.02      GPU 0.20 ± 0.02      Brian2 - GPU 0.000 ± 0.000
+    signs        Brian2 5.75 ± 0.37      GPU 5.75 ± 0.37      Brian2 - GPU 0.000 ± 0.000
+    agreed over listener alone, first: Brian2 0.075 ± 0.037, GPU 0.075 ± 0.037, difference 0.000 ± 0.000
+    agreed over listener alone, last: Brian2 0.625 ± 0.084, GPU 0.625 ± 0.084, difference 0.000 ± 0.000
+    agreed over listener alone, success: Brian2 0.504 ± 0.050, GPU 0.504 ± 0.050, difference 0.000 ± 0.000
+    agreed over listener alone, signs: Brian2 -1.500 ± 0.327, GPU -1.500 ± 0.327, difference 0.000 ± 0.000
+
+  differences over two standard errors: none

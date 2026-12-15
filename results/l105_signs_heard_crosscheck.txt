@@ -1,0 +1,47 @@
+L105: Brian2 (a12cb06) against the GPU (0fdc098), seeds 100 to 107 (8)
+
+  clean
+    first        Brian2 0.31 ± 0.06      GPU 0.31 ± 0.06      Brian2 - GPU 0.000 ± 0.000
+    last         Brian2 0.95 ± 0.02      GPU 0.96 ± 0.02      Brian2 - GPU -0.012 ± 0.012
+    success      Brian2 0.75 ± 0.04      GPU 0.75 ± 0.04      Brian2 - GPU 0.006 ± 0.022
+    settled      Brian2 54.14 ± 6.83     GPU 57.29 ± 8.64     Brian2 - GPU -3.143 ± 2.511 (7 seeds)
+    signs        Brian2 3.88 ± 0.30      GPU 3.88 ± 0.30      Brian2 - GPU 0.000 ± 0.000
+  noise 10 dB
+    first        Brian2 0.33 ± 0.06      GPU 0.33 ± 0.06      Brian2 - GPU 0.000 ± 0.000
+    last         Brian2 0.91 ± 0.04      GPU 0.91 ± 0.03      Brian2 - GPU -0.000 ± 0.042
+    success      Brian2 0.73 ± 0.04      GPU 0.73 ± 0.04      Brian2 - GPU 0.001 ± 0.015
+    settled      Brian2 58.17 ± 10.17    GPU 55.00 ± 8.13     Brian2 - GPU 3.167 ± 2.971 (6 seeds)
+    signs        Brian2 4.00 ± 0.27      GPU 3.88 ± 0.30      Brian2 - GPU 0.125 ± 0.125
+    clean over noise 10 dB, first: Brian2 -0.013 ± 0.013, GPU -0.013 ± 0.013, difference 0.000 ± 0.000
+    clean over noise 10 dB, last: Brian2 0.038 ± 0.026, GPU 0.050 ± 0.033, difference -0.012 ± 0.040
+    clean over noise 10 dB, success: Brian2 0.021 ± 0.012, GPU 0.016 ± 0.009, difference 0.005 ± 0.015
+    clean over noise 10 dB, signs: Brian2 -0.125 ± 0.125, GPU 0.000 ± 0.000, difference -0.125 ± 0.125
+  noise 0 dB
+    first        Brian2 0.23 ± 0.03      GPU 0.21 ± 0.04      Brian2 - GPU 0.013 ± 0.013
+    last         Brian2 0.30 ± 0.04      GPU 0.30 ± 0.04      Brian2 - GPU 0.000 ± 0.000
+    success      Brian2 0.21 ± 0.01      GPU 0.21 ± 0.01      Brian2 - GPU -0.007 ± 0.007
+    signs        Brian2 5.75 ± 0.25      GPU 5.50 ± 0.42      Brian2 - GPU 0.250 ± 0.412
+    clean over noise 0 dB, first: Brian2 0.087 ± 0.044, GPU 0.100 ± 0.053, difference -0.013 ± 0.013
+    clean over noise 0 dB, last: Brian2 0.650 ± 0.042, GPU 0.662 ± 0.050, difference -0.012 ± 0.012
+    clean over noise 0 dB, success: Brian2 0.546 ± 0.041, GPU 0.532 ± 0.045, difference 0.014 ± 0.024
+    clean over noise 0 dB, signs: Brian2 -1.875 ± 0.350, GPU -1.625 ± 0.532, difference -0.250 ± 0.412
+  noise -10 dB
+    first        Brian2 0.21 ± 0.04      GPU 0.21 ± 0.04      Brian2 - GPU 0.000 ± 0.000
+    last         Brian2 0.31 ± 0.04      GPU 0.31 ± 0.04      Brian2 - GPU 0.000 ± 0.000
+    success      Brian2 0.21 ± 0.01      GPU 0.21 ± 0.01      Brian2 - GPU 0.000 ± 0.000
+    signs        Brian2 6.00 ± 0.19      GPU 6.00 ± 0.19      Brian2 - GPU 0.000 ± 0.000
+    clean over noise -10 dB, first: Brian2 0.100 ± 0.053, GPU 0.100 ± 0.053, difference 0.000 ± 0.000
+    clean over noise -10 dB, last: Brian2 0.637 ± 0.037, GPU 0.650 ± 0.042, difference -0.013 ± 0.013
+    clean over noise -10 dB, success: Brian2 0.547 ± 0.041, GPU 0.541 ± 0.042, difference 0.006 ± 0.022
+    clean over noise -10 dB, signs: Brian2 -2.125 ± 0.295, GPU -2.125 ± 0.295, difference 0.000 ± 0.000
+  no sound
+    first        Brian2 0.19 ± 0.03      GPU 0.19 ± 0.03      Brian2 - GPU 0.000 ± 0.000
+    last         Brian2 0.24 ± 0.04      GPU 0.24 ± 0.04      Brian2 - GPU 0.000 ± 0.000
+    success      Brian2 0.21 ± 0.01      GPU 0.21 ± 0.01      Brian2 - GPU 0.000 ± 0.000
+    signs        Brian2 3.62 ± 0.37      GPU 3.62 ± 0.37      Brian2 - GPU 0.000 ± 0.000
+    clean over no sound, first: Brian2 0.125 ± 0.045, GPU 0.125 ± 0.045, difference 0.000 ± 0.000
+    clean over no sound, last: Brian2 0.713 ± 0.052, GPU 0.725 ± 0.049, difference -0.012 ± 0.012
+    clean over no sound, success: Brian2 0.542 ± 0.043, GPU 0.536 ± 0.049, difference 0.006 ± 0.022
+    clean over no sound, signs: Brian2 0.250 ± 0.164, GPU 0.250 ± 0.164, difference 0.000 ± 0.000
+
+  differences over two standard errors: none

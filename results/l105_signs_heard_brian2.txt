@@ -1,0 +1,26 @@
+﻿L105 Signs heard: the sign made is a tone, and the listener hears it through a bank of filters: 8 seeds (100 to 107), D:/dev/Proto/experiments/lif/14_communication/l105_signs_heard.
+
+  circuits: clean 151a89ea2a57, noise 10 dB 151a89ea2a57, noise 0 dB 151a89ea2a57, noise -10 dB 151a89ea2a57, no sound 151a89ea2a57
+
+  condition             first           last        success        settled          signs
+  clean           0.31 ± 0.06    0.95 ± 0.02    0.75 ± 0.04   54.14 ± 6.83    3.88 ± 0.30
+    triage: 800 of 800 questions failed, first cause of each:
+       800  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100)
+  noise 10 dB     0.33 ± 0.06    0.91 ± 0.04    0.73 ± 0.04  58.17 ± 10.17    4.00 ± 0.27
+    triage: 800 of 800 questions failed, first cause of each:
+       800  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100)
+  noise 0 dB      0.23 ± 0.03    0.30 ± 0.04    0.21 ± 0.01                   5.75 ± 0.25
+    triage: 800 of 800 questions failed, first cause of each:
+       800  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100)
+  noise -10 dB    0.21 ± 0.04    0.31 ± 0.04    0.21 ± 0.01                   6.00 ± 0.19
+    triage: 800 of 800 questions failed, first cause of each:
+       800  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100)
+  no sound        0.19 ± 0.03    0.24 ± 0.04    0.21 ± 0.01                   3.62 ± 0.37
+    triage: 800 of 800 questions failed, first cause of each:
+       800  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100)
+  rows kept: results/l105_signs_heard_brian2.json (each failed question: triage --from it)

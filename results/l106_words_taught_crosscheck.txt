@@ -1,0 +1,22 @@
+L106: Brian2 (5c49305) against the GPU (0fdc098), seeds 100 to 107 (8)
+
+  pointed and named
+    teaching     Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    test         Brian2 0.99 ± 0.01      GPU 0.99 ± 0.01      Brian2 - GPU 0.000 ± 0.000
+    first_test   Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+  named only
+    teaching     Brian2 0.38 ± 0.04      GPU 0.38 ± 0.04      Brian2 - GPU 0.000 ± 0.000
+    test         Brian2 0.64 ± 0.06      GPU 0.64 ± 0.06      Brian2 - GPU 0.000 ± 0.000
+    first_test   Brian2 0.48 ± 0.10      GPU 0.48 ± 0.10      Brian2 - GPU 0.000 ± 0.000
+    pointed and named over named only, teaching: Brian2 0.625 ± 0.040, GPU 0.625 ± 0.040, difference 0.000 ± 0.000
+    pointed and named over named only, test: Brian2 0.344 ± 0.050, GPU 0.344 ± 0.050, difference 0.000 ± 0.000
+    pointed and named over named only, first_test: Brian2 0.525 ± 0.100, GPU 0.525 ± 0.100, difference 0.000 ± 0.000
+  pointed only
+    teaching     Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    test         Brian2 0.26 ± 0.02      GPU 0.26 ± 0.02      Brian2 - GPU 0.000 ± 0.000
+    first_test   Brian2 0.20 ± 0.08      GPU 0.20 ± 0.08      Brian2 - GPU 0.000 ± 0.000
+    pointed and named over pointed only, teaching: Brian2 0.000 ± 0.000, GPU 0.000 ± 0.000, difference 0.000 ± 0.000
+    pointed and named over pointed only, test: Brian2 0.725 ± 0.016, GPU 0.725 ± 0.016, difference 0.000 ± 0.000
+    pointed and named over pointed only, first_test: Brian2 0.800 ± 0.076, GPU 0.800 ± 0.076, difference 0.000 ± 0.000
+
+  differences over two standard errors: none

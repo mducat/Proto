@@ -1,0 +1,18 @@
+﻿L104 Signs agreed: two agents settle what each sign means, from the successes they share: 8 seeds (100 to 107), D:/dev/Proto/experiments/lif/14_communication/l104_signs_agreed.
+
+  circuits: agreed 88baa7787032, not heard 151ef25fb1dc, listener alone 88baa7787032
+
+  condition             first           last        success        settled          signs
+  agreed          0.21 ± 0.05    0.90 ± 0.06    0.70 ± 0.05   56.29 ± 9.94    4.25 ± 0.31
+    triage: 800 of 800 questions failed, first cause of each:
+       800  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100)
+  not heard       0.15 ± 0.04    0.11 ± 0.04    0.17 ± 0.02                   3.25 ± 0.25
+    triage: 800 of 800 questions failed, first cause of each:
+       800  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100)
+  listener alone    0.14 ± 0.03    0.28 ± 0.05    0.20 ± 0.02                   5.75 ± 0.37
+    triage: 800 of 800 questions failed, first cause of each:
+       800  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100)
+  rows kept: results/l104_signs_agreed_brian2.json (each failed question: triage --from it)

@@ -3,7 +3,8 @@
 `experiments/lif/14_communication/l105_signs_heard/` (text form, on `lib/signs` with `SOUND = 1`).
 
 **State (2026-12-15): a short report on the first twelve report seeds, 100 rounds (GPU,
-`results/l105_signs_heard_gpu.txt`, rows in `.json`); not checked against Brian2.**
+`results/l105_signs_heard_gpu.txt`, rows in `.json`); checked on Brian2 on report seeds 100 to 107, every condition: no
+measure differs by two standard errors.**
 
 The fourth of the five steps (`docs/roadmap.md`). L104's agreement, with the signs carried by sound.
 
@@ -36,6 +37,17 @@ bands 0.27), so the agreement is L104's, with a band for a sign.
 (Mean ± standard error over the twelve seeds; chance 0.20.) Clean, the sound does as well as L104's channel (0.84 ±
 0.06 there). At 10 dB of noise the same seeds settle, most in the same round. At 0 dB nothing is agreed: no better
 than no sound.
+
+## Checked on Brian2 (report seeds 100 to 107, 2026-12-15)
+
+`run L105 --full` without `--gpu`, `L105_N=8` (1 h 44; `results/l105_signs_heard_brian2.txt`, rows in `.json`), compared
+seed by seed with the GPU report's rows (`crosscheck_rows.py`, `results/l105_signs_heard_crosscheck.txt`). 3,891 rounds
+of 4,000 give the same outcome on both; 25 runs of 40 are identical. Brian2 - GPU, paired by seed, clean: last ten
+rounds -0.012 ± 0.012, all rounds +0.006 ± 0.022, round settled -3.1 ± 2.5 (7 seeds); at 10 dB, -0.000 ± 0.042,
++0.001 ± 0.015, +3.2 ± 3.0 (6 seeds); no measure of the five conditions differs by two standard errors, and the gain
+of clean over each other condition differs by at most 0.014 ± 0.024. The rounds that differ are where the filter
+bank's loudest bands are close and the winner-take-all is near its threshold, so the two simulators' small numerical
+differences can tip it; L104 and L106, without the ear, are the same to the round.
 
 ## How it was reached (tuning seeds 0 to 3)
 

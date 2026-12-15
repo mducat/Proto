@@ -303,10 +303,22 @@ the project is summed up and the simplified repository is made, not before. Not 
   and holds about 1 GB with `crosscheck_seed.py`, which empties Brian2's monitor at each tick; `crosscheck.py` goes
   through `Experiment.run`, which keeps every spike recorded (28 GB when a first run was stopped), so it cannot do it as it is. Pay
   off: the emptied monitor moved into `Experiment.run`, then 8 runs at once.
-- **L104 to L106** (lib/signs): the noise that picks a sign or a guess where none is written is drawn by the protocol, not by the neurons (no circuit here has variability of its own); L105's filter bank is numpy in the protocol. L104's first seeds ran on Brian2, its report on the GPU. L107 (signs in an order) is GPU only; its protocol repeats L104's round for the single signs (a function of `lib/signs`'s protocol would hold it once two experiments need it) and draws the noise of the order as well. L108 moves the noise and the ticks of L104's game into lib/signs (OWN_NOISE, OWN_TURNS); L105 to L107 are not run that way, and L108's paced condition has even wiring, so it is not L104's circuit to the synapse. L107 (signs in an order) is GPU only; its protocol repeats L104's round for the single signs (a function of `lib/signs`'s protocol would hold it once two experiments need it) and draws the noise of the order as well. L108 moves the noise and the ticks of L104's game into lib/signs (OWN_NOISE, OWN_TURNS); L105 to L107 are not run that way, and L108's paced condition has even wiring, so it is not L104's circuit to the synapse.
+- **L107 and L108** (lib/signs): GPU only. L107's protocol repeats L104's round for the single signs (a function of
+  `lib/signs`'s protocol would hold it once two experiments need it) and draws the noise of the order as well. L108
+  moves the noise and the ticks of L104's game into lib/signs (OWN_NOISE, OWN_TURNS); L105 to L107 are not run that
+  way, and L108's paced condition has even wiring, so it is not L104's circuit to the synapse. L104 to L106 were
+  checked on 2026-12-15 (below, "Paid").
 - **L81 to L83 and L85 to L103**: GPU only (but for L82.1's eye, also run on Brian2). L85 to L88 hold 289,000 to
   310,000 neurons and their circuits are of L84's kind, so a run would be long (L84's took 16 h). Pay off: one or two
   of them chosen for what is shown (L92, the most complete, or L89), not all.
+  L102 and L103 (325,000 neurons, two agents of L101's kind) are left owed on 2026-12-15, Mathias's choice: eight
+  seeds of two conditions would take days of CPU, and `Experiment.run` keeps every spike on Brian2 (L84 above).
+- **Paid, 2026-12-15: L104 to L106 on Brian2**, report seeds 100 to 107, every condition (`crosscheck_rows.py`,
+  `results/l10[456]_*_crosscheck.txt`): no measure differs by two standard errors. L104 and L106 give the GPU's
+  rows to the round (2,400 and 960 rounds of 2,400 and 960): their circuits have no variability of their own and
+  the noise that picks is the protocol's, drawn alike on both. L105, whose filter bank gives rates near the
+  winner-take-all's threshold, differs on 109 rounds of 4,000 (15 runs of 40), with no effect on the means.
+  So these check that the circuits compute the same on both, not that they survive neural noise.
 - The GPU changes of 2026-12-04 (the spike tap; the faster neurons' kernel, b353b3d) are bit-identical on the GPU's own
   tests, so they need no check of their own.
 

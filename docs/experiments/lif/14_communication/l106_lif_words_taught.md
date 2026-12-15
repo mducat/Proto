@@ -3,7 +3,8 @@
 `experiments/lif/14_communication/l106_words_taught/` (text form, on `lib/signs` with `GESTURE = 1`).
 
 **State (2026-12-15): a short report on the first twelve report seeds (GPU, `results/l106_words_taught_gpu.txt`, rows
-in `.json`); not checked against Brian2. Before it, one tuning seed on Brian2 and four on the GPU.**
+in `.json`); checked on Brian2 on report seeds 100 to 107, every condition: the same rows to the round. Before it, one
+tuning seed on Brian2 and four on the GPU.**
 
 The fifth of the five steps (`docs/roadmap.md`): a gesture as a medium, and a bridge to human words. The speaker is a
 person with a fixed word for each of five objects (`key`, `card`, `gate`, `hatch`, `coin`; one sign of the channel
@@ -31,6 +32,14 @@ Twenty rounds of teaching, then twenty of test with the word alone.
 first test round, on every seed but one round. By trial and error, the same twenty rounds teach about two words in
 three. With pointing and no words, the test is at chance. The four tuning seeds gave the same (1.00, 0.65 ± 0.10,
 0.24 ± 0.04).
+
+## Checked on Brian2 (report seeds 100 to 107, 2026-12-15)
+
+`run L106 --full` without `--gpu`, `L106_N=8` (18 min; `results/l106_words_taught_brian2.txt`, rows in `.json`),
+compared seed by seed with the GPU report's rows (`crosscheck_rows.py`, `results/l106_words_taught_crosscheck.txt`):
+all 960 rounds of the three conditions give the same outcome on both (on these seeds, test 0.99 ± 0.01 pointed and
+named, 0.64 ± 0.06 named only, 0.26 ± 0.02 pointed only). As in L104, the noise is the protocol's, so this checks
+the circuit's computation, not its behaviour under neural noise.
 
 ## First run (tuning seed 0, Brian2; not a report)
 
