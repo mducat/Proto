@@ -589,7 +589,7 @@ synapses), built at the first step by pyximport with the compiler Brian2 uses: f
 (once built, `~/.pyxbld` serves it from any shell); without a compiler the same rules run in NumPy (`LITE_NUMPY=1`
 asks for them), with the same toggles step for step (a test). L83 (13,800 populations, 5,900 bound synapses, 20,000
 steps a seed): 4 seeds of its three conditions in 81 s with Cython, 162 s with NumPy (about 5 s a seed in the steps,
-against 11; 28 s a seed before both changes), about five times less than the GPU. L62: about 0.1 s a seed.
+against 11; 28 s a seed before both changes). L62: about 0.1 s a seed.
 
 What it does not model: rates (a gate that leaks a fast source, a latch grown from its noise, a NOT a weak input does
 not silence), noise, the depression that times a phase (`RING_MS`: 4 mV about 100 ms, 16 about 200), weights by a
