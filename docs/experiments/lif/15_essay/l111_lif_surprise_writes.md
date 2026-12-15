@@ -3,7 +3,7 @@
 `experiments/lif/15_essay/l111_surprise_writes/` (text form, two steps, `1_blocked` and `2_refuted`, both on
 `lib/surprise_write`, itself on `lib/rule_told`; eighteen tokens, four kinds, 322,180 neurons).
 
-**State (2026-12-15): written, and run on two tuning seeds for the main condition of each step (GPU); no report yet;
+**State (2026-12-15): run on four to six tuning seeds (GPU), every condition of both steps; no report yet;
 not checked on Brian2.**
 
 The essay (§5.2, §2; claims C11 and C16) makes the residual of a prediction the only thing that drives learning: what
@@ -56,22 +56,44 @@ is learned when it comes before anything is predicted.
 
 ## First runs (tuning seeds, GPU; `results/scratch`, not a report)
 
-| step, condition | seeds | episodes solved, 1 to 3 | walks, 1 to 3 | rule wiped, 1 to 3 | rule written at the opening, 1 to 3 | cards fetched, 2 and 3 | gate's rule |
+| step, condition | seeds | episodes solved, 1 to 3 | walks, 1 to 3 | rule wiped, 1 to 3 | rule written at the opening, 1 to 3 | cards fetched, 2 and 3 | gate's rule read |
 |---|---|---|---|---|---|---|---|
-| 1, blocked | 0, 1 | 1.00, 1.00, 1.00 (± 0.00) | 4.00 ± 1.00, 3.00 ± 0.00, 3.00 ± 0.00 | | 1.00, 0.00, 0.00 (± 0.00) | 0.00, 0.00 (± 0.00) | 1.00 ± 0.00 |
-| 2, told wrong | 0, 1 | 1.00, 1.00, 1.00 (± 0.00) | 6.00 ± 1.00, 3.00 ± 0.00, 3.00 ± 0.00 | 1.00, 0.00, 0.00 (± 0.00) | | 0.00, 0.00 (± 0.00) | 1.00 ± 0.00 |
+| 1, blocked | 0 to 3 | 1.00, 1.00, 1.00 (± 0.00) | 4.00 ± 0.58, 3.00 ± 0.00, 3.00 ± 0.00 | | 1.00, 0.00, 0.00 (± 0.00) | 0.00, 0.00 (± 0.00) | 1.00 ± 0.00 |
+| 1, written at every opening | 0 to 3 | 1.00, 1.00, 1.00 (± 0.00) | 4.00 ± 0.58, 3.00 ± 0.00, 4.00 ± 0.00 | | 1.00, 1.00, 1.00 (± 0.00) | 0.00, 1.00 (± 0.00) | 1.00 ± 0.00 |
+| 1, together from the first | 0 to 3 | 1.00, 1.00, 1.00 (± 0.00) | 4.00 ± 0.58, 4.00 ± 0.00, 4.00 ± 0.00 | | 1.00, 0.00, 0.00 (± 0.00) | 1.00, 1.00 (± 0.00) | 1.00 ± 0.00 |
+| 2, told wrong | 0 to 5 | 1.00, 1.00, 1.00 (± 0.00) | 6.00 ± 0.45, 3.00 ± 0.00, 3.00 ± 0.00 | 1.00, 0.00, 0.00 (± 0.00) | | 0.00, 0.00 (± 0.00) | KEY, 1.00 ± 0.00 |
+| 2, world changed | 0 to 5 | 1.00, 1.00, 1.00 (± 0.00) | 4.00 ± 0.45, 7.00 ± 0.00, 3.00 ± 0.00 | 0.00, 1.00, 0.00 (± 0.00) | | 1.00, 1.00 (± 0.00) | CARD, 1.00 ± 0.00 |
+| 2, told wrong and believed | 0, 1 | 0.00, 0.00, 0.00 (± 0.00) | none | 0.00, 0.00, 0.00 | | | none |
+| 2, world changed and believed | 0, 1 | 1.00, 0.00, 0.00 (± 0.00) | 4.00 ± 1.00, none, none | 0.00, 0.00, 0.00 | | | none |
+| 2, nothing told (extra) | 0, 1 | 1.00, 1.00, 1.00 (± 0.00) | 4.00 ± 1.00, 3.00 ± 0.00, 3.00 ± 0.00 | 0.00, 0.00, 0.00 | | 0.00, 0.00 (± 0.00) | KEY, 1.00 ± 0.00 |
+| 2, told wrong and all credited (extra) | 0, 1 | 1.00, 1.00, 1.00 (± 0.00) | 6.00 ± 1.00, 4.00 ± 0.00, 4.00 ± 0.00 | 1.00, 0.00, 0.00 | | 1.00, 1.00 (± 0.00) | KEY, 1.00 ± 0.00 |
+| 2, world changed and all credited (extra) | 0, 1 | 1.00, 1.00, 1.00 (± 0.00) | 4.00 ± 1.00, 7.00 ± 0.00, 4.00 ± 0.00 | 0.00, 1.00, 0.00 | | 1.00, 1.00 (± 0.00) | KEY where CARD is right |
 
-(Mean ± standard error over the two seeds.) The logic of every condition was first run on the logic simulator
-(`--lite`, never a result): the controls do there what is expected of them (the card fetched in the third episode with
-the write at every opening and when it came together from the first; the episode lost when the wrong rule is
-believed). The runs of the controls in spikes are under way.
+(Mean ± standard error over the seeds.) No question failed in the main conditions, of 204 in step 1 and 234 in
+step 2.
+
+- *Step 1.* The card put in hand at the predicted opening of episode 2 is not fetched in episode 3 on 4 seeds of 4
+  (three walks: the gate found shut, the key, the gate); with the write at every opening it is on 4 of 4 (four walks),
+  as when it came with the key at the first opening (4 of 4). A rule is written at the first opening only when the
+  prediction holds the write back, at all three without.
+- *Step 2.* Told wrong, the rule is wiped in episode 1 on 6 seeds of 6, and episodes 2 and 3 take three walks with no
+  card. When the world changes, the rule found in episode 1 is wiped in episode 2 (seven walks: the gate, the key, the
+  gate, the coin, the gate, the card, the gate), and episode 3 takes three walks with the card and no key.
+
+- *Step 2's controls.* A wrong rule that is believed loses every episode from the one that contradicts it (the
+  question says nothing lacking again and again). With all that is in hand credited, the thing the wiped rule named
+  comes back into the rule written at the opening: it is fetched in every later episode (four walks where three do).
+  On seeds 0 and 1 the wrong sentence costs two walks over no sentence (6.00 against 4.00: the card, and the gate
+  found shut with it).
+
+The logic of every condition was first run on the logic simulator (`--lite`, never a result).
 
 ## To be stated as predictions once on report seeds
 
 - *Blocking*: the card in hand at a predicted opening is not fetched afterwards; it is when the rule is written at
   every opening, and when it was there at the first, unpredicted, opening.
-- *What a wrong rule costs over no rule*: one walk (the thing the rule names is fetched before the gate is tried),
-  and nothing afterwards.
+- *What a wrong rule costs over no rule*: two walks (the thing the rule names is fetched, and the gate tried with
+  it), and nothing afterwards.
 - *One failure is enough*: the link is written in one trial and wiped in one. A rule that is right most of the time
   would be lost at its first failure.
 
