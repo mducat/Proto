@@ -132,6 +132,8 @@ def _statement(s: str, line: int = 0) -> str:
         return f'_measure("{m.group(1)}", lambda: {m.group(2)})'
     if m := re.fullmatch(r"agent\s+(.+)", s):  # what follows is done to this agent, and read from it
         return f"_agent({m.group(1)})"
+    if m := re.fullmatch(r"(rest|rouse)\s+(?![=(])(.+)", s):  # an agent that only waits is not computed (GPU)
+        return f"_rest({m.group(2)}, {m.group(1) == 'rest'})"
     if re.fullmatch(r"schedule\s*:", s):
         return "def _schedule():"
     if m := re.fullmatch(r"on\s+(.+?)" + AT, s):
@@ -620,6 +622,9 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
             run.events += [(run.t, of(n), drive(n, mv)),
                            (run.t + ms, of(n), False)]
 
+    def rest(name, on):
+        run.events.append((run.t, f"rest {name}_", bool(on)))
+
     def wait(ms):
         run.t += ms
 
@@ -674,7 +679,7 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
         return run.t - t0, None if which is None else Name(which[len(who[0]):])
 
     return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_expect": expect,
-            "_agent": agent, "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
+            "_agent": agent, "_rest": rest, "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
             "_world": world, "_display": display,
             "now": lambda: run.t,  # the clock, in ms: a world that moves at its own pace (L99)
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}

@@ -755,6 +755,17 @@ of 3 h. The rule of thumb above, about 200 to 300k neurons a batch, now reaches 
   one compile a condition a run (`Experiment.main` hands the circuits made to `run_gpu`).
 - *A copy that has ended is frozen* in a batch that waits on the network (`_Copy.freeze`, `live.FREEZE`): its neurons
   are skipped. L66.1 on 4 seeds, `--gpu 2`: 49 s to 44, the same reads.
+- *An agent that only waits is at rest* in a run of several (`rest "b"`, `rouse "b"` in the protocol; `_Copy.rest`):
+  its populations are flagged as a copy that has ended is, so its neurons are not computed, and roused it goes on from
+  the state it was left in (the inputs of its last spikes are kept aside and given back; what the other sent it
+  meanwhile is dropped). Not the same run to the bit: the noise and the decays of the agent at rest stop with it.
+  Measured on 2 report seeds, one condition, every agent computed (`PROTO_NO_REST=1`) against the rests: L102 "said"
+  18 min 02 to 10 min 22 (8 min 52 run again), L103 "answered" 12 min 14 to 7 min 38 (other runs shared the processor, not the GPU), about
+  1.7 times and 1.6 times faster. The reports on twelve report seeds with the rests
+  (`results/l102_rule_said_rest_gpu.txt`, `results/l103_places_asked_rest_gpu.txt`) against the ones without: every
+  measure of L102 the same to the last digit; L103 the same but the time of an exchange, 4423.96 +- 4.20 ms against
+  4422.92 +- 4.31 (one tick on one exchange). L104 to L108 have no stretch to rest in: the speaker's sign has to go
+  on firing while the listener hears it, and both hear the success.
 - *The magnesium block's exponential skipped* for a neuron with no slow input (its value then multiplies 0): 5 % of a
   step on L65, every spike and the final state of L62, L64 and L65 hashing the same.
 - *Fewer copies of the spikes to the host* under a fixed schedule: when the device's record fills and at the end, not

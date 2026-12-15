@@ -1,0 +1,19 @@
+# -m proto.lif.lang run L103 --gpu --save results/l103_places_asked_rest_gpu.json {'L103_N': '12'} 2026-12-15T16:12:21
+L103 Knowledge split in two: an agent that knows the doors asks another, which knows the things, where to go: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/14_communication/l103_places_asked, on the GPU.
+
+  circuits: answered ffb33f90fb94, not heard 50ff60433aad, other names ffb33f90fb94
+
+  condition            solved          walks           shut       requests          asked           told    ms_exchange    ms_question
+  answered        0.83 ± 0.11    6.00 ± 0.00    2.00 ± 0.00    3.83 ± 0.17    1.00 ± 0.00    1.00 ± 0.00 4423.96 ± 4.20 2608.47 ± 24.92
+    triage: 2 of 120 questions failed, first cause of each:
+         2  unsolved                                        
+      on seeds 100, 106
+  not heard       0.00 ± 0.00                                  1.00 ± 0.00    1.00 ± 0.00                               2459.72 ± 12.97
+    triage: 12 of 84 questions failed, first cause of each:
+        12  unsolved                                        
+      on seeds 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+  other names     0.00 ± 0.00                                  2.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 4418.75 ± 6.97 2438.89 ± 9.02
+    triage: 12 of 48 questions failed, first cause of each:
+        12  unsolved                                        
+      on seeds 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+  rows kept: results/l103_places_asked_rest_gpu.json (each failed question: triage --from it)

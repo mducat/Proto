@@ -105,6 +105,7 @@ schedule:
     land_a = locked_ring(draw(102, 0), (0, 1, 2, 3))
     land_b = locked_ring(draw(102, 1), (1, 0, 3, 2))
     if condition != "not heard":
+        rest "b"                           # B only waits while A lives: not computed (docs/tools.md)
         agent "a"
         show_locked_ring(land_a)
         if condition == "passed on":
@@ -112,11 +113,15 @@ schedule:
             sentence(HATCH_WORD, CARD_WORD, "a HATCH is opened by a CARD")
         else:
             episode("a", land_a, land_a["ring"][0], False)
+        rouse "b"
+    rest "a"
     agent "b"
     show_locked_ring(land_b)
     if condition != "not heard":
+        rouse "a"
         sentences = speak()
         score sentences as "sentences" expect None
+        rest "a"
     agent "b"
     if condition != "passed on":
         episode("b", land_b, land_b["ring"][0], False)

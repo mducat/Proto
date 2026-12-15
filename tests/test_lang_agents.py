@@ -62,3 +62,45 @@ def test_what_one_says_is_kept_by_the_other_and_not_by_itself(folder):
     said, cut = e.run(("said", 0)), e.run(("cut", 0))
     assert said["told"] == 1 and said["own"] == 0
     assert cut["told"] == 0
+
+
+REST = """experiment TWOR
+conditions "said"
+seeds [0]
+measure deaf = correct("deaf")
+measure told = correct("told")
+measure held = correct("held")
+schedule:
+    off recording
+    rest "b"
+    agent "a"
+    pulse cue[2] for 300
+    wait 400
+    rouse "b"
+    agent "b"
+    read kept over 200 above 20 as "deaf" expect 2
+    agent "a"
+    pulse cue[1] for 300
+    wait 400
+    agent "b"
+    read kept over 200 above 20 as "told" expect 1
+    rest "b"
+    wait 600
+    rouse "b"
+    wait 300
+    read kept over 200 above 20 as "held" expect 1
+"""
+
+
+def test_an_agent_at_rest_hears_nothing_on_the_gpu_keeps_what_it_held_and_brian2_computes_it_throughout(
+        folder, monkeypatch):
+    (folder / "circuit.protocol").write_text(REST, encoding="utf-8")
+    e = experiment(folder)
+    assert e.run(("said", 0))["deaf"] == 1  # Brian2 ignores the rest: b heard the first word
+    try:
+        rested = e.run_gpu([("said", 0)])[0]
+    except ImportError:  # no GPU here
+        return
+    assert rested["deaf"] == 0 and rested["told"] == 1 and rested["held"] == 1  # at rest, deaf; what it held, kept
+    monkeypatch.setenv("PROTO_NO_REST", "1")
+    assert e.run_gpu([("said", 0)])[0]["deaf"] == 1  # the run to compare with: every agent computed throughout

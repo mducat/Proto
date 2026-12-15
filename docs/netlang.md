@@ -142,6 +142,13 @@ one; a run has a copy for each, `a_current_3` and `b_current_3`, with synapses o
 alone (two arrays of one length, unit by unit). In the protocol `agent "a"` says to whom what follows is done, and from
 whom it is read; the names are written as ever. `timeline --only` sees the names with their agent's.
 
+`rest "b"` puts an agent at rest and `rouse "b"` wakes it: on the GPU its neurons are not computed in between, and it
+goes on from the state it was left in (a latch held is still held; what the other sent it meanwhile is dropped). For
+the stretches in which an agent only waits for the other: nothing is sent to it that matters and nothing reads it (a
+read looks back over its window, so wait after a `rouse` before reading). Brian2 ignores both lines, and
+`PROTO_NO_REST=1` in the environment makes the GPU ignore them too, which gives the run to compare with
+(`docs/tools.md`).
+
 `a & b` and `a while b` are two operators:
 
 - `x = a & b` is a conjunction that cannot leak: `a` relayed, held off by the silence of `b` (the compiler makes

@@ -34,6 +34,7 @@ launches from Python and gives the same run to the bit.
 Requires CuPy (`pip install -e .[gpu]`).
 """
 
+import os
 import re
 import warnings
 
@@ -45,7 +46,7 @@ import numpy as np  # noqa: E402
 
 from ..circuit import Circuit
 from ..config import LIFConfig
-from ..motifs import INPUT_DRIVE, _on, draw, third, weights_of
+from ..motifs import INPUT_DRIVE, REST, _on, draw, third, weights_of
 from ..motifs import key as key_of
 
 SCALE = 1e6  # fixed-point units per mV, for the inputs summed within a step
@@ -660,8 +661,37 @@ class _Copy:
         return slice(where.start + self.offset, where.stop + self.offset)
 
     def set(self, name: str, on: bool | float, strength: float = INPUT_DRIVE) -> None:
+        if name.startswith(REST):
+            return self.rest(name[len(REST):], bool(on))
         on, strength = _on(on, strength)
         self.net.drive[self.net.copies[self.k]["pops"][name]] = strength if on else 0.0
+
+    def rest(self, prefix: str, on: bool) -> None:
+        """Put at rest, or rouse, the populations of this copy whose names start with `prefix` (an agent of a run of
+        several, while it only waits for the other): at rest its neurons are not updated, so that they cost next to
+        nothing; roused, they go on from the state they were left in (a latch held is still held), as if no time had passed
+        for them. It is not
+        the run without the rest: what would have gone on in them meanwhile (a decay, the noise) did not, and
+        what the others sent them meanwhile is dropped. Only for a stretch in which they are sent nothing that
+        matters and nothing reads them. PROTO_NO_REST=1 in the environment turns it off."""
+        if os.environ.get("PROTO_NO_REST"):  # every agent computed throughout: the run to compare with
+            return
+        entry = self.net.copies[self.k]
+        mine = [name for name in entry["pops"] if name.startswith(prefix)]
+        if not mine:
+            raise KeyError(f"no population starts with {prefix!r}")
+        self.net.frozen[cp.asarray([entry["pops"][name] for name in mine])] = int(on)
+        n = self.net.n
+        spans = [(target * n + where.start, target * n + where.stop)
+                 for where in map(self._global, mine) for target in range(3)]
+        if on:  # the inputs of their own last spikes, not read yet: kept aside, or a latch held would drop
+            self.net.__dict__.setdefault("rested", {})[(self.k, prefix)] = [self.net.inputs[a:b].copy() for a, b in spans]
+        else:  # what reached them while at rest was never read: dropped, not delivered late in one step
+            kept = self.net.__dict__.get("rested", {}).pop((self.k, prefix), None)
+            for k, (a, b) in enumerate(spans):
+                self.net.inputs[a:b] = 0 if kept is None else kept[k]
+            for where in map(self._global, mine):
+                self.net.touched[where] = 1 if kept is not None else 0
 
     def learning(self, on: bool, pathway: bool = True) -> None:
         """Turn the rule of this copy's plastic synapses on or off; with `pathway`, their postsynaptic pathway

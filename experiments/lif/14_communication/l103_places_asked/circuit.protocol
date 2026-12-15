@@ -46,7 +46,14 @@ def definition_told():                     # what a question about a door is (L1
     pulse learn for 200
     wait 300
 
-def ask_the_other(land, names, need):      # B names the kind it seeks, A answers with a place, B takes it in: the place,
+def ask_the_other(land, names, need):      # A is roused for the exchange, and rests again after it
+    rouse "a"
+    _place = exchange(land, names, need)
+    agent "b"
+    rest "a"
+    return _place
+
+def exchange(land, names, need):           # B names the kind it seeks, A answers with a place, B takes it in: the place,
     agent "a"                              # or None (nothing said, or nothing heard)
     quiet()
     agent "b"
@@ -224,11 +231,14 @@ schedule:
     if condition == "other names":         # each place under the name B has for the next along the tour
         names = {tour[i]: land["objects"][tour[(i + 1) % 9]] for i in range(9)}
     objects_a = [names[p] if p < 9 else o for p, o in enumerate(land["objects"])]
+    rest "b"                               # an agent that only waits is not computed (docs/tools.md)
     agent "a"                              # the things, and no door
     know_the_places(dict(land, order=(1, 0, 3, 2)), objects_a)
     for j in range(3):
         show_thing(objects_a[land["thing_at"][j]], land["thing_object"][j], land["traits"][land["kind_of"][j]], True)
     definition_told()
+    rouse "b"
+    rest "a"
     agent "b"                              # the doors and what opens them, and no thing
     know_the_places(land, land["objects"])
     show_thing(land["objects"][land["gate_at"]], land["gate_object"], land["traits"]["gate"], False)

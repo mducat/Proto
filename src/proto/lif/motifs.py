@@ -20,6 +20,7 @@ import numpy as np
 from .circuit import MOTIF, Circuit, Population, Projection, build, equations, namespace
 from .config import LIFConfig
 
+REST = "rest "  # an event named `rest <prefix>`: the populations whose names start so are at rest (on) or roused (off)
 INPUT_DRIVE = 25.0  # mV of steady drive to an input that is on: about 47 Hz (20 neurons)
 # an input's rate against its drive (mV, Hz): 20 neurons of LIFConfig(), the mean of 4 seeds over 2 s on the GPU
 INPUT_RATES = ((12, 4.0), (14, 8.5), (16, 13.9), (18, 21.0), (20, 27.8), (22, 36.1), (25, 47.5), (28, 58.2),
@@ -973,6 +974,8 @@ class Bench:
 
     def set(self, name: str, on: bool | float, strength: float = INPUT_DRIVE) -> None:
         """An input on (at `strength` mV) or off; `on` may be the drive itself (an event of `play`)."""
+        if name.startswith(REST):  # an agent at rest (`rest "b"` in a protocol): on Brian2 it runs on as it is
+            return
         on, strength = _on(on, strength)
         drive = (strength if on else 0.0) * b2.mV
         if self.slices is None:
