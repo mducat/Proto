@@ -37,15 +37,16 @@ MAX_W = 300.0  # mV: above every weight the libraries use (a reset, a hold: 150 
 
 
 def inhibitory(projection) -> bool:
-    return "gi_post" in projection.on_pre
+    return projection.inhibitory
 
 
 def gates(circuit) -> dict[str, dict]:
     """Each gate by disinhibition (`motifs.gated`): its output, its hold and the populations that open it (those
     that inhibit the hold), and its sources (what excites the output)."""
     out = {}
+    of = {q.name: q.of for q in circuit.populations}  # a gate's hold says whose it is, its projection that it holds
     for p in circuit.projections:
-        if inhibitory(p) and p.name == f"{p.target}_held" and p.source == f"{p.target}_hold":
+        if inhibitory(p) and p.role == "hold" and of.get(p.source) == p.target:
             out[p.target] = {"hold": p.source, "openers": [], "sources": []}
     for p in circuit.projections:
         if p.target in out and not inhibitory(p):

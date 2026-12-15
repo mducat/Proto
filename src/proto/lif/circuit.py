@@ -173,6 +173,11 @@ class Population:
     on_spike: str = ""  # what a spike changes besides resetting the potential
     initial: dict[str, float | str] = field(default_factory=dict)  # a string is a Brian2 expression
     monitor: str = ""  # name of a monitor of its spikes, if any
+    # what the motif that makes it says it is, in plain words ("gate", "gate's hold", "latch", ...), and the population
+    # it serves when it is one's own (a gate's hold, a latch's inhibition): read by `Net.kinds` and the run as logic.
+    # Notes on the circuit, not part of it: left out of the fingerprint and of a comparison.
+    kind: str = field(default="", compare=False)
+    of: str = field(default="", compare=False)
 
 
 @dataclass(frozen=True)
@@ -183,7 +188,7 @@ class Projection:
     # "same_assembly", "same_assembly_but_self", "other_assembly", "same_area" (other assemblies of its area), "other_area",
     # "reads_target" (each goal from the assembly it wants), "same_need", "all", "pool" (each neuron into its assembly's
     # sum), "random" (with probability `p`), "even" (each target neuron from the same number of sources drawn,
-    # `p` of them: `motifs.draw`) or "matrix" (the synapses and weights of `matrix`).
+    # `p` of them: `synapses.draw`) or "matrix" (the synapses and weights of `matrix`).
     connect: str
     p: float = 1.0
     model: str = ""
@@ -197,8 +202,84 @@ class Projection:
     gate: str = ""
     clear: str = ""
     # for connect "matrix": the key of a weight matrix (source neurons x target neurons, mV per spike, 0 for no
-    # synapse) kept by `motifs.matrix` (a hash of its values). Left out of the fingerprint when empty.
+    # synapse) kept by `synapses.matrix` (a hash of its values). Left out of the fingerprint when empty.
     matrix: str = ""
+    # what its synapses do, as data (`Synapse`): the simulators that do not run Brian2's code read it, and `model`,
+    # `on_pre` and `on_post` are written from it (`Synapse.code`). None for the first core's projections (`describe`).
+    # And the part it plays in the motif that makes it ("source", "hold", "opener", "recurrent", "veto", ...), by
+    # which a lesion's cut points are named. Notes, as a population's `kind`: not in the fingerprint.
+    synapse: "Synapse | None" = field(default=None, compare=False)
+    role: str = field(default="", compare=False)
+
+    @property
+    def inhibitory(self) -> bool:
+        return self._synapse().onto == "gi"
+
+    @property
+    def slow(self) -> bool:
+        return self._synapse().onto == "gn"
+
+    def _synapse(self) -> "Synapse":
+        if self.synapse is None:
+            raise ValueError(f"{self.name} does not say what its synapses do: make it with `proto.lif.motifs` "
+                             f"(`excite`, `inhibit`, `bind`, `plastic`)")
+        return self.synapse
+
+
+@dataclass(frozen=True)
+class Synapse:
+    """What a projection's synapses do, for a population of motifs: the rule (`"fixed"`: a weight that stays;
+    `"depress"`: resources used by each spike, with `decay` those that facilitate too; `"plastic"`: the triplet rule;
+    `"bind"`: written in one go under a third signal) and what a spike adds to (`onto`: "ga" fast excitation, "gn"
+    slow, "gi" inhibition), with the rule's values as they were given (their text goes into Brian2's code as is)."""
+
+    rule: str = "fixed"
+    onto: str = "ga"
+    use: float = 0.0  # depress: the share of the resources a spike uses (at rest, when they facilitate)
+    recovery: float = 0.0  # depress: ms
+    decay: float | None = None  # depress: the facilitation's, ms (None: they depress only)
+    a_plus: float = 0.0  # plastic
+    a_minus: float = 0.0
+    w_max: float = 0.0
+    w: float = 0.0  # bind: the weight once written, mV
+    window: float = 0.0  # bind: ms
+
+    def code(self) -> tuple[str, str, str, tuple[str, ...]]:
+        """Brian2's (model, on_pre, on_post, switches) for these synapses."""
+        onto = f"{self.onto}_post"
+        if self.rule == "fixed":
+            return "w : volt", f"{onto} += w", "", ()
+        if self.rule == "depress" and self.decay is not None:
+            use = self.use
+            model = "\n".join(("w : volt", f"dz/dt = -z / ({self.decay}*ms) : 1 (event-driven)",
+                               f"dx/dt = (1 - x) / ({self.recovery}*ms) : 1 (event-driven)"))
+            on_pre = "\n".join((f"z += {use} * (1 - {use} - z)", f"{onto} += w * ({use} + z) * x",
+                                f"x -= ({use} + z) * x"))
+            return model, on_pre, "", ("x",)
+        if self.rule == "depress":
+            return ("\n".join(("w : volt", f"dx/dt = (1 - x) / ({self.recovery}*ms) : 1 (event-driven)")),
+                    "\n".join((f"{onto} += w * {self.use} * x", f"x -= {self.use} * x")), "", ("x",))
+        if self.rule == "plastic":
+            model = "\n".join(("w : volt", "learning : 1 (shared)", "dr1/dt = -r1 / (16.8*ms) : 1 (event-driven)",
+                               "do1/dt = -o1 / (33.7*ms) : 1 (event-driven)",
+                               "do2/dt = -o2 / (114.0*ms) : 1 (event-driven)"))
+            on_pre = "\n".join((f"{onto} += w", "r1 += 1",
+                                f"w = clip(w - learning * {self.a_minus}*mV * o1, 0*mV, {self.w_max}*mV)"))
+            on_post = "\n".join((f"w = clip(w + learning * {self.a_plus}*mV * r1 * o2, 0*mV, {self.w_max}*mV)",
+                                 "o1 += 1", "o2 += 1"))
+            return model, on_pre, on_post, ("learning",)
+        if self.rule == "bind":
+            window = self.window
+            model = "\n".join(("w : volt", "seen : second", "heard : second", "written : second", "gated : second",
+                               "cleared : second"))
+            on_pre = "\n".join(("w = w * int(cleared < written)", f"{onto} += w",
+                                f"hit = int(t - lastspike_post <= {window}*ms) * int(lastspike_post > heard) "
+                                f"* int(t - heard <= {window}*ms) * int(t - gated <= {window}*ms) "
+                                f"* int(t - seen <= {window}*ms)",
+                                f"w = w + hit * ({self.w}*mV - w)", "written = written + hit * (t - written)",
+                                "seen = t", "heard = lastspike_post"))
+            return model, on_pre, "", ()
+        raise ValueError(f"no synapses of rule {self.rule!r}")
 
 
 @dataclass(frozen=True)
@@ -241,6 +322,15 @@ def _fields(p: Projection) -> dict:
     for late in ("gate", "clear", "matrix"):
         if not data[late]:
             del data[late]
+    for note in ("synapse", "role"):  # what the projection says of itself, from the fields above
+        del data[note]
+    return data
+
+
+def _population(p: Population) -> dict:
+    data = asdict(p)
+    for note in ("kind", "of"):
+        del data[note]
     return data
 
 
@@ -249,7 +339,7 @@ def fingerprint(circuit: Circuit, config: LIFConfig | None = None, digits: int =
     (synapses are drawn from projection names and the seed, and Brian2 lays out neurons in population order),
     and the configuration if given (threshold, noise, time step). Two circuits with one fingerprint are the same
     network for a given seed; printed in the header of an experiment's results, it says which circuit gave them."""
-    data = {"populations": [asdict(p) for p in circuit.populations],
+    data = {"populations": [_population(p) for p in circuit.populations],
             "projections": [_fields(p) for p in circuit.projections]}
     if config is not None:
         data["config"] = asdict(config)
@@ -476,7 +566,7 @@ def build(circuit: Circuit, c: LIFConfig, replicas: int, constants: dict) -> tup
             monitors[p.monitor] = b2.SpikeMonitor(objects[p.name], name=p.monitor)
     for p in circuit.projections:
         if p.gate:
-            raise ValueError(f"{p.name}: bound synapses are built merged only (`motifs.build_merged`)")
+            raise ValueError(f"{p.name}: bound synapses are built merged only (`sim.brian.build_merged`)")
         source, target = objects[p.source], objects[p.target]
         synapses = b2.Synapses(source, target, model=p.model, on_pre=p.on_pre or None, on_post=p.on_post or None,
                                namespace=constants, name=p.name)

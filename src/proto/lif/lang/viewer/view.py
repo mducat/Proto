@@ -188,7 +188,7 @@ def _keep(kept: Path, data) -> None:
 def _phases(events: list, end: float) -> list[tuple[str, dict, float]]:
     """The events of a schedule as phases (label, the inputs on with their drive, ms), as the motif viewer runs them:
     a phase wherever the inputs on change. An event's `on` may be the input's drive (mV)."""
-    from ....lif.motifs import INPUT_DRIVE, _on
+    from ...sim import INPUT_DRIVE, _on
 
     events = sorted(((t, name, on) for t, name, on in events if name != "recording" and t < end),
                     key=lambda e: e[0])

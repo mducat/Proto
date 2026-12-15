@@ -595,7 +595,7 @@ def _plain(value):
 def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -> dict:
     """The protocol's statements writing one seed's run. An input on is an event (t, name, on), `on` its drive in mV
     where the statement (`at`) or the circuit (`drives`, from `circuit.params`) gives one, else True (the bench's)."""
-    from ...motifs import drive_for
+    from ...sim import drive_for
 
     drives = drives or {}
 

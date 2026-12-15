@@ -156,7 +156,7 @@ def _conjunctions(text: str, gates: bool) -> str:
 
 def _own_files(origins) -> dict[str, tuple[str, str, bool]]:
     """Each file of the circuit: its short name, its title, whether its `&` is the gate."""
-    from ..compiler.logic import _short
+    from .fold import _short
     from ..compiler.parse import GATES
 
     out = {}

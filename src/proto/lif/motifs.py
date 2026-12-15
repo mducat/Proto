@@ -7,50 +7,38 @@ projections, no control flow) that compose with `+` and are lesioned with `Circu
 neurons are of their own kind (`circuit.MOTIF`): fast (AMPA-like) and slow (NMDA-like) excitation, the slow
 one blocked by magnesium at rest, inhibition, and a drive for the inputs.
 
-`Bench` runs a motif, sets its inputs on and off, and reads the rates of its populations.
+`Bench` (`proto.lif.sim.brian`) runs a motif, sets its inputs on and off, and reads the rates of its populations;
+how a projection's synapses are drawn is in `proto.lif.synapses`.
 """
 
-import hashlib
-import zlib
-from pathlib import Path
-
-import brian2 as b2
 import numpy as np
 
-from .circuit import MOTIF, Circuit, Population, Projection, build, equations, namespace
+from .circuit import MOTIF, Circuit, Population, Projection, Synapse, equations
 from .config import LIFConfig
+# what was written here before it had a file of its own, for the experiments that take it from `motifs`
+from .sim import INPUT_DRIVE, INPUT_RATES, REST, _on, drive_for  # noqa: F401
+from .sim.brian import Bench, build_merged  # noqa: F401
+from .synapses import MATRICES, MATRIX_FOLDER, draw, key, matrix, matrix_of, third, weights_of  # noqa: F401
 
-REST = "rest "  # an event named `rest <prefix>`: the populations whose names start so are at rest (on) or roused (off)
-INPUT_DRIVE = 25.0  # mV of steady drive to an input that is on: about 47 Hz (20 neurons)
-# an input's rate against its drive (mV, Hz): 20 neurons of LIFConfig(), the mean of 4 seeds over 2 s on the GPU
-INPUT_RATES = ((12, 4.0), (14, 8.5), (16, 13.9), (18, 21.0), (20, 27.8), (22, 36.1), (25, 47.5), (28, 58.2),
-               (32, 72.8), (36, 87.0), (40, 100.1), (45, 114.6), (50, 128.8), (60, 154.5), (70, 177.5), (80, 197.3),
-               (100, 230.9))
-
-
-def drive_for(hz: float) -> float:
-    """The drive (mV) that makes an input fire at `hz`, from `INPUT_RATES` (4 to 231 Hz)."""
-    mv, rates = zip(*INPUT_RATES)
-    if not rates[0] <= hz <= rates[-1]:
-        raise ValueError(f"an input's rate is {rates[0]:g} to {rates[-1]:g} Hz (INPUT_RATES), not {hz:g}")
-    return float(np.interp(hz, rates, mv))
+def source(c: LIFConfig, name: str, size: int = 20, kind: str = "input") -> Circuit:
+    """An input: neurons that fire when `Bench.set` turns them on (`kind` "population": the same neurons, driven
+    only by the wiring)."""
+    return Circuit((Population(name, equations(MOTIF, c), size, per="shared", monitor=f"{name}_spikes", kind=kind),),
+                   ())
 
 
-def _on(on, strength: float) -> tuple[bool, float]:
-    """`set`'s `on`: True or False (or 1 and 0), or a drive in mV as a float (on, at that drive)."""
-    if isinstance(on, float) and on:
-        return True, on
-    return bool(on), strength
-
-
-def source(c: LIFConfig, name: str, size: int = 20) -> Circuit:
-    """An input: neurons that fire when `Bench.set` turns them on."""
-    return Circuit((Population(name, equations(MOTIF, c), size, per="shared", monitor=f"{name}_spikes"),), ())
+def _projection(name: str, source_: str, target: str, synapse: Synapse, p: float = 1.0, weight: float | None = None,
+                role: str = "", **more) -> Projection:
+    """A projection of motifs: Brian2's code written from what its synapses do (`Synapse.code`)."""
+    model, on_pre, on_post, switches = synapse.code()
+    return Projection(name, source_, target, more.pop("connect", "random" if p < 1 else "all"), p=p, model=model,
+                      on_pre=on_pre, on_post=on_post, weight=weight, switches=switches, synapse=synapse, role=role,
+                      **more)
 
 
 def excite(name: str, source_: str, target: str, w: float, slow: bool = False, p: float = 1.0,
            depress: tuple[float, float] | None = None,
-           facilitate: tuple[float, float, float] | None = None) -> Projection:
+           facilitate: tuple[float, float, float] | None = None, role: str = "") -> Projection:
     """Excitation from one population to another, fast or slow, each pair with probability p.
 
     With `depress` (use, recovery in ms), the synapses depress (Tsodyks and Markram 1997): a spike uses a
@@ -62,35 +50,26 @@ def excite(name: str, source_: str, target: str, w: float, slow: bool = False, p
     the spike uses u x. A synapse that has just carried a burst transmits up to 1/U times more for about the
     facilitation's decay, with no spikes needed in between: a trace held in the synapses.
     """
-    variable = "gn" if slow else "ga"
+    onto = "gn" if slow else "ga"
     if facilitate is not None:
         use, decay, recovery = facilitate
-        model = "\n".join(("w : volt", f"dz/dt = -z / ({decay}*ms) : 1 (event-driven)",
-                           f"dx/dt = (1 - x) / ({recovery}*ms) : 1 (event-driven)"))
-        on_pre = "\n".join((f"z += {use} * (1 - {use} - z)", f"{variable}_post += w * ({use} + z) * x",
-                            f"x -= ({use} + z) * x"))
-        return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model=model, on_pre=on_pre,
-                          weight=w, switches=("x",))
-    if depress is None:
-        return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model="w : volt",
-                          on_pre=f"{variable}_post += w", weight=w)
-    use, recovery = depress
-    return Projection(name, source_, target, "random" if p < 1 else "all", p=p,
-                      model="\n".join(("w : volt", f"dx/dt = (1 - x) / ({recovery}*ms) : 1 (event-driven)")),
-                      on_pre="\n".join((f"{variable}_post += w * {use} * x", f"x -= {use} * x")),
-                      weight=w, switches=("x",))
+        synapse = Synapse("depress", onto, use=use, recovery=recovery, decay=decay)
+    elif depress is not None:
+        synapse = Synapse("depress", onto, use=depress[0], recovery=depress[1])
+    else:
+        synapse = Synapse("fixed", onto)
+    return _projection(name, source_, target, synapse, p, w, role)
 
 
 def by_matrix(name: str, source_: str, target: str, weights: np.ndarray, inhibitory: bool = False) -> Projection:
     """Fast excitation (or inhibition) from one population to another through a matrix of weights, source neurons
     x target neurons in mV per spike (0: no synapse): a network trained elsewhere (L82's eye)."""
-    return Projection(name, source_, target, "matrix", model="w : volt",
-                      on_pre=("gi_post" if inhibitory else "ga_post") + " += w", matrix=matrix(weights))
+    return _projection(name, source_, target, Synapse("fixed", "gi" if inhibitory else "ga"), connect="matrix",
+                       matrix=matrix(weights))
 
 
-def inhibit(name: str, source_: str, target: str, w: float, p: float = 1.0) -> Projection:
-    return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model="w : volt",
-                      on_pre="gi_post += w", weight=w)
+def inhibit(name: str, source_: str, target: str, w: float, p: float = 1.0, role: str = "") -> Projection:
+    return _projection(name, source_, target, Synapse("fixed", "gi"), p, w, role)
 
 
 def and_gate(c: LIFConfig, name: str, a: str, b: str, w: float, slow: bool, size: int = 20, p: float = 0.5,
@@ -125,12 +104,12 @@ def gated(c: LIFConfig, name: str, a: str, gate: str, w: float, w_hold: float = 
     reaches the output through depressing synapses (`excite`): an input held on drives it about as much
     whatever its rate.
     """
-    out = Population(name, equations(MOTIF, c), size, per="shared", monitor=f"{name}_spikes")
+    out = Population(name, equations(MOTIF, c), size, per="shared", monitor=f"{name}_spikes", kind="gate")
     hold = Population(f"{name}_hold", equations(MOTIF, c), hold_size, per="shared", monitor=f"{name}_hold_spikes",
-                      initial={"drive": f"{hold_drive}*mV"})
-    return Circuit((out, hold), (excite(f"{name}_from_{a}", a, name, w, p=p, depress=depress),
-                                 inhibit(f"{name}_held", f"{name}_hold", name, w_hold, p=p),
-                                 inhibit(f"{name}_release", gate, f"{name}_hold", w_release, p=p)))
+                      initial={"drive": f"{hold_drive}*mV"}, kind="gate's hold", of=name)
+    return Circuit((out, hold), (excite(f"{name}_from_{a}", a, name, w, p=p, depress=depress, role="source"),
+                                 inhibit(f"{name}_held", f"{name}_hold", name, w_hold, p=p, role="hold"),
+                                 inhibit(f"{name}_release", gate, f"{name}_hold", w_release, p=p, role="opener")))
 
 
 def latch(c: LIFConfig, name: str, set_: str, reset: str, w_recurrent: float, slow: bool = True, size: int = 40,
@@ -139,17 +118,18 @@ def latch(c: LIFConfig, name: str, set_: str, reset: str, w_recurrent: float, sl
     until another population inhibits it (reset). A small inhibitory population of its own, excited by it,
     keeps its rate moderate (`w_ei`, `w_ie`; 0 removes it). Slow recurrence holds a steady rate; fast
     recurrence tends to run away or die out."""
-    held = Population(name, equations(MOTIF, c), size, per="shared", monitor=f"{name}_spikes")
+    held = Population(name, equations(MOTIF, c), size, per="shared", monitor=f"{name}_spikes", kind="latch")
     populations = [held]
     projections = [
-        excite(f"{name}_set", set_, name, w_set, p=p),
-        excite(f"{name}_recurrent", name, name, w_recurrent, slow, p),
-        inhibit(f"{name}_reset", reset, name, w_reset, p=p),
+        excite(f"{name}_set", set_, name, w_set, p=p, role="set"),
+        excite(f"{name}_recurrent", name, name, w_recurrent, slow, p, role="recurrent"),
+        inhibit(f"{name}_reset", reset, name, w_reset, p=p, role="reset"),
     ]
     if w_ei and w_ie:
-        populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 4, per="shared"))
-        projections += [excite(f"{name}_to_inh", name, f"{name}_inh", w_ei, p=p),
-                        inhibit(f"{name}_feedback", f"{name}_inh", name, w_ie, p=p)]
+        populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 4, per="shared",
+                                      kind="latch's inhibition", of=name))
+        projections += [excite(f"{name}_to_inh", name, f"{name}_inh", w_ei, p=p, role="inhibition"),
+                        inhibit(f"{name}_feedback", f"{name}_inh", name, w_ie, p=p, role="inhibition")]
     return Circuit(tuple(populations), tuple(projections))
 
 
@@ -161,18 +141,19 @@ def selector(c: LIFConfig, name: str, inputs: list[str | list[str]], w_in: float
     removes the competition (the lesion). An input may be a list of populations, which all excite its
     output."""
     outputs = [f"{name}_{k}" for k in range(len(inputs))]
-    populations = [Population(o, equations(MOTIF, c), size, per="shared", monitor=f"{o}_spikes") for o in outputs]
-    populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 2, per="shared"))
+    populations = [Population(o, equations(MOTIF, c), size, per="shared", monitor=f"{o}_spikes",
+                              kind="selector output") for o in outputs]
+    populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 2, per="shared", kind="competition"))
     projections = []
     for source_, out in zip(inputs, outputs):
         if isinstance(source_, str):
-            projections.append(excite(f"{out}_input", source_, out, w_in, p=p))
+            projections.append(excite(f"{out}_input", source_, out, w_in, p=p, role="input"))
         else:
-            projections += [excite(f"{out}_from_{s}", s, out, w_in, p=p) for s in source_]
-        projections += [excite(f"{out}_self", out, out, w_self, slow=True, p=p),
+            projections += [excite(f"{out}_from_{s}", s, out, w_in, p=p, role="input") for s in source_]
+        projections += [excite(f"{out}_self", out, out, w_self, slow=True, p=p, role="self"),
                         excite(f"{out}_to_inh", out, f"{name}_inh", w_ei, p=p)]
         if w_ie:
-            projections.append(inhibit(f"{out}_inhibited", f"{name}_inh", out, w_ie, p=p))
+            projections.append(inhibit(f"{out}_inhibited", f"{name}_inh", out, w_ie, p=p, role="competition"))
     return Circuit(tuple(populations), tuple(projections))
 
 
@@ -201,15 +182,15 @@ def _items(c: LIFConfig, name: str, count: int, w_self: float, w_ei: float, w_ie
     """Items of a register: populations that hold by slow self-excitation and compete through one
     inhibitory population (`{name}_inh`); `w_ie` 0 removes the competition."""
     items = [f"{name}_{k}" for k in range(count)]
-    populations = [Population(item, equations(MOTIF, c), size, per="shared", monitor=f"{item}_spikes")
-                   for item in items]
-    populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 2, per="shared"))
+    populations = [Population(item, equations(MOTIF, c), size, per="shared", monitor=f"{item}_spikes",
+                              kind="register item") for item in items]
+    populations.append(Population(f"{name}_inh", equations(MOTIF, c), size // 2, per="shared", kind="competition"))
     projections = []
     for item in items:
-        projections += [excite(f"{item}_self", item, item, w_self, slow=True, p=p),
+        projections += [excite(f"{item}_self", item, item, w_self, slow=True, p=p, role="self"),
                         excite(f"{item}_to_inh", item, f"{name}_inh", w_ei, p=p)]
         if w_ie:
-            projections.append(inhibit(f"{item}_inhibited", f"{name}_inh", item, w_ie, p=p))
+            projections.append(inhibit(f"{item}_inhibited", f"{name}_inh", item, w_ie, p=p, role="competition"))
     return Circuit(tuple(populations), tuple(projections))
 
 
@@ -432,12 +413,8 @@ def plastic(name: str, source_: str, target: str, w_max: float, a_plus: float, a
     leaves the weight as it is. The weight stays between 0 and `w_max` (mV); `Bench.learning` turns the rule on
     and off. With `slow`, the learned excitation is slow (NMDA-like, blocked by magnesium at rest): two inputs
     that come together lift the block and add up more than linearly, one alone barely does."""
-    model = "\n".join(("w : volt", "learning : 1 (shared)", "dr1/dt = -r1 / (16.8*ms) : 1 (event-driven)",
-                       "do1/dt = -o1 / (33.7*ms) : 1 (event-driven)", "do2/dt = -o2 / (114.0*ms) : 1 (event-driven)"))
-    on_pre = "\n".join((f"{'gn' if slow else 'ga'}_post += w", "r1 += 1", f"w = clip(w - learning * {a_minus}*mV * o1, 0*mV, {w_max}*mV)"))
-    on_post = "\n".join((f"w = clip(w + learning * {a_plus}*mV * r1 * o2, 0*mV, {w_max}*mV)", "o1 += 1", "o2 += 1"))
-    return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model=model, on_pre=on_pre,
-                      on_post=on_post, weight=0.0, switches=("learning",))
+    synapse = Synapse("plastic", "gn" if slow else "ga", a_plus=a_plus, a_minus=a_minus, w_max=w_max)
+    return _projection(name, source_, target, synapse, p, 0.0)
 
 
 BIND_WINDOW = 20.0  # ms: how recent a spike must be to count in `bind`'s coincidence
@@ -462,29 +439,8 @@ def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str =
     A spike is transmitted at the weight before this spike's writing. On Brian2 the gate and the clear reach the
     synapses through synapses of their own (`build_merged`); the GPU simulator reads the neurons' last spikes.
     """
-    variable = "gn" if slow else "ga"
-    model = "\n".join(("w : volt", "seen : second", "heard : second", "written : second", "gated : second",
-                       "cleared : second"))
-    on_pre = "\n".join(("w = w * int(cleared < written)", f"{variable}_post += w",
-                        f"hit = int(t - lastspike_post <= {window}*ms) * int(lastspike_post > heard) "
-                        f"* int(t - heard <= {window}*ms) * int(t - gated <= {window}*ms) "
-                        f"* int(t - seen <= {window}*ms)",
-                        f"w = w + hit * ({w}*mV - w)", "written = written + hit * (t - written)", "seen = t",
-                        "heard = lastspike_post"))
-    return Projection(name, source_, target, "random" if p < 1 else "all", p=p, model=model, on_pre=on_pre, weight=0.0,
-                      gate=gate, clear=clear)
-
-
-def third(p, pre: np.ndarray, post: np.ndarray, slices: dict) -> tuple[np.ndarray, np.ndarray]:
-    """For a bound projection's synapses (`pre`, `post`, numbered within their populations): the neuron of its gate
-    and the neuron of its clear (-1 with no clear) that each synapse listens to, numbered within the circuit. One
-    neuron each, by the synapse's ends, so that both simulators give a synapse the same ones."""
-    gate = slices[p.gate]
-    listens = gate.start + (pre + post) % (gate.stop - gate.start)
-    if not p.clear:
-        return listens, np.full(len(pre), -1, np.int64)
-    clear = slices[p.clear]
-    return listens, clear.start + (pre + 2 * post) % (clear.stop - clear.start)
+    synapse = Synapse("bind", "gn" if slow else "ga", w=w, window=window)
+    return _projection(name, source_, target, synapse, p, 0.0, gate=gate, clear=clear)
 
 
 def held_register(c: LIFConfig, name: str, sources: list[str], gate: str, clear: str, w_relay: float = 10.0,
@@ -807,307 +763,17 @@ def phase_ring(c: LIFConfig, name: str, holds: list[float], start: str, stop: st
     populations, projections = [], [excite(f"{name}_start", start, phases[0], w_start, p=p)]
     for k, phase in enumerate(phases):
         nxt, inh = phases[(k + 1) % n], f"{phase}_inh"
-        populations += [Population(phase, equations(MOTIF, c), size, per="shared", monitor=f"{phase}_spikes"),
-                        Population(inh, equations(MOTIF, c), size // 4, per="shared")]
+        populations += [Population(phase, equations(MOTIF, c), size, per="shared", monitor=f"{phase}_spikes",
+                                   kind="clock phase"),
+                        Population(inh, equations(MOTIF, c), size // 4, per="shared", kind="clock phase's inhibition",
+                                   of=phase)]
         projections += [excite(f"{phase}_recurrent", phase, phase, w_recurrent / use, slow=True, p=p,
                                depress=(use, recovery)),
                         excite(f"{phase}_to_inh", phase, inh, w_ei, p=p),
                         inhibit(f"{phase}_feedback", inh, phase, w_ie, p=p),
-                        excite(f"{phase}_forward", phase, nxt, w_forward, slow=True, p=p),
-                        inhibit(f"{phase}_hold", inh, nxt, holds[k], p=p)]
+                        excite(f"{phase}_forward", phase, nxt, w_forward, slow=True, p=p, role="forward"),
+                        inhibit(f"{phase}_hold", inh, nxt, holds[k], p=p, role="hold")]
         projections += [inhibit(f"{phase}_others_{j}", inh, other, w_others, p=p)
                         for j, other in enumerate(phases) if other not in (phase, nxt)]
         projections.append(inhibit(f"{phase}_stop", stop, phase, w_stop, p=p))
     return Circuit(tuple(populations), tuple(projections))
-
-
-def key(name: str) -> int:
-    """A stable 32-bit key for a population or projection, from its name."""
-    return zlib.crc32(name.encode())
-
-
-MATRICES: dict[str, np.ndarray] = {}
-MATRIX_FOLDER = Path(__file__).resolve().parents[3] / ".matrices"  # each matrix kept by its key, for other processes
-
-
-def matrix(values: np.ndarray) -> str:
-    """The key of a weight matrix (source neurons x target neurons, mV per spike, 0 for no synapse), kept for
-    `draw` and `weights_of`: a hash of its values, so that a circuit's fingerprint says which weights it has."""
-    values = np.ascontiguousarray(values, dtype=np.float32)
-    k = hashlib.sha256(repr(values.shape).encode() + values.tobytes()).hexdigest()[:16]
-    if k not in MATRICES:
-        MATRICES[k] = values
-        MATRIX_FOLDER.mkdir(exist_ok=True)
-        path = MATRIX_FOLDER / f"{k}.npy"
-        if not path.exists():
-            np.save(path, values)
-    return k
-
-
-def matrix_of(k: str) -> np.ndarray:
-    if k not in MATRICES:
-        MATRICES[k] = np.load(MATRIX_FOLDER / f"{k}.npy")
-    return MATRICES[k]
-
-
-def weights_of(p, pre: np.ndarray, post: np.ndarray):
-    """The initial weights of a projection's synapses: its matrix's at (pre, post), else its one weight."""
-    if p.connect == "matrix":
-        return matrix_of(p.matrix)[pre, post].astype(float)
-    return p.weight if p.weight is not None else 0.0
-
-
-def draw(p, seed: int, n_pre: int, n_post: int) -> tuple[np.ndarray, np.ndarray]:
-    """A projection's synapses (pre, post), drawn from a generator of its own, keyed by the seed and its name, so
-    that adding or removing other projections leaves its synapses as they were (from L46; before, one generator
-    for the whole circuit drew the projections in order, and any change to the circuit redrew those after it).
-    A projection by a matrix has its nonzero entries, whatever the seed."""
-    if p.connect == "matrix":
-        m = matrix_of(p.matrix)
-        if m.shape != (n_pre, n_post):
-            raise ValueError(f"{p.name}: a matrix of {m.shape} between {n_pre} and {n_post} neurons")
-        return np.nonzero(m)
-    if p.connect == "all":
-        return np.nonzero(np.ones((n_pre, n_post), bool))
-    rng = np.random.default_rng((seed, 1, key(p.name)))
-    if p.connect == "even":  # each target neuron has the same number of synapses, from sources drawn: none is left
-        k = min(n_pre, max(1, round(p.p * n_pre)))  # with 0 or 3 of the 10 it has on average (`wiring even`)
-        scores = rng.random((n_pre, n_post))
-        return np.nonzero(scores <= np.partition(scores, k - 1, axis=0)[k - 1])
-    return np.nonzero(rng.random((n_pre, n_post)) < p.p)
-
-
-def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> tuple[dict, dict]:
-    """The Brian2 objects of a circuit of motifs, merged: one group of neurons for every population, one set of
-    synapses for every kind of projection (same model and same effect of a spike), one monitor.
-
-    The circuit is the same as `circuit.build` makes, population for population and projection for projection;
-    only the Brian2 objects differ. Brian2 spends a fixed time per object at every step, which in a circuit of
-    hundreds of small populations is most of the time. Random connections are drawn here by `draw`, each projection
-    from its own generator, so they differ from those `circuit.build` draws.
-
-    Returns the objects (`neurons`, `synapses_{k}`, `spikes`) and the slice of each population in the group.
-    """
-    equation = circuit.populations[0].equations
-    for p in circuit.populations:
-        if p.equations != equation or p.per != "shared" or not p.spiking or p.on_spike:
-            raise ValueError(f"{p.name} is not a population of motifs")
-    slices, start = {}, 0
-    for p in circuit.populations:
-        slices[p.name] = slice(start, start + p.size)
-        start += p.size
-    group = b2.NeuronGroup(start, equation, threshold=f"v > {c.threshold}*mV", reset=f"v = {c.reset}*mV",
-                           refractory=c.refractory * b2.ms, method="euler", namespace=constants, name="neurons")
-    group.v = c.rest * b2.mV
-    for p in circuit.populations:
-        for name, value in p.initial.items():
-            getattr(group, name)[slices[p.name]] = value
-    kinds: dict[tuple, list] = {}
-    for p in circuit.projections:
-        if p.connect not in ("random", "even", "all", "matrix"):
-            raise ValueError(f"{p.name} is not a projection of motifs")
-        source, target = slices[p.source], slices[p.target]
-        n_pre, n_post = source.stop - source.start, target.stop - target.start
-        pre, post = draw(p, seed, n_pre, n_post)
-        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], [], [], []])
-        entry[0].append(pre + source.start)
-        entry[1].append(post + target.start)
-        entry[2].append(np.full(len(pre), weights_of(p, pre, post)))
-        if p.gate:  # bound synapses (`bind`): the neuron of the gate and of the clear each one listens to
-            gate, clear = third(p, pre, post, slices)
-            entry[3].append(gate)
-            entry[4].append(clear)
-    objects = {"neurons": group, "spikes": b2.SpikeMonitor(group, name="spikes")}
-    for k, ((model, on_pre, on_post, switches), (pre, post, w, gate, clear)) in enumerate(kinds.items()):
-        synapses = b2.Synapses(group, group, model=model, on_pre=on_pre or None, on_post=on_post or None,
-                               namespace=constants, name=f"synapses_{k}")
-        synapses.connect(i=np.concatenate(pre), j=np.concatenate(post))
-        synapses.w = np.concatenate(w) * b2.mV
-        for switch in switches:
-            setattr(synapses, switch, 1.0)
-        objects[synapses.name] = synapses
-        if gate:
-            # Brian2 numbers the synapses in the order they are connected, so the k-th pair given is synapse k. Each
-            # gate or clear neuron's spike stamps its time on the synapses that listen to it, before they transmit
-            # (order -1), as the GPU simulator reads the spikes of the same step
-            synapses.seen = synapses.heard = synapses.written = synapses.gated = -1000 * b2.second
-            synapses.cleared = -2000 * b2.second
-            gate, clear = np.concatenate(gate), np.concatenate(clear)
-            for what, neurons in (("gated", gate), ("cleared", clear)):
-                heard = np.flatnonzero(neurons >= 0)
-                if len(heard):
-                    stamps = b2.Synapses(group, synapses, on_pre=f"{what}_post = t", namespace=constants,
-                                         name=f"synapses_{k}_{what}", order=-1)
-                    stamps.connect(i=neurons[heard], j=heard)
-                    objects[stamps.name] = stamps
-    return objects, slices
-
-
-def _onto_neurons(obj) -> bool:
-    """Synapses between neurons, not those that stamp a gate's or a clear's spikes on bound synapses."""
-    return isinstance(obj, b2.Synapses) and isinstance(obj.target, b2.NeuronGroup)
-
-
-class Bench:
-    """A circuit of motifs on its own: inputs set on and off, rates read from spikes.
-
-    `merged` (the default since experiment L23's viewer) builds the circuit as a few large Brian2 objects
-    (`build_merged`), many times faster; False builds one object per population and projection
-    (`circuit.build`), as experiments L19 to L23 first ran. The two draw different random connections.
-    """
-
-    def __init__(self, circuit: Circuit, config: LIFConfig, seed: int = 0, merged: bool = True):
-        self.config = c = config
-        b2.seed(seed)
-        b2.defaultclock.dt = c.dt * b2.ms
-        if merged:
-            self.objects, self.slices = build_merged(circuit, c, namespace(c), seed)
-        else:
-            self.objects, _ = build(circuit, c, 1, namespace(c))
-            self.slices = None
-        self.network = b2.Network(*self.objects.values())
-        self.sizes = {p.name: p.size for p in circuit.populations}
-
-    @property
-    def t(self) -> float:
-        return float(self.network.t / b2.ms)
-
-    def set(self, name: str, on: bool | float, strength: float = INPUT_DRIVE) -> None:
-        """An input on (at `strength` mV) or off; `on` may be the drive itself (an event of `play`)."""
-        if name.startswith(REST):  # an agent at rest (`rest "b"` in a protocol): on Brian2 it runs on as it is
-            return
-        on, strength = _on(on, strength)
-        drive = (strength if on else 0.0) * b2.mV
-        if self.slices is None:
-            self.objects[name].drive = drive
-        else:
-            self.objects["neurons"].drive[self.slices[name]] = drive
-
-    def run(self, duration: float) -> None:
-        self.network.run(duration * b2.ms)
-
-    def play(self, events: list[tuple[float, str, bool]], duration: float, every: float = 50.0) -> None:
-        """Run for `duration` (ms) in one go, with the inputs set on and off at given times (ms from now): each
-        event is (time, input, on), (time, "learning", on) or (time, "recording", on). Times are on a grid of
-        `every` ms. The same as `set`, `learning` and `run` in turn, without the fixed time Brian2 spends at the
-        start of every run. Brian2 fixes which objects run at the start of a run, so the postsynaptic side of the
-        plastic synapses (see `learning`) stays on throughout if learning turns on at all; only the rule's switch
-        turns. For the same reason a spike monitor switched inside a run would stay as it was: the run is split at
-        the "recording" events (each applied at the next tick of `every`, as `GpuBatch.play` does), and the monitor
-        switched between the parts, so that only the spikes of the windows recorded are kept. The monitor does
-        not act on the network: the spikes in those windows are those of an unsplit run."""
-        marks = [(np.ceil((t - 1e-6) / every) * every, on) for t, name, on in events if name == "recording"]
-        marks = sorted(marks, key=lambda m: m[0])
-        start, pending = self.t, sorted([e for e in events if e[1] != "recording"], key=lambda e: e[0])
-        if any(name == "learning" and on for _, name, on in events):
-            self.learning(False)
-            for obj in self.objects.values():
-                if isinstance(obj, b2.Synapses) and "learning" in obj.variables and hasattr(obj, "post"):
-                    obj.post.active = True
-
-        @b2.network_operation(dt=every * b2.ms, when="start")
-        def apply(t):
-            now = float(t / b2.ms) - start
-            while pending and pending[0][0] <= now + 1e-6:
-                _, name, on = pending.pop(0)
-                self.learning(on, pathway=False) if name == "learning" else self.set(name, on)
-
-        self.network.add(apply)
-        done = 0.0
-        for until, record in [*marks, (duration, None)]:
-            until = min(until, duration)
-            if until > done + 1e-6:
-                self.network.run((until - done) * b2.ms)
-                done = until
-            if record is not None:
-                self.recording(record)
-        self.network.remove(apply)
-
-    def learning(self, on: bool, pathway: bool = True) -> None:
-        """Turn on or off every plastic synapse (those with a `learning` switch).
-
-        Off, the postsynaptic side of the rule doesn't run at all: its only effects are the potentiation and
-        the postsynaptic traces, and a trace left from before learning turned on has decayed within about
-        100 ms (the slowest, 114 ms). Each postsynaptic spike updates every plastic synapse onto its neuron,
-        thousands in L25, most of the time of a run."""
-        for obj in self.objects.values():
-            if isinstance(obj, b2.Synapses) and "learning" in obj.variables:
-                obj.learning = 1.0 if on else 0.0
-                if pathway and hasattr(obj, "post"):
-                    obj.post.active = on
-
-    def recording(self, on: bool) -> None:
-        """Turn the spike monitors on or off: off, a long stretch (an exploration) keeps no spikes in memory."""
-        for obj in self.objects.values():
-            if isinstance(obj, b2.SpikeMonitor):
-                obj.active = on
-
-    def weights(self, sources: list[str], targets: list[str], plastic: bool = False) -> np.ndarray:
-        """Mean weight (mV) of the synapses from each source population to each target (merged build only),
-        as a matrix sources by targets; 0 where there are none. With `plastic`, only the plastic synapses."""
-        population = np.full(sum(self.sizes.values()), -1)
-        for k, name in enumerate(sources):
-            population[self.slices[name]] = k
-        target_of = np.full(len(population), -1)
-        for k, name in enumerate(targets):
-            target_of[self.slices[name]] = k
-        total = np.zeros((len(sources), len(targets)))
-        count = np.zeros((len(sources), len(targets)))
-        for obj in self.objects.values():
-            if _onto_neurons(obj) and (not plastic or "learning" in obj.variables):
-                a, b = population[np.asarray(obj.i)], target_of[np.asarray(obj.j)]
-                keep = (a >= 0) & (b >= 0)
-                if keep.any():
-                    w = np.asarray(obj.w / b2.mV)
-                    if "written" in obj.variables:  # bound synapses: one cleared since it was written reads 0
-                        w = w * (np.asarray(obj.cleared) < np.asarray(obj.written))
-                    np.add.at(total, (a[keep], b[keep]), w[keep])
-                    np.add.at(count, (a[keep], b[keep]), 1)
-        return np.divide(total, count, out=np.zeros_like(total), where=count > 0)
-
-    def plastic_state(self) -> list[np.ndarray]:
-        """The weights (mV) of the plastic synapses, one array per Brian2 object that has them (merged build)."""
-        return [np.asarray(obj.w / b2.mV).copy() for obj in self.objects.values()
-                if isinstance(obj, b2.Synapses) and "learning" in obj.variables]
-
-    def load_plastic(self, state: list[np.ndarray]) -> None:
-        """Set the plastic weights from `plastic_state` of another bench. Its circuit must be a first part of
-        this one (`circuit + more`, with no plastic projection in `more`, and the same seed): the merged build
-        then draws the same synapses for that part, in the same order."""
-        objects = [obj for obj in self.objects.values() if isinstance(obj, b2.Synapses) and "learning" in obj.variables]
-        for obj, w in zip(objects, state, strict=True):
-            obj.w = w * b2.mV
-
-    def set_weights(self, links: list[tuple[str, str, float]]) -> None:
-        """Set every synapse from a population to another to a weight (mV), for each (source, target, weight)
-        (merged build only)."""
-        index = {name: k for k, name in enumerate(self.slices)}
-        population = np.empty(sum(self.sizes.values()), int)
-        for name, where in self.slices.items():
-            population[where] = index[name]
-        wanted = {(index[s], index[t]): w for s, t, w in links}
-        for obj in self.objects.values():
-            if _onto_neurons(obj):
-                a, b = population[np.asarray(obj.i)], population[np.asarray(obj.j)]
-                key = a * len(index) + b
-                codes = np.array([s * len(index) + t for s, t in wanted])
-                hit = np.isin(key, codes)
-                if hit.any():
-                    lookup = dict(zip(codes.tolist(), wanted.values()))
-                    weights = np.asarray(obj.w / b2.mV).copy()
-                    weights[hit] = [lookup[k] for k in key[hit].tolist()]
-                    obj.w = weights * b2.mV
-
-    def spike_times(self, name: str) -> np.ndarray:
-        """The times (ms) of the spikes of a population."""
-        if self.slices is None:
-            return np.asarray(self.objects[f"{name}_spikes"].t / b2.ms)
-        monitor, where = self.objects["spikes"], self.slices[name]
-        index = np.asarray(monitor.i)
-        return np.asarray(monitor.t / b2.ms)[(index >= where.start) & (index < where.stop)]
-
-    def rate(self, name: str, start: float, end: float) -> float:
-        """Mean rate of a population between two times (ms), in Hz."""
-        times = self.spike_times(name)
-        count = np.count_nonzero((times >= start) & (times < end))
-        return count / self.sizes[name] / ((end - start) / 1000.0)

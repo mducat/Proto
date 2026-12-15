@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 from ...config import LIFConfig
-from ...net import Net
+from ...net import Net, several  # noqa: F401 (`several`: imported from here before)
 from .logic import BOTH, GATE, And, Logic, Mark, Not, Or, Ref, any_of
 from .logic import _expr as as_expr
 from .names import Array, Decoding, Encoding, Weighted, Module, State, Vec, Scope, _first_name, _is_array, _signals, _vec
@@ -116,8 +116,6 @@ def _compile_net(folder: Path, condition: str | None = None, config: LIFConfig |
     for dry in (True, False):  # first the names, then the circuit
         c = config or LIFConfig()
         net = Net(c)
-        net.agents, net.channels = [], []  # `agents "a", "b"` and `channel heard <- said : w=...` (`several`)
-        net.drives = {}  # an input's drive when on (mV), where its role or `default input` gives one
         net.even = env.get("WIRING") == "even"  # each neuron of a projection's target with the same number of synapses
         detect = env.get("DETECT", {"on": 8.0, "tonic": 12.0, "silence": 8.0})
         L = Logic(net, detect={k: float(v) for k, v in detect.items()})
@@ -253,9 +251,9 @@ def _matrix(folder: Path, file: str, key: str):
         return data[key]
 
 
-def _materialize(scope: Scope, expr, name: str, values: dict) -> str:
+def _materialize(scope: Scope, expr, name: str, values: dict, inside: set | None = None) -> str:
     """An expression as one population: itself if it is one, else the motifs it stands for (`L.let`), any OR of
-    several inside a gate made first (`{name}_any`)."""
+    several inside a gate made first (`{name}_any`, added to `inside` if given)."""
     L = scope.L
     e = as_expr(expr)
     if isinstance(e, Ref):
@@ -270,6 +268,8 @@ def _materialize(scope: Scope, expr, name: str, values: dict) -> str:
         for i, t in enumerate(terms):
             if isinstance(t, Or) and len(t.items) > 1 and not isinstance(t, Not) and not (both and t is positive[1]):
                 made.append(Ref(L.let(f"{name}_any" + (str(i) if i else ""), t)))
+                if inside is not None:
+                    inside.add(made[-1].pop)
             else:
                 made.append(t)
         e = And(tuple(made) + marks)
@@ -288,36 +288,24 @@ def _materialize(scope: Scope, expr, name: str, values: dict) -> str:
     return str(L.let(name, e, w=values.get("w"), slow=values.get("slow", False), veto=values.get("veto"), **gate))
 
 
-def _snapshot(net: Net) -> tuple[int, int]:
-    return len(net._projections), len(net._wires)
+def _names(projections: list) -> list[str]:
+    return [p.name for p in projections]
 
 
-def _created(net: Net, before: tuple[int, int]) -> list[str]:
-    """The projections made since `before` (`_snapshot`)."""
-    return [p.name for p in net._projections[before[0]:]] + [p.name for p in net._wires[before[1]:]]
-
-
-def _parts_of_let(name: str, created: list[str]) -> dict[str, list[str]]:
-    """What a `let` made, by named part: a gate's `source` (with an OR made inside it, `{name}_any`), `opener`,
-    `hold`, `veto`; an OR's `inputs` and `veto`; a NOT's `tonic` and `inputs`."""
-    gate = f"{name}_held" in created
-    excited = [q for q in created if q.endswith(f"_excites_{name}")]
-    nor = not gate and len(excited) == 1 and excited[0].startswith("tonic_")
+def _parts_of_let(name: str, created: list, inside: set) -> dict[str, list[str]]:
+    """What a `let` made, by named part, each projection by the role its maker gave it (`Projection.role`): a gate's
+    `source` (with the wires of an OR made inside it, `inside`), `opener`, `hold`, `veto`; an OR's `inputs` and
+    `veto`; a NOT's `tonic` and `inputs`; `inner` for the rest (the NOT a conjunction by a veto makes of its right
+    operand)."""
     parts: dict[str, list[str]] = {}
     for p in created:
-        if p.startswith(f"{name}_from_") or f"_excites_{name}_any" in p:
+        if p.target in inside:
             part = "source"
-        elif p == f"{name}_release":
-            part = "opener"
-        elif p == f"{name}_held":
-            part = "hold"
-        elif p.endswith(f"_inhibits_{name}"):
-            part = "inputs" if nor else "veto"
-        elif p.endswith(f"_excites_{name}"):
-            part = "tonic" if nor else "inputs"
+        elif p.target == name or p.role == "opener":
+            part = p.role or "inner"
         else:
             part = "inner"
-        parts.setdefault(part, []).append(p)
+        parts.setdefault(part, []).append(p.name)
     return parts
 
 
@@ -379,7 +367,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
     def input_drive(stem):
         """An input's drive when on (mV), from `drive=` (mV) or `rate=` (Hz) on its role, else on `default input`;
         None: the bench's own (`INPUT_DRIVE`, 25 mV)."""
-        from ...motifs import drive_for
+        from ...sim import drive_for
 
         for where, given in ((scope.role(stem), scope.roles.get(scope.role(stem), {})),
                              ("default input", scope.defaults.get("input", {}))):
@@ -418,7 +406,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
                   scope.values(role, None, kind="state"))
         s.copy = scope.copy[-1][1] if scope.copy else None
         s.origin = scope.where()
-        s.part = net._part  # made last, in the part it is declared in
+        s.part = net.current_part  # made last, in the part it is declared in
         s.module = (scope.copy[-1][0].name, scope.copy[-1][0].count, scope.copy[-1][1]) if scope.copy else None
         for lane in lanes:
             scope.states[lane] = s
@@ -438,15 +426,15 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         for item, relay in zip(items, relays):
             scope.registers[str(item)] = str(relay)
         if values.get("held"):  # each item's own slow self-excitation, on top of the register's (holds it longer)
-            before = _snapshot(net)
+            before = net.mark()
             for item in items:
                 L.drive(item, item, values["held"], slow=True)
-            scope.cut(f"{stem}.held", None, _created(net, before))
-        before = _snapshot(net)
+            scope.cut(f"{stem}.held", None, _names(net.since(before)))
+        before = net.mark()
         for item in items:
             for c in clears:
                 L.until(item, one(c), values["clear"])
-        scope.cut(f"{stem}.clear", None, _created(net, before))
+        scope.cut(f"{stem}.clear", None, _names(net.since(before)))
         scope.register_values[stem] = values  # for writes into it
 
     def write(target, source, inline):
@@ -459,9 +447,9 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             values = _merge(s.values, inline or {})
             scope.note(s.role, {k: v for k, v in values.items() if k in ("write", "relay", "encode")})
             if isinstance(source, Encoding):
-                before = _snapshot(net)
+                before = net.mark()
                 encode_onto(source, [f"{lane}_in" for lane in lanes], values["encode"], s, lanes)
-                scope.cut(f"{s.role}.write", s.copy, _created(net, before))
+                scope.cut(f"{s.role}.write", s.copy, _names(net.since(before)))
                 return None
             exprs = _broadcast(source, len(lanes))
             gate = _merge(values.get("write", {}))
@@ -477,17 +465,16 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             relays = [scope.registers[n] for n in lanes]
             copy = scope.copy[-1][1] if scope.copy else None
             if isinstance(source, Decoding):
+                before = net.mark()
                 vetoes = L.decode(source.units, source.codes, relays, values["decode"], values["veto"])
-                excites = [f"{u}_excites_{r}" for r, code in zip(relays, source.codes)
-                           for i, u in enumerate(source.units) if i in code]
-                scope.cut(f"{stem}.decode", None, excites)
+                scope.cut(f"{stem}.decode", None, [p.name for p in net.since(before) if p.role == "decode"])
                 scope.cut(f"{stem}.veto", None, vetoes)
                 return vetoes
-            before = _snapshot(net)
+            before = net.mark()
             for relay, e in zip(relays, _broadcast(source, len(relays))):
                 signal = _materialize(scope, e, scope.fresh(relay), _merge(values.get("write", {})))
                 L.drive(relay, signal, values["relay"])
-            scope.cut(f"{stem}.write", copy, _created(net, before))
+            scope.cut(f"{stem}.write", copy, _names(net.since(before)))
             return None
         raise ValueError(f"{first} is no state or register: write into it with += or declare it")
 
@@ -499,10 +486,10 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
     def drive(target, source, inline):
         if dry:
             return None
-        before = _snapshot(net)
+        before = net.mark()
         drive_(target, source, inline)
         role = scope.role(_target_stem(target))
-        scope.cut(f"{role}.{_first_name(source)}", scope.copy[-1][1] if scope.copy else None, _created(net, before))
+        scope.cut(f"{role}.{_first_name(source)}", scope.copy[-1][1] if scope.copy else None, _names(net.since(before)))
         return None
 
     def drive_(target, source, inline):
@@ -552,10 +539,10 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         values = scope.values(scope.role(stem), inline, required=False, kind=kind)
         if kind == "gate" and not {k for k in values if k not in ("veto", "w", "slow")}:
             raise KeyError(f"no gate values for {scope.role(stem)!r}: give them in circuit.params")
-        before = _snapshot(net)
-        out = _materialize(scope, e, name, values)
+        before, inside = net.mark(), set()
+        out = _materialize(scope, e, name, values, inside)
         copy = scope.copy[-1][1] if scope.copy else None
-        for part, names in _parts_of_let(name, _created(net, before)).items():
+        for part, names in _parts_of_let(name, net.since(before), inside).items():
             scope.cut(f"{scope.role(stem)}.{part}", copy, names)
         return out
 
@@ -564,10 +551,10 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             return None
         role = scope.role(_target_stem(target))
         values = scope.values(role, inline, required=False, kind="floor")
-        before = _snapshot(net)
+        before = net.mark()
         for t in _signals(target):
             L.floor(t, values.get("w", values.get("floor")))
-        scope.cut(f"{role}.floor", scope.copy[-1][1] if scope.copy else None, _created(net, before))
+        scope.cut(f"{role}.floor", scope.copy[-1][1] if scope.copy else None, _names(net.since(before)))
         return None
 
     def until(target, cond, inline):
@@ -576,9 +563,9 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         role = scope.role(_target_stem(target))
         o = scope.values([f"{role}.until", role], inline, required=False, kind="until")
         w = o.pop("w", None) or o.pop("clear")
-        before = _snapshot(net)
+        before = net.mark()
         out = L.until(one(target), cond if not isinstance(cond, Array) else one(cond), w, **o)
-        scope.cut(f"{role}.until", scope.copy[-1][1] if scope.copy else None, _created(net, before))
+        scope.cut(f"{role}.until", scope.copy[-1][1] if scope.copy else None, _names(net.since(before)))
         return out
 
     def bind(target, source, gate, clears, inline):
@@ -607,10 +594,10 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             wipe = str(L.let(scope.fresh(f"{port}_wipe"), any_of(wipes)))
         else:
             wipe = wipes[0] if wipes else ""
-        before = _snapshot(net)
+        before = net.mark()
         for t in _lanes(scope, target):
             L.bind(t, port, opener, values["w"], wipe, **{k: v for k, v in values.items() if k != "w"})
-        scope.cut(f"{role}.bind", copy, _created(net, before))
+        scope.cut(f"{role}.bind", copy, _names(net.since(before)))
         return None
 
     def atleast(name, n, source, inline, *others):
@@ -629,10 +616,11 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         if "floor" not in values:
             raise KeyError(f"no floor for `{stem} = atleast(...)`: give `{role} : floor=...` in circuit.params")
         L.relay(name)
+        L.atleast[name] = int(n)
         L._say(name, f"atleast {int(n)}")
-        before = _snapshot(net)
+        before = net.mark()
         L.floor(name, values["floor"])
-        scope.cut(f"{role}.floor", scope.copy[-1][1] if scope.copy else None, _created(net, before))
+        scope.cut(f"{role}.floor", scope.copy[-1][1] if scope.copy else None, _names(net.since(before)))
         drive(scope.ref(stem), source, None)
         for other in others:
             drive(scope.ref(stem), other, None)
@@ -643,11 +631,11 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             scope.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
         if dry:
             return None
-        before = _snapshot(net)
+        before = net.mark()
         L.wta(stem, _signals(inputs), **scope.values(scope.role(stem), inline, kind="wta"))
-        made = _created(net, before)  # cut points: the competition (each one's inhibition), the self-excitation
-        scope.cut(f"{scope.role(stem)}.competition", scope.copy, [p for p in made if p.endswith("_inhibited")])
-        scope.cut(f"{scope.role(stem)}.self", scope.copy, [p for p in made if p.endswith("_self")])
+        made = net.since(before)  # cut points: the competition (each one's inhibition), the self-excitation
+        scope.cut(f"{scope.role(stem)}.competition", scope.copy, [p.name for p in made if p.role == "competition"])
+        scope.cut(f"{scope.role(stem)}.self", scope.copy, [p.name for p in made if p.role == "self"])
         return None
 
     def ring(stem, count, start, stop):
@@ -669,11 +657,11 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         holds = [float(h) for h in hold] if isinstance(hold, (list, tuple)) else [float(hold)] * int(count)
         if len(holds) != int(count):
             raise ValueError(f"ring {stem}: {int(count)} phases, {len(holds)} holds")
-        before = _snapshot(net)
+        before = net.mark()
         L.ring(stem, holds, one(start), one(stop), **values)
-        made = _created(net, before)
-        scope.cut(f"{stem}.forward", None, [p for p in made if p.endswith("_forward")])
-        scope.cut(f"{stem}.hold", None, [p for p in made if p.endswith("_hold")])
+        made = net.since(before)
+        scope.cut(f"{stem}.forward", None, [p.name for p in made if p.role == "forward"])
+        scope.cut(f"{stem}.hold", None, [p.name for p in made if p.role == "hold"])
 
     helpers = {
         "_BOTH": BOTH, "_GATE": GATE, "_L": L, "_N": scope.ref, "_D": define, "_free": _free, "_atleast": atleast,
@@ -707,9 +695,9 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         def run(*args, **kwargs):
             if dry:
                 return fn(*args, **kwargs)
-            before = len(net._populations)
+            before = net.mark()
             out = fn(*args, **kwargs)
-            made = net._populations[before:]
+            made = net.populations_since(before)
             if made:
                 origin = scope.where()
                 for p in made:
@@ -769,9 +757,9 @@ def _finish(scope: Scope) -> None:
     L = scope.L
     for s in scope.state_list:
         L.where = lambda s=s: s.origin
-        populations = len(scope.net._populations)
+        before = scope.net.mark()
         _finish_state(scope, s)
-        for p in scope.net._populations[populations:]:
+        for p in scope.net.populations_since(before):
             scope.origins.setdefault(p.name, s.origin)
             if s.module:
                 scope.module_of.setdefault(p.name, s.module)
@@ -791,7 +779,7 @@ def _finish_state(scope: Scope, s) -> None:
             writers = s.writers[i]
             if not writers and not s.relayed[i]:
                 raise ValueError(f"nothing writes {lane}")
-            before = _snapshot(net)
+            before = net.mark()
             if len(writers) == 1 and not s.relayed[i] and "relay" not in values:
                 L.hold(lane, set=writers[0], reset=reset, **latch)
             else:
@@ -800,25 +788,24 @@ def _finish_state(scope: Scope, s) -> None:
                 for w in writers:
                     L.drive(relay, w, values["relay"])
                 L.hold(lane, set=relay, reset=reset, **latch)
-            for p in _created(net, before):
-                part = ("recurrent" if p == f"{lane}_recurrent" else "reset" if p == f"{lane}_reset"
-                        else "inhibition" if p in (f"{lane}_to_inh", f"{lane}_feedback") else "write")
-                scope.cut(f"{s.role}.{part}", s.copy, [p])
+            for p in net.since(before):  # the latch's own parts; what sets it and its relay's inputs, its write
+                part = p.role if p.role in ("recurrent", "reset", "inhibition") else "write"
+                scope.cut(f"{s.role}.{part}", s.copy, [p.name])
         for lane in s.lanes:
             if "floor" in values:
-                before = _snapshot(net)
+                before = net.mark()
                 L.floor(lane, values["floor"])
-                scope.cut(f"{s.role}.floor", s.copy, _created(net, before))
-            before = _snapshot(net)
+                scope.cut(f"{s.role}.floor", s.copy, _names(net.since(before)))
+            before = net.mark()
             for c in others:
                 L.until(lane, c, values["clear"])
-            scope.cut(f"{s.role}.clear", s.copy, _created(net, before))
+            scope.cut(f"{s.role}.clear", s.copy, _names(net.since(before)))
         if s.until is not None:
             for lane in s.lanes:
-                before = _snapshot(net)
+                before = net.mark()
                 gate = _materialize(scope, s.until, f"{lane}_until", _merge(values["until"]))
                 L.until(lane, gate, values["until_w"])
-                scope.cut(f"{s.role}.until", s.copy, _created(net, before))
+                scope.cut(f"{s.role}.until", s.copy, _names(net.since(before)))
 
 
 def _nearest(name: str, names: list[str], n: int = 3) -> list[str]:
@@ -908,40 +895,6 @@ def _lesions(scope: Scope) -> None:
             scope.net.lesion(condition, *found)
 
 
-def several(circuit, agents: list[str], channels: list[tuple[str, str, float]]):
-    """One network of several agents, each the whole of `circuit` under its name (`a_current_3`), its synapses drawn
-    for itself, joined by the channels alone: in each agent `heard` (an array, or one population) is driven by the
-    `said` of every other, unit by unit, at `w` mV (0: no synapse, the channel cut)."""
-    from dataclasses import replace
-
-    from ...circuit import Circuit
-    from ...motifs import excite
-
-    names = [p.name for p in circuit.populations]
-
-    def members(stem):
-        found = [n for n in names if re.fullmatch(re.escape(stem) + r"(_\d+)?", n)]
-        if not found:
-            raise KeyError(f"channel: no population {stem!r}")
-        return found
-
-    populations, projections = [], []
-    for a in agents:
-        populations += [replace(p, name=f"{a}_{p.name}", monitor=f"{a}_{p.monitor}" if p.monitor else "")
-                        for p in circuit.populations]
-        projections += [replace(p, name=f"{a}_{p.name}", source=f"{a}_{p.source}", target=f"{a}_{p.target}",
-                                gate=f"{a}_{p.gate}" if p.gate else "", clear=f"{a}_{p.clear}" if p.clear else "")
-                        for p in circuit.projections]
-    for heard, said, w in channels:
-        ears, mouths = members(heard), members(said)
-        if len(ears) != len(mouths):
-            raise ValueError(f"channel {heard} <- {said}: {len(mouths)} populations onto {len(ears)}")
-        if w:
-            projections += [excite(f"{b}_{e}_hears_{a}_{m}", f"{a}_{m}", f"{b}_{e}", w)
-                            for a in agents for b in agents if a != b for e, m in zip(ears, mouths)]
-    return Circuit(tuple(populations), tuple(projections))
-
-
 class build:
     """An experiment's `build(condition)` from a circuit's folder: (config, circuit). An object, not a closure, so
     that it can be sent to the processes that run the jobs on Brian2."""
@@ -956,5 +909,4 @@ class build:
     def __call__(self, condition: str):
         c, net, logic = compile_net(self.folder, condition)
         self.compiled[condition] = (net, logic)
-        circuit = net.circuit(condition)
-        return c, several(circuit, net.agents, net.channels) if net.agents else circuit
+        return c, net.network(condition)

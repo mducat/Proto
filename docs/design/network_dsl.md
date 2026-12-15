@@ -476,6 +476,31 @@ Recorded in the header of every results file (`circuits: bound c29c66b6cb07, ...
 circuit gave the numbers; it also proves that two notations, or a rewrite and the Python it replaces, are the same
 experiment. Built: `proto.lif.circuit.fingerprint`.
 
+## From the text to the simulators (as tidied on 2026-12-15)
+
+| Layer | File | What it holds |
+|---|---|---|
+| the text | `lang/compiler/parse.py`, `compile.py`, `names.py`, `values.py` | a `circuit.net` read, its names, roles and values, the cut points of its lesions |
+| logic | `lang/compiler/logic.py` | `a & b`, `!x`, `any(...)`, a state, a pattern, each as the motifs and wires it stands for |
+| a circuit being written | `net.py` | motifs added in order and the wiring after them, parts, lesions, the agents and their channels |
+| motifs | `motifs.py` | fragments of a circuit: an input, a gate, a latch, a selector, a register, a ring (and the older ones, used through `net_legacy.py`) |
+| the circuit | `circuit.py` | populations and projections as data; the fingerprint |
+| simulators | `sim/brian.py`, `sim/gpu.py`, `sim/lite.py`; `synapses.py` | the same circuit on Brian2, on the GPU, as logic; how its synapses are drawn |
+
+What a layer needs from the one under it is said in the data, not read back from names or from Brian2's code:
+
+- a projection says what its synapses do (`Projection.synapse`, a `Synapse`: its rule, what a spike adds to, its
+  values). Brian2's `model`, `on_pre` and `on_post` are written from it; the GPU and `--lite` read it;
+- a projection says the part it plays in the motif or the expression that made it (`Projection.role`: a gate's
+  `source`, `hold`, `opener`; a latch's `recurrent`, `reset`; a NOT's `tonic`, `inputs`; a `veto`). The cut points
+  of a lesion (`slot.seen.recurrent`) are these roles;
+- a population says what it is and, when it serves another, whose it is (`Population.kind`, `of`: a gate's hold, a
+  latch's inhibition). `Net.kinds` and the rules of `--lite` come from them;
+- `atleast(n, ...)` keeps its n (`Logic.atleast`).
+
+These notes are not part of the circuit: they are left out of the fingerprint, which every circuit written before
+kept (1077 circuits and conditions compared, with their kinds, lesions and `--lite` rules).
+
 ## Compiling: faithful and optimised
 
 **Faithful**: the same populations and projections, with the same names and in the same order, as the current

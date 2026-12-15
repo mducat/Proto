@@ -32,12 +32,11 @@ connection, a protocol that waits for what never comes. Never a result to report
 
 from __future__ import annotations
 
-import re
 from collections import defaultdict
 
 import numpy as np
 
-from ..motifs import INPUT_DRIVE, INPUT_RATES
+from . import INPUT_DRIVE, INPUT_RATES
 
 
 def _compiled():
@@ -94,29 +93,29 @@ def _ring_ms(hold: float) -> float:
 class LiteNet:
     """A circuit as the rules of `proto.lif.sim.lite`: built once per condition, run by `LiteCopy`."""
 
-    def __init__(self, circuit, kinds: dict[str, str], atleast: dict[str, int], agents: list[str] = (),
+    def __init__(self, circuit, kinds: dict[str, str], atleast: dict[str, int], tonic: set[str] = frozenset(),
                  decoded: set[str] = frozenset()):
+        """`tonic`: the tonic inputs (each agent's); `decoded`: the populations made by a `decode`."""
         names = [p.name for p in circuit.populations]
         self.names, self.n = names, len(names)
         self.ix = {name: i for i, name in enumerate(names)}
         ix = self.ix
         kind = np.array([kinds.get(name, "population") for name in names], dtype=object)
         self.kind = kind
-        prefix = re.compile(rf"^({'|'.join(map(re.escape, agents))})_") if agents else None
-
-        def stem(name):  # the name in its agent (`a_tonic` is `tonic`)
-            return prefix.sub("", name) if prefix else name
-
-        tonic = np.array([stem(name) == "tonic" for name in names])
+        tonic = np.array([name in tonic for name in names])
         self.is_input = np.array([k.startswith("input") for k in kind])
         driven = np.array([k == "input, driven from inside" for k in kind])
         held = np.array([bool(p.initial.get("drive")) for p in circuit.populations])
         self.unsupported: dict[str, int] = defaultdict(int)
+        # a latch's or a phase's own inhibitory population, as the motif that made it says (`Population.of`)
+        own_inh = {p.of: p.name for p in circuit.populations
+                   if p.of and kinds.get(p.name) in ("latch's inhibition", "clock phase's inhibition")}
+        owner = {inh: name for name, inh in own_inh.items()}
 
         # groups of a competition: register items and selector outputs inhibited by the same population
         inhibitors = defaultdict(set)
         for q in circuit.projections:
-            if "gi_post" in q.on_pre:
+            if q.inhibitory:
                 inhibitors[q.target].add(q.source)
         group_of = {}
         for name in names:
@@ -128,14 +127,14 @@ class LiteNet:
         phase = np.array([k == "clock phase" for k in kind])
         nxt, ms = {}, {}
         for q in circuit.projections:
-            if q.name == f"{q.source}_forward" and phase[ix[q.source]]:
+            if q.role == "forward" and phase[ix[q.source]]:
                 nxt[q.source] = q.target
-            if q.name.endswith("_hold") and q.source.endswith("_inh") and phase[ix[q.target]]:
-                ms[q.source[:-len("_inh")]] = _ring_ms(q.weight)
+            if q.role == "hold" and q.source in owner and phase[ix[q.target]]:
+                ms[owner[q.source]] = _ring_ms(q.weight)
         self.phases = np.flatnonzero(phase)
         self.next = np.array([ix.get(nxt.get(names[i], ""), -1) for i in self.phases], int)
         self.ms = np.array([ms.get(names[i], DT) for i in self.phases])
-        ring_parts = {names[i] for i in self.phases} | {f"{names[i]}_inh" for i in self.phases}
+        ring_parts = {names[i] for i in self.phases} | {own_inh[names[i]] for i in self.phases if names[i] in own_inh}
 
         # the sums: (source, target, value) for each, kept sorted by source
         channels = {c: ([], [], []) for c in ("ex", "self", "ia", "io", "ir", "lane", "alone")}
@@ -143,7 +142,7 @@ class LiteNet:
         bound = []  # (source, target, value, channel, gate, clears)
         floors = {t: 0.0 for t in atleast}
         for q in circuit.projections:
-            if "gi_post" in q.on_pre and q.target in floors and tonic[ix[q.source]]:
+            if q.inhibitory and q.target in floors and tonic[ix[q.source]]:
                 floors[q.target] += (q.weight or 0) * q.p * circuit_size(circuit, q.source)
         sizes = {p.name: p.size for p in circuit.populations}
         for q in circuit.projections:
@@ -151,27 +150,25 @@ class LiteNet:
             if q.connect == "matrix":
                 self.unsupported["weights by a matrix"] += 1
                 continue
-            first = q.on_pre.strip().splitlines()[0]
             value = (q.weight or 0.0) * q.p * sizes[q.source]
-            if q.gate or first.startswith("w = w * int(cleared"):  # `<~`
-                w = _bound_weight(q)
-                value = w * q.p * sizes[q.source] * (GN if "gn_post" in q.on_pre else 1.0)
-                gates = [ix[g] for g in re.split(r"[,|\s]+", q.gate) if g]
-                clears = [ix[c] for c in re.split(r"[,|\s]+", q.clear) if c]
+            if q.synapse.rule == "bind":  # `<~`
+                value = float(q.synapse.w) * q.p * sizes[q.source] * (GN if q.slow else 1.0)
+                gates = [ix[q.gate]] if q.gate else []
+                clears = [ix[q.clear]] if q.clear else []
                 bound.append((s, t, value, gates, clears))
                 continue
-            if "gi_post" in q.on_pre:
+            if q.inhibitory:
                 k = 1.0 if tonic[s] else KAPPA
                 channels["ia"][0].append(s), channels["ia"][1].append(t), channels["ia"][2].append(value * k)
                 if names[t] in ring_parts and names[s] in ring_parts:
                     continue  # a ring's own inhibition: its timing is the phase's rule
-                own = q.source in (f"{q.target}_inh", group_of.get(q.target))
+                own = q.source in (own_inh.get(q.target), group_of.get(q.target))
                 if not own:
                     channels["io"][0].append(s), channels["io"][1].append(t), channels["io"][2].append(value * k)
                     if not tonic[s]:
                         channels["ir"][0].append(s), channels["ir"][1].append(t), channels["ir"][2].append(value)
                 continue
-            slow = "gn_post" in q.on_pre
+            slow = q.slow
             if slow:
                 value *= GN
             if q.source == q.target:
@@ -188,7 +185,7 @@ class LiteNet:
                 channels[c][0].append(s), channels[c][1].append(t), channels[c][2].append(1.0)
         # a phase's inhibition fires with its phase
         for i in self.phases:
-            inh = ix.get(f"{names[i]}_inh")
+            inh = ix.get(own_inh.get(names[i]))
             if inh is not None:
                 channels["ex"][0].append(i), channels["ex"][1].append(inh), channels["ex"][2].append(1.0)
         self.channels = {}
@@ -237,7 +234,7 @@ class LiteNet:
         best = np.zeros(self.n)
         for q in circuit.projections:
             t = ix[q.target]
-            if self.gate[t] and "gi_post" not in q.on_pre and q.source != q.target and (q.weight or 0) > best[t]:
+            if self.gate[t] and not q.inhibitory and q.source != q.target and (q.weight or 0) > best[t]:
                 best[t], self.gate_src[t] = q.weight, ix[q.source]
         self.relay = np.flatnonzero(self.gate & (self.gate_src >= 0))
         self.decoded = np.array([name in decoded for name in names])
@@ -246,7 +243,7 @@ class LiteNet:
         self.negation = np.zeros(self.n, bool)
         other = set()
         for q in circuit.projections:
-            if "gi_post" in q.on_pre or kind[ix[q.target]] != "population":
+            if q.inhibitory or kind[ix[q.target]] != "population":
                 continue
             if tonic[ix[q.source]]:
                 self.negation[ix[q.target]] = True
@@ -277,35 +274,17 @@ class LiteNet:
     @classmethod
     def from_compiled(cls, net, logic, condition: str | None = None) -> "LiteNet":
         """The circuit of a net and its logic already compiled (`compile_net`) for a condition."""
-        from ..lang.compiler.compile import several
-
-        circuit = net.circuit(condition)
-        kinds = dict(net.kinds)
-        atleast = {}
-        for _, name, written, _ in logic.equations:
-            m = re.match(r"atleast (\d+)", written)
-            if m:
-                atleast[str(name)] = int(m.group(1))
-        agents = list(net.agents or [])
+        agents = list(net.agents)
+        each = (lambda names: {f"{a}_{n}" for a in agents for n in names}) if agents else set
+        atleast = {name: n for name, n in logic.atleast.items()}
         if agents:
-            circuit = several(circuit, agents, net.channels)
-            kinds = {f"{a}_{k}": v for a in agents for k, v in kinds.items()}
-            atleast = {f"{a}_{k}": v for a in agents for k, v in atleast.items()}
-            channels = {p.name for p in circuit.populations}
-            kinds.update({name: "population" for name in channels if name not in kinds})
-        decoded = set(logic.decoded)
-        if agents:
-            decoded = {f"{a}_{d}" for a in agents for d in decoded}
-        return cls(circuit, kinds, atleast, agents, decoded)
+            atleast = {f"{a}_{name}": n for a in agents for name, n in atleast.items()}
+        circuit, kinds, decoded = net.network(condition), net.network_kinds(), each(logic.decoded)
+        return cls(circuit, kinds, atleast, each([logic.tonic] if logic.tonic else []), decoded)
 
 
 def circuit_size(circuit, name: str) -> int:
     return next(p.size for p in circuit.populations if p.name == name)
-
-
-def _bound_weight(q) -> float:
-    m = re.search(r"w = w \+ hit \* \(([-\d.eE]+)\*mV", q.on_pre)
-    return float(m.group(1)) if m else float(q.weight or 0.0)
 
 
 class LiteCopy:

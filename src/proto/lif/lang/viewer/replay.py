@@ -120,7 +120,7 @@ def series(bench, display: dict, end: float) -> list:
 def given(events: list, end: float) -> dict[str, list]:
     """Each input the events turn on, its rate (Hz) as it changes: {"trait_3": [[t, 100.0], [t2, 0.0], ...]}; the rate
     of its drive through `INPUT_RATES` (a drive under the table's first, a few Hz, and over its last, as its ends)."""
-    from ...motifs import INPUT_DRIVE, INPUT_RATES
+    from ...sim import INPUT_DRIVE, INPUT_RATES
 
     mv, hz = zip(*INPUT_RATES)
     out: dict[str, list] = {}

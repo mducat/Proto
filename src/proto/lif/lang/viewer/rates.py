@@ -50,11 +50,7 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     spec = protocol(folder)
     condition = condition or spec.conditions[0]
     c, net, logic = compile_net(folder, condition)
-    whole = net.circuit(condition)
-    if net.agents:  # every agent's copy, joined by the channels, as a run builds them
-        from ..compiler.compile import several
-
-        whole = several(whole, net.agents, net.channels)
+    whole = net.network(condition)  # every agent's copy, joined by the channels, as a run builds them
     if spec.waits and checkpoint is not None:
         raise ValueError("checkpoints are for fixed schedules: this protocol waits on the network")
     if spec.waits:  # a protocol that waits on the network: run as it goes, every spike kept
@@ -115,7 +111,7 @@ def binned(bench, name: str, t0: float, t1: float, ms: float = 10.0) -> np.ndarr
 def lines(logic, sizes) -> list[dict]:
     """Each line of the `.net` files that made populations (those in `sizes`), in file order, with its populations
     folded into groups of copies: {"file", "n", "text", "groups": [{"label", "members": [names]}]}."""
-    from ..compiler.logic import _fold, _indexed, _short
+    from .fold import _fold, _indexed, _short
 
     by_line: dict[tuple, list] = {}
     for name, origin in logic.origins.items():

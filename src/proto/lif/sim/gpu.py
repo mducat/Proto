@@ -9,13 +9,13 @@ experiments too long on the CPU (L25, L26) can run on a GPU. It covers what the 
   (`excite(..., facilitate=...)`, depressing too), plastic (`plastic`, the minimal triplet rule) and bound
   (`bind`: written in one go while a third population fires, erased by another), recognised from the code their
   projections give Brian2;
-- `GpuBench`, with the methods of `motifs.Bench` that the experiments call.
+- `GpuBench`, with the methods of `sim.brian.Bench` that the experiments call.
 
 What it does as Brian2 does (`method="euler"`, the default schedule): each step of `dt`, the state update
 (Euler, every variable from its value at the start of the step; the noise as sqrt(dt) times a normal; the
 potential frozen while refractory), then the threshold (and the spike recorded), then the synapses (every
 presynaptic pathway, then every postsynaptic one), then the reset. Synaptic traces decay exactly between the
-events that update them. The synapses are drawn as `motifs.build_merged` draws them (`motifs.draw`, each
+events that update them. The synapses are drawn as `sim.brian.build_merged` draws them (`synapses.draw`, each
 projection from its own generator), so that a circuit on both simulators has the same synapses; only the noise
 differs.
 
@@ -46,8 +46,9 @@ import numpy as np  # noqa: E402
 
 from ..circuit import Circuit
 from ..config import LIFConfig
-from ..motifs import INPUT_DRIVE, REST, _on, draw, third, weights_of
-from ..motifs import key as key_of
+from ..synapses import draw, third, weights_of
+from ..synapses import key as key_of
+from . import INPUT_DRIVE, REST, _on
 
 SCALE = 1e6  # fixed-point units per mV, for the inputs summed within a step
 WARPS = 2048  # warps of the synaptic kernels: each takes spikes in turn (a grid-stride loop)
@@ -55,24 +56,6 @@ RECORD = 8_000_000  # spikes the device keeps before they are copied to the host
 FLUSH = 500  # steps between two checks of the spikes recorded, and the steps of a CUDA graph
 GRAPHS = True  # replay whole stretches of FLUSH steps from a CUDA graph (the same run to the bit, fewer launches)
 
-_NUMBER = r"([0-9.eE+-]+)"
-_FIXED = re.compile(r"(g[ani])_post \+= w")
-_DEPRESS_MODEL = re.compile(r"w : volt\ndx/dt = \(1 - x\) / \(" + _NUMBER + r"\*ms\) : 1 \(event-driven\)")
-_DEPRESS_PRE = re.compile(r"(g[an])_post \+= w \* " + _NUMBER + r" \* x\nx -= " + _NUMBER + r" \* x")
-_FACILITATE_MODEL = re.compile(r"w : volt\ndz/dt = -z / \(" + _NUMBER + r"\*ms\) : 1 \(event-driven\)\n"
-                               r"dx/dt = \(1 - x\) / \(" + _NUMBER + r"\*ms\) : 1 \(event-driven\)")
-_FACILITATE_PRE = re.compile(r"z \+= " + _NUMBER + r" \* \(1 - " + _NUMBER + r" - z\)\n(g[an])_post \+= w \* \("
-                             + _NUMBER + r" \+ z\) \* x\nx -= \(" + _NUMBER + r" \+ z\) \* x")
-_PLASTIC_PRE = re.compile(r"(g[an])_post \+= w\nr1 \+= 1\nw = clip\(w - learning \* " + _NUMBER + r"\*mV \* o1, 0\*mV, "
-                          + _NUMBER + r"\*mV\)")
-_PLASTIC_POST = re.compile(r"w = clip\(w \+ learning \* " + _NUMBER + r"\*mV \* r1 \* o2, 0\*mV, " + _NUMBER
-                           + r"\*mV\)\no1 \+= 1\no2 \+= 1")
-_BIND_PRE = re.compile(r"w = w \* int\(cleared < written\)\n(g[an])_post \+= w\n"
-                       r"hit = int\(t - lastspike_post <= " + _NUMBER + r"\*ms\) \* int\(lastspike_post > heard\) "
-                       r"\* int\(t - heard <= " + _NUMBER + r"\*ms\) \* int\(t - gated <= " + _NUMBER
-                       + r"\*ms\) \* int\(t - seen <= " + _NUMBER + r"\*ms\)\n"
-                       r"w = w \+ hit \* \(" + _NUMBER + r"\*mV - w\)\nwritten = written \+ hit \* \(t - written\)\n"
-                       r"seen = t\nheard = lastspike_post")
 NEVER = -(2 ** 30)  # a step no spike was at: a neuron's last spike, a bound synapse's last use, before any
 TARGET = {"ga": 0, "gn": 1, "gi": 2}
 
@@ -254,28 +237,23 @@ def _f(value: float) -> str:
 
 
 def _kind(projection) -> tuple:
-    """What a projection's synapses do, from the code it gives Brian2: ("fixed", target), ("depress", target,
-    use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's), ("plastic",
-    a_minus, a_plus, w_max, target) or ("bind", target, w, window in ms)."""
-    model, on_pre, on_post = projection.model.strip(), projection.on_pre.strip(), projection.on_post.strip()
-    if projection.gate:
-        if not (m := _BIND_PRE.fullmatch(on_pre)) or on_post or len({m.group(2), m.group(3), m.group(4), m.group(5)}) > 1:
-            raise ValueError(f"{projection.name} has a gate and is not a synapse of `motifs.bind`")
-        return ("bind", TARGET[m.group(1)], float(m.group(6)), float(m.group(2)))
-    if model == "w : volt" and not on_post and (m := _FIXED.fullmatch(on_pre)):
-        return ("fixed", TARGET[m.group(1)])
-    if (m := _DEPRESS_MODEL.fullmatch(model)) and (q := _DEPRESS_PRE.fullmatch(on_pre)) and not on_post:
-        if q.group(2) != q.group(3):
-            raise ValueError(f"{projection.name}: two different uses")
-        return ("depress", TARGET[q.group(1)], float(q.group(2)), float(m.group(1)), 0.0)
-    if (m := _FACILITATE_MODEL.fullmatch(model)) and (q := _FACILITATE_PRE.fullmatch(on_pre)) and not on_post:
-        if len({q.group(1), q.group(2), q.group(4), q.group(5)}) > 1:
-            raise ValueError(f"{projection.name}: two different uses")
-        return ("depress", TARGET[q.group(3)], float(q.group(1)), float(m.group(2)), float(m.group(1)))
-    if "dr1/dt" in model and (m := _PLASTIC_PRE.fullmatch(on_pre)) and (q := _PLASTIC_POST.fullmatch(on_post)):
-        if float(m.group(3)) != float(q.group(2)):
-            raise ValueError(f"{projection.name}: two different maxima")
-        return ("plastic", float(m.group(2)), float(q.group(1)), float(m.group(3)), TARGET[m.group(1)])
+    """What a projection's synapses do, from what it says of them (`Projection.synapse`): ("fixed", target),
+    ("depress", target, use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's),
+    ("plastic", a_minus, a_plus, w_max, target) or ("bind", target, w, window in ms)."""
+    s = projection.synapse
+    if s is None:
+        raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
+    target = TARGET[s.onto]
+    if bool(projection.gate) != (s.rule == "bind"):
+        raise ValueError(f"{projection.name} has a gate and is not a synapse of `motifs.bind`, or the reverse")
+    if s.rule == "bind":
+        return ("bind", target, float(s.w), float(s.window))
+    if s.rule == "fixed":
+        return ("fixed", target)
+    if s.rule == "depress":
+        return ("depress", target, float(s.use), float(s.recovery), 0.0 if s.decay is None else float(s.decay))
+    if s.rule == "plastic":
+        return ("plastic", float(s.a_minus), float(s.a_plus), float(s.w_max), target)
     raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
 
 
@@ -288,7 +266,7 @@ def _by_source(pre: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
-    """One copy's neurons and synapses, drawn as `motifs.build_merged` draws them for its seed, its neurons
+    """One copy's neurons and synapses, drawn as `sim.brian.build_merged` draws them for its seed, its neurons
     numbered from `offset` in the network."""
     equation = circuit.populations[0].equations
     slices, start, drive = {}, 0, []
@@ -641,7 +619,7 @@ class _Network:
 
 
 class _Copy:
-    """One copy of a network, with the methods of `motifs.Bench` that act on a circuit: `set`, `learning`,
+    """One copy of a network, with the methods of `sim.brian.Bench` that act on a circuit: `set`, `learning`,
     `recording`, `rate`, `spike_times`, `weights`, `plastic_state`, `load_plastic`, `set_weights` and `t`."""
 
     def __init__(self, net: _Network, k: int):
@@ -870,9 +848,9 @@ def _play(net: _Network, copies: list[_Copy], events: list[list[tuple[float, str
 
 
 class GpuBench(_Copy):
-    """A circuit of motifs on the GPU, with the methods of `motifs.Bench` that the experiments call: `set`,
+    """A circuit of motifs on the GPU, with the methods of `sim.brian.Bench` that the experiments call: `set`,
     `run`, `play`, `learning`, `recording`, `rate`, `spike_times`, `weights`, `plastic_state`, `load_plastic`,
-    `set_weights` and `t`. The synapses are those `motifs.build_merged` draws for the same seed."""
+    `set_weights` and `t`. The synapses are those `sim.brian.build_merged` draws for the same seed."""
 
     def __init__(self, circuit: Circuit, config: LIFConfig, seed: int = 0, merged: bool = True):
         if not merged:
@@ -890,7 +868,7 @@ class GpuBench(_Copy):
 
 class GpuBatch:
     """Many circuits of motifs, each with its seed, run together on the GPU: the seeds and conditions of an
-    experiment at once. `copies[k]` has the methods of `motifs.Bench` that act on one circuit (`set`, `learning`,
+    experiment at once. `copies[k]` has the methods of `sim.brian.Bench` that act on one circuit (`set`, `learning`,
     `recording`, `rate`, `spike_times`, `weights`, ...); `run` and `play` advance them all. A copy gives the run
     it gives alone in a `GpuBench` of the same seed, to the bit."""
 

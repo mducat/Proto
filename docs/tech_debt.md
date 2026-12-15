@@ -334,6 +334,18 @@ the project is summed up and the simplified repository is made, not before. Not 
 
 ## Repository
 
+- **The layers under a circuit's folder still pass a few things by name** (2026-12-15, after the tidy-up that gave
+  projections a `synapse` and a `role`, populations a `kind` and an owner, and moved the old motifs to
+  `net_legacy.py`). What is left: `net_legacy.py` types its populations by patterns on their names (frozen with the
+  experiments L22 to L61 that use it); `compiler.bench.carve` rewrites a `Net`'s private lists; a channel between
+  agents finds its populations by their stem (`net.several`); a gate's hold's drive is a Brian2 expression that the
+  GPU and the lint read back (`"30.0*mV"`); the first core's circuit (`circuit.describe`, L1 to L18) shares
+  `circuit.py` and `Projection.connect` with the motifs, with eight ways of connecting only it uses. Pay off, if
+  one of these gets in the way: `carve` as a method of `Net`; the first core in a file of its own.
+- **L51b, L52 and L52b give their projections in an order that changes from run to run** (found 2026-12-15 while
+  comparing fingerprints: the same projections, sorted; a set is iterated somewhere in their `build`). Their
+  fingerprint therefore changes between processes, though each projection's synapses are drawn from its name.
+  Pay off: sort where the set is iterated, if these experiments are run again.
 - **PowerShell's `Set-Content -Encoding utf8` writes a BOM**, which the protocol's parser rejects (met twice). Pay
   off: read the text files of a circuit as `utf-8-sig`.
 - **Scratch outputs.** `results/l66_tuning_scratch.txt` is overwritten by each tuning run (ignored by git, like the

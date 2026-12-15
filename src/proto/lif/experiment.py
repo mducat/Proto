@@ -103,7 +103,7 @@ class Experiment:
 
     def run(self, job: tuple) -> dict:
         """One job (condition, seed) on Brian2."""
-        from .motifs import Bench
+        from .sim.brian import Bench
 
         condition, seed = job
         c, circuit = self.build(condition)

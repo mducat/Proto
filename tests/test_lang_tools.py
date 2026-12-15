@@ -82,13 +82,14 @@ def test_lint_weights_out_of_range(tmp_path):
 
 
 def test_reached_needs_a_gate_opener():
-    from proto.lif.circuit import Circuit, Population, Projection
+    from proto.lif import motifs
+    from proto.lif.circuit import Circuit, Population
 
     pop = lambda name, **kw: Population(name, "", 20, **kw)  # noqa: E731
-    exc = lambda name, s, t: Projection(name, s, t, "all", on_pre="ga_post += w", weight=8.0)  # noqa: E731
-    inh = lambda name, s, t: Projection(name, s, t, "all", on_pre="gi_post += w", weight=30.0)  # noqa: E731
-    circuit = Circuit((pop("a"), pop("b"), pop("g"), pop("g_hold", initial={"drive": "30.0*mV"})),
-                      (exc("g_from_a", "a", "g"), inh("g_held", "g_hold", "g"), inh("g_release", "b", "g_hold")))
+    exc = lambda name, s, t: motifs.excite(name, s, t, 8.0)  # noqa: E731
+    inh = lambda name, s, t, role="": motifs.inhibit(name, s, t, 30.0, role=role)  # noqa: E731
+    circuit = Circuit((pop("a"), pop("b"), pop("g"), pop("g_hold", initial={"drive": "30.0*mV"}, of="g")),
+                      (exc("g_from_a", "a", "g"), inh("g_held", "g_hold", "g", "hold"), inh("g_release", "b", "g_hold")))
     assert lint.gates(circuit) == {"g": {"hold": "g_hold", "openers": ["b"], "sources": ["a"]}}
     assert lint.spontaneous(circuit) == {"g_hold"}
     assert "g" not in lint.reached(circuit, {"a", "g_hold"})

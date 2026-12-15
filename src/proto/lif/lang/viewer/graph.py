@@ -139,7 +139,7 @@ def statement_graph(net, logic) -> dict:
     tonic = logic.tonic or "tonic"
     for p in circuit.projections:
         s, t = nodes[owner[p.source]], nodes[owner[p.target]]
-        sign = "-" if "gi_post" in p.on_pre else "+"
+        sign = "-" if p.inhibitory else "+"
         plastic = "learning" in p.switches or bool(p.gate)
         if s is t:
             s["internal"].append(p.name)
