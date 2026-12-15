@@ -9,9 +9,9 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..config import Config
-from ..core.mesh import normalize
-from ..core.system import Stimulus
-from ..perception.senses import SensoryWorld
+from ..mesh import normalize
+from ..system import Stimulus
+from ..senses import SensoryWorld
 
 FORMATS = ("place", "time")
 MOVES = {"up": (-1, 0), "down": (1, 0), "left": (0, -1), "right": (0, 1)}  # the moves of the grid world

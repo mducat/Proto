@@ -75,7 +75,7 @@ def test_the_experiment_page_has_a_card_for_the_replay():
     """The page of `view` shows a run's replay in a frame: the replay's page given the run's data, escaped."""
     from importlib import resources
 
-    template = resources.files("proto.viewers").joinpath("motifs.html").read_text(encoding="utf-8")
+    template = resources.files("proto.lif.view").joinpath("motifs.html").read_text(encoding="utf-8")
     assert 'id="replayFrame"' in template and "replayCard(r);" in template
     assert 'D.replay_page.replace("/*DATA*/", () => data)' in template
     assert r'.replace(/<\//g, "<\\/")' in template  # a `</` of the data doesn't end the frame's script

@@ -10,8 +10,8 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from . import channels
-from ..config import Config
-from ..goals.units import GoalUnits
+from .config import Config
+from .goals.units import GoalUnits
 from .inhibition import InhibitoryLayer
 from .mesh import Mesh
 from .recorder import Recorder
@@ -56,7 +56,7 @@ class CognitiveSystem:
         self.concept_trace = 0.0  # its surprise, held and fading: links that touch a concept follow it
         self.held: np.ndarray | None = None  # a drive held on some units, a working memory (§2); set from outside
         self.history: list[StepRecord] = []
-        # Called with each step's record, after the step. They must only observe (see viewers/agent.py).
+        # Called with each step's record, after the step. They must only observe (see `viewers/agent.py`).
         self.observers: list[Callable[[StepRecord], None]] = []
 
     def step(self, stimuli: Sequence[Stimulus] = (), learn: bool = True) -> StepRecord:

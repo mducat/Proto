@@ -4,7 +4,7 @@ Roadmap step 6, for the first half of claim C12 (§2, §9.5): a residual that pe
 seen whole is a usable pattern for a new unit, a subcategory. Falsifier: units made from residuals
 predicting later input no better than units made from the whole input.
 
-**Objects with kinds** (`proto.perception.senses`, `subcategories`, `sub_spread`). Each of 4 objects has 3 kinds,
+**Objects with kinds** (`proto.rate.senses`, `subcategories`, `sub_spread`). Each of 4 objects has 3 kinds,
 its latent plus an offset of its own, orthogonal to it, of size 0.5. Two kinds of one object are then
 at about 0.8 from each other, above the novelty threshold of 0.7, so plain allocation makes one group
 per object and can't tell its kinds apart.

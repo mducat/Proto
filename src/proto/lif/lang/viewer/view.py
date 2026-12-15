@@ -1,7 +1,7 @@
 """A page of an experiment written as text: one seed run with its protocol, each condition a tab, showing the
 phases (which inputs were on), each read with the answer expected and the answer given, the circuit drawn as a
 blueprint lit by its activity over time, and the rates by line. It is the motif viewer's page
-(`proto.viewers.motifs`), filled from a circuit's folder.
+(`proto.lif.view.motifs`), filled from a circuit's folder.
 
     .venv\\Scripts\\python -m proto.lif.lang view experiments/playground
     .venv\\Scripts\\python -m proto.lif.lang view L62 --until 12000 --gpu
@@ -37,7 +37,7 @@ FORMAT = 2  # the shape of the data kept: raised when what is recorded changes (
 # page) draws the data kept, as it is when the page is asked.
 CODE = ["lif/sim", "lif/lang/compiler", "lif/lang/runner", "lif/lang/viewer/view.py", "lif/lang/viewer/replay.py",
         "lif/lang/viewer/graph.py", "lif/lang/viewer/timeline.py", "lif/lang/viewer/rates.py",
-        "viewers/motifs/common.py", "lif/circuit.py", "lif/motifs.py", "lif/config.py"]
+        "lif/view/motifs/common.py", "lif/circuit.py", "lif/motifs.py", "lif/config.py"]
 
 
 def _code_digest() -> str:
@@ -285,7 +285,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
                activity_bin: float = 100.0) -> dict:
     """One condition run on one seed with its protocol, as a run of the motif viewer's page; its blueprint a node per
     statement of `circuit.net` (`proto.lif.lang.viewer.graph`), or per motif (`motifs`)."""
-    from ....viewers.motifs.common import make_bench, packed_rates, record
+    from ...view.motifs.common import make_bench, packed_rates, record
     from ..compiler.compile import compile_net
     from ..runner.protocol import _loaded_protocol
 
@@ -354,7 +354,7 @@ def _plain(x):
 
 
 def main(argv: list[str] | None = None) -> None:
-    from ....viewers.motifs.common import write_page
+    from ...view.motifs.common import write_page
     from ..runner.protocol import _loaded_protocol
 
     parser = argparse.ArgumentParser(prog="python -m proto.lif.lang view")

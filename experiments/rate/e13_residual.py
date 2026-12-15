@@ -1,7 +1,7 @@
 """Experiment 13: the match holds a state and the residual displaces it (claim C11, essay §5.2; step 3).
 
 Until now an input excited units by resemblance alone (`input_channels="one"`). With two channels
-(`proto.core.channels`) the input is split against the mesh's prediction: the match supports the units that
+(`proto.rate.channels`) the input is split against the mesh's prediction: the match supports the units that
 predicted it, the residual excites other units and, beyond a floor, suppresses the active ones.
 
 Two objects of the sensory layer (experiment 12) are made familiar first: 5 observations of each, through
@@ -32,8 +32,9 @@ from functools import partial
 
 import numpy as np
 
-from proto import CognitiveSystem, Config, Stimulus, parallel_map
-from proto.perception.senses import SensoryWorld
+from proto import parallel_map
+from proto.rate import CognitiveSystem, Config, Stimulus
+from proto.rate.senses import SensoryWorld
 from proto.report import cell
 
 SEEDS = range(20)

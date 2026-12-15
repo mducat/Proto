@@ -4,9 +4,9 @@ import re
 import numpy as np
 import pytest
 
-from proto import Config
-from proto.worlds.agent import Agent, world_config
-from proto.viewers.agent import RecordingAgent, Sampler, apply_settings, main
+from proto.rate import Config
+from proto.rate.agent import Agent, world_config
+from proto.rate.viewers.agent import RecordingAgent, Sampler, apply_settings, main
 from proto.worlds.places import PlaceWorld, make_paths
 
 
@@ -67,7 +67,7 @@ def test_the_page_holds_the_recorded_life(tmp_path):
 def test_the_fact_graph_reads_each_fact_from_its_own_units():
     from types import SimpleNamespace
 
-    from proto.viewers.motifs import FACT_LINKS, fact_graph
+    from proto.lif.view.motifs import FACT_LINKS, fact_graph
 
     x = SimpleNamespace(UNITS=3, OBJECTS=4, STORED=2)
     facts = [(0, 0, 1), (1, 1, 2)]  # unit j of pu learned fact n's agent and relation, unit 2 - n of au its patient
@@ -98,7 +98,7 @@ def test_the_fact_graph_reads_each_fact_from_its_own_units():
 
 
 def test_the_motif_scenes_are_registered_once_by_experiment():
-    from proto.viewers.motifs.common import scenes
+    from proto.lif.view.motifs.common import scenes
 
     every = scenes()
     names = [s.name for s in every]

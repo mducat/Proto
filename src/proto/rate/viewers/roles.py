@@ -18,9 +18,9 @@ changed, and the learners are the experiment's.
 
 Run from the project root:
 
-    .venv\\Scripts\\python -m proto.viewers.roles --world place --seed 0
-    .venv\\Scripts\\python -m proto.viewers.roles --experiment 19 --world time --seed 0
-    .venv\\Scripts\\python -m proto.viewers.roles --experiment 20 --world time --seed 0
+    .venv\\Scripts\\python -m proto.rate.viewers.roles --world place --seed 0
+    .venv\\Scripts\\python -m proto.rate.viewers.roles --experiment 19 --world time --seed 0
+    .venv\\Scripts\\python -m proto.rate.viewers.roles --experiment 20 --world time --seed 0
 
 and open the page it writes (in results/traces/).
 """
@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..core.mesh import normalize
+from ..mesh import normalize
 from ..roles import (CONDITIONS, HIERARCHY, RELEASE, SCAN, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer,
                     condition, hierarchy_condition, release_condition, scan_condition)
 
@@ -243,7 +243,7 @@ def senses_data(world_name: str, seed: int) -> dict:
 
 
 def write_page(data: dict, out: Path) -> None:
-    template = resources.files("proto.viewers").joinpath("roles.html").read_text(encoding="utf-8")
+    template = resources.files("proto.rate.viewers").joinpath("roles.html").read_text(encoding="utf-8")
 
     def default(x):
         if isinstance(x, np.ndarray):

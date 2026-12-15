@@ -2,9 +2,9 @@ from dataclasses import replace
 
 import numpy as np
 
-from proto import Config
-from proto.core.channels import drive, split
-from proto.core.mesh import Mesh
+from proto.rate import Config
+from proto.rate.channels import drive, split
+from proto.rate.mesh import Mesh
 
 TWO = replace(Config(), input_channels="two")
 
@@ -69,7 +69,7 @@ def test_without_the_match_a_predicted_input_drives_nothing():
 
 
 def test_residual_plasticity_learns_a_surprise_and_not_a_thought():
-    from proto import CognitiveSystem, Stimulus
+    from proto.rate import CognitiveSystem, Stimulus
 
     config = replace(TWO, plasticity="residual")
     a, b = concepts()
@@ -83,7 +83,7 @@ def test_residual_plasticity_learns_a_surprise_and_not_a_thought():
 
 
 def test_the_default_plasticity_is_the_gate():
-    from proto import CognitiveSystem
+    from proto.rate import CognitiveSystem
 
     system = CognitiveSystem(Config(), seed=0)
     assert system.plasticity() == 0.0  # nothing held

@@ -37,7 +37,7 @@ spiking core has spikes, but whether it represents that coupling has not been ex
 
 ## The spiking core
 
-7. **The eye (L82)** is trained offline, as rates, by gradient descent (`proto.perception.eye`), and run as spikes
+7. **The eye (L82)** is trained offline, as rates, by gradient descent (`proto.lif.perception.eye`), and run as spikes
    with no change: a front end, like the hand-set weights of every circuit, not something the network learns. Its
    neurons keep no Dale's law (a neuron excites some targets and inhibits others through one matrix); routing the
    negative weights through an inhibitory pool would cost about a quarter more neurons (`docs/design/perception.md`).

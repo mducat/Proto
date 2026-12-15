@@ -24,8 +24,9 @@ from functools import partial
 import numpy as np
 
 from e04_chains import LETTERS, make_system, show
-from proto import Config, parallel_map
-from proto.goals.deliberation import deliberate
+from proto import parallel_map
+from proto.rate import Config
+from proto.rate.goals.deliberation import deliberate
 
 SEEDS = range(20)
 TRIALS = 40

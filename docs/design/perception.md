@@ -136,7 +136,7 @@ L81's `1_questions` session, the traits coming from images of glyphs (A) through
 
 Before it, without the core (no GPU needed for the first two):
 
-1. `proto.perception.glyphs`: the generator (8 parts, jitter, noise, contrast; seeded), and a split of combinations
+1. `proto.lif.perception.glyphs`: the generator (8 parts, jitter, noise, contrast; seeded), and a split of combinations
    so that some subsets of traits are never seen in training.
 2. Train the rate eye (NumPy/CuPy) on the fitted f–I curve; per-trait accuracy on held-out combinations.
 3. Language: dense weights from a pinned file; `lib/eye` and its bench (`bench/eye`): per-trait accuracy and

@@ -19,7 +19,7 @@ copies are never active together during a presentation.
 ## Conditions
 
 All have experiment 20's settled recall: coherence on the content, sharper competition among concepts
-(`scan_condition` in `proto.roles`).
+(`scan_condition` in `proto.rate.roles`).
 
 | Condition | What changes |
 |---|---|

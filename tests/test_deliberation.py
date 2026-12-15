@@ -3,8 +3,8 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from proto import CognitiveSystem, Config, Stimulus
-from proto.goals.deliberation import Attempt, blamed_states, deliberate, last_new_state, reject_plan
+from proto.rate import CognitiveSystem, Config, Stimulus
+from proto.rate.goals.deliberation import Attempt, blamed_states, deliberate, last_new_state, reject_plan
 
 A, B, C, D, E = 0, 1, 2, 3, 4
 

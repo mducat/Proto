@@ -24,7 +24,8 @@ from functools import partial
 import numpy as np
 
 from e04_chains import LETTERS, cue, make_system, show
-from proto import Config, parallel_map
+from proto import parallel_map
+from proto.rate import Config
 
 SEEDS = range(20)
 A, B, C, D, E = 0, 1, 2, 3, 4

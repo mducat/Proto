@@ -26,7 +26,8 @@ import numpy as np
 import e01_workspace as e01
 import e03_spontaneous as e03
 import e04_chains as e04
-from proto import Config, parallel_map
+from proto import parallel_map
+from proto.rate import Config
 
 SEEDS = range(20)
 GAINS = {"intact": 0.05, "lesioned": 0.0, "4 x": 0.2}

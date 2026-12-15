@@ -3,9 +3,9 @@
 import numpy as np
 
 from ..config import Config
-from ..core.mesh import normalize
-from ..core.system import CognitiveSystem, Stimulus
-from ..perception.attention import Attention
+from ..mesh import normalize
+from ..system import CognitiveSystem, Stimulus
+from ..attention import Attention
 from .world import CONCEPT, RELATION, SOURCE, TARGET, Fact, RoleWorld
 
 class RoleLearner:

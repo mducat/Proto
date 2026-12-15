@@ -39,9 +39,10 @@ from functools import partial
 
 import numpy as np
 
-from proto import CognitiveSystem, Config, Stimulus, parallel_map
-from proto.core.mesh import normalize
-from proto.perception.senses import SensoryWorld
+from proto import parallel_map
+from proto.rate import CognitiveSystem, Config, Stimulus
+from proto.rate.mesh import normalize
+from proto.rate.senses import SensoryWorld
 from proto.report import cell
 
 SEEDS = range(20)

@@ -4,7 +4,7 @@ Six objects from the sensory layer (one sense seeing all 64 dimensions, noise 0.
 first learned alone. Then six facts, each "the source acts on the target", are each presented 10 times,
 in shuffled order. The facts form one cycle: every object is the source of one fact and the target of
 another, so an object must be told apart in its two roles. The world gives a fact in two formats
-(`proto.roles`): place (both objects at once, the source on the left) and time (the source, a blank of
+(`proto.rate.roles`): place (both objects at once, the source on the left) and time (the source, a blank of
 80 steps, then the target). Three worlds: place only, time only, and mixed (three facts of each).
 
 Conditions:
@@ -38,7 +38,7 @@ import numpy as np
 
 from proto import parallel_map
 from proto.report import cell
-from proto.roles import CONDITIONS, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, condition, role_config
+from proto.rate.roles import CONDITIONS, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, condition, role_config
 
 SEEDS = range(20)
 REPEATS = 10

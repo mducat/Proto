@@ -1,6 +1,6 @@
 import numpy as np
 
-from proto.worlds.agent import DANGER_HARM, Agent, world_config
+from proto.rate.agent import DANGER_HARM, Agent, world_config
 from proto.worlds.places import PlaceWorld, make_paths
 
 

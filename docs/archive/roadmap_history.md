@@ -88,11 +88,11 @@ The rate model's steps, in their first order:
    from a few latent objects, in place of an input that names a concept. Done when allocation from
    those inputs is measured: units formed against the objects that exist. This is also the
    experiment "mesh initialisation from random stimuli" never had. It unblocks C11 to C14 and C16;
-   C15 also needs motor modules. Experiment 12 (`proto.perception.senses`): units match the objects, never mixed,
+   C15 also needs motor modules. Experiment 12 (`proto.rate.senses`): units match the objects, never mixed,
    but about one group per sense, and noise splits them further.
 3. [x] **The residual channel (C11, §5.2).** The module returns a match and a residual. Done when
    both lesions are run: without the residual an unexpected input doesn't displace a held state,
-   without the match a familiar one isn't held. Experiment 13 (`proto.core.channels`): both lesions fail
+   without the match a familiar one isn't held. Experiment 13 (`proto.rate.channels`): both lesions fail
    as predicted, and under noise a new view of a held object no longer interrupts it.
 4. [x] **Plasticity driven by the residual (C16, §2), without attention yet.** In place of
    `plasticity_open` and of the hand-written switches between perceiving and thinking (known
@@ -114,7 +114,7 @@ The rate model's steps, in their first order:
 7. [x] **Regions and attention (C14, §3), then partitioning (C12, second half).** Needs steps 2 to
    4. Attention as inhibitory weights over input regions, with a lesion of each of its three
    sources. Done when a part learned in one object is reused in another. Experiment 17
-   (`proto.perception.attention`): each source brings its own task to chance when removed and changes nothing in
+   (`proto.rate.attention`): each source brings its own task to chance when removed and changes nothing in
    the others; parts form under restricted views and a shared part is learned once, but plain
    allocation does as well as the residual. Still to do: a part linked to its whole, and frames.
 8. [ ] **Role-filler binding (§9.7).** The ultimate aim, and the least certain step. Candidates:
@@ -122,7 +122,7 @@ The rate model's steps, in their first order:
    object. Done when "A acts on B" and "B acts on A" are two states the system can tell apart and
    unbind, for combinations never seen (the criterion was strengthened: a table with one unit per
    combination tells them apart without roles). Then operations and inference on bound structures.
-   - [x] **Two designs against a control (experiment 18, `proto.roles`).** The roles as the order of
+   - [x] **Two designs against a control (experiment 18, `proto.rate.roles`).** The roles as the order of
      states read by a scan from the left, and as areas of input. Both tell a fact from its reverse on
      combinations never seen (1.00, reversed 0.00, against 0.46 and 0.46 for the control), and the
      order design loses the roles without its scan origin. Order chains facts through a shared object

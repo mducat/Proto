@@ -14,7 +14,8 @@ import numpy as np
 from dataclasses import replace
 from functools import partial
 
-from proto import CognitiveSystem, Config, parallel_map
+from proto import parallel_map
+from proto.rate import CognitiveSystem, Config
 
 SEEDS = range(20)
 STEPS = 4000

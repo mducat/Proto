@@ -9,13 +9,13 @@ clean: traits arrive late, graded and sometimes wrong.
 
 ## The images and the eye
 
-A thing is an image of 16 by 16 pixels (`proto.perception.glyphs`): a grid of 3 by 3 cells of 5 pixels, and in three
+A thing is an image of 16 by 16 pixels (`proto.lif.perception.glyphs`): a grid of 3 by 3 cells of 5 pixels, and in three
 or four cells drawn at random one part each among eight (a ring, a plus, a cross, two bars, two posts, a block, a
 corner, a step). Trait f is "part f is in it", so any set of traits can be drawn, as L81 draws them. An image is
 degraded by a contrast (the intensity of the parts), noise (background pixels lit at random) and drop (pixels of a
 part left out).
 
-The eye (`proto.perception.eye`) is pixels, a hidden layer and the traits: an input of 4 neurons per pixel firing at
+The eye (`proto.lif.perception.eye`) is pixels, a hidden layer and the traits: an input of 4 neurons per pixel firing at
 100 Hz times its intensity, 300 hidden neurons, and lib/kinds's `trait` populations; `looking`, an input on while an
 image is shown, carries the biases. 1,504 neurons alone. Its matrices are trained once, offline, as a network of
 rates whose units are the simulator's neurons: a neuron's rate is the rate of a motif neuron at a steady drive

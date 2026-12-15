@@ -38,8 +38,9 @@ from functools import partial
 
 import numpy as np
 
-from proto import CognitiveSystem, Config, parallel_map
-from proto.core.workspace import Workspace
+from proto import parallel_map
+from proto.rate import CognitiveSystem, Config
+from proto.rate.workspace import Workspace
 from proto.report import mean_se
 
 SEEDS = range(20)

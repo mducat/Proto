@@ -16,7 +16,8 @@ from pathlib import Path
 
 import numpy as np
 
-from proto import CognitiveSystem, Config, Stimulus, parallel_map
+from proto import parallel_map
+from proto.rate import CognitiveSystem, Config, Stimulus
 
 SEEDS = range(20)
 PULSE = 30

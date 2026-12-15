@@ -28,7 +28,7 @@ from e22_planning import CUE, FREE, GAP, REPEATS, VIEWS, carry_out, chance, dist
 
 from proto import parallel_map
 from proto.report import cell
-from proto.roles import GRID, POSITION, RELATION, SOURCE, TARGET, RoleLearner, RoleWorld, answer, position_condition
+from proto.rate.roles import GRID, POSITION, RELATION, SOURCE, TARGET, RoleLearner, RoleWorld, answer, position_condition
 
 SEEDS = range(20)
 KEYS = ("transition", "legal", "reached", "chance", "moves", "held")

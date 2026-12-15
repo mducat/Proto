@@ -4,7 +4,8 @@ from functools import partial
 import numpy as np
 import pytest
 
-from proto import CognitiveSystem, Config, Stimulus, parallel_map
+from proto import parallel_map
+from proto.rate import CognitiveSystem, Config, Stimulus
 from proto.parallel import prefer_fast_cores
 
 

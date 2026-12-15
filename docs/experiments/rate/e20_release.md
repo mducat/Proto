@@ -12,7 +12,7 @@ control. Only the first two are tested here; the third is left for later.
 
 ## Conditions
 
-All have experiment 19's concepts and nodes (`release_condition` in `proto.roles`).
+All have experiment 19's concepts and nodes (`release_condition` in `proto.rate.roles`).
 
 | Condition | What changes |
 |---|---|

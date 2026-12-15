@@ -30,7 +30,7 @@ import numpy as np
 
 from proto import parallel_map
 from proto.report import cell
-from proto.roles import RELEASE, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, release_condition
+from proto.rate.roles import RELEASE, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer, release_condition
 
 SEEDS = range(20)
 REPEATS = 10

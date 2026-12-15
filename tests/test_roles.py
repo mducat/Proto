@@ -2,9 +2,9 @@ from dataclasses import replace
 
 import numpy as np
 
-from proto import CognitiveSystem, Config, Stimulus
-from proto.perception.attention import Attention
-from proto.roles import SOURCE, TARGET, RoleLearner, RoleWorld, answer
+from proto.rate import CognitiveSystem, Config, Stimulus
+from proto.rate.attention import Attention
+from proto.rate.roles import SOURCE, TARGET, RoleLearner, RoleWorld, answer
 
 BASE = replace(
     Config(), senses=1, sense_dim=64, sense_noise=0.3, pattern_lr=0.02 / 300, objects=6, part_pool=18,

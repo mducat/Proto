@@ -3,7 +3,7 @@ relations bound by conjunctions (drawn as a circuit), recalls chained across rel
 
 import numpy as np
 
-from ...lif.motifs import Bench
+from ...motifs import Bench
 from .common import _experiment, mean_weights, packed_rates, record, scene, synapses_of
 
 

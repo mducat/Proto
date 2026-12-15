@@ -38,7 +38,7 @@ import numpy as np
 
 from proto import parallel_map
 from proto.report import cell
-from proto.roles import (GRID, PLANNING, RELATION, SOURCE, TARGET, RoleLearner, RoleWorld, answer,
+from proto.rate.roles import (GRID, PLANNING, RELATION, SOURCE, TARGET, RoleLearner, RoleWorld, answer,
                          planning_condition)
 
 SEEDS = range(20)

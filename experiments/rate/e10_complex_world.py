@@ -32,8 +32,8 @@ from functools import partial
 import numpy as np
 
 from proto import parallel_map
-from proto.worlds.agent import RESOURCES, Agent, large_world_config
-from proto.config import Config
+from proto.rate.agent import RESOURCES, Agent, large_world_config
+from proto.rate.config import Config
 from proto.worlds.places import PlaceWorld, branching_world
 
 SEEDS = range(600, 620)

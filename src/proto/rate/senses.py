@@ -17,8 +17,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..config import Config
-from ..core.mesh import normalize
+from .config import Config
+from .mesh import normalize
 
 
 @dataclass(frozen=True)

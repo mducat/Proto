@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from proto import Config
-from proto.worlds.agent import RESOURCES, Agent, large_world_config
-from proto.goals.units import GoalUnits
+from proto.rate import Config
+from proto.rate.agent import RESOURCES, Agent, large_world_config
+from proto.rate.goals.units import GoalUnits
 from proto.worlds.places import PlaceWorld, make_paths
 
 

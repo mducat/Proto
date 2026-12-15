@@ -6,7 +6,7 @@ amplitude is represented. Spiking and oscillation belong to the LIF prototype.
 
 import numpy as np
 
-from ..config import Config
+from .config import Config
 
 
 def normalize(x: np.ndarray) -> np.ndarray:

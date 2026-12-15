@@ -46,7 +46,7 @@ Language Defaults); that also changes the languages that use it and have no colo
 
 ## The viewer's colours
 
-The viewer's page colours the source files (its source card, `src/proto/viewers/motifs.html`) in five categories:
+The viewer's page colours the source files (its source card, `src/proto/lif/view/motifs.html`) in five categories:
 comments, keywords, the language's primitives (`entity.name.function.primitive.proto` here), strings, numbers:
 
 | Category | Light page | Dark page |

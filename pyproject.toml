@@ -18,8 +18,8 @@ gpu = ["cupy-cuda12x[ctk]>=13"]  # proto.lif.sim.gpu, the motifs on an NVIDIA GP
 where = ["src"]
 
 [tool.setuptools.package-data]
-"proto.viewers" = ["*.html"]
-"proto.lif.view" = ["viewer.html", "blueprint.html", "blueprint.js", "blueprint.css"]
+"proto.rate.viewers" = ["*.html"]
+"proto.lif.view" = ["viewer.html", "motifs.html", "blueprint.html", "blueprint.js", "blueprint.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

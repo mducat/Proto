@@ -40,7 +40,7 @@ import numpy as np
 
 from proto import parallel_map
 from proto.report import cell
-from proto.roles import (HIERARCHY, RELATION, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer,
+from proto.rate.roles import (HIERARCHY, RELATION, SOURCE, TARGET, WORLDS, RoleLearner, RoleWorld, answer,
                          hierarchy_condition)
 
 SEEDS = range(20)

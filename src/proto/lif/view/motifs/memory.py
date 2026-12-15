@@ -2,7 +2,7 @@
 
 from functools import partial
 
-from ...lif.motifs import Bench
+from ...motifs import Bench
 from .common import _experiment, packed_rates, record, scene
 from .search import _wave_scenes
 

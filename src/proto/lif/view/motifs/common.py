@@ -10,8 +10,8 @@ from typing import Callable
 import brian2 as b2
 import numpy as np
 
-from ...lif import LIFConfig
-from ...lif.motifs import Bench
+from ... import LIFConfig
+from ...motifs import Bench
 
 
 @dataclass(frozen=True)
@@ -47,7 +47,7 @@ def scenes() -> list[Scene]:
 def make_bench(circuit, c: LIFConfig, seed: int, gpu: bool):
     """A `Bench`, or with `gpu` a `GpuBench` (proto.lif.sim.gpu), which has the methods the scenarios call."""
     if gpu:
-        from ...lif.sim.gpu import GpuBench
+        from ...sim.gpu import GpuBench
         return GpuBench(circuit, c, seed)
     return Bench(circuit, c, seed)
 
@@ -166,7 +166,7 @@ def _experiment(name: str):
     """An experiment's module of experiments/lif/<family>/, for its circuits and settings."""
     import importlib.util
 
-    from ...experiments import lif_path, on_path
+    from ....experiments import lif_path, on_path
 
     on_path()  # the experiments it imports, by name
     spec = importlib.util.spec_from_file_location(name, lif_path(name))
@@ -201,7 +201,7 @@ def write_page(data: dict, out: Path) -> None:
             "blobs": blobs}
 
     style, script = assets()  # the blueprint card's component
-    template = resources.files("proto.viewers").joinpath("motifs.html").read_text(encoding="utf-8")
+    template = resources.files("proto.lif.view").joinpath("motifs.html").read_text(encoding="utf-8")
     template = template.replace("/*BLUEPRINT_CSS*/", style).replace("/*BLUEPRINT_JS*/", script)
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     out.parent.mkdir(parents=True, exist_ok=True)

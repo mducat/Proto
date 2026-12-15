@@ -13,7 +13,7 @@ decorated with `@scene(<experiment>)`.
 Run from the project root (in PowerShell, for Cython), with --gpu to run on the GPU (proto.lif.sim.gpu) the scenes
 that can:
 
-    .venv\Scripts\python -m proto.viewers.motifs --seed 0 --gpu
+    .venv\Scripts\python -m proto.lif.view.motifs --seed 0 --gpu
 
 and open the page it writes (in results/traces/).
 """
@@ -22,7 +22,7 @@ import argparse
 import time
 from pathlib import Path
 
-from ... import parallel_map
+from .... import parallel_map
 from . import basic, facts, learned, memory, programs, search, tokens  # noqa: F401  (they register their scenes)
 from .common import Scene, scenes, write_page
 from .facts import FACT_LINKS, fact_graph  # noqa: F401  (for the tests)

@@ -21,7 +21,8 @@ from functools import partial
 import numpy as np
 
 from e04_chains import cue, make_system, show
-from proto import Config, parallel_map
+from proto import parallel_map
+from proto.rate import Config
 
 SEEDS = range(20)
 CUES_PER_SYSTEM = 10

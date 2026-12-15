@@ -30,7 +30,8 @@ from functools import partial
 import numpy as np
 
 import e04_chains as e04
-from proto import Config, parallel_map
+from proto import parallel_map
+from proto.rate import Config
 from proto.report import mean_se
 
 SEEDS = range(20)

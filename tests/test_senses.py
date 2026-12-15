@@ -2,8 +2,8 @@ from dataclasses import replace
 
 import numpy as np
 
-from proto import CognitiveSystem, Config
-from proto.perception.senses import SensoryWorld
+from proto.rate import CognitiveSystem, Config
+from proto.rate.senses import SensoryWorld
 
 
 def test_a_noiseless_full_sense_gives_the_object_itself():

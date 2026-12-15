@@ -36,7 +36,7 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     (`spec`), the condition, the schedule's `info` (reads, expectations, windows allowed) and its `events`. With
     `checkpoint` (ms, on the GPU), the state at that time is saved, or loaded if saved before (`runner.checkpoint`).
     `gpu="lite"`: as logic, one boolean per population (`proto.lif.sim.lite`)."""
-    from ....viewers.motifs.common import make_bench as _make
+    from ...view.motifs.common import make_bench as _make
 
     def make_bench(whole, c, seed, gpu):
         if gpu == "lite":
@@ -103,7 +103,7 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
 
 def binned(bench, name: str, t0: float, t1: float, ms: float = 10.0) -> np.ndarray:
     edges = np.arange(t0, t1 + ms / 2, ms)
-    from ....viewers.motifs.common import counted
+    from ...view.motifs.common import counted
 
     return counted(bench.spike_times(name), edges) / bench.sizes[name] / (ms / 1000)
 

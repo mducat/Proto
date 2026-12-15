@@ -3,8 +3,8 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from proto import CognitiveSystem, Config, Stimulus
-from proto.core.workspace import binding, stability
+from proto.rate import CognitiveSystem, Config, Stimulus
+from proto.rate.workspace import binding, stability
 
 
 def make_system(config=None, seed=0, n_concepts=2):

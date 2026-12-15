@@ -205,7 +205,7 @@ them until one of those experiments is taken up again.
 - **`weights(xs, M)` keeps its matrices in `.matrices/`** (each by the hash of its values, so that a worker process
   finds it; ignored by git, rebuilt from the `.npz` of the folder at each compile). A matrix is a `.consts` value read
   from a file of the folder by `matrix()`, so a library cannot carry one yet (L82's eye lives in the experiment).
-- **Every protocol has `glyphs` (`proto.perception.glyphs`) in its scope**, put there by the compiler for L82's
+- **Every protocol has `glyphs` (`proto.lif.perception.glyphs`) in its scope**, put there by the compiler for L82's
   images: the world's images belong with the world's other parts in the protocol, and a second kind of image would
   want a general way for a protocol to bring in a generator.
 - **A store in synapses is not read by the tools that read a store of latches.** `stored_map` (the triage's decoding

@@ -3,8 +3,8 @@ the move chooser and its walk around walls."""
 
 import numpy as np
 
-from ...lif import LIFConfig
-from ...lif.motifs import (Bench, and_gate, gated, latch, move_chooser, position_register, register, selector,
+from ... import LIFConfig
+from ...motifs import (Bench, and_gate, gated, latch, move_chooser, position_register, register, selector,
                            source, value_field, wave_pointers)
 from .common import record, scene
 

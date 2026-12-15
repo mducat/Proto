@@ -3,7 +3,7 @@
 import numpy as np
 
 from ..config import Config
-from ..core.mesh import normalize
+from ..mesh import normalize
 
 
 class GoalUnits:

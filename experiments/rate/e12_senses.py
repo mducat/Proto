@@ -1,7 +1,7 @@
 """Experiment 12: allocation from a minimal sensory layer (essay §9.11, §9.5; roadmap step 2).
 
 Until now an input named a concept. Here the mesh starts empty and sees only noisy observations of a few
-latent objects (`proto.perception.senses`), each through one of two senses that see different subspaces of the
+latent objects (`proto.rate.senses`), each through one of two senses that see different subspaces of the
 latent space. The question is whether the units it forms are the objects that exist: one group of
 replicas per object, or several (split by noise or by sense), or groups that mix objects.
 
@@ -32,8 +32,9 @@ from functools import partial
 
 import numpy as np
 
-from proto import CognitiveSystem, Config, Stimulus, parallel_map
-from proto.perception.senses import SensoryWorld
+from proto import parallel_map
+from proto.rate import CognitiveSystem, Config, Stimulus
+from proto.rate.senses import SensoryWorld
 from proto.report import cell
 
 SEEDS = range(20)

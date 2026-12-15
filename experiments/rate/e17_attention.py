@@ -1,6 +1,6 @@
 """Experiment 17: attention as inhibitory weights over regions, and partitioning (C14, C12; step 7).
 
-Attention (`proto.perception.attention`) holds one inhibitory weight per region of the input, one region per part
+Attention (`proto.rate.attention`) holds one inhibitory weight per region of the input, one region per part
 of the object in view, and moves by fixations of 300 steps. Three sources move the weights (§3): the
 residual (unpredicted content), habit (what successor links predict next) and the vote of goals. C14
 says each is needed: a source whose removal changes nothing counts against it. Each task is run intact
@@ -43,10 +43,11 @@ from functools import partial
 
 import numpy as np
 
-from proto import CognitiveSystem, Config, Stimulus, parallel_map
-from proto.perception.attention import Attention
-from proto.core.mesh import normalize
-from proto.perception.senses import SensoryWorld
+from proto import parallel_map
+from proto.rate import CognitiveSystem, Config, Stimulus
+from proto.rate.attention import Attention
+from proto.rate.mesh import normalize
+from proto.rate.senses import SensoryWorld
 from proto.report import cell
 
 SEEDS = range(20)

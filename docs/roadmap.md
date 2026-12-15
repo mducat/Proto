@@ -103,7 +103,7 @@ After step 8, or with no date:
       a channel), with no module that models the other.
 - [ ] Bidirectional, then N-directional loss (§7.4; will probably need PyTorch for gradients).
 - [ ] Explainability panel with outcome distributions (§8). `CognitiveSystem.history` records the raw
-      data and `proto.viewers.agent` replays an agent's life, for a person to read, not for the system
+      data and `proto.rate.viewers.agent` replays an agent's life, for a person to read, not for the system
       itself.
 - [ ] On the spiking core: a neuromodulator for the plasticity gate, and reward-modulated STDP in
       place of the vote and blame. To be reconsidered once step 4 has a result on the rate model.

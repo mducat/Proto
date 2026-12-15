@@ -231,7 +231,7 @@ _shapes: dict[tuple, str] = {}
 
 
 def _values(folder: Path, condition) -> dict:
-    from ....perception import glyphs  # images a protocol can show (L82)
+    from ...perception import glyphs  # images a protocol can show (L82)
 
     env: dict = {"condition": condition, "matrix": lambda file, key: _matrix(folder, file, key), "glyphs": glyphs}
     read_values(folder / "circuit.consts", env)

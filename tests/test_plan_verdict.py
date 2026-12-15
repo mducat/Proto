@@ -2,10 +2,10 @@ from dataclasses import replace
 
 import numpy as np
 
-from proto import CognitiveSystem, Config
-from proto.worlds.agent import Agent, world_config
-from proto.goals.deliberation import reached_verdict
-from proto.core.mesh import Mesh
+from proto.rate import CognitiveSystem, Config
+from proto.rate.agent import Agent, world_config
+from proto.rate.goals.deliberation import reached_verdict
+from proto.rate.mesh import Mesh
 from proto.worlds.places import PlaceWorld, make_paths
 
 

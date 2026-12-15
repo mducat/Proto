@@ -11,7 +11,7 @@ onto the inhibition where A < 0, n the neurons of a source population (Hunsberge
 spiking networks the same way, on the neuron's rate curve). The eye keeps no Dale's law: a neuron excites some
 targets and inhibits others (`docs/modelling-choices.md`).
 
-    .venv\\Scripts\\python -m proto.perception.eye OUT.npz      # trains, prints the accuracy, saves the weights
+    .venv\\Scripts\\python -m proto.lif.perception.eye OUT.npz      # trains, prints the accuracy, saves the weights
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ import sys
 
 import numpy as np
 
-from ..lif.config import LIFConfig
-from ..lif.motifs import INPUT_RATES
+from ..config import LIFConfig
+from ..motifs import INPUT_RATES
 from . import glyphs
 
 PIXEL_SIZE = 4  # neurons per pixel

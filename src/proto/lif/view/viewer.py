@@ -28,7 +28,7 @@ from pathlib import Path
 import brian2 as b2
 import numpy as np
 
-from ...viewers.agent import BRANCHING_LAYOUT, _hub_layout, change_world, parse_value, world_data
+from ...rate.viewers.agent import BRANCHING_LAYOUT, _hub_layout, change_world, parse_value, world_data
 from ...worlds.places import branching_world, hub_world
 from .. import binding_config
 from ..agent import ACCEPT, FULL_VOICE, PROTECTED, SHOW, SUPPRESSED, LIFAgent

@@ -2,9 +2,9 @@ from dataclasses import replace
 
 import numpy as np
 
-from proto import CognitiveSystem, Config
-from proto.perception.attention import Attention
-from proto.core.mesh import Mesh, normalize
+from proto.rate import CognitiveSystem, Config
+from proto.rate.attention import Attention
+from proto.rate.mesh import Mesh, normalize
 
 
 def parts(n=3, dim=64, seed=0):

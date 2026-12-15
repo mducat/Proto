@@ -2,9 +2,9 @@ from dataclasses import replace
 
 import numpy as np
 
-from proto import CognitiveSystem, Config, Stimulus
-from proto.core.inhibition import InhibitoryLayer
-from proto.roles import RELATION, SOURCE, TARGET, RoleLearner, RoleWorld, hierarchy_config
+from proto.rate import CognitiveSystem, Config, Stimulus
+from proto.rate.inhibition import InhibitoryLayer
+from proto.rate.roles import RELATION, SOURCE, TARGET, RoleLearner, RoleWorld, hierarchy_config
 
 
 def rng_pattern(seed: int, dim: int = 64) -> np.ndarray:
@@ -112,7 +112,7 @@ def test_in_the_crossed_world_only_source_and_relation_together_tell_the_target(
 
 
 def test_a_recall_group_follows_each_concept_and_is_linked_one_way_from_source_to_target():
-    from proto.roles import release_condition
+    from proto.rate.roles import release_condition
 
     config = release_condition("settled, recall area")
     world = RoleWorld(config, 0, ("time",))
@@ -144,7 +144,7 @@ def test_tiring_nodes_adapt_faster():
 
 
 def test_content_coherence_leaves_out_concepts():
-    from proto.core.workspace import Workspace
+    from proto.rate.workspace import Workspace
 
     coherences = {}
     for content in (False, True):
@@ -168,7 +168,7 @@ def test_content_coherence_leaves_out_concepts():
 
 def overlap_during_a_place_fact(scan: bool) -> float:
     """Share of the steps of a place presentation in which the source and target copies are both active."""
-    from proto.roles import scan_condition
+    from proto.rate.roles import scan_condition
 
     config = scan_condition("scanned from the left" if scan else "at once")
     world = RoleWorld(config, 0, ("place",))
@@ -192,7 +192,7 @@ def test_a_scanned_scene_never_holds_source_and_target_together():
 
 
 def test_the_grid_world_has_a_transition_for_every_move_that_stays_on_the_grid():
-    from proto.roles import GRID, MOVES, planning_config
+    from proto.rate.roles import GRID, MOVES, planning_config
 
     world = RoleWorld(planning_config(), 0, grid=GRID)
     assert len(world.facts) == 14 and len(world.relations) == len(MOVES)
@@ -203,7 +203,7 @@ def test_the_grid_world_has_a_transition_for_every_move_that_stays_on_the_grid()
 
 
 def test_a_transition_lived_in_three_steps_gets_one_node_over_its_three_copies():
-    from proto.roles import GRID, planning_config
+    from proto.rate.roles import GRID, planning_config
 
     config = planning_config()
     world = RoleWorld(config, 0, grid=GRID)
@@ -222,7 +222,7 @@ def test_a_transition_lived_in_three_steps_gets_one_node_over_its_three_copies()
 
 
 def test_the_position_register_drives_only_the_source_copy_of_the_place_held():
-    from proto.roles import GRID, position_condition
+    from proto.rate.roles import GRID, position_condition
 
     config, _ = position_condition("position updated")
     world = RoleWorld(config, 0, grid=GRID)

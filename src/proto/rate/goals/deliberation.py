@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..core.system import CognitiveSystem, Stimulus
+from ..system import CognitiveSystem, Stimulus
 
 CUE_STEPS = 30
 SETTLE_STEPS = 1000

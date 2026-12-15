@@ -8,7 +8,7 @@ Roadmap step 7, for claim C14 (§3) and the second half of C12 (§2).
 - **C12, second half**: under a restricted view a persistent residual becomes a part, and a part is
   reused across wholes. Against it: a part learned in one whole allocated again in another.
 
-## Attention (`proto.perception.attention`)
+## Attention (`proto.rate.attention`)
 
 A scene is one region per part of the object in view. Attention holds one inhibitory weight per region.
 The view sent to the mesh is the sum of the regions, each weighted by exp(-3 (w - min w)). Equal weights

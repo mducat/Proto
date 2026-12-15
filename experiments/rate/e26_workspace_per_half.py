@@ -35,9 +35,10 @@ from functools import partial
 import numpy as np
 
 from e24_two_streams import CONCEPTS, DELAY, HalfView, config_of, locked
-from proto import CognitiveSystem, parallel_map
-from proto.core.recorder import Recorder
-from proto.core.workspace import Workspace
+from proto import parallel_map
+from proto.rate import CognitiveSystem
+from proto.rate.recorder import Recorder
+from proto.rate.workspace import Workspace
 from proto.report import mean_se
 
 SEEDS = range(20)

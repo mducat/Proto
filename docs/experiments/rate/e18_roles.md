@@ -6,7 +6,7 @@ also hold for combinations never seen, since a table with one unit per combinati
 without any roles. The two roles are called **source** (the object that acts) and **target** (the
 object acted on).
 
-## The task (`proto.roles`)
+## The task (`proto.rate.roles`)
 
 - **Objects:** six, from the sensory layer (one sense seeing all 64 dimensions, noise 0.3, no shared
   parts). Each is first learned alone, from 5 noisy views in each of two places. Every fact is

@@ -1,6 +1,8 @@
 # Proto
 
-Research code for the essay in `docs/essay_v0.0.3.md`. `README.md` gives the setup, layout and the
+Research code for the essay in `docs/essay_v0.0.3.md`. The code has two halves, the rate model (`src/proto/rate`) and the spiking core
+(`src/proto/lif`); what both use sits beside them (`worlds/places.py`, `report.py`, `parallel.py`, `jobs.py`).
+`README.md` gives the setup, layout and the
 families of experiments; `docs/experiments/README.md` the status table, one line per experiment. Details live in `docs/`: one file per experiment in
 `docs/experiments/` (`rate/` for the rate model, `lif/` for the spiking core, as in `experiments/`; `lif/` has a folder
 per family, `01_core` to `14_communication`, each with a README, listed in `src/proto/experiments.py`),
@@ -22,7 +24,7 @@ Before starting or continuing an experiment, read `docs/methodology.md`: the cyc
   waiting to be asked. No `until [ -f x.done ]` loops: past an hour of silence the app closes the session and they are lost.
 - A spiking-core experiment gives its circuit, trials and measures to `proto.lif.experiment.Experiment`, which
   runs the jobs on Brian2 or the GPU and prints the table (`docs/tools.md`); it doesn't copy those runners.
-- All parameters live in `src/proto/config.py` and `src/proto/lif/config.py`. Experiments vary them
+- All parameters live in `src/proto/rate/config.py` and `src/proto/lif/config.py`. Experiments vary them
   with `dataclasses.replace`.
 - Settings are tuned on `TUNING_SEEDS` and results reported on `REPORT_SEEDS` (`src/proto/lif/config.py`),
   never used for tuning. From L66 on, a value that trades one thing against another is searched with

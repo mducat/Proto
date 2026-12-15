@@ -27,7 +27,7 @@ import numpy as np
 
 from e08_world import EXPLORE, life_run, make_world, pursue
 from proto import parallel_map
-from proto.worlds.agent import RESOURCES, Agent, world_config
+from proto.rate.agent import RESOURCES, Agent, world_config
 
 SEEDS = range(200, 220)
 STARTS = (0, 2, 9)

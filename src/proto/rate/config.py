@@ -105,7 +105,7 @@ class Config:
     prediction_full: float = 0.5  # activity at which a unit counts as predicting its pattern fully
 
     # Attention (§3): inhibitory weights over the regions of the input, moved by fixations
-    # (proto.perception.attention).
+    # (proto.rate.attention).
     fixation_steps: int = 300
     attention_sharpness: float = 3.0  # how sharply a region's gain falls with its weight above the least
     restricted_share: float = 0.8  # share of the view from one region for it to count as restricted
@@ -132,7 +132,7 @@ class Config:
     subcategories: int = 0  # kinds of each object: the object's latent plus an offset of its own
     sub_spread: float = 0.5  # size of a kind's offset; at 0.5 two kinds of one object are at about 0.8
 
-    # Roles (§9.7, proto.roles): areas of input, each a fixed rotation of what the senses encode. With 2, what
+    # Roles (§9.7, proto.rate.roles): areas of input, each a fixed rotation of what the senses encode. With 2, what
     # is in the left region or seen first enters through one, what is in the right or seen second through
     # the other; with 1 the roles have no area.
     role_areas: int = 1

@@ -3,8 +3,8 @@ links learned in the same exploration, then a walk planned on them."""
 
 import numpy as np
 
-from ...lif import LIFConfig
-from ...lif.motifs import learning_position_register, register, source
+from ... import LIFConfig
+from ...motifs import learning_position_register, register, source
 from .basic import MOVE_NAMES, MOVES, WALL_MOVES, WALL_SIZE, WALLS
 from .common import _experiment, make_bench, mean_weights, record, scene, synapses_of
 

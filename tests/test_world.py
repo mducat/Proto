@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from proto import Config
-from proto.worlds.agent import Agent, world_config
+from proto.rate import Config
+from proto.rate.agent import Agent, world_config
 from proto.worlds.places import PlaceWorld, make_paths
 
 
