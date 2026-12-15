@@ -583,9 +583,13 @@ that the same weight at 47 Hz does not, and without it nothing answered the call
 held lost, so `rule_fails` held the hatch's rule unwritten). A floor (the tonic input under a population) is passed by
 an excitation as strong as it (a kind resembled onto its identity, five units of an identity in L83's `answers`);
 floors were tuned at the rates of their sources, so a source whose rate lite does not know can still be wrong here.
-A seed of L83 takes about 28 s (10 s of compilation, 17 s of 24 000 steps at 0.6 ms a step), about as much as the GPU;
-L62's take 0.1 s. Where the time goes is the compilation and the steps that do move: a faster engine (Rust) would
-gain on the second only.
+Speed. Each condition is compiled once, for the table's fingerprints and the run (`build.compiled`). The rules of a
+step run in Cython (`sim/_lite_step.pyx`: each population's own rule, the competitions, the levels, the bound
+synapses), built at the first step by pyximport with the compiler Brian2 uses: from PowerShell, where MSVC is found
+(once built, `~/.pyxbld` serves it from any shell); without a compiler the same rules run in NumPy (`LITE_NUMPY=1`
+asks for them), with the same toggles step for step (a test). L83 (13,800 populations, 5,900 bound synapses, 20,000
+steps a seed): 4 seeds of its three conditions in 81 s with Cython, 162 s with NumPy (about 5 s a seed in the steps,
+against 11; 28 s a seed before both changes), about five times less than the GPU. L62: about 0.1 s a seed.
 
 What it does not model: rates (a gate that leaks a fast source, a latch grown from its noise, a NOT a weak input does
 not silence), noise, the depression that times a phase (`RING_MS`: 4 mV about 100 ms, 16 about 200), weights by a

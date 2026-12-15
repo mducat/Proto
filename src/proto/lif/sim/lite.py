@@ -39,6 +39,30 @@ import numpy as np
 
 from ..motifs import INPUT_DRIVE, INPUT_RATES
 
+
+def _compiled():
+    """`_lite_step.rules`, built by Cython with the compiler Brian2 uses (MSVC), once; None when it cannot be built
+    (the same rules in NumPy then, about three times slower; `LITE_NUMPY=1` asks for them)."""
+    import os
+
+    if os.environ.get("LITE_NUMPY"):
+        return None
+    try:
+        import pyximport
+
+        pyximport.install(setup_args={"include_dirs": np.get_include()}, language_level=3, inplace=False)
+        from . import _lite_step
+
+        return _lite_step
+    except Exception as e:  # no compiler: NumPy
+        import warnings
+
+        warnings.warn(f"--lite: the compiled rules could not be built ({e}), NumPy's are used")
+        return None
+
+
+_RULES = []  # [the compiled rules or None], made at the first step
+
 DT = 5.0  # ms a step: about the time a layer of LIF populations takes to answer
 THETA = 10.0  # mV: the excitation (w p N) that fires a population (an OR's input: 10 x 0.5 x 20 = 100; a relay into an input driven from inside, 2 x 0.5 x 20 = 20)
 KAPPA = 1.0  # inhibition against excitation (a weight means mV at threshold: `LIFConfig`, conductance)
@@ -299,7 +323,7 @@ class LiteCopy:
         self.written = np.zeros(len(net.bound_src), bool)
         self.bound_on = np.zeros(len(net.bound_src), bool)  # written and its source on: what it adds now
         self.started = np.zeros(len(net.phases))  # when each phase came on
-        self.armed = np.zeros(net.n, int)  # the steps the condition that stores has held, up to SETTLE_CHOICE
+        self.armed = np.zeros(net.n, np.int64)  # the steps the condition that stores has held, up to SETTLE_CHOICE
         self.charge = np.zeros(len(net.slow_src))  # what each projection of slow synapses gathered (mV ms)
         self.slow_in = np.zeros(net.n, np.int64)  # what the charged ones add to each target
         self.time = 0.0
@@ -396,12 +420,37 @@ class LiteCopy:
                 delta = (level_new[src] > 0).astype(float) - (self.level[src] > 0)
             np.add.at(self.sums[c], tgt[idx], np.round(val[idx] * delta).astype(np.int64))
 
+    def _codes(self) -> np.ndarray:
+        """Each population's rule for the compiled pass (`_lite_step`)."""
+        net, m = self.net, self.net.masks
+        code = np.full(net.n, 8, np.int8)  # a group's member or a ring's phase: NumPy's
+        code[m["pop"]] = 0
+        code[m["pop"] & net.decoded] = 1
+        code[m["pop"] & net.negation] = 2
+        for k, name in ((3, "hold"), (4, "aux"), (5, "latch"), (6, "atleast"), (7, "input")):
+            code[m[name]] = k
+        return code
+
     def _step(self) -> bool:
         net, s, S = self.net, self.s, self.sums
         theta = THETA * SCALE
         ia, io, ir = S["ia"], S["io"], S["ir"]
         ex = S["ex"] + self.slow_in
         selfs = S["self"]
+        if not _RULES:
+            _RULES.append(_compiled())
+        if _RULES[0] is not None:
+            if getattr(net, "code", None) is None:
+                net.code = self._codes()
+                net.loop8, net.held8 = net.loop.view(np.uint8), net.held.view(np.uint8)
+                net.atleast64 = net.atleast.astype(np.int64)
+                net.tonic64 = net.tonic_of.astype(np.int64)
+            new = s.copy()
+            armed = self.armed
+            armed_moved = _RULES[0].rules(net.code, ex, selfs, ia, io, ir, S["lane"], S["alone"], net.atleast64, net.held8,
+                                    net.loop8, net.tonic64, s.view(np.uint8), self.inputs.view(np.uint8), armed,
+                                    new.view(np.uint8), theta, KAPPA, SETTLE, SETTLE_CHOICE, SCALE)
+            return self._after_rules(new, ex, ir, ia, io, armed_moved)
         new = s.copy()
         m = net.masks
         # any inhibition but the tonic floor shuts a population (an OR vetoed, a gate by its hold); a decoded item
@@ -427,8 +476,23 @@ class LiteCopy:
         if m["atleast"].any():
             fire = (S["lane"] >= net.atleast * SCALE) | (S["alone"] > 0)
             new[m["atleast"]] = fire[m["atleast"]]
+        new[m["input"]] = self.inputs[m["input"]]
+        return self._after_rules(new, ex, ir, ia, io, bool((self.armed != before).any()))
+
+    def _after_rules(self, new, ex, ir, ia, io, armed_moved: bool) -> bool:
+        """The step after each population's own rule: groups, rings, inputs driven from inside, bound synapses,
+        the sums. Whether anything moved."""
+        net, s, S = self.net, self.s, self.sums
+        theta = THETA * SCALE
         g = net.group_members
-        if len(g):
+        K = _RULES[0] if _RULES else None
+        if len(g) and K is not None:
+            if getattr(net, "c_members", None) is None:
+                net.c_members, net.c_starts = g.astype(np.int64), net.group_starts.astype(np.int64)
+                net.c_selector = net.selector.view(np.uint8)
+            K.groups(net.c_members, net.c_starts, ex, io, ir, self.armed, s.view(np.uint8), net.loop.view(np.uint8),
+                     net.c_selector, new.view(np.uint8), theta, SETTLE_CHOICE)
+        elif len(g):
             drive, reset = (ex - io)[g], (ir > 0)[g]
             live = ~reset & (drive > theta) & (self.armed[g] >= SETTLE_CHOICE)
             held = s[g] & ~reset & net.loop[g] & (drive > -theta)
@@ -447,7 +511,24 @@ class LiteCopy:
         if len(net.phases):
             self._phases(new, ex, ir)
         new[net.driven] = self.inputs[net.driven] | (ex > theta)[net.driven]
-        new[m["input"]] = self.inputs[m["input"]]
+        moved = False
+        if K is not None:
+            if getattr(net, "c_relay", None) is None:
+                net.c_relay, net.c_gate_src = net.relay.astype(np.int64), net.gate_src.astype(np.int64)
+                net.c_input, net.c_driven = net.is_input.view(np.uint8), net.driven.view(np.uint8)
+                net.c_bound = [a.astype(np.int64) for a in (net.bound_src, net.bound_tgt, net.bound_val, net.gate_of,
+                                                            net.gate_pop, net.clear_of, net.clear_pop)]
+            if not hasattr(self, "_scratch"):
+                B = len(net.bound_src)
+                self._scratch = (np.zeros(len(net.relay)), np.zeros(B, np.uint8), np.zeros(B, np.uint8))
+            level, fast = np.empty(net.n), np.empty(net.n, bool)
+            n8 = new.view(np.uint8)
+            K.levels(n8, self.inputs.view(np.uint8), net.c_input, self.input_rate, net.c_driven, net.c_relay,
+                     net.c_gate_src, _REF_RATE, WRITE_HZ, level, fast.view(np.uint8), self._scratch[0])
+            if len(net.bound_src):
+                moved = K.bound(n8, fast.view(np.uint8), self.written.view(np.uint8), self.bound_on.view(np.uint8),
+                                *net.c_bound, S["ex"], self._scratch[1], self._scratch[2])
+            return self._sums_after(new, level, armed_moved, moved)
         # bound synapses: written while their three ends fire fast enough, cleared while a clear fires
         level = np.where(new, 1.0, 0.0)
         fast = new & ~(net.is_input & self.inputs & (self.input_rate < WRITE_HZ))
@@ -456,7 +537,6 @@ class LiteCopy:
         level[inside] = 1.0
         g = net.relay[new[net.relay]]
         level[g] = np.maximum(level[net.gate_src[g]], 1.0)  # a gate open: its source's rate, a population's at least
-        moved = False
         if len(net.bound_src):
             B = len(net.bound_src)
             cleared = np.bincount(net.clear_of, weights=new[net.clear_pop], minlength=B) > 0
@@ -468,6 +548,11 @@ class LiteCopy:
                 np.add.at(S["ex"], net.bound_tgt[delta], net.bound_val[delta] * np.where(on[delta], 1, -1))
                 self.bound_on = on
                 moved = True
+        return self._sums_after(new, level, armed_moved, moved)
+
+    def _sums_after(self, new, level, armed_moved: bool, moved: bool) -> bool:
+        """The sums moved by the levels that changed, the toggles kept, the slow synapses charged."""
+        s = self.s
         changed = np.flatnonzero(level != self.level)
         if len(changed):
             self._sum(level, changed)
@@ -478,7 +563,7 @@ class LiteCopy:
         self.s = new
         self.steps += 1
         crossed = self._charge(DT)
-        return bool(len(changed)) or moved or crossed or bool((self.armed != before).any())
+        return bool(len(changed)) or moved or crossed or armed_moved
 
     def _charge(self, ms: float) -> bool:
         """The slow synapses over `ms`: each projection gathering while its source fires (up to `CHARGE`), decaying

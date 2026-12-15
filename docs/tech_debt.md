@@ -177,8 +177,8 @@ them until one of those experiments is taken up again.
   constants were set on the playground, L62, L65, L66.3, L83 and L101 (2026-12-15), and L77, L93, L99, L100 compared
   on 2 to 4 seeds (`docs/tools.md`). L99 and L100 (timing by rates) are out of its reach. Floors are compared to the
   excitation in w p N, with the rate of an input (or of a gate's source) and no other, so a floor tuned against a
-  population that fires slowly or fast can be wrong here. It compiles each condition a second time (the table's
-  fingerprints compile it once), about 10 s of the 28 a seed of L83 takes. A ring's phase lasts what its hold gives by
+  population that fires slowly or fast can be wrong here. Its step's rules are written twice, in NumPy and in
+  Cython (`_lite_step.pyx`), a test holding them to the same toggles: a change of a rule goes into both. A ring's phase lasts what its hold gives by
   a table of two points. Pay off: a row per family in a test comparing lite with the last LIF report, and the
   compiled net kept for both.
 - **The reports of L85 to L92 kept no rows**, so the 15 questions lost in their main conditions are not traced. Since

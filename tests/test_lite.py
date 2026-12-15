@@ -66,3 +66,23 @@ def test_slow_synapses_are_timers():
     """A move that reaches nothing is given up by its timer (weak slow synapses), about 200 ms for L65's ask."""
     net = LiteNet.from_folder("L65")
     assert len(net.slow_src) and float(net.slow_val.min()) > 0
+
+
+def test_the_compiled_rules_toggle_as_numpy():
+    """`_lite_step` (Cython) and the same rules in NumPy give the same toggles, step for step (L66.3: latches,
+    selectors, slow synapses; L62: bound synapses)."""
+    import proto.lif.sim.lite as lite
+
+    if lite._compiled() is None:
+        pytest.skip("no compiler for Cython here (run from PowerShell, where Brian2 finds MSVC)")
+    for folder, ms in (("L66.3", 30000.0), ("L62", 30000.0)):
+        from proto.lif.lang.viewer.page import resolve
+        from proto.lif.lang.viewer.rates import run_one
+
+        got = []
+        for compiled in (True, False):
+            lite._RULES[:] = [lite._compiled() if compiled else None]
+            bench = run_one(str(resolve(folder)), None, 0, "lite", ms)[0]
+            got.append([list(t) for t in bench.toggles])
+        lite._RULES.clear()
+        assert got[0] == got[1], folder
