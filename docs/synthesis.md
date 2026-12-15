@@ -29,7 +29,18 @@ The rule the network writes can hold a condition, an alternative or a prohibitio
 counter-example, each learned by trying (L85 to L88), and one rule holds the three at once (a BADGE, or a KEY and a
 CARD, and no MAGNET: 58 doors of 60 opened, L89). And the world is no longer shown: the network finds the things, then
 the places and the doors, by walking (L90, L91), and explores only when something is lacking, opening 47 doors of 48
-on a map it wrote itself (L92).
+on a map it wrote itself (L92). Rules found by trying are then chained, applied to things never seen and foreseen
+before a door shuts the way (L93 to L95), one rule holds a variable (each gate opens to the key of its own colour,
+L96), written only when a contrast shows it matters (L97), and a cycle in the world is foreseen by a clock the network
+keeps at the world's pace (L98 to L100).
+
+Last, two networks talk. One agent says the rules it found and the other, told nothing else, solves its first episode
+in the fewest walks (L102); with knowledge split between them, one asks for the kind it lacks and the other answers
+with a place (10 seeds of 12 solved, none without the channel, L103). Then no word is given: two agents agree on
+signs for five objects from shared successes alone (0.84 ± 0.06 of the last rounds right against 0.15 with the channel
+cut, L104), also through sound and filters like a cochlea's (0.88 clean, 0.82 at 10 dB of noise, L105), and words a
+person names while pointing are learnt in one round each (0.99 ± 0.01 understood alone, L106). These are on twelve
+held-out seeds, on the GPU simulator only.
 
 Beside its rates of success each result gives what a program doing the same task would not: times that grow linearly
 with the relations of a question and the levels climbed, a computed-then-retrieved pattern item by item, an abrupt
@@ -58,7 +69,7 @@ gain, seed by seed, is over two standard errors (`docs/design/tuning.md`).
 ## The tools
 
 1. **A rate model** (e01 to e26): the whole loop in a few hundred lines, to test the architecture's dynamics.
-2. **A spiking core** in Brian2 with LIF neurons (L01 to L92), which replaces the rate model's hand-written rules
+2. **A spiking core** in Brian2 with LIF neurons (L01 to L106), which replaces the rate model's hand-written rules
    with local mechanisms, one at a time. A CuPy simulator of the same equations runs batches of seeds on one GPU
    (RTX 4070); it is checked against Brian2 statistically, on about 8 seeds, before a result is shown and when its
    dynamics change (`docs/tools.md`). Checked so far up to L65; from L66 on only the eye of L82, and one seed of L84
@@ -422,6 +433,76 @@ recognised by its content (two that look alike would be merged), and the protoco
 looked for and when what was lacking is met. One loss has a known form, seen on tuning seeds in the three experiments: on
 a place that holds three links, a walled move can be read as a link, which is L74's capacity once more.
 
+### Rules over things never seen, a variable, a contrast (L93 to L97)
+
+On twelve held-out seeds, GPU only, on `lib/kind_rules`:
+
+- **Two rules found by trying, then chained** (L93): a gate opens to a key, the key lies behind a hatch that opens to
+  a card. 35 episodes of 36; the first by trying in 7.33 ± 0.28 tries, the next two in 6.00, the least without
+  foresight. What joins the rules is the list of what bars the way (L78).
+- **A rule applied to what was never seen** (L94): a key and a gate never seen are sorted when first looked at, and
+  the rule reaches them: the new key fetched first in 23 of 24, beside a look-alike lacking one trait that is never
+  touched; without the rule 5.67 then 7.00 tries.
+- **A shut way foreseen** (L95): a door that once shut the way keeps, in synapses, the place the agent was going to,
+  and answers before any walk when that place is named again: 4.00 walks with no door found shut, against 6.00.
+- **A rule with a variable** (L96): each gate opens to the key of its own colour. At an opening, a trait shared by
+  the door and what is in hand writes a tie on the door's kind, which names no colour; at a gate of a colour never
+  seen the right key is fetched first on 11 of 12 (0 of 12 without the tie).
+- **The variable written only by contrast** (L97): the tie is written only when a key the gate had turned away shares
+  no trait with it and the one that opened does. Where any key opens, no tie is written on 12 seeds of 12; with L96's
+  tie there, the key of the gate's colour is fetched first every time, **a superstition** nothing in that world can
+  correct. Where colours matter the tie waits for the first key turned away, then holds for a colour never seen.
+
+### Time (L98 to L100)
+
+A gate is open under one sign of a cycle of four. A sign keeps in synapses the sign it was watched after, and the plan's
+wave steps that chain once per generation, so **the plan is the clock** (L98): the gate open on arrival in 48 episodes
+of 48 at one to four moves, against 8 of 48 acting on the sign seen (all at four moves, the cycle's length). When the
+world keeps its own pace (L99), a ring of 64 beats that runs by itself learns the period from one interval watched and
+foresees the sign unseen for 3 to 11 periods: 48 of 48 at the first push, against 9 of 48 for a clock at its own pace;
+it drifts by a part of a beat each period, one way per network, a prediction of when the foresight would fail. With
+the walk taking time too (L100), the clock is moved ahead by the length of the walk during the plan, and the agent
+leaves when the sign it foresees will open the gate as it arrives: 48 of 48, about 1.2 s into the sign whatever the
+distance, against 12 of 48 with the clock not moved on by the plan.
+
+### Agents that communicate (L101 to L106)
+
+The last family puts two whole circuits in one network, each with a world of its own, joined by a channel. Each step
+has its lesion: the channel cut. Twelve held-out seeds each, GPU only (the check on Brian2 is under way).
+
+| | what passes between them | with the channel | channel cut, or the lesion named |
+|---|---|---|---|
+| L101 | a rule told in three words (HATCH, `opened by`, CARD) writes the link an opening writes | six walks, the fewest, no useless thing fetched, 12 of 12 | eight walks and a useless thing, 12 of 12 |
+| L102 | one agent says the two rules it found by trying; the other was told nothing else | listener's first episode in 6.00 ± 0.00 walks, no coin | 8.00 ± 0.00 and a coin, as the speaker before it |
+| L103 | knowledge split: B has the goal and the rules, A has seen the things; B names the kind it lacks, A answers with a place | solved 10 of 12, six walks each | 0 of 12; 0 of 12 with the same words under other meanings |
+| L104 | eight signs with no meaning, five objects; a shared success writes object onto sign (speaker) and sign onto object (listener) | 0.84 ± 0.06 of the last ten rounds right; 10 seeds of 12 settle, at round 60 ± 7 | 0.15 ± 0.03 cut; 0.20 ± 0.05 when only the listener learns (chance 0.20) |
+| L105 | the signs as tones, heard through sixteen filters spaced as on a cochlea, the loudest band alone kept | 0.88 ± 0.06 clean, 0.82 ± 0.05 at 10 dB of white noise | 0.26 ± 0.04 at 0 dB; 0.22 with no sound |
+| L106 | a person with a fixed word for each object names it and points at it, twenty rounds, then the word alone | 0.99 ± 0.01 understood alone | 0.67 ± 0.04 named without pointing; 0.24 ± 0.02 pointed without words |
+
+In L101 to L103 the vocabulary is given (a word is what a thing looks like) and the kinds are coded on other tokens in
+each agent, so **what is said is understood by a network that codes it elsewhere**: only the look of a thing is shared.
+The speaker says what it knows from its own links, at the speed of its own questions (the second word of a rule comes
+when the question it asks itself is answered). In L103 a request is made only where the agent's own search fails, and
+an answer is not kept: the key's place was asked again each time it was needed. **The same words with no shared
+meaning are worth nothing**: with the places learnt under other names, every word passes and the task fails as without
+the channel.
+
+From L104 nothing is given. It is a Lewis signalling game in spikes, and the agreement uses no mechanism beyond the
+three-factor write of every fact: a success, told to both, makes what fired fire again while the pairs are written.
+Predictions: **both must learn** (the listener alone stays at chance and the speaker wanders over more signs); **a sign
+taken twice is the slow part** (a new object needs a free sign and a right guess in the same round, so the time to
+agree grows with the objects and the signs already taken); **a sign once agreed is never changed**, and the
+conventions differ by seed. Through sound (L105) the agreement is unchanged at 10 dB and lost at 0 dB: **a threshold of
+signal to noise between 10 and 0 dB**, set by the loudest noise band against the tone's; the first circuit, which let
+every band through, wrote noise onto objects at every level, and only a winner-take-all over the bands saved it. With
+a gesture (L106) **one round per word is enough** (fast mapping); by trial and error the same twenty rounds teach two
+words in three, and pointing without words teaches nothing that lasts.
+
+What stays arranged: the noise that makes a speaker babble or a listener guess is drawn by the protocol (the circuits
+have no variability of their own); the turns and a word's time are the protocol's; a sign is one population, made one
+at a time (no combination, no order); roles are fixed; the ear's filters are computed, not neurons; pointing is
+perfect; the listener believes what it hears.
+
 ## Against the literature
 
 Each brick exists: binding in spiking neurons and action selection by a basal ganglia model (Eliasmith's SPA and
@@ -453,7 +534,10 @@ learning rules with connectives (people learn a conjunction more easily than a d
 are arranged in), a rule kept beside what escapes it (Nosofsky, Palmeri and McKinley 1994), and going back to the edge
 of the known map (frontier-based exploration, Yamauchi 1997). What is ours is narrow: the outcome of the match and the
 rule induced are links written in the store every fact uses, so the loop of questions and the puzzle use them with no
-change. These references are cited from memory, and those on connectives and exploration from abstracts and citations
+change. For communication the games are classical: the signalling game (Lewis 1969; Skyrms 2010) and the naming
+games of robots that agree on a vocabulary (Steels), fast mapping of a word with its referent in children (Carey and
+Bartlett 1978) and the role of joint attention (Baldwin; Tomasello). What is new here is only that a convention is
+written by the same spiking write as a fact, and that a word heard enters the same loop of questions as a thing seen. These references are cited from memory, and those on connectives and exploration from abstracts and citations
 found by a search; none was read in full.
 
 `docs/positioning.md` keeps the fuller list; a proper reading day is still owed before these claims are made.
@@ -489,9 +573,11 @@ found by a search; none was read in full.
   neurons, about 3 h a seed) was stopped when the machine failed. One tuning seed of L84 was run on Brian2 (16 h): the
   same doors opened in the same attempts, the same things picked and the same rule as on the GPU, which is an
   agreement on one seed, not a statistical check. L80's three-factor rule is identical on both simulators without
-  noise. L85 to L92 have not been run on it. All are owed before a result is shown; they wait until there is more to
+  noise. L85 to L101 have not been run on it. All are owed before a result is shown; they wait until there is more to
   show.
-- **Reports on 12 seeds** for L85 to L92 (one seed lost moves a rate by 0.08), 20 for L77 to L79 (a night's budget), 40
+- **Communication is on the GPU only.** L102 to L106 are being checked on Brian2 (L104 and L106 ran as first written
+  on Brian2 on tuning seeds, which is not a check). Until then their numbers are the GPU's.
+- **Reports on 12 seeds** for L85 to L106 (one seed lost moves a rate by 0.08), 20 for L77 to L79 (a night's budget), 40
   elsewhere; L80 on tuning seeds only.
 - **The human comparisons** come from secondary sources and differ in size everywhere and in form for the fan effect.
 - **The rate model's own limits remain** (deliberation as a hand-written loop, C8 not established; senses and
@@ -531,6 +617,10 @@ the first four raised by its latest results:
   Can the selection of the next step be learned from reward, as in models of the basal ganglia?
 - **Distributed codes and scale.** From eighteen tokens, where the identity code is full, to hundreds: identities,
   stores and the read path as the number of entities grows, against a human capacity limit.
+- **Language from agreement.** L104 to L106 agree on single signs. Can two networks agree on signs combined in an
+  order, so that roles are carried by the sequence (a sentence of L101 invented rather than given), and does that
+  shed light on the "language of thought" in Dehaene's sense? The step from a convention for objects to one for
+  relations is the open one; the noise a speaker babbles with should become the network's own.
 - **Human data.** Typicality, a fan effect by relation (a prediction a program does not make), two modes of
   response time per item, tested on the papers rather than secondary sources.
 - **The essay.** Which of its predictions fail (e25 already does), and what that changes in the architecture.
