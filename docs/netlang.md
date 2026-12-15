@@ -63,6 +63,7 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang FOLDER --check         # each operator's values tested alone (Brian2)
     .venv\Scripts\python -m proto.lif.lang view FOLDER --until 12000 --gpu --open   # a page of one seed's run
     .venv\Scripts\python -m proto.lif.lang page L62 --until 12000   # the same by id (asks if none), GPU, opened; `--main`: the main condition only (the protocol's first), `--only a,b`: those named
+    .venv\Scripts\python -m proto.lif.lang page L83 --lite --main   # the same page run as logic (`--lite`: a boolean per population, 200 Hz when on; never a result), written as `..._lite.html`
     view.pyw (double-click)                                       # the same in a small window, no terminal
     .venv\Scripts\python -m proto.lif.lang run FOLDER --gpu       # the experiment: all seeds, its table (batches sized by the circuit; `--gpu n`: n copies at a time; `--all`: its extra conditions too)
     .venv\Scripts\python -m proto.lif.lang run FOLDER --lite      # the same as logic, a boolean per population, on the CPU in seconds: a check of the logic, never a result (docs/tools.md); `timeline --lite` too

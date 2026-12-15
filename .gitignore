@@ -31,3 +31,5 @@ results/rows/
 results/scratch/
 experiments/scratch_*/
 .matrices/
+# Circuits compiled, kept under what they were made from (proto.lif.lang.compiler.compile.CACHE)
+.cache/

@@ -161,7 +161,7 @@ def cache_key(folder, condition: str, seed: int, until, bin_ms: float, gpu: bool
     files = _sources(Path(folder))
     names = sorted({n for text in files.values() for n in re.findall(r"\?([A-Za-z_]\w*)", text)})
     text = json.dumps({"files": files, "environment": {n: os.environ.get(n) for n in names}, "condition": condition,
-                       "seed": int(seed), "until": until, "bin": bin_ms, "activity_bin": activity_bin, "gpu": bool(gpu), "motifs": bool(motifs),
+                       "seed": int(seed), "until": until, "bin": bin_ms, "activity_bin": activity_bin, "gpu": gpu if gpu == "lite" else bool(gpu), "motifs": bool(motifs),
                        "format": FORMAT}, sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()[:20]
 
@@ -298,7 +298,12 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     spec = _loaded_protocol(str(folder))  # read once for the page's conditions
     c, net, logic = compile_net(folder, condition)
     circuit = net.circuit(condition)
-    bench = make_bench(circuit, c, seed, gpu)
+    if gpu == "lite":  # as logic: a boolean per population (`proto.lif.sim.lite`), each on firing one spike a step
+        from ...sim.lite import LiteCopy, LiteNet
+
+        bench = LiteCopy(LiteNet.from_compiled(net, logic, condition))
+    else:
+        bench = make_bench(circuit, c, seed, gpu)
     bench.learning(False)
     since = bench.t
     names = [p.name for p in circuit.populations]
@@ -335,7 +340,8 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     neurons = sum(p.size for p in circuit.populations)
     run = {"name": condition, "group": spec.name or Path(folder).name,
             "summary": f"{len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} "
-                       f"projections ({Path(folder).as_posix()}, seed {seed})",
+                       f"projections ({Path(folder).as_posix()}, seed {seed})"
+                       + (", run as logic (--lite: a boolean per population, 200 Hz when on)" if gpu == "lite" else ""),
             "inputs": inputs, "expect": expect, **data}
     if kept is not None:
         _keep(kept, run)
@@ -361,6 +367,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--main", action="store_true", help="the main condition only (the protocol's first)")
     parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.sim.gpu)")
+    parser.add_argument("--lite", action="store_true", help="run as logic, a boolean per population (proto.lif.sim.lite)")
     parser.add_argument("--motifs", action="store_true", help="the blueprint a node per motif, not per statement")
     parser.add_argument("--out", default=None)
     parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
@@ -371,8 +378,10 @@ def main(argv: list[str] | None = None) -> None:
     from .page import resolve
 
     args.folder = str(resolve(args.folder))
+    if args.lite:
+        args.gpu = "lite"
     began = time.perf_counter()
-    out = Path(args.out or Path("results") / "traces" / f"{stem(Path(args.folder))}_s{args.seed}.html")
+    out = Path(args.out or Path("results") / "traces" / f"{stem(Path(args.folder))}_s{args.seed}{'_lite' if args.lite else ''}.html")
     folder = Path(args.folder)
     # the page's runs kept, under the key of its runs with the conditions asked: asked again, nothing is run; the
     # sources are read again from the files (their uses expanded: a few seconds), so that the page shows them as they

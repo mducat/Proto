@@ -12,6 +12,7 @@ from proto.lif.lang.viewer.page import resolve
 def shapes(monkeypatch, name, condition=None):
     """The shape of a circuit, and that of its flat view compiled in its place with its own constants and values (the
     view with the lines that write into a population declared in another module after the rest)."""
+    monkeypatch.setenv("LIF_COMPILE_CACHE", "0")  # compiled here, so that its scope is seen (not read from the cache)
     folder = resolve(name)
     text = flat_view(folder, condition, compiled=True)
     scopes, Scope = [], compiler.Scope

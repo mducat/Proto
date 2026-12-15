@@ -23,15 +23,92 @@ STRONG_HOLD = 90.0  # a gate's hold that keeps a state's rate (about 200 Hz) shu
 LATCH_KEYS = {"w_recurrent", "slow", "size", "w_set", "w_reset", "w_ei", "w_ie", "p"}
 
 
+CACHE = Path(__file__).resolve().parents[5] / ".cache" / "compiled"  # circuits compiled, by what they were made from
+CACHE_KEEP = 60  # the most recent kept (a circuit of L83's size takes 17 MB)
+
+
 def compile_net(folder, condition: str | None = None, config: LIFConfig | None = None):
-    """The circuit of `folder` (its `circuit.net`, `.consts`, `.params`) for `condition`: (config, net, logic)."""
+    """The circuit of `folder` (its `circuit.net`, `.consts`, `.params`) for `condition`: (config, net, logic).
+    Kept in `.cache/compiled` under what it is made from (`_cache_key`): compiled again only when a file of the
+    experiments, the code or a variable a `?NAME` reads has changed (`LIF_COMPILE_CACHE=0`: always)."""
+    import os
+    import pickle
+
     from ..viewer.page import resolve
 
     folder = resolve(str(folder))
+    if config is not None or os.environ.get("LIF_COMPILE_CACHE") == "0" or not _in_experiments(folder):
+        return _compile_net(folder, condition, config)  # a folder elsewhere may use folders the key does not read
+    import warnings
+
+    path = CACHE / f"{_cache_key(folder, condition)}.pkl"
+    if path.exists():
+        try:
+            with open(path, "rb") as f:
+                out, said = pickle.load(f)
+            os.utime(path)
+            for message, category in said:  # what compiling it warned (a pinned folder changed, its copy used)
+                warnings.warn(message, category, stacklevel=2)
+            return out
+        except Exception:  # a file half written, or of an older shape: compiled again
+            pass
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        out = _compile_net(folder, condition, config)
+    said = [(str(w.message), w.category) for w in caught]
+    for message, category in said:
+        warnings.warn(message, category, stacklevel=2)
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".{os.getpid()}.tmp")
+        with open(tmp, "wb") as f:
+            pickle.dump((out, said), f, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp, path)
+        for old in sorted(CACHE.glob("*.pkl"), key=lambda p: p.stat().st_mtime)[:-CACHE_KEEP]:
+            old.unlink(missing_ok=True)
+    except Exception:  # the cache is a convenience: a circuit that cannot be kept is compiled each time
+        pass
+    return out
+
+
+def _in_experiments(folder) -> bool:
+    try:
+        Path(folder).resolve().relative_to(Path(__file__).resolve().parents[5] / "experiments")
+        return True
+    except ValueError:
+        return False
+
+
+def _cache_key(folder: Path, condition) -> str:
+    """A hash of the folder (one of `experiments/`), and of what a compilation reads: every file of `experiments/` (the
+    libraries and their pinned copies), the code of `proto` (the compiler, the motifs, the perception a protocol may show), the condition,
+    and the environment variables a `?NAME` of those files names."""
+    import hashlib
+    import os
+
+    root = Path(__file__).resolve().parents[5]
+    h = hashlib.sha256(repr((Path(folder).resolve().as_posix(), condition)).encode())  # which circuit, which condition
+    texts = []
+    for place in (root / "experiments", root / "src" / "proto"):
+        for f in sorted(place.rglob("*")):
+            if f.is_file() and "__pycache__" not in f.parts and f.suffix not in (".pyc", ".pyd", ".c", ".html"):
+                data = f.read_bytes()
+                h.update(f.relative_to(place).as_posix().encode() + b"\0" + data + b"\0")
+                if f.suffix in (".net", ".consts", ".params"):
+                    texts.append(data.decode("utf-8", "replace"))
+    names = sorted({m for t in texts for m in re.findall(r"\?([A-Za-z_]\w*)", t)})
+    h.update(repr([(n, os.environ.get(n)) for n in names]).encode())
+    return h.hexdigest()[:24]
+
+
+def _compile_net(folder: Path, condition: str | None = None, config: LIFConfig | None = None):
     path = folder / "circuit.net"
     lines, origins, pins = expand(path)
     code = translate("\n".join(lines))
-    env = _values(folder, condition)
+    from .values import printing_once
+
+    with printing_once():
+        env = _values(folder, condition)
     tree = ast.parse(code, str(path))
     known = set(env) | _defined(tree) | FUNCTIONS | set(_helpers(None, None))
     program = compile(ast.fix_missing_locations(_Names(known).visit(tree)), str(path), "exec")
@@ -132,9 +209,23 @@ def shape_of(folder) -> str:
     files = sorted(Path(folder).glob("circuit.*"))  # compiled once per process while its files stay as they are (a
     key = (str(Path(folder).resolve()), tuple((f.name, f.stat().st_mtime_ns, f.stat().st_size) for f in files))
     if key not in _shapes:  # report compiles each condition, and each `use` of the folder asks again)
+        import os
+
+        kept = None
+        if os.environ.get("LIF_COMPILE_CACHE") != "0" and _in_experiments(folder):  # and kept with the circuits
+            kept = CACHE / f"shape_{_cache_key(Path(folder), None)}.txt"
+            if kept.exists():
+                _shapes[key] = kept.read_text(encoding="utf-8").strip()
+                return _shapes[key]
         found = shape(compile_net(folder)[1].circuit())
         text = switched((Path(folder) / "circuit.net").read_text(encoding="utf-8"))
         _shapes[key] = found if text is None else hashlib.sha256((found + "\n" + text).encode()).hexdigest()[:len(found)]
+        if kept is not None:
+            try:
+                CACHE.mkdir(parents=True, exist_ok=True)
+                kept.write_text(_shapes[key] + "\n", encoding="utf-8")
+            except OSError:
+                pass
     return _shapes[key]
 
 

@@ -209,12 +209,39 @@ def values_print(path: Path, scope: dict, seen: set | None = None, digits: int =
     s.update(condition=None, _roles={}, _defaults={}, _override=lambda value, name: value)
     plain = (int, float, str, bool, dict, list, tuple, type(None))
     before = {k: v for k, v in s.items() if isinstance(v, plain)}
+    key = None
+    if _PRINTS is not None:  # within one compilation, a library pinned at several depths is printed once
+        key = (str(path), tuple(sorted(map(str, seen or ()))), digits,
+               json.dumps({k: v for k, v in before.items() if not k.startswith("_")}, sort_keys=True, default=str))
+        if key in _PRINTS:
+            return _PRINTS[key]
     read_values(path, s, set(seen or ()))
     names = {k: v for k, v in s.items() if not k.startswith("_") and isinstance(v, plain)
              and (k not in before or before[k] != v)}
     data = {"names": names, "roles": s["_roles"], "defaults": s["_defaults"]}
     text = json.dumps(data, sort_keys=True, default=str)
-    return hashlib.sha256(text.encode()).hexdigest()[:digits]
+    out = hashlib.sha256(text.encode()).hexdigest()[:digits]
+    if key is not None:
+        _PRINTS[key] = out
+    return out
+
+
+_PRINTS: dict | None = None  # the prints made in the compilation under way (`printing_once`), None outside one
+
+
+class printing_once:
+    """Within it, `values_print` keeps what it printed: the files are not read again for the same path, scope and
+    seen (a chain of pinned libraries printed each level's whole chain again, 638 times for L83)."""
+
+    def __enter__(self):
+        global _PRINTS
+        self.outer = _PRINTS
+        if _PRINTS is None:
+            _PRINTS = {}
+
+    def __exit__(self, *exc):
+        global _PRINTS
+        _PRINTS = self.outer
 
 
 def _strip(line: str) -> str:

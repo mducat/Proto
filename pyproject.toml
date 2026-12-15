@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 dependencies = ["numpy>=2.0", "brian2>=2.7"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "matplotlib>=3.8"]
+dev = ["pytest>=8", "pytest-xdist>=3", "matplotlib>=3.8"]
 gpu = ["cupy-cuda12x[ctk]>=13"]  # proto.lif.sim.gpu, the motifs on an NVIDIA GPU
 
 [tool.setuptools.packages.find]

@@ -541,6 +541,17 @@ and of the `LIFConfig`. Two circuits with one fingerprint are the same network f
 which circuit gave its numbers, and a rewrite of a circuit (`proto.lif.lang.compiler.logic`) can be checked against the one it
 replaces without running anything. Results written before 2026-12-02 have no such line.
 
+## Compiled circuits kept (`.cache/compiled`)
+
+`compile_net` keeps each circuit it compiles (config, net, logic, pickled) in `.cache/compiled`, under a hash of what
+a compilation reads: every file of `experiments/` (libraries and pinned copies), the folder, the code of `src/proto`,
+the condition, and the environment variables a `?NAME` of those files names. A circuit is compiled again only when one
+of them changed (a folder outside `experiments/`, a test's, is compiled each time); the shapes that pins check (`shape_of`) are kept beside them. The 60 most recent are kept (a circuit
+of L83's size is 17 MB). `LIF_COMPILE_CACHE=0` compiles every time. Within a compilation, the print of a pinned values
+file is made once (`values.printing_once`: a chain of pinned libraries printed each level's whole chain again, 638
+times for L83). L83: 20 s a condition in a fresh process before; 2.6 s for a condition not yet kept once the pinned
+shapes are, 0.3 s for one kept; 1.8 s compiled again in a process that has compiled it once.
+
 ## A circuit run as logic (`--lite`, `proto.lif.sim.lite`)
 
     .venv\Scripts\python -m proto.lif.lang run L62 --lite                 # every seed and condition, on the CPU
@@ -583,6 +594,10 @@ that the same weight at 47 Hz does not, and without it nothing answered the call
 held lost, so `rule_fails` held the hatch's rule unwritten). A floor (the tonic input under a population) is passed by
 an excitation as strong as it (a kind resembled onto its identity, five units of an identity in L83's `answers`);
 floors were tuned at the rates of their sources, so a source whose rate lite does not know can still be wrong here.
+The run's page draws a lite run as it draws a run on the GPU (`page L83 --lite`, `view --lite`; `..._lite.html`,
+kept under its own key): the blueprint's activity, the rates by line, the replay of the world, each population on
+firing at 200 Hz (a spike a step), off silent. Its summary line says that it ran as logic.
+
 Speed. Each condition is compiled once, for the table's fingerprints and the run (`build.compiled`). The rules of a
 step run in Cython (`sim/_lite_step.pyx`: each population's own rule, the competitions, the levels, the bound
 synapses), built at the first step by pyximport with the compiler Brian2 uses: from PowerShell, where MSVC is found

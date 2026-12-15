@@ -181,6 +181,9 @@ class Logic:
     axes: dict = field(default_factory=dict)  # an array -> the letter of each index, for the view (the text form)
     decoded: list = field(default_factory=list)  # the populations made by `decode`, for `proto.lif.sim.lite`
 
+    def __getstate__(self):  # kept compiled (`compile.CACHE`) without the function that ran with the file
+        return {**self.__dict__, "where": None}
+
     # names
 
     def sig(self, pop: str) -> Sig:

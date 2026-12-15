@@ -23,7 +23,7 @@ python -m venv .venv
 Run the tests and an experiment:
 
 ```bash
-.venv\Scripts\python -m pytest
+.venv\Scripts\python -m pytest -n auto      # in parallel (pytest-xdist): about 5 min, against 16 in one process
 ```
 
 ```bash

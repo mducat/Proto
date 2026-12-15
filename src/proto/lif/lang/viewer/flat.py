@@ -71,7 +71,7 @@ class Flat:
 def executed(folder, condition: str | None):
     """`compile_net`, and the numbers of the lines of the expanded file that ran: what the constants left on
     (`sys.monitoring`, Python 3.12 on)."""
-    from ..compiler.compile import compile_net
+    from ..compiler.compile import _compile_net  # compiled here, not read from the cache: its lines must run
     from .page import resolve
 
     path, ran = str(resolve(str(folder)) / "circuit.net"), set()
@@ -86,7 +86,7 @@ def executed(folder, condition: str | None):
     try:
         watch.register_callback(tool, watch.events.LINE, line)
         watch.set_events(tool, watch.events.LINE)
-        compiled = compile_net(folder, condition)
+        compiled = _compile_net(resolve(str(folder)), condition)
     finally:
         watch.set_events(tool, 0)
         watch.free_tool_id(tool)
