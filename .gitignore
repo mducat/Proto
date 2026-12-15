@@ -12,6 +12,7 @@ results/traces/
 # blueprint (regenerated from the code). The tables the docs report, the checks' data and the suite's saved runs
 # (results/suite/*.json, read by --against) are committed.
 results/blueprints/
+results/flat/
 results/*_trace.txt
 results/*_scratch.txt
 results/*.err

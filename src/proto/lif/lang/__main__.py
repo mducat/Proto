@@ -10,6 +10,7 @@
     timeline L65 --gpu     one seed as text: inputs, populations starting and stopping, reads (`viewer.timeline`)
     diff L65@0 L65@1       two runs: the populations that diverge first, and when (`viewer.diff`)
     graph L65              the blueprint (`viewer.graph`)
+    flat L101              the circuit and its libraries as one block, lines gathered by population (`viewer.flat`)
     replay L76 --gpu       one seed replayed in its world, with what the protocol shows of the network (`viewer.replay`)
     triage L65 --gpu 2     each failed question put down to where it broke, and a histogram per condition (`runner.triage`)
     lint L65               the circuit checked before it runs: what cannot fire, values out of range (`compiler.lint`)
@@ -24,7 +25,7 @@ from .compiler.compile import compile_net
 
 
 COMMANDS = {"run": "runner.run", "tune": "runner.tune", "view": "viewer.view", "page": "viewer.page",
-            "rates": "viewer.rates", "timeline": "viewer.timeline", "diff": "viewer.diff", "graph": "viewer.graph", "lint": "compiler.lint", "triage": "runner.triage", "replay": "viewer.replay",
+            "rates": "viewer.rates", "timeline": "viewer.timeline", "diff": "viewer.diff", "graph": "viewer.graph", "flat": "viewer.flat", "lint": "compiler.lint", "triage": "runner.triage", "replay": "viewer.replay",
             "sensitivity": "runner.sensitivity", "pairs": "runner.sensitivity:pairs_main", "pins": "experiments.pins",
             "catalogue": "experiments.catalogue"}
 

@@ -389,6 +389,16 @@ role given again replaces L62's. L63's folder is L62's with what L63 adds (`recr
 L62's recruitment). `python -m proto.lif.lang FOLDER --expanded` prints the circuit with its uses expanded, and the
 page shows it first.
 
+`python -m proto.lif.lang flat L101` writes a circuit built on a chain of libraries as one block to read
+(`results/flat/L101.net`, not committed; `--condition`, `--bare` without comments, `--print`): each population once,
+followed by every line that changes it, whichever library holds it, each line with its file and number and its own
+comment on its right. The lines outside the modules come first, then one `in token:` (one per module) holding the same
+parts; a population declared on one side and changed on the other has a group on each, with a line that points to the
+other. The lines taken out by a `without` or turned off by a constant are left out. `--declarations`: each part's
+declarations first, a blank line, then the rest (a survey of what each part declares). It is generated, never edited
+or used, and does not compile as it is shown (a write into a state may come before its declaration); with those
+writes put last, it compiles to the circuit's own shape (`tests/test_lang_flat.py`; L62 to L102 checked).
+
 L62's protocol gives the events, reads and measures of its Python experiment, seed by seed
 (`tests/test_lang_protocol.py`). A condition's lesion is written in `circuit.net` by the cut points it removes, a role
 and a part (`lesion "no veto": reached.veto`, `lesion "no memory": slot.seen.recurrent`, `slot[1]...` for one copy;
