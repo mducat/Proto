@@ -1,0 +1,27 @@
+# -m proto.lif.lang run L105 --gpu --save results/l105_signs_heard_gpu.json {'L105_N': '12'} 2026-12-15T03:46:44
+L105 Signs heard: the sign made is a tone, and the listener hears it through a bank of filters: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/14_communication/l105_signs_heard, on the GPU.
+
+  circuits: clean 151a89ea2a57, noise 10 dB 151a89ea2a57, noise 0 dB 151a89ea2a57, noise -10 dB 151a89ea2a57, no sound 151a89ea2a57
+
+  condition             first           last        success        settled          signs
+  clean           0.30 ± 0.05    0.88 ± 0.06    0.69 ± 0.04   58.80 ± 5.97    4.17 ± 0.27
+    triage: 1200 of 1200 questions failed, first cause of each:
+      1200  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100), 108 (100), 109 (100), 110 (100), 111 (100)
+  noise 10 dB     0.31 ± 0.05    0.82 ± 0.05    0.67 ± 0.04   61.90 ± 6.33    4.08 ± 0.29
+    triage: 1200 of 1200 questions failed, first cause of each:
+      1200  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100), 108 (100), 109 (100), 110 (100), 111 (100)
+  noise 0 dB      0.22 ± 0.03    0.26 ± 0.04    0.20 ± 0.01                   5.58 ± 0.31
+    triage: 1200 of 1200 questions failed, first cause of each:
+      1200  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100), 108 (100), 109 (100), 110 (100), 111 (100)
+  noise -10 dB    0.22 ± 0.03    0.26 ± 0.04    0.20 ± 0.01                   6.00 ± 0.25
+    triage: 1200 of 1200 questions failed, first cause of each:
+      1200  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100), 108 (100), 109 (100), 110 (100), 111 (100)
+  no sound        0.18 ± 0.03    0.22 ± 0.03    0.20 ± 0.01                   3.75 ± 0.33
+    triage: 1200 of 1200 questions failed, first cause of each:
+      1200  (no cause found)                                
+      on seeds 100 (100), 101 (100), 102 (100), 103 (100), 104 (100), 105 (100), 106 (100), 107 (100), 108 (100), 109 (100), 110 (100), 111 (100)
+  rows kept: results/l105_signs_heard_gpu.json (each failed question: triage --from it)

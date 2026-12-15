@@ -1,0 +1,11 @@
+title "Words taught by pointing: a person names things and points at them, and the agent learns the names"
+# Step 5 of the five toward agents that communicate (docs/roadmap.md): a gesture, and a bridge to human words. The
+# speaker is now a person, whose words do not change: one sign of the channel for each object, named by an English word
+# (`key`, `card`, ...). The listener is L104's. A gesture is the second medium: the listener sees what the person points
+# at (`look`), and that choice wins over its own pointers and noise. Pointing needs no agreement: what is seen is what is
+# pointed at. A word heard while the object it names is pointed at, and the success that follows, write the same
+# synapses as L104's agreement, from the word onto the object; afterwards the word alone is enough. Agent "a" plays the
+# person: it is never told of a success, so its words stay as given.
+use "lib/signs"
+
+agents "a", "b"

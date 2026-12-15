@@ -1,0 +1,66 @@
+# L106: words taught by pointing. Agent "a" is a person with a word for each of five objects (a sign of the channel each,
+#   given). Agent "b" learns. Twenty rounds of teaching, then twenty of test. In each round the person is shown an object
+#   and names it; in the test the agent hears the word alone and points to an object, and it is a success when it is the
+#   one named.
+#   "pointed and named": in teaching the person also points at the object, and the agent sees it.
+#   "named only": in teaching the word alone: the agent guesses, as in L104, and is told of its successes.
+#   "pointed only": in teaching the person points, and its words do not reach the agent (the channel cut throughout).
+#   teaching, test: the share of rounds in which the agent pointed to the object named.
+
+experiment L106                            # its environment: L106_GPU, L106_ONLY, L106_TRACE
+conditions "pointed and named", "named only", "pointed only"
+seeds "L106"                               # the report seeds; L106_SEEDS=tuning, L106_N=n
+contrast test: "pointed and named", "named only"
+measure teaching = mean("teaching")
+measure test = mean("test")
+measure first_test = mean("first test")
+
+WORDS = ["key", "card", "gate", "hatch", "coin"]   # the person's words, one sign each
+
+schedule:
+    for who in ("a", "b"):
+        agent who
+        on tonic
+    off recording
+    wait 300
+    rng = draw(106)
+    word_sign = [int(_s) for _s in rng.permutation(SIGNS)[:OBJECTS]]   # which sign of the channel each word is
+    for r in range(TEACH_ROUNDS + TEST_ROUNDS):
+        teaching = r < TEACH_ROUNDS
+        o = int(rng.integers(OBJECTS))
+        noise_object = int(rng.integers(OBJECTS))
+        agent "a"                          # the person names the object: its word, always the same
+        pulse shown[o] for 400
+        on babble[word_sign[o]]
+        wait 300
+        pulse speak for 200
+        wait until uttered[0], uttered[1], uttered[2], uttered[3], uttered[4], uttered[5], uttered[6], uttered[7] within 300
+        off babble[word_sign[o]]
+        agent "b"
+        _points = teaching and condition != "named only"
+        if _points:
+            on look[o]                     # the person points at it, and the agent sees it
+        else:
+            on guess[noise_object]
+        wait 300
+        pulse choose for 200
+        wait until choice[0], choice[1], choice[2], choice[3], choice[4] within 300
+        _pointed = None if which is None else int(which.split("_")[-1])
+        if _points:
+            off look[o]
+        else:
+            off guess[noise_object]
+        _ok = _pointed == o
+        world note ("teaching" if teaching else "test") + " " + str(r + 1) + ": \"" + WORDS[o] + "\", pointed to " + (WORDS[_pointed] if _pointed is not None else "nothing")
+        if _ok:
+            agent "b"                      # the person shows the agent it got it; the person learns nothing
+            pulse success for 300
+            wait 400
+        question "round " + str(r + 1)
+        score float(_ok) as ("teaching" if teaching else "test") expect None label str(r + 1)
+        if not teaching and r < TEACH_ROUNDS + 5:
+            score float(_ok) as "first test" expect None label str(r + 1)
+        for who in ("a", "b"):
+            agent who
+            pulse clear_round for 300
+        wait 400

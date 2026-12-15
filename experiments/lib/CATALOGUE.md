@@ -10,7 +10,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
 - `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 1
-- `lib/inputs`, used by 2
+- `lib/inputs`, used by 3
 - `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 8
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 19
@@ -19,6 +19,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
 - `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 2
+- `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 3
 - `lib/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
@@ -273,11 +274,12 @@ mV`, `pulse seen[k] for SHOW at 120 Hz`.
 
 - **Files**: circuit.params
 
-**Used by** (2)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L82.1 | The eye alone: the traits of a thing read from an image of 16 by 16 pixels | params (not pinned) |
+| lib/signs | Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard | params @4e77f5508fce |
 | playground |  | params (not pinned) |
 
 ## lib/kind_rules: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold
@@ -890,6 +892,37 @@ the search and the chain (L93) use it as they use the others. Added to lib/kind_
 | `statement` | input |  | L102 |
 
 Not touched by any user (5): is_needed, is_subject, name_heard, name_told, relation_said.
+
+## lib/signs: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard
+
+L104's circuit, for the experiments where agents agree on signs (L104 on). The channel is a handful of signs with no
+meaning given. One agent sees an object and makes a sign; the other hears it and points to an object; both are told
+when the object pointed to is the one seen. What fixes a sign is that success, and nothing else. The speaker's sign
+comes from its synapses, those that the object seen has onto the signs, and where none has been written, from its
+own noise (`babble`). The listener's choice comes from its synapses from the signs onto the objects, and where none
+has been written, from its noise (`guess`). A success writes, in each, the synapses between what was firing then:
+the object seen and the sign made in the speaker, the sign heard and the object chosen in the listener (`<~`).
+Nothing else is learnt; nothing is unlearnt. One speaks and the other listens (the protocol gives the turns). What
+the listener hears: the signs themselves, over a `channel` (SOUND = 0), or a sound, through a bank of filters each
+of which gives spikes (SOUND = 1, L105): the protocol makes the sound of the sign made and plays it into the ear.
+With GESTURE = 1 the listener can also see what the other points at (L106).
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Size**, compiled alone: 193 populations, 4300 neurons, 435 projections; shape `aa1fae0f8eae`
+- **Inputs**: `tonic`, `clear_round`, `speak`, `choose`, `success`, `shown : OBJECTS`, `babble : SIGNS`, `guess : OBJECTS`, `ear : BANDS`, `look : OBJECTS`
+- **Parts**: the round: what is shown, the ticks of a sign and of a choice, and the shared success; the speaker: the sign its synapses recall for the object seen, or, with none, one of its noise; the listener: the object its synapses point to from the sign heard, or, with none, one of its noise
+
+**Used by** (3)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L104 | Signs agreed: two agents settle what each sign means, from the successes they share | consts (not pinned), net (not pinned), params (not pinned) |
+| L105 | Signs heard: the sign made is a tone, and the listener hears it through a bank of filters | consts (not pinned), net (not pinned), params (not pinned) |
+| L106 | Words taught by pointing: a person names things and points at them, and the agent learns the names | consts (not pinned), net (not pinned), params (not pinned) |
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
 
 ## lib/spoken_names: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen
 

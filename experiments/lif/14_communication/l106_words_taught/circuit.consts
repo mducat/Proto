@@ -1,0 +1,7 @@
+# L106: lib/signs, with the gesture.
+use "lib/signs"
+
+GESTURE = 1
+HEARD = 0 if condition == "pointed only" else 20    # mV, the person's word onto the agent's sign heard (0: not heard)
+TEACH_ROUNDS = 20
+TEST_ROUNDS = 20

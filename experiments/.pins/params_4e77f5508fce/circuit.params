@@ -1,0 +1,15 @@
+# The drive of the inputs (`input x` in a circuit.net), for the circuits written as text that `use "lib/inputs"`.
+# An input on is driven by a steady current; its rate follows it (20 neurons, LIFConfig(), the GPU; INPUT_RATES in
+# proto/lif/motifs.py): 12 mV 4 Hz, 16 mV 14 Hz, 20 mV 28 Hz, 25 mV 47 Hz, 32 mV 73 Hz, 40 mV 100 Hz, 50 mV 129 Hz,
+# 60 mV 155 Hz, 80 mV 197 Hz, 100 mV 231 Hz.
+#
+# A role gives one input its drive, in mV or as a rate in Hz (converted with that table):
+#     seen : rate=80          (an array: every seen_k)
+#     cue  : SLOW_INPUT
+# and the protocol one event's: `on cue at 30 mV`, `pulse seen[k] for SHOW at 120 Hz`.
+
+INPUT = {drive: 25}             # the bench's own (INPUT_DRIVE), about 47 Hz
+SLOW_INPUT = {rate: 20}         # about 17.6 mV
+FAST_INPUT = {rate: 100}        # about 40 mV
+
+default input : INPUT

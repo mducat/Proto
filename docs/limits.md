@@ -410,7 +410,10 @@
       believed: a wrong one, or one that goes against a rule found by trying, was not tried.
     - *A rule said (L102) is in a vocabulary given to both agents*, a population a word, the turns and a word's time
       set by the protocol; each agent has a world of its own. In L103 (knowledge split in two) the roles are fixed
-      (one asks, the other answers) and a place told is not kept.
+      (one asks, the other answers) and a place told is not kept. *Signs agreed (L104 to L106)* are one population
+      each, made one at a time (no combination, no order); the variability that picks a sign or a guess where nothing
+      is written is drawn by the protocol, one draw a round; nothing agreed is ever unlearnt. L105's ear front (the
+      filters) is computed in the protocol, not in neurons, and fails between 10 and 0 dB of white noise; L106's pointing is never wrong.
     - *A world that moves (L98) moves at the agent's pace*: the sign moves on at each move and each tick waited,
       and a generation of the plan's wave is one move, so the plan can clock the model; the model is not checked
       against what is found, and only the time of arrival is foreseen (not a thing crossing the path).

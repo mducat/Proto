@@ -1,0 +1,5 @@
+# L105: lib/signs with the sign heard as a sound.
+use "lib/signs"
+
+SOUND = 1
+HEARD = 0                        # no channel: the sound alone

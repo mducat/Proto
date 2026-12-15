@@ -1,0 +1,8 @@
+# lib/signs: how many objects and signs, and how the listener hears.
+OBJECTS = 5
+SIGNS = 8                        # more signs than objects: none is meant for any
+HEARD = 20                       # mV, a sign made onto the other's sign heard (SOUND = 0; 0: the channel cut)
+SOUND = 0                        # 1: the sign is a tone, heard through a bank of filters (L105)
+GESTURE = 0                      # 1: the listener sees what the other points at (L106)
+BANDS = 16                       # the filters
+ROUNDS = 100

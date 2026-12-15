@@ -40,6 +40,9 @@ holds its own lines, so that what it adds reads alone (`python -m proto.lif.lang
   L102.
 - `spoken_names/`: on `rule_told`, a name said (the current token read back as its object) and heard (as its object
   would be seen), over a `channel` between agents. L102 keeps its own copy of these lines (written before). Used by L103.
+- `signs/`: L104's agreement on signs with no meaning given: the speaker's synapses from the object seen onto the
+  signs, the listener's from the signs onto the objects, written at a shared success, and noise where none is written.
+  `SOUND` (L105): the listener hears through a bank of filters; `GESTURE` (L106): it sees what the other points at.
 - `inputs/circuit.params`: the drive of the inputs (`default input : INPUT`, 25 mV, about 47 Hz) and the table of
   an input's rate against its drive, with sets for slower and faster inputs. A role gives one input its own
   (`seen : rate=80`, in Hz, or `drive=` in mV).

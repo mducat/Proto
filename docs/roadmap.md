@@ -469,14 +469,14 @@ share; what a message means is in how each reads it.
 1. [x] **An agent that states a rule (L102).** A finds a rule by trying and says it: L101's reading turned round, the
    link of a kind unrolled into words. B, which was told nothing else, uses it in its first episode. Measured: B's
    walks with and without the message. A fixed vocabulary, a population for each word, heard one after the other.
-2. [ ] **Cooperation with knowledge split in two (L103).** A sees the keys, B the doors: neither can succeed alone, and the
+2. [x] **Cooperation with knowledge split in two (L103).** A sees the keys, B the doors: neither can succeed alone, and the
    pair succeeds only by exchanging what each knows. Same fixed vocabulary. Controls: the channel cut, and the
    messages shuffled.
-3. [ ] **A vocabulary that emerges.** A narrower channel, a few neurons and patterns in time with no meaning given at
+3. [x] **A vocabulary that emerges (L104).** A narrower channel, a few neurons and patterns in time with no meaning given at
    first; success shared by the two is what fixes the signs. The riskiest step.
-4. [ ] **Sound.** Each neuron of the channel drives a tone, and B hears it through a bank of filters that gives spikes,
+4. [x] **Sound (L105).** Each neuron of the channel drives a tone, and B hears it through a bank of filters that gives spikes,
    a simplified cochlea. Measured: success against the noise added to the sound.
-5. [ ] **Gesture, and a bridge to human words.** A position or a movement shown as the message, read on the map; then
+5. [x] **Gesture, and a bridge to human words (L106).** A position or a movement shown as the message, read on the map; then
    the signs tied to real words, so that a person can speak to the agent.
 
 Proposed, not decided: a rule told that experience contradicts; a chain three rules deep. Open since L89,

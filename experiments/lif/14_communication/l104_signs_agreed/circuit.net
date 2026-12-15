@@ -1,0 +1,9 @@
+title "Signs agreed: two agents settle what each sign means, from the successes they share"
+# Step 3 of the five toward agents that communicate (docs/roadmap.md). Until L103 a word was given: a population for each
+# object, the same for both agents. Here the channel is a handful of signs with no meaning given (lib/signs). One agent
+# sees an object and makes a sign; the other hears it and points to an object; both are told when the object pointed to
+# is the one seen. What fixes a sign is that success, and nothing else. Both agents are this whole circuit; one speaks
+# and the other listens (the protocol gives the turns).
+use "lib/signs"
+
+agents "a", "b"

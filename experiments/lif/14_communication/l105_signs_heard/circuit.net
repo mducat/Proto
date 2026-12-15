@@ -1,0 +1,10 @@
+title "Signs heard: the sign made is a tone, and the listener hears it through a bank of filters"
+# Step 4 of the five toward agents that communicate (docs/roadmap.md). L104's agreement, with the signs carried by sound.
+# Each sign the speaker can make drives a tone of its own; what reaches the listener is the sound, with whatever noise
+# is in the air, through a bank of sixteen filters spaced as along a cochlea, each of which gives spikes at a rate that
+# grows with the energy in its band. The listener's synapses are now from the bands onto the objects: a success writes
+# those from the bands firing then, so a sign is known by the bands its tone lights, as many as are lit, noise included.
+# The speaker is L104's. The protocol makes the sound and its filtering (a model of the ear's front, not neurons).
+use "lib/signs"
+
+agents "a", "b"

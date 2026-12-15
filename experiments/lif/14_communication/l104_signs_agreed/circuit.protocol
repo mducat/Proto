@@ -1,0 +1,70 @@
+# L104: signs agreed. Two agents, five objects both know by sight, eight signs with no meaning. Each round the world
+#   shows A an object; A makes a sign; B hears it and points to an object; both are told when it is the one shown. A
+#   sign comes from the agent's synapses where they hold one, and from its own noise where they do not: the protocol
+#   draws that noise (a sign for A, an object for B) and turns it on with the round.
+#   "agreed": as written. "not heard": the channel cut (B points at random). "listener alone": only B is told of the
+#   successes, so A never keeps a sign: B learns what each sign meant once, and A changes it.
+#   success: each round, B pointed to the object shown; first and last: the first ten rounds, the last ten.
+#   signs: how many signs A made in the last ten rounds; one per object is a code.
+
+experiment L104                            # its environment: L104_GPU, L104_ONLY, L104_TRACE
+conditions "agreed", "not heard", "listener alone"
+seeds "L104"                               # the report seeds; L104_SEEDS=tuning, L104_N=n
+contrast last: "agreed", "not heard"
+measure first = mean("first")
+measure last = mean("last")
+measure success = mean("success")
+measure settled = mean("settled")
+measure signs = mean("signs")
+
+schedule:
+    for who in ("a", "b"):
+        agent who
+        on tonic
+    off recording
+    wait 300
+    rng = draw(104)
+    _run, _settled, _made_late = 0, None, []
+    for r in range(ROUNDS):
+        o = int(rng.integers(OBJECTS))
+        noise_sign, noise_object = int(rng.integers(SIGNS)), int(rng.integers(OBJECTS))
+        agent "a"
+        pulse shown[o] for 400
+        on babble[noise_sign]
+        wait 300
+        pulse speak for 200
+        wait until uttered[0], uttered[1], uttered[2], uttered[3], uttered[4], uttered[5], uttered[6], uttered[7] within 300
+        _sign = None if which is None else int(which.split("_")[-1])
+        off babble[noise_sign]
+        agent "b"
+        on guess[noise_object]
+        wait 300
+        pulse choose for 200
+        wait until choice[0], choice[1], choice[2], choice[3], choice[4] within 300
+        _pointed = None if which is None else int(which.split("_")[-1])
+        off guess[noise_object]
+        _ok = _pointed == o
+        world note "round " + str(r + 1) + ": shown " + str(o) + ", sign " + str(_sign) + ", pointed " + str(_pointed)
+        if _ok:
+            if condition != "listener alone":
+                agent "a"
+                pulse success for 300
+            agent "b"
+            pulse success for 300
+            wait 400
+        question "round " + str(r + 1)
+        score float(_ok) as "success" expect None label str(r + 1)
+        if r < 10:
+            score float(_ok) as "first" expect None label str(r + 1)
+        if r >= ROUNDS - 10:
+            score float(_ok) as "last" expect None label str(r + 1)
+            _made_late = _made_late + [(o, _sign)]
+        _run = _run + 1 if _ok else 0
+        if _run == 10 and _settled is None:
+            _settled = r + 1
+        for who in ("a", "b"):
+            agent who
+            pulse clear_round for 300
+        wait 400
+    score _settled as "settled" expect None label "ten in a row"
+    score len({_s for _o, _s in _made_late if _s is not None}) as "signs" expect None label "last ten"

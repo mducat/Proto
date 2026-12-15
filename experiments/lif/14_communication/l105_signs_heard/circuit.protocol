@@ -1,0 +1,99 @@
+# L105: signs heard. L104's rounds, with the sign made played as a tone and heard through a bank of filters.
+#   Each of the eight signs has a tone (350 to 3,000 Hz, spaced evenly on a log scale). The sound of a round is that
+#   tone, 300 ms, with white noise at the condition's ratio of signal to noise. The ear's front is modelled here, not in
+#   neurons: sixteen filters from 250 to 4,000 Hz, as along a cochlea, each band's energy giving its input a rate from 4
+#   Hz (40 dB under the clean tone's peak, or less) to 200 Hz (the peak). The rates are on while the sign is made, so
+#   until the round ends.
+#   "clean", "noise 10 dB", "noise 0 dB", "noise -10 dB": the noise. "no sound": the ear hears nothing (B points at random).
+#   success, first, last, settled, signs: as L104.
+
+experiment L105                            # its environment: L105_GPU, L105_ONLY, L105_TRACE
+conditions "clean", "noise 10 dB", "noise 0 dB", "noise -10 dB", "no sound"
+seeds "L105"                               # the report seeds; L105_SEEDS=tuning, L105_N=n
+contrast last: "clean", "no sound"
+measure first = mean("first")
+measure last = mean("last")
+measure success = mean("success")
+measure settled = mean("settled")
+measure signs = mean("signs")
+
+
+RATE = 16000                               # samples a second
+TONES = np.geomspace(350.0, 3000.0, SIGNS)
+CENTRES = np.geomspace(250.0, 4000.0, BANDS)
+WIDTH = 0.12                               # octaves, each filter's standard deviation
+
+def bands(x):                              # each filter's energy, from the sound's spectrum
+    _p = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2
+    _f = np.log2(np.maximum(np.fft.rfftfreq(len(x), 1.0 / RATE), 1.0))
+    return np.array([float((np.exp(-0.5 * ((_f - np.log2(_c)) / WIDTH) ** 2) * _p).sum()) for _c in CENTRES])
+
+_t = np.arange(int(RATE * 0.3)) / RATE
+PEAK = float(bands(np.sin(2 * np.pi * TONES[0] * _t)).max())
+
+SNR = {"noise 10 dB": 10, "noise 0 dB": 0, "noise -10 dB": -10}    # dB, the tone against the noise; none: clean
+
+def heard_rates(sign, rng, snr):           # the rate of each band, for the sign made (None: silence)
+    _x = np.zeros(len(_t)) if sign is None else np.sin(2 * np.pi * TONES[sign] * _t)
+    if snr is not None:
+        _x = _x + rng.normal(0.0, (0.5 / 10 ** (snr / 10.0)) ** 0.5, len(_t))
+    _db = 10 * np.log10(np.maximum(bands(_x), 1e-12) / PEAK)
+    return [int(round(_r)) for _r in np.clip(4 + 196 * (_db + 40) / 40, 4, 200)]
+
+schedule:
+    for who in ("a", "b"):
+        agent who
+        on tonic
+    off recording
+    wait 300
+    rng = draw(105)
+    air = draw(105, 1)                     # the noise in the air, apart from the agents' own
+    _run, _settled, _made_late = 0, None, []
+    for r in range(ROUNDS):
+        o = int(rng.integers(OBJECTS))
+        noise_sign, noise_object = int(rng.integers(SIGNS)), int(rng.integers(OBJECTS))
+        agent "a"
+        pulse shown[o] for 400
+        on babble[noise_sign]
+        wait 300
+        pulse speak for 200
+        wait until uttered[0], uttered[1], uttered[2], uttered[3], uttered[4], uttered[5], uttered[6], uttered[7] within 300
+        _sign = None if which is None else int(which.split("_")[-1])
+        off babble[noise_sign]
+        agent "b"
+        _rates = heard_rates(None if condition == "no sound" else _sign, air, SNR.get(condition))
+        _lit = [_c for _c in range(BANDS) if _rates[_c] > 4]
+        for _c in _lit:
+            on ear[_c] at _rates[_c] Hz
+        on guess[noise_object]
+        wait 300
+        pulse choose for 200
+        wait until choice[0], choice[1], choice[2], choice[3], choice[4] within 300
+        _pointed = None if which is None else int(which.split("_")[-1])
+        off guess[noise_object]
+        _ok = _pointed == o
+        world note "round " + str(r + 1) + ": shown " + str(o) + ", sign " + str(_sign) + ", pointed " + str(_pointed)
+        if _ok:
+            agent "a"
+            pulse success for 300
+            agent "b"
+            pulse success for 300
+            wait 400
+        for _c in _lit:
+            off ear[_c]
+        question "round " + str(r + 1)
+        score float(_ok) as "success" expect None label str(r + 1)
+        if r < 10:
+            score float(_ok) as "first" expect None label str(r + 1)
+        if r >= ROUNDS - 10:
+            score float(_ok) as "last" expect None label str(r + 1)
+            _made_late = _made_late + [(o, _sign)]
+        _run = _run + 1 if _ok else 0
+        if _run == 10 and _settled is None:
+            _settled = r + 1
+        for who in ("a", "b"):
+            agent who
+            pulse clear_round for 300
+        wait 400
+    score _settled as "settled" expect None label "ten in a row"
+    score len({_s for _o, _s in _made_late if _s is not None}) as "signs" expect None label "last ten"

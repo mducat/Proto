@@ -1,0 +1,34 @@
+use "lib/inputs" @ 4e77f5508fce
+
+# the sets (L53's, as lib/bound_links writes them)
+GATE = {w_relay: 8, w_hold: 30}
+WRITE = GATE | {w_relay: 20}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16}
+HOLD = LATCH | {w_recurrent: 1.0}
+DETECT = {on: 8, input: 20, tonic: 12, silence: 8}
+SEL = {w_in: 10, w_self: 1, w_ei: 4, w_ie: 12}
+WANT = 20
+TEACH = 240                      # a sign fired again at a success: over the floor, so that its synapse is written
+BOUND = 60                       # a synapse once written: over the floor
+FLOOR = 110                      # unwritten, the bus stays silent
+
+default gate     : GATE
+default state    : HOLD, relay=WANT, clear=150
+default and      : w=WANT, veto=90, tonic=40, silence=120
+default drive    : w=WANT
+default wta      : SEL
+
+tonic, clear_round, speak, choose, success, shown, babble, guess : rate=100
+band.ear         : w=20
+option.look      : w=40                    # a gesture seen: over a pointer and the noise
+look             : rate=100
+recalled.seen    : w=BOUND, p=1
+recalled.praised : w=TEACH
+recalled         : floor=FLOOR
+pointed.heard    : w=BOUND, p=1
+pointed.rewarded : w=TEACH
+pointed          : floor=FLOOR
+knows, points    : w=9
+babbling, guessing : w=WANT, veto=90
+uttered          : write=WRITE
+choice           : write=WRITE

@@ -1,0 +1,4 @@
+# L104: lib/signs's constants, and the channel.
+use "lib/signs"
+
+HEARD = 0 if condition == "not heard" else 20   # mV, a sign made onto the other's sign heard (0: the channel cut)

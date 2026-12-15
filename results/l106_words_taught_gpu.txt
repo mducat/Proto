@@ -1,0 +1,22 @@
+# -m proto.lif.lang run L106 --gpu --save results/l106_words_taught_gpu.json {'L106_N': '12'} 2026-12-15T03:48:47
+L106 Words taught by pointing: a person names things and points at them, and the agent learns the names: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/14_communication/l106_words_taught, on the GPU.
+
+  circuits: pointed and named e6ca8f77739f, named only e6ca8f77739f, pointed only a8a10185f10e
+
+  condition          teaching           test     first_test
+  pointed and named    1.00 ± 0.00    0.99 ± 0.01    0.98 ± 0.02
+    triage: 480 of 480 questions failed, first cause of each:
+       468  (no cause found)                                teaching 240, test 228
+        12  earlier: teaching wrong                         test 12
+      on seeds 100 (40), 101 (40), 102 (40), 103 (40), 104 (40), 105 (40), 106 (40), 107 (40), 108 (40), 109 (40), 110 (40), 111 (40)
+  named only      0.40 ± 0.04    0.67 ± 0.04    0.55 ± 0.08
+    triage: 480 of 480 questions failed, first cause of each:
+       468  (no cause found)                                teaching 240, test 228
+        12  earlier: teaching wrong                         test 12
+      on seeds 100 (40), 101 (40), 102 (40), 103 (40), 104 (40), 105 (40), 106 (40), 107 (40), 108 (40), 109 (40), 110 (40), 111 (40)
+  pointed only    1.00 ± 0.00    0.24 ± 0.02    0.18 ± 0.05
+    triage: 480 of 480 questions failed, first cause of each:
+       468  (no cause found)                                teaching 240, test 228
+        12  earlier: teaching wrong                         test 12
+      on seeds 100 (40), 101 (40), 102 (40), 103 (40), 104 (40), 105 (40), 106 (40), 107 (40), 108 (40), 109 (40), 110 (40), 111 (40)
+  rows kept: results/l106_words_taught_gpu.json (each failed question: triage --from it)

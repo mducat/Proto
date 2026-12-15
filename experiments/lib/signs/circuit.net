@@ -1,0 +1,69 @@
+title "Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard"
+# L104's circuit, for the experiments where agents agree on signs (L104 on). The channel is a handful of signs with no
+# meaning given. One agent sees an
+# object and makes a sign; the other hears it and points to an object; both are told when the object pointed to is the
+# one seen. What fixes a sign is that success, and nothing else. The speaker's sign comes from its synapses, those that
+# the object seen has onto the signs, and where none has been written, from its own noise (`babble`). The listener's
+# choice comes from its synapses from the signs onto the objects, and where none has been written, from its noise
+# (`guess`). A success writes, in each, the synapses between what was firing then: the object seen and the sign made in
+# the speaker, the sign heard and the object chosen in the listener (`<~`). Nothing else is learnt; nothing is unlearnt.
+# One speaks and the other listens (the protocol gives the turns). What the listener hears: the signs themselves, over a
+# `channel` (SOUND = 0), or a sound, through a bank of filters each of which gives spikes (SOUND = 1, L105): the protocol
+# makes the sound of the sign made and plays it into the ear. With GESTURE = 1 the listener can also see what the other
+# points at (L106).
+index o : OBJECTS
+index s : SIGNS
+index c : BANDS
+
+part "the round: what is shown, the ticks of a sign and of a choice, and the shared success"
+    input tonic, clear_round, speak, choose, success
+    input shown : OBJECTS                       # the world: the object this agent sees
+    input babble : SIGNS                        # the agent's own noise: one sign's drive, at random each round
+    input guess : OBJECTS                       # the same, for the objects
+
+part "the speaker: the sign its synapses recall for the object seen, or, with none, one of its noise"
+    state seen : OBJECTS cleared by clear_round
+    seen[o] <- shown[o]
+    bus recalled : SIGNS                        # a sign the object seen has a synapse onto
+    for i in range(SIGNS):
+        for j in range(OBJECTS):
+            recalled[i] <~ seen[j] when success
+        recalled[i] floor                       # unwritten, silent
+    knows = any(recalled)
+    babbling[s] = babble[s] & !knows            # noise only where nothing is recalled
+    bus candidate : SIGNS
+    candidate[s] += recalled[s]
+    candidate[s] += babbling[s]
+    sign = wta(candidate)
+    state uttered : SIGNS cleared by clear_round    # the sign made, held for the round
+    uttered[s] <- speak & sign[s]
+    praised[s] = success & uttered[s]           # at a success the sign made fires again, so its synapse is written
+    recalled[s] += praised[s]
+
+part "the listener: the object its synapses point to from the sign heard, or, with none, one of its noise"
+    if SOUND == 0:
+        bus heard : SIGNS
+        channel heard <- uttered : w=HEARD
+    if SOUND == 1:
+        input ear : BANDS                       # the world: a band of the sound, its spikes
+        bus band : BANDS
+        band[c] += ear[c]
+        heard = wta(band)                       # the loudest band alone: one band a tone, over the noise
+    bus pointed : OBJECTS                       # an object the sign heard has a synapse onto
+    for j in range(OBJECTS):
+        for i in range(SIGNS if SOUND == 0 else BANDS):
+            pointed[j] <~ heard[i] when success
+        pointed[j] floor
+    points = any(pointed)
+    guessing[o] = guess[o] & !points
+    bus option : OBJECTS
+    option[o] += pointed[o]
+    option[o] += guessing[o]
+    if GESTURE == 1:                            # the object the other points at, seen (L106): over the rest
+        input look : OBJECTS
+        option[o] += look[o]
+    pick = wta(option)
+    state choice : OBJECTS cleared by clear_round   # the object pointed to, held for the round
+    choice[o] <- choose & pick[o]
+    rewarded[o] = success & choice[o]
+    pointed[o] += rewarded[o]
