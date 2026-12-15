@@ -13,7 +13,7 @@ times their synapses (w p N, in mV):
 | register item, selector output | the strongest of its competition's group whose excitation is above `THETA`; else held through its own loop; cleared by inhibition from outside |
 | clock phase | started by excitation from outside; on for its duration (from its hold), then the next phase on; stopped by inhibition from outside |
 | `atleast n` | n of its inputs on, or one input above the floor (the `n` of the file, not the floor tuned for LIF rates) |
-| any other (OR, NOT, NOR, gate, bus, decode) | excitation above `THETA`, no inhibition but the tonic floor, and the floor reached (a decode: its vetoes weighed `KAPPA` times; a NOT: shut by any input) |
+| any other (OR, NOT, NOR, gate, bus, decode) | excitation above `THETA`, no inhibition but the tonic floor, and the floor reached (a decode: its vetoes weighed `KAPPA` times; a NOT: shut by any input, by the tonic input too when it inhibits more than it drives; a gate's output drives its targets at its source's rate) |
 
 Synapses written by a third signal (`<~`, `motifs.bind`) are one boolean per projection: written while its source,
 its target and its gate all fire at 50 Hz or more (an input at its default drive, 47 Hz, writes nothing), put back to
@@ -207,6 +207,15 @@ class LiteNet:
         self.driven = driven
         self.selector = kind == "selector output"
         self.gate = kind == "gate"
+        # a gate's output relays its source at the source's rate: an input at 100 Hz through a gate (L83's call,
+        # `choose` onto `kind_id`) drives as that input does, past a floor that the same weight at 47 Hz would not
+        self.gate_src = np.full(self.n, -1)
+        best = np.zeros(self.n)
+        for q in circuit.projections:
+            t = ix[q.target]
+            if self.gate[t] and "gi_post" not in q.on_pre and q.source != q.target and (q.weight or 0) > best[t]:
+                best[t], self.gate_src[t] = q.weight, ix[q.source]
+        self.relay = np.flatnonzero(self.gate & (self.gate_src >= 0))
         self.decoded = np.array([name in decoded for name in names])
         # a NOT or a NOR: a population that only the tonic input excites (others inhibit); `tonic_of` its tonic
         self.tonic_of = np.zeros(self.n, int)
@@ -395,7 +404,9 @@ class LiteCopy:
         drive = ex + selfs * s + net.held * 10 ** 9
         pop = (ir <= 0) & (drive - io >= 0) & (drive > theta)
         pop[net.decoded] = (ex - KAPPA * ia > theta)[net.decoded]
-        pop[net.negation] = (ir <= 0)[net.negation] & self.s[net.tonic_of[net.negation]]  # a NOT: any input shuts it
+        # a NOT: any input shuts it, the tonic input too when it inhibits more than it drives (`x & tonic` compiles to a
+        # NOT of the tonic input, never on: `x` passes unchanged, L101's `to_write = opening_kind & tonic`)
+        pop[net.negation] = ((ir <= 0) & (ex - io > theta))[net.negation] & self.s[net.tonic_of[net.negation]]
         new[m["pop"]] = pop[m["pop"]]
         new[m["hold"]] = (ia <= 0)[m["hold"]]
         new[m["aux"]] = (ex + selfs > 0)[m["aux"]]
@@ -436,6 +447,8 @@ class LiteCopy:
         level[net.is_input] = np.where(new[net.is_input], self.input_rate[net.is_input] / _REF_RATE, 0.0)
         inside = net.driven & new & ~self.inputs  # an input fired from inside: as any population
         level[inside] = 1.0
+        g = net.relay[new[net.relay]]
+        level[g] = np.maximum(level[net.gate_src[g]], 1.0)  # a gate open: its source's rate, a population's at least
         moved = False
         if len(net.bound_src):
             B = len(net.bound_src)

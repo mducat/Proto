@@ -174,13 +174,13 @@ them until one of those experiments is taken up again.
 ## Runner and language
 
 - **`--lite` (`proto.lif.sim.lite`) is checked on a few circuits only, and misses what rates decide.** Its rules and
-  constants were set on the playground, L62, L65, L66.3 and L83 (2026-12-15), and L77, L93, L99, L100, L101 compared
-  once on 2 to 4 seeds (`docs/tools.md`). Not traced: why the rules told in L93 and L101 are never read, and L83's call
-  that sits at its floor; L99 and L100 (timing by rates) are out of its reach. Floors are compared to the excitation
-  in w p N, with no rate of the source, so a floor tuned against a slow or a fast source can be wrong here. It
-  compiles each condition a second time (the table's fingerprints compile it once), about 10 s of the 28 a seed of
-  L83 takes. A ring's phase lasts what its hold gives by a table of two points. Pay off: a row per family in a test
-  comparing lite with the last LIF report, and the compiled net kept for both.
+  constants were set on the playground, L62, L65, L66.3, L83 and L101 (2026-12-15), and L77, L93, L99, L100 compared
+  on 2 to 4 seeds (`docs/tools.md`). L99 and L100 (timing by rates) are out of its reach. Floors are compared to the
+  excitation in w p N, with the rate of an input (or of a gate's source) and no other, so a floor tuned against a
+  population that fires slowly or fast can be wrong here. It compiles each condition a second time (the table's
+  fingerprints compile it once), about 10 s of the 28 a seed of L83 takes. A ring's phase lasts what its hold gives by
+  a table of two points. Pay off: a row per family in a test comparing lite with the last LIF report, and the
+  compiled net kept for both.
 - **The reports of L85 to L92 kept no rows**, so the 15 questions lost in their main conditions are not traced. Since
   2026-12-13 `run` keeps them (`runner.rows`) and a question that ends wrong has a cause (`ending_causes` in `lib/kinds`'s
   protocol), but only L92's protocol calls it. Pay off: the library's episode calls it for all; a lost door of L92 is
@@ -303,7 +303,7 @@ the project is summed up and the simplified repository is made, not before. Not 
   and holds about 1 GB with `crosscheck_seed.py`, which empties Brian2's monitor at each tick; `crosscheck.py` goes
   through `Experiment.run`, which keeps every spike recorded (28 GB when a first run was stopped), so it cannot do it as it is. Pay
   off: the emptied monitor moved into `Experiment.run`, then 8 runs at once.
-- **L104 to L106** (lib/signs): the noise that picks a sign or a guess where none is written is drawn by the protocol, not by the neurons (no circuit here has variability of its own); L105's filter bank is numpy in the protocol. L104's first seeds ran on Brian2, its report on the GPU.
+- **L104 to L106** (lib/signs): the noise that picks a sign or a guess where none is written is drawn by the protocol, not by the neurons (no circuit here has variability of its own); L105's filter bank is numpy in the protocol. L104's first seeds ran on Brian2, its report on the GPU. L107 (signs in an order) is GPU only; its protocol repeats L104's round for the single signs (a function of `lib/signs`'s protocol would hold it once two experiments need it) and draws the noise of the order as well.
 - **L81 to L83 and L85 to L103**: GPU only (but for L82.1's eye, also run on Brian2). L85 to L88 hold 289,000 to
   310,000 neurons and their circuits are of L84's kind, so a run would be long (L84's took 16 h). Pay off: one or two
   of them chosen for what is shown (L92, the most complete, or L89), not all.

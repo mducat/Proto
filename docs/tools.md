@@ -569,14 +569,20 @@ walk out of it.
 
 On the circuits after them (2 to 4 seeds each): L77's two doors solved with their goal on every seed, and nothing
 solved without what is seen to bar or without the goal kept, as in LIF. L83 solves every puzzle, writes its rule after
-two successes and not without its rule part; its third door, which should then be reached by the kind's call alone,
-fails here (nothing answers the call: `CALL` sits at `kind_id`'s floor, tuned at LIF rates). L93 and L101 solve every
-puzzle by search, but the rules they are told are never read (`gate_rule`, `hatch_rule` 0.00); L93 without its setting
-aside solves nothing. L99 and L100, whose world has its own clock, are lost (pass 0.00 to 0.12): their timing is
-rates and depression, which lite does not have. A floor (the tonic input under a population) is passed by an
-excitation as strong as it (a kind resembled onto its identity in lib/kinds, five units of an identity in L83's
-`answers`); no single rule for floors fits all of them, since their weights were tuned at the rates of their sources
-(L66.3's `seen_again` needs two features with `back`; at the rates of LIF, 145 Hz against the tonic's 47, one would do).
+two successes and opens the third door with no search, and not without its rule part. L93 and L101 as in LIF: the
+rules found and told read back (`gate_rule`, `hatch_rule` 1.00), the third episode in six walks and no coin; L101
+without its sentence kept finds the hatch's rule by trying (eight walks, then six); L93 without credit solves only its
+first episode, and nothing without its setting aside (LIF: half of the first). L99 and L100, whose world has its own
+clock, are lost (pass 0.00 to 0.12): their timing is rates and depression, which lite does not have.
+
+Two rules came from these (2026-12-15). `x & tonic` compiles to `x` vetoed by a NOT of the tonic input, a NOT the
+tonic both drives and inhibits more: never on in LIF, and lite turned it on until a NOT was shut by the tonic too when
+it inhibits more than it drives (every rule written on the door's kind in lib/kind_rules was lost). A gate's output
+drives its targets at its source's rate: L83's call (`choose`, 100 Hz, through a gate onto `kind_id`) passes a floor
+that the same weight at 47 Hz does not, and without it nothing answered the call (L83's third door, and in L101 a key
+held lost, so `rule_fails` held the hatch's rule unwritten). A floor (the tonic input under a population) is passed by
+an excitation as strong as it (a kind resembled onto its identity, five units of an identity in L83's `answers`);
+floors were tuned at the rates of their sources, so a source whose rate lite does not know can still be wrong here.
 A seed of L83 takes about 28 s (10 s of compilation, 17 s of 24 000 steps at 0.6 ms a step), about as much as the GPU;
 L62's take 0.1 s. Where the time goes is the compilation and the steps that do move: a faster engine (Rust) would
 gain on the second only.
@@ -584,7 +590,7 @@ gain on the second only.
 What it does not model: rates (a gate that leaks a fast source, a latch grown from its noise, a NOT a weak input does
 not silence), noise, the depression that times a phase (`RING_MS`: 4 mV about 100 ms, 16 about 200), weights by a
 matrix (the eye of L82: lite runs what comes after the pixels, not the pixels). Its constants (`THETA`, `KAPPA`,
-`GN`, `CHARGE`, `SETTLE`) were set on the playground, L62, L65, L66.3 and L83, not tuned per experiment. Never a result
+`GN`, `CHARGE`, `SETTLE`) were set on the playground, L62, L65, L66.3, L83 and L101, not tuned per experiment. Never a result
 to report: a row of a lite run says so in its header (`as logic (--lite: a check, not a result)`).
 
 ## Waiting for a long run
