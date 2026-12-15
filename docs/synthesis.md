@@ -40,7 +40,7 @@ with a place (10 seeds of 12 solved, none without the channel, L103). Then no wo
 signs for five objects from shared successes alone (0.84 ± 0.06 of the last rounds right against 0.15 with the channel
 cut, L104), also through sound and filters like a cochlea's (0.88 clean, 0.82 at 10 dB of noise, L105), and words a
 person names while pointing are learnt in one round each (0.99 ± 0.01 understood alone, L106). These are on twelve
-held-out seeds, on the GPU simulator only.
+held-out seeds; L104 to L106 are confirmed on Brian2 seed by seed, L102 and L103 are on the GPU simulator only.
 
 Beside its rates of success each result gives what a program doing the same task would not: times that grow linearly
 with the relations of a question and the levels climbed, a computed-then-retrieved pattern item by item, an abrupt
@@ -72,8 +72,8 @@ gain, seed by seed, is over two standard errors (`docs/design/tuning.md`).
 2. **A spiking core** in Brian2 with LIF neurons (L01 to L106), which replaces the rate model's hand-written rules
    with local mechanisms, one at a time. A CuPy simulator of the same equations runs batches of seeds on one GPU
    (RTX 4070); it is checked against Brian2 statistically, on about 8 seeds, before a result is shown and when its
-   dynamics change (`docs/tools.md`). Checked so far up to L65; from L66 on only the eye of L82, and one seed of L84
-   (see the limits).
+   dynamics change (`docs/tools.md`). Checked so far up to L65; from L66 on the eye of L82, one seed of L84, and L104
+   to L106 (see the limits).
 3. **A text language for circuits** (`proto.lif.lang`, `docs/netlang.md`): populations, gates, latches, vetoes and
    plastic synapses written as lines (`reading = asking & !unread`, `layer <~ port when writing`), with libraries,
    pinned versions, protocols that wait on the network (`wait until found`), lesions by name, and debugging tools
@@ -468,7 +468,11 @@ distance, against 12 of 48 with the clock not moved on by the plan.
 ### Agents that communicate (L101 to L106)
 
 The last family puts two whole circuits in one network, each with a world of its own, joined by a channel. Each step
-has its lesion: the channel cut. Twelve held-out seeds each, GPU only (the check on Brian2 is under way).
+has its lesion: the channel cut. Twelve held-out seeds each on the GPU. L104 to L106 were run again on Brian2 on
+report seeds 100 to 107, every condition, and compared seed by seed: L104 and L106 give the same outcome on every round
+(2,400 and 960 rounds), L105 on 3,891 rounds of 4,000, no measure two standard errors apart. Their noise is drawn by the
+protocol, so this shows the two simulators compute the same thing, not that the games survive neural noise. L101 to
+L103 (whole circuits of about 325,000 neurons, days of CPU) are on the GPU only.
 
 | | what passes between them | with the channel | channel cut, or the lesion named |
 |---|---|---|---|
@@ -575,8 +579,9 @@ found by a search; none was read in full.
   agreement on one seed, not a statistical check. L80's three-factor rule is identical on both simulators without
   noise. L85 to L101 have not been run on it. All are owed before a result is shown; they wait until there is more to
   show.
-- **Communication is on the GPU only.** L102 to L106 are being checked on Brian2 (L104 and L106 ran as first written
-  on Brian2 on tuning seeds, which is not a check). Until then their numbers are the GPU's.
+- **Communication on Brian2: the signs, not the sentences.** L104 to L106 agree with the GPU round by round on 8
+  report seeds (L105: 3,891 rounds of 4,000), but their noise is the protocol's, so this checks the computation, not
+  robustness to the neurons' own variability. L101 to L103 are on the GPU only, left owed by choice (days of CPU).
 - **Reports on 12 seeds** for L85 to L106 (one seed lost moves a rate by 0.08), 20 for L77 to L79 (a night's budget), 40
   elsewhere; L80 on tuning seeds only.
 - **The human comparisons** come from secondary sources and differ in size everywhere and in form for the fan effect.
