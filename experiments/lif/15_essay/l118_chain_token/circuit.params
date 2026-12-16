@@ -1,0 +1,12 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+WINDOW_Q = 12000                            # a question's loop, from start to its end
+timer_ask.until : w=120                     # L110's
+
+keep, recall    : rate=100
+in slot:
+    echo         : HOLD, relay=WANT, clear=W53.reset
+    held_as      : w=WANT, veto=250
+    loaded       : w=WANT, veto=250
+in token:
+    keeping, recalling : w=WANT, veto=250
+    chain_port   : w=CHAIN_PORT

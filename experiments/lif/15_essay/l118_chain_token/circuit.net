@@ -1,0 +1,44 @@
+title "A chain of relations kept under a token: a question followed once, called again by one sign, on other things"
+# A question is told as relations, held in slots and followed (lib/held_question). L73 keeps one such chain as the
+# definition of one name, in latches of the slots. Here a chain is kept under a token, any token: an object stands
+# for it (a sign) and has its token as a key or a door has. The slots keep what they were told while the question is
+# followed; told `keep` with the sign in view, the sign's token binds its port to that pattern, in synapses, as a
+# token binds its links (lib/held_question_synaptic). Told `recall` with the sign in view, the port lights the
+# pattern and the slots fill as if the relations had been told: the question is then asked of whatever is shown
+# next. A chain called this way and a word told after it is a longer chain, which can be kept under another sign.
+use "lib/held_question_synaptic" @ 88f4a7be48b6
+
+part "a question waits for a write"
+    # L110's line: the ask's timer is held off while a token writes.
+    timer_ask until writing_now
+
+part "what a slot was told, kept while the question is followed"
+    in slot:
+        state echo : RELATIONS cleared by clear_q   # `want` is emptied as its step is taken; this stays
+        for q in range(RELATIONS):
+            echo[q] <- want[q]
+
+part "the chain kept under a token, and called by it"
+    input keep                                  # told: the chain just followed is this thing's
+    input recall                                # told: this thing's chain is the question
+    bus chain : SLOTS * RELATIONS               # the slots' pattern, on a layer every token's port reaches
+    in slot:
+        for q in range(RELATIONS):
+            held_as[q] = keep & echo[q]
+            chain[k * RELATIONS + q] += held_as[q]
+            loaded[q] = recall & chain[k * RELATIONS + q]
+            want[q] <- loaded[q]                # the chain comes back into the slots, each relation in its place
+    in token:
+        if SHARED:                              # the control's: every token keeps and calls, whichever is in view
+            keeping = any(keep)
+            recalling = any(recall)
+        if not SHARED:
+            keeping = keep & chosen[k]          # the token in view
+            recalling = recall & chosen[k]
+        chain_port = any(keeping, recalling)
+        chain <~ chain_port when keeping cleared by clear_prog
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "no chain": ask.ch_ask                          # a token's port of chains never fires (CHAIN_PORT, in the constants)
+    lesion "one chain": ask.ch_ask                         # the chains are not kept by token (SHARED, in the constants)

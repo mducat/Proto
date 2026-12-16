@@ -1,0 +1,19 @@
+# -m proto.lif.lang run L118 --gpu --full --save results/l118_chain_token_gpu.json {'L118_N': '12', 'PYTHONUTF8': '1'} 2026-12-16T13:21:00
+L118 A chain of relations kept under a token: a question followed once, called again by one sign, on other things: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/15_essay/l118_chain_token, on the GPU.
+
+  circuits: whole a06bfa140c4c, no chain e58ebaaa3a34, one chain 144deec0264c
+
+  condition              told         unkept           same         reused         second          apart       composed          chunk      ms_told_2    ms_called_2      ms_told_3    ms_called_3
+  whole           1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 1666.67 ± 7.11 1650.00 ± 7.54 2400.00 ± 18.46 2400.00 ± 18.46
+    triage: 0 of 168 questions failed
+  no chain        0.97 ± 0.03    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00 1666.67 ± 7.11   62.50 ± 4.87 2395.83 ± 11.45   54.17 ± 4.17
+    triage: 121 of 168 questions failed, first cause of each:
+        61  earlier: same wrong                             apart 12, chunk 12, composed 12, reused 12, second 12, told 1
+        48  (no cause found)                                apart 36, same 12
+        12  earlier: composed wrong                         apart 12
+      on seeds 100 (10), 101 (10), 102 (10), 103 (10), 104 (10), 105 (10), 106 (10), 107 (10), 108 (10), 109 (11), 110 (10), 111 (10)
+  one chain       1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.40 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 1666.67 ± 7.11 1650.00 ± 7.54 2391.67 ± 13.53 2391.67 ± 8.33
+    triage: 48 of 168 questions failed, first cause of each:
+        48  (no cause found)                                apart 36, second 12
+      on seeds 100 (4), 101 (4), 102 (4), 103 (4), 104 (4), 105 (4), 106 (4), 107 (4), 108 (4), 109 (4), 110 (4), 111 (4)
+  rows kept: results/l118_chain_token_gpu.json (each failed question: triage --from it)

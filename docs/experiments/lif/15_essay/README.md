@@ -14,3 +14,4 @@ there only, and the limits in `docs/limits.md`. On the tokens and bound links of
 - [L115 Doubt said to another agent](l115_lif_doubt_said.md)
 - [L116 A link supposed, its consequences, its drop](l116_lif_supposed.md)
 - [L117 A supposition tested against what is seen](l117_lif_supposition_tested.md)
+- [L118 A chain of relations kept under a token](l118_lif_chain_token.md)

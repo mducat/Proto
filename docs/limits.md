@@ -441,6 +441,9 @@
       not); a wrong token chosen with no contest gives no doubt. The protocol offers, clears and shows again;
       looking again at the same scene brings no established gain. One question of one relation, not a walk or a
       puzzle. One criterion, not searched.
+    - *A chain kept under a token (L118)* is a flat list of at most three relations, with no thing, branch or
+      condition in it; kept and called when the protocol says so, the sign shown before the thing. Nothing is asked
+      about a chain (which sign holds it, how sure it is), none is cleared or said to another agent.
     - *Suppositions (L116, L117)* are one at a time and one level deep, started and proposed by the protocol
       (`suppose`, the key to try, the outcome, the moment to judge); the network's own part is to write apart, read
       together, compare and drop. A supposition cannot go against a believed link of the same token and relation

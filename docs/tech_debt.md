@@ -188,6 +188,10 @@ them until one of those experiments is taken up again.
   is called; to check on L66 and the walks before changing it.
 - **L113 copies L110's line** (`timer_ask until writing_now`, with its value). Pay off: into
   `lib/held_question_synaptic`, pinned again by L80, L110 and L113 (another fingerprint for L80: to run again).
+- **A circuit's name can replace a library's population in silence.** `kept[q] = ...` in a loop of L118's first
+  circuit replaced eight items of `lib/tour_walk`'s `kept`, and links to tokens found again were no longer written;
+  nothing was reported (a name used twice is refused only when declared whole). Pay off: the compiler refuses an
+  item assigned over a population another file made.
 - **A token goes on writing after its question** (`closing` holds as long as `dead`, until the question is cleared):
   a fact shown after a question with no clear in between is written on the question's first token too (traced in
   L116 and L117, whose protocols clear before `suppose`). Pay off: `closing` ended by its own write in

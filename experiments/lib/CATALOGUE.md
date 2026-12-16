@@ -9,11 +9,11 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
-- `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 8
+- `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 9
 - `lib/inputs`, used by 3
 - `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 9
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 25
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 26
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
@@ -247,7 +247,7 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 - **Size**, compiled alone: 8375 populations, 173520 neurons, 20710 projections; shape `88f4a7be48b6`
 - **Parts**: the links in synapses: a layer per store and per pattern written at one time, a port per token on each
 
-**Used by** (8)
+**Used by** (9)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -258,6 +258,7 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 | L115 | Doubt said: an agent names a thing and says it doubts it, and another declines its wagers on things it never saw | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
 | L116 | A link supposed: written apart from what is believed, its consequences derived, and dropped with them | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
 | L117 | A supposition tested: dropped by the network when its consequence is not what is seen, kept when it is | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L118 | A chain of relations kept under a token: a question followed once, called again by one sign, on other things | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
 | bench/workspace_margin | Bench: the workspace's competition alone, two objects shown together | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
 
 **Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/held_question` apply too
@@ -271,8 +272,8 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `timer_ask` | population | `until` L110, L113, L114, L115, L116, L117 |  |
-| `writing_now` | population | `+=` L114, L115 | L110, L113, L114, L115, L116, L117 |
+| `timer_ask` | population | `until` L110, L113, L114, L115, L116, L117, L118 |  |
+| `writing_now` | population | `+=` L114, L115 | L110, L113, L114, L115, L116, L117, L118 |
 | `trace` | bus | `until` L116, L117; `+=` L114, L115 | L116, L117 |
 | `writing_on` | population | `+=` L114, L115 | L116, L117 |
 | `run` | state | `until` L113, L114, L115 |  |
@@ -283,10 +284,12 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 | `trace_back` | bus | `until` L116, L117 | L116, L117 |
 | `trace_back_b` | bus | `until` L116, L117 | L116, L117 |
 | `origin` | input | `+=` L115 |  |
-| `chosen` | population |  | L113, L114, L115, bench/workspace_margin |
+| `want` | state | `<-` L118 | L118 |
+| `chosen` | population |  | L113, L114, L115, L118, bench/workspace_margin |
 | `clear_x` | input |  | L113, L114, L115, bench/workspace_margin |
 | `port` | population |  | L114, L115, L116, L117 |
 | `tonic` | input |  | L114, L115, L116, L117 |
+| `clear_prog` | input |  | L116, L117, L118 |
 | `unit` | state |  | L114, L115, L117 |
 | `answer` | register |  | L114, L115 |
 | `asking` | population |  | L116, L117 |
@@ -295,9 +298,9 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 | `bound_back` | bus |  | L116, L117 |
 | `bound_back_b` | bus |  | L116, L117 |
 | `bound_new` | bus |  | L116, L117 |
-| `clear_prog` | input |  | L116, L117 |
 | `landing` | population |  | L116, L117 |
 | `port_back` | population |  | L116, L117 |
+| `clear_q` | input |  | L118 |
 | `current` | register |  | L117 |
 
 Not touched by any user (2): quiet, silent.
@@ -535,7 +538,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (25)
+**Used by** (26)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -559,6 +562,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | L115 | Doubt said: an agent names a thing and says it doubts it, and another declines its wagers on things it never saw | protocol (not pinned) |
 | L116 | A link supposed: written apart from what is believed, its consequences derived, and dropped with them | protocol (not pinned) |
 | L117 | A supposition tested: dropped by the network when its consequence is not what is seen, kept when it is | protocol (not pinned) |
+| L118 | A chain of relations kept under a token: a question followed once, called again by one sign, on other things | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_link_synapses | Bench: a token's links held in synapses, written in one go by three signals | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |

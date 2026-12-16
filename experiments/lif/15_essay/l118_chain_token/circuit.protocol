@@ -1,0 +1,154 @@
+# L118: a chain of relations kept under a token. L80's world and facts (eleven tokens) and three signs: objects
+# with nothing of their own, each with its token.
+#   told        a question told word by word
+#   unkept      a sign called before anything was kept under it, then door 1 shown: is the first chain's answer
+#               given (it should not be: no question was called)
+#   The first question followed, told `keep` with sign X in view. Then, a sign called and a thing shown:
+#   same        X, door 1: the answer of the question it was kept from
+#   reused      X, door 2: the same chain on a thing it was never asked of
+#   second      a shorter question (door 2: opened by) kept under Y; Y, door 1: its key
+#   apart       X and Y called again once two, then three chains are kept: each its own (Y's chain is the start of
+#               X's and of Z's: kept together, Y would give their answer)
+#   composed    X called, then one word told (at), door 1: three relations from one sign and one word
+#   chunk       that question kept under Z; Z, door 1: three relations from one sign
+#   ms ...      the time from start to the end of the loop: told and called, two relations and three
+#   "no chain": a token's port of chains never fires.   "one chain": the chains are not kept by token.
+
+experiment L118                            # its environment: L118_GPU, L118_ONLY, L118_TRACE
+conditions "whole", "no chain", "one chain"
+seeds "L118"                               # the report seeds; L118_SEEDS=tuning, L118_N=n
+judge "told", "same", "reused", "second", "apart", "composed", "chunk"
+measure told = correct("told")
+measure unkept = correct("unkept")
+measure same = correct("same")
+measure reused = correct("reused")
+measure second = correct("second")
+measure apart = correct("apart")
+measure composed = correct("composed")
+measure chunk = correct("chunk")
+measure ms_told_2 = mean("ms told 2")
+measure ms_called_2 = mean("ms called 2")
+measure ms_told_3 = mean("ms told 3")
+measure ms_called_3 = mean("ms called 3")
+contrast reused: "whole", "no chain"
+contrast apart: "whole", "one chain"
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def ask_of(thing, relations, expected, kind, named, timed):
+    question kind + " " + ", ".join(MOVES[q] for q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    if named:
+        pulse name[R_NEW] for 200          # the name the answer is to be kept under
+        wait 300
+    tell(relations)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    took = waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as kind expect expected label ", ".join(MOVES[q] for q in relations)
+    if timed is not None:
+        score took if ended else None as "ms " + timed expect None label kind
+    off recording
+    wait 500                               # a conclusion is stored here, the loop ended
+
+def called(sign, thing, more, expected, kind, timed):   # a sign's chain as the question, asked of a thing
+    question kind + " by sign"
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[sign] for 300             # the sign in view: its token is the one chosen
+    wait 250
+    pulse recall for 300                   # its chain comes into the slots
+    wait 400
+    pulse clear_x for 400                  # the sign is let go, the slots stay
+    wait 450
+    pulse origin[thing] for 300
+    wait 250
+    on recording
+    tell(more)                             # words told after the chain, if any
+    pulse start for 100
+    wait until dead within WINDOW_Q
+    took = waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as kind expect expected label kind
+    if timed is not None:
+        score took if ended else None as "ms " + timed expect None label kind
+    off recording
+    wait 500
+
+def keep_as(sign):                         # the question just followed is kept under a sign
+    pulse clear_wave, again, clear_x, clear_answer for 400   # the question is let go, but for its slots' echo
+    wait 450
+    pulse origin[sign] for 300
+    wait 250
+    pulse keep for 300
+    wait 400
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS - 3)]   # the last three objects are the signs
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    sign_x, sign_y, sign_z = [SIGNS[int(i)] for i in draw(118).permutation(3)]
+    token = {o: i + 3 for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown: the signs' first
+    pulse clear_prog for 300
+    wait 400
+    show(sign_x, None, False)              # the signs: a token each, no link
+    show(sign_y, None, False)
+    show(sign_z, None, False)
+    show(a_key, None, False)               # L80's facts
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)
+    show(a_key, None, True)
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(key_b, None, False)
+    show(a_key, R_ISA, True)
+    show(key_b, None, True)
+    show(keeper, R_OWNER, True)
+    show(key_b, None, True)
+    show(door_2, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    wait 300
+
+    called(sign_x, door_1, (), token[person], "unkept", None)
+    ask_of(door_1, (R_OPENED, R_OWNER), token[person], "told", False, "told 2")
+    keep_as(sign_x)
+    called(sign_x, door_1, (), token[person], "same", "called 2")
+    called(sign_x, door_2, (), token[keeper], "reused", "called 2")
+    ask_of(door_2, (R_OPENED,), token[key_b], "told", False, None)
+    keep_as(sign_y)
+    called(sign_y, door_1, (), token[key_a], "second", None)
+    called(sign_x, door_2, (), token[keeper], "apart", None)
+    called(sign_y, door_2, (), token[key_b], "apart", None)
+    ask_of(door_1, (R_OPENED, R_OWNER, R_AT), token[house], "told", False, "told 3")
+    called(sign_x, door_1, (R_AT,), token[house], "composed", None)
+    keep_as(sign_z)
+    called(sign_z, door_1, (), token[house], "chunk", "called 3")
+    called(sign_x, door_2, (), token[keeper], "apart", None)
+    called(sign_y, door_1, (), token[key_a], "apart", None)
+    called(sign_x, door_1, (), token[person], "apart", None)

@@ -1,0 +1,8 @@
+use "lib/held_question_synaptic" @ 1476d7978f78
+MODULES = 14                         # L80's eleven tokens, and three signs
+IDS = IDS + [(24, 31, 33, 48, 63), (9, 20, 30, 40, 55), (0, 13, 14, 15, 54)]   # the library's twelfth to fourteenth identities
+CODES = CODES + [(4, 6, 7), (1, 2, 7), (3, 4, 7)]   # three objects more (lib/puzzle's twelfth code, lib/kind_rules' next two)
+OBJECTS = len(CODES)
+SIGNS = [OBJECTS - 3, OBJECTS - 2, OBJECTS - 1]
+SHARED = condition == "one chain"
+CHAIN_PORT = 0 if condition == "no chain" else 35   # what makes a token's port of chains fire (the library's PORT)

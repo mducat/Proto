@@ -62,6 +62,11 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   only), a look that brings something new (one object at a time, essay §9.7) where looking again at the same scene
   brings little, a walk or a puzzle that turns back on a doubt, and the same monitor on L111's prediction (a doubt
   about a rule before it is refuted).
+- [x] **A chain of relations kept under a token (L118).** The question followed is bound to a sign's token and
+  called by showing the sign, on any thing (120 of 120), extended by a word and kept again as one chain; by token or
+  the chains are one. It opens: the network deciding what to keep (a chain that surprised, L111) and reaching for a
+  sign itself, a chain with a thing or a condition in it, questions about chains (a doubt on a chain, L114; which
+  sign holds this), a chain said to another agent (L115), a chain tried under a supposition (L116).
 - [x] **Suppositions (L116, L117).** A link written apart while supposing, read with what is believed, dropped
   with what was concluded from it and nothing else (believed facts 84 of 84 afterwards; 0.70 and 0 of 84 with one
   store); and dropped by the network itself when its consequence is not what is seen, so that keys supposed in turn
