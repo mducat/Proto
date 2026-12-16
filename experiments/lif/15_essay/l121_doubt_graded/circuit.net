@@ -1,0 +1,268 @@
+title "A doubt on each supposition: lower each time it stands, higher each time it is refuted, and the least doubted tried first"
+# L119's network supposes the things of a kind in the order it learned them, and starts afresh at each question:
+# what stood last time is not tried first, and what was refuted is tried again. Here each token carries, from one
+# question to the next, how much it is doubted as a supposition, on four levels: sure, fair, plain (nothing is
+# known: no latch), doubted. A supposition that stands goes down one level of doubt (plain to fair: a middling doubt
+# after one success; fair to sure after two), one refuted goes up one (sure to fair, fair to plain, plain to
+# doubted). The step is noted when the loop's end is judged, on latches of its own, and taken when the next question
+# is announced, so that a level read during the judgement is not the one it writes. The next supposition is the
+# least doubted of the tokens listed and not refuted in this question, the first learned among equals. L119's lines
+# are copied (docs/tech_debt.md).
+use "lib/held_question_synaptic" @ 88f4a7be48b6
+
+part "a question waits for a write"
+    # L110's line: the ask's timer is held off while a token writes.
+    timer_ask until writing_now
+
+part "a relation given up is no longer asked"
+    # A step given up by its timer went on being asked for 100 to 150 ms, as its latch faded, while the next relation
+    # was asked: door 3's `opened by` (nothing) and then `is a`, both read from one store, and the address of the
+    # first, read with the wrong key, vetoed the second's. The token reached fired at 80 Hz for 100 ms, was taken as
+    # an answer and lost before it was copied: the loop ended on nothing, or did not end (seeds 2, 4, 5, 6, 7).
+    ask[r] until tried[r]
+
+part "what is supposed is written apart"
+    # L116's lines.
+    input suppose                               # told: what follows is supposed (not used by the trials here)
+    input drop                                  # told: the supposition is given up
+    input drop_all
+    state supposing cleared by drop
+    supposing <- suppose
+    bus guess : ID_UNITS                        # the believed layers' doubles (lib/held_question_synaptic)
+    bus guess_b : ID_UNITS
+    bus guess_back : ID_UNITS
+    bus guess_back_b : ID_UNITS
+    guess += bound
+    guess += bound_new                          # a conclusion drawn while supposing is supposed too
+    guess_b += bound_b
+    guess_back += bound_back
+    guess_back_b += bound_back_b
+    in token:                                   # the same ports: a token is read on both at once
+        guess <~ port when writing_on cleared by clear_prog, drop, drop_all
+        guess_b <~ port when writing_on cleared by clear_prog, drop, drop_all
+        guess_back <~ port_back when landing cleared by clear_prog, drop, drop_all
+        guess_back_b <~ port_back when landing cleared by clear_prog, drop, drop_all
+        trace <~ port cleared by drop_all
+        trace_b <~ port cleared by drop_all
+        trace_back <~ port_back cleared by drop_all
+        trace_back_b <~ port_back cleared by drop_all
+    believing = tonic & !supposing
+    feigning = supposing & !asking                # supposing, and no relation is asked: a write, if any, is supposed
+    for u in range(ID_UNITS):
+        guess[u] until believing                # nothing appears on the supposed layers unless supposing
+        guess_b[u] until believing
+        guess_back[u] until believing
+        guess_back_b[u] until believing
+        trace[u] until feigning                 # and while supposing the believed layers appear only to be read
+        trace_b[u] until feigning
+        trace_back[u] until feigning
+        trace_back_b[u] until feigning
+    stored += guess
+    stored += guess_back
+    stored_b += guess_b
+    stored_b += guess_back_b
+
+part "the question kept: its words, and the thing it is asked of"
+    input new_question                          # told: what was wondered about before is let go
+    bus first_step                              # the first word's step was just taken
+    bus first_word : RELATIONS                  # the first word of the question
+    in slot:
+        state echo : RELATIONS cleared by new_question   # L118's: `want` is emptied as its step is taken; this stays
+        for q in range(RELATIONS):
+            echo[q] <- want[q]
+        if k == 0:
+            first_step += popped
+            for q in range(RELATIONS):
+                first_word[q] += echo[q]
+    in token:
+        state subject cleared by new_question   # the token the question started from (the library's `home`, which
+        opened_on = start & chosen[k]           # the clearing of a loop clears)
+        subject <- opened_on
+
+part "the things of a kind: a token answers the token it was said to be one of"
+    bus kind_id : ID_UNITS                      # the identity of a token, as a kind
+    kind_id += identity                         # at the facts: the token found again while `is a` is shown
+    kind_id += ans_id                           # in a question: the token the loop is on
+    in token:
+        filing = relation[R_ISA] & storing      # this token stores that it is one of the kind in view
+        member = any(filing)                    # as a port: it fires to write, and is then fired by what it wrote
+        for u in range(ID_UNITS):
+            member <~ kind_id[u] when filing cleared by clear_prog
+        state listed cleared by new_question    # one of the kind the question's first step ended on
+        listing = first_step & member & !supposing   # (under a supposition the step ends on the thing supposed)
+        listed <- listing
+
+part "the outcome seen, and the loop's end judged by it"
+    # L117's comparison; its `check` is the network's own: the loop has ended and a thing is in view.
+    input outcome : OBJECTS                     # the thing in view as what is the case
+    looking = any(outcome)
+    bus ended_unit : UNITS                      # the token the question ended on, read back as its object's pattern
+    in token:
+        ended = looking & current[k]
+        ended_unit += ended while unit
+    bus ended_on : OBJECTS                      # the one object the pattern is
+    ended_on += decode(ended_unit, CODES)
+    for o in range(OBJECTS):
+        as_seen[o] = outcome[o] & ended_on[o]
+    agreed = any(as_seen)
+    over = any(ending)                          # the loop ended a moment ago (`ending`, below): two relays, not a
+                                                # latch (cleared for 250 ms a latch came back by itself, and judged again)
+    judging = over & looking
+    refuted = judging & !agreed
+    held_up = judging & agreed
+    state stands cleared by drop, new_question  # what the network holds accounts for what is seen
+    stands <- held_up
+
+part "refuted: the supposition dropped, its token marked, the loop cleared"
+    # The stages are latches, each set by the one before once its work is seen done. A stage is not cleared by the
+    # next one: at the next one's first spikes the one before stopped feeding it and it did not latch (seed 3). It is
+    # cleared by the stage after the next, or by a relay that only the next one's full rate fires (`launched`, `stumped`).
+    state revising cleared by poised, relaunching, stumped
+    revising <- refuted
+    drop += revising                            # L116's drop: the supposed synapses back to 0
+    wiping = any(revising, proposing)           # and what the protocol pulses before a question, for as long: until
+    again += wiping                             # the question is asked again (a latch cleared for 100 ms comes back
+    clear_x += wiping                           # by its slow excitation, as the library's registers did)
+    clear_answer += wiping
+    clear_q += wiping
+    spent = any(slot.gone)
+    ending = any(dead)
+    clean = !any(dead, run, ending, over, left_q, ag_on, res_on, supposing, spent)
+    cleaned = revising & clean                  # ended by what is seen cleared, not by a timer (a slow end fed by a
+                                                # latch fired at once or not at all)
+    in token:
+        state trying cleared by new_question    # the token supposed now
+        state ruled_out cleared by new_question   # supposed before, and refuted
+        outruled = refuted & trying             # marked while the refutation itself lasts: the next token is taken
+        ruled_out <- outruled                   # while `revising` still holds
+        trying until ruled_out                  # for good: let go for 100 ms only, the latch came back by its slow
+                                                # excitation and two tokens were supposed at once (seed 0)
+        lingering = trying & ruled_out
+    in_play = any(token.trying)
+    hanging = any(token.lingering)              # the token refuted is not let go yet
+
+part "the next supposition: the first token listed and not ruled out"
+    settled = cleaned & !hanging
+    state proposing cleared by poised, relaunching, stumped
+    proposing <- settled
+    in token:
+        eligible = listed & !ruled_out
+        picked = proposing & best & !any(token[<k].best)   # the least doubted (below), the first learned among equals
+        trying <- picked
+    none_left = proposing & !any(token.eligible)
+    state at_a_loss cleared by new_question     # every thing of the kind was supposed and refuted, or none is known
+    at_a_loss <- none_left
+    stumped = any(at_a_loss)
+    taken_up = proposing & in_play
+    state posing cleared by launched            # the supposed link is being written
+    posing <- taken_up
+    poised = any(posing)
+
+part "how much each thing is doubted as a supposition, from one question to the next"
+    input forget_doubt                          # told: what was learned of the suppositions is let go (not used)
+    state turning cleared by launched           # a new question was announced, and its loop does not run yet
+    turning <- new_question
+    stepping = turning & !new_question          # after the announcement: the steps noted are taken
+    in token:
+        state sure cleared by clear_prog, forget_doubt      # stood twice or more
+        state fair cleared by clear_prog, forget_doubt      # stood once: a middling doubt
+        state doubted cleared by clear_prog, forget_doubt   # refuted, with nothing for it
+        plain = tonic & !any(sure, fair, doubted)           # nothing known of it
+        # the step noted while the loop's end is judged: the level as it was, and the judgement
+        state up_sure cleared by clear_prog, forget_doubt
+        state up_fair cleared by clear_prog, forget_doubt
+        state up_plain cleared by clear_prog, forget_doubt
+        state down_fair cleared by clear_prog, forget_doubt
+        state down_plain cleared by clear_prog, forget_doubt
+        state down_doubted cleared by clear_prog, forget_doubt
+        won = held_up & trying
+        rising_sure = won & fair
+        rising_fair = won & plain
+        rising_plain = won & doubted
+        falling_fair = outruled & sure
+        falling_plain = outruled & fair
+        falling_doubted = outruled & plain
+        up_sure <- rising_sure
+        up_fair <- rising_fair
+        up_plain <- rising_plain
+        down_fair <- falling_fair
+        down_plain <- falling_plain
+        down_doubted <- falling_doubted
+        # taken at the next question's announcement: the old level cleared while it is told, the new one set after
+        moved = any(up_sure, up_fair, up_plain, down_fair, down_plain, down_doubted)
+        shedding = new_question & moved
+        sure until shedding
+        fair until shedding
+        doubted until shedding
+        to_sure = stepping & up_sure
+        to_fair = stepping & any(up_fair, down_fair)
+        to_doubted = stepping & down_doubted
+        sure <- to_sure
+        fair <- to_fair
+        doubted <- to_doubted
+        # and the note let go once its level holds (for as long as the question is not started: a latch cleared for
+        # 100 ms comes back)
+        done_sure = stepping & sure
+        done_fair = stepping & fair
+        done_doubted = stepping & doubted
+        up_sure until done_sure
+        up_fair until done_fair
+        down_fair until done_fair
+        down_doubted until done_doubted
+        up_plain until stepping
+        down_plain until stepping
+        # the least doubted of those that can be supposed now
+        cand_sure = eligible & sure
+        cand_fair = eligible & fair
+        cand_plain = eligible & plain
+        cand_doubted = eligible & doubted
+        best_fair = cand_fair & !has_sure
+        best_plain = cand_plain & !any(has_sure, has_fair)
+        best_doubted = cand_doubted & !any(has_sure, has_fair, has_plain)
+        best = any(cand_sure, best_fair, best_plain, best_doubted)
+    has_sure = any(token.cand_sure)
+    has_fair = any(token.cand_fair)
+    has_plain = any(token.cand_plain)
+
+part "the supposed link written: the subject linked to the token tried, under the question's first word"
+    supposing <- posing
+    bus cand_id : ID_UNITS                      # the identity of the token tried
+    cand_id += encode(token.trying, IDS)
+    laying[r] = posing & first_word[r]
+    for q in range(RELATIONS):
+        if STORE_OF[q] == 0:
+            guess += permute(laying[q] while cand_id, KEY[q])
+        if STORE_OF[q] == 1:
+            guess_b += permute(laying[q] while cand_id, KEY[q])
+    in token:
+        supposer = posing & subject             # the subject writes, as a token writes a conclusion (`closing`)
+        writing_on += supposer
+    writing_now += posing                       # no token is read meanwhile
+    pace = tonic & posing                       # at the tonic input's rate, whatever the latch's (55 to 460 Hz: its
+    set_down = slow(any(pace))                  # slow end fired at once or after 350 ms): long enough for the synapses
+                                                # to be written
+
+part "the question asked again: the loop back on its subject, its words back in the slots, started"
+    state relaunching cleared by launched
+    relaunching <- set_down
+    in token:
+        back_on = relaunching & subject
+        current[k] <- back_on
+    in slot:
+        for q in range(RELATIONS):
+            reloading[q] = relaunching & echo[q]
+            want[q] <- reloading[q]
+    aboard = any(current)
+    worded = relaunching & left_q
+    ready = worded & aboard & !launched
+    launched = any(run)                         # the loop runs for good: fired by `run` at its full rate only. Ended
+                                                # by `run` itself, the start stopped at its first spikes and the loop
+                                                # was left half started (seed 0)
+    start += ready
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    # L119: the order learned, at each question
+    lesion "no doubt kept": ask.ch_ask, token.up_sure.write, token.up_fair.write, token.up_plain.write, token.down_fair.write, token.down_plain.write, token.down_doubted.write
+    # a supposition that stood keeps its level when it is refuted
+    lesion "refuted not counted": ask.ch_ask, token.down_fair.write, token.down_plain.write, token.down_doubted.write

@@ -1,0 +1,181 @@
+# L121: a doubt on each supposition. L119's world and episodes: the owner of the key that opens door 3 is in view,
+# door 3 is shown, "who owns what opens it" is told once and the loop started; the network ends on `stands`. Here
+# eleven episodes follow one another with nothing told between them of what was tried: the second key learned fits
+# three times (K), then the first four times (P), then the second again four times (K).
+#   made        the suppositions made in an episode, against what the levels of doubt say:
+#                 K K K   2 1 1    the key that stood is tried first from the second episode, against the order learned
+#                 P P P P 2 2 1 1  after three successes the old key is tried first twice more (sure, then fair)
+#                 K K K K 2 2 1 1  and again
+#   made_*      their mean over the episodes of a stretch: `stood` the two after a first success (1), `changed` the
+#               two after a change (2), `settled` the two after those (1)
+#   level       how much each key is doubted after an episode: the key that stood once fair, twice sure; the key
+#               refuted with nothing for it doubted; and so on, a level a step
+#   end, held   the episode ends on `stands`, on the key whose owner is seen
+#   s_1, s_2    an episode's time, by the suppositions it made
+#   "no doubt kept": no step is noted (L119: the order learned at each question, 2 2 2 / 1 1 1 1 / 2 2 2 2).
+#   "refuted not counted": only successes are noted (2 1 1 / 2 2 1 1 / 2 2 2 2: the first key, sure, is never let go).
+
+experiment L121                            # its environment: L121_GPU, L121_ONLY, L121_TRACE
+conditions "whole", "no doubt kept", "refuted not counted"
+seeds "L121"                               # the report seeds; L121_SEEDS=tuning, L121_N=n
+judge "before", "end", "made", "after"
+
+def share(values):
+    return float(np.mean(values)) if len(values) else float("nan")
+
+def made_in(stretch):
+    return share([_r for _l, _e, _r in reads("count") if _l == stretch])
+
+measure before = correct("before")
+measure end = correct("end")                           # the episode ended on `stands`
+measure held = correct("held")                         # on the key whose owner is seen
+measure made = correct("made")                         # as many suppositions as the levels of doubt say
+measure made_first = made_in("first")                  # the very first episode (2)
+measure made_stood = made_in("stood")                  # the two episodes after a first success (1)
+measure made_changed = made_in("changed")              # the two after a change (2)
+measure made_settled = made_in("settled")              # the two after those (1)
+measure level = correct("level")                       # each key's level of doubt after each episode
+measure level_once = correct("level once")             # a key of which nothing was known, after it stood: fair
+measure level_twice = correct("level twice")           # a fair one, after it stood again: sure
+measure after = correct("after")
+measure s_1 = mean("s 1")                              # an episode's time, one supposition made
+measure s_2 = mean("s 2")                              # two
+contrast made: "whole", "no doubt kept"
+contrast made: "whole", "refuted not counted"
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def ask_of(thing, relations, expected, kind, label=None):
+    question kind + " " + ", ".join(MOVES[q] for q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    tell(relations)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as kind expect expected label label if label else ", ".join(MOVES[q] for q in relations)
+    off recording
+    wait 500
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS - 1)]   # the last object is the third door
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    door_3 = OBJECTS - 1
+    token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    token[door_3] = 11
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # L80's facts
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)
+    show(a_key, None, True)
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(key_b, None, False)
+    show(a_key, R_ISA, True)
+    show(key_b, None, True)
+    show(keeper, R_OWNER, True)
+    show(key_b, None, True)
+    show(door_2, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(door_3, None, False)              # door 3 is a door: no key is known to open it
+    show(a_door, R_ISA, True)
+    wait 300
+
+    real = [(key_a, (R_OWNER,), person), (door_1, (R_OPENED, R_OWNER, R_AT), house),
+            (door_2, (R_OPENED, R_OWNER), keeper), (key_a, (R_OPENS,), door_1), (key_b, (R_OPENS,), door_2)]
+    for thing, relations, answer in real[:3]:
+        ask_of(thing, relations, token[answer], "before")
+
+    def level_of(thing):                   # the level of doubt a token holds now
+        wait until sure[token[thing]], fair[token[thing]], doubted[token[thing]] within 120
+        return "plain" if which is None else which.split("_")[0]
+
+    STEP_UP = {"doubted": "plain", "plain": "fair", "fair": "sure", "sure": "sure"}
+    STEP_DOWN = {"sure": "fair", "fair": "plain", "plain": "doubted", "doubted": "doubted"}
+    fits = "KKKPPPPKKKK"                   # the key that fits: the second learned (K), the first (P)
+    wanted = [2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1]
+    stretch = ["first", "stood", "stood", "changed", "changed", "settled", "settled",
+               "changed", "changed", "settled", "settled"]
+    levels = {key_a: "plain", key_b: "plain"}          # what the levels should be, followed step by step
+    for e in range(len(fits) + 1):
+        pulse clear_wave, again, clear_x, clear_answer, clear_q, new_question, drop for 400
+        wait 1000                          # the steps noted in the last episode are taken once this is told
+        if e > 0:
+            for a_key_, tag in checks:
+                seen = level_of(a_key_)
+                score seen as "level" expect levels[a_key_] label str(e)
+                if tag:
+                    score seen as "level " + tag expect levels[a_key_] label str(e)
+        if e == len(fits):
+            break
+        fit = key_b if fits[e] == "K" else key_a
+        owner_seen = keeper if fits[e] == "K" else person
+        question "episode " + str(e + 1) + " " + fits[e]
+        on outcome[owner_seen]             # the owner seen stays in view for the episode
+        pulse origin[door_3] for 300
+        wait 250
+        on recording
+        tell((R_OPENED, R_OWNER))          # who owns what opens it: told once
+        t = now()
+        pulse start for 100
+        n_made = 0
+        signal = None
+        while now() - t < WINDOW_E:
+            wait until stands, at_a_loss, supposing within WINDOW_E - (now() - t)
+            if which is None:
+                break
+            if which.startswith("supposing"):
+                n_made = n_made + 1
+            else:
+                signal = which
+                break
+        cause "the episode did not end" if signal is None
+        wait 300
+        score signal as "end" expect "stands" label str(e + 1)
+        score n_made as "made" expect wanted[e] label str(e + 1)
+        score n_made as "count" expect None label stretch[e]
+        read trying over 100 above 20 as "held" expect token[fit] label str(e + 1)
+        score (now() - t) / 1000 as "s " + str(n_made) expect None label str(e + 1)
+        off recording
+        off outcome[owner_seen]
+        wait 300
+        # what the levels should be after this episode, were the suppositions made as the levels say
+        order = sorted([key_a, key_b], key=lambda x: (["sure", "fair", "plain", "doubted"].index(levels[x]), x != key_a))
+        checks = []
+        for x in order:
+            if x == fit:
+                checks.append((x, {"plain": "once", "fair": "twice"}.get(levels[x])))   # stood from nothing known
+                levels[x] = STEP_UP[levels[x]]
+                break
+            levels[x] = STEP_DOWN[levels[x]]
+            checks.append((x, None))
+        pulse drop for 300                 # told to give it up, before the next episode
+        wait 400
+
+    for thing, relations, answer in real[:3]:
+        ask_of(thing, relations, token[answer], "after")

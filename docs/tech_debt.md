@@ -196,7 +196,8 @@ them until one of those experiments is taken up again.
   a fact shown after a question with no clear in between is written on the question's first token too (traced in
   L116 and L117, whose protocols clear before `suppose`). Pay off: `closing` ended by its own write in
   `lib/held_question` (another fingerprint for L80 and what pins it).
-- **L119 copies L116's and L117's lines, and L118's echo.** Pay off with the next: `lib/supposed`.
+- **L119 copies L116's and L117's lines, and L118's echo; L121 copies L119's.** Pay off before a third:
+  `lib/supposed` (L119's parts, `picked` left to the user).
 - **The walk gives up a step as its read comes** (`lib/tour_walk`, found in L119). After a relation that reaches
   nothing, the ask's timer is still firing when the next relation is asked, and that one is marked tried within
   100 ms, as its read arrives; the relation given up is also asked for 100 to 150 ms more. 5 loops of 24 on L119's

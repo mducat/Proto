@@ -446,8 +446,8 @@
       about a chain (which sign holds it, how sure it is), none is cleared or said to another agent.
     - *Suppositions (L116, L117, L119)* are one at a time and one level deep. In L116 and L117 they are started and
       proposed by the protocol (`suppose`, the key to try, the outcome, the moment to judge); in L119 the network
-      proposes them, but only the individuals of the kind a question's first step ends on, in the order learned,
-      with nothing to weigh them; the question, the outcome in view and the first start are still the protocol's.
+      proposes them, but only the individuals of the kind a question's first step ends on, in the order learned;
+      in L121 the least doubted first, on four wired levels a token (not a supposition) holds, with two candidates; the question, the outcome in view and the first start are still the protocol's.
       The network's own part is to list, write apart, read together, compare, drop and go on. A supposition cannot go
       against a believed link of the same token and relation (both are read at once): the answer it replaces here is
       inherited. One that stands is never written as a belief. On one report seed of twelve a supposed link is not

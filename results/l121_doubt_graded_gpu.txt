@@ -1,0 +1,22 @@
+# -m proto.lif.lang run L121 --gpu --save results/l121_doubt_graded_gpu.json  2026-12-16T20:50:24
+L121 A doubt on each supposition: lower each time it stands, higher each time it is refuted, and the least doubted tried first: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/15_essay/l121_doubt_graded, on the GPU.
+
+  circuits: whole 6d7d52f86fde, no doubt kept 62da86482f6f, refuted not counted 03ac50f2ae73
+
+  condition            before            end           held           made     made_first     made_stood   made_changed   made_settled          level     level_once    level_twice          after            s_1            s_2
+  whole           1.00 ± 0.00    0.98 ± 0.01    0.98 ± 0.01    0.96 ± 0.02    2.00 ± 0.00    1.00 ± 0.00    1.92 ± 0.06    1.06 ± 0.03    0.94 ± 0.03    0.92 ± 0.04    0.92 ± 0.04    1.00 ± 0.00    6.74 ± 0.01    9.07 ± 0.04
+    triage: 5 of 204 questions failed, first cause of each:
+         5  (no cause found)                                
+      on seeds 101, 103 (2), 105 (2)
+  no doubt kept    1.00 ± 0.00    0.97 ± 0.01    0.97 ± 0.01    0.45 ± 0.01    2.00 ± 0.00    2.00 ± 0.00    1.46 ± 0.05    1.52 ± 0.02    0.19 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    6.78 ± 0.01    9.10 ± 0.05
+    triage: 74 of 204 questions failed, first cause of each:
+        74  (no cause found)                                
+      on seeds 100 (6), 101 (6), 102 (6), 103 (7), 104 (7), 105 (6), 106 (6), 107 (6), 108 (6), 109 (6), 110 (6), 111 (6)
+  refuted not counted    1.00 ± 0.00    0.98 ± 0.01    0.98 ± 0.01    0.80 ± 0.01    2.00 ± 0.00    1.00 ± 0.00    1.92 ± 0.06    1.48 ± 0.02    0.50 ± 0.00    0.33 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    6.78 ± 0.01    9.05 ± 0.01
+    triage: 27 of 204 questions failed, first cause of each:
+        27  (no cause found)                                
+      on seeds 100 (2), 101 (3), 102 (2), 103 (2), 104 (3), 105 (2), 106 (2), 107 (2), 108 (2), 109 (3), 110 (2), 111 (2)
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; L121_FULL=1 or --full: every seed)
+    made: whole - no doubt kept = +0.52 ± 0.02 on 12 seeds, p = 4.4e-11
+    made: whole - refuted not counted = +0.17 ± 0.02 on 12 seeds, p = 3.1e-05
+  rows kept: results/l121_doubt_graded_gpu.json (each failed question: triage --from it)

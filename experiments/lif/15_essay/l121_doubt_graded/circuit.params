@@ -1,0 +1,102 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+WIRING = "even"                             # each neuron of a target the same number of synapses (L83): the ask's timer, uneven, gave up a step before its read on some seeds
+WINDOW_Q = 12000                            # a question's loop, from start to its end
+WINDOW_E = 16000                            # an episode: the question, and the suppositions the network makes
+timer_ask.until : w=120                     # L110's
+ask.until       : w=120
+
+# L116's
+suppose, drop, drop_all : rate=100
+supposing       : HOLD, relay=WANT
+believing       : w=W53.want, veto=250
+feigning        : w=W53.want, veto=250
+stored.guess, stored.guess_back, stored_b.guess_b, stored_b.guess_back_b : w=WANT
+guess.until, guess_b.until, guess_back.until, guess_back_b.until : w=120
+trace.until, trace_b.until, trace_back.until, trace_back_b.until : w=120
+
+# the question kept
+new_question    : rate=100
+in slot:
+    echo         : HOLD, relay=WANT, clear=W53.reset
+in token:
+    opened_on    : w=WANT, veto=250
+    subject      : HOLD, relay=WANT
+
+# the things of a kind
+MEMBER = 0.5 ?L121_MEMBER                   # a synapse from a unit of the kind's identity, once written: five units fire the token's end (at 1.5 one
+                                            # unit shared with another identity did, at 45 Hz)
+kind_id         : w=20                      # as the library's identity bus
+in token:
+    filing       : w=WANT, veto=250
+    member       : w=PORT
+    member.kind_id : w=MEMBER
+    listing      : w=WANT, veto=250
+    listed       : HOLD, relay=WANT
+
+# the outcome judged (L117's values)
+outcome         : rate=100
+in token:
+    ended            : w=WANT
+    ended_unit.ended : gate=READ, w=WANT
+ended_on        : w=12, veto=30
+as_seen         : w=WANT
+agreed          : w=9
+looking         : w=9
+ending, over    : w=9
+judging         : w=W53.want, veto=250
+refuted         : w=W53.want, veto=250
+held_up         : w=W53.want, veto=250
+stands          : HOLD, relay=WANT, clear=W53.reset
+
+# the stages: each a latch, set by the one before once its work is seen done, and cleared by the next
+revising, proposing, posing, relaunching, at_a_loss : HOLD, relay=WANT, clear=W53.reset
+drop.revising, again.wiping, clear_x.wiping, clear_answer.wiping, clear_q.wiping : w=WANT
+wiping          : w=9
+spent, in_play, aboard, hanging : w=9
+cleaned, settled, taken_up, none_left, worded, ready : w=W53.want, veto=250
+in token:
+    trying, ruled_out : HOLD, relay=WANT
+    trying.until : w=W53.reset
+    lingering    : w=W53.want, veto=250
+    outruled     : w=W53.want, veto=250
+    eligible     : w=W53.want, veto=250
+    picked       : w=W53.want, veto=250
+
+# how much each thing is doubted
+forget_doubt    : rate=100
+turning         : HOLD, relay=WANT, clear=W53.reset
+stepping        : w=W53.want, veto=250
+has_sure, has_fair, has_plain : w=9
+in token:
+    sure, fair, doubted : HOLD, relay=WANT, clear=W53.reset
+    up_sure, up_fair, up_plain, down_fair, down_plain, down_doubted : HOLD, relay=WANT, clear=W53.reset
+    sure.until, fair.until, doubted.until : w=W53.reset
+    up_sure.until, up_fair.until, up_plain.until, down_fair.until, down_plain.until, down_doubted.until : w=W53.reset
+    plain        : w=W53.want, veto=250
+    won, rising_sure, rising_fair, rising_plain, falling_fair, falling_plain, falling_doubted : w=W53.want, veto=250
+    moved        : w=9
+    shedding, to_sure, to_fair, to_doubted, done_sure, done_fair, done_doubted : w=W53.want, veto=250
+    cand_sure, cand_fair, cand_plain, cand_doubted, best_fair, best_plain, best_doubted : w=W53.want, veto=250
+    best         : w=9
+
+# the supposed link written
+POSE = 0.8 ?L121_POSE                       # the pace onto its slow end: the supposed link is written for about 250 ms (0.4: 3.8 s; 0.2: never)
+cand_id         : w=20
+laying          : w=W53.want, veto=250
+guess.laying, guess_b.laying : gate=WRITE | {w_hold: 300, w_release: 150}, w=WANT   # as a conclusion's name: a fast, held source
+set_down        : w=POSE
+pace            : w=W53.want, veto=250
+in token:
+    supposer     : w=W53.want, veto=250
+    writing_on.supposer : w=PORT
+writing_now.posing : w=40
+
+# the question asked again
+RELAUNCH = 8 ?L121_RELAUNCH                 # the network's own start onto the input the protocol's comes by: at about its rate
+start.ready     : w=RELAUNCH
+FULL = 2.5 ?L121_FULL                      # `run` onto what says the loop runs: fired by its full rate only
+launched, stumped, poised : w=FULL
+in token:
+    back_on      : w=W53.want, veto=250
+in slot:
+    reloading    : w=WANT, veto=250

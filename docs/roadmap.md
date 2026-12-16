@@ -67,6 +67,11 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   the chains are one. It opens: the network deciding what to keep (a chain that surprised, L111) and reaching for a
   sign itself, a chain with a thing or a condition in it, questions about chains (a doubt on a chain, L114; which
   sign holds this), a chain said to another agent (L115), a chain tried under a supposition (L116).
+- [x] **A doubt on each supposition (L121).** Each candidate holds a level of doubt from one question to the next
+  (down a step when it stands, up when refuted) and the least doubted is supposed first: 127 episodes of 132 as the
+  levels say (59 with no doubt kept, 105 with a refutation not counted); perseveration after a change is one
+  episode a level. It opens: the doubt on the supposition rather than on the token (L114's linked token), a sure
+  supposition written as a belief, more candidates, L118's chains kept by the same count.
 - [x] **A supposition proposed by the network (L119).** Told a question once with the outcome in view, the network
   lists the individuals of the kind the question ends on (a kind's token fires its things), supposes them in turn,
   drops and marks those refuted and stops on the one that stands or on none left (35 episodes of 36, as L117 with
