@@ -349,6 +349,16 @@ button, select { font:inherit; color:var(--ink); background:var(--panel); border
 #links .rel { color:var(--soft); font-size:12px; }
 #links .half { font-style:italic; opacity:.7; }
 #links .link { white-space:nowrap; margin-right:10px; }
+#links.graph { height:380px; }
+#links svg { display:block; width:100%; }
+#links svg .node { cursor:pointer; }
+#links svg .node rect { fill:var(--panel); stroke:var(--accent); stroke-width:1.2; }
+#links svg .node text { fill:var(--accent); font-size:12px; font-weight:600; text-anchor:middle; dominant-baseline:central; }
+#links svg .node.idle rect { stroke:var(--line); } #links svg .node.idle text { fill:var(--soft); font-weight:400; }
+#links svg .edge { fill:none; stroke:var(--soft); stroke-width:1.3; }
+#links svg .edge.half { stroke-dasharray:4 3; opacity:.7; }
+#links svg .elabel { fill:var(--soft); font-size:10.5px; text-anchor:middle; dominant-baseline:central;
+  paint-order:stroke; stroke:var(--panel); stroke-width:3px; }
 table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; color:var(--soft); }
 </style></head><body>
 <header><h1 id="title"></h1><p id="sub"></p></header>
@@ -357,7 +367,7 @@ table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; 
   <div style="display:flex; flex-direction:column; gap:14px">
     <section><h2>The inputs</h2><div id="images"></div><div id="given"></div></section>
     <section><h2>The network</h2><div id="net"></div></section>
-    <section id="linkcard" hidden><h2 id="linkhead">Links between tokens</h2><div id="links"></div></section>
+    <section id="linkcard" hidden><h2 style="display:flex; align-items:baseline; gap:8px"><span id="linkhead">Links between tokens</span><button id="linkmode" class="link" title="the links as a list (a row a token) or as a graph (a node a token, an arrow a link)">graph</button></h2><div id="links"></div></section>
     <section><h2>What happened</h2><div id="log"></div></section>
   </div>
 </main>
@@ -382,6 +392,92 @@ stores.forEach((st, i) => {               // an agent's stores (`a_`), or all of
   const g = groups.find(g => g.agent === (st.agent || ""));
   if (g) g.stores.push(i); else groups.push({agent: st.agent || "", stores: [i]});
 });
+// the links a group of stores holds at t (written since its last clearing): token -> [[relation, to, whole]]
+function heldAt(g, t) {
+  const held = new Map(), tokens = new Map();
+  g.stores.forEach(i => stores[i].byK.forEach((v, k) => { if (!tokens.has(k)) tokens.set(k, v); }));
+  g.stores.forEach(i => {
+    const st = stores[i], since = Math.max(-1, ...st.cleared.filter(c => c <= t)), seen = new Set();
+    st.written.forEach(([at, from, rel, to, whole]) => {
+      if (at < since || at > t) return;
+      const key = from + "|" + rel + "|" + to;
+      if (seen.has(key)) return;
+      seen.add(key);
+      if (!held.has(from)) held.set(from, []);
+      held.get(from).push([rel, to, whole]);
+    });
+  });
+  return {tokens, held};
+}
+let linkGraph = false;                    // the card as a list (a row a token) or as a graph
+// a graph's layout is made once from every link the run writes, so that a node keeps its place as time goes
+const layouts = new Map();
+function layoutOf(gi) {
+  if (layouts.has(gi)) return layouts.get(gi);
+  const pairs = new Map();
+  groups[gi].stores.forEach(i => stores[i].written.forEach(([, from, , to]) => {
+    if (String(from) !== String(to)) pairs.set([from, to].sort().join("|"), [String(from), String(to)]);
+  }));
+  const ids = [...new Set([...pairs.values()].flat())].sort((a, b) => a - b), n = ids.length;
+  const W = 440, H = 330, pos = new Map();
+  ids.forEach((k, j) => pos.set(k, {x: W / 2 + 0.38 * W * Math.cos(2 * Math.PI * j / Math.max(n, 1)),
+                                     y: H / 2 + 0.38 * H * Math.sin(2 * Math.PI * j / Math.max(n, 1))}));
+  const edges = [...pairs.values()], ideal = Math.max(55, Math.sqrt(W * H / Math.max(n, 1)) * 0.75);
+  for (let it = 0; it < 400; it++) {      // a force layout: nodes push apart, links pull, cooling as it goes
+    const cool = 1 - it / 400, move = new Map(ids.map(k => [k, {x: 0, y: 0}]));
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+      const p = pos.get(ids[a]), q = pos.get(ids[b]);
+      let dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 0.01;
+      const f = ideal * ideal / d / d;
+      move.get(ids[a]).x += dx * f; move.get(ids[a]).y += dy * f; move.get(ids[b]).x -= dx * f; move.get(ids[b]).y -= dy * f;
+    }
+    edges.forEach(([a, b]) => {
+      const p = pos.get(a), q = pos.get(b), dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 0.01, f = d / ideal;
+      move.get(a).x -= dx * f; move.get(a).y -= dy * f; move.get(b).x += dx * f; move.get(b).y += dy * f;
+    });
+    ids.forEach(k => {
+      const m = move.get(k), p = pos.get(k), d = Math.hypot(m.x, m.y) || 1, step = Math.min(d, 12 * cool + 0.5);
+      p.x += m.x / d * step + (W / 2 - p.x) * 0.01; p.y += m.y / d * step + (H / 2 - p.y) * 0.01;
+    });
+  }
+  const xs = ids.map(k => pos.get(k).x), ys = ids.map(k => pos.get(k).y);   // fitted to the card
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  ids.forEach(k => { const p = pos.get(k);
+    p.x = 50 + (x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.5) * (W - 100); p.y = 24 + (y1 > y0 ? (p.y - y0) / (y1 - y0) : 0.5) * (H - 48); });
+  const made = {ids, pos, W, H};
+  layouts.set(gi, made);
+  return made;
+}
+function graphOf(g, gi, held, tok) {
+  const {ids, pos, W, H} = layoutOf(gi);
+  if (!ids.length) return `<span class="rel">no link written in this run</span>`;
+  const on = new Set(), lines = [], count = new Map();
+  held.forEach((ls, from) => ls.forEach(([rel, to, whole]) => {
+    from = String(from); to = String(to);
+    if (from === to || !pos.has(from) || !pos.has(to)) return;
+    on.add(from); on.add(to);
+    const pair = [from, to].sort().join("|"), j = count.get(pair) || 0;
+    count.set(pair, j + 1);
+    lines.push([from, to, rel, whole, j]);
+  }));
+  const edges = lines.map(([from, to, rel, whole, j]) => {
+    const p = pos.get(from), q = pos.get(to), dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+    const ux = dx / d, uy = dy / d, r = 15;                  // from the node's edge to the other's, bent apart when
+    const bend = (from < to ? 1 : -1) * (14 + 16 * j);       // two links join the same pair
+    const sx = p.x + ux * r, sy = p.y + uy * r, ex = q.x - ux * (r + 2), ey = q.y - uy * (r + 2);
+    const mx = (sx + ex) / 2 - uy * bend, my = (sy + ey) / 2 + ux * bend;
+    const lx = (sx + 2 * mx + ex) / 4, ly = (sy + 2 * my + ey) / 4;
+    return `<path class="edge${whole ? "" : " half"}" d="M${sx},${sy} Q${mx},${my} ${ex},${ey}" marker-end="url(#arrow${gi})"><title>${esc(tok(from).name)} ${esc(rel)} → ${esc(tok(to).name)}${whole ? "" : " (half written)"}</title></path>` +
+      `<text class="elabel" x="${lx}" y="${ly}">${esc(rel)}</text>`;
+  }).join("");
+  const nodes = ids.map(k => {
+    const p = pos.get(k), name = String(tok(k).name), w = Math.max(30, 7.5 * name.length + 12);
+    return `<g class="node${on.has(k) ? "" : " idle"}" data-g="${gi}" data-k="${esc(k)}"><title>token ${esc(k)}: open its populations on the blueprint</title>` +
+      `<rect x="${p.x - w / 2}" y="${p.y - 11}" width="${w}" height="22" rx="6"></rect><text x="${p.x}" y="${p.y}">${esc(name)}</text></g>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}"><defs><marker id="arrow${gi}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">` +
+    `<path d="M0,0 L10,5 L0,10 z" fill="var(--soft)"></path></marker></defs>${edges}${nodes}</svg>`;
+}
 const stemOf = n => n.replace(/(_\d+)+$/, ""), indexOf = n => (n.match(/((_\d+)+)$/) || ["", ""])[1].slice(1).replace(/_/g, ",");
 const inImage = new Set(images.map(d => d.stem));
 function rateAt(ch, t) { let r = 0; for (const [at, v] of ch) { if (at > t) break; r = v; } return r; }
@@ -528,26 +624,13 @@ function draw(t) {
       ? `<button class="link" data-i="${i}" title="open on the blueprint the populations of the value shown (all of the display's when none is)">link</button>` : "";
     return `<div class="row"><span><span class="dot" style="background:${c}"></span>${esc(d.label || d.stem)}</span><span class="v">${shown}${link}</span></div>`;
   }).join("") || `<span style="color:var(--soft)">The protocol has no display line.</span>`;
-  if (stores.length) $("links").innerHTML = groups.map(g => {   // the links held at t: written since cleared
-    const held = new Map();                 // token -> [[relation, to, whole]]
-    const mine = g.stores.map(i => stores[i]), tokens = new Map();
-    mine.forEach(st => st.byK.forEach((v, k) => { if (!tokens.has(k)) tokens.set(k, v); }));
-    mine.forEach(st => {
-      const since = Math.max(-1, ...st.cleared.filter(c => c <= t));
-      const seen = new Set();
-      st.written.forEach(([at, from, rel, to, whole]) => {
-        if (at < since || at > t) return;
-        const key = from + "|" + rel + "|" + to;
-        if (seen.has(key)) return;
-        seen.add(key);
-        if (!held.has(from)) held.set(from, []);
-        held.get(from).push([rel, to, whole]);
-      });
-    });
-    const tok = k => { const x = tokens.get(k); return x ? x : {k, name: k, pops: []}; };
-    const chip = (k, cls) => `<button class="token ${cls || ""}" data-g="${groups.indexOf(g)}" data-k="${esc(k)}" title="token ${esc(k)}: open its populations on the blueprint">${esc(tok(k).name)}</button>`;
-    return (groups.length > 1 ? `<div class="rel" style="margin-top:6px">${esc(mine.map(st => st.label).join("; "))}</div>` : "") +
-      [...tokens.keys()].sort((a, b) => a - b).map(k => {
+  if (stores.length) $("links").innerHTML = groups.map((g, gi) => {   // the links held at t: written since cleared
+    const {tokens, held} = heldAt(g, t);
+    const tok = k => tokens.get(k) || tokens.get(String(k)) || tokens.get(Number(k)) || {k, name: k, pops: []};
+    const head = groups.length > 1 ? `<div class="rel" style="margin-top:6px">${esc(g.stores.map(i => stores[i].label).join("; "))}</div>` : "";
+    if (linkGraph) return head + graphOf(g, gi, held, tok);
+    const chip = (k, cls) => `<button class="token ${cls || ""}" data-g="${gi}" data-k="${esc(k)}" title="token ${esc(k)}: open its populations on the blueprint">${esc(tok(k).name)}</button>`;
+    return head + [...tokens.keys()].sort((a, b) => a - b).map(k => {
       const ls = held.get(k) || [];
       return `<div class="tok${ls.length ? "" : " empty"}">${chip(k)}<span class="rel">token ${esc(k)}</span> ` +
         ls.map(([rel, to, whole]) => `<span class="link${whole ? "" : " half"}" title="${whole ? "" : "half written: one unit of the identity missing"}">` +
@@ -643,9 +726,15 @@ $("net").addEventListener("click", e => {
 });
 if (stores.length) {
   $("linkcard").hidden = false;
+  $("linkmode").addEventListener("click", () => {
+    linkGraph = !linkGraph;
+    $("linkmode").textContent = linkGraph ? "list" : "graph";
+    $("links").classList.toggle("graph", linkGraph);
+    seek(now, true);
+  });
   $("linkhead").textContent = groups.length > 1 ? "Links between tokens" : "Links between tokens (" + stores.map(st => st.label).join("; ") + ")";
   $("links").addEventListener("click", e => {
-    const b = e.target.closest("button.token");
+    const b = e.target.closest("button.token, g.node");
     if (!b) return;
     const g = groups[+b.dataset.g], x = g && g.stores.map(i => stores[i].byK.get(b.dataset.k)).find(Boolean);
     if (x && x.pops.length) tell({reveal: x.pops});
