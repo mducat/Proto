@@ -6,7 +6,7 @@ blueprint lit by its activity over time, and the rates by line. It is the motif 
     .venv\\Scripts\\python -m proto.lif.lang view experiments/playground
     .venv\\Scripts\\python -m proto.lif.lang view L62 --until 12000 --gpu
 
-`--until` keeps the first ms of the run (a long run makes a heavy page); `--only` picks conditions. The page goes to results/traces/ unless `--out` says otherwise;
+`--until` keeps the first ms of the run (a long run makes a heavy page); `--only` picks conditions. The page goes to results/traces/, laid out by family as experiments/ (`results/traces/lif/08_tokens/l62_s0.html`), unless `--out` says otherwise;
 `--open` opens it in the browser.
 Run from PowerShell for Brian2 (Cython).
 
@@ -374,14 +374,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--fresh", action="store_true", help="run again, though the run is in the cache")
     parser.add_argument("--no-cache", action="store_true", help="neither read nor keep the run in the cache")
     args = parser.parse_args(argv)
-    from ..experiments.ids import description_of, label, stem
+    from ..experiments.ids import description_of, label, pages_folder, stem
     from .page import resolve
 
     args.folder = str(resolve(args.folder))
     if args.lite:
         args.gpu = "lite"
     began = time.perf_counter()
-    out = Path(args.out or Path("results") / "traces" / f"{stem(Path(args.folder))}_s{args.seed}{'_lite' if args.lite else ''}.html")
+    out = Path(args.out or pages_folder(Path(args.folder)) / f"{stem(Path(args.folder))}_s{args.seed}{'_lite' if args.lite else ''}.html")
+    out.parent.mkdir(parents=True, exist_ok=True)
     folder = Path(args.folder)
     # the page's runs kept, under the key of its runs with the conditions asked: asked again, nothing is run; the
     # sources are read again from the files (their uses expanded: a few seconds), so that the page shows them as they

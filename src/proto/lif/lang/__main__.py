@@ -12,6 +12,7 @@
     graph L65              the blueprint (`viewer.graph`)
     flat L101              the circuit and its libraries as one block, lines gathered by population (`viewer.flat`)
     replay L76 --gpu       one seed replayed in its world, with what the protocol shows of the network (`viewer.replay`)
+    pages                  every experiment's page, rendered one by one when the GPU is free, and an index (`viewer.pages`)
     triage L65 --gpu 2     each failed question put down to where it broke, and a histogram per condition (`runner.triage`)
     lint L65               the circuit checked before it runs: what cannot fire, values out of range (`compiler.lint`)
     pins                   the pinned copies, with what pins each (`experiments.pins`)
@@ -25,7 +26,7 @@ from .compiler.compile import compile_net
 
 
 COMMANDS = {"run": "runner.run", "tune": "runner.tune", "view": "viewer.view", "page": "viewer.page",
-            "rates": "viewer.rates", "timeline": "viewer.timeline", "diff": "viewer.diff", "graph": "viewer.graph", "flat": "viewer.flat", "lint": "compiler.lint", "triage": "runner.triage", "replay": "viewer.replay",
+            "rates": "viewer.rates", "timeline": "viewer.timeline", "diff": "viewer.diff", "graph": "viewer.graph", "flat": "viewer.flat", "lint": "compiler.lint", "triage": "runner.triage", "replay": "viewer.replay", "pages": "viewer.pages",
             "sensitivity": "runner.sensitivity", "pairs": "runner.sensitivity:pairs_main", "pins": "experiments.pins",
             "catalogue": "experiments.catalogue"}
 

@@ -82,3 +82,14 @@ def test_a_stray_copy_does_not_shadow_an_experiment():
         assert resolve("world") == MAP / "l66_closed_loop" / "2_world"
     finally:
         shutil.rmtree(stray.parent, ignore_errors=True)
+
+
+def test_pages_folder_follows_the_families():
+    from proto.lif.lang.experiments.ids import TRACES, index, pages_folder
+    from proto.lif.lang.viewer.pages import order
+
+    known = index()
+    assert pages_folder(known["L62"]) == TRACES / "lif" / "08_tokens"
+    assert pages_folder(known["L66.2"]) == TRACES / "lif" / "09_map"
+    assert pages_folder(LIF.parent / "playground") == TRACES
+    assert sorted(["L66.2", "L120", "L66.3", "L65a", "L65"], key=order) == ["L120", "L66.2", "L66.3", "L65", "L65a"]

@@ -194,12 +194,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, default=0, help="a tuning seed by default (0)")
     parser.add_argument("--until", type=float, default=None, help="ms: the run stops there")
     parser.add_argument("--gpu", action="store_true", help="run on the GPU")
-    parser.add_argument("--out", default=None, help="the page's file (results/traces/ by default)")
+    parser.add_argument("--out", default=None, help="the page's file (results/traces/lif/<family>/ by default)")
     parser.add_argument("--json", action="store_true", help="write the data beside the page")
     parser.add_argument("--open", action="store_true", help="open the page in the browser")
     args = parser.parse_args(argv)
-    from ..experiments.ids import label
-    from .page import ROOT, resolve
+    from ..experiments.ids import label, pages_folder, stem
+    from .page import resolve
     from .rates import run_one
 
     folder = resolve(args.folder)
@@ -210,8 +210,8 @@ def main(argv: list[str] | None = None) -> None:
     trace = kept["spec"].measure(bench, {**info, "reads": reads, "expects": [], "causes": []})["trace"]
     data = replay_data(bench, {**info, "reads": reads}, trace, end, label(folder), kept["condition"], args.seed,
                        kept.get("events"))
-    out = Path(args.out) if args.out else (ROOT / "results" / "traces"
-                                           / f"{folder.name}_{kept['condition']}_{args.seed}_replay.html".replace(" ", "_"))
+    out = Path(args.out) if args.out else (pages_folder(folder)
+                                           / f"{stem(folder)}_{kept['condition']}_{args.seed}_replay.html".replace(" ", "_"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(data), encoding="utf-8")
     if args.json:

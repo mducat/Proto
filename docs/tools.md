@@ -447,7 +447,7 @@ name from before the ids (`l66_world`), a prefix only one id has, or a word only
 (`proto.lif.lang.viewer.page.resolve`).
 
 `python -m proto.lif.lang view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
-and writes the motif viewer's page (results/traces/): the phases, each read with the answer expected and given, and
+and writes the motif viewer's page (results/traces/lif/<family>/, as experiments/ is laid out: `results/traces/lif/08_tokens/l62_s0.html`; a replay goes beside it): the phases, each read with the answer expected and given, and
 the circuit as a blueprint lit by its activity (the card that drew every population's rate as a trace was dropped:
 the blueprint shows the same). `--until` keeps the first ms of a long run, `--gpu` runs on the GPU. Its card *rates by line, and the gates that leak* gives `.rates`' lines and leaks for the
 whole run and for each read's window (chosen in a menu), filtered by a name, a click on a leak's gate, opener or source
@@ -462,6 +462,18 @@ a recall on a cue; its README says what to change):
 ```
 .venv\Scripts\python -m proto.lif.lang view experiments/playground
 .venv\Scripts\python -m proto.lif.lang view lif/08_tokens/l62_bound_links --until 6000 --only bound
+```
+
+`python -m proto.lif.lang pages` renders the pages of every experiment written as text that has none yet (ids given:
+those only; `--fresh` runs them again; `--main` the main condition only), newest first, one at a time in a process
+of its own, each only once no other Python process has been on the GPU for three minutes in a row (`nvidia-smi
+--query-compute-apps`; `--quiet`): started as a job, it waits behind the other threads' runs without slowing them.
+A run past `--timeout` (120 min) or failing is noted and skipped, its log beside the page. `results/traces/index.html`
+lists the pages by family, rewritten after each one (`--index` writes it alone). Open it in the browser, or serve
+`results/traces` (`python -m http.server 8765 --bind 127.0.0.1`) for the built-in browser.
+
+```
+.venv\Scripts\python -m proto.jobs start pages -- .venv\Scripts\python -m proto.lif.lang pages
 ```
 
 ### A replay of the agent in its world (`proto.lif.lang.viewer.replay`)

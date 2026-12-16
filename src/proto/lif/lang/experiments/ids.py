@@ -135,3 +135,17 @@ def description_of(folder: Path) -> str:
             break
         lines.append(text[1:].strip())
     return " ".join(w for w in lines if w)
+
+
+TRACES = ROOT / "results" / "traces"
+
+
+def pages_folder(folder: Path) -> Path:
+    """Where the pages of a folder go: `results/traces/` laid out as `experiments/` down to the family
+    (`results/traces/lif/08_tokens/` for L62, `results/traces/lif/09_map/` for L66.2); `results/traces/` for a folder
+    outside `experiments/lif/<family>/` (the playground)."""
+    try:
+        parts = Path(folder).resolve().relative_to(LIF.resolve()).parts
+    except ValueError:
+        return TRACES
+    return TRACES / "lif" / parts[0] if len(parts) >= 2 else TRACES
