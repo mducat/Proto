@@ -214,10 +214,12 @@ def links(bench, spec: dict, end: float, events: list) -> dict:
     tokens = sorted({k for _, k in writers} | {w[3] for w in written}, key=int)
     names = spec.get("names")
     # a token's populations the blueprint opens: its writer's and those every library of tokens has
-    token_pops = {k: [n for n in (f"{spec['stem']}_{k}", f"port_{k}", f"storing_{k}", f"landing_{k}", f"last_{k}",
-                                  f"recruited_{k}") if n in bench.sizes] for k in tokens}
+    agent = spec["stem"][:-len(spec.get("writer") or "")] if spec.get("writer") else ""  # `a_` of an agent's writer
+    token_pops = {k: [n for n in (f"{spec['stem']}_{k}", *(f"{agent}{s}_{k}" for s in ("port", "storing", "landing",
+                                                                                         "last", "recruited")))
+                      if n in bench.sizes] for k in tokens}
     cleared = sorted({float(t) for t, name, on in events or [] if str(name) in spec.get("clears", []) and on})
-    return {"label": spec.get("label") or "links",
+    return {"label": spec.get("label") or "links", "agent": agent,
             "tokens": [{"k": k, "name": named(k, names), "pops": token_pops[k]} for k in tokens],
             "written": sorted(written), "cleared": cleared}
 
@@ -373,8 +375,13 @@ const world = (DATA.world || []).slice().sort((a, b) => a.t - b.t);
 const allDisplays = DATA.displays || [], marks = DATA.marks || [], inputs = DATA.inputs || {};
 const images = allDisplays.filter(d => d.kind === "image"), displays = allDisplays.filter(d => d.kind !== "image");
 const stores = DATA.links || [];          // the links the tokens write, each store as its `display ... as links` line
-const tokens = new Map();                 // each token once, by its index: its name and its populations
-stores.forEach(st => st.tokens.forEach(k => { if (!tokens.has(k.k)) tokens.set(k.k, k); }));
+// each store's tokens by index: its name and its populations (two agents' stores have tokens of the same indices)
+stores.forEach(st => { st.byK = new Map(); st.tokens.forEach(k => { if (!st.byK.has(k.k)) st.byK.set(k.k, k); }); });
+const groups = [];                        // the stores of one writer's tokens read together: one section each
+stores.forEach((st, i) => {               // an agent's stores (`a_`), or all of them in a run of one
+  const g = groups.find(g => g.agent === (st.agent || ""));
+  if (g) g.stores.push(i); else groups.push({agent: st.agent || "", stores: [i]});
+});
 const stemOf = n => n.replace(/(_\d+)+$/, ""), indexOf = n => (n.match(/((_\d+)+)$/) || ["", ""])[1].slice(1).replace(/_/g, ",");
 const inImage = new Set(images.map(d => d.stem));
 function rateAt(ch, t) { let r = 0; for (const [at, v] of ch) { if (at > t) break; r = v; } return r; }
@@ -521,9 +528,11 @@ function draw(t) {
       ? `<button class="link" data-i="${i}" title="open on the blueprint the populations of the value shown (all of the display's when none is)">link</button>` : "";
     return `<div class="row"><span><span class="dot" style="background:${c}"></span>${esc(d.label || d.stem)}</span><span class="v">${shown}${link}</span></div>`;
   }).join("") || `<span style="color:var(--soft)">The protocol has no display line.</span>`;
-  if (stores.length) {                      // the links held at t: written since the store was last cleared
+  if (stores.length) $("links").innerHTML = groups.map(g => {   // the links held at t: written since cleared
     const held = new Map();                 // token -> [[relation, to, whole]]
-    stores.forEach(st => {
+    const mine = g.stores.map(i => stores[i]), tokens = new Map();
+    mine.forEach(st => st.byK.forEach((v, k) => { if (!tokens.has(k)) tokens.set(k, v); }));
+    mine.forEach(st => {
       const since = Math.max(-1, ...st.cleared.filter(c => c <= t));
       const seen = new Set();
       st.written.forEach(([at, from, rel, to, whole]) => {
@@ -536,14 +545,15 @@ function draw(t) {
       });
     });
     const tok = k => { const x = tokens.get(k); return x ? x : {k, name: k, pops: []}; };
-    const chip = (k, cls) => `<button class="token ${cls || ""}" data-k="${esc(k)}" title="token ${esc(k)}: open its populations on the blueprint">${esc(tok(k).name)}</button>`;
-    $("links").innerHTML = [...tokens.keys()].sort((a, b) => a - b).map(k => {
+    const chip = (k, cls) => `<button class="token ${cls || ""}" data-g="${groups.indexOf(g)}" data-k="${esc(k)}" title="token ${esc(k)}: open its populations on the blueprint">${esc(tok(k).name)}</button>`;
+    return (groups.length > 1 ? `<div class="rel" style="margin-top:6px">${esc(mine.map(st => st.label).join("; "))}</div>` : "") +
+      [...tokens.keys()].sort((a, b) => a - b).map(k => {
       const ls = held.get(k) || [];
       return `<div class="tok${ls.length ? "" : " empty"}">${chip(k)}<span class="rel">token ${esc(k)}</span> ` +
         ls.map(([rel, to, whole]) => `<span class="link${whole ? "" : " half"}" title="${whole ? "" : "half written: one unit of the identity missing"}">` +
           `<span class="rel">${esc(rel)} →</span>${chip(to, "target")}</span>`).join("") + `</div>`;
     }).join("");
-  }
+  }).join("");
   let last = -1;
   logLines.forEach((m, k) => { const past = m.t <= t; m.el.className = (past ? "past " : "") + (m.cls || ""); if (past) last = k; });
   if (last >= 0 && last !== shownLast) { logLines[last].el.className += " now"; showInLog(logLines[last].el); }
@@ -633,11 +643,11 @@ $("net").addEventListener("click", e => {
 });
 if (stores.length) {
   $("linkcard").hidden = false;
-  $("linkhead").textContent = "Links between tokens (" + stores.map(st => st.label).join("; ") + ")";
+  $("linkhead").textContent = groups.length > 1 ? "Links between tokens" : "Links between tokens (" + stores.map(st => st.label).join("; ") + ")";
   $("links").addEventListener("click", e => {
     const b = e.target.closest("button.token");
     if (!b) return;
-    const x = tokens.get(b.dataset.k);
+    const g = groups[+b.dataset.g], x = g && g.stores.map(i => stores[i].byK.get(b.dataset.k)).find(Boolean);
     if (x && x.pops.length) tell({reveal: x.pops});
   });
 }

@@ -297,7 +297,8 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
             return _load(kept, condition)
     spec = _loaded_protocol(str(folder))  # read once for the page's conditions
     c, net, logic = compile_net(folder, condition)
-    circuit = net.circuit(condition)
+    circuit = net.network(condition)  # the circuit once per agent when the net has agents (`agents "a", "b"`)
+    kinds = net.network_kinds()
     if gpu == "lite":  # as logic: a boolean per population (`proto.lif.sim.lite`), each on firing one spike a step
         from ...sim.lite import LiteCopy, LiteNet
 
@@ -315,7 +316,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
             # `unit_k_u` and `link_k_j` are kept for a triage's causes (`runner.triage.stored_map`): not read here,
             # and a token's held units fire all run long
             read = {n for n in read if not re.fullmatch(r"(unit|link)_\d+(_\d+)*", n)}
-        bench.keep_only([n for n in names if n in read or net.kinds.get(n) == "input"], bin_ms)
+        bench.keep_only([n for n in names if n in read or kinds.get(n) == "input"], bin_ms)
     if spec.waits:  # the protocol waits on the network: run as it goes, its events known once run
         events, end, info = _run_live(spec, bench, condition, seed, until)
         data = _recorded(bench, names, _phases(events, end), since, end, bin_ms)
@@ -323,13 +324,12 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
         events, end, info = spec.schedule((condition, seed))
         end = min(end, until) if until else end
         data = record(bench, [], _phases(events, end), bin_ms)  # no trace of every population: `activity` below
-    inputs = [n for n in names if net.kinds.get(n) == "input"]
+    inputs = [n for n in names if kinds.get(n) == "input"]
     # the activity is shown on the blueprint (`activity`), not as a trace of every population (the page's first card
     # draws `rates` only for runs without a blueprint): left out, which makes the page smaller
     data["rates"] = {}
     # in bins of `activity_bin` (100 ms by default): the blueprint shows how the circuit behaves as a whole, not each
     # spike, and a long run's page stays light (L78's: 119 MB of activity in bins of 20 ms, 8 MB in bins of 100)
-    data["activity"] = packed_rates(bench, names, since, data["end"], activity_bin)
     from .graph import statement_graph
 
     data["blueprint"], data["blueprint_lesion"] = net.graph() if motifs else statement_graph(net, logic), condition
@@ -339,22 +339,57 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
                         f"{'none' if got is None else got} given" for kind, label, want, got, *_ in trace)
     expect = (f"{len(reads)} reads in the first {end:.0f} ms" + (f": {answers}" if answers else "")) if reads else \
         "no read in this window"
-    data["lines"], data["windows"] = rate_windows(bench, net, logic, since, data["end"], reads, trace)
     if info.get("world") or info.get("displays") or events:  # the replay's card: the agent in its world (`world`,
         # `display`), and the inputs given (every protocol)
         from .replay import replay_data
 
         data["replay"] = replay_data(bench, {**info, "reads": reads}, trace, data["end"],
                                      spec.name or Path(folder).name, condition, seed, events)
-    neurons = sum(p.size for p in circuit.populations)
-    run = {"name": condition, "group": spec.name or Path(folder).name,
-            "summary": f"{len(circuit.populations)} populations, {neurons} neurons, {len(circuit.projections)} "
-                       f"projections ({Path(folder).as_posix()}, seed {seed})"
-                       + (", run as logic (--lite: a boolean per population, 200 Hz when on)" if gpu == "lite" else ""),
-            "inputs": inputs, "expect": expect, **data}
+    # a run of several agents is shown as one tab per agent: its own circuit's blueprint, activity and rates by line,
+    # under its circuit's names; the replay (the world, the displays, the inputs) is the run's, shared
+    views = [(a, _AgentView(bench, a)) for a in net.agents] or [(None, bench)]
+    one = net.circuit(condition)
+    neurons = sum(p.size for p in one.populations)
+    runs = []
+    for agent, view in views:
+        activity = packed_rates(view, [p.name for p in one.populations], since, data["end"], activity_bin)
+        lines_, windows = rate_windows(view, net, logic, since, data["end"], reads, trace)
+        runs.append({"name": condition if agent is None else f"{condition} · {agent}", "group": spec.name or Path(folder).name,
+                     "summary": f"{len(one.populations)} populations, {neurons} neurons, {len(one.projections)} "
+                                f"projections" + (f" for agent {agent} of {len(views)}" if agent else "")
+                                + f" ({Path(folder).as_posix()}, seed {seed})"
+                                + (", run as logic (--lite: a boolean per population, 200 Hz when on)" if gpu == "lite" else ""),
+                     "inputs": [n for n in inputs if agent is None or n.startswith(agent + "_")],
+                     "expect": expect, **data, "activity": activity, "lines": lines_, "windows": windows}
+                    | ({"agent": agent} if agent else {}))
+    out = runs if net.agents else runs[0]
     if kept is not None:
-        _keep(kept, run)
-    return run
+        _keep(kept, out)
+    return out
+
+
+class _AgentView:
+    """One agent's populations in a run of several (`a_found`), under the names of its own circuit (`found`), with
+    the methods of a bench the page's rates read."""
+
+    def __init__(self, bench, agent: str):
+        self._bench, self._prefix = bench, agent + "_"
+        self.sizes = {n[len(self._prefix):]: size for n, size in bench.sizes.items() if n.startswith(self._prefix)}
+
+    @property
+    def t(self) -> float:
+        return self._bench.t
+
+    def spike_times(self, name: str):
+        return self._bench.spike_times(self._prefix + name)
+
+    def rate(self, name: str, start: float, end: float) -> float:
+        return self._bench.rate(self._prefix + name, start, end)
+
+    def counts(self, name: str, edges):
+        from ...view.motifs.common import counts_of
+
+        return counts_of(self._bench, self._prefix + name, edges)
 
 
 def _plain(x):
@@ -413,9 +448,10 @@ def main(argv: list[str] | None = None) -> None:
     else:
         spec = _loaded_protocol(args.folder)
         conditions = args.only.split(",") if args.only else spec.conditions[:1] if args.main else spec.conditions
-        runs = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.motifs,
+        made = [record_run(args.folder, condition, args.seed, args.until, args.bin, args.gpu, args.motifs,
                            cache=not args.no_cache, fresh=args.fresh, activity_bin=args.activity_bin)
                 for condition in conditions]
+        runs = [r for m in made for r in (m if isinstance(m, list) else [m])]  # several agents: a tab each
         sources = expanded_sources(folder)
         if kept is not None:
             _keep(kept, {"runs": runs, "sources": sources})

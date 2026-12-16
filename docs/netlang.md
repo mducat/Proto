@@ -626,7 +626,9 @@ circuit's constants, never from the schedule's names; `cleared by` empties the c
 names the tokens by index (what each holds). The card lists every token with its links at the time shown, each
 token a button that opens its populations on the blueprint. It reads what is written, not what a store still holds
 (a link wiped by anything but `cleared by` stays shown). The protocols of L68 to L120 have the line (by `storing` on
-`bound`, by `writes_on` on `links_a`, by `writing_on` on `trace`, as their library writes).
+`bound`, by `writes_on` on `links_a`, by `writing_on` on `trace`, as their library writes). In a circuit of several agents
+(`agents "a", "b"`), the line goes under `agent who` in a loop over the agents, and the card has a section per
+agent (L102, L103, L115).
 
 Every input the protocol turns on is shown with no line needed: the card *The inputs* lists, at each time, each
 input on with the rate it is given, grouped by array (`trait: 1, 4, 6  100 Hz`), and each has a strip under the

@@ -702,11 +702,12 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
         stores = run.scope.get("STORE_OF")
         if not any(d["kind"] == "links" and d["stem"] == of(writer) and d["layers"] == [of(x) for x in layers]
                    for d in run.displays):
-            run.displays.append({"kind": "links", "stem": of(writer), "layers": [of(x) for x in layers],
+            run.displays.append({"kind": "links", "stem": of(writer), "writer": str(writer), "layers": [of(x) for x in layers],
                                  "keys": _plain(keys), "ids": _plain(ids), "relations": _plain(relations),
                                  "clears": [of(x) for x in clears], "names": _plain(names),
                                  "stores": _plain(stores) if stores is not None and len(layers) > 1 else None,
-                                 "label": str(label) if label is not None else "links"})
+                                 "label": (str(label) if label is not None else "links")
+                                          + (f" (agent {who[0][:-1]})" if who[0] else "")})
 
     def allow(names, ms, line):
         run.allowed.append({"window": (run.t, run.t + ms), "names": [of(n) for n in names], "line": line})

@@ -434,7 +434,7 @@ function blueprintCard(r) {
     (r.blueprint.statements ? "line of circuit.net" : "motif") + ", its inputs on the left, its outputs on the right";
   bpView = Blueprint(document.getElementById("bpRoot"), r.blueprint, { lesion: r.blueprint_lesion,
     activity: r.activity, phases: r.phases, end: r.end, time: bindT, onTime: setBindT,
-    names: r.replay && r.replay.names });  // what the protocol's displays decode each population as
+    names: r.replay && ownNames(r, r.replay.names) });  // what the protocol's displays decode each population as
   bpRun = r;
 }
 // full screen: the card over the whole window, and the screen itself where the browser grants it (Esc leaves both)
@@ -650,6 +650,19 @@ function setBindT(t, fromReplay) {
   if (bpView) bpView.setTime(bindT);  // the blueprint's activity at the same time
   if (!fromReplay) tellReplay();       // and the replay's
 }
+// a run of several agents is a tab per agent, its blueprint under the names of the agent's own circuit: the replay
+// names populations as the run does (`a_found`), so the agent's are taken and their prefix dropped
+function ownPops(r, pops) {
+  if (!r.agent) return pops;
+  const p = r.agent + "_";
+  return pops.filter(n => n.startsWith(p)).map(n => n.slice(p.length));
+}
+function ownNames(r, names) {
+  if (!r.agent || !names) return names;
+  const p = r.agent + "_", out = {};
+  for (const [n, v] of Object.entries(names)) if (n.startsWith(p)) out[n.slice(p.length)] = v;
+  return out;
+}
 // the replay's iframe shares the page's time, both ways, and asks the blueprint to show a display's populations
 const replayWindow = () => { const f = document.getElementById("replayFrame"); return f && f.contentWindow; };
 function tellReplay() {
@@ -659,7 +672,7 @@ function tellReplay() {
 window.addEventListener("message", ev => {
   if (!ev.data || !ev.data.replay || ev.source !== replayWindow()) return;
   if (typeof ev.data.time === "number") setBindT(ev.data.time, true);
-  if (Array.isArray(ev.data.reveal) && bpView && bpView.reveal(ev.data.reveal))
+  if (Array.isArray(ev.data.reveal) && bpView && bpView.reveal(ownPops(D.runs[current], ev.data.reveal)))
     document.getElementById("bpCard").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 function binding(r) {

@@ -446,7 +446,9 @@ a path from the project, a path from `experiments/` (`lif/08_tokens/l64_bound_wa
 name from before the ids (`l66_world`), a prefix only one id has, or a word only one folder's path or title has
 (`proto.lif.lang.viewer.page.resolve`).
 
-`python -m proto.lif.lang view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab,
+`python -m proto.lif.lang view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab
+(in a circuit of several agents, a tab per condition and agent, `said · a`, with that agent's blueprint, activity and
+rates; the replay is shared),
 and writes the motif viewer's page (results/traces/lif/<family>/, as experiments/ is laid out: `results/traces/lif/08_tokens/l62_s0.html`; a replay goes beside it): the phases, each read with the answer expected and given, and
 the circuit as a blueprint lit by its activity (the card that drew every population's rate as a trace was dropped:
 the blueprint shows the same). `--until` keeps the first ms of a long run, `--gpu` runs on the GPU. Its card *rates by line, and the gates that leak* gives `.rates`' lines and leaks for the

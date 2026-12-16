@@ -185,7 +185,9 @@ schedule:
     token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
     token[DOUBT] = 11
     called = ["a key", "a door", "a thing", "room", "keeper", "key A", "person", "house", "door 1", "key B", "door 2", "doubt"]   # what each token holds, by its index (the replay's links)
-    display trace, trace_b as links by writing_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions" names called
+    for who in ("a", "b"):                 # each agent's tokens and links (the replay's card)
+        agent who
+        display trace, trace_b as links by writing_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions" names called
     things = [("key_a", key_a, room, R_OWNER, token[person]), ("key_b", key_b, house, R_OWNER, token[keeper]),
               ("door_1", door_1, person, R_OPENED, token[key_a]), ("door_2", door_2, keeper, R_OPENED, token[key_b])]
     deal = [int(i) for i in draw(114).permutation(4)]
