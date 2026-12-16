@@ -50,5 +50,7 @@ def parallel_map(function: Callable[[Any], Any], items: Iterable[Any]) -> list[A
     if _pool is None:
         # One process per seed already uses the cores. BLAS threads would only compete.
         os.environ["OPENBLAS_NUM_THREADS"] = "1"
-        _pool = ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 1) * 3 // 4))
+        # PROTO_WORKERS caps the processes: a large circuit on Brian2 keeps its spikes and holds GBs a run.
+        workers = int(os.environ.get("PROTO_WORKERS") or max(1, (os.cpu_count() or 1) * 3 // 4))
+        _pool = ProcessPoolExecutor(max_workers=workers)
     return list(_pool.map(function, items))
