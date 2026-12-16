@@ -74,8 +74,12 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   controls), and a door it said would open and that stays shut wipes the rule, told or found (12 of 12; two walks
   lost, once; every episode lost without the wipe). This is "a rule told that experience contradicts". It opens: a
   rule weakened by degrees where the world is right most of the time (the store is all or none), a rule that is
-  short told from one that is wrong (L86's completion against the wipe), the chain of two rules with the wipe, and
-  curiosity that follows the fall of the error (L112, first runs).
+  short told from one that is wrong (L86's completion against the wipe), the chain of two rules with the wipe.
+- [x] **Curiosity that follows the fall of the error (L112).** Three screens (known at once, a cycle to learn,
+  noise): the voice that follows the fall gives the noise 0.23 of the visits where the one that follows the error
+  gives it 0.76 and stays, and the cycle 0.44 against a third in turn; the cycle is covered on 10 seeds of 12 against
+  7 in turn and 3 by error. It opens: a thing learned by degrees, where the error falls over many visits and the gain
+  over taking turns can be large; places walked to rather than named; curiosity as a goal among L110's.
 
 ## Next
 

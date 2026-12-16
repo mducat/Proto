@@ -1,0 +1,13 @@
+# -m proto.lif.lang run L112 --gpu --save results/l112_curious_gpu.json {'L112_N': '12', 'PYTHONUTF8': '1'} 2026-12-16T09:38:41
+L112 Curiosity speaks for the screen where the error is falling, not for the one where it is high: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/15_essay/l112_curious_of_progress, on the GPU.
+
+  circuits: curious 53631aeb154b, drawn by error 9e6d4e1e6448, in turn 7a0355ec61ad
+
+  condition             chose      to_steady       to_cycle       to_noise        covered     covered_at          known   steady_known     right_late     noise_stay   right_steady    right_cycle    right_noise
+  curious         1.00 ± 0.00    0.33 ± 0.02    0.44 ± 0.02    0.23 ± 0.02    0.83 ± 0.11   12.80 ± 1.01    0.97 ± 0.02    1.00 ± 0.00    0.69 ± 0.03    0.34 ± 0.03    0.82 ± 0.02    0.63 ± 0.02    0.01 ± 0.01
+    triage: 0 of 240 questions failed
+  drawn by error    1.00 ± 0.00    0.10 ± 0.02    0.14 ± 0.05    0.76 ± 0.07    0.25 ± 0.13    7.33 ± 0.88    0.39 ± 0.14    0.58 ± 0.15    0.09 ± 0.02    1.00 ± 0.00    0.67 ± 0.00    0.53 ± 0.04    0.12 ± 0.01
+    triage: 0 of 240 questions failed
+  in turn         1.00 ± 0.00    0.33 ± 0.00    0.33 ± 0.00    0.33 ± 0.00    0.58 ± 0.15   11.86 ± 0.91    0.90 ± 0.04    1.00 ± 0.00    0.69 ± 0.02    0.00 ± 0.00    0.83 ± 0.00    0.55 ± 0.02    0.06 ± 0.01
+    triage: 0 of 240 questions failed
+  rows kept: results/l112_curious_gpu.json (each failed question: triage --from it)

@@ -1,0 +1,57 @@
+title "A link supposed: written apart from what is believed, its consequences derived, and dropped with them"
+# Every link the network holds is believed: a fact shown is written in the stores a question reads, and stays. Here
+# a link can be supposed. While `supposing` holds, what is written (a fact shown, and the conclusion of a question)
+# goes onto layers of its own, which a question reads together with the layers of what is believed: the
+# supposition's consequences are derived as any answer is, through links supposed and believed alike. `drop` then
+# puts the supposed synapses back to 0, the conclusions drawn under the supposition with them, and the believed
+# layers were never written: nothing has to be undone there.
+use "lib/held_question_synaptic" @ 88f4a7be48b6
+
+part "a question waits for a write"
+    # L110's line: the ask's timer is held off while a token writes.
+    timer_ask until writing_now
+
+part "what is supposed is written apart"
+    input suppose                               # told: what follows is supposed
+    input drop                                  # told: the supposition is given up
+    input drop_all                              # a control's: every link is given up, believed or supposed
+    state supposing cleared by drop
+    supposing <- suppose
+    bus guess : ID_UNITS                        # the believed layers' doubles (lib/held_question_synaptic)
+    bus guess_b : ID_UNITS
+    bus guess_back : ID_UNITS
+    bus guess_back_b : ID_UNITS
+    guess += bound
+    guess += bound_new                          # a conclusion drawn while supposing is supposed too
+    guess_b += bound_b
+    guess_back += bound_back
+    guess_back_b += bound_back_b
+    in token:                                   # the same ports: a token is read on both at once
+        guess <~ port when writing_on cleared by clear_prog, drop, drop_all
+        guess_b <~ port when writing_on cleared by clear_prog, drop, drop_all
+        guess_back <~ port_back when landing cleared by clear_prog, drop, drop_all
+        guess_back_b <~ port_back when landing cleared by clear_prog, drop, drop_all
+        trace <~ port cleared by drop_all
+        trace_b <~ port cleared by drop_all
+        trace_back <~ port_back cleared by drop_all
+        trace_back_b <~ port_back cleared by drop_all
+    believing = tonic & !supposing
+    feigning = supposing & !asking                # supposing, and no relation is asked: a write, if any, is supposed
+    for u in range(ID_UNITS):
+        guess[u] until believing                # nothing appears on the supposed layers unless supposing
+        guess_b[u] until believing
+        guess_back[u] until believing
+        guess_back_b[u] until believing
+        trace[u] until feigning                 # and while supposing the believed layers appear only to be read
+        trace_b[u] until feigning
+        trace_back[u] until feigning
+        trace_back_b[u] until feigning
+    stored += guess
+    stored += guess_back
+    stored_b += guess_b
+    stored_b += guess_back_b
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "one store": ask.ch_ask, supposing.write       # nothing is marked as supposed: it is written as believed
+    lesion "all dropped": ask.ch_ask, supposing.write     # and the protocol's drop clears every link

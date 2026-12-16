@@ -1,0 +1,131 @@
+# L116: a link supposed, its consequences, and its drop. L80's world and facts (eleven tokens) and a third door,
+# which is a door and which no key is known to open.
+#   before    questions on what is believed (one to three relations), and "what opens door 3": a key (door 3 is a door, and a key opens a door).
+#   supposed  twice, with one key then the other (the order dealt by the seed): told `suppose`, the key shown and
+#             door 3 as the door it opens. Then, still supposing:
+#               consequence   "who owns what opens door 3", the answer kept under a name: the key's owner
+#               recalled      the name asked of door 3: the conclusion, read with one step
+#               real during   a question on what is believed (the other door's key's owner)
+#             then told `drop`, and:
+#               dropped       "what opens door 3": a key, by its kind, as before
+#               kept          the name asked of door 3: the conclusion drawn while supposing, if it is still there
+#             The second supposition contradicts the first: its consequence is right only if the first is gone.
+#   after     the questions of `before` again: what is believed is as it was.
+#   "one store": nothing is marked as supposed, the link is written as a fact and the drop finds nothing to clear.
+#   "all dropped": the same, and the drop clears every link (what giving up a supposition costs in one store).
+
+experiment L116                            # its environment: L116_GPU, L116_ONLY, L116_TRACE
+conditions "whole", "one store", "all dropped"
+seeds "L116"                               # the report seeds; L116_SEEDS=tuning, L116_N=n
+judge "before", "consequence 1", "consequence 2", "recalled", "real during", "dropped", "after"
+measure before = correct("before")
+measure consequence_1 = correct("consequence 1")       # the first supposition's consequence
+measure consequence_2 = correct("consequence 2")       # the second's, which contradicts the first
+measure recalled = correct("recalled")                 # a conclusion drawn while supposing, read again
+measure real_during = correct("real during")           # what is believed, asked while supposing
+measure dropped = correct("dropped")                   # after the drop, "what opens door 3": a key, as before
+measure kept = correct("kept")                         # after the drop, the conclusion drawn while supposing is still read
+measure after = correct("after")                       # what is believed, after both drops
+measure ms_consequence = mean("ms consequence 1")      # the time of a question of two relations through the supposed
+measure ms_real = mean("ms real two")                  # link, and through believed ones (door 2, before)
+contrast after: "whole", "all dropped"
+contrast kept: "whole", "one store"
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def ask_of(thing, relations, expected, kind, named, timed):
+    question kind + " " + ", ".join(MOVES[q] for q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    if named:
+        pulse name[R_NEW] for 200          # the name the answer is to be kept under
+        wait 300
+    tell(relations)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    took = waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as kind expect expected label ", ".join(MOVES[q] for q in relations)
+    if timed is not None:
+        score took if ended else None as "ms " + timed expect None label kind
+    off recording
+    wait 500                               # a conclusion is stored here, the loop ended
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS - 1)]   # the last object is the third door
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    door_3 = OBJECTS - 1
+    token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    token[door_3] = 11
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # L80's facts
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)
+    show(a_key, None, True)
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(key_b, None, False)
+    show(a_key, R_ISA, True)
+    show(key_b, None, True)
+    show(keeper, R_OWNER, True)
+    show(key_b, None, True)
+    show(door_2, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(door_3, None, False)              # door 3 is a door: no key is known to open it
+    show(a_door, R_ISA, True)
+    wait 300
+
+    real = [(key_a, (R_OWNER,), person, None), (door_1, (R_OPENED, R_OWNER, R_AT), house, None),
+            (door_2, (R_OPENED, R_OWNER), keeper, "real two"), (key_a, (R_OPENS,), door_1, None),
+            (key_b, (R_OPENS,), door_2, None), (door_1, (R_AT, R_OWNER), keeper, None),
+            (door_3, (R_OPENED,), a_key, None)]
+    for thing, relations, answer, timed in real:
+        ask_of(thing, relations, token[answer], "before", False, timed)
+
+    order = [(key_a, person, door_2, keeper), (key_b, keeper, door_1, person)]
+    if int(draw(116).integers(2)):
+        order = order[::-1]
+    for n, (key, owner, other_door, other_owner) in enumerate(order):
+        pulse suppose for 200
+        wait 300
+        show(key, None, True)              # suppose this key opens door 3
+        show(door_3, R_OPENS, True)
+        wait 300
+        ask_of(door_3, (R_OPENED, R_OWNER), token[owner], "consequence %d" % (n + 1), True, "consequence %d" % (n + 1))
+        ask_of(door_3, (R_NEW,), token[owner], "recalled", False, None)
+        ask_of(other_door, (R_OPENED, R_OWNER), token[other_owner], "real during", False, None)
+        if condition == "all dropped":
+            pulse drop, drop_all for 300
+        else:
+            pulse drop for 300
+        wait 400
+        ask_of(door_3, (R_OPENED,), token[a_key], "dropped", False, None)
+        ask_of(door_3, (R_NEW,), token[owner], "kept", False, None)
+
+    for thing, relations, answer, timed in real:
+        ask_of(thing, relations, token[answer], "after", False, None)
