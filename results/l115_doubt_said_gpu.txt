@@ -1,0 +1,25 @@
+# -m proto.lif.lang run L115 --gpu --save results/l115_doubt_said_gpu.json {'L115_N': '12', 'PYTHONUTF8': '1'} 2026-12-16T08:49:00
+L115 Doubt said: an agent names a thing and says it doubts it, and another declines its wagers on things it never saw: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/15_essay/l115_doubt_said, on the GPU.
+
+  circuits: said e62161a1224f, not heard ec7300399060
+
+  condition        right_a_16     right_b_16        said_16         out_16     right_a_20     right_b_20        said_20         out_20     right_a_23     right_b_23        said_23         out_23     right_a_24     right_b_24        said_24         out_24         forced       accepted        refused           gain            out        follows      unfounded         spoken    spoken_none          names       taken_in         passed    passed_none          latch
+  said            1.00 ± 0.00    0.94 ± 0.06    0.17 ± 0.11    0.17 ± 0.11    0.81 ± 0.10    0.72 ± 0.13    0.92 ± 0.08    0.92 ± 0.08    0.69 ± 0.13    0.78 ± 0.11    0.50 ± 0.15    0.50 ± 0.15    0.28 ± 0.11    0.25 ± 0.13    0.58 ± 0.15    0.58 ± 0.15    0.67 ± 0.05    0.76 ± 0.09    0.63 ± 0.11    0.09 ± 0.09    0.54 ± 0.05    1.00 ± 0.00    0.00 ± 0.00    0.86 ± 0.06    0.29 ± 0.09    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00
+    triage: 468 of 960 questions failed, first cause of each:
+       261  (no cause found)                                ans a 28, ans b 25, doubt a 65, doubt b 59, held 48, said 21, sure b 15
+        51  earlier: doubt a wrong                          ans a 16, ans b 3, doubt b 5, held 10, out 7, said 3, sure b 7
+        36  earlier: held wrong                             out 36
+        36  earlier: out wrong                              held 36
+        36  earlier: ans a wrong                            ans b 1, doubt a 28, doubt b 2, held 2, out 1, said 2
+        30  earlier: ans b wrong                            doubt b 30
+        18  earlier: doubt b wrong                          ans b 18
+      on seeds 100 (33), 101 (45), 102 (42), 103 (32), 104 (39), 105 (39), 106 (42), 107 (39), 108 (36), 109 (41), 110 (43), 111 (37)
+  not heard                      0.97 ± 0.03                   0.00 ± 0.00                   0.75 ± 0.13                   0.00 ± 0.00                   0.83 ± 0.09                   0.00 ± 0.00                   0.25 ± 0.13                   0.00 ± 0.00    0.70 ± 0.05    0.70 ± 0.05                   0.00 ± 0.00    0.00 ± 0.00                   0.00 ± 0.00                                                                               0.00 ± 0.00    0.00 ± 0.00
+    triage: 388 of 528 questions failed, first cause of each:
+       134  (no cause found)                                ans b 21, doubt b 65, held 12, sure b 36
+       121  earlier: held wrong                             ans b 4, doubt b 9, out 96, sure b 12
+        84  earlier: out wrong                              held 84
+        31  earlier: ans b wrong                            doubt b 31
+        18  earlier: doubt b wrong                          ans b 18
+      on seeds 100 (30), 101 (35), 102 (30), 103 (33), 104 (33), 105 (29), 106 (38), 107 (31), 108 (29), 109 (33), 110 (36), 111 (31)
+  rows kept: results/l115_doubt_said_gpu.json (each failed question: triage --from it)

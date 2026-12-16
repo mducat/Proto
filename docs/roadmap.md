@@ -62,6 +62,13 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   only), a look that brings something new (one object at a time, essay §9.7) where looking again at the same scene
   brings little, a walk or a puzzle that turns back on a doubt, and the same monitor on L111's prediction (a doubt
   about a rule before it is refuted).
+- [x] **Doubt as a token, kept and said (L114, L115).** The doubt is linked to a token that stands for it, on the
+  tokens chosen: consulted tens of seconds later with the latch silent (declined 0.65 ± 0.11 against 0.13 ± 0.06,
+  +0.10 ± 0.05 right among the wagers taken), reached by questions of two relations (0.97 against 0.00), and said
+  to another agent, which declines what it was told and nothing else (1.00 against 0.00). It opens: the note on the
+  thing asked about rather than on the tokens chosen (half of the doubts are lost or misplaced there), a doubt on a
+  link (a rule) and its use in a walk, a doubt taken back (L111's wipe), a listener that weighs what it is told
+  against what it sees.
 - [x] **The residual as the gate of writing (L111).** A question that ends with nothing lacking is a prediction: an
   opening it predicted writes nothing (blocking, 12 seeds of 12 against the card fetched on 12 of 12 in both
   controls), and a door it said would open and that stays shut wipes the rule, told or found (12 of 12; two walks

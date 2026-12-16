@@ -188,6 +188,12 @@ them until one of those experiments is taken up again.
   is called; to check on L66 and the walks before changing it.
 - **L113 copies L110's line** (`timer_ask until writing_now`, with its value). Pay off: into
   `lib/held_question_synaptic`, pinned again by L80, L110 and L113 (another fingerprint for L80: to run again).
+- **L114 copies L113's and L110's lines, and L115 copies L114's** (two agents, the same network). L115 carries two
+  fixes L114 lacks (`to_note` at a veto of 500; no token notes while any other port fires), found after L114's
+  report: L114 as reported cuts some notes short. Pay off: the monitor and the note into a library
+  (`lib/doubt_noted`), pinned by both, and L114 run again. Neither protocol is linted.
+- **An object can take two tokens at the facts** (seen in L114 on tuning seed 13 and L115 on seed 5: two tokens
+  recruited in one show, the later objects shifted by one). A loss of `lib/held_question_synaptic`, not traced.
 - **L113's `CRITERION` was not searched** (the first value tried on the bench was kept), and its protocol is not
   linted (lint plays a protocol 1,020 times; a protocol that waits and loops on looks).
 - **L110's lesion of the broadcast is missing**, and its protocol is not linted (lint plays a protocol 1,020 times).

@@ -441,3 +441,10 @@
       not); a wrong token chosen with no contest gives no doubt. The protocol offers, clears and shows again;
       looking again at the same scene brings no established gain. One question of one relation, not a walk or a
       puzzle. One criterion, not searched.
+    - *Doubt as a token (L114, L115)* is written on the tokens chosen when the doubt arises, not on the thing shown
+      or asked about: where the scene ended on a look-alike the thing is wagered on later and the look-alike
+      declined (declined 0.65 ± 0.11 of the things doubted, 0.13 of the others; gain +0.10 ± 0.05, two standard
+      errors; the first eight tuning seeds said 0.95 and +0.16). One doubt, never graded, counted nor taken back;
+      the object that stands for doubt is given. Said to another agent it is passed whole (1.00 against 0.00) with
+      the speaker's misplaced notes, and the listener's gain is not established (+0.09 ± 0.09); the protocol leads
+      the talk.

@@ -1,0 +1,29 @@
+# -m proto.lif.lang run L114 --gpu --save results/l114_doubt_kept_gpu.json {'L114_N': '12', 'PYTHONUTF8': '1'} 2026-12-16T07:00:45
+L114 Doubt kept as a link to a token: a wager declined later, from what was noted when the choice was contested: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/15_essay/l114_doubt_kept, on the GPU.
+
+  circuits: whole a45171babc2f, no note 1e98ffe16078
+
+  condition          right_16       doubt_16         out_16        said_16       right_20       doubt_20         out_20        said_20       right_23       doubt_23         out_23        said_23       right_24       doubt_24         out_24        said_24         forced       accepted        refused           gain            out        follows      unfounded          latch            age     remembered remembered_none          chain     chain_none
+  whole           1.00 ± 0.00    0.00 ± 0.00    0.21 ± 0.11    0.25 ± 0.13    0.76 ± 0.12    0.26 ± 0.12    0.33 ± 0.14    0.33 ± 0.14    0.57 ± 0.13    0.62 ± 0.12    0.42 ± 0.14    0.50 ± 0.15    0.36 ± 0.12    0.74 ± 0.11    0.62 ± 0.14    0.75 ± 0.13    0.69 ± 0.06    0.79 ± 0.07    0.53 ± 0.12    0.10 ± 0.05    0.40 ± 0.06    0.65 ± 0.11    0.13 ± 0.06    0.00 ± 0.00   71.78 ± 4.70    0.71 ± 0.12    0.17 ± 0.07    0.97 ± 0.02    0.00 ± 0.00
+    triage: 1080 of 1706 questions failed, first cause of each:
+       315  earlier: clash wrong                            age 62, ans 35, chain 7, doubt 36, held 26, out 116, sees 26, sure 7
+       201  earlier: held wrong                             ans 59, clash 26, doubt 80, sees 36
+       163  earlier: doubt wrong                            clash 163
+       130  earlier: sees wrong                             clash 76, doubt 54
+       109  earlier: out wrong                              held 109
+        67  (no cause found)                                chain 27, clash 21, sure 19
+        57  earlier: age wrong                              held 57
+        38  earlier: ans wrong                              clash 2, doubt 1, sees 35
+      on seeds 100 (99), 101 (74), 102 (103), 103 (101), 104 (90), 105 (98), 106 (96), 107 (72), 108 (84), 109 (99), 110 (83), 111 (81)
+  no note         1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.76 ± 0.12    0.26 ± 0.12    0.00 ± 0.00    0.00 ± 0.00    0.56 ± 0.13    0.64 ± 0.12    0.00 ± 0.00    0.00 ± 0.00    0.36 ± 0.12    0.71 ± 0.11    0.00 ± 0.00    0.00 ± 0.00    0.69 ± 0.06    0.69 ± 0.06                   0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                   0.00 ± 0.00    0.00 ± 0.00                   0.00 ± 0.00
+    triage: 1145 of 1644 questions failed, first cause of each:
+       326  earlier: clash wrong                            ans 36, chain 12, doubt 35, held 12, out 192, sees 27, sure 12
+       200  earlier: held wrong                             ans 59, clash 25, doubt 80, sees 36
+       180  earlier: out wrong                              held 180
+       164  earlier: doubt wrong                            clash 164
+       133  earlier: sees wrong                             clash 77, doubt 56
+       104  (no cause found)                                chain 48, clash 20, sure 36
+        38  earlier: ans wrong                              clash 2, doubt 1, sees 35
+      on seeds 100 (104), 101 (82), 102 (103), 103 (101), 104 (94), 105 (105), 106 (100), 107 (84), 108 (88), 109 (101), 110 (92), 111 (91)
+  not run, extra conditions (L114_ALL=1, or --all): no consult
+  rows kept: results/l114_doubt_kept_gpu.json (each failed question: triage --from it)
