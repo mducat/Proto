@@ -94,6 +94,7 @@ def trial(name, levels, key_of, late):
     return _served, _decided, _when
 
 schedule:
+    display trace, trace_b as links by writing_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions"
     on tonic
     off recording                          # spikes are kept only over the trials
     wait 300

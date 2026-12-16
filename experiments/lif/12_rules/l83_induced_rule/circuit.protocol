@@ -237,6 +237,7 @@ schedule:
     display opened_before as set label "kinds that opened a door" names tokens
     display word as set label "question asked" names told
     display current as one label "token the network is on" names tokens
+    display links_a, links_b as links by writes_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions" names tokens
     display lit as set label "the wave" names tokens
     display at as one label "where it places itself" names tokens
     display act as one label "move taken" names MOVES

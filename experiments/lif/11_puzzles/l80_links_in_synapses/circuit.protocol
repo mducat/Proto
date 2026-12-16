@@ -77,6 +77,8 @@ schedule:
     objects = [int(o) for o in rng.permutation(OBJECTS)]
     a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
     token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    called = ["a key", "a door", "a thing", "room", "keeper", "key A", "person", "house", "door 1", "key B", "door 2"]   # what each token holds, by its index (the replay's links)
+    display trace, trace_b as links by writing_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions" names called
     pulse clear_prog for 300
     wait 400
     show(a_key, None, False)               # a key opens a door

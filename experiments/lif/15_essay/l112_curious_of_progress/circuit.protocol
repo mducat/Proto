@@ -110,6 +110,7 @@ def choose(tag):                           # the network names the screen to wat
     return _token
 
 schedule:
+    display links_a, links_b as links by writes_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions"
     on tonic
     off recording                          # spikes are kept only over the waits
     wait 300

@@ -72,6 +72,8 @@ schedule:
     door_3 = OBJECTS - 1
     token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
     token[door_3] = 11
+    called = ["a key", "a door", "a thing", "room", "keeper", "key A", "person", "house", "door 1", "key B", "door 2", "door 3"]   # what each token holds, by its index (the replay's links)
+    display trace, trace_b as links by writing_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions" names called
     pulse clear_prog for 300
     wait 400
     show(a_key, None, False)               # L80's facts

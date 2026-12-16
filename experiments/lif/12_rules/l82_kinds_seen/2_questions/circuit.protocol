@@ -84,6 +84,7 @@ def ask_of(thing, relations, expected, measured, label):       # expected: a tok
     wait 300
 
 schedule:
+    display links_a, links_b as links by writes_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions"
     display pixel as image width 16 label "what the eye is shown"
     display trait as set label "traits seen (lib/kinds's `trait`)"
     on tonic

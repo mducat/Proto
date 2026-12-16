@@ -97,6 +97,7 @@ def speak():                               # A says what it has to say, one sent
     return _said
 
 schedule:
+    display links_a, links_b as links by writes_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions"
     for who in ("a", "b"):
         agent who
         on tonic

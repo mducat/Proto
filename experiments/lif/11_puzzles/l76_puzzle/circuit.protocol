@@ -250,6 +250,8 @@ schedule:
     display need as flag label "a way was shut: a need"
     display want as set label "question asked" names asked
     display current as one label "token the network is on" names tokens
+    display bound, bound_b as links by storing keys KEY ids IDS relations MOVES cleared by clear_prog label "links on" names tokens
+    display bound_new as links by closing keys KEY ids IDS relations MOVES cleared by clear_prog label "conclusions" names tokens
     display lit as set label "the wave" names tokens
     display at as one label "where it places itself" names tokens
     display act as one label "move taken" names MOVES

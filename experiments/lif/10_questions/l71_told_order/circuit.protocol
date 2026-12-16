@@ -54,6 +54,7 @@ def ask_of(thing, relations, expected, kind, timed):
     wait 100
 
 schedule:
+    display bound as links by storing keys KEY ids IDS relations MOVES cleared by clear_prog label "links on"
     on tonic
     off recording                          # spikes are kept only over the questions
     wait 300

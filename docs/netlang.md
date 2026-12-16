@@ -614,7 +614,19 @@ display need as flag label "a way was shut"             # a population, on or of
 display current as one label "token" names tokens       # current_0, ...: the one firing, named by names[i]
 display want as set label "asked" names asked           # those firing; names a dict by index ("0_8") or a list
 display pixel as image width 16 label "the image"       # an array of inputs as a grid: the rate each is given
+display trace, trace_b as links by writing_on keys KEY ids IDS relations MOVES cleared by clear_prog names called
 ```
+
+A `links` display decodes the links the tokens write, for the card *Links between tokens*: each time a token's
+writer fires (`writing_on_3`), the units lit on the layers named (above 40 Hz and a third of the busiest) are the
+pattern written; unpermuted by each relation's key, the identity whose units it holds whole is the token linked to
+(one unit short: shown as half written). With several layers, `STORE_OF` says which relations each holds, and
+relations sharing a key in one layer read as one (`E or is a`). `keys`, `ids` and `relations` are read from the
+circuit's constants, never from the schedule's names; `cleared by` empties the card when that input comes on; `names`
+names the tokens by index (what each holds). The card lists every token with its links at the time shown, each
+token a button that opens its populations on the blueprint. It reads what is written, not what a store still holds
+(a link wiped by anything but `cleared by` stays shown). The protocols of L68 to L120 have the line (by `storing` on
+`bound`, by `writes_on` on `links_a`, by `writing_on` on `trace`, as their library writes).
 
 Every input the protocol turns on is shown with no line needed: the card *The inputs* lists, at each time, each
 input on with the rate it is given, grouped by array (`trait: 1, 4, 6  100 Hz`), and each has a strip under the

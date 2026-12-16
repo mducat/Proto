@@ -36,6 +36,7 @@ measure ms_question = mean("ms question")
 use "lib/surprise_write"                   # the steps of an episode; lib/rule_told's and lib/kind_rules's with them
 
 schedule:
+    display links_a, links_b as links by writes_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions"
     on tonic
     off recording                          # spikes are kept only over the questions
     wait 300

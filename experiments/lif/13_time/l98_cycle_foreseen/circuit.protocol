@@ -193,6 +193,7 @@ def episode(e, edges, objects, p0, gate_object, gate_at, sign_object, sign_token
     return gate_at if arrived_there else spot, phase
 
 schedule:
+    display links_a, links_b as links by writes_on keys KEY ids IDS relations MOVES cleared by clear_prog label "links on, and conclusions"
     on tonic
     off recording                          # spikes are kept only over the questions
     wait 300

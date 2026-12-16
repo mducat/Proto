@@ -170,6 +170,12 @@ def _statement(s: str, line: int = 0) -> str:
         return f"_read({m.group(1)}, {m.group(2)}, {above}, {m.group(4)}, {m.group(5)}, {m.group(6) or 'None'})"
     if m := WORLD.fullmatch(s):
         return f'_world("{m.group(1)}", {m.group(2)}, dict({m.group(3) or ""}))'
+    if m := LINKS.fullmatch(s):
+        # the keys, identities, relations and stores are the circuit's constants: read from the protocol's
+        # module scope, so that a name of the schedule (L95's `KEY`, a thing shown) does not shadow them
+        return (f"_links([{', '.join(_names(m.group(1)))}], {m.group(2)}, {m.group(3)!r}, {m.group(4)!r}, "
+                f"{m.group(5)!r}, [{', '.join(_names(m.group(6) or ''))}], {m.group(7) or 'None'}, "
+                f"{m.group(8) or 'None'})")
     if m := DISPLAY.fullmatch(s):
         return (f'_display({m.group(1)}, "{m.group(2)}", {m.group(4) or "None"}, {m.group(5) or "None"}, '
                 f'{m.group(3) or "None"})')
@@ -194,6 +200,11 @@ CAUSE = re.compile(r"""cause\s+(f?"[^"]*"|f?'[^']*')\s+if\s+(.+?)(?:\s+over\s+(.
 WORLD = re.compile(r"world\s+(\w+)\s+(.+?)(?:\s+with\s+(.+))?")
 DISPLAY = re.compile(r"display\s+(\S+)\s+as\s+(flag|one|set|image)(?:\s+width\s+(\S+))?(?:\s+label\s+(.+?))?"
                      r"(?:\s+names\s+(.+))?")
+
+# the links the tokens write, decoded for a replay's card: the layers (or buses) a link's pattern appears on while
+# a token's writer fires, the keys that permute an identity by its relation, the identities (`proto.lif.lang.viewer.replay.links`)
+LINKS = re.compile(r"display\s+(.+?)\s+as\s+links\s+by\s+(\S+)\s+keys\s+(.+?)\s+ids\s+(.+?)(?:\s+relations\s+(.+?))?"
+                   r"(?:\s+cleared\s+by\s+(.+?))?(?:\s+label\s+(.+?))?(?:\s+names\s+(.+))?")
 
 USE = re.compile(r'use\s+"([^"]+)"\s*(#.*)?')
 HEADER = re.compile(r'(experiment|conditions|seeds|measure|contrast)\b|(extra|judge)\s+"')
@@ -685,6 +696,18 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
                                  "label": str(label) if label is not None else str(stem), "names": _plain(names)}
                                 | ({"width": int(width)} if width is not None else {}))
 
+    def links(layers, writer, keys, ids, relations, clears, label, names):
+        constant = lambda text: None if text is None else eval(text, dict(run.scope))
+        keys, ids, relations = constant(keys), constant(ids), constant(relations)
+        stores = run.scope.get("STORE_OF")
+        if not any(d["kind"] == "links" and d["stem"] == of(writer) and d["layers"] == [of(x) for x in layers]
+                   for d in run.displays):
+            run.displays.append({"kind": "links", "stem": of(writer), "layers": [of(x) for x in layers],
+                                 "keys": _plain(keys), "ids": _plain(ids), "relations": _plain(relations),
+                                 "clears": [of(x) for x in clears], "names": _plain(names),
+                                 "stores": _plain(stores) if stores is not None and len(layers) > 1 else None,
+                                 "label": str(label) if label is not None else "links"})
+
     def allow(names, ms, line):
         run.allowed.append({"window": (run.t, run.t + ms), "names": [of(n) for n in names], "line": line})
 
@@ -702,7 +725,7 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
 
     return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_expect": expect,
             "_agent": agent, "_rest": rest, "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
-            "_world": world, "_display": display,
+            "_world": world, "_display": display, "_links": links,
             "now": lambda: run.t,  # the clock, in ms: a world that moves at its own pace (L99)
             "draw": lambda *key: np.random.default_rng((run.seed, *key))}
 

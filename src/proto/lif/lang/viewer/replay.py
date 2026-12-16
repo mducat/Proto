@@ -41,7 +41,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = 2  # 2: `inputs`, and displays `as image`
+VERSION = 3  # 2: `inputs`, and displays `as image`; 3: `links`, the links the tokens write
 
 SWITCHES = {"recording", "learning"}  # events that are not inputs
 
@@ -159,6 +159,69 @@ def image_series(inputs: dict, sizes, display: dict) -> list:
     return out
 
 
+LINK_LIT = 40.0  # Hz: a unit of a layer is part of the pattern written when it fires above this over the write
+LINK_SHARE = 0.3  # and above this share of the layer's busiest unit
+
+
+def links(bench, spec: dict, end: float, events: list) -> dict:
+    """The links the tokens write, as a `links` display declares them: each time a token's writer (`writing_on_3`)
+    is on, the units lit on the layers are the pattern written, and the identity and relation it holds are those
+    whose units it holds whole once unpermuted by the relation's key (`permute` sends unit u to key[u]); one unit
+    short is kept too, marked half written. What the page needs: the tokens (named as the protocol names them, with
+    their populations for the blueprint), the links written ([t, from, relation, to, whole, layer]) and the times
+    the stores are cleared (an input of `cleared by` turned on)."""
+    from .timeline import states
+
+    writers = members(bench.sizes, spec["stem"])
+    if not writers:
+        return {}
+    keys, ids = spec["keys"], [set(i) for i in spec["ids"]]
+    relations, stores = spec.get("relations"), spec.get("stores")
+    called = lambda r: relations[r] if isinstance(relations, list) and r < len(relations) else str(r)
+    # the relations each layer can hold (`STORE_OF`: layer i of the line holds the relations q with STORE_OF[q] == i),
+    # those that share a key there read together ("E or is a": the network itself does not tell them apart)
+    by_layer = {}
+    for i, layer in enumerate(spec["layers"]):
+        kept = [r for r in range(len(keys)) if stores is None or (r < len(stores) and stores[r] == i)]
+        groups: dict[tuple, list[int]] = {}
+        for r in kept:
+            groups.setdefault(tuple(keys[r]), []).append(r)
+        by_layer[layer] = [(list(key), " or ".join(called(r) for r in rs)) for key, rs in groups.items()]
+    layers = {layer: [n for n, _ in members(bench.sizes, layer)] for layer in spec["layers"]}
+    edges, state = states(bench, [n for n, _ in writers], 0.0, end)
+    written = []
+    for name, k in writers:
+        on = state[name][1]
+        starts = [i for i in range(len(on)) if on[i] and (i == 0 or not on[i - 1])]
+        for i in starts:
+            j = i
+            while j < len(on) and on[j]:
+                j += 1
+            t0, t1 = float(edges[i]), float(edges[min(j, len(edges) - 1)])
+            if t1 <= t0:
+                continue
+            for layer, units in layers.items():
+                rates = np.array([np.count_nonzero((bench.spike_times(u) >= t0) & (bench.spike_times(u) < t1))
+                                  / bench.sizes[u] / ((t1 - t0) / 1000) for u in units])
+                if not len(rates) or rates.max() < LINK_LIT:
+                    continue
+                lit = {u for u, r in enumerate(rates) if r >= LINK_LIT and r >= LINK_SHARE * rates.max()}
+                for key, relation in by_layer[layer]:
+                    for q, ident in enumerate(ids):
+                        held = sum(1 for u in ident if u < len(key) and key[u] in lit)
+                        if held >= len(ident) - 1 and str(q) != k:
+                            written.append([t0, k, relation, str(q), held == len(ident), layer])
+    tokens = sorted({k for _, k in writers} | {w[3] for w in written}, key=int)
+    names = spec.get("names")
+    # a token's populations the blueprint opens: its writer's and those every library of tokens has
+    token_pops = {k: [n for n in (f"{spec['stem']}_{k}", f"port_{k}", f"storing_{k}", f"landing_{k}", f"last_{k}",
+                                  f"recruited_{k}") if n in bench.sizes] for k in tokens}
+    cleared = sorted({float(t) for t, name, on in events or [] if str(name) in spec.get("clears", []) and on})
+    return {"label": spec.get("label") or "links",
+            "tokens": [{"k": k, "name": named(k, names), "pops": token_pops[k]} for k in tokens],
+            "written": sorted(written), "cleared": cleared}
+
+
 def replay_data(bench, info: dict, trace: list, end: float, title: str, condition: str, seed: int,
                 events: list | None = None) -> dict:
     """What the page shows, as JSON holds it: the world's changes, each display's changes, and the marks (the
@@ -176,9 +239,11 @@ def replay_data(bench, info: dict, trace: list, end: float, title: str, conditio
     world = [w for w in info.get("world", []) if w["t"] <= end]
     inputs = given(events or [], end)
     displays = [{**d, "changes": image_series(inputs, bench.sizes, d) if d["kind"] == "image" else series(bench, d, end),
-                 "pops": populations(bench, d)} for d in info.get("displays", [])]
+                 "pops": populations(bench, d)} for d in info.get("displays", []) if d["kind"] != "links"]
+    stores = [found for d in info.get("displays", []) if d["kind"] == "links" and (found := links(bench, d, end, events))]
     return {"format": "proto-replay", "version": VERSION, "title": title, "condition": condition, "seed": seed,
             "end": end, "world": world, "displays": displays, "names": meanings(world, displays), "inputs": inputs,
+            **({"links": stores} if stores else {}),
             "marks": sorted(marks, key=lambda m: m["t"])}
 
 
@@ -272,6 +337,16 @@ button, select { font:inherit; color:var(--ink); background:var(--panel); border
 #given .row > span:first-child { flex-shrink:0; }
 #given .row .v { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .strip canvas { flex:1; height:9px; border-radius:3px; background:color-mix(in srgb, var(--line) 50%, transparent); min-width:0; }
+/* the links the tokens hold: a row a token, what it stands for, then its links; a fixed height, so that the log
+   below does not move as links are written */
+#links { height:230px; overflow:auto; font-size:13px; }
+#links .tok { padding:3px 0; border-bottom:1px solid var(--line); }
+#links .tok.empty { color:var(--soft); }
+#links button.token { font:inherit; font-weight:600; padding:0 6px; border-radius:5px; color:var(--accent); }
+#links button.token.target { font-weight:400; }
+#links .rel { color:var(--soft); font-size:12px; }
+#links .half { font-style:italic; opacity:.7; }
+#links .link { white-space:nowrap; margin-right:10px; }
 table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; color:var(--soft); }
 </style></head><body>
 <header><h1 id="title"></h1><p id="sub"></p></header>
@@ -280,6 +355,7 @@ table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; 
   <div style="display:flex; flex-direction:column; gap:14px">
     <section><h2>The inputs</h2><div id="images"></div><div id="given"></div></section>
     <section><h2>The network</h2><div id="net"></div></section>
+    <section id="linkcard" hidden><h2 id="linkhead">Links between tokens</h2><div id="links"></div></section>
     <section><h2>What happened</h2><div id="log"></div></section>
   </div>
 </main>
@@ -296,6 +372,9 @@ const COLORS = ["#2f6fde", "#8e44ad", "#16a085", "#d35400", "#c2185b", "#5d7a00"
 const world = (DATA.world || []).slice().sort((a, b) => a.t - b.t);
 const allDisplays = DATA.displays || [], marks = DATA.marks || [], inputs = DATA.inputs || {};
 const images = allDisplays.filter(d => d.kind === "image"), displays = allDisplays.filter(d => d.kind !== "image");
+const stores = DATA.links || [];          // the links the tokens write, each store as its `display ... as links` line
+const tokens = new Map();                 // each token once, by its index: its name and its populations
+stores.forEach(st => st.tokens.forEach(k => { if (!tokens.has(k.k)) tokens.set(k.k, k); }));
 const stemOf = n => n.replace(/(_\d+)+$/, ""), indexOf = n => (n.match(/((_\d+)+)$/) || ["", ""])[1].slice(1).replace(/_/g, ",");
 const inImage = new Set(images.map(d => d.stem));
 function rateAt(ch, t) { let r = 0; for (const [at, v] of ch) { if (at > t) break; r = v; } return r; }
@@ -442,6 +521,29 @@ function draw(t) {
       ? `<button class="link" data-i="${i}" title="open on the blueprint the populations of the value shown (all of the display's when none is)">link</button>` : "";
     return `<div class="row"><span><span class="dot" style="background:${c}"></span>${esc(d.label || d.stem)}</span><span class="v">${shown}${link}</span></div>`;
   }).join("") || `<span style="color:var(--soft)">The protocol has no display line.</span>`;
+  if (stores.length) {                      // the links held at t: written since the store was last cleared
+    const held = new Map();                 // token -> [[relation, to, whole]]
+    stores.forEach(st => {
+      const since = Math.max(-1, ...st.cleared.filter(c => c <= t));
+      const seen = new Set();
+      st.written.forEach(([at, from, rel, to, whole]) => {
+        if (at < since || at > t) return;
+        const key = from + "|" + rel + "|" + to;
+        if (seen.has(key)) return;
+        seen.add(key);
+        if (!held.has(from)) held.set(from, []);
+        held.get(from).push([rel, to, whole]);
+      });
+    });
+    const tok = k => { const x = tokens.get(k); return x ? x : {k, name: k, pops: []}; };
+    const chip = (k, cls) => `<button class="token ${cls || ""}" data-k="${esc(k)}" title="token ${esc(k)}: open its populations on the blueprint">${esc(tok(k).name)}</button>`;
+    $("links").innerHTML = [...tokens.keys()].sort((a, b) => a - b).map(k => {
+      const ls = held.get(k) || [];
+      return `<div class="tok${ls.length ? "" : " empty"}">${chip(k)}<span class="rel">token ${esc(k)}</span> ` +
+        ls.map(([rel, to, whole]) => `<span class="link${whole ? "" : " half"}" title="${whole ? "" : "half written: one unit of the identity missing"}">` +
+          `<span class="rel">${esc(rel)} →</span>${chip(to, "target")}</span>`).join("") + `</div>`;
+    }).join("");
+  }
   let last = -1;
   logLines.forEach((m, k) => { const past = m.t <= t; m.el.className = (past ? "past " : "") + (m.cls || ""); if (past) last = k; });
   if (last >= 0 && last !== shownLast) { logLines[last].el.className += " now"; showInLog(logLines[last].el); }
@@ -529,6 +631,16 @@ $("net").addEventListener("click", e => {
   if (!pops.length) pops = Object.values(d.pops).flat();
   tell({reveal: pops});
 });
+if (stores.length) {
+  $("linkcard").hidden = false;
+  $("linkhead").textContent = "Links between tokens (" + stores.map(st => st.label).join("; ") + ")";
+  $("links").addEventListener("click", e => {
+    const b = e.target.closest("button.token");
+    if (!b) return;
+    const x = tokens.get(b.dataset.k);
+    if (x && x.pops.length) tell({reveal: x.pops});
+  });
+}
 function frame(ts) {
   if (!playing) return;
   if (before !== null) seek(now + (ts - before) * +$("speed").value);

@@ -51,6 +51,8 @@ def ask_of(thing, relations, expected, kind, timed):
     wait 500                               # a conclusion is stored here, the loop ended
 
 schedule:
+    display bound as links by storing keys KEY ids IDS relations MOVES cleared by clear_prog label "links on"
+    display bound_new as links by closing keys KEY ids IDS relations MOVES cleared by clear_prog label "conclusions"
     on tonic
     off recording                          # spikes are kept only over the questions
     wait 300
