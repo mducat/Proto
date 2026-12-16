@@ -54,9 +54,10 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   all with a threshold and a time that grows toward it, one of two objects, a question that waits for a write; each
   with its lesion. It opens: an eye that takes one object at a time against the third token chosen for two objects
   held together (essay §9.7), a lesion of the broadcast, the same measures under a puzzle.
-- [ ] **Confidence read from the workspace's competition (L113; tuning seeds, report to come).** A monitor of the
+- [x] **Confidence read from the workspace's competition (L113).** A monitor of the
   choice itself (two tokens chosen at once, for long enough) held as doubt; a question that may be declined is
-  declined in doubt, and what is answered is right more often than what is forced; a lesion of the monitor removes
+  declined in doubt, and what is answered is right more often than what is forced at the same strengths (+0.22 ±
+  0.04 where the second object is 3 to 5 mV under the first, nothing within 2 mV); a lesion of the monitor removes
   the declining only. It opens: a wager sized by the confidence (the graded rate is there, read by the protocol
   only), a look that brings something new (one object at a time, essay §9.7) where looking again at the same scene
   brings little, a walk or a puzzle that turns back on a doubt, and the same monitor on L111's prediction (a doubt

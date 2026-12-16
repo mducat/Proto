@@ -1,7 +1,8 @@
 # Experiment L113: confidence read from the workspace's competition (`experiments/lif/15_essay/l113_confidence/`)
 
-**State (2026-12-16): run on eight tuning seeds (GPU), the main condition, and its lesion on two; no report yet; not
-checked on Brian2.**
+**State (2026-12-16): a short report on the first twelve report seeds, both conditions (GPU,
+`results/l113_confidence_gpu.txt`, rows in `results/l113_confidence_gpu.json`); not checked on Brian2.** Before it,
+eight tuning seeds, which gave the same picture.
 
 L110 measured the workspace of the network that reasons: one token chosen, among those the object held matches, by a
 competition. When two objects are shown together the stronger's token is chosen, less often as the other gets
@@ -49,51 +50,79 @@ offers. What the network does: holds or not a doubt from its own choice, and dec
 
 - `no monitor`: `doubt` is never written (the lesion of what is added). `clash` still fires and is still read.
 
-## First runs (tuning seeds 0 to 7, GPU, 864 trials; `results/scratch`, not a report)
+## Report (twelve report seeds, 100 to 111, GPU)
 
-Means over seeds ± standard error; 32 trials a level and a mode.
+Means over seeds ± standard error; 48 trials a level and a mode, 1,296 a condition.
 
 | second object at (first at 25 mV) | alone | 16 mV | 18 | 20 | 21 | 22 | 23 | 24 | 25 |
 |---|---|---|---|---|---|---|---|---|---|
-| forced: right | 0.97 ± 0.03 | 0.94 ± 0.04 | 0.91 ± 0.07 | 0.91 ± 0.05 | 0.84 ± 0.07 | 0.69 ± 0.08 | 0.50 ± 0.07 | 0.50 ± 0.09 | 0.38 ± 0.07 |
-| `clash` over the choice (Hz) | 0.0 | 0.0 | 0.1 | 9 ± 7 | 22 ± 11 | 43 ± 11 | 47 ± 10 | 53 ± 13 | 75 ± 20 |
-| doubt held | 0.00 | 0.00 | 0.00 | 0.09 ± 0.07 | 0.25 ± 0.07 | 0.44 ± 0.06 | 0.72 ± 0.06 | 0.84 ± 0.08 | 0.84 ± 0.10 |
-| offered: declined | 0.00 | 0.00 | 0.00 | 0.12 ± 0.08 | 0.31 ± 0.06 | 0.59 ± 0.12 | 0.72 ± 0.03 | 0.81 ± 0.10 | 0.88 ± 0.07 |
-| offered: right, of those answered | 1.00 ± 0.00 | 0.94 ± 0.04 | 0.91 ± 0.05 | 0.97 ± 0.03 | 0.90 ± 0.07 | 0.72 ± 0.16 | 0.75 ± 0.16 | 0.61 ± 0.20 | 0.00 (4 answered) |
-| look: right | 0.94 ± 0.04 | 0.91 ± 0.07 | 1.00 ± 0.00 | 0.94 ± 0.04 | 0.84 ± 0.07 | 0.78 ± 0.09 | 0.59 ± 0.07 | 0.44 ± 0.09 | 0.34 ± 0.07 |
-| look: looks taken | 1.00 | 1.00 | 1.00 | 1.03 ± 0.03 | 1.84 ± 0.17 | 2.38 ± 0.14 | 2.78 ± 0.38 | 3.19 ± 0.20 | 3.44 ± 0.30 |
+| forced: right | 0.96 ± 0.03 | 0.94 ± 0.04 | 0.92 ± 0.04 | 0.75 ± 0.06 | 0.67 ± 0.05 | 0.54 ± 0.06 | 0.40 ± 0.05 | 0.35 ± 0.06 | 0.21 ± 0.06 |
+| `clash` over the choice (Hz) | 0.0 | 0.0 | 5 ± 3 | 12 ± 3 | 26 ± 5 | 61 ± 17 | 53 ± 9 | 77 ± 22 | 80 ± 19 |
+| doubt held | 0.00 | 0.00 | 0.04 ± 0.03 | 0.19 ± 0.06 | 0.52 ± 0.07 | 0.75 ± 0.08 | 0.81 ± 0.05 | 0.75 ± 0.07 | 0.85 ± 0.05 |
+| offered: declined | 0.00 | 0.02 ± 0.02 | 0.04 ± 0.03 | 0.19 ± 0.04 | 0.48 ± 0.08 | 0.65 ± 0.10 | 0.71 ± 0.08 | 0.90 ± 0.04 | 0.90 ± 0.06 |
+| offered: right, of those answered (pooled) | 0.96 (46 of 48) | 0.96 (45 of 47) | 0.91 (42 of 46) | 0.90 (35 of 39) | 0.84 (21 of 25) | 0.76 (13 of 17) | 0.36 (5 of 14) | 0.20 (1 of 5) | 0.20 (1 of 5) |
+| the same less forced, seed by seed | | | 0.00 ± 0.06 | +0.14 ± 0.04 | +0.23 ± 0.06 | +0.29 ± 0.08 (8 seeds) | -0.06 ± 0.13 (7) | -0.10 ± 0.10 (5) | |
+| look: right | 0.96 ± 0.04 | 0.98 ± 0.02 | 0.94 ± 0.03 | 0.81 ± 0.04 | 0.77 ± 0.05 | 0.60 ± 0.06 | 0.44 ± 0.04 | 0.29 ± 0.05 | 0.21 ± 0.05 |
+| look: looks taken | 1.00 | 1.00 | 1.10 ± 0.07 | 1.69 ± 0.18 | 1.85 ± 0.15 | 2.88 ± 0.24 | 3.00 ± 0.23 | 3.31 ± 0.26 | 3.40 ± 0.20 |
+| `no monitor`: forced right / offered right | 0.94 / 0.92 | 0.90 / 0.92 | 0.85 / 0.90 | 0.83 / 0.77 | 0.62 / 0.65 | 0.52 / 0.54 | 0.42 / 0.42 | 0.35 / 0.33 | 0.23 / 0.29 |
 
-- **The monitor says which answers will be right.** Forced questions are right on 0.88 ± 0.04 of the trials with no
-  doubt held and 0.45 ± 0.06 of those with it. By the rate of `clash` over the choice: 0.92 ± 0.04 right under 1 Hz
-  (18 trials a seed), 0.79 ± 0.08 from 1 to 15 Hz, 0.57 ± 0.11 from 15 to 45, 0.51 ± 0.10 above. The chance that a
-  trial answered right had less clash than one answered wrong is 0.82 ± 0.04 over all levels, and 0.78 ± 0.05 over
-  the levels 20 to 24 mV alone.
-- **The wager.** Offered the choice, the network declines 0.38 ± 0.02 of the questions, none up to 18 mV and 0.88
-  at equal strength, and what it answers is right more often than what it is made to answer: over 20 to 24 mV,
-  0.86 ± 0.05 against 0.69 ± 0.05 forced, +0.17 ± 0.05 seed by seed (over all levels 0.89 ± 0.04 against 0.74 ±
-  0.04). Wrong answers given: 0.04 ± 0.02 of the offered trials against 0.18 ± 0.03 of the forced. No question
-  declined was started.
-- **Without the monitor** (`no monitor`, seeds 0 and 1): no question declined, and the offered ones right as the
-  forced (0.68 ± 0.02 against 0.68 ± 0.07 over 20 to 24 mV).
-- **Looking again costs time that grows with the difficulty, and brings little.** The looks taken go from 1.00 up
-  to 18 mV to 2.4 at 22 mV and 3.4 at equal strength (four at most). The answers are right on 0.72 ± 0.05 over 20 to
-  24 mV against 0.69 ± 0.05 forced (+0.03 ± 0.03: not established). Each look is a new run of the same race between
-  the same two objects, and the fourth is forced.
+**The monitor says which answers will be right.** Forced questions are right on 0.82 ± 0.04 of the trials with no
+doubt held (244) and 0.40 ± 0.04 of those with it (188). By the rate of `clash` over the choice:
 
-On the bench before it (`experiments/bench/workspace_margin`, the competition alone, four seeds on Brian2, 96
-trials): the time two tokens are chosen at once says which trials end on the first's token (area 0.87); the number
-of tokens matched, their summed rate and the inhibition of the winner-take-all say little once the level is known.
+| `clash` over the choice | under 1 Hz | 1 to 15 | 15 to 45 | over 45 |
+|---|---|---|---|---|
+| forced trials a seed | 15.8 ± 1.1 | 4.2 ± 0.5 | 7.6 ± 1.0 | 8.5 ± 1.2 |
+| right | 0.92 ± 0.03 | 0.60 ± 0.09 | 0.43 ± 0.07 | 0.37 ± 0.07 |
 
-## To be stated as predictions once on report seeds
+The chance that a trial answered right had less clash than one answered wrong is 0.80 ± 0.02 over all levels. Most
+of it is between levels: over 20 to 24 mV alone it is 0.64 ± 0.04, and level by level (pooled) 0.98 at 18 mV, 0.73
+at 20, 0.66 at 21, 0.57 at 22, then a half. The monitor adds to what the strengths say where one object clearly
+leads, and nothing where the two are within 2 mV.
 
-- **Confidence is read from the time a choice takes to become one**, not from the strength of what was shown: at a
-  given pair of strengths, the trials with less clash are right more often.
-- **A network that may decline answers right more often than one that must answer**, at the same strengths (the
-  signature of the wager in monkeys), and declines the more the closer the two objects.
-- **The time to answer grows with the difficulty when the scene can be looked at again**, with little gain when
-  each look brings the same scene.
-- **A lesion of the monitor leaves the answers as they were and removes only the declining**: the choice and the
-  knowledge of the choice are two circuits.
+**The wager.** Offered the choice, the network declines 0.43 ± 0.03 of the questions (186 of 432): none of the
+single objects, 0.19 at 20 mV, 0.90 at equal strength. What it then answers is right more often than what it is made
+to answer at the same strengths, by 0.14 ± 0.04 at 20 mV, 0.23 ± 0.06 at 21 and 0.29 ± 0.08 at 22 (0.22 ± 0.04 with
+the three levels averaged, seed by seed); at 23 and 24 mV the few questions answered are no better (5 of 14, 1 of
+5). Wrong answers given: 21 of the 432 offered trials against 109 of the 432 forced (0.05 ± 0.02 against 0.25 ±
+0.04). With the sure option worth half a right answer, the offered trials earn 0.70 ± 0.02 a trial against 0.64 ±
+0.03 forced. No question declined was started, and `doubt` and `declined` agree on every offered trial.
+
+**Without the monitor** nothing is declined (0 of 432), the offered questions are right as the forced (0.64 ± 0.04
+against 0.63 ± 0.04; at 20 to 22 mV the difference is -0.01 ± 0.03), and the wrong answers given are as many
+offered as forced (128 and 132 of 432). The forced answers are those of the whole circuit (0.63 ± 0.04 against
+0.64 ± 0.03), and `clash`, which is not cut, says as much of them (0.82 ± 0.03): the lesion removes the use of the
+signal, not the signal nor the choice.
+
+**Looking again costs time that grows with the difficulty, and brings little.** The looks taken go from 1.00 for
+one object to 1.7 at 20 mV, 2.9 at 22 and 3.4 at equal strength (four at most). The answers are right on 0.67 ±
+0.03 against 0.64 ± 0.03 forced (+0.03 ± 0.02; over 20 to 24 mV +0.04 ± 0.03): not established. Each look is a new
+run of the same race between the same two objects: a question answered at a second or third look is right 0.58 of
+the time (48 trials), and a third of the trials reach the fourth look, which is forced (right 0.33 of 141).
+
+## First runs (tuning seeds 0 to 7, GPU; not a report)
+
+The same picture: forced right 0.88 ± 0.04 with no doubt held against 0.45 ± 0.06 with it; 0.38 ± 0.02 of the
+offered questions declined; over 20 to 24 mV the answered ones right on 0.86 ± 0.05 against 0.69 ± 0.05 forced;
+looks from 1.0 to 3.4 for +0.03 ± 0.03; nothing declined with the monitor cut (seeds 0 and 1). On the bench before
+it (`experiments/bench/workspace_margin`, the competition alone, four seeds on Brian2, 96 trials): the time two
+tokens are chosen at once says which trials end on the first's token (area 0.87); the number of tokens matched,
+their summed rate and the inhibition of the winner-take-all say little once the level is known.
+
+## Predictions
+
+- **Confidence is read from the time a choice takes to become one.** A choice that was contested for 250 ms or more
+  is right four times in ten, one that was not eight times in ten. The signal is graded (0.92 to 0.37 right over
+  four bins of its rate).
+- **A network that may decline answers right more often than one that must answer, at the same strengths** (the
+  signature of the wager in monkeys): +0.14 to +0.29 where the second object is 3 to 5 mV under the first. It
+  declines the more the closer the two objects (0.02 to 0.90), and gives five times fewer wrong answers.
+- **The gain vanishes where the two objects are within 2 mV**: there the monitor is on nearly every time and the few
+  choices it lets through are not better. A circuit whose confidence is the contest's length cannot tell a contest
+  won by the right token from one won by the other.
+- **The time to answer grows with the difficulty when the scene can be looked at again** (1 to 3.4 looks), with
+  little gain when each look brings the same scene.
+- **A lesion of the monitor leaves the answers and the signal as they were and removes only the declining**: the
+  choice, the signal about the choice and its use are three parts, and the third can be cut alone.
 
 ## What was traced
 
@@ -101,17 +130,20 @@ of tokens matched, their summed rate and the inhibition of the winner-take-all s
   offer, ended the wait on the question a second before that wait began, and the schedule's clock went back (the
   wait looked back to the end of the wait before, as a walk's loop of moves does; `docs/tech_debt.md`). The language
   gets `wait until ... within ... from now`, which looks at nothing earlier.
-- Forced questions with no answer (0.08 ± 0.03 of them, nearly all with a doubt held): L110's "no answer" at close
-  strengths, not traced further.
+- Forced questions with no answer (48 of 432 on the report seeds, 32 of them with a doubt held): L110's "no answer"
+  at close strengths, not traced further.
+- The report's file ends on triage lines that are not to be read: the protocol declares no question (the triage
+  comes in with `lib/map`'s protocol and counts each read as one).
 
 ## Limits
 
-- Tuning seeds only; no Brian2.
+- Twelve report seeds, GPU, run beside another report on the same card; no Brian2.
 - The doubt is of one kind: two tokens chosen at once. An object too weak to get in gives no answer already (L110),
-  and a wrong token chosen without a contest gives no doubt: of the forced answers given with no doubt held, about
-  one in ten is not the first's.
-- At equal strength there is no right answer; "right" is then the first of the pair by the protocol's naming, and
-  the monitor says nothing of it (area 0.5 on the bench).
+  and a wrong token chosen without a contest gives no doubt: of the forced trials with no doubt held, 0.11 give an
+  answer that is not the first's (0.01 the second's) and 0.07 none.
+- At equal strength there is no right answer; "right" is then the first of the pair by the protocol's naming.
+- Within a level the signal says little from 22 mV on (0.57, then a half), and the wager gains nothing at 23 and
+  24 mV: most of what the monitor knows, the strengths would say too. What it adds is at 18 to 22 mV.
 - Two values of confidence are used by the network (doubt or not); the graded rate of `clash` is read by the
   protocol only. A wager sized by the confidence was not tried.
 - The protocol offers, clears the workspace and shows again; the network decides only whether it declines. What is

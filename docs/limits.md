@@ -431,3 +431,10 @@
       pattern, with nothing saying which belong together); two questions at once cannot be asked (one set of
       slots); the broadcast is not lesioned; a write goes before a read and delays the question by up to 400 ms,
       the opposite order to the human refractory period. One question of 24 with nothing shown lost, not traced.
+    - *Confidence (L113)* is a monitor of one contest, the choice of a token for two objects shown together: it
+      reads how long two tokens were chosen at once, not what they are. It predicts the answer mostly as the
+      strengths do (area 0.80 over all levels, 0.64 within the middle ones) and the wager gains only where the
+      second object is 3 to 5 mV under the first; within 2 mV nothing. Two values are used by the network (doubt or
+      not); a wrong token chosen with no contest gives no doubt. The protocol offers, clears and shows again;
+      looking again at the same scene brings no established gain. One question of one relation, not a walk or a
+      puzzle. One criterion, not searched.
