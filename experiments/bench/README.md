@@ -44,6 +44,15 @@ the library's and the module's. Run it as any folder:
   release and the match's floor, which only an origin shared by several tokens tests). The three pairs: no corner
   gains. Not exercised by this protocol: `current` and `at` (the walk starts from `here`), the goal's hit
   (`L65_SELF`, `L65_HIT`).
+- `workspace_margin/`: `lib/held_question_synaptic` cut down to where content enters it (the object held, the
+  tokens matched, the one chosen; 34,120 neurons), with L113's monitor copied in. Eleven objects written, then two
+  shown together as the origin, the first at 25 mV and the second at 18 to 25: what can be read of the competition
+  while it settles. Four seeds on Brian2 (96 trials, 30 min with the four at once): the first's token is the one
+  chosen 2 s later on 1.00 of the trials at 18 mV, 0.94 at 20, 0.75 at 21 and 22, 0.50 at 23, 0.38 at 25; the time
+  two tokens are chosen at once says which (area under the curve 0.87 over all trials, 0.98 at 21 mV, 0.75 at 22,
+  0.81 at 23, 0.46 at 25, where nothing can say it); the number of tokens matched, their summed rate and the wta's
+  inhibition say little once the level is known. With `doubt` written after about 250 ms of clash: held on 0.41 of
+  the trials, the first chosen on 0.91 of those without it and 0.44 of those with it.
 
 ## L65 calibrated part by part (2026-12-05)
 

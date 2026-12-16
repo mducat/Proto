@@ -1,0 +1,36 @@
+# Eleven objects written into tokens (L110's draw), then pairs shown together as the origin for 300 ms, the first at
+# 25 mV, the second weaker. "first": the first's token is the one chosen 2 s later.
+
+experiment BENCH_MARGIN
+conditions "whole"
+seeds "BENCH_MARGIN"
+
+LEVELS = [18, 20, 21, 22, 23, 25]
+for _b in LEVELS:
+    _measure("first_%d" % _b, lambda n="first %d" % _b: correct(n))
+    _measure("second_%d" % _b, lambda n="second %d" % _b: correct(n))
+    _measure("none_%d" % _b, lambda n="none %d" % _b: correct(n))
+
+schedule:
+    on tonic
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    pulse clear_prog for 300
+    wait 400
+    for o in objects[:11]:
+        pulse object[o] for SEE
+        wait SEE + GAP
+    wait 300
+    token = {o: i for i, o in enumerate(objects[:11])}
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    for b in LEVELS:
+        for x, y in [(key_a, key_b), (key_b, key_a), (door_1, door_2), (door_2, door_1)]:
+            pulse clear_x, clear_answer for 400
+            wait 450
+            pulse origin[x] for 300 at 25 mV
+            pulse origin[y] for 300 at b mV
+            wait 2000
+            read chosen over 100 above 20 as "first %d" % b expect token[x] label "%d %d" % (token[x], token[y])
+            read chosen over 100 above 20 as "second %d" % b expect token[y] label "%d %d" % (token[x], token[y])
+            read chosen over 100 above 20 as "none %d" % b expect None label "%d %d" % (token[x], token[y])

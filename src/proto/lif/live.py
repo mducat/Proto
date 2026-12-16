@@ -110,7 +110,7 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0, st
                     # where it starts: looking back, a latch of the question before that flickered after that
                     # onset (`dead`, at 86 Hz) ended the next question's wait before it began, and the schedule's
                     # clock went back by 900 ms (L83, seed 12: the events written after it fell in the past).
-                    back = live.since is not None and tuple(names) == live.names
+                    back = live.since is not None and tuple(names) == live.names and not getattr(live, "fresh", False)
                     start = min(t0, live.since) if back else t0
                     def rise(n):  # since the last wait ended: a population starting to hold; the one that ended it
                         # must let go first

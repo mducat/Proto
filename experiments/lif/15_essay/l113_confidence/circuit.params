@@ -1,0 +1,8 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+WINDOW_Q = 12000                            # a question's loop, from start to its end
+timer_ask.until : w=120                     # L110's
+
+CRITERION = 0.10 ?L113_CRITERION            # the clash onto its slow detector: how long two tokens must be chosen
+                                            # together before it counts as doubt (lib/tour_walk's timers: 0.07 to 0.12)
+lasting         : w=CRITERION
+run.until       : w=120

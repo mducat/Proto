@@ -1,0 +1,30 @@
+title "Confidence read from the workspace's competition: a question declined when two tokens were chosen at once"
+# L110's network (lib/held_question_synaptic), where one token is chosen among those the object held matches. When
+# two objects are shown together the stronger's token is chosen, less often as the other gets closer, and the
+# question is then answered from a token that is not the one to answer from. Added here: a monitor of the
+# competition itself. It knows nothing of which token is right; it reads that two tokens were chosen at once, for how
+# long, and holds that as doubt. When the question may be declined (`offer`), a network in doubt declines it.
+use "lib/held_question_synaptic" @ 88f4a7be48b6
+
+part "a question waits for a write"
+    # L110's line: the ask's timer is held off while a token writes.
+    timer_ask until writing_now
+
+part "confidence: two tokens chosen at once, for long enough, is doubt"
+    input offer                                   # the question may be declined (the sure option is there)
+    in token:
+        rival = any(chosen[!=k])                  # another token is chosen
+        contested = chosen[k] & rival             # this one and another, at once
+    clash = any(token.contested)                  # the monitor: its rate over a choice is what the protocol reads
+    lasting = slow(any(clash))                    # slowly: a clash of a few tens of ms, which most choices that
+                                                  # end well go through, does not count
+    state doubt cleared by clear_x                # held with the object, let go with it
+    doubt <- lasting
+    declining = offer & doubt
+    state declined cleared by clear_x
+    declined <- declining
+    run until declined                            # a question declined is not started
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "no monitor": ask.ch_ask, doubt.write  # nothing is held of the competition: every question is answered

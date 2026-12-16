@@ -466,7 +466,12 @@ schedule:                           # one seed, one condition (`seed`, `conditio
                                     # (50 Hz over 100 ms) in the last WINDOW ms, none if it never does
 ```
 
-`measure time = time("walk")` gives the mean onset (ms) of the reads at an onset answered right. A register's
+`measure time = time("walk")` gives the mean onset (ms) of the reads at an onset answered right. `read rate of clash
+over 2000 as "clash" label name` reads a rate (Hz over the last ms; a stem's populations summed) where a read gives
+which population fires, and `reads(kind)` gives a measure every read of a kind, in order, as (label, expected, got):
+a protocol's own functions then work out what pairs two reads of a trial (the answers right among the questions not
+declined, an area under a curve; L113). Name the kinds in `wrong(...)` and `judge` in such a protocol: a rate is not an
+answer. A register's
 values may say `held=0.3`: each item's own slow self-excitation (L64's current token). A `+=` that makes a gate
 (`x += a & b`) needs `gate=...` in its role: the compiler refuses it otherwise, rather than use the motif's defaults.
 Inside `in slot:` a role is `slot.x` (`slot.rel_now.pick`), even for an array declared outside the module.
@@ -633,6 +638,7 @@ onset, and the one that ended it (the move just carried out) only once it has le
 holds again; `found` just after the move counts. A wait on other populations than the wait before starts where it
 starts and looks at nothing earlier (since 2026-12-10: looking back, the latch that ended one question, flickering
 before it was cleared, ended the next question's wait before it began, and the schedule's clock went back).
+With `from now` at its end (`wait until dead, declined within WINDOW from now`) a wait looks at nothing from before it starts, whatever the wait before was on: for trials that follow one another, where a latch set earlier in the trial (L113's `declined`, set at the offer) ended the wait before it began and set the clock back.
 `score x as kind expect y label z` counts what the protocol itself saw (where the world left the agent) as a read
 that gave `x` (`correct(kind)` the share equal to `y`, `mean(kind)` the mean of the `x`, a number such as a coverage); `python -m proto.lif.lang rates` runs such protocols too. The
 spikes are recorded over the wait, so the read after it reads that span:

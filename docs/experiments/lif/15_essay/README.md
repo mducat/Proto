@@ -9,3 +9,4 @@ there only, and the limits in `docs/limits.md`. On the tokens and bound links of
 - [L110 The workspace in the network that reasons](l110_lif_workspace.md)
 - [L111 Written only by what was not predicted](l111_lif_surprise_writes.md)
 - [L112 Curiosity where the error is falling](l112_lif_curious_of_progress.md)
+- [L113 Confidence read from the workspace's competition](l113_lif_confidence.md)

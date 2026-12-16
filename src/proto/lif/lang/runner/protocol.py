@@ -29,7 +29,10 @@
 A protocol may wait on the network: `wait until found, dead within WINDOW` waits until one of these populations
 holds (50 Hz over 100 ms, as `read ... at onset of` reads it), at most WINDOW ms, and sets `waited` to the time it
 waited and `which` to the population that held (the first to, by its onset), or None; the spikes are recorded over
-the wait. Such a protocol is run as the simulation goes (`proto.lif.live`),
+the wait. In a loop of waits on the same populations a wait looks back to the end of the one before (a walk's
+moves); `wait until dead, declined within WINDOW from now` looks at nothing from before it starts: for trials that
+follow one another, where a latch of this trial set before its wait (a question declined) would end the wait before
+it began and set the schedule's clock back (L113). Such a protocol is run as the simulation goes (`proto.lif.live`),
 its reads reading the spikes of its waits (and of wherever it turns `recording` on itself):
 
         wait until found, dead within WINDOW
@@ -37,6 +40,11 @@ its reads reading the spikes of its waits (and of wherever it turns `recording` 
 
 `score x as kind expect y label z` counts what the protocol itself saw as a read that gave `x` (`correct(kind)` the
 share equal to `y`, `mean(kind)` the mean of the `x` scored, a number): where a world left the agent, say.
+
+`read rate of clash over 500 as "margin" label d` reads a rate (Hz over the last ms; a stem's populations summed)
+where a read gives which population fires: a number, for `mean(kind)`. `reads(kind)` gives a measure every read of a
+kind, in order, as (label, expected, got): what a protocol needs to work out a share among the trials another read
+picks out (the answers right among those the network was sure of), with functions of its own (L113).
 
 An expectation says what a population should do over the last ms, and a run names those that failed (its line, seed,
 time, the population at fault and its rate, or when it started to fire), rather than leave it to a trace:
@@ -142,8 +150,9 @@ def _statement(s: str, line: int = 0) -> str:
         return f"_switch([{', '.join(_names(m.group(1)))}], False)"
     if m := re.fullmatch(r"pulse\s+(.+?)\s+for\s+(.+?)" + AT, s):
         return f"_pulse([{', '.join(_names(m.group(1)))}], {m.group(2)}{_at(m)})"
-    if m := re.fullmatch(r"wait\s+until\s+(.+?)\s+within\s+(.+)", s):
-        return f"waited, which = _until([{', '.join(_names(m.group(1)))}], {m.group(2)})"
+    if m := re.fullmatch(r"wait\s+until\s+(.+?)\s+within\s+(.+?)(\s+from\s+now)?", s):
+        return (f"waited, which = _until([{', '.join(_names(m.group(1)))}], {m.group(2)}"
+                + (", fresh=True)" if m.group(3) else ")"))
     if m := re.fullmatch(r"wait\s+(.+)", s):
         return f"_wait({m.group(1)})"
     if m := re.fullmatch(r"read\s+(\S+)\s+at onset of\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)"
@@ -151,6 +160,8 @@ def _statement(s: str, line: int = 0) -> str:
         above = m.group(4) or "0"
         return (f"_read({m.group(1)}, {m.group(3)}, {above}, {m.group(5)}, {m.group(6)}, {m.group(7) or 'None'}, "
                 f"onset={m.group(2)})")
+    if m := re.fullmatch(r"read\s+rate\s+of\s+(\S+)\s+over\s+(.+?)\s+as\s+(.+?)(?:\s+label\s+(.+))?", s):
+        return f"_read({m.group(1)}, {m.group(2)}, 0, {m.group(3)}, None, {m.group(4) or 'None'}, rate=True)"
     if m := re.fullmatch(r"score\s+(.+?)\s+as\s+(.+?)\s+expect\s+(.+?)(?:\s+label\s+(.+))?", s):
         return f"_score({m.group(1)}, {m.group(2)}, {m.group(3)}, {m.group(4) or 'None'})"
     if m := re.fullmatch(r"read\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)\s+expect\s+(.+?)"
@@ -361,6 +372,10 @@ class Protocol:
                 rates = [bench.rate(name, at - 50, at + 20) for name in names] if at is not None else [0.0]
             else:
                 rates = [bench.rate(name, t0, t1) for name in names]
+            if read.get("rate"):  # `read rate of`: the rate itself (Hz; a stem's populations summed), not which one
+                results.append((read["kind"], None, float(sum(rates)), read["label"]))
+                times.append(None)
+                continue
             got = int(np.argmax(rates)) if max(rates) > read["above"] else None
             results.append((read["kind"], read["expected"], got, read["label"]))
             times.append(None if at is None else at - t0)
@@ -548,6 +563,12 @@ def correct(kind: str) -> float:
     return float(np.mean(hits)) if hits else np.nan
 
 
+def reads(kind: str) -> list[tuple]:
+    """What the reads of `kind` gave, in the order they were made: (label, expected, got) each, for a measure a
+    protocol works out itself over its trials (a share among the trials another read picks out, a curve)."""
+    return [(label, expected, got) for k, expected, got, label in _current if k == kind]
+
+
 def mean(kind: str) -> float:
     """The mean of what the reads of `kind` gave, a number the protocol scored (NaN without any)."""
     got = [g for k, _, g, _ in _current if k == kind and g is not None]
@@ -628,12 +649,12 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
     def wait(ms):
         run.t += ms
 
-    def read(stem, over, above, kind, expected, label, onset=None):
+    def read(stem, over, above, kind, expected, label, onset=None, rate=False):
         if live is None:  # run as it goes, a read reads what the waits recorded: it cannot record the past
             run.events += [(run.t - over, "recording", True), (run.t, "recording", False)]
         run.reads.append(run.mark({"window": (run.t - over, run.t), "stem": of(stem), "above": above, "kind": kind,
                                    "expected": None if expected is None else int(expected), "label": label,
-                                   "onset": None if onset is None else of(onset)}))
+                                   "onset": None if onset is None else of(onset)} | ({"rate": True} if rate else {})))
 
     def score(got, kind, expected, label):
         run.reads.append(run.mark({"got": got, "kind": kind, "expected": expected, "label": label}))
@@ -667,12 +688,13 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
     def allow(names, ms, line):
         run.allowed.append({"window": (run.t, run.t + ms), "names": [of(n) for n in names], "line": line})
 
-    def until(names, ms):
+    def until(names, ms, fresh=False):
         if live is None:
             raise RuntimeError("`wait until` waits on the network: only a run as it goes has one")
         t0, mine = run.t, not recording[0]  # recorded over the wait, unless the protocol records already
         if mine:
             run.events.append((t0, "recording", True))
+        live.fresh = fresh  # `from now`: nothing from before this wait counts, whatever the wait before was on
         which = live.wait([of(n) for n in names], t0, t0 + ms)
         if mine:
             run.events.append((run.t, "recording", False))
@@ -727,6 +749,7 @@ class Live:
         self.since = None  # where the next wait starts to look: just after the onset that ended the last one
         self.last = None  # the population that ended it, which counts again only once it has let go
         self.names = None  # the populations the last wait was on: the next looks back only if it is on the same
+        self.fresh = False  # the wait under way was written `from now`: it does not look back
         self.done = False
         self.error: BaseException | None = None
         self._turn = threading.Semaphore(0)  # the schedule's turn
@@ -794,7 +817,7 @@ def protocol(folder) -> Protocol:
               "_contrast": lambda key, names: spec.contrasts.append((key, *names)),
               "_seeds": lambda prefix: setattr(spec, "seeds", _seeds(prefix)),
               "_measure": lambda key, fn: spec.measures.__setitem__(key, fn),
-              "correct": correct, "mean": mean, "wrong": wrong, "time": time, "expected": expected, "_Name": Name,
+              "correct": correct, "mean": mean, "reads": reads, "wrong": wrong, "time": time, "expected": expected, "_Name": Name,
               "_watch": lambda names: spec.watched.update(dict.fromkeys(str(n) for n in names)), "np": np,
               "_judge": lambda kinds: spec.judged.extend(kinds), **HELPERS}
     tree = ast.parse(code, str(path))

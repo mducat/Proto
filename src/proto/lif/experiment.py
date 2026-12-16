@@ -57,7 +57,7 @@ def _looked_from(live) -> float:
     if live.waiting is None:
         return 0.0
     t0 = live.waiting[1]
-    return min(t0, live.since) if live.since is not None else t0
+    return min(t0, live.since) if live.since is not None and not getattr(live, "fresh", False) else t0
 
 
 @dataclass(frozen=True)

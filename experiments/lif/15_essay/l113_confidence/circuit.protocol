@@ -1,0 +1,166 @@
+# L113: confidence read from the workspace's competition. L80's world and facts (eleven tokens), then trials of one
+# kind: two objects shown together for 300 ms as the object a question of one relation starts from, the first at
+# 25 mV and the second at 16 to 25 (or the first alone), and the question asked 2 s after their onset. Right: the
+# answer of the first, the stronger. Each trial is run in three modes, mixed in an order of the seed's.
+#   forced    the question is asked and has to be answered.
+#   offered   the question may be declined: `offer` is on for 200 ms before it, and a network in doubt does not
+#             start it (`declined`). The opt-out of the studies of confidence in animals.
+#   look      as offered, and the world answers a question declined by showing the two objects again (the workspace
+#             cleared by the protocol, as before every trial), up to MOST looks, the last one with no offer.
+# Read on every trial, at its first look: the rate of `clash` over the 2 s of the choice (two tokens chosen at once:
+# the monitor), `doubt` (held or not), the token chosen; then `declined`, the answer, and the looks taken.
+#   "no monitor": doubt is never written.
+
+experiment L113                            # its environment: L113_GPU, L113_ONLY, L113_TRACE
+conditions "whole", "no monitor"
+seeds "L113"                               # the report seeds; L113_SEEDS=tuning, L113_N=n
+
+LEVELS = [0, 16, 18, 20, 21, 22, 23, 24, 25]   # mV of the second object; 0: the first alone
+MID = [20, 21, 22, 23, 24]                 # where the answers are neither all right nor by chance
+BINS = [(0, 1), (1, 15), (15, 45), (45, 1000)]   # Hz of `clash` over the choice: the calibration curve's bins
+MOST = 4                                   # looks at most in the mode `look`
+WINDOW_A = 2500                            # a question of one relation ends in 0.9 s, or never starts
+
+def trials(mode, levels):                  # every trial of a mode at these levels: (level, right, second's answer,
+    out = []                               # any answer, declined, clash in Hz, doubt held, the first's token chosen, looks)
+    rows = zip(reads("ans"), reads("out"), reads("clash"), reads("doubt"), reads("sees"), reads("looks"))
+    for (_label, _expected, _got), (_, _, _out), (_, _, _hz), (_, _, _held), (_, _token, _seen), (_, _, _n) in rows:
+        _mode, _level, _second = _label.split(" ")
+        if _mode == mode and int(_level) in levels:
+            out.append((int(_level), _got == _expected, _got is not None and str(_got) == _second, _got is not None,
+                        _out is not None, _hz, _held is not None, _seen == _token, _n))
+    return out
+
+def share(values):
+    return float(np.mean(values)) if len(values) else float("nan")
+
+def area(mode, levels):                    # the chance that a trial answered right had less clash than one answered
+    rows = trials(mode, levels)            # wrong (ties a half): what the monitor's rate says of the answer
+    low = [t[5] for t in rows if t[1]]
+    high = [t[5] for t in rows if not t[1]]
+    if not low or not high:
+        return float("nan")
+    return float(np.mean([(a < b) + 0.5 * (a == b) for a in low for b in high]))
+
+for _b in LEVELS:
+    _measure("right_%d" % _b, lambda b=_b: share([t[1] for t in trials("forced", [b])]))
+    _measure("clash_%d" % _b, lambda b=_b: share([t[5] for t in trials("forced", [b])]))
+    _measure("doubt_%d" % _b, lambda b=_b: share([t[6] for t in trials("forced", [b])]))
+    _measure("out_%d" % _b, lambda b=_b: share([t[4] for t in trials("offered", [b])]))
+    _measure("taken_%d" % _b, lambda b=_b: share([t[1] for t in trials("offered", [b]) if not t[4]]))
+    _measure("looked_%d" % _b, lambda b=_b: share([t[1] for t in trials("look", [b])]))
+    _measure("looks_%d" % _b, lambda b=_b: share([t[8] for t in trials("look", [b])]))
+for _i, (_lo, _hi) in enumerate(BINS):
+    _measure("bin%d_n" % _i, lambda lo=_lo, hi=_hi: float(len([t for t in trials("forced", LEVELS) if lo <= t[5] < hi])))
+    _measure("bin%d_right" % _i, lambda lo=_lo, hi=_hi: share([t[1] for t in trials("forced", LEVELS) if lo <= t[5] < hi]))
+measure area = area("forced", LEVELS)                  # over every level
+measure area_mid = area("forced", MID)                 # and where the levels alone say little
+measure right_sure = share([t[1] for t in trials("forced", LEVELS) if not t[6]])     # forced, no doubt held
+measure right_doubt = share([t[1] for t in trials("forced", LEVELS) if t[6]])        # forced, doubt held
+measure forced = share([t[1] for t in trials("forced", LEVELS)])
+measure forced_mid = share([t[1] for t in trials("forced", MID)])
+measure taken = share([t[1] for t in trials("offered", LEVELS) if not t[4]])         # offered and answered
+measure taken_mid = share([t[1] for t in trials("offered", MID) if not t[4]])
+measure looked = share([t[1] for t in trials("look", LEVELS)])                       # right, having looked as wanted
+measure looked_mid = share([t[1] for t in trials("look", MID)])
+measure looks = share([t[8] for t in trials("look", LEVELS)])
+measure looks_mid = share([t[8] for t in trials("look", MID)])
+measure wrong_looked = share([t[3] and not t[1] for t in trials("look", LEVELS)])
+measure out = share([t[4] for t in trials("offered", LEVELS)])
+measure out_mid = share([t[4] for t in trials("offered", MID)])
+measure wrong_forced = share([t[3] and not t[1] for t in trials("forced", LEVELS)])  # answered, by another token
+measure wrong_offered = share([t[3] and not t[1] for t in trials("offered", LEVELS)])
+measure silent_forced = share([not t[3] for t in trials("forced", LEVELS)])          # no answer, nothing declined
+measure started = share([t[3] for t in trials("offered", LEVELS) if t[4]])           # declined, and answered all the same
+contrast taken_mid: "whole", "no monitor"
+contrast looked_mid: "whole", "no monitor"
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def reset():
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+
+def trial(mode, _first, _second, its, level, _rel, _answers):
+    _name = "%s %d %s" % (mode, level, _answers[1])
+    _looks = 0
+    while True:
+        reset()
+        on recording
+        pulse origin[_first] for 300 at 25 mV
+        if level:
+            pulse origin[_second] for 300 at level mV
+        wait 2000                          # the choice: two tokens may be chosen at first, one is let go
+        _looks += 1
+        if _looks == 1:
+            read rate of clash over 2000 as "clash" label _name
+            read doubt over 100 above 20 as "doubt" expect 0 label _name
+            read chosen over 100 above 20 as "sees" expect its label _name
+        if mode == "offered" or (mode == "look" and _looks < MOST):
+            pulse offer for 200
+        if mode == "look":                 # the world's: a question declined is answered by another look
+            wait until declined within 300 from now
+            if which is not None:
+                off recording
+                wait 200
+                continue
+        else:
+            wait 300
+        break
+    tell((_rel,))
+    pulse start for 100
+    wait until dead, declined within WINDOW_A from now   # `declined` holds from the offer, before this wait
+    read declined over 100 above 20 as "out" expect 0 label _name
+    read current over 100 above 20 as "ans" expect _answers[0] label _name
+    score _looks as "looks" expect None label _name
+    off recording
+    wait 300
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the trials
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # L80's facts
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)
+    show(a_key, None, True)
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(key_b, None, False)
+    show(a_key, R_ISA, True)
+    show(key_b, None, True)
+    show(keeper, R_OWNER, True)
+    show(key_b, None, True)
+    show(door_2, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    wait 300
+
+    ans = {key_a: token[person], key_b: token[keeper], door_1: token[key_a], door_2: token[key_b]}
+    pairs = [(key_a, key_b, R_OWNER), (key_b, key_a, R_OWNER), (door_1, door_2, R_OPENED), (door_2, door_1, R_OPENED)]
+    todo = [(mode, level, i) for mode in ("forced", "offered", "look") for level in LEVELS for i in range(4)]
+    for j in draw(113).permutation(len(todo)):           # the modes and levels mixed, in an order of the seed's
+        mode, level, i = todo[int(j)]
+        x, y, q = pairs[i]
+        trial(mode, x, y, token[x], level, q, (ans[x], ans[y]))

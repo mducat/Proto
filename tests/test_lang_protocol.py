@@ -217,6 +217,26 @@ def test_a_wait_on_other_populations_than_the_wait_before_looks_at_nothing_earli
     assert r["whole"] == 1.0, r
 
 
+def test_a_wait_from_now_looks_at_nothing_earlier_though_on_the_populations_of_the_wait_before(tmp_path):
+    # L113: `quiet` ends the first wait, lets go, and holds again 500 ms before the second wait starts. Looking back
+    # to the first wait's end, the second ended at that onset and the schedule's clock went back; `from now` it runs
+    # its whole window.
+    def late(tail):
+        (tmp_path / "circuit.net").write_text("input go, quiet\n", encoding="utf-8")
+        (tmp_path / "circuit.protocol").write_text(
+            'experiment LIX\nconditions "intact"\nseeds "LIX"\nmeasure whole = correct("late")\n'
+            "schedule:\n    pulse quiet for 250 at 150 Hz\n    wait until quiet, go within 1000\n"
+            "    wait 300\n    pulse quiet for 200 at 150 Hz\n    wait 800\n    before = now()\n"
+            f"    wait until quiet, go within 500{tail}\n"
+            '    score now() - before as "late" expect 500 label which\n', encoding="utf-8")
+        return experiment(tmp_path).run(("intact", 100))
+
+    assert late(" from now")["whole"] == 1.0
+    (tmp_path / "x").mkdir()
+    tmp_path = tmp_path / "x"
+    assert late("")["whole"] == 0.0  # as a walk's loop of waits reads it: the onset in between counts
+
+
 def test_mean_averages_the_numbers_a_protocol_scored():
     from proto.lif.lang.runner import protocol as p
 
@@ -225,6 +245,22 @@ def test_mean_averages_the_numbers_a_protocol_scored():
         assert p.mean("cover") == 0.75 and np.isnan(p.mean("none"))
     finally:
         p._current.clear()
+
+
+def test_a_read_of_a_rate_gives_a_number_and_a_measure_can_pair_the_reads_of_two_kinds(tmp_path):
+    # L113: the rate of a population as a read, and a measure of the protocol's own over its reads (`reads`)
+    (tmp_path / "circuit.net").write_text("input a, b\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment RAT\nconditions "intact"\nseeds "RAT"\nmeasure hz = mean("hz")\n'
+        'def above(hz):\n    return float(np.mean([g > hz for _, _, g in reads("hz")]))\n'
+        "measure loud = above(100)\n"
+        "schedule:\n    for mv in (80, 150):\n        pulse a for 500 at mv Hz\n        wait 500\n"
+        '        read rate of a over 400 as "hz" label mv\n        wait 200\n', encoding="utf-8")
+    assert translate('read rate of a over 400 as "hz" label mv') == '_read(a, 400, 0, "hz", None, mv, rate=True)'
+    r = experiment(tmp_path).run(("intact", 100))
+    (_, low, _, got_low, _), (_, high, _, got_high, _) = r["trace"]
+    assert (low, high) == (80, 150) and 65 < got_low < 95 and 130 < got_high < 170, r
+    assert r["loud"] == 0.5 and abs(r["hz"] - (got_low + got_high) / 2) < 1e-9, r
 
 
 def test_a_protocol_uses_another_s_constants_and_functions_not_its_header_or_schedule(tmp_path):

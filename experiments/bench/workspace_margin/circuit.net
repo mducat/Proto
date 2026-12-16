@@ -1,0 +1,20 @@
+title "Bench: the workspace's competition alone, two objects shown together"
+# lib/held_question_synaptic cut down to where content enters it (L110): the object held by latches (`agent`), the
+# tokens it matches, and the one chosen (`chosen`). Eleven objects are written into tokens, then two are shown
+# together as the origin, one weaker. What can be read of the competition while it settles (two tokens chosen at
+# once, several tokens matched), and whether it says which trials end on the stronger object's token: the signals
+# L113's confidence is built on, looked at in seconds without the question around them.
+use "lib/held_question_synaptic" @ 88f4a7be48b6
+
+part "confidence: two tokens chosen at once, for long enough, is doubt"
+    # L113's monitor, copied: tried here before the experiment around it
+    in token:
+        rival = any(chosen[!=k])
+        contested = chosen[k] & rival
+    clash = any(token.contested)
+    lasting = slow(any(clash))
+    state doubt cleared by clear_x
+    doubt <- lasting
+
+only "inputs", "writing", "the agent", "the step", "confidence"
+lesion "whole": ask.ch_ask

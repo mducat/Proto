@@ -178,8 +178,18 @@ them until one of those experiments is taken up again.
   dead`), had the wait look back to an earlier onset of `dead`: the schedule's clock went back by several seconds and
   the events that followed fell on top of earlier ones (the rows' question windows end before they start). Not
   traced in the runner; L110 uses fixed windows from its overlaps on. The fix of 2026-12-10 covers a wait on other
-  populations than the wait before, not this case. Pay off: a wait never looks before the time it is called, with a
-  test.
+  populations than the wait before, not this case. Traced with L113 (2026-12-16): a wait is looked at from the
+  moment the schedule reaches it, which is before the time it starts (the schedule runs ahead of the simulation by
+  what it has queued), and a wait on the populations of the wait before looks back to that wait's end: a population
+  that holds in between (L113's `declined`, set at the offer a second before the wait) ends the wait there, and the
+  clock is set to that time, earlier than the events already queued. A walk's loop of moves relies on the look back
+  (a `found` that rises while the world carries a move out), so it is kept; `wait until ... within ... from now`
+  (L113, with a test) looks at nothing earlier. Pay off: a wait that looks back still never ends before the time it
+  is called; to check on L66 and the walks before changing it.
+- **L113 copies L110's line** (`timer_ask until writing_now`, with its value). Pay off: into
+  `lib/held_question_synaptic`, pinned again by L80, L110 and L113 (another fingerprint for L80: to run again).
+- **L113's `CRITERION` was not searched** (the first value tried on the bench was kept), and its protocol is not
+  linted (lint plays a protocol 1,020 times; a protocol that waits and loops on looks).
 - **L110's lesion of the broadcast is missing**, and its protocol is not linted (lint plays a protocol 1,020 times).
 - **`--lite` (`proto.lif.sim.lite`) is checked on a few circuits only, and misses what rates decide.** Its rules and
   constants were set on the playground, L62, L65, L66.3, L83 and L101 (2026-12-15), and L77, L93, L99, L100 compared
