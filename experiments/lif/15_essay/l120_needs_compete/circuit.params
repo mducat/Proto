@@ -1,0 +1,42 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+WINDOW_Q = 12000                            # a question's loop, from start to its end
+timer_ask.until : w=120                     # L110's
+
+# the needs
+met, settle     : rate=100
+urge            : SEL
+RELEASE = 0 if condition == "no release" else WANT   # a need met onto what lets its control go (0: never let go)
+let_go.met      : w=RELEASE
+urge.until      : w=W53.reset
+# a held source (a need in control, 200 to 400 Hz) shut by the silence of another: lib/puzzle_synaptic's values for it
+SHUT = {w: WANT, veto: 250, tonic: 40, silence: 120}
+sole            : w=WANT, veto=250
+begin           : w=WANT, veto=250
+setting_out     : w=9
+engaged         : HOLD, relay=WANT
+engaged.until   : w=W53.reset
+committed       : SHUT
+
+# the stages of a need's question: the workspace wiped, what would meet the need presented, the question launched
+DWELL = 0.15 ?L120_DWELL                    # a dwell onto its slow end: about 400 ms (lib/tour_walk's timers: 0.07 to 0.12)
+wiping          : HOLD, relay=WANT, clear=W53.reset
+# a stage is set by the end of the one before, which it then shuts: a few spikes must light it whole (at WANT
+# it stayed half lit, 50 Hz, held the stage before down and never reached its own end)
+presenting, launching : HOLD | {w_recurrent: 1.15}, relay=80, clear=W53.reset   # 1.15: as a link's units, which went out at 1.0 when set weakly (lib/tour_walk)
+wiping.until, presenting.until, launching.until : w=W53.reset
+something_held, marked, taken_in : w=9
+wiping_marked, in_view, all_posed, launched : SHUT
+dwelling        : w=WANT, veto=250
+presented       : w=DWELL
+emptied         : w=WANT, veto=250
+wipe_dwelling   : w=WANT, veto=250
+wiped           : w=DWELL
+wipe, showing, launch : w=WANT, veto=250
+CMD = 6 ?L120_CMD                           # a stage's command onto the input it drives
+again.wipe, clear_x.wipe, clear_answer.wipe, clear_q.wipe, clear_wave.wipe, start.launch : w=CMD
+posing          : SHUT
+SHOWN = 2.4 ?L120_SHOWN                       # the need in control onto the input of its object: about the rate of a thing seen (L115's EAR)
+origin.posing   : w=SHOWN
+in slot:
+    asked_here   : w=9
+    posed        : w=WANT, veto=250

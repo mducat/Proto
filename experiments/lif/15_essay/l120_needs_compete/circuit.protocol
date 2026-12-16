@@ -1,0 +1,142 @@
+# L120: needs that compete for the workspace. Three things that each meet a need, the store each is kept in, the key
+# that opens each store (nine tokens, facts shown once). Then nobody asks anything: the protocol is the body (each
+# need's level, in mV of drive: 25 mV is about 47 Hz) and the world (it acts on the token a question ends on: the
+# key of a need's store gets that need met, its level put to nothing and `met` said). Four kinds of trial.
+#   one       one need alone at 12 to 40 mV. served: its key is reached. ms decide: from the need's onset to the
+#             workspace being wiped for its question. ms served: to the key reached.
+#   pair      two needs at once, the first at 25 mV, the second at 25 to 16. a first: some need is served first.
+#             strong first: the stronger is. both: the two are served, one after the other. ms decide, as above.
+#   three     three needs at 32, 25 and 20 mV. order: served from the most pressing to the least. all: the three.
+#   late      one need at 25 mV; 400 ms after its question starts, another rises to 25 to 100 mV. kept: the first
+#             is served first (its question went on to its end). both: the two are served. ms late: from the second
+#             need's onset to its being served.
+#   "no arbitration": the needs do not hold each other off and none waits for the other.
+#   "no release": a need met keeps control.
+
+experiment L120                            # its environment: L120_GPU, L120_ONLY, L120_TRACE
+conditions "whole", "no arbitration", "no release"
+seeds "L120"                               # the report seeds; L120_SEEDS=tuning, L120_N=n
+
+LEVELS = [12, 14, 16, 18, 20, 25, 32, 40]  # mV: one need alone
+SECONDS = [25, 24, 23, 22, 20, 16]         # mV: the second need of a pair, the first at 25
+LATES = [25, 32, 40, 60, 100]              # mV: a need that rises during another's question
+W_DECIDE = 4000                            # ms: how long the world waits for a question to be begun
+W_QUESTION = 4000                          # a question of two relations ends in about 1.7 s
+
+judge "served 25", "both 25", "order", "all"
+for _l in LEVELS:
+    _measure("served_%d" % _l, lambda n="served %d" % _l: correct(n))
+    _measure("ms_decide_%d" % _l, lambda n="ms decide %d" % _l: mean(n))
+    _measure("ms_served_%d" % _l, lambda n="ms served %d" % _l: mean(n))
+for _s in SECONDS:
+    for _k in ["a first", "strong first", "both", "ms pair"]:
+        _measure("%s_%d" % (_k.replace(" ", "_"), _s), lambda n="%s %d" % (_k, _s), m=_k: (mean(n) if m[:2] == "ms" else correct(n)))
+measure order = correct("order")
+measure all_three = correct("all")
+for _s in LATES:
+    for _k in ["kept", "late both", "ms late"]:
+        _measure("%s_%d" % (_k.replace(" ", "_"), _s), lambda n="%s %d" % (_k, _s), m=_k: (mean(n) if m[:2] == "ms" else correct(n)))
+contrast both_25: "whole", "no arbitration"
+contrast both_22: "whole", "no release"
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def trial(name, levels, key_of, late):
+    # The needs in `levels` (need: mV) put on, and the world's part until each is served or nothing more happens.
+    # late: (need, mV, ms) a need put on ms after the first question starts. Gives the needs in the order served,
+    # the time the first question was begun, and when each was served, from the trial's start.
+    question name
+    on recording
+    for _d in levels:
+        on need[_d] at levels[_d] mV
+    _t0 = now()
+    _left = dict(levels)
+    _served, _when, _decided = [], {}, None
+    while _left:
+        wait until wiping within W_DECIDE
+        if which is None:
+            break
+        if _decided is None:
+            _decided = now() - _t0
+        wait until presenting within 3000      # the wipe is over: nothing is left of the question before
+        if which is None:
+            break
+        wait until run within 3000
+        if which is None:
+            break
+        if late is not None:
+            wait late[2]
+            on need[late[0]] at late[1] mV
+            _left[late[0]] = late[1]
+            _when["late on"] = now() - _t0
+            late = None
+        wait until dead within W_QUESTION
+        if which is None:
+            break
+        wait until *[current[_k] for _k in range(MODULES)] within 200
+        _on = None if which is None else int(which.split("_")[1])
+        _got = [_d for _d in _left if key_of[_d] == _on]
+        if not _got:                       # the token reached is no key of a need that presses: nothing comes of it
+            break
+        off need[_got[0]]                  # the need is met: its level falls and the body says so
+        pulse met[_got[0]] for 200
+        _served.append(_got[0])
+        _when[_got[0]] = now() - _t0
+        del _left[_got[0]]
+    for _d in _left:
+        off need[_d]
+    if late is not None:
+        _left[late[0]] = late[1]           # never put on: counted as not served
+    pulse settle for 300                   # the trial is over
+    wait 400
+    off recording
+    wait 200
+    return _served, _decided, _when
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the trials
+    wait 300
+    rng = draw(120)
+    others = [int(o) for o in rng.permutation(range(NEEDS, OBJECTS))]
+    stores, keys = others[:NEEDS], others[NEEDS:2 * NEEDS]
+    key_of = {d: 3 * d + 2 for d in range(NEEDS)}      # tokens are recruited in the order first shown
+    pulse clear_prog for 300
+    wait 400
+    for d in range(NEEDS):
+        show(GOAL[d], None, False)         # the thing that meets the need,
+        show(stores[d], R_AT, False)       # the store it is kept in,
+        show(keys[d], R_OPENED, False)     # the key that opens the store
+    wait 300
+
+    for i, level in enumerate(LEVELS):
+        d = int((i + seed) % NEEDS)
+        got, decided, when = trial("one %d" % level, {d: level}, key_of, None)
+        score got == [d] as "served %d" % level expect True label str(d)
+        score decided as "ms decide %d" % level expect None label str(d)
+        score when.get(d) as "ms served %d" % level expect None label str(d)
+
+    for i, second in enumerate(SECONDS):
+        for flip in range(2):
+            a = int((i + flip + seed) % NEEDS)
+            b = int((a + 1 + flip) % NEEDS)
+            got, decided, when = trial("pair %d" % second, {a: 25, b: second}, key_of, None)
+            score len(got) > 0 as "a first %d" % second expect True label "%d %d" % (a, b)
+            score got[:1] == [a] as "strong first %d" % second expect True label "%d %d" % (a, b)
+            score sorted(got) == sorted([a, b]) as "both %d" % second expect True label "%d %d" % (a, b)
+            score decided as "ms pair %d" % second expect None label "%d %d" % (a, b)
+
+    for flip in range(2):
+        levels = [int(v) for v in draw(121, flip).permutation([32, 25, 20])]
+        got, decided, when = trial("three", {d: levels[d] for d in range(NEEDS)}, key_of, None)
+        score got == sorted(range(NEEDS), key=lambda d: -levels[d]) as "order" expect True label str(levels)
+        score len(got) == NEEDS as "all" expect True label str(levels)
+
+    for i, mv in enumerate(LATES):
+        for flip in range(2):
+            a = int((i + flip + seed) % NEEDS)
+            b = int((a + 1 + flip) % NEEDS)
+            got, decided, when = trial("late %d" % mv, {a: 25}, key_of, (b, mv, 400))
+            score got[:1] == [a] as "kept %d" % mv expect True label "%d %d" % (a, b)
+            score sorted(got) == sorted([a, b]) as "late both %d" % mv expect True label "%d %d" % (a, b)
+            score (when[b] - when["late on"]) if b in when and "late on" in when else None as "ms late %d" % mv expect None label "%d %d" % (a, b)

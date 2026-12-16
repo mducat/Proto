@@ -1,0 +1,99 @@
+title "Needs that compete for the workspace: the most pressing asks what would meet it, and lets go once met"
+# L110's network (lib/held_question_synaptic) answers the questions it is asked: the protocol shows the object, tells
+# the relations and starts the loop. Here nobody asks. Three needs each have a level, given by the body (the
+# protocol), and compete as the tokens do (one of several, held). The one in control wipes the workspace, shows it
+# the thing that would meet it (as that thing would be seen: the same input, the same threshold, L110) and fills
+# the slots with its question (where is it kept, what opens that); the loop runs as for a question told. The world
+# acts on the token the question ends on, and when the need is met the body says so: its control is let go and the
+# next most pressing takes the workspace. The essay's needs and goals (§4, §9.1), in the network that reasons.
+use "lib/held_question_synaptic" @ 88f4a7be48b6
+
+part "a question waits for a write"
+    # L110's line: the ask's timer is held off while a token writes.
+    timer_ask until writing_now
+
+part "needs: a level each, one in control at a time"
+    input need : NEEDS                          # the body's: how pressing each need is (its rate)
+    input met : NEEDS                           # the body's: this need has just been met
+    input settle                                # the end of a trial: no need is in control
+    index d : NEEDS
+    urge = wta(need)                            # the need in control: it holds by itself, and holds the others off
+    bus let_go : NEEDS
+    let_go[d] += met[d]
+    urge[d] until let_go[d]                     # until it is met
+    urge[d] until settle
+    if ARBITRATED:
+        sole[d] = urge[d] & !any(urge[!=d])     # in control alone: while two hold together nothing is begun
+    if not ARBITRATED:
+        sole[d] = any(urge[d])                  # the control's: each need goes ahead whatever the others do
+
+part "the need in control asks its question: the workspace wiped, what would meet it shown, the loop started"
+    state engaged : NEEDS cleared by clear_prog     # this need's question has been put, for this spell of control
+    begin[d] = sole[d] & !engaged[d]
+    setting_out = any(begin)
+    state wiping, presenting, launching cleared by clear_prog   # the stages, one after the other
+    wiping <- setting_out
+    presenting until setting_out                # a spell of control starts from the first stage, whatever the last
+    launching until setting_out                 # one left (taken over in the middle, it left its stage on)
+    nobody = !any(urge)                         # and with no need in control no stage goes on
+    wiping until nobody
+    presenting until nobody
+    launching until nobody
+    committed[d] = urge[d] & wiping             # marked from the stage, so that the stage is on before `begin` is shut
+    engaged[d] <- committed[d]
+    dropped[d] = !urge[d]
+    engaged[d] until dropped[d]                 # control lost or let go: the next spell asks again
+    # what the protocol's `reset` does between two questions told
+    # The stages drive the inputs the protocol drives for a question told, at about the rate it drives them: from
+    # a steady source (`tonic`) relayed while the stage holds. Driven by the stage's latch itself (300 Hz) `start`
+    # leaked through the gate that marks the token a question starts from (lib/held_question's `home`, made for
+    # 47 Hz): every token was marked, and those kept the links of others read later.
+    wipe = tonic & wiping
+    again += wipe
+    clear_x += wipe
+    clear_answer += wipe
+    clear_q += wipe
+    clear_wave += wipe
+    # each stage ends when its effect is seen, as the walk's commands do (lib/tour_walk), not after a set time
+    something_held = any(agent, current, chosen, run, dead, left_q)
+    marked = any(engaged)
+    wiping_marked = wiping & marked
+    emptied = wiping_marked & !something_held   # nothing is left of the question before, and this one is marked put
+    wipe_dwelling = tonic & emptied             # then a moment more: what is cleared and not looked at here
+    wiped = slow(any(wipe_dwelling))
+    presenting <- wiped
+    wiping until presenting
+    showing = tonic & presenting
+    posing[d] = showing & urge[d]               # the need in control, and no other, says what is shown and asked: the
+                                                # thing is shown alike however pressing the need (shown harder, a
+                                                # look-alike is chosen too: L115)
+    for n in range(NEEDS):
+        origin[GOAL[n]] += posing[n]            # onto the input a thing seen comes by: its token is chosen as if seen
+    in slot:
+        for q in range(RELATIONS):
+            if [n for n in range(NEEDS) if k < len(CHAIN[n]) and CHAIN[n][k] == q]:
+                asked_here[q] = any([posing[n] for n in range(NEEDS) if k < len(CHAIN[n]) and CHAIN[n][k] == q])
+                posed[q] = asked_here[q] & !full    # until the slot is marked full: written all along the stage, the
+                want[q] <- posed[q]             # slot held its relation at 470 Hz, which what holds the second slot
+                                                # off (lib/held_question's `due`) let through, and the second
+                                                # relation was asked first. The question comes into the slots,
+                                                # each relation in its place (L118)
+    taken_in = any(chosen)
+    in_view = presenting & taken_in
+    all_posed = in_view & left_q                # a token is chosen for the thing shown, and the slots hold the question
+    dwelling = tonic & all_posed                # then a moment more, timed from a steady source: launched at once, the
+    presented = slow(any(dwelling))             # second slot's relation was asked first (it is held off by the first
+                                                # slot being filled, which takes some tens of ms) and the token's
+                                                # choice was still settling: the first read gave another token
+    launching <- presented
+    presenting until launched                   # shown until the loop runs: shut by the next stage's first spikes, the
+                                                # stage's end stopped too, and the launch at times died half lit
+    launch = tonic & launching
+    start += launch
+    launched = launching & run                  # the loop runs
+    launching until launched
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "no arbitration": ask.ch_ask, urge.competition   # the needs do not hold each other off (and none waits: ARBITRATED)
+    lesion "no release": ask.ch_ask                         # a need met keeps control (RELEASE, in the values)

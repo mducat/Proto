@@ -1,0 +1,7 @@
+use "lib/held_question_synaptic" @ 1476d7978f78
+MODULES = 9                          # three things that meet a need, the store each is kept in, the key of each store
+IDS = IDS[:MODULES]
+NEEDS = 3
+GOAL = [0, 1, 2]                     # the object that meets each need: what the need shows the network (given, not learnt)
+CHAIN = [[R_AT, R_OPENED]] * NEEDS   # the question each need asks of it: where it is kept, and what opens that
+ARBITRATED = condition != "no arbitration"
