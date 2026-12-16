@@ -274,9 +274,14 @@ def main(argv: list[str] | None = None) -> None:
     notes: dict[str, str] = {}
     if args.redraw:
         for ident in chosen:
-            if page_of(known[ident], args.seed).is_file():
+            page = page_of(known[ident], args.seed)
+            if page.is_file():
+                short = short_marker(page).read_text(encoding="utf-8") if short_marker(page).is_file() else ""
+                first = re.search(r"first (\d+) s", short)    # a short page is drawn again as short as it was
                 done = subprocess.run([sys.executable, "-m", "proto.lif.lang", "view", ident, "--gpu", "--seed",
-                                       str(args.seed), "--cached-only"] + (["--main"] if args.main else []),
+                                       str(args.seed), "--cached-only"]
+                                      + (["--main"] if args.main or "main condition" in short else [])
+                                      + (["--until", str(int(first.group(1)) * 1000)] if first else []),
                                       capture_output=True, text=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
                 print(f"{ident}: {'redrawn' if done.returncode == 0 else 'left as it was (no run kept)' if done.returncode == 3 else f'failed ({done.returncode})'}",
                       flush=True)
