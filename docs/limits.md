@@ -444,12 +444,14 @@
     - *A chain kept under a token (L118)* is a flat list of at most three relations, with no thing, branch or
       condition in it; kept and called when the protocol says so, the sign shown before the thing. Nothing is asked
       about a chain (which sign holds it, how sure it is), none is cleared or said to another agent.
-    - *Suppositions (L116, L117)* are one at a time and one level deep, started and proposed by the protocol
-      (`suppose`, the key to try, the outcome, the moment to judge); the network's own part is to write apart, read
-      together, compare and drop. A supposition cannot go against a believed link of the same token and relation
-      (both are read at once): the answer it replaces here is inherited. One that stands is never written as a
-      belief. On one report seed of twelve a supposed link is not read (located, not traced), and a right
-      supposition is then refuted.
+    - *Suppositions (L116, L117, L119)* are one at a time and one level deep. In L116 and L117 they are started and
+      proposed by the protocol (`suppose`, the key to try, the outcome, the moment to judge); in L119 the network
+      proposes them, but only the individuals of the kind a question's first step ends on, in the order learned,
+      with nothing to weigh them; the question, the outcome in view and the first start are still the protocol's.
+      The network's own part is to list, write apart, read together, compare, drop and go on. A supposition cannot go
+      against a believed link of the same token and relation (both are read at once): the answer it replaces here is
+      inherited. One that stands is never written as a belief. On one report seed of twelve a supposed link is not
+      read (located, not traced), and a right supposition is then refuted.
     - *Doubt as a token (L114, L115)* is written on the tokens chosen when the doubt arises, not on the thing shown
       or asked about: where the scene ended on a look-alike the thing is wagered on later and the look-alike
       declined (declined 0.65 ± 0.11 of the things doubted, 0.13 of the others; gain +0.10 ± 0.05, two standard

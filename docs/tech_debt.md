@@ -196,6 +196,16 @@ them until one of those experiments is taken up again.
   a fact shown after a question with no clear in between is written on the question's first token too (traced in
   L116 and L117, whose protocols clear before `suppose`). Pay off: `closing` ended by its own write in
   `lib/held_question` (another fingerprint for L80 and what pins it).
+- **L119 copies L116's and L117's lines, and L118's echo.** Pay off with the next: `lib/supposed`.
+- **The walk gives up a step as its read comes** (`lib/tour_walk`, found in L119). After a relation that reaches
+  nothing, the ask's timer is still firing when the next relation is asked, and that one is marked tried within
+  100 ms, as its read arrives; the relation given up is also asked for 100 to 150 ms more. 5 loops of 24 on L119's
+  first eight seeds with the default wiring; none with `WIRING = "even"` and `ask[r] until tried[r]`. L116 to
+  L118 have the default wiring and the same margin. Pay off: the timer reset between two asks and the line above
+  in `lib/tour_walk` (other fingerprints for what pins it), the essay family wired evenly.
+- **A latch cleared for 100 to 250 ms comes back**, and a slow relay fed by a latch fires at once or never (L119's
+  stages, `docs/experiments/lif/15_essay/l119_lif_supposition_proposed.md`). Pay off: a `stage` statement in the
+  language (latches that hand over in turn), with a clear that lasts.
 - **L117 copies L116's lines**, and both L110's. Pay off: the supposed layers into a library (`lib/supposed`).
   Neither protocol is linted.
 - **L114 copies L113's and L110's lines, and L115 copies L114's** (two agents, the same network). L115 carries two

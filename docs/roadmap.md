@@ -67,6 +67,13 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   the chains are one. It opens: the network deciding what to keep (a chain that surprised, L111) and reaching for a
   sign itself, a chain with a thing or a condition in it, questions about chains (a doubt on a chain, L114; which
   sign holds this), a chain said to another agent (L115), a chain tried under a supposition (L116).
+- [x] **A supposition proposed by the network (L119).** Told a question once with the outcome in view, the network
+  lists the individuals of the kind the question ends on (a kind's token fires its things), supposes them in turn,
+  drops and marks those refuted and stops on the one that stands or on none left (35 episodes of 36, as L117 with
+  the suppositions proposed; 12 of 36 with no list or with the tried forgotten). It opens: candidates weighed (a
+  doubt noted, L114; what was right before), a supposition that stands written as a belief, the question itself
+  the network's (a need, L120; a prediction that failed, L111), the same for L118 (a chain kept when it served,
+  called when its sign is seen, without `keep` and `recall`).
 - [x] **Suppositions (L116, L117).** A link written apart while supposing, read with what is believed, dropped
   with what was concluded from it and nothing else (believed facts 84 of 84 afterwards; 0.70 and 0 of 84 with one
   store); and dropped by the network itself when its consequence is not what is seen, so that keys supposed in turn
