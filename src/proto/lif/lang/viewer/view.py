@@ -307,13 +307,22 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
     bench.learning(False)
     since = bench.t
     names = [p.name for p in circuit.populations]
+    if hasattr(bench, "keep_only") and not os.environ.get("PROTO_KEEP_ALL"):  # on the GPU: every spike only of what the protocol reads (its reads, waits,
+        # displays and links, its inputs); of the rest, the counts in bins of `bin_ms` the page draws (`sim.gpu`).
+        # L113's whole run kept every spike: 36 GB
+        read = set(spec.reads)
+        if "stored_map" not in (Path(folder) / "circuit.protocol").read_text(encoding="utf-8"):
+            # `unit_k_u` and `link_k_j` are kept for a triage's causes (`runner.triage.stored_map`): not read here,
+            # and a token's held units fire all run long
+            read = {n for n in read if not re.fullmatch(r"(unit|link)_\d+(_\d+)*", n)}
+        bench.keep_only([n for n in names if n in read or net.kinds.get(n) == "input"], bin_ms)
     if spec.waits:  # the protocol waits on the network: run as it goes, its events known once run
         events, end, info = _run_live(spec, bench, condition, seed, until)
         data = _recorded(bench, names, _phases(events, end), since, end, bin_ms)
     else:
         events, end, info = spec.schedule((condition, seed))
         end = min(end, until) if until else end
-        data = record(bench, names, _phases(events, end), bin_ms)
+        data = record(bench, [], _phases(events, end), bin_ms)  # no trace of every population: `activity` below
     inputs = [n for n in names if net.kinds.get(n) == "input"]
     # the activity is shown on the blueprint (`activity`), not as a trace of every population (the page's first card
     # draws `rates` only for runs without a blueprint): left out, which makes the page smaller

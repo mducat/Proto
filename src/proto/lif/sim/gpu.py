@@ -373,6 +373,11 @@ class _Network:
         self._bounds_host: list[np.ndarray] = []
         self._bounds = np.zeros((0, n + 1), np.int32)
         self._every = cp.arange(n + 1, dtype=cp.int32)  # every neuron, and the end
+        # `bin_spikes`: every spike recorded counted per population and bin as it is copied, and kept whole only for
+        # the neurons in `_keep` (a page of a whole run: L113's every spike took 36 GB, its counts a few hundred MB)
+        self._bin_steps, self._keep, self._pops_n, self._counted = 0, None, int(pops), 0
+        self._pending, self._pending_n = [], 0  # the spikes kept, gathered until there are enough for a stretch
+        self._bins = np.zeros((0, max(int(pops), 1)), np.uint16)
         block = 1.0 + c.mg / 3.57 * np.exp(-0.062 * c.threshold)
         defines = {"SCALE_F": f"{SCALE:.1f}f", "REFRACTORY_STEPS": str(int((c.refractory + 1e-3 * c.dt) / c.dt)),
                    "MG": _f(c.mg), "BLOCK_TOP": _f(block), "DT": _f(c.dt), "REST": _f(c.rest),
@@ -556,12 +561,32 @@ class _Network:
         count = int(self.recorded.get()[0])
         if count > RECORD:
             raise RuntimeError("more spikes in one stretch than the GPU's record holds; lower FLUSH")
+        if count == 0 and not only_if_full and self._pending_n:  # the spikes kept and gathered, as one stretch
+            self.recorded.fill(0)
+            recorded = cp.concatenate(self._pending)
+            self._pending, self._pending_n = [], 0
+            order = cp.argsort(recorded[:, 1])
+            self._steps_host.append(recorded[order, 0].get())
+            self._bounds_host.append(cp.searchsorted(recorded[order, 1], self._every).astype(cp.int32).get())
+            return
         if count == 0 or (only_if_full and count < RECORD // 2):
             return
         if self.tap is not None:
             self.peek()
         self._tapped = 0
         recorded = self.record[:2 * count].reshape(-1, 2)
+        if self._keep is not None:  # counted per population and bin, then only the neurons kept go on, gathered
+            # over many copies into one stretch: a stretch costs n + 1 bounds (0.7 MB on L113) however few it holds
+            self._count(recorded)
+            self._pending.append(recorded[self._keep[recorded[:, 1]]].copy())
+            self._pending_n += len(self._pending[-1])
+            self.recorded.fill(0)
+            if only_if_full and self._pending_n < RECORD // 2:
+                return
+            recorded = cp.concatenate(self._pending)
+            self._pending, self._pending_n = [], 0
+            if not len(recorded):
+                return
         # sorted by neuron here, a stretch at a time: on the host, sorting a batch's every spike at once (about a
         # billion on L52b) took 105 of its 370 s, once a copy, or over 26 GB of memory, once for all
         order = cp.argsort(recorded[:, 1])
@@ -569,6 +594,26 @@ class _Network:
         self._steps_host.append(recorded[order, 0].get())
         self._bounds_host.append(cp.searchsorted(neurons, self._every).astype(cp.int32).get())
         self.recorded.fill(0)
+
+    def bin_spikes(self, ms: float, keep: np.ndarray) -> None:
+        """From now on, count every spike recorded per population in bins of `ms` (from the run's start) as the
+        spikes are copied, and keep them whole only for the neurons where `keep` is set (a bool per neuron)."""
+        self._flush(only_if_full=False)
+        self._bin_steps = max(1, int(round(ms / self.config.dt)))
+        self._keep = cp.asarray(keep.astype(bool))
+
+    def _count(self, recorded) -> None:
+        steps, pops = recorded[:, 0].astype(cp.int64) // self._bin_steps, self.pop[recorded[:, 1]].astype(cp.int64)
+        first, last = int(steps.min()), int(steps.max())
+        if last >= len(self._bins):
+            grown = np.zeros((max(last + 1, 2 * len(self._bins)), self._bins.shape[1]), np.uint16)
+            grown[:len(self._bins)] = self._bins
+            self._bins = grown
+        width = last - first + 1
+        counts = cp.bincount((steps - first) * self._pops_n + pops, minlength=width * self._pops_n)
+        block = self._bins[first:last + 1].astype(np.int64) + counts.reshape(width, self._pops_n).get()
+        self._bins[first:last + 1] = np.minimum(block, 65535).astype(np.uint16)
+        self._counted += 1
 
     STATE = ("v", "ga", "gn", "gi", "last", "inputs", "touched", "spikes", "counts", "drive", "recording_on",
              "learning_on", "post_active", "watched")
@@ -697,8 +742,39 @@ class _Copy:
             self.net.watched[self._global(name)] = 1
         self._watched = set(names)
 
+    def keep_only(self, names, ms: float) -> None:
+        """Keep every spike of these populations only; of the others, their count in bins of `ms` (`rate`,
+        `counts`): a long run's page without the memory of every spike (`_Network.bin_spikes`; one copy only)."""
+        keep = np.zeros(self.net.n, bool)
+        for name in names:
+            keep[self._global(name)] = True
+        self.net.bin_spikes(ms, keep)
+        self._kept = set(names)
+
+    def counts(self, name: str, edges: np.ndarray) -> np.ndarray:
+        """The spikes of a population in each bin of `edges` (ms): from its spikes when kept, else from the bins
+        counted (edges on their grid; a bin cut by an edge is shared in proportion)."""
+        if getattr(self, "_kept", None) is None or name in self._kept:
+            from ..view.motifs.common import counted
+
+            return counted(self.spike_times(name), edges)
+        self.net._flush(only_if_full=False)
+        g = self.net.copies[self.k]["pops"][name]
+        ms = self.net._bin_steps * self.config.dt
+        cache = self.__dict__.setdefault("_cums", {})
+        if cache.get("version") != self.net._counted:  # spikes counted since: the sums again
+            cache.clear()
+            cache["version"] = self.net._counted
+        if g not in cache:  # each population's running sum once (the page asks for thousands of windows)
+            cache[g] = np.concatenate([[0], np.cumsum(self.net._bins[:, g], dtype=np.int64)])
+        cum = cache[g]
+        at = np.interp(np.asarray(edges, float) / ms, np.arange(len(cum)), cum)  # spikes up to each edge
+        return np.diff(at)
+
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population, in order."""
+        if getattr(self, "_kept", None) is not None and name not in self._kept:
+            raise KeyError(f"{name}: only its counts were kept (`keep_only`); read it with `counts` or `rate`")
         if self._watched is not None and name not in self._watched:
             raise KeyError(f"{name} is not watched: its spikes were not recorded (add it to the experiment's watch; "
                            "a protocol that builds this name in a way its text does not show: run with --record-all)")
@@ -713,6 +789,8 @@ class _Copy:
 
     def rate(self, name: str, start: float, end: float) -> float:
         """Mean rate of a population between two times (ms), in Hz."""
+        if getattr(self, "_kept", None) is not None and name not in self._kept:
+            return float(self.counts(name, np.array([start, end]))[0]) / self.sizes[name] / ((end - start) / 1000.0)
         times = self.spike_times(name)
         count = np.count_nonzero((times >= start - 1e-9) & (times < end - 1e-9))
         return count / self.sizes[name] / ((end - start) / 1000.0)

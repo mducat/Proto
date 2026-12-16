@@ -149,13 +149,21 @@ def counted(times: np.ndarray, edges: np.ndarray) -> np.ndarray:
     return np.diff(at)
 
 
+def counts_of(bench, name: str, edges: np.ndarray) -> np.ndarray:
+    """A population's spikes in each bin of `edges`: from the bench's own counts when it keeps only those
+    (`sim.gpu._Copy.keep_only`), else from its spikes."""
+    if hasattr(bench, "counts"):
+        return bench.counts(name, edges)
+    return counted(bench.spike_times(name), edges)
+
+
 def packed_rates(bench: Bench, populations: list[str], since: float, end: float, bin_ms: float = 20.0) -> dict:
     """Every population's rate, for the blueprint card's activity: per bin of `bin_ms`, in Hz rounded and capped
     at 255, one byte a bin, in base64; silent populations are left out (read as 0)."""
     edges = np.arange(0.0, end + bin_ms, bin_ms)
     rates = {}
     for name in populations:
-        counts = counted(bench.spike_times(name) - since, edges)
+        counts = counts_of(bench, name, edges + since)
         hz = np.minimum(255, np.round(counts / bench.sizes[name] / (bin_ms / 1000.0))).astype(np.uint8)
         if hz.any():
             rates[name] = base64.b64encode(hz.tobytes()).decode("ascii")

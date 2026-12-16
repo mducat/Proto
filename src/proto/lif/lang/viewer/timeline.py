@@ -49,7 +49,8 @@ def states(bench, names: list[str], t0: float, t1: float) -> tuple[np.ndarray, d
     widths = np.diff(edges) / 1000
     out = {}
     for name in names:
-        rate = np.histogram(bench.spike_times(name), edges)[0] / bench.sizes[name] / widths
+        rate = (bench.counts(name, edges) if hasattr(bench, "counts") else np.histogram(bench.spike_times(name), edges)[0]) \
+            / bench.sizes[name] / widths
         on = np.zeros(len(rate), bool)
         state, quiet = False, 0
         for k, r in enumerate(rate):
