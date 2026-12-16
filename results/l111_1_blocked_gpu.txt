@@ -1,0 +1,13 @@
+# -m proto.lif.lang run L111.1 --gpu --save results/l111_1_blocked_gpu.json {'L111_N': '12', 'PYTHONUTF8': '1'} 2026-12-16T03:34:18
+L111.1 A thing in hand at an opening that was predicted stays out of the rule: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/15_essay/l111_surprise_writes/1_blocked, on the GPU.
+
+  circuits: blocked 50b1ba2c3c60, written at every opening de5818654acf, together from the first 50b1ba2c3c60
+
+  condition          solved_1       solved_2       solved_3        walks_1        walks_2        walks_3        cards_2        cards_3      written_1      written_2      written_3      gate_rule    ms_question
+  blocked         1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.83 ± 0.30    3.00 ± 0.00    3.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00 1779.34 ± 8.19
+    triage: 0 of 190 questions failed
+  written at every opening    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.83 ± 0.30    3.00 ± 0.00    4.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 1894.15 ± 7.89
+    triage: 0 of 202 questions failed
+  together from the first    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.83 ± 0.30    4.00 ± 0.00    4.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00 1998.08 ± 8.23
+    triage: 0 of 214 questions failed
+  rows kept: results/l111_1_blocked_gpu.json (each failed question: triage --from it)

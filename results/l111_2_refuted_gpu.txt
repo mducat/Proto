@@ -1,0 +1,22 @@
+# -m proto.lif.lang run L111.2 --gpu --save results/l111_2_refuted_gpu.json {'L111_N': '12', 'PYTHONUTF8': '1'} 2026-12-15T22:48:42
+L111.2 A rule that predicts wrongly is wiped, told or found, and the search starts again: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/15_essay/l111_surprise_writes/2_refuted, on the GPU.
+
+  circuits: told wrong 50b1ba2c3c60, told wrong and believed 0aa527b568fc, world changed 50b1ba2c3c60, world changed and believed 0aa527b568fc
+
+  condition          solved_1       solved_2       solved_3        walks_1        walks_2        walks_3        wiped_1        wiped_2        wiped_3        cards_2        cards_3         keys_3      gate_rule    ms_question
+  told wrong      1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    5.83 ± 0.30    3.00 ± 0.00    3.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00 1886.87 ± 6.04
+    triage: 0 of 226 questions failed
+  told wrong and believed    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                                                 0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                                                 0.00 ± 0.00 1762.31 ± 2.12
+    triage: 48 of 1128 questions failed, first cause of each:
+        36  unsolved                                        solved 1 12, solved 2 12, solved 3 12
+        12  earlier: unsolved                               gate rule 12
+      on seeds 100 (4), 101 (4), 102 (4), 103 (4), 104 (4), 105 (4), 106 (4), 107 (4), 108 (4), 109 (4), 110 (4), 111 (4)
+  world changed    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.83 ± 0.30    7.00 ± 0.00    3.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00 1776.36 ± 4.65
+    triage: 0 of 238 questions failed
+  world changed and believed    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    3.83 ± 0.30                                  0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                                                 0.00 ± 0.00 1746.80 ± 3.25
+    triage: 36 of 814 questions failed, first cause of each:
+        24  unsolved                                        solved 2 12, solved 3 12
+        12  earlier: unsolved                               gate rule 12
+      on seeds 100 (3), 101 (3), 102 (3), 103 (3), 104 (3), 105 (3), 106 (3), 107 (3), 108 (3), 109 (3), 110 (3), 111 (3)
+  not run, extra conditions (L111.2_ALL=1, or --all): nothing told, told wrong and all credited, world changed and all credited
+  rows kept: results/l111_2_refuted_gpu.json (each failed question: triage --from it)

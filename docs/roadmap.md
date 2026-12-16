@@ -62,10 +62,17 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   only), a look that brings something new (one object at a time, essay §9.7) where looking again at the same scene
   brings little, a walk or a puzzle that turns back on a doubt, and the same monitor on L111's prediction (a doubt
   about a rule before it is refuted).
+- [x] **The residual as the gate of writing (L111).** A question that ends with nothing lacking is a prediction: an
+  opening it predicted writes nothing (blocking, 12 seeds of 12 against the card fetched on 12 of 12 in both
+  controls), and a door it said would open and that stays shut wipes the rule, told or found (12 of 12; two walks
+  lost, once; every episode lost without the wipe). This is "a rule told that experience contradicts". It opens: a
+  rule weakened by degrees where the world is right most of the time (the store is all or none), a rule that is
+  short told from one that is wrong (L86's completion against the wipe), the chain of two rules with the wipe, and
+  curiosity that follows the fall of the error (L112, first runs).
 
 ## Next
 
-Proposed, not decided: a rule told that experience contradicts; a chain three rules deep. Open since L89,
+Proposed, not decided: a chain three rules deep. Open since L89,
 with no place in the order: a failure that can mean several things, so that the network has to choose between a
 condition, an alternative and a prohibition, and a kind taken out of a rule (`docs/limits.md`, item 27).
 

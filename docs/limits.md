@@ -371,7 +371,10 @@
       thing of a kind in hand by chance at the opening enters the rule (L85's intersection over two openings would
       leave it out; it is not combined with L86 to L89, nor put to the test, the coin being of no kind). There is one
       alternative and one prohibition, common to the whole rule, and the two keys they are written under were picked
-      by hand against the identities.
+      by hand against the identities. L111 answers both in a world of one door and one kind a rule: a thing in hand
+      at a predicted opening stays out of the rule, and a rule that predicts wrongly is wiped whole and found again
+      (twelve report seeds). It is all or none (a rule right most of the time is lost at its first failure), it does
+      not tell a rule that is short (L86) from one that is wrong, and it was not run with a chain of rules.
     - *Eighteen tokens, three links a store*: the identity code is full, so L89's world was cut to seven places and
       two doors, and its three links had to be split between two stores (with the three in one, the rule was no longer
       read).
