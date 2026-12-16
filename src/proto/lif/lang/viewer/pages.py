@@ -11,7 +11,8 @@ Before each experiment it waits until no other Python process has been on the GP
 (`nvidia-smi --query-compute-apps`; on Windows the list holds every process with a context on the GPU, so only Python
 processes count: a game or the desktop does not hold the GPU back), then runs `view ID --gpu --seed 0` in a process of
 its own (this one never touches the GPU), once the machine has `--free` GB of memory; a render that holds more
-than `--max-gb` (12) is cut and made again on the main condition's first `--short` seconds (a run keeps every spike). An experiment that fails or passes `--timeout` minutes is written down and
+than `--max-gb` (12), or leaves the machine under 2 GB, is cut and put last: once the lighter pages are done, it
+is made again on the main condition's first `--short` seconds, with twice `--free` (5 GB) at hand. An experiment that fails or passes `--timeout` minutes is written down and
 skipped; one with a page is skipped unless `--fresh`. The pages go to `results/traces/lif/<family>/`
 (`experiments.ids.pages_folder`), the log of each run beside it (`.log`), and `results/traces/index.html` lists them.
 A page asked again comes from the cache in seconds (`viewer.view`), so a run cut short loses only the experiment it
@@ -198,8 +199,7 @@ def render(ident: str, folder: Path, args, short: bool = False) -> str:
         what = f"failed ({code}) after {minutes:.0f} min (log: {log.name})"
     print(f"{datetime.now():%H:%M} {ident}: {what}", flush=True)
     if isinstance(code, str) and code.startswith("memory") and not short:
-        wait_for_memory(args.free)
-        return render(ident, folder, args, short=True)
+        return "memory"                                  # the loop puts it last, to be made short
     return what
 
 
@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--quiet", type=float, default=3.0, help="minutes the GPU must stay free before a run")
     parser.add_argument("--timeout", type=float, default=120.0, help="minutes after which a run is cut")
     parser.add_argument("--max-gb", type=float, default=12.0, help="GB a render may hold before it is cut")
-    parser.add_argument("--free", type=float, default=8.0, help="GB free on the machine before a render starts")
+    parser.add_argument("--free", type=float, default=5.0, help="GB free on the machine before a render starts")
     parser.add_argument("--short", type=float, default=300.0,
                         help="seconds of the main condition rendered when the whole run did not fit in memory")
     parser.add_argument("--index", action="store_true", help="write the index only")
@@ -280,10 +280,22 @@ def main(argv: list[str] | None = None) -> None:
         return
     todo = [i for i in chosen if args.fresh or not page_of(known[i], args.seed).is_file()]
     print(f"{len(todo)} pages to render of {len(chosen)}: {', '.join(todo)}", flush=True)
+    later: list[str] = []                                # cut for memory: made short once the others are done
     for ident in todo:
         wait_for_gpu(args.quiet)
         wait_for_memory(args.free)
-        notes[ident] = render(ident, known[ident], args)
+        what = render(ident, known[ident], args)
+        if what == "memory":
+            later.append(ident)
+            print(f"{datetime.now():%H:%M} {ident}: put last, to be made short when the lighter pages are done",
+                  flush=True)
+            what = "cut for memory: to be made short"
+        notes[ident] = what
+        write_index(args.seed, notes)
+    for ident in later:
+        wait_for_gpu(args.quiet)
+        wait_for_memory(2 * args.free)
+        notes[ident] = render(ident, known[ident], args, short=True)
         write_index(args.seed, notes)
     print(f"index: {write_index(args.seed, notes)}", flush=True)
 
