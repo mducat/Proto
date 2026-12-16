@@ -4,6 +4,7 @@ index of them by family.
     .venv\\Scripts\\python -m proto.lif.lang pages                 # every experiment without a page yet, newest first
     .venv\\Scripts\\python -m proto.lif.lang pages L118 L119 --fresh
     .venv\\Scripts\\python -m proto.lif.lang pages --index         # only the index, from the pages already written
+    .venv\\Scripts\\python -m proto.lif.lang pages --redraw        # the pages written drawn again from the cache (no GPU)
     .venv\\Scripts\\python -m proto.jobs start pages -- .venv\\Scripts\\python -m proto.lif.lang pages
 
 Before each experiment it waits until no other Python process has been on the GPU for `--quiet` minutes in a row
@@ -151,6 +152,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--quiet", type=float, default=3.0, help="minutes the GPU must stay free before a run")
     parser.add_argument("--timeout", type=float, default=120.0, help="minutes after which a run is cut")
     parser.add_argument("--index", action="store_true", help="write the index only")
+    parser.add_argument("--redraw", action="store_true",
+                        help="draw the pages already written again from the cache, with the page's code as it is now "
+                             "(no GPU, no wait); a page whose run is not kept is left as it is")
     args = parser.parse_args(argv)
     known = index()
     if args.index:
@@ -162,6 +166,16 @@ def main(argv: list[str] | None = None) -> None:
     if missing:
         raise SystemExit(f"no experiment {', '.join(sorted(missing))}")
     notes: dict[str, str] = {}
+    if args.redraw:
+        for ident in chosen:
+            if page_of(known[ident], args.seed).is_file():
+                done = subprocess.run([sys.executable, "-m", "proto.lif.lang", "view", ident, "--gpu", "--seed",
+                                       str(args.seed), "--cached-only"] + (["--main"] if args.main else []),
+                                      capture_output=True, text=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+                print(f"{ident}: {'redrawn' if done.returncode == 0 else 'left as it was (no run kept)' if done.returncode == 3 else f'failed ({done.returncode})'}",
+                      flush=True)
+        print(f"index: {write_index(args.seed)}")
+        return
     todo = [i for i in chosen if args.fresh or not page_of(known[i], args.seed).is_file()]
     print(f"{len(todo)} pages to render of {len(chosen)}: {', '.join(todo)}", flush=True)
     for ident in todo:

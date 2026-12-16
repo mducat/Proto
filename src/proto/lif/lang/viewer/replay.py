@@ -266,6 +266,11 @@ button, select { font:inherit; color:var(--ink); background:var(--panel); border
 .images { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:6px; }
 .images figure { margin:0; font-size:11px; color:var(--soft); }
 .images canvas { display:block; image-rendering:pixelated; border:1px solid var(--line); border-radius:4px; background:#000; }
+/* the inputs card keeps one size through the run (the cards below it would move): a row is one line, the list as
+   tall as the most inputs ever on at once (set from the data as the page opens) */
+#given .row { height:30px; align-items:center; white-space:nowrap; }
+#given .row > span:first-child { flex-shrink:0; }
+#given .row .v { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .strip canvas { flex:1; height:9px; border-radius:3px; background:color-mix(in srgb, var(--line) 50%, transparent); min-width:0; }
 table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; color:var(--soft); }
 </style></head><body>
@@ -337,6 +342,20 @@ $("scene").setAttribute("viewBox", `0 0 ${W} ${H}`);
 if (!places0.length) $("scene").style.display = "none";
 if (!world.length) $("worldcard").style.display = "none";   // a protocol with no `world` line: the inputs and the network
 
+{                                           // the most rows the inputs card ever holds, its height reserved for them
+  const events = [];                       // one sweep over every change: the arrays on after each time
+  for (const [n, ch] of Object.entries(inputs)) for (const [at, r] of ch) events.push([at, stemOf(n), n, r]);
+  events.sort((a, b) => a[0] - b[0]);
+  const rate = new Map(), on = new Map();  // each input's rate now; each array's number of inputs on
+  let most = 1;
+  events.forEach(([at, s, n, r], k) => {
+    const was = (rate.get(n) || 0) > 0, is = r > 0;
+    rate.set(n, r);
+    if (was !== is) { const c = (on.get(s) || 0) + (is ? 1 : -1); if (c) on.set(s, c); else on.delete(s); }
+    if (k + 1 === events.length || events[k + 1][0] !== at) most = Math.max(most, on.size);
+  });
+  $("given").style.minHeight = `${most * 30}px`;
+}
 function draw(t) {
   const now = worldAt(t), by = k => now.filter(e => e.kind === k);
   const place = new Map(by("place").map(e => [text(e.id), e]));
@@ -412,7 +431,7 @@ function draw(t) {
     const rates = [...new Set(items.map(x => Math.round(x[1])))];
     const what = inImage.has(s) ? `${items.length} on (the image)` : items[0][0] === "" ? "on"
       : items.map(x => esc(x[0])).join(", ");
-    return `<div class="row"><span>${esc(s)}</span><span class="v">${what} <span style="color:var(--soft); font-weight:400">${rates.length === 1 ? rates[0] : Math.min(...rates) + " to " + Math.max(...rates)} Hz</span></span></div>`;
+    return `<div class="row"><span>${esc(s)}</span><span class="v" title="${what.replace(/<[^>]*>/g, "")}">${what} <span style="color:var(--soft); font-weight:400">${rates.length === 1 ? rates[0] : Math.min(...rates) + " to " + Math.max(...rates)} Hz</span></span></div>`;
   }).join("") || `<span style="color:var(--soft)">No input on.</span>`;
   $("net").innerHTML = displays.map((d, i) => {
     const v = valueAt(d, t), c = COLORS[i % COLORS.length];

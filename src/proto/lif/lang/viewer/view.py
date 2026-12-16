@@ -373,6 +373,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
     parser.add_argument("--fresh", action="store_true", help="run again, though the run is in the cache")
     parser.add_argument("--no-cache", action="store_true", help="neither read nor keep the run in the cache")
+    parser.add_argument("--cached-only", action="store_true",
+                        help="draw the page again from the cache with the page's code as it is now; exit 3, running "
+                             "nothing, when the run is not kept")
     args = parser.parse_args(argv)
     from ..experiments.ids import description_of, label, pages_folder, stem
     from .page import resolve
@@ -392,6 +395,9 @@ def main(argv: list[str] | None = None) -> None:
         key = cache_key(folder, f"page {args.only!r} {args.main}", args.seed, args.until, args.bin, args.gpu, args.motifs,
                         args.activity_bin)
         kept = CACHE / f"{folder.name}_page_s{args.seed}_{key}.json.gz"
+    if args.cached_only and (kept is None or not kept.is_file()):
+        print(f"{folder.as_posix()}: no run kept for this page, nothing drawn")
+        raise SystemExit(3)
     if kept is not None and kept.is_file() and not args.fresh:
         data = _load(kept, "the page's data")
         runs, sources = data["runs"], expanded_sources(folder)  # drawn from the files as they are now, not kept
