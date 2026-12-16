@@ -351,7 +351,7 @@ button, select { font:inherit; color:var(--ink); background:var(--panel); border
 #links .link { white-space:nowrap; margin-right:10px; }
 #links.graph { height:380px; }
 #links svg { display:block; width:100%; }
-#links svg .node { cursor:pointer; }
+#links svg .node { cursor:grab; user-select:none; }
 #links svg .node rect { fill:var(--panel); stroke:var(--accent); stroke-width:1.2; }
 #links svg .node text { fill:var(--accent); font-size:12px; font-weight:600; text-anchor:middle; dominant-baseline:central; }
 #links svg .node.idle rect { stroke:var(--line); } #links svg .node.idle text { fill:var(--soft); font-weight:400; }
@@ -377,6 +377,7 @@ table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; 
   <input id="t" type="range" min="0" step="50" value="0"><span id="clock"></span>
   <button id="more" title="a strip per input given, under those of the network">inputs</button></div>
   <div id="strips"><div id="shown"></div><div id="instrips" hidden></div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
 <script>
 const DATA = /*DATA*/;
 const $ = id => document.getElementById(id);
@@ -444,12 +445,29 @@ function layoutOf(gi) {
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   ids.forEach(k => { const p = pos.get(k);
     p.x = 50 + (x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.5) * (W - 100); p.y = 24 + (y1 > y0 ? (p.y - y0) / (y1 - y0) : 0.5) * (H - 48); });
-  const made = {ids, pos, W, H};
+  const made = {ids, pos, W, H, moved: false};
   layouts.set(gi, made);
+  if (window.ELK) {                       // the blueprint's layout engine: its stress layout, links as springs
+    new ELK().layout({id: "root", layoutOptions: {"elk.algorithm": "stress", "elk.stress.desiredEdgeLength": "90"},
+      children: ids.map(k => ({id: k, width: Math.max(30, 7.5 * String(tokName(gi, k)).length + 12), height: 22})),
+      edges: edges.map(([a, b], j) => ({id: "e" + j, sources: [a], targets: [b]}))})
+      .then(out => {
+        if (made.moved) return;
+        const cs = out.children, ox = Math.min(...cs.map(c => c.x)), oy = Math.min(...cs.map(c => c.y));
+        const w = Math.max(...cs.map(c => c.x + c.width)) - ox, h = Math.max(...cs.map(c => c.y + c.height)) - oy;
+        made.W = Math.max(W, w + 80); made.H = Math.max(H, h + 48);
+        cs.forEach(c => { const p = pos.get(c.id); p.x = c.x - ox + c.width / 2 + (made.W - w) / 2; p.y = c.y - oy + c.height / 2 + (made.H - h) / 2; });
+        drawLinks(now);
+      }).catch(() => {});
+  }
   return made;
 }
+function tokName(gi, k) {
+  for (const i of groups[gi].stores) { const x = stores[i].byK.get(k) || stores[i].byK.get(String(k)); if (x) return x.name; }
+  return k;
+}
 function graphOf(g, gi, held, tok) {
-  const {ids, pos, W, H} = layoutOf(gi);
+  const {ids, pos, W, H} = layoutOf(gi);  // W, H: ELK's may be larger than the card's
   if (!ids.length) return `<span class="rel">no link written in this run</span>`;
   const on = new Set(), lines = [], count = new Map();
   held.forEach((ls, from) => ls.forEach(([rel, to, whole]) => {
@@ -475,7 +493,7 @@ function graphOf(g, gi, held, tok) {
     return `<g class="node${on.has(k) ? "" : " idle"}" data-g="${gi}" data-k="${esc(k)}"><title>token ${esc(k)}: open its populations on the blueprint</title>` +
       `<rect x="${p.x - w / 2}" y="${p.y - 11}" width="${w}" height="22" rx="6"></rect><text x="${p.x}" y="${p.y}">${esc(name)}</text></g>`;
   }).join("");
-  return `<svg viewBox="0 0 ${W} ${H}"><defs><marker id="arrow${gi}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">` +
+  return `<svg data-g="${gi}" viewBox="0 0 ${W} ${H}"><defs><marker id="arrow${gi}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">` +
     `<path d="M0,0 L10,5 L0,10 z" fill="var(--soft)"></path></marker></defs>${edges}${nodes}</svg>`;
 }
 const stemOf = n => n.replace(/(_\d+)+$/, ""), indexOf = n => (n.match(/((_\d+)+)$/) || ["", ""])[1].slice(1).replace(/_/g, ",");
@@ -537,6 +555,22 @@ if (!world.length) $("worldcard").style.display = "none";   // a protocol with n
     if (k + 1 === events.length || events[k + 1][0] !== at) most = Math.max(most, on.size);
   });
   $("given").style.minHeight = `${most * 30}px`;
+}
+function drawLinks(t) {
+  if (!stores.length) return;
+  $("links").innerHTML = groups.map((g, gi) => {   // the links held at t: written since cleared
+    const {tokens, held} = heldAt(g, t);
+    const tok = k => tokens.get(k) || tokens.get(String(k)) || tokens.get(Number(k)) || {k, name: k, pops: []};
+    const head = groups.length > 1 ? `<div class="rel" style="margin-top:6px">${esc(g.stores.map(i => stores[i].label).join("; "))}</div>` : "";
+    if (linkGraph) return head + graphOf(g, gi, held, tok);
+    const chip = (k, cls) => `<button class="token ${cls || ""}" data-g="${gi}" data-k="${esc(k)}" title="token ${esc(k)}: open its populations on the blueprint">${esc(tok(k).name)}</button>`;
+    return head + [...tokens.keys()].sort((a, b) => a - b).map(k => {
+      const ls = held.get(k) || [];
+      return `<div class="tok${ls.length ? "" : " empty"}">${chip(k)}<span class="rel">token ${esc(k)}</span> ` +
+        ls.map(([rel, to, whole]) => `<span class="link${whole ? "" : " half"}" title="${whole ? "" : "half written: one unit of the identity missing"}">` +
+          `<span class="rel">${esc(rel)} →</span>${chip(to, "target")}</span>`).join("") + `</div>`;
+    }).join("");
+  }).join("");
 }
 function draw(t) {
   const now = worldAt(t), by = k => now.filter(e => e.kind === k);
@@ -624,19 +658,7 @@ function draw(t) {
       ? `<button class="link" data-i="${i}" title="open on the blueprint the populations of the value shown (all of the display's when none is)">link</button>` : "";
     return `<div class="row"><span><span class="dot" style="background:${c}"></span>${esc(d.label || d.stem)}</span><span class="v">${shown}${link}</span></div>`;
   }).join("") || `<span style="color:var(--soft)">The protocol has no display line.</span>`;
-  if (stores.length) $("links").innerHTML = groups.map((g, gi) => {   // the links held at t: written since cleared
-    const {tokens, held} = heldAt(g, t);
-    const tok = k => tokens.get(k) || tokens.get(String(k)) || tokens.get(Number(k)) || {k, name: k, pops: []};
-    const head = groups.length > 1 ? `<div class="rel" style="margin-top:6px">${esc(g.stores.map(i => stores[i].label).join("; "))}</div>` : "";
-    if (linkGraph) return head + graphOf(g, gi, held, tok);
-    const chip = (k, cls) => `<button class="token ${cls || ""}" data-g="${gi}" data-k="${esc(k)}" title="token ${esc(k)}: open its populations on the blueprint">${esc(tok(k).name)}</button>`;
-    return head + [...tokens.keys()].sort((a, b) => a - b).map(k => {
-      const ls = held.get(k) || [];
-      return `<div class="tok${ls.length ? "" : " empty"}">${chip(k)}<span class="rel">token ${esc(k)}</span> ` +
-        ls.map(([rel, to, whole]) => `<span class="link${whole ? "" : " half"}" title="${whole ? "" : "half written: one unit of the identity missing"}">` +
-          `<span class="rel">${esc(rel)} →</span>${chip(to, "target")}</span>`).join("") + `</div>`;
-    }).join("");
-  }).join("");
+  drawLinks(t);
   let last = -1;
   logLines.forEach((m, k) => { const past = m.t <= t; m.el.className = (past ? "past " : "") + (m.cls || ""); if (past) last = k; });
   if (last >= 0 && last !== shownLast) { logLines[last].el.className += " now"; showInLog(logLines[last].el); }
@@ -733,9 +755,28 @@ if (stores.length) {
     seek(now, true);
   });
   $("linkhead").textContent = groups.length > 1 ? "Links between tokens" : "Links between tokens (" + stores.map(st => st.label).join("; ") + ")";
+  let dragged = null, movedBy = 0;         // a node of the graph moved by hand keeps its place
+  $("links").addEventListener("mousedown", e => {
+    const n = e.target.closest("g.node");
+    if (!n || e.button !== 0) return;
+    e.preventDefault();
+    dragged = {gi: +n.dataset.g, k: n.dataset.k}; movedBy = 0;
+  });
+  window.addEventListener("mousemove", e => {
+    if (!dragged) return;
+    const svg = $("links").querySelector(`svg[data-g="${dragged.gi}"]`);
+    const lay = layouts.get(dragged.gi), m = svg && svg.getScreenCTM();
+    if (!lay || !m) return;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), p = lay.pos.get(dragged.k);
+    movedBy += Math.abs(e.movementX) + Math.abs(e.movementY);
+    p.x = Math.max(15, Math.min(lay.W - 15, pt.x)); p.y = Math.max(11, Math.min(lay.H - 11, pt.y));
+    lay.moved = true;
+    drawLinks(now);
+  });
+  window.addEventListener("mouseup", () => { dragged = null; });
   $("links").addEventListener("click", e => {
     const b = e.target.closest("button.token, g.node");
-    if (!b) return;
+    if (!b || (b.matches("g.node") && movedBy > 3)) return;
     const g = groups[+b.dataset.g], x = g && g.stores.map(i => stores[i].byK.get(b.dataset.k)).find(Boolean);
     if (x && x.pops.length) tell({reveal: x.pops});
   });
