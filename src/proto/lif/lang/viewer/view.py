@@ -397,6 +397,12 @@ def _plain(x):
     return x.item() if hasattr(x, "item") else x.tolist() if hasattr(x, "tolist") else str(x)
 
 
+def short_note(main: bool, until: float | None) -> str:
+    """What a page leaves out of its protocol, said on the page and in the index: '' for a whole page."""
+    parts = (["main condition only"] if main else []) + ([f"first {until / 1000:.0f} s"] if until else [])
+    return ", ".join(parts)
+
+
 def main(argv: list[str] | None = None) -> None:
     from ...view.motifs.common import write_page
     from ..runner.protocol import _loaded_protocol
@@ -421,7 +427,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="draw the page again from the cache with the page's code as it is now; exit 3, running "
                              "nothing, when the run is not kept")
     args = parser.parse_args(argv)
-    from ..experiments.ids import description_of, label, pages_folder, stem
+    from ..experiments.ids import description_of, label, pages_folder, short_marker, stem
     from .page import resolve
 
     args.folder = str(resolve(args.folder))
@@ -460,9 +466,15 @@ def main(argv: list[str] | None = None) -> None:
         from .replay import PAGE
 
         replay = {"replay_page": PAGE}
+    short = short_note(args.main and not args.only, args.until)
     write_page({**replay, "seed": args.seed, "runs": runs, "sources": sources, "description": description_of(folder), "title": f"{label(folder)}: "
-                f"{folder.as_posix()}", "meta": f"Seed {args.seed} · each condition a tab · the circuit and its "
-                f"protocol written as text (proto.lif.lang), their files below"}, out)
+                f"{folder.as_posix()}", "meta": (f"SHORT VERSION ({short}) · " if short else "") + f"Seed {args.seed} · "
+                f"each condition a tab · the circuit and its protocol written as text (proto.lif.lang), their files below"}, out)
+    marker = short_marker(out)  # read by `pages`' index
+    if short:
+        marker.write_text(short, encoding="utf-8")
+    elif marker.is_file():
+        marker.unlink()
     print(f"Wrote {out} in {time.perf_counter() - began:.0f} s")
     if args.open:
         import webbrowser

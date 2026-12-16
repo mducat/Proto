@@ -31,7 +31,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from ..experiments.ids import TRACES, index, label, pages_folder, stem
+from ..experiments.ids import TRACES, index, label, pages_folder, short_marker, stem
 
 
 def gpu_users() -> list[str]:
@@ -218,7 +218,10 @@ def write_index(seed: int, notes: dict[str, str] | None = None) -> Path:
             if page.is_file():
                 link = page.relative_to(TRACES).as_posix()
                 size = f"{page.stat().st_size / 1e6:.0f} MB"
-                rows.append(f'<li><a href="{link}">{name}</a> <span>{size}</span></li>')
+                marker = short_marker(page)
+                short = f' <b class="short">short: {html.escape(marker.read_text(encoding="utf-8"))}</b>' \
+                    if marker.is_file() else ""
+                rows.append(f'<li><a href="{link}">{name}</a>{short} <span>{size}</span></li>')
             else:
                 note = notes.get(ident, "no page yet")
                 rows.append(f"<li>{name} <span>{html.escape(note)}</span></li>")
@@ -232,6 +235,7 @@ body {{ font:14px/1.5 system-ui, sans-serif; margin:24px 32px; max-width:960px; 
 @media (prefers-color-scheme: dark) {{ body {{ color:#ececec; background:#17181b; }} a {{ color:#6ea0ff; }} }}
 h1 {{ font-size:19px; }} h2 {{ font-size:15px; margin:18px 0 4px; }} ul {{ margin:0; padding-left:20px; }}
 span {{ color:#888; font-size:12px; margin-left:6px; }}
+.short {{ color:#b26b00; font-size:12px; font-weight:600; margin-left:6px; }}
 </style></head><body>
 <h1>Pages of the experiments written as text (seed {seed})</h1>
 <p>Written by <code>python -m proto.lif.lang pages</code>, {datetime.now():%Y-%m-%d %H:%M}. Newest first in each family.</p>

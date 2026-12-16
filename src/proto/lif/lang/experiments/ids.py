@@ -149,3 +149,8 @@ def pages_folder(folder: Path) -> Path:
     except ValueError:
         return TRACES
     return TRACES / "lif" / parts[0] if len(parts) >= 2 else TRACES
+
+
+def short_marker(page: Path) -> Path:
+    """The file beside a short page that says what it leaves out (none beside a whole page)."""
+    return page.with_name(page.stem + ".short.txt")

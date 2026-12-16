@@ -472,7 +472,8 @@ of its own, each only once no other Python process has been on the GPU for three
 --query-compute-apps`; `--quiet`): started as a job, it waits behind the other threads' runs without slowing them.
 A run past `--timeout` (120 min) or failing is noted and skipped, its log beside the page. A render starts with `--free` (5 GB)
 of memory at hand; one that holds over `--max-gb` (12) or leaves the machine under 2 GB is cut and put last, made
-again on the main condition's first `--short` seconds once the lighter pages are done. `results/traces/index.html`
+again on the main condition's first `--short` seconds once the lighter pages are done. A page made so says it at its top
+(`SHORT VERSION`) and in the index, from the file `view` writes beside it (`l78_s0.short.txt`). `results/traces/index.html`
 lists the pages by family, rewritten after each one (`--index` writes it alone). Open it in the browser, or serve
 `results/traces` (`python -m http.server 8765 --bind 127.0.0.1`) for the built-in browser.
 
