@@ -349,9 +349,9 @@ button, select { font:inherit; color:var(--ink); background:var(--panel); border
 #links .rel { color:var(--soft); font-size:12px; }
 #links .half { font-style:italic; opacity:.7; }
 #links .link { white-space:nowrap; margin-right:10px; }
-#links.graph { height:380px; }
+#links.graph { height:380px; overflow:hidden; display:flex; flex-direction:column; } #links.graph svg { flex:1; min-height:0; }
 #links svg { display:block; width:100%; }
-#links svg .node { cursor:grab; user-select:none; }
+#links svg { cursor:move; user-select:none; } #links svg .node { cursor:grab; }
 #links svg .node rect { fill:var(--panel); stroke:var(--accent); stroke-width:1.2; }
 #links svg .node text { fill:var(--accent); font-size:12px; font-weight:600; text-anchor:middle; dominant-baseline:central; }
 #links svg .node.idle rect { stroke:var(--line); } #links svg .node.idle text { fill:var(--soft); font-weight:400; }
@@ -410,7 +410,7 @@ function heldAt(g, t) {
   });
   return {tokens, held};
 }
-let linkGraph = false;                    // the card as a list (a row a token) or as a graph
+let linkGraph = false, dragged = null, panning = null, movedBy = 0;                    // the card as a list (a row a token) or as a graph
 // a graph's layout is made once from every link the run writes, so that a node keeps its place as time goes
 const layouts = new Map();
 function layoutOf(gi) {
@@ -445,29 +445,70 @@ function layoutOf(gi) {
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   ids.forEach(k => { const p = pos.get(k);
     p.x = 50 + (x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.5) * (W - 100); p.y = 24 + (y1 > y0 ? (p.y - y0) / (y1 - y0) : 0.5) * (H - 48); });
-  const made = {ids, pos, W, H, moved: false};
+  const made = {ids, pos, W, H, base: new Map(ids.map(k => [k, {...pos.get(k)}])), pinned: new Set(), view: null,
+                springs: [], sig: null, alpha: 0, running: false};
   layouts.set(gi, made);
   if (window.ELK) {                       // the blueprint's layout engine: its stress layout, links as springs
     new ELK().layout({id: "root", layoutOptions: {"elk.algorithm": "stress", "elk.stress.desiredEdgeLength": "90"},
       children: ids.map(k => ({id: k, width: Math.max(30, 7.5 * String(tokName(gi, k)).length + 12), height: 22})),
       edges: edges.map(([a, b], j) => ({id: "e" + j, sources: [a], targets: [b]}))})
       .then(out => {
-        if (made.moved) return;
         const cs = out.children, ox = Math.min(...cs.map(c => c.x)), oy = Math.min(...cs.map(c => c.y));
         const w = Math.max(...cs.map(c => c.x + c.width)) - ox, h = Math.max(...cs.map(c => c.y + c.height)) - oy;
         made.W = Math.max(W, w + 80); made.H = Math.max(H, h + 48);
-        cs.forEach(c => { const p = pos.get(c.id); p.x = c.x - ox + c.width / 2 + (made.W - w) / 2; p.y = c.y - oy + c.height / 2 + (made.H - h) / 2; });
-        drawLinks(now);
+        cs.forEach(c => {
+          const b = {x: c.x - ox + c.width / 2 + (made.W - w) / 2, y: c.y - oy + c.height / 2 + (made.H - h) / 2};
+          made.base.set(c.id, b);
+          if (!made.pinned.has(c.id)) Object.assign(pos.get(c.id), b);
+        });
+        made.view = null;
+        kick(gi);
       }).catch(() => {});
   }
   return made;
+}
+// the nodes pulled by the links held at the time shown, pushed apart, and held loosely to ELK's places: run for a few
+// frames when the links change (a graph of tens of nodes: well under a millisecond a frame)
+function kick(gi) {
+  const lay = layouts.get(gi);
+  if (!lay) return;
+  lay.alpha = 1;
+  if (lay.running) return;
+  lay.running = true;
+  const step = () => {
+    const {ids, pos, base, pinned, springs} = lay, F = new Map(ids.map(k => [k, {x: 0, y: 0}])), L = 80;
+    for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
+      const p = pos.get(ids[a]), q = pos.get(ids[b]), dx = p.x - q.x, dy = p.y - q.y, d2 = Math.max(dx * dx + dy * dy, 25);
+      if (d2 > 160 * 160) continue;
+      const f = 5000 / d2;
+      F.get(ids[a]).x += dx * f / Math.sqrt(d2); F.get(ids[a]).y += dy * f / Math.sqrt(d2);
+      F.get(ids[b]).x -= dx * f / Math.sqrt(d2); F.get(ids[b]).y -= dy * f / Math.sqrt(d2);
+    }
+    springs.forEach(([a, b]) => {
+      const p = pos.get(a), q = pos.get(b);
+      if (!p || !q) return;
+      const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, f = (d - L) * 0.08 / d;
+      F.get(a).x += dx * f; F.get(a).y += dy * f; F.get(b).x -= dx * f; F.get(b).y -= dy * f;
+    });
+    ids.forEach(k => {
+      if (pinned.has(k) || (dragged && dragged.gi === gi && dragged.k === k)) return;
+      const p = pos.get(k), b = base.get(k), f = F.get(k);
+      f.x += (b.x - p.x) * 0.03; f.y += (b.y - p.y) * 0.03;
+      const d = Math.hypot(f.x, f.y), m = Math.min(d, 12) * lay.alpha / (d || 1);
+      p.x += f.x * m; p.y += f.y * m;
+    });
+    lay.alpha *= 0.93;
+    drawLinks(now);
+    if (lay.alpha > 0.02 && linkGraph) requestAnimationFrame(step); else lay.running = false;
+  };
+  requestAnimationFrame(step);
 }
 function tokName(gi, k) {
   for (const i of groups[gi].stores) { const x = stores[i].byK.get(k) || stores[i].byK.get(String(k)); if (x) return x.name; }
   return k;
 }
 function graphOf(g, gi, held, tok) {
-  const {ids, pos, W, H} = layoutOf(gi);  // W, H: ELK's may be larger than the card's
+  const lay = layoutOf(gi), {ids, pos, W, H} = lay;  // W, H: ELK's may be larger than the card's
   if (!ids.length) return `<span class="rel">no link written in this run</span>`;
   const on = new Set(), lines = [], count = new Map();
   held.forEach((ls, from) => ls.forEach(([rel, to, whole]) => {
@@ -478,6 +519,9 @@ function graphOf(g, gi, held, tok) {
     count.set(pair, j + 1);
     lines.push([from, to, rel, whole, j]);
   }));
+  const sig = [...count.keys()].sort().join(",");   // the nodes move to the links held: a few frames when they change
+  if (sig !== lay.sig) { lay.sig = sig; lay.springs = [...count.keys()].map(p => p.split("|")); kick(gi); }
+  const v = lay.view || {x: 0, y: 0, w: W, h: H};
   const edges = lines.map(([from, to, rel, whole, j]) => {
     const p = pos.get(from), q = pos.get(to), dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
     const ux = dx / d, uy = dy / d, r = 15;                  // from the node's edge to the other's, bent apart when
@@ -493,7 +537,7 @@ function graphOf(g, gi, held, tok) {
     return `<g class="node${on.has(k) ? "" : " idle"}" data-g="${gi}" data-k="${esc(k)}"><title>token ${esc(k)}: open its populations on the blueprint</title>` +
       `<rect x="${p.x - w / 2}" y="${p.y - 11}" width="${w}" height="22" rx="6"></rect><text x="${p.x}" y="${p.y}">${esc(name)}</text></g>`;
   }).join("");
-  return `<svg data-g="${gi}" viewBox="0 0 ${W} ${H}"><defs><marker id="arrow${gi}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">` +
+  return `<svg data-g="${gi}" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" preserveAspectRatio="xMidYMid meet"><defs><marker id="arrow${gi}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">` +
     `<path d="M0,0 L10,5 L0,10 z" fill="var(--soft)"></path></marker></defs>${edges}${nodes}</svg>`;
 }
 const stemOf = n => n.replace(/(_\d+)+$/, ""), indexOf = n => (n.match(/((_\d+)+)$/) || ["", ""])[1].slice(1).replace(/_/g, ",");
@@ -755,25 +799,53 @@ if (stores.length) {
     seek(now, true);
   });
   $("linkhead").textContent = groups.length > 1 ? "Links between tokens" : "Links between tokens (" + stores.map(st => st.label).join("; ") + ")";
-  let dragged = null, movedBy = 0;         // a node of the graph moved by hand keeps its place
+  // a node dragged stays where it is put; the background dragged pans, the wheel zooms, a double click resets both
+  const svgOf = gi => $("links").querySelector(`svg[data-g="${gi}"]`);
+  const viewOf = lay => lay.view || (lay.view = {x: 0, y: 0, w: lay.W, h: lay.H});
+  const toSvg = (svg, e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
   $("links").addEventListener("mousedown", e => {
-    const n = e.target.closest("g.node");
-    if (!n || e.button !== 0) return;
+    const svg = e.target.closest("svg[data-g]");
+    if (!svg || e.button !== 0) return;
     e.preventDefault();
-    dragged = {gi: +n.dataset.g, k: n.dataset.k}; movedBy = 0;
+    const n = e.target.closest("g.node"), gi = +svg.dataset.g;
+    movedBy = 0;
+    if (n) dragged = {gi, k: n.dataset.k};
+    else panning = {gi, x: e.clientX, y: e.clientY, view: {...viewOf(layouts.get(gi))}, scale: viewOf(layouts.get(gi)).w / svg.clientWidth};
   });
   window.addEventListener("mousemove", e => {
-    if (!dragged) return;
-    const svg = $("links").querySelector(`svg[data-g="${dragged.gi}"]`);
-    const lay = layouts.get(dragged.gi), m = svg && svg.getScreenCTM();
-    if (!lay || !m) return;
-    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), p = lay.pos.get(dragged.k);
-    movedBy += Math.abs(e.movementX) + Math.abs(e.movementY);
-    p.x = Math.max(15, Math.min(lay.W - 15, pt.x)); p.y = Math.max(11, Math.min(lay.H - 11, pt.y));
-    lay.moved = true;
+    if (dragged) {
+      const svg = svgOf(dragged.gi), lay = layouts.get(dragged.gi);
+      if (!svg || !lay) return;
+      const pt = toSvg(svg, e), p = lay.pos.get(dragged.k);
+      movedBy += Math.abs(e.movementX) + Math.abs(e.movementY);
+      p.x = pt.x; p.y = pt.y;
+      lay.pinned.add(dragged.k);
+      drawLinks(now);
+    } else if (panning) {
+      const lay = layouts.get(panning.gi), v = viewOf(lay);
+      v.x = panning.view.x - (e.clientX - panning.x) * panning.scale;
+      v.y = panning.view.y - (e.clientY - panning.y) * panning.scale;
+      drawLinks(now);
+    }
+  });
+  window.addEventListener("mouseup", () => { dragged = null; panning = null; });
+  $("links").addEventListener("wheel", e => {
+    const svg = e.target.closest("svg[data-g]");
+    if (!svg) return;
+    e.preventDefault();
+    const lay = layouts.get(+svg.dataset.g), v = viewOf(lay), pt = toSvg(svg, e), f = Math.exp(e.deltaY * 0.0015);
+    v.x = pt.x - (pt.x - v.x) * f; v.y = pt.y - (pt.y - v.y) * f; v.w *= f; v.h *= f;
+    drawLinks(now);
+  }, {passive: false});
+  $("links").addEventListener("dblclick", e => {
+    const svg = e.target.closest("svg[data-g]");
+    if (!svg || e.target.closest("g.node")) return;
+    const lay = layouts.get(+svg.dataset.g);
+    lay.view = null; lay.pinned.clear();
+    lay.ids.forEach(k => Object.assign(lay.pos.get(k), lay.base.get(k)));
+    lay.sig = null;
     drawLinks(now);
   });
-  window.addEventListener("mouseup", () => { dragged = null; });
   $("links").addEventListener("click", e => {
     const b = e.target.closest("button.token, g.node");
     if (!b || (b.matches("g.node") && movedBy > 3)) return;

@@ -625,8 +625,9 @@ relations sharing a key in one layer read as one (`E or is a`). `keys`, `ids` an
 circuit's constants, never from the schedule's names; `cleared by` empties the card when that input comes on; `names`
 names the tokens by index (what each holds). The card lists every token with its links at the time shown, each
 token a button that opens its populations on the blueprint. Its button `graph` draws the same links as a graph: a node a token
-(placed once from every link the run writes by ELK's stress layout, the blueprint's engine, so that it keeps its
-place as time goes; a node can be dragged; grey while it holds none at
+(placed from every link the run writes by ELK's stress layout, the blueprint's engine, then pulled for a few frames
+by the links held whenever they change, loosely held to that place; a node dragged stays where it is put; the
+background dragged pans, the wheel zooms, a double click resets both; grey while it holds none at
 the time shown), an arrow a link with its relation, dashed when half written; a click on a node opens it too. It reads what is written, not what a store still holds
 (a link wiped by anything but `cleared by` stays shown). The protocols of L68 to L120 have the line (by `storing` on
 `bound`, by `writes_on` on `links_a`, by `writing_on` on `trace`, as their library writes). In a circuit of several agents
