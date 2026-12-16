@@ -1,0 +1,85 @@
+title "Doubt said: an agent names a thing and says it doubts it, and another declines its wagers on things it never saw"
+# L114's network, twice (`agents`), joined by words alone. L114's lines are copied (docs/tech_debt.md): a doubt is
+# noted as a link from the tokens chosen to the token of doubt, and a wager offered is declined when the token the
+# network is on is linked to it. Added: the speaker, on a thing and asked how sure it is, names the thing (the token
+# chosen, read back as the one object it is), then says the word for doubt if what it reaches by `sure` is the object
+# of doubt: the word comes from the token, not from the latch, which is long cleared. The listener hears the name as
+# it would see the thing, and the word for doubt as its own doubt arising: its own noting writes the link, on its
+# own token of the thing, to its own token of doubt. What the two share is what things look like and two words.
+use "lib/held_question_synaptic" @ 88f4a7be48b6
+
+part "a question waits for a write"
+    # L110's line: the ask's timer is held off while a token writes.
+    timer_ask until writing_now
+
+part "confidence: two tokens chosen at once, for long enough, is doubt"
+    # L113's lines.
+    input offer                                   # a wager is offered: it may be declined
+    in token:
+        rival = any(chosen[!=k])
+        contested = chosen[k] & rival
+    clash = any(token.contested)
+    lasting = slow(any(clash))
+    state doubt cleared by clear_x
+    doubt <- lasting
+    doubt <- doubt_word                           # L115's: the word for doubt, heard, as the doubt itself
+    declining = offer & doubt                     # L113's way: declined while the doubt itself is held
+    state declined cleared by clear_x
+    declined <- declining
+    run until declined
+
+part "the doubt noted: the tokens chosen when it arises are linked to the token of doubt"
+    marking = doubt & !marked                     # from the doubt's onset, until the tokens then chosen are noted
+    some_noted = any(token.noted)
+    all_noted = some_noted & !any(token.to_note)  # none left to note: a token chosen later (a question's steps)
+    state marked cleared by clear_x               # is not one the doubt was about
+    marked <- all_noted
+    in token:
+        # the token of doubt is found by what it holds, the pattern of the object that stands for doubt: no line
+        # here says which token it is
+        own_one = tonic & unit[DOUBT_CODE[0]]
+        own_two = own_one & unit[DOUBT_CODE[1]]
+        own = own_two & unit[DOUBT_CODE[2]]      # it holds the three units of that pattern
+        # a token chosen while the doubt is marked writes, one token at a time: two tokens writing at once on
+        # the layer they share take each other's links (experiments/bench/map_link_synapses)
+        state noted cleared by clear_x
+        to_note = marking & chosen[k] & !noted
+        noting = to_note & !any(token[<k].to_note) & !any(token[!=k].port)   # nor while another lights the layer (L114
+                                                  # waits for those before it only: see the doc)
+        noted_soon = slow(any(noting))
+        noted <- noted_soon
+        writing_on += noting
+    bus doubt_id : ID_UNITS                       # the identity of the token of doubt
+    doubt_id += encode(token.own, IDS)
+    trace += permute(marking while doubt_id, KEY[R_SURE])   # what is written: that identity, under `sure`
+    writing_now += marking                        # no token is read meanwhile
+
+part "the doubt consulted: offered a wager, the network asks of the token it is on whether it is sure"
+    ask[R_SURE] += offer
+    recalled = offer & answer[DOUBT]              # the token reached is the token of doubt
+    declined <- recalled
+
+agents "a", "b"
+
+part "said: the name of the token chosen, then the word for doubt when `sure` reaches the object of doubt"
+    input say_name                                # the ticks of a sentence: the thing,
+    input say_sure                                # then how sure (the wager's consult has been made: `offer`)
+    bus name_unit : UNITS                         # the token chosen, read back as its object's pattern
+    in token:
+        voiced = say_name & chosen[k]
+        name_unit += voiced while unit
+    bus name_said : OBJECTS                       # the one object the pattern is
+    name_said += decode(name_unit, CODES)
+    doubt_said = say_sure & answer[DOUBT]
+
+part "heard: a name as its object would be seen, the word for doubt as a doubt of one's own"
+    bus name_word : OBJECTS
+    bus doubt_word
+    channel name_word <- name_said : w=HEARD
+    channel doubt_word <- doubt_said : w=HEARD
+    origin[o] += name_word[o]                     # onto the input a thing seen comes by, at about its rate: driven
+                                                  # harder (straight onto the pattern held), a look-alike was chosen too
+
+part "controls"
+    lesion "said": ask.ch_ask
+    lesion "not heard": ask.ch_ask                # the channel cut (HEARD, in the constants)

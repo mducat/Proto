@@ -1,0 +1,36 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+WINDOW_Q = 12000                            # a question's loop, from start to its end
+timer_ask.until : w=120                     # L110's
+
+# L113's
+CRITERION = 0.10 ?L115_CRITERION            # how long two tokens must be chosen together before it counts as doubt
+lasting         : w=CRITERION
+run.until       : w=120
+declined        : HOLD, relay=WANT
+
+# the doubt noted
+ONE_NOTE = 0.12 ?L115_ONE_NOTE              # a token's writing onto its slow end: how long one note takes (about 100 ms)
+some_noted      : w=9
+all_noted       : w=W53.want, veto=250
+in token:
+    to_note      : w=WANT, veto=500             # L114's 250 let through a marking at 400 Hz (a doubt set by the word heard)
+    noting       : w=WANT, veto=250
+    noted_soon   : w=ONE_NOTE
+marking         : w=W53.want, veto=250          # a latch relayed, shut by another: no spike of it gets through
+doubt_id        : w=20                      # as the library's identity bus
+trace.marking   : gate=WRITE | {w_hold: 300, w_release: 150}, w=WANT   # as a conclusion's name: a fast, held source
+
+# the doubt consulted
+offer           : rate=100
+ask.offer       : w=10 ?L115_ASK
+
+# said and heard (lib/spoken_names' values)
+doubt           : HOLD, relay=WANT
+say_name, say_sure : rate=100
+in token:
+    voiced           : w=WANT
+    name_unit.voiced : gate=READ, w=WANT
+name_said       : w=12, veto=30                 # as an answer is decoded
+doubt_said      : w=WANT
+EAR = 1 ?L115_EAR                           # a name heard onto the input of its object: about the rate of a thing seen
+origin.name_word : w=EAR
