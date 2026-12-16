@@ -62,6 +62,13 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   only), a look that brings something new (one object at a time, essay §9.7) where looking again at the same scene
   brings little, a walk or a puzzle that turns back on a doubt, and the same monitor on L111's prediction (a doubt
   about a rule before it is refuted).
+- [x] **Suppositions (L116, L117).** A link written apart while supposing, read with what is believed, dropped
+  with what was concluded from it and nothing else (believed facts 84 of 84 afterwards; 0.70 and 0 of 84 with one
+  store); and dropped by the network itself when its consequence is not what is seen, so that keys supposed in turn
+  are eliminated and a link no fact says is found (35 episodes of 36, against 15 with the test cut). It opens: the
+  network proposing what to suppose (the individuals of a kind, the things in sight), a supposition that stands
+  written as a belief, a supposition against a believed link (counterfactuals), a plan tried in supposition before
+  it is walked, and a doubt (L114) as what starts a supposition.
 - [x] **Doubt as a token, kept and said (L114, L115).** The doubt is linked to a token that stands for it, on the
   tokens chosen: consulted tens of seconds later with the latch silent (declined 0.65 ± 0.11 against 0.13 ± 0.06,
   +0.10 ± 0.05 right among the wagers taken), reached by questions of two relations (0.97 against 0.00), and said

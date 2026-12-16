@@ -6,6 +6,7 @@
 #               consequence   "who owns what opens door 3", the answer kept under a name: the key's owner
 #               recalled      the name asked of door 3: the conclusion, read with one step
 #               real during   a question on what is believed (the other door's key's owner)
+#               recalled late the name asked of door 3 again
 #             then told `drop`, and:
 #               dropped       "what opens door 3": a key, by its kind, as before
 #               kept          the name asked of door 3: the conclusion drawn while supposing, if it is still there
@@ -17,11 +18,12 @@
 experiment L116                            # its environment: L116_GPU, L116_ONLY, L116_TRACE
 conditions "whole", "one store", "all dropped"
 seeds "L116"                               # the report seeds; L116_SEEDS=tuning, L116_N=n
-judge "before", "consequence 1", "consequence 2", "recalled", "real during", "dropped", "after"
+judge "before", "consequence 1", "consequence 2", "recalled", "recalled late", "real during", "dropped", "after"
 measure before = correct("before")
 measure consequence_1 = correct("consequence 1")       # the first supposition's consequence
 measure consequence_2 = correct("consequence 2")       # the second's, which contradicts the first
 measure recalled = correct("recalled")                 # a conclusion drawn while supposing, read again
+measure recalled_late = correct("recalled late")       # and once more after another question, before the drop
 measure real_during = correct("real during")           # what is believed, asked while supposing
 measure dropped = correct("dropped")                   # after the drop, "what opens door 3": a key, as before
 measure kept = correct("kept")                         # after the drop, the conclusion drawn while supposing is still read
@@ -29,7 +31,7 @@ measure after = correct("after")                       # what is believed, after
 measure ms_consequence = mean("ms consequence 1")      # the time of a question of two relations through the supposed
 measure ms_real = mean("ms real two")                  # link, and through believed ones (door 2, before)
 contrast after: "whole", "all dropped"
-contrast kept: "whole", "one store"
+contrast consequence_2: "whole", "one store"
 
 use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
 
@@ -111,6 +113,8 @@ schedule:
     if int(draw(116).integers(2)):
         order = order[::-1]
     for n, (key, owner, other_door, other_owner) in enumerate(order):
+        pulse clear_wave, again, clear_x, clear_answer, clear_q for 400   # the question before is let go: its first token
+        wait 450                           # still writes (`closing`), and would take the links shown now
         pulse suppose for 200
         wait 300
         show(key, None, True)              # suppose this key opens door 3
@@ -119,6 +123,7 @@ schedule:
         ask_of(door_3, (R_OPENED, R_OWNER), token[owner], "consequence %d" % (n + 1), True, "consequence %d" % (n + 1))
         ask_of(door_3, (R_NEW,), token[owner], "recalled", False, None)
         ask_of(other_door, (R_OPENED, R_OWNER), token[other_owner], "real during", False, None)
+        ask_of(door_3, (R_NEW,), token[owner], "recalled late", False, None)
         if condition == "all dropped":
             pulse drop, drop_all for 300
         else:

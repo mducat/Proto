@@ -1,0 +1,5 @@
+use "lib/held_question_synaptic" @ 1476d7978f78
+MODULES = 12                         # L80's eleven tokens, and a third door
+IDS = IDS + [(24, 31, 33, 48, 63)]   # the library's twelfth identity (it keeps the first MODULES of sixteen)
+CODES = CODES + [(4, 6, 7)]          # a twelfth object: the third door (lib/puzzle's twelfth code)
+OBJECTS = len(CODES)

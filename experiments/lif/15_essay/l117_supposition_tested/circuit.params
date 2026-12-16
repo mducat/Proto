@@ -1,0 +1,25 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+WINDOW_Q = 12000                            # a question's loop, from start to its end
+timer_ask.until : w=120                     # L110's
+
+suppose, drop, drop_all : rate=100
+supposing       : HOLD, relay=WANT
+believing       : w=W53.want, veto=250
+feigning        : w=W53.want, veto=250
+stored.guess, stored.guess_back, stored_b.guess_b, stored_b.guess_back_b : w=WANT
+guess.until, guess_b.until, guess_back.until, guess_back_b.until : w=120
+trace.until, trace_b.until, trace_back.until, trace_back_b.until : w=120
+
+# the test (the reading back as L115's naming, lib/spoken_names' values)
+check, outcome     : rate=100
+in token:
+    ended            : w=WANT
+    ended_unit.ended : gate=READ, w=WANT
+ended_on        : w=12, veto=30
+as_seen            : w=WANT
+agreed          : w=9
+looking         : w=9
+refuted         : w=W53.want, veto=250
+held_up       : w=WANT
+stands          : HOLD, relay=WANT
+drop.refuted    : w=WANT

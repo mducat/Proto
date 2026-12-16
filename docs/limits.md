@@ -441,6 +441,12 @@
       not); a wrong token chosen with no contest gives no doubt. The protocol offers, clears and shows again;
       looking again at the same scene brings no established gain. One question of one relation, not a walk or a
       puzzle. One criterion, not searched.
+    - *Suppositions (L116, L117)* are one at a time and one level deep, started and proposed by the protocol
+      (`suppose`, the key to try, the outcome, the moment to judge); the network's own part is to write apart, read
+      together, compare and drop. A supposition cannot go against a believed link of the same token and relation
+      (both are read at once): the answer it replaces here is inherited. One that stands is never written as a
+      belief. On one report seed of twelve a supposed link is not read (located, not traced), and a right
+      supposition is then refuted.
     - *Doubt as a token (L114, L115)* is written on the tokens chosen when the doubt arises, not on the thing shown
       or asked about: where the scene ended on a look-alike the thing is wagered on later and the look-alike
       declined (declined 0.65 ± 0.11 of the things doubted, 0.13 of the others; gain +0.10 ± 0.05, two standard

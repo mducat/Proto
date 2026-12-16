@@ -1,0 +1,148 @@
+# L117: a supposition tested against what is seen. L116's world: L80's facts and a third door, which no key is
+# known to open. An episode: the owner of the key that opens door 3 is seen (a person, the keeper, or the house,
+# which owns no key). The keys are supposed in turn (the order dealt): told `suppose`, the key shown and door 3 as
+# the door it opens; "who owns what opens door 3" asked; then the owner seen is shown (`outcome`) and `check` told.
+#   tested      after the check the network still supposes if the question ended on the owner seen, and no more
+#               if not (`right_drop`: dropped when it does not fit; `right_keep`: kept when it fits)
+#   The episode ends when the network signals that the supposition stands, or when both keys were supposed.
+#   inferred    then "what opens door 3": the key whose owner was seen, or a key (by its kind) when neither fits
+#   ms          the episode's time by the place of the key that fits: first, second, none
+#   after       questions on what is believed, after the three episodes (each of the three owners seen once)
+#   "no test": a supposition refuted is not given up.   "one store": nothing is marked as supposed.
+
+experiment L117                            # its environment: L117_GPU, L117_ONLY, L117_TRACE
+conditions "whole", "no test", "one store"
+seeds "L117"                               # the report seeds; L117_SEEDS=tuning, L117_N=n
+judge "before", "consequence", "inferred", "after"
+
+def tests(fit):                            # the checks of suppositions that fit what is seen, or do not: still supposing
+    return [_read is not None for _label, _expected, _read in reads("supposing") if (_label.split(" ")[0] == "fits") == fit]
+
+def share(values):
+    return float(np.mean(values)) if len(values) else float("nan")
+
+measure before = correct("before")
+measure consequence = correct("consequence")           # the question under each supposition
+measure right_drop = share([not v for v in tests(False)])   # refuted: given up by the network
+measure right_keep = share(tests(True))                     # fits: kept
+measure inferred = correct("inferred")                 # what opens door 3, at the end of an episode
+measure inferred_first = share([_r == _e for _l, _e, _r in reads("inferred") if _l == "first"])
+measure inferred_second = share([_r == _e for _l, _e, _r in reads("inferred") if _l == "second"])
+measure inferred_none = share([_r == _e for _l, _e, _r in reads("inferred") if _l == "none"])
+measure after = correct("after")
+measure s_first = mean("s first")                      # an episode's time, the key that fits supposed first
+measure s_second = mean("s second")                    # second
+measure s_none = mean("s none")                        # neither fits
+contrast inferred: "whole", "no test"
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def ask_of(thing, relations, expected, kind, named, timed, label=None):
+    question kind + " " + ", ".join(MOVES[q] for q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    if named:
+        pulse name[R_NEW] for 200          # the name the answer is to be kept under
+        wait 300
+    tell(relations)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    took = waited
+    ended = which == "dead"
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as kind expect expected label label if label else ", ".join(MOVES[q] for q in relations)
+    if timed is not None:
+        score took if ended else None as "ms " + timed expect None label kind
+    off recording
+    wait 500                               # a conclusion is stored here, the loop ended
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS - 1)]   # the last object is the third door
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    door_3 = OBJECTS - 1
+    token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    token[door_3] = 11
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # L80's facts
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)
+    show(a_key, None, True)
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(key_b, None, False)
+    show(a_key, R_ISA, True)
+    show(key_b, None, True)
+    show(keeper, R_OWNER, True)
+    show(key_b, None, True)
+    show(door_2, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(door_3, None, False)              # door 3 is a door: no key is known to open it
+    show(a_door, R_ISA, True)
+    wait 300
+
+    real = [(key_a, (R_OWNER,), person), (door_1, (R_OPENED, R_OWNER, R_AT), house),
+            (door_2, (R_OPENED, R_OWNER), keeper), (key_a, (R_OPENS,), door_1), (key_b, (R_OPENS,), door_2)]
+    for thing, relations, answer in real:
+        ask_of(thing, relations, token[answer], "before", False, None)
+
+    keys = [(key_a, person), (key_b, keeper)]
+    for e in [int(i) for i in draw(117).permutation(3)]:    # the owner seen: the person, the keeper, the house
+        owner_seen = [person, keeper, house][e]
+        order = keys[::-1] if int(draw(118 + e).integers(2)) else keys
+        place = "none"
+        for n, (key, owner) in enumerate(order):
+            if owner == owner_seen:
+                place = ["first", "second"][n]
+        t = now()
+        for n, (key, owner) in enumerate(order):
+            pulse clear_wave, again, clear_x, clear_answer, clear_q for 400   # the question before is let go: its first token
+            wait 450                           # still writes (`closing`), and would take the links shown now
+            pulse suppose for 200
+            wait 300
+            show(key, None, True)          # suppose this key opens door 3
+            show(door_3, R_OPENS, True)
+            wait 300
+            ask_of(door_3, (R_OPENED, R_OWNER), token[owner], "consequence", False, None)
+            on recording
+            pulse outcome[owner_seen] for 600      # the owner seen
+            wait 200
+            pulse check for 300
+            wait until stands within 700 from now
+            stood = which is not None
+            wait 300
+            read supposing over 100 above 20 as "supposing" expect None label ("fits" if owner == owner_seen else "not") + " %d %d" % (e, n)
+            off recording
+            if stood:
+                break
+        score (now() - t) / 1000 as "s " + place expect None label place
+        answer = {person: key_a, keeper: key_b, house: a_key}[owner_seen]
+        ask_of(door_3, (R_OPENED,), token[answer], "inferred", False, None, place)
+        pulse drop for 300                 # told to give it up, before the next episode
+        wait 400
+
+    for thing, relations, answer in real:
+        ask_of(thing, relations, token[answer], "after", False, None)

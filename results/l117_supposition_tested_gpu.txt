@@ -1,0 +1,28 @@
+# -m proto.lif.lang run L117 --gpu --full --save results/l117_supposition_tested_gpu.json {'L117_N': '12', 'PYTHONUTF8': '1'} 2026-12-16T12:28:34
+L117 A supposition tested: dropped by the network when its consequence is not what is seen, kept when it is: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/15_essay/l117_supposition_tested, on the GPU.
+
+  circuits: whole ec76cf15a4d9, no test e4cc56dae75f, one store b498e1ff839b
+
+  condition            before    consequence     right_drop     right_keep       inferred inferred_first inferred_second  inferred_none          after        s_first       s_second         s_none
+  whole           0.98 ± 0.02    0.96 ± 0.04    1.00 ± 0.00    0.96 ± 0.04    0.97 ± 0.03    0.83 ± 0.17    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    9.93 ± 3.05   15.37 ± 1.03   15.80 ± 0.86
+    triage: 5 of 221 questions failed, first cause of each:
+         4  the loop did not end                            before 1, consequence 3
+         1  earlier: the loop did not end                   inferred 1
+      on seeds 105, 110 (4)
+  no test         0.98 ± 0.02    0.71 ± 0.08    0.00 ± 0.00    1.00 ± 0.00    0.42 ± 0.06    1.00 ± 0.00    0.40 ± 0.12    0.00 ± 0.00    1.00 ± 0.00   11.65 ± 4.77   17.09 ± 1.35   16.12 ± 0.83
+    triage: 42 of 221 questions failed, first cause of each:
+        21  (no cause found)                                consequence 13, inferred 8
+        10  earlier: consequence wrong                      inferred 10
+         7  the loop did not end                            before 1, consequence 6
+         3  earlier: the loop did not end                   inferred 3
+         1  earlier: inferred wrong                         consequence 1
+      on seeds 100, 101 (5), 102 (3), 103 (4), 104 (4), 105 (7), 106 (2), 107, 108 (3), 109, 110 (7), 111 (4)
+  one store       0.98 ± 0.02    0.48 ± 0.06    1.00 ± 0.00    0.00 ± 0.00    0.33 ± 0.04    0.75 ± 0.17    0.35 ± 0.11    0.00 ± 0.00    0.83 ± 0.05    8.88 ± 1.38   14.30 ± 2.48   15.84 ± 0.70
+    triage: 66 of 216 questions failed, first cause of each:
+        34  (no cause found)                                after 10, consequence 21, inferred 3
+        19  earlier: consequence wrong                      inferred 19
+         8  earlier: inferred wrong                         consequence 8
+         3  the loop did not end                            before 1, consequence 2
+         2  earlier: the loop did not end                   inferred 2
+      on seeds 100 (6), 101 (5), 102 (8), 103 (6), 104 (5), 105 (7), 106 (5), 107 (3), 108 (4), 109 (3), 110 (7), 111 (7)
+  rows kept: results/l117_supposition_tested_gpu.json (each failed question: triage --from it)

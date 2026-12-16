@@ -188,6 +188,12 @@ them until one of those experiments is taken up again.
   is called; to check on L66 and the walks before changing it.
 - **L113 copies L110's line** (`timer_ask until writing_now`, with its value). Pay off: into
   `lib/held_question_synaptic`, pinned again by L80, L110 and L113 (another fingerprint for L80: to run again).
+- **A token goes on writing after its question** (`closing` holds as long as `dead`, until the question is cleared):
+  a fact shown after a question with no clear in between is written on the question's first token too (traced in
+  L116 and L117, whose protocols clear before `suppose`). Pay off: `closing` ended by its own write in
+  `lib/held_question` (another fingerprint for L80 and what pins it).
+- **L117 copies L116's lines**, and both L110's. Pay off: the supposed layers into a library (`lib/supposed`).
+  Neither protocol is linted.
 - **L114 copies L113's and L110's lines, and L115 copies L114's** (two agents, the same network). L115 carries two
   fixes L114 lacks (`to_note` at a veto of 500; no token notes while any other port fires), found after L114's
   report: L114 as reported cuts some notes short. Pay off: the monitor and the note into a library

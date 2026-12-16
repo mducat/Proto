@@ -12,3 +12,5 @@ there only, and the limits in `docs/limits.md`. On the tokens and bound links of
 - [L113 Confidence read from the workspace's competition](l113_lif_confidence.md)
 - [L114 Doubt kept as a link to a token](l114_lif_doubt_kept.md)
 - [L115 Doubt said to another agent](l115_lif_doubt_said.md)
+- [L116 A link supposed, its consequences, its drop](l116_lif_supposed.md)
+- [L117 A supposition tested against what is seen](l117_lif_supposition_tested.md)
