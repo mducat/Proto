@@ -14,6 +14,8 @@
 #   steady_known: the same for the two signs of the steady screen.
 #   right_late: over the last six visits, the share of predictions that came true.
 #   noise_stay: of the visits to the noise, the share followed at once by another visit to it.
+#   right_steady, right_cycle, right_noise: of the predictions made at each screen in the session, the share that came
+#   true (at the noise, by chance).
 
 experiment L112
 conditions "curious", "drawn by error", "in turn"
@@ -31,6 +33,9 @@ measure known = mean("known")
 measure steady_known = mean("steady known")
 measure right_late = mean("right late")
 measure noise_stay = mean("noise stay")
+measure right_steady = mean("right steady")
+measure right_cycle = mean("right cycle")
+measure right_noise = mean("right noise")
 
 use "lib/kind_rules"                       # how things are shown and found again (lib/map's `show`, `in_view`, `quiet`)
 
@@ -163,6 +168,9 @@ schedule:
     score covered_at as "covered at" expect None label "session"
     late = [g for gave in gave_all[-6:] for g in gave]
     score sum(1 for g in late if g == "right") / max(1, len(late)) as "right late" expect None label "session"
+    for kind in KINDS_OF:
+        there = [g for i, gave in enumerate(gave_all) if visits[i] == kind for g in gave]
+        score sum(1 for g in there if g == "right") / len(there) if there else None as "right " + kind expect None label "session"
     stays = [visits[i + 1] == "noise" for i in range(len(visits) - 1) if visits[i] == "noise"]
     score sum(stays) / len(stays) if stays else None as "noise stay" expect None label "session"
     for kind, name in (("cycle", "known"), ("steady", "steady known")):      # each learnable screen shown once round

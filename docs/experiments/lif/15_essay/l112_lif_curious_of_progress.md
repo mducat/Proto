@@ -3,8 +3,8 @@
 `experiments/lif/15_essay/l112_curious_of_progress/` (text form, on `lib/kind_rules`; eighteen tokens, 346,560
 neurons).
 
-**State (2026-12-15): written, its logic run on the logic simulator (`--lite`, never a result); no run in spikes
-yet; not checked on Brian2.**
+**State (2026-12-16): run on eight tuning seeds (GPU), the three conditions; the report on twelve report seeds is
+running; not checked on Brian2.**
 
 The essay's curiosity (§4, claim C13) is a goal whose voice follows the fall of the prediction error, not the error:
 silent where a thing is known, silent where it is noise, speaking where it is being learned (Schmidhuber 1991;
@@ -51,9 +51,32 @@ written in one trial, so the error at a screen falls only at the second encounte
 cannot speak for a thing before part of it has come back. On three seeds of the logic simulator the three policies
 order the same way.
 
+## First runs (eight tuning seeds, 0 to 7, GPU; `results/scratch/l112_wide.txt`, not a report)
+
+Eighteen visits a session; every choice was made (160 questions a condition, none failed).
+
+| condition | visits to the steady screen | to the cycle | to the noise | noise visited again at once | predictions right at the cycle | at the noise | cycle covered in 18 visits | links right at the end |
+|---|---|---|---|---|---|---|---|---|
+| curious | 0.24 ± 0.02 | 0.47 ± 0.03 | 0.29 ± 0.02 | 0.55 ± 0.04 | 0.67 ± 0.03 | 0.12 ± 0.02 | 0.38 ± 0.18 | 0.90 ± 0.03 |
+| drawn by error | 0.08 ± 0.03 | 0.23 ± 0.05 | 0.69 ± 0.06 | 1.00 ± 0.00 | 0.53 ± 0.02 | 0.12 ± 0.02 | 0.38 ± 0.18 | 0.65 ± 0.15 |
+| in turn | 0.33 ± 0.00 | 0.33 ± 0.00 | 0.33 ± 0.00 | 0.00 ± 0.00 | 0.53 ± 0.02 | 0.10 ± 0.03 | 0.62 ± 0.18 | 0.94 ± 0.03 |
+
+(Mean ± standard error over the seeds.)
+
+- *Not held by the noise.* The curious network gives the noise 0.29 of its visits, the one drawn by error 0.69, and
+  that one never leaves it of itself (1.00 of its visits to the noise are followed by another).
+- *Drawn to what is being learned.* 0.47 of the visits go to the cycle against 0.33 in turn and 0.23 by error, and
+  the steady screen, known after one visit, gets fewer (0.24). Predictions at the cycle are right more often (0.67
+  against 0.53).
+- *No gain in what is known at the end, on these seeds.* The cycle is wholly foretold after 18 visits on 3 seeds of 8
+  when curious and 5 of 8 in turn, which eight seeds do not tell apart; the simulation of the rule gave 0.72 against
+  0.61. The visits follow the simulation (0.47 and 0.29 against 0.42 and 0.29), the coverage does not: to be looked
+  at with the report.
+- *The noise is stickier than its chance matches say*: 0.55 of the curious visits to it are followed by another.
+
 ## Limits
 
-- No run in spikes yet. The logic simulator reads a bound link only with `L112_FOLLOW=12` (8 as written, L98's value).
+- The logic simulator reads a bound link only with `L112_FOLLOW=12` (8 as written, L98's value).
 - *The fall of the error is two bits a screen*, this visit and the last; no rate.
 - *A chance match on the noise looks like progress*, for one visit (seven signs: about one prediction in six).
 - *The gain over taking turns is small by construction* (above). A thing learned by degrees was not tried.
