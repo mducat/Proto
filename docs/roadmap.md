@@ -81,6 +81,14 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   network proposing what to suppose (the individuals of a kind, the things in sight), a supposition that stands
   written as a belief, a supposition against a believed link (counterfactuals), a plan tried in supposition before
   it is walked, and a doubt (L114) as what starts a supposition.
+- [x] **Needs that compete for the workspace (L120).** Three needs with a level each; the one in control puts
+  its own question (what would meet it, where it is kept, what opens that) and lets go when met: two needs both
+  served in turn on 136 trials of 144 (7 with the competition cut, 7 with no release), three in the order of their
+  levels on 20 of 24, a late need waiting or taking over by its level. It opens: what meets a need learnt from the
+  level falling after an act (L111's writing by surprise) instead of wired; curiosity (L112) as one of the needs,
+  giving way when another presses (§4); the other goals judging the answer before the act (the vote, the motor
+  gate); the act carried out as a walk to the key and the store (lib/kind_rules); a question asked again when it
+  ends wrong; the losses of seeds 100 and 109 traced.
 - [x] **Doubt as a token, kept and said (L114, L115).** The doubt is linked to a token that stands for it, on the
   tokens chosen: consulted tens of seconds later with the latch silent (declined 0.65 ± 0.11 against 0.13 ± 0.06,
   +0.10 ± 0.05 right among the wagers taken), reached by questions of two relations (0.97 against 0.00), and said

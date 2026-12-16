@@ -16,3 +16,4 @@ there only, and the limits in `docs/limits.md`. On the tokens and bound links of
 - [L117 A supposition tested against what is seen](l117_lif_supposition_tested.md)
 - [L118 A chain of relations kept under a token](l118_lif_chain_token.md)
 - [L119 A supposition proposed by the network](l119_lif_supposition_proposed.md)
+- [L120 Needs that compete for the workspace](l120_lif_needs_compete.md)

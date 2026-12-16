@@ -452,6 +452,13 @@
       against a believed link of the same token and relation (both are read at once): the answer it replaces here is
       inherited. One that stands is never written as a belief. On one report seed of twelve a supposed link is not
       read (located, not traced), and a right supposition is then refuted.
+    - *Needs that compete (L120)*: which thing meets a need and the question a need asks are wired, for three
+      needs and one question of two relations; the levels and the signal that a need is met are the protocol's
+      (a body), and the act is the token a question ends on, read by the protocol (no key fetched, no motor gate).
+      A question that ends wrong is not asked again, and goals do not vote on a plan (essay §4): the need in
+      control drives the workspace, the others wait. On two report seeds of twelve the needs stop being served
+      from the middle of the session (29 of the 35 trials lost; located, not traced). The stages' values were set
+      by eye on one tuning seed.
     - *Doubt as a token (L114, L115)* is written on the tokens chosen when the doubt arises, not on the thing shown
       or asked about: where the scene ended on a look-alike the thing is wagered on later and the look-alike
       declined (declined 0.65 ± 0.11 of the things doubted, 0.13 of the others; gain +0.10 ± 0.05, two standard

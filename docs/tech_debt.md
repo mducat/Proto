@@ -208,6 +208,15 @@ them until one of those experiments is taken up again.
   language (latches that hand over in turn), with a clear that lasts.
 - **L117 copies L116's lines**, and both L110's. Pay off: the supposed layers into a library (`lib/supposed`).
   Neither protocol is linted.
+- **L120 copies L110's line**, and writes its own sequence of stages (wipe, present, launch), which any network
+  that asks its own questions needs (L108 has another for its rounds). Pay off: the stages into a library
+  (`lib/own_question`) once a second experiment uses them, with the dwells searched (`tune`) rather than set by
+  eye. Its protocol is not linted. On report seeds 100 and 109 the needs stop being served from the middle of the
+  session: not traced.
+- **A library's inputs driven from inside the network take whatever rate their source has.** `start += launching`
+  (a latch, 300 Hz) leaked through `home <- start & chosen[k]`, made for an input at 47 Hz, and tokens took each
+  other's links (L120, traced). Pay off: lint warns when a `+=` onto an input comes from a state or a wta, or the
+  library's gates on its inputs are made conjunctions that cannot leak (another fingerprint).
 - **L114 copies L113's and L110's lines, and L115 copies L114's** (two agents, the same network). L115 carries two
   fixes L114 lacks (`to_note` at a veto of 500; no token notes while any other port fires), found after L114's
   report: L114 as reported cuts some notes short. Pay off: the monitor and the note into a library
