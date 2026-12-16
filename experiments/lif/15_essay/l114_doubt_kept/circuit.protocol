@@ -1,0 +1,206 @@
+# L114: doubt kept as a link to a token. L80's world and facts (eleven tokens), and an object that stands for doubt,
+# shown once: the twelfth token. Four things are asked about (two keys, two doors), each always seen beside the
+# same other thing, at a strength of its own for the seed (16, 20, 23 or 24 mV against 25): a thing is easy or hard to see,
+# and stays so. A scene: the two shown together for 300 ms, and 2 s later a question of one relation about the
+# first, which has to be answered (L113's forced trial).
+#   scenes    each thing's scene, twice: what L113 measured, and where a doubt is noted when one arises.
+#   wagers    the thing shown alone, clearly, and a wager offered on its next scene, before the scene is shown:
+#             `declined` or not. Nothing is contested then, and L113's doubt is not held: what declines is what was
+#             noted of the scenes before. The scene is then shown and its question answered whatever was wagered, so
+#             that what was declined is known too.
+#   reports   at the end, each thing shown alone and the question "is it sure?" (one relation, `sure`): the object
+#             of doubt, or no answer. And questions of two relations that go through a thing and end on `sure`
+#             ("what opens this door, is it sure?").
+#   "no note": the doubt is not written (L113's network).   "no consult" (extra): written, and not asked for.
+
+experiment L114                            # its environment: L114_GPU, L114_ONLY, L114_TRACE
+conditions "whole", "no note"
+extra "no consult"
+seeds "L114"                               # the report seeds; L114_SEEDS=tuning, L114_N=n
+
+LEVELS = [16, 20, 23, 24]                  # mV of the thing beside: one level a thing, dealt by the seed (two
+                                           # easy to see, two hard: beside these things no doubt arises at 20 mV)
+SCENES = 2                                 # scenes of each thing before the wagers
+WAGERS = 4                                 # wagers on each thing
+WINDOW_A = 2500                            # a question of one relation ends in 0.9 s, or never starts
+WINDOW_B = 5000                            # of two relations
+
+def by_label(kind):                           # a kind's reads by their label: what was read (None: nothing)
+    return {_label: _read for _label, _expected, _read in reads(kind)}
+
+def scenes(phase=None, level=None):        # every scene: (phase, level, thing, number, right, doubt held,
+    _ans = {_label: _read == _expected for _label, _expected, _read in reads("ans")}   # declined at its wager)
+    _doubt, _out = by_label("doubt"), by_label("out")
+    _rows = []
+    for _label in _ans:
+        _phase, _level, _thing, _n = _label.split(" ")
+        if (phase is None or _phase == phase) and (level is None or int(_level) == level):
+            _rows.append((_phase, int(_level), _thing, int(_n), _ans[_label], _doubt[_label] is not None,
+                          _out.get(_label) is not None))
+    return _rows
+
+def wagers(level=None):                    # the scenes a wager was offered on, each with whether a doubt was held
+    _all = scenes()                        # in an earlier scene of its thing
+    return [_s + (any(_e[5] for _e in _all if _e[2] == _s[2] and _e[3] < _s[3]),) for _s in scenes("wager", level)]
+
+def said():                                # each thing's report: does "is it sure?" end on the token of doubt
+    return {_label.split(" ")[1]: _read == _expected for _label, _expected, _read in reads("sure")}
+
+def doubted():                             # each thing: a doubt held in one of its scenes
+    _things = {}
+    for _s in scenes():
+        _things[_s[2]] = _things.get(_s[2], False) or _s[5]
+    return _things
+
+def chains():                              # each question of two relations: (ends on doubt, its thing reported so)
+    _said = said()
+    return [(_read == _expected, _said[_label.split(" ")[1]]) for _label, _expected, _read in reads("chain")]
+
+def share(values):
+    return float(np.mean(values)) if len(values) else float("nan")
+
+for _b in LEVELS:
+    _measure("right_%d" % _b, lambda b=_b: share([s[4] for s in scenes(None, b)]))      # scenes answered right
+    _measure("doubt_%d" % _b, lambda b=_b: share([s[5] for s in scenes(None, b)]))      # a doubt held in a scene
+    _measure("out_%d" % _b, lambda b=_b: share([s[6] for s in wagers(b)]))              # wagers declined
+    _measure("said_%d" % _b, lambda b=_b: share([_read == _expected for _label, _expected, _read in reads("sure")
+                                                 if int(_label.split(" ")[0]) == b]))   # reported as doubted
+measure forced = share([s[4] for s in wagers()])                  # the wagers' scenes answered right, all of them
+measure accepted = share([s[4] for s in wagers() if not s[6]])       # those of the wagers taken
+measure refused = share([s[4] for s in wagers() if s[6]])         # those of the wagers declined
+measure gain = share([s[4] for s in wagers() if not s[6]]) - share([s[4] for s in wagers()])
+measure out = share([s[6] for s in wagers()])
+measure follows = share([s[6] for s in wagers() if s[7]])         # declined, a doubt held in an earlier scene
+measure unfounded = share([s[6] for s in wagers() if not s[7]])       # declined, none held
+measure latch = share([_read is not None for _label, _expected, _read in reads("held")])   # L113's doubt held at a wager
+measure age = mean("age")                                         # s from the first doubt to a wager declined
+measure remembered = share([said()[t] for t in said() if doubted()[t]])          # reported as doubted, a doubt held
+measure remembered_none = share([said()[t] for t in said() if not doubted()[t]])   # none held
+measure chain = share([c[0] for c in chains() if c[1]])           # two relations end on doubt, the thing reported so
+measure chain_none = share([c[0] for c in chains() if not c[1]])  # not reported so
+contrast gain: "whole", "no note"
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500                           # 300 ms of silence after a word: the slot is marked full in it
+
+def reset():
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+
+def scene(_name, _first, _second, its, level, _rel, _answer):
+    reset()
+    on recording
+    pulse origin[_first] for 300 at 25 mV
+    pulse origin[_second] for 300 at level mV
+    _t = now()
+    wait until doubt within 2000 from now  # the choice: two tokens may be chosen at first, one is let go
+    _felt = which is not None
+    wait max(0, _t + 2000 - now())
+    read rate of clash over 2000 as "clash" label _name
+    read doubt over 100 above 20 as "doubt" expect 0 label _name
+    read chosen over 100 above 20 as "sees" expect its label _name
+    tell((_rel,))
+    pulse start for 100
+    wait until dead within WINDOW_A from now
+    read current over 100 above 20 as "ans" expect _answer label _name
+    off recording
+    wait 300
+    return _felt
+
+def wager(_name, _first, _since):          # the thing alone, and a wager on its next scene
+    reset()
+    on recording
+    pulse origin[_first] for 300 at 25 mV
+    wait 1000
+    read doubt over 100 above 20 as "held" expect 0 label _name
+    pulse offer for 400                    # 200 ms, L113's, ended as the token reached was read (150 to 200 ms)
+    _t = now()
+    wait until declined within 600 from now
+    if which is not None and _since is not None:
+        score (now() - _since) / 1000 as "age" expect None label _name
+    wait max(0, _t + 600 - now())
+    read declined over 100 above 20 as "out" expect 0 label _name
+    off recording
+    wait 200
+
+def report(kind, _name, _first, _relations, _doubt, _window):   # a question that ends on `sure`
+    reset()
+    on recording
+    pulse origin[_first] for 300 at 25 mV
+    wait 1000
+    tell(_relations)
+    pulse start for 100
+    wait until dead within _window from now
+    read current over 100 above 20 as kind expect _doubt label _name
+    off recording
+    wait 300
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the trials
+    wait 300
+    rng = draw(70)
+    objects = [int(o) for o in rng.permutation(OBJECTS - 1)]   # the last object stands for doubt
+    a_key, a_door, a_thing, room, keeper, key_a, person, house, door_1, key_b, door_2 = objects[:11]
+    token = {o: i for i, o in enumerate(objects[:11])}   # tokens are recruited in the order first shown
+    token[DOUBT] = 11
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # L80's facts
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)
+    show(room, R_AT, False)
+    show(keeper, R_OWNER, False)
+    show(a_key, None, True)
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(person, R_OWNER, False)
+    show(house, R_AT, False)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(key_b, None, False)
+    show(a_key, R_ISA, True)
+    show(key_b, None, True)
+    show(keeper, R_OWNER, True)
+    show(key_b, None, True)
+    show(door_2, R_OPENS, False)
+    show(a_door, R_ISA, True)
+    show(DOUBT, None, False)               # the object that stands for doubt: a token of its own, no link
+    wait 300
+
+    # the things asked about, each with the thing always seen beside it (never one asked about), the question's
+    # relation and its answer
+    things = [("key_a", key_a, room, R_OWNER, token[person]), ("key_b", key_b, house, R_OWNER, token[keeper]),
+              ("door_1", door_1, person, R_OPENED, token[key_a]), ("door_2", door_2, keeper, R_OPENED, token[key_b])]
+    deal = [int(i) for i in draw(114).permutation(4)]
+    level = {things[i][0]: LEVELS[deal[i]] for i in range(4)}
+    since = {}                             # when a doubt was first held in a scene of a thing
+    n = 0
+    todo = [("scene", int(j) % 4) for j in draw(115).permutation(4 * SCENES)]
+    todo += [("wager", int(j) % 4) for j in draw(116).permutation(4 * WAGERS)]
+    for phase, i in todo:
+        who, x, y, q, a = things[i]
+        n += 1
+        label = "%s %d %s %d" % (phase, level[who], who, n)
+        if phase == "wager":
+            wager(label, x, since.get(who))
+        t = now()
+        if scene(label, x, y, token[x], level[who], q, a) and who not in since:
+            since[who] = t
+    for i in range(4):
+        who, x, y, q, a = things[i]
+        report("sure", "%d %s" % (level[who], who), x, (R_SURE,), token[DOUBT], WINDOW_A)
+    report("chain", "0 key_a", door_1, (R_OPENED, R_SURE), token[DOUBT], WINDOW_B)   # what opens door 1, is it sure?
+    report("chain", "1 key_b", door_2, (R_OPENED, R_SURE), token[DOUBT], WINDOW_B)
+    report("chain", "2 key_a", person, (R_OWNS, R_SURE), token[DOUBT], WINDOW_B)     # what this person owns
+    report("chain", "3 door_1", key_a, (R_OPENS, R_SURE), token[DOUBT], WINDOW_B)    # the door this key opens
+    report("chain", "4 door_2", key_b, (R_OPENS, R_SURE), token[DOUBT], WINDOW_B)

@@ -1,0 +1,64 @@
+title "Doubt kept as a link to a token: a wager declined later, from what was noted when the choice was contested"
+# L113's network holds its doubt in a latch, for as long as it holds the object: once the workspace is cleared
+# nothing is left of it. Here the doubt is a token among the others. An object stands for it, shown once with the
+# facts, and takes a token as a key or a door does. When a doubt arises, the tokens chosen at that time are linked
+# to that token under a relation (`sure`), in the store where every fact is: the doubt is then a fact about a thing,
+# which stays when the latch is cleared. Offered a wager later, the network asks of the token it is on, by that
+# relation, and declines if the token reached is the token of doubt. And a question can go through it as through
+# any link ("what opens this door, is it sure?").
+use "lib/held_question_synaptic" @ 88f4a7be48b6
+
+part "a question waits for a write"
+    # L110's line: the ask's timer is held off while a token writes.
+    timer_ask until writing_now
+
+part "confidence: two tokens chosen at once, for long enough, is doubt"
+    # L113's lines.
+    input offer                                   # a wager is offered: it may be declined
+    in token:
+        rival = any(chosen[!=k])
+        contested = chosen[k] & rival
+    clash = any(token.contested)
+    lasting = slow(any(clash))
+    state doubt cleared by clear_x
+    doubt <- lasting
+    declining = offer & doubt                     # L113's way: declined while the doubt itself is held
+    state declined cleared by clear_x
+    declined <- declining
+    run until declined
+
+part "the doubt noted: the tokens chosen when it arises are linked to the token of doubt"
+    marking = doubt & !marked                     # from the doubt's onset, until the tokens then chosen are noted
+    some_noted = any(token.noted)
+    all_noted = some_noted & !any(token.to_note)  # none left to note: a token chosen later (a question's steps)
+    state marked cleared by clear_x               # is not one the doubt was about
+    marked <- all_noted
+    in token:
+        # the token of doubt is found by what it holds, the pattern of the object that stands for doubt: no line
+        # here says which token it is
+        own_one = tonic & unit[DOUBT_CODE[0]]
+        own_two = own_one & unit[DOUBT_CODE[1]]
+        own = own_two & unit[DOUBT_CODE[2]]      # it holds the three units of that pattern
+        # a token chosen while the doubt is marked writes, one token at a time: two tokens writing at once on
+        # the layer they share take each other's links (experiments/bench/map_link_synapses)
+        state noted cleared by clear_x
+        to_note = marking & chosen[k] & !noted
+        noting = to_note & !any(token[<k].to_note) & !any(token[<k].port)   # nor while the one before still lights the layer
+        noted_soon = slow(any(noting))
+        noted <- noted_soon
+        writing_on += noting
+    bus doubt_id : ID_UNITS                       # the identity of the token of doubt
+    doubt_id += encode(token.own, IDS)
+    trace += permute(marking while doubt_id, KEY[R_SURE])   # what is written: that identity, under `sure`
+    writing_now += marking                        # no token is read meanwhile
+
+part "the doubt consulted: offered a wager, the network asks of the token it is on whether it is sure"
+    ask[R_SURE] += offer
+    recalled = offer & answer[DOUBT]              # the token reached is the token of doubt
+    declined <- recalled
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "no note": ask.ch_ask, trace.marking   # L113's network: the doubt is held while the object is, and
+                                                  # nothing is written of it
+    lesion "no consult": ask.ch_ask, ask.offer    # the doubt is written, and not asked for when a wager is offered

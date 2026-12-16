@@ -1,0 +1,9 @@
+use "lib/held_question_synaptic" @ 1476d7978f78
+MODULES = 12                         # L80's eleven tokens, and the token of doubt
+IDS = IDS + [(24, 31, 33, 48, 63)]   # the library's twelfth identity (it keeps the first MODULES of sixteen)
+CODES = CODES + [(4, 6, 7)]          # a twelfth object: the one that stands for doubt (lib/puzzle's twelfth code)
+OBJECTS = len(CODES)
+DOUBT = OBJECTS - 1
+DOUBT_CODE = CODES[DOUBT]
+R_SURE = R_NEW                       # the relation a doubt is stored under: the library's spare one, which no fact
+                                     # uses and from which no `is a` is climbed

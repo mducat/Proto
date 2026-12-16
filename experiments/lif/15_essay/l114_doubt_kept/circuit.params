@@ -1,0 +1,25 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+WINDOW_Q = 12000                            # a question's loop, from start to its end
+timer_ask.until : w=120                     # L110's
+
+# L113's
+CRITERION = 0.10 ?L114_CRITERION            # how long two tokens must be chosen together before it counts as doubt
+lasting         : w=CRITERION
+run.until       : w=120
+declined        : HOLD, relay=WANT
+
+# the doubt noted
+ONE_NOTE = 0.12 ?L114_ONE_NOTE              # a token's writing onto its slow end: how long one note takes (about 100 ms)
+some_noted      : w=9
+all_noted       : w=W53.want, veto=250
+in token:
+    to_note      : w=WANT, veto=250
+    noting       : w=WANT, veto=250
+    noted_soon   : w=ONE_NOTE
+marking         : w=W53.want, veto=250          # a latch relayed, shut by another: no spike of it gets through
+doubt_id        : w=20                      # as the library's identity bus
+trace.marking   : gate=WRITE | {w_hold: 300, w_release: 150}, w=WANT   # as a conclusion's name: a fast, held source
+
+# the doubt consulted
+offer           : rate=100
+ask.offer       : w=10 ?L114_ASK
