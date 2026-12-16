@@ -10,7 +10,8 @@ index of them by family.
 Before each experiment it waits until no other Python process has been on the GPU for `--quiet` minutes in a row
 (`nvidia-smi --query-compute-apps`; on Windows the list holds every process with a context on the GPU, so only Python
 processes count: a game or the desktop does not hold the GPU back), then runs `view ID --gpu --seed 0` in a process of
-its own (this one never touches the GPU). An experiment that fails or passes `--timeout` minutes is written down and
+its own (this one never touches the GPU), once the machine has `--free` GB of memory; a render that holds more
+than `--max-gb` (12) is cut and made again on the main condition's first `--short` seconds (a run keeps every spike). An experiment that fails or passes `--timeout` minutes is written down and
 skipped; one with a page is skipped unless `--fresh`. The pages go to `results/traces/lif/<family>/`
 (`experiments.ids.pages_folder`), the log of each run beside it (`.log`), and `results/traces/index.html` lists them.
 A page asked again comes from the cache in seconds (`viewer.view`), so a run cut short loses only the experiment it
@@ -67,6 +68,82 @@ def wait_for_gpu(quiet: float, every: float = 30.0) -> None:
         time.sleep(every)
 
 
+def memory() -> tuple[float, float]:
+    """The machine's free memory, in GB: (physical available, commit available)."""
+    import ctypes
+
+    class Status(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
+                    ("avail", ctypes.c_ulonglong), ("total_commit", ctypes.c_ulonglong),
+                    ("avail_commit", ctypes.c_ulonglong), ("total_virtual", ctypes.c_ulonglong),
+                    ("avail_virtual", ctypes.c_ulonglong), ("avail_extended", ctypes.c_ulonglong)]
+
+    status = Status()
+    status.length = ctypes.sizeof(Status)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+        return float("inf"), float("inf")
+    return status.avail / 2**30, status.avail_commit / 2**30
+
+
+def tree_memory(pid: int) -> float:
+    """The private memory (GB) of a process and all its descendants (a venv's python.exe starts another)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Entry(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("usage", wintypes.DWORD), ("pid", wintypes.DWORD),
+                    ("heap", ctypes.c_void_p), ("module", wintypes.DWORD), ("threads", wintypes.DWORD),
+                    ("parent", wintypes.DWORD), ("priority", ctypes.c_long), ("flags", wintypes.DWORD),
+                    ("exe", ctypes.c_char * 260)]
+
+    class Counters(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + \
+                   [(n, ctypes.c_size_t) for n in ("peak_ws", "ws", "qpp", "qp", "qnpp", "qnp", "pagefile",
+                                                    "peak_pagefile", "private")]
+
+    k32, psapi = ctypes.windll.kernel32, ctypes.windll.psapi
+    k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    k32.OpenProcess.restype = wintypes.HANDLE
+    snap = k32.CreateToolhelp32Snapshot(2, 0)
+    children: dict[int, list[int]] = {}
+    entry = Entry()
+    entry.size = ctypes.sizeof(Entry)
+    more = k32.Process32First(snap, ctypes.byref(entry))
+    while more:
+        children.setdefault(entry.parent, []).append(entry.pid)
+        more = k32.Process32Next(snap, ctypes.byref(entry))
+    k32.CloseHandle(snap)
+    total, todo, seen = 0, [pid], set()
+    while todo:
+        p = todo.pop()
+        if p in seen:
+            continue
+        seen.add(p)
+        todo += children.get(p, [])
+        handle = k32.OpenProcess(0x1000 | 0x0010, False, p)  # query limited information, read
+        if handle:
+            counters = Counters()
+            counters.cb = ctypes.sizeof(Counters)
+            if psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):
+                total += counters.private
+            k32.CloseHandle(handle)
+    return total / 2**30
+
+
+def wait_for_memory(free: float, every: float = 30.0) -> None:
+    """Returns once the machine has `free` GB of physical memory and twice that of commit available."""
+    said = False
+    while True:
+        avail, commit = memory()
+        if avail >= free and commit >= 2 * free:
+            return
+        if not said:
+            print(f"{datetime.now():%H:%M} {avail:.0f} GB free, {commit:.0f} GB of commit: waiting for {free:.0f} GB",
+                  flush=True)
+            said = True
+        time.sleep(every)
+
+
 def order(ident: str) -> tuple:
     """L120 before L119 before L66.3 before L66.2: the newest first."""
     m = re.fullmatch(r"L(\d+)([a-z]?)(.*)", ident)
@@ -77,31 +154,52 @@ def page_of(folder: Path, seed: int) -> Path:
     return pages_folder(folder) / f"{stem(folder)}_s{seed}.html"
 
 
-def render(ident: str, folder: Path, args) -> str:
-    """One experiment's page, in a process of its own; what became of it, in a few words."""
+def render(ident: str, folder: Path, args, short: bool = False) -> str:
+    """One experiment's page, in a process of its own; what became of it, in a few words. The run keeps every spike
+    (L113's whole protocol took 36 GB): the process is watched, and cut when it holds more than `--max-gb` or the
+    machine falls under 2 GB free; cut so, the page is made again `short` (the main condition, its first
+    `--short` seconds)."""
     out = page_of(folder, args.seed)
     log = out.with_suffix(".log")
     out.parent.mkdir(parents=True, exist_ok=True)
     command = [sys.executable, "-m", "proto.lif.lang", "view", ident, "--gpu", "--seed", str(args.seed)]
-    command += ["--main"] if args.main else []
+    command += ["--main"] if args.main or short else []
+    command += ["--until", str(args.short * 1000)] if short else []
     command += ["--fresh"] if args.fresh else []
     began = time.perf_counter()
-    print(f"{datetime.now():%H:%M} {ident}: rendering", flush=True)
+    print(f"{datetime.now():%H:%M} {ident}: rendering" + (f" (main condition, first {args.short:.0f} s)" if short else ""),
+          flush=True)
+    code, peak = None, 0.0
     with open(log, "w", encoding="utf-8") as written:
-        try:
-            done = subprocess.run(command, stdout=written, stderr=subprocess.STDOUT, timeout=args.timeout * 60,
-                                  env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-            code = done.returncode
-        except subprocess.TimeoutExpired:
-            code = "timeout"
+        child = subprocess.Popen(command, stdout=written, stderr=subprocess.STDOUT,
+                                 env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        while child.poll() is None:
+            time.sleep(10)
+            held, (avail, _) = tree_memory(child.pid), memory()
+            peak = max(peak, held)
+            if held > args.max_gb or avail < 2.0:
+                code = f"memory: {held:.0f} GB held, {avail:.1f} GB left on the machine"
+            elif time.perf_counter() - began > args.timeout * 60:
+                code = "timeout"
+            if code is not None:
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(child.pid)], capture_output=True)
+                child.wait()
+                break
+        code = child.returncode if code is None else code
     minutes = (time.perf_counter() - began) / 60
     if code == 0 and out.is_file():
-        what = f"page {out.stat().st_size / 1e6:.0f} MB in {minutes:.0f} min"
+        what = f"page {out.stat().st_size / 1e6:.0f} MB in {minutes:.0f} min, {peak:.0f} GB at most" + \
+               (f" (main condition, first {args.short:.0f} s)" if short else "")
     elif code == "timeout":
         what = f"cut after {args.timeout:.0f} min (log: {log.name})"
+    elif isinstance(code, str):
+        what = f"cut ({code}) after {minutes:.0f} min"
     else:
         what = f"failed ({code}) after {minutes:.0f} min (log: {log.name})"
     print(f"{datetime.now():%H:%M} {ident}: {what}", flush=True)
+    if isinstance(code, str) and code.startswith("memory") and not short:
+        wait_for_memory(args.free)
+        return render(ident, folder, args, short=True)
     return what
 
 
@@ -151,6 +249,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--main", action="store_true", help="the main condition only (a lighter page)")
     parser.add_argument("--quiet", type=float, default=3.0, help="minutes the GPU must stay free before a run")
     parser.add_argument("--timeout", type=float, default=120.0, help="minutes after which a run is cut")
+    parser.add_argument("--max-gb", type=float, default=12.0, help="GB a render may hold before it is cut")
+    parser.add_argument("--free", type=float, default=8.0, help="GB free on the machine before a render starts")
+    parser.add_argument("--short", type=float, default=300.0,
+                        help="seconds of the main condition rendered when the whole run did not fit in memory")
     parser.add_argument("--index", action="store_true", help="write the index only")
     parser.add_argument("--redraw", action="store_true",
                         help="draw the pages already written again from the cache, with the page's code as it is now "
@@ -180,6 +282,7 @@ def main(argv: list[str] | None = None) -> None:
     print(f"{len(todo)} pages to render of {len(chosen)}: {', '.join(todo)}", flush=True)
     for ident in todo:
         wait_for_gpu(args.quiet)
+        wait_for_memory(args.free)
         notes[ident] = render(ident, known[ident], args)
         write_index(args.seed, notes)
     print(f"index: {write_index(args.seed, notes)}", flush=True)
