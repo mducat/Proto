@@ -2,7 +2,7 @@
 
 A first reading (2026-12-07), to say where the measures of L70 to L74 agree with known results in kind, where they
 differ, and what the integrated demonstration should measure. The human figures below come from secondary sources
-found by search, not from the papers themselves; each is marked. To check on the papers before any of this is shown.
+found by search, not from the papers themselves; each is marked. To check on the papers before any of this is shown. Searched again on 2026-12-17: Anderson's 1.19, 1.28, 1.30 s were found again, in a secondary source only; the 75 ms a level of Collins and Quillian was not found in any source read; neither paper has been read.
 
 ## What the circuit gives
 

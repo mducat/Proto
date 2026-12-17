@@ -565,7 +565,7 @@ Bartlett 1978) and the role of joint attention (Baldwin; Tomasello). What is new
 written by the same spiking write as a fact, and that a word heard enters the same loop of questions as a thing seen. These references are cited from memory, and those on connectives and exploration from abstracts and citations
 found by a search; none was read in full.
 
-`docs/positioning.md` keeps the fuller list; a proper reading day is still owed before these claims are made.
+`docs/positioning.md` keeps the fuller list, searched again on 2026-12-17 through L121 with Dehaene's group (the workspace, C1 and C2, chaining, languages of thought); it found a spiking workspace that chains operations (Chateau-Laurent, Eliasmith and Thill 2020) and instructions followed by Spaun 2.0 (Choo 2018), which narrow the claims on control. A proper reading day is still owed before these claims are made.
 
 ## Honest limits
 
