@@ -1,0 +1,42 @@
+﻿L118: Brian2 (2c34805) against the GPU (92a1d12), seeds 100 to 107 (8)
+
+  whole
+    told         Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    unkept       Brian2 0.00 ± 0.00      GPU 0.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    same         Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    reused       Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    second       Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    apart        Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    composed     Brian2 0.88 ± 0.12      GPU 1.00 ± 0.00      Brian2 - GPU -0.125 ± 0.125
+    chunk        Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    ms_told_2    Brian2 1650.00 ± 9.45   GPU 1662.50 ± 8.18   Brian2 - GPU -12.500 ± 8.183
+    ms_called_2  Brian2 1640.62 ± 8.10   GPU 1643.75 ± 10.30  Brian2 - GPU -3.125 ± 5.665
+    ms_told_3    Brian2 2375.00 ± 13.36  GPU 2375.00 ± 13.36  Brian2 - GPU 0.000 ± 13.363
+    ms_called_3  Brian2 2381.25 ± 9.15   GPU 2387.50 ± 18.30  Brian2 - GPU -6.250 ± 14.752
+  no chain
+    told         Brian2 1.00 ± 0.00      GPU 1.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    unkept       Brian2 0.00 ± 0.00      GPU 0.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    same         Brian2 0.00 ± 0.00      GPU 0.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    reused       Brian2 0.00 ± 0.00      GPU 0.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    second       Brian2 0.00 ± 0.00      GPU 0.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    apart        Brian2 0.00 ± 0.00      GPU 0.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    composed     Brian2 0.00 ± 0.00      GPU 0.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    chunk        Brian2 0.00 ± 0.00      GPU 0.00 ± 0.00      Brian2 - GPU 0.000 ± 0.000
+    ms_told_2    Brian2 1650.00 ± 9.45   GPU 1662.50 ± 8.18   Brian2 - GPU -12.500 ± 8.183
+    ms_called_2  Brian2 53.12 ± 3.12     GPU 65.62 ± 6.58     Brian2 - GPU -12.500 ± 8.183
+    ms_told_3    Brian2 2375.00 ± 16.37  GPU 2381.25 ± 13.15  Brian2 - GPU -6.250 ± 11.329
+    ms_called_3  Brian2 62.50 ± 8.18     GPU 56.25 ± 6.25     Brian2 - GPU 6.250 ± 6.250
+    whole over no chain, told: Brian2 0.000 ± 0.000, GPU 0.000 ± 0.000, difference 0.000 ± 0.000
+    whole over no chain, unkept: Brian2 0.000 ± 0.000, GPU 0.000 ± 0.000, difference 0.000 ± 0.000
+    whole over no chain, same: Brian2 1.000 ± 0.000, GPU 1.000 ± 0.000, difference 0.000 ± 0.000
+    whole over no chain, reused: Brian2 1.000 ± 0.000, GPU 1.000 ± 0.000, difference 0.000 ± 0.000
+    whole over no chain, second: Brian2 1.000 ± 0.000, GPU 1.000 ± 0.000, difference 0.000 ± 0.000
+    whole over no chain, apart: Brian2 1.000 ± 0.000, GPU 1.000 ± 0.000, difference 0.000 ± 0.000
+    whole over no chain, composed: Brian2 0.875 ± 0.125, GPU 1.000 ± 0.000, difference -0.125 ± 0.125
+    whole over no chain, chunk: Brian2 1.000 ± 0.000, GPU 1.000 ± 0.000, difference 0.000 ± 0.000
+    whole over no chain, ms_told_2: Brian2 0.000 ± 0.000, GPU 0.000 ± 0.000, difference 0.000 ± 0.000
+    whole over no chain, ms_called_2: Brian2 1587.500 ± 8.183, GPU 1578.125 ± 14.514, difference 9.375 ± 12.444
+    whole over no chain, ms_told_3: Brian2 0.000 ± 9.449, GPU -6.250 ± 11.329, difference 6.250 ± 14.752
+    whole over no chain, ms_called_3: Brian2 2318.750 ± 13.153, GPU 2331.250 ± 20.996, difference -12.500 ± 20.594
+
+  differences over two standard errors: none

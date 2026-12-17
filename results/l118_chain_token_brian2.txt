@@ -1,0 +1,14 @@
+L118 A chain of relations kept under a token: a question followed once, called again by one sign, on other things: 8 seeds (100 to 107), D:/dev/Proto/experiments/lif/15_essay/l118_chain_token.
+  circuits: whole a06bfa140c4c, no chain e58ebaaa3a34
+  condition              told         unkept           same         reused         second          apart       composed          chunk      ms_told_2    ms_called_2      ms_told_3    ms_called_3
+  whole           1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.88 ± 0.12    1.00 ± 0.00 1650.00 ± 9.45 1640.62 ± 8.10 2375.00 ± 13.36 2381.25 ± 9.15
+    triage: 1 of 112 questions failed, first cause of each:
+         1  the loop did not end                            
+      on seeds 105
+  no chain        1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00 1650.00 ± 9.45   53.12 ± 3.12 2375.00 ± 16.37   62.50 ± 8.18
+    triage: 80 of 112 questions failed, first cause of each:
+        40  earlier: same wrong                             apart 8, chunk 8, composed 8, reused 8, second 8
+        32  (no cause found)                                apart 24, same 8
+         8  earlier: composed wrong                         apart 8
+      on seeds 100 (10), 101 (10), 102 (10), 103 (10), 104 (10), 105 (10), 106 (10), 107 (10)
+  rows kept: results/l118_chain_token_brian2.json (each failed question: triage --from it)

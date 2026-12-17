@@ -6,7 +6,8 @@ on a thing it was never asked of (12 of 12), with three chains kept under three 
 60), a chain called and one word told after it (12 of 12), and that longer question kept in turn under one sign (12
 of 12). A sign under which nothing was kept calls nothing (0 of 12). With nothing bound no sign calls anything (0 of
 120); with the chains not kept by token, a chain that is the start of another gives the other's answer (0 of 12, 24
-of 60).**
+of 60). Checked on Brian2 (report seeds 100 to 107, `whole` and `no chain`): no measure differs from the
+GPU's by two standard errors; one question lost on Brian2 of 112 (below).**
 
 A question is a chain of relations, told word by word, held in slots and followed (L70 to L80). Once followed it is
 gone: L72 keeps its answer on the thing it was asked of (one thing, one step next time), L73 keeps one chain as the
@@ -69,6 +70,20 @@ here.
 In `one chain` the first chain is called rightly while it is alone; once a second is kept every sign calls both
 together, and the shorter one is lost in the longer (Y gives the owner, then the house, where it should give the
 key). In `no chain` a sign called leaves the slots empty and the loop ends at once (60 ms).
+
+## Checked on Brian2 (report seeds 100 to 107, 2026-12-17)
+
+`run L118 --full --only "whole,no chain"` without `--gpu`, `L118_N=8`, four processes at once (`PROTO_WORKERS=4`;
+8 h 24 min, about 2 h a job of 73 s simulated; `results/l118_chain_token_brian2.txt`, rows in `.json`), compared seed
+by seed with the GPU report's rows (`experiments/lif/08_tokens/crosscheck_rows.py`,
+`results/l118_chain_token_crosscheck.txt`). No measure and no gain over `no chain` differs by two standard errors.
+In `whole` Brian2 answers 111 questions of 112 (the GPU 112): on seed 105 the chain called and extended by a word
+(`composed`) did not end its loop before the window closed, as one loop on the tuning seeds did on the GPU; not
+traced further (a timeline on Brian2 costs hours). The times agree to the step: two relations told 1650 ± 9 ms and
+called 1641 ± 8 on Brian2, 1663 ± 8 and 1644 ± 10 on the GPU on the same seeds; three relations 2375 and 2381 against
+2375 and 2388. In `no chain` every question that needs a chain kept fails on both (0 of 80), and a sign called
+ends the loop at once (53 ± 3 ms against 66 ± 7). `one chain` was not run on Brian2 (it shares `whole`'s circuit
+but for the token's port).
 
 ## Predictions
 

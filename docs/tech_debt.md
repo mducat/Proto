@@ -383,6 +383,15 @@ the project is summed up and the simplified repository is made, not before. Not 
   of them chosen for what is shown (L92, the most complete, or L89), not all.
   L102 and L103 (325,000 neurons, two agents of L101's kind) are left owed on 2026-12-15, Mathias's choice: eight
   seeds of two conditions would take days of CPU, and `Experiment.run` keeps every spike on Brian2 (L84 above).
+- **L110 to L117**: GPU only. Measured on 2026-12-16, Brian2 (Cython, one core a job) takes about 1.5 min a simulated
+  second at 190,000 neurons and keeps about 2.5 GB a job (every spike, as for L84), so four jobs at once: a job of
+  L116 or L117 about 2.5 h, L114 about 5 h, L115 (two agents) 5 to 9 h, L110 about 9 h, L113 about 15 h, L111 and
+  L112 (320,000 to 350,000 neurons) 12 to 35 h. L117 is being run (below); the others were left as too long. Pay off,
+  besides choosing among them: the monitor emptied at each read in `Experiment.run` (L84 above), then twice or
+  three times as many jobs at once.
+- **Paid, 2026-12-17: L118 on Brian2**, report seeds 100 to 107, `whole` and `no chain` (`crosscheck_rows.py`,
+  `results/l118_chain_token_crosscheck.txt`, 8 h 24 min four at a time): no measure differs by two standard errors;
+  111 questions of 112 on Brian2 (a loop that did not end, seed 105, not traced).
 - **Paid, 2026-12-15: L104 to L106 on Brian2**, report seeds 100 to 107, every condition (`crosscheck_rows.py`,
   `results/l10[456]_*_crosscheck.txt`): no measure differs by two standard errors. L104 and L106 give the GPU's
   rows to the round (2,400 and 960 rounds of 2,400 and 960): their circuits have no variability of their own and
