@@ -251,7 +251,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--fresh", action="store_true", help="render again the pages already written")
     parser.add_argument("--main", action="store_true", help="the main condition only (a lighter page)")
-    parser.add_argument("--quiet", type=float, default=3.0, help="minutes the GPU must stay free before a run")
+    parser.add_argument("--quiet", type=float, default=1.0, help="minutes the GPU must stay free before a run")
     parser.add_argument("--timeout", type=float, default=120.0, help="minutes after which a run is cut")
     parser.add_argument("--max-gb", type=float, default=12.0, help="GB a render may hold before it is cut")
     parser.add_argument("--free", type=float, default=5.0, help="GB free on the machine before a render starts")

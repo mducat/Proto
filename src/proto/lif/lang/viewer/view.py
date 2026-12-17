@@ -296,6 +296,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
         if kept.is_file() and not fresh:
             return _load(kept, condition)
     spec = _loaded_protocol(str(folder))  # read once for the page's conditions
+    clock = [time.perf_counter()]  # where a page's time goes, printed: compile, simulation, the page's data
     c, net, logic = compile_net(folder, condition)
     circuit = net.network(condition)  # the circuit once per agent when the net has agents (`agents "a", "b"`)
     kinds = net.network_kinds()
@@ -317,6 +318,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
             # and a token's held units fire all run long
             read = {n for n in read if not re.fullmatch(r"(unit|link)_\d+(_\d+)*", n)}
         bench.keep_only([n for n in names if n in read or kinds.get(n) == "input"], bin_ms)
+    clock.append(time.perf_counter())
     if spec.waits:  # the protocol waits on the network: run as it goes, its events known once run
         events, end, info = _run_live(spec, bench, condition, seed, until)
         data = _recorded(bench, names, _phases(events, end), since, end, bin_ms)
@@ -324,6 +326,7 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
         events, end, info = spec.schedule((condition, seed))
         end = min(end, until) if until else end
         data = record(bench, [], _phases(events, end), bin_ms)  # no trace of every population: `activity` below
+    clock.append(time.perf_counter())
     inputs = [n for n in names if kinds.get(n) == "input"]
     # the activity is shown on the blueprint (`activity`), not as a trace of every population (the page's first card
     # draws `rates` only for runs without a blueprint): left out, which makes the page smaller
@@ -363,6 +366,11 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
                      "expect": expect, **data, "activity": activity, "lines": lines_, "windows": windows}
                     | ({"agent": agent} if agent else {}))
     out = runs if net.agents else runs[0]
+    clock.append(time.perf_counter())
+    built, ran, drawn = (b - a for a, b in zip(clock, clock[1:]))
+    print(f"{condition}: {data['end'] / 1000:.0f} s simulated, {sum(p.size for p in circuit.populations)} neurons; "
+          f"compile {built:.0f} s, simulation {ran:.0f} s ({ran / max(data['end'] / 1000, 1e-9):.2f} s a simulated s), "
+          f"page data {drawn:.0f} s", flush=True)
     if kept is not None:
         _keep(kept, out)
     return out
