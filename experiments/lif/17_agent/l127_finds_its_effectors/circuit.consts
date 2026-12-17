@@ -1,0 +1,2 @@
+use "lib/agent_revises" @ 98f6087579dd
+EFFECTORS = 4                        # one makes the world try the thing the question ended on; the others do nothing

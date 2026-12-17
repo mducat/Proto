@@ -1,0 +1,16 @@
+# -m proto.lif.lang run L127 --gpu --all --full --save results/l127_finds_its_effectors_gpu.json {'L127_N': '12', 'PYTHONUTF8': '1'} 2026-12-17T23:20:31
+L127 One agent finds what its effectors do by trying them: the one the world answers to is kept, and let go when it answers no more: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/17_agent/l127_finds_its_effectors, on the GPU.
+
+  circuits: whole 58d27f0659ee, nothing kept 6894e2b1027e, kept for good 7845df0ee555
+
+  condition            sorted          first         served        to_find          fired       got_over      to_refind    fired_after            s_0
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.75 ± 0.28    1.00 ± 0.00    1.00 ± 0.00    3.17 ± 0.24    1.00 ± 0.00    3.54 ± 0.02
+    triage: 0 of 96 questions failed
+  nothing kept    1.00 ± 0.00    0.92 ± 0.08    0.94 ± 0.06    2.75 ± 0.28    2.58 ± 0.26    0.88 ± 0.09    2.75 ± 0.35    2.64 ± 0.36    4.84 ± 0.27
+    triage: 6 of 96 questions failed, first cause of each:
+         4  (no cause found)                                first 1, got over 2, served 1
+         2  earlier: first wrong                            got over 1, served 1
+      on seeds 103, 107 (5)
+  kept for good    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.75 ± 0.28    1.00 ± 0.00    1.00 ± 0.00    3.17 ± 0.24    1.58 ± 0.15    3.54 ± 0.02
+    triage: 0 of 96 questions failed
+  rows kept: results/l127_finds_its_effectors_gpu.json (each failed question: triage --from it)

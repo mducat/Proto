@@ -1,0 +1,21 @@
+use "lib/agent_revises" @ e4639708154f
+
+# something is to be done
+ended, plain_end, biding : AND
+RIPE = 0.7 ?L127_RIPE                      # the end of a question onto its slow end: longer than a listing takes (MULL)
+ripe             : w=RIPE
+acting, lull, heard, renewed, timely, afresh : HOLD, relay=WANT, clear=W53.reset
+occupied, answered : w=9
+hands_free, told_back, unheard, hanging_on, hand_down, no_word : AND
+WAIT = 0.7 ?L127_WAIT                       # how long an answer is awaited: some 300 ms (at 0.45, 9 s)
+unanswered             : w=WAIT
+rested_hand      : w=POSE
+some_usable, going, some_left : w=9
+helpless, unfinished, stopped, stranded : AND
+stalled          : w=RIPE
+naught.helpless, naught.given_up : w=CMD
+given_up         : HOLD, relay=WANT, clear=W53.reset
+in motor:
+    lapse, apt, used_up, fired : HOLD, relay=WANT, clear=W53.reset
+    usable, first_usable, untried, first_untried, go_apt, go_new, proven, wasted, letdown : AND
+    go           : w=9

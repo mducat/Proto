@@ -7,7 +7,8 @@ reach into it, which *Surface used* lists (read: a user's lines read the name; b
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
 - `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 2
-- `lib/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 1
+- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 1
+- `lib/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 2
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
@@ -76,6 +77,51 @@ Not touched by any user (29): aimed, bare, beaten, beheld, directed, explored, f
 look_ending, looked, lulled, naught, nothing_there, nowhere, peering, pointed, pointing, revealed, roaming, rooted,
 sated, seen_bare, seen_through, shown_more, sought, thwarted, unexplored, wandering.
 
+## lib/agent_revises: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again
+
+L126's network (experiments/lif/17_agent/l126_belief_that_fails), its controls left to the experiment (every
+condition cuts `ask.ch_ask` and `came.write`). L125's network (lib/agent_sees). There a link that stood is kept as a
+belief, and from then on the need's question ends on the key believed, with nothing supposed: the opening is
+foretold. Here the world changes: a store is opened by another key. The question ends on the old key, the world
+tries it and the store stays shut, with nothing supposed: what the network believed foretold an opening that did not
+come (L111: a prediction that fails wipes what made it). The token that held the belief lets go of its links (the
+synapses back to 0), is marked not looked at, and the need yields; curiosity looks at it again (the eye says what it
+is, once more), and the need's question, asked again, lacks its link: the keys are supposed in turn, the one that
+failed more doubted than before.
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/agent_sees` @adf3b4d717cd: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 12554 populations, 256124 neurons, 32825 projections; shape `4cb7e9429f26`
+- **Parts**: a belief that fails: the store stays shut and nothing was supposed; the token that believed lets go of what it holds, and is to look at again; no conclusion is named: the token a question started from writes nothing at its end; a need held off with nothing left to look at asks again; what failed is doubted more
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L127 | One agent finds what its effectors do by trying them: the one that brings an answer is kept, and let go when it brings none | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `naught` | input | `+=` L127 | L127 |
+| `clear_prog` | input |  | L127 |
+| `concluded` | population |  | L127 |
+| `dead` | state |  | L127 |
+| `left_q` | population |  | L127 |
+| `met_any` | population |  | L127 |
+| `new_question` | input |  | L127 |
+| `pressed` | population |  | L127 |
+| `relaunching` | state |  | L127 |
+| `revising` | state |  | L127 |
+| `shut` | input |  | L127 |
+| `tonic` | input |  | L127 |
+| `wondering` | population |  | L127 |
+
+Not touched by any user (24): belied, believer, disowning, held_here, hindered, lapsing, let_down, letting_go,
+looked_again, mistaken, pausing, rested, retrying, reviewed, shed, slipping_doubted, slipping_fair, slipping_plain,
+to_review, unlearning, unnamed, ventured, visited, weary.
+
 ## lib/agent_sees: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles
 
 L125's network (experiments/lif/17_agent/l125_sees_what_things_are), its controls left to the experiment (every
@@ -92,41 +138,42 @@ trait of, by the write every link uses. The relation `is a` has no input any mor
 - **Inputs**: `pixel : PIXELS`, `lit`, `examine`, `kind`, `decide`
 - **Parts**: the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait; a trait in view: the look relayed for each trait glimpsed over a floor; a kind's traits: kept in synapses when the kind is taught, none of them lacking in what resembles it; the kind seen: the thing looked at stores `is a` to the kind it resembles, and answers that kind's call; an image that resembles nothing is looked at once more
 
-**Used by** (1)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L126 | One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again | consts @98f6087579dd, net @adf3b4d717cd, params @d835d657423e |
+| lib/agent_revises | One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again | consts @98f6087579dd, net @adf3b4d717cd, params @d835d657423e |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `closing` | population | `until` L126 |  |
-| `down_doubted` | state | `<-` L126 |  |
-| `down_fair` | state | `<-` L126 |  |
-| `down_plain` | state | `<-` L126 |  |
-| `explored` | state | `until` L126 |  |
-| `sought` | state | `<-` L126 |  |
-| `thwarted` | state | `until` L126; `<-` L126 | L126 |
-| `adopter` | population |  | L126 |
-| `clear_prog` | input |  | L126 |
-| `current` | register |  | L126 |
-| `fair` | state |  | L126 |
-| `gazed` | state |  | L126 |
-| `in_play` | population |  | L126 |
-| `look_done` | state |  | L126 |
-| `named` | state |  | L126 |
-| `new_question` | input |  | L126 |
-| `plain` | population |  | L126 |
-| `port` | population |  | L126 |
-| `sated` | population |  | L126 |
-| `shut` | input |  | L126 |
-| `sure` | state |  | L126 |
-| `tonic` | input |  | L126 |
-| `trace` | bus |  | L126 |
-| `trace_b` | bus |  | L126 |
-| `urge` | population |  | L126 |
+| `closing` | population | `until` L126, lib/agent_revises |  |
+| `down_doubted` | state | `<-` L126, lib/agent_revises |  |
+| `down_fair` | state | `<-` L126, lib/agent_revises |  |
+| `down_plain` | state | `<-` L126, lib/agent_revises |  |
+| `explored` | state | `until` L126, lib/agent_revises |  |
+| `sought` | state | `<-` L126, lib/agent_revises |  |
+| `thwarted` | state | `until` L126, lib/agent_revises; `<-` L126, lib/agent_revises | L126, lib/agent_revises |
+| `adopter` | population |  | L126, lib/agent_revises |
+| `clear_prog` | input |  | L126, lib/agent_revises |
+| `current` | register |  | L126, lib/agent_revises |
+| `fair` | state |  | L126, lib/agent_revises |
+| `gazed` | state |  | L126, lib/agent_revises |
+| `in_play` | population |  | L126, lib/agent_revises |
+| `look_done` | state |  | L126, lib/agent_revises |
+| `named` | state |  | L126, lib/agent_revises |
+| `new_question` | input |  | L126, lib/agent_revises |
+| `plain` | population |  | L126, lib/agent_revises |
+| `port` | population |  | L126, lib/agent_revises |
+| `sated` | population |  | L126, lib/agent_revises |
+| `shut` | input |  | L126, lib/agent_revises |
+| `sure` | state |  | L126, lib/agent_revises |
+| `tonic` | input |  | L126, lib/agent_revises |
+| `trace` | bus |  | L126, lib/agent_revises |
+| `trace_b` | bus |  | L126, lib/agent_revises |
+| `urge` | population |  | L126, lib/agent_revises |
 
 Not touched by any user (32): again_at, bewildered, blank, complete, decide, examine, glimpse, hidden, imaged,
 in_sight, kind, lacking, lacks, like_id, lit, looked_at, lookend, pixel, puzzled, recognised, resembles, sorted_now,
@@ -1469,4 +1516,9 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a kind's traits: kept in synapses when the kind is taught, none of them lacking in what resembles it" (13 statements): L125, lib/agent_sees
 - "the kind seen: the thing looked at stores `is a` to the kind it resembles, and answers that kind's call" (16 statements): L125, lib/agent_sees
 - "an image that resembles nothing is looked at once more" (20 statements): L125, lib/agent_sees
+- "a belief that fails: the store stays shut and nothing was supposed" (6 statements): L126, lib/agent_revises
+- "the token that believed lets go of what it holds, and is to look at again" (21 statements): L126, lib/agent_revises
+- "no conclusion is named: the token a question started from writes nothing at its end" (3 statements): L126, lib/agent_revises
+- "a need held off with nothing left to look at asks again" (8 statements): L126, lib/agent_revises
+- "what failed is doubted more" (8 statements): L126, lib/agent_revises
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

@@ -456,6 +456,10 @@ the project is summed up and the simplified repository is made, not before. Not 
   `lib/puzzle_synaptic`), and reads L82's `eye.npz` from another experiment's folder. Pay off: the eye and the kinds as
   a library on names both bases share. L124's own circuit lacks two fixes `lib/agent_looks` has (the latch `at_a_loss`
   thwarting the next need; a need held off past its episode): L124 on the library, reported again.
+- **L127's wait for the world's answer is short** (some 300 ms, the protocol answering in 100 to 200): the slow
+  synapse's weight sets a delay steeply (0.7: 300 ms; 0.45: 9 s), so a longer wait needs a chain of timers. The 6
+  questions lost by its control `nothing kept` (seeds 103, 107) are not traced. `lib/agent_revises` is L126's net
+  copied without its controls: L126 itself does not use it.
 - **Two parts of L126 belong in the libraries**: `closing until unnamed` (lib/held_question opens the subject's port at
   every question's end with no name given, and the token binds the link read last; L123 to L125 run with it) and "a
   need held off with nothing left to look at asks again" (lib/agent_looks). Pay off: both in the libraries, L123 to L125

@@ -1,0 +1,84 @@
+title "One agent finds what its effectors do by trying them: the one that brings an answer is kept, and let go when it brings none"
+# L126's network (lib/agent_revises). Until here the world tried, for the agent, the thing its question ended on.
+# Here the agent has to act: it has effectors, which nobody names and of which nothing is known. When a need's
+# question has ended on a thing (not on a kind: those are supposed, as before), an effector is fired, and the world
+# answers (the need is met, the store stays shut, there is nothing to try) or does not: only one effector does
+# anything, and which one it is changes from one world to the next.
+#   An effector the world answered to is kept (`apt`), and fired first from then on.
+#   With none kept, the first effector not yet fired for this question is; one that brought no answer is left
+#   for this question (`used_up`), and the next is fired after a pause.
+#   A kept effector that brings no answer is let go (L126's rule, for an act): the search starts again.
+use "lib/agent_revises" @ 4cb7e9429f26
+module motor : EFFECTORS, cleared by clear_prog
+
+part "the question ended on a thing: something is to be done"
+    ended = concluded & pressed
+    plain_end = ended & !wondering              # not on a kind whose things are being listed
+    biding = tonic & plain_end
+    ripe = slow(any(biding))                    # after the time a listing takes to show
+    state timely cleared by new_question, revising # kept: the slow end fires too weakly to drive what follows
+    timely <- ripe
+
+part "an effector is fired, and the world's answer awaited"
+    state acting cleared by lull, heard, new_question, revising
+    state lull cleared by renewed, new_question # nothing came: a pause before the next
+    occupied = any(acting, lull, heard)         # an answer ends the acts of this question
+    hands_free = timely & !occupied
+    answered = any(met_any, shut, naught)
+    told_back = answered & acting
+    state afresh cleared by acting              # a supposition relaunched: the next act is another (a latch:
+    afresh <- relaunching                       # a brief signal does not clear one)
+    state heard cleared by new_question, afresh
+    heard <- told_back
+    unheard = acting & !heard
+    hanging_on = tonic & unheard
+    unanswered = slow(any(hanging_on))                # no answer in the time one takes
+    no_word = unanswered & !heard
+    lull <- no_word
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    state renewed cleared by acting             # (a latch: a brief signal does not clear one)
+    renewed <- rested_hand
+
+part "which effector: the one kept, or else the first not fired for this question"
+    in motor:
+        state lapse cleared by new_question     # kept, fired, and no answer came
+        state apt cleared by clear_prog, lapse  # the world answered to it
+        state used_up cleared by new_question     # fired for this question, and nothing came
+        state fired cleared by used_up, new_question, revising   # the act: read by the world (kept until it is marked)
+        usable = apt & !used_up
+        first_usable = usable & !any(motor[<k].usable)
+        untried = tonic & !any(apt, used_up)
+        first_untried = untried & !any(motor[<k].untried)
+        go_apt = hands_free & first_usable
+        go_new = hands_free & first_untried & !some_usable
+        go = any(go_apt, go_new)
+        fired <- go
+        proven = fired & told_back
+        apt <- proven
+        wasted = fired & lull
+        used_up <- wasted
+        letdown = used_up & apt                  # (held until the effector is let go: not a brief meeting)
+        lapse <- letdown
+    some_usable = any(motor.usable)
+    going = any(motor.go)
+    acting <- going
+
+part "nothing can be done: the need yields by itself"
+    # In L124 to L126 the world says `naught` when a question ends on nothing to try. Here the world answers acts
+    # only; that a question did not end, or that no effector is left to fire, the network sees by itself.
+    some_left = any(motor.usable, motor.untried)
+    helpless = hands_free & !some_left          # every effector fired for this question, and nothing came
+    unfinished = dead & left_q                  # the loop ended with words left: a step it could not take
+    stopped = unfinished & pressed
+    stranded = tonic & stopped
+    stalled = slow(any(stranded))
+    naught += helpless                          # as the world's word: the need yields, and curiosity looks where
+    state given_up cleared by new_question      # (kept: the slow end fires too weakly to drive an input)
+    given_up <- stalled
+    naught += given_up                          # the question stopped (lib/agent_looks)
+
+part "controls"
+    lesion "whole": ask.ch_ask, came.write
+    lesion "nothing kept": ask.ch_ask, came.write, motor.apt.write     # no effector is kept: the search at every act
+    lesion "kept for good": ask.ch_ask, came.write, motor.lapse.write  # a kept effector that answers no more stays kept

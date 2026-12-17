@@ -12,3 +12,4 @@ there only, and the limits in `docs/limits.md`. On the tokens and bound links of
 - [L124 It looks by itself](l124_lif_looks_by_itself.md)
 - [L125 It sees what things are](l125_lif_sees_what_things_are.md)
 - [L126 A belief that fails](l126_lif_belief_that_fails.md)
+- [L127 It finds what its effectors do](l127_lif_finds_its_effectors.md)
