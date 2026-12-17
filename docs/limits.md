@@ -466,3 +466,9 @@
       the object that stands for doubt is given. Said to another agent it is passed whole (1.00 against 0.00) with
       the speaker's misplaced notes, and the listener's gain is not established (+0.09 ± 0.09); the protocol leads
       the talk.
+    - *Relations not named (L122)*: the network finds how many relations there are and which examples go together
+      (132 questions of 132, as with the relations named), on evidence that is the world's: a ring of direction
+      cells and cells for `is a`, two relations far apart on them by construction, every first example a clean
+      one. A key keeps its first example and never moves: a pattern 45 degrees off is that relation 0.25 ± 0.13
+      of the time, a new one 0.25 ± 0.13. The converse of a relation is not known, nor what a relation lets
+      infer (the climb by `is a` is asked by its word); four things, two kinds, seven keys.

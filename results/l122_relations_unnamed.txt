@@ -1,0 +1,22 @@
+# -m proto.lif.lang run L122 --gpu auto  2026-12-17T08:36:22
+L122 Relations not named: how two things stand comes as a pattern, and the first free key takes it: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/16_relations/l122_relations_unnamed, on the GPU.
+
+  circuits: taken 3543105ea6dd, named 3543105ea6dd, not kept 5fc0a068b192
+
+  condition               one           kind            two          mixed           edge         ms_one        ms_kind         ms_two       ms_mixed       same_way          apart           ways        kept_15        kept_30        kept_45        kept_60         new_45
+  taken           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00  878.12 ± 4.39  883.33 ± 5.62 1627.08 ± 8.95 2029.17 ± 13.35    1.00 ± 0.00    1.00 ± 0.00    5.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.25 ± 0.13    0.00 ± 0.00    0.25 ± 0.13
+    triage: 0 of 132 questions failed
+  named           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00  878.12 ± 3.81  885.42 ± 7.82 1637.50 ± 5.76 2039.58 ± 12.48                                                                                                                        
+    triage: 0 of 132 questions failed
+  not kept        0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00   66.67 ± 4.17   60.42 ± 3.72   56.25 ± 3.26   62.50 ± 4.87    0.00 ± 0.00    0.50 ± 0.15    7.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00
+    triage: 120 of 132 questions failed, first cause of each:
+        35  (no cause found)                                kind 5, mixed 5, one 21, two 4
+        31  earlier: one wrong                              kind 9, mixed 9, two 13
+        22  earlier: kind wrong                             mixed 7, one 11, two 4
+        17  earlier: two wrong                              kind 5, mixed 3, one 9
+        15  earlier: mixed wrong                            kind 5, one 7, two 3
+      on seeds 100 (10), 101 (10), 102 (10), 103 (10), 104 (10), 105 (10), 106 (10), 107 (10), 108 (10), 109 (10), 110 (10), 111 (10)
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; L122_FULL=1 or --full: every seed)
+    one: taken - not kept = +1.00 ± 0.00 on 12 seeds, p = 0
+  not run, extra conditions (L122_ALL=1, or --all): one way
+  rows kept: results/rows/L122_2026-12-17_083627.json (each failed question: triage --from it)

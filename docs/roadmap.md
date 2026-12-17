@@ -115,8 +115,8 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
 
 ## Next
 
-**Relations not named (asked for on 2026-12-16, family `16_relations`).** Step 1, L122, is written and its new part
-tried alone on Brian2; it is to be run once the GPU is free (one tuning seed of `taken`, then the method's cycle).
+**Relations not named (asked for on 2026-12-16, family `16_relations`).** Step 1, L122, is done and reported
+(2026-12-17: 132 questions of 132 with no relation named, as with them named).
 Proposed after it, in this order, each a relation understood by what it lets infer:
 
 1. *The converse found by going back* (L123): a move, then another that brings the agent back onto the token it

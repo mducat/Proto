@@ -1,12 +1,9 @@
 # Experiment L122: relations not named (`experiments/lif/16_relations/l122_relations_unnamed/`)
 
-**State (2026-12-17): written, not run. The circuit compiles (132,070 neurons), its protocol passes `lint`, and its
-world and questions are right as logic when the relations are named (`run --lite --only named`: 33 questions of 33 on
-three seeds; the logic simulator cannot tell two patterns apart, so it says nothing of the condition that matters).
-The part that is new was run alone on Brian2, on the CPU (`experiments/bench/ways_taken`, four tuning seeds): 20
-relations of 20 taken by a free way of their own, 72 later examples of 72 answered by the way that took their
-relation. No run of the experiment itself yet: the GPU was rendering pages. Not checked on the GPU, no report seeds.**
-
+**State (2026-12-17): run and reported on the 12 report seeds (GPU, `results/l122_relations_unnamed.txt`). With no
+relation named, 132 questions of 132 are right, as with the relations named (132 of 132), and each of the five
+relations has a way of its own on every seed; with the ways writing no synapse, 12 of 132 (the questions whose answer
+is nothing). Not checked against Brian2 as a whole (its new part alone was: the bench below).**
 In every experiment from L62 on, the protocol names the relation of each link: the input `relation[r]` beside the
 thing shown, `say[r]` for a word of a question, r an index whose key (a permutation of identities, L62) was assigned
 in advance. The network binds, stores, chains and infers with relations, but it is given which relation is which.
@@ -64,7 +61,7 @@ Controls: **named** (the protocol names the relations as in L80, `how` never on:
 run out and no word reaches a slot). On the `extra` line: **one way** (one way answers every pattern: one key for
 every relation, L62's control).
 
-## The part alone, on Brian2 (`experiments/bench/ways_taken`; tuning seeds 0 to 3; not a report)
+## The part alone, on Brian2 (`experiments/bench/ways_taken`; tuning seeds 0 to 3; run before the experiment)
 
 The three parts above cut out of the circuit (4,400 neurons), patterns shown one after the other: the first example
 of each relation, then each relation again at every shift and with every cell missing, then every direction 30, 45
@@ -85,20 +82,45 @@ driven while a thing is in view (0 Hz). The values were not searched: the first 
 onto the library, set on the rates read here. The written synapse holds from 20 to 36 mV (every example
 answered by its relation's way) and loses examples at 16: stronger, the category is wider.
 
-## To be stated as predictions, once the experiment is run
+## Results (12 report seeds, 100 to 111; GPU)
+
+| | one | kind | two | mixed | edge | ms one | ms two | same way | apart | ways |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **taken** | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 878 ± 4 | 1627 ± 9 | 1.00 ± 0.00 | 1.00 ± 0.00 | 5.00 ± 0.00 |
+| named | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 878 ± 4 | 1638 ± 6 | | | |
+| not kept | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 | | | 0.00 ± 0.00 | 0.50 ± 0.15 | 7.00 ± 0.00 |
+
+Mean ± standard error over the seeds; 132 questions a condition (48 *one*, 24 *kind*, 24 *two*, 24 *mixed*, 12
+*edge*). The run stopped at 12 of its 40 seeds, the contrast established (*one*: taken − not kept = +1.00 ± 0.00,
+paired). The same on the 12 tuning seeds (132 of 132, 132 of 132, 12 of 132): nothing was changed between the first
+seed run and the report. With no synapse written every pattern is strange each time: the seven ways are spent on the
+first seven patterns and no word reaches a slot, so nothing is answered, which is right only where nothing was to
+be (*edge*).
+
+| pattern's distance from the first example | 15° | 30° | 45° | 60° |
+|---|---|---|---|---|
+| still answered by that relation's way | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.25 ± 0.13 | 0.00 ± 0.00 |
+
+One probe of each a seed, 12 seeds (tuning seeds: 1.00, 0.83 ± 0.11, 0.17 ± 0.11, 0.00). At 45 degrees a spare way
+takes the pattern as a new relation 0.25 ± 0.13 of the time; the rest are answered by the neighbouring direction's
+way or by none.
+
+## Predictions
 
 - **A relation is a category round its first example.** The way keeps the first example met and nothing after it: a
-  pattern 30 degrees from that example is still the relation (0.78 on the bench; the rest go to the neighbouring
-  direction, whose own first example is then as near), one at 45 degrees seldom (0.16), one at 60 never. The boundary
-  follows the first example, not the direction's true axis, and does not move with later examples.
+  pattern 30 degrees from it is still the relation, one at 45 degrees one time in four, one at 60 never. The boundary
+  follows the first example, not the direction's true axis, and does not move with later examples; past it, a
+  pattern is the neighbouring relation or a relation of its own (a spare way takes it), never a weak case of the first.
 - **Recognising is faster than taking** (32 ms against 82 ms on the bench): a link under a relation never met is
   written later in its showing than one under a known relation.
-- **A question takes no longer than with the relations named**, a word apart (to be read on `ms one`, `ms two`).
-
+- **A question takes no longer than with the relations named** (*ms one* 878 ± 4 against 878 ± 4, *ms two*
+  1627 ± 9 against 1638 ± 6): once taken, a relation costs what a wired one costs.
+- **Which key a relation has is an accident of the order it was met in**, and nothing downstream depends on it: the
+  symmetry of the world and the moment a kind is first shown change the keys from seed to seed, not the answers.
 ## Limits
 
-- Not run: nothing above says the links are written and read under the ways' keys. The first run is one tuning seed
-  of `taken`.
+- A small world: four things, two kinds, five relations, every relation's first example a clean one (within 15
+  degrees of its axis). Nothing is known of a first example that is ambiguous, nor of more relations than ways.
 - The evidence is the world's: the ring of directions and the cells of `is a` are inputs, and two relations are far
   apart on them by construction. The network finds how many relations there are and which examples go together; it
   does not find what makes a displacement a displacement.

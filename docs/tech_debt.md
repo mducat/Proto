@@ -25,8 +25,8 @@ them until one of those experiments is taken up again.
 
 - **L122's part is written twice**: in the experiment and in `experiments/bench/ways_taken` (a bench `use`s only
   libraries). Its values (`STRANGE`, `TEACH`, `KNOWN`, the floor) are the first tried, set on four tuning seeds of
-  the bench on Brian2, none searched, and the experiment itself has not been run. Pay off: `lib/ways` once L123
-  builds on it, the bench then on the library; `tune` on `L122_KNOWN` and `L122_STRANGE` once the experiment runs.
+  the bench on Brian2, none searched (the report loses nothing, so there is nothing to search for yet). Pay off: `lib/ways` once L123
+  builds on it, the bench then on the library; `tune` on `L122_KNOWN` and `L122_STRANGE` when a harder world loses questions.
   Its protocol's `tell` and `ask_of` are L80's, copied a further time.
 
 - **`lib/kind_rules`: L95 and L96 are its first experiments, and each adds parts and steps of its own.** L95 keeps
