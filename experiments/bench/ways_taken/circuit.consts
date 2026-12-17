@@ -1,0 +1,6 @@
+use "lib/held_question_synaptic" @ 1476d7978f78
+WAYS = 7
+RING = 24
+BUMP = 5
+NOTICED = 5
+HOW_UNITS = RING + NOTICED

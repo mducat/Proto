@@ -115,7 +115,22 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
 
 ## Next
 
-Proposed, not decided: a chain three rules deep. Open since L89,
+**Relations not named (asked for on 2026-12-16, family `16_relations`).** Step 1, L122, is written and its new part
+tried alone on Brian2; it is to be run once the GPU is free (one tuning seed of `taken`, then the method's cycle).
+Proposed after it, in this order, each a relation understood by what it lets infer:
+
+1. *The converse found by going back* (L123): a move, then another that brings the agent back onto the token it
+   left, writes a synapse from one way to the other; from then on a link shown under the first is also written back
+   under the second, with no table `INV`. Measured on moves never taken backward.
+2. *What `is a` is for, found by success*: a question that fails on a thing is tried again from what the thing is
+   linked to, under each way in turn; the way under which the answer proves right (the world confirms) is kept as the
+   one to climb by, in place of key 7 wired as `is a`.
+3. *The displacement computed, not given*: where each thing is seen (a position), the agent's own moves grouping the
+   pairs of positions that one move joins; two things seen side by side are then related with no move made.
+4. *The same on `lib/kinds`*: the evidence for `is a` is the network's own judgement of resemblance (L81), with no
+   input for it.
+
+Also proposed, not decided: a chain three rules deep. Open since L89,
 with no place in the order: a failure that can mean several things, so that the network has to choose between a
 condition, an alternative and a prohibition, and a kind taken out of a rule (`docs/limits.md`, item 27).
 

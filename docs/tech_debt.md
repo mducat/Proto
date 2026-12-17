@@ -23,6 +23,12 @@ them until one of those experiments is taken up again.
 
 ## Circuits
 
+- **L122's part is written twice**: in the experiment and in `experiments/bench/ways_taken` (a bench `use`s only
+  libraries). Its values (`STRANGE`, `TEACH`, `KNOWN`, the floor) are the first tried, set on four tuning seeds of
+  the bench on Brian2, none searched, and the experiment itself has not been run. Pay off: `lib/ways` once L123
+  builds on it, the bench then on the library; `tune` on `L122_KNOWN` and `L122_STRANGE` once the experiment runs.
+  Its protocol's `tell` and `ask_of` are L80's, copied a further time.
+
 - **`lib/kind_rules`: L95 and L96 are its first experiments, and each adds parts and steps of its own.** L95 keeps
   the place aimed at, the door's synapses from it and the door expected in its own `circuit.net`, with five ticks in
   its protocol; L96 keeps a thing's own traits, the agreement with the door and the tie, and copies `next_place` to

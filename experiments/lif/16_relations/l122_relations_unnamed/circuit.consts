@@ -1,0 +1,14 @@
+use "lib/held_question_synaptic" @ 1476d7978f78
+MODULES = 6                          # four things at the corners of a square, two kinds
+IDS = IDS[:MODULES]
+ONE_WAY = condition == "one way"
+# the ways: fewer than the keys. Key 7 is the one lib/held_question climbs by with nothing told (`is a`, by its
+# index), and no way takes it; the world has five relations, so two ways are spare
+WAYS = 1 if ONE_WAY else 7
+WAY_NAMES = ["way %d" % q for q in range(RELATIONS)]   # a key has no name: the replay's links are named by the way
+# how two things stand: a ring of cells tuned to the direction of the displacement, 15 degrees apart, a
+# displacement lighting BUMP neighbours; then the cells of what is noticed between two things with no displacement
+RING = 24
+BUMP = 5
+NOTICED = 5
+HOW_UNITS = RING + NOTICED

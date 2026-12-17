@@ -1,0 +1,57 @@
+title "Relations not named: how two things stand comes as a pattern, and the first free key takes it"
+# In every experiment so far the protocol names the relation of a link: `relation[r]` beside the thing shown, `say[r]`
+# for a word of a question, r an index whose key (a permutation) was assigned in advance. Here nothing is named. The
+# world gives only how two things stand to each other, as a pattern on `how`: the direction of the displacement from
+# one to the other, on a ring of cells tuned to directions and never twice the same, or what was noticed between
+# them. The keys are anonymous (`way`): a pattern that no way answers is taken by the first free one, which keeps it
+# in synapses and answers it from then on, also when it comes a little changed. The way that answers gives the
+# library its relation: with a thing in view it is the relation of a link, with none in view a word of a question.
+# Which key stands for which relation is the network's, and differs from seed to seed; tokens, links and questions
+# are lib/held_question_synaptic's (L80's network), unchanged.
+# Taken out: the links back and the move back, which need each relation's converse known in advance (INV). The
+# converse of a link is shown as a fact of its own (the way back is walked).
+use "lib/held_question_synaptic" @ 88f4a7be48b6 without bound_back, bound_back_b
+module way : WAYS, cleared by clear_prog
+index n : WAYS
+
+part "how two things stand: a pattern the world gives, no relation named"
+    input how : HOW_UNITS
+    felt = any(how)
+    unfelt = !any(how)
+    some_taking = any(way.taking)
+    # some tens of ms into a pattern, and no way has answered it. Not at its onset: a way that knows the pattern
+    # needs that long to answer, and a free way would take a pattern already known
+    strange = slow(any(felt)) & !familiar & !some_taking
+
+part "a way two things can stand: the first free one takes a pattern none knows, and answers it from then on"
+    in way:
+        state owned                             # it has taken a pattern
+        spare = !owned
+        starts = strange & spare & !any(way[<k].spare)   # the first free way, by vetoes (as a token is recruited)
+        state taking                            # it is taking the pattern in view: until the pattern is gone
+        taking <- starts
+        taking until unfelt
+        owned <- taking
+        bus knows                               # its pattern is in: the synapses it wrote, against a floor
+        knows floor                             # silent until written, and under a pattern that shares too little
+        knows += taking                         # it fires while it takes the pattern, and its synapses from the
+        for u in range(HOW_UNITS):              # cells lit are written
+            knows <~ how[u] when taking cleared by clear_prog
+        if ONE_WAY:                             # the control: one way, which answers every pattern
+            knows += felt
+    called = wta(way.knows)                     # one way at a time: a pattern between two is one or the other
+    familiar = any(called)
+
+part "the way that answers is the relation: of a link with a thing in view, of a question's word with none"
+    linking[n] = called[n] & shown
+    wording[n] = called[n] & gap
+    relation[n] += linking[n]
+    say[n] += wording[n]
+
+part "controls"
+    # in every condition: no move back noted (lib/tour_walk's `came`, the converse by INV, would bar a relation
+    # that is not the converse of the step taken)
+    lesion "taken": ask.ch_ask, came.write
+    lesion "named": ask.ch_ask, came.write                  # the relations named by the protocol, as in L80: `how` is never on
+    lesion "not kept": ask.ch_ask, came.write, way.knows.bind   # a way keeps nothing of the pattern it takes
+    lesion "one way": ask.ch_ask, came.write                # ONE_WAY, in the constants

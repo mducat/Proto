@@ -1,0 +1,69 @@
+# Patterns shown one after the other, 300 ms each, 300 ms apart, alternately with a thing in view and with none.
+#   first    the first example of each of five relations (a random shift of a cell at most): taken by the next free way
+#   again    each relation again at every shift (-1, 0, 1 cells; `is a` whole and with each cell missing): its way
+#   edge N   every direction N cells (15 degrees each) from its first example, on both sides: the share still
+#            answered by its way (the pattern shares 5 - N cells with the first example; a neighbour direction's
+#            first example may share as many, and a pattern no way answers is taken by a spare way)
+#   ms ...   from the pattern's onset to a way answering
+#   link hz, word hz: the rate of what the way drives in the library (`relation`, and `said` for `say`), with a
+#            thing in view and with none: 47 and 100 Hz when the protocol names the relation
+
+experiment BENCH_WAYS
+conditions "whole"
+seeds "BENCH_WAYS"
+measure first = correct("first")
+measure again = correct("again")
+measure edge_30 = correct("edge 2")
+measure edge_45 = correct("edge 3")
+measure edge_60 = correct("edge 4")
+measure ms_first = time("first")
+measure ms_again = time("again")
+measure link_hz = mean("link hz")
+measure word_hz = mean("word hz")
+measure stray_hz = mean("stray hz")
+
+EAST, WEST, NORTH, SOUTH, IS_A = 0, 1, 2, 3, 4
+CENTRE = {EAST: 0, NORTH: 6, WEST: 12, SOUTH: 18}
+
+def cells(rel, shift):
+    if rel == IS_A:
+        return [RING + u for u in range(NOTICED) if u != shift]
+    return [(CENTRE[rel] + shift + d) % RING for d in range(-(BUMP // 2), BUMP // 2 + 1)]
+
+def pattern(on_cells, expected, kind, in_view, thing):
+    on recording
+    if in_view:
+        pulse object[thing] for 400
+    for u in on_cells:
+        pulse how[u] for 300
+    wait 300
+    read called at onset of familiar over 300 above 20 as kind expect expected label kind
+    if in_view:
+        read rate of relation over 150 as "link hz" label kind
+        read rate of said over 150 as "stray hz" label kind
+    else:
+        read rate of said over 150 as "word hz" label kind
+    off recording
+    wait 300
+
+schedule:
+    on tonic
+    off recording
+    wait 300
+    rng = draw(122)
+    pulse clear_prog for 300
+    wait 400
+    order = [int(q) for q in rng.permutation(5)]
+    way_of, shift_of, count = {}, {}, 0
+    for rel in order:
+        shift_of[rel] = int(rng.integers(-1, 2))
+        way_of[rel] = len(way_of)
+        pattern(cells(rel, shift_of[rel] if rel != IS_A else -1), way_of[rel], "first", count % 2 == 0, 0)
+        count += 1
+    for rel in [int(q) for q in rng.permutation(5)]:
+        for shift in ((-1, 0, 1) if rel != IS_A else (-1, 0, 1, 2, 3, 4)):
+            pattern(cells(rel, shift), way_of[rel], "again", count % 2 == 0, 0)
+            count += 1
+    for rel in (EAST, NORTH, WEST, SOUTH):
+        for away in (2, -2, 3, -3, 4, -4):
+            pattern([(u + away) % RING for u in cells(rel, shift_of[rel])], way_of[rel], "edge %d" % abs(away), False, 0)

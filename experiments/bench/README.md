@@ -10,6 +10,11 @@ the library's and the module's. Run it as any folder:
     .venv\Scripts\python -m proto.lif.lang run experiments/bench/tour_walk_selection
     .venv\Scripts\python -m proto.lif.lang rates tour_walk_selection --window 3800:4400
 
+- `ways_taken/`: L122's part (an experiment's, copied: no library holds it yet), how two things stand as a pattern, a
+  pattern no way answers taken by the first free way, the way that answers driving the library's `relation` or `say`;
+  206 populations. Four tuning seeds on Brian2 (40 s a seed): 20 first examples of 20 taken by the next free way in
+  82 ms, 72 later examples of 72 answered by their way in 32 ms, the library's inputs driven at 51 and 100 Hz; the
+  written synapse (`L122_KNOWN`) holds from 20 to 36 mV. `docs/experiments/lif/16_relations/l122_lif_relations_unnamed.md`.
 - `tour_walk_selection/`: `lib/tour_walk`'s candidates, its selection of one channel at a time (a wta) and the end of
   each channel (its effect, or its timer); 49 populations, 6 s simulated a seed. Four clauses: the ask alone; the
   answer read ending it and the clear following; the clear's timer when the agent never lets go; the goal hit, the
@@ -133,5 +138,5 @@ seeds) are not explained by a value of one part taken alone; the chaining of the
   crept in over the writes; the rule asks two spikes of each end within its window.
 - `signs_noise_pick/`: `lib/signs`'s pick of a sign by the neurons' own noise (`OWN_NOISE = 1`), eight signs urged alike and a
   winner-take-all; 25 populations, 24 trials a seed. What is asked: one sign a trial, and not the same one each trial.
-  Tuning seeds 0 to 3 on the GPU: a sign every trial, never a second, 6.5 ± 0.3 different signs over the 24 trials, in
+  Tuning seeds 0 to 3 on the GPU: a sign every trial, never a second, 6.5 ï¿½ 0.3 different signs over the 24 trials, in
   350 ms; with the input to the winner-take-all doubled (`PICK_IN=8`) 180 ms and 3.75 signs.

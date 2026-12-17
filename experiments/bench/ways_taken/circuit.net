@@ -1,0 +1,40 @@
+title "Bench: ways taken by patterns, alone"
+# L122's part alone (copied from experiments/lif/16_relations/l122_relations_unnamed, tried here in seconds without
+# the tokens and the questions around it): how two things stand comes as a pattern on `how`, a pattern no way
+# answers is taken by the first free way, which keeps it in synapses and answers it afterwards, also a little changed.
+use "lib/held_question_synaptic" @ 88f4a7be48b6 without bound_back, bound_back_b
+module way : WAYS, cleared by clear_prog
+index n : WAYS
+
+part "how two things stand: a pattern the world gives, no relation named"
+    input how : HOW_UNITS
+    felt = any(how)
+    unfelt = !any(how)
+    some_taking = any(way.taking)
+    strange = slow(any(felt)) & !familiar & !some_taking
+
+part "a way two things can stand: the first free one takes a pattern none knows, and answers it from then on"
+    in way:
+        state owned
+        spare = !owned
+        starts = strange & spare & !any(way[<k].spare)
+        state taking
+        taking <- starts
+        taking until unfelt
+        owned <- taking
+        bus knows
+        knows floor
+        knows += taking
+        for u in range(HOW_UNITS):
+            knows <~ how[u] when taking cleared by clear_prog
+    called = wta(way.knows)
+    familiar = any(called)
+
+part "the way that answers is the relation: of a link with a thing in view, of a question's word with none"
+    linking[n] = called[n] & shown
+    wording[n] = called[n] & gap
+    relation[n] += linking[n]
+    input said : WAYS                           # stands for the library's say, outside the bench
+    said[n] += wording[n]
+
+only "inputs", "how two things", "a way two things", "the way that answers"

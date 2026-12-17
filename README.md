@@ -44,7 +44,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 | [docs/essay_v0.0.3.md](docs/essay_v0.0.3.md) | The essay: the architecture and its claims C1 to C16 |
 | [docs/synthesis.md](docs/synthesis.md) | A short account for a prospective supervisor: the question, results so far, limits, next steps |
 | [docs/positioning.md](docs/positioning.md) | Where the project stands against the literature, and what it could add |
-| [docs/experiments/](docs/experiments/README.md) | The status table, one line per experiment with its main result; then one file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e26), `lif/` for the spiking core (L01 on), by family (`01_core` to `15_essay`, each with a README) |
+| [docs/experiments/](docs/experiments/README.md) | The status table, one line per experiment with its main result; then one file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e26), `lif/` for the spiking core (L01 on), by family (`01_core` to `16_relations`, each with a README) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/tech_debt.md](docs/tech_debt.md) | Technical debt: shortcuts and known defects in the code, and checks owed |

@@ -1,0 +1,27 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+
+how              : rate=100                 # over 50 Hz: a synapse is written only between two ends that fire fast
+STRANGE = 0.3 ?L122_STRANGE                 # a pattern onto `strange`, slowly: some tens of ms (lib/cycle_clock's DUE)
+strange          : w=STRANGE, veto=W53.reset
+TEACH = 240 ?L122_TEACH                     # a way taking a pattern: over its floor, so that its synapses are written (lib/kinds)
+KNOWN = 24 ?L122_KNOWN                      # a synapse once written: three cells of a pattern pass the floor, two do not
+KNOWN_FLOOR = 110 ?L122_KNOWN_FLOOR
+called           : SEL | {w_self: 0}        # no hold of its own: a way answers while its pattern is in
+linking, wording : w=WANT, veto=250
+LINKING = 1.5 ?L122_LINKING                   # onto an input of the library: about the rate its own drive gives it (47 Hz)
+WORDING = 2.6 ?L122_WORDING                   # the library's words are told at 100 Hz
+relation.linking : w=LINKING
+said.wording     : w=WORDING
+in way:
+    starts       : w=WANT, veto=250
+    taking       : HOLD, relay=WANT
+    taking.until : w=W53.reset
+    owned         : HOLD, relay=WANT
+    knows        : floor=KNOWN_FLOOR
+    knows.taking : w=TEACH
+    knows.how    : w=KNOWN, p=1
+
+# the protocol's durations (ms)
+SEE_HOW = 450                               # a new thing shown with how it stands to the one before (lib/map: 300):
+LOOK_HOW = 550                              # a way taking a pattern answers 150 ms into it; a thing found again (400)
+WORD = 300                                  # a word of a question: a pattern alone (the library's words: 200)
