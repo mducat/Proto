@@ -630,6 +630,45 @@ matrix (the eye of L82: lite runs what comes after the pixels, not the pixels). 
 `GN`, `CHARGE`, `SETTLE`) were set on the playground, L62, L65, L66.3, L83 and L101, not tuned per experiment. Never a result
 to report: a row of a lite run says so in its header (`as logic (--lite: a check, not a result)`).
 
+## A circuit run as its gates (`--gates`, `proto.lif.sim.gates`)
+
+    .venv\Scripts\python -m proto.lif.lang run L83 --gates               # every seed and condition, as its gates, on the CPU
+    .venv\Scripts\python -m proto.lif.lang gates L62 --only "^unit_"     # the circuit as boolean equations
+    .venv\Scripts\python -m proto.lif.lang timeline L66.3 --gates --window 2500:5000
+
+The logic of the circuit read off its wiring (Mathias, 2026-12-17): one node per operator, not per population. The
+populations a motif adds to make an operator out of neurons are folded back into it: a gate `a while b` (its source
+excited, a hold that the opener inhibits, the hold inhibiting the gate) is the node `a & b`, the double negation read
+as a clause; a conjunction `a & b` (its source vetoed by a NOT of `b`) is `a & b` too; a NOT is `tonic & !any(xs)`; an
+OR whose inputs each pass its threshold and its floor alone is `any(xs)`, the weights read once and dropped. What the
+weights still decide stays a threshold gate, its sum against its threshold (a decode, `atleast n`, inputs that need
+each other: in L83, 152 of 7,062 gates and ORs). A state is a set-reset flip-flop, a bound synapse (`<~`) a one-bit
+cell, `w <- (w & !clear) | (src & tgt & gate)`, adding its weight to its target while `w & src` (writing, a write
+gated by surprise and an erasure are this one rule, with what gates and clears it); a slow projection is a timer, on
+once its source has been on long enough. Registers, selectors and rings keep `--lite`'s rules. `gates FOLDER` prints
+the nodes as equations: `unit_0_3_w0 = recruited_0 & feature_3`, `feature_4 = any(object_1, object_4, ...)`.
+
+The run is event by event, whole in compiled code (`sim/_gates_kernel.pyx`, built by pyximport as `--lite`'s rules):
+a step reads the values of the step before and evaluates only the nodes whose inputs changed; nothing moving, it jumps
+to the next event. Timing is kept: a step is 5 ms and a folded clause changes a step after what it reads, as the hold
+it replaces did. Without that delay L83 fails: a read answers in the one step between the end of a write and the end
+of what it reads, which a gate a step faster closes (a race of the circuit, which LIF's slower gates leave open).
+
+Against `--lite` (2026-12-17, 2 seeds of every condition, the same rows on every job): playground, L62 (x5.6),
+L66.3, L77 (x5.3), L83 (x10), L101 (x6.3), L122 (x4.7). The simulation itself is about 50 times faster (L83: 0.09 s a
+seed in the steps, against about 5); what is left is the protocol (its waits and reads, in Python) and building the
+nodes (about 0.3 s a condition).
+
+Rates. By default a source drives by its rate, as with `--lite`. `GATES_RATES=0` drops them, every source driving as
+one: the logic with no number but the thresholds. What then fails needs a rate, which the logic does not show: in L83
+the rule is written but never opens the third door, since the call (`choose`, an input at 100 Hz through a gate)
+passes the floor of the kinds' identities only at its rate (`tests/test_gates.py`). L101 too: the doors
+after the first take 8 walks against 6 and a coin is taken, and without its sentence kept the hatch's rule is not
+found. L62,
+L77 and L122 give the same rows with no rate at all: their logic alone does what they do.
+
+Never a result to report, as `--lite`. A change of a rule of `--lite` goes into the kernel too (`docs/tech_debt.md`).
+
 ## Waiting for a long run
 
 `proto.jobs` starts a run that outlives the Claude session, and wakes the session when the run ends:

@@ -210,14 +210,20 @@ class Experiment:
         folder = getattr(self.build, "folder", None)
         if folder is None:
             raise ValueError(f"{self.name}: --lite runs a circuit written as text")
-        nets: dict[str, LiteNet] = {}
+        if self.env("LITE") == "gates":  # as its gates (`proto.lif.sim.gates`, `run --gates`)
+            from .sim.gates import GateCopy, GateNet
+
+            Net, Copy = GateNet, GateCopy
+        else:
+            Net, Copy = LiteNet, LiteCopy
+        nets: dict = {}
         results = []
         for condition, seed in jobs:
             if condition not in nets:
                 compiled = getattr(self.build, "compiled", {}).get(condition)  # compiled for the fingerprints
-                nets[condition] = (LiteNet.from_compiled(*compiled, condition) if compiled
-                                   else LiteNet.from_folder(folder, condition))
-            copy = LiteCopy(nets[condition])
+                nets[condition] = (Net.from_compiled(*compiled, condition) if compiled
+                                   else Net.from_folder(folder, condition))
+            copy = Copy(nets[condition])
             if self.live is not None:
                 live = self.live((condition, seed))
                 play_live([live], [copy], copy.run, lambda k, name: copy.spike_times(name, _looked_from(live)))
@@ -299,7 +305,8 @@ class Experiment:
         from ..report import mean_se
 
         digits = digits or {}
-        print(header + (", as logic (--lite: a check, not a result)" if self.env("LITE") else ", on the GPU" if self.env("GPU")
+        print(header + (", as its gates (--gates: a check, not a result)" if self.env("LITE") == "gates" else
+                        ", as logic (--lite: a check, not a result)" if self.env("LITE") else ", on the GPU" if self.env("GPU")
                         else "") + ".\n")
         names = self.env("ONLY", ",".join((*self.conditions, *(self.extra if self.env("ALL") else ())))).split(",")
         built: dict[str, tuple] = {}  # each condition's circuit, made once for its fingerprint and its run

@@ -103,6 +103,7 @@ class LiteNet:
         kind = np.array([kinds.get(name, "population") for name in names], dtype=object)
         self.kind = kind
         tonic = np.array([name in tonic for name in names])
+        self.tonic = tonic
         self.is_input = np.array([k.startswith("input") for k in kind])
         driven = np.array([k == "input, driven from inside" for k in kind])
         held = np.array([bool(p.initial.get("drive")) for p in circuit.populations])
@@ -111,6 +112,7 @@ class LiteNet:
         own_inh = {p.of: p.name for p in circuit.populations
                    if p.of and kinds.get(p.name) in ("latch's inhibition", "clock phase's inhibition")}
         owner = {inh: name for name, inh in own_inh.items()}
+        self.own_inh = own_inh
 
         # groups of a competition: register items and selector outputs inhibited by the same population
         inhibitors = defaultdict(set)

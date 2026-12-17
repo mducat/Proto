@@ -37,6 +37,8 @@ def main(argv: list[str] | None = None) -> None:
                         help="on the GPU: copies at a time (1: all as one network), or sized by the circuit if no number")
     parser.add_argument("--lite", action="store_true",
                         help="as logic, one boolean per population, on the CPU (proto.lif.sim.lite): a check, never a result")
+    parser.add_argument("--gates", action="store_true",
+                        help="as its gates, one node per operator, event by event (proto.lif.sim.gates): a check, never a result")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
     parser.add_argument("--all", action="store_true", help="the protocol's extra conditions too")
     parser.add_argument("--full", action="store_true", help="every seed, even once the protocol's contrasts are established")
@@ -51,7 +53,7 @@ def main(argv: list[str] | None = None) -> None:
     again = timeline_of(args.folder)
     args.folder = str(resolve(args.folder))
     e = experiment(args.folder)
-    for key, value in (("LITE", "1" if args.lite else None), ("GPU", args.gpu), ("ONLY", args.only), ("TRACE", "1" if args.trace else None),
+    for key, value in (("LITE", "gates" if args.gates else "1" if args.lite else None), ("GPU", args.gpu), ("ONLY", args.only), ("TRACE", "1" if args.trace else None),
                        ("ALL", "1" if args.all else None), ("FULL", "1" if args.full else None),
                        ("RECORD_ALL", "1" if args.record_all else None)):
         if value is not None:

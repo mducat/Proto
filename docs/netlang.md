@@ -67,6 +67,8 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     view.pyw (double-click)                                       # the same in a small window, no terminal
     .venv\Scripts\python -m proto.lif.lang run FOLDER --gpu       # the experiment: all seeds, its table (batches sized by the circuit; `--gpu n`: n copies at a time; `--all`: its extra conditions too)
     .venv\Scripts\python -m proto.lif.lang run FOLDER --lite      # the same as logic, a boolean per population, on the CPU in seconds: a check of the logic, never a result (docs/tools.md); `timeline --lite` too
+    .venv\Scripts\python -m proto.lif.lang run FOLDER --gates     # the same as its gates: one node per operator, the motifs' double negations folded, event by event in compiled code (5 to 12 times faster than --lite, the same rows); `timeline --gates` too
+    .venv\Scripts\python -m proto.lif.lang gates FOLDER --only "^unit_"   # the circuit as boolean equations (`a & b`, `any(...)`, `!v`, a threshold gate as its sum)
     .venv\Scripts\python -m proto.lif.lang graph FOLDER --open    # the blueprint alone: a node per .net line
     .venv\Scripts\python -m proto.lif.lang rates FOLDER --read 3 --gpu   # one seed: each line's rates, the gates that leak
     .venv\Scripts\python -m proto.lif.lang timeline FOLDER --gpu --window 3500:13300 --only "run|found|step_"   # one seed as text: inputs, populations starting (+) and stopping (-), reads, failed expectations

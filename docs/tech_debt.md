@@ -238,7 +238,9 @@ them until one of those experiments is taken up again.
   on 2 to 4 seeds (`docs/tools.md`). L99 and L100 (timing by rates) are out of its reach. Floors are compared to the
   excitation in w p N, with the rate of an input (or of a gate's source) and no other, so a floor tuned against a
   population that fires slowly or fast can be wrong here. Its step's rules are written twice, in NumPy and in
-  Cython (`_lite_step.pyx`), a test holding them to the same toggles: a change of a rule goes into both. A ring's phase lasts what its hold gives by
+  Cython (`_lite_step.pyx`), a test holding them to the same toggles: a change of a rule goes into both, and into
+  `--gates` (`sim/_gates_kernel.pyx`, the same rules on the gates, held to `--lite`'s rows by `tests/test_gates.py`).
+  A ring's phase lasts what its hold gives by
   a table of two points. Pay off: a row per family in a test comparing lite with the last LIF report, and the
   compiled net kept for both.
 - **The reports of L85 to L92 kept no rows**, so the 15 questions lost in their main conditions are not traced. Since

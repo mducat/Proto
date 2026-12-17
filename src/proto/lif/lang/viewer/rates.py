@@ -35,13 +35,19 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     The protocol's expectations, checked, are added to `expects` where one is given; `keep` is given the protocol
     (`spec`), the condition, the schedule's `info` (reads, expectations, windows allowed) and its `events`. With
     `checkpoint` (ms, on the GPU), the state at that time is saved, or loaded if saved before (`runner.checkpoint`).
-    `gpu="lite"`: as logic, one boolean per population (`proto.lif.sim.lite`)."""
+    `gpu="lite"`: as logic, one boolean per population (`proto.lif.sim.lite`); as its gates with `LITE_GATES=1`."""
     from ...view.motifs.common import make_bench as _make
 
     def make_bench(whole, c, seed, gpu):
         if gpu == "lite":
+            import os
+
             from ...sim.lite import LiteCopy, LiteNet
 
+            if os.environ.get("LITE_GATES"):  # as its gates (`timeline --gates`, `proto.lif.sim.gates`)
+                from ...sim.gates import GateCopy, GateNet
+
+                return GateCopy(GateNet.from_folder(folder, condition))
             return LiteCopy(LiteNet.from_folder(folder, condition))
         return _make(whole, c, seed, gpu)
     from ..compiler.compile import compile_net

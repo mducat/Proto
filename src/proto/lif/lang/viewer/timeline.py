@@ -139,6 +139,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--gpu", action="store_true", help="run on the GPU")
     parser.add_argument("--lite", action="store_true",
                         help="as logic, one boolean per population, on the CPU (proto.lif.sim.lite)")
+    parser.add_argument("--gates", action="store_true",
+                        help="as its gates, one node per operator, event by event (proto.lif.sim.gates)")
     parser.add_argument("--checkpoint", type=float, default=None,
                         help="ms: save the state there the first time, go on from it the next (GPU)")
     args = parser.parse_args(argv)
@@ -146,6 +148,8 @@ def main(argv: list[str] | None = None) -> None:
     from .rates import run_one
 
     args.folder = str(resolve(args.folder))
+    if args.gates:
+        os.environ["LITE_GATES"], args.lite = "1", True
     t0, until = 0.0, None
     if args.window:
         t0, until = (float(x) for x in args.window.split(":"))
