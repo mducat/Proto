@@ -245,10 +245,18 @@ def _values(folder: Path, condition) -> dict:
 
 
 def _matrix(folder: Path, file: str, key: str):
-    """`matrix("eye.npz", "in_exc")` in a `.consts`: an array of a file of the folder (`weights(xs, M)`)."""
+    """`matrix("eye.npz", "in_exc")` in a `.consts`: an array of a file of the folder (`weights(xs, M)`). A library,
+    whose consts are read from the folder of the experiment that uses it, names the file from `experiments/`
+    (`matrix("lif/12_rules/l82_kinds_seen/eye.npz", "in")`)."""
     import numpy as np
 
-    with np.load(Path(folder) / file) as data:
+    path = Path(folder) / file
+    if not path.exists():
+        for parent in Path(folder).resolve().parents:
+            if parent.name == "experiments" and (parent / file).exists():
+                path = parent / file
+                break
+    with np.load(path) as data:
         return data[key]
 
 

@@ -120,10 +120,12 @@ as their question, relations not named, suppositions where a link lacks, graded 
 test, what stood kept as a belief, in one network with nobody asking (71 episodes of 72). Step 2, L124, is done and reported: no fact is
 shown unless the network looks (curiosity as a fourth need; a need that cannot be met yields, and the look goes
 where its question stopped): the world found on 12 seeds of 12. Step 3, L125, is done and reported: what a thing is, is seen
-(L82's eye, lib/kinds's kinds): every image sorted, the episodes as well as with the kinds told. Next steps, in
-this order: a belief that fails wiped (L111) in a world that changes; the doubt read from the workspace's
-competition (L113, L114) on what is seen; what stands with a thing seen too (the store beside the thing, as an
-image), then the kinds found without being taught.
+(L82's eye, lib/kinds's kinds): every image sorted, the episodes as well as with the kinds told. Step 4, L126, is done and reported: a belief that fails is let go (the
+world changes), the thing looked at again, the need met all the same. Next steps, asked for by Mathias on
+2026-12-17, in this order: 5a effectors nobody names, whose use the agent finds by trying them (take, use, one that
+does nothing; an effector is called by the effect wanted, as a way by its pattern); 5b the map and "go to", which
+makes the puzzle (the agent opens the door itself); 6 communication (a second agent says what it found and its
+doubt). Then the doubt read from the workspace's competition on what is seen, and kinds found without being taught.
 
 **Relations not named (asked for on 2026-12-16, family `16_relations`).** Step 1, L122, is done and reported
 (2026-12-17: 132 questions of 132 with no relation named, as with them named).

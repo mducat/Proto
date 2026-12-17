@@ -116,12 +116,13 @@ def view(traits, as_kind, expected, rng):   # what was just shown is looked at: 
         read resembles over DECIDE above 20 as "sorted" expect expected
     wait LOOK_AT - SETTLE - DECIDE + (GAP if as_kind else 0)   # a look's end is the network's to say
 
-def world(name, levels, fit_token, key_tokens, kind_token, companion, token_of, rng, eye, limit=W_EPISODE):
+def world(name, levels, fit_token, key_tokens, kind_token, companion, token_of, rng, eye, called, limit=W_EPISODE):
     # The body and the world for one episode: the needs in `levels` put on with curiosity, the looks answered, the
     # keys tried. It ends when every need of `levels` is met, or when nothing more happens. Gives the needs in the
     # order served, the suppositions made for each, when each was met, the objects looked at and when, and how
     # many looks had been made when a question first ended on the kind KEY.
     question name
+    world note name + (": pressing, the need met by " + ", ".join(called[GOAL[_d]] for _d in levels) if levels else ": no need of the body")
     on recording
     _t0 = now()
     for _d in levels:
@@ -150,13 +151,17 @@ def world(name, levels, fit_token, key_tokens, kind_token, companion, token_of, 
                 if _o is None:
                     break
                 _looks.append(_o)
+                world agent "agent" with at=_o
+                world note "looks at " + called[_o]
                 _at.append(now())
                 wait 100
                 shown_with(_o, None, True, rng)            # the thing looked at, found again
                 if companion.get(_o) is None:
+                    world note "nothing stands beside " + called[_o]
                     pulse bare for 200
                     wait 300
                 elif companion[_o][0] == "image":
+                    world note called[_o] + ": its image"
                     view(companion[_o][1], False, companion[_o][2], eye)
                 else:
                     _c, _rel = companion[_o]
@@ -164,6 +169,8 @@ def world(name, levels, fit_token, key_tokens, kind_token, companion, token_of, 
                     if not _known:
                         token_of[_c] = len(token_of)       # tokens are recruited in the order first shown
                         _object_of[token_of[_c]] = _c
+                    world edge (_o, _c) with a=_o, b=_c
+                    world note called[_o] + " is " + NAMES[_rel] + " " + called[_c]
                     shown_with(_c, _rel, _known, rng)
                 wait until look_done within 1500
                 _lost = which is None
@@ -189,7 +196,9 @@ def world(name, levels, fit_token, key_tokens, kind_token, companion, token_of, 
                     break
                 if _sup:
                     _count[_ctl] = _count.get(_ctl, 0) + 1
+                _what = called[_object_of[_on]] + " tried for " + called[GOAL[_ctl]] + (" (supposed)" if _sup else " (believed)")
                 if _on == fit_token.get(_ctl):
+                    world note _what + ": the store opens, the need is met"
                     off need[_ctl]                         # the key opens the store: the need is met
                     pulse met[_ctl] for 200
                     _served.append(_ctl)
@@ -199,11 +208,13 @@ def world(name, levels, fit_token, key_tokens, kind_token, companion, token_of, 
                     wait 700                               # what stood is written meanwhile
                     _stage = "spell"
                     continue
+                world note _what + ": the store stays shut"
                 pulse shut for 200                         # tried, and the store stays shut
                 wait 200
             else:
                 wait until revising within 700             # the network supposes by itself (it ended on a kind)
                 if which is None:
+                    world note "the question ends on nothing to try"
                     pulse naught for 200                   # nothing to try, and nothing supposed
                     wait until clearing within W_DECIDE
                     if which is None:
@@ -248,6 +259,15 @@ schedule:
     eye = draw(125, 1)                                      # the images
     t = [int(f) for f in rng.permutation(TRAITS)]
     STORE_PARTS, KEY_PARTS = (t[0], t[1], t[2]), (t[3], t[4], t[5])
+    called = {GOAL[i]: "thing %d" % i for i in range(3)} | {stores[i]: "store %d" % i for i in range(3)}
+    called = called | {key_a: "key a", key_b: "key b", a_store: "kind STORE", a_key: "kind KEY"}
+    for i in range(3):                                      # the scene: a thing over its store, the keys below
+        world place GOAL[i] with x=i, y=0, label=called[GOAL[i]]
+        world place stores[i] with x=i, y=1, label=called[stores[i]]
+    world place key_a with x=0, y=2, label="key a"
+    world place key_b with x=1, y=2, label="key b"
+    world place a_store with x=3, y=1, label="kind STORE"
+    world place a_key with x=3, y=2, label="kind KEY"
     pulse clear_prog for 300
     wait 400
 
@@ -279,7 +299,7 @@ schedule:
 
     # episode 1: a need with nothing known
     i = roles[0]
-    got, count, when, looked, at, reach = world("episode 1", {i: 25}, fit_token, keys, KIND, companion, token_of, rng, eye)
+    got, count, when, looked, at, reach = world("episode 1", {i: 25}, fit_token, keys, KIND, companion, token_of, rng, eye, called)
     score got == [i] as "first" expect True label "1"
     score len(looked) as "looks first" expect None label "1"
     score reach as "reach" expect None label "1"
@@ -288,7 +308,7 @@ schedule:
     seen = list(looked)
 
     # curiosity alone, until nothing is left to look at
-    got, count, when, looked, at, reach = world("looking", {}, fit_token, keys, KIND, companion, token_of, rng, eye)
+    got, count, when, looked, at, reach = world("looking", {}, fit_token, keys, KIND, companion, token_of, rng, eye, called)
     seen = seen + list(looked)
     score len(set(seen)) as "looks" expect 10 label "looks"
     score len(seen) - len(set(seen)) as "again" expect None label "again"
@@ -299,7 +319,7 @@ schedule:
     wanted = [1, 2, 0, 0, 0]
     for e in range(1, 6):
         i = roles[e % 3]
-        got, count, when, looked, at, reach = world("episode %d" % (e + 1), {i: 25}, fit_token, keys, KIND, companion, token_of, rng, eye, 60000)
+        got, count, when, looked, at, reach = world("episode %d" % (e + 1), {i: 25}, fit_token, keys, KIND, companion, token_of, rng, eye, called, 60000)
         score got == [i] as "served" expect True label str(e + 1)
         score count.get(i) as "made" expect wanted[e - 1] label str(e + 1)
         score count.get(i) as "count" expect None label str(e + 1)
@@ -307,7 +327,7 @@ schedule:
             score when[i] / 1000 as "s 0" expect None label str(e + 1)
 
     levels = [int(v) for v in draw(124).permutation([32, 25, 20])]
-    got, count, when, looked, at, reach = world("episode 7", {i: levels[i] for i in range(3)}, fit_token, keys, KIND, companion, token_of, rng, eye, 60000)
+    got, count, when, looked, at, reach = world("episode 7", {i: levels[i] for i in range(3)}, fit_token, keys, KIND, companion, token_of, rng, eye, called, 60000)
     score got == sorted(range(3), key=lambda i: -levels[i]) as "order" expect True label str(levels)
 
     for i in range(3):

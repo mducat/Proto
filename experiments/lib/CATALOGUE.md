@@ -6,7 +6,8 @@ the comments under it are written by hand. A library is not a function with port
 reach into it, which *Surface used* lists (read: a user's lines read the name; bent: they add an `until`, `+=`, `<-`
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
-- `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 1
+- `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 2
+- `lib/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 1
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
@@ -44,35 +45,92 @@ at first.
 - **Inputs**: `bare`, `naught`
 - **Parts**: curiosity: in control, it looks at the first thing not looked at; a need that cannot be met yields: held off until something has been looked at; curiosity looks first where the question stopped; the look is over: what stands with the thing has been seen, or nothing does
 
-**Used by** (1)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L125 | One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles | consts @61f7e974eadb, net @93bf76570b62, params @2802b59cf034 |
+| lib/agent_sees | One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles | consts @61f7e974eadb, net @93bf76570b62, params @2802b59cf034 |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `further` | population | `+=` L125 |  |
-| `member` | population | `+=` L125 | L125 |
-| `noted` | population | `until` L125 |  |
-| `trace_b` | bus | `+=` L125 |  |
-| `writing_now` | population | `+=` L125 |  |
-| `writing_on` | population | `+=` L125 |  |
-| `ans_id` | bus |  | L125 |
-| `clear_prog` | input |  | L125 |
-| `gaze` | population |  | L125 |
-| `gazed` | state |  | L125 |
-| `last` | state |  | L125 |
-| `look_done` | state |  | L125 |
-| `looking` | state |  | L125 |
-| `new_question` | input |  | L125 |
-| `released` | population |  | L125 |
+| `further` | population | `+=` L125, lib/agent_sees |  |
+| `member` | population | `+=` L125, lib/agent_sees | L125, lib/agent_sees |
+| `noted` | population | `until` L125, lib/agent_sees |  |
+| `trace_b` | bus | `+=` L125, lib/agent_sees |  |
+| `writing_now` | population | `+=` L125, lib/agent_sees |  |
+| `writing_on` | population | `+=` L125, lib/agent_sees |  |
+| `ans_id` | bus |  | L125, lib/agent_sees |
+| `clear_prog` | input |  | L125, lib/agent_sees |
+| `gaze` | population |  | L125, lib/agent_sees |
+| `gazed` | state |  | L125, lib/agent_sees |
+| `last` | state |  | L125, lib/agent_sees |
+| `look_done` | state |  | L125, lib/agent_sees |
+| `looking` | state |  | L125, lib/agent_sees |
+| `new_question` | input |  | L125, lib/agent_sees |
+| `released` | population |  | L125, lib/agent_sees |
 
 Not touched by any user (29): aimed, bare, beaten, beheld, directed, explored, foiled, gazing, glancing,
 look_ending, looked, lulled, naught, nothing_there, nowhere, peering, pointed, pointing, revealed, roaming, rooted,
 sated, seen_bare, seen_through, shown_more, sought, thwarted, unexplored, wandering.
+
+## lib/agent_sees: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles
+
+L125's network (experiments/lif/17_agent/l125_sees_what_things_are), its controls left to the experiment (every
+condition cuts `ask.ch_ask` and `came.write`). L124's network (lib/agent_looks) with an eye (L82's, with L84's
+clean-up) and kinds known by their traits (lib/kinds's parts, written here on lib/held_question_synaptic's names:
+lib/kinds is built on lib/puzzle_synaptic). In L123 and L124 what a thing is, is told: the kind is shown beside it
+with an input for `is a`. Here the two kinds are taught once, each from one image and the word `kind`; a store or a
+key looked at is an image, the eye gives its traits, and the token looked at stores `is a` to the kind it lacks no
+trait of, by the write every link uses. The relation `is a` has no input any more.
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/agent_looks` @93bf76570b62: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 12220 populations, 248924 neurons, 32077 projections; shape `adf3b4d717cd`
+- **Inputs**: `pixel : PIXELS`, `lit`, `examine`, `kind`, `decide`
+- **Parts**: the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait; a trait in view: the look relayed for each trait glimpsed over a floor; a kind's traits: kept in synapses when the kind is taught, none of them lacking in what resembles it; the kind seen: the thing looked at stores `is a` to the kind it resembles, and answers that kind's call; an image that resembles nothing is looked at once more
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L126 | One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again | consts @98f6087579dd, net @adf3b4d717cd, params @d835d657423e |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `closing` | population | `until` L126 |  |
+| `down_doubted` | state | `<-` L126 |  |
+| `down_fair` | state | `<-` L126 |  |
+| `down_plain` | state | `<-` L126 |  |
+| `explored` | state | `until` L126 |  |
+| `sought` | state | `<-` L126 |  |
+| `thwarted` | state | `until` L126; `<-` L126 | L126 |
+| `adopter` | population |  | L126 |
+| `clear_prog` | input |  | L126 |
+| `current` | register |  | L126 |
+| `fair` | state |  | L126 |
+| `gazed` | state |  | L126 |
+| `in_play` | population |  | L126 |
+| `look_done` | state |  | L126 |
+| `named` | state |  | L126 |
+| `new_question` | input |  | L126 |
+| `plain` | population |  | L126 |
+| `port` | population |  | L126 |
+| `sated` | population |  | L126 |
+| `shut` | input |  | L126 |
+| `sure` | state |  | L126 |
+| `tonic` | input |  | L126 |
+| `trace` | bus |  | L126 |
+| `trace_b` | bus |  | L126 |
+| `urge` | population |  | L126 |
+
+Not touched by any user (32): again_at, bewildered, blank, complete, decide, examine, glimpse, hidden, imaged,
+in_sight, kind, lacking, lacks, like_id, lit, looked_at, lookend, pixel, puzzled, recognised, resembles, sorted_now,
+sorting, stale, taught, taught_with, told_apart, trait, typical, typical_some, unsure, viewing.
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
 
@@ -1406,4 +1464,9 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "curiosity: in control, it looks at the first thing not looked at" (15 statements): L124, lib/agent_looks
 - "curiosity looks first where the question stopped" (12 statements): L124, lib/agent_looks
 - "the look is over: what stands with the thing has been seen, or nothing does" (24 statements): L124, lib/agent_looks
+- "the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait" (8 statements): L125, lib/agent_sees
+- "a trait in view: the look relayed for each trait glimpsed over a floor" (8 statements): L125, lib/agent_sees
+- "a kind's traits: kept in synapses when the kind is taught, none of them lacking in what resembles it" (13 statements): L125, lib/agent_sees
+- "the kind seen: the thing looked at stores `is a` to the kind it resembles, and answers that kind's call" (16 statements): L125, lib/agent_sees
+- "an image that resembles nothing is looked at once more" (20 statements): L125, lib/agent_sees
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

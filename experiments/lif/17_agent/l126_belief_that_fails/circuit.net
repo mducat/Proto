@@ -1,0 +1,78 @@
+title "One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again"
+# L125's network (lib/agent_sees). There a link that stood is kept as a belief, and from then on the need's question
+# ends on the key believed, with nothing supposed: the opening is foretold. Here the world changes: a store is
+# opened by another key. The question ends on the old key, the world tries it and the store stays shut, with
+# nothing supposed: what the network believed foretold an opening that did not come (L111: a prediction that fails
+# wipes what made it). The token that held the belief lets go of its links (the synapses back to 0), is marked not
+# looked at, and the need yields; curiosity looks at it again (the eye says what it is, once more), and the need's
+# question, asked again, lacks its link: the keys are supposed in turn, the one that failed more doubted than before.
+use "lib/agent_sees" @ adf3b4d717cd
+
+part "a belief that fails: the store stays shut and nothing was supposed"
+    state ventured cleared by new_question      # something was supposed for this question: a `shut` refutes that
+    ventured <- in_play
+    belied = shut & !ventured
+    for g in range(BODY):
+        let_down[g] = belied & urge[g]
+        thwarted[g] <- let_down[g]              # the need yields (lib/agent_looks), until something is looked at
+
+part "the token that believed lets go of what it holds, and is to look at again"
+    in token:
+        state believer cleared by clear_prog    # it wrote a belief (lib/needs_suppose's `adopter`)
+        believer <- adopter
+        state visited cleared by new_question   # this question's loop went through it
+        visited <- current[k]
+        held_here = visited & believer          # the belief this question went by
+        disowning = belied & held_here
+        state unlearning cleared by shed          # for a while: a synapse is put back by a spike of its own neuron
+        unlearning <- disowning                   # of the signal, and 250 ms of it left some (seed 1: the old key
+        trace <~ port cleared by unlearning       # answered beside the new one)
+        trace_b <~ port cleared by unlearning     # its links, believed or seen: the synapses back to 0
+        reviewed = look_done & gazed            # looked at again, and the world has answered
+        state looked_again cleared by new_question   # (kept: the look's end is too brief to clear a latch)
+        looked_again <- reviewed
+        state to_review cleared by looked_again
+        to_review <- disowning
+        explored until to_review                # lib/agent_looks's mark, held off: curiosity has a thing to look at
+        sought <- disowning                     # and looks there first
+
+    letting_go = any(token.unlearning)
+    lapsing = tonic & letting_go
+    shed = slow(any(lapsing))
+
+part "no conclusion is named: the token a question started from writes nothing at its end"
+    # lib/held_question's `closing` opens the subject's port at the end of every question, for a conclusion to be
+    # stored under a name. No name is given in this family, and the port, open, took whatever the store still showed:
+    # the link read last. The thing held a copy of "opened by the old key"; its port lit those units at the next
+    # ending, while the store wrote its new belief, and the store took the old key back beside the new one (seed 1).
+    unnamed = !any(named)
+    in token:
+        closing until unnamed
+
+part "a need held off with nothing left to look at asks again"
+    # L124 holds a need off until something has been looked at. With every thing looked at it was held to the
+    # episode's end, and a question lost to the walk (lib/tour_walk's races: a step given up as its answer came) was
+    # never asked again: most of the episodes lost in L124 and L125. After a pause the need takes control again.
+    hindered = any(thwarted)
+    weary = sated & hindered
+    pausing = tonic & weary
+    rested = slow(any(pausing))
+    state retrying cleared by new_question      # until the need's own wipe (a brief signal does not clear a latch)
+    retrying <- rested
+    for g in range(BODY):
+        thwarted[g] until retrying
+
+part "what failed is doubted more"
+    # L121's steps of doubt are noted when a supposition is refuted; a belief refuted is noted the same way
+    in token:
+        mistaken = belied & current[k]          # the key the question ended on
+        slipping_fair = mistaken & sure
+        slipping_plain = mistaken & fair
+        slipping_doubted = mistaken & plain
+        down_fair <- slipping_fair
+        down_plain <- slipping_plain
+        down_doubted <- slipping_doubted
+
+part "controls"
+    lesion "whole": ask.ch_ask, came.write
+    lesion "beliefs kept": ask.ch_ask, came.write, token.believer.write    # a belief that fails is not let go
