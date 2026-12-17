@@ -262,7 +262,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="draw the pages already written again from the cache, with the page's code as it is now "
                              "(no GPU, no wait); a page whose run is not kept is left as it is")
     args = parser.parse_args(argv)
-    known = index()
+    known = {i: f for i, f in index().items() if (f / "circuit.protocol").is_file()}  # a page needs a protocol
     if args.index:
         print(write_index(args.seed))
         return
