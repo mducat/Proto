@@ -202,6 +202,37 @@ Chateau-Laurent et al. 2020 gives the SPA a workspace, so this is to be checked 
 The time and load measures against human data (hierarchies, automatization, the fan effect), a first reading:
 `docs/design/predictions_human_data.md`.
 
+## Biological means not used yet
+
+Approved by Mathias on 2026-12-17 as future work, in this order, after the integrated agent. Each answers a criticism a
+supervisor could make.
+
+1. **Distributed codes** (first candidate). Today a token's identity is already a sparse code (five units of 64,
+   decoded by a count since L72), but a relation, a gate, a slot is a small dedicated group: the circuits read as
+   logic in spikes (Ayuso-Martinez et al. 2022, above). A code spread over many heterogeneous neurons would give
+   tolerance to noise and to the loss of neurons, graded similarity between things (the typicality L74's climbs lack,
+   `docs/design/predictions_human_data.md`), and a capacity that degrades gracefully where ours is all or none (a
+   fourth link silences a token; eighteen tokens fill the identity code). References: the NEF and SPA (Eliasmith and
+   Anderson 2003; memory), where weights are computed by least squares from the function wanted; sparse distributed
+   memory (Kanerva 1988; memory); phasor associative memories with spikes timed on a rhythm (Frady and Sommer 2019,
+   PNAS; abstract), the code behind the resonator networks on Loihi. The question it would let us state: does the
+   online one-shot write (L80) survive on a distributed code, and what does it cost in neurons against the SPA's.
+2. **Phase-amplitude coupling (theta-gamma)** for working memory: items held each in one gamma cycle of a theta cycle
+   (Lisman and Idiart 1995, Science; memory), a capacity of about seven by the ratio of the periods (a figure from a
+   lecture's slides, to check); reviewed by Lisman and Jensen 2013, Neuron (abstract); items seen in sequence at
+   different theta phases in human recordings (Bahramisharif et al. 2018, PLoS Biology; abstract). For us: the slots
+   of a question (three relations, L70) and the links a store reads (three, L72) are limits of wiring; on a theta-gamma
+   code they would become limits of time, a capacity predicted from two frequencies and a time per item that a person
+   can be measured on. Its order of a question's relations would come from phase, where L71 takes it from the telling.
+3. **Astrocytes** as a slow state, seconds to minutes: a doubt kept (L114, L121), the urgency of a need (L120), what a
+   place last taught (L112). Models: working memory held by astrocyte-induced enhancement of synapses in a spiking
+   network (Gordleeva et al. 2021, Frontiers in Cellular Neuroscience; abstract); astrocytes as many-neuron synapses
+   giving a dense associative memory (Kozachkov, Slotine and Krotov, arXiv 2311.08135, at NeurIPS 2024; a later
+   journal version not confirmed). The evidence for astrocytes in cognition is more debated and the models less
+   settled than the two above. The established neuronal alternative is activity-silent memory held by short-term
+   facilitation (Mongillo, Barak and Tsodyks 2008, Science; abstract), which is close to what our fast synapses do;
+   it should be the control an astrocyte variant is stated against.
+
 ## To read before any claim is made
 
 In this order, each with the claim it bears on:
