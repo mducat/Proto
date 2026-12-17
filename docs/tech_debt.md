@@ -386,8 +386,9 @@ the project is summed up and the simplified repository is made, not before. Not 
 - **L110 to L116**: GPU only. Measured on 2026-12-16, Brian2 (Cython, one core a job) takes about 1.5 min a simulated
   second at 190,000 neurons and keeps about 2.5 GB a job (every spike, as for L84), so four jobs at once: a job of
   L116 or L117 about 2.5 h, L114 about 5 h, L115 (two agents) 5 to 9 h, L110 about 9 h, L113 about 15 h, L111 and
-  L112 (320,000 to 350,000 neurons) 12 to 35 h. L117 was run (below); the others were left as too long, L116 the
-  next if one is wanted (about 11 h four at a time). Pay off,
+  L112 (320,000 to 350,000 neurons) 12 to 35 h. L117 was run (below); the others were left as too long: since
+  2026-12-17 no Brian2 run expected over 5 hours is launched (`CLAUDE.md`), so L116 (about 11 h four at a time)
+  would have to be cut down first. Pay off,
   besides choosing among them: the monitor emptied at each read in `Experiment.run` (L84 above), then twice or
   three times as many jobs at once.
 - **Paid, 2026-12-17: L118 on Brian2**, report seeds 100 to 107, `whole` and `no chain` (`crosscheck_rows.py`,
