@@ -92,9 +92,10 @@ part "the question kept: its words, the thing it is asked of, and where it lacke
     for q in range(LINKS):
         missing[q] = climbing & allowed[q]
         lacked[q] <- missing[q]
-    in token:
-        state lacker cleared by new_question    # the token it reached nothing from
-        stuck = climbing & current[k]
+    placed = any(token.lacker)                  # one lack a question: the first climb's. A second climb (the walk asks
+    in token:                                   # `is a` for a moment on the kind too) made the kind a lacker, and the
+        state lacker cleared by new_question    # belief was written on it as well (L124, seed 103)
+        stuck = climbing & current[k] & !placed
         lacker <- stuck
 
 part "a chain of relations kept under a token, and called by it"

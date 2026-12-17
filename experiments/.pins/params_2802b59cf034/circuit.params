@@ -1,0 +1,30 @@
+use "lib/needs_suppose" @ 9b2c5c79b2ca
+W_LOOK = 4000                               # ms: how long the world waits for a look
+
+# curiosity
+bare, naught    : rate=100
+gazing          : SHUT
+peering         : AND
+sated, released : AND
+look_done.until, looking.until, shown_more.until, seen_bare.until : w=W53.reset
+beheld, further, look_ending : w=9
+looking, shown_more, seen_bare, look_done : HOLD, relay=WANT, clear=W53.reset
+revealed, seen_through, nothing_there, lulled : AND
+looked          : w=POSE                    # some 250 ms after the view is empty
+let_go.look_done : w=WANT
+in token:
+    explored, gazed : HOLD, relay=WANT, clear=W53.reset
+    unexplored, noted, roaming, pointing, rooted, pointed, aimed : AND
+    gaze         : w=9
+    sought       : HOLD, relay=WANT, clear=W53.reset
+    sought.until : w=W53.reset
+    gazed.until  : w=W53.reset
+
+# a need that yields, and where curiosity looks first
+thwarted        : HOLD, relay=WANT
+thwarted.until  : w=W53.reset
+foiled, beaten, wandering, nowhere : AND
+glancing        : w=9
+need.until      : w=W53.reset * 2
+directed        : w=9
+W_EPISODE = 120000                          # ms: an episode with looks in it

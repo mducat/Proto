@@ -6,7 +6,7 @@ title "One agent looks by itself: a need it cannot meet yields to curiosity, whi
 # three things and two keys are in view at the start, and the rest comes as answers to the network's looks.
 # A need whose question ends on nothing that can be tried (the world says `naught`), or with every supposition
 # refuted, is held off until something has been looked at, and the token its question stopped on is looked at first.
-use "lib/needs_suppose" @ c4403f15c1a2
+use "lib/needs_suppose" @ 5635d30d1314
 
 part "curiosity: in control, it looks at the first thing not looked at"
     input bare                                  # the world's: nothing stands with the thing looked at

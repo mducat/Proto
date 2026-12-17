@@ -120,8 +120,7 @@ as their question, relations not named, suppositions where a link lacks, graded 
 test, what stood kept as a belief, in one network with nobody asking (71 episodes of 72). Step 2, L124, is done and reported: no fact is
 shown unless the network looks (curiosity as a fourth need; a need that cannot be met yields, and the look goes
 where its question stopped): the world found on 12 seeds of 12. Next steps, in this order: things seen by the eye
-(L82) with the doubt read from the workspace's competition (L113, L114); a belief that fails wiped (L111); the
-order of three needs lost on 3 seeds of 12 in L124, to trace.
+(L82) with the doubt read from the workspace's competition (L113, L114); a belief that fails wiped (L111).
 
 **Relations not named (asked for on 2026-12-16, family `16_relations`).** Step 1, L122, is done and reported
 (2026-12-17: 132 questions of 132 with no relation named, as with them named).

@@ -54,7 +54,7 @@ Means over the seeds, ± one standard error.
 
 | condition | first | looks before | reach | seconds before | looks in all | once | found | served (2 to 6) | made | order | told | learned |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| whole | 1.00 ± 0.00 | 8.42 ± 0.23 | 3.25 ± 0.13 | 69.56 ± 1.67 | 10.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.95 ± 0.04 | 0.92 ± 0.06 | 0.75 ± 0.13 | 1.00 ± 0.00 | 0.89 ± 0.07 |
+| whole | 1.00 ± 0.00 | 8.42 ± 0.23 | 3.25 ± 0.13 | 69.56 ± 1.67 | 10.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.97 ± 0.03 | 0.97 ± 0.03 | 0.92 ± 0.08 | 1.00 ± 0.00 | 0.94 ± 0.06 |
 | undirected | 0.92 ± 0.08 | 10.00 ± 0.00 | 10.00 ± 0.00 | 76.22 ± 0.42 | 10.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.98 ± 0.02 | 0.98 ± 0.02 | 0.92 ± 0.08 | 1.00 ± 0.00 | 0.92 ± 0.06 |
 | incurious | 0.00 ± 0.00 | 0 | | | 0 | | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
 
@@ -65,16 +65,19 @@ Means over the seeds, ± one standard error.
 - **The look goes where the question stopped**: its question reaches the kind KEY after 3.25 ± 0.13 looks (the
   thing, its store, the kind STORE), against 10 in the order of the tokens; the need is met after 8.4 looks
   against 10.0 (the contrast is over two standard errors), 6.7 s sooner.
-- **Then as L123**: the other needs are met on 57 episodes of 60, with the suppositions the doubt says on
-  0.92 ± 0.06; the key that opened each store named on 0.89 ± 0.07.
+- **Then as L123**: the other needs are met on 58 episodes of 60, with the suppositions the doubt says on
+  0.97 ± 0.03; three needs at once in order on 11 seeds of 12; the key that opened each store named on
+  0.94 ± 0.06. The losses are one seed's (107, three questions, not traced).
 - **Without curiosity nothing is known and no need is met.**
 
-On tuning seeds (0 to 5, `whole`): 90 questions of 90, 8.17 ± 0.17 looks before the first need is met.
+On tuning seeds (0 to 5, `whole`): 90 questions of 90 before the fix below, 87 of 90 after it (seed 1), 8.17 ± 0.17
+looks before the first need is met.
 
-Not traced: the three needs at once are served in order on 9 seeds of 12 here (12 of 12 in L123, 11 of 12
-undirected), and 3 episodes of 60 are lost (seeds 103, 107, 109). A need whose walk fails (L123's two races) now
-gets the world's `naught` and is held off; with nothing left to look at it is not tried again, which is one
-possible reading of the order lost. It is not established.
+**A first report lost the order of three needs on 3 seeds of 12** (served 57 of 60). Traced on seed 103: the walk
+asks `is a` for a moment on the kind too (L123's first race), the kind was noted as a second place where the link
+lacks, and the belief "this key opens it" was written on the kind STORE as well as on the store: every store then
+inherited a key. `lib/needs_suppose` now notes the first climb only (`placed`); the report above was run again
+after it (the looks, unchanged by it, are the same to the digit). L123's own copy still has the fault.
 
 ## What it predicts
 

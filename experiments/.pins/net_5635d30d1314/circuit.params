@@ -46,6 +46,7 @@ missing         : AND
 lacked          : HOLD, relay=WANT, clear=W53.reset
 in slot:
     echo         : HOLD, relay=WANT, clear=W53.reset
+placed          : w=9
 in token:
     opened_on    : w=WANT, veto=250
     subject      : HOLD, relay=WANT

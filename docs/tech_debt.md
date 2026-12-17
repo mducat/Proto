@@ -442,3 +442,6 @@ the project is summed up and the simplified repository is made, not before. Not 
   held off by `moved`; check the tour and L66.3.
 - **A `?L<nn>_NAME` hook can collide with the runner's own variables** (`L123_FULL`, set by `run --full`; also `ALL`,
   `SEEDS`, `N`, `GPU`, `ONLY`, `TRACE`). Pay off: the compiler refuses a hook of such a name.
+- **L123's copy notes a second place where a link lacks** (the kind, when the walk asks `is a` on it for a moment):
+  the belief is then written on the kind too. Fixed in `lib/needs_suppose` (`placed`, found in L124); L123 and L124's
+  own circuits predate `lib/agent_looks` and are copies. Pay off: L123 on the library and reported again.

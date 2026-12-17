@@ -1,4 +1,4 @@
-use "lib/needs_suppose" @ 08cce6f68d61
+use "lib/needs_suppose" @ 9b2c5c79b2ca
 W_LOOK = 4000                               # ms: how long the world waits for a look
 
 # curiosity

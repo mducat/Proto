@@ -6,6 +6,7 @@ the comments under it are written by hand. A library is not a function with port
 reach into it, which *Surface used* lists (read: a user's lines read the name; bent: they add an `until`, `+=`, `<-`
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
+- `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 0
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
@@ -16,7 +17,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 29
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
-- `lib/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 1
+- `lib/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 2
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
 - `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 3
@@ -24,6 +25,32 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
 - `lib/surprise_write`: A rule written only by what was not predicted, and wiped by a prediction that fails, used by 2
 - `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
+
+## lib/agent_looks: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped
+
+L124's network (experiments/lif/17_agent/l124_looks_by_itself), its controls left to the experiment (every condition
+cuts `ask.ch_ask` and `came.write`). L123's network (lib/needs_suppose) and one more need, with no goal: curiosity.
+In control, it looks at the first token it has not looked at (`gazed`, which the world reads); the world shows that
+thing and what stands with it, or says that nothing does (`bare`); the showing writes the link as any showing does;
+the token is marked, and the need lets go. With every token looked at the need takes no control. No fact is shown on
+the protocol's schedule: three things and two keys are in view at the start, and the rest comes as answers to the
+network's looks. A need whose question ends on nothing that can be tried (the world says `naught`), or with every
+supposition refuted, is held off until something has been looked at, and the token its question stopped on is looked
+at first.
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/needs_suppose` @5635d30d1314: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 11164 populations, 231400 neurons, 28948 projections; shape `c8614dfaa494`
+- **Inputs**: `bare`, `naught`
+- **Parts**: curiosity: in control, it looks at the first thing not looked at; a need that cannot be met yields: held off until something has been looked at; curiosity looks first where the question stopped; the look is over: what stands with the thing has been seen, or nothing does
+
+**Used by** (0)
+
+No experiment uses it.
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
 
@@ -824,15 +851,16 @@ the needs' side (clearing, voicing, under_way).
 
 - **Files**: circuit.consts, circuit.net, circuit.params
 - **Builds on**: `lib/held_question_synaptic` @88f4a7be48b6: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 10863 populations, 224980 neurons, 28151 projections; shape `c4403f15c1a2`
+- **Size**, compiled alone: 10864 populations, 225000 neurons, 28171 projections; shape `5635d30d1314`
 - **Inputs**: `how : HOW_UNITS`, `drop`, `new_question`, `keep`, `recall`, `need : NEEDS`, `met : NEEDS`, `settle`, `shut`
 - **Parts**: a question waits for a write, and a relation given up is no longer asked; how two things stand: a pattern the world gives, no relation named; a way two things can stand: the first free one takes a pattern none knows, and answers it from then on; the way that answers is the relation: of a link with a thing in view, of a question's word with none; what is supposed is written apart; the question kept: its words, the thing it is asked of, and where it lacked a link; a chain of relations kept under a token, and called by it; needs: a level each, one in control at a time; the need in control asks its question: the workspace wiped, what would meet it shown, its chain called, the loop started; the things of a kind: a token answers the token it was said to be one of; the world's answer to what was tried; refuted, or nothing in particular: the supposition dropped, its token marked, the loop cleared; the next supposition: the least doubted token listed and not ruled out; how much each thing is doubted as a supposition, from one question to the next; the supposed link written: the token that lacked a link, to the token tried, under the relation that reached nothing; the question asked again: the loop back on its subject, its words back in the slots, started; what stood is kept: the supposed link written again, as a belief
 
-**Used by** (1)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L124 | One agent looks by itself: a need it cannot meet yields to curiosity, which looks where the question stopped, and the needs are met from what was found | consts @8584f5daa475, net @c4403f15c1a2, params @08cce6f68d61 |
+| L124 | One agent looks by itself: a need it cannot meet yields to curiosity, which looks where the question stopped, and the needs are met from what was found | consts @8584f5daa475, net @5635d30d1314, params @9b2c5c79b2ca |
+| lib/agent_looks | An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped | consts @8584f5daa475, net @5635d30d1314, params @9b2c5c79b2ca |
 
 **Knobs** (13), as written (`tune --knob NAME=...`); those of `lib/held_question_synaptic` apply too
 
@@ -856,23 +884,23 @@ the needs' side (clearing, voicing, under_way).
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `let_go` | bus | `+=` L124 |  |
-| `need` | input | `until` L124 |  |
-| `urge` | population | `until` L124 | L124 |
-| `aboard` | population |  | L124 |
-| `at_a_loss` | state |  | L124 |
-| `clear_prog` | input |  | L124 |
-| `current` | register |  | L124 |
-| `felt` | population |  | L124 |
-| `gap` | population |  | L124 |
-| `new_question` | input |  | L124 |
-| `relation` | input |  | L124 |
-| `showing` | population |  | L124 |
-| `subject` | state |  | L124 |
-| `taken` | state |  | L124 |
-| `tonic` | input |  | L124 |
+| `let_go` | bus | `+=` L124, lib/agent_looks |  |
+| `need` | input | `until` L124, lib/agent_looks |  |
+| `urge` | population | `until` L124, lib/agent_looks | L124, lib/agent_looks |
+| `aboard` | population |  | L124, lib/agent_looks |
+| `at_a_loss` | state |  | L124, lib/agent_looks |
+| `clear_prog` | input |  | L124, lib/agent_looks |
+| `current` | register |  | L124, lib/agent_looks |
+| `felt` | population |  | L124, lib/agent_looks |
+| `gap` | population |  | L124, lib/agent_looks |
+| `new_question` | input |  | L124, lib/agent_looks |
+| `relation` | input |  | L124, lib/agent_looks |
+| `showing` | population |  | L124, lib/agent_looks |
+| `subject` | state |  | L124, lib/agent_looks |
+| `taken` | state |  | L124, lib/agent_looks |
+| `tonic` | input |  | L124, lib/agent_looks |
 
-Not touched by any user (155): adopter, all_posed, asked, back_on, begin, believing, best, best_doubted, best_fair,
+Not touched by any user (156): adopter, all_posed, asked, back_on, begin, believing, best, best_doubted, best_fair,
 best_plain, called, cand_doubted, cand_fair, cand_id, cand_plain, cand_sure, chain, chain_port, clean, cleaned,
 clearing, clearing_marked, climbing, committed, crediting, done_doubted, done_fair, done_sure, doubted,
 down_doubted, down_fair, down_plain, drop, dropped, dwelling, echo, eligible, emptied, ending, engaged, fair,
@@ -880,12 +908,12 @@ falling_doubted, falling_fair, falling_plain, familiar, feigning, filing, guess,
 has_plain, has_sure, held_as, held_up, how, in_play, in_view, inked, inking, inscribing, keep, keeping, kept_true,
 kind_id, knows, lacked, lacker, launch, launched, launching, laying, lingering, linking, listed, listing, loaded,
 marked, member, met, met_any, missing, moved, musing, nobody, none_left, opened_on, outruled, owing, owned, owning,
-pace, picked, plain, poised, pondering, posing, presented, presenting, pressed, proposing, ready, recall, recalling,
-refuted, relaunching, reloading, revising, rising_fair, rising_plain, rising_sure, ruled_out, set_down, setting_out,
-settle, settled, shedding, shut, sole, some_taking, something_held, spare, spent, stands, starts, stepping, strange,
-stuck, stumped, supposer, supposing, sure, taken_in, taken_up, taking, to_doubted, to_fair, to_sure, trying,
-turning, under_way, unfelt, up_fair, up_plain, up_sure, vague, voicing, wipe, wipe_dwelling, wiped, wiping, won,
-wondering, worded, wording.
+pace, picked, placed, plain, poised, pondering, posing, presented, presenting, pressed, proposing, ready, recall,
+recalling, refuted, relaunching, reloading, revising, rising_fair, rising_plain, rising_sure, ruled_out, set_down,
+setting_out, settle, settled, shedding, shut, sole, some_taking, something_held, spare, spent, stands, starts,
+stepping, strange, stuck, stumped, supposer, supposing, sure, taken_in, taken_up, taking, to_doubted, to_fair,
+to_sure, trying, turning, under_way, unfelt, up_fair, up_plain, up_sure, vague, voicing, wipe, wipe_dwelling, wiped,
+wiping, won, wondering, worded, wording.
 
 ## lib/puzzle: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on
 
@@ -1343,7 +1371,6 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the way that answers is the relation: of a link with a thing in view, of a question's word with none" (4 statements): L122, L123, lib/needs_suppose
 - "a way two things can stand: the first free one takes a pattern none knows, and answers it from then on" (15 statements): L123, bench/ways_taken, lib/needs_suppose
 - "what is supposed is written apart" (16 statements): L123, lib/needs_suppose
-- "the question kept: its words, the thing it is asked of, and where it lacked a link" (18 statements): L123, lib/needs_suppose
 - "a chain of relations kept under a token, and called by it" (14 statements): L123, lib/needs_suppose
 - "needs: a level each, one in control at a time" (10 statements): L123, lib/needs_suppose
 - "the things of a kind: a token answers the token it was said to be one of" (15 statements): L123, lib/needs_suppose
@@ -1352,4 +1379,8 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "how much each thing is doubted as a supposition, from one question to the next" (58 statements): L123, lib/needs_suppose
 - "the supposed link written: the token that lacked a link, to the token tried, under the relation that reached nothing" (15 statements): L123, lib/needs_suppose
 - "what stood is kept: the supposed link written again, as a belief" (19 statements): L123, lib/needs_suppose
+- "curiosity: in control, it looks at the first thing not looked at" (15 statements): L124, lib/agent_looks
+- "a need that cannot be met yields: held off until something has been looked at" (11 statements): L124, lib/agent_looks
+- "curiosity looks first where the question stopped" (12 statements): L124, lib/agent_looks
+- "the look is over: what stands with the thing has been seen, or nothing does" (24 statements): L124, lib/agent_looks
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared
