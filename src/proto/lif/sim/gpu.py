@@ -758,18 +758,25 @@ class _Copy:
             from ..view.motifs.common import counted
 
             return counted(self.spike_times(name), edges)
-        self.net._flush(only_if_full=False)
-        g = self.net.copies[self.k]["pops"][name]
-        ms = self.net._bin_steps * self.config.dt
-        cache = self.__dict__.setdefault("_cums", {})
-        if cache.get("version") != self.net._counted:  # spikes counted since: the sums again
-            cache.clear()
-            cache["version"] = self.net._counted
-        if g not in cache:  # each population's running sum once (the page asks for thousands of windows)
-            cache[g] = np.concatenate([[0], np.cumsum(self.net._bins[:, g], dtype=np.int64)])
-        cum = cache[g]
+        cum, ms = self._cum(name)
         at = np.interp(np.asarray(edges, float) / ms, np.arange(len(cum)), cum)  # spikes up to each edge
         return np.diff(at)
+
+    def _cum(self, name: str) -> tuple[np.ndarray, float]:
+        """A population's running sum of its counted spikes, and the bin (ms). The record is flushed once per time
+        of the network, not per call: a page asks for hundreds of thousands of windows, and each flush waits on the
+        device (31 us)."""
+        cache = self.__dict__.setdefault("_cums", {})
+        if cache.get("t") != self.net.t:
+            self.net._flush(only_if_full=False)
+            cache["t"] = self.net.t
+        if cache.get("version") != self.net._counted:  # spikes counted since: the sums again
+            cache.clear()
+            cache["version"], cache["t"] = self.net._counted, self.net.t
+        g = self.net.copies[self.k]["pops"][name]
+        if g not in cache:  # each population's running sum once
+            cache[g] = np.concatenate([[0], np.cumsum(self.net._bins[:, g], dtype=np.int64)])
+        return cache[g], self.net._bin_steps * self.config.dt
 
     def spike_times(self, name: str) -> np.ndarray:
         """The times (ms) of the spikes of a population, in order."""
@@ -790,7 +797,13 @@ class _Copy:
     def rate(self, name: str, start: float, end: float) -> float:
         """Mean rate of a population between two times (ms), in Hz."""
         if getattr(self, "_kept", None) is not None and name not in self._kept:
-            return float(self.counts(name, np.array([start, end]))[0]) / self.sizes[name] / ((end - start) / 1000.0)
+            cum, ms = self._cum(name)  # as `counts` over [start, end], without numpy's cost on two points
+
+            def upto(t: float) -> float:
+                x = min(max(t / ms, 0.0), len(cum) - 1.0)
+                i = min(int(x), len(cum) - 2)
+                return cum[i] + (x - i) * (cum[i + 1] - cum[i]) if len(cum) > 1 else float(cum[0])
+            return float(upto(end) - upto(start)) / self.sizes[name] / ((end - start) / 1000.0)
         times = self.spike_times(name)
         count = np.count_nonzero((times >= start - 1e-9) & (times < end - 1e-9))
         return count / self.sizes[name] / ((end - start) / 1000.0)
