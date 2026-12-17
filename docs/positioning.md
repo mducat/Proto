@@ -95,6 +95,16 @@ mental operations, and his group's "languages of thought", with contact to human
 - **Knowledge graphs in spiking networks, trained**: SpikE and its follow-ups (Dold and Soler Garrido 2021; Dold et al.
   2022, ICONS; abstract), GRSNN (Xiao et al. 2024, synaptic delays as relations; abstract). Trained offline by
   gradients: they answer link prediction, not questions asked online.
+- **Spiking logic gates, wired by hand**: Ayuso-Martinez, Casanueva-Morato, Dominguez-Morales, Jimenez-Fernandez and
+  Jimenez-Moreno 2022, IJCNN (arXiv 2205.04430; read, its tables taken from a summary): OR, AND, NOT, XOR, an SR
+  latch, oscillators and an edge detector as small networks of LIF neurons on SpiNNaker (PyNN, released as
+  sPyBlocks), weights and delays set by design with no plasticity, the largest block of four inputs; future work
+  registers, memories and a "spiking computer". This is how our circuits are built (gates and latches whose weights
+  and thresholds are set so that a group fires on its inputs, `--lite` reproducing the LIF by treating groups as
+  gates), so the method is not ours and is the opposite of the NEF's, where weights are computed by least squares
+  from the function wanted. What is ours over it: the blocks composed into a system that reasons on knowledge it
+  writes while it runs, in synapses (L80), not logic alone. A supervisor may read our circuits as digital logic in
+  spikes; the answer is in what they predict (times, errors, capacity), not in the gates.
 - **Vector-symbolic architectures on neuromorphic chips**: resonator networks for scene understanding on Loihi
   (Renner et al. 2024, Nature Machine Intelligence; abstract).
 - **Writing gated by prediction error**: blocking (Kamin 1969; memory) and the Rescorla-Wagner rule (1972; memory);
