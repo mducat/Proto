@@ -445,3 +445,7 @@ the project is summed up and the simplified repository is made, not before. Not 
 - **L123's copy notes a second place where a link lacks** (the kind, when the walk asks `is a` on it for a moment):
   the belief is then written on the kind too. Fixed in `lib/needs_suppose` (`placed`, found in L124); L123 and L124's
   own circuits predate `lib/agent_looks` and are copies. Pay off: L123 on the library and reported again.
+- **L125 copies lib/kinds's two parts and L84.1's eye** onto `lib/held_question_synaptic`'s names (lib/kinds is built on
+  `lib/puzzle_synaptic`), and reads L82's `eye.npz` from another experiment's folder. Pay off: the eye and the kinds as
+  a library on names both bases share. L124's own circuit lacks two fixes `lib/agent_looks` has (the latch `at_a_loss`
+  thwarting the next need; a need held off past its episode): L124 on the library, reported again.

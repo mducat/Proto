@@ -33,12 +33,14 @@ part "a need that cannot be met yields: held off until something has been looked
     glancing = any(token.gazed)                 # for as long as a look lasts
     for g in range(BODY):                       # the needs of the body: curiosity is not thwarted
         foiled[g] = naught & urge[g]
-        beaten[g] = at_a_loss & urge[g]         # every thing of the kind supposed and refuted, or none known
+        beaten[g] = none_left & urge[g]         # every thing of the kind supposed and refuted, or none known (as it
+                                                # happens: the latch `at_a_loss`, left on, held off the next need too)
         thwarted[g] <- foiled[g]
         thwarted[g] <- beaten[g]
         urge[g] until thwarted[g]
         need[g] until thwarted[g]               # its level stays: it is the level's effect that is held off
         thwarted[g] until glancing
+        thwarted[g] until settle                # nor past the episode: with nothing left to look at it never asked again
 
 part "curiosity looks first where the question stopped"
     nowhere = naught & !aboard                  # the loop is on no token: it ended at its first step

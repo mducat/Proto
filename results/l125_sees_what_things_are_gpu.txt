@@ -1,0 +1,22 @@
+# -m proto.lif.lang run L125 --gpu --all --full --save results/l125_sees_what_things_are_gpu.json {'L125_N': '12', 'PYTHONUTF8': '1'} 2026-12-17T13:29:25
+L125 One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/17_agent/l125_sees_what_things_are, on the GPU.
+
+  circuits: whole cb297f6c7d44, blind 2433c4ad76c9, noisy cb297f6c7d44
+
+  condition            sorted          first    looks_first          reach        s_first          looks          again          found         look_s         served           made          order           told        learned            s_0
+  whole           1.00 ± 0.00    1.00 ± 0.00    8.00 ± 0.00    3.00 ± 0.00   66.82 ± 0.40   10.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    2.97 ± 0.04    1.00 ± 0.00    1.00 ± 0.00    0.92 ± 0.08    1.00 ± 0.00    0.97 ± 0.03    3.44 ± 0.01
+    triage: 1 of 180 questions failed, first cause of each:
+         1  (no cause found)                                
+      on seeds 100
+  blind           0.00 ± 0.00    0.00 ± 0.00   15.00 ± 0.00                                 10.00 ± 0.00    5.00 ± 0.00    1.00 ± 0.00                   0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00               
+    triage: 84 of 180 questions failed, first cause of each:
+        60  (no cause found)                                first 12, served 48
+        24  earlier: first wrong                            order 12, served 12
+      on seeds 100 (7), 101 (7), 102 (7), 103 (7), 104 (7), 105 (7), 106 (7), 107 (7), 108 (7), 109 (7), 110 (7), 111 (7)
+  noisy           0.81 ± 0.06    0.75 ± 0.13    9.25 ± 0.51    3.09 ± 0.09   69.03 ± 1.15   10.00 ± 0.00    1.00 ± 0.33    1.00 ± 0.00    2.98 ± 0.04    0.68 ± 0.09    0.68 ± 0.09    0.42 ± 0.15    0.97 ± 0.03    0.67 ± 0.09    3.41 ± 0.02
+    triage: 29 of 180 questions failed, first cause of each:
+        19  (no cause found)                                first 3, served 16
+         6  earlier: first wrong                            order 3, served 3
+         4  earlier: served wrong                           order 4
+      on seeds 100 (3), 102 (5), 104 (3), 105 (7), 106 (3), 109 (5), 110 (3)
+  rows kept: results/l125_sees_what_things_are_gpu.json (each failed question: triage --from it)

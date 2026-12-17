@@ -6,7 +6,7 @@ the comments under it are written by hand. A library is not a function with port
 reach into it, which *Surface used* lists (read: a user's lines read the name; bent: they add an `until`, `+=`, `<-`
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
-- `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 0
+- `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 1
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
@@ -40,17 +40,39 @@ at first.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
 - **Builds on**: `lib/needs_suppose` @5635d30d1314: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 11164 populations, 231400 neurons, 28948 projections; shape `c8614dfaa494`
+- **Size**, compiled alone: 11164 populations, 231400 neurons, 28951 projections; shape `93bf76570b62`
 - **Inputs**: `bare`, `naught`
 - **Parts**: curiosity: in control, it looks at the first thing not looked at; a need that cannot be met yields: held off until something has been looked at; curiosity looks first where the question stopped; the look is over: what stands with the thing has been seen, or nothing does
 
-**Used by** (0)
+**Used by** (1)
 
-No experiment uses it.
+| Experiment | Title | Pins |
+|---|---|---|
+| L125 | One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles | consts @61f7e974eadb, net @93bf76570b62, params @2802b59cf034 |
 
 **Surface used**: the library's names its users' own lines touch
 
-None: its users add no lines of their own.
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `further` | population | `+=` L125 |  |
+| `member` | population | `+=` L125 | L125 |
+| `noted` | population | `until` L125 |  |
+| `trace_b` | bus | `+=` L125 |  |
+| `writing_now` | population | `+=` L125 |  |
+| `writing_on` | population | `+=` L125 |  |
+| `ans_id` | bus |  | L125 |
+| `clear_prog` | input |  | L125 |
+| `gaze` | population |  | L125 |
+| `gazed` | state |  | L125 |
+| `last` | state |  | L125 |
+| `look_done` | state |  | L125 |
+| `looking` | state |  | L125 |
+| `new_question` | input |  | L125 |
+| `released` | population |  | L125 |
+
+Not touched by any user (29): aimed, bare, beaten, beheld, directed, explored, foiled, gazing, glancing,
+look_ending, looked, lulled, naught, nothing_there, nowhere, peering, pointed, pointing, revealed, roaming, rooted,
+sated, seen_bare, seen_through, shown_more, sought, thwarted, unexplored, wandering.
 
 ## lib/bound_links: Tokens that hold patterns, linked by bound relations
 
@@ -888,7 +910,6 @@ the needs' side (clearing, voicing, under_way).
 | `need` | input | `until` L124, lib/agent_looks |  |
 | `urge` | population | `until` L124, lib/agent_looks | L124, lib/agent_looks |
 | `aboard` | population |  | L124, lib/agent_looks |
-| `at_a_loss` | state |  | L124, lib/agent_looks |
 | `clear_prog` | input |  | L124, lib/agent_looks |
 | `current` | register |  | L124, lib/agent_looks |
 | `felt` | population |  | L124, lib/agent_looks |
@@ -899,21 +920,24 @@ the needs' side (clearing, voicing, under_way).
 | `subject` | state |  | L124, lib/agent_looks |
 | `taken` | state |  | L124, lib/agent_looks |
 | `tonic` | input |  | L124, lib/agent_looks |
+| `at_a_loss` | state |  | L124 |
+| `none_left` | population |  | lib/agent_looks |
+| `settle` | input |  | lib/agent_looks |
 
-Not touched by any user (156): adopter, all_posed, asked, back_on, begin, believing, best, best_doubted, best_fair,
+Not touched by any user (154): adopter, all_posed, asked, back_on, begin, believing, best, best_doubted, best_fair,
 best_plain, called, cand_doubted, cand_fair, cand_id, cand_plain, cand_sure, chain, chain_port, clean, cleaned,
 clearing, clearing_marked, climbing, committed, crediting, done_doubted, done_fair, done_sure, doubted,
 down_doubted, down_fair, down_plain, drop, dropped, dwelling, echo, eligible, emptied, ending, engaged, fair,
 falling_doubted, falling_fair, falling_plain, familiar, feigning, filing, guess, guess_b, hanging, has_fair,
 has_plain, has_sure, held_as, held_up, how, in_play, in_view, inked, inking, inscribing, keep, keeping, kept_true,
 kind_id, knows, lacked, lacker, launch, launched, launching, laying, lingering, linking, listed, listing, loaded,
-marked, member, met, met_any, missing, moved, musing, nobody, none_left, opened_on, outruled, owing, owned, owning,
-pace, picked, placed, plain, poised, pondering, posing, presented, presenting, pressed, proposing, ready, recall,
+marked, member, met, met_any, missing, moved, musing, nobody, opened_on, outruled, owing, owned, owning, pace,
+picked, placed, plain, poised, pondering, posing, presented, presenting, pressed, proposing, ready, recall,
 recalling, refuted, relaunching, reloading, revising, rising_fair, rising_plain, rising_sure, ruled_out, set_down,
-setting_out, settle, settled, shedding, shut, sole, some_taking, something_held, spare, spent, stands, starts,
-stepping, strange, stuck, stumped, supposer, supposing, sure, taken_in, taken_up, taking, to_doubted, to_fair,
-to_sure, trying, turning, under_way, unfelt, up_fair, up_plain, up_sure, vague, voicing, wipe, wipe_dwelling, wiped,
-wiping, won, wondering, worded, wording.
+setting_out, settled, shedding, shut, sole, some_taking, something_held, spare, spent, stands, starts, stepping,
+strange, stuck, stumped, supposer, supposing, sure, taken_in, taken_up, taking, to_doubted, to_fair, to_sure,
+trying, turning, under_way, unfelt, up_fair, up_plain, up_sure, vague, voicing, wipe, wipe_dwelling, wiped, wiping,
+won, wondering, worded, wording.
 
 ## lib/puzzle: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on
 
@@ -1380,7 +1404,6 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the supposed link written: the token that lacked a link, to the token tried, under the relation that reached nothing" (15 statements): L123, lib/needs_suppose
 - "what stood is kept: the supposed link written again, as a belief" (19 statements): L123, lib/needs_suppose
 - "curiosity: in control, it looks at the first thing not looked at" (15 statements): L124, lib/agent_looks
-- "a need that cannot be met yields: held off until something has been looked at" (11 statements): L124, lib/agent_looks
 - "curiosity looks first where the question stopped" (12 statements): L124, lib/agent_looks
 - "the look is over: what stands with the thing has been seen, or nothing does" (24 statements): L124, lib/agent_looks
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared
