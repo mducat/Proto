@@ -29,7 +29,8 @@ FAMILIES = {
     "13_time": (98, 100, "cycles foreseen, a clock of the network's own, when to leave"),
     "14_communication": (101, 109, "two agents: rules told and said, knowledge split, signs agreed, heard, taught, ordered"),
     "15_essay": (110, 121, "back to the essay: the workspace in the network that reasons, writing by what was not predicted"),
-    "16_relations": (122, 999, "relations not named: the kinds of relation found by the network, and what each lets it infer"),
+    "16_relations": (122, 122, "relations not named: the kinds of relation found by the network, and what each lets it infer"),
+    "17_agent": (123, 999, "one agent: what L110 to L122 built, in one network that asks, supposes, tries and learns with nobody asking"),
 }
 
 

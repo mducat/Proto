@@ -1,0 +1,11 @@
+# One agent: L123 on
+
+From L110 to L122 each experiment adds one ability to the network that reasons (L80's), and tests it alone: the
+workspace, writing by what was not predicted, confidence and doubt, suppositions, a chain kept under a token, needs
+that compete, relations nobody names. Here they are put in one network, with nobody asking, a step at a time; what
+one part needs of another, and what breaks when they meet, is part of the result.
+The code is in `experiments/lif/17_agent/`; each experiment's main result is in the README's status table, kept
+there only, and the limits in `docs/limits.md`. On the tokens and bound links of `08_tokens`, by the libraries in
+`experiments/lib/`.
+
+- [L123 A need asks, supposes, tries and keeps what stood](l123_lif_needs_ask_and_try.md)

@@ -431,3 +431,12 @@ the project is summed up and the simplified repository is made, not before. Not 
   write by what was not foretold are L111's rule written again on signs, not shared with `lib/surprise_write`. The wipe
   of a rule clears the whole second store of the kind's token (the only link there today). Neither was linted
   (`lint` plays a protocol a thousand times: L109's took 86 minutes).
+- **L123 (2026-12-17) copies L118's chain, L119's and L121's stages and doubt, L120's needs and L122's ways**: a
+  third copy of L119's parts. Pay off before step 2 of the agent: `lib/supposed`, `lib/needs`, `lib/ways`.
+- **Two races of the walk's controller** (`lib/tour_walk`, traced in L123): a relation's `tried` mark is cleared only as
+  the next token comes in, so its first ask there starts 100 ms late and its timer can give it up before the link
+  answers; and the clear's channel of `sel`, let go, can light again between two steps and clear the token just
+  copied in. About 1 episode in 30 (some 12 steps each). Pay off: `tried` cleared by the copy's start, and `sel`
+  held off by `moved`; check the tour and L66.3.
+- **A `?L<nn>_NAME` hook can collide with the runner's own variables** (`L123_FULL`, set by `run --full`; also `ALL`,
+  `SEEDS`, `N`, `GPU`, `ONLY`, `TRACE`). Pay off: the compiler refuses a hook of such a name.

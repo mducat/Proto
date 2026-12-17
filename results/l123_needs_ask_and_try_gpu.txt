@@ -1,0 +1,27 @@
+# -m proto.lif.lang run L123 --gpu --all --full --save results/l123_needs_ask_and_try_gpu.json {'L123_N': '12', 'PYTHONUTF8': '1'} 2026-12-17T09:32:49
+L123 One agent: a need asks its own question, supposes what it lacks, tries it, and keeps what stood, on relations nobody named: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/17_agent/l123_needs_ask_and_try, on the GPU.
+
+  circuits: whole 6bc6d42c8d24, named 6bc6d42c8d24, nothing kept 12814a933f8b, no doubt kept c632f1b72b79, no chain 1926b9f342a6
+
+  condition            served           made     made_first    made_second     made_third     made_again          order      all_three           told           kind        learned            s_0            s_1            s_2
+  whole           0.99 ± 0.01    0.97 ± 0.03    2.00 ± 0.00    1.00 ± 0.00    2.00 ± 0.00    0.06 ± 0.06    1.00 ± 0.00    1.00 ± 0.00    0.99 ± 0.01    1.00 ± 0.00    1.00 ± 0.00    3.43 ± 0.01    6.97 ± 0.03    9.58 ± 0.01
+    triage: 1 of 204 questions failed, first cause of each:
+         1  the walk ended short of a key and nothing w...  
+      on seeds 107
+  named           0.94 ± 0.03    0.92 ± 0.04    2.00 ± 0.00    1.00 ± 0.00    2.00 ± 0.00    0.11 ± 0.07    0.92 ± 0.08    0.92 ± 0.08    1.00 ± 0.00    1.00 ± 0.00    0.94 ± 0.06    3.44 ± 0.01    6.95 ± 0.02    9.59 ± 0.01
+    triage: 5 of 204 questions failed, first cause of each:
+         5  the walk ended short of a key and nothing w...  order 1, served 4
+      on seeds 102 (3), 106, 107
+  nothing kept    0.97 ± 0.02    0.49 ± 0.01    2.00 ± 0.00    1.00 ± 0.00    2.00 ± 0.00    1.33 ± 0.04    0.92 ± 0.08    0.92 ± 0.08    0.99 ± 0.01    1.00 ± 0.00    0.00 ± 0.00                   6.98 ± 0.01    9.60 ± 0.02
+    triage: 3 of 204 questions failed, first cause of each:
+         3  the walk ended short of a key and nothing w...  order 1, served 2
+      on seeds 102, 107, 111
+  no doubt kept    0.99 ± 0.01    0.65 ± 0.01    2.00 ± 0.00    2.00 ± 0.00    1.00 ± 0.00    0.06 ± 0.06    1.00 ± 0.00    1.00 ± 0.00    0.97 ± 0.03    1.00 ± 0.00    0.97 ± 0.03    3.43 ± 0.01    6.97 ± 0.02    9.59 ± 0.02
+    triage: 1 of 204 questions failed, first cause of each:
+         1  the walk ended short of a key and nothing w...  
+      on seeds 107
+  no chain        0.00 ± 0.00    0.00 ± 0.00                                                                0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00                                             
+    triage: 84 of 204 questions failed, first cause of each:
+        84  the walk stalled: its token cleared between...  order 12, served 72
+      on seeds 100 (7), 101 (7), 102 (7), 103 (7), 104 (7), 105 (7), 106 (7), 107 (7), 108 (7), 109 (7), 110 (7), 111 (7)
+  rows kept: results/l123_needs_ask_and_try_gpu.json (each failed question: triage --from it)

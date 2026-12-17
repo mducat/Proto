@@ -1,0 +1,15 @@
+use "lib/held_question_synaptic" @ 1476d7978f78
+MODULES = 10                         # three things that meet a need, the store each is kept in, the kinds STORE and KEY, two keys
+IDS = IDS[:MODULES]
+NEEDS = 3
+GOAL = [0, 1, 2]                     # the object that meets each need: what the need shows the network (given, not learnt)
+# the ways: fewer than the keys. Key 7 is the one lib/held_question climbs by with nothing told (`is a`, by its
+# index), and no way takes it; the world has two relations (kept in, opened by), so two ways are spare
+WAYS = 4
+WAY_NAMES = ["way %d" % q for q in range(RELATIONS - 1)] + ["is a"]   # a key has no name: the replay's links are named by the way
+# how two things stand: a ring of cells, a relation lighting BUMP neighbours round its place on it (L122)
+RING = 24
+BUMP = 5
+HOW_UNITS = RING
+CHAIN_PORT = 0 if condition == "no chain" else 35   # what makes a token's port of chains fire (the library's PORT)
+LINKS = RELATIONS - 1                # the keys a link of the world can be under: all but the climb's

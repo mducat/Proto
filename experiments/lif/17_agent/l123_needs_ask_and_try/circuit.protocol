@@ -1,0 +1,230 @@
+# L123: one agent. Three things that each meet a need, the store each is kept in, the kinds STORE and KEY, two keys
+# (ten tokens). Shown once: where each thing is kept, that a store is opened by a key (on the kinds), what is a
+# store and what is a key. Never shown: which key opens which store. The relations are not named: beside a thing
+# shown, or as a word of a question, the world gives a pattern on `how` (L122); `is a` alone is told by its input.
+# One question is told once (where is it kept, what opens that) and kept under each of the three things (L118).
+# Then nobody asks anything. The protocol is the body (each need's level, in mV of drive) and the world: when the
+# network's question ends on a key, that key is tried on the store of the need in control; if it opens, the need is
+# met (its level put to nothing, `met` said), if not the world says `shut`. Seven episodes:
+#   1 to 3    each need alone, for the first time. The second key learned opens the first two stores, the first key
+#             the third. made: the suppositions made before the store opens, as the doubt kept says: 2 (nothing is
+#             known: the first key learned, refuted, then the second), 1 (the key that stood is tried first), 2 (it
+#             is tried first again, and does not fit).
+#   4 to 6    each need again. made: 0 (the key is believed: asked under no supposition, nothing written).
+#   7         the three needs at once, at 32, 25 and 20 mV. order: served from the most pressing to the least.
+#   served    the need is met.   s_0, s_1, s_2: seconds from a need's onset to its being met, by suppositions made.
+#   told      questions told before and after the episodes: where a thing is kept (a fact shown); what opens a
+#             store: before, a key (its kind: `kind`); after, the key that opened it (`learned`).
+# "named": the relations named by the protocol (`relation[r]`, `say[r]`), `how` never on.
+# "nothing kept": what stood is not written as a belief (episodes 4 to 6 suppose again: 1, 1, 2).
+# "no doubt kept": the order learned at each question (episodes 1 to 3: 2, 2, 1).
+# "no chain": a token's port of chains never fires: a need has no question to ask.
+
+experiment L123                            # its environment: L123_GPU, L123_ONLY, L123_TRACE
+conditions "whole", "named", "nothing kept", "no doubt kept"
+extra "no chain"
+seeds "L123"                               # the report seeds; L123_SEEDS=tuning, L123_N=n
+judge "served", "order"
+contrast made_again: "nothing kept", "whole"
+contrast made_second: "no doubt kept", "whole"
+
+def share(values):
+    return float(np.mean(values)) if len(values) else float("nan")
+
+def made_in(labels):
+    return share([_r for _l, _e, _r in reads("count") if _l in labels and _r is not None])
+
+measure served = correct("served")                     # the need is met
+measure made = correct("made")                         # the suppositions made, as the doubt kept says
+measure made_first = made_in(["1"])                    # nothing known (2)
+measure made_second = made_in(["2"])                   # the key that stood tried first (1)
+measure made_third = made_in(["3"])                    # and again, where it does not fit (2)
+measure made_again = made_in(["4", "5", "6"])          # believed (0)
+measure order = correct("order")                       # three needs at once, the most pressing first
+measure all_three = correct("all")
+measure told = correct("told")                         # a fact shown, asked before and after
+measure kind = correct("kind")                         # what opens a store, before: a key
+measure learned = correct("learned")                   # after: the key that opened it
+measure s_0 = mean("s 0")
+measure s_1 = mean("s 1")
+measure s_2 = mean("s 2")
+
+NAMED = condition == "named"
+KEPT_IN, OPENED_BY = 0, 1                  # the world's relations: the network is never given these numbers
+                                           # (but when "named": then they are the keys)
+NAMES = ["kept in", "opened by"]
+CENTRE = {KEPT_IN: 0, OPENED_BY: 12}       # a relation's place on the ring
+W_DECIDE = 6000                            # ms: how long the world waits for a question to be begun, or begun again
+W_LOOP = 8000                              # for a loop to end
+W_EPISODE = 60000
+
+def felt_as(rel, rng):                     # one example of a relation: never twice the same (L122)
+    _shift = int(rng.integers(-1, 2))
+    return [(CENTRE[rel] + _shift + _c) % RING for _c in range(-(BUMP // 2), BUMP // 2 + 1)]
+
+def shown_with(o, rel, again_seen, rng):   # lib/map's `show`, the relation given as how the thing stands to the
+    _look = LOOK_HOW if again_seen else SEE_HOW   # one before; "is a" by its input
+    pulse object[o] for _look
+    if again_seen:
+        pulse back for _look
+    if rel == "is a":
+        pulse relation[R_ISA] for _look - 100
+    elif rel is not None and NAMED:
+        pulse relation[rel] for _look - 100
+    elif rel is not None:
+        for _u in felt_as(rel, rng):
+            pulse how[_u] for _look - 100  # it ends before the thing does (lib/map: the move ends first)
+    wait _look + GAP
+
+def tell(relations, rng):                  # a question's words, one after the other: patterns with nothing in view
+    for _rel in relations:
+        if NAMED:
+            pulse say[_rel] for 200
+            wait 500
+        else:
+            for _u in felt_as(_rel, rng):
+                pulse how[_u] for WORD
+            wait WORD + 300                # 300 ms of silence after a word: the slot is marked full in it
+
+def ask_of(thing, relations, expected, kind_, rng):
+    question kind_ + " " + ", ".join(NAMES[_q] for _q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q, new_question, drop for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    tell(relations, rng)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    _ended = which == "dead"
+    cause "the loop did not end" if not _ended
+    read current over 100 above 20 as kind_ expect expected label ", ".join(NAMES[_q] for _q in relations)
+    off recording
+    wait 500
+
+def keep_as(thing):                        # the question just followed is kept under a thing (L118)
+    pulse clear_wave, again, clear_x, clear_answer for 400
+    wait 450
+    pulse origin[thing] for 300
+    wait 250
+    pulse keep for 300
+    wait 400
+
+def live(name, levels, fit_token, key_tokens):
+    # The needs in `levels` (need: mV) put on, and the world's part until each is met or nothing more happens.
+    # Gives the needs in the order served, and for each the suppositions made and the time it was met.
+    question name
+    on recording
+    _t0 = now()
+    for _d in levels:
+        on need[_d] at levels[_d] mV
+    _left = dict(levels)
+    _served, _count, _when = [], {}, {}
+    _next = "presenting"
+    while _left and now() - _t0 < W_EPISODE:
+        if _next == "presenting":
+            wait until presenting within W_DECIDE      # a need has taken control and wiped the workspace
+        else:
+            wait until relaunching, at_a_loss within W_DECIDE   # the network supposes, and asks again
+        _lost = which is None
+        cause "the walk ended short of a key and nothing was supposed (a relation asked late, given up by its timer)" if _lost and _next == "relaunching"
+        cause "no need took control" if _lost and _next == "presenting"
+        if which is None or which.startswith("at_a_loss"):
+            break
+        wait until dead within W_LOOP
+        _lost = which is None
+        cause "the walk stalled: its token cleared between two steps (the clear's channel lit again)" if _lost
+        if which is None:
+            break
+        wait until *[current[_k] for _k in range(MODULES)] within 200
+        _on = None if which is None else int(which.split("_")[1])
+        if _on not in key_tokens:          # the question ended on no thing in particular: nothing to try, and
+            _next = "relaunching"          # the network goes on by itself (it supposes)
+            continue
+        wait until *[urge[_d] for _d in range(NEEDS)] within 150
+        _ctl = None if which is None else int(which.split("_")[1])
+        wait until supposing within 150
+        _sup = which is not None
+        if _ctl is None or _ctl not in _left:
+            break
+        if _sup:
+            _count[_ctl] = _count.get(_ctl, 0) + 1
+        if _on == fit_token[_ctl]:
+            off need[_ctl]                 # the key opens the store: the need is met, and the body says so
+            pulse met[_ctl] for 200
+            _served.append(_ctl)
+            _when[_ctl] = now() - _t0
+            _count.setdefault(_ctl, 0)
+            del _left[_ctl]
+            _next = "presenting"
+            wait 700                       # what stood is written meanwhile
+        else:
+            pulse shut for 200             # tried, and the store stays shut
+            _next = "relaunching"
+            wait 200
+    for _d in _left:
+        off need[_d]
+    pulse settle for 300
+    wait 400
+    off recording
+    wait 200
+    return _served, _count, _when
+
+schedule:
+    display trace, trace_b as links by writing_on keys KEY ids IDS relations WAY_NAMES cleared by clear_prog label "links believed, by the way that took their relation"
+    display called as one label "the way that answers" names WAY_NAMES
+    display urge as one label "the need in control"
+    display supposing as flag label "supposing"
+    on tonic
+    off recording                          # spikes are kept only over the questions and the episodes
+    wait 300
+    rng = draw(123)
+    others = [int(o) for o in rng.permutation(range(NEEDS, OBJECTS))]
+    stores, a_store, a_key, key_a, key_b = others[:NEEDS], others[3], others[4], others[5], others[6]
+    roles = [int(i) for i in rng.permutation(NEEDS)]        # the needs met in episodes 1, 2, 3
+    T_STORE, T_KEY, T_A, T_B = 6, 7, 8, 9                    # tokens are recruited in the order first shown:
+    thing_token = {i: 2 * i for i in range(NEEDS)}          # thing 0, its store, thing 1, its store, ...
+    store_token = {i: 2 * i + 1 for i in range(NEEDS)}
+    fit_token = {roles[0]: T_B, roles[1]: T_B, roles[2]: T_A}   # the second key learned opens the first two stores
+    pulse clear_prog for 300
+    wait 400
+    for i in range(NEEDS):
+        shown_with(GOAL[i], None, False, rng)               # the thing that meets the need,
+        shown_with(stores[i], KEPT_IN, False, rng)          # the store it is kept in
+    shown_with(a_store, None, False, rng)                   # a store
+    shown_with(a_key, OPENED_BY, False, rng)                # is opened by a key
+    for i in range(NEEDS):
+        shown_with(stores[i], None, True, rng)
+        shown_with(a_store, "is a", True, rng)
+    shown_with(key_a, None, False, rng)
+    shown_with(a_key, "is a", True, rng)
+    shown_with(key_b, None, False, rng)
+    shown_with(a_key, "is a", True, rng)
+    wait 300
+
+    # the question told once, and kept under each thing that meets a need
+    ask_of(GOAL[roles[0]], (KEPT_IN, OPENED_BY), T_KEY, "kind", rng)
+    for i in range(NEEDS):
+        keep_as(GOAL[i])
+    for i in range(NEEDS):
+        ask_of(GOAL[i], (KEPT_IN,), store_token[i], "told", rng)
+
+    wanted = [2, 1, 2, 0, 0, 0]
+    for e in range(6):
+        i = roles[e % 3]
+        got, count, when = live("episode %d" % (e + 1), {i: 25}, fit_token, [T_A, T_B])
+        score got == [i] as "served" expect True label str(e + 1)
+        score count.get(i) as "made" expect wanted[e] label str(e + 1)
+        score count.get(i) as "count" expect None label str(e + 1)
+        if i in when:
+            score when[i] / 1000 as "s %d" % count.get(i, 0) expect None label str(e + 1)
+
+    levels = [int(v) for v in draw(124).permutation([32, 25, 20])]
+    got, count, when = live("episode 7", {i: levels[i] for i in range(NEEDS)}, fit_token, [T_A, T_B])
+    score got == sorted(range(NEEDS), key=lambda i: -levels[i]) as "order" expect True label str(levels)
+    score len(got) == NEEDS as "all" expect True label str(levels)
+
+    for i in range(NEEDS):
+        ask_of(GOAL[i], (KEPT_IN,), store_token[i], "told", rng)
+    for i in range(NEEDS):
+        ask_of(stores[i], (OPENED_BY,), fit_token[i], "learned", rng)

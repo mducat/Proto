@@ -115,11 +115,17 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
 
 ## Next
 
+**One agent (asked for on 2026-12-17, family `17_agent`).** Step 1, L123, is done and reported: needs, the chain
+as their question, relations not named, suppositions where a link lacks, graded doubt, the world's answer as the
+test, what stood kept as a belief, in one network with nobody asking (71 episodes of 72). Next steps, in this order:
+the world found by the agent's own acts (the facts are still shown: curiosity as a need, L112); things seen by the
+eye (L82) with the doubt read from the workspace's competition (L113, L114); a belief that fails wiped (L111).
+
 **Relations not named (asked for on 2026-12-16, family `16_relations`).** Step 1, L122, is done and reported
 (2026-12-17: 132 questions of 132 with no relation named, as with them named).
 Proposed after it, in this order, each a relation understood by what it lets infer:
 
-1. *The converse found by going back* (L123): a move, then another that brings the agent back onto the token it
+1. *The converse found by going back*: a move, then another that brings the agent back onto the token it
    left, writes a synapse from one way to the other; from then on a link shown under the first is also written back
    under the second, with no table `INV`. Measured on moves never taken backward.
 2. *What `is a` is for, found by success*: a question that fails on a thing is tried again from what the thing is
