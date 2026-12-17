@@ -446,7 +446,8 @@ a path from the project, a path from `experiments/` (`lif/08_tokens/l64_bound_wa
 name from before the ids (`l66_world`), a prefix only one id has, or a word only one folder's path or title has
 (`proto.lif.lang.viewer.page.resolve`).
 
-`python -m proto.lif.lang view FOLDER` runs one seed of a circuit's folder with its protocol, each condition a tab
+`python -m proto.lif.lang view FOLDER` runs one seed of a circuit's folder with its protocol, its main condition (the
+protocol's first; since 2026-12-17 the default, `--all` for every condition), each condition a tab
 (in a circuit of several agents, a tab per condition and agent, `said · a`, with that agent's blueprint, activity and
 rates; the replay is shared),
 and writes the motif viewer's page (results/traces/lif/<family>/, as experiments/ is laid out: `results/traces/lif/08_tokens/l62_s0.html`; a replay goes beside it): the phases, each read with the answer expected and given, and
@@ -467,8 +468,8 @@ a recall on a cue; its README says what to change):
 ```
 
 `python -m proto.lif.lang pages` renders the pages of every experiment written as text that has none yet (ids given:
-those only; `--fresh` runs them again; `--main` the main condition only), newest first, one at a time in a process
-of its own, each only once no other Python process has been on the GPU for three minutes in a row (`nvidia-smi
+those only; `--fresh` runs them again; the main condition only, every condition with `--all`), newest first, one at
+a time in a process of its own, each only once no other Python process has been on the GPU for a minute in a row (`nvidia-smi
 --query-compute-apps`; `--quiet`): started as a job, it waits behind the other threads' runs without slowing them.
 A run past `--timeout` (120 min) or failing is noted and skipped, its log beside the page. A render starts with `--free` (5 GB)
 of memory at hand; one that holds over `--max-gb` (12) or leaves the machine under 2 GB is cut and put last, made
@@ -490,7 +491,7 @@ show of the network (`display` lines: a flag, one of several, a set), every inpu
 per display and per input over the run, with a cursor to play or drag. The page holds its data and needs nothing else, so it can be
 sent or put on a site as it is. It is driven by the data alone (`docs/netlang.md`, "A replay of the agent in its
 world"): another world or other populations need lines in the protocol, not a change to the page. The experiment's
-own page (`python -m proto.lif.lang view L76 --gpu --main`) shows the same replay in a card, for each condition it
+own page (`python -m proto.lif.lang view L76 --gpu`) shows the same replay in a card, for each condition it
 ran (for every protocol since the inputs are shown: those with no `world` line show the inputs and the displays). There its time is the page's (the blueprint's time bar, the trace), both ways, and each
 display has a *link* that opens on the blueprint the part holding the populations of the value shown, its node chosen
 and centred.

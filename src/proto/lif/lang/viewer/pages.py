@@ -164,7 +164,7 @@ def render(ident: str, folder: Path, args, short: bool = False) -> str:
     log = out.with_suffix(".log")
     out.parent.mkdir(parents=True, exist_ok=True)
     command = [sys.executable, "-m", "proto.lif.lang", "view", ident, "--gpu", "--seed", str(args.seed)]
-    command += ["--main"] if args.main or short else []
+    command += ["--all"] if args.all and not short else []
     command += ["--until", str(args.short * 1000)] if short else []
     command += ["--fresh"] if args.fresh else []
     began = time.perf_counter()
@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("ids", nargs="*", help="experiments by id (all by default)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--fresh", action="store_true", help="render again the pages already written")
-    parser.add_argument("--main", action="store_true", help="the main condition only (a lighter page)")
+    parser.add_argument("--all", action="store_true", help="every condition of each protocol (by default the main one)")
     parser.add_argument("--quiet", type=float, default=1.0, help="minutes the GPU must stay free before a run")
     parser.add_argument("--timeout", type=float, default=120.0, help="minutes after which a run is cut")
     parser.add_argument("--max-gb", type=float, default=12.0, help="GB a render may hold before it is cut")
@@ -278,11 +278,14 @@ def main(argv: list[str] | None = None) -> None:
             if page.is_file():
                 short = short_marker(page).read_text(encoding="utf-8") if short_marker(page).is_file() else ""
                 first = re.search(r"first (\d+) s", short)    # a short page is drawn again as short as it was
-                done = subprocess.run([sys.executable, "-m", "proto.lif.lang", "view", ident, "--gpu", "--seed",
-                                       str(args.seed), "--cached-only"]
-                                      + (["--main"] if args.main or "main condition" in short else [])
-                                      + (["--until", str(int(first.group(1)) * 1000)] if first else []),
-                                      capture_output=True, text=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+                def again(every: bool):  # a page made before 2026-12-17 holds every condition: drawn so if kept
+                    return subprocess.run([sys.executable, "-m", "proto.lif.lang", "view", ident, "--gpu", "--seed",
+                                           str(args.seed), "--cached-only"] + (["--all"] if every else [])
+                                          + (["--until", str(int(first.group(1)) * 1000)] if first else []),
+                                          capture_output=True, text=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+                done = again(not ("main condition" in short or first))
+                if done.returncode == 3 and not args.all:
+                    done = again(False)
                 print(f"{ident}: {'redrawn' if done.returncode == 0 else 'left as it was (no run kept)' if done.returncode == 3 else f'failed ({done.returncode})'}",
                       flush=True)
         print(f"index: {write_index(args.seed)}")

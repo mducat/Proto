@@ -423,7 +423,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--activity-bin", type=float, default=100.0,
                         help="ms per bin of the activity the blueprint shows (100: the whole behaviour, a light page)")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
-    parser.add_argument("--main", action="store_true", help="the main condition only (the protocol's first)")
+    parser.add_argument("--all", action="store_true",
+                        help="every condition of the protocol (by default the main one only, the protocol's first)")
+    parser.add_argument("--main", action="store_true", help=argparse.SUPPRESS)  # the default since 2026-12-17
     parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.sim.gpu)")
     parser.add_argument("--lite", action="store_true", help="run as logic, a boolean per population (proto.lif.sim.lite)")
     parser.add_argument("--motifs", action="store_true", help="the blueprint a node per motif, not per statement")
@@ -435,6 +437,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="draw the page again from the cache with the page's code as it is now; exit 3, running "
                              "nothing, when the run is not kept")
     args = parser.parse_args(argv)
+    args.main = not args.all
     from ..experiments.ids import description_of, label, pages_folder, short_marker, stem
     from .page import resolve
 
@@ -474,7 +477,7 @@ def main(argv: list[str] | None = None) -> None:
         from .replay import PAGE
 
         replay = {"replay_page": PAGE}
-    short = short_note(args.main and not args.only, args.until)
+    short = short_note(False, args.until)  # the main condition alone is the default, not a short page
     write_page({**replay, "seed": args.seed, "runs": runs, "sources": sources, "description": description_of(folder), "title": f"{label(folder)}: "
                 f"{folder.as_posix()}", "meta": (f"SHORT VERSION ({short}) · " if short else "") + f"Seed {args.seed} · "
                 f"each condition a tab · the circuit and its protocol written as text (proto.lif.lang), their files below"}, out)
