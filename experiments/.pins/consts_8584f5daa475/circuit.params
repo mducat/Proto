@@ -1,0 +1,189 @@
+use "lib/held_question_synaptic" @ 40b8fc7d604d
+WIRING = "even"                             # each neuron of a target the same number of synapses (L83)
+WINDOW_Q = 12000                            # a question's loop, from start to its end
+timer_ask.until : w=120                     # L110's
+ask.until       : w=120
+
+# a held source shut by the silence of another: lib/puzzle_synaptic's values for it
+SHUT = {w: WANT, veto: 250, tonic: 40, silence: 120}
+AND = {w: W53.want, veto: 250}
+
+# how two things stand, and the ways (L122's values)
+how              : rate=100                 # over 50 Hz: a synapse is written only between two ends that fire fast
+STRANGE = 0.3 ?L123_STRANGE
+strange          : w=STRANGE, veto=W53.reset
+TEACH = 240
+KNOWN = 24 ?L123_KNOWN
+KNOWN_FLOOR = 110
+called           : SEL | {w_self: 0}        # no hold of its own: a way answers while its pattern is in
+linking, wording : w=WANT, veto=250
+LINKING = 1.5 ?L123_LINKING
+WORDING = 2.6 ?L123_WORDING
+relation.linking : w=LINKING
+say.wording      : w=WORDING
+in way:
+    starts       : w=WANT, veto=250
+    taking       : HOLD, relay=WANT
+    taking.until : w=W53.reset
+    owned        : HOLD, relay=WANT
+    knows        : floor=KNOWN_FLOOR
+    knows.taking : w=TEACH
+    knows.how    : w=KNOWN, p=1
+
+# what is supposed (L116's values)
+drop            : rate=100
+supposing       : HOLD, relay=WANT
+believing       : AND
+feigning        : AND
+stored.guess, stored_b.guess_b : w=WANT
+guess.until, guess_b.until : w=120
+trace.until, trace_b.until : w=120
+
+# the question kept, and where it lacked a link
+new_question    : rate=100
+climbing        : w=9
+missing         : AND
+lacked          : HOLD, relay=WANT, clear=W53.reset
+in slot:
+    echo         : HOLD, relay=WANT, clear=W53.reset
+in token:
+    opened_on    : w=WANT, veto=250
+    subject      : HOLD, relay=WANT
+    stuck        : AND
+    lacker       : HOLD, relay=WANT
+
+# the chain kept under a token (L118's values)
+keep, recall    : rate=100
+in slot:
+    held_as      : w=WANT, veto=250
+    loaded       : w=WANT, veto=250
+in token:
+    keeping, recalling : w=WANT, veto=250
+    chain_port   : w=CHAIN_PORT
+
+# the needs (L120's values)
+met, settle     : rate=100
+urge            : SEL
+let_go.met      : w=WANT
+urge.until      : w=W53.reset
+sole            : w=WANT, veto=250
+pressed         : w=9
+begin           : w=WANT, veto=250
+owing           : w=9
+setting_out     : w=9
+engaged         : HOLD, relay=WANT
+engaged.until   : w=W53.reset
+committed       : SHUT
+DWELL = 0.15 ?L123_DWELL                    # a dwell onto its slow end: about 400 ms
+clearing        : HOLD, relay=WANT, clear=W53.reset
+presenting, launching : HOLD | {w_recurrent: 1.15}, relay=80, clear=W53.reset
+clearing.until, presenting.until, launching.until : w=W53.reset
+something_held, marked, taken_in : w=9
+asked           : w=2.5                     # fired by the full rate of run or dead only (as launched below): by the first spikes of run the start stopped and the loop was left half started (L119)
+clearing_marked, in_view, all_posed, under_way : SHUT
+dwelling        : w=WANT, veto=250
+presented       : w=DWELL
+emptied         : w=WANT, veto=250
+wipe_dwelling   : w=WANT, veto=250
+wiped           : w=DWELL
+wipe, showing, launch : w=WANT, veto=250
+CMD = 6 ?L123_CMD                           # a stage's command onto the input it drives
+again.wipe, clear_x.wipe, clear_answer.wipe, clear_q.wipe, clear_wave.wipe, start.launch : w=CMD
+TELL = 12 ?L123_TELL                        # onto an input the protocol drives at 100 Hz
+new_question.wipe, drop.wipe : w=TELL
+recall.showing  : w=TELL
+voicing         : SHUT
+SHOWN = 2.4 ?L123_SHOWN                     # the need in control onto the input of its object: about the rate of a thing seen
+origin.voicing  : w=SHOWN
+
+# the things of a kind (L119's values)
+MEMBER = 0.5 ?L123_MEMBER
+kind_id         : w=20
+in token:
+    filing       : w=WANT, veto=250
+    member       : w=PORT
+    member.kind_id : w=MEMBER
+    listing      : w=WANT, veto=250
+    listed       : HOLD, relay=WANT
+wondering       : w=9
+musing, pondering : w=WANT, veto=250
+MULL = 0.7 ?L123_MULL                       # the listing onto its slow end: some 300 ms (at 0.15, 3 s or never: as POSE below)
+vague           : w=MULL
+
+# the world's answer
+shut            : rate=100
+met_any, in_play : w=9
+refuted         : AND
+held_up         : AND
+stands          : HOLD, relay=WANT, clear=W53.reset
+
+# the stages (L119's values)
+revising, proposing, posing, relaunching, at_a_loss : HOLD, relay=WANT, clear=W53.reset
+drop.revising, again.wiping, clear_x.wiping, clear_answer.wiping, clear_q.wiping : w=WANT
+wiping          : w=9
+spent, aboard, hanging, ending : w=9
+cleaned, settled, taken_up, none_left, worded, ready : AND
+in token:
+    trying, ruled_out : HOLD, relay=WANT
+    trying.until : w=W53.reset
+    lingering    : AND
+    outruled     : AND
+    eligible     : AND
+    picked       : AND
+
+# how much each thing is doubted (L121's values)
+turning         : HOLD, relay=WANT, clear=W53.reset
+stepping        : AND
+has_sure, has_fair, has_plain : w=9
+in token:
+    sure, fair, doubted : HOLD, relay=WANT, clear=W53.reset
+    up_sure, up_fair, up_plain, down_fair, down_plain, down_doubted : HOLD, relay=WANT, clear=W53.reset
+    sure.until, fair.until, doubted.until : w=W53.reset
+    up_sure.until, up_fair.until, up_plain.until, down_fair.until, down_plain.until, down_doubted.until : w=W53.reset
+    plain        : AND
+    won, rising_sure, rising_fair, rising_plain, falling_fair, falling_plain, falling_doubted : AND
+    moved        : w=9
+    shedding, to_sure, to_fair, to_doubted, done_sure, done_fair, done_doubted : AND
+    cand_sure, cand_fair, cand_plain, cand_doubted, best_fair, best_plain, best_doubted : AND
+    best         : w=9
+
+# the supposed link written (L119's values)
+POSE = 0.8 ?L123_POSE                       # the pace onto its slow end: the link is written for about 250 ms
+cand_id         : w=20
+laying          : AND
+guess.laying, guess_b.laying : gate=WRITE | {w_hold: 300, w_release: 150}, w=WANT
+set_down        : w=POSE
+pace            : AND
+in token:
+    supposer     : AND
+    writing_on.supposer : w=PORT
+writing_now.posing : w=40
+
+# the question asked again (L119's values)
+RELAUNCH = 8 ?L123_RELAUNCH
+start.ready     : w=RELAUNCH
+RAN = 2.5 ?L123_RAN                         # `run` onto what says the loop runs: fired by its full rate only
+launched, stumped, poised : w=RAN
+in token:
+    back_on      : AND
+in slot:
+    reloading    : w=WANT, veto=250
+
+# what stood is kept: written as the supposed link was
+crediting, kept_true : HOLD, relay=WANT, clear=W53.reset
+crediting.until : w=W53.reset
+drop.crediting  : w=WANT
+owning          : AND
+inscribing      : AND
+trace.inscribing, trace_b.inscribing : gate=WRITE | {w_hold: 300, w_release: 150}, w=WANT
+inking          : AND
+inked           : w=POSE
+in token:
+    adopter      : AND
+    writing_on.adopter : w=PORT
+writing_now.owning : w=40
+
+# the protocol's durations (ms)
+SEE_HOW = 450                               # a new thing shown with how it stands to the one before (L122)
+LOOK_HOW = 550                              # a thing found again
+WORD = 300                                  # a word of a question: a pattern alone

@@ -9,13 +9,14 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 6
-- `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 15
+- `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 16
 - `lib/inputs`, used by 3
 - `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 9
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 29
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
+- `lib/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 1
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
 - `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 3
@@ -247,7 +248,7 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 - **Size**, compiled alone: 8375 populations, 173520 neurons, 20710 projections; shape `88f4a7be48b6`
 - **Parts**: the links in synapses: a layer per store and per pattern written at one time, a port per token on each
 
-**Used by** (15)
+**Used by** (16)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -266,6 +267,7 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 | L123 | One agent: a need asks its own question, supposes what it lacks, tries it, and keeps what stood, on relations nobody named | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
 | bench/ways_taken | Bench: ways taken by patterns, alone | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
 | bench/workspace_margin | Bench: the workspace's competition alone, two objects shown together | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| lib/needs_suppose | An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
 
 **Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/held_question` apply too
 
@@ -278,59 +280,59 @@ keep their meaning. Still three links at most in a store: the limit is the code'
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `timer_ask` | population | `until` L110, L113, L114, L115, L116, L117, L118, L119, L120, L121, L123 |  |
-| `writing_now` | population | `+=` L114, L115, L119, L121, L123 | L110, L113, L114, L115, L116, L117, L118, L119, L120, L121, L123 |
-| `clear_x` | input | `+=` L119, L120, L121, L123 | L113, L114, L115, bench/workspace_margin |
-| `run` | state | `until` L113, L114, L115 | L119, L120, L121, L123 |
-| `trace` | bus | `until` L116, L117, L119, L121, L123; `+=` L114, L115, L123 | L116, L117, L119, L121 |
-| `writing_on` | population | `+=` L114, L115, L119, L121, L123 | L116, L117, L119, L121, L123 |
-| `ask` | input | `until` L119, L121, L123; `+=` L114, L115 |  |
-| `clear_q` | input | `+=` L119, L120, L121, L123 | L118 |
-| `current` | register | `<-` L119, L121, L123 | L117, L119, L120, L121, L123 |
-| `relation` | input | `+=` L122, L123, bench/ways_taken | L119, L121, L123 |
-| `stored` | bus | `+=` L116, L117, L119, L121, L123 |  |
-| `stored_b` | bus | `+=` L116, L117, L119, L121, L123 |  |
-| `trace_b` | bus | `until` L116, L117, L119, L121, L123; `+=` L123 | L116, L117, L119, L121 |
-| `want` | state | `<-` L118, L119, L120, L121, L123 | L118, L119, L121, L123 |
-| `again` | input | `+=` L119, L120, L121, L123 |  |
-| `clear_answer` | input | `+=` L119, L120, L121, L123 |  |
-| `start` | input | `+=` L119, L120, L121, L123 | L119, L121, L123 |
+| `timer_ask` | population | `until` L110, L113, L114, L115, L116, L117, L118, L119, L120, L121, L123, lib/needs_suppose |  |
+| `writing_now` | population | `+=` L114, L115, L119, L121, L123, lib/needs_suppose | L110, L113, L114, L115, L116, L117, L118, L119, L120, L121, L123, lib/needs_suppose |
+| `clear_x` | input | `+=` L119, L120, L121, L123, lib/needs_suppose | L113, L114, L115, bench/workspace_margin |
+| `run` | state | `until` L113, L114, L115 | L119, L120, L121, L123, lib/needs_suppose |
+| `trace` | bus | `until` L116, L117, L119, L121, L123, lib/needs_suppose; `+=` L114, L115, L123, lib/needs_suppose | L116, L117, L119, L121 |
+| `writing_on` | population | `+=` L114, L115, L119, L121, L123, lib/needs_suppose | L116, L117, L119, L121, L123, lib/needs_suppose |
+| `ask` | input | `until` L119, L121, L123, lib/needs_suppose; `+=` L114, L115 |  |
+| `clear_q` | input | `+=` L119, L120, L121, L123, lib/needs_suppose | L118 |
+| `current` | register | `<-` L119, L121, L123, lib/needs_suppose | L117, L119, L120, L121, L123, lib/needs_suppose |
+| `relation` | input | `+=` L122, L123, bench/ways_taken, lib/needs_suppose | L119, L121, L123, lib/needs_suppose |
+| `stored` | bus | `+=` L116, L117, L119, L121, L123, lib/needs_suppose |  |
+| `stored_b` | bus | `+=` L116, L117, L119, L121, L123, lib/needs_suppose |  |
+| `trace_b` | bus | `until` L116, L117, L119, L121, L123, lib/needs_suppose; `+=` L123, lib/needs_suppose | L116, L117, L119, L121 |
+| `want` | state | `<-` L118, L119, L120, L121, L123, lib/needs_suppose | L118, L119, L121, L123, lib/needs_suppose |
+| `again` | input | `+=` L119, L120, L121, L123, lib/needs_suppose |  |
+| `clear_answer` | input | `+=` L119, L120, L121, L123, lib/needs_suppose |  |
+| `start` | input | `+=` L119, L120, L121, L123, lib/needs_suppose | L119, L121, L123, lib/needs_suppose |
+| `origin` | input | `+=` L115, L120, L123, lib/needs_suppose |  |
 | `trace_back` | bus | `until` L116, L117, L119, L121 | L116, L117, L119, L121 |
 | `trace_back_b` | bus | `until` L116, L117, L119, L121 | L116, L117, L119, L121 |
-| `origin` | input | `+=` L115, L120, L123 |  |
-| `clear_wave` | input | `+=` L120, L123 |  |
-| `say` | input | `+=` L122, L123 |  |
-| `chosen` | population |  | L113, L114, L115, L118, L119, L120, L121, L123, bench/workspace_margin |
-| `clear_prog` | input |  | L116, L117, L118, L119, L120, L121, L122, L123, bench/ways_taken |
-| `tonic` | input |  | L114, L115, L116, L117, L119, L120, L121, L123 |
-| `port` | population |  | L114, L115, L116, L117, L119, L121, L123 |
-| `asking` | population |  | L116, L117, L119, L121, L123 |
+| `clear_wave` | input | `+=` L120, L123, lib/needs_suppose |  |
+| `say` | input | `+=` L122, L123, lib/needs_suppose |  |
+| `chosen` | population |  | L113, L114, L115, L118, L119, L120, L121, L123, bench/workspace_margin, lib/needs_suppose |
+| `clear_prog` | input |  | L116, L117, L118, L119, L120, L121, L122, L123, bench/ways_taken, lib/needs_suppose |
+| `tonic` | input |  | L114, L115, L116, L117, L119, L120, L121, L123, lib/needs_suppose |
+| `port` | population |  | L114, L115, L116, L117, L119, L121, L123, lib/needs_suppose |
+| `asking` | population |  | L116, L117, L119, L121, L123, lib/needs_suppose |
+| `dead` | state |  | L119, L120, L121, L123, lib/needs_suppose |
+| `left_q` | population |  | L119, L120, L121, L123, lib/needs_suppose |
 | `unit` | state |  | L114, L115, L117, L119, L121 |
+| `ag_on` | bus |  | L119, L121, L123, lib/needs_suppose |
+| `ans_id` | bus |  | L119, L121, L123, lib/needs_suppose |
 | `bound` | bus |  | L116, L117, L119, L121 |
 | `bound_b` | bus |  | L116, L117, L119, L121 |
 | `bound_back` | bus |  | L116, L117, L119, L121 |
 | `bound_back_b` | bus |  | L116, L117, L119, L121 |
 | `bound_new` | bus |  | L116, L117, L119, L121 |
-| `dead` | state |  | L119, L120, L121, L123 |
+| `gap` | population |  | L122, L123, bench/ways_taken, lib/needs_suppose |
+| `gone` | state |  | L119, L121, L123, lib/needs_suppose |
+| `identity` | bus |  | L119, L121, L123, lib/needs_suppose |
 | `landing` | population |  | L116, L117, L119, L121 |
-| `left_q` | population |  | L119, L120, L121, L123 |
 | `port_back` | population |  | L116, L117, L119, L121 |
-| `ag_on` | bus |  | L119, L121, L123 |
-| `ans_id` | bus |  | L119, L121, L123 |
-| `gap` | population |  | L122, L123, bench/ways_taken |
-| `gone` | state |  | L119, L121, L123 |
-| `identity` | bus |  | L119, L121, L123 |
-| `res_on` | population |  | L119, L121, L123 |
-| `shown` | population |  | L122, L123, bench/ways_taken |
-| `storing` | population |  | L119, L121, L123 |
-| `tried` | state |  | L119, L121, L123 |
-| `agent` | state |  | L120, L123 |
+| `res_on` | population |  | L119, L121, L123, lib/needs_suppose |
+| `shown` | population |  | L122, L123, bench/ways_taken, lib/needs_suppose |
+| `storing` | population |  | L119, L121, L123, lib/needs_suppose |
+| `tried` | state |  | L119, L121, L123, lib/needs_suppose |
+| `agent` | state |  | L120, L123, lib/needs_suppose |
+| `full` | state |  | L120, L123, lib/needs_suppose |
+| `allowed` | bus |  | L123, lib/needs_suppose |
 | `answer` | register |  | L114, L115 |
-| `full` | state |  | L120, L123 |
+| `ask_by` | population |  | L123, lib/needs_suppose |
+| `concluded` | population |  | L123, lib/needs_suppose |
 | `popped` | population |  | L119, L121 |
-| `allowed` | bus |  | L123 |
-| `ask_by` | population |  | L123 |
-| `concluded` | population |  | L123 |
 
 Not touched by any user (2): quiet, silent.
 
@@ -802,6 +804,89 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 
 Not touched by any user (3): bound, bound_back, stored.
 
+## lib/needs_suppose: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named
+
+L123's network (experiments/lif/17_agent/l123_needs_ask_and_try), its controls left to the experiment (every
+condition cuts `ask.ch_ask` and `came.write`). NEEDS may be more than the needs that have a goal (GOAL): a need with
+no goal shows nothing, and the experiment says what it does (L124's curiosity). What L110 to L122 built one at a
+time, in one network (lib/held_question_synaptic, L80's), with nobody asking: needs compete for the workspace
+(L120); the one in control shows it the thing that would meet it; its question is not wired: it is a chain of
+relations kept under that thing's token, called back (L118); the relations are not named: how two things stand comes
+as a pattern, taken by the first free key (L122); where the question lacks a link (it ends on a kind: "a key", no
+key in particular), the things of that kind are listed and supposed in turn, on layers of their own (L116, L119),
+the least doubted first (L121); the world tries what the question ends on and answers that the need is met, or that
+it is not (L117's test, by acting): refuted, the supposition is dropped and the next taken; what stood is written as
+a belief, by the write every link uses. An opening the beliefs foretold is asked under no supposition, and writes
+nothing (L111: written only by what was not predicted). `is a` is the network's own relation, not the world's (a
+kind is told here; lib/kinds deduces it from traits): its key is the one the library climbs by, and no way takes it.
+L119's, L120's, L121's and L122's lines are copied (docs/tech_debt.md); the names two of them shared are changed on
+the needs' side (clearing, voicing, under_way).
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/held_question_synaptic` @88f4a7be48b6: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 10863 populations, 224980 neurons, 28151 projections; shape `c4403f15c1a2`
+- **Inputs**: `how : HOW_UNITS`, `drop`, `new_question`, `keep`, `recall`, `need : NEEDS`, `met : NEEDS`, `settle`, `shut`
+- **Parts**: a question waits for a write, and a relation given up is no longer asked; how two things stand: a pattern the world gives, no relation named; a way two things can stand: the first free one takes a pattern none knows, and answers it from then on; the way that answers is the relation: of a link with a thing in view, of a question's word with none; what is supposed is written apart; the question kept: its words, the thing it is asked of, and where it lacked a link; a chain of relations kept under a token, and called by it; needs: a level each, one in control at a time; the need in control asks its question: the workspace wiped, what would meet it shown, its chain called, the loop started; the things of a kind: a token answers the token it was said to be one of; the world's answer to what was tried; refuted, or nothing in particular: the supposition dropped, its token marked, the loop cleared; the next supposition: the least doubted token listed and not ruled out; how much each thing is doubted as a supposition, from one question to the next; the supposed link written: the token that lacked a link, to the token tried, under the relation that reached nothing; the question asked again: the loop back on its subject, its words back in the slots, started; what stood is kept: the supposed link written again, as a belief
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L124 | One agent looks by itself: a need it cannot meet yields to curiosity, which looks where the question stopped, and the needs are met from what was found | consts @8584f5daa475, net @c4403f15c1a2, params @08cce6f68d61 |
+
+**Knobs** (13), as written (`tune --knob NAME=...`); those of `lib/held_question_synaptic` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?L123_STRANGE` | `STRANGE = 0.3 ?L123_STRANGE` |  |
+| `?L123_KNOWN` | `KNOWN = 24 ?L123_KNOWN` |  |
+| `?L123_LINKING` | `LINKING = 1.5 ?L123_LINKING` |  |
+| `?L123_WORDING` | `WORDING = 2.6 ?L123_WORDING` |  |
+| `?L123_DWELL` | `DWELL = 0.15 ?L123_DWELL` | a dwell onto its slow end: about 400 ms |
+| `?L123_CMD` | `CMD = 6 ?L123_CMD` | a stage's command onto the input it drives |
+| `?L123_TELL` | `TELL = 12 ?L123_TELL` | onto an input the protocol drives at 100 Hz |
+| `?L123_SHOWN` | `SHOWN = 2.4 ?L123_SHOWN` | the need in control onto the input of its object: about the rate of a thing seen |
+| `?L123_MEMBER` | `MEMBER = 0.5 ?L123_MEMBER` |  |
+| `?L123_MULL` | `MULL = 0.7 ?L123_MULL` | the listing onto its slow end: some 300 ms (at 0.15, 3 s or never: as POSE below) |
+| `?L123_POSE` | `POSE = 0.8 ?L123_POSE` | the pace onto its slow end: the link is written for about 250 ms |
+| `?L123_RELAUNCH` | `RELAUNCH = 8 ?L123_RELAUNCH` |  |
+| `?L123_RAN` | `RAN = 2.5 ?L123_RAN` | `run` onto what says the loop runs: fired by its full rate only |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `let_go` | bus | `+=` L124 |  |
+| `need` | input | `until` L124 |  |
+| `urge` | population | `until` L124 | L124 |
+| `aboard` | population |  | L124 |
+| `at_a_loss` | state |  | L124 |
+| `clear_prog` | input |  | L124 |
+| `current` | register |  | L124 |
+| `felt` | population |  | L124 |
+| `gap` | population |  | L124 |
+| `new_question` | input |  | L124 |
+| `relation` | input |  | L124 |
+| `showing` | population |  | L124 |
+| `subject` | state |  | L124 |
+| `taken` | state |  | L124 |
+| `tonic` | input |  | L124 |
+
+Not touched by any user (155): adopter, all_posed, asked, back_on, begin, believing, best, best_doubted, best_fair,
+best_plain, called, cand_doubted, cand_fair, cand_id, cand_plain, cand_sure, chain, chain_port, clean, cleaned,
+clearing, clearing_marked, climbing, committed, crediting, done_doubted, done_fair, done_sure, doubted,
+down_doubted, down_fair, down_plain, drop, dropped, dwelling, echo, eligible, emptied, ending, engaged, fair,
+falling_doubted, falling_fair, falling_plain, familiar, feigning, filing, guess, guess_b, hanging, has_fair,
+has_plain, has_sure, held_as, held_up, how, in_play, in_view, inked, inking, inscribing, keep, keeping, kept_true,
+kind_id, knows, lacked, lacker, launch, launched, launching, laying, lingering, linking, listed, listing, loaded,
+marked, member, met, met_any, missing, moved, musing, nobody, none_left, opened_on, outruled, owing, owned, owning,
+pace, picked, plain, poised, pondering, posing, presented, presenting, pressed, proposing, ready, recall, recalling,
+refuted, relaunching, reloading, revising, rising_fair, rising_plain, rising_sure, ruled_out, set_down, setting_out,
+settle, settled, shedding, shut, sole, some_taking, something_held, spare, spent, stands, starts, stepping, strange,
+stuck, stumped, supposer, supposing, sure, taken_in, taken_up, taking, to_doubted, to_fair, to_sure, trying,
+turning, under_way, unfelt, up_fair, up_plain, up_sure, vague, voicing, wipe, wipe_dwelling, wiped, wiping, won,
+wondering, worded, wording.
+
 ## lib/puzzle: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on
 
 What L76 to L78 added to lib/held_question, in one place, for the experiments after them. The walk's part: a store
@@ -1252,9 +1337,19 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the outcome seen, and the loop's end judged by it" (17 statements): L119, L121
 - "refuted: the supposition dropped, its token marked, the loop cleared" (21 statements): L119, L121
 - "the supposed link written: the subject linked to the token tried, under the question's first word" (15 statements): L119, L121
-- "the question asked again: the loop back on its subject, its words back in the slots, started" (14 statements): L119, L121, L123
-- "the next supposition: the first token listed and not ruled out" (15 statements): L121, L123
-- "the way that answers is the relation: of a link with a thing in view, of a question's word with none" (4 statements): L122, L123
-- "how two things stand: a pattern the world gives, no relation named" (5 statements): L122, L123, bench/ways_taken
-- "a way two things can stand: the first free one takes a pattern none knows, and answers it from then on" (15 statements): L123, bench/ways_taken
+- "the question asked again: the loop back on its subject, its words back in the slots, started" (14 statements): L119, L121, L123, lib/needs_suppose
+- "the next supposition: the first token listed and not ruled out" (15 statements): L121, L123, lib/needs_suppose
+- "how two things stand: a pattern the world gives, no relation named" (5 statements): L122, L123, bench/ways_taken, lib/needs_suppose
+- "the way that answers is the relation: of a link with a thing in view, of a question's word with none" (4 statements): L122, L123, lib/needs_suppose
+- "a way two things can stand: the first free one takes a pattern none knows, and answers it from then on" (15 statements): L123, bench/ways_taken, lib/needs_suppose
+- "what is supposed is written apart" (16 statements): L123, lib/needs_suppose
+- "the question kept: its words, the thing it is asked of, and where it lacked a link" (18 statements): L123, lib/needs_suppose
+- "a chain of relations kept under a token, and called by it" (14 statements): L123, lib/needs_suppose
+- "needs: a level each, one in control at a time" (10 statements): L123, lib/needs_suppose
+- "the things of a kind: a token answers the token it was said to be one of" (15 statements): L123, lib/needs_suppose
+- "the world's answer to what was tried" (7 statements): L123, lib/needs_suppose
+- "refuted, or nothing in particular: the supposition dropped, its token marked, the loop cleared" (21 statements): L123, lib/needs_suppose
+- "how much each thing is doubted as a supposition, from one question to the next" (58 statements): L123, lib/needs_suppose
+- "the supposed link written: the token that lacked a link, to the token tried, under the relation that reached nothing" (15 statements): L123, lib/needs_suppose
+- "what stood is kept: the supposed link written again, as a belief" (19 statements): L123, lib/needs_suppose
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared

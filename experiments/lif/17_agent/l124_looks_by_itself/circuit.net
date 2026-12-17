@@ -1,0 +1,87 @@
+title "One agent looks by itself: a need it cannot meet yields to curiosity, which looks where the question stopped, and the needs are met from what was found"
+# L123's network (lib/needs_suppose) and one more need, with no goal: curiosity. In control, it looks at the first
+# token it has not looked at (`gazed`, which the world reads); the world shows that thing and what stands with it,
+# or says that nothing does (`bare`); the showing writes the link as any showing does; the token is marked, and the
+# need lets go. With every token looked at the need takes no control. No fact is shown on the protocol's schedule:
+# three things and two keys are in view at the start, and the rest comes as answers to the network's looks.
+# A need whose question ends on nothing that can be tried (the world says `naught`), or with every supposition
+# refuted, is held off until something has been looked at, and the token its question stopped on is looked at first.
+use "lib/needs_suppose" @ c4403f15c1a2
+
+part "curiosity: in control, it looks at the first thing not looked at"
+    input bare                                  # the world's: nothing stands with the thing looked at
+    gazing = showing & urge[CURIOUS]
+    peering = gazing & !looking                 # one look for a spell of control
+    in token:
+        state explored cleared by clear_prog    # looked at, and the world has answered
+        unexplored = taken & !explored
+        roaming = wandering & unexplored & !any(token[<k].unexplored)
+        gaze = any(aimed, roaming)
+        state gazed cleared by new_question     # the token looked at: the act, read by the world
+        gazed <- gaze
+    sated = tonic & !any(token.unexplored)      # nothing left to look at: curiosity takes no control
+    urge[CURIOUS] until sated
+    beheld = any(token.gaze)
+    state looking cleared by new_question
+    looking <- beheld
+
+part "a need that cannot be met yields: held off until something has been looked at"
+    input naught                                # the world's: what the question ended on is nothing to try
+    state thwarted : BODY cleared by clear_prog
+    glancing = any(token.gazed)                 # for as long as a look lasts
+    for g in range(BODY):                       # the needs of the body: curiosity is not thwarted
+        foiled[g] = naught & urge[g]
+        beaten[g] = at_a_loss & urge[g]         # every thing of the kind supposed and refuted, or none known
+        thwarted[g] <- foiled[g]
+        thwarted[g] <- beaten[g]
+        urge[g] until thwarted[g]
+        need[g] until thwarted[g]               # its level stays: it is the level's effect that is held off
+        thwarted[g] until glancing
+
+part "curiosity looks first where the question stopped"
+    nowhere = naught & !aboard                  # the loop is on no token: it ended at its first step
+    in token:
+        state sought cleared by clear_prog      # the question of a need ended here, on nothing to try
+        pointing = naught & current[k]
+        rooted = nowhere & subject              # the question reached nothing: the thing it was asked of
+        sought <- pointing
+        sought <- rooted
+        sought until look_done
+        pointed = sought & unexplored
+        aimed = peering & pointed & !any(token[<k].pointed)
+    directed = any(token.pointed)
+    wandering = peering & !directed             # nowhere in particular: the first thing not looked at
+
+part "the look is over: what stands with the thing has been seen, or nothing does"
+    further = any(felt, relation[R_ISA])        # a thing comes with how it stands to the one looked at (by the
+                                                # inputs: the write of the link, `storing`, was too brief on one seed in six)
+    revealed = looking & further
+    state shown_more cleared by new_question
+    shown_more <- revealed
+    seen_through = shown_more & gap             # and it is out of view again
+    nothing_there = looking & bare
+    state seen_bare cleared by new_question     # the world's word is brief: kept
+    seen_bare <- nothing_there
+    look_ending = any(seen_through, seen_bare)
+    lulled = tonic & look_ending
+    looked = slow(any(lulled))
+    state look_done cleared by new_question
+    look_done <- looked
+    in token:
+        noted = look_done & gazed
+        explored <- noted
+    let_go[CURIOUS] += look_done                # as a need met: the next one in control, or curiosity again
+    # the look's latches are let go with the control (held until the next question, the need could not take it again)
+    released = tonic & !urge[CURIOUS]
+    look_done until released
+    looking until released
+    shown_more until released
+    seen_bare until released
+    in token:
+        gazed until released
+
+part "controls"
+    lesion "whole": ask.ch_ask, came.write
+    lesion "undirected": ask.ch_ask, came.write, token.sought.write         # where the question stopped is not noted
+    lesion "nothing marked": ask.ch_ask, came.write, token.explored.write   # a thing looked at is not marked
+    lesion "incurious": ask.ch_ask, came.write                              # the protocol never puts curiosity on

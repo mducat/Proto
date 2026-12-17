@@ -1,0 +1,24 @@
+# -m proto.lif.lang run L124 --gpu --full --save results/l124_looks_by_itself_gpu.json {'L124_N': '12', 'PYTHONUTF8': '1'} 2026-12-17T11:11:22
+L124 One agent looks by itself: a need it cannot meet yields to curiosity, which looks where the question stopped, and the needs are met from what was found: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/17_agent/l124_looks_by_itself, on the GPU.
+
+  circuits: whole 37455a8bab29, undirected ae256fabedf1, incurious 37455a8bab29
+
+  condition             first    looks_first          reach        s_first          looks           once          found         look_s         served           made          order           told        learned            s_0
+  whole           1.00 ± 0.00    8.42 ± 0.23    3.25 ± 0.13   69.56 ± 1.67   10.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.83 ± 0.03    0.95 ± 0.04    0.92 ± 0.06    0.75 ± 0.13    1.00 ± 0.00    0.89 ± 0.07    3.43 ± 0.02
+    triage: 6 of 180 questions failed, first cause of each:
+         3  (no cause found)                                order 1, served 2
+         2  after an answer of the world, no suppositio...  order 1, served 1
+         1  earlier: served wrong                           order 1
+      on seeds 103, 107 (3), 109 (2)
+  undirected      0.92 ± 0.08   10.00 ± 0.00   10.00 ± 0.00   76.22 ± 0.42   10.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00                   0.98 ± 0.02    0.98 ± 0.02    0.92 ± 0.08    1.00 ± 0.00    0.92 ± 0.06    3.44 ± 0.02
+    triage: 3 of 180 questions failed, first cause of each:
+         2  (no cause found)                                first 1, served 1
+         1  earlier: first wrong                            order 1
+      on seeds 105 (3)
+  incurious       0.00 ± 0.00    0.00 ± 0.00                                  0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00                   0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00               
+    triage: 96 of 180 questions failed, first cause of each:
+        60  (no cause found)                                first 12, served 48
+        36  earlier: first wrong                            looks 12, order 12, served 12
+      on seeds 100 (8), 101 (8), 102 (8), 103 (8), 104 (8), 105 (8), 106 (8), 107 (8), 108 (8), 109 (8), 110 (8), 111 (8)
+  not run, extra conditions (L124_ALL=1, or --all): nothing marked
+  rows kept: results/l124_looks_by_itself_gpu.json (each failed question: triage --from it)

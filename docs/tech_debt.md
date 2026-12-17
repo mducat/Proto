@@ -432,7 +432,9 @@ the project is summed up and the simplified repository is made, not before. Not 
   of a rule clears the whole second store of the kind's token (the only link there today). Neither was linted
   (`lint` plays a protocol a thousand times: L109's took 86 minutes).
 - **L123 (2026-12-17) copies L118's chain, L119's and L121's stages and doubt, L120's needs and L122's ways**: a
-  third copy of L119's parts. Pay off before step 2 of the agent: `lib/supposed`, `lib/needs`, `lib/ways`.
+  third copy of L119's parts. L123's network is now `lib/needs_suppose` (L124 uses it); L123 itself is still its own
+  copy (its `no chain` control sets a constant by the condition). Pay off: L123 on the library, its fingerprints
+  checked; then the library split (`lib/supposed`, `lib/needs`, `lib/ways`).
 - **Two races of the walk's controller** (`lib/tour_walk`, traced in L123): a relation's `tried` mark is cleared only as
   the next token comes in, so its first ask there starts 100 ms late and its timer can give it up before the link
   answers; and the clear's channel of `sel`, let go, can light again between two steps and clear the token just

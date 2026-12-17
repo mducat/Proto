@@ -117,9 +117,11 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
 
 **One agent (asked for on 2026-12-17, family `17_agent`).** Step 1, L123, is done and reported: needs, the chain
 as their question, relations not named, suppositions where a link lacks, graded doubt, the world's answer as the
-test, what stood kept as a belief, in one network with nobody asking (71 episodes of 72). Next steps, in this order:
-the world found by the agent's own acts (the facts are still shown: curiosity as a need, L112); things seen by the
-eye (L82) with the doubt read from the workspace's competition (L113, L114); a belief that fails wiped (L111).
+test, what stood kept as a belief, in one network with nobody asking (71 episodes of 72). Step 2, L124, is done and reported: no fact is
+shown unless the network looks (curiosity as a fourth need; a need that cannot be met yields, and the look goes
+where its question stopped): the world found on 12 seeds of 12. Next steps, in this order: things seen by the eye
+(L82) with the doubt read from the workspace's competition (L113, L114); a belief that fails wiped (L111); the
+order of three needs lost on 3 seeds of 12 in L124, to trace.
 
 **Relations not named (asked for on 2026-12-16, family `16_relations`).** Step 1, L122, is done and reported
 (2026-12-17: 132 questions of 132 with no relation named, as with them named).

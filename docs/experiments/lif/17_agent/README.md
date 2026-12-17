@@ -9,3 +9,4 @@ there only, and the limits in `docs/limits.md`. On the tokens and bound links of
 `experiments/lib/`.
 
 - [L123 A need asks, supposes, tries and keeps what stood](l123_lif_needs_ask_and_try.md)
+- [L124 It looks by itself](l124_lif_looks_by_itself.md)
