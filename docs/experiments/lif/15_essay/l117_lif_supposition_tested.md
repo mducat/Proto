@@ -4,7 +4,9 @@
 consequence is not what it then sees (41 of 41) and keeps those that fit (23 of 24); keys supposed in turn are so
 eliminated, and "what opens door 3", which no fact says, is answered by the key whose owner was seen on 35 of 36
 episodes (by "a key" when neither fits, 12 of 12); what is believed is as it was (60 questions of 60). With the test
-cut nothing is given up and the answer is right on 15 of 36; with one store on 12 of 36.**
+cut nothing is given up and the answer is right on 15 of 36; with one store on 12 of 36. Checked on Brian2 (report seeds 100 to 107, `whole` and
+`no test`): no measure and no gain differs from the GPU's by two standard errors; `whole` answers all 148 questions
+there.**
 
 L116 writes a supposed link apart, derives what follows and drops it when told. Here the drop is the network's own,
 and it makes a supposition a way to find something out: a link nobody showed is arrived at from a consequence that
@@ -64,6 +66,19 @@ The losses of `whole` are on one seed (110): the supposed link of one key is not
 the kind and ends on "a key"), as in L116 on the same seed; the supposition that fits is then refuted, rightly for
 what the network concluded, and the episode's answer is lost. Located, not traced. One question of `before` has no
 answer (the library's own).
+
+## Checked on Brian2 (report seeds 100 to 107, 2026-12-17)
+
+`run L117 --full --only "whole,no test"` without `--gpu`, `L117_N=8`, four processes at once (`PROTO_WORKERS=4`;
+12 h 41 min, about 3 h a job of about 100 s simulated; `results/l117_supposition_tested_brian2.txt`, rows in
+`.json`), compared seed by seed with the GPU report's rows (`experiments/lif/08_tokens/crosscheck_rows.py`,
+`results/l117_supposition_tested_crosscheck.txt`). No measure and no gain over `no test` differs by two standard
+errors. In `whole` Brian2 answers every question of the eight seeds (148 of 148; the GPU lost one believed fact
+before the suppositions on these seeds): every supposition refuted is given up and every one that fits is kept, and
+"what opens door 3" is right on 24 episodes of 24. In `no test` nothing is given up on either (0.00), and the answer
+at the end is right on 0.42 ± 0.05 of the episodes on Brian2 and 0.42 ± 0.08 on the GPU, so the gain of the test
+is the same, +0.58 on both (difference 0.00 ± 0.06). The time to the answer agrees too: 6.86 ± 0.03 s when the
+first key fits, 14.40 ± 0.09 when the second does (GPU 6.87 and 14.32). `one store` was not run on Brian2.
 
 ## Predictions
 

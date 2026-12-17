@@ -1,0 +1,11 @@
+L117 A supposition tested: dropped by the network when its consequence is not what is seen, kept when it is: 8 seeds (100 to 107), D:/dev/Proto/experiments/lif/15_essay/l117_supposition_tested.
+  circuits: whole ec76cf15a4d9, no test e4cc56dae75f
+  condition            before    consequence     right_drop     right_keep       inferred inferred_first inferred_second  inferred_none          after        s_first       s_second         s_none
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    6.86 ± 0.03   14.40 ± 0.09   14.93 ± 0.02
+    triage: 0 of 148 questions failed
+  no test         1.00 ± 0.00    0.80 ± 0.06    0.00 ± 0.00    1.00 ± 0.00    0.42 ± 0.05    1.00 ± 0.00    0.50 ± 0.11    0.00 ± 0.00    1.00 ± 0.00    6.86 ± 0.03   15.04 ± 0.17   15.29 ± 0.09
+    triage: 23 of 148 questions failed, first cause of each:
+        15  (no cause found)                                consequence 9, inferred 6
+         8  earlier: consequence wrong                      inferred 8
+      on seeds 100, 101 (3), 102 (4), 103 (4), 104 (4), 105 (4), 106 (2), 107
+  rows kept: results/l117_supposition_tested_brian2.json (each failed question: triage --from it)
