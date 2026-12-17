@@ -635,6 +635,7 @@ to report: a row of a lite run says so in its header (`as logic (--lite: a check
     .venv\Scripts\python -m proto.lif.lang run L83 --gates               # every seed and condition, as its gates, on the CPU
     .venv\Scripts\python -m proto.lif.lang gates L62 --only "^unit_"     # the circuit as boolean equations
     .venv\Scripts\python -m proto.lif.lang timeline L66.3 --gates --window 2500:5000
+    .venv\Scripts\python -m proto.lif.lang page L83 --gates --main          # the run's page, as its gates (`..._gates.html`); view.pyw: Run on
 
 The logic of the circuit read off its wiring (Mathias, 2026-12-17): one node per operator, not per population. The
 populations a motif adds to make an operator out of neurons are folded back into it: a gate `a while b` (its source
@@ -655,17 +656,19 @@ it replaces did. Without that delay L83 fails: a read answers in the one step be
 of what it reads, which a gate a step faster closes (a race of the circuit, which LIF's slower gates leave open).
 
 Against `--lite` (2026-12-17, 2 seeds of every condition, the same rows on every job): playground, L62 (x5.6),
-L66.3, L77 (x5.3), L83 (x10), L101 (x6.3), L122 (x4.7). The simulation itself is about 50 times faster (L83: 0.09 s a
+L66.3, L77 (x5.3), L83 (x10), L101 (x10), L119 (x6), L122 (x4.7), L124 (x6.4). The simulation itself is about 50 times faster (L83: 0.09 s a
 seed in the steps, against about 5); what is left is the protocol (its waits and reads, in Python) and building the
 nodes (about 0.3 s a condition).
 
-Rates. By default a source drives by its rate, as with `--lite`. `GATES_RATES=0` drops them, every source driving as
-one: the logic with no number but the thresholds. What then fails needs a rate, which the logic does not show: in L83
-the rule is written but never opens the third door, since the call (`choose`, an input at 100 Hz through a gate)
-passes the floor of the kinds' identities only at its rate (`tests/test_gates.py`). L101 too: the doors
-after the first take 8 walks against 6 and a coin is taken, and without its sentence kept the hatch's rule is not
-found. L62,
-L77 and L122 give the same rows with no rate at all: their logic alone does what they do.
+Rates. Nothing is a rate during the run: an input whose role declares a rate (`circuit.params`, `choose : rate=100`)
+weighs on its targets by it, twice an input at 47 Hz, and a gate relaying it as it does, weights fixed when the gates
+are built (`GATES_RATES=declared`, the default; `gates FOLDER` shows them in the sums). With that, L83 and L101 give
+`--lite`'s rows (2026-12-17). `GATES_RATES=none` makes every source weigh as one: L62, L77 and L122 still give the
+same rows, their logic alone does what they do; L83 and L101 do not, since their call (`choose`, through a gate)
+passes the floor of the kinds' identities only at its weight (L83: the rule written but the third door not opened;
+L101: 8 walks for the later doors against 6, a coin taken, the hatch's rule not found without its sentence kept;
+`tests/test_gates.py`). `GATES_RATES=run` takes the rate an input is set at as the run goes, as `--lite` (a
+protocol's `at` drive too).
 
 Never a result to report, as `--lite`. A change of a rule of `--lite` goes into the kernel too (`docs/tech_debt.md`).
 

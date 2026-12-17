@@ -1,6 +1,6 @@
 """Circuits run as their gates (`proto.lif.sim.gates`, `run --gates`): one node per operator, the double negations of
 the motifs folded, evaluated event by event. They give what `--lite` gives, row for row, and the third door of L83
-opens by its rule only when its call drives at its rate."""
+opens by its rule with its call weighed by its declared rate."""
 
 import os
 
@@ -51,11 +51,12 @@ def test_a_quiet_stretch_costs_a_step():
     assert copy.on("seen_1") and not copy.on("seen_0")
 
 
-def test_l83s_call_needs_its_rate():
-    """With rates, the rule written after two successes opens the third door; every source driving as one, the call
-    (100 Hz through a gate) no longer passes the floor of the kinds' identities."""
+def test_l83s_call_needs_its_declared_rate():
+    """The call (`choose`, declared at 100 Hz in circuit.params) weighs twice an input at 47 Hz, a weight fixed when
+    the gates are built: the rule written after two successes opens the third door. Every source as one, the call no
+    longer passes the floor of the kinds' identities."""
     assert rows("L83", ["after two"], 1, "gates")[0]["solved_3"] == 1.0
-    os.environ["GATES_RATES"] = "0"
+    os.environ["GATES_RATES"] = "none"
     try:
         assert rows("L83", ["after two"], 1, "gates")[0]["solved_3"] == 0.0
     finally:

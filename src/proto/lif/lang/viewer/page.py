@@ -8,7 +8,7 @@ opened in the browser.
     view.pyw (double-click)                                          # the same in a small window
 
 `--cpu` runs on Brian2 instead of the GPU, `--lite` as logic (`proto.lif.sim.lite`: a boolean per population, the
-same page; never a result); `--no-open` writes the page without opening it. A run asked again is
+same page; never a result), `--gates` as its gates (`proto.lif.sim.gates`, the same page); `--no-open` writes the page without opening it. A run asked again is
 drawn from the cache (`proto.lif.lang.viewer.view`); `--fresh` runs it again.
 """
 
@@ -63,8 +63,9 @@ def main(argv: list[str] | None = None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
     gpu = "--cpu" not in argv
     lite = "--lite" in argv
+    gates = "--gates" in argv
     open_page = "--no-open" not in argv
-    argv = [a for a in argv if a not in ("--cpu", "--no-open", "--lite")]
+    argv = [a for a in argv if a not in ("--cpu", "--no-open", "--lite", "--gates")]
     if argv and not argv[0].startswith("-"):
         name, rest = argv[0], argv[1:]
     else:
@@ -78,10 +79,10 @@ def main(argv: list[str] | None = None) -> None:
         shown = folder.relative_to(ROOT).as_posix()
     except ValueError:
         shown = folder.as_posix()
-    print(f"{shown}, " + ("as logic (--lite)" if lite else f"on the {'GPU' if gpu else 'CPU (Brian2)'}"))
+    print(f"{shown}, " + ("as its gates (--gates)" if gates else "as logic (--lite)" if lite else f"on the {'GPU' if gpu else 'CPU (Brian2)'}"))
     from .view import main as view
 
-    view([shown, *(["--lite"] if lite else ["--gpu"] if gpu else []),
+    view([shown, *(["--gates"] if gates else ["--lite"] if lite else ["--gpu"] if gpu else []),
           *(["--open"] if open_page else []), *rest])
 
 

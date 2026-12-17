@@ -161,7 +161,7 @@ def cache_key(folder, condition: str, seed: int, until, bin_ms: float, gpu: bool
     files = _sources(Path(folder))
     names = sorted({n for text in files.values() for n in re.findall(r"\?([A-Za-z_]\w*)", text)})
     text = json.dumps({"files": files, "environment": {n: os.environ.get(n) for n in names}, "condition": condition,
-                       "seed": int(seed), "until": until, "bin": bin_ms, "activity_bin": activity_bin, "gpu": gpu if gpu == "lite" else bool(gpu), "motifs": bool(motifs),
+                       "seed": int(seed), "until": until, "bin": bin_ms, "activity_bin": activity_bin, "gpu": gpu if gpu in ("lite", "gates") else bool(gpu), "motifs": bool(motifs),
                        "format": FORMAT}, sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()[:20]
 
@@ -304,6 +304,10 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
         from ...sim.lite import LiteCopy, LiteNet
 
         bench = LiteCopy(LiteNet.from_compiled(net, logic, condition))
+    elif gpu == "gates":  # as its gates (`proto.lif.sim.gates`): each node on firing one spike a step, as lite
+        from ...sim.gates import GateCopy, GateNet
+
+        bench = GateCopy(GateNet.from_compiled(net, logic, condition))
     else:
         bench = make_bench(circuit, c, seed, gpu)
     bench.learning(False)
@@ -361,7 +365,9 @@ def record_run(folder, condition: str, seed: int, until: float | None = None, bi
                      "summary": f"{len(one.populations)} populations, {neurons} neurons, {len(one.projections)} "
                                 f"projections" + (f" for agent {agent} of {len(views)}" if agent else "")
                                 + f" ({Path(folder).as_posix()}, seed {seed})"
-                                + (", run as logic (--lite: a boolean per population, 200 Hz when on)" if gpu == "lite" else ""),
+                                + (", run as logic (--lite: a boolean per population, 200 Hz when on)" if gpu == "lite"
+                                   else ", run as its gates (--gates: one node per operator, 200 Hz when on)"
+                                   if gpu == "gates" else ""),
                      "inputs": [n for n in inputs if agent is None or n.startswith(agent + "_")],
                      "expect": expect, **data, "activity": activity, "lines": lines_, "windows": windows}
                     | ({"agent": agent} if agent else {}))
@@ -428,6 +434,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--main", action="store_true", help=argparse.SUPPRESS)  # the default since 2026-12-17
     parser.add_argument("--gpu", action="store_true", help="run on the GPU (proto.lif.sim.gpu)")
     parser.add_argument("--lite", action="store_true", help="run as logic, a boolean per population (proto.lif.sim.lite)")
+    parser.add_argument("--gates", action="store_true", help="run as its gates, one node per operator (proto.lif.sim.gates)")
     parser.add_argument("--motifs", action="store_true", help="the blueprint a node per motif, not per statement")
     parser.add_argument("--out", default=None)
     parser.add_argument("--open", action="store_true", help="open the page in the browser once written")
@@ -444,8 +451,10 @@ def main(argv: list[str] | None = None) -> None:
     args.folder = str(resolve(args.folder))
     if args.lite:
         args.gpu = "lite"
+    if args.gates:
+        args.gpu = "gates"
     began = time.perf_counter()
-    out = Path(args.out or pages_folder(Path(args.folder)) / f"{stem(Path(args.folder))}_s{args.seed}{'_lite' if args.lite else ''}.html")
+    out = Path(args.out or pages_folder(Path(args.folder)) / f"{stem(Path(args.folder))}_s{args.seed}{'_gates' if args.gates else '_lite' if args.lite else ''}.html")
     out.parent.mkdir(parents=True, exist_ok=True)
     folder = Path(args.folder)
     # the page's runs kept, under the key of its runs with the conditions asked: asked again, nothing is run; the

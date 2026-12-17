@@ -90,6 +90,9 @@ def signs(root, size: int) -> tuple:
     return tuple(images)
 
 
+MODES = {"the GPU": [], "the CPU (Brian2)": ["--cpu"], "as logic (--lite, a boolean per population)": ["--lite"],
+         "as its gates (--gates, one node per operator)": ["--gates"]}
+
 class App:
     def __init__(self, root: tk.Tk) -> None:
         self.root, self.lines, self.proc = root, queue.Queue(), None
@@ -144,9 +147,11 @@ class App:
         self.seed = ttk.Entry(frame, width=6)
         self.seed.insert(0, "0")
         self.seed.grid(row=4, column=1, sticky="w")
-        self.cpu = tk.BooleanVar(value=False)
-        ttk.Checkbutton(frame, text="CPU (Brian2) instead of the GPU", variable=self.cpu).grid(row=5, column=1,
-                                                                                               sticky="w")
+        ttk.Label(frame, text="Run on").grid(row=5, column=0, sticky="w")
+        self.mode = ttk.Combobox(frame, state="readonly", width=40,
+                                 values=list(MODES))  # the GPU, Brian2, or as logic (a check, never a result)
+        self.mode.current(0)
+        self.mode.grid(row=5, column=1, sticky="w")
         self.button = ttk.Button(frame, text="Build the page", command=self.build)
         self.main = tk.BooleanVar(value=True)
         ttk.Checkbutton(frame, text="The main condition only (the protocol's first)", variable=self.main).grid(
@@ -233,11 +238,10 @@ class App:
             command += ["--seed", seed]
         if self.main.get():
             command += ["--main"]
-        if self.cpu.get():
-            command.append("--cpu")
+        command += MODES[self.mode.get()]
         self.log.delete("1.0", "end")
         self.log.insert("end", " ".join(command[3:]) + "\n")
-        self.status.config(text=f"Running {name} on the {'CPU' if self.cpu.get() else 'GPU'}...", foreground="")
+        self.status.config(text=f"Running {name}, {self.mode.get()}...", foreground="")
         self.button.state(["disabled"])
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
         self.proc = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,

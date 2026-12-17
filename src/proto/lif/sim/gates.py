@@ -1,5 +1,5 @@
 """A circuit run as its gates (`run --gates`): the logic of the circuit read off its wiring, one node per operator,
-evaluated event by event in compiled code. No neurons and no rates.
+evaluated event by event in compiled code. No neurons, and no rate computed as it runs.
 
 `--lite` (`proto.lif.sim.lite`) keeps a boolean per population and recomputes every population's weighted sums each
 step. Here the populations a motif adds to make an operator out of neurons are folded back into the operator, and the
@@ -21,9 +21,11 @@ weights are read once, when the gates are built:
 A step is still 5 ms and every node keeps the delay its populations had: a folded clause changes a step after what
 it reads, as the hold or the NOT it replaces did, so the races of the circuit stay (a read that answers in the step
 between the end of a write and the end of what it reads, in L83, is lost if a gate answers a step sooner; a set must
-hold two steps, a choice four). By default a source drives its targets by its rate, as with `--lite` (an input set at
-100 Hz twice as one at 47 Hz, a gate as its source); `GATES_RATES=0` makes every source drive as one, the logic with
-no rate: what then fails needs a rate (L83's call, 100 Hz through a gate past the floor of the kinds' identities).
+hold two steps, a choice four). No rate is computed during the run: an input whose role declares a rate
+(`rate=100` in `circuit.params`) weighs on its targets by it, and a gate relaying it as it does, weights fixed when
+the gates are built (`GATES_RATES=declared`); `GATES_RATES=none` makes every source weigh as one, the logic with no
+number but the thresholds (what then fails needs its call's weight: L83, L101), `GATES_RATES=run` the rate an input
+is set at as the run goes, as `--lite`.
 An input below 50 Hz writes no bound synapse either way. Never a result to report: a check of the logic, like `--lite`
 (`docs/tools.md`).
 """
@@ -63,12 +65,16 @@ class GateNet:
     """The gates of a circuit, built from its `LiteNet` (the same circuit, lesions and agents, the same reading of
     each population's kind)."""
 
-    def __init__(self, lite: LiteNet, rates: bool | None = None):
-        """`rates`: a source drives by its rate, as with `--lite` (an input at 100 Hz twice as one at 47 Hz, a gate as
-        its source); False, every source drives as one (`GATES_RATES=0`)."""
+    def __init__(self, lite: LiteNet, drives: dict | None = None, rates: str | None = None):
+        """`rates` (`GATES_RATES`): "declared" (the default), each input weighs on its targets by the rate its role
+        declares (`circuit.params`, `rate=100`: twice an input at 47 Hz), a gate relaying it as it does, the weights
+        fixed once built; "run", by the rate it is set at as the run goes, as `--lite` (a protocol's `at` too); "none",
+        every source as one. `drives`: each input's declared drive (mV, `Net.drives`)."""
         import os
 
-        rates = os.environ.get("GATES_RATES", "1") != "0" if rates is None else rates
+        rates = rates or os.environ.get("GATES_RATES", "declared")
+        if rates not in ("declared", "run", "none"):
+            raise ValueError(f"GATES_RATES: declared, run or none, not {rates!r}")
         L, n = lite, lite.n
         self.lite, self.n, self.names, self.ix = L, n, L.names, L.ix
         m, theta = L.masks, int(THETA * SCALE)
@@ -230,16 +236,32 @@ class GateNet:
         self.nblist = pairs[:, 1].copy()
         self.tonic_of = L.tonic_of.astype(np.int64)
         self.loop, self.selector, self.is_input = L.loop, L.selector, L.is_input
-        self.gate_src = L.gate_src.astype(np.int64) if rates else np.full(n, -1, np.int64)
+        self.gate_src = L.gate_src.astype(np.int64) if rates == "run" else np.full(n, -1, np.int64)
         self.rates = rates
+        if rates == "declared":  # each input's declared rate, and a gate's relaying it, folded into its weights
+            level = np.ones(n)
+            for name, mv in (drives or {}).items():
+                if name in self.ix and self.is_input[self.ix[name]]:
+                    level[self.ix[name]] = _rate(mv) / _REF_RATE
+            for g in L.relay:
+                level[g] = max(level[L.gate_src[g]], 1.0)
+            src = np.repeat(np.arange(n), np.diff(self.ostart))
+            scale = (self.okind == TO_E) & (level[src] != 1.0)
+            self.ow[scale] = np.round(self.ow[scale] * level[src[scale]]).astype(np.int64)
+            self.declared = {self.names[i]: float(level[i]) for i in np.flatnonzero(level != 1.0)}
 
     @classmethod
     def from_compiled(cls, net, logic, condition: str | None = None) -> "GateNet":
-        return cls(LiteNet.from_compiled(net, logic, condition))
+        agents = list(net.agents)
+        drives = {f"{a}_{k}": v for a in agents for k, v in net.drives.items()} if agents else dict(net.drives)
+        return cls(LiteNet.from_compiled(net, logic, condition), drives)
 
     @classmethod
     def from_folder(cls, folder, condition: str | None = None) -> "GateNet":
-        return cls(LiteNet.from_folder(folder, condition))
+        from ..lang.compiler.compile import compile_net
+
+        _, net, logic = compile_net(folder, condition)
+        return cls.from_compiled(net, logic, condition)
 
     def describe(self) -> str:
         """The gates, by kind, and the double negations folded."""
@@ -400,7 +422,7 @@ class GateCopy:
         if isinstance(on, float) and on:
             on, strength = True, on
         rate = _rate(strength) if on else 0.0
-        self.k.set_input(i, bool(on), bool(on) and rate < WRITE_HZ, rate / _REF_RATE if self.net.rates else 1.0)
+        self.k.set_input(i, bool(on), bool(on) and rate < WRITE_HZ, rate / _REF_RATE if self.net.rates == "run" else 1.0)
 
     def learning(self, on: bool, pathway: bool = True) -> None:
         pass
