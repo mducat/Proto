@@ -123,9 +123,10 @@ where its question stopped): the world found on 12 seeds of 12. Step 3, L125, is
 (L82's eye, lib/kinds's kinds): every image sorted, the episodes as well as with the kinds told. Step 4, L126, is done and reported: a belief that fails is let go (the
 world changes), the thing looked at again, the need met all the same. Step 5a, L127, is done and reported: four effectors nobody
 names, the one the world answers to found by trying (2.75 ± 0.28 fired, then 1), kept, and let go when another
-becomes the one that acts; 96 questions of 96 with the agent acting by itself. Next steps, asked for by Mathias on
-2026-12-17: 5b the map and "go to", which makes the puzzle (the agent goes, takes and opens the door itself; an
-effector is then called by the effect wanted, as a way by its pattern); 5c (approved by Mathias on 2026-12-17) a pushing puzzle of the sokoban kind in small
+becomes the one that acts; 96 questions of 96 with the agent acting by itself. Step 5b's first half, L128, is done and reported: things have places, the
+agent goes to the key, takes it, comes back and uses it (94 questions of 96), each effector kept for the effect it
+brought. Next steps, asked for by Mathias on 2026-12-17: 5b's second half, going as a walk on the map (L66 to
+L78's wave and walk in this agent; the page shows the map and what the agent does on it); 5c (approved by Mathias on 2026-12-17) a pushing puzzle of the sokoban kind in small
 levels (one box, two or three pushes): a push cannot be undone, so the agent has to suppose a push and follow
 its chain before acting; 6 communication (a second agent says what it found and its doubt). Then the doubt read from the workspace's competition on what is seen, and kinds found without being taught.
 

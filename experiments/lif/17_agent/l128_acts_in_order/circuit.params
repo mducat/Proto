@@ -1,0 +1,45 @@
+use "lib/agent_revises" @ e4639708154f
+
+# something is to be done
+ended, plain_end, biding : AND
+RIPE = 0.7 ?L128_RIPE                       # the end of a question onto its slow end: longer than a listing takes (MULL)
+ripe             : w=RIPE
+timely, fetching, grasping, homing, applying, closed_out, afresh : HOLD, relay=WANT, clear=W53.reset
+under_hand, answered, wished : w=9
+starting, come_to_it, got_hold, come_back, told_end : AND
+in token:
+    trod         : HOLD, relay=WANT, clear=W53.reset
+    inner, passed, to_thing, to_store : AND
+    dest         : w=9
+
+# an act
+acting, lull, renewed, hand_ready : HOLD, relay=WANT, clear=W53.reset
+occupied, unsettled : w=9
+told_back        : HOLD, relay=WANT, clear=W53.reset
+settling         : AND
+settled_on       : w=POSE
+hands_free, hanging_on, hand_down, calm, drive, ok_reach, ok_hold, ok_open, flop : AND
+WAIT = 0.7 ?L128_WAIT                       # how long an effect is awaited: some 300 ms (at 0.45, 9 s)
+wait_over        : w=WAIT
+rested_hand      : w=POSE
+stilled          : AND
+still_long       : w=POSE
+purpose, aware, steady : HOLD, relay=WANT, clear=W53.reset
+committed        : w=9
+taken_as         : AND
+some_usable, some_fired, some_did, going, some_left : w=9
+in motor:
+    apt, dud_for, fired, did : HOLD, relay=WANT, clear=W53.reset
+    suited, no_use, earned, spoilt, usable, first_usable, unfired, first_unfired, go_apt, go_new, credited, in_vain : AND
+    fit, dud, set_off : w=9
+
+# nothing can be done
+helpless, unfinished, stopped, stranded : AND
+stalled          : w=RIPE
+naught.helpless, naught.given_up : w=CMD
+given_up         : HOLD, relay=WANT, clear=W53.reset
+
+# the look (lib/agent_sees gives 250 ms to read the kind): at 250 the link `is a` of one key in six was not written
+# (its units at 53 Hz against 120, seed 1), the key was never listed under its kind, and never supposed
+DECIDE = 400 ?L128_DECIDE
+LOOK_AT = 750

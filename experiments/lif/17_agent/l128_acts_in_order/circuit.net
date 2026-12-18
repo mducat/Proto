@@ -1,0 +1,148 @@
+title "One agent goes, takes, comes back and uses: acts in order toward a need, each effector known by the effect it brought"
+# L126's network (lib/agent_revises), with L127's effectors, which nobody names. In L127 one effector did all: the
+# key was tried where the agent stood. Here things have places and the agent has one, and a hand:
+#   one effector takes the agent to the thing the network points at (`dest`): it has arrived;
+#   one takes the thing that is where the agent is: it is held;
+#   one uses what is held on the store where the agent is: the need is met, or the store stays shut;
+#   one does nothing. Which is which is drawn for each seed, and never told.
+# When a need's question has ended on a thing, the network wants, in order: to be where that thing is, to hold it,
+# to be where the question passed before it ended (the store), and the store opened. At each step it fires the
+# effector it knows for that effect, or else the effectors in turn until the effect comes; the effector that
+# brought an effect is kept for that effect.
+use "lib/agent_revises" @ 4cb7e9429f26
+module motor : EFFECTORS, cleared by clear_prog
+index v : WANTS
+
+part "the question ended on a thing: something is to be done"
+    # L127's lines.
+    ended = concluded & pressed
+    plain_end = ended & !wondering              # not on a kind whose things are being listed
+    biding = tonic & plain_end
+    ripe = slow(any(biding))                    # after the time a listing takes to show
+    state timely cleared by new_question, revising   # kept: the slow end fires too weakly to drive what follows
+    timely <- ripe
+
+part "what is wanted, in order: to be there, to hold it, to be back at the store, the store opened"
+    input arrived                               # the body's: it is where it was going
+    input gained                                # the body's: it holds the thing it stood by
+    state fetching cleared by grasping, new_question, revising
+    state grasping cleared by homing, new_question, revising
+    state homing cleared by applying, new_question, revising
+    state applying cleared by new_question, revising
+    state closed_out cleared by new_question, afresh     # the store answered: the acts of this question are over
+    state afresh cleared by acting              # a supposition relaunched: its acts are others
+    afresh <- relaunching
+    under_hand = any(fetching, grasping, homing, applying, closed_out)
+    starting = timely & !under_hand
+    fetching <- starting
+    come_to_it = arrived & fetching
+    grasping <- come_to_it
+    got_hold = gained & grasping
+    homing <- got_hold
+    come_back = arrived & homing
+    applying <- come_back
+    answered = any(met_any, shut)
+    told_end = answered & applying
+    closed_out <- told_end
+    wished[W_REACH] = any(fetching, homing)
+    wished[W_HOLD] = any(grasping)
+    wished[W_OPEN] = any(applying)
+
+part "where to: the thing the question ended on, then the token it passed before its end"
+    in token:
+        state trod cleared by new_question, revising   # the question went through this token
+        trod <- current[k]
+        inner = trod & !subject                 # not the thing it started from
+        passed = inner & !current[k]            # nor the one it ended on: the store
+        to_thing = fetching & current[k]
+        to_store = homing & passed
+        dest = any(to_thing, to_store)          # read by the world: where the effector that goes takes the agent
+
+part "an act: an effector fired, its effect awaited, a pause, and the next"
+    state acting cleared by lull, closed_out, new_question, revising
+    state lull cleared by renewed, new_question # the wait is over
+    state renewed cleared by hand_ready, new_question   # the pause is over: what the act left is cleared
+    state hand_ready cleared by lull, new_question   # (kept through the next act: let go at once, `renewed` came back)
+    occupied = any(acting, lull, renewed, closed_out)
+    state aware cleared by new_question, revising   # a step is wanted, and has been for the time the choice of an
+    state steady cleared by new_question, revising  # effector takes to follow it (two latches, one after the other)
+    aware <- under_hand
+    settling = tonic & aware
+    settled_on = slow(any(settling))
+    steady <- settled_on
+    hands_free = steady & !occupied
+    hanging_on = tonic & acting
+    wait_over = slow(any(hanging_on))           # the time an effect takes
+    lull <- wait_over
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    renewed <- rested_hand
+    unsettled = any(lull, some_fired, some_did)
+    calm = renewed & !unsettled
+    stilled = tonic & calm                      # quiet for a while: a latch let go too soon comes back
+    still_long = slow(any(stilled))
+    hand_ready <- still_long
+    # what the act was for, kept from its start to the pause's end: the effect wanted changes when it comes
+    state purpose : WANTS cleared by renewed, new_question, afresh
+    committed = any(purpose)
+    drive[v] = acting & wished[v]
+    taken_as[v] = drive[v] & !committed
+    purpose[v] <- taken_as[v]
+    ok_reach = arrived & purpose[W_REACH]
+    ok_hold = gained & purpose[W_HOLD]
+    ok_open = answered & purpose[W_OPEN]
+    state told_back cleared by renewed, new_question, afresh   # the effect wanted came (kept: the meeting is brief and weak)
+    told_back <- ok_reach
+    told_back <- ok_hold
+    told_back <- ok_open
+
+part "which effector: the one kept for the effect wanted, or else the first not fired for it"
+    in motor:
+        state apt : WANTS cleared by clear_prog         # it brought this effect
+        state dud_for : WANTS cleared by new_question   # fired for this effect in this question, and it did not come
+        state fired cleared by renewed, new_question, revising   # the act: read by the world
+        state did cleared by renewed, new_question, afresh      # this act brought what was wanted
+        for v in range(WANTS):
+            suited[v] = apt[v] & wished[v]
+            no_use[v] = dud_for[v] & wished[v]
+            earned[v] = credited & purpose[v]
+            apt[v] <- earned[v]
+            spoilt[v] = in_vain & purpose[v]
+            dud_for[v] <- spoilt[v]
+        fit = any(suited)
+        dud = any(no_use)
+        usable = fit & !dud
+        first_usable = usable & !any(motor[<k].usable)
+        unfired = tonic & !any(fit, dud)
+        first_unfired = unfired & !any(motor[<k].unfired)
+        go_apt = hands_free & first_usable
+        go_new = hands_free & first_unfired & !some_usable
+        set_off = any(go_apt, go_new)
+        fired <- set_off
+        credited = fired & told_back
+        did <- credited
+        in_vain = fired & flop
+    some_usable = any(motor.usable)
+    some_fired = any(motor.fired)
+    some_did = any(motor.did)
+    flop = lull & !told_back                    # the wait over, and what was wanted did not come
+    going = any(motor.set_off)
+    acting <- going
+
+part "nothing can be done: the need yields by itself"
+    # L127's lines.
+    some_left = any(motor.usable, motor.unfired)
+    helpless = hands_free & !some_left          # every effector fired for this effect, and it did not come
+    unfinished = dead & left_q                  # the loop ended with words left: a step it could not take
+    stopped = unfinished & pressed
+    stranded = tonic & stopped
+    stalled = slow(any(stranded))
+    naught += helpless                          # as the world's word in L124 to L126: the need yields, and curiosity
+    state given_up cleared by new_question      # looks where the question stopped (lib/agent_looks)
+    given_up <- stalled
+    naught += given_up
+
+part "controls"
+    lesion "whole": ask.ch_ask, came.write
+    lesion "nothing kept": ask.ch_ask, came.write, motor.apt.write    # no effector is kept for an effect
+    lesion "no way back": ask.ch_ask, came.write, token.to_store      # the store is not pointed at

@@ -1,0 +1,23 @@
+# -m proto.lif.lang run L128 --gpu --all --full --save results/l128_acts_in_order_gpu.json {'L128_N': '12', 'PYTHONUTF8': '1'} 2026-12-18T02:18:23
+L128 One agent goes, takes, comes back and uses: acts in order toward a need, each effector known by the effect it brought: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/17_agent/l128_acts_in_order, on the GPU.
+
+  circuits: whole 6a4a41bd3474, nothing kept f13d449c7d7e, no way back 76817e255e4f
+
+  condition            sorted          first         served        to_find      as_placed          fired            s_0
+  whole           1.00 ± 0.00    0.92 ± 0.08    0.98 ± 0.02    8.33 ± 0.40    0.83 ± 0.11    4.47 ± 0.08    6.95 ± 0.13
+    triage: 2 of 96 questions failed, first cause of each:
+         1  (no cause found)                                served 1
+         1  a look did not end                              first 1; seen on 1 that did not fail
+      on seeds 101, 103
+  nothing kept    1.00 ± 0.00    0.83 ± 0.11    1.00 ± 0.00    8.33 ± 0.40    0.83 ± 0.11    7.60 ± 0.35   10.94 ± 0.36
+    triage: 2 of 96 questions failed, first cause of each:
+         2  a look did not end                              
+      on seeds 103, 108
+  no way back     1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                                                            
+    triage: 72 of 96 questions failed, first cause of each:
+        58  (no cause found)                                first 10, served 48
+        10  earlier: first wrong                            served 10
+         2  a look did not end                              first 2
+         2  earlier: a look did not end                     served 2
+      on seeds 100 (6), 101 (6), 102 (6), 103 (6), 104 (6), 105 (6), 106 (6), 107 (6), 108 (6), 109 (6), 110 (6), 111 (6)
+  rows kept: results/l128_acts_in_order_gpu.json (each failed question: triage --from it)

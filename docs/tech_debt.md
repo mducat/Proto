@@ -456,6 +456,12 @@ the project is summed up and the simplified repository is made, not before. Not 
   `lib/puzzle_synaptic`), and reads L82's `eye.npz` from another experiment's folder. Pay off: the eye and the kinds as
   a library on names both bases share. L124's own circuit lacks two fixes `lib/agent_looks` has (the latch `at_a_loss`
   thwarting the next need; a need held off past its episode): L124 on the library, reported again.
+- **A module's name that a library also has is read as the library's** in `any(module.name)`: L127's `some_left`
+  reads lib/held_question's `untried` and its `going` a library's `go`, so its need never yields by `helpless`
+  (nothing lost there: the world always answers). L128 renames them; the compiler should refuse or scope the name.
+  An index named `w` repeats every line with a `w=` value. L128: the 0.47 effectors above four for a use, the loss
+  on seed 101 and `a look did not end` on seed 103 are not traced; its `DECIDE = 400` (the kind read longer, the
+  link `is a` of one key in six was not written at 250) belongs in lib/agent_sees, with L125 to L127 run again.
 - **L127's wait for the world's answer is short** (some 300 ms, the protocol answering in 100 to 200): the slow
   synapse's weight sets a delay steeply (0.7: 300 ms; 0.45: 9 s), so a longer wait needs a chain of timers. The 6
   questions lost by its control `nothing kept` (seeds 103, 107) are not traced. `lib/agent_revises` is L126's net

@@ -1,0 +1,6 @@
+use "lib/agent_revises" @ 98f6087579dd
+EFFECTORS = 4                        # go, take, use, and one that does nothing: which is which is the world's
+WANTS = 3                            # the effects wanted
+W_REACH = 0                          # to be where a thing is
+W_HOLD = 1                           # to hold it
+W_OPEN = 2                           # the store opened (or not)

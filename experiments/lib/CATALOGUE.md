@@ -7,7 +7,7 @@ reach into it, which *Surface used* lists (read: a user's lines read the name; b
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
 - `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 2
-- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 1
+- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 2
 - `lib/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 2
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
@@ -94,29 +94,32 @@ failed more doubted than before.
 - **Size**, compiled alone: 12554 populations, 256124 neurons, 32825 projections; shape `4cb7e9429f26`
 - **Parts**: a belief that fails: the store stays shut and nothing was supposed; the token that believed lets go of what it holds, and is to look at again; no conclusion is named: the token a question started from writes nothing at its end; a need held off with nothing left to look at asks again; what failed is doubted more
 
-**Used by** (1)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L127 | One agent finds what its effectors do by trying them: the one that brings an answer is kept, and let go when it brings none | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
+| L128 | One agent goes, takes, comes back and uses: acts in order toward a need, each effector known by the effect it brought | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `naught` | input | `+=` L127 | L127 |
-| `clear_prog` | input |  | L127 |
-| `concluded` | population |  | L127 |
-| `dead` | state |  | L127 |
-| `left_q` | population |  | L127 |
-| `met_any` | population |  | L127 |
-| `new_question` | input |  | L127 |
-| `pressed` | population |  | L127 |
-| `relaunching` | state |  | L127 |
-| `revising` | state |  | L127 |
-| `shut` | input |  | L127 |
-| `tonic` | input |  | L127 |
-| `wondering` | population |  | L127 |
+| `naught` | input | `+=` L127, L128 | L127 |
+| `clear_prog` | input |  | L127, L128 |
+| `concluded` | population |  | L127, L128 |
+| `dead` | state |  | L127, L128 |
+| `left_q` | population |  | L127, L128 |
+| `met_any` | population |  | L127, L128 |
+| `new_question` | input |  | L127, L128 |
+| `pressed` | population |  | L127, L128 |
+| `relaunching` | state |  | L127, L128 |
+| `revising` | state |  | L127, L128 |
+| `shut` | input |  | L127, L128 |
+| `tonic` | input |  | L127, L128 |
+| `wondering` | population |  | L127, L128 |
+| `current` | register |  | L128 |
+| `subject` | state |  | L128 |
 
 Not touched by any user (24): belied, believer, disowning, held_here, hindered, lapsing, let_down, letting_go,
 looked_again, mistaken, pausing, rested, retrying, reviewed, shed, slipping_doubted, slipping_fair, slipping_plain,
@@ -1521,4 +1524,5 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "no conclusion is named: the token a question started from writes nothing at its end" (3 statements): L126, lib/agent_revises
 - "a need held off with nothing left to look at asks again" (8 statements): L126, lib/agent_revises
 - "what failed is doubted more" (8 statements): L126, lib/agent_revises
+- "the question ended on a thing: something is to be done" (6 statements): L127, L128
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared
