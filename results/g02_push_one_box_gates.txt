@@ -1,0 +1,19 @@
+﻿G02 A box pushed onto its target: where to stand found by carrying the target's way to the box one place further: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g02_push_one_box, as its gates (a gate experiment).
+
+  circuits: whole 1471e580aa8b, no aim 1228168bdb64, no detour 9d0de4069f2c
+
+  condition            solved            box         target         behind          moves      ms_behind        ms_wave        ms_walk      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    5.50 ± 0.15  850.00 ± 0.00 14344.44 ± 192.00 1875.00 ± 52.76 49333.33 ± 509.06
+    triage: 0 of 72 questions failed
+  no aim          0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    2.50 ± 0.15  150.00 ± 0.00 12777.78 ± 802.71 912.50 ± 56.53               
+    triage: 24 of 72 questions failed, first cause of each:
+        12  (no cause found)                                behind 12
+        12  earlier: behind wrong                           solved 12
+      on seeds 100 (2), 101 (2), 102 (2), 103 (2), 104 (2), 105 (2), 106 (2), 107 (2), 108 (2), 109 (2), 110 (2), 111 (2)
+  no detour       0.33 ± 0.14    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.17 ± 0.41  850.00 ± 0.00 15266.67 ± 821.96 1325.00 ± 88.23 60050.00 ± 1645.95
+    triage: 8 of 72 questions failed, first cause of each:
+         8  earlier: the walk did not stop on a token       
+      on seeds 100, 101, 103, 107, 108, 109, 110, 111
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G02_FULL=1 or --full: every seed)
+    solved: whole - no aim = +1.00 ± 0.00 on 12 seeds, p = 0
+  rows kept: results/g02_push_one_box_gates.json (each failed question: triage --from it)

@@ -6,8 +6,8 @@ times faster than `--lite` and with no GPU. Made for what needs many quick tries
 of one box and two or three pushes) and two agents that talk (Mathias, 2026-12-18).
 
 A folder here is written as any experiment in the text form (`circuit.net`, `.consts`, `.params`, `.protocol`,
-`docs/netlang.md`) and named `gNN_<slug>/`, with steps and variants as subfolders: `g01_push_one_box/` is G01,
-`g01_push_one_box/2_two_pushes/` is G01.2. There are no families: the number alone orders them. It `use`s only
+`docs/netlang.md`) and named `gNN_<slug>/`, with steps and variants as subfolders: `g02_push_one_box/` is G02,
+`g02_push_one_box/2_two_pushes/` is G02.2. There are no families: the number alone orders them. It `use`s only
 `lib/`, as every experiment. Its doc is `docs/experiments/gate/gNN_<slug>.md`, its line in the status table under
 *Gate experiments*.
 

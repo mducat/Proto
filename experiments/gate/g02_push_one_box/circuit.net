@@ -1,0 +1,75 @@
+title "A box pushed onto its target: where to stand found by carrying the target's way to the box one place further"
+# G01's network (L77's, run as its gates) on a ring of eight places and a centre, with a box and its target, each at
+# a place. The network asks where the box is, and a wave from there gives every place its pointer toward the box: the
+# target's is the move that leads from the target to the box. That move is kept (`aimed`) and asked again from the
+# box's place: the place it reaches is where to stand, beyond the box, in line with the target. A second wave, seeded
+# there, is not let through the box's place (`occupy`: its token lit with no pointer), so the walk there goes round;
+# a third, seeded on the box's place, takes the agent one move into it, and the world pushes the box.
+gate conjunctions
+use "lib/held_question" @ cd736ec190aa without sent, sent_b
+
+part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"
+    quiet = tonic & !asking                     # the library's read waits for `reading` then for `idle` to let go
+    in token:                                   # (150 ms): in a walk the token reached fired at 80 Hz when it was
+        for u in range(ID_UNITS):               # copied in, the new current token held weakly and let go
+            sent[u] = link[u] & !unread & !quiet
+            sent_b[u] = link_b[u] & !unread & !quiet
+        stored += sent
+        stored_b += sent_b
+
+part "a floor under the decoding of an address"
+    for k in range(MODULES):                    # one unit of an address alone reached a token (a move asked at a wall,
+        reached_in[k] floor                     # read from a store of three links: one unit of another identity)
+
+part "the moves, allowed while a wave or a walk runs"
+    input via : RELATIONS                       # held by the protocol over a wave or a walk: the four moves
+    allowed[r] += via[r]
+
+part "the walk stops on a token: the one the wave was seeded on (L68)"
+    bus on_target
+    in token:
+        state goal_here cleared by clear_wave, clear_prog       # (L68's `target`; the name is a slot's here)
+        goal_here <- seeded
+        on_target += reached[k] & goal_here
+    taken = any(act)
+    hit += on_target & taken               # the stop waits for the move to be given to the world
+    hit until survey
+
+part "the wave's pointer, written from the move back noted at the answer too"
+    in token:                                   # the library writes it from the move still being asked (`step`),
+        for q in range(RELATIONS):              # which a token reached ends (`tried`): on this read path the token
+            back_aim[q] = got & heading[q] & !lit   # reached is marked 50 ms later, and one pointer in two was lost
+            toward[q] <- back_aim[q]
+
+part "no end of the loop while no token is chosen"
+    picked = any(chosen)                        # after a move the token copied in was chosen weakly at first (55 Hz):
+    unpicked = tonic & !picked                  # it let go for 50 ms, no move was pointed to, and the walk ended as
+    exhausted until unpicked                    # one with no move left
+    settling = slow(any(moved))                 # and for a while after a move: the guard above comes 50 ms late
+    exhausted until settling
+
+part "the token copied in is not cleared again"
+    ch_clear until moved                        # `fresh` outlasts the copy by 50 to 100 ms with the new current token on:
+                                                # the clearing was asked again, and at times the new token let go
+
+part "the push aimed: the target's way to the box, asked again from the box's place"
+    input keep_box, take_aim, use_aim, recall_box, occupy
+    input clear_goal
+    in token:
+        state box_here cleared by clear_goal, clear_prog        # the token of the box's place, from its question
+        boxing = keep_box & !unread
+        box_here <- boxing
+        current[k] <- recall_box & box_here
+        occupied = occupy & box_here            # lit with no pointer: a wave neither enters nor goes through it
+        lit <- occupied
+    state aimed : 4 cleared by clear_goal, clear_prog           # the move the current token points to, kept
+    for q in range(4):
+        aiming[q] = take_aim & point[q]
+        aimed[q] <- aiming[q]
+        loading[q] = use_aim & aimed[q]
+        want[0, q] <- loading[q]
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "no aim": ask.ch_ask, aimed.write             # the target's way not kept: nothing asked from the box
+    lesion "no detour": ask.ch_ask, token.occupied.source  # the box's place not shut to the wave: the walk behind goes through it

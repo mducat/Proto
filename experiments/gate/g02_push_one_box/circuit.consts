@@ -1,0 +1,23 @@
+# lib/held_question's constants, then G01's: nine places, a box and its target, with G01's ten relations (the four
+# moves, `holds` and `at` used here; `opens`, `opened by`, `new` and `is a` kept so that the keys stay as tuned).
+use "lib/held_question" @ 1476d7978f78
+
+MODULES = 11                     # nine places, the box, the target
+RELATIONS = 10
+MOVES = ["N", "E", "S", "W", "holds", "at", "opens", "opened by", "new", "is a"]
+INV = [2, 3, 0, 1, 5, 4, 7, 6, 9, 8]
+R_HOLDS, R_AT, R_OPENS, R_OPENED, R_INSTANCES, R_ISA = 4, 5, 6, 7, 8, 9
+R_NEW = R_INSTANCES
+CODES = CODES + [(4, 6, 7)]      # a twelfth object
+OBJECTS = len(CODES)
+IDS = [(16, 21, 34, 51, 60), (34, 36, 39, 43, 52), (13, 36, 42, 48, 51), (2, 5, 8, 31, 42), (4, 12, 21, 30, 31),
+       (25, 39, 42, 50, 63), (0, 5, 7, 23, 59), (1, 20, 21, 36, 53), (8, 19, 21, 29, 48), (12, 26, 34, 42, 55),
+       (3, 6, 16, 48, 56), (24, 31, 33, 48, 63), (9, 20, 30, 40, 55), (0, 13, 14, 15, 54), (3, 8, 35, 57, 61),
+       (2, 11, 23, 40, 56)]
+IDS = IDS[:MODULES]
+# A relation and its inverse in different stores; three links a store at most (a place: N, E and `holds` in the
+# first, S and W in the second; a door: `at`, `opened by`, `is a` in the second).
+STORE_OF = [0, 0, 1, 1, 0, 1, 0, 1, 0, 1]
+# Ten relations on eight keys: two relations share a key only across stores (a store is read with its own
+# relations' keys, so within a store the keys differ).
+KEY = [PERM[i] for i in (0, 1, 5, 6, 2, 7, 3, 0, 4, 1)]

@@ -19,3 +19,4 @@ has the GPU's times; L124 to L129 still lose their needs at the end of a look (a
 | Experiment | Main result |
 |---|---|
 | [G01 The two-door puzzle as its gates](g01_two_doors.md) | L77 copied, the base of the pushing puzzles: as its gates, 12 report seeds solved of 12 in 6 attempts each (L77 on the GPU: 15 of 20), the two lesions 0 of 12, in the GPU's times (a puzzle 126 s against 128); 36 s for the 36 runs on the CPU |
+| [G02 A box pushed onto its target](g02_push_one_box.md) | Where to stand found by the network: the target's move to the box, asked again from the box's place, ends behind it; a wave shut at the box leads the walk round. As its gates, 12 report seeds solved of 12 (5.50 ± 0.15 moves, the way round to the move), the box's place found in one question step (850 ms); with no aim 0 of 12, the box pushed off; with no detour 4 of 12 (where the two ways round tie). |
