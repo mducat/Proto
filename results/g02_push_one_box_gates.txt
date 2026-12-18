@@ -1,4 +1,4 @@
-﻿G02 A box pushed onto its target: where to stand found by carrying the target's way to the box one place further: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g02_push_one_box, as its gates (a gate experiment).
+G02 A box pushed onto its target: where to stand found by carrying the target's way to the box one place further: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g02_push_one_box, as its gates (a gate experiment).
 
   circuits: whole 1471e580aa8b, no aim 1228168bdb64, no detour 9d0de4069f2c
 

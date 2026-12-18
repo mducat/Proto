@@ -1,0 +1,18 @@
+G03 A push supposed before it is made: the box's move followed on the map, the push made only if it ends on the target: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g03_push_supposed, as its gates (a gate experiment).
+
+  circuits: whole 25816a141049, no supposition 2c170369b191, no aim 674650618d14
+
+  condition            solved       supposed       decision         behind          moves   moves_behind moves_target_side    ms_supposed        ms_wave        ms_walk      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    5.50 ± 0.11    2.42 ± 0.15    8.58 ± 0.15  850.00 ± 0.00 14380.00 ± 395.85 1740.00 ± 31.98 45750.00 ± 1059.31
+    triage: 0 of 192 questions failed
+  no supposition    0.50 ± 0.00                                                 2.50 ± 0.11    2.42 ± 0.15    2.58 ± 0.15                16550.00 ± 1020.72 1675.00 ± 79.95 19266.67 ± 1338.13
+    triage: 12 of 96 questions failed, first cause of each:
+        12  (no cause found)                                
+      on seeds 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+  no aim          0.50 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    2.50 ± 0.11    2.42 ± 0.15    2.58 ± 0.15  850.00 ± 0.00 9650.00 ± 396.28 990.00 ± 31.98 25616.67 ± 1324.33
+    triage: 12 of 192 questions failed, first cause of each:
+        12  (no cause found)                                
+      on seeds 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G03_FULL=1 or --full: every seed)
+    solved: whole - no supposition = +0.50 ± 0.00 on 12 seeds, p = 0
+  rows kept: results/g03_push_supposed_gates.json (each failed question: triage --from it)
