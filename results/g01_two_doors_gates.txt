@@ -1,0 +1,24 @@
+﻿G01 is a gate experiment (experiments/gate/): run as its gates, --gpu and --lite left aside
+G01 The two-door puzzle as its gates: the base of the pushing puzzles: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g01_two_doors, as its gates (a gate experiment).
+
+  circuits: whole 5a7faf2e7703, nothing seen to bar aaf881f99640, no goal kept 391f40b73ea6
+
+  condition            solved           goal          fetch       attempts        ms_goal    ms_computed   ms_retrieved        ms_wave        ms_walk      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    6.00 ± 0.00  500.00 ± 0.00 1200.00 ± 0.00  500.00 ± 0.00 13962.50 ± 899.18 1065.28 ± 61.06 94566.67 ± 5760.64
+    triage: 0 of 84 questions failed
+  nothing seen to bar    0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00                 500.00 ± 0.00                               6593.75 ± 806.30 510.42 ± 50.89               
+    triage: 24 of 36 questions failed, first cause of each:
+        12  the loop did not end                            fetch 12
+        12  earlier: the loop did not end                   solved 12
+      also found after the first: the wave did not reach the agent 12, the walk did not stop on a token 12
+      on seeds 100 (2), 101 (2), 102 (2), 103 (2), 104 (2), 105 (2), 106 (2), 107 (2), 108 (2), 109 (2), 110 (2), 111 (2)
+  no goal kept    0.00 ± 0.00    0.00 ± 0.00                                150.00 ± 0.00                               5300.00 ± 0.00  150.00 ± 0.00               
+    triage: 24 of 24 questions failed, first cause of each:
+        12  the wave did not reach the agent                goal 12
+        12  earlier: the wave did not reach the agent       solved 12
+      also found after the first: the walk did not stop on a token 12
+      on seeds 100 (2), 101 (2), 102 (2), 103 (2), 104 (2), 105 (2), 106 (2), 107 (2), 108 (2), 109 (2), 110 (2), 111 (2)
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G01_FULL=1 or --full: every seed)
+    solved: whole - nothing seen to bar = +1.00 ± 0.00 on 12 seeds, p = 0
+  not run, extra conditions (G01_ALL=1, or --all): no rule
+  rows kept: results/g01_two_doors_gates.json (each failed question: triage --from it)

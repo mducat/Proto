@@ -209,7 +209,9 @@ def gather(folder: Path, settings: list[dict], described: list[dict], conditions
            gpu: str | None, protocol: str, store: Path, known: dict, dry: bool = False) -> list[dict]:
     """Each setting's measures, `{(condition, seed): measures}`, from the store or run (and kept) for what is
     missing; with `dry`, what is left to run printed instead (and nothing returned)."""
-    simulator = "gpu" if gpu else "brian2"
+    from ..experiments.ids import gate_only
+
+    simulator = "gates" if gate_only(Path(folder)) else "gpu" if gpu else "brian2"  # a gate experiment: only as its gates
     rows_of = []
     for setting, d in zip(settings, described):
         missing = [s for s in seeds

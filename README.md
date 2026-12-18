@@ -44,7 +44,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 | [docs/essay_v0.0.3.md](docs/essay_v0.0.3.md) | The essay: the architecture and its claims C1 to C16 |
 | [docs/synthesis.md](docs/synthesis.md) | A short account for a prospective supervisor: the question, results so far, limits, next steps |
 | [docs/positioning.md](docs/positioning.md) | Where the project stands against the literature, and what it could add |
-| [docs/experiments/](docs/experiments/README.md) | The status table, one line per experiment with its main result; then one file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e26), `lif/` for the spiking core (L01 on), by family (`01_core` to `17_agent`, each with a README) |
+| [docs/experiments/](docs/experiments/README.md) | The status table, one line per experiment with its main result; then one file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e26), `lif/` for the spiking core (L01 on), by family (`01_core` to `17_agent`, each with a README); `gate/` for the gate experiments (G01 on), run only as their gates |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |
 | [docs/limits.md](docs/limits.md) | How much these results show, and known problems |
 | [docs/tech_debt.md](docs/tech_debt.md) | Technical debt: shortcuts and known defects in the code, and checks owed |
@@ -112,7 +112,7 @@ One line per experiment, with its main result, in [docs/experiments/README.md](d
 | `lif/perception/` | §3 | What the spiking core sees: `glyphs.py`, things drawn as pixels; `eye.py`, the eye of L82 that turns them into input rates (`docs/design/perception.md`) |
 | `src/proto/report.py` | | Means with standard errors, for the experiments' tables |
 | `src/proto/parallel.py` | | `parallel_map` over seeds, and the request for fast cores on Windows |
-| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e26) and `lif/` (L01 on), in a folder per family as their docs; `lib/`, the text libraries experiments `use` (`lib/CATALOGUE.md`); `bench/`, benches of single parts; `playground/` |
+| `experiments/` | | Numbered, runnable experiments: `rate/` (e01 to e26) and `lif/` (L01 on), in a folder per family as their docs; `gate/` (G01 on), circuits developed and run only as their gates (`proto.lif.sim.gates`, on the CPU, in seconds); `lib/`, the text libraries experiments `use` (`lib/CATALOGUE.md`); `bench/`, benches of single parts; `playground/` |
 | `src/proto/experiments.py` | | The families of the spiking core's experiments; `on_path()` lets an experiment import an earlier one by name, from any family |
 | `results/` | | Their figures, and pages written by the viewer (`traces/`) |
 | `docs/` | | The essay, and the documentation above |

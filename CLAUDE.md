@@ -52,6 +52,10 @@ Before starting or continuing an experiment, read `docs/methodology.md`: the cyc
   Never launch a Brian2 run expected to take more than 5 hours (Mathias, 2026-12-17): it holds GBs of RAM a job and
   keeps GPU runs from starting. Estimate first (about 1.5 min of a core per simulated second at 190,000 neurons,
   2.5 GB a job); a check that would take longer is cut down (fewer seeds or conditions) or left owed.
+- `experiments/gate/` (`gNN_<slug>/`, ids G01 on; `experiments/gate/README.md`) holds experiments developed and run
+  only as their gates (`--gates`, on the CPU, no GPU): every tool runs them so. For what needs many quick tries (the
+  pushing puzzles, two agents that talk). A gate row is never a spiking result: a gate experiment that works moves to
+  `experiments/lif/<family>/` for its report. Gates hold no rates, noise or pixels (L124 to L129 give nothing there).
 - Circuits and protocols can be written as text (`proto.lif.lang`: `circuit.net`, `.consts`, `.params`,
   `.protocol`; `docs/design/network_dsl.md`, `experiments/playground/`). The language stays malleable: it should
   change with what the experiments need (for instance when the network goes back into a world with senses: inputs

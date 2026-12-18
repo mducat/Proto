@@ -20,7 +20,8 @@ Names (`docs/design/experiment_naming.md`): one experiment is one id, one folder
 the status table (`docs/experiments/README.md`). The folder is `lNN_<slug>/` under its family, a folder per question, with consecutive numbers (`FAMILIES` in
 `src/proto/experiments.py`: `08_tokens/l64_bound_walk/`, the doc's slug without `lif_`);
 its steps are numbered subfolders (`l66_closed_loop/2_world/` is L66.2), its variants named ones
-(`l62_bound_links/faithful/` is L62.faithful). The id comes from the path (`proto.lif.lang.experiments.ids`); every tool takes an
+(`l62_bound_links/faithful/` is L62.faithful); a gate experiment, run only as its gates, is
+`experiments/gate/gNN_<slug>/` (G01, no families: `experiments/gate/README.md`). The id comes from the path (`proto.lif.lang.experiments.ids`); every tool takes an
 id (`L66.2`), a path, a folder's name from before the ids (`l66_world`) or a word only one folder has (`world`).
 `circuit.net` opens with its title and its description, the comments right after it, which the tools show:
 

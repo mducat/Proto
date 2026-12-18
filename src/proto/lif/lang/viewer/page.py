@@ -75,6 +75,10 @@ def main(argv: list[str] | None = None) -> None:
         if not name:
             raise SystemExit("no experiment given")
     folder = resolve(name)
+    from ..experiments.ids import gate_only
+
+    if gate_only(folder):  # a gate experiment runs only as its gates
+        gates, lite = True, False
     try:
         shown = folder.relative_to(ROOT).as_posix()
     except ValueError:

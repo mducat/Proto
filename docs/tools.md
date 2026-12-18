@@ -672,6 +672,14 @@ protocol's `at` drive too).
 
 Never a result to report, as `--lite`. A change of a rule of `--lite` goes into the kernel too (`docs/tech_debt.md`).
 
+Gate experiments (`experiments/gate/gNN_<slug>/`, ids G01 on, `experiments/gate/README.md`): circuits developed only
+as their gates. Every tool runs them so whatever it is asked (`run`, `timeline`, `view`, `page`, `replay`, `diff`,
+`tune`; `--gpu`, `--lite` and Brian2 left aside: `ids.gate_only`), their table headed `as its gates (a gate
+experiment)`, their pages in `results/traces/gate/`. Which circuits run as their gates (2026-12-18, one or two seeds
+each): L77 (all 14 questions, 20 s for 2 seeds and 3 conditions), L66.3, L101, L103 (two agents, 45 s) give their
+rows; L104 and L105 (signs agreed, heard) give part of them; L124 to L129 nothing (every need lost: the agent
+family leans on what gates do not hold, not traced). G01 is L77 copied, the base of the pushing puzzles.
+
 ## Waiting for a long run
 
 `proto.jobs` starts a run that outlives the Claude session, and wakes the session when the run ends:

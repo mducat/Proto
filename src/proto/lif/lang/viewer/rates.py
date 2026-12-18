@@ -51,8 +51,13 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
             return LiteCopy(LiteNet.from_folder(folder, condition))
         return _make(whole, c, seed, gpu)
     from ..compiler.compile import compile_net
+    from ..experiments.ids import gate_only
     from ..runner.protocol import check, protocol
 
+    if gate_only(Path(folder)):  # a gate experiment runs only as its gates
+        import os
+
+        os.environ["LITE_GATES"], gpu, checkpoint = "1", "lite", None
     spec = protocol(folder)
     condition = condition or spec.conditions[0]
     c, net, logic = compile_net(folder, condition)
@@ -89,8 +94,6 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
     if checkpoint is None:
         bench.play(sorted(events, key=lambda e: e[0]), end)
     else:
-        from pathlib import Path
-
         from ..runner.checkpoint import play
 
         at, loaded = play(bench, net.circuit(condition), c, seed, sorted(events, key=lambda e: e[0]), end, checkpoint,

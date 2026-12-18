@@ -1,0 +1,31 @@
+use "lib/held_question" @ 162bc7d9d7a9
+SENT_W = 20 ?G01_SENT_W
+SENT_VETO = 600 ?G01_SENT_VETO
+REACH_FLOOR = 12 ?G01_REACH_FLOOR
+reached_in       : floor=REACH_FLOOR
+via              : rate=100
+allowed.via      : w=WANT
+hit.until        : w=W53.reset
+hit.on_target    : gate=READ, w=WANT
+in token:
+    sent, sent_b : w=SENT_W, veto=SENT_VETO              # the library's 10 read a store of three links too low in a walk (reached at 30 Hz)
+    goal_here    : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+    on_target.reached : gate=READ, w=WANT          # the token reached (350 Hz) as the source, as it is read back
+intend, blocked, got, barrier, refill, recall, clear_goal : rate=100
+need             : HOLD, relay=WANT, clear=W53.reset
+fine, unresumed  : w=40, veto=120
+resume, fetching, recall_goal, recall_need : w=WANT, veto=W53.veto * 3
+in slot:
+    filling      : w=W53.want, veto=W53.veto * 3
+    goal         : HOLD, write=WRITE | {w_hold: 150, w_release: 75}, clear=W53.reset
+in token:
+    back_aim     : GATE, veto=W53.veto
+    noting, seeing : w=WANT, veto=W53.veto * 3
+    subject, barring : HOLD, relay=WANT, clear=W53.reset
+quiet            : w=40, veto=120
+settling         : w=1
+picked           : w=9
+unpicked         : w=40, veto=120
+WINDOW_Q = 12000
+WINDOW_STEP = 2500
+ATTEMPTS = 9                     # six when nothing is lost

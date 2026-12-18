@@ -8,6 +8,10 @@ written in a file, so the two cannot drift:
     experiments/lif/08_tokens/l65a_four_relations/            L65a     (a letter: an experiment inserted)
     experiments/lif/09_map/l66_closed_loop/2_world/        L66.2    (a number: a step, ordered in time)
     experiments/lif/08_tokens/l62_bound_links/faithful/       L62.faithful  (a word: a variant)
+    experiments/gate/g01_push_one_box/                        G01      (a gate experiment: run only as its gates)
+
+Gate experiments (`experiments/gate/gNN_<slug>/`, no families) are developed and run only as their gates
+(`proto.lif.sim.gates`, `gate_only`): every tool runs them so, whatever simulator it is asked for.
 
 A circuit's title is the `title "..."` directive of its `circuit.net` (it makes nothing: fingerprints and shapes do
 not see it). `use "L65" @ print` finds a folder by its id, so that moving a folder breaks no `use`; the folders'
@@ -21,11 +25,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[5]
 LIF = ROOT / "experiments" / "lif"
+GATE = ROOT / "experiments" / "gate"  # experiments run only as their gates (`gate_only`)
 
 EXPERIMENT = re.compile(r"l(\d+)([a-z]?)(?:_([a-z]\w*))?")  # l64_bound_walk, l65a_four_relations
 STEP = re.compile(r"(\d+)_([a-z]\w*)")  # 2_world
+GATE_EXPERIMENT = re.compile(r"g(\d+)([a-z]?)(?:_([a-z]\w*))?")  # g01_push_one_box
 VARIANT = re.compile(r"[a-z]\w*")  # faithful
-ID = re.compile(r"L(\d+)([a-z]?)((?:\.\w+)*)", re.IGNORECASE)
+ID = re.compile(r"([LG])(\d+)([a-z]?)((?:\.\w+)*)", re.IGNORECASE)
 TITLE = re.compile(r'title\s+"([^"]*)"\s*(#.*)?')
 
 # the folders' names before this scheme (under experiments/lif/08_tokens/), by the id they now have
@@ -39,22 +45,35 @@ FOLDER_ALIASES: dict[str, str] = {}
 
 def id_of(folder: Path) -> str | None:
     """The id of an experiment's folder (or of one of its steps or variants), from its path; None outside
-    `experiments/lif/<family>/` or for a name that does not follow the scheme."""
-    try:
-        parts = Path(folder).resolve().relative_to(LIF.resolve()).parts
-    except ValueError:
-        return None
-    if len(parts) < 2 or not (m := EXPERIMENT.fullmatch(parts[1])):
-        return None
-    ident = f"L{int(m.group(1)):02d}{m.group(2)}"
-    for sub in parts[2:]:
-        if s := STEP.fullmatch(sub):
-            ident += f".{int(s.group(1))}"
-        elif VARIANT.fullmatch(sub):
-            ident += f".{sub}"
-        else:
+    `experiments/lif/<family>/` and `experiments/gate/`, or for a name that does not follow the scheme."""
+    folder = Path(folder).resolve()
+    for root, prefix, pattern, depth in ((LIF, "L", EXPERIMENT, 1), (GATE, "G", GATE_EXPERIMENT, 0)):
+        try:
+            parts = folder.relative_to(root.resolve()).parts
+        except ValueError:
+            continue
+        if len(parts) <= depth or not (m := pattern.fullmatch(parts[depth])):
             return None
-    return ident
+        ident = f"{prefix}{int(m.group(1)):02d}{m.group(2)}"
+        for sub in parts[depth + 1:]:
+            if s := STEP.fullmatch(sub):
+                ident += f".{int(s.group(1))}"
+            elif VARIANT.fullmatch(sub):
+                ident += f".{sub}"
+            else:
+                return None
+        return ident
+    return None
+
+
+def gate_only(folder: Path) -> bool:
+    """Whether a folder is a gate experiment's (under `experiments/gate/`): run only as its gates
+    (`proto.lif.sim.gates`), never on Brian2, the GPU or `--lite`."""
+    try:
+        Path(folder).resolve().relative_to(GATE.resolve())
+    except ValueError:
+        return False
+    return True
 
 
 def is_id(text: str) -> bool:
@@ -62,17 +81,17 @@ def is_id(text: str) -> bool:
 
 
 def normal(ident: str) -> str:
-    """`l66.2`, `L66.2`, `L066.2` as `L66.2`."""
+    """`l66.2`, `L66.2`, `L066.2` as `L66.2`; `g1` as `G01`."""
     m = ID.fullmatch(ident.strip())
     if not m:
         raise ValueError(f"not an id: {ident!r}")
-    return f"L{int(m.group(1)):02d}{m.group(2).lower()}{m.group(3).lower()}"
+    return f"{m.group(1).upper()}{int(m.group(2)):02d}{m.group(3).lower()}{m.group(4).lower()}"
 
 
 def index() -> dict[str, Path]:
-    """Every circuit under `experiments/lif/` by its id."""
+    """Every circuit under `experiments/lif/` and `experiments/gate/` by its id."""
     out: dict[str, Path] = {}
-    for net in sorted(LIF.rglob("circuit.net")):
+    for net in [*sorted(LIF.rglob("circuit.net")), *sorted(GATE.rglob("circuit.net"))]:
         if "__pycache__" in net.parts:
             continue
         ident = id_of(net.parent)
@@ -143,7 +162,9 @@ TRACES = ROOT / "results" / "traces"
 def pages_folder(folder: Path) -> Path:
     """Where the pages of a folder go: `results/traces/` laid out as `experiments/` down to the family
     (`results/traces/lif/08_tokens/` for L62, `results/traces/lif/09_map/` for L66.2); `results/traces/` for a folder
-    outside `experiments/lif/<family>/` (the playground)."""
+    outside `experiments/lif/<family>/` (the playground); `results/traces/gate/` for a gate experiment."""
+    if gate_only(folder):
+        return TRACES / "gate"
     try:
         parts = Path(folder).resolve().relative_to(LIF.resolve()).parts
     except ValueError:

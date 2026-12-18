@@ -23,6 +23,8 @@ def test_every_circuit_has_an_id_a_title_and_a_doc():
     known = index()  # stops on two folders with one id
     assert {"L62", "L62.faithful", "L63", "L64", "L65", "L65a", "L66.1", "L66.2", "L66.3", "L67.1", "L67.2"} <= set(known)
     for ident, folder in known.items():
+        if ident.startswith("G"):  # a gate experiment: tests/test_gate_folder.py
+            continue
         assert title_of(folder), f"{ident}: no title"
         assert description_of(folder), f"{ident}: no description"
         family, experiment = folder.relative_to(LIF).parts[:2]

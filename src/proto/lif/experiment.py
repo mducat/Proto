@@ -73,7 +73,8 @@ class Experiment:
     unless `{name}_ALL` is set or `{name}_ONLY` names them: controls that add little to a report (a lesion already
     shown by an earlier experiment), kept runnable. `contrasts` names the comparisons the experiment is run for,
     (measure, condition, condition) each: with any, `main` runs the seeds a few at a time and stops once each is
-    established (`looks`, `established`)."""
+    established (`looks`, `established`). `gates_only`: a gate experiment (`experiments/gate/`), whose jobs run
+    only as its gates (`proto.lif.sim.gates`) whatever `{name}_GPU` or `{name}_LITE` say."""
 
     name: str
     build: Callable
@@ -89,6 +90,7 @@ class Experiment:
     contrasts: Sequence[tuple[str, str, str]] = field(default=())
     reads: Sequence[str] = field(default=())  # the populations the measures may read: on the GPU the spikes of these
     # alone are kept (over the windows recorded), unless `{name}_RECORD_ALL`; none given: every population's
+    gates_only: bool = False
 
     def __post_init__(self) -> None:
         commas = [c for c in (*self.conditions, *self.extra) if "," in c]
@@ -96,6 +98,8 @@ class Experiment:
             raise ValueError(f"{self.name}: condition names may not hold a comma: {commas}")
 
     def env(self, key: str, default: str | None = None) -> str | None:
+        if key == "LITE" and self.gates_only:  # a gate experiment runs only as its gates
+            return "gates"
         return os.environ.get(f"{self.name}_{key}", default)
 
     def _measure(self, bench, info, condition: str) -> dict:
@@ -305,7 +309,8 @@ class Experiment:
         from ..report import mean_se
 
         digits = digits or {}
-        print(header + (", as its gates (--gates: a check, not a result)" if self.env("LITE") == "gates" else
+        print(header + (", as its gates (a gate experiment)" if self.gates_only else
+                        ", as its gates (--gates: a check, not a result)" if self.env("LITE") == "gates" else
                         ", as logic (--lite: a check, not a result)" if self.env("LITE") else ", on the GPU" if self.env("GPU")
                         else "") + ".\n")
         names = self.env("ONLY", ",".join((*self.conditions, *(self.extra if self.env("ALL") else ())))).split(",")

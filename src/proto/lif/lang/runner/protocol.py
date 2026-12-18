@@ -898,9 +898,11 @@ def experiment(folder):
 
     from ..viewer.page import resolve
 
+    from ..experiments.ids import gate_only
+
     folder = str(resolve(str(folder)))
     spec = _loaded_protocol(folder)
     return Experiment(spec.name, build(folder), _Step(folder, "schedule"), _Step(folder, "measure"),
                       tuple(spec.conditions), tuple(spec.keys), spec.seeds, extra=tuple(spec.extra), contrasts=tuple(spec.contrasts),
                       reads=tuple(spec.reads),
-                      live=_Step(folder, "live") if spec.waits else None)
+                      live=_Step(folder, "live") if spec.waits else None, gates_only=gate_only(Path(folder)))

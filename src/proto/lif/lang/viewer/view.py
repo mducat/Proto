@@ -449,6 +449,10 @@ def main(argv: list[str] | None = None) -> None:
     from .page import resolve
 
     args.folder = str(resolve(args.folder))
+    from ..experiments.ids import gate_only
+
+    if gate_only(Path(args.folder)):  # a gate experiment runs only as its gates
+        args.gates, args.lite = True, False
     if args.lite:
         args.gpu = "lite"
     if args.gates:

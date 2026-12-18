@@ -53,6 +53,8 @@ def main(argv: list[str] | None = None) -> None:
     again = timeline_of(args.folder)
     args.folder = str(resolve(args.folder))
     e = experiment(args.folder)
+    if e.gates_only and (args.gpu or args.lite):
+        print(f"{e.name} is a gate experiment (experiments/gate/): run as its gates, --gpu and --lite left aside")
     for key, value in (("LITE", "gates" if args.gates else "1" if args.lite else None), ("GPU", args.gpu), ("ONLY", args.only), ("TRACE", "1" if args.trace else None),
                        ("ALL", "1" if args.all else None), ("FULL", "1" if args.full else None),
                        ("RECORD_ALL", "1" if args.record_all else None)):

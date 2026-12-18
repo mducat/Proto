@@ -146,9 +146,9 @@ def wait_for_memory(free: float, every: float = 30.0) -> None:
 
 
 def order(ident: str) -> tuple:
-    """L120 before L119 before L66.3 before L66.2: the newest first."""
-    m = re.fullmatch(r"L(\d+)([a-z]?)(.*)", ident)
-    return (-int(m.group(1)), m.group(2), m.group(3)) if m else (0, ident, "")
+    """L120 before L119 before L66.3 before L66.2: the newest first (the gate experiments, G.., before the L..)."""
+    m = re.fullmatch(r"([LG])(\d+)([a-z]?)(.*)", ident)
+    return (m.group(1), -int(m.group(2)), m.group(3), m.group(4)) if m else ("~", 0, ident, "")
 
 
 def page_of(folder: Path, seed: int) -> Path:
