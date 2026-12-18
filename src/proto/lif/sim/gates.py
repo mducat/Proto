@@ -18,7 +18,7 @@ weights are read once, when the gates are built:
 | `slow(...)` | NMDA synapses that charge | a timer: on once its source has been on long enough |
 | a register, a selector, a ring | populations in competition, phases | the same rules as `--lite` (the strongest input held 20 ms wins; a phase for the time its hold gives) |
 
-A step is still 5 ms and every node keeps the delay its populations had: a folded clause changes a step after what
+A step is 10 ms (`GATES_DT`; `--lite`'s is 5: see `GateCopy`) and every node keeps the delay its populations had: a folded clause changes a step after what
 it reads, as the hold or the NOT it replaces did, so the races of the circuit stay (a read that answers in the step
 between the end of a write and the end of what it reads, in L83, is lost if a gate answers a step sooner; a set must
 hold two steps, a choice four). No rate is computed during the run: an input whose role declares a rate
@@ -44,6 +44,7 @@ TO_E, TO_V, TO_CLAUSE = range(3)
 CODES = {POP: "gate", DECODED: "decode", NEGATION: "NOT", HOLD: "hold", AUX: "inner", LATCH: "flip-flop",
          ATLEAST: "at least n", INPUT: "input", DRIVEN: "input driven", GROUP: "competition", PHASE: "clock phase"}
 HELD = 10 ** 12  # the excitation of a population driven from the start
+GATES_DT = 10.0  # ms a step (`GateCopy`; `GATES_DT` sets another)
 
 
 def _kernel():
@@ -393,7 +394,19 @@ class GateCopy:
                  lvl_in=np.ones(n), used=np.ones(n), gate_src=net.gate_src,
                  **{k: np.zeros(max(int((net.okind == TO_CLAUSE).sum()), 1), np.int64) for k in ("pc0", "pd0", "pc1", "pd1")})
         self.state = a
-        self.k = _kernel().Kernel(a, DT, SETTLE, SETTLE_CHOICE, CHARGE, TAU_SLOW, max(self.CAP, 4 * n))
+        import os
+
+        # A step is `GATES_DT` ms, 10 by default: a node on fires once a step, 100 Hz, the rate of a LIF population
+        # on, where `--lite`'s 5 ms (200 Hz) ran every stage of a circuit about twice as fast as LIF and lost the
+        # races a protocol's world sets against them (L123: the next supposition refuted by the world's word on the
+        # last, `shut` lasting 200 ms; L77's times half the GPU's). A slow projection gathers as its source fires:
+        # at 100 Hz, half as fast (`CHARGE` scaled by the rate). With both, L123's needs met in 3.2, 6.6 and 8.9 s
+        # (GPU: 3.4, 7.0, 9.6); L77 (G01) a question in 850 ms, a wave in 17.7 s, a puzzle in 126 s (GPU: 1048 ms,
+        # 17.5 s, 128 s). Not modelled yet: a strong slow projection fires here in some 60 ms, in LIF
+        # some 250 to 300 (`lib/needs_suppose`'s POSE; L124's looks end before their protocol waits for them).
+        self.dt = float(os.environ.get("GATES_DT", GATES_DT))
+        charge = CHARGE * RATE_ON * self.dt / 1000.0
+        self.k = _kernel().Kernel(a, self.dt, SETTLE, SETTLE_CHOICE, charge, TAU_SLOW, max(self.CAP, 4 * n))
         self.toggles: list[list[float]] = [[] for _ in range(n)]
         self.frozen = False
 

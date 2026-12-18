@@ -13,7 +13,9 @@ What runs as its gates (2026-12-18, one or two tuning or report seeds each, `doc
 puzzle) and L66.3 (exploration by curiosity) give their rows; L101 (a rule told) and L103 (two agents, knowledge
 split) too; L104 and L105 (signs agreed, heard) part of theirs; L124 to L129 (the one-agent family) lose every need,
 not traced. So the pushing puzzles start from L77 (G01) and the talking agents from L101 and L103, not from L129.
+Since 2026-12-18 (a step of 10 ms, a selector with no loop let go: `docs/tools.md`) L122 and L123 run too, and G01
+has the GPU's times; L124 to L129 still lose their needs at the end of a look (a strong slow timer, too fast here).
 
 | Experiment | Main result |
 |---|---|
-| [G01 The two-door puzzle as its gates](g01_two_doors.md) | L77 copied, the base of the pushing puzzles: as its gates, 12 report seeds solved of 12 in 6 attempts each (L77 on the GPU: 15 of 20), the two lesions 0 of 12; 36 s for the 36 runs on the CPU |
+| [G01 The two-door puzzle as its gates](g01_two_doors.md) | L77 copied, the base of the pushing puzzles: as its gates, 12 report seeds solved of 12 in 6 attempts each (L77 on the GPU: 15 of 20), the two lesions 0 of 12, in the GPU's times (a puzzle 126 s against 128); 36 s for the 36 runs on the CPU |

@@ -212,7 +212,8 @@ class LiteNet:
         self.clear_pop = np.array([c for b in bound for c in b[4]], int)
 
         self.loop = np.zeros(self.n, bool)
-        self.loop[self.channels["self"][1]] = True  # a population with its own loop (a lesion may cut it)
+        _, own_tgt, own_val = self.channels["self"]  # a population with its own loop (a lesion may cut it); a loop
+        self.loop[own_tgt[own_val > 0]] = True       # of no weight is none (`w_self: 0`: L122's `called`, no hold)
         self.held = held
         rule = np.full(self.n, "pop", dtype=object)
         rule[kind == "gate's hold"] = "hold"

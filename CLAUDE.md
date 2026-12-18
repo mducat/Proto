@@ -55,7 +55,8 @@ Before starting or continuing an experiment, read `docs/methodology.md`: the cyc
 - `experiments/gate/` (`gNN_<slug>/`, ids G01 on; `experiments/gate/README.md`) holds experiments developed and run
   only as their gates (`--gates`, on the CPU, no GPU): every tool runs them so. For what needs many quick tries (the
   pushing puzzles, two agents that talk). A gate row is never a spiking result: a gate experiment that works moves to
-  `experiments/lif/<family>/` for its report. Gates hold no rates, noise or pixels (L124 to L129 give nothing there).
+  `experiments/lif/<family>/` for its report. Gates hold no rates, noise or pixels, and a strong `slow` timer is
+  too fast there (L124 to L129 lose their looks: `docs/tech_debt.md`).
 - Circuits and protocols can be written as text (`proto.lif.lang`: `circuit.net`, `.consts`, `.params`,
   `.protocol`; `docs/design/network_dsl.md`, `experiments/playground/`). The language stays malleable: it should
   change with what the experiments need (for instance when the network goes back into a world with senses: inputs

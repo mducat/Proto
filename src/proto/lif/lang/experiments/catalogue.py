@@ -96,7 +96,7 @@ def _sort_key(folder: Path):
 
     ident = id_of(folder)
     if ident is None:
-        return (1, _name(folder))
+        return (2, _name(folder))
     m = re.match(r"([LG])(\d+)([a-z]?)(.*)", ident)
     return (0 if m.group(1) == "L" else 1, int(m.group(2)), m.group(3), m.group(4))
 

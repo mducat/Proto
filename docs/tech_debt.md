@@ -243,11 +243,12 @@ them until one of those experiments is taken up again.
   A ring's phase lasts what its hold gives by
   a table of two points. Pay off: a row per family in a test comparing lite with the last LIF report, and the
   compiled net kept for both.
-- **The one-agent family gives nothing as its gates** (2026-12-18, one tuning or report seed each): L124 to L129 lose
-  every need under `--gates` (L129: a look did not end), so a gate experiment (`experiments/gate/`) cannot start from
-  them; G01 starts from L77, the talking agents would start from L101 or L103, which give their rows. Not traced:
-  the eye of L125 on runs no pixels, but L124 has no eye. Pay off: `timeline L124 --gates` against the GPU's run, the
-  first population that diverges.
+- **A strong slow timer is too fast as gates** (2026-12-18): a slow projection fires once it has gathered `CHARGE`,
+  in a time against its weight that fits L65's weak timers (w 0.07, some 350 ms) but not the strong ones of the
+  agent family (w 0.7 to 0.8, "some 250 to 300 ms" in LIF, some 60 here): L124 to L129 end a look before their
+  protocol waits for it and lose their needs as gates. A floor of 250 ms on every timer breaks L65's and L66.3's
+  walks. Pay off: a timer's time against its weight read on the GPU (a bench of `slow` at a few weights), and the
+  curve put in `GateCopy`. L125 on cannot see as gates anyway (pixels are rates): a gate agent is told its kinds.
 - **The reports of L85 to L92 kept no rows**, so the 15 questions lost in their main conditions are not traced. Since
   2026-12-13 `run` keeps them (`runner.rows`) and a question that ends wrong has a cause (`ending_causes` in `lib/kinds`'s
   protocol), but only L92's protocol calls it. Pay off: the library's episode calls it for all; a lost door of L92 is

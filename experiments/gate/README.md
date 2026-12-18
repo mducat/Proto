@@ -21,8 +21,9 @@ Every tool runs a gate experiment as its gates, whatever it is asked (`run G01`,
 
 What gates cannot hold, and so what a gate experiment must not lean on: rates (a clock of rates, depression,
 `atleast` read as a count over time), noise (a walk that loops without it loops here), the eye from pixels (L82: what
-comes after the pixels runs, not the pixels). The circuits of L124 to L129 give nothing as their gates (2026-12-18:
-every need lost on a tuning seed): a base for a gate experiment is taken from one that runs here, or written here.
+comes after the pixels runs, not the pixels), and a strong slow timer's 250 to 300 ms (here some 60: L124 to L129
+end a look before their protocol waits for it, `docs/tools.md`). L123 and those before it that were tried run here
+(2026-12-18): a base for a gate experiment is taken from one that runs here, or written here.
 
 What a gate result is: the network's logic shown to do the task, the step before a spiking one. A gate experiment
 that works is moved to `experiments/lif/<family>/` as an L experiment and run on the GPU for its report; its gate

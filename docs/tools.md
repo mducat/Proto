@@ -651,9 +651,24 @@ the nodes as equations: `unit_0_3_w0 = recruited_0 & feature_3`, `feature_4 = an
 
 The run is event by event, whole in compiled code (`sim/_gates_kernel.pyx`, built by pyximport as `--lite`'s rules):
 a step reads the values of the step before and evaluates only the nodes whose inputs changed; nothing moving, it jumps
-to the next event. Timing is kept: a step is 5 ms and a folded clause changes a step after what it reads, as the hold
+to the next event. Timing is kept: a step is 10 ms and a folded clause changes a step after what it reads, as the hold
 it replaces did. Without that delay L83 fails: a read answers in the one step between the end of a write and the end
 of what it reads, which a gate a step faster closes (a race of the circuit, which LIF's slower gates leave open).
+
+A step of 10 ms (2026-12-18; 5 ms before, as `--lite`'s, `GATES_DT=5` to have it back): a node on fires once a step,
+100 Hz, the rate of a LIF population on, and a slow projection gathers at that rate. At 5 ms every stage ran about
+twice as fast as on the GPU and lost the races a protocol's world sets against the network: L123's next supposition
+was refuted by the world's `shut` on the last (200 ms), every need lost. At 10 ms L123 gives 34 questions of 34 on
+two seeds, its needs met in 3.2, 6.6 and 8.9 s (GPU 3.4, 7.0, 9.6), and G01 (L77) has the GPU's times: a question
+850 ms (1048), a wave 17.7 s (17.5), a puzzle 126 s (128); L62, L66.3, L83, L101, L103, L119 to L122 give the rows
+they gave. Not modelled yet: a strong slow projection (w 0.7 to 0.8, `lib/needs_suppose`'s POSE, "some 250 ms") fires
+here in some 60 ms, so L124 to L129 end a look before their protocol waits for it ("a look did not end"); a floor of
+250 ms on every slow projection fixes the looks but breaks L65's and L66.3's walks (their `next` timers): a timer's
+time against its weight, read on the GPU, is owed.
+
+A selector with no loop of its own (`w_self: 0`, L122's `called`) was held on as if it had one, by `--lite` and here
+(fixed 2026-12-18: a loop of no weight is none): every relation pattern was read as the first way's, and L122's
+`taken` lost 10 questions of 11 as its gates; now 11 of 11.
 
 Against `--lite` (2026-12-17, 2 seeds of every condition, the same rows on every job): playground, L62 (x5.6),
 L66.3, L77 (x5.3), L83 (x10), L101 (x10), L119 (x6), L122 (x4.7), L124 (x6.4). The simulation itself is about 50 times faster (L83: 0.09 s a
@@ -676,9 +691,10 @@ Gate experiments (`experiments/gate/gNN_<slug>/`, ids G01 on, `experiments/gate/
 as their gates. Every tool runs them so whatever it is asked (`run`, `timeline`, `view`, `page`, `replay`, `diff`,
 `tune`; `--gpu`, `--lite` and Brian2 left aside: `ids.gate_only`), their table headed `as its gates (a gate
 experiment)`, their pages in `results/traces/gate/`. Which circuits run as their gates (2026-12-18, one or two seeds
-each): L77 (all 14 questions, 20 s for 2 seeds and 3 conditions), L66.3, L101, L103 (two agents, 45 s) give their
-rows; L104 and L105 (signs agreed, heard) give part of them; L124 to L129 nothing (every need lost: the agent
-family leans on what gates do not hold, not traced). G01 is L77 copied, the base of the pushing puzzles.
+each): L77 (all 14 questions, 20 s for 2 seeds and 3 conditions), L66.3, L101, L103 (two agents, 45 s), L119 to
+L123 give their rows; L104 and L105 (signs agreed, heard) give part of them; L124 to L129 lose their needs at the
+end of a look (a strong slow timer, above), and L125 on cannot see (the eye's pixels are rates). G01 is L77 copied,
+the base of the pushing puzzles.
 
 ## Waiting for a long run
 
