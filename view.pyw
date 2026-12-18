@@ -2,6 +2,8 @@
 folder name or a word of its title: `proto.lif.lang.viewer.page.resolve`), optionally the ms to show, then Build.
 The experiments are listed by family (newest first), each with its steps, and a word typed in Find filters them.
 It runs `python -m proto.lif.lang page` (the GPU unless CPU is ticked), shows its output, and opens the page.
+A page asked again is drawn from the cache (results/traces/cache/, keyed by the text of the circuit's files and of the
+libraries they use, not by the Python code): "No cache" runs it again (`--fresh`) and keeps the new run.
 Double-click to start it: it runs itself again with the project's .venv, without a console."""
 
 from __future__ import annotations
@@ -95,7 +97,7 @@ MODES = {"the GPU": [], "the CPU (Brian2)": ["--cpu"], "as logic (--lite, a bool
 
 class App:
     def __init__(self, root: tk.Tk) -> None:
-        self.root, self.lines, self.proc = root, queue.Queue(), None
+        self.root, self.lines, self.proc, self.cached = root, queue.Queue(), None, False
         root.title("Proto: viewer page")
         frame = ttk.Frame(root, padding=10)
         frame.grid(sticky="nsew")
@@ -156,14 +158,18 @@ class App:
         self.main = tk.BooleanVar(value=True)
         ttk.Checkbutton(frame, text="The main condition only (the protocol's first)", variable=self.main).grid(
             row=6, column=1, sticky="w")
-        self.button.grid(row=7, column=1, sticky="w", pady=6)
+        self.fresh = tk.BooleanVar(value=False)  # run again though the run is kept (`--fresh`): the cache's key is
+        # the text of the circuit's files, so a change to the Python code, or to another experiment, is not seen
+        ttk.Checkbutton(frame, text="No cache: run again, even if this run is kept (--fresh)",
+                        variable=self.fresh).grid(row=7, column=1, sticky="w")
+        self.button.grid(row=8, column=1, sticky="w", pady=6)
         self.status = ttk.Label(frame, text="Ready")
-        self.status.grid(row=8, column=0, columnspan=2, sticky="w")
+        self.status.grid(row=9, column=0, columnspan=2, sticky="w")
         self.log = tk.Text(frame, height=10, width=90, font=("Consolas", 9))
-        self.log.grid(row=9, column=0, columnspan=2, sticky="nsew", pady=(6, 0))
+        self.log.grid(row=10, column=0, columnspan=2, sticky="nsew", pady=(6, 0))
         frame.columnconfigure(1, weight=1)
         frame.rowconfigure(1, weight=1)
-        frame.rowconfigure(9, weight=1)
+        frame.rowconfigure(10, weight=1)
         root.bind("<Return>", lambda _: self.build())
         self.poll()
 
@@ -239,6 +245,9 @@ class App:
         if self.main.get():
             command += ["--main"]
         command += MODES[self.mode.get()]
+        if self.fresh.get():
+            command += ["--fresh"]
+        self.cached = False
         self.log.delete("1.0", "end")
         self.log.insert("end", " ".join(command[3:]) + "\n")
         self.status.config(text=f"Running {name}, {self.mode.get()}...", foreground="")
@@ -260,11 +269,15 @@ class App:
             if isinstance(item, int):
                 self.proc = None
                 self.button.state(["!disabled"])
-                if item == 0:
+                if item == 0 and self.cached:
+                    self.status.config(text="Done, drawn from the cache (tick No cache to run again): the page is "
+                                            "open in the browser", foreground="green")
+                elif item == 0:
                     self.status.config(text="Done: the page is open in the browser", foreground="green")
                 else:
                     self.status.config(text=f"Failed (exit {item}): see the output below", foreground="red")
             else:
+                self.cached = self.cached or ": from the cache" in item
                 self.log.insert("end", item)
                 self.log.see("end")
         self.root.after(100, self.poll)
