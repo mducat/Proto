@@ -1,0 +1,14 @@
+use "lib/agent_revises" @ 98f6087579dd
+WAYS = 2                             # the world's two relations (kept in, opened by) take the two ways; no way is spare
+DIRS = 4                             # north, south, east, west
+# a move is a relation the body names (as `is a` is the network's own): a move and the move back are a key and its
+# inverse (INV), which the plan's pointers need
+MOVE_KEY = [2, 3, 4, 5]
+# the store of each key's links: three links a store at most (lib/held_question_synaptic). A place holds its moves
+# (three at most on this map), and a store `opened by` and `is a` as well: north, south and east in the first store,
+# west with those two in the second
+STORE_OF = [0, 1, 0, 0, 0, 1, 0, 1]
+EFFECTORS = 6                        # four that move the body, one that takes, one that uses: which is which is the world's
+WANTS = 6                            # the effects wanted: a move in each direction, to hold, the store opened
+W_HOLD = 4
+W_OPEN = 5

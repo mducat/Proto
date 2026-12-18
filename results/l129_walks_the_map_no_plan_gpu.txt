@@ -1,0 +1,16 @@
+# -m proto.lif.lang run L129 --gpu --only "no plan" --all --full --save results/l129_walks_the_map_no_plan_gpu.json {'L129_N': '12', 'L129_EPISODES': '1', 'PYTHONUTF8': '1'} 2026-12-18T13:11:15
+L129 One agent walks to what it wants: a plan from the place wanted, a step by the pointer of the place where it stands, the effectors that move it known by the moves felt: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/17_agent/l129_walks_the_map, on the GPU.
+
+  circuits: no plan 51ae4b347231
+
+  condition            sorted          first         served          trips       detour_1         detour         plan_1         plan_2         plan_3         step_s           idle            s_0
+  no plan         1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00                                                                                              0.00 ± 0.00               
+    triage: 24 of 48 questions failed, first cause of each:
+        10  (no cause found)                                first 10
+        10  earlier: first wrong                            served 10
+         1  a need in control did nothing (no look, no ...  first 1
+         1  earlier: a need in control did nothing (no ...  served 1
+         1  a look did not end                              first 1
+         1  earlier: a look did not end                     served 1
+      on seeds 100 (2), 101 (2), 102 (2), 103 (2), 104 (2), 105 (2), 106 (2), 107 (2), 108 (2), 109 (2), 110 (2), 111 (2)
+  rows kept: results/l129_walks_the_map_no_plan_gpu.json (each failed question: triage --from it)

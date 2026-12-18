@@ -125,8 +125,10 @@ world changes), the thing looked at again, the need met all the same. Step 5a, L
 names, the one the world answers to found by trying (2.75 ± 0.28 fired, then 1), kept, and let go when another
 becomes the one that acts; 96 questions of 96 with the agent acting by itself. Step 5b's first half, L128, is done and reported: things have places, the
 agent goes to the key, takes it, comes back and uses it (94 questions of 96), each effector kept for the effect it
-brought. Next steps, asked for by Mathias on 2026-12-17: 5b's second half, going as a walk on the map (L66 to
-L78's wave and walk in this agent; the page shows the map and what the agent does on it); 5c (approved by Mathias on 2026-12-17) a pushing puzzle of the sokoban kind in small
+brought. Step 5b's second half, first brick, L129, is done and reported: on a map it was led along, the agent plans by itself (the wave paced by its own
+stages), walks a step at a time and finds the effectors that move it (first need on 7 report seeds of 12, later episodes 0.70 ± 0.12, none without the
+pointers; a plan takes 5.5 s a move away). Mathias chose on 2026-12-18 the full map by the network: next L130, the map explored and written by the agent itself
+(links written during its own walk, which L129 leaves out; a check of the mark of the place where it stands). Then, asked for by Mathias on 2026-12-17: 5c (approved by Mathias on 2026-12-17) a pushing puzzle of the sokoban kind in small
 levels (one box, two or three pushes): a push cannot be undone, so the agent has to suppose a push and follow
 its chain before acting; 6 communication (a second agent says what it found and its doubt). Then the doubt read from the workspace's competition on what is seen, and kinds found without being taught.
 

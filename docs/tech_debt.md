@@ -462,6 +462,13 @@ the project is summed up and the simplified repository is made, not before. Not 
   An index named `w` repeats every line with a `w=` value. L128: the 0.47 effectors above four for a use, the loss
   on seed 101 and `a look did not end` on seed 103 are not traced; its `DECIDE = 400` (the kind read longer, the
   link `is a` of one key in six was not written at 250) belongs in lib/agent_sees, with L125 to L127 run again.
+- L129 (walk on the map): the map is not written during the agent's own walk (false links from a token that was
+  not the one before): L130 has to write them rightly. The mark of the place where it stands is at its edge on
+  some seeds and has no check (seed 106 stands nowhere). The place to come back to is the token the question
+  passed, at times another store (seed 107). A plan is made toward a kind before a key is supposed (6 s lost
+  each time). An effector can be kept for two moves at once (seen on seed 107). Losses of seeds 103, 104, 108, 110
+  not traced. L128's values (`DECIDE = 400`) copied again. The control runs every episode to its time limit
+  (hours): a lost episode should end sooner.
 - **L127's wait for the world's answer is short** (some 300 ms, the protocol answering in 100 to 200): the slow
   synapse's weight sets a delay steeply (0.7: 300 ms; 0.45: 9 s), so a longer wait needs a chain of timers. The 6
   questions lost by its control `nothing kept` (seeds 103, 107) are not traced. `lib/agent_revises` is L126's net

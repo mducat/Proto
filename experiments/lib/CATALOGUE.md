@@ -7,7 +7,7 @@ reach into it, which *Surface used* lists (read: a user's lines read the name; b
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
 - `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 2
-- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 2
+- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 3
 - `lib/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 2
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
@@ -94,36 +94,72 @@ failed more doubted than before.
 - **Size**, compiled alone: 12554 populations, 256124 neurons, 32825 projections; shape `4cb7e9429f26`
 - **Parts**: a belief that fails: the store stays shut and nothing was supposed; the token that believed lets go of what it holds, and is to look at again; no conclusion is named: the token a question started from writes nothing at its end; a need held off with nothing left to look at asks again; what failed is doubted more
 
-**Used by** (2)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L127 | One agent finds what its effectors do by trying them: the one that brings an answer is kept, and let go when it brings none | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 | L128 | One agent goes, takes, comes back and uses: acts in order toward a need, each effector known by the effect it brought | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
+| L129 | One agent walks to what it wants: a plan from the place wanted, a step by the pointer of the place where it stands, the effectors that move it known by the moves felt | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `naught` | input | `+=` L127, L128 | L127 |
-| `clear_prog` | input |  | L127, L128 |
-| `concluded` | population |  | L127, L128 |
-| `dead` | state |  | L127, L128 |
-| `left_q` | population |  | L127, L128 |
-| `met_any` | population |  | L127, L128 |
-| `new_question` | input |  | L127, L128 |
-| `pressed` | population |  | L127, L128 |
-| `relaunching` | state |  | L127, L128 |
-| `revising` | state |  | L127, L128 |
-| `shut` | input |  | L127, L128 |
-| `tonic` | input |  | L127, L128 |
-| `wondering` | population |  | L127, L128 |
-| `current` | register |  | L128 |
-| `subject` | state |  | L128 |
+| `concluded` | population | `until` L129 | L127, L128, L129 |
+| `naught` | input | `+=` L127, L128, L129 | L127 |
+| `current` | register | `<-` L129 | L128, L129 |
+| `advance` | input | `+=` L129 |  |
+| `again` | input | `+=` L129 | L129 |
+| `allowed` | bus | `+=` L129 |  |
+| `belied` | population | `until` L129 |  |
+| `clear_answer` | input | `+=` L129 |  |
+| `clear_wave` | input | `+=` L129 |  |
+| `clear_x` | input | `+=` L129 | L129 |
+| `expand` | input | `+=` L129 |  |
+| `last` | state | `+=` L129 |  |
+| `mark` | input | `+=` L129 |  |
+| `next_written` | population | `+=` L129 |  |
+| `opened_on` | population | `until` L129 |  |
+| `refuted` | population | `until` L129 |  |
+| `seal` | input | `+=` L129 |  |
+| `seed_goal` | input | `+=` L129 |  |
+| `spread` | input | `+=` L129 |  |
+| `start` | input | `+=` L129 |  |
+| `survey` | input | `+=` L129 |  |
+| `toward` | state | `<-` L129 | L129 |
+| `trace_back` | bus | `+=` L129 |  |
+| `trace_back_b` | bus | `+=` L129 |  |
+| `unmark` | input | `+=` L129 |  |
+| `clear_prog` | input |  | L127, L128, L129 |
+| `dead` | state |  | L127, L128, L129 |
+| `left_q` | population |  | L127, L128, L129 |
+| `met_any` | population |  | L127, L128, L129 |
+| `new_question` | input |  | L127, L128, L129 |
+| `pressed` | population |  | L127, L128, L129 |
+| `relaunching` | state |  | L127, L128, L129 |
+| `revising` | state |  | L127, L128, L129 |
+| `shut` | input |  | L127, L128, L129 |
+| `tonic` | input |  | L127, L128, L129 |
+| `wondering` | population |  | L127, L128, L129 |
+| `subject` | state |  | L128, L129 |
+| `asked` | population |  | L129 |
+| `at` | state |  | L129 |
+| `believer` | state |  | L129 |
+| `gap` | population |  | L129 |
+| `got` | population |  | L129 |
+| `hop` | population |  | L129 |
+| `lit` | input |  | L129 |
+| `pending` | population |  | L129 |
+| `prev_id` | bus |  | L129 |
+| `relation` | input |  | L129 |
+| `res_on` | population |  | L129 |
+| `shown` | population |  | L129 |
+| `step` | state |  | L129 |
 
-Not touched by any user (24): belied, believer, disowning, held_here, hindered, lapsing, let_down, letting_go,
-looked_again, mistaken, pausing, rested, retrying, reviewed, shed, slipping_doubted, slipping_fair, slipping_plain,
-to_review, unlearning, unnamed, ventured, visited, weary.
+Not touched by any user (22): disowning, held_here, hindered, lapsing, let_down, letting_go, looked_again, mistaken,
+pausing, rested, retrying, reviewed, shed, slipping_doubted, slipping_fair, slipping_plain, to_review, unlearning,
+unnamed, ventured, visited, weary.
 
 ## lib/agent_sees: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles
 
