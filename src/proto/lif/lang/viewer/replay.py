@@ -15,7 +15,7 @@ The page knows nothing of an experiment. The protocol says what the world holds,
     display want as set label "asked" names MOVES            # all of those firing
     display pixel as image width 16 label "what the eye is shown"   # an array of inputs: the rate each is given
 
-Kinds the page draws: `place` (x, y, label), `edge` (a, b; shut=True dashed), `thing` (at or held, label), `agent`
+Kinds the page draws: `place` (x, y, label), `edge` (a, b; shut=True dashed; label written along it), `thing` (at or held, label), `agent`
 (at), `note`. An entity of any other kind is listed with its fields, and a field the page does not know is listed
 too: a new world needs no change here until it wants a new drawing. `gone=True` removes an entity. A display's value
 that is the id of a place, or of a thing on a place, rings that place on the scene (the token the network is on, shown
@@ -277,6 +277,8 @@ def main(argv: list[str] | None = None) -> None:
     trace = kept["spec"].measure(bench, {**info, "reads": reads, "expects": [], "causes": []})["trace"]
     data = replay_data(bench, {**info, "reads": reads}, trace, end, label(folder), kept["condition"], args.seed,
                        kept.get("events"))
+    if (folder / "about.txt").is_file():    # for a reader who does not know the project: what the run shows, in plain
+        data["about"] = (folder / "about.txt").read_text(encoding="utf-8").strip()   # words (paragraphs: blank lines)
     out = Path(args.out) if args.out else (pages_folder(folder)
                                            / f"{stem(folder)}_{kept['condition']}_{args.seed}_replay.html".replace(" ", "_"))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -304,6 +306,8 @@ body { margin:0; font:14px/1.45 system-ui, sans-serif; background:var(--bg); col
 header { padding:14px 20px 6px; }
 h1 { font-size:17px; margin:0; font-weight:600; }
 header p { margin:2px 0 0; color:var(--soft); font-size:13px; }
+#about p { color:var(--ink, inherit); font-size:14px; line-height:1.5; max-width:72em; margin:8px 0 0; }
+#legend { color:var(--soft); font-size:12px; line-height:1.5; margin:4px 0 0; }
 main { display:grid; grid-template-columns:minmax(300px, 1.1fr) minmax(280px, 1fr); gap:14px; padding:8px 20px; }
 @media (max-width: 820px) { main { grid-template-columns:1fr; } }
 section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
@@ -361,9 +365,9 @@ button, select { font:inherit; color:var(--ink); background:var(--panel); border
   paint-order:stroke; stroke:var(--panel); stroke-width:3px; }
 table { border-collapse:collapse; font-size:12px; } td { padding:2px 8px 2px 0; color:var(--soft); }
 </style></head><body>
-<header><h1 id="title"></h1><p id="sub"></p></header>
+<header><h1 id="title"></h1><p id="sub"></p><div id="about"></div></header>
 <main>
-  <section id="worldcard"><h2>The world</h2><svg id="scene"></svg><div id="others"></div></section>
+  <section id="worldcard"><h2>The world</h2><svg id="scene"></svg><p id="legend"></p><div id="others"></div></section>
   <div style="display:flex; flex-direction:column; gap:14px">
     <section><h2>The inputs</h2><div id="images"></div><div id="given"></div></section>
     <section><h2>The network</h2><div id="net"></div></section>
@@ -581,11 +585,18 @@ const esc = s => text(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">
 $("title").textContent = DATA.title || "Replay";
 $("sub").textContent = [DATA.condition, DATA.seed === undefined ? "" : "seed " + DATA.seed].filter(Boolean).join(", ");
 $("t").max = end;
+if (DATA.about) $("about").innerHTML = DATA.about.split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("");
+if (world.some(w => w.kind === "agent"))
+  $("legend").innerHTML = `<b style="color:var(--agent)">●</b> the agent, where the world has it. ` +
+    `A full ring: a place the network points to, in the colour of its line in the network's card (a dashed ring: the ` +
+    `place of a thing it points to). What the network points to is its own reading, not where the agent is.`;
 
 function worldAt(t) {                      // every entity's fields at a time: each change laid over the ones before
   const found = new Map();
+  const first = world.length ? world[0].t : 0;
   for (const w of world) {
-    if (w.t > t) break;
+    // the ground the run starts on (places and the ways between them, given before anything happens) is drawn from 0 s
+    if (w.t > t && !(w.t === first && (w.kind === "place" || w.kind === "edge"))) break;
     if (w.kind === "note") continue;
     const e = found.get(key(w)) || {kind: w.kind, id: w.id, fields: {}};
     Object.assign(e.fields, w.fields || {});
@@ -648,6 +659,11 @@ function draw(t) {
     const a = at(e.fields.a), b = at(e.fields.b);
     if (a && b) s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--${e.fields.shut ? "shut" : "line"})"
       stroke-width="${e.fields.shut ? 3 : 5}" ${e.fields.shut ? 'stroke-dasharray="5 6"' : ""} stroke-linecap="round"/>`;
+    if (a && b && e.fields.label !== undefined) {   // what the way is: written along it, between the two places
+      const vertical = Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]);
+      s += `<text x="${(a[0] + b[0]) / 2 + (vertical ? 8 : 0)}" y="${(a[1] + b[1]) / 2 + (vertical ? 4 : -8)}" text-anchor="${vertical ? "start" : "middle"}"
+        style="fill:var(--soft); font-size:10px">${esc(e.fields.label)}</text>`;
+    }
   }
   const agents = by("agent"), things = by("thing"), stack = new Map();
   const thing = new Map(things.map(e => [text(e.id), e]));
@@ -655,11 +671,13 @@ function draw(t) {
     && place.has(text(thing.get(text(v)).fields.at)) ? text(thing.get(text(v)).fields.at) : null;
   const rings = new Map();                 // a display's value that is a place, or a thing on one: a ring there
   displays.forEach((d, i) => { for (const v of [].concat(valueAt(d, t) || [])) { const w = where(v);
-    if (w !== null && !(rings.get(w) || []).includes(COLORS[i % COLORS.length]))
-      rings.set(w, (rings.get(w) || []).concat(COLORS[i % COLORS.length])); } });
+    const ring = COLORS[i % COLORS.length] + (place.has(text(v)) ? "" : " dashed");   // dashed: a thing on the place
+    if (w !== null && !(rings.get(w) || []).includes(ring))
+      rings.set(w, (rings.get(w) || []).concat(ring)); } });
   for (const [id, e] of place) {
     const [x, y] = at(id);
-    (rings.get(id) || []).forEach((c, k) => { s += `<circle cx="${x}" cy="${y}" r="${24 + 5 * k}" fill="none" stroke="${c}" stroke-width="3"/>`; });
+    (rings.get(id) || []).forEach((r, k) => { const [c, dashed] = r.split(" ");
+      s += `<circle cx="${x}" cy="${y}" r="${24 + 5 * k}" fill="none" stroke="${c}" stroke-width="3"${dashed ? ' stroke-dasharray="4 4"' : ""}/>`; });
     s += `<circle cx="${x}" cy="${y}" r="18" fill="var(--panel)" stroke="var(--${e.fields.lit ? "accent" : "soft"})" stroke-width="${e.fields.lit ? 3 : 1.5}"/>`;
     s += `<text x="${x}" y="${y + 4}" text-anchor="middle">${esc(e.fields.label === undefined ? id : e.fields.label)}</text>`;
     if (e.fields.label !== undefined && text(e.fields.label) !== id)   // the place's own id, which displays name

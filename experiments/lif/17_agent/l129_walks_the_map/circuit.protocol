@@ -338,7 +338,6 @@ def world(name, levels, fit_token, key_tokens, kind_token, companion, token_of, 
     return _served, _count, _when, _looks, _at, _reach
 
 schedule:
-    display trace, trace_b as links by writing_on keys KEY ids IDS relations RELATION_NAMES cleared by clear_prog label "links believed, by the way that took their relation; the moves are the body's"
     display urge as one label "the need in control"
     display supposing as flag label "supposing"
     display planning as flag label "planning a way"
@@ -383,7 +382,7 @@ schedule:
     for _o in where:
         for _d in (1, 2):
             if reach(where, _o, _d) is not None:
-                world edge (_o, reach(where, _o, _d)) with a=_o, b=reach(where, _o, _d)
+                world edge (_o, reach(where, _o, _d)) with a=_o, b=reach(where, _o, _d), label=["", "north / south", "east / west"][_d]
     pulse clear_prog for 300
     wait 400
 
@@ -409,6 +408,7 @@ schedule:
         shown_with(o, None, False, rng)
         view(parts, True, None, eye)
     names_of = [called[_o] for _o, _t in sorted(token_of.items(), key=lambda _it: _it[1])]
+    display trace, trace_b as links by writing_on keys KEY ids IDS relations RELATION_NAMES cleared by clear_prog label "links believed, by the way that took their relation; the moves are the body's" names names_of
     display at as one label "where the agent takes itself to stand" names names_of
     display bound_for as one label "the place wanted" names names_of
     display lit as set label "places the plan has given a pointer" names names_of
@@ -418,7 +418,7 @@ schedule:
     for i in range(3):
         companion[GOAL[i]] = (stores[i], KEPT_IN)
         companion[stores[i]] = ("image", STORE_PARTS, token_of[a_store])
-        world thing called[GOAL[i]] with at=stores[i], label=called[GOAL[i]]
+        world thing called[GOAL[i]] with at=stores[i], label=called[GOAL[i]] + " (inside)"
     keys = [token_of[key_a], token_of[key_b]]
     fit_token = {i: token_of[fit[i]] for i in fit}
     KIND = a_key                                            # the kind KEY, as an object
