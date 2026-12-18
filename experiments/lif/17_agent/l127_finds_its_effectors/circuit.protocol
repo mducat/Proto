@@ -267,8 +267,6 @@ schedule:
     display trace, trace_b as links by writing_on keys KEY ids IDS relations WAY_NAMES cleared by clear_prog label "links believed, by the way that took their relation"
     display urge as one label "the need in control"
     display supposing as flag label "supposing"
-    display fired as set label "effector fired"
-    display apt as set label "effector kept"
     display pixel as image width 16 label "what the eye is shown"
     display trait as set label "traits in view"
     on tonic
@@ -281,6 +279,12 @@ schedule:
     fit = {roles[0]: key_b, roles[1]: key_b, roles[2]: key_a}   # the second key seen opens the first two stores
     eye = draw(125, 1)                                      # the images
     effect = {"use": int(draw(127).integers(EFFECTORS))}       # the effector that acts: the network is never told
+    later = (effect["use"] + 1 + int(draw(127, 1).integers(EFFECTORS - 1))) % EFFECTORS   # the one that acts after the change
+    # for the page: each effector by what the world makes it do, which the agent is never told
+    doing = {effect["use"]: "has the key tried, until the change", later: "has the key tried, after the change"}
+    effectors = ["effector %d: " % _e + doing.get(_e, "does nothing") for _e in range(EFFECTORS)]
+    display fired as set label "effector fired (what it does is the world's: the agent is not told)" names effectors
+    display apt as set label "effector kept" names effectors
     t = [int(f) for f in rng.permutation(TRAITS)]
     STORE_PARTS, KEY_PARTS = (t[0], t[1], t[2]), (t[3], t[4], t[5])
     called = {GOAL[i]: "thing %d" % i for i in range(3)} | {stores[i]: "store %d" % i for i in range(3)}
@@ -346,7 +350,7 @@ schedule:
         score acts[_j] as "fired" expect None label str(_j)
 
     # the effectors are permuted, and nothing says so: another one acts
-    effect["use"] = (effect["use"] + 1 + int(draw(127, 1).integers(EFFECTORS - 1))) % EFFECTORS
+    effect["use"] = later
     world note "the world changes: effector %d is now the one that acts" % effect["use"]
     after = []
     for n in range(2):
