@@ -1,0 +1,15 @@
+G07 Where the target is, told by another: one agent knows it, the other pushes: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g07_target_told, as its gates (a gate experiment).
+
+  circuits: whole a52de9987f77, not heard 73c0275186fe
+
+  condition            solved          asked           told           kept          moved         pushes          moves    ms_exchange      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.00 ± 0.00    7.08 ± 0.62 2550.00 ± 0.00 77262.50 ± 4458.12
+    triage: 0 of 204 questions failed
+  not heard       0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.42 ± 0.15    4.67 ± 0.33 13700.00 ± 0.00 98970.00 ± 9633.09
+    triage: 24 of 227 questions failed, first cause of each:
+        12  A: the loop did not end                         told 12
+        12  earlier: A: the loop did not end                solved 12
+      on seeds 100 (2), 101 (2), 102 (2), 103 (2), 104 (2), 105 (2), 106 (2), 107 (2), 108 (2), 109 (2), 110 (2), 111 (2)
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G07_FULL=1 or --full: every seed)
+    solved: whole - not heard = +1.00 ± 0.00 on 12 seeds, p = 0
+  rows kept: results/g07_target_told_gates.json (each failed question: triage --from it)
