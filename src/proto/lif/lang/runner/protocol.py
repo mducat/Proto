@@ -87,7 +87,7 @@ from ..compiler.values import _strip
 from .triage import HELPERS
 
 FUNCTIONS = {"range", "len", "min", "max", "abs", "int", "float", "list", "tuple", "sorted", "enumerate", "zip",
-             "print", "None", "True", "False", "str", "set", "dict", "any", "all", "sum", "round", "map", "reversed",
+             "print", "None", "True", "False", "str", "bool", "set", "dict", "any", "all", "sum", "round", "map", "reversed",
              "isinstance"}
 
 

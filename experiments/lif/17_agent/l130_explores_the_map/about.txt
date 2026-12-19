@@ -1,0 +1,7 @@
+One spiking network (about 300,000 leaky integrate-and-fire neurons, simulated) controls an agent in a small world: three stores and two keys stand on five squares of a grid, joined by moves north, south, east and west. Each store holds a thing the agent may need; a store opens only with the right key, and which key opens which store is never told: the network supposes one, tries it, and drops the supposition when the store stays shut.
+
+Nobody shows the agent the map. It sees the five things, is set down on one of them, and has six effectors with no names: four move its body by one square, one takes what is where it stands, one uses what it holds. Which effector does what is drawn at random for each run and never told; the network keeps each effector for the effect it felt.
+
+When a need presses, the network makes a plan by itself (a wave spreading back from the square it wants over the moves it knows). When the plan finds no way, the agent tries a move it has not tried from where it stands; each square keeps the moves tried from it, and each move made writes the joint between the two squares. So the map is written by walking, and the next plan uses it. Nothing is scripted outside the network: the world only answers what the network's effectors do.
+
+The left card is the world. The right cards are what the world gives the network, and what the network is doing (each line names a group of neurons by what it stands for). Below: a time line; press Play or drag the cursor. "What happened" lists the world's events.

@@ -1,0 +1,469 @@
+title "One agent finds the map by walking: no way to the place wanted, it tries the moves not tested from where it stands, writes each joint it walks, and plans again"
+# L130. L129's network, the tour left out: the map is written by the agent's own walk. A plan that finds no way
+# does not make the need yield: the agent takes a move not yet tested from the place where it stands (each place keeps
+# the moves tested from it), the place reached is shown with the move made and the joint is written, and the plan is
+# made again. With every move tested from where it stands, the need yields.
+# L126's network (lib/agent_revises) with L128's acts in order (go, take, come back, use), where going is no longer
+# one act of the world. The stores and the keys are places, joined by moves (north, south, east, west): the agent is
+# led once along them, and the tokens of the places keep the moves between them (lib/map's links, the links back
+# written again for the moves only). It has six effectors nobody names: four move its body by one place, one takes
+# the thing where it stands, one uses what it holds on the store where it stands.
+# To be where a thing is, the network makes a plan by itself: lib/map_plan's wave, whose ticks the protocol gave in
+# L67 to L92, is here a chain of stages of its own (the loop let go, the place wanted seeded, each token of the front
+# surveyed, the generation sealed, until the place where it stands has a pointer). Then it takes a step at a time:
+# the move wanted is the pointer of the place where it stands, the effector fired is the one kept for that move, or
+# else the first one kept for nothing; the body says the move it made, the world shows the place reached, and the
+# network marks where it stands. An effector is kept for the effect felt while it was fired, whatever was wanted.
+use "lib/agent_revises" @ 4cb7e9429f26 without visited
+module motor : EFFECTORS, cleared by clear_prog
+index v : WANTS
+index m : DIRS
+
+part "the question ended on a thing: something is to be done"
+    # L127's lines.
+    ended = concluded & pressed
+    plain_end = ended & !wondering              # not on a kind whose things are being listed
+    biding = tonic & plain_end
+    ripe = slow(any(biding))                    # after the time a listing takes to show
+    state timely cleared by new_question, revising   # kept: the slow end fires too weakly to drive what follows
+    timely <- ripe
+    # New here: the plan uses the loop again, so what the question left is noted first, and then kept apart
+    thawing = tonic & timely
+    set_firm = slow(any(thawing))
+    state frozen cleared by new_question, revising   # the question's end has been noted
+    frozen <- set_firm
+
+part "what is wanted, in order: to be there, to hold it, to be back at the store, the store opened"
+    # L128's lines; being there is now the network's to see (it stands on the place wanted)
+    input gained                                # the body's: it holds the thing it stood by
+    state fetching cleared by grasping, new_question, revising
+    state grasping cleared by homing, new_question, revising
+    state homing cleared by applying, new_question, revising
+    state applying cleared by new_question, revising
+    state closed_out cleared by new_question, afresh     # the store answered: the acts of this question are over
+    state afresh cleared by acting              # a supposition relaunched: its acts are others
+    afresh <- relaunching
+    under_hand = any(fetching, grasping, homing, applying, closed_out)
+    starting = frozen & !under_hand
+    # what it holds is remembered from one question to the next: a question that ends on the thing in its hand
+    # starts at the way back (thwarted with the key in its hand, it went to fetch it where it no longer was)
+    in token:
+        took = got_hold & ended_on
+        other_took = any(token[!=k].took)
+        state in_hand cleared by closed_out, other_took, clear_prog
+        in_hand <- took
+        have_it = in_hand & ended_on
+    holding_it = any(token.have_it)
+    start_fetch = starting & !holding_it
+    start_home = starting & holding_it
+    fetching <- start_fetch
+    homing <- start_home
+    come_to_it = on_spot & fetching
+    grasping <- come_to_it
+    got_hold = gained & grasping
+    homing <- got_hold
+    come_back = on_spot & homing
+    applying <- come_back
+    answered = any(met_any, shut)
+    told_end = answered & applying
+    closed_out <- told_end
+    reaching = any(fetching, homing)
+    # the world's answer counts only for a use the network meant: an effector tested for a move may be the one that
+    # uses, and a store that stays shut then says nothing of what is supposed
+    elsewhere = tonic & !applying
+    refuted until elsewhere
+    belied until elsewhere
+    for m in range(DIRS):
+        wished[m] = any(step_for[m], roam_for[m])
+    wished[W_HOLD] = any(grasping)
+    wished[W_OPEN] = any(applying)
+
+part "where to: the thing the question ended on, then the token it passed before its end"
+    in token:
+        treading = current[k] & !frozen         # the question's own loop, not the plan's
+        state trod cleared by new_question, revising   # the question went through this token
+        trod <- treading
+        ending_here = current[k] & timely & !frozen
+        state ended_on cleared by new_question, revising   # the question ended on this token
+        ended_on <- ending_here
+        inner = trod & !subject                 # not the thing it started from
+        passed = inner & !ended_on              # nor the one it ended on: the store
+        to_thing = fetching & ended_on
+        to_store = homing & passed
+        bound_for = any(to_thing, to_store)     # the place wanted
+        spot = at & bound_for
+        state visited cleared by new_question   # lib/agent_revises's line, the plan's loop left out
+        visited <- treading
+        held_here = visited & believer          # (the library's line again: it goes with `visited`)
+    on_spot = any(token.spot)                   # it stands on the place wanted
+    off_spot = reaching & !on_spot
+
+part "where the agent stands: after a move felt, the place reached is marked by the network itself"
+    # the protocol's `stand` in L66 to L92 (unmark, then mark the token found again)
+    # The body's sense of a move, apart from the relation a place is shown with: on the tour both are given, and the
+    # links written; on its own walk the move only, and nothing is written. (Shown with its relation at each step
+    # of the walk, a place took a link from a token that was not the one before, and two places answered one move.)
+    input body_moved : DIRS
+    shifted = any(body_moved)
+    state displaced cleared by pinning, clear_prog   # moved, and where it is now is not marked yet
+    displaced <- shifted
+    out_of_view = displaced & gap               # the place reached has been shown, and is out of view
+    waiting_view = tonic & out_of_view
+    view_gone = slow(any(waiting_view))
+    state unpinning cleared by between, pinning, stood
+    unpinning <- view_gone
+    unmark += unpinning
+    lifting = tonic & unpinning
+    lifted = slow(any(lifting))
+    state between cleared by pinning, stood
+    between <- lifted
+    pause_pin = tonic & between
+    paused_pin = slow(any(pause_pin))
+    state pinning cleared by stood
+    pinning <- paused_pin
+    holding_pin = tonic & pinning
+    mark += holding_pin                         # at the tonic input's rate, the rate the world gave it: from the stage
+                                                # itself (100 to 400 Hz) it marked tokens that were not the last written
+    pinned = slow(any(holding_pin))
+    state stood cleared by displaced, clear_prog     # it knows where it stands
+    stood <- pinned
+
+part "the token where the agent stands is the one before again, when an effector is fired (L66.3's `resume`)"
+    act_begun = acting & !displaced             # (`acting` came back for a moment after the move, and the place left
+                                                # was the last written again: the place reached was not marked)
+    in token:
+        resumed = at & act_begun & !shown       # until the place reached comes into view
+        last += resumed
+        outdone = any(token[!=k].resumed)       # a thing looked at since is no longer the last written
+        next_written += outdone
+
+part "the links back of the moves (lib/held_question's lines, which lib/needs_suppose leaves out for every relation)"
+    bus back_way : ID_UNITS                     # the identity of the place before, permuted by the move back
+    bus back_way_b : ID_UNITS
+    for q in range(RELATIONS):
+        if q in MOVE_KEY:
+            if STORE_OF[q] == 0:
+                back_way += permute(relation[INV[q]] & prev_id, KEY[q])
+            if STORE_OF[q] == 1:
+                back_way_b += permute(relation[INV[q]] & prev_id, KEY[q])
+    trace_back += back_way
+    trace_back_b += back_way_b
+
+part "the plan: lib/map_plan's wave from the place wanted, each tick a stage of the network's own"
+    # The protocol's ticks in L67 (`wave`), in the same order. A stage is a latch, set by the slow end of the one
+    # before and cleared by the next; a choice between two stages is made from a latch, not from a slow end.
+    lacking_plan = off_spot & stood & !planned
+    wanting_plan = lacking_plan & !no_way
+    state planning cleared by planned, no_way, new_question, revising
+    planning <- wanting_plan
+    state p_begun cleared by planned, no_way, new_question, revising
+    opening = planning & !p_begun
+    # 1. the loop and the wave before let go
+    state p_first cleared by p_aim, new_question, revising
+    p_first <- opening
+    again += p_first
+    clear_x += p_first
+    clear_answer += p_first
+    clear_wave += p_first
+    dwell_first = tonic & p_first
+    first_done = slow(any(dwell_first))
+    # 2. the place wanted is the current token, and the wave is seeded on it
+    state p_aim cleared by p_wipe, p_wiped, p_look, new_question, revising
+    p_aim <- first_done
+    p_begun <- p_aim
+    in token:
+        set_on = p_aim & bound_for
+        current[k] <- set_on
+    dwell_aim = tonic & p_aim
+    aim_done = slow(any(dwell_aim))
+    state p_seed cleared by p_wipe, new_question, revising
+    p_seed <- aim_done
+    dwell_seed = tonic & p_seed
+    seed_goal += dwell_seed
+    seed_done = slow(any(dwell_seed))
+    # 3. the loop let go, before each survey and before a generation is sealed
+    state p_wipe cleared by p_wiped, early_look, p_adv, p_end, new_question, revising   # (and by the stage chosen: set a second time by what set it, it ended the survey just begun)
+    early_look = p_look & !p_run
+    state p_sown cleared by planned, no_way, new_question, revising     # seeded: a slow end outlasts its stage, and
+    p_sown <- seed_done                         # set the stage after it a second time
+    state p_swept cleared by planned, no_way, new_question, revising
+    p_swept <- wipe_done
+    p_swept <- p_wiped
+    p_swept <- p_look
+    first_wipe = p_sown & !p_swept
+    p_wipe <- first_wipe
+    again += p_wipe
+    clear_x += p_wipe
+    clear_answer += p_wipe
+    dwell_wipe = tonic & p_wipe
+    wipe_done = slow(any(dwell_wipe))
+    state p_wiped cleared by p_look, p_adv, p_end, new_question, revising
+    p_wiped <- wipe_done
+    to_look = p_wiped & pending                 # a token is left in the front: it is surveyed
+    unlooking = p_wiped & !p_look               # (the choice outlasts the start of a survey, which empties the front)
+    drained = unlooking & !pending              # none is left
+    to_adv = drained & surveyed_any             # the generation is over
+    to_fail = drained & !surveyed_any           # nothing was surveyed: the place where it stands is not joined to the place wanted
+    # 4. the first token of the front surveyed: every move asked from it, none taken
+    state p_look cleared by p_wipe, new_question, revising
+    p_look <- to_look
+    expand += p_look
+    survey += p_look
+    spread += p_look
+    for m in range(DIRS):
+        allowed[MOVE_KEY[m]] += p_look          # the moves only are asked
+    dwell_look = tonic & p_look
+    look_set = slow(any(dwell_look))
+    state p_run cleared by p_wipe, new_question, revising
+    p_run <- look_set
+    kick = p_run & !asked
+    start += kick
+    over = dead & p_run                         # no move left to ask
+    state surveyed_any cleared by p_sealed, new_question, revising
+    surveyed_any <- over
+    # the last move asked is given the time of its answer: let go at once, a weak link (written once, on the tour)
+    # answered too late, and a store at the end of a corridor had no way to it
+    state p_linger cleared by p_wipe, new_question, revising
+    p_linger <- over
+    dwell_linger = tonic & p_linger
+    linger_done = slow(any(dwell_linger))
+    p_wipe <- linger_done
+    # 5. the generation: the tokens that got a pointer are the next front, and their pointers final
+    state p_adv cleared by p_seal, p_sealed, new_question, revising
+    p_adv <- to_adv
+    dwell_adv = tonic & p_adv
+    advance += dwell_adv
+    adv_done = slow(any(dwell_adv))
+    state p_seal cleared by p_wipe, p_wiped, p_look, p_end, new_question, revising   # not by `p_sealed`: its first spikes ended the seal, and it was not set
+    p_seal <- adv_done
+    dwell_seal = tonic & p_seal
+    seal += dwell_seal
+    seal_done = slow(any(dwell_seal))
+    state p_sealed cleared by p_wiped, p_look, p_back, p_first, new_question, revising   # (by the survey all along: the slow end's last spikes set it again, and ended a survey just begun)
+    p_sealed <- seal_done
+    in token:
+        at_lit = at & lit
+    home_lit = any(token.at_lit)                # the place where it stands has its pointer
+    to_done = p_sealed & home_lit
+    to_next = p_sealed & !home_lit
+    p_wipe <- to_next
+    # 6. the end: the loop let go, and the workspace back on what the question ended on
+    state hopeless cleared by p_first, new_question, revising
+    hopeless <- to_fail
+    state p_end cleared by p_home, planned, no_way, p_first, new_question, revising
+    p_end <- to_done
+    p_end <- to_fail
+    # a stage that did not take (a latch set too weakly by a slow end that was itself weak): the plan has no stage on,
+    # and would wait for ever; after a while it ends as if no way were found, and the agent tries a move
+    stage_on = any(p_first, p_aim, p_seed, p_wipe, p_wiped, p_look, p_run, p_linger, p_adv, p_seal, p_sealed, p_end, p_back, p_home, p_closed)
+    idle_plan = planning & !stage_on
+    idling = tonic & idle_plan
+    plan_stuck = slow(any(idling))
+    hopeless <- plan_stuck
+    p_end <- plan_stuck
+    again += p_end
+    clear_x += p_end
+    clear_answer += p_end
+    dwell_end = tonic & p_end
+    end_done = slow(any(dwell_end))
+    state p_back cleared by p_closed, planned, no_way, p_first, new_question, revising
+    p_back <- end_done
+    # (p_back's first spikes cleared p_end, whose slow end then stopped before p_back held: the stage that follows is
+    # a latch set by p_back itself, and p_end is let go by that one)
+    state p_home cleared by p_closed, planned, no_way, p_first, new_question, revising
+    p_home <- p_back
+    in token:
+        returned = p_home & ended_on
+        current[k] <- returned
+    dwell_back = tonic & p_home
+    back_done = slow(any(dwell_back))
+    state p_closed cleared by planned, no_way, p_first, new_question, revising
+    p_closed <- back_done
+    to_planned = p_closed & !hopeless
+    to_no_way = p_closed & hopeless
+    state planned cleared by grasping, applying, rethink, new_question, revising   # the plan is for the place wanted now
+    planned <- to_planned
+    state no_way cleared by displaced, new_question, revising   # a move made: the map may hold a way now
+    no_way <- to_no_way
+    # what the plan's loop must not be taken for: a question started, a question ended
+    concluded until planning
+    in token:
+        opened_on until planning
+    # The pointer, also from the move last asked, kept until the next is asked: an answer that came late in its ask
+    # met the end of `step`, and the token reached got no pointer (the way back to a store was not found).
+    some_got = any(token.got)
+    landing_now = any(res_on, hop, some_got)
+    for m in range(DIRS):
+        ask_of[m] = step[MOVE_KEY[m]] & !landing_now   # (the next ask starts while the token reached is still marked)
+    state went_0 cleared by ask_of[1], ask_of[2], ask_of[3], again, clear_x
+    state went_1 cleared by ask_of[0], ask_of[2], ask_of[3], again, clear_x
+    state went_2 cleared by ask_of[0], ask_of[1], ask_of[3], again, clear_x
+    state went_3 cleared by ask_of[0], ask_of[1], ask_of[2], again, clear_x
+    went_0 <- ask_of[0]
+    went_1 <- ask_of[1]
+    went_2 <- ask_of[2]
+    went_3 <- ask_of[3]
+    in token:
+        back_aim[INV[MOVE_KEY[0]]] = got & went_0 & !lit
+        back_aim[INV[MOVE_KEY[1]]] = got & went_1 & !lit
+        back_aim[INV[MOVE_KEY[2]]] = got & went_2 & !lit
+        back_aim[INV[MOVE_KEY[3]]] = got & went_3 & !lit
+        for q in range(RELATIONS):
+            if q in MOVE_KEY:
+                toward[q] <- back_aim[q]
+
+part "a step: the move the place where it stands points to"
+    bus pointer : DIRS
+    in token:
+        for m in range(DIRS):
+            leads[m] = at & toward[MOVE_KEY[m]]
+            pointer[m] += leads[m]
+    led = any(pointer)
+    first_way[m] = pointer[m] & !any(pointer[<m])
+    on_plan = planned & stood
+    walking = off_spot & on_plan
+    step_for[m] = walking & first_way[m]
+    # off the plan (an effector tested moved it elsewhere): the place where it stands has no pointer, and a plan is made again
+    astray = walking & !led
+    drifting = tonic & astray
+    adrift = slow(any(drifting))
+    state rethink cleared by planning, new_question, revising
+    rethink <- adrift
+
+part "an act: an effector fired, its effect awaited, a pause, and the next"
+    # L128's lines; an act waits for a wish that has lasted (a step's wish comes and goes with each place)
+    state acting cleared by lull, closed_out, new_question, revising
+    state lull cleared by renewed, new_question # the wait is over
+    state renewed cleared by hand_ready, new_question   # the pause is over: what the act left is cleared
+    state hand_ready cleared by lull, new_question   # (kept through the next act: let go at once, `renewed` came back)
+    occupied = any(acting, lull, renewed, closed_out)
+    wishing = any(wished)
+    hankering = tonic & wishing
+    wish_long = slow(any(hankering))            # for the time the choice of an effector takes to follow the wish
+    state keen cleared by lull, displaced, planning, new_question, revising
+    keen <- wish_long
+    eager = keen & wishing
+    hands_free = eager & !occupied
+    hanging_on = tonic & acting
+    wait_over = slow(any(hanging_on))           # the time an effect takes
+    lull <- wait_over
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    renewed <- rested_hand
+    unsettled = any(lull, some_fired, some_did)
+    calm = renewed & !unsettled
+    stilled = tonic & calm                      # quiet for a while: a latch let go too soon comes back
+    still_long = slow(any(stilled))
+    hand_ready <- still_long
+    # what the act was for, kept from its start to the pause's end: the effect wanted changes when it comes
+    state purpose : WANTS cleared by renewed, new_question, afresh
+    intent_set = any(purpose)
+    drive[v] = acting & wished[v]
+    taken_as[v] = drive[v] & !intent_set
+    purpose[v] <- taken_as[v]
+    # what is felt while the act is under way, whatever was wanted
+    for m in range(DIRS):
+        felt_as[m] = any(body_moved[m])
+    felt_as[W_HOLD] = any(gained)
+    felt_as[W_OPEN] = any(answered)
+    sensed[v] = felt_as[v] & acting
+    state brought : WANTS cleared by renewed, going, pinning, new_question, afresh   # kept: the meeting is brief and weak; let go
+    # when the place reached is marked (the pause after a move was at times cut, and the move felt was credited to the
+    # next effector fired)
+    brought[v] <- sensed[v]
+    told_back = any(brought)
+
+part "which effector: the one kept for the effect wanted, or else the first kept for nothing and not fired for it"
+    in motor:
+        state apt : WANTS cleared by clear_prog         # it brought this effect
+        state dud_for : WANTS cleared by new_question, displaced   # (a place left: what did nothing there may act here) fired for this effect in this question, and nothing came
+        other_go = any(motor[!=k].set_off)
+        state fired cleared by renewed, other_go, new_question, revising   # the act: read by the world
+        state did cleared by renewed, other_go, new_question, afresh      # this act brought something
+        for v in range(WANTS):
+            suited[v] = apt[v] & wished[v]
+            no_use[v] = dud_for[v] & wished[v]
+            earned[v] = credited & brought[v]   # kept for what was felt, not for what was wanted
+            apt[v] <- earned[v]
+            spoilt[v] = in_vain & purpose[v] & !apt[v]   # the effector kept for a move, fired against a wall, is not at fault
+            dud_for[v] <- spoilt[v]
+        fit = any(suited)
+        dud = any(no_use)
+        claimed = any(apt)                      # an effector does one thing: kept for an effect, it is not tested for another
+        usable = fit & !dud
+        first_usable = usable & !any(motor[<k].usable)
+        unfired = tonic & !any(fit, dud, claimed)
+        first_unfired = unfired & !any(motor[<k].unfired)
+        go_apt = hands_free & first_usable
+        go_new = hands_free & first_unfired & !some_usable
+        set_off = any(go_apt, go_new)
+        fired <- set_off
+        credited = fired & told_back
+        did <- credited
+        in_vain = fired & flop
+    some_usable = any(motor.usable)
+    some_fired = any(motor.fired)
+    some_did = any(motor.did)
+    flop = lull & !told_back                    # the wait over, and nothing came
+    going = any(motor.set_off)
+    acting <- going
+
+part "nothing can be done: the need yields by itself"
+    # L127's lines, and the plan that found no way.
+    some_left = any(motor.usable, motor.unfired)
+    helpless = hands_free & !some_left          # every effector fired for this effect, and it did not come
+    unfinished = dead & left_q                  # the loop ended with words left: a step it could not take
+    stopped = unfinished & pressed
+    stranded = tonic & stopped
+    stalled = slow(any(stranded))
+    lost_cause = helpless & !no_way
+    naught += lost_cause                        # as the world's word in L124 to L126: the need yields, and curiosity
+    state given_up cleared by new_question      # looks where the question stopped (lib/agent_looks)
+    given_up <- stalled
+    naught += given_up
+
+part "no way: a move not yet tested from the place where it stands"
+    # Each place keeps the moves tested from it: one that moved the body from there, one that met a wall (the effector
+    # kept for it fired and nothing felt, or every effector fired for it in vain).
+    state by_kept cleared by renewed, new_question
+    some_go_apt = any(motor.go_apt)
+    by_kept <- some_go_apt
+    wall_met = flop & by_kept
+    bumped = any(wall_met, helpless)
+    # one wall for one wish: the sign of a wall outlasts the wish it answers, and the next move was marked with it
+    state wall_noted cleared by note_old, going, displaced, new_question
+    some_walled = any(token.walled)
+    wall_noted <- some_walled
+    noting = tonic & wall_noted
+    note_old = slow(any(noting))
+    blocked = bumped & !wall_noted
+    for m in range(DIRS):
+        blocked_for[m] = roam_for[m] & blocked
+        left_by[m] = sensed[m] & !displaced_long
+    hold_moved = tonic & displaced
+    displaced_long = slow(any(hold_moved))      # (the move felt is credited to the place left, not to the one reached)
+    state roamed_out cleared by new_question, revising   # every move tried from a place: the need yields
+    roamed_out <- worn_out
+    naught += roamed_out
+    roam_now = no_way & stood & !roamed_out
+    bus roam_dir : DIRS
+    in token:
+        state tested : DIRS cleared by clear_prog, forgetting
+        for m in range(DIRS):
+            walled[m] = at & blocked_for[m]
+            gone[m] = at & left_by[m]
+            tested[m] <- walled[m]
+            tested[m] <- gone[m]
+            open_way[m] = at & !tested[m]
+            roam_dir[m] += open_way[m]
+        forgetting = at & worn_out
+    roam_first[m] = roam_dir[m] & !any(roam_dir[<m])
+    roam_for[m] = roam_now & roam_first[m]
+    some_open = any(roam_dir)
+    all_tried = roam_now & !some_open           # every move tested from here: the need yields, and what was tested
+    used_up = tonic & all_tried                   # from this place is forgotten (the walk goes on at the next need)
+    worn_out = slow(any(used_up))
+
+part "controls"
+    lesion "whole": ask.ch_ask, came.write
+    lesion "no moves kept": ask.ch_ask, came.write, token.walled, token.gone   # a place keeps no move tried from it: the same move is tried again

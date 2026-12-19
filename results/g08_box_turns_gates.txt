@@ -1,0 +1,14 @@
+G08 A box that turns: each push along the pointer of the box's own place, in a wave from the target: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g08_box_turns, as its gates (a gate experiment).
+
+  circuits: whole a60b9a1a00a6, one direction a60b9a1a00a6
+
+  condition            solved            aim         behind           here          moved           done         pushes          moves        ms_wave      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.33 ± 0.14    6.08 ± 0.23 19285.94 ± 379.02 138308.33 ± 6722.82
+    triage: 0 of 228 questions failed
+  one direction    0.00 ± 0.00    1.00 ± 0.00    0.50 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.75 ± 0.25 15478.12 ± 518.55               
+    triage: 12 of 156 questions failed, first cause of each:
+        12  (no cause found)                                
+      on seeds 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G08_FULL=1 or --full: every seed)
+    solved: whole - one direction = +1.00 ± 0.00 on 12 seeds, p = 0
+  rows kept: results/g08_box_turns_gates.json (each failed question: triage --from it)
