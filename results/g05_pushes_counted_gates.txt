@@ -1,0 +1,14 @@
+G05 Pushes counted before they are made: the box followed in thought to its target, a step a push: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g05_pushes_counted, as its gates (a gate experiment).
+
+  circuits: whole 493991edbc5b, not followed 283e877faecc
+
+  condition           counted         solved       supposed          moved           here           done         pushes          moves     ms_chain_1     ms_chain_2     ms_chain_3     ms_chain_4      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.67 ± 0.31    5.92 ± 0.66  850.00 ± 0.00 1700.00 ± 0.00 2550.00 ± 0.00 3400.00 ± 0.00 153408.33 ± 16551.92
+    triage: 0 of 296 questions failed
+  not followed    0.17 ± 0.11    1.00 ± 0.00    0.33 ± 0.09    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.67 ± 0.31    5.92 ± 0.66  850.00 ± 0.00                                              191991.67 ± 20686.55
+    triage: 10 of 316 questions failed, first cause of each:
+        10  (no cause found)                                
+      on seeds 100, 101, 102, 104, 105, 107, 108, 109, 110, 111
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G05_FULL=1 or --full: every seed)
+    counted: whole - not followed = +0.83 ± 0.11 on 12 seeds, p = 1.3e-05
+  rows kept: results/g05_pushes_counted_gates.json (each failed question: triage --from it)
