@@ -1,0 +1,14 @@
+G11 A failure told: the place one agent was refused, named to another, which never tries it: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g11_failure_told, as its gates (a gate experiment).
+
+  circuits: whole 7220f33489fc, not heard 56e5c892e402
+
+  condition          solved_a       solved_b           told         marked     refusals_a     refusals_b        moves_a        moves_b
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    8.00 ± 0.52    6.83 ± 0.52
+    triage: 0 of 527 questions failed
+  not heard       1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    8.00 ± 0.52    8.00 ± 0.52
+    triage: 12 of 596 questions failed, first cause of each:
+        12  (no cause found)                                
+      on seeds 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G11_FULL=1 or --full: every seed)
+    refusals_b: whole - not heard = -1.00 ± 0.00 on 12 seeds, p = 0
+  rows kept: results/g11_failure_told_gates.json (each failed question: triage --from it)

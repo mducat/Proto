@@ -1,0 +1,148 @@
+title "A failure told: the place one agent was refused, named to another, which never tries it"
+# Two agents, each G09's network, joined by a channel of names (G07's parts). A pushes first and is refused once at a
+# place too narrow for the box, which it marks (G09). Then it recalls the place marked (`recall_closed`) and names it.
+# B hears the name, which finds B's own token of that place, and marks it as if it had been refused there itself
+# (`note_refused`). B then pushes a box on the same layout: its waves from the target are shut there from the start.
+gate conjunctions
+use "lib/held_question" @ cd736ec190aa without sent, sent_b
+
+agents "a", "b"
+
+part "a name said: the token chosen, read back as its object's pattern (lib/spoken_names', on `chosen`)"
+    input say_name                              # the tick of a name
+    bus name_unit : UNITS                       # the current token, read back as its object's pattern
+    in token:
+        voiced = say_name & chosen[k]           # (the current token, or the one found by content with no place)
+        name_unit += voiced while unit
+    bus name_said : OBJECTS                     # the one object the pattern is
+    name_said += decode(name_unit, CODES)
+
+part "a name heard: as its object would be seen (lib/spoken_names)"
+    bus name_word : OBJECTS
+    channel name_word <- name_said : w=HEARD
+    agent <- encode(name_word, CODES)
+
+
+part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"
+    quiet = tonic & !asking                     # the library's read waits for `reading` then for `idle` to let go
+    in token:                                   # (150 ms): in a walk the token reached fired at 80 Hz when it was
+        for u in range(ID_UNITS):               # copied in, the new current token held weakly and let go
+            sent[u] = link[u] & !unread & !quiet
+            sent_b[u] = link_b[u] & !unread & !quiet
+        stored += sent
+        stored_b += sent_b
+
+part "a floor under the decoding of an address"
+    for k in range(MODULES):                    # one unit of an address alone reached a token (a move asked at a wall,
+        reached_in[k] floor                     # read from a store of three links: one unit of another identity)
+
+part "the moves, allowed while a wave or a walk runs"
+    input via : RELATIONS                       # held by the protocol over a wave or a walk: the four moves
+    allowed[r] += via[r]
+
+part "the walk stops on a token: the one the wave was seeded on (L68)"
+    bus on_target
+    in token:
+        state goal_here cleared by clear_wave, clear_prog       # (L68's `target`; the name is a slot's here)
+        goal_here <- seeded
+        on_target += reached[k] & goal_here
+    taken = any(act)
+    hit += on_target & taken               # the stop waits for the move to be given to the world
+    hit until survey
+
+part "the wave's pointer, written from the move back noted at the answer too"
+    in token:                                   # the library writes it from the move still being asked (`step`),
+        for q in range(RELATIONS):              # which a token reached ends (`tried`): on this read path the token
+            back_aim[q] = got & heading[q] & !lit   # reached is marked 50 ms later, and one pointer in two was lost
+            toward[q] <- back_aim[q]
+
+part "no end of the loop while no token is chosen"
+    picked = any(chosen)                        # after a move the token copied in was chosen weakly at first (55 Hz):
+    unpicked = tonic & !picked                  # it let go for 50 ms, no move was pointed to, and the walk ended as
+    exhausted until unpicked                    # one with no move left
+    settling = slow(any(moved))                 # and for a while after a move: the guard above comes 50 ms late
+    exhausted until settling
+
+part "the token copied in is not cleared again"
+    ch_clear until moved                        # `fresh` outlasts the copy by 50 to 100 ms with the new current token on:
+                                                # the clearing was asked again, and at times the new token let go
+
+part "the push aimed: the target's way to the box, asked again from the box's place"
+    input keep_box, take_aim, use_aim, recall_box, occupy
+    input clear_goal, clear_aim, clear_box, use_shove
+    in token:
+        state box_here cleared by clear_box, clear_goal, clear_prog        # the token of the box's place, from its question
+        boxing = keep_box & !unread
+        box_here <- boxing
+        current[k] <- recall_box & box_here
+        occupied = occupy & box_here            # lit with no pointer: a wave neither enters nor goes through it
+        lit <- occupied
+    state aimed : 4 cleared by clear_aim, clear_goal, clear_prog   # the move the current token points to, kept
+    for q in range(4):
+        aiming[q] = take_aim & point[q]
+        aimed[q] <- aiming[q]
+        loading[q] = use_aim & aimed[q]
+        want[0, q] <- loading[q]
+
+part "a push held: a move into the box's place not given to the world, the walk stopped, the move kept"
+    input pushing                               # the push wanted: the hold let go
+    bus holding
+    in token:
+        ahead = reached[k] & box_here           # the move asked reaches the box's place
+        holding += ahead
+    walking_in = holding & follow               # only while the walk runs: a wave's survey asks into the box too
+    halt = walking_in & !pushing
+    act[r] until halt                           # not given to the world
+    hit += halt                                 # the walk stops where it stands
+    for q in range(4):
+        halted[q] = halt & step[q]
+        aimed[q] <- halted[q]                   # the push it would have been
+    entering = walking_in & pushing             # the move into the box's place, given to the world: the push made
+    state shove : 4 cleared by clear_aim, clear_goal, clear_prog
+    for q in range(4):
+        shoving[q] = entering & step[q]
+        shove[q] <- shoving[q]
+        moving[q] = use_shove & shove[q]        # asked from the box's place: the box's new place
+        want[0, q] <- moving[q]
+
+part "a place the box was refused: marked, and shut to the waves that lead the box"
+    input note_refused, route_shut, recall_closed
+    in token:
+        state closed cleared by clear_prog       # (not by a new goal: what was learnt of the world stays)
+        current[k] <- recall_closed & closed    # the place marked, the current token: to be named
+        refusing = note_refused & !unread       # the token the refused push's question ended on
+        closed <- refusing
+        shut_out = route_shut & closed
+        lit <- shut_out                         # lit with no pointer: no way of the box goes through it
+
+part "the place to push from: the box's own move toward the target, inverted"
+    input use_push
+    for q in range(4):
+        pushing_on[q] = use_push & aimed[INV[q]]   # asked from the box's place: the place behind it
+        want[0, q] <- pushing_on[q]
+
+part "the push supposed: where the box would go, against the target's place"
+    input keep_target, recall_target, check, check_here
+    in token:
+        state target_here cleared by clear_goal, clear_prog     # the token of the target's place, from its question
+        targeting = keep_target & !unread
+        target_here <- targeting
+        current[k] <- recall_target & target_here
+        on_goal = current[k] & target_here
+    bus box_lands                               # (not `landing`: lib/map's writing of a link)
+    in token:
+        box_lands += on_goal
+    fits = check & box_lands                    # the box would land on the target (or is on it)
+    misfits = check & !box_lands                # it would not (or the push is into a wall: the box's place stays)
+
+part "the agent already behind the box: the place asked is where it stands"
+    bus standing
+    in token:
+        stands_on = current[k] & at
+        standing += stands_on
+    there = check_here & standing
+    elsewhere = check_here & !standing
+
+part "controls"
+    lesion "whole": ask.ch_ask
+    lesion "not heard": ask.ch_ask                       # the words reach nobody (HEARD 0: the channel cut)
