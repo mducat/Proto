@@ -1,0 +1,15 @@
+# -m proto.lif.lang run L130 --gpu --only whole --save results/l130_explores_the_map_gpu.json {'L130_EPISODES': '3', 'PYTHONUTF8': '1'} 2026-12-18T19:53:16
+L130 One agent finds the map by walking: no way to the place wanted, it tries the moves not tested from where it stands, writes each joint it walks, and plans again: 40 seeds (100 to 139), D:/dev/Proto/experiments/lif/17_agent/l130_explores_the_map, on the GPU.
+
+  circuits: whole ab9104288c95
+
+  condition            sorted          first         served          trips       detour_1         detour         plan_1         plan_2         plan_3         step_s        covered    cover_moves        cover_s         joints           idle            s_0
+  whole           0.97 ± 0.01    0.45 ± 0.08    0.51 ± 0.06    7.65 ± 0.70    1.22 ± 0.96    0.42 ± 0.30    6.57 ± 0.45   10.83 ± 0.27   14.31 ± 0.65    5.21 ± 0.25    0.97 ± 0.02   15.21 ± 4.89 164.15 ± 14.19    4.65 ± 0.14  81.40 ± 12.35   29.03 ± 1.55
+    triage: 81 of 240 questions failed, first cause of each:
+        63  (no cause found)                                first 19, served 44
+        12  earlier: first wrong                            served 12
+         3  a look did not end                              first 3; seen on 3 that did not fail
+         2  a need in control did nothing (no look, no ...  served 2
+         1  earlier: a look did not end                     served 1
+      on seeds 100 (2), 102 (3), 103 (2), 104 (4), 105 (2), 106 (2), 107 (3), 108 (4), 109, 110 (4), 111 (2), 112 (2), 114 (2), 115 (4), 117, 118, 120 (4), 121, 122, 123 (3), 125, 126, 127, 128 (3), 129, 130 (4), 132, 133 (2), 134 (3), 135 (2), 136 (4), 137 (4), 138 (4), 139 (2)
+  rows kept: results/l130_explores_the_map_gpu.json (each failed question: triage --from it)

@@ -477,6 +477,11 @@ the project is summed up and the simplified repository is made, not before. Not 
   each time). An effector can be kept for two moves at once (seen on seed 107). Losses of seeds 103, 104, 108, 110
   not traced. L128's values (`DECIDE = 400`) copied again. The control runs every episode to its time limit
   (hours): a lost episode should end sooner.
+- L130 (map found by walking): reported on 40 seeds where 12 were meant (no `L130_N`); half the needs met, 63
+  of 81 lost questions untraced. The plan's stage chain needed a watchdog (`plan_stuck`): a stage latch set by a weak
+  slow end; the chain itself should be made firm (and moved into lib/map_plan as a network-paced plan). The move
+  felt is let go at `pinning`, a patch for an act's pause that was cut. A need ending on a kind still plans and
+  explores toward it. Not in a library: L129 and L130 copy the same network-paced plan.
 - **L127's wait for the world's answer is short** (some 300 ms, the protocol answering in 100 to 200): the slow
   synapse's weight sets a delay steeply (0.7: 300 ms; 0.45: 9 s), so a longer wait needs a chain of timers. The 6
   questions lost by its control `nothing kept` (seeds 103, 107) are not traced. `lib/agent_revises` is L126's net
