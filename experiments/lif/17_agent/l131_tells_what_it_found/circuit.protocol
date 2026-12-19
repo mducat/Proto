@@ -1,0 +1,518 @@
+# L131: one agent tells another what it found. Two agents, each L129's network, on the same map (stores and keys as
+# places joined by moves), both led along it and shown the same things. A has a need with nothing known: it supposes
+# a key, walks, takes, uses, and keeps what stood (L129). Then A says the store's name, asks itself what opens it, and
+# says the key its question ends on. B hears the two names (each finds B's own token by content), writes the link
+# from the first to the second as its own success would, and then meets the same need from the same place.
+#   first      B's need met.            believed: met with nothing supposed (B used what it was told).
+#   b_s        seconds to B's need met.  b_supposed: B's suppositions met.  idle: B's effectors fired for nothing.
+#   told       A named the store and the key right, B's tokens of both held.
+# "not heard": the channel cut: B finds the key as A did.
+
+experiment L131                            # its environment: L131_GPU, L131_ONLY, L131_TRACE
+conditions "whole", "not heard"
+seeds "L131"                               # the report seeds; L131_SEEDS=tuning, L131_N=n
+judge "first", "believed"
+
+def share(values):
+    return float(np.mean(values)) if len(values) else float("nan")
+
+measure a_met = correct("A met")                       # A's need met (by supposing)
+measure a_s = mean("A s")                              # seconds to A's need met
+measure said_store = correct("said store")             # A names the store right
+measure said_key = correct("said key")                 # A names the key right
+measure heard_key = correct("heard key")               # B's token of the key held
+measure first = correct("first")                       # B's need met
+measure believed = correct("believed")                 # ... with nothing supposed
+measure b_supposed = mean("B supposed")                # suppositions B met its need under
+measure b_s = mean("B s")                              # seconds to B's need met
+measure believed_a = correct("believed, A met")        # ... on the seeds where A met its need
+measure b_s_a = mean("B s, A met")                     # seconds to B's need met, on those seeds
+measure idle = mean("idle")                            # B's effectors fired for nothing
+
+# for the page: a way has no name in the network; the world's relation whose pattern it took (in the order told)
+RELATION_NAMES = ["way 0 (the world's: kept in)", "way 1 (the world's: opened by)", "north", "south", "east", "west", "way 6", "is a"]
+W_ACT = 60000                              # ms: how long the world waits for an act (a plan is made meanwhile) or a supposition
+DX, DY = [0, 0, 1, -1], [-1, 1, 0, 0]      # north, south, east, west
+MOVE_NAMES = ["north", "south", "east", "west"]
+TRAVEL = 100                               # ms from an effector fired to the place reached coming into view
+NAMED = False
+KEPT_IN, OPENED_BY = 0, 1                  # the world's relations: the network is never given these numbers
+NAMES = ["kept in", "opened by"]
+CENTRE = {KEPT_IN: 0, OPENED_BY: 12}       # a relation's place on the ring
+W_DECIDE = 6000                            # ms: how long the world waits for a spell of control, or a supposition
+W_LOOP = 8000                              # for a loop to end, or a look to be made
+
+def felt_as(rel, rng):                     # one example of a relation: never twice the same (L122)
+    _shift = int(rng.integers(-1, 2))
+    return [(CENTRE[rel] + _shift + _c) % RING for _c in range(-(BUMP // 2), BUMP // 2 + 1)]
+
+def shown_with(o, rel, again_seen, rng):   # lib/map's `show`, the relation given as how the thing stands to the
+    _look = LOOK_HOW if again_seen else SEE_HOW   # one before; "is a" by its input
+    pulse object[o] for _look
+    if again_seen:
+        pulse back for _look
+    if rel == "is a":
+        pulse relation[R_ISA] for _look - 100
+    elif rel is not None and NAMED:
+        pulse relation[rel] for _look - 100
+    elif rel is not None:
+        for _u in felt_as(rel, rng):
+            pulse how[_u] for _look - 100  # it ends before the thing does (lib/map: the move ends first)
+    wait _look + GAP
+
+def place_shown(o, d, again_seen, written=True):         # lib/map's `show`: a place, with the move the body made to reach it
+    _look = LOOK_HOW if again_seen else SEE_HOW
+    pulse object[o] for _look
+    if again_seen:
+        pulse back for _look
+    if d is not None:
+        pulse body_moved[d] for _look - 100
+        if written:
+            pulse relation[MOVE_KEY[d]] for _look - 100
+    wait _look + GAP
+
+def turned(xy, s):                         # one of the eight symmetries of the square
+    _x, _y = xy
+    for _ in range(s % 4):
+        _x, _y = _y, 2 - _x
+    return (2 - _x if s >= 4 else _x, _y)
+
+def reach(where, o, d):                    # the place a move leads to from the place of o, or None at a wall
+    _x, _y = where[o]
+    _there = [_p for _p in where if where[_p] == (_x + DX[d], _y + DY[d])]
+    return _there[0] if _there else None
+
+def moves_between(where, a, b):            # the fewest moves from a to b
+    _depth, _queue = {a: 0}, [a]
+    while _queue:
+        _p = _queue.pop(0)
+        for _d in range(DIRS):
+            _n = reach(where, _p, _d)
+            if _n is not None and _n not in _depth:
+                _depth[_n] = _depth[_p] + 1
+                _queue.append(_n)
+    return _depth[b]
+
+def tell(relations, rng):                  # a question's words, one after the other: patterns with nothing in view
+    for _rel in relations:
+        if NAMED:
+            pulse say[_rel] for 200
+            wait 500
+        else:
+            for _u in felt_as(_rel, rng):
+                pulse how[_u] for WORD
+            wait WORD + 300                # 300 ms of silence after a word: the slot is marked full in it
+
+def ask_of(thing, relations, expected, kind_, rng):
+    question kind_ + " " + ", ".join(NAMES[_q] for _q in relations)
+    pulse clear_wave, again, clear_x, clear_answer, clear_q, new_question, drop for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on recording
+    tell(relations, rng)
+    pulse start for 100
+    wait until dead within WINDOW_Q        # the network's own end: no slot left, or a step it could not take
+    _ended = which == "dead"
+    cause "the loop did not end" if not _ended
+    read current over 100 above 20 as kind_ expect expected label ", ".join(NAMES[_q] for _q in relations)
+    off recording
+    wait 500
+
+def keep_as(thing):                        # the question just followed is kept under a thing (L118)
+    pulse clear_wave, again, clear_x, clear_answer for 400
+    wait 450
+    pulse origin[thing] for 300
+    wait 250
+    pulse keep for 300
+    wait 400
+
+def view(traits, as_kind, expected, rng):   # what was just shown is looked at: its image, the traits read by the eye
+    _contrast, _noise, _drop = NOISY if condition == "noisy" else (1.0, 0.0, 0.0)
+    _image = glyphs.draw(sorted(traits), rng, _contrast, _noise, _drop).ravel()
+    pulse lit for SHOWN + LOOK_AT          # the image comes SHOWN ms before the look (L82.1: every trait is
+    for _i in range(PIXELS):               # glimpsed for 50 to 250 ms at its onset)
+        if _image[_i] * ON_RATE >= 4:
+            pulse pixel[_i] for SHOWN + LOOK_AT at _image[_i] * ON_RATE Hz
+    wait SHOWN - LEAD
+    if as_kind:
+        pulse kind for LEAD + LOOK_AT
+    wait LEAD
+    pulse examine for LOOK_AT
+    wait SETTLE                            # the kinds' traits come back, and what lacks one is known
+    pulse decide for DECIDE
+    wait DECIDE
+    if not as_kind:
+        read resembles over DECIDE above 20 as "sorted" expect expected
+    wait LOOK_AT - SETTLE - DECIDE + (GAP if as_kind else 0)   # a look's end is the network's to say
+
+def world(name, levels, fit_token, key_tokens, kind_token, companion, token_of, rng, eye, called, effect, body, where, key_things, store_need, log, limit=W_EPISODE):
+    # The body and the world for one episode: the needs in `levels` put on with curiosity, the looks answered, the
+    # effectors carried out. It ends when every need of `levels` is met, or when nothing more happens. Gives the
+    # needs in the order served, the suppositions made for each, when each was met, the objects looked at and when,
+    # and how many looks had been made when a question first ended on the kind KEY. `log` takes what the trips
+    # were: (moves made, fewest moves), the plans (seconds, moves away), the seconds between two moves, the
+    # effectors fired for nothing.
+    question name
+    world note name + (": pressing, the need met by " + ", ".join(called[GOAL[_d]] for _d in levels) if levels else ": no need of the body")
+    on recording
+    _t0 = now()
+    for _d in levels:
+        on need[_d] at levels[_d] mV
+    if condition != "incurious":
+        on need[CURIOUS] at 20 mV
+    _left = dict(levels)
+    _alone = not levels
+    _served, _count, _when, _looks, _at, _reach = [], {}, {}, [], [], None
+    _object_of = {_t: _o for _o, _t in token_of.items()}
+    _stage = "spell"
+    while (_left or _alone) and now() - _t0 < limit:
+        if _stage == "spell":
+            wait until presenting within W_DECIDE          # a need has taken control and wiped the workspace
+            if which is None:
+                break
+            _stage = "act"
+        if _stage == "act":
+            wait until dead, *[gazed[_k] for _k in range(MODULES)] within W_LOOP
+            _lost = which is None
+            cause "a need in control did nothing (no look, no loop ended)" if _lost
+            if _lost:
+                break
+            if which.startswith("gazed"):
+                _o = _object_of.get(int(which.split("_")[1]))
+                if _o is None:
+                    break
+                _looks.append(_o)
+                world note "looks at " + called[_o]
+                _at.append(now())
+                wait 100
+                shown_with(_o, None, True, rng)            # the thing looked at, found again
+                if companion.get(_o) is None:
+                    world note "nothing stands beside " + called[_o]
+                    pulse bare for 200
+                    wait 300
+                elif companion[_o][0] == "image":
+                    world note called[_o] + ": its image"
+                    view(companion[_o][1], False, companion[_o][2], eye)
+                else:
+                    _c, _rel = companion[_o]
+                    world note called[_o] + " is " + NAMES[_rel] + " " + called[_c]
+                    shown_with(_c, _rel, True, rng)
+                wait until look_done within 1500
+                _lost = which is None
+                cause "a look did not end" if _lost
+                if _lost:
+                    break
+                wait until clearing within 2500            # the next spell of control, if any
+                if which is None:
+                    break
+                wait 200                                   # the token looked at before is let go by now
+                _stage = "spell"
+                continue
+            wait until *[current[_k] for _k in range(MODULES)] within 200
+            _on = None if which is None else int(which.split("_")[1])
+            if _on is not None and _on == token_of.get(kind_token) and _reach is None:
+                _reach = len(_looks)
+            _ctl, _sup = None, False
+            if _on in key_tokens:
+                wait until *[urge[_d] for _d in range(NEEDS)] within 150
+                _ctl = None if which is None else int(which.split("_")[1])
+                wait until supposing within 150
+                _sup = which is not None
+            # the network acts, or supposes (the question ended on a kind), or does nothing. The world: where the
+            # body is, what it holds; an effector that moves takes it one place on, and the place reached is shown
+            _n, _prev, _last, _answer = 0, None, -10000, None
+            _from, _steps, _plans, _t_plan, _t_step = body["at"], 0, [], None, None
+            wait until revising, thwarted[0], thwarted[1], thwarted[2], planning, planned, *[fired[_e] for _e in range(EFFECTORS)] within W_ACT
+            while which is not None and (which.startswith("fired") or which.startswith("plan")) and _n <= 60:
+                if which == "planning":
+                    _t_plan = now()
+                    world note "plans a way"
+                elif which == "planned":
+                    if _t_plan is not None:
+                        _plans.append(((now() - _t_plan) / 1000, body["at"]))
+                    _t_plan = None
+                else:
+                    _e = int(which.split("_")[1])
+                    _again = _e == _prev and now() - _last < 500   # an onset that wavers is the same act
+                    _prev, _last = _e, now()
+                    if not _again:
+                        _n += 1
+                        _does = effect[_e]
+                        _there = reach(where, body["at"], _does) if _does in range(DIRS) else None
+                        if _there is not None:
+                            if _t_step is not None and _steps:
+                                log["step"].append((now() - _t_step) / 1000)
+                            _t_step = now()
+                            wait TRAVEL
+                            body["at"] = _there
+                            _steps += 1
+                            world agent "agent" with at=_there
+                            world note "effector %d fired: the agent moves " % _e + MOVE_NAMES[_does] + ", to " + called[_there]
+                            place_shown(_there, _does, True, False)
+                        elif _does == "take" and body["at"] in key_things:
+                            if body["holds"] is not None:
+                                world thing called[body["holds"]] with held=False, at=body["holds"]
+                            body["holds"] = body["at"]
+                            world thing called[body["at"]] with held=True
+                            world note "effector %d fired: " % _e + called[body["at"]] + " is taken"
+                            pulse gained for 200
+                            for _s, _p in _plans:
+                                log["plan"].append((_s, moves_between(where, _p, body["at"])))
+                            log["trip"].append((_steps, moves_between(where, _from, body["at"])))
+                            _from, _steps, _plans, _t_step = body["at"], 0, [], None
+                        elif _does == "use" and body["holds"] is not None and body["at"] in store_need:
+                            if store_need[body["at"]] in _left:
+                                _answer = (store_need[body["at"]], token_of[body["holds"]])
+                                for _s, _p in _plans:
+                                    log["plan"].append((_s, moves_between(where, _p, body["at"])))
+                                log["trip"].append((_steps, moves_between(where, _from, body["at"])))
+                                break
+                            world note "effector %d fired: " % _e + called[body["holds"]] + " used on " + called[body["at"]] + ", which no need is for: it stays shut"
+                            pulse shut for 200
+                        else:
+                            log["idle"].append(_e)
+                            world note "effector %d fired: nothing happens" % _e
+                wait until revising, thwarted[0], thwarted[1], thwarted[2], planning, planned, *[fired[_e] for _e in range(EFFECTORS)] within W_ACT
+            _supposes = which is not None and which.startswith("revising")
+            if _answer is not None:
+                _need, _key = _answer
+                _what = "effector %d fired: " % _e + called[body["holds"]] + " used on " + called[body["at"]] + (" (supposed)" if _sup else " (believed)")
+                world thing called[body["holds"]] with held=False, at=body["holds"]
+                body["holds"] = None                       # the key goes back to its place
+                if _sup:
+                    _count[_need] = _count.get(_need, 0) + 1
+                if _key == fit_token.get(_need) and _need in _left:
+                    world note _what + ": the store opens, the need is met"
+                    off need[_need]                        # the key opens the store: the need is met
+                    pulse met[_need] for 200
+                    _served.append(_need)
+                    _when[_need] = now() - _t0
+                    _count.setdefault(_need, 0)
+                    del _left[_need]
+                    wait 700                               # what stood is written meanwhile
+                    _stage = "spell"
+                    continue
+                world note _what + ": the store stays shut"
+                pulse shut for 200                         # used, and the store stays shut
+                wait 200
+                if not _sup:                               # a belief failed: the need yields, or nothing happens
+                    wait until clearing within W_DECIDE
+                    _lost = which is None
+                    cause "after a belief failed, no other spell of control" if _lost
+                    if _lost:
+                        break
+                    wait 200
+                    _stage = "spell"
+                    continue
+            elif not _supposes:
+                wait until clearing within W_DECIDE        # nothing done: the network's to see
+                if which is None:
+                    break
+                wait 200
+                _stage = "spell"
+                continue
+            wait until relaunching, at_a_loss within W_DECIDE
+            _lost = which is None
+            cause "after an answer of the world, no supposition and no giving up" if _lost
+            if _lost:
+                break
+            if which.startswith("at_a_loss"):
+                wait until clearing within W_DECIDE        # the need yields: the next spell
+                if which is None:
+                    break
+                wait 200
+                _stage = "spell"
+    for _d in _left:
+        off need[_d]
+    off need[CURIOUS]
+    pulse settle for 300
+    wait 400
+    off recording
+    wait 200
+    return _served, _count, _when, _looks, _at, _reach
+
+schedule:
+    agent "a"
+    on tonic
+    off recording
+    agent "b"
+    on tonic
+    off recording
+    display urge as one label "the need in control"
+    display supposing as flag label "supposing"
+    display planning as flag label "planning a way"
+    display pixel as image width 16 label "what the eye is shown"
+    display trait as set label "traits in view"
+    off recording
+    wait 300
+    rng = draw(123)
+    others = [int(o) for o in rng.permutation(range(len(GOAL), OBJECTS))]
+    stores, a_store, a_key, key_one, key_two = others[:3], others[3], others[4], others[5], others[6]
+    roles = [int(i) for i in rng.permutation(3)]            # the needs met in episodes 1, 2, 3
+    eye = draw(125, 1)                                      # the images
+    # the room: the stores along one side, the keys beside two of them; turned and mirrored for each seed
+    lay = draw(129)
+    turn = int(lay.integers(8))
+    spots = [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)]
+    order_s = [int(_i) for _i in lay.permutation(3)]
+    order_k = [int(_i) for _i in lay.permutation(2)]
+    where = {stores[order_s[_i]]: turned(spots[_i], turn) for _i in range(3)}
+    where[[key_one, key_two][order_k[0]]] = turned(spots[3], turn)
+    where[[key_one, key_two][order_k[1]]] = turned(spots[4], turn)
+    at_spot = {where[_o]: _o for _o in where}
+    tour = [at_spot[turned(_xy, turn)] for _xy in [(2, 0), (1, 0), (0, 0), (0, 1), (1, 1), (1, 0), (1, 1), (0, 1), (0, 0), (1, 0), (2, 0)]]   # every joint once, and back: a link written once was at times half written (a store at the end of a corridor had no way to it)
+    key_a, key_b = [_o for _o in tour if _o in (key_one, key_two)][:2]   # in the order met: the tokens' order
+    fit = {roles[0]: key_b, roles[1]: key_b, roles[2]: key_a}   # the second key met opens the first two stores
+    does = [[0, 1, 2, 3, "take", "use"][int(_i)] for _i in draw(128).permutation(EFFECTORS)]
+    effect = {_e: does[_e] for _e in range(EFFECTORS)}      # what each effector does: the network is never told
+    body = {"at": tour[-1], "holds": None}
+    # for the page: each effector by what the world makes it do, which the agent is never told
+    doing = {0: "moves the body north", 1: "moves the body south", 2: "moves the body east", 3: "moves the body west", "take": "takes the thing where the agent stands", "use": "uses what is held on the store here"}
+    effectors = ["effector %d: " % _e + doing[does[_e]] for _e in range(EFFECTORS)]
+    display fired as set label "effector fired (what it does is the world's: the agent is not told)" names effectors
+    wishes = ["a move north", "a move south", "a move east", "a move west", "to hold it", "the store opened"]
+    display wished as set label "the effect wanted" names wishes
+    t = [int(f) for f in rng.permutation(TRAITS)]
+    STORE_PARTS, KEY_PARTS = (t[0], t[1], t[2]), (t[3], t[4], t[5])
+    called = {GOAL[i]: "thing %d" % i for i in range(3)} | {stores[i]: "store %d" % i for i in range(3)}
+    called = called | {key_a: "key a", key_b: "key b", a_store: "kind STORE", a_key: "kind KEY"}
+    for _o in where:                                        # the scene: the places, and the moves between them
+        world place _o with x=where[_o][0], y=where[_o][1], label=called[_o]
+    for _o in where:
+        for _d in (1, 2):
+            if reach(where, _o, _d) is not None:
+                world edge (_o, reach(where, _o, _d)) with a=_o, b=reach(where, _o, _d), label=["", "north / south", "east / west"][_d]
+    pulse clear_prog for 300
+    wait 400
+
+    # each agent is led along the places and back, in the same order, and shown the same things (its tokens are
+    # its own: the same order makes no difference to a name, which finds a token by content)
+    for who in ("b", "a"):
+        agent who
+        on tonic
+        pulse clear_prog for 300
+        wait 400
+        token_of = {}
+        for _i, _o in enumerate(tour):
+            _seen = _o in token_of
+            if not _seen:
+                token_of[_o] = len(token_of)
+            world agent "agent" with at=_o
+            world note "led to " + called[_o]
+            place_shown(_o, None if _i == 0 else [_d for _d in range(DIRS) if reach(where, tour[_i - 1], _d) == _o][0], _seen)
+            wait STAND
+        read at over 100 above 20 as "stands" expect token_of[tour[-1]] label who
+        for o in [GOAL[0], GOAL[1], GOAL[2]]:
+            token_of[o] = len(token_of)
+            shown_with(o, None, False, rng)
+        for o, parts in ((a_store, STORE_PARTS), (a_key, KEY_PARTS)):
+            token_of[o] = len(token_of)
+            shown_with(o, None, False, rng)
+            view(parts, True, None, eye)
+        ask_of(GOAL[roles[0]], (KEPT_IN, OPENED_BY), None, "untaught", rng)
+        for i in range(3):
+            keep_as(GOAL[i])
+        pulse clear_wave, again, clear_x, clear_answer, clear_q, new_question, drop for 400
+        wait 600
+        if who == "b":
+            rest "b"                       # B only waits while A lives: not computed (docs/tools.md)
+
+    names_of = [called[_o] for _o, _t in sorted(token_of.items(), key=lambda _it: _it[1])]
+    agent "b"                              # what the page shows: B's network
+    display trace, trace_b as links by writing_on keys KEY ids IDS relations RELATION_NAMES cleared by clear_prog label "links believed, by the way that took their relation (B's); the moves are the body's" names names_of
+    display at as one label "where B takes itself to stand" names names_of
+    display bound_for as one label "the place B wants" names names_of
+    display told_subj as set label "what B heard the sentence is about" names names_of
+    display told_obj as set label "what B heard it says" names names_of
+    agent "a"
+    companion = {a_store: (a_key, OPENED_BY), a_key: None}
+    companion[key_a] = ("image", KEY_PARTS, token_of[a_key])
+    companion[key_b] = ("image", KEY_PARTS, token_of[a_key])               # each look draws the parts again
+    for i in range(3):
+        companion[GOAL[i]] = (stores[i], KEPT_IN)
+        companion[stores[i]] = ("image", STORE_PARTS, token_of[a_store])
+        world thing called[GOAL[i]] with at=stores[i], label=called[GOAL[i]] + " (inside)"
+    keys = [token_of[key_a], token_of[key_b]]
+    fit_token = {i: token_of[fit[i]] for i in fit}
+    KIND = a_key                                            # the kind KEY, as an object
+    key_things = [key_a, key_b]
+    for _key in key_things:
+        world thing called[_key] with held=False, at=_key, label=called[_key]
+    store_need = {stores[_i]: _i for _i in range(3)}
+    i = roles[0]
+    store = stores[i]
+
+    # A: a need with nothing known, met by supposing and trying (L129)
+    log_a = {"trip": [], "plan": [], "step": [], "idle": []}
+    body_a = {"at": tour[-1], "holds": None}
+    got, count, when, looked, at_ms, reach_ = world("A's need", {i: 25}, fit_token, keys, KIND, companion, token_of, rng, eye, called, effect, body_a, where, key_things, store_need, log_a, 480000)
+    if got != [i]:                         # not met in time: the same need again (A's first walks are long, L129)
+        got, count, when, looked, at_ms, reach_ = world("A's need, again", {i: 25}, fit_token, keys, KIND, companion, token_of, rng, eye, called, effect, body_a, where, key_things, store_need, log_a, 300000)
+    a_met = got == [i]
+    score got == [i] as "A met" expect True label "A"
+    score count.get(i, 0) as "A supposed" expect None label "A"
+    if i in when:
+        score when[i] / 1000 as "A s" expect None label "A"
+
+    # A tells what opens the store: the store's name, then the key its question ends on
+    question "told"
+    rouse "b"
+    agent "b"
+    pulse clear_wave, again, clear_x, clear_answer, clear_q, new_question, drop for 400
+    agent "a"
+    pulse clear_wave, again, clear_x, clear_answer, clear_q, new_question, drop for 400
+    wait 450
+    on recording
+    pulse origin[store] for 300            # A looks at the store (as it would see it) and says its name
+    wait 450
+    pulse say_name for 300
+    agent "b"
+    pulse hear_first for 300
+    agent "a"
+    wait 200
+    read name_said over 200 above 20 as "said store" expect store label "A names the store"
+    wait 300
+    agent "b"
+    read told_subj over 100 above 20 as "heard store" expect token_of[store] label "B's store"
+    pulse clear_x for 300                  # the name heard let go: the next is found afresh
+    agent "a"
+    tell((OPENED_BY,), rng)                # what opens it: A's own question, ended on what A believes
+    pulse start for 100
+    wait until dead within WINDOW_Q
+    read current over 100 above 20 as "A answers" expect token_of[fit[i]] label "A's key"
+    pulse say_answer for 300
+    agent "b"
+    pulse hear_second for 300
+    agent "a"
+    wait 200
+    read name_said over 200 above 20 as "said key" expect fit[i] label "A names the key"
+    wait 300
+    agent "b"
+    read told_obj over 100 above 20 as "heard key" expect token_of[fit[i]] label "B's key"
+    pulse told_ink for 400                 # B writes what it heard, as its own success writes
+    wait 600
+    off recording
+    agent "a"
+    off recording
+    rest "a"
+
+    # B: the same need, on the same layout, from the same place
+    agent "b"
+    pulse clear_wave, again, clear_x, clear_answer, clear_q, new_question, drop for 400
+    wait 600
+    log_b = {"trip": [], "plan": [], "step": [], "idle": []}
+    body_b = {"at": tour[-1], "holds": None}
+    for _key in key_things:
+        world thing called[_key] with held=False, at=_key, label=called[_key]
+    got, count, when, looked, at_ms, reach_ = world("B's need", {i: 25}, fit_token, keys, KIND, companion, token_of, rng, eye, called, effect, body_b, where, key_things, store_need, log_b, 300000)
+    score got == [i] as "first" expect True label "B"
+    if a_met:                              # what B does when A had something to tell
+        score got == [i] and count.get(i, 0) == 0 as "believed, A met" expect True label "B"
+        if i in when:
+            score when[i] / 1000 as "B s, A met" expect None label "B"
+    score got == [i] and count.get(i, 0) == 0 as "believed" expect True label "B"
+    score count.get(i, 0) as "B supposed" expect None label "B"
+    if i in when:
+        score when[i] / 1000 as "B s" expect None label "B"
+    score len(log_b["idle"]) as "idle" expect None label "B"

@@ -482,6 +482,9 @@ the project is summed up and the simplified repository is made, not before. Not 
   slow end; the chain itself should be made firm (and moved into lib/map_plan as a network-paced plan). The move
   felt is let go at `pinning`, a patch for an act's pause that was cut. A need ending on a kind still plans and
   explores toward it. Not in a library: L129 and L130 copy the same network-paced plan.
+- L131 (told what it found): the turns of the exchange are the protocol's (`hear_first`, `hear_second`, `told_ink`);
+  L129's whole network copied a third time (L129, L130, L131); B's losses on seeds 104 and 106 (a look that did not end)
+  untraced; the read of A's key name misses on seed 103 though B heard it (the read's window). Not checked on Brian2.
 - **L127's wait for the world's answer is short** (some 300 ms, the protocol answering in 100 to 200): the slow
   synapse's weight sets a delay steeply (0.7: 300 ms; 0.45: 9 s), so a longer wait needs a chain of timers. The 6
   questions lost by its control `nothing kept` (seeds 103, 107) are not traced. `lib/agent_revises` is L126's net

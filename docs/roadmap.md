@@ -130,7 +130,7 @@ stages), walks a step at a time and finds the effectors that move it (first need
 pointers; a plan takes 5.5 s a move away). Mathias chose on 2026-12-18 the full map by the network: L130 is done and reported, the map explored and written by the agent itself
 (the five squares found on 39 report seeds of 40; needs met about half the time, losses mostly untraced). Then, asked for by Mathias on 2026-12-17: 5c (approved by Mathias on 2026-12-17) a pushing puzzle of the sokoban kind in small
 levels (one box, two or three pushes): a push cannot be undone, so the agent has to suppose a push and follow
-its chain before acting; 6 communication (a second agent says what it found and its doubt). Then the doubt read from the workspace's competition on what is seen, and kinds found without being taught.
+its chain before acting (taken up as gate experiments G01 to G12, `experiments/gate/`); 6 communication (a second agent says what it found and its doubt): L131 is done and reported (2026-12-19: A says which key opened the store, B writes it and meets the same need with nothing supposed, 63 s against 175 s; the doubt is not carried yet). Then the doubt read from the workspace's competition on what is seen, and kinds found without being taught.
 
 **Relations not named (asked for on 2026-12-16, family `16_relations`).** Step 1, L122, is done and reported
 (2026-12-17: 132 questions of 132 with no relation named, as with them named).

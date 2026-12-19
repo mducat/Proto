@@ -16,3 +16,4 @@ there only, and the limits in `docs/limits.md`. On the tokens and bound links of
 - [L128 It goes, takes, comes back and uses](l128_lif_acts_in_order.md)
 - [L129 It walks to what it wants](l129_lif_walks_the_map.md)
 - [L130 It finds the map by walking](l130_lif_explores_the_map.md)
+- [L131 It tells another what it found](l131_lif_tells_what_it_found.md)

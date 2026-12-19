@@ -1,0 +1,17 @@
+# -m proto.lif.lang run L131 --gpu {'L131_N': '12'} 2026-12-19T05:24:15
+L131 One agent tells another what it found: which key opened the store, said in two names; the other writes it as a belief and goes for that key first: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/17_agent/l131_tells_what_it_found, on the GPU.
+
+  circuits: whole 61b506aa96e9, not heard 9ad7b0e01351
+
+  condition             a_met            a_s     said_store       said_key      heard_key          first       believed     b_supposed            b_s     believed_a          b_s_a           idle
+  whole           0.92 ± 0.08 156.07 ± 16.56    1.00 ± 0.00    0.83 ± 0.11    0.83 ± 0.11    0.75 ± 0.13    0.75 ± 0.13    0.00 ± 0.00   63.11 ± 7.11    0.82 ± 0.12   63.11 ± 7.11    5.92 ± 1.05
+    triage: 3 of 64 questions failed, first cause of each:
+         2  a look did not end                              ; seen on 2 that did not fail
+         1  (no cause found)                                
+      on seeds 102, 104, 106
+  not heard       0.92 ± 0.08 156.07 ± 16.56    1.00 ± 0.00    0.83 ± 0.11    0.00 ± 0.00    0.83 ± 0.11    0.00 ± 0.00    1.92 ± 0.26  175.39 ± 6.89    0.00 ± 0.00  175.39 ± 6.89    6.92 ± 0.96
+    triage: 12 of 64 questions failed, first cause of each:
+        10  (no cause found)                                
+         2  earlier: a look did not end                     
+      on seeds 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+  rows kept: results/rows/L131_2026-12-19_052432.json (each failed question: triage --from it)

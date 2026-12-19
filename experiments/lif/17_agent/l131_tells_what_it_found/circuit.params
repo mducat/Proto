@@ -1,0 +1,117 @@
+use "lib/agent_revises" @ e4639708154f
+
+# something is to be done
+ended, plain_end, biding, thawing : AND
+RIPE = 0.7 ?L131_RIPE                       # the end of a question onto its slow end: longer than a listing takes (MULL)
+ripe             : w=RIPE
+set_firm         : w=POSE
+timely, frozen, fetching, grasping, homing, applying, closed_out, afresh : HOLD, relay=WANT, clear=W53.reset
+under_hand, answered, wished, reaching : w=9
+starting, come_to_it, got_hold, come_back, told_end : AND
+elsewhere        : AND
+refuted.until, belied.until : w=W53.reset
+in token:
+    trod, ended_on, visited : HOLD, relay=WANT, clear=W53.reset
+    treading, ending_here, inner, passed, to_thing, to_store, spot : AND
+    bound_for    : w=9
+on_spot          : w=9
+off_spot         : AND
+
+# where it stands
+shifted          : w=9
+body_moved       : rate=100                 # as the relation a place is shown with, which it replaces for the body
+displaced, unpinning, between, pinning, stood : HOLD, relay=WANT, clear=W53.reset
+out_of_view, waiting_view, lifting, pause_pin, holding_pin : AND
+view_gone, lifted, paused_pin, pinned : w=POSE
+unmark.unpinning : w=CMD
+# a stage onto an input that opens gates goes through `tonic & stage`: the rate the world gave the input. From the
+# stage itself (100 to 400 Hz) every weight tried was too much (all tokens marked) or too little (none).
+mark.holding_pin, seed_goal.dwell_seed, advance.dwell_adv, seal.dwell_seal : w=WANT      # (a relay: at CMD the place was marked one time in five)
+in token:
+    resumed      : AND
+    last.resumed : w=80                     # lib/kind_rules's
+    outdone      : w=9
+    next_written.outdone : w=LEAVE.leave, slow=True   # as another token found again (lib/tour_walk)
+
+# the links back of the moves (lib/held_question's values)
+back_way.relation, back_way_b.relation : gate=WRITE, w=WANT
+
+# the plan
+lacking_plan, wanting_plan, opening, first_wipe, ask_of, early_look, unlooking, to_look, drained, to_adv, to_fail, kick, over, to_done, to_next, to_planned, to_no_way : AND
+planning, p_begun, p_linger, p_sown, p_swept, went_0, went_1, went_2, went_3, p_first, p_aim, p_seed, p_wipe, p_wiped, p_look, p_run, surveyed_any, p_adv, p_seal, p_sealed, hopeless, p_end, p_back, p_closed, planned, no_way : HOLD, relay=WANT, clear=W53.reset
+dwell_first, dwell_linger, dwell_aim, dwell_seed, dwell_wipe, dwell_look, dwell_adv, dwell_seal, dwell_end, dwell_back : AND
+TICK = 0.7 ?L131_TICK                       # a stage onto its slow end: some 300 ms
+first_done, linger_done, aim_done, seed_done, wipe_done, look_set, adv_done, seal_done, end_done, back_done : w=TICK
+again.p_first, clear_x.p_first, clear_answer.p_first, clear_wave.p_first : w=CMD
+again.p_wipe, clear_x.p_wipe, clear_answer.p_wipe : w=CMD
+again.p_end, clear_x.p_end, clear_answer.p_end : w=CMD
+expand.p_look, survey.p_look, spread.p_look : w=CMD      # held levels: at 2 they flickered at 20 Hz and a survey took 10 s
+start.kick       : w=CMD
+allowed.p_look   : w=WANT
+home_lit, landing_now, some_got, holding_it : w=9
+start_fetch, start_home, act_begun : AND
+concluded.until  : w=W53.reset
+in token:
+    opened_on.until : w=W53.reset
+    set_on, returned, at_lit : AND
+    back_aim     : AND                       # (as a gate it let a token half reached take the pointer of another)
+    took, have_it : AND
+    other_took   : w=9
+    in_hand      : HOLD, relay=WANT, clear=W53.reset
+
+# a step
+pointer, led     : w=9
+first_way        : AND
+on_plan, walking, step_for, astray, drifting : AND
+adrift           : w=POSE
+rethink          : HOLD, relay=WANT, clear=W53.reset
+in token:
+    leads        : AND
+
+# an act
+acting, lull, renewed, hand_ready, keen : HOLD, relay=WANT, clear=W53.reset
+occupied, unsettled, wishing, felt_as, told_back : w=9
+hankering, eager : AND
+wish_long        : w=POSE
+hands_free, hanging_on, hand_down, calm, drive, sensed, flop : AND
+WAIT = 0.65 ?L131_WAIT                       # how long an effect is awaited: some 300 ms (at 0.45, 9 s)
+wait_over        : w=WAIT
+rested_hand      : w=POSE
+stilled          : AND
+still_long       : w=POSE
+purpose, brought : HOLD, relay=WANT, clear=W53.reset
+intent_set        : w=9
+taken_as         : AND
+some_usable, some_fired, some_did, going, some_left : w=9
+in motor:
+    apt, dud_for, fired, did : HOLD, relay=WANT, clear=W53.reset
+    suited, no_use, earned, spoilt, usable, first_usable, unfired, first_unfired, go_apt, go_new, credited, in_vain : AND
+    fit, dud, claimed, set_off : w=9
+
+# nothing can be done
+helpless, unfinished, stopped, stranded : AND
+stalled          : w=RIPE
+naught.helpless, naught.given_up, naught.no_way : w=CMD
+given_up         : HOLD, relay=WANT, clear=W53.reset
+
+# the look (L128's: at lib/agent_sees's 250 ms the link `is a` of one key in six was not written)
+DECIDE = 400 ?L131_DECIDE
+LOOK_AT = 750
+
+# the protocol's
+N_EPISODES = 5 ?L131_EPISODES               # needs after the first one and the looking
+STAND = 1500                                # ms left to the network to mark where it stands, after a place of the tour
+
+# L131: names said and heard
+voiced, answered, heard_1, heard_2, teller : AND
+in token:
+    told_subj, told_obj : HOLD, relay=WANT, clear=W53.reset
+telling          : AND
+EAR = 2.4 ?L131_EAR                          # a name heard onto the input of its object: as the need in control drives it (SHOWN)
+in token:
+    name_unit.voiced, name_unit.answered : gate=READ, w=WANT
+origin.name_word : w=EAR
+told_id          : w=20
+trace.telling, trace_b.telling : gate=WRITE | {w_hold: 300, w_release: 150}, w=WANT
+say_name, say_answer, hear_first, hear_second, told_ink : rate=100
+name_said        : w=12, veto=30
