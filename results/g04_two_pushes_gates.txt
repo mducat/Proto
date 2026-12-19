@@ -1,0 +1,15 @@
+G04 Two pushes in a row: the box's place carried by the network, moved by the push it made: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g04_two_pushes, as its gates (a gate experiment).
+
+  circuits: whole 147817a0e8fc, box not moved e883c0b6bf0e
+
+  condition            solved          moved         behind           here           done         pushes          moves       ms_moved        ms_wave      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.00 ± 0.00    7.08 ± 0.62  850.00 ± 0.00 13406.67 ± 815.17 76912.50 ± 4458.12
+    triage: 0 of 192 questions failed
+  box not moved    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    6.08 ± 0.62  150.00 ± 0.00 13406.67 ± 815.17               
+    triage: 24 of 168 questions failed, first cause of each:
+        12  (no cause found)                                moved 12
+        12  earlier: moved wrong                            solved 12
+      on seeds 100 (2), 101 (2), 102 (2), 103 (2), 104 (2), 105 (2), 106 (2), 107 (2), 108 (2), 109 (2), 110 (2), 111 (2)
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G04_FULL=1 or --full: every seed)
+    solved: whole - box not moved = +1.00 ± 0.00 on 12 seeds, p = 0
+  rows kept: results/g04_two_pushes_gates.json (each failed question: triage --from it)
