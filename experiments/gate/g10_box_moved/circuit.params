@@ -1,0 +1,41 @@
+use "lib/held_question" @ 162bc7d9d7a9
+SENT_W = 20 ?G10_SENT_W
+SENT_VETO = 600 ?G10_SENT_VETO
+REACH_FLOOR = 12 ?G10_REACH_FLOOR
+reached_in       : floor=REACH_FLOOR
+via              : rate=100
+allowed.via      : w=WANT
+hit.until        : w=W53.reset
+hit.on_target    : gate=READ, w=WANT
+in token:
+    sent, sent_b : w=SENT_W, veto=SENT_VETO              # the library's 10 read a store of three links too low in a walk (reached at 30 Hz)
+    goal_here    : HOLD, write=WRITE, relay=WANT, clear=W53.reset
+    on_target.reached : gate=READ, w=WANT          # the token reached (350 Hz) as the source, as it is read back
+in token:
+    back_aim     : GATE, veto=W53.veto
+quiet            : w=40, veto=120
+settling         : w=1
+picked           : w=9
+unpicked         : w=40, veto=120
+WINDOW_Q = 12000
+WINDOW_STEP = 2500
+keep_box, take_aim, use_aim, recall_box, occupy, clear_goal, clear_aim, pushing, keep_target, recall_target, check, check_here, clear_box, use_shove, use_push : rate=100
+aiming, loading  : w=WANT, veto=W53.veto * 3
+aimed            : HOLD, relay=WANT, clear=W53.reset
+in token:
+    boxing       : w=WANT, veto=W53.veto * 3
+    box_here     : HOLD, relay=WANT, clear=W53.reset
+    occupied     : w=WANT, veto=W53.veto * 3
+halt, walking_in, fits, misfits : w=WANT, veto=W53.veto * 3
+halted           : w=WANT, veto=W53.veto * 3
+in token:
+    ahead        : w=WANT, veto=W53.veto * 3
+    targeting    : w=WANT, veto=W53.veto * 3
+    target_here  : HOLD, relay=WANT, clear=W53.reset
+    on_goal      : w=WANT, veto=W53.veto * 3
+entering, there, elsewhere : w=WANT, veto=W53.veto * 3
+shoving, moving  : w=WANT, veto=W53.veto * 3
+shove            : HOLD, relay=WANT, clear=W53.reset
+in token:
+    stands_on    : w=WANT, veto=W53.veto * 3
+pushing_on       : w=WANT, veto=W53.veto * 3

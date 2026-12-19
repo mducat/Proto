@@ -1,0 +1,14 @@
+G10 A box moved by someone else: seen at its new place, and the plan taken up from there: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g10_box_moved, as its gates (a gate experiment).
+
+  circuits: whole a60b9a1a00a6, not seen a60b9a1a00a6
+
+  condition            solved           seen      displaced            aim         behind           here          moved           done         pushes          moves        ms_wave      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    0.58 ± 0.15    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.25 ± 0.13    6.17 ± 0.41 19360.24 ± 457.67 136225.00 ± 8241.39
+    triage: 0 of 229 questions failed
+  not seen        0.42 ± 0.15                   0.58 ± 0.15    1.00 ± 0.00    0.71 ± 0.07    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.42 ± 0.15    5.50 ± 0.26 19640.69 ± 497.96 117310.00 ± 1701.87
+    triage: 7 of 189 questions failed, first cause of each:
+         7  (no cause found)                                
+      on seeds 101, 103, 104, 107, 109, 110, 111
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G10_FULL=1 or --full: every seed)
+    solved: whole - not seen = +0.58 ± 0.15 on 12 seeds, p = 0.0024
+  rows kept: results/g10_box_moved_gates.json (each failed question: triage --from it)
