@@ -7,16 +7,16 @@ reach into it, which *Surface used* lists (read: a user's lines read the name; b
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
 - `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 2
-- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 3
+- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 4
 - `lib/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 2
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
-- `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 8
+- `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 18
 - `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 16
 - `lib/inputs`, used by 3
 - `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 9
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 31
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 41
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
 - `lib/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 2
@@ -94,68 +94,69 @@ failed more doubted than before.
 - **Size**, compiled alone: 12554 populations, 256124 neurons, 32825 projections; shape `4cb7e9429f26`
 - **Parts**: a belief that fails: the store stays shut and nothing was supposed; the token that believed lets go of what it holds, and is to look at again; no conclusion is named: the token a question started from writes nothing at its end; a need held off with nothing left to look at asks again; what failed is doubted more
 
-**Used by** (3)
+**Used by** (4)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L127 | One agent finds what its effectors do by trying them: the one that brings an answer is kept, and let go when it brings none | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 | L128 | One agent goes, takes, comes back and uses: acts in order toward a need, each effector known by the effect it brought | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 | L129 | One agent walks to what it wants: a plan from the place wanted, a step by the pointer of the place where it stands, the effectors that move it known by the moves felt | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
+| L130 | One agent finds the map by walking: no way to the place wanted, it tries the moves not tested from where it stands, writes each joint it walks, and plans again | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `concluded` | population | `until` L129 | L127, L128, L129 |
-| `naught` | input | `+=` L127, L128, L129 | L127 |
-| `current` | register | `<-` L129 | L128, L129 |
-| `advance` | input | `+=` L129 |  |
-| `again` | input | `+=` L129 | L129 |
-| `allowed` | bus | `+=` L129 |  |
-| `belied` | population | `until` L129 |  |
-| `clear_answer` | input | `+=` L129 |  |
-| `clear_wave` | input | `+=` L129 |  |
-| `clear_x` | input | `+=` L129 | L129 |
-| `expand` | input | `+=` L129 |  |
-| `last` | state | `+=` L129 |  |
-| `mark` | input | `+=` L129 |  |
-| `next_written` | population | `+=` L129 |  |
-| `opened_on` | population | `until` L129 |  |
-| `refuted` | population | `until` L129 |  |
-| `seal` | input | `+=` L129 |  |
-| `seed_goal` | input | `+=` L129 |  |
-| `spread` | input | `+=` L129 |  |
-| `start` | input | `+=` L129 |  |
-| `survey` | input | `+=` L129 |  |
-| `toward` | state | `<-` L129 | L129 |
-| `trace_back` | bus | `+=` L129 |  |
-| `trace_back_b` | bus | `+=` L129 |  |
-| `unmark` | input | `+=` L129 |  |
-| `clear_prog` | input |  | L127, L128, L129 |
-| `dead` | state |  | L127, L128, L129 |
-| `left_q` | population |  | L127, L128, L129 |
-| `met_any` | population |  | L127, L128, L129 |
-| `new_question` | input |  | L127, L128, L129 |
-| `pressed` | population |  | L127, L128, L129 |
-| `relaunching` | state |  | L127, L128, L129 |
-| `revising` | state |  | L127, L128, L129 |
-| `shut` | input |  | L127, L128, L129 |
-| `tonic` | input |  | L127, L128, L129 |
-| `wondering` | population |  | L127, L128, L129 |
-| `subject` | state |  | L128, L129 |
-| `asked` | population |  | L129 |
-| `at` | state |  | L129 |
-| `believer` | state |  | L129 |
-| `gap` | population |  | L129 |
-| `got` | population |  | L129 |
-| `hop` | population |  | L129 |
-| `lit` | input |  | L129 |
-| `pending` | population |  | L129 |
-| `prev_id` | bus |  | L129 |
-| `relation` | input |  | L129 |
-| `res_on` | population |  | L129 |
-| `shown` | population |  | L129 |
-| `step` | state |  | L129 |
+| `concluded` | population | `until` L129, L130 | L127, L128, L129, L130 |
+| `naught` | input | `+=` L127, L128, L129, L130 | L127 |
+| `current` | register | `<-` L129, L130 | L128, L129, L130 |
+| `advance` | input | `+=` L129, L130 |  |
+| `again` | input | `+=` L129, L130 | L129, L130 |
+| `allowed` | bus | `+=` L129, L130 |  |
+| `belied` | population | `until` L129, L130 |  |
+| `clear_answer` | input | `+=` L129, L130 |  |
+| `clear_wave` | input | `+=` L129, L130 |  |
+| `clear_x` | input | `+=` L129, L130 | L129, L130 |
+| `expand` | input | `+=` L129, L130 |  |
+| `last` | state | `+=` L129, L130 |  |
+| `mark` | input | `+=` L129, L130 |  |
+| `next_written` | population | `+=` L129, L130 |  |
+| `opened_on` | population | `until` L129, L130 |  |
+| `refuted` | population | `until` L129, L130 |  |
+| `seal` | input | `+=` L129, L130 |  |
+| `seed_goal` | input | `+=` L129, L130 |  |
+| `spread` | input | `+=` L129, L130 |  |
+| `start` | input | `+=` L129, L130 |  |
+| `survey` | input | `+=` L129, L130 |  |
+| `toward` | state | `<-` L129, L130 | L129, L130 |
+| `trace_back` | bus | `+=` L129, L130 |  |
+| `trace_back_b` | bus | `+=` L129, L130 |  |
+| `unmark` | input | `+=` L129, L130 |  |
+| `clear_prog` | input |  | L127, L128, L129, L130 |
+| `dead` | state |  | L127, L128, L129, L130 |
+| `left_q` | population |  | L127, L128, L129, L130 |
+| `met_any` | population |  | L127, L128, L129, L130 |
+| `new_question` | input |  | L127, L128, L129, L130 |
+| `pressed` | population |  | L127, L128, L129, L130 |
+| `relaunching` | state |  | L127, L128, L129, L130 |
+| `revising` | state |  | L127, L128, L129, L130 |
+| `shut` | input |  | L127, L128, L129, L130 |
+| `tonic` | input |  | L127, L128, L129, L130 |
+| `wondering` | population |  | L127, L128, L129, L130 |
+| `subject` | state |  | L128, L129, L130 |
+| `asked` | population |  | L129, L130 |
+| `at` | state |  | L129, L130 |
+| `believer` | state |  | L129, L130 |
+| `gap` | population |  | L129, L130 |
+| `got` | population |  | L129, L130 |
+| `hop` | population |  | L129, L130 |
+| `lit` | input |  | L129, L130 |
+| `pending` | population |  | L129, L130 |
+| `prev_id` | bus |  | L129, L130 |
+| `relation` | input |  | L129, L130 |
+| `res_on` | population |  | L129, L130 |
+| `shown` | population |  | L129, L130 |
+| `step` | state |  | L129, L130 |
 
 Not touched by any user (22): disowning, held_here, hindered, lapsing, let_down, letting_go, looked_again, mistaken,
 pausing, rested, retrying, reviewed, shed, slipping_doubted, slipping_fair, slipping_plain, to_review, unlearning,
@@ -358,7 +359,7 @@ and L74, which stay as they were written.
 - **Inputs**: `say : RELATIONS`, `clear_q`, `name : RELATIONS`, `learn`
 - **Parts**: a pointer only from a token the survey took as reached; two losses of the walks, traced in L77; the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69); the question held: a slot per relation, the first slot still filled the one asked; the relations the search may ask: the head slot's, and `is a` while a slot is left; on a new token, every relation is to try again: held off for as long as the move is (L69); a conclusion stored: the token the question started from linked to the one it ended on, under its name; a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing
 
-**Used by** (8)
+**Used by** (18)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -368,6 +369,16 @@ and L74, which stay as they were written.
 | L78 | What is left to do, kept: every token that bars the way and the last one met, no return to the first door | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
 | G01 | The two-door puzzle as its gates: the base of the pushing puzzles | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
 | G02 | A box pushed onto its target: where to stand found by carrying the target's way to the box one place further | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G03 | A push supposed before it is made: the box's move followed on the map, the push made only if it ends on the target | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G04 | Two pushes in a row: the box's place carried by the network, moved by the push it made | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G05 | Pushes counted before they are made: the box followed in thought to its target, a step a push | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G06 | A dead box seen before it is tried: no place behind it, and the other box taken | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G07 | Where the target is, told by another: one agent knows it, the other pushes | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G08 | A box that turns: each push along the pointer of the box's own place, in a wave from the target | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G09 | A push refused, and the way changed: a place too narrow for the box, marked where the push would have led | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G10 | A box moved by someone else: seen at its new place, and the plan taken up from there | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G11 | A failure told: the place one agent was refused, named to another, which never tries it | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G12 | Two boxes, two targets: the first box placed becomes part of the world, every later wave goes round it | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
 | lib/held_question_synaptic | A question held and answered on the map, the links of a token held in synapses | consts @1476d7978f78, net @f4093f90ab2f, params @ec97002356a4 |
 | lib/puzzle | A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on | consts @1476d7978f78, net @f4093f90ab2f, params @ec97002356a4 |
 
@@ -382,32 +393,38 @@ and L74, which stay as they were written.
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `stored` | bus | `until` lib/held_question_synaptic; `+=` L76, L77, L78, G01, G02, lib/held_question_synaptic, lib/puzzle |  |
-| `stored_b` | bus | `until` lib/held_question_synaptic; `+=` L76, L77, L78, G01, G02, lib/held_question_synaptic, lib/puzzle |  |
-| `allowed` | bus | `+=` L76, L77, L78, G01, G02, lib/puzzle |  |
-| `current` | register | `<-` L76, L77, L78, G01, G02, lib/puzzle |  |
-| `exhausted` | population | `until` L76, L77, L78, G01, G02, lib/puzzle |  |
-| `hit` | population | `until` L76, L77, L78, G01, G02, lib/puzzle; `+=` L76, L77, L78, G01, G02, lib/puzzle |  |
-| `lit` | state | `<-` G02 | L76, L77, L78, G01, G02, lib/puzzle |
-| `toward` | state | `<-` L76, L77, L78, G01, G02, lib/puzzle |  |
-| `want` | state | `<-` L76, L77, L78, G01, G02, lib/puzzle | L76, L77, L78, G01, lib/puzzle |
-| `ch_clear` | population | `until` L77, L78, G01, G02 |  |
+| `stored` | bus | `until` lib/held_question_synaptic; `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/held_question_synaptic, lib/puzzle |  |
+| `stored_b` | bus | `until` lib/held_question_synaptic; `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/held_question_synaptic, lib/puzzle |  |
+| `act` | register | `until` G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `allowed` | bus | `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |  |
+| `current` | register | `<-` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle | G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `exhausted` | population | `until` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |  |
+| `hit` | population | `until` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle; `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |  |
+| `lit` | state | `<-` G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `toward` | state | `<-` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |  |
+| `want` | state | `<-` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle | L76, L77, L78, G01, lib/puzzle |
+| `ch_clear` | population | `until` L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |  |
+| `agent` | state | `<-` G07, G11 |  |
 | `reading` | population | `until` lib/held_question_synaptic | lib/held_question_synaptic |
-| `asking` | population |  | L76, L77, L78, G01, G02, lib/held_question_synaptic, lib/puzzle |
-| `clear_prog` | input |  | L76, L77, L78, G01, G02, lib/held_question_synaptic, lib/puzzle |
-| `act` | register |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `chosen` | population |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `clear_wave` | input |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `heading` | register |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `link` | state |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `link_b` | state |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `moved` | state |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `reached` | register |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `seeded` | population |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `survey` | input |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `tonic` | input |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `unread` | population |  | L76, L77, L78, G01, G02, lib/puzzle |
-| `got` | population |  | L78, G02, lib/puzzle |
+| `asking` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/held_question_synaptic, lib/puzzle |
+| `clear_prog` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/held_question_synaptic, lib/puzzle |
+| `chosen` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `clear_wave` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `heading` | register |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `link` | state |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `link_b` | state |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `moved` | state |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `reached` | register |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `seeded` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `survey` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `tonic` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `unread` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `got` | population |  | L78, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
+| `point` | bus |  | G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `follow` | input |  | G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `step` | state |  | G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `at` | state |  | G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `unit` | state |  | G07, G11 |
 | `bound` | bus |  | lib/held_question_synaptic |
 | `bound_b` | bus |  | lib/held_question_synaptic |
 | `bound_back` | bus |  | lib/held_question_synaptic |
@@ -416,7 +433,6 @@ and L74, which stay as they were written.
 | `closing` | population |  | lib/held_question_synaptic |
 | `concluded` | population |  | lib/held_question_synaptic |
 | `landing` | population |  | lib/held_question_synaptic |
-| `point` | bus |  | G02 |
 | `related` | population |  | lib/held_question_synaptic |
 | `storing` | population |  | lib/held_question_synaptic |
 
@@ -765,7 +781,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (31)
+**Used by** (41)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -795,6 +811,16 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | L121 | A doubt on each supposition: lower each time it stands, higher each time it is refuted, and the least doubted tried first | protocol (not pinned) |
 | G01 | The two-door puzzle as its gates: the base of the pushing puzzles | protocol (not pinned) |
 | G02 | A box pushed onto its target: where to stand found by carrying the target's way to the box one place further | protocol (not pinned) |
+| G03 | A push supposed before it is made: the box's move followed on the map, the push made only if it ends on the target | protocol (not pinned) |
+| G04 | Two pushes in a row: the box's place carried by the network, moved by the push it made | protocol (not pinned) |
+| G05 | Pushes counted before they are made: the box followed in thought to its target, a step a push | protocol (not pinned) |
+| G06 | A dead box seen before it is tried: no place behind it, and the other box taken | protocol (not pinned) |
+| G07 | Where the target is, told by another: one agent knows it, the other pushes | protocol (not pinned) |
+| G08 | A box that turns: each push along the pointer of the box's own place, in a wave from the target | protocol (not pinned) |
+| G09 | A push refused, and the way changed: a place too narrow for the box, marked where the push would have led | protocol (not pinned) |
+| G10 | A box moved by someone else: seen at its new place, and the plan taken up from there | protocol (not pinned) |
+| G11 | A failure told: the place one agent was refused, named to another, which never tries it | protocol (not pinned) |
+| G12 | Two boxes, two targets: the first box placed becomes part of the world, every later wave goes round it | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_link_synapses | Bench: a token's links held in synapses, written in one go by three signals | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
@@ -1489,10 +1515,10 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a conclusion stored: the token the question started from linked to the one it ended on, under its name" (15 statements): L72, L73, L74, lib/held_question
 - "a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing" (28 statements): L73, lib/held_question
 - "controls" (3 statements): L75, L80
-- "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked" (7 statements): L76, L77, L78, G01, G02, lib/puzzle
-- "the walk stops on a token: the one the wave was seeded on (L68)" (8 statements): L76, L77, L78, G01, G02, lib/puzzle
-- "the wave's pointer, written from the move back noted at the answer too" (4 statements): L76, L77, L78, G01, G02, lib/puzzle
-- "no end of the loop while no token is chosen" (5 statements): L76, L77, L78, G01, G02, lib/puzzle
+- "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked" (7 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle
+- "the walk stops on a token: the one the wave was seeded on (L68)" (8 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle
+- "the wave's pointer, written from the move back noted at the answer too" (4 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle
+- "no end of the loop while no token is chosen" (5 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle
 - "a goal kept, and taken up again: what to ask at each attempt is the network's" (28 statements): L77, G01
 - "controls" (4 statements): L77, G01
 - "a goal kept, and what bars the way kept: what to ask at each attempt is the network's" (42 statements): L78, lib/puzzle
@@ -1568,4 +1594,17 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a need held off with nothing left to look at asks again" (8 statements): L126, lib/agent_revises
 - "what failed is doubted more" (8 statements): L126, lib/agent_revises
 - "the question ended on a thing: something is to be done" (6 statements): L127, L128
+- "the question ended on a thing: something is to be done" (10 statements): L129, L130
+- "where to: the thing the question ended on, then the token it passed before its end" (18 statements): L129, L130
+- "where the agent stands: after a move felt, the place reached is marked by the network itself" (23 statements): L129, L130
+- "the token where the agent stands is the one before again, when an effector is fired (L66.3's `resume`)" (6 statements): L129, L130
+- "the links back of the moves (lib/held_question's lines, which lib/needs_suppose leaves out for every relation)" (10 statements): L129, L130
+- "a step: the move the place where it stands points to" (15 statements): L129, L130
+- "the push aimed: the target's way to the box, asked again from the box's place" (15 statements): G04, G05, G06, G07, G08, G09, G10, G11, G12
+- "a push held: a move into the box's place not given to the world, the walk stopped, the move kept" (19 statements): G04, G05, G06, G07, G08, G09, G10, G11, G12
+- "the push supposed: where the box would go, against the target's place" (12 statements): G04, G05, G06, G07, G08, G09, G10, G11, G12
+- "the agent already behind the box: the place asked is where it stands" (6 statements): G04, G05, G06, G07, G08, G09, G10, G11, G12
+- "a name said: the token chosen, read back as its object's pattern (lib/spoken_names', on `chosen`)" (7 statements): G07, G11
+- "a name heard: as its object would be seen (lib/spoken_names)" (3 statements): G07, G11, lib/spoken_names
+- "the place to push from: the box's own move toward the target, inverted" (4 statements): G08, G09, G10, G11, G12
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared
