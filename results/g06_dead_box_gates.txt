@@ -1,0 +1,14 @@
+G06 A dead box seen before it is tried: no place behind it, and the other box taken: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g06_dead_box, as its gates (a gate experiment).
+
+  circuits: whole 82a840cd74b9, no foresight 58e1f18b8f98
+
+  condition            solved      dead_seen         chosen         behind          moved         pushes          moves         looked      ms_behind      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.42 ± 0.15    3.92 ± 0.26    1.58 ± 0.15 952.08 ± 26.01 114633.33 ± 11747.71
+    triage: 0 of 190 questions failed
+  no foresight    0.42 ± 0.15    0.42 ± 0.15    0.42 ± 0.15    1.00 ± 0.00    1.00 ± 0.00    0.50 ± 0.19    3.17 ± 0.39    1.00 ± 0.00 1054.17 ± 52.03 75220.00 ± 7395.43
+    triage: 7 of 124 questions failed, first cause of each:
+         7  (no cause found)                                
+      on seeds 100, 101, 104, 106, 108, 109, 110
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G06_FULL=1 or --full: every seed)
+    solved: whole - no foresight = +0.58 ± 0.15 on 12 seeds, p = 0.0024
+  rows kept: results/g06_dead_box_gates.json (each failed question: triage --from it)

@@ -1,0 +1,401 @@
+# G06: a dead box seen before it is tried, as its gates. G05's ladder of two rows of six, the target on the first
+#   row next to its end, two boxes on that row: one at the end, against the wall (dead: no place behind it to push
+#   from), one one or two places before the target (live). The agent starts on the second row. The network keeps the
+#   target's place; then the boxes are taken up in a drawn order. For each: its place kept, a wave from it run to its
+#   last generation, the target's move to it kept, asked again from it (the place behind), and the network asked
+#   whether that is a place (`somewhere`) or the box's own (`nowhere`: a wall). A dead box is left before any walk;
+#   a live one is pushed as in G04.
+#   solved: the live box on the target.  dead_seen: the network's answer right for every box it looked at.
+#   chosen: the box pushed is the live one.  pushes, moves: as in G04.  looked: boxes looked at (1 or 2).
+#   "no foresight": no answer `nowhere`: the first box asked is tried, dead or not.
+
+experiment G06                             # its environment: G06_ONLY, G06_TRACE
+conditions "whole", "no foresight"
+seeds "G06"                                # the report seeds; G06_SEEDS=tuning, G06_N=n
+contrast solved: "whole", "no foresight"
+judge "solved", "dead_seen"
+measure solved = correct("solved")
+measure dead_seen = correct("dead_seen")
+measure chosen = correct("chosen")
+measure behind = correct("behind")
+measure moved = correct("moved")
+measure pushes = mean("pushes")
+measure moves = mean("moves")
+measure looked = mean("looked")
+measure ms_behind = mean("ms behind")
+measure ms_puzzle = mean("ms puzzle")
+
+ROWS, COLS = 2, 6                          # places are COLS * row + col
+DROW, DCOL = [-1, 0, 1, 0], [0, 1, 0, -1]  # N E S W
+GENERATIONS = 12                           # the farthest place is up to eleven moves away round a shut place
+ACTED = 150                                # ms after a move is seen before the next wait (its latch let go)
+PUSHES = 5
+# the tour that shows the ladder: along the first row, back along the second, then the rungs between (found again)
+TOUR = [(0, c) for c in range(6)] + [(1, c) for c in range(5, -1, -1)] + [(0, 0), (0, 1), (1, 1), (1, 2), (0, 2),
+        (0, 3), (1, 3), (1, 4), (0, 4)]
+
+def place_of(rc, flip_row, flip_col):      # one of the four symmetries of the ladder
+    row, col = rc
+    return COLS * (ROWS - 1 - row if flip_row else row) + (COLS - 1 - col if flip_col else col)
+
+def move_of(a, b):                         # the move from a place to the next one
+    return [(DROW[r], DCOL[r]) for r in range(4)].index((b // COLS - a // COLS, b % COLS - a % COLS))
+
+def reach(edges, a, r):                    # the place a move leads to, or the same place at a wall
+    row, col = a // COLS + DROW[r], a % COLS + DCOL[r]
+    b = COLS * row + col
+    return b if 0 <= row < ROWS and 0 <= col < COLS and (a, b) in edges else a
+
+use "lib/map"                              # show: how a place is shown on this map; the walk's causes
+
+def stand(o):                              # the agent finds itself on a place: its token found again by content,
+    show(o, None, True)                    # and marked as where it is (L66.3)
+    pulse unmark for 400
+    wait 600
+    pulse mark for 200
+    wait 300
+
+def tell(relations):                       # relations told one after the other
+    for i, q in enumerate(relations):
+        pulse say[q] for 200
+        wait 500
+
+def wave_from_current(occupied, full=False):   # L67's wave, seeded on the current token; `full`: on to the last
+                                           # generation (every place pointed), not stopped at the agent's token
+    pulse again for 400                    # the loop reset; the current token kept
+    wait 450
+    pulse seed_goal for 200
+    wait 300
+    took = 750
+    if occupied:                           # the box's place lit with no pointer: the wave goes round it
+        pulse occupy for 200
+        wait 300
+        took += 300
+    for generation in range(GENERATIONS):
+        surveyed = 0
+        for _ in range(MODULES):           # each token of the front, surveyed in turn
+            pulse again, clear_x, clear_answer for 400
+            wait 450
+            pulse probe for 300
+            wait until more within 300
+            took += 450 + waited
+            if which is None:
+                break
+            wait 150
+            on expand, survey, spread      # the first token of the front the current one, held for its survey
+            wait 250
+            pulse start for 100
+            wait until dead within WINDOW  # every move asked
+            off expand, survey, spread
+            took += 400 + waited
+            surveyed += 1
+        if surveyed == 0:                  # nothing left to survey: the agent's token is not linked to the goal's
+            return full, took
+        pulse advance for 250
+        wait 300
+        pulse seal for 250
+        wait 300
+        pulse probe for 300
+        wait until home within 300
+        took += 600 + waited
+        if which is not None and not full:
+            wait 150
+            return True, took
+    return False, took
+
+def walk_to(edges, objects, p0, box):      # G01's walk; a move into the box's place pushes it one place on, or
+    pulse again, clear_x, clear_answer for 400     # is refused when the box would go into a wall
+    wait 450
+    pulse here for 200                     # the walk starts on the token where the agent is
+    on follow
+    wait 250
+    pulse start for 100
+    place, left, used, barred, moves = p0, WINDOW, 0, False, 0
+    while True:                            # each move taken carried out, until the walk ends
+        wait until act[0], act[1], act[2], act[3], found, dead, lost within left
+        used, left = used + waited, left - waited
+        if which is None or which in ("found", "dead", "lost"):
+            break
+        r = int(which.split("_")[1])
+        reached_place = reach(edges, place, r)
+        if reached_place == box:
+            pushed = reach(edges, box, r)
+            if pushed == box:              # the box against a wall: the agent stays where it is
+                barred = True
+                break
+            box = pushed
+            world thing "box" with at=box
+            world note "the box pushed " + MOVES[r]
+        place, moves = reached_place, moves + 1
+        world agent "agent" with at=place
+        pulse see[objects[place]] for ACTED    # the world shows the object of the place reached
+        wait ACTED
+        used, left = used + ACTED, left - ACTED
+    off follow
+    wait 50
+    return place, box, which == "found", barred, used, moves
+
+def ask_at(o, label, expected):            # where a thing is: its token, then `at`, followed to a place's token
+    question label                         # (no `clear_wave`: a wave's pointers are kept through the question)
+    pulse again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse origin[o] for 300
+    wait 250
+    tell((R_AT,))
+    on recording
+    pulse start for 100
+    wait until dead within WINDOW_Q
+    took = waited
+    cause "the loop did not end" if which != "dead"
+    read current over 100 above 20 as label.split(" ")[0] expect expected label label
+    off recording
+    pulse clear_q for 300
+    wait 350
+    return took
+
+def go(edges, objects, place, box, seed_box, occupied, push, label):   # a wave, the walk along it
+    question label
+    if seed_box:                           # the wave seeded on the box's place; else on the current token (`round`:
+        stand(objects[place])              # the one the question behind ended on, after the agent found itself)
+        pulse again, clear_x, clear_answer, clear_q for 400
+        wait 450
+        pulse recall_box for 200
+        wait 250
+    if push:
+        on pushing                         # the hold let go: the move into the box's place given to the world
+    for r in range(4):
+        on via[r]                          # the wave and the walk ask the moves only
+    on recording
+    lit_home, wave_took = wave_from_current(occupied)
+    score wave_took as "ms wave" expect None label label
+    cause "the wave did not reach the agent" if not lit_home
+    place, box, stopped, barred, walk_took, moves = walk_to(edges, objects, place, box)
+    score walk_took as "ms walk" expect None label label
+    cause "the walk did not stop on a token" if not stopped and not barred
+    for r in range(4):
+        off via[r]
+    off recording
+    off pushing
+    pulse clear_wave for 300
+    wait 350
+    return place, box, wave_took + walk_took, moves
+
+def ask_again(label, expected):            # the kept move asked from the box's place: a question of the network's
+    question label
+    pulse again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse recall_box for 200               # the box's place the current token again
+    wait 250
+    pulse use_aim for 200                  # the kept move asked from it
+    wait 300
+    on recording
+    pulse start for 100
+    wait until dead within WINDOW_Q
+    ended = which == "dead"
+    took = waited
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as label.split(" ")[0] expect expected label label
+    off recording
+    pulse clear_q for 300
+    wait 350
+    return took if ended else None
+
+def already_there(n, expected):            # the network's answer: is the place asked where the agent stands?
+    question "here " + str(n)
+    pulse check_here for 200
+    wait until there, elsewhere within 300
+    yes = which == "there"
+    score yes if which is not None else None as "here" expect expected label "there"
+    wait 150
+    return yes
+
+def box_on_target(n, expected):                # the network's answer: is the box's place the target's?
+    question "done " + str(n)
+    pulse check for 200
+    wait until fits, misfits within 300
+    yes = which == "fits"
+    score yes if which is not None else None as "done" expect expected label "fits"
+    wait 150
+    return yes
+
+def move_box(token_of, new_box, n):        # the box's place moved by the network: the push asked from the old place
+    question "moved " + str(n)
+    pulse again, clear_x, clear_answer, clear_q for 400
+    wait 450
+    pulse recall_box for 200
+    wait 250
+    pulse use_shove for 200
+    wait 300
+    on recording
+    pulse start for 100
+    wait until dead within WINDOW_Q
+    ended = which == "dead"
+    took = waited
+    cause "the loop did not end" if not ended
+    read current over 100 above 20 as "moved" expect token_of[new_box] label "moved " + str(n)
+    score took if ended else None as "ms moved" expect None label "moved"
+    off recording
+    pulse clear_q for 300
+    wait 350
+    pulse clear_box for 200                # the old place let go, the new one kept
+    wait 250
+    pulse keep_box for 200
+    wait 300
+    return took
+
+def behind_of(edges, box, target_at):     # the place behind a box on the target's row (the world's)
+    dc = target_at % COLS - box % COLS
+    return reach(edges, box, 3 if dc > 0 else 1)
+
+def push_box(edges, objects, token_of, place, box, target_at, flip_row, flip_col):   # G04's pushes
+    moves, pushes, done, took = 0, 0, False, 0
+    for n in range(PUSHES):
+        if n > 0:                          # the aim again, from the box's new place
+            question "aim " + str(n + 1)
+            pulse clear_aim for 200
+            wait 250
+            stand(objects[place])
+            pulse again, clear_x, clear_answer, clear_q for 400
+            wait 450
+            pulse recall_box for 200
+            wait 250
+            for x in range(4):
+                on via[x]
+            lit_home, wave_took = wave_from_current(False, True)
+            for x in range(4):
+                off via[x]
+            pulse again, clear_x, clear_answer, clear_q for 400
+            wait 450
+            pulse recall_target for 200
+            wait 250
+            pulse take_aim for 200
+            wait 300
+            pulse clear_wave for 300
+            wait 350
+            stand(objects[place])
+            took += wave_took + (ask_again("behind " + str(n + 1), token_of[behind_of(edges, box, target_at)]) or 0)
+        if not already_there(n + 1, place == behind_of(edges, box, target_at)):
+            place, box, walked, more_moves = go(edges, objects, place, box, False, True, False, "round " + str(n + 1))
+            moves, took = moves + more_moves, took + walked
+        box_was = box
+        place, box, pushed, more_moves = go(edges, objects, place, box, True, False, True, "push " + str(n + 1))
+        moves, took = moves + more_moves, took + pushed
+        if box == box_was:                 # no push made
+            break
+        pushes += 1
+        took += move_box(token_of, box, n + 1)
+        if box_on_target(n + 1, box == target_at):
+            done = True
+            break
+    return place, box, moves, pushes, done, took
+
+schedule:
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    rng = draw(6)
+    order = [int(x) for x in rng.permutation(OBJECTS)]
+    flip_row, flip_col = int(rng.integers(2)) == 1, int(rng.integers(2)) == 1
+    places = [place_of((r, c), flip_row, flip_col) for r in range(ROWS) for c in range(COLS)]
+    tour = [place_of(rc, flip_row, flip_col) for rc in TOUR]
+    objects = {places[x]: order[x] for x in range(12)}   # each place's object
+    box_objects, target_object = [order[12], order[13]], order[14]
+    need = 1 + int(rng.integers(2))        # the pushes the live box needs
+    target_at = place_of((0, 4), flip_row, flip_col)
+    box_places = [place_of((0, 4 - need), flip_row, flip_col), place_of((0, 5), flip_row, flip_col)]   # live, dead
+    p0 = place_of((1, int(rng.integers(5))), flip_row, flip_col)   # on the other row, not under the dead box
+    first_box = int(rng.integers(2))       # the box taken up first
+    edges = {(tour[x], tour[x + 1]) for x in range(len(tour) - 1)} | {(tour[x + 1], tour[x]) for x in range(len(tour) - 1)}
+    token_of = {tour[x]: x for x in range(12)}     # tokens are recruited in the order shown
+    pulse clear_prog for 300
+    wait 400
+    for x in range(len(tour)):
+        show(objects[tour[x]], None if x == 0 else move_of(tour[x - 1], tour[x]), x >= 12)
+    for b in range(2):                     # the boxes and the target, each held by its place
+        show(objects[box_places[b]], None, True)
+        show(box_objects[b], R_HOLDS, False)
+    show(objects[target_at], None, True)
+    show(target_object, R_HOLDS, False)
+    wait 300
+
+    for p in places:                       # the replay's scene (`proto.lif.lang replay`): no effect on the run
+        world place p with x=p % COLS, y=p // COLS, label="o" + str(objects[p])
+    for a, b in sorted(edges):
+        if a < b:
+            world edge (a, b) with a=a, b=b
+    world thing "live box" with at=box_places[0], label="box"
+    world thing "dead box" with at=box_places[1], label="box"
+    world thing "target" with at=target_at, label="target"
+    world agent "agent" with at=p0
+    tokens = tour[:12] + ["live box", "dead box", "target"]
+    display want as set label "question asked" names {str(k) + "_" + str(r): MOVES[r] for k in range(SLOTS) for r in range(RELATIONS)}
+    display box_here as one label "the box's place, kept" names tokens
+    display target_here as one label "the target's place, kept" names tokens
+    display aimed as one label "the target's move to the box" names MOVES
+    display current as one label "token the network is on" names tokens
+    display lit as set label "the wave" names tokens
+    display at as one label "where it places itself" names tokens
+    display act as one label "move taken" names MOVES
+
+    pulse clear_goal, clear_aim for 300
+    wait 400
+    pulse clear_wave for 300
+    wait 350
+    stand(objects[p0])                     # the agent finds itself where it is
+    took = ask_at(target_object, "target", token_of[target_at])
+    pulse keep_target for 200
+    wait 300
+    place, solved, seen_right, chose, looked = p0, False, True, None, 0
+    for b in (first_box, 1 - first_box):
+        looked += 1
+        kind_name = ("live", "dead")[b]
+        pulse clear_box, clear_aim for 200
+        wait 250
+        took += ask_at(box_objects[b], "box", token_of[box_places[b]])
+        pulse keep_box for 200
+        wait 300
+        question "aim " + kind_name
+        stand(objects[place])
+        pulse again, clear_x, clear_answer, clear_q for 400
+        wait 450
+        pulse recall_box for 200
+        wait 250
+        for x in range(4):
+            on via[x]
+        lit_home, wave_took = wave_from_current(False, True)   # on to the target, wherever the agent is
+        for x in range(4):
+            off via[x]
+        pulse again, clear_x, clear_answer, clear_q for 400
+        wait 450
+        pulse recall_target for 200
+        wait 250
+        pulse take_aim for 200
+        wait 300
+        pulse clear_wave for 300
+        wait 350
+        stand(objects[place])
+        behind_place = behind_of(edges, box_places[b], target_at)   # the box's own place at a wall
+        behind_took = ask_again("behind " + kind_name, token_of[behind_place])
+        score behind_took as "ms behind" expect None label kind_name
+        took += wave_took + (behind_took or 0)
+        question "dead " + kind_name
+        pulse check_behind for 200
+        wait until somewhere, nowhere within 300
+        live = which != "nowhere"          # no answer (the lesion): taken as live
+        seen_right = seen_right and live == (b == 0)
+        wait 150
+        if not live:
+            continue                       # left before any walk
+        chose = b
+        place, box, moves, pushes, done, pushed = push_box(edges, objects, token_of, place, box_places[b], target_at, flip_row, flip_col)
+        took += pushed
+        solved = done and box == target_at
+        break
+    question "solved"
+    score seen_right as "dead_seen" expect True label "each box looked at"
+    score chose == 0 as "chosen" expect True label "the live box"
+    score solved as "solved" expect True label "box on target, known"
+    score looked as "looked" expect None label "boxes"
+    score pushes if chose is not None else None as "pushes" expect None label "pushes"
+    score moves if chose is not None else None as "moves" expect None label "moves"
+    score took if solved else None as "ms puzzle" expect None label "puzzle"
