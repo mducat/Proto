@@ -1,0 +1,14 @@
+G09 A push refused, and the way changed: a place too narrow for the box, marked where the push would have led: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g09_narrow_place, as its gates (a gate experiment).
+
+  circuits: whole 343e5237513f, no memory f73a520e152b
+
+  condition            solved        refused       refusals            aim         behind           here          moved           done         pushes          moves        ms_wave      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.42 ± 0.15    9.08 ± 0.53 19331.60 ± 318.00 208479.17 ± 8544.88
+    triage: 0 of 309 questions failed
+  no memory       0.00 ± 0.00    1.00 ± 0.00    7.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00                                  0.00 ± 0.00    2.00 ± 0.43 22818.89 ± 211.17               
+    triage: 12 of 467 questions failed, first cause of each:
+        12  (no cause found)                                
+      on seeds 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G09_FULL=1 or --full: every seed)
+    solved: whole - no memory = +1.00 ± 0.00 on 12 seeds, p = 0
+  rows kept: results/g09_narrow_place_gates.json (each failed question: triage --from it)
