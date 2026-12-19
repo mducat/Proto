@@ -1,0 +1,14 @@
+G12 Two boxes, two targets: the first box placed becomes part of the world, every later wave goes round it: up to 40 seeds (100 to 139), D:/dev/Proto/experiments/gate/g12_two_boxes, as its gates (a gate experiment).
+
+  circuits: whole c4faf8bf9c96, not parked ac71c1bb4e32
+
+  condition            solved   first_solved  second_solved    first_stays            aim         behind         pushes          moves      ms_puzzle
+  whole           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    3.75 ± 0.13   10.17 ± 0.63 219820.83 ± 9611.72
+    triage: 0 of 402 questions failed
+  not parked      0.25 ± 0.13    1.00 ± 0.00    0.25 ± 0.13    0.83 ± 0.11    1.00 ± 0.00    1.00 ± 0.00    2.58 ± 0.29    8.33 ± 0.69 220066.67 ± 24900.42
+    triage: 9 of 352 questions failed, first cause of each:
+         9  (no cause found)                                
+      on seeds 103, 104, 105, 106, 107, 108, 109, 110, 111
+  12 of 40 seeds run (100 to 111), stopped early: every contrast established (paired, two-sided, 0.05 over 8 looks; G12_FULL=1 or --full: every seed)
+    solved: whole - not parked = +0.75 ± 0.13 on 12 seeds, p = 0.00013
+  rows kept: results/g12_two_boxes_gates.json (each failed question: triage --from it)
