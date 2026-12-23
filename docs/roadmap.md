@@ -115,6 +115,13 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
 
 ## Next
 
+- **A separate tree of experiments: the same capacities, emerging** (Mathias, 2026-12-23). The circuits written as
+  text give the same rows as their gates, so their function is in the wiring written by hand.
+  `docs/design/emergent_circuits.md` gives the diagnosis, a proposed architecture (one generic column, local rules
+  with a third factor, a gating loop that learns the control) and five first experiments, the wired circuits kept as
+  controls. It starts with the first: one column whose regimes are the language's operators, its balance set by
+  inhibitory plasticity. A prior found by gradient is a last resort.
+
 **One agent (asked for on 2026-12-17, family `17_agent`).** Step 1, L123, is done and reported: needs, the chain
 as their question, relations not named, suppositions where a link lacks, graded doubt, the world's answer as the
 test, what stood kept as a belief, in one network with nobody asking (71 episodes of 72). Step 2, L124, is done and reported: no fact is

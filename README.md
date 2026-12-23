@@ -53,7 +53,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 | [docs/roadmap.md](docs/roadmap.md) | Where things stand, what was done last and what comes next |
 | [docs/tools.md](docs/tools.md) | Running times, the simulators (Brian2, GPU, `--lite`, `--gates`), long runs, and the viewers and pages that show a run |
 | [docs/netlang.md](docs/netlang.md) | A quick reference for writing a circuit and its protocol as text (netlang), as new experiments are |
-| [docs/design/](docs/design/) | Designs agreed before an experiment was built (tokens, the map, tuning, perception, the text language) |
+| [docs/design/](docs/design/) | Designs agreed before an experiment was built (tokens, the map, tuning, perception, the text language), and the direction of circuits that emerge (`emergent_circuits.md`) |
 | [docs/archive/](docs/archive/) | Documents no longer kept up to date: the essay's previous version, the orders of work followed until L109 |
 
 ## Status
