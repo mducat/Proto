@@ -417,6 +417,16 @@ def plastic(name: str, source_: str, target: str, w_max: float, a_plus: float, a
     return _projection(name, source_, target, synapse, p, 0.0)
 
 
+def balance(name: str, source_: str, target: str, w: float, rate: float, eta: float, w_max: float, tau: float = 20.0,
+            p: float = 0.5, role: str = "") -> Projection:
+    """Inhibition whose weight is learned, from `w` (mV), by inhibitory plasticity (Vogels et al. 2011): a pairing
+    of the two neurons' spikes within `tau` (ms), in either order, adds up to `eta` (mV); each presynaptic spike
+    takes off 2 x `rate` x `tau` of it. The weight then rises while the target fires above `rate` (Hz) as the
+    source fires, and falls while it fires below, between 0 and `w_max` (mV). `Bench.learning` turns it on and off."""
+    synapse = Synapse("balance", "gi", a_plus=eta, w_max=w_max, tau=tau, rate=rate)
+    return _projection(name, source_, target, synapse, p, w, role)
+
+
 BIND_WINDOW = 20.0  # ms: how recent a spike must be to count in `bind`'s coincidence
 
 

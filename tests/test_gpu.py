@@ -217,3 +217,40 @@ def test_a_bound_synapse_needs_sustained_firing():
         bench.set("gate", drive_for(100.0))
         bench.run(1000)
         assert (bench.weights(["a"], ["y"])[0, 0] > 0) == written
+
+
+def test_inhibitory_plasticity_changes_the_weights_as_on_brian2():
+    # without noise both simulators are deterministic: the same spikes to the step, and the same weights learned, up
+    # where the target fires above the rule's rate and down where it is silent
+    from dataclasses import replace
+
+    from proto.lif.motifs import balance
+
+    c = replace(LIFConfig(), noise=0.0)
+    for on, drive in ((True, 25.0), (False, 0.0)):
+        circuit = source(c, "i") + source(c, "e") + Circuit((), (
+            balance("i_to_e", "i", "e", 2.0, rate=1.0, eta=0.2, w_max=6.0, tau=20.0),))
+        gpu, brian = (B(circuit, c, seed=1) for B in (GpuBench, Bench))
+        for bench in (gpu, brian):
+            bench.set("i", True, 25.0)
+            bench.set("e", on, drive)
+            bench.run(400)
+        assert np.array_equal(np.round(gpu.spike_times("e") / c.dt), np.round(brian.spike_times("e") / c.dt))
+        w_gpu, w_brian = gpu.plastic_state()[0], brian.plastic_state()[0]
+        assert np.allclose(w_gpu, w_brian, atol=1e-3)
+        assert w_gpu.mean() > 2.05 if on else w_gpu.mean() < 1.95, (on, w_gpu.mean())
+
+
+def test_inhibitory_plasticity_settles_near_its_rate_on_both_simulators():
+    from proto.lif.motifs import balance
+
+    c = LIFConfig()
+    circuit = source(c, "i") + source(c, "e") + Circuit((), (
+        balance("i_to_e", "i", "e", 0.0, rate=8.0, eta=0.2, w_max=30.0),))
+    rates = []
+    for bench in (GpuBench(circuit, c, seed=1), Bench(circuit, c, seed=1)):
+        bench.set("i", True, 25.0)
+        bench.set("e", True, 25.0)
+        bench.run(8000)
+        rates.append(bench.rate("e", 5000, 8000))
+    assert all(4.0 < r < 14.0 for r in rates), rates  # about 47 Hz without it

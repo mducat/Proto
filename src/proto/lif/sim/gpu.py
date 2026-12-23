@@ -5,8 +5,8 @@ experiments too long on the CPU (L25, L26) can run on a GPU. It covers what the 
 
 - one neuron, `circuit.MOTIF` with current synapses: fast (`ga`), slow with the magnesium block (`gn`) and
   inhibitory (`gi`) inputs, a drive, Gaussian membrane noise, a threshold, a reset and a refractory period;
-- six synapses: plain (`excite`, `inhibit`), depressing (`excite(..., depress=...)`), facilitating
-  (`excite(..., facilitate=...)`, depressing too), plastic (`plastic`, the minimal triplet rule) and bound
+- seven synapses: plain (`excite`, `inhibit`), depressing (`excite(..., depress=...)`), facilitating
+  (`excite(..., facilitate=...)`, depressing too), plastic (`plastic`, the minimal triplet rule; `balance`, inhibitory plasticity) and bound
   (`bind`: written in one go while a third population fires, erased by another), recognised from the code their
   projections give Brian2;
 - `GpuBench`, with the methods of `sim.brian.Bench` that the experiments call.
@@ -148,9 +148,9 @@ extern "C" __global__ void pre(
         const int* d_start, const int* d_post, const float* d_w, const unsigned char* d_target,
         const float* d_use, const float* d_recovery, const float* d_decay, float* d_x, float* d_z, int* d_last,
         const int* p_start, const int* p_post, float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last,
-        const unsigned char* p_kind, const float* minus, const float* wmax, const unsigned char* p_target,
+        const unsigned short* p_kind, const float* minus, const float* wmax, const unsigned char* p_target,
         const float* learning,
-        const unsigned short* p_copy,
+        const unsigned short* p_copy, const float* p_tau, const float* p_alpha, const float* plus_b,
         const int* last, const int* b_start, const int* b_post, float* b_w, int* b_seen, int* b_heard, int* b_set,
         const int* b_gate, const int* b_clear, const unsigned char* b_kind, const unsigned char* b_target,
         const float* b_wmax, const int* b_window) {
@@ -179,6 +179,15 @@ extern "C" __global__ void pre(
             float r1 = p_r1[s] * expf(-d / 16.8f), o1 = p_o1[s] * expf(-d / 33.7f), o2 = p_o2[s] * expf(-d / 114.0f);
             int q = p_kind[s];
             add(inputs, touched, n, p_target[q], p_post[s], p_w[s]);
+#if BALANCE
+            // inhibitory plasticity (`motifs.balance`): up with the target's recent spikes, down by alpha
+            if (p_alpha[q] >= 0.0f) {
+                float r = p_r1[s] * expf(-d / p_tau[q]), o = p_o1[s] * expf(-d / p_tau[q]);
+                p_w[s] = fminf(fmaxf(p_w[s] + learning[p_copy[s]] * plus_b[q] * (o - p_alpha[q]), 0.0f), wmax[q]);
+                p_r1[s] = r + 1.0f; p_o1[s] = o; p_last[s] = step;
+                continue;
+            }
+#endif
             p_w[s] = fminf(fmaxf(p_w[s] - learning[p_copy[s]] * minus[q] * o1, 0.0f), wmax[q]);
             p_r1[s] = r1 + 1.0f; p_o1[s] = o1; p_o2[s] = o2; p_last[s] = step;
         }
@@ -206,9 +215,9 @@ extern "C" __global__ void pre(
 // the postsynaptic pathway of the plastic synapses onto the neurons that spiked this step, a warp per spike
 extern "C" __global__ void post(
         const unsigned int* step_p, const int* spikes, const int* counts, const int* c_start, const int* c_synapse,
-        float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last, const unsigned char* p_kind,
+        float* p_w, float* p_r1, float* p_o1, float* p_o2, int* p_last, const unsigned short* p_kind,
         const float* plus, const float* wmax, const float* learning, const unsigned short* p_copy,
-        const int* copy_of, const int* post_active) {
+        const int* copy_of, const int* post_active, const float* p_tau, const float* p_alpha) {
     unsigned int step = *step_p;
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
@@ -220,6 +229,14 @@ extern "C" __global__ void post(
             float d = (float)(step - p_last[s]) * DT;
             float r1 = p_r1[s] * expf(-d / 16.8f), o1 = p_o1[s] * expf(-d / 33.7f), o2 = p_o2[s] * expf(-d / 114.0f);
             int q = p_kind[s];
+#if BALANCE
+            if (p_alpha[q] >= 0.0f) {
+                float r = p_r1[s] * expf(-d / p_tau[q]), o = p_o1[s] * expf(-d / p_tau[q]);
+                p_w[s] = fminf(fmaxf(p_w[s] + learning[p_copy[s]] * plus[q] * r, 0.0f), wmax[q]);
+                p_r1[s] = r; p_o1[s] = o + 1.0f; p_last[s] = step;
+                continue;
+            }
+#endif
             p_w[s] = fminf(fmaxf(p_w[s] + learning[p_copy[s]] * plus[q] * r1 * o2, 0.0f), wmax[q]);
             p_r1[s] = r1; p_o1[s] = o1 + 1.0f; p_o2[s] = o2 + 1.0f; p_last[s] = step;
         }
@@ -239,7 +256,8 @@ def _f(value: float) -> str:
 def _kind(projection) -> tuple:
     """What a projection's synapses do, from what it says of them (`Projection.synapse`): ("fixed", target),
     ("depress", target, use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's),
-    ("plastic", a_minus, a_plus, w_max, target) or ("bind", target, w, window in ms)."""
+    ("plastic", a_minus, a_plus, w_max, target, tau, alpha) (alpha -1 for the triplet rule; from 0 on, inhibitory
+    plasticity of time constant tau) or ("bind", target, w, window in ms)."""
     s = projection.synapse
     if s is None:
         raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
@@ -253,7 +271,9 @@ def _kind(projection) -> tuple:
     if s.rule == "depress":
         return ("depress", target, float(s.use), float(s.recovery), 0.0 if s.decay is None else float(s.decay))
     if s.rule == "plastic":
-        return ("plastic", float(s.a_minus), float(s.a_plus), float(s.w_max), target)
+        return ("plastic", float(s.a_minus), float(s.a_plus), float(s.w_max), target, 1.0, -1.0)
+    if s.rule == "balance":
+        return ("plastic", 0.0, float(s.a_plus), float(s.w_max), target, float(s.tau), s.alpha)
     raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
 
 
@@ -351,6 +371,8 @@ class _Network:
                     bind_kinds.append(part[3][1:])
         if len(bind_kinds) > 255:
             raise ValueError("at most 255 kinds of bound synapses (target, weight, window)")
+        if len(plastic_kinds) > 65535:
+            raise ValueError("at most 65 535 kinds of plastic synapses (rates, bound, target, time constant)")
         self._build(built, plastic_kinds)
         self._build_bound(built, bind_kinds)
         self.v = cp.full(n, c.rest, cp.float32)
@@ -385,6 +407,7 @@ class _Network:
                    "TAU_AMPA": _f(c.tau_ampa), "TAU_NMDA": _f(c.tau_nmda), "TAU_INH": _f(c.tau_inh),
                    "THRESHOLD": _f(c.threshold), "RESET": _f(c.reset),
                    "BIND": str(int(len(self.b["w"]) > 0))}  # the bound synapses' loop, compiled only with some
+        defines["BALANCE"] = str(int(any(k[5] >= 0 for k in plastic_kinds)))  # and inhibitory plasticity's branch
         pop_t = "unsigned short" if self.pop.dtype == np.uint16 else "unsigned int"
         code = "".join(f"#define {k} ({v})\n" for k, v in defines.items()) + f"typedef {pop_t} pop_t;\n" + _CODE
         module = cp.RawModule(code=code, options=("--std=c++14",))
@@ -430,7 +453,7 @@ class _Network:
                       x=cp.ones(len(pre), cp.float32), z=cp.zeros(len(pre), cp.float32),
                       last=cp.zeros(len(pre), cp.int32))
         self.host["depress"] = (pre[order], post[order], copy[order], obj[order], start)
-        pre, post, w, obj, copy, codes = gather("plastic", lambda k: [plastic_kinds.index(k[1:])], np.uint8)
+        pre, post, w, obj, copy, codes = gather("plastic", lambda k: [plastic_kinds.index(k[1:])], np.uint16)
         order, start = _by_source(pre, n)
         incoming, c_start = _by_source(post[order], n)
         m = len(pre)
@@ -442,7 +465,9 @@ class _Network:
                       minus=cp.asarray(np.array([k[0] for k in plastic_kinds] or [0], np.float32)),
                       target=cp.asarray(np.array([k[3] for k in plastic_kinds] or [0], np.uint8)),
                       plus=cp.asarray(np.array([k[1] for k in plastic_kinds] or [0], np.float32)),
-                      wmax=cp.asarray(np.array([k[2] for k in plastic_kinds] or [0], np.float32)))
+                      wmax=cp.asarray(np.array([k[2] for k in plastic_kinds] or [0], np.float32)),
+                      tau=cp.asarray(np.array([k[4] for k in plastic_kinds] or [1], np.float32)),
+                      alpha=cp.asarray(np.array([k[5] for k in plastic_kinds] or [-1], np.float32)))
         self.host["plastic"] = (pre[order], post[order], copy[order], obj[order], start)
         # for plastic_state: per copy, one array per Brian2 object with plastic synapses, in build_merged's order
         positions = np.empty(m, np.int64)
@@ -507,13 +532,14 @@ class _Network:
             d["last"],
             p["start"], p["post"], p["w"], p["r1"], p["o1"], p["o2"], p["last"], p["kind"], p["minus"],
             p["wmax"], p["target"], self.learning_on, p["copy"],
+            p["tau"], p["alpha"], p["plus"],
             self.last, b["start"], b["post"], b["w"], b["seen"], b["heard"], b["set"], b["gate"], b["clear"], b["kind"],
             b["target"], b["wmax"], b["window"]))
         if len(p["w"]) > 0:
             self._post((grid_s,), (threads,), (
                 self.step_d, self.spikes, self.counts, p["c_start"], p["c_synapse"], p["w"], p["r1"], p["o1"],
                 p["o2"], p["last"], p["kind"], p["plus"], p["wmax"], self.learning_on, p["copy"], self.copy_of,
-                self.post_active))
+                self.post_active, p["tau"], p["alpha"]))
         self._advance((1,), (1,), (self.step_d,))
 
     def run(self, duration: float, flush: bool = True) -> None:

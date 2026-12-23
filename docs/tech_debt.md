@@ -179,6 +179,11 @@ them until one of those experiments is taken up again.
 
 ## Runner and language
 
+- **A protocol sees the `.params` of its first condition only.** A value the protocol uses and a condition moves is
+  silently left as it is: S01's sweep of its drives first gave seven identical rows, found because they were identical.
+  S01 works its drives out itself (`regime`). Paid by evaluating `.params` for each condition when the schedule is
+  built, or by refusing a condition that changes a value the protocol reads.
+
 - **A wait on the network after a question that was not waited on sets the clock back** (L110, 2026-12-15). A
   protocol whose questions end on fixed windows, followed by one that waits on the same population (`wait until
   dead`), had the wait look back to an earlier onset of `dead`: the schedule's clock went back by several seconds and

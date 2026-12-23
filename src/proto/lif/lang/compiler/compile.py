@@ -337,7 +337,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
+                              "_decode_into", "_lesion", "_balance", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
                               "_agents", "_channel"])
     net, dry = scope.net, scope.dry
 
@@ -531,7 +531,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
                                f"circuit.params")
             signal = as_expr(e).pop if isinstance(as_expr(e), Ref) else \
                 _materialize(scope, e, scope.fresh(t), _merge(values.get("gate", {})))
-            L.drive(t, signal, values["w"], values.get("slow", False))
+            L.drive(t, signal, values["w"], values.get("slow", False), facilitate=values.get("facilitate"))
         return None
 
     def let(name, expr, inline):
@@ -576,6 +576,26 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         out = L.until(one(target), cond if not isinstance(cond, Array) else one(cond), w, **o)
         scope.cut(f"{role}.until", scope.copy[-1][1] if scope.copy else None, _names(net.since(before)))
         return out
+
+    def balance(target, source, inline):
+        """`x until y balanced`: inhibition of `x` by `y` whose weight is learned, by inhibitory plasticity, toward a
+        rate of `x` (`motifs.balance`). Values: `w` (mV at the start), `rate` (Hz), `eta` and `w_max` (mV), `tau`
+        (ms), `p`, by the edge `x.y`, then `x`."""
+        if dry:
+            return None
+        role = scope.role(_target_stem(target))
+        edge = f"{role}.{_first_name(source)}"
+        values = scope.values([edge, role], inline, required=False, kind="until")
+        needed, known = {"w", "rate", "eta", "w_max"}, {"w", "rate", "eta", "w_max", "tau", "p"}
+        if needed - set(values) or set(values) - known:
+            raise KeyError(f"`{role} until {_first_name(source)} balanced` takes {sorted(known)} ({sorted(needed)} "
+                           f"needed), given in circuit.params as `{edge} : w=..., rate=..., eta=..., w_max=...`; "
+                           f"it has {sorted(values)}")
+        before = net.mark()
+        for t in _signals(target):
+            L.balance(t, one(source), **values)
+        scope.cut(f"{role}.{_first_name(source)}", scope.copy[-1][1] if scope.copy else None, _names(net.since(before)))
+        return None
 
     def bind(target, source, gate, clears, inline):
         """`layer <~ port when writing cleared by wipe`: from `port` onto each population of `layer`, synapses that
@@ -736,7 +756,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_agents": lambda *names: None if dry else net.agents.extend(names),
         "_channel": lambda heard, said, o: None if dry else net.channels.append((heard, said, float(o["w"]))),
         "_only": lambda *names: None if dry else scope.only.extend(names),
-        "_bind": bind,
+        "_bind": bind, "_balance": balance,
         "_unbind": unbind,
         "_unbind": unbind,
     }

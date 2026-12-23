@@ -64,12 +64,22 @@ class Pop(str):
         return self.net.kinds.get(str(self), "not made yet")
 
     def excites(self, target: str, w: float, slow: bool = False, p: float = 0.5,
-                depress: tuple[float, float] | None = None, name: str | None = None, role: str = "") -> str:
+                depress: tuple[float, float] | None = None, name: str | None = None, role: str = "",
+                facilitate: tuple[float, float, float] | None = None) -> str:
         """Excitation from this population to `target` (mV per spike): the name of the projection. `role`: the part
         it plays in what is being written (`Projection.role`)."""
         name = name or f"{self}_excites_{target}"
-        self.net._wire(motifs.excite(name, str(self), str(target), w, slow, p, depress, role=role),
+        self.net._wire(motifs.excite(name, str(self), str(target), w, slow, p, depress, facilitate, role=role),
                        (str(self), "->", str(target), w))
+        return name
+
+    def balances(self, target: str, w: float, rate: float, eta: float, w_max: float, tau: float = 20.0, p: float = 0.5,
+                 name: str | None = None) -> str:
+        """Inhibition from this population to `target` whose weight is learned, from `w` (mV), toward `rate` (Hz) of
+        the target (`motifs.balance`): the name of the projection."""
+        name = name or f"{self}_balances_{target}"
+        self.net._wire(motifs.balance(name, str(self), str(target), w, rate, eta, w_max, tau, p),
+                       (str(self), "-|", str(target), w))
         return name
 
     def binds(self, target: str, w: float, gate: str, clear: str = "", slow: bool = False, p: float = 0.5,

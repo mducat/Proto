@@ -7,7 +7,7 @@ reach into it, which *Surface used* lists (read: a user's lines read the name; b
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
 - `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 2
-- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 4
+- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 5
 - `lib/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 2
 - `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
@@ -94,7 +94,7 @@ failed more doubted than before.
 - **Size**, compiled alone: 12554 populations, 256124 neurons, 32825 projections; shape `4cb7e9429f26`
 - **Parts**: a belief that fails: the store stays shut and nothing was supposed; the token that believed lets go of what it holds, and is to look at again; no conclusion is named: the token a question started from writes nothing at its end; a need held off with nothing left to look at asks again; what failed is doubted more
 
-**Used by** (4)
+**Used by** (5)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -102,61 +102,70 @@ failed more doubted than before.
 | L128 | One agent goes, takes, comes back and uses: acts in order toward a need, each effector known by the effect it brought | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 | L129 | One agent walks to what it wants: a plan from the place wanted, a step by the pointer of the place where it stands, the effectors that move it known by the moves felt | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 | L130 | One agent finds the map by walking: no way to the place wanted, it tries the moves not tested from where it stands, writes each joint it walks, and plans again | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
+| L131 | One agent tells another what it found: which key opened the store, said in two names; the other writes it as a belief and goes for that key first | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `concluded` | population | `until` L129, L130 | L127, L128, L129, L130 |
-| `naught` | input | `+=` L127, L128, L129, L130 | L127 |
-| `current` | register | `<-` L129, L130 | L128, L129, L130 |
-| `advance` | input | `+=` L129, L130 |  |
-| `again` | input | `+=` L129, L130 | L129, L130 |
-| `allowed` | bus | `+=` L129, L130 |  |
-| `belied` | population | `until` L129, L130 |  |
-| `clear_answer` | input | `+=` L129, L130 |  |
-| `clear_wave` | input | `+=` L129, L130 |  |
-| `clear_x` | input | `+=` L129, L130 | L129, L130 |
-| `expand` | input | `+=` L129, L130 |  |
-| `last` | state | `+=` L129, L130 |  |
-| `mark` | input | `+=` L129, L130 |  |
-| `next_written` | population | `+=` L129, L130 |  |
-| `opened_on` | population | `until` L129, L130 |  |
-| `refuted` | population | `until` L129, L130 |  |
-| `seal` | input | `+=` L129, L130 |  |
-| `seed_goal` | input | `+=` L129, L130 |  |
-| `spread` | input | `+=` L129, L130 |  |
-| `start` | input | `+=` L129, L130 |  |
-| `survey` | input | `+=` L129, L130 |  |
-| `toward` | state | `<-` L129, L130 | L129, L130 |
-| `trace_back` | bus | `+=` L129, L130 |  |
-| `trace_back_b` | bus | `+=` L129, L130 |  |
-| `unmark` | input | `+=` L129, L130 |  |
-| `clear_prog` | input |  | L127, L128, L129, L130 |
-| `dead` | state |  | L127, L128, L129, L130 |
-| `left_q` | population |  | L127, L128, L129, L130 |
-| `met_any` | population |  | L127, L128, L129, L130 |
-| `new_question` | input |  | L127, L128, L129, L130 |
-| `pressed` | population |  | L127, L128, L129, L130 |
-| `relaunching` | state |  | L127, L128, L129, L130 |
-| `revising` | state |  | L127, L128, L129, L130 |
-| `shut` | input |  | L127, L128, L129, L130 |
-| `tonic` | input |  | L127, L128, L129, L130 |
-| `wondering` | population |  | L127, L128, L129, L130 |
-| `subject` | state |  | L128, L129, L130 |
-| `asked` | population |  | L129, L130 |
-| `at` | state |  | L129, L130 |
-| `believer` | state |  | L129, L130 |
-| `gap` | population |  | L129, L130 |
-| `got` | population |  | L129, L130 |
-| `hop` | population |  | L129, L130 |
-| `lit` | input |  | L129, L130 |
-| `pending` | population |  | L129, L130 |
-| `prev_id` | bus |  | L129, L130 |
-| `relation` | input |  | L129, L130 |
-| `res_on` | population |  | L129, L130 |
-| `shown` | population |  | L129, L130 |
-| `step` | state |  | L129, L130 |
+| `concluded` | population | `until` L129, L130, L131 | L127, L128, L129, L130, L131 |
+| `naught` | input | `+=` L127, L128, L129, L130, L131 | L127 |
+| `current` | register | `<-` L129, L130, L131 | L128, L129, L130, L131 |
+| `advance` | input | `+=` L129, L130, L131 |  |
+| `again` | input | `+=` L129, L130, L131 | L129, L130, L131 |
+| `allowed` | bus | `+=` L129, L130, L131 |  |
+| `belied` | population | `until` L129, L130, L131 |  |
+| `clear_answer` | input | `+=` L129, L130, L131 |  |
+| `clear_wave` | input | `+=` L129, L130, L131 |  |
+| `clear_x` | input | `+=` L129, L130, L131 | L129, L130, L131 |
+| `expand` | input | `+=` L129, L130, L131 |  |
+| `last` | state | `+=` L129, L130, L131 |  |
+| `mark` | input | `+=` L129, L130, L131 |  |
+| `next_written` | population | `+=` L129, L130, L131 |  |
+| `opened_on` | population | `until` L129, L130, L131 |  |
+| `refuted` | population | `until` L129, L130, L131 |  |
+| `seal` | input | `+=` L129, L130, L131 |  |
+| `seed_goal` | input | `+=` L129, L130, L131 |  |
+| `spread` | input | `+=` L129, L130, L131 |  |
+| `start` | input | `+=` L129, L130, L131 |  |
+| `survey` | input | `+=` L129, L130, L131 |  |
+| `toward` | state | `<-` L129, L130, L131 | L129, L130, L131 |
+| `trace_back` | bus | `+=` L129, L130, L131 |  |
+| `trace_back_b` | bus | `+=` L129, L130, L131 |  |
+| `unmark` | input | `+=` L129, L130, L131 |  |
+| `origin` | input | `+=` L131 |  |
+| `trace` | bus | `+=` L131 |  |
+| `trace_b` | bus | `+=` L131 |  |
+| `writing_now` | population | `+=` L131 |  |
+| `writing_on` | population | `+=` L131 |  |
+| `clear_prog` | input |  | L127, L128, L129, L130, L131 |
+| `dead` | state |  | L127, L128, L129, L130, L131 |
+| `left_q` | population |  | L127, L128, L129, L130, L131 |
+| `met_any` | population |  | L127, L128, L129, L130, L131 |
+| `new_question` | input |  | L127, L128, L129, L130, L131 |
+| `pressed` | population |  | L127, L128, L129, L130, L131 |
+| `relaunching` | state |  | L127, L128, L129, L130, L131 |
+| `revising` | state |  | L127, L128, L129, L130, L131 |
+| `shut` | input |  | L127, L128, L129, L130, L131 |
+| `tonic` | input |  | L127, L128, L129, L130, L131 |
+| `wondering` | population |  | L127, L128, L129, L130, L131 |
+| `subject` | state |  | L128, L129, L130, L131 |
+| `asked` | population |  | L129, L130, L131 |
+| `at` | state |  | L129, L130, L131 |
+| `believer` | state |  | L129, L130, L131 |
+| `gap` | population |  | L129, L130, L131 |
+| `got` | population |  | L129, L130, L131 |
+| `hop` | population |  | L129, L130, L131 |
+| `lit` | input |  | L129, L130, L131 |
+| `pending` | population |  | L129, L130, L131 |
+| `prev_id` | bus |  | L129, L130, L131 |
+| `relation` | input |  | L129, L130, L131 |
+| `res_on` | population |  | L129, L130, L131 |
+| `shown` | population |  | L129, L130, L131 |
+| `step` | state |  | L129, L130, L131 |
+| `chosen` | population |  | L131 |
+| `supposing` | state |  | L131 |
+| `unit` | state |  | L131 |
 
 Not touched by any user (22): disowning, held_here, hindered, lapsing, let_down, letting_go, looked_again, mistaken,
 pausing, rested, retrying, reviewed, shed, slipping_doubted, slipping_fair, slipping_plain, to_review, unlearning,
@@ -1594,12 +1603,17 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a need held off with nothing left to look at asks again" (8 statements): L126, lib/agent_revises
 - "what failed is doubted more" (8 statements): L126, lib/agent_revises
 - "the question ended on a thing: something is to be done" (6 statements): L127, L128
-- "the question ended on a thing: something is to be done" (10 statements): L129, L130
-- "where to: the thing the question ended on, then the token it passed before its end" (18 statements): L129, L130
-- "where the agent stands: after a move felt, the place reached is marked by the network itself" (23 statements): L129, L130
-- "the token where the agent stands is the one before again, when an effector is fired (L66.3's `resume`)" (6 statements): L129, L130
-- "the links back of the moves (lib/held_question's lines, which lib/needs_suppose leaves out for every relation)" (10 statements): L129, L130
-- "a step: the move the place where it stands points to" (15 statements): L129, L130
+- "the question ended on a thing: something is to be done" (10 statements): L129, L130, L131
+- "where to: the thing the question ended on, then the token it passed before its end" (18 statements): L129, L130, L131
+- "where the agent stands: after a move felt, the place reached is marked by the network itself" (23 statements): L129, L130, L131
+- "the token where the agent stands is the one before again, when an effector is fired (L66.3's `resume`)" (6 statements): L129, L130, L131
+- "the links back of the moves (lib/held_question's lines, which lib/needs_suppose leaves out for every relation)" (10 statements): L129, L130, L131
+- "a step: the move the place where it stands points to" (15 statements): L129, L130, L131
+- "what is wanted, in order: to be there, to hold it, to be back at the store, the store opened" (38 statements): L129, L131
+- "the plan: lib/map_plan's wave from the place wanted, each tick a stage of the network's own" (136 statements): L129, L131
+- "an act: an effector fired, its effect awaited, a pause, and the next" (36 statements): L129, L131
+- "which effector: the one kept for the effect wanted, or else the first kept for nothing and not fired for it" (32 statements): L129, L131
+- "nothing can be done: the need yields by itself" (11 statements): L129, L131
 - "the push aimed: the target's way to the box, asked again from the box's place" (15 statements): G04, G05, G06, G07, G08, G09, G10, G11, G12
 - "a push held: a move into the box's place not given to the world, the walk stopped, the move kept" (19 statements): G04, G05, G06, G07, G08, G09, G10, G11, G12
 - "the push supposed: where the box would go, against the target's place" (12 statements): G04, G05, G06, G07, G08, G09, G10, G11, G12

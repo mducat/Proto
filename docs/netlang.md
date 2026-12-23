@@ -343,9 +343,10 @@ holds it off: removed, the phases rush on).
 
 | Statement (kind) | Roles looked up | Keys |
 |---|---|---|
-| `x += y` (`drive`) | `x.y`, then `x` | `w` (mV, required), `slow` (false), `gate` (a gate set, required when `y` is `a & b`); `x += decode(...)` takes `w` and `veto` |
+| `x += y` (`drive`) | `x.y`, then `x` | `w` (mV, required), `slow` (false), `facilitate` (`(use, decay, recovery)`: the share of `w` a first spike gives, then ms, ms; none unless given), `gate` (a gate set, required when `y` is `a & b`); `x += decode(...)` takes `w` and `veto` |
 | `x <~ y when g cleared by c` (`bind`) | `x.y`, then `x` | `w` (mV, required: a synapse once written), `p` (0.5), `window` (20 ms), `slow` (false) |
 | `x until c` (`until`) | `x.until`, then `x` | `w` (or `clear`): `c` onto `x` in mV; when `c` is an expression, its gate's values beside it |
+| `x until y balanced` (`until`) | `x.y`, then `x` | inhibition of `x` by the population `y` whose weight is learned while `on learning`, toward a rate of `x` (Vogels et al. 2011, `motifs.balance`): `w` (mV at the start, may be 0), `rate` (Hz), `eta` (mV a pairing) and `w_max` (mV) required, `tau` (20 ms), `p` (0.5) (S01) |
 | `x floor` (`floor`) | `x` | `w` (or `floor`): the tonic input against `x`, mV |
 | `x = atleast(n, ...)` (`atleast`) | `x` | `floor` (mV, required); each input, and each `\| y`, takes the values of its `+=` edge (`match.agent : w=3`) |
 | `input x` (`input`) | `x` | `drive` (mV, 25 unless given, about 47 Hz) or `rate` (Hz, 4 to 231, through the table of `experiments/lib/inputs`); `size` (neurons, 20 unless given; also for a `bus`) |
@@ -468,6 +469,10 @@ schedule:                           # one seed, one condition (`seed`, `conditio
         read answer at onset of found over WINDOW as "walk" expect o   # the answer when `found` first holds
                                     # (50 Hz over 100 ms) in the last WINDOW ms, none if it never does
 ```
+
+`read weight of y onto x as "w"` reads the mean weight (mV) of the synapses from `y` onto `x` at the end of the run (S01).
+The values a protocol takes from `.params` are those of its first condition: a value the protocol itself uses (a drive,
+a duration) and a condition changes is worked out in the protocol, from `condition` (S01's `regime`).
 
 `measure time = time("walk")` gives the mean onset (ms) of the reads at an onset answered right. `read rate of clash
 over 2000 as "clash" label name` reads a rate (Hz over the last ms; a stem's populations summed) where a read gives

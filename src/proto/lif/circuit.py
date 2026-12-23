@@ -230,6 +230,7 @@ class Projection:
 class Synapse:
     """What a projection's synapses do, for a population of motifs: the rule (`"fixed"`: a weight that stays;
     `"depress"`: resources used by each spike, with `decay` those that facilitate too; `"plastic"`: the triplet rule;
+    `"balance"`: inhibitory plasticity, toward a rate of the target (Vogels et al. 2011);
     `"bind"`: written in one go under a third signal) and what a spike adds to (`onto`: "ga" fast excitation, "gn"
     slow, "gi" inhibition), with the rule's values as they were given (their text goes into Brian2's code as is)."""
 
@@ -243,6 +244,13 @@ class Synapse:
     w_max: float = 0.0
     w: float = 0.0  # bind: the weight once written, mV
     window: float = 0.0  # bind: ms
+    tau: float = 20.0  # balance: ms, of both traces (its rate is `a_plus`, mV)
+    rate: float = 0.0  # balance: Hz, the rate of the target the rule settles at
+
+    @property
+    def alpha(self) -> float:
+        """balance: what each presynaptic spike takes off, in units of `a_plus` (2 x rate x tau)."""
+        return 2.0 * self.rate * self.tau / 1000.0
 
     def code(self) -> tuple[str, str, str, tuple[str, ...]]:
         """Brian2's (model, on_pre, on_post, switches) for these synapses."""
@@ -267,6 +275,14 @@ class Synapse:
                                 f"w = clip(w - learning * {self.a_minus}*mV * o1, 0*mV, {self.w_max}*mV)"))
             on_post = "\n".join((f"w = clip(w + learning * {self.a_plus}*mV * r1 * o2, 0*mV, {self.w_max}*mV)",
                                  "o1 += 1", "o2 += 1"))
+            return model, on_pre, on_post, ("learning",)
+        if self.rule == "balance":
+            model = "\n".join(("w : volt", "learning : 1 (shared)", f"dr1/dt = -r1 / ({self.tau}*ms) : 1 (event-driven)",
+                               f"do1/dt = -o1 / ({self.tau}*ms) : 1 (event-driven)"))
+            on_pre = "\n".join((f"{onto} += w",
+                                f"w = clip(w + learning * {self.a_plus}*mV * (o1 - {self.alpha}), 0*mV, {self.w_max}*mV)",
+                                "r1 += 1"))
+            on_post = "\n".join((f"w = clip(w + learning * {self.a_plus}*mV * r1, 0*mV, {self.w_max}*mV)", "o1 += 1"))
             return model, on_pre, on_post, ("learning",)
         if self.rule == "bind":
             window = self.window

@@ -162,6 +162,8 @@ def _statement(s: str, line: int = 0) -> str:
                 f"onset={m.group(2)})")
     if m := re.fullmatch(r"read\s+rate\s+of\s+(\S+)\s+over\s+(.+?)\s+as\s+(.+?)(?:\s+label\s+(.+))?", s):
         return f"_read({m.group(1)}, {m.group(2)}, 0, {m.group(3)}, None, {m.group(4) or 'None'}, rate=True)"
+    if m := re.fullmatch(r"read\s+weight\s+of\s+(\S+)\s+onto\s+(\S+)\s+as\s+(.+?)(?:\s+label\s+(.+))?", s):
+        return f"_weight({m.group(1)}, {m.group(2)}, {m.group(3)}, {m.group(4) or 'None'})"
     if m := re.fullmatch(r"score\s+(.+?)\s+as\s+(.+?)\s+expect\s+(.+?)(?:\s+label\s+(.+))?", s):
         return f"_score({m.group(1)}, {m.group(2)}, {m.group(3)}, {m.group(4) or 'None'})"
     if m := re.fullmatch(r"read\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)\s+expect\s+(.+?)"
@@ -372,6 +374,11 @@ class Protocol:
         for read in info["reads"]:
             if "got" in read:  # a score: what the protocol saw (where the world left the agent), not a read
                 results.append((read["kind"], read["expected"], read["got"], read["label"]))
+                times.append(None)
+                continue
+            if "weight" in read:  # `read weight of x onto y`: the mean weight of the synapses (mV)
+                source, target = read["weight"]
+                results.append((read["kind"], None, float(bench.weights([source], [target])[0, 0]), read["label"]))
                 times.append(None)
                 continue
             t0, t1 = read["window"]
@@ -667,6 +674,9 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
                                    "expected": None if expected is None else int(expected), "label": label,
                                    "onset": None if onset is None else of(onset)} | ({"rate": True} if rate else {})))
 
+    def weight(source, target, kind, label):  # as it stands when the run ends
+        run.reads.append(run.mark({"weight": (of(source), of(target)), "kind": kind, "label": label}))
+
     def score(got, kind, expected, label):
         run.reads.append(run.mark({"got": got, "kind": kind, "expected": expected, "label": label}))
 
@@ -724,7 +734,7 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
             run.events.append((run.t, "recording", False))
         return run.t - t0, None if which is None else Name(which[len(who[0]):])
 
-    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_expect": expect,
+    return {"_switch": switch, "_pulse": pulse, "_wait": wait, "_read": read, "_until": until, "_score": score, "_weight": weight, "_expect": expect,
             "_agent": agent, "_rest": rest, "_allow": allow, "_hz": drive_for, "_question": question, "_cause": cause,
             "_world": world, "_display": display, "_links": links,
             "now": lambda: run.t,  # the clock, in ms: a world that moves at its own pace (L99)

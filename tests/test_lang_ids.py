@@ -23,7 +23,7 @@ def test_every_circuit_has_an_id_a_title_and_a_doc():
     known = index()  # stops on two folders with one id
     assert {"L62", "L62.faithful", "L63", "L64", "L65", "L65a", "L66.1", "L66.2", "L66.3", "L67.1", "L67.2"} <= set(known)
     for ident, folder in known.items():
-        if ident.startswith("G"):  # a gate experiment: tests/test_gate_folder.py
+        if ident[0] in "GS":  # tests/test_gate_folder.py, tests/test_emergent_folder.py
             continue
         assert title_of(folder), f"{ident}: no title"
         assert description_of(folder), f"{ident}: no description"
@@ -35,7 +35,7 @@ def test_every_circuit_has_an_id_a_title_and_a_doc():
 def test_old_names_and_ids_find_the_same_folders():
     for old, ident in ALIASES.items():
         assert find(old) == find(ident) == resolve(old) == resolve(ident.lower())
-    assert resolve("world") == MAP / "l66_closed_loop" / "2_world"
+    assert resolve("2_world") == MAP / "l66_closed_loop" / "2_world"
 
 
 def test_the_title_makes_nothing():
@@ -81,7 +81,7 @@ def test_a_stray_copy_does_not_shadow_an_experiment():
     try:
         shutil.copytree(MAP / "l66_closed_loop" / "2_world", stray)
         assert resolve("l65") == TOKENS / "l65_tour_walk"
-        assert resolve("world") == MAP / "l66_closed_loop" / "2_world"
+        assert resolve("2_world") == MAP / "l66_closed_loop" / "2_world"
     finally:
         shutil.rmtree(stray.parent, ignore_errors=True)
 

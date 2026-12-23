@@ -9,9 +9,12 @@ written in a file, so the two cannot drift:
     experiments/lif/09_map/l66_closed_loop/2_world/        L66.2    (a number: a step, ordered in time)
     experiments/lif/08_tokens/l62_bound_links/faithful/       L62.faithful  (a word: a variant)
     experiments/gate/g01_push_one_box/                        G01      (a gate experiment: run only as its gates)
+    experiments/emergent/s01_one_column/                      S01      (a circuit whose operators are not wired)
 
 Gate experiments (`experiments/gate/gNN_<slug>/`, no families) are developed and run only as their gates
 (`proto.lif.sim.gates`, `gate_only`): every tool runs them so, whatever simulator it is asked for.
+Emergent experiments (`experiments/emergent/sNN_<slug>/`, no families; docs/design/emergent_circuits.md) run as those of
+`experiments/lif/` do, on the GPU or Brian2.
 
 A circuit's title is the `title "..."` directive of its `circuit.net` (it makes nothing: fingerprints and shapes do
 not see it). `use "L65" @ print` finds a folder by its id, so that moving a folder breaks no `use`; the folders'
@@ -26,12 +29,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[5]
 LIF = ROOT / "experiments" / "lif"
 GATE = ROOT / "experiments" / "gate"  # experiments run only as their gates (`gate_only`)
+EMERGENT = ROOT / "experiments" / "emergent"  # self-organised circuits (docs/design/emergent_circuits.md)
 
 EXPERIMENT = re.compile(r"l(\d+)([a-z]?)(?:_([a-z]\w*))?")  # l64_bound_walk, l65a_four_relations
 STEP = re.compile(r"(\d+)_([a-z]\w*)")  # 2_world
 GATE_EXPERIMENT = re.compile(r"g(\d+)([a-z]?)(?:_([a-z]\w*))?")  # g01_push_one_box
+EMERGENT_EXPERIMENT = re.compile(r"s(\d+)([a-z]?)(?:_([a-z]\w*))?")  # s01_one_column
 VARIANT = re.compile(r"[a-z]\w*")  # faithful
-ID = re.compile(r"([LG])(\d+)([a-z]?)((?:\.\w+)*)", re.IGNORECASE)
+ID = re.compile(r"([LGS])(\d+)([a-z]?)((?:\.\w+)*)", re.IGNORECASE)
 TITLE = re.compile(r'title\s+"([^"]*)"\s*(#.*)?')
 
 # the folders' names before this scheme (under experiments/lif/08_tokens/), by the id they now have
@@ -45,9 +50,10 @@ FOLDER_ALIASES: dict[str, str] = {}
 
 def id_of(folder: Path) -> str | None:
     """The id of an experiment's folder (or of one of its steps or variants), from its path; None outside
-    `experiments/lif/<family>/` and `experiments/gate/`, or for a name that does not follow the scheme."""
+    `experiments/lif/<family>/`, `experiments/gate/` and `experiments/emergent/`, or for a name that does not follow the scheme."""
     folder = Path(folder).resolve()
-    for root, prefix, pattern, depth in ((LIF, "L", EXPERIMENT, 1), (GATE, "G", GATE_EXPERIMENT, 0)):
+    for root, prefix, pattern, depth in ((LIF, "L", EXPERIMENT, 1), (GATE, "G", GATE_EXPERIMENT, 0),
+                                         (EMERGENT, "S", EMERGENT_EXPERIMENT, 0)):
         try:
             parts = folder.relative_to(root.resolve()).parts
         except ValueError:
@@ -89,9 +95,10 @@ def normal(ident: str) -> str:
 
 
 def index() -> dict[str, Path]:
-    """Every circuit under `experiments/lif/` and `experiments/gate/` by its id."""
+    """Every circuit under `experiments/lif/`, `experiments/gate/` and `experiments/emergent/` by its id."""
     out: dict[str, Path] = {}
-    for net in [*sorted(LIF.rglob("circuit.net")), *sorted(GATE.rglob("circuit.net"))]:
+    for net in [*sorted(LIF.rglob("circuit.net")), *sorted(GATE.rglob("circuit.net")),
+                *sorted(EMERGENT.rglob("circuit.net"))]:
         if "__pycache__" in net.parts:
             continue
         ident = id_of(net.parent)
@@ -162,9 +169,12 @@ TRACES = ROOT / "results" / "traces"
 def pages_folder(folder: Path) -> Path:
     """Where the pages of a folder go: `results/traces/` laid out as `experiments/` down to the family
     (`results/traces/lif/08_tokens/` for L62, `results/traces/lif/09_map/` for L66.2); `results/traces/` for a folder
-    outside `experiments/lif/<family>/` (the playground); `results/traces/gate/` for a gate experiment."""
+    outside `experiments/lif/<family>/` (the playground); `results/traces/gate/` for a gate experiment,
+    `results/traces/emergent/` for an emergent one."""
     if gate_only(folder):
         return TRACES / "gate"
+    if EMERGENT.resolve() in Path(folder).resolve().parents:
+        return TRACES / "emergent"
     try:
         parts = Path(folder).resolve().relative_to(LIF.resolve()).parts
     except ValueError:
