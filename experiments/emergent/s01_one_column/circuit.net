@@ -1,0 +1,39 @@
+title "One column whose drive picks the operator: AND, gate, latch or timer"
+# One generic column: excitatory cells (pyr) with sparse slow recurrence, and three inhibitory types, PV-like (pv, fast
+# feedback), SOM-like (som, which a drive sets the tone of) and VIP-like (vip, which inhibits som). Nothing in it names an
+# operator. The inhibition onto the excitatory cells is learned from nothing by inhibitory plasticity (Vogels et al. 2011)
+# while the column lives through random inputs; its weights are then kept, and the benches of L19 (AND, latch) and L22
+# (gate), and one for a timer, are run on that same column. Between them only the drive of som differs.
+# Beside it, on the same inputs, the motifs wired and weighted by hand, each with weights of its own: the control.
+
+part "inputs"
+    input in_a, in_b                    # the two inputs of the AND; in_a also sets the latch and starts the timer
+    input place                         # the gate's source, as in L22 (40 neurons)
+    input modulator                     # opens the gate
+    input stopper                       # resets the latch
+
+part "the column"
+    bus pyr, pv, vip
+    input som                           # its drive is the tone: the one thing that differs between the operators
+    pyr += in_a                         # every input reaches the excitatory cells through facilitating synapses
+    pyr += in_b
+    pyr += place
+    pv += in_a                          # and the fast inhibitory ones
+    pv += in_b
+    pv += place
+    pyr += pyr                          # slow (NMDA-like) recurrence
+    pv += pyr
+    som += pyr
+    pyr until pv balanced               # learned, from 0
+    pyr until som balanced
+    som until vip
+    vip += modulator
+    som += stopper
+
+part "the motifs by hand"
+    bus hand_and, hand_timer
+    hand_and += in_a                    # L19's fast AND
+    hand_and += in_b
+    hand_latch <- in_a reset stopper : HAND_LATCH    # L19's slow latch
+    hand_gate = place while modulator   # L22's gate by disinhibition
+    hand_timer += in_a                  # a weak slow projection, the language's timer

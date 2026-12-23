@@ -1,0 +1,82 @@
+"""Emergent experiments (`experiments/emergent/sNN_<slug>/`, ids `S01`) and what the language gained for them: inhibition
+whose weight is learned (`x until y balanced`), `facilitate` on `x += y`, `read weight of x onto y`."""
+
+from pathlib import Path
+
+import pytest
+
+from proto.lif.lang import compile_net
+from proto.lif.lang.compiler.lint import lint
+from proto.lif.lang.experiments.ids import (EMERGENT, TRACES, description_of, find, gate_only, id_of, index, normal,
+                                             pages_folder, title_of)
+from proto.lif.lang.runner.protocol import experiment, translate
+
+DOCS = Path(__file__).resolve().parents[1] / "docs" / "experiments" / "emergent"
+S01 = EMERGENT / "s01_one_column"
+
+NET = "input a, b\nbus x\nx += a\nx until b balanced\n"
+PARAMS = "x.a : w=9, facilitate=(0.1, 700, 20)\nx.b : w=0, rate=5, eta=0.1, w_max=40\n"
+
+
+def write(folder, net=NET, params=PARAMS, protocol=""):
+    for name, text in (("net", net), ("params", params), ("protocol", protocol)):
+        if text:
+            (folder / f"circuit.{name}").write_text(text, encoding="utf-8")
+    return folder
+
+
+def test_emergent_ids_come_from_the_path():
+    assert id_of(S01) == "S01" == normal("s1") and find("S01") == S01
+    assert not gate_only(S01) and pages_folder(S01) == TRACES / "emergent"
+
+
+def test_every_emergent_experiment_has_a_title_and_a_doc():
+    for ident, folder in index().items():
+        if ident.startswith("S"):
+            assert title_of(folder) and description_of(folder), f"{ident}: no title or description"
+            assert (DOCS / f"{folder.relative_to(EMERGENT).parts[0]}.md").is_file(), f"{ident}: no doc"
+
+
+def test_a_balanced_inhibition_and_a_facilitating_input_are_the_motifs(tmp_path):
+    _, net, _ = compile_net(write(tmp_path))
+    by_ends = {(p.source, p.target): p for p in net.circuit().projections}
+    learned, driven = by_ends["b", "x"], by_ends["a", "x"]
+    assert learned.inhibitory and learned.weight == 0
+    assert (learned.synapse.rule, learned.synapse.rate, learned.synapse.tau) == ("balance", 5, 20.0)
+    assert not driven.inhibitory and driven.synapse.rule == "depress" and driven.synapse.decay == 700
+    assert not lint(tmp_path)["weights"]  # a learned weight may start at 0
+
+
+def test_a_balanced_inhibition_asks_for_its_rate(tmp_path):
+    with pytest.raises(Exception, match="rate"):
+        compile_net(write(tmp_path, params="x.a : w=9\nx.b : w=0, eta=0.1, w_max=40\n"))
+
+
+def test_a_protocol_reads_a_weight(tmp_path):
+    assert translate('read weight of b onto x as "w"') == '_weight(b, x, "w", None)'
+    write(tmp_path, params=PARAMS.replace("w=0,", "w=3,"), protocol=(
+        'experiment WGT\nconditions "intact"\nseeds "WGT"\nmeasure w = mean("w")\n'
+        'schedule:\n    wait 50\n    read weight of b onto x as "w"\n'))
+    assert experiment(tmp_path).run(("intact", 100))["trace"][0][3] == pytest.approx(3.0)
+
+
+def test_the_operators_of_the_column_differ_only_by_the_drive_of_one_population():
+    """S01's claim: the four benches run on one circuit, and the tones moved in the sweep move no weight."""
+    shapes = {c: sorted((p.name, p.weight) for p in compile_net(S01, c)[1].circuit().projections)
+              for c in ("column", "TONE_AND x0.8", "TONE_TIMER x1.2", "W_IN x1.2")}
+    assert shapes["column"] == shapes["TONE_AND x0.8"] == shapes["TONE_TIMER x1.2"] != shapes["W_IN x1.2"]
+
+
+def test_a_tone_moved_by_its_condition_reaches_the_bench():
+    """The values a protocol takes from `.params` are its first condition's: S01 moves its tones itself."""
+    from proto.lif.lang.runner.protocol import protocol
+
+    spec = protocol(S01)
+    spec = spec[0] if isinstance(spec, tuple) else spec
+
+    def tones(condition):
+        events = spec.schedule((condition, 0))[0]
+        return {round(e[-1], 2) for e in events if "som" in e and isinstance(e[-1], float)}
+
+    plain, moved = tones("frozen"), tones("frozen TONE_AND x0.8")
+    assert 17.6 in plain and 14.08 in moved and 17.6 not in moved

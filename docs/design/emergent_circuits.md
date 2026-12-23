@@ -2,7 +2,8 @@
 
 Written 2026-12-23 at Mathias's request: the network language has moved the research away from bio-realistic
 systems, and this is a theory of how a system with the same capacities could be built so that they emerge. Nothing
-here has been run; nothing below is a result. References are cited from memory unless `docs/positioning.md` already
+here had been run; nothing below is a result, except the note on experiment 1 under
+*First experiments*. References are cited from memory unless `docs/positioning.md` already
 marks them otherwise, and are to be found and read before a claim rests on them.
 
 ## Summary
@@ -282,6 +283,11 @@ in the other, with the same times and the same lesion profile, makes the argumen
 One check comes before any estimate of time: which plasticity the GPU simulator can run beyond L80's write. Slow
 STDP, inhibitory plasticity and eligibility traces may each need work there, and Brian2 alone is limited to short
 runs.
+
+**Experiment 1, done on 2026-12-24** (S01, `docs/experiments/emergent/s01_one_column.md`). The four operators pass from
+one set of weights, on 12 report seeds of 12. The balance does set itself: the inhibition is learned from zero, and
+makes up for part of a ±20 % change of the other weights. The drive that picks the operator is still given, and has to
+be right within about 10 % for the AND and the timer: that is what is left of the tuning wall here.
 
 ## Risks
 

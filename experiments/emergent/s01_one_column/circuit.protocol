@@ -1,0 +1,197 @@
+# The column lives 80 s of random inputs and tones with its inhibitory plasticity on; then, its weights kept, the four
+# benches run on it in turn, only the tone (som's drive) differing. The motifs by hand are read on the same inputs.
+#
+# A motif passes on a seed when (Hz):
+#   AND    silent with no input (under 1), over 10 with both inputs and over 4 times the rate with either, silent after
+#          (under 2): tests/test_motifs.py's, and the silence after both
+#   latch  before its set under 1, held over 20 for a second after it, under 2 after its reset
+#   gate   the place alone under 3 (held at 47 and 83 Hz, and at the onset of 83), the modulator alone under 1, both
+#          over 15
+#   timer  its input on for 150 ms: under 2 then and after; on for 1 s: under 2 in the first 150 ms, over 10 in the last
+#          300, under 2 from 200 ms after it (this bench is new: no earlier experiment has a timer's alone)
+
+experiment S01
+conditions "column", "no plasticity", "strong start"
+extra "frozen", *[n + x for n in [*COLUMN, *RULE, *TONES] for x in (" x0.8", " x1.2")], *["frozen " + n + x for n in [*COLUMN, *LEARNED, *TONES] for x in (" x0.8", " x1.2")], *["hand " + n + x for n in HAND for x in (" x0.8", " x1.2")], *[n + x for n in ("TONE_AND", "TONE_TIMER") for x in (" x0.9", " x1.1")]
+seeds "S01"
+
+LIFE, STRETCH = 400, 200        # stretches of life, ms each
+
+def hz(kind):
+    return reads(kind)[0][2]
+
+def passes(who, motif):
+    v = lambda k: hz(who + k)
+    if motif == "and":
+        return v("00") < 1 and v("11") > 10 and v("11") > 4 * max(v("10"), v("01")) and v("and after") < 2
+    if motif == "latch":
+        return v("before") < 1 and v("held") > 20 and v("latch after") < 2
+    if motif == "gate":
+        return max(v("place 47"), v("place 83"), v("onset 83")) < 3 and v("modulator") < 1 and v("both 47") > 15
+    return max(v("short"), v("short after")) < 2 and v("early") < 2 and v("late") > 10 and v("timer after") < 2
+
+def delay(who):                 # ms to the first 50 ms bin over 10 Hz, once its input is on (none: NaN)
+    bins = [k for k, r in enumerate(reads(who + "ramp")) if r[2] > 10]
+    return 50.0 * (bins[0] + 1) if bins else float("nan")
+
+measure AND = float(passes("", "and"))
+measure latch = float(passes("", "latch"))
+measure gate = float(passes("", "gate"))
+measure timer = float(passes("", "timer"))
+measure all_four = float(all([passes("", m) for m in ("and", "latch", "gate", "timer")]))
+measure hand_AND = float(passes("hand ", "and"))
+measure hand_latch_ok = float(passes("hand ", "latch"))
+measure hand_gate_ok = float(passes("hand ", "gate"))
+measure hand_timer_ok = float(passes("hand ", "timer"))
+measure one = max(hz("10"), hz("01"))
+measure both = hz("11")
+measure held = hz("held")
+measure shut = max(hz("place 47"), hz("place 83"), hz("onset 83"))
+measure opened = hz("both 47")
+measure early = hz("early")
+measure late = hz("late")
+measure delay = delay("")
+measure hand_one = max(hz("hand 10"), hz("hand 01"))
+measure hand_both = hz("hand 11")
+measure hand_held = hz("hand held")
+measure hand_shut = max(hz("hand place 47"), hz("hand place 83"), hz("hand onset 83"))
+measure hand_opened = hz("hand both 47")
+measure hand_early = hz("hand early")
+measure hand_late = hz("hand late")
+measure hand_delay = delay("hand ")
+measure w_pv = hz("w pv")
+measure w_som = hz("w som")
+
+def tone(mv):
+    if mv > 0:
+        on som at mv mV
+    else:
+        off som
+
+def regime(name, mv):           # a bench's tone, moved in the conditions `TONE_... x0.8` (life and settling keep theirs)
+    words = str(condition).split()
+    return mv * float(words[-1][1:]) if name in words else mv
+
+def settle():                   # between two benches: everything off, a latch held let go
+    tone(TONE_GATE)
+    pulse stopper for 300
+    wait 700
+
+def life(rng):
+    for stretch in range(LIFE):
+        tone(float(rng.uniform(0, TONE_GATE)))
+        off in_a, in_b, place, stopper, modulator
+        if rng.random() < 0.35:
+            on in_a
+        if rng.random() < 0.35:
+            on in_b
+        if rng.random() < 0.15:
+            on place
+        if rng.random() < 0.1:
+            on stopper
+        if rng.random() < 0.15:
+            on modulator
+        wait STRETCH
+    off in_a, in_b, place, stopper, modulator
+
+def bench_and():
+    tone(regime("TONE_AND", TONE_AND))
+    for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        if x:
+            on in_a
+        if y:
+            on in_b
+        wait 500
+        read rate of pyr over 400 as f"{x}{y}"
+        read rate of hand_and over 400 as f"hand {x}{y}"
+        off in_a, in_b
+    wait 500
+    read rate of pyr over 300 as "and after"
+    read rate of hand_and over 300 as "hand and after"
+
+def bench_latch():
+    tone(TONE_LATCH)
+    wait 300
+    read rate of pyr over 200 as "before"
+    read rate of hand_latch over 200 as "hand before"
+    pulse in_a for 200
+    wait 1200
+    read rate of pyr over 900 as "held"
+    read rate of hand_latch over 900 as "hand held"
+    pulse stopper for 200
+    wait 1200
+    read rate of pyr over 900 as "latch after"
+    read rate of hand_latch over 900 as "hand latch after"
+
+def seen(kind, ms):
+    wait ms
+    read rate of pyr over ms as kind
+    read rate of hand_gate over ms as "hand " + kind
+
+def bench_gate():
+    tone(regime("TONE_GATE", TONE_GATE))
+    wait 300
+    on place
+    wait 1000
+    seen("place 47", 200)
+    off place
+    wait 500
+    on place at 35 mV
+    seen("onset 83", 200)
+    wait 800
+    seen("place 83", 200)
+    off place
+    wait 500
+    on modulator
+    seen("modulator", 200)
+    off modulator
+    wait 500
+    on place
+    wait 1000
+    on modulator
+    seen("both 47", 200)
+    off place, modulator
+    wait 500
+
+def timed(kind, over):
+    read rate of pyr over over as kind
+    read rate of hand_timer over over as "hand " + kind
+
+def bench_timer():
+    tone(regime("TONE_TIMER", TONE_TIMER))
+    wait 500
+    on in_a
+    wait 150
+    timed("short", 150)
+    off in_a
+    wait 300
+    timed("short after", 300)
+    wait 550
+    on in_a
+    for k in range(20):
+        wait 50
+        timed("ramp", 50)
+        if k == 2:
+            timed("early", 150)
+    timed("late", 300)
+    off in_a
+    wait 500
+    timed("timer after", 300)
+
+schedule:
+    off recording
+    rng = draw(1)
+    if condition != "no plasticity" and str(condition).split()[0] not in ("frozen", "hand"):
+        on learning
+        life(rng)
+        off learning
+    settle()
+    bench_and()
+    settle()
+    bench_latch()
+    settle()
+    bench_gate()
+    settle()
+    bench_timer()
+    read weight of pv onto pyr as "w pv"
+    read weight of som onto pyr as "w som"

@@ -1,0 +1,57 @@
+# A condition `NAME x0.8` moves one value: `frozen NAME x0.8` on the column with its inhibition not learned but given.
+words = str(condition).split()
+moved = lambda name, x=1.0: x * (float(words[-1][1:]) if len(words) > 1 and words[-2] == name else 1.0)
+frozen = words[0] in ("frozen", "hand")   # and `hand NAME x0.8` on the motifs by hand
+
+# the column: one set of values, whatever the operator (chosen on the search seeds, docs/experiments/emergent)
+W_IN = moved("W_IN", 16.0)            # mV, each input onto pyr, times the share its facilitation has reached
+USE = moved("USE", 0.08)              # that share at rest
+DECAY = moved("DECAY", 700.0)         # ms, of the facilitation
+RECOVERY = moved("RECOVERY", 20.0)    # ms, of the synapse's resources
+W_IN_PV = moved("W_IN_PV", 0.4)
+W_REC = moved("W_REC", 0.57)          # slow
+W_PYR_PV = moved("W_PYR_PV", 2.1)
+W_PYR_SOM = moved("W_PYR_SOM", 1.2)
+W_MOD = moved("W_MOD", 16.0)          # modulator onto vip, stopper onto som
+W_VIP = moved("W_VIP", 37.0)
+
+# inhibitory plasticity: one rule, a target rate for each type of inhibitory cell
+ETA = moved("ETA", 0.03)              # mV a pairing
+TAU = moved("TAU", 20.0)              # ms
+PV_RATE = moved("PV_RATE", 39.0)      # Hz, of pyr as pv fires: the rate of a held state
+SOM_RATE = moved("SOM_RATE", 1.75)    # Hz, of pyr as som fires: what a closed column leaks
+MOST = 40.0                           # mV
+# the weights learned at the values above (their mean over the search seeds), given in the `frozen` conditions; in
+# `strong start` both start far too strong
+W_PV = moved("W_PV", 13.6) if frozen else 30.0 if condition == "strong start" else 0.0
+W_SOM = moved("W_SOM", 10.2) if frozen else 30.0 if condition == "strong start" else 0.0
+
+# the tone (mV of drive onto som): what makes the column one operator or another. The protocol moves it itself
+# (`regime`): a protocol takes these values once, for its first condition
+TONE_LATCH = 0.0
+TONE_TIMER = 14.0
+TONE_AND = 17.6
+TONE_GATE = 58.0
+
+pyr           : size=80
+place         : size=40
+pyr.in_a      : w=W_IN, facilitate=(USE, DECAY, RECOVERY)
+pyr.in_b      : w=W_IN, facilitate=(USE, DECAY, RECOVERY)
+pyr.place     : w=W_IN, facilitate=(USE, DECAY, RECOVERY)
+pyr.pyr       : w=W_REC, slow=True
+pv.in_a       : w=W_IN_PV
+pv.in_b       : w=W_IN_PV
+pv.place      : w=W_IN_PV
+pv.pyr        : w=W_PYR_PV
+som.pyr       : w=W_PYR_SOM
+som.stopper   : w=W_MOD
+som.until     : w=W_VIP
+vip.modulator : w=W_MOD
+pyr.pv        : w=W_PV, rate=PV_RATE, eta=ETA, w_max=MOST, tau=TAU
+pyr.som       : w=W_SOM, rate=SOM_RATE, eta=ETA, w_max=MOST, tau=TAU
+
+# the motifs by hand: L19's and L22's values; the timer's was chosen on the search seeds, for the same bench
+hand_and      : w=moved("AND_W", 4.0)
+HAND_LATCH = {w_recurrent: moved("LATCH_REC", 0.6), w_set: moved("LATCH_SET", 10.0), w_reset: moved("LATCH_RESET", 15.0), w_ei: moved("LATCH_EI", 4.0), w_ie: moved("LATCH_IE", 8.0)}
+hand_gate     : w_relay=moved("GATE_IN", 6.0), w_hold=moved("GATE_HOLD", 10.0), w_release=moved("GATE_RELEASE", 10.0), hold_drive=moved("GATE_DRIVE", 30.0)
+hand_timer    : w=moved("TIMER_W", 0.5), slow=True

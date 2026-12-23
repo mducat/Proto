@@ -63,6 +63,9 @@
   tuning seed of L84 and L104 to L106 (report seeds 100 to 107, seed by seed) have been run since, and all agree; a statistical check is owed for every result shown
   (`docs/tech_debt.md`). L85 to L109 are short reports, on twelve report seeds each, where one seed lost moves a rate
   by 0.08.
+- **S01's operators emerge from one set of weights, but not their choice.** One column is an AND, a gate, a latch or a
+  timer according to a drive the protocol gives, right within about 10 % for the AND and the timer; nothing yet sets
+  that drive from inside. Four benches in turn on one column, learning off, are not four columns at work together.
 - **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
 
 ## Known problems

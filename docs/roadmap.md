@@ -120,7 +120,10 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   `docs/design/emergent_circuits.md` gives the diagnosis, a proposed architecture (one generic column, local rules
   with a third factor, a gating loop that learns the control) and five first experiments, the wired circuits kept as
   controls. It starts with the first: one column whose regimes are the language's operators, its balance set by
-  inhibitory plasticity. A prior found by gradient is a last resort.
+  inhibitory plasticity. A prior found by gradient is a last resort. **Experiment 1 is done** (S01,
+  `docs/experiments/emergent/s01_one_column.md`, 2026-12-24): the four operators come from one set of weights on 12
+  seeds of 12, and stand ±20 % of each weight nearly always, but not ±20 % of the drive that picks the AND or the
+  timer. Open: what sets that drive, then experiment 2 (tokens and links without assigned places).
 
 **One agent (asked for on 2026-12-17, family `17_agent`).** Step 1, L123, is done and reported: needs, the chain
 as their question, relations not named, suppositions where a link lacks, graded doubt, the world's answer as the

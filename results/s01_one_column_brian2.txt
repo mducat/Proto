@@ -1,0 +1,8 @@
+# -m proto.lif.lang run S01 --only column --save results\s01_one_column_brian2.json {'S01_N': '8', 'PYTHONUTF8': '1'} 2026-12-24T00:35:59
+S01 One column whose drive picks the operator: AND, gate, latch or timer: 8 seeds (100 to 107), D:/dev/Proto/experiments/emergent/s01_one_column.
+
+  circuits: column 4c7ff8fb2a7d
+
+  condition               AND          latch           gate          timer       all_four       hand_AND  hand_latch_ok   hand_gate_ok  hand_timer_ok            one           both           held           shut         opened          early           late          delay       hand_one      hand_both      hand_held      hand_shut    hand_opened     hand_early      hand_late     hand_delay           w_pv          w_som
+  column          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.88 ± 0.12    0.88 ± 0.12    0.88 ± 0.12    0.30 ± 0.07   21.95 ± 1.74   41.19 ± 0.71    0.00 ± 0.00   31.75 ± 0.36    0.44 ± 0.20   23.86 ± 1.44 406.25 ± 34.64    2.61 ± 0.27   24.22 ± 0.70  91.22 ± 11.69    1.56 ± 0.48   41.56 ± 1.26    0.46 ± 0.24   17.71 ± 0.66 325.00 ± 16.37   14.11 ± 0.30   10.19 ± 0.41
+  rows kept: results/s01_one_column_brian2.json (each failed question: triage --from it)
