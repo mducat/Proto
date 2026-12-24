@@ -9,3 +9,4 @@ ask_left, climb_left : w=20, veto=120
 
 QUESTIONS = 60 ?QUESTIONS
 REWARD_AFTER = 1000 ?AFTER               # ms, from the answer to the reward
+PATIENCE = 0 ?PATIENCE                    # ms: the reward shrinks by e each PATIENCE the answer took (0: it does not)

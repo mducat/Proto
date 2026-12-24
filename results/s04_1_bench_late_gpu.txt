@@ -1,0 +1,8 @@
+# -m proto.lif.lang run S04.1 --gpu --only learned --save results/s04_1_bench_late_gpu.json {'S04B_N': '12', 'ETA': '0.0002', 'COST': '0.0008', 'PATIENCE': '1500'} 2026-12-24T11:51:23
+S04.1 The order of two operations learned from a late reward, on the smallest circuit that poses it: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s04_learned_order/1_bench, on the GPU.
+
+  circuits: learned ee0fca568943
+
+  condition             right          early        own_ask             ms        rewards
+  learned         0.92 ± 0.03    0.84 ± 0.05    1.00 ± 0.00 1857.83 ± 82.70   52.58 ± 2.35
+  rows kept: results/s04_1_bench_late_gpu.json (each failed question: triage --from it)

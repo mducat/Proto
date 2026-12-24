@@ -73,7 +73,8 @@ schedule:
             on asking
         right = answer is not None and answer == (max(held) if TOP else min(held))
         score float(right) as "right" expect None label kind
-        score now() - t0 as "ms" expect None label kind
+        took = now() - t0
+        score took as "ms" expect None label kind
         if kind == "own" and firsts:
             score float(firsts[0] == 0) as "own first" expect None
         off asking, free[0], free[1]
@@ -82,7 +83,7 @@ schedule:
         score float(paid) as "paid" expect None
         wait REWARD_AFTER
         if paid and condition != "any moment":
-            pulse reward for REWARD_FOR
+            pulse reward for REWARD_FOR * (np.exp(-took / PATIENCE) if PATIENCE else 1)
         wait REWARD_FOR + 500
     for f in range(FACTS):
         for a in range(ACTIONS):

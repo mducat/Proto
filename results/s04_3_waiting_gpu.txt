@@ -1,0 +1,32 @@
+# -m proto.lif.lang run S04.3 --gpu --save results/s04_3_waiting_gpu.json {'S04W_N': '12'} 2026-12-24T11:59:30
+S04.3 L69's order of search learned, each choice paying for the time it waits for its reward: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s04_learned_order/3_waiting, on the GPU.
+
+  circuits: learned 24d2f79ca988, shuffled 24d2f79ca988
+
+  condition               own      inherited         second           none            new           five           ms_0           ms_1           ms_2        cut_own         cut_up       cut_none     life_right     life_early      life_late        rewards
+  learned         1.00 ± 0.00    0.71 ± 0.13    0.75 ± 0.12    0.67 ± 0.14    0.83 ± 0.11    0.79 ± 0.09  500.00 ± 0.00 2210.00 ± 145.02 3710.00 ± 173.89    0.92 ± 0.06    0.00 ± 0.00    1.00 ± 0.00    0.81 ± 0.04    0.64 ± 0.09    0.90 ± 0.04    0.81 ± 0.04
+    triage: 172 of 564 questions failed, first cause of each:
+        88  earlier: life right wrong                       cut inherited 12, cut own 12, cut second 12, inherited 12, new 12, none 4, own 12, second 12
+        38  (no cause found)                                cut inherited 7, cut own 2, cut second 4, inherited 5, life right 12, own 3, second 5
+        10  earlier: own wrong                              inherited 6, second 4
+         9  earlier: cut second wrong                       cut inherited 3, cut own 6
+         8  earlier: cut own wrong                          cut inherited 2, cut second 6
+         7  earlier: second wrong                           inherited 1, own 6
+         6  earlier: cut inherited wrong                    cut own 4, cut second 2
+         5  earlier: inherited wrong                        own 3, second 2
+         1  earlier: none wrong                             second 1
+      on seeds 100 (15), 101 (15), 102 (14), 103 (14), 104 (14), 105 (15), 106 (15), 107 (14), 108 (14), 109 (14), 110 (14), 111 (14)
+  shuffled        1.00 ± 0.00    0.79 ± 0.10    0.58 ± 0.14    0.58 ± 0.15    0.50 ± 0.15    0.69 ± 0.09  497.92 ± 2.08 2457.58 ± 119.23 4256.25 ± 286.91    0.96 ± 0.04    0.00 ± 0.00    0.92 ± 0.08    0.88 ± 0.02    0.73 ± 0.05    0.95 ± 0.02    0.91 ± 0.01
+    triage: 174 of 564 questions failed, first cause of each:
+        90  earlier: life right wrong                       cut inherited 12, cut none 1, cut own 12, cut second 12, inherited 12, new 12, none 5, own 12, second 12
+        38  (no cause found)                                cut inherited 7, cut own 1, cut second 4, inherited 5, life right 12, own 3, second 6
+        10  earlier: own wrong                              inherited 6, second 4
+         9  earlier: cut second wrong                       cut inherited 3, cut own 6
+         8  earlier: cut own wrong                          cut inherited 2, cut second 6
+         6  earlier: second wrong                           inherited 1, own 5
+         6  earlier: cut inherited wrong                    cut own 4, cut second 2
+         5  earlier: inherited wrong                        own 3, second 2
+         1  earlier: none wrong                             own 1
+         1  earlier: cut none wrong                         cut own 1
+      on seeds 100 (14), 101 (14), 102 (14), 103 (14), 104 (15), 105 (15), 106 (14), 107 (15), 108 (14), 109 (15), 110 (16), 111 (14)
+  rows kept: results/s04_3_waiting_gpu.json (each failed question: triage --from it)

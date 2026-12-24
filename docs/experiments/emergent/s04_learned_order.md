@@ -85,7 +85,8 @@ Over the last 16 questions, `learned` is above `shuffled` by 0.36 ± 0.12, above
 - **The decision is learned, from the reward alone, in every life**, and on the kinds it was rewarded for it answers as
   the wired circuit does.
 - **It is worse where nothing is to be found** (`none`, never asked in the life): 0.25 ± 0.13 below the wired circuit.
-  Over the five kinds it is 0.075 ± 0.043 below. The cause is not traced.
+  Over the five kinds it is 0.075 ± 0.043 below. Section 3 traces it: two equal weights that
+  block each other.
 - **What the reward says is what counts.** A reward given as often whatever the answer leaves the
   order to chance. Three lives of `frozen` met the criterion by luck, so a run of eight is a weak criterion alone; the
   last block is the stronger evidence.
@@ -118,6 +119,72 @@ written by `1_bench/sweep.py`):
 - The reverse order is less sure: 85 lives of 96, 0.88 ± 0.03 right, 0.76 ± 0.13 at worst.
 - A reward 3 s after the answer in place of 1 s does as well (0.99 ± 0.01, and 0.96 ± 0.03 for the reverse order).
 
+## 3. When waiting costs (`3_waiting`)
+
+In section 2 the network keeps a useless step: the relation asked again in vain before the climb. Does it go when
+waiting costs? Two costs were tried on tuning seeds, on the decision alone.
+
+- **The world pays less for a late answer** (the reward shrinks by e every 1.5 s the answer took). It hardly helps. The
+  reward is one signal for the whole question: a late answer pays the useless step less, and the climb less with it.
+- **Each choice pays for the time it waits for its reward.** The synapse computes it and the protocol gives nothing more:
+  marks fade in 2.5 s in place of 5, and a mark costs relatively more. A choice then gains only if the reward comes
+  within about 3.5 s of it. The ask in vain is made before the climb, so it is the first to fall short.
+
+**Prediction, written before the run in L69's circuit:** the two weights of "only the climb left" part, climb over
+ask; the relation is no longer asked again in vain; a level climbed takes close to the wired 1150 ms, plus the 100 ms
+of the choice, against 2030 ms in section 2. **What would count against it:** the weights do not part, or they part
+and the time does not fall.
+
+**The decision alone** (`1_bench`, last six questions of each kind; time to the answer in ms; report seeds 100 to 111 on
+the GPU, `results/s04_1_bench_waiting_gpu.txt`, `_late_gpu.txt`, `_late_control_gpu.txt`). Without the useless step the
+times are 400, 2200 and 4000.
+
+| Rule | Right | own | one climb | two climbs | Lives without the useless step |
+|---|---|---|---|---|---|
+| as in section 1 | 0.93 ± 0.06 | 477 ± 73 | 2871 ± 109 | 4933 ± 216 | 2 of 12 |
+| a late answer pays less | 0.92 ± 0.03 | 400 ± 0 | 2789 ± 154 | 4605 ± 197 | 4 of 12 |
+| the same gain and cost, reward not shrinking | 0.95 ± 0.03 | 536 ± 132 | 2685 ± 104 | 4606 ± 125 | 4 of 12 |
+| **each choice pays for its wait** | **1.00 ± 0.00** | 400 ± 0 | **2281 ± 77** | **4160 ± 86** | **11 of 12** |
+
+**What it costs: the reverse order.** Rewarded for climbing first, 3 lives of 12 learn it (0.52 ± 0.09 right), against
+0.97 ± 0.01 with section 1's rule. That order's answer comes about 3.3 s after its first choice, close to where a
+choice stops gaining. The six tuning seeds had all learned it. So the rule now favours what pays soon: **an order
+is learned only if its reward falls within the time a mark lasts**.
+
+**First run in L69's circuit**, lives of 32 questions, the wired step time (2.5 s) given back; section 2's life had 4 s. Report seeds
+100 to 111, `results/s04_3_waiting_gpu.txt`.
+
+| | wired L69 | section 2 | each choice pays for its wait | the same, reward whatever the answer |
+|---|---|---|---|---|
+| last eight of the life | | 1.00 ± 0.00 | 0.91 ± 0.04 | 0.93 ± 0.03 |
+| test, five kinds | 0.975 ± 0.013 | 0.900 ± 0.044 | 0.79 ± 0.09 | 0.69 ± 0.09 |
+| `none` | 1.00 ± 0.00 | 0.75 ± 0.13 | 0.67 ± 0.14 | 0.58 ± 0.15 |
+| `new` | 1.00 ± 0.00 | 0.83 ± 0.11 | 0.83 ± 0.11 | 0.50 ± 0.15 |
+| one climb, ms | 1526 ± 38 | 2495 ± 61 | 2210 ± 145 (10 lives) | 2458 ± 119 (11) |
+| two climbs, ms | 2708 ± 45 | 4560 ± 141 | 3710 ± 174 (10 lives) | 4256 ± 287 (8) |
+
+- **The prediction held in part.** Where only the climb is left the weights are 2.4 ± 0.6 (ask) and 4.4 ± 0.7 (climb),
+  against 7.3 and 7.1. Seven lives lost the useless step or most of it (one climb in 1850 to 2150 ms) and made no error
+  on the test.
+- **The other lives lost more than time.** Every error of the test is in four lives (100, 101, 105, 106), all ending
+  with the two weights less than 1.4 apart, and every one is a question given up, never a wrong answer.
+- **The reward whatever the answer does nearly as well here**, unlike in section 2 (0.62 ± 0.12 in the last eight). With short marks,
+  *when* the reward comes already sorts the choices: a choice that finds the answer is close to it.
+
+**Why `none` and `new` are lost.** One failed `none` of section 2 was followed step by step on tuning seed 2. The two channels
+weigh the same when only the climb is left; at the third thing visited the relation is asked again and again, no
+channel wins in the end, and the network stays silent until the protocol gives up. `none` takes the most levels, so it meets that tie most often.
+In that trial it is a defect of the learned part and not of the time allowed. `new` was not followed step by step; it
+fails in the same way, a question given up.
+
+**Second prediction, written on 2026-12-24 after the first run and before the second.** The first run held in part (below), and the
+lives that failed ended with weights still close. On tuning seeds 4 to 9, twice the questions (64) gave 6 lives of 6
+with every kind right. So, on the same 12 report seeds with lives of 64 questions (a second look at these seeds: the length was chosen after
+seeing the first, though confirmed on tuning seeds only): the weights part and the
+test equals the wired one within its error. S04.2's rule given the same longer life keeps its useless step: if it loses it
+too, the length of the life explains the gain and not the cost of waiting. `shuffled` ends below `learned`: if it does
+not, the timing of the reward does the work and what it says does not.
+
 ## What it shows, and what it does not
 
 - One decision of a wired control can be replaced by a learned one, from a delayed scalar reward and a local rule, in a
@@ -125,5 +192,6 @@ written by `1_bench/sweep.py`):
 - It is a choice between two channels in three situations, named in advance. Finding the situations, or learning a longer
   sequence, is not shown.
 - The reverse order was learned on the decision alone. In L69's world it would need the level climbed in the situations.
-- The two simulators give the same spikes on the rule without noise (`tests/test_gpu.py`); S04 itself has not been run on
-  Brian2.
+- **Brian2.** The two simulators give the same spikes on the rule without noise (`tests/test_gpu.py`). `1_bench` on Brian2, 8 report
+  seeds (`results/s04_1_bench_brian2.txt`), against the GPU's 12: `learned` 0.99 ± 0.01 (0.93 ± 0.06), `reversed` 0.89 ± 0.09
+  (0.97 ± 0.01), `frozen` 0.58 ± 0.04 (0.58 ± 0.03). **Owed:** the life in L69's circuit, 223,760 neurons, over 5 h on Brian2.

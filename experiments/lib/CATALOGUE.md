@@ -16,11 +16,11 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/inputs`, used by 3
 - `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 9
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
-- `lib/learned_order`: A choice of what to do next, learned from a late reward, used by 2
+- `lib/learned_order`: A choice of what to do next, learned from a late reward, used by 3
 - `lib/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 42
+- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 43
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
-- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 10
+- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 11
 - `lib/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 2
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
@@ -794,12 +794,13 @@ reads it.
 - **Inputs**: `reward`, `tonic`
 - **Parts**: the state, read only while a choice is wanted; the channels: one opens, and only while a choice is wanted
 
-**Used by** (2)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | S04.1 | The order of two operations learned from a late reward, on the smallest circuit that poses it | consts (not pinned), net (not pinned), params (not pinned) |
 | S04.2 | L69's order of search learned from a late reward: ask the relation first, climb to the type if it fails | consts (not pinned), net (not pinned), params (not pinned) |
+| S04.3 | L69's order of search learned, each choice paying for the time it waits for its reward | consts (not pinned), net (not pinned), params (not pinned) |
 
 **Knobs** (9), as written (`tune --knob NAME=...`)
 
@@ -819,10 +820,10 @@ reads it.
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `holds_now` | bus | `+=` S04.1, S04.2 |  |
-| `wanted` | bus | `+=` S04.1, S04.2 | S04.2 |
-| `opened` | population |  | S04.1, S04.2 |
-| `tonic` | input |  | S04.2 |
+| `holds_now` | bus | `+=` S04.1, S04.2, S04.3 |  |
+| `wanted` | bus | `+=` S04.1, S04.2, S04.3 | S04.2, S04.3 |
+| `opened` | population |  | S04.1, S04.2, S04.3 |
+| `tonic` | input |  | S04.2, S04.3 |
 
 Not touched by any user (6): fact, go, reward, settled, tired, urge.
 
@@ -865,7 +866,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (42)
+**Used by** (43)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -906,6 +907,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | G11 | A failure told: the place one agent was refused, named to another, which never tries it | protocol (not pinned) |
 | G12 | Two boxes, two targets: the first box placed becomes part of the world, every later wave goes round it | protocol (not pinned) |
 | S04.2 | L69's order of search learned from a late reward: ask the relation first, climb to the type if it fails | protocol (not pinned) |
+| S04.3 | L69's order of search learned, each choice paying for the time it waits for its reward | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_link_synapses | Bench: a token's links held in synapses, written in one go by three signals | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
@@ -1055,7 +1057,7 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 - **Size**, compiled alone: 8617 populations, 188720 neurons, 18696 projections; shape `a78990cf0735`
 - **Parts**: the binding shared: one permutation per relation, for every token
 
-**Used by** (10)
+**Used by** (11)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -1067,6 +1069,7 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | L73 | A rule applied: a name defined once as two relations, followed for any individual, its answer kept | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | L74 | More than three links a token: the store of links in two, by the relation | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | S04.2 | L69's order of search learned from a late reward: ask the relation first, climb to the type if it fails | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
+| S04.3 | L69's order of search learned, each choice paying for the time it waits for its reward | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | lib/held_question | A question held and answered on the map: its relations in slots, its answer stored, a name defined | consts @b34651cddb8f, net @a78990cf0735, params @7e99e716c8a2 |
 | lib/puzzle_synaptic | A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept | net @a78990cf0735, params @7e99e716c8a2 |
 
@@ -1074,23 +1077,23 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73, L74, S04.2, lib/held_question, lib/puzzle_synaptic | S04.2 |
-| `tried` | state | `until` L69, L70, L71, L72, L73, L74, S04.2, lib/held_question, lib/puzzle_synaptic | L73, lib/held_question, lib/puzzle_synaptic |
-| `link` | state | `<-` L69, L70, L71, L72, L73, L74, S04.2, lib/held_question | L74, lib/held_question |
-| `step` | state | `until` L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic; `<-` S04.2 | S04.2 |
+| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, lib/held_question, lib/puzzle_synaptic | S04.2, S04.3 |
+| `tried` | state | `until` L69, L70, L71, L72, L73, L74, S04.2, S04.3, lib/held_question, lib/puzzle_synaptic | L73, lib/held_question, lib/puzzle_synaptic |
+| `link` | state | `<-` L69, L70, L71, L72, L73, L74, S04.2, S04.3, lib/held_question | L74, lib/held_question |
+| `step` | state | `until` L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic; `<-` S04.2, S04.3 | S04.2, S04.3 |
 | `current` | register | `<-` lib/puzzle_synaptic | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
-| `exhausted` | population | `until` L73, lib/held_question, lib/puzzle_synaptic | S04.2 |
+| `exhausted` | population | `until` L73, lib/held_question, lib/puzzle_synaptic | S04.2, S04.3 |
 | `address` | bus | `+=` L74, lib/held_question, lib/puzzle_synaptic |  |
 | `ch_clear` | population | `until` lib/held_question, lib/puzzle_synaptic |  |
 | `got` | population | `until` lib/held_question, lib/puzzle_synaptic | lib/puzzle_synaptic |
 | `hit` | population | `until` L68.1, lib/puzzle_synaptic; `+=` L68.1, lib/puzzle_synaptic |  |
 | `done_copy` | population | `until` lib/puzzle_synaptic |  |
 | `toward` | state | `<-` lib/puzzle_synaptic |  |
-| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, S04.2, lib/held_question, lib/puzzle_synaptic |
-| `landing` | population |  | L69, L70, L71, L72, L73, L74, S04.2, lib/held_question, lib/puzzle_synaptic |
-| `moved` | state |  | L69, L70, L71, L72, L73, L74, S04.2, lib/held_question, lib/puzzle_synaptic |
-| `prev_id` | bus |  | L69, L70, L71, L72, L73, L74, S04.2, lib/held_question, lib/puzzle_synaptic |
-| `relation` | input |  | L69, L70, L71, L72, L73, L74, S04.2, lib/held_question, lib/puzzle_synaptic |
+| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, lib/held_question, lib/puzzle_synaptic |
+| `landing` | population |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, lib/held_question, lib/puzzle_synaptic |
+| `moved` | state |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, lib/held_question, lib/puzzle_synaptic |
+| `prev_id` | bus |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, lib/held_question, lib/puzzle_synaptic |
+| `relation` | input |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, lib/held_question, lib/puzzle_synaptic |
 | `act` | register |  | L68.1, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
 | `chosen` | population |  | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
 | `dead` | state |  | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
@@ -1100,13 +1103,13 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | `ask` | input |  | L74, lib/held_question, lib/puzzle_synaptic |
 | `identity` | bus |  | L74, lib/held_question, lib/puzzle_synaptic |
 | `storing` | population |  | L74, lib/held_question, lib/puzzle_synaptic |
+| `ch_ask` | population |  | S04.2, S04.3 |
 | `clear_wave` | input |  | L68.1, lib/puzzle_synaptic |
 | `hop` | population |  | lib/held_question, lib/puzzle_synaptic |
 | `reached` | register |  | L68.1, lib/puzzle_synaptic |
 | `seeded` | population |  | L68.1, lib/puzzle_synaptic |
 | `survey` | input |  | L68.1, lib/puzzle_synaptic |
 | `asking` | population |  | lib/held_question |
-| `ch_ask` | population |  | S04.2 |
 | `ch_copy` | population |  | lib/puzzle_synaptic |
 | `heading` | register |  | lib/puzzle_synaptic |
 | `lit` | state |  | lib/puzzle_synaptic |
@@ -1634,8 +1637,8 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/tour_walk
 - "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, lib/map_plan
 - "the token where the agent is, the last written again before the world shows the place reached (L66.3)" (4 statements): L67.2, L91, L92
-- "links back, but for `is a`: a type holds no link to its individuals" (6 statements): L69, L70, L71, L72, L73, S04.2
-- "the relations a question allows" (3 statements): L69, S04.2
+- "links back, but for `is a`: a type holds no link to its individuals" (6 statements): L69, L70, L71, L72, L73, S04.2, S04.3
+- "the relations a question allows" (3 statements): L69, S04.2, S04.3
 - "the relations the search may ask: the head slot's, and `is a` while a slot is left" (6 statements): L70, L71, L72, L73, L74, lib/held_question
 - "the question held: a slot per relation, the first slot still filled the one asked" (26 statements): L71, L72, L73, L74, lib/held_question
 - "a conclusion stored: the token the question started from linked to the one it ended on, under its name" (15 statements): L72, L73, L74, lib/held_question
@@ -1738,4 +1741,5 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a name said: the token chosen, read back as its object's pattern (lib/spoken_names', on `chosen`)" (7 statements): G07, G11
 - "a name heard: as its object would be seen (lib/spoken_names)" (3 statements): G07, G11, lib/spoken_names
 - "the place to push from: the box's own move toward the target, inverted" (4 statements): G08, G09, G10, G11, G12
+- "which relation next: the channel the gating loop opens, in place of the order of the indices" (12 statements): S04.2, S04.3
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared
