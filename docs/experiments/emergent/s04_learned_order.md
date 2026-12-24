@@ -109,7 +109,14 @@ and `second` fall to 0, `none` stays (0.83 ± 0.11 against 1.00 ± 0.00).
 **What was designed.** The decision's part has about 50,600 synapses, of which 2,400 (5 %) are learned. The other
 95 % (situations, competition, letting go, the link to the search) are drawn by hand, and so is the rest of L69.
 
-**Owed:** the values of the rule moved by 20 % (under way on `1_bench`).
+**The rule's values moved by 20 %**, one at a time, on `1_bench` (six values up and down: gain, cost, fading of the
+marks, delay of the reward, starting weight, tiring; seeds 12 to 19, on which nothing was tuned; last 25 questions; GPU, `results/s04_1_sweep_gpu.txt`,
+written by `1_bench/sweep.py`):
+
+- The useful order is learned in 96 lives of 96, 0.95 ± 0.01 right on average. The worst is 0.74 ± 0.07, with tiring 20 %
+  weaker: the order is right, and what fails is probably a channel that lets go too late (not traced).
+- The reverse order is less sure: 85 lives of 96, 0.88 ± 0.03 right, 0.76 ± 0.13 at worst.
+- A reward 3 s after the answer in place of 1 s does as well (0.99 ± 0.01, and 0.96 ± 0.03 for the reverse order).
 
 ## What it shows, and what it does not
 

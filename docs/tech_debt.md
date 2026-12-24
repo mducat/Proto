@@ -179,6 +179,10 @@ them until one of those experiments is taken up again.
 
 ## Runner and language
 
+- **S04's sweep is a script of its own** (`experiments/emergent/s04_learned_order/1_bench/sweep.py`, 2026-12-24): it makes one
+  GPU batch of many settings, which `run` and `sensitivity` do not do for two conditions at once. Paid by a `sensitivity` that
+  takes conditions and batches the settings.
+
 - **`--gpu` alone can size a batch past what the host memory pins** (S03's sweep, 47 conditions, 2026-12-24): the run died
   in the transfer (`cudaErrorAlreadyMapped` in `hostAlloc`, most likely memory) at its first batch. `--gpu 36` ran it. Paid by counting the
   pinned memory of the transfer in the batch's size.
