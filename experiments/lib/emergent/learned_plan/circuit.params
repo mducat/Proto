@@ -1,0 +1,31 @@
+use "lib/emergent/recruited_tokens" @ 6f38fa6240d9
+feature : size=27                      # three features a thing here, as many neurons on as with four of 20
+replay, tire, wipe : size=40
+LIFT = {w: 0.726 ?LIFT, p: 1}
+LIFT_PLACE = {w: 0.022 ?LIFTP, p: 1}
+LOOSE = {w: 16.45 ?LOOSE}
+LOOSE_BRAKE = {w: 12 ?LOOSEB}
+TIRE = {w: 0.0, rate: 17 ?REST, eta: 0.09 ?TIRE, w_max: 40 ?TMAX}
+TIRE_LINK = {w: 0.0, rate: 17 ?REST, eta: 0.493 ?TIREL, w_max: 40 ?TMAX}
+BACK = {w: 2.5 ?BACK, p: 0.5}
+MARK = {w: 0.01 if str(condition) == "no mark" else 2.5 ?MARK, p: 0.5, after: 50}
+GO = {w: 20 ?GO}
+TO_RIVALS = {w: 2}
+RIVALS = {w: 4 ?RIV}
+USED = {w: 0.0, rate: 0.667 ?USEDR, eta: 0.05 ?USEDE, w_max: 12 ?USEDM}
+BY = {w: 1.9 ?BY, p: 0.5}
+FROM = {w: 0.5 ?FROM, p: 0.5}
+FROM_SHOWN = {w: 0.5 ?FROM, p: 0.5}
+TO = {w: 2.6 ?TO}
+FLOOR = {w: 3 ?FLOOR}
+shown, current, link_on, link_back : size=1076 ?CELLS
+NEW_LINK = {w: 2.4 ?NEWL, p: 1}
+HOLD = {w: 0.467 ?HOLD, slow: True}
+HOLD_LINK = {w: 0.575 ?HOLDL, slow: True}
+RECALL = 15.2 ?REC
+RECALL_TO = 1.727 ?RECT
+links_pool : size=100
+EITHER = {w: 0.6 ?EITH}
+walk : size=40
+LIFT_WALK = {w: 1 ?LIFTW, p: 1}
+HUSH = 0 ?HUSH

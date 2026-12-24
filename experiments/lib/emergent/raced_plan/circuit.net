@@ -1,0 +1,57 @@
+title "The next move as a race: which way out of the place where it stands does the wave light first"
+# lib/learned_plan's wave, and no mark. Each cell of the four areas has a partner in a deeper layer, which hears it alone.
+# In the layer under the places, the place where the network stands is held while the wave runs. In the layer under the
+# links, a cell fires if its partner does and the place it leads to is the one held: of all the links the wave
+# goes through, only those that arrive where the network stands are heard. The first of them names the move that
+# undoes it and shuts the others out. The wave comes from the goal, so that move goes towards it.
+use "lib/emergent/learned_plan"
+
+part "where it stands"
+    input notice                             # hears the places as they are lit (on while the map is learned, too)
+    input keep                               # holds what was noticed, and lets the links under it be heard
+    unnoticed = !notice                      # an inhibition of the deep layers, lifted while something is noticed
+    bus deep_shown, deep_current
+    bus deep_shown_brake, deep_current_brake
+    bus deep_shown_pool, deep_current_pool   # one place at a time in each
+    for deep, cells, write, pool, brake in ((deep_shown, shown, write_shown, deep_shown_pool, deep_shown_brake), (deep_current, current, write_current, deep_current_pool, deep_current_brake)):
+        deep += weights(cells, SAME) : PARTNER
+        deep until unnoticed : QUIET
+        deep <~ deep when write : HOLD_DEEP
+        deep <~ deep scaled by keep : by=KEEP
+        pool += deep : TO_DEEP_POOL
+        deep until pool : DEEP_POOL
+        brake += deep : TO_BRAKE
+        deep until brake : BRAKE
+    deep_current <~ deep_shown when write_current : ALONG      # the same place in the two layers: each holds the other
+    deep_shown <~ deep_current when write_current : ALONG
+    deep_current <~ deep_shown scaled by keep : by=KEEP
+    deep_shown <~ deep_current scaled by keep : by=KEEP
+
+part "the links that arrive there"
+    bus deep_on, deep_back
+    deep_on += weights(link_on, SAME) : PARTNER_LINK
+    deep_back += weights(link_back, SAME) : PARTNER_LINK
+    for deep in (deep_on, deep_back):
+        deep until unnoticed : QUIET_LINK
+    deep_on <~ deep_shown when write_link : ARRIVES
+    deep_back <~ deep_current when write_link : ARRIVES
+    deep_on <~ deep_shown scaled by keep : by=HEARD
+    deep_back <~ deep_current scaled by keep : by=HEARD
+
+part "the first of them"
+    input clear_headed
+    bus first_on : MOVES
+    bus first_back : MOVES
+    bus headed : MOVES
+    for m in range(MOVES):
+        first_on[m] += inverse[m] : TEACH
+        first_on[m] <~ deep_on when write_link : READ
+        first_back[m] += relation[m] : TEACH
+        first_back[m] <~ deep_back when write_link : READ
+        headed[m] += first_on[m] : GO
+        headed[m] += first_back[m] : GO
+        headed[m] += headed[m] : HOLD_HEADED
+        headed[m] until clear_headed : CLEAR
+        for n in range(MOVES):
+            if n != m:
+                headed[m] until headed[n] : SHUT_OUT

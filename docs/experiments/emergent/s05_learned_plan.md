@@ -44,3 +44,17 @@ Written before the runs. "Wired" is L67 step 1 on the same seeds (0.96 near, 0.8
 
 **What would count against it.** Places lit in an order that does not follow the distance; or a walk that does as well
 with no wave.
+
+## State on 2026-12-24 (unfinished; tuning seeds only, nothing to cite)
+
+- Marks (`2_walk`), 12 tuning seeds, 800 cells: near 0.92 ± 0.06, far 0.42 ± 0.10; no wave 0.33 ± 0.11 and 0.38 ± 0.11; no mark
+  0.46 ± 0.11 and 0.38 ± 0.11. With 1076 or 1260 cells and other readings (7 settings): near 0.92 to 1.00, far 0.42 to 0.58.
+  Far goals are not shown to be better than without a wave: from the third step on, generations come within about 20 ms.
+- Tried for the order: 64 settings around 1200 cells (marks right 0.87 at best; new random connections alone move
+  that to 0.80), more fatigue or inhibition (the wave dies), a rhythm made by the network (4 settings of 80 run, 0.42 at
+  best, then stopped: not a fair try; its lines are in `results/scratch/beat.net`, not kept by git).
+- `scaled by` first acted on the `_binds_` synapses only, so runs with HUSH=0 before 20:00 did not silence the marks. Corrected.
+- Race (`3_race`, `lib/emergent/raced_plan`): in 20 recorded waves the neighbour nearer the goal lights first at 0.95 of
+  places. In the circuit, on seeds 0 and 1, the place is held and the links arriving there are told apart, but the move is
+  right in 0.68 of 22 races only (0.38 at 3 steps or more, 0.71 at one). Cause not found. No walk has been scored since.
+- Owed: the race's reading, controls, wired L67.1 on the same seeds, seeds 12 to 19, the report, the full tests, the catalogue.

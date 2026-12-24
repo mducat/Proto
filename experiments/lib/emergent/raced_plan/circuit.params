@@ -1,0 +1,18 @@
+use "lib/emergent/learned_plan"
+deep_shown, deep_current, deep_on, deep_back : size=1076
+deep_shown_brake, deep_current_brake : size=100
+notice, keep, clear_headed : size=40
+PARTNER = {w: 70 ?PART}
+PARTNER_LINK = {w: 55 ?PARTL}
+HOLD_DEEP = {w: 0.05, slow: True}
+KEEP = 14 ?KEEP
+ARRIVES = {w: 0.1, p: 0.5}
+HEARD = 14 ?HEARD
+HOLD_HEADED = {w: 0.7, slow: True}
+SHUT_OUT = {w: 4}
+deep_shown_pool, deep_current_pool : size=100
+TO_DEEP_POOL = {w: 2}
+DEEP_POOL = {w: 1.0 ?DPOOL}
+ALONG = {w: 0.05 ?ALONG, slow: True}
+QUIET = {w: 2 ?QUI}
+QUIET_LINK = {w: 2.5 ?QUIL}

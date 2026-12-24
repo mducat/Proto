@@ -6,7 +6,7 @@ title "A plan from learned links: a wave of activity from the goal leaves the wa
 # was firing just before (`after`): the one it was reached through. Nothing says which generation it is, nor when to pass
 # on. At the walk, the place where the agent stands lights the link so marked, and that link names the move that
 # undoes it.
-use "lib/recruited_tokens" @ d6a89b1f98fd
+use "lib/emergent/recruited_tokens" @ d6a89b1f98fd
 
 part "the wave"
     input replay                             # the mode: one signal, broadcast
@@ -34,6 +34,8 @@ part "the mark a wave leaves"
     link_back <~ current when write_link : BACK    # weak to light them
     link_on <~ shown when replay cleared by wipe : MARK
     link_back <~ current when replay cleared by wipe : MARK
+    link_on <~ shown scaled by replay : by=HUSH           # written in the wave, heard at the walk only: a mark heard at once
+    link_back <~ current scaled by replay : by=HUSH       # would open ways that are no links
 
 part "asking for the way"                    # a signal of the walk: one place is enough for a marked link
     input walk

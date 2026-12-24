@@ -1,0 +1,22 @@
+use "lib/emergent/learned_plan"
+
+def race(here, goal):                      # one wave a move: where it stands is noticed and kept, the goal lit, the mode on
+    rest_all()
+    on clear_headed
+    on notice
+    look(CODES[here], 150)
+    wait 150
+    on keep
+    wait 150
+    off notice
+    rest_all()
+    look(CODES[goal], 150)
+    wait 300
+    off clear_headed
+    if str(condition) != "no wave":
+        on replay, tire
+
+def race_over():
+    off replay, tire, keep
+    pulse clear_headed for 150
+    wait 150

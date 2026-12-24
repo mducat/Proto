@@ -1,0 +1,2 @@
+use "lib/emergent/learned_plan"
+FEWEST = 8                       # moves carried out before the protocol gives up

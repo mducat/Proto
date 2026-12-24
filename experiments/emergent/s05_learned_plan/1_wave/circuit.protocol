@@ -1,0 +1,29 @@
+# After the tour, a wave from each question's goal, then the network put at each of the nine places in turn: which move?
+experiment S05A
+conditions "wave", "no wave", "no mark"
+seeds "S05"
+use "lib/emergent/learned_plan"
+
+def share(distance=None):                  # places where the move read lies on a shortest path (two moves may)
+    ways = [read in good for (place, goal, far, good), expected, read in reads("way") if distance in (None, far)]
+    return sum(ways) / len(ways) if ways else float("nan")
+
+measure right = share()
+measure right_1 = share(1)                 # ... by the distance of the place from the goal
+measure right_2 = share(2)
+measure right_3 = share(3)
+measure right_4 = share(4)
+
+schedule:
+    on tonic
+    wait 200
+    rng, objects, tour, edges = world()
+    tour_shown(objects, tour)
+    for start, goal, kind in questions(rng, edges):
+        wave(objects[goal])
+        for p in tour[:9] * int(READ_MARKS):
+            ask_way(objects[p])
+            wait 300
+            if p != goal:
+                good = [r for r in range(4) if moves_between(edges, reach(edges, p, r), goal) < moves_between(edges, p, goal)]
+                read go over 200 above 5 as "way" expect good[0] label (p, goal, moves_between(edges, p, goal), good)

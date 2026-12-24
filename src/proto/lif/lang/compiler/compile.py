@@ -683,6 +683,8 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         before = net.mark()
         for t in _lanes(scope, target):
             named = {"name": f"{port}_traces_{t}"} if values.get("after") else {}   # beside the links of `port` onto `t`
+            if values.get("slow") and f"{port}_binds_{t}" in {p.name for p in net._wires}:   # beside fast ones
+                named = {"name": f"{port}_binds_slowly_{t}"}
             L.bind(t, port, opener, values["w"], wipe, **{k: v for k, v in values.items() if k != "w"}, **named)
         scope.cut(f"{role}.bind", copy, _names(net.since(before)))
         return None
@@ -719,13 +721,16 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         wires = {p.name: i for i, p in enumerate(net._wires)}
         for y in _signals(source):
             for t in _signals(target):
-                i = wires.get(f"{y}_binds_{t}")
-                if i is None or net._wires[i].scaler:
+                made = [wires[n] for n in (f"{y}_binds_{t}", f"{y}_binds_slowly_{t}", f"{y}_traces_{t}") if n in wires]
+                made = [i for i in made if not net._wires[i].scaler]       # all that `y` has onto `t`, whatever its kind
+                if not made:
                     raise KeyError(f"`{t} <~ {y} scaled by ...`: no synapses of `{t} <~ {y} when ...` before this line, "
                                    "or scaled already")
-                rule = dataclasses.replace(net._wires[i].synapse, scale=float(values["by"]))
-                model, on_pre, _, _ = rule.code()
-                net._wires[i] = dataclasses.replace(net._wires[i], scaler=one(by), synapse=rule, model=model, on_pre=on_pre)
+                for i in made:
+                    rule = dataclasses.replace(net._wires[i].synapse, scale=float(values["by"]))
+                    model, on_pre, _, _ = rule.code()
+                    net._wires[i] = dataclasses.replace(net._wires[i], scaler=one(by), synapse=rule, model=model,
+                                                        on_pre=on_pre)
         net._joined = None
         return None
 

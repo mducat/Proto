@@ -1,0 +1,34 @@
+# L67.1's four questions a seed: a wave a move, whose first arrival at the place where the network stands names it.
+experiment S05C
+conditions "wave", "no wave"
+seeds "S05"
+contrast far: "wave", "no wave"
+measure near = correct("near")             # the walk ended on the goal's place
+measure far = correct("far")
+measure short_near = correct("short near") # ... by a shortest path
+measure short_far = correct("short far")
+measure move_ms = mean("move ms")          # from the start of the wave to the move
+use "lib/emergent/raced_plan"
+
+schedule:
+    on tonic
+    wait 200
+    rng, objects, tour, edges = world()
+    on notice
+    tour_shown(objects, tour)
+    off notice
+    for start, goal, kind in questions(rng, edges):
+        place, moves = start, []
+        while place != goal and len(moves) < FEWEST:      # the world shows the goal's object: the walk is over
+            race(objects[place], objects[goal])
+            began = now()
+            wait until headed[0], headed[1], headed[2], headed[3] within WAVE from now
+            race_over()
+            if which is None:
+                break
+            score now() - began as "move ms" expect 0 label (place, goal)
+            moves.append(int(which.split("_")[1]))
+            score reach(edges, place, moves[-1]) as "move" expect -1 label (place, goal, moves_between(edges, place, goal), moves_between(edges, reach(edges, place, moves[-1]), goal))
+            place = reach(edges, place, moves[-1])
+        score place as kind expect goal label (start, moves)
+        score len(moves) if place == goal else None as "short " + kind expect moves_between(edges, start, goal) label moves

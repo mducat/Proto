@@ -1,0 +1,30 @@
+# L67.1's four questions a seed: a wave from the goal, then the walk, each move the network names carried out in the world.
+experiment S05
+conditions "wave", "no wave", "no mark"
+seeds "S05"
+contrast far: "wave", "no wave"
+measure near = correct("near")             # the walk ended on the goal's place
+measure far = correct("far")
+measure short_near = correct("short near") # ... by a shortest path
+measure short_far = correct("short far")
+measure walk_ms = mean("walk ms")
+use "lib/emergent/learned_plan"
+
+schedule:
+    on tonic
+    wait 200
+    rng, objects, tour, edges = world()
+    tour_shown(objects, tour)
+    for start, goal, kind in questions(rng, edges):
+        wave(objects[goal])
+        place, moves, began = start, [], now()
+        while place != goal and len(moves) < FEWEST:      # the world shows the goal's object: the walk is over
+            ask_way(objects[place])
+            wait until go[0], go[1], go[2], go[3] within 700 from now
+            if which is None:
+                break
+            moves.append(int(which.split("_")[1]))
+            place = reach(edges, place, moves[-1])
+        score place as kind expect goal label (start, moves)
+        score len(moves) if place == goal else None as "short " + kind expect moves_between(edges, start, goal) label moves
+        score now() - began as "walk ms" expect 0 label (start, goal, moves)
