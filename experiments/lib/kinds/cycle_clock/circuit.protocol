@@ -1,0 +1,38 @@
+# lib/cycle_clock's protocol: no schedule, how L98's and L99's world shows its signs (`use "lib/cycle_clock"` brings in
+#   lib/kind_rules's steps with them). The world is the experiment's: which sign comes when, and what it opens.
+#   moves_between (the fewest moves), wait_to (the world's clock), sign_found (a sign as the agent finds it),
+#   sign_watched (a sign seen to follow the one before)
+use "lib/kinds/kind_rules"
+
+def moves_between(edges, a, b):            # the fewest moves from a place to another
+    _far, _front = {a: 0}, [a]
+    while _front:
+        _p = _front.pop(0)
+        for _x, _y in sorted(edges):
+            if _x == _p and _y not in _far:
+                _far[_y] = _far[_p] + 1
+                _front.append(_y)
+    return _far[b]
+
+def wait_to(t):                            # the world's clock: until its time t
+    wait max(0, t - now())
+
+def sign_found(sign_object, seen_before):  # the sign as the agent finds it: nothing says what came between
+    pulse drop_before, drop_sign for 400
+    wait 450
+    show(sign_object, None, seen_before)
+    pulse see_sign for 200
+    wait 250
+
+def sign_watched(sign_object, seen_before):    # a change watched: the sign seen becomes the one before, and the next
+    pulse drop_before for 400                  # is seen after it: it keeps what it follows
+    wait 450
+    pulse pass_on for 200
+    wait 250
+    pulse drop_sign for 400
+    wait 450
+    show(sign_object, None, seen_before)
+    pulse see_sign for 200
+    wait 250
+    pulse note for 300
+    wait 600

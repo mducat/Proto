@@ -1,0 +1,46 @@
+title "A rule written only by what was not predicted, and wiped by a prediction that fails"
+# What L111 adds to lib/rule_told (lib/kind_rules with a rule told). There a rule is written at every opening, with the
+# kinds of everything in hand, and once written is believed. Here the network's own prediction decides (essay §5.2:
+# the residual drives learning). A question that ends with nothing lacking is a prediction: a door of this kind will
+# open. It is kept on the kind's token (`vouching`).
+# - The door opens as predicted: nothing is written. A thing that happens to be in hand then stays out of the rule.
+# - The door stays shut: the kind's rule is wiped, the synapses of its link put back to 0, and the search starts again
+#   as if nothing were known.
+# - The door opens with no prediction: the rule is written, with the kinds of what was not in hand when the door last
+#   stayed shut (what was there when it failed does not account for its opening).
+# The protocol paces the ticks (`whose` and `reckon` at a door seen shut, as `whose`, `consider` and `generalise` at
+# one seen opening); whether anything is written or wiped is the network's.
+# Added to lib/rule_told: `vouching`, `refuted`, `given_up`, `trusted`, `wrote`, `put_in_hand`.
+use "lib/kinds/rule_told" @ 6f5128701a92
+
+part "the prediction: the question ended on this kind with nothing lacking, so a door of this kind is to open"
+    in token:
+        state vouching cleared by clear_goal, clear_prog
+        vouches = ended_here & nothing_lacking
+        vouching <- vouches
+
+part "the prediction fails: a door of a kind that vouched is seen shut, and the kind's rule is wiped"
+    input reckon                                # the tick after the kind of the door seen shut is read (`whose`)
+    in token:
+        let_down = vouching & opening_kind      # here `opening_kind` is the kind of the door seen, shut
+        refuted = reckon & let_down
+        links_b <~ port cleared by refuted      # the rule is this token's only link in the second store
+        state given_up cleared by clear_goal, clear_prog    # for this goal the kind predicts nothing more
+        given_up <- refuted
+
+part "the opening predicted: nothing is written"
+    in token:
+        trusted = vouching & !given_up
+        inducing until trusted
+        state wrote cleared by forget, clear_goal, clear_prog   # a rule was written at this opening (read by the protocol)
+        wrote <- inducing
+
+part "what is credited: not a thing that was in hand when the door stayed shut"
+    in token:
+        thought_of until refused
+
+part "a thing put in the agent's hand by the world, not fetched"
+    input handed                                # the world, while the thing is in view
+    in token:
+        put_in_hand = handed & chosen[k]
+        grasped <- put_in_hand

@@ -403,7 +403,7 @@ class GateCopy:
         # at 100 Hz, half as fast (`CHARGE` scaled by the rate). With both, L123's needs met in 3.2, 6.6 and 8.9 s
         # (GPU: 3.4, 7.0, 9.6); L77 (G01) a question in 850 ms, a wave in 17.7 s, a puzzle in 126 s (GPU: 1048 ms,
         # 17.5 s, 128 s). Not modelled yet: a strong slow projection fires here in some 60 ms, in LIF
-        # some 250 to 300 (`lib/needs_suppose`'s POSE; L124's looks end before their protocol waits for them).
+        # some 250 to 300 (`lib/agent/needs_suppose`'s POSE; L124's looks end before their protocol waits for them).
         self.dt = float(os.environ.get("GATES_DT", GATES_DT))
         charge = CHARGE * RATE_ON * self.dt / 1000.0
         self.k = _kernel().Kernel(a, self.dt, SETTLE, SETTLE_CHOICE, charge, TAU_SLOW, max(self.CAP, 4 * n))

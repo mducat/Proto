@@ -13,7 +13,7 @@ from proto.lif.lang import compile_net
 from proto.lif.lang.runner.protocol import Drawn, protocol, translate
 
 EXPERIMENTS = Path(__file__).parents[1] / "experiments"
-RULES, LIBRARY = EXPERIMENTS / "lif" / "12_rules", EXPERIMENTS / "lib" / "kind_rules"
+RULES, LIBRARY = EXPERIMENTS / "lif" / "12_rules", EXPERIMENTS / "lib" / "kinds" / "kind_rules"
 SECOND = "SECOND_STORE = 1\nALT_KEY = PERM[2]\n"  # L87's and L92's alternative; L89 put it in the first store
 
 # each part of the library once; the other controls (L85 to L94) were compared by hand when it was written

@@ -44,8 +44,36 @@ ALIASES = {
     "l62": "L62", "l62_faithful": "L62.faithful", "l63": "L63", "l64": "L64", "l65": "L65", "l65a": "L65a",
     "l66": "L66.1", "l66_world": "L66.2", "l66_explore": "L66.3",
 }
-# other folders renamed, by their path in `use` (`{"lib/old": "lib/new"}`)
-FOLDER_ALIASES: dict[str, str] = {}
+# other folders renamed, by their path in `use` (`{"lib/old": "lib/new"}`): the circuits and the pinned copies written
+# before keep the old path
+FOLDER_ALIASES: dict[str, str] = {
+    f"lib/{name}": f"lib/{group}/{name}"  # the libraries, grouped on 2026-12-24
+    for group, names in {
+        "map": ("bound_links", "tour_walk", "map", "map_plan", "map_plan_shared"),
+        "questions": ("held_question", "held_question_synaptic"),
+        "puzzles": ("puzzle", "puzzle_synaptic"),
+        "kinds": ("kinds", "kind_rules", "rule_told", "cycle_clock", "surprise_write", "spoken_names"),
+        "agent": ("needs_suppose", "agent_looks", "agent_sees", "agent_revises"),
+        "emergent": ("learned_order", "recruited_tokens", "lottery_tokens"),
+    }.items() for name in names
+}
+
+
+def renamed(path: str) -> str:
+    """A path from `experiments/`, of a folder or of a file in it, where it is now (`lib/map/circuit.net` was in the
+    folder that is now `lib/map/map`)."""
+    here = ROOT / "experiments" / path
+    if here.is_file() or is_circuit(here):
+        return path
+    for old, new in FOLDER_ALIASES.items():
+        if path == old or path.startswith(old + "/"):
+            return new + path[len(old):]
+    return path
+
+
+def is_circuit(folder: Path) -> bool:
+    """Whether a folder holds a circuit's files: `lib/map`, a group of libraries, holds none."""
+    return next(Path(folder).glob("circuit.*"), None) is not None
 
 
 def id_of(folder: Path) -> str | None:

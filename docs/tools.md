@@ -606,7 +606,7 @@ clock, are lost (pass 0.00 to 0.12): their timing is rates and depression, which
 
 Two rules came from these (2026-12-15). `x & tonic` compiles to `x` vetoed by a NOT of the tonic input, a NOT the
 tonic both drives and inhibits more: never on in LIF, and lite turned it on until a NOT was shut by the tonic too when
-it inhibits more than it drives (every rule written on the door's kind in lib/kind_rules was lost). A gate's output
+it inhibits more than it drives (every rule written on the door's kind in lib/kinds/kind_rules was lost). A gate's output
 drives its targets at its source's rate: L83's call (`choose`, 100 Hz, through a gate onto `kind_id`) passes a floor
 that the same weight at 47 Hz does not, and without it nothing answered the call (L83's third door, and in L101 a key
 held lost, so `rule_fails` held the hatch's rule unwritten). A floor (the tonic input under a population) is passed by
@@ -661,7 +661,7 @@ twice as fast as on the GPU and lost the races a protocol's world sets against t
 was refuted by the world's `shut` on the last (200 ms), every need lost. At 10 ms L123 gives 34 questions of 34 on
 two seeds, its needs met in 3.2, 6.6 and 8.9 s (GPU 3.4, 7.0, 9.6), and G01 (L77) has the GPU's times: a question
 850 ms (1048), a wave 17.7 s (17.5), a puzzle 126 s (128); L62, L66.3, L83, L101, L103, L119 to L122 give the rows
-they gave. Not modelled yet: a strong slow projection (w 0.7 to 0.8, `lib/needs_suppose`'s POSE, "some 250 ms") fires
+they gave. Not modelled yet: a strong slow projection (w 0.7 to 0.8, `lib/agent/needs_suppose`'s POSE, "some 250 ms") fires
 here in some 60 ms, so L124 to L129 end a look before their protocol waits for it ("a look did not end"); a floor of
 250 ms on every slow projection fixes the looks but breaks L65's and L66.3's walks (their `next` timers): a timer's
 time against its weight, read on the GPU, is owed.
@@ -826,7 +826,7 @@ memory bounds the step again. So run copies of 200k neurons two at a time (`--gp
 1 min 20 s against 4 min 17 s before (`--gpu 4`), with the same table; the report should take about 35 min instead
 of 3 h. The rule of thumb above, about 200 to 300k neurons a batch, now reaches about 400k.
 
-**Report runs made faster (after L67).** L65 run again on `lib/map` (365k neurons a copy, 160 jobs, `--gpu 4`) took
+**Report runs made faster (after L67).** L65 run again on `lib/map/map` (365k neurons a copy, 160 jobs, `--gpu 4`) took
 3 h 26 min. Five changes, each giving the same runs to the bit:
 
 - *Batches sized by the circuit.* `--gpu` without a number (`{name}_GPU=auto`) takes as many copies as hold in about
@@ -834,7 +834,7 @@ of 3 h. The rule of thumb above, about 200 to 300k neurons a batch, now reaches 
   step, L65 (201k neurons): 22.6 µs alone, 23.2 with 2 copies, 30.9 with 4; a copy of 365k neurons alone, 42 µs, where
   the run at 4 copies came to about 150 a copy.
 - *Text circuits compiled in seconds.* `Net` added each motif with `Circuit.__add__`, which copies every population and
-  counts every name: quadratic, 30 s a condition for L65 on `lib/map` (17,800 populations), and a run compiled each
+  counts every name: quadratic, 30 s a condition for L65 on `lib/map/map` (17,800 populations), and a run compiled each
   condition twice (its fingerprint, its batches). Now lists and a set of names, about 4 s, the same fingerprints, and
   one compile a condition a run (`Experiment.main` hands the circuits made to `run_gpu`).
 - *A copy that has ended is frozen* in a batch that waits on the network (`_Copy.freeze`, `live.FREEZE`): its neurons

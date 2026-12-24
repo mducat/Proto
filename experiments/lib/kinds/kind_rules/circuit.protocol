@@ -1,0 +1,296 @@
+# lib/kind_rules's protocol: no schedule, the steps an experiment's episodes are made of, brought in with
+#   `use "lib/kind_rules"` in its protocol (and lib/kinds's with them: how things are shown and looked at, the ring's
+#   world, the wave, the walk, `ending_causes`). Each is the step of L85 to L94, to the millisecond. The world is the
+#   experiment's: what stands where, what opens what, what is expected; it asks, goes, and says what is there.
+#   The things shown      show_kind, show_thing, show_tour
+#   A door named          forget_door, be_at
+#   The question          ask_question, conclude; when it is not known, call_thing, ask_its_place. next_place does the
+#                         four until the network names a place
+#   Going there           go_to
+#   What the world says   thing_taken, nothing_there, thing_handed, thing_put_down, door_opened, door_keeps
+#                         (and lib/puzzle's says_shut)
+#   Finding places        look_round, step_out, head_out, carry
+#   A kind asked          ask_rule
+#   The world's square    ring_world; for the replay, scene and show_network
+use "lib/kinds/kinds"
+
+def quiet():                               # nothing asked, nothing on the map, no loop running
+    pulse clear_wave, again, clear_x, clear_answer, clear_q for 400
+    wait 450
+
+def question_over():                       # the question let go, what its loop left on the map kept
+    pulse again, clear_x, clear_answer, clear_q for 400
+    wait 450
+
+def loop_over():                           # the loop alone let go: no question was asked of a token
+    pulse again, clear_x, clear_answer for 400
+    wait 450
+
+def in_view(thing_object):                 # a door or a thing in view: its token is the current one
+    quiet()
+    pulse origin[thing_object] for 300
+    wait 250
+
+def show_kind(kind_object, traits):        # a kind, and what a thing of that kind is like
+    show(kind_object, None, False)
+    look_at(traits, True)
+
+def show_thing(place_object, thing_object, traits, carried):   # a thing at its place, looked at; carried: one to take
+    show(place_object, None, True)
+    if carried:
+        pulse takeable for SEE
+    show(thing_object, R_HOLDS, False)
+    look_at(traits, False)
+
+def forget_door():                         # what the last door left let go: the goal, what barred, what was refused
+    pulse clear_goal for 300
+    wait 400
+
+def be_at(door_object):                    # the goal told once: the door, `at`
+    in_view(door_object)
+    tell((R_AT,))
+    pulse intend for 200
+    wait 300
+
+def ask_question():                        # the question, filled by the network: its goal, or what bars the way;
+    quiet()                                # whether its loop ended, and after how long. Recorded from its start on
+    pulse recall for 200
+    wait 250
+    pulse refill for 200
+    wait 300
+    on recording
+    pulse start for 100
+    wait until dead within WINDOW_Q
+    cause "the loop did not end" if which != "dead"
+    return which == "dead", waited
+
+def conclude():                            # how the question ended: None (an answer), "doubt" (not known), "equipped"
+    wait 500                               # (nothing lacking: the door is to be tried), "encumbered" (a thing in hand
+    if PUT_DOWN == 1:                      # is to be put down). The conclusion is stored before it is asked for
+        pulse weigh for 200
+        wait 250
+    pulse probe for 300
+    if PUT_DOWN == 1:
+        wait until doubt, equipped, encumbered within 300
+    else:
+        wait until doubt, equipped within 300
+    _said = which
+    wait 150
+    return _said
+
+def call_thing():                          # not known: the kind sought is called, and the first thing that answers and
+    question_over()                        # was not refused is picked (any thing, with no kind sought). Whether one was
+    pulse choose for 400
+    wait 250                               # the things rise 100 to 150 ms after the call
+    pulse take for 100
+    if GONE + PUT_DOWN == 0:               # (with neither the circuit does not say: L85, L86)
+        wait 250
+        return True
+    wait until nobody within 250
+    return which != "nobody"
+
+def ask_its_place():                       # where the thing picked is: whether the loop ended, and after how long
+    pulse start for 100
+    wait until dead within WINDOW_Q
+    return which == "dead", waited
+
+def next_place(tag, place_of_token):       # asked until the network names a place: the place, or None and why not
+    _why = "nothing lacking, again and again"
+    for _asked in range(4):                # a question; one more after "nothing lacking" and after a call unanswered
+        question "ask " + tag + "." + str(_asked)
+        _ended, _took = ask_question()
+        score _took if _ended else None as "ms question" expect None label tag + "." + str(_asked)
+        _said = conclude()
+        if _said == "equipped":
+            world note "nothing lacking: the door is to be tried"
+            wait 200
+            continue
+        if _said == "doubt":
+            if not call_thing():           # the kind is given up (L87), and the question asked again
+                world note "a call not answered"
+                _why = "a call not answered"
+                wait 300
+                continue
+            _ended, _took = ask_its_place()
+            score _took if _ended else None as "ms pick" expect None label tag + "." + str(_asked)
+            wait 300
+        wait until *[current[_k] for _k in place_of_token] within 200
+        if which is None:
+            _why = "no place to go to"
+            break
+        _place = place_of_token[int(which.split("_")[1])]
+        wait 200
+        return _place, None
+    cause "no next place" if _why
+    off recording
+    return None, _why
+
+def go_to(edges, objects, place, target, shut):    # the wave from the place asked for, and the walk to it: where it
+    pulse clear_q for 300                          # stopped, on a token or not, and whether `shut`, a move (from, to)
+    wait 350                                       # the world refuses, barred it
+    if target == place:                    # the agent stands where it is to go
+        return place, True, False
+    return carry(edges, objects, place, shut)
+
+def carry(edges, objects, place, shut):    # the wave from the current token and the walk, with no question to let go
+    for _r in range(4):
+        on via[_r]                         # the wave and the walk ask the moves only
+    _lit, _took = wave_from_current()
+    cause "the wave did not reach the agent" if not _lit
+    _there, _stopped, _barred, _took = walk_to(edges, objects, place, shut)
+    for _r in range(4):
+        off via[_r]
+    cause "the walk did not stop on a token" if not _stopped and not _barred
+    return _there, _stopped, _barred
+
+def thing_taken(j):                        # the world: the thing gone for is there, and is taken
+    world note "thing " + str(j + 1) + " taken"
+    world thing "thing " + str(j + 1) with held=True
+    pulse gained for 400
+    wait 300
+
+def nothing_there(j):                      # the world: its place is empty (GONE)
+    world note "thing " + str(j + 1) + " is not there"
+    pulse missing for 400
+    wait 300
+
+def thing_handed(j, thing_object):         # the world puts a thing in the agent's hand (PUT_DOWN)
+    in_view(thing_object)
+    pulse handed for 300
+    wait 350
+    world note "thing " + str(j + 1) + " is put in the agent's hand"
+    world thing "thing " + str(j + 1) with held=True
+
+def thing_put_down(j):                     # the thing the network lets go of (`letting_go`) is put down (PUT_DOWN)
+    world note "thing " + str(j + 1) + " is put down"
+    world thing "thing " + str(j + 1) with held=False
+    pulse dropped for 300
+    wait 400
+
+def door_opened(door_object, door_name):   # the world: the door opens. The kinds of what is in hand are read back,
+    world note "the " + door_name + " opened"  # then those of what was put down, and the rule is written
+    if CHAINED == 1:                       # the door is seen first, and its own kind read: the rule is written on it
+        pulse forget for 400
+        wait 450
+        in_view(door_object)
+    on opened                              # held until the kinds are read (L86)
+    if CHAINED == 1:
+        pulse whose for CONSIDER
+        wait CONSIDER + 150
+    else:
+        wait SEE + GAP
+    pulse consider for CONSIDER
+    wait CONSIDER + 150
+    if PUT_DOWN == 1:
+        pulse reconsider for CONSIDER
+        wait CONSIDER + 150
+    off opened
+    pulse generalise for GENERALISE
+    wait GENERALISE + 150
+    pulse note_success for 200             # these kinds were in hand when a door opened
+    wait 300
+
+def door_keeps(thing_object):              # the world: the door keeps the thing that opened it (CHAINED)
+    in_view(thing_object)
+    pulse used for 200
+    wait 300
+
+def ask_rule(kind_object):                 # a kind asked what it is opened by; recorded from here on. Whether the loop
+    forget_door()                          # ended: the kind it ended on is `current`
+    in_view(kind_object)
+    on recording
+    tell((R_OPENED,))
+    pulse start for 100
+    wait until dead within WINDOW_Q
+    return which == "dead"
+
+def look_round(edges, objects, place):     # every open move asked from where the agent stands: the first not made from
+    stand(objects[place])                  # here, or None, and the place is finished (PLACES)
+    loop_over()
+    _walled = [_r for _r in range(4) if reach(edges, place, _r) == place]
+    on here, survey, explore
+    for _r in range(4):
+        on via[_r]                         # the moves only are asked
+    for _r in _walled:
+        on wall[_r]
+    wait 250
+    pulse start for 100
+    wait until go[0], go[1], go[2], go[3], dead within WINDOW
+    if which == "dead":
+        wait until go[0], go[1], go[2], go[3] within 200
+    _move = None if which is None or which == "dead" else int(which.split("_")[1])
+    if _move is None:                      # none left to make from here
+        pulse settle for 150
+        wait 250
+    off here, survey, explore
+    for _r in range(4):
+        off via[_r]
+    for _r in _walled:
+        off wall[_r]
+    loop_over()                            # let go before the world answers
+    return _move
+
+def step_out(objects, there, move, first_time):    # a move made exploring: the place reached is shown (first_time, or
+    pulse resume for 150                   # found again), linked from the one the agent was on
+    wait 100
+    if first_time:
+        pulse mapped for SEE
+    show(objects[there], move, not first_time)
+    world agent "agent" with at=there
+
+def head_out():                            # the world asks for a place to finish: the network names it (`current`),
+    quiet()                                # and `carry` takes the agent there. Recorded from here on
+    on recording
+    pulse roam for 200
+    wait 250
+
+def ring_world(rng):                       # L76's world: a ring of eight places round a centre, joined to it at one, the
+    _s, _way = int(rng.integers(8)), int(rng.integers(2))      # junction. The ring from the junction on, the tour that
+    _ring = [turned(_x, _s) for _x in (RING if _way else RING[:1] + RING[:0:-1])]      # shows every move, the moves
+    _tour = [4] + _ring + _ring[:1]
+    return _ring, _tour, {(_tour[_i], _tour[_i + 1]) for _i in range(9)} | {(_tour[_i + 1], _tour[_i]) for _i in range(9)}
+
+def show_tour(objects, tour):              # the places shown along a tour that ends where it has been
+    for _i, _p in enumerate(tour):
+        show(objects[_p], None if _i == 0 else move_of(tour[_i - 1], _p), _i == len(tour) - 1)
+
+def scene(edges, objects):                 # the replay's scene (`proto.lif.lang replay`): no effect on the run
+    for _p in sorted({_a for _a, _b in edges}):
+        world place _p with x=_p % 3, y=_p // 3, label="o" + str(objects[_p])
+    for _a, _b in sorted(edges):
+        if _a < _b:
+            world edge (_a, _b) with a=_a, b=_b
+
+def show_network(tokens):                  # what the replay shows of the network; tokens: their names, in order
+    _told = {str(_k) + "_" + str(_r): MOVES[_r] for _k in range(SLOTS) for _r in range(RELATIONS)}
+    display goal_word as set label "goal kept" names _told
+    display obstacle as set label "what still bars the way" names tokens
+    display no_answer as flag label "the question ended with no answer"
+    display fact_missing as one label "where a fact was missing" names tokens
+    display sought as one label "the kind looked for" names tokens
+    display provided as set label "kinds the door needs, in hand" names tokens
+    display nothing_lacking as flag label "nothing lacking: the door is to be tried"
+    if REVISE == 1:
+        display rule_short as flag label "the rule contradicted: the door stayed shut"
+    if GONE == 1:
+        display gone as set label "things found gone" names tokens
+        display unavailable as set label "kinds that cannot be had, for this door" names tokens
+    if PUT_DOWN == 1:
+        display set_down as set label "things put down for this door" names tokens
+        display letting_go as one label "the thing it lets go of" names tokens
+        display kept_away as set label "kinds of what was put down when the door opened" names tokens
+    if PLACES == 1:
+        display visited as set label "places with no move left to make" names tokens
+    if CHAINED == 1:
+        display grasped as set label "given by the world" names tokens
+        display spent as set label "kept by a door" names tokens
+        display opening_kind as one label "the kind of the door that opened" names tokens
+    display tried_now as set label "fetched since the door was seen shut" names tokens
+    display refused as set label "in hand when the door stayed shut" names tokens
+    display opened_with as set label "kinds in hand when the door opened" names tokens
+    display opened_before as set label "kinds in hand at an earlier opening" names tokens
+    display word as set label "question asked" names _told
+    display current as one label "token the network is on" names tokens
+    display lit as set label "the wave" names tokens
+    display at as one label "where it places itself" names tokens
+    display act as one label "move taken" names MOVES

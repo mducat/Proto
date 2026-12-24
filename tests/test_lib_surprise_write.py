@@ -5,7 +5,7 @@ from pathlib import Path
 from proto.lif.lang import compile_net
 
 EXPERIMENTS = Path(__file__).parents[1] / "experiments"
-LIBRARY, BASE = EXPERIMENTS / "lib" / "surprise_write", EXPERIMENTS / "lib" / "rule_told"
+LIBRARY, BASE = EXPERIMENTS / "lib" / "kinds" / "surprise_write", EXPERIMENTS / "lib" / "kinds" / "rule_told"
 STEP = EXPERIMENTS / "lif" / "15_essay" / "l111_surprise_writes" / "1_blocked"
 
 

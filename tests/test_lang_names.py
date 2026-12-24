@@ -174,3 +174,59 @@ def test_declarations_change_neither_a_shape_nor_a_pin_of_switches(tmp_path):
         (tmp_path / "circuit.net").write_text(text, encoding="utf-8")
         prints.append((shape_of(tmp_path), switched(text)))
     assert prints[0] == prints[1] == prints[2]
+
+
+# the libraries' folders, grouped on 2026-12-24
+
+def test_an_old_path_of_a_library_is_the_library_under_a_group_of_its_name():
+    from proto.lif.lang.compiler.values import find_folder
+    from proto.lif.lang.experiments.ids import FOLDER_ALIASES, ROOT, renamed
+    from proto.lif.lang.viewer.page import resolve
+
+    here = ROOT / "experiments" / "lif" / "08_tokens"
+    for old, new in FOLDER_ALIASES.items():
+        folder = ROOT / "experiments" / new
+        assert (folder / "circuit.net").is_file()
+        assert find_folder(here, old).resolve() == find_folder(here, new).resolve() == resolve(old) == resolve(new) == folder
+        assert renamed(old) == renamed(new) == new
+        assert renamed(f"{old}/circuit.net") == renamed(f"{new}/circuit.net") == f"{new}/circuit.net"
+    assert {"lib/map", "lib/kinds"} <= set(FOLDER_ALIASES)  # the two whose old path is now a group's
+    with pytest.raises(FileNotFoundError, match="lib/puzzles"):  # a group is no library
+        find_folder(here, "lib/puzzles")
+
+
+@pytest.mark.parametrize("name", ["map", "kinds"])
+def test_the_four_files_read_an_old_path(name, tmp_path):
+    from proto.lif.lang.compiler.parse import expand
+    from proto.lif.lang.compiler.values import read_values
+    from proto.lif.lang.experiments.ids import ROOT
+    from proto.lif.lang.runner.protocol import expand as expand_protocol
+    from proto.lif.lang.viewer.view import expand_values
+
+    here = ROOT / "experiments" / "_old_path_test"  # under experiments/, where `lib/...` is looked for
+    own = ROOT / "experiments" / "lib" / name / name
+    try:
+        here.mkdir()
+        for kind in ("net", "consts", "params", "protocol"):
+            (here / f"circuit.{kind}").write_text(f'use "lib/{name}"\n', encoding="utf-8")
+        assert any(Path(f) == own / "circuit.net" for f, _ in expand(here / "circuit.net")[1])
+        for kind in ("consts", "params"):
+            assert f"lib/{name}/{name}/circuit.{kind}" in expand_values(here / f"circuit.{kind}")
+        assert "MODULES" in read_values(here / "circuit.consts", {"condition": None})
+        assert expand_protocol(here / "circuit.protocol").strip() == expand_protocol(own / "circuit.protocol").strip() != ""
+    finally:
+        for f in here.glob("circuit.*"):
+            f.unlink()
+        here.rmdir()
+
+
+def test_a_pinned_copy_and_a_matrix_find_what_moved():
+    from proto.lif.lang.compiler.compile import _matrix
+    from proto.lif.lang.experiments import pins
+
+    store = pins.ROOT / "experiments" / ".pins"
+    for copy in store.iterdir():
+        if (copy / pins.ORIGIN).is_file():
+            assert next(pins.origin(copy).glob("circuit.*"), None) is not None, copy
+    lots = [_matrix(store / "net_ddba4d4c5541", f"lib/{p}lottery_tokens/lots.npz", "drawn_shown") for p in ("", "emergent/")]
+    assert (lots[0] == lots[1]).all()

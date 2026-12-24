@@ -67,7 +67,7 @@ THETA = 10.0  # mV: the excitation (w p N) that fires a population (an OR's inpu
 KAPPA = 1.0  # inhibition against excitation (a weight means mV at threshold: `LIFConfig`, conductance)
 GN = 10.0  # a slow (NMDA) synapse sums over its long time constant: once charged, w p N counts ten times
 CHARGE = 245.0  # mV ms: what a projection of slow synapses (w p N) gathers, its source firing, before it fires its
-# target (a timer of `STALL`, 0.07 x 0.5 x 20, gives up after about 350 ms, as in L65: lib/tour_walk/circuit.params)
+# target (a timer of `STALL`, 0.07 x 0.5 x 20, gives up after about 350 ms, as in L65: lib/map/tour_walk/circuit.params)
 TAU_SLOW = 100.0  # ms: the slow synapses' decay (`LIFConfig.tau_nmda`), once their source stops
 SETTLE = 2  # steps a latch's set must hold to set it (10 ms)
 SETTLE_CHOICE = 4  # steps an item or a selector's input must hold to win (20 ms)

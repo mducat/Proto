@@ -268,11 +268,14 @@ def _matrix(folder: Path, file: str, key: str):
     (`matrix("lif/12_rules/l82_kinds_seen/eye.npz", "in")`)."""
     import numpy as np
 
+    from ..experiments.ids import renamed
+
     path = Path(folder) / file
     if not path.exists():
         for parent in Path(folder).resolve().parents:
-            if parent.name == "experiments" and (parent / file).exists():
-                path = parent / file
+            if parent.name == "experiments" and (found := next((parent / f for f in (file, renamed(file))
+                                                                if (parent / f).exists()), None)):
+                path = found
                 break
     with np.load(path) as data:
         return data[key]

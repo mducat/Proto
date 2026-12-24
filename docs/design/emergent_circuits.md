@@ -47,7 +47,7 @@ and a state is `cleared by` named events. Four consequences follow, each visible
 1. **The spikes are not needed for the outcome.** `--lite` gives the LIF runs' outcomes on L62 to L101 except the
    clocks (README). If a boolean run agrees, noise, rates and dynamics contribute timing and failures, not the
    computation.
-2. **The code is localist.** The network of `lib/agent_looks` has 231,400 neurons in 11,164 populations joined by
+2. **The code is localist.** The network of `lib/agent/agent_looks` has 231,400 neurons in 11,164 populations joined by
    28,951 projections: about 21 neurons a population, each population named for one function. Only a token's identity
    is a sparse code (five units of 64).
 3. **The control is a program.** The order of an agent's acts is a chain of states (`fetching`, `grasping`, `homing`,

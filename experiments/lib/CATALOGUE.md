@@ -6,32 +6,127 @@ the comments under it are written by hand. A library is not a function with port
 reach into it, which *Surface used* lists (read: a user's lines read the name; bent: they add an `until`, `+=`, `<-`
 or `floor` onto it). How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`.
 
-- `lib/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 2
-- `lib/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 5
-- `lib/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 2
-- `lib/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
-- `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
-- `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 18
-- `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 16
-- `lib/inputs`, used by 2
-- `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 9
-- `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
-- `lib/learned_order`: A choice of what to do next, learned from a late reward, used by 5
-- `lib/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
-- `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 44
-- `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
-- `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 12
-- `lib/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 2
-- `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
-- `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
-- `lib/recruited_tokens`: Tokens and links with no place of their own, used by 3
-- `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 3
-- `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 7
-- `lib/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
-- `lib/surprise_write`: A rule written only by what was not predicted, and wiped by a prediction that fails, used by 2
-- `lib/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
+**At the root**
 
-## lib/agent_looks: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped
+- `lib/inputs`, used by 2
+- `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 7
+
+**`lib/agent/`**
+
+- `lib/agent/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 2
+- `lib/agent/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 5
+- `lib/agent/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 2
+- `lib/agent/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 2
+
+**`lib/emergent/`**
+
+- `lib/emergent/learned_order`: A choice of what to do next, learned from a late reward, used by 5
+- `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
+- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 3
+
+**`lib/kinds/`**
+
+- `lib/kinds/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
+- `lib/kinds/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 9
+- `lib/kinds/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
+- `lib/kinds/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 3
+- `lib/kinds/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
+- `lib/kinds/surprise_write`: A rule written only by what was not predicted, and wiped by a prediction that fails, used by 2
+
+**`lib/map/`**
+
+- `lib/map/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
+- `lib/map/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 44
+- `lib/map/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
+- `lib/map/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 12
+- `lib/map/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
+
+**`lib/puzzles/`**
+
+- `lib/puzzles/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
+- `lib/puzzles/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
+
+**`lib/questions/`**
+
+- `lib/questions/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 18
+- `lib/questions/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 16
+
+## lib/inputs
+
+The drive of the inputs (`input x` in a circuit.net), for the circuits written as text that `use "lib/inputs"`. An
+input on is driven by a steady current; its rate follows it (20 neurons, LIFConfig(), the GPU; INPUT_RATES in
+proto/lif/motifs.py): 12 mV 4 Hz, 16 mV 14 Hz, 20 mV 28 Hz, 25 mV 47 Hz, 32 mV 73 Hz, 40 mV 100 Hz, 50 mV 129 Hz, 60
+mV 155 Hz, 80 mV 197 Hz, 100 mV 231 Hz. A role gives one input its drive, in mV or as a rate in Hz (converted with
+that table): seen : rate=80 (an array: every seen_k) cue : SLOW_INPUT and the protocol one event's: `on cue at 30
+mV`, `pulse seen[k] for SHOW at 120 Hz`.
+
+- **Files**: circuit.params
+
+**Used by** (2)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L82.1 | The eye alone: the traits of a thing read from an image of 16 by 16 pixels | params (not pinned) |
+| lib/signs | Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard | params @4e77f5508fce |
+
+## lib/signs: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard
+
+L104's circuit, for the experiments where agents agree on signs (L104 on). The channel is a handful of signs with no
+meaning given. One agent sees an object and makes a sign; the other hears it and points to an object; both are told
+when the object pointed to is the one seen. What fixes a sign is that success, and nothing else. The speaker's sign
+comes from its synapses, those that the object seen has onto the signs, and where none has been written, from its
+own noise (`babble`). The listener's choice comes from its synapses from the signs onto the objects, and where none
+has been written, from its noise (`guess`). A success writes, in each, the synapses between what was firing then:
+the object seen and the sign made in the speaker, the sign heard and the object chosen in the listener (`<~`).
+Nothing else is learnt; nothing is unlearnt. One speaks and the other listens (the protocol gives the turns). What
+the listener hears: the signs themselves, over a `channel` (SOUND = 0), or a sound, through a bank of filters each
+of which gives spikes (SOUND = 1, L105): the protocol makes the sound of the sign made and plays it into the ear.
+With GESTURE = 1 the listener can also see what the other points at (L106). With OWN_NOISE = 1 the noise is the
+neurons' own: every sign (or object) is driven alike where nothing is written, and the one that wins is the one
+their membrane noise favours then. With OWN_TURNS = 1 the ticks are the agent's own: it makes its sign once one has
+won, points once an object has, and lets the round go when what it saw is gone or what it heard has stopped (L108).
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Size**, compiled alone: 193 populations, 4300 neurons, 435 projections; shape `aa1fae0f8eae`
+- **Inputs**: `tonic`, `clear_round`, `speak`, `choose`, `success`, `shown : OBJECTS`, `babble : SIGNS`, `guess : OBJECTS`, `ear : BANDS`, `look : OBJECTS`
+- **Parts**: the round: what is shown, the ticks of a sign and of a choice, and the shared success; the speaker: the sign its synapses recall for the object seen, or, with none, one of its noise; the listener: the object its synapses point to from the sign heard, or, with none, one of its noise; a sign picked by the agent's own noise (L108); an object picked by the agent's own noise (L108); the turns, the agent's own (L108): a sign made once one has won, an object pointed to once one has, the round let go
+
+**Used by** (7)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L104 | Signs agreed: two agents settle what each sign means, from the successes they share | consts (not pinned), net (not pinned), params (not pinned) |
+| L105 | Signs heard: the sign made is a tone, and the listener hears it through a bank of filters | consts (not pinned), net (not pinned), params (not pinned) |
+| L106 | Words taught by pointing: a person names things and points at them, and the agent learns the names | consts (not pinned), net (not pinned), params (not pinned) |
+| L107 | Signs in an order: which of two objects acts and which is acted on, told by which sign comes first | consts (not pinned), net (not pinned), params (not pinned) |
+| L108 | Signs agreed with nobody pacing: the agents' own noise picks, and each makes its sign, points and lets go by itself | consts (not pinned), net (not pinned), params (not pinned) |
+| L109 | Signs heard through a cochlea of spiking resonators | consts (not pinned), net (not pinned), params (not pinned) |
+| bench/signs_noise_pick | Bench: a sign picked by the neurons' own noise, alone | consts (not pinned), net (not pinned), params (not pinned) |
+
+**Knobs** (5), as written (`tune --knob NAME=...`); those of `lib/inputs` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?PICK_IN` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
+| `?PICK_SELF` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
+| `?PICK_EI` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
+| `?PICK_IE` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
+| `?URGE` | `urge, hunch : w=20 ?URGE, veto=250` |  |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `choice` | state | `<-` L107 | L107 |
+| `seen` | state | `<-` L107 |  |
+| `uttered` | state | `<-` L107 | L107 |
+| `success` | input |  | L107 |
+
+Not touched by any user (35): babble, babbling, band, candidate, choose, clear_round, ear, fancy, guess, guessing,
+heard, hearing, hunch, knows, listening, look, looking, option, pick, pointed, pointing, points, praised, recalled,
+rewarded, said, scene_gone, shown, sign, sign_gone, speak, tonic, urge, wanting, whim.
+
+## lib/agent/agent_looks: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped
 
 L124's network (experiments/lif/17_agent/l124_looks_by_itself), its controls left to the experiment (every condition
 cuts `ask.ch_ask` and `came.write`). L123's network (lib/needs_suppose) and one more need, with no goal: curiosity.
@@ -44,7 +139,7 @@ supposition refuted, is held off until something has been looked at, and the tok
 at first.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/needs_suppose` @5635d30d1314: what follows is its own; its users also see all of the libraries it builds on
+- **Builds on**: `lib/agent/needs_suppose` @5635d30d1314: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 11164 populations, 231400 neurons, 28951 projections; shape `93bf76570b62`
 - **Inputs**: `bare`, `naught`
 - **Parts**: curiosity: in control, it looks at the first thing not looked at; a need that cannot be met yields: held off until something has been looked at; curiosity looks first where the question stopped; the look is over: what stands with the thing has been seen, or nothing does
@@ -54,33 +149,33 @@ at first.
 | Experiment | Title | Pins |
 |---|---|---|
 | L125 | One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles | consts @61f7e974eadb, net @93bf76570b62, params @2802b59cf034 |
-| lib/agent_sees | One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles | consts @61f7e974eadb, net @93bf76570b62, params @2802b59cf034 |
+| lib/agent/agent_sees | One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles | consts @61f7e974eadb, net @93bf76570b62, params @2802b59cf034 |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `further` | population | `+=` L125, lib/agent_sees |  |
-| `member` | population | `+=` L125, lib/agent_sees | L125, lib/agent_sees |
-| `noted` | population | `until` L125, lib/agent_sees |  |
-| `trace_b` | bus | `+=` L125, lib/agent_sees |  |
-| `writing_now` | population | `+=` L125, lib/agent_sees |  |
-| `writing_on` | population | `+=` L125, lib/agent_sees |  |
-| `ans_id` | bus |  | L125, lib/agent_sees |
-| `clear_prog` | input |  | L125, lib/agent_sees |
-| `gaze` | population |  | L125, lib/agent_sees |
-| `gazed` | state |  | L125, lib/agent_sees |
-| `last` | state |  | L125, lib/agent_sees |
-| `look_done` | state |  | L125, lib/agent_sees |
-| `looking` | state |  | L125, lib/agent_sees |
-| `new_question` | input |  | L125, lib/agent_sees |
-| `released` | population |  | L125, lib/agent_sees |
+| `further` | population | `+=` L125, lib/agent/agent_sees |  |
+| `member` | population | `+=` L125, lib/agent/agent_sees | L125, lib/agent/agent_sees |
+| `noted` | population | `until` L125, lib/agent/agent_sees |  |
+| `trace_b` | bus | `+=` L125, lib/agent/agent_sees |  |
+| `writing_now` | population | `+=` L125, lib/agent/agent_sees |  |
+| `writing_on` | population | `+=` L125, lib/agent/agent_sees |  |
+| `ans_id` | bus |  | L125, lib/agent/agent_sees |
+| `clear_prog` | input |  | L125, lib/agent/agent_sees |
+| `gaze` | population |  | L125, lib/agent/agent_sees |
+| `gazed` | state |  | L125, lib/agent/agent_sees |
+| `last` | state |  | L125, lib/agent/agent_sees |
+| `look_done` | state |  | L125, lib/agent/agent_sees |
+| `looking` | state |  | L125, lib/agent/agent_sees |
+| `new_question` | input |  | L125, lib/agent/agent_sees |
+| `released` | population |  | L125, lib/agent/agent_sees |
 
 Not touched by any user (29): aimed, bare, beaten, beheld, directed, explored, foiled, gazing, glancing,
 look_ending, looked, lulled, naught, nothing_there, nowhere, peering, pointed, pointing, revealed, roaming, rooted,
 sated, seen_bare, seen_through, shown_more, sought, thwarted, unexplored, wandering.
 
-## lib/agent_revises: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again
+## lib/agent/agent_revises: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again
 
 L126's network (experiments/lif/17_agent/l126_belief_that_fails), its controls left to the experiment (every
 condition cuts `ask.ch_ask` and `came.write`). L125's network (lib/agent_sees). There a link that stood is kept as a
@@ -93,7 +188,7 @@ is, once more), and the need's question, asked again, lacks its link: the keys a
 failed more doubted than before.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/agent_sees` @adf3b4d717cd: what follows is its own; its users also see all of the libraries it builds on
+- **Builds on**: `lib/agent/agent_sees` @adf3b4d717cd: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 12554 populations, 256124 neurons, 32825 projections; shape `4cb7e9429f26`
 - **Parts**: a belief that fails: the store stays shut and nothing was supposed; the token that believed lets go of what it holds, and is to look at again; no conclusion is named: the token a question started from writes nothing at its end; a need held off with nothing left to look at asks again; what failed is doubted more
 
@@ -174,7 +269,7 @@ Not touched by any user (22): disowning, held_here, hindered, lapsing, let_down,
 pausing, rested, retrying, reviewed, shed, slipping_doubted, slipping_fair, slipping_plain, to_review, unlearning,
 unnamed, ventured, visited, weary.
 
-## lib/agent_sees: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles
+## lib/agent/agent_sees: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles
 
 L125's network (experiments/lif/17_agent/l125_sees_what_things_are), its controls left to the experiment (every
 condition cuts `ask.ch_ask` and `came.write`). L124's network (lib/agent_looks) with an eye (L82's, with L84's
@@ -185,7 +280,7 @@ key looked at is an image, the eye gives its traits, and the token looked at sto
 trait of, by the write every link uses. The relation `is a` has no input any more.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/agent_looks` @93bf76570b62: what follows is its own; its users also see all of the libraries it builds on
+- **Builds on**: `lib/agent/agent_looks` @93bf76570b62: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 12220 populations, 248924 neurons, 32077 projections; shape `adf3b4d717cd`
 - **Inputs**: `pixel : PIXELS`, `lit`, `examine`, `kind`, `decide`
 - **Parts**: the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait; a trait in view: the look relayed for each trait glimpsed over a floor; a kind's traits: kept in synapses when the kind is taught, none of them lacking in what resembles it; the kind seen: the thing looked at stores `is a` to the kind it resembles, and answers that kind's call; an image that resembles nothing is looked at once more
@@ -195,589 +290,129 @@ trait of, by the write every link uses. The relation `is a` has no input any mor
 | Experiment | Title | Pins |
 |---|---|---|
 | L126 | One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again | consts @98f6087579dd, net @adf3b4d717cd, params @d835d657423e |
-| lib/agent_revises | One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again | consts @98f6087579dd, net @adf3b4d717cd, params @d835d657423e |
+| lib/agent/agent_revises | One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again | consts @98f6087579dd, net @adf3b4d717cd, params @d835d657423e |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `closing` | population | `until` L126, lib/agent_revises |  |
-| `down_doubted` | state | `<-` L126, lib/agent_revises |  |
-| `down_fair` | state | `<-` L126, lib/agent_revises |  |
-| `down_plain` | state | `<-` L126, lib/agent_revises |  |
-| `explored` | state | `until` L126, lib/agent_revises |  |
-| `sought` | state | `<-` L126, lib/agent_revises |  |
-| `thwarted` | state | `until` L126, lib/agent_revises; `<-` L126, lib/agent_revises | L126, lib/agent_revises |
-| `adopter` | population |  | L126, lib/agent_revises |
-| `clear_prog` | input |  | L126, lib/agent_revises |
-| `current` | register |  | L126, lib/agent_revises |
-| `fair` | state |  | L126, lib/agent_revises |
-| `gazed` | state |  | L126, lib/agent_revises |
-| `in_play` | population |  | L126, lib/agent_revises |
-| `look_done` | state |  | L126, lib/agent_revises |
-| `named` | state |  | L126, lib/agent_revises |
-| `new_question` | input |  | L126, lib/agent_revises |
-| `plain` | population |  | L126, lib/agent_revises |
-| `port` | population |  | L126, lib/agent_revises |
-| `sated` | population |  | L126, lib/agent_revises |
-| `shut` | input |  | L126, lib/agent_revises |
-| `sure` | state |  | L126, lib/agent_revises |
-| `tonic` | input |  | L126, lib/agent_revises |
-| `trace` | bus |  | L126, lib/agent_revises |
-| `trace_b` | bus |  | L126, lib/agent_revises |
-| `urge` | population |  | L126, lib/agent_revises |
+| `closing` | population | `until` L126, lib/agent/agent_revises |  |
+| `down_doubted` | state | `<-` L126, lib/agent/agent_revises |  |
+| `down_fair` | state | `<-` L126, lib/agent/agent_revises |  |
+| `down_plain` | state | `<-` L126, lib/agent/agent_revises |  |
+| `explored` | state | `until` L126, lib/agent/agent_revises |  |
+| `sought` | state | `<-` L126, lib/agent/agent_revises |  |
+| `thwarted` | state | `until` L126, lib/agent/agent_revises; `<-` L126, lib/agent/agent_revises | L126, lib/agent/agent_revises |
+| `adopter` | population |  | L126, lib/agent/agent_revises |
+| `clear_prog` | input |  | L126, lib/agent/agent_revises |
+| `current` | register |  | L126, lib/agent/agent_revises |
+| `fair` | state |  | L126, lib/agent/agent_revises |
+| `gazed` | state |  | L126, lib/agent/agent_revises |
+| `in_play` | population |  | L126, lib/agent/agent_revises |
+| `look_done` | state |  | L126, lib/agent/agent_revises |
+| `named` | state |  | L126, lib/agent/agent_revises |
+| `new_question` | input |  | L126, lib/agent/agent_revises |
+| `plain` | population |  | L126, lib/agent/agent_revises |
+| `port` | population |  | L126, lib/agent/agent_revises |
+| `sated` | population |  | L126, lib/agent/agent_revises |
+| `shut` | input |  | L126, lib/agent/agent_revises |
+| `sure` | state |  | L126, lib/agent/agent_revises |
+| `tonic` | input |  | L126, lib/agent/agent_revises |
+| `trace` | bus |  | L126, lib/agent/agent_revises |
+| `trace_b` | bus |  | L126, lib/agent/agent_revises |
+| `urge` | population |  | L126, lib/agent/agent_revises |
 
 Not touched by any user (32): again_at, bewildered, blank, complete, decide, examine, glimpse, hidden, imaged,
 in_sight, kind, lacking, lacks, like_id, lit, looked_at, lookend, pixel, puzzled, recognised, resembles, sorted_now,
 sorting, stale, taught, taught_with, told_apart, trait, typical, typical_some, unsure, viewing.
 
-## lib/bound_links: Tokens that hold patterns, linked by bound relations
+## lib/agent/needs_suppose: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named
 
-Relations and pointers as bound patterns (L62), copied from experiments/lif/08_tokens/l62_bound_links: the tokens
-and bound links L63 and L64 build on. Each token holds the object shown as a pattern (3 units of 8). For each
-relation, it stores the identity of the next token (3 units of 12) permuted by the relation's key; asking a relation
-reads it back through the inverse permutation, and only the right relation gives back an identity. The same network
-as `l62_lif_bound_links.net_of`, written for reading: names, order and a few relays differ (`faithful/` is the line-
-for-line copy, with the same fingerprint).
-
-- **Files**: circuit.consts, circuit.net, circuit.params
-- **Size**, compiled alone: 1931 populations, 41160 neurons, 4228 projections; shape `7c5e4d3b8ee5`
-- **Inputs**: `tonic`, `clear_prog`, `clear_x`, `copy`, `clear_answer`, `object : OBJECTS`, `relation : RELATIONS`, `origin : OBJECTS`, `ask : RELATIONS`
-- **Parts**: inputs: objects and relations shown, the origin, the clock's ticks; writing: the first free token takes the object shown, as a pattern; links: each token stores the next one's identity, permuted by the relation; the agent, the token reached, the current token and the answer; the step: the matched token's link read through the relation asked
-- **Lesions**: "no veto" cuts `reached.veto`
-
-**Used by** (5)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| L62 | Relations and pointers as bound patterns | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
-| L63 | Two links superposed in one store | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
-| L64 | A walk on bound links driven by a loop of selection | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
-| L65a | Four relations on bound links | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
-| lib/tour_walk | A tour written as tokens, a walk that searches its moves | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
-
-**Knobs** (16), as written (`tune --knob NAME=...`)
-
-| Knob | Line | Why |
-|---|---|---|
-| `?L53_GATE` | `GATE = {w_relay: 8, w_hold: 30} ?L53_GATE` | a gate by disinhibition |
-| `?L53_WRITE` | `WRITE = GATE \| {w_relay: 20} ?L53_WRITE` | an input relayed into a module (~45 Hz) |
-| `?L53_STRONG` | `STRONG = GATE \| {w_hold: 60, w_release: 30} ?L53_STRONG` |  |
-| `?L53_HAND` | `HELD = STRONG \| {w_relay: 20} ?L53_HAND` | a link's relay, fast synapses |
-| `?L53_LATCH` | `LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH` |  |
-| `?L53_HOLD` | `HOLD = LATCH \| {w_recurrent: 1.0} ?L53_HOLD` | a latch that holds for the trial |
-| `?L53_DETECT` | `DETECT = {on: 8, input: 20, tonic: 12, silence: 8} ?L53_DETECT` | an OR's and a NOT's weights |
-| `?L53_REGISTER` | `REGISTER = {w_write: 20, w_self: 0.7, w_ei: 4, w_ie: 8} ?L53_REGISTER` |  |
-| `?L53_WIRE` | `W53 = {want: 10, veto: 30, reset: 150, prog: 150} ?L53_WIRE` |  |
-| `?L54_STEP` | `ITEM = REGISTER ?L54_STEP \| {w_write: W53.want}` | an item of a register written by a step |
-| `?L60_WIRE` | `LEAVE = {leave: 2} ?L60_WIRE` | a module's `last` let go |
-| `?L61_SEL` | `SEL = {w_in: 10, w_self: 1, w_ei: 4, w_ie: 12} ?L61_SEL` | one of several (wta) |
-| `?L62_READ_HOLD` | `READ = GATE \| {w_relay: 20, w_hold: 150 ?L62_READ_HOLD, w_release: 75}` |  |
-| `?L61_BIAS` | `match : floor=17 ?L61_BIAS` | the bias three coincidences overcome |
-| `?L61_MATCH` | `match.agent : gate=TIGHT, w=3 ?L61_MATCH` | the agent's unit as the source: the token's leaks |
-| `?L54_TIMES` | `T = {load: 200, ask: 300, clear: 250, copy: 200, gap: 50} ?L54_TIMES` | a clear of 100 ms: the registers came back |
-
-**Surface used**: the library's names its users' own lines touch
-
-| Name | Kind | Bent by | Read by |
-|---|---|---|---|
-| `last` | state | `+=` L63, L65a, lib/tour_walk | lib/tour_walk |
-| `next_written` | population | `+=` L63, L65a, lib/tour_walk |  |
-| `recruited` | population | `until` L63, L65a, lib/tour_walk | lib/tour_walk |
-| `answer` | register | `until` L64, lib/tour_walk | L64, lib/tour_walk |
-| `ask` | input | `+=` L64, lib/tour_walk |  |
-| `clear_answer` | input | `+=` L64, lib/tour_walk | lib/tour_walk |
-| `clear_x` | input | `+=` L64, lib/tour_walk | lib/tour_walk |
-| `copy` | input | `+=` L64, lib/tour_walk |  |
-| `current` | register | `<-` lib/tour_walk | L64, lib/tour_walk |
-| `chosen` | population | `until` lib/tour_walk |  |
-| `identity` | bus | `+=` lib/tour_walk |  |
-| `link` | state | `<-` lib/tour_walk |  |
-| `writing` | population | `until` lib/tour_walk |  |
-| `feature` | bus |  | L63, L65a, lib/tour_walk |
-| `gap` | population |  | L63, L65a, lib/tour_walk |
-| `unit` | state |  | L63, L65a, lib/tour_walk |
-| `agent` | state |  | L64, lib/tour_walk |
-| `reached` | register |  | L64, lib/tour_walk |
-| `free` | population |  | lib/tour_walk |
-| `relation` | input |  | lib/tour_walk |
-
-Not touched by any user (10): address, answer_unit, asked, clear_prog, match, object, origin, shown, taken, tonic.
-
-## lib/cycle_clock: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen
-
-lib/kind_rules with what L98 and L99 built. A sign watched just after another keeps that one's identity in synapses:
-the cycle, learned by watching it once. A clock of beats that follow one another by themselves (L33's ring) starts
-again when a sign is seen to change, and the beat it had reached is kept in synapses: how long a sign lasts. Unseen,
-the clock turns by itself at that pace, and the first beats of each turn step the model: the sign that was watched
-after the one foreseen takes its place. The sign foreseen when the gate was found open keeps it, and at the gate the
-agent pushes when that sign is foreseen (or at each turn while none is known). L99's circuit, to the synapse
-(tests/test_lib_cycle_clock.py); its protocol holds how a sign is found and watched. The world is the experiment's.
-
-- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/kind_rules` @88da32e18193: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 13009 populations, 271470 neurons, 40050 projections; shape `e292881ce8a7`
-- **Inputs**: `see_sign`, `pass_on`, `drop_sign`, `drop_before`, `changed`, `pacing`, `note`, `forget_fore`, `imagine`, `went_through`, `at_gate`
-- **Parts**: the sign seen: the one the world shows now, and the one watched just before it; the clock: beats that follow one another by themselves; a turn starts it again from the first; how long a sign lasts: the beat the clock had reached when the sign was seen to change, kept in synapses; what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue; the sign foreseen: it starts as the sign seen; at each turn of the clock the sign that follows it takes its place; the gate found open: the sign foreseen then keeps it; at the gate: it is pushed at a fixed beat of a turn, when the gate was seen open under the sign foreseen
-
-**Used by** (1)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| L100 | When to leave: the plan's wave moves the clock on by the length of each move, and the agent leaves when the gate will be open | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-
-**Knobs** (6), as written (`tune --knob NAME=...`); those of `lib/kind_rules` apply too
-
-| Knob | Line | Why |
-|---|---|---|
-| `?L98_FOLLOW` | `FOLLOW = 8 ?L98_FOLLOW` | a synapse from a unit of the cue's identity (L95's GUARD) |
-| `?L99_PACE` | `PACE = 24 ?L99_PACE` | a synapse from the beat kept: the turn comes whatever that beat's rate |
-| `?L99_PACE_FLOOR` | `PACE_FLOOR = 10 ?L99_PACE_FLOOR` | against the noise of the population that says the time is over |
-| `?L99_BEAT` | `BEAT = 4 ?L99_BEAT` | by how much a beat holds the next off: how long it lasts (about 100 ms) |
-| `?L99_TURN` | `TURN = 40 ?L99_TURN` | a turn onto the first beat: over what the beat running holds it off by |
-| `?L99_DUE` | `DUE = 0.3 ?L99_DUE` | the turn onto its latch, slowly: some tens of ms |
-
-**Surface used**: the library's names its users' own lines touch
-
-| Name | Kind | Bent by | Read by |
-|---|---|---|---|
-| `period_over` | bus | `+=` L100 |  |
-| `want_ask` | population | `until` L100 |  |
-| `beat` | ring |  | L100 |
-| `changed` | input |  | L100 |
-| `clear_prog` | input |  | L100 |
-| `clear_wave` | input |  | L100 |
-| `forget_fore` | input |  | L100 |
-| `home` | population |  | L100 |
-| `open_now` | population |  | L100 |
-| `seal` | input |  | L100 |
-
-Not touched by any user (41): at_gate, attempt, begun, certain, comes_after, comes_next, cue, cue_fore, cue_id,
-cue_seen, drop_before, drop_next, drop_sign, foreseen, handed_on, imagine, knows_open, lets_through, move_on, note,
-open_seen, open_then, pacing, pass_on, pressing, push, push_beat, see_sign, seen_now, shift_out, shifted,
-sign_before, sign_now, some_upcoming, stepped_on, takes_note, tick, turn_due, turning, upcoming, went_through.
-
-## lib/held_question: A question held and answered on the map: its relations in slots, its answer stored, a name defined
-
-What L70 to L74 built on lib/map_plan_shared, in one place: each token's links in two stores by the relation (L74);
-a question told as relations, held in slots and followed in the order told, with climbs by `is a` (L70, L71); the
-answer stored on the token the question started from, under a name (L72); a name defined once as relations,
-retrieved where a conclusion is stored and computed from its definition where not (L73). The lines are those of L73
-and L74, which stay as they were written.
+L123's network (experiments/lif/17_agent/l123_needs_ask_and_try), its controls left to the experiment (every
+condition cuts `ask.ch_ask` and `came.write`). NEEDS may be more than the needs that have a goal (GOAL): a need with
+no goal shows nothing, and the experiment says what it does (L124's curiosity). What L110 to L122 built one at a
+time, in one network (lib/held_question_synaptic, L80's), with nobody asking: needs compete for the workspace
+(L120); the one in control shows it the thing that would meet it; its question is not wired: it is a chain of
+relations kept under that thing's token, called back (L118); the relations are not named: how two things stand comes
+as a pattern, taken by the first free key (L122); where the question lacks a link (it ends on a kind: "a key", no
+key in particular), the things of that kind are listed and supposed in turn, on layers of their own (L116, L119),
+the least doubted first (L121); the world tries what the question ends on and answers that the need is met, or that
+it is not (L117's test, by acting): refuted, the supposition is dropped and the next taken; what stood is written as
+a belief, by the write every link uses. An opening the beliefs foretold is asked under no supposition, and writes
+nothing (L111: written only by what was not predicted). `is a` is the network's own relation, not the world's (a
+kind is told here; lib/kinds deduces it from traits): its key is the one the library climbs by, and no way takes it.
+L119's, L120's, L121's and L122's lines are copied (docs/tech_debt.md); the names two of them shared are changed on
+the needs' side (clearing, voicing, under_way).
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 19347 populations, 421120 neurons, 41021 projections; shape `f4093f90ab2f`
-- **Inputs**: `say : RELATIONS`, `clear_q`, `name : RELATIONS`, `learn`
-- **Parts**: a pointer only from a token the survey took as reached; two losses of the walks, traced in L77; the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69); the question held: a slot per relation, the first slot still filled the one asked; the relations the search may ask: the head slot's, and `is a` while a slot is left; on a new token, every relation is to try again: held off for as long as the move is (L69); a conclusion stored: the token the question started from linked to the one it ended on, under its name; a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing
-
-**Used by** (18)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| L75 | One network, facts, a definition and questions mixed: retrieved where it can be, computed where not | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| L76 | A puzzle solved from what was told: a door to pass, its key to fetch first, the goal taken up again | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| L77 | A puzzle two deep: the key behind a second door, the rule applied to what bars the way, one goal kept | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| L78 | What is left to do, kept: every token that bars the way and the last one met, no return to the first door | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G01 | The two-door puzzle as its gates: the base of the pushing puzzles | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G02 | A box pushed onto its target: where to stand found by carrying the target's way to the box one place further | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G03 | A push supposed before it is made: the box's move followed on the map, the push made only if it ends on the target | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G04 | Two pushes in a row: the box's place carried by the network, moved by the push it made | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G05 | Pushes counted before they are made: the box followed in thought to its target, a step a push | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G06 | A dead box seen before it is tried: no place behind it, and the other box taken | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G07 | Where the target is, told by another: one agent knows it, the other pushes | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G08 | A box that turns: each push along the pointer of the box's own place, in a wave from the target | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G09 | A push refused, and the way changed: a place too narrow for the box, marked where the push would have led | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G10 | A box moved by someone else: seen at its new place, and the plan taken up from there | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G11 | A failure told: the place one agent was refused, named to another, which never tries it | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| G12 | Two boxes, two targets: the first box placed becomes part of the world, every later wave goes round it | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
-| lib/held_question_synaptic | A question held and answered on the map, the links of a token held in synapses | consts @1476d7978f78, net @f4093f90ab2f, params @ec97002356a4 |
-| lib/puzzle | A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on | consts @1476d7978f78, net @f4093f90ab2f, params @ec97002356a4 |
-
-**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
-
-| Knob | Line | Why |
-|---|---|---|
-| `?MAP_HOP_VETO` | `HOP_VETO = W53.veto ?MAP_HOP_VETO` | 0: a pointer from any spike of `reached`, as lib/map_plan |
-| `?MAP_REACH_FLOOR` | `REACH_FLOOR = 12 ?MAP_REACH_FLOOR` | a little over one unit of an address (decode 10); 0: none, as lib/map |
-
-**Surface used**: the library's names its users' own lines touch
-
-| Name | Kind | Bent by | Read by |
-|---|---|---|---|
-| `stored` | bus | `until` lib/held_question_synaptic; `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/held_question_synaptic, lib/puzzle |  |
-| `stored_b` | bus | `until` lib/held_question_synaptic; `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/held_question_synaptic, lib/puzzle |  |
-| `act` | register | `until` G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `allowed` | bus | `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |  |
-| `current` | register | `<-` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle | G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
-| `exhausted` | population | `until` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |  |
-| `hit` | population | `until` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle; `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |  |
-| `lit` | state | `<-` G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `toward` | state | `<-` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |  |
-| `want` | state | `<-` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle | L76, L77, L78, G01, lib/puzzle |
-| `ch_clear` | population | `until` L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |  |
-| `agent` | state | `<-` G07, G11 |  |
-| `reading` | population | `until` lib/held_question_synaptic | lib/held_question_synaptic |
-| `asking` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/held_question_synaptic, lib/puzzle |
-| `clear_prog` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/held_question_synaptic, lib/puzzle |
-| `chosen` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `clear_wave` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `heading` | register |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `link` | state |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `link_b` | state |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `moved` | state |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `reached` | register |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `seeded` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `survey` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `tonic` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `unread` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `got` | population |  | L78, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle |
-| `point` | bus |  | G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
-| `follow` | input |  | G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
-| `step` | state |  | G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
-| `at` | state |  | G04, G05, G06, G07, G08, G09, G10, G11, G12 |
-| `unit` | state |  | G07, G11 |
-| `bound` | bus |  | lib/held_question_synaptic |
-| `bound_b` | bus |  | lib/held_question_synaptic |
-| `bound_back` | bus |  | lib/held_question_synaptic |
-| `bound_back_b` | bus |  | lib/held_question_synaptic |
-| `bound_new` | bus |  | lib/held_question_synaptic |
-| `closing` | population |  | lib/held_question_synaptic |
-| `concluded` | population |  | lib/held_question_synaptic |
-| `landing` | population |  | lib/held_question_synaptic |
-| `related` | population |  | lib/held_question_synaptic |
-| `storing` | population |  | lib/held_question_synaptic |
-
-Not touched by any user (41): ans_id, barred, busy, calling, clear_q, defined_head, due, expanding, filled, full,
-gone, has_rule, home, idle, is_new, learn, left_q, loading, name, named, naming, new_head, own_step, popped,
-popping, rule, ruled, say, saying, sent, sent_b, settled, swapped, target, told, unexpanded, unhopped, unruled,
-untried, vacant, waiting.
-
-## lib/held_question_synaptic: A question held and answered on the map, the links of a token held in synapses
-
-lib/held_question with its stores swapped. There a token keeps its links in two stores of latches (`link`, `link_b`:
-a latch per identity unit, each with its write gates and a gate to read it, `sent`): 25 to 30 thousand of a token's
-43 thousand neurons. Here the pattern to store appears on a layer every token shares, one layer per store and per
-pattern written at one time (the link on and the link back are written at once, by two tokens), and a token has two
-small populations, its ports: one fires while it writes a link on or a conclusion, the other while it writes a link
-back, both while it is read. A port's synapses onto the layers start at 0 and are written whole while the port, a
-unit of the layer and the token's write signal fire together (`<~`, motifs.bind;
-experiments/bench/map_link_synapses). Read, the ports alone light on the layers the units they were written with.
-What the rest reads (`stored`, `stored_b`, `address`, `reached`) and what writes (`storing`, `landing`, `closing`)
-keep their meaning. Still three links at most in a store: the limit is the code's (five units of an identity among
-64, permuted by a key), not the latches'.
-
-- **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/held_question` @f4093f90ab2f: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 8375 populations, 173520 neurons, 20710 projections; shape `88f4a7be48b6`
-- **Parts**: the links in synapses: a layer per store and per pattern written at one time, a port per token on each
-
-**Used by** (16)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| L80 | L75's session on links held in synapses: the same questions on 174k neurons instead of 421k | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L110 | The workspace in the network that reasons: an object gets in whole or not at all, one of two, one thing at a time | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L113 | Confidence read from the workspace's competition: a question declined when two tokens were chosen at once | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L114 | Doubt kept as a link to a token: a wager declined later, from what was noted when the choice was contested | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L115 | Doubt said: an agent names a thing and says it doubts it, and another declines its wagers on things it never saw | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L116 | A link supposed: written apart from what is believed, its consequences derived, and dropped with them | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L117 | A supposition tested: dropped by the network when its consequence is not what is seen, kept when it is | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L118 | A chain of relations kept under a token: a question followed once, called again by one sign, on other things | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L119 | A supposition proposed: the network lists the things of a kind, supposes them in turn, and moves on from those it refutes | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L120 | Needs that compete for the workspace: the most pressing asks what would meet it, and lets go once met | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L121 | A doubt on each supposition: lower each time it stands, higher each time it is refuted, and the least doubted tried first | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L122 | Relations not named: how two things stand comes as a pattern, and the first free key takes it | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| L123 | One agent: a need asks its own question, supposes what it lacks, tries it, and keeps what stood, on relations nobody named | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| bench/ways_taken | Bench: ways taken by patterns, alone | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| bench/workspace_margin | Bench: the workspace's competition alone, two objects shown together | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-| lib/needs_suppose | An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
-
-**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/held_question` apply too
-
-| Knob | Line | Why |
-|---|---|---|
-| `?SYN_BOUND` | `BOUND = 6 ?SYN_BOUND` | a synapse once written (mV) |
-| `?SYN_PORT` | `PORT = 35 ?SYN_PORT` | what makes a token's port fire |
-
-**Surface used**: the library's names its users' own lines touch
-
-| Name | Kind | Bent by | Read by |
-|---|---|---|---|
-| `timer_ask` | population | `until` L110, L113, L114, L115, L116, L117, L118, L119, L120, L121, L123, lib/needs_suppose |  |
-| `writing_now` | population | `+=` L114, L115, L119, L121, L123, lib/needs_suppose | L110, L113, L114, L115, L116, L117, L118, L119, L120, L121, L123, lib/needs_suppose |
-| `clear_x` | input | `+=` L119, L120, L121, L123, lib/needs_suppose | L113, L114, L115, bench/workspace_margin |
-| `run` | state | `until` L113, L114, L115 | L119, L120, L121, L123, lib/needs_suppose |
-| `trace` | bus | `until` L116, L117, L119, L121, L123, lib/needs_suppose; `+=` L114, L115, L123, lib/needs_suppose | L116, L117, L119, L121 |
-| `writing_on` | population | `+=` L114, L115, L119, L121, L123, lib/needs_suppose | L116, L117, L119, L121, L123, lib/needs_suppose |
-| `ask` | input | `until` L119, L121, L123, lib/needs_suppose; `+=` L114, L115 |  |
-| `clear_q` | input | `+=` L119, L120, L121, L123, lib/needs_suppose | L118 |
-| `current` | register | `<-` L119, L121, L123, lib/needs_suppose | L117, L119, L120, L121, L123, lib/needs_suppose |
-| `relation` | input | `+=` L122, L123, bench/ways_taken, lib/needs_suppose | L119, L121, L123, lib/needs_suppose |
-| `stored` | bus | `+=` L116, L117, L119, L121, L123, lib/needs_suppose |  |
-| `stored_b` | bus | `+=` L116, L117, L119, L121, L123, lib/needs_suppose |  |
-| `trace_b` | bus | `until` L116, L117, L119, L121, L123, lib/needs_suppose; `+=` L123, lib/needs_suppose | L116, L117, L119, L121 |
-| `want` | state | `<-` L118, L119, L120, L121, L123, lib/needs_suppose | L118, L119, L121, L123, lib/needs_suppose |
-| `again` | input | `+=` L119, L120, L121, L123, lib/needs_suppose |  |
-| `clear_answer` | input | `+=` L119, L120, L121, L123, lib/needs_suppose |  |
-| `start` | input | `+=` L119, L120, L121, L123, lib/needs_suppose | L119, L121, L123, lib/needs_suppose |
-| `origin` | input | `+=` L115, L120, L123, lib/needs_suppose |  |
-| `trace_back` | bus | `until` L116, L117, L119, L121 | L116, L117, L119, L121 |
-| `trace_back_b` | bus | `until` L116, L117, L119, L121 | L116, L117, L119, L121 |
-| `clear_wave` | input | `+=` L120, L123, lib/needs_suppose |  |
-| `say` | input | `+=` L122, L123, lib/needs_suppose |  |
-| `chosen` | population |  | L113, L114, L115, L118, L119, L120, L121, L123, bench/workspace_margin, lib/needs_suppose |
-| `clear_prog` | input |  | L116, L117, L118, L119, L120, L121, L122, L123, bench/ways_taken, lib/needs_suppose |
-| `tonic` | input |  | L114, L115, L116, L117, L119, L120, L121, L123, lib/needs_suppose |
-| `port` | population |  | L114, L115, L116, L117, L119, L121, L123, lib/needs_suppose |
-| `asking` | population |  | L116, L117, L119, L121, L123, lib/needs_suppose |
-| `dead` | state |  | L119, L120, L121, L123, lib/needs_suppose |
-| `left_q` | population |  | L119, L120, L121, L123, lib/needs_suppose |
-| `unit` | state |  | L114, L115, L117, L119, L121 |
-| `ag_on` | bus |  | L119, L121, L123, lib/needs_suppose |
-| `ans_id` | bus |  | L119, L121, L123, lib/needs_suppose |
-| `bound` | bus |  | L116, L117, L119, L121 |
-| `bound_b` | bus |  | L116, L117, L119, L121 |
-| `bound_back` | bus |  | L116, L117, L119, L121 |
-| `bound_back_b` | bus |  | L116, L117, L119, L121 |
-| `bound_new` | bus |  | L116, L117, L119, L121 |
-| `gap` | population |  | L122, L123, bench/ways_taken, lib/needs_suppose |
-| `gone` | state |  | L119, L121, L123, lib/needs_suppose |
-| `identity` | bus |  | L119, L121, L123, lib/needs_suppose |
-| `landing` | population |  | L116, L117, L119, L121 |
-| `port_back` | population |  | L116, L117, L119, L121 |
-| `res_on` | population |  | L119, L121, L123, lib/needs_suppose |
-| `shown` | population |  | L122, L123, bench/ways_taken, lib/needs_suppose |
-| `storing` | population |  | L119, L121, L123, lib/needs_suppose |
-| `tried` | state |  | L119, L121, L123, lib/needs_suppose |
-| `agent` | state |  | L120, L123, lib/needs_suppose |
-| `full` | state |  | L120, L123, lib/needs_suppose |
-| `allowed` | bus |  | L123, lib/needs_suppose |
-| `answer` | register |  | L114, L115 |
-| `ask_by` | population |  | L123, lib/needs_suppose |
-| `concluded` | population |  | L123, lib/needs_suppose |
-| `popped` | population |  | L119, L121 |
-
-Not touched by any user (2): quiet, silent.
-
-## lib/inputs
-
-The drive of the inputs (`input x` in a circuit.net), for the circuits written as text that `use "lib/inputs"`. An
-input on is driven by a steady current; its rate follows it (20 neurons, LIFConfig(), the GPU; INPUT_RATES in
-proto/lif/motifs.py): 12 mV 4 Hz, 16 mV 14 Hz, 20 mV 28 Hz, 25 mV 47 Hz, 32 mV 73 Hz, 40 mV 100 Hz, 50 mV 129 Hz, 60
-mV 155 Hz, 80 mV 197 Hz, 100 mV 231 Hz. A role gives one input its drive, in mV or as a rate in Hz (converted with
-that table): seen : rate=80 (an array: every seen_k) cue : SLOW_INPUT and the protocol one event's: `on cue at 30
-mV`, `pulse seen[k] for SHOW at 120 Hz`.
-
-- **Files**: circuit.params
+- **Builds on**: `lib/questions/held_question_synaptic` @88f4a7be48b6: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 10864 populations, 225000 neurons, 28171 projections; shape `5635d30d1314`
+- **Inputs**: `how : HOW_UNITS`, `drop`, `new_question`, `keep`, `recall`, `need : NEEDS`, `met : NEEDS`, `settle`, `shut`
+- **Parts**: a question waits for a write, and a relation given up is no longer asked; how two things stand: a pattern the world gives, no relation named; a way two things can stand: the first free one takes a pattern none knows, and answers it from then on; the way that answers is the relation: of a link with a thing in view, of a question's word with none; what is supposed is written apart; the question kept: its words, the thing it is asked of, and where it lacked a link; a chain of relations kept under a token, and called by it; needs: a level each, one in control at a time; the need in control asks its question: the workspace wiped, what would meet it shown, its chain called, the loop started; the things of a kind: a token answers the token it was said to be one of; the world's answer to what was tried; refuted, or nothing in particular: the supposition dropped, its token marked, the loop cleared; the next supposition: the least doubted token listed and not ruled out; how much each thing is doubted as a supposition, from one question to the next; the supposed link written: the token that lacked a link, to the token tried, under the relation that reached nothing; the question asked again: the loop back on its subject, its words back in the slots, started; what stood is kept: the supposed link written again, as a belief
 
 **Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L82.1 | The eye alone: the traits of a thing read from an image of 16 by 16 pixels | params (not pinned) |
-| lib/signs | Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard | params @4e77f5508fce |
+| L124 | One agent looks by itself: a need it cannot meet yields to curiosity, which looks where the question stopped, and the needs are met from what was found | consts @8584f5daa475, net @5635d30d1314, params @9b2c5c79b2ca |
+| lib/agent/agent_looks | An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped | consts @8584f5daa475, net @5635d30d1314, params @9b2c5c79b2ca |
 
-## lib/kind_rules: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold
-
-lib/kinds with what L85 to L92 share. A door is met shut; a thing is fetched and the door tried, until it opens
-(L79); the kinds of what is in hand are then read back from the things' own `is a` links and written together on the
-kind of the door, DOOR `opened by` KEY and CARD, one link that holds several identities (L83, L85). At the next door
-the question reaches one kind of the rule at a time, a thing of it is fetched, the kind is no longer reached
-(`provided`), and the door is tried when nothing is lacking. The protocol shows, paces and carries out; what to
-fetch, where, and when to try the door are the network's. What an experiment adds is turned on by a constant in its
-`circuit.consts`, after the `use` (all 0 as given). REVISE: the way is shut though nothing was lacking, so the rule
-names too little and is written again (L86). GONE: a thing may be gone, and a kind not to be had (L87). ALTERNATIVE,
-with GONE: what opens the door without the rule's kind is another way, a second link (L87). PUT_DOWN: with nothing
-left to try, things are put down until the door opens (L88). BAN, with PUT_DOWN: the kinds of what was put down are
-written as not to hold, a link of its own (L88). PLACES: places are found by walking, the moves explored, and places
-to finish gone back to (L90 to L92). CHAINED, with GONE: several doors in an episode, one on the way to what another
-needs (L93, L94); not run with PUT_DOWN, the two say differently what is in hand. OWN_RULE: nothing is lacking only
-where a rule was read that names what is in hand (L101). An experiment's controls are those constants, by condition,
-and its lesions. Each circuit was compared with that of the experiment it comes from (tests/test_lib_kind_rules.py).
-
-- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/kinds` @f79bd3531d13: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 13840 populations, 288900 neurons, 39659 projections; shape `88da32e18193`
-- **Inputs**: `choose`, `take`, `takeable`, `used`, `missing`, `handed`, `dropped`, `weigh`, `opened`, `consider`, `forget`, `whose`, `reconsider`, `generalise`, `note_success`, `mapped`, `settle`, `roam`, `explore`, `wall : 4`, `resume`
-- **Parts**: the guided walk: a move taken is let go once the token stood on points elsewhere (L101); the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called; where a question with no answer ended: on a kind whose place is asked, or where a fact is missing; what can be taken: a thing seen as one the agent can carry (L79); a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused; what is in hand is what the world gave; a thing whose way is shut is set aside; a door keeps what opened it (L93); a thing gone, and a kind that cannot be had: it is called and no thing answers that can still be tried (L87); the alternative: a second link of the same token, read with the rule once a kind of the rule cannot be had (L87); nothing left to try: the first thing the door refused is put down, and the door is tried without it (L88); what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached; one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached; nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried; what must not be held: read where the question found nothing lacking, its things in hand are put down first (L88); the rule contradicted: the way shut after the network had said nothing was lacking (L86); the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it; the rule: the kinds in hand at this opening, written together where the fact was missing; places to finish: each place written, until every open move from it is made (L92); the move chosen while exploring: the first open move not made from here (L66.3, L67.2); the token where the agent is, the last written again before the world shows the place reached (L66.3)
-
-**Used by** (9)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| L95 | A shut way foreseen: the door that shut the way to a place is expected there, and what it needs fetched first | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-| L96 | A rule with a variable: a gate opens to the key that shares a trait with it, whatever the trait | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-| L97 | A tie written by contrast: kept only where a thing that shared nothing with the door was turned away first | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-| L98 | A cycle foreseen: a learned model of the gate's sign, stepped by the plan's wave, says when to leave | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-| L99 | A sign that moves at its own pace: a clock of beats learns how long a sign lasts, and steps the model of the cycle unseen | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-| L101 | A rule told: a sentence writes the link that an opening writes, and the two kinds of rule are chained | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-| L112 | Curiosity speaks for the screen where the error is falling, not for the one where it is high | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-| lib/cycle_clock | A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen | consts @5e05fa87e041, net @88da32e18193, params @2b11b7ea95d3, protocol (not pinned) |
-| lib/rule_told | A rule told in three words: the sentence writes the link that an opening writes | consts @5e05fa87e041, net @88da32e18193, params @2b11b7ea95d3, protocol (not pinned) |
-
-**Knobs** (10), as written (`tune --knob NAME=...`); those of `lib/kinds` apply too
+**Knobs** (13), as written (`tune --knob NAME=...`); those of `lib/questions/held_question_synaptic` apply too
 
 | Knob | Line | Why |
 |---|---|---|
-| `?KIND_ANSWER` | `ANSWER = 12 ?KIND_ANSWER` | a unit of the kind's identity once written: five of them pass the floor |
-| `?KIND_ANSWER_FLOOR` | `ANSWER_FLOOR = 110 ?KIND_ANSWER_FLOOR` | between two units of an identity and five |
-| `?KIND_CALL` | `CALL = 30 ?KIND_CALL` | the kind called onto its identity's units, over their floor (L83) |
-| `?RULE_REACH_FLOOR` | `reached_in : floor=22 ?RULE_REACH_FLOOR` | lib/kinds's value |
-| `?KIND_DECIDE` | `DECIDE = 150 ?KIND_DECIDE` | the kind read for 150 ms (L83: a thing's `sorting` rises 100 ms after its kind) |
-| `?KIND_TAKEN_HOLD` | `taken : LATCH, write=GATE \| {w_hold: 260 ?KIND_TAKEN_HOLD, w_release: 14 ?KIND_TAKEN_RELEASE}, rela…` |  |
-| `?KIND_TAKEN_RELEASE` | `taken : LATCH, write=GATE \| {w_hold: 260 ?KIND_TAKEN_HOLD, w_release: 14 ?KIND_TAKEN_RELEASE}, rela…` |  |
-| `?RULE_CONSIDER` | `CONSIDER = 200 ?RULE_CONSIDER` | ms the things in hand are read back |
-| `?RULE_GENERALISE` | `GENERALISE = 150 ?RULE_GENERALISE` | ms the rule is written (a link is whole after 80 ms, L80) |
-| `?BOTH_HELD_FLOOR` | `HELD_FLOOR = 22 ?BOTH_HELD_FLOOR` | three units of an identity (lib/kinds's reach) |
+| `?L123_STRANGE` | `STRANGE = 0.3 ?L123_STRANGE` |  |
+| `?L123_KNOWN` | `KNOWN = 24 ?L123_KNOWN` |  |
+| `?L123_LINKING` | `LINKING = 1.5 ?L123_LINKING` |  |
+| `?L123_WORDING` | `WORDING = 2.6 ?L123_WORDING` |  |
+| `?L123_DWELL` | `DWELL = 0.15 ?L123_DWELL` | a dwell onto its slow end: about 400 ms |
+| `?L123_CMD` | `CMD = 6 ?L123_CMD` | a stage's command onto the input it drives |
+| `?L123_TELL` | `TELL = 12 ?L123_TELL` | onto an input the protocol drives at 100 Hz |
+| `?L123_SHOWN` | `SHOWN = 2.4 ?L123_SHOWN` | the need in control onto the input of its object: about the rate of a thing seen |
+| `?L123_MEMBER` | `MEMBER = 0.5 ?L123_MEMBER` |  |
+| `?L123_MULL` | `MULL = 0.7 ?L123_MULL` | the listing onto its slow end: some 300 ms (at 0.15, 3 s or never: as POSE below) |
+| `?L123_POSE` | `POSE = 0.8 ?L123_POSE` | the pace onto its slow end: the link is written for about 250 ms |
+| `?L123_RELAUNCH` | `RELAUNCH = 8 ?L123_RELAUNCH` |  |
+| `?L123_RAN` | `RAN = 2.5 ?L123_RAN` | `run` onto what says the loop runs: fired by its full rate only |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `opening_kind` | state | `<-` L101, lib/rule_told | L96, L97 |
-| `candidate` | population | `until` L96, L97 |  |
-| `opened_with` | state | `<-` L101, lib/rule_told |  |
-| `beyond` | state | `<-` L95 |  |
-| `last_met` | state | `until` L95; `<-` L95 | L95 |
-| `obstacle` | state | `<-` L95 |  |
-| `clear_prog` | input |  | L95, L96, L97, L98, L99, L101, L112, lib/cycle_clock, lib/rule_told |
-| `chosen` | population |  | L96, L97, L101, L112, lib/rule_told |
-| `last` | state |  | L98, L99, L112, lib/cycle_clock |
-| `clear_goal` | input |  | L95, L96, L97 |
-| `current` | register |  | L95, L96, L97 |
-| `answers` | bus |  | L96, L97 |
-| `choose` | input |  | L96, L97 |
-| `clear_wave` | input |  | L96, L97 |
-| `forget` | input |  | L101, lib/rule_told |
-| `in_hand` | population |  | L96, L97 |
-| `looked_at` | population |  | L96, L97 |
-| `recalled` | state |  | L96, L97 |
-| `say` | input |  | L101, lib/rule_told |
-| `tonic` | input |  | L98, L112 |
-| `trait` | input |  | L96, L97 |
-| `not_reached` | population |  | L95 |
-| `refused` | state |  | L97 |
-| `seen_barring` | population |  | L95 |
+| `let_go` | bus | `+=` L124, lib/agent/agent_looks |  |
+| `need` | input | `until` L124, lib/agent/agent_looks |  |
+| `urge` | population | `until` L124, lib/agent/agent_looks | L124, lib/agent/agent_looks |
+| `aboard` | population |  | L124, lib/agent/agent_looks |
+| `clear_prog` | input |  | L124, lib/agent/agent_looks |
+| `current` | register |  | L124, lib/agent/agent_looks |
+| `felt` | population |  | L124, lib/agent/agent_looks |
+| `gap` | population |  | L124, lib/agent/agent_looks |
+| `new_question` | input |  | L124, lib/agent/agent_looks |
+| `relation` | input |  | L124, lib/agent/agent_looks |
+| `showing` | population |  | L124, lib/agent/agent_looks |
+| `subject` | state |  | L124, lib/agent/agent_looks |
+| `taken` | state |  | L124, lib/agent/agent_looks |
+| `tonic` | input |  | L124, lib/agent/agent_looks |
+| `at_a_loss` | state |  | L124 |
+| `none_left` | population |  | lib/agent/agent_looks |
+| `settle` | input |  | lib/agent/agent_looks |
 
-Not touched by any user (124): all_there, alt_ask, any_candidate, any_unknown, any_unvisited, backed, ban_id,
-banned_here, can_take, choice, claim, consider, contradicted, could_drop, counted, door_seen, dropped, dropping,
-due, encumbered, ended_here, ending, enough, equipped, explore, fact_missing, fetched, fetched_for, finished,
-first_candidate, first_drop, first_unvisited, found_gone, freed, generalise, given, given_as_place, go, gone,
-grasped, grasped_now, handed, heading_out, held_now, held_then, inducing, is_opening, kept_away, kind_held,
-kind_nowhere, kind_read, kind_sought, known, left_now, letting_go, lost, mapped, missing, must_go, named_and_held,
-named_here, no_addition, no_fact_here, nobody, none_left, not_named, note_success, nothing_lacking, nowhere_left,
-on_map, open_search, opened, opened_before, opener_next, opener_to_ask, other_kinds, out_of_reach, outranked,
-picked, place_next, place_to_ask, provided, put_aside, put_down, reconsider, refused_now, resume, resumed, roam,
-roaming, rule_fails, rule_id, rule_kinds, rule_met, rule_read, rule_short, rule_spent, said_equipped, set_down,
-settle, settled, shown_takeable, some_provided, sought, sought_id, spent, spent_now, stuck, take, takeable,
-thought_back, thought_of, to_write, tried_now, unavailable, unknown, unvisited, used, visited, wall, wander, weigh,
-whose, worth_trying.
+Not touched by any user (154): adopter, all_posed, asked, back_on, begin, believing, best, best_doubted, best_fair,
+best_plain, called, cand_doubted, cand_fair, cand_id, cand_plain, cand_sure, chain, chain_port, clean, cleaned,
+clearing, clearing_marked, climbing, committed, crediting, done_doubted, done_fair, done_sure, doubted,
+down_doubted, down_fair, down_plain, drop, dropped, dwelling, echo, eligible, emptied, ending, engaged, fair,
+falling_doubted, falling_fair, falling_plain, familiar, feigning, filing, guess, guess_b, hanging, has_fair,
+has_plain, has_sure, held_as, held_up, how, in_play, in_view, inked, inking, inscribing, keep, keeping, kept_true,
+kind_id, knows, lacked, lacker, launch, launched, launching, laying, lingering, linking, listed, listing, loaded,
+marked, member, met, met_any, missing, moved, musing, nobody, opened_on, outruled, owing, owned, owning, pace,
+picked, placed, plain, poised, pondering, posing, presented, presenting, pressed, proposing, ready, recall,
+recalling, refuted, relaunching, reloading, revising, rising_fair, rising_plain, rising_sure, ruled_out, set_down,
+setting_out, settled, shedding, shut, sole, some_taking, something_held, spare, spent, stands, starts, stepping,
+strange, stuck, stumped, supposer, supposing, sure, taken_in, taken_up, taking, to_doubted, to_fair, to_sure,
+trying, turning, under_way, unfelt, up_fair, up_plain, up_sure, vague, voicing, wipe, wipe_dwelling, wiped, wiping,
+won, wondering, worded, wording.
 
-## lib/kinds: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles
-
-lib/puzzle_synaptic with what L81's two steps share. A kind is shown once with its traits (inputs of the world,
-beside the object) and the word `kind`: for each trait it was shown with, its token keeps a synapse from the look
-itself onto a small population (`typical`), so that any later look lights the kind's traits again. A thing looked at
-resembles a kind when it lacks none of them (`lacking`: a trait of the kind lit, the same trait not seen); it may
-have others. Its own token then stores `is a` to the kind, by the write every link uses: afterwards nothing tells a
-kind deduced from a kind shown (L69's `is a`). Also here: a question that ends with a relation still to ask is read
-as not known (L79's). The protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`, and `decide`
-once the look has settled).
-
-- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/puzzle_synaptic` @a1e9881891dd: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 10353 populations, 215300 neurons, 26934 projections; shape `f79bd3531d13`
-- **Inputs**: `examine`, `trait : TRAITS`, `kind`, `decide`
-- **Parts**: a kind's traits: kept in synapses when the kind is shown, none of them lacking in what resembles it; the kind deduced: the thing looked at stores `is a` to the kind it resembles, as a link shown is stored; not known: a question that ends with a relation still to ask has no answer (L79)
-
-**Used by** (17)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| L81.1 | A thing's kind deduced from its traits, and what is known of the kind read for the thing | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L81.2 | A door never met, opened by what looks like a key | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L82.2 | Kinds seen: L81's questions with the traits read by a spiking eye from images | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L83 | A rule on kinds written from a few successes: a KEY opens a DOOR | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L84.1 | Things sorted from images: what the eye glimpses made into clean traits before the kinds read them | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L84.2 | From pixels to a rule: things seen as images, their kinds deduced, a rule on kinds induced and used | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L85 | A door that needs two things: the rule written as two kinds together, both fetched before the door is tried | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L86 | A rule revised by a counter-example: a door stays shut to what the rule names, and the rule is completed | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L87 | A door that opens to either of two things: an alternative written beside the rule, read when the rule's thing is gone | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L88 | A door that opens with a key, but not while a card is held: a thing put down, and a kind written as one not to hold | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L89 | A rule that mixes and, or and not: a door opens with a badge, or with a key and a card, and not while a magnet is held | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L90 | Things found by walking: nothing shows where the things are, and the network goes where it has not stood yet | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L91 | The map found by walking: no place is shown before the agent stands on it | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L92 | Exploring by need: the network goes back to exploring when something is lacking | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L93 | Rules learnt and chained: the key that opens the gate lies behind a hatch that opens with a card | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| L94 | A rule applied to what was never seen: a thing met after the rule was written, and then a door | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-| lib/kind_rules | Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
-
-**Knobs** (9), as written (`tune --knob NAME=...`); those of `lib/puzzle_synaptic` apply too
-
-| Knob | Line | Why |
-|---|---|---|
-| `?KIND_TEACH` | `TEACH = 240 ?KIND_TEACH` | a trait the kind is shown with: over the floor, so that its synapse is written |
-| `?KIND_ID` | `KIND_ID = 40 ?KIND_ID` | a kind resembled onto its identity's units |
-| `?KIND_ID_FLOOR` | `KIND_ID_FLOOR = 30 ?KIND_ID_FLOOR` | under a kind resembled (135 to 155 Hz) |
-| `?KIND_REACH_FLOOR` | `reached_in : floor=22 ?KIND_REACH_FLOOR` | three units of an address: `is a` read under another key reached a token by two |
-| `?KIND_TYPICAL` | `TYPICAL = 60 ?KIND_TYPICAL` | the look's synapse onto a trait of the kind, once written: over the floor |
-| `?KIND_TYPICAL_FLOOR` | `TYPICAL_FLOOR = 110 ?KIND_TYPICAL_FLOOR` | unwritten, it stays silent |
-| `?KIND_LACK_VETO` | `LACK_VETO = 8 ?KIND_LACK_VETO` | the trait seen silences `lacking` (at 3 times the veto it leaked at 42 Hz) |
-| `?KIND_LOOK` | `LOOK_AT = 400 ?KIND_LOOK` | ms a thing is looked at |
-| `?KIND_DECIDE` | `DECIDE = 100 ?KIND_DECIDE` | ms the kind is read and the link written (whole after 80 ms, L80) |
-
-**Surface used**: the library's names its users' own lines touch
-
-| Name | Kind | Bent by | Read by |
-|---|---|---|---|
-| `current` | register | `<-` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `kind_id` | bus | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `links_b` | bus | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
-| `resolved` | population | `until` L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules; `+=` L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules | L81.2, L83, L84.2 |
-| `some_write` | population | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
-| `word` | state | `<-` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
-| `writes_on` | population | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
-| `links_a` | bus | `+=` L89, lib/kind_rules | L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `port` | population | `+=` L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
-| `doubt` | population | `until` L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |  |
-| `address` | bus | `+=` L87, L89, L90, L91, L92, L93, L94, lib/kind_rules | lib/kind_rules |
-| `avail` | population | `until` L91, L92, lib/kind_rules |  |
-| `last` | state | `+=` L91, L92, lib/kind_rules |  |
-| `step` | state | `until` lib/kind_rules | L91, L92, lib/kind_rules |
-| `trait` | input | `+=` L82.2, L84.1, L84.2 |  |
-| `barrier` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `blocked` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `clear_goal` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `clear_prog` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `no_answer` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `recall` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `recruited` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `sorting` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `to_ask` | population |  | L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `tonic` | input |  | L83, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `clear_wave` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `gained` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `probe` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `recalled` | state |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `ask` | input |  | L87, L89, L90, L91, L92, L93, L94, lib/kind_rules |
-| `read_b` | bus |  | L87, L88, L90, L91, L92, L93, L94, lib/kind_rules |
-| `chosen` | population |  | L88, L89, L93, L94, lib/kind_rules |
-| `at` | state |  | L90, L91, L92, lib/kind_rules |
-| `again` | input |  | L91, L92, lib/kind_rules |
-| `dead` | state |  | L91, L92, lib/kind_rules |
-| `hop` | population |  | L91, L92, lib/kind_rules |
-| `read_now` | population |  | L81.2, L83, L84.2 |
-| `start` | input |  | L91, L92, lib/kind_rules |
-| `tried` | state |  | L91, L92, lib/kind_rules |
-| `examine` | input |  | L84.1, L84.2 |
-| `read_a` | bus |  | L89, lib/kind_rules |
-| `stray` | population |  | lib/kind_rules |
-
-Not touched by any user (13): complete, decide, gave_up, kind, lacking, lacks, looked_at, recognised, resembles,
-shown_with, taught, typical, typical_some.
-
-## lib/learned_order: A choice of what to do next, learned from a late reward
+## lib/emergent/learned_order: A choice of what to do next, learned from a late reward
 
 A gating loop, the smallest: cells that read the state of a loop (`fact`, one group per situation: both operations
 left to do, the first only, the second only) fire while a choice is wanted, and drive the channels (`go`), which
@@ -831,7 +466,7 @@ reads it.
 
 Not touched by any user (3): reward, settled, urge.
 
-## lib/lottery_tokens: Tokens and links whose cells are drawn by lot
+## lib/emergent/lottery_tokens: Tokens and links whose cells are drawn by lot
 
 The store of lib/recruited_tokens with its recruitment taken away: a control. No novelty drive, no excitability
 rule, no random drive by content. The protocol names a lot, a set of cells drawn beforehand, and only these cells
@@ -839,7 +474,7 @@ are driven; an inhibition of the whole area, which only they are driven enough t
 that moment. Binding, holding, clearing and the probe are the library's.
 
 - **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/recruited_tokens` @d6a89b1f98fd: what follows is its own; its users also see all of the libraries it builds on
+- **Builds on**: `lib/emergent/recruited_tokens` @d6a89b1f98fd: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 342 populations, 11960 neurons, 411 projections; shape `ddba4d4c5541`
 - **Inputs**: `lot_shown : LOTS`, `lot_current : LOTS`, `lot_on : LOTS`, `lot_back : LOTS`, `others_shown`, `others_current`, `others_link`
 - **Parts**: the lots
@@ -855,7 +490,490 @@ that moment. Binding, holding, clearing and the probe are the library's.
 
 None: its users add no lines of their own.
 
-## lib/map: A map written as tokens that reads back whole, a walk that searches its moves
+## lib/emergent/recruited_tokens: Tokens and links with no place of their own
+
+Four areas of one kind, no neuron of which is given to a thing or to a link. Each is a pool of excitatory cells
+under shared inhibition, with synapses written in one go (L80's rule) from what drives it and among its own cells.
+What is new recruits the cells it finds most excitable: a cell that has fired in a recruitment is inhibited more, by
+an inhibitory plasticity (S01's rule), until it has long been left alone. shown the thing looked at: one assembly
+per thing (a token) current the thing where the network stands: another assembly for the same token, tied to the
+first both ways link_on one assembly per fact, recruited by the current token and a relation, written onto the token
+shown link_back the same fact the other way: recruited by the token shown and the inverse relation, onto the current
+one
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Size**, compiled alone: 99 populations, 7040 neurons, 167 projections; shape `d6a89b1f98fd`
+- **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
+- **Parts**: inputs; the areas; what drives them; the probe
+
+**Used by** (3)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| S03.1 | Tokens and links with no place of their own: how many hold | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| S03.2 | L68's questions on tokens and links with no place of their own | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| lib/emergent/lottery_tokens | Tokens and links whose cells are drawn by lot | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `current` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens |  |
+| `link_back` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens |  |
+| `link_on` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens |  |
+| `shown` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens |  |
+
+Not touched by any user (34): back_brake, back_mix, back_pool, back_used, called, clear_current, clear_link,
+clear_shown, current_brake, current_mix, current_pool, current_shut, current_used, feature, inverse, link_shut,
+name, new_current, new_link, new_shown, on_brake, on_mix, on_pool, on_used, relation, shown_brake, shown_mix,
+shown_pool, shown_shut, shown_used, tonic, write_current, write_link, write_shown.
+
+## lib/kinds/cycle_clock: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen
+
+lib/kind_rules with what L98 and L99 built. A sign watched just after another keeps that one's identity in synapses:
+the cycle, learned by watching it once. A clock of beats that follow one another by themselves (L33's ring) starts
+again when a sign is seen to change, and the beat it had reached is kept in synapses: how long a sign lasts. Unseen,
+the clock turns by itself at that pace, and the first beats of each turn step the model: the sign that was watched
+after the one foreseen takes its place. The sign foreseen when the gate was found open keeps it, and at the gate the
+agent pushes when that sign is foreseen (or at each turn while none is known). L99's circuit, to the synapse
+(tests/test_lib_cycle_clock.py); its protocol holds how a sign is found and watched. The world is the experiment's.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/kinds/kind_rules` @88da32e18193: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 13009 populations, 271470 neurons, 40050 projections; shape `e292881ce8a7`
+- **Inputs**: `see_sign`, `pass_on`, `drop_sign`, `drop_before`, `changed`, `pacing`, `note`, `forget_fore`, `imagine`, `went_through`, `at_gate`
+- **Parts**: the sign seen: the one the world shows now, and the one watched just before it; the clock: beats that follow one another by themselves; a turn starts it again from the first; how long a sign lasts: the beat the clock had reached when the sign was seen to change, kept in synapses; what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue; the sign foreseen: it starts as the sign seen; at each turn of the clock the sign that follows it takes its place; the gate found open: the sign foreseen then keeps it; at the gate: it is pushed at a fixed beat of a turn, when the gate was seen open under the sign foreseen
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L100 | When to leave: the plan's wave moves the clock on by the length of each move, and the agent leaves when the gate will be open | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+
+**Knobs** (6), as written (`tune --knob NAME=...`); those of `lib/kinds/kind_rules` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?L98_FOLLOW` | `FOLLOW = 8 ?L98_FOLLOW` | a synapse from a unit of the cue's identity (L95's GUARD) |
+| `?L99_PACE` | `PACE = 24 ?L99_PACE` | a synapse from the beat kept: the turn comes whatever that beat's rate |
+| `?L99_PACE_FLOOR` | `PACE_FLOOR = 10 ?L99_PACE_FLOOR` | against the noise of the population that says the time is over |
+| `?L99_BEAT` | `BEAT = 4 ?L99_BEAT` | by how much a beat holds the next off: how long it lasts (about 100 ms) |
+| `?L99_TURN` | `TURN = 40 ?L99_TURN` | a turn onto the first beat: over what the beat running holds it off by |
+| `?L99_DUE` | `DUE = 0.3 ?L99_DUE` | the turn onto its latch, slowly: some tens of ms |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `period_over` | bus | `+=` L100 |  |
+| `want_ask` | population | `until` L100 |  |
+| `beat` | ring |  | L100 |
+| `changed` | input |  | L100 |
+| `clear_prog` | input |  | L100 |
+| `clear_wave` | input |  | L100 |
+| `forget_fore` | input |  | L100 |
+| `home` | population |  | L100 |
+| `open_now` | population |  | L100 |
+| `seal` | input |  | L100 |
+
+Not touched by any user (41): at_gate, attempt, begun, certain, comes_after, comes_next, cue, cue_fore, cue_id,
+cue_seen, drop_before, drop_next, drop_sign, foreseen, handed_on, imagine, knows_open, lets_through, move_on, note,
+open_seen, open_then, pacing, pass_on, pressing, push, push_beat, see_sign, seen_now, shift_out, shifted,
+sign_before, sign_now, some_upcoming, stepped_on, takes_note, tick, turn_due, turning, upcoming, went_through.
+
+## lib/kinds/kind_rules: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold
+
+lib/kinds with what L85 to L92 share. A door is met shut; a thing is fetched and the door tried, until it opens
+(L79); the kinds of what is in hand are then read back from the things' own `is a` links and written together on the
+kind of the door, DOOR `opened by` KEY and CARD, one link that holds several identities (L83, L85). At the next door
+the question reaches one kind of the rule at a time, a thing of it is fetched, the kind is no longer reached
+(`provided`), and the door is tried when nothing is lacking. The protocol shows, paces and carries out; what to
+fetch, where, and when to try the door are the network's. What an experiment adds is turned on by a constant in its
+`circuit.consts`, after the `use` (all 0 as given). REVISE: the way is shut though nothing was lacking, so the rule
+names too little and is written again (L86). GONE: a thing may be gone, and a kind not to be had (L87). ALTERNATIVE,
+with GONE: what opens the door without the rule's kind is another way, a second link (L87). PUT_DOWN: with nothing
+left to try, things are put down until the door opens (L88). BAN, with PUT_DOWN: the kinds of what was put down are
+written as not to hold, a link of its own (L88). PLACES: places are found by walking, the moves explored, and places
+to finish gone back to (L90 to L92). CHAINED, with GONE: several doors in an episode, one on the way to what another
+needs (L93, L94); not run with PUT_DOWN, the two say differently what is in hand. OWN_RULE: nothing is lacking only
+where a rule was read that names what is in hand (L101). An experiment's controls are those constants, by condition,
+and its lesions. Each circuit was compared with that of the experiment it comes from (tests/test_lib_kind_rules.py).
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/kinds/kinds` @f79bd3531d13: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 13840 populations, 288900 neurons, 39659 projections; shape `88da32e18193`
+- **Inputs**: `choose`, `take`, `takeable`, `used`, `missing`, `handed`, `dropped`, `weigh`, `opened`, `consider`, `forget`, `whose`, `reconsider`, `generalise`, `note_success`, `mapped`, `settle`, `roam`, `explore`, `wall : 4`, `resume`
+- **Parts**: the guided walk: a move taken is let go once the token stood on points elsewhere (L101); the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called; where a question with no answer ended: on a kind whose place is asked, or where a fact is missing; what can be taken: a thing seen as one the agent can carry (L79); a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused; what is in hand is what the world gave; a thing whose way is shut is set aside; a door keeps what opened it (L93); a thing gone, and a kind that cannot be had: it is called and no thing answers that can still be tried (L87); the alternative: a second link of the same token, read with the rule once a kind of the rule cannot be had (L87); nothing left to try: the first thing the door refused is put down, and the door is tried without it (L88); what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached; one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached; nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried; what must not be held: read where the question found nothing lacking, its things in hand are put down first (L88); the rule contradicted: the way shut after the network had said nothing was lacking (L86); the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it; the rule: the kinds in hand at this opening, written together where the fact was missing; places to finish: each place written, until every open move from it is made (L92); the move chosen while exploring: the first open move not made from here (L66.3, L67.2); the token where the agent is, the last written again before the world shows the place reached (L66.3)
+
+**Used by** (9)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L95 | A shut way foreseen: the door that shut the way to a place is expected there, and what it needs fetched first | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L96 | A rule with a variable: a gate opens to the key that shares a trait with it, whatever the trait | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L97 | A tie written by contrast: kept only where a thing that shared nothing with the door was turned away first | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L98 | A cycle foreseen: a learned model of the gate's sign, stepped by the plan's wave, says when to leave | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L99 | A sign that moves at its own pace: a clock of beats learns how long a sign lasts, and steps the model of the cycle unseen | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L101 | A rule told: a sentence writes the link that an opening writes, and the two kinds of rule are chained | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L112 | Curiosity speaks for the screen where the error is falling, not for the one where it is high | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| lib/kinds/cycle_clock | A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen | consts @5e05fa87e041, net @88da32e18193, params @2b11b7ea95d3, protocol (not pinned) |
+| lib/kinds/rule_told | A rule told in three words: the sentence writes the link that an opening writes | consts @5e05fa87e041, net @88da32e18193, params @2b11b7ea95d3, protocol (not pinned) |
+
+**Knobs** (10), as written (`tune --knob NAME=...`); those of `lib/kinds/kinds` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?KIND_ANSWER` | `ANSWER = 12 ?KIND_ANSWER` | a unit of the kind's identity once written: five of them pass the floor |
+| `?KIND_ANSWER_FLOOR` | `ANSWER_FLOOR = 110 ?KIND_ANSWER_FLOOR` | between two units of an identity and five |
+| `?KIND_CALL` | `CALL = 30 ?KIND_CALL` | the kind called onto its identity's units, over their floor (L83) |
+| `?RULE_REACH_FLOOR` | `reached_in : floor=22 ?RULE_REACH_FLOOR` | lib/kinds's value |
+| `?KIND_DECIDE` | `DECIDE = 150 ?KIND_DECIDE` | the kind read for 150 ms (L83: a thing's `sorting` rises 100 ms after its kind) |
+| `?KIND_TAKEN_HOLD` | `taken : LATCH, write=GATE \| {w_hold: 260 ?KIND_TAKEN_HOLD, w_release: 14 ?KIND_TAKEN_RELEASE}, rela…` |  |
+| `?KIND_TAKEN_RELEASE` | `taken : LATCH, write=GATE \| {w_hold: 260 ?KIND_TAKEN_HOLD, w_release: 14 ?KIND_TAKEN_RELEASE}, rela…` |  |
+| `?RULE_CONSIDER` | `CONSIDER = 200 ?RULE_CONSIDER` | ms the things in hand are read back |
+| `?RULE_GENERALISE` | `GENERALISE = 150 ?RULE_GENERALISE` | ms the rule is written (a link is whole after 80 ms, L80) |
+| `?BOTH_HELD_FLOOR` | `HELD_FLOOR = 22 ?BOTH_HELD_FLOOR` | three units of an identity (lib/kinds's reach) |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `opening_kind` | state | `<-` L101, lib/kinds/rule_told | L96, L97 |
+| `candidate` | population | `until` L96, L97 |  |
+| `opened_with` | state | `<-` L101, lib/kinds/rule_told |  |
+| `beyond` | state | `<-` L95 |  |
+| `last_met` | state | `until` L95; `<-` L95 | L95 |
+| `obstacle` | state | `<-` L95 |  |
+| `clear_prog` | input |  | L95, L96, L97, L98, L99, L101, L112, lib/kinds/cycle_clock, lib/kinds/rule_told |
+| `chosen` | population |  | L96, L97, L101, L112, lib/kinds/rule_told |
+| `last` | state |  | L98, L99, L112, lib/kinds/cycle_clock |
+| `clear_goal` | input |  | L95, L96, L97 |
+| `current` | register |  | L95, L96, L97 |
+| `answers` | bus |  | L96, L97 |
+| `choose` | input |  | L96, L97 |
+| `clear_wave` | input |  | L96, L97 |
+| `forget` | input |  | L101, lib/kinds/rule_told |
+| `in_hand` | population |  | L96, L97 |
+| `looked_at` | population |  | L96, L97 |
+| `recalled` | state |  | L96, L97 |
+| `say` | input |  | L101, lib/kinds/rule_told |
+| `tonic` | input |  | L98, L112 |
+| `trait` | input |  | L96, L97 |
+| `not_reached` | population |  | L95 |
+| `refused` | state |  | L97 |
+| `seen_barring` | population |  | L95 |
+
+Not touched by any user (124): all_there, alt_ask, any_candidate, any_unknown, any_unvisited, backed, ban_id,
+banned_here, can_take, choice, claim, consider, contradicted, could_drop, counted, door_seen, dropped, dropping,
+due, encumbered, ended_here, ending, enough, equipped, explore, fact_missing, fetched, fetched_for, finished,
+first_candidate, first_drop, first_unvisited, found_gone, freed, generalise, given, given_as_place, go, gone,
+grasped, grasped_now, handed, heading_out, held_now, held_then, inducing, is_opening, kept_away, kind_held,
+kind_nowhere, kind_read, kind_sought, known, left_now, letting_go, lost, mapped, missing, must_go, named_and_held,
+named_here, no_addition, no_fact_here, nobody, none_left, not_named, note_success, nothing_lacking, nowhere_left,
+on_map, open_search, opened, opened_before, opener_next, opener_to_ask, other_kinds, out_of_reach, outranked,
+picked, place_next, place_to_ask, provided, put_aside, put_down, reconsider, refused_now, resume, resumed, roam,
+roaming, rule_fails, rule_id, rule_kinds, rule_met, rule_read, rule_short, rule_spent, said_equipped, set_down,
+settle, settled, shown_takeable, some_provided, sought, sought_id, spent, spent_now, stuck, take, takeable,
+thought_back, thought_of, to_write, tried_now, unavailable, unknown, unvisited, used, visited, wall, wander, weigh,
+whose, worth_trying.
+
+## lib/kinds/kinds: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles
+
+lib/puzzle_synaptic with what L81's two steps share. A kind is shown once with its traits (inputs of the world,
+beside the object) and the word `kind`: for each trait it was shown with, its token keeps a synapse from the look
+itself onto a small population (`typical`), so that any later look lights the kind's traits again. A thing looked at
+resembles a kind when it lacks none of them (`lacking`: a trait of the kind lit, the same trait not seen); it may
+have others. Its own token then stores `is a` to the kind, by the write every link uses: afterwards nothing tells a
+kind deduced from a kind shown (L69's `is a`). Also here: a question that ends with a relation still to ask is read
+as not known (L79's). The protocol shows a thing, then has it looked at (`examine`, `trait`, `kind`, and `decide`
+once the look has settled).
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/puzzles/puzzle_synaptic` @a1e9881891dd: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 10353 populations, 215300 neurons, 26934 projections; shape `f79bd3531d13`
+- **Inputs**: `examine`, `trait : TRAITS`, `kind`, `decide`
+- **Parts**: a kind's traits: kept in synapses when the kind is shown, none of them lacking in what resembles it; the kind deduced: the thing looked at stores `is a` to the kind it resembles, as a link shown is stored; not known: a question that ends with a relation still to ask has no answer (L79)
+
+**Used by** (17)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L81.1 | A thing's kind deduced from its traits, and what is known of the kind read for the thing | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L81.2 | A door never met, opened by what looks like a key | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L82.2 | Kinds seen: L81's questions with the traits read by a spiking eye from images | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L83 | A rule on kinds written from a few successes: a KEY opens a DOOR | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L84.1 | Things sorted from images: what the eye glimpses made into clean traits before the kinds read them | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L84.2 | From pixels to a rule: things seen as images, their kinds deduced, a rule on kinds induced and used | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L85 | A door that needs two things: the rule written as two kinds together, both fetched before the door is tried | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L86 | A rule revised by a counter-example: a door stays shut to what the rule names, and the rule is completed | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L87 | A door that opens to either of two things: an alternative written beside the rule, read when the rule's thing is gone | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L88 | A door that opens with a key, but not while a card is held: a thing put down, and a kind written as one not to hold | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L89 | A rule that mixes and, or and not: a door opens with a badge, or with a key and a card, and not while a magnet is held | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L90 | Things found by walking: nothing shows where the things are, and the network goes where it has not stood yet | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L91 | The map found by walking: no place is shown before the agent stands on it | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L92 | Exploring by need: the network goes back to exploring when something is lacking | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L93 | Rules learnt and chained: the key that opens the gate lies behind a hatch that opens with a card | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| L94 | A rule applied to what was never seen: a thing met after the rule was written, and then a door | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+| lib/kinds/kind_rules | Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold | consts @b728aacc9771, net @f79bd3531d13, params @215d461fdeed, protocol (not pinned) |
+
+**Knobs** (9), as written (`tune --knob NAME=...`); those of `lib/puzzles/puzzle_synaptic` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?KIND_TEACH` | `TEACH = 240 ?KIND_TEACH` | a trait the kind is shown with: over the floor, so that its synapse is written |
+| `?KIND_ID` | `KIND_ID = 40 ?KIND_ID` | a kind resembled onto its identity's units |
+| `?KIND_ID_FLOOR` | `KIND_ID_FLOOR = 30 ?KIND_ID_FLOOR` | under a kind resembled (135 to 155 Hz) |
+| `?KIND_REACH_FLOOR` | `reached_in : floor=22 ?KIND_REACH_FLOOR` | three units of an address: `is a` read under another key reached a token by two |
+| `?KIND_TYPICAL` | `TYPICAL = 60 ?KIND_TYPICAL` | the look's synapse onto a trait of the kind, once written: over the floor |
+| `?KIND_TYPICAL_FLOOR` | `TYPICAL_FLOOR = 110 ?KIND_TYPICAL_FLOOR` | unwritten, it stays silent |
+| `?KIND_LACK_VETO` | `LACK_VETO = 8 ?KIND_LACK_VETO` | the trait seen silences `lacking` (at 3 times the veto it leaked at 42 Hz) |
+| `?KIND_LOOK` | `LOOK_AT = 400 ?KIND_LOOK` | ms a thing is looked at |
+| `?KIND_DECIDE` | `DECIDE = 100 ?KIND_DECIDE` | ms the kind is read and the link written (whole after 80 ms, L80) |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `current` | register | `<-` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `kind_id` | bus | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `links_b` | bus | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |  |
+| `resolved` | population | `until` L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules; `+=` L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules | L81.2, L83, L84.2 |
+| `some_write` | population | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |  |
+| `word` | state | `<-` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |  |
+| `writes_on` | population | `+=` L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |  |
+| `links_a` | bus | `+=` L89, lib/kinds/kind_rules | L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `port` | population | `+=` L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |  |
+| `doubt` | population | `until` L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |  |
+| `address` | bus | `+=` L87, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules | lib/kinds/kind_rules |
+| `avail` | population | `until` L91, L92, lib/kinds/kind_rules |  |
+| `last` | state | `+=` L91, L92, lib/kinds/kind_rules |  |
+| `step` | state | `until` lib/kinds/kind_rules | L91, L92, lib/kinds/kind_rules |
+| `trait` | input | `+=` L82.2, L84.1, L84.2 |  |
+| `barrier` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `blocked` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `clear_goal` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `clear_prog` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `no_answer` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `recall` | input |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `recruited` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `sorting` | population |  | L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `to_ask` | population |  | L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `tonic` | input |  | L83, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `clear_wave` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `gained` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `probe` | input |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `recalled` | state |  | L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `ask` | input |  | L87, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `read_b` | bus |  | L87, L88, L90, L91, L92, L93, L94, lib/kinds/kind_rules |
+| `chosen` | population |  | L88, L89, L93, L94, lib/kinds/kind_rules |
+| `at` | state |  | L90, L91, L92, lib/kinds/kind_rules |
+| `again` | input |  | L91, L92, lib/kinds/kind_rules |
+| `dead` | state |  | L91, L92, lib/kinds/kind_rules |
+| `hop` | population |  | L91, L92, lib/kinds/kind_rules |
+| `read_now` | population |  | L81.2, L83, L84.2 |
+| `start` | input |  | L91, L92, lib/kinds/kind_rules |
+| `tried` | state |  | L91, L92, lib/kinds/kind_rules |
+| `examine` | input |  | L84.1, L84.2 |
+| `read_a` | bus |  | L89, lib/kinds/kind_rules |
+| `stray` | population |  | lib/kinds/kind_rules |
+
+Not touched by any user (13): complete, decide, gave_up, kind, lacking, lacks, looked_at, recognised, resembles,
+shown_with, taught, typical, typical_some.
+
+## lib/kinds/rule_told: A rule told in three words: the sentence writes the link that an opening writes
+
+What L101 adds to lib/kind_rules, for the experiments where agents talk (L102 on). Its protocol has L93's world: a
+ring round a centre, a gate on it, a key on the centre behind a hatch, a card and a coin on the ring. In L83 to L97
+a rule is found by trying: a door opens, the kinds of what is in hand are read back and written on the kind of the
+door, `opened by`. Here a rule can also be told, in three words: HATCH, `opened by`, CARD. Each name is heard as any
+object is, and finds its kind's token by content. The order of the words gives the roles: a name heard before the
+relation is what the sentence is about, a name heard after it is what it says. The first is held where the kind of a
+door seen opening is held, the second where a kind in hand at an opening is held; the tick that writes a rule after
+an opening writes this one, by the same synapses, under the same key. Nothing marks a rule as told, so the question,
+the search and the chain (L93) use it as they use the others. Added to lib/kind_rules: `relation_heard`,
+`is_subject`, `is_needed`.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/kinds/kind_rules` @88da32e18193: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 15078 populations, 314760 neurons, 43783 projections; shape `6f5128701a92`
+- **Inputs**: `statement`, `name_told`
+- **Parts**: a rule told: the order of the words gives each name its role, and the names are held as an opening's kinds are
+
+**Used by** (3)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L102 | A rule said: an agent that found two rules by trying says them, and another uses them in its first episode | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| lib/kinds/spoken_names | Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen | consts @0da571cf141f, net @6f5128701a92, params @4d82b98ed070, protocol (not pinned) |
+| lib/kinds/surprise_write | A rule written only by what was not predicted, and wiped by a prediction that fails | consts @0da571cf141f, net @6f5128701a92, params @4d82b98ed070, protocol (not pinned) |
+
+**Knobs** (1), as written (`tune --knob NAME=...`); those of `lib/kinds/kind_rules` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?TOLD_MOST` | `MOST = 16 ?TOLD_MOST` | walks an episode may take |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `agent` | state | `<-` L102, lib/kinds/spoken_names |  |
+| `current` | register | `<-` L102 | L102, lib/kinds/spoken_names |
+| `inducing` | population | `until` lib/kinds/surprise_write | L102, lib/kinds/surprise_write |
+| `grasped` | state | `<-` lib/kinds/surprise_write |  |
+| `relation_heard` | state | `<-` L102 |  |
+| `thought_of` | population | `until` lib/kinds/surprise_write |  |
+| `word` | state | `<-` L102 |  |
+| `clear_goal` | input |  | L102, lib/kinds/surprise_write |
+| `clear_prog` | input |  | L102, lib/kinds/surprise_write |
+| `unit` | state |  | L102, lib/kinds/spoken_names |
+| `chosen` | population |  | lib/kinds/surprise_write |
+| `ended_here` | population |  | lib/kinds/surprise_write |
+| `forget` | input |  | lib/kinds/surprise_write |
+| `links_b` | bus |  | lib/kinds/surprise_write |
+| `nothing_lacking` | population |  | lib/kinds/surprise_write |
+| `opening_kind` | state |  | lib/kinds/surprise_write |
+| `port` | population |  | lib/kinds/surprise_write |
+| `refused` | state |  | lib/kinds/surprise_write |
+| `statement` | input |  | L102 |
+
+Not touched by any user (5): is_needed, is_subject, name_heard, name_told, relation_said.
+
+## lib/kinds/spoken_names: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen
+
+What an agent needs to say and hear a name, for the experiments where several talk (`agents`, L102 on): a word is a
+population, one for each object, the same for all. Said: the pattern of the current token, read back as the one
+object it is. Heard: what another says drives the ear as that object would drive the eye, and the token is found by
+content. So what two agents share is what things look like, not which token stands for them. Whose turn it is, and
+what a name heard is for, are the experiment's.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/kinds/rule_told` @6f5128701a92: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 15447 populations, 322140 neurons, 44629 projections; shape `fe276125028f`
+- **Inputs**: `say_name`
+- **Parts**: a name said: the token the network is on, read back as its object's pattern; a name heard: as its object would be seen
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L103 | Knowledge split in two: an agent that knows the doors asks another, which knows the things, where to go | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `current` | register | `<-` L103 |  |
+| `lost` | state | `until` L103 |  |
+| `sought` | state | `<-` L103 | L103 |
+| `chosen` | population |  | L103 |
+
+Not touched by any user (5): name_said, name_unit, name_word, say_name, voiced.
+
+## lib/kinds/surprise_write: A rule written only by what was not predicted, and wiped by a prediction that fails
+
+What L111 adds to lib/rule_told (lib/kind_rules with a rule told). There a rule is written at every opening, with
+the kinds of everything in hand, and once written is believed. Here the network's own prediction decides (essay
+§5.2: the residual drives learning). A question that ends with nothing lacking is a prediction: a door of this kind
+will open. It is kept on the kind's token (`vouching`). - The door opens as predicted: nothing is written. A thing
+that happens to be in hand then stays out of the rule. - The door stays shut: the kind's rule is wiped, the synapses
+of its link put back to 0, and the search starts again as if nothing were known. - The door opens with no
+prediction: the rule is written, with the kinds of what was not in hand when the door last stayed shut (what was
+there when it failed does not account for its opening). The protocol paces the ticks (`whose` and `reckon` at a door
+seen shut, as `whose`, `consider` and `generalise` at one seen opening); whether anything is written or wiped is the
+network's. Added to lib/rule_told: `vouching`, `refuted`, `given_up`, `trusted`, `wrote`, `put_in_hand`.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/kinds/rule_told` @6f5128701a92: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 15422 populations, 322180 neurons, 44593 projections; shape `0ee7619da44d`
+- **Inputs**: `reckon`, `handed`
+- **Parts**: the prediction: the question ended on this kind with nothing lacking, so a door of this kind is to open; the prediction fails: a door of a kind that vouched is seen shut, and the kind's rule is wiped; the opening predicted: nothing is written; what is credited: not a thing that was in hand when the door stayed shut; a thing put in the agent's hand by the world, not fetched
+
+**Used by** (2)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L111.1 | A thing in hand at an opening that was predicted stays out of the rule | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| L111.2 | A rule that predicts wrongly is wiped, told or found, and the search starts again | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
+
+## lib/map/bound_links: Tokens that hold patterns, linked by bound relations
+
+Relations and pointers as bound patterns (L62), copied from experiments/lif/08_tokens/l62_bound_links: the tokens
+and bound links L63 and L64 build on. Each token holds the object shown as a pattern (3 units of 8). For each
+relation, it stores the identity of the next token (3 units of 12) permuted by the relation's key; asking a relation
+reads it back through the inverse permutation, and only the right relation gives back an identity. The same network
+as `l62_lif_bound_links.net_of`, written for reading: names, order and a few relays differ (`faithful/` is the line-
+for-line copy, with the same fingerprint).
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Size**, compiled alone: 1931 populations, 41160 neurons, 4228 projections; shape `7c5e4d3b8ee5`
+- **Inputs**: `tonic`, `clear_prog`, `clear_x`, `copy`, `clear_answer`, `object : OBJECTS`, `relation : RELATIONS`, `origin : OBJECTS`, `ask : RELATIONS`
+- **Parts**: inputs: objects and relations shown, the origin, the clock's ticks; writing: the first free token takes the object shown, as a pattern; links: each token stores the next one's identity, permuted by the relation; the agent, the token reached, the current token and the answer; the step: the matched token's link read through the relation asked
+- **Lesions**: "no veto" cuts `reached.veto`
+
+**Used by** (5)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| L62 | Relations and pointers as bound patterns | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
+| L63 | Two links superposed in one store | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
+| L64 | A walk on bound links driven by a loop of selection | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
+| L65a | Four relations on bound links | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
+| lib/map/tour_walk | A tour written as tokens, a walk that searches its moves | consts @19ac58d55867, net @7c5e4d3b8ee5, params @a94b36b668bf |
+
+**Knobs** (16), as written (`tune --knob NAME=...`)
+
+| Knob | Line | Why |
+|---|---|---|
+| `?L53_GATE` | `GATE = {w_relay: 8, w_hold: 30} ?L53_GATE` | a gate by disinhibition |
+| `?L53_WRITE` | `WRITE = GATE \| {w_relay: 20} ?L53_WRITE` | an input relayed into a module (~45 Hz) |
+| `?L53_STRONG` | `STRONG = GATE \| {w_hold: 60, w_release: 30} ?L53_STRONG` |  |
+| `?L53_HAND` | `HELD = STRONG \| {w_relay: 20} ?L53_HAND` | a link's relay, fast synapses |
+| `?L53_LATCH` | `LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH` |  |
+| `?L53_HOLD` | `HOLD = LATCH \| {w_recurrent: 1.0} ?L53_HOLD` | a latch that holds for the trial |
+| `?L53_DETECT` | `DETECT = {on: 8, input: 20, tonic: 12, silence: 8} ?L53_DETECT` | an OR's and a NOT's weights |
+| `?L53_REGISTER` | `REGISTER = {w_write: 20, w_self: 0.7, w_ei: 4, w_ie: 8} ?L53_REGISTER` |  |
+| `?L53_WIRE` | `W53 = {want: 10, veto: 30, reset: 150, prog: 150} ?L53_WIRE` |  |
+| `?L54_STEP` | `ITEM = REGISTER ?L54_STEP \| {w_write: W53.want}` | an item of a register written by a step |
+| `?L60_WIRE` | `LEAVE = {leave: 2} ?L60_WIRE` | a module's `last` let go |
+| `?L61_SEL` | `SEL = {w_in: 10, w_self: 1, w_ei: 4, w_ie: 12} ?L61_SEL` | one of several (wta) |
+| `?L62_READ_HOLD` | `READ = GATE \| {w_relay: 20, w_hold: 150 ?L62_READ_HOLD, w_release: 75}` |  |
+| `?L61_BIAS` | `match : floor=17 ?L61_BIAS` | the bias three coincidences overcome |
+| `?L61_MATCH` | `match.agent : gate=TIGHT, w=3 ?L61_MATCH` | the agent's unit as the source: the token's leaks |
+| `?L54_TIMES` | `T = {load: 200, ask: 300, clear: 250, copy: 200, gap: 50} ?L54_TIMES` | a clear of 100 ms: the registers came back |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `last` | state | `+=` L63, L65a, lib/map/tour_walk | lib/map/tour_walk |
+| `next_written` | population | `+=` L63, L65a, lib/map/tour_walk |  |
+| `recruited` | population | `until` L63, L65a, lib/map/tour_walk | lib/map/tour_walk |
+| `answer` | register | `until` L64, lib/map/tour_walk | L64, lib/map/tour_walk |
+| `ask` | input | `+=` L64, lib/map/tour_walk |  |
+| `clear_answer` | input | `+=` L64, lib/map/tour_walk | lib/map/tour_walk |
+| `clear_x` | input | `+=` L64, lib/map/tour_walk | lib/map/tour_walk |
+| `copy` | input | `+=` L64, lib/map/tour_walk |  |
+| `current` | register | `<-` lib/map/tour_walk | L64, lib/map/tour_walk |
+| `chosen` | population | `until` lib/map/tour_walk |  |
+| `identity` | bus | `+=` lib/map/tour_walk |  |
+| `link` | state | `<-` lib/map/tour_walk |  |
+| `writing` | population | `until` lib/map/tour_walk |  |
+| `feature` | bus |  | L63, L65a, lib/map/tour_walk |
+| `gap` | population |  | L63, L65a, lib/map/tour_walk |
+| `unit` | state |  | L63, L65a, lib/map/tour_walk |
+| `agent` | state |  | L64, lib/map/tour_walk |
+| `reached` | register |  | L64, lib/map/tour_walk |
+| `free` | population |  | lib/map/tour_walk |
+| `relation` | input |  | lib/map/tour_walk |
+
+Not touched by any user (10): address, answer_unit, asked, clear_prog, match, object, origin, shown, taken, tonic.
+
+## lib/map/map: A map written as tokens that reads back whole, a walk that searches its moves
 
 lib/tour_walk (L65 as published: L62's tokens and bound links, L63's way back, L65's links back, question and
 search) with L67's fixes of the map. The tour's map as L65 writes it is wrong in ways its short walks tolerate; here
@@ -866,7 +984,7 @@ by itself until the next is. The values and the reason of each are at the end of
 SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms before, GAP ms apart (250).
 
 - **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/tour_walk` @7af16dbeae8e: what follows is its own; its users also see all of the libraries it builds on
+- **Builds on**: `lib/map/tour_walk` @7af16dbeae8e: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
@@ -916,10 +1034,10 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_link_synapses | Bench: a token's links held in synapses, written in one go by three signals | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
-| lib/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
-| lib/puzzle | A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on | protocol (not pinned) |
+| lib/map/map_plan | A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2 |
+| lib/puzzles/puzzle | A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on | protocol (not pinned) |
 
-**Knobs** (26), as written (`tune --knob NAME=...`); those of `lib/tour_walk` apply too
+**Knobs** (26), as written (`tune --knob NAME=...`); those of `lib/map/tour_walk` apply too
 
 | Knob | Line | Why |
 |---|---|---|
@@ -956,17 +1074,17 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 |---|---|---|---|
 | `address` | bus | `+=` bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding |  |
 | `link` | state | `<-` bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding | bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding |
-| `at` | state | `until` lib/map_plan | lib/map_plan |
-| `avail` | population | `until` lib/map_plan |  |
-| `ch_clear` | population | `until` lib/map_plan |  |
-| `ch_copy` | population | `until` lib/map_plan |  |
-| `clear_answer` | input | `+=` lib/map_plan | lib/map_plan |
-| `current` | register | `<-` lib/map_plan | lib/map_plan |
-| `fresh` | state | `until` lib/map_plan |  |
-| `moved` | state | `until` lib/map_plan |  |
-| `sel` | population | `until` lib/map_plan |  |
-| `tried` | state | `<-` lib/map_plan |  |
-| `chosen` | population |  | bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding, lib/map_plan |
+| `at` | state | `until` lib/map/map_plan | lib/map/map_plan |
+| `avail` | population | `until` lib/map/map_plan |  |
+| `ch_clear` | population | `until` lib/map/map_plan |  |
+| `ch_copy` | population | `until` lib/map/map_plan |  |
+| `clear_answer` | input | `+=` lib/map/map_plan | lib/map/map_plan |
+| `current` | register | `<-` lib/map/map_plan | lib/map/map_plan |
+| `fresh` | state | `until` lib/map/map_plan |  |
+| `moved` | state | `until` lib/map/map_plan |  |
+| `sel` | population | `until` lib/map/map_plan |  |
+| `tried` | state | `<-` lib/map/map_plan |  |
+| `chosen` | population |  | bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding, lib/map/map_plan |
 | `ask` | input |  | bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding |
 | `gap` | population |  | bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding |
 | `identity` | bus |  | bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding |
@@ -976,19 +1094,19 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | `prev_id` | bus |  | bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding |
 | `recruited` | population |  | bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding |
 | `relation` | input |  | bench/map_eight_keys, bench/map_link_synapses, bench/map_shared_binding |
-| `clear_prog` | input |  | bench/map_link_synapses, lib/map_plan |
-| `again` | input |  | lib/map_plan |
-| `ans_on` | population |  | lib/map_plan |
-| `answer` | register |  | lib/map_plan |
-| `done_ask` | population |  | lib/map_plan |
-| `reached` | register |  | lib/map_plan |
-| `res_on` | population |  | lib/map_plan |
-| `start` | input |  | lib/map_plan |
-| `step` | state |  | lib/map_plan |
+| `clear_prog` | input |  | bench/map_link_synapses, lib/map/map_plan |
+| `again` | input |  | lib/map/map_plan |
+| `ans_on` | population |  | lib/map/map_plan |
+| `answer` | register |  | lib/map/map_plan |
+| `done_ask` | population |  | lib/map/map_plan |
+| `reached` | register |  | lib/map/map_plan |
+| `res_on` | population |  | lib/map/map_plan |
+| `start` | input |  | lib/map/map_plan |
+| `step` | state |  | lib/map/map_plan |
 
 Not touched by any user (2): other, unasked.
 
-## lib/map_plan: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them
+## lib/map/map_plan: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them
 
 lib/map with L67's plan, the lines L67.1 and L67.2 share. The goal's token is found by content, and from it a wave
 spreads over the tokens one generation at a time: each token of the front is surveyed in turn (every move asked from
@@ -999,7 +1117,7 @@ protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `c
 `probe` (`more`: a token left in the front; `home`: the agent's token reached).
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/map` @b20723579984: what follows is its own; its users also see all of the libraries it builds on
+- **Builds on**: `lib/map/map` @b20723579984: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 17903 populations, 374440 neurons, 37588 projections; shape `8d548895d58e`
 - **Inputs**: `survey`, `seed_goal`, `expand`, `advance`, `seal`, `spread`, `clear_wave`, `probe`, `follow`, `unmark`, `see : OBJECTS`
 - **Parts**: surveying: every move asked from the current token, none taken (L66.3's exploring mode); the wave: the goal's token, then a generation of tokens at a time; what the protocol reads of the wave: a token left in the front, the agent's token reached; the walk guided: only the move the current token points to is asked; where the agent is, moved: `at` let go before the token found again is marked (L66.3); the move taken, carried out by the world (L66.2); the world seen: the object of the place moved to, against the object of the token the move reached (L66.2)
@@ -1010,9 +1128,9 @@ protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `c
 |---|---|---|
 | L67.1 | A wave from the goal sets a pointer on each token, the walk follows them | consts @b34651cddb8f, net @8d548895d58e, params @5c1250cf00c7 |
 | L67.2 | The plan on a map the agent explored itself | consts @b34651cddb8f, net @8d548895d58e, params @5c1250cf00c7 |
-| lib/map_plan_shared | The map and its plan, the binding shared: one permutation per relation, for every token | consts @b34651cddb8f, net @8d548895d58e, params @5c1250cf00c7 |
+| lib/map/map_plan_shared | The map and its plan, the binding shared: one permutation per relation, for every token | consts @b34651cddb8f, net @8d548895d58e, params @5c1250cf00c7 |
 
-**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/map` apply too
+**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/map/map` apply too
 
 | Knob | Line | Why |
 |---|---|---|
@@ -1023,23 +1141,23 @@ protocol drives the wave (`seed_goal`, `expand`, `advance`, `seal`, `spread`, `c
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `last` | state | `+=` L67.2 | lib/map_plan_shared |
-| `address` | bus | `+=` lib/map_plan_shared |  |
+| `last` | state | `+=` L67.2 | lib/map/map_plan_shared |
+| `address` | bus | `+=` lib/map/map_plan_shared |  |
 | `avail` | population | `until` L67.2 |  |
-| `link` | state | `<-` lib/map_plan_shared | lib/map_plan_shared |
+| `link` | state | `<-` lib/map/map_plan_shared | lib/map/map_plan_shared |
 | `again` | input |  | L67.2 |
-| `ask` | input |  | lib/map_plan_shared |
+| `ask` | input |  | lib/map/map_plan_shared |
 | `at` | state |  | L67.2 |
-| `chosen` | population |  | lib/map_plan_shared |
+| `chosen` | population |  | lib/map/map_plan_shared |
 | `dead` | state |  | L67.2 |
-| `gap` | population |  | lib/map_plan_shared |
+| `gap` | population |  | lib/map/map_plan_shared |
 | `hop` | population |  | L67.2 |
-| `identity` | bus |  | lib/map_plan_shared |
-| `kept` | population |  | lib/map_plan_shared |
-| `prev` | population |  | lib/map_plan_shared |
-| `prev_id` | bus |  | lib/map_plan_shared |
-| `recruited` | population |  | lib/map_plan_shared |
-| `relation` | input |  | lib/map_plan_shared |
+| `identity` | bus |  | lib/map/map_plan_shared |
+| `kept` | population |  | lib/map/map_plan_shared |
+| `prev` | population |  | lib/map/map_plan_shared |
+| `prev_id` | bus |  | lib/map/map_plan_shared |
+| `recruited` | population |  | lib/map/map_plan_shared |
+| `relation` | input |  | lib/map/map_plan_shared |
 | `start` | input |  | L67.2 |
 | `step` | state |  | L67.2 |
 | `tried` | state |  | L67.2 |
@@ -1048,7 +1166,7 @@ Not touched by any user (38): act, advance, agree, aim, checking, clear_wave, co
 front, got, has, home, home_in, lit, lost, mine, mismatch, more, newly, pending, point, probe, resting, rivals,
 seal, see, seed_goal, seeded, seen, spread, stray, survey, surveyed, toward, turn, unmark.
 
-## lib/map_plan_shared: The map and its plan, the binding shared: one permutation per relation, for every token
+## lib/map/map_plan_shared: The map and its plan, the binding shared: one permutation per relation, for every token
 
 lib/map_plan with its links written and read another way. In lib/bound_links and lib/tour_walk a link costs a gate
 per token, relation and identity unit, three times (the link on, `writing`; the link back, `coming`; the read,
@@ -1058,7 +1176,7 @@ the token chosen is put on a bus and read through the relation asked (experiment
 library's three gates are taken out (`without`); what the rest reads (`link`, `address`, `reached`) is unchanged.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/map_plan` @8d548895d58e: what follows is its own; its users also see all of the libraries it builds on
+- **Builds on**: `lib/map/map_plan` @8d548895d58e: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 8617 populations, 188720 neurons, 18696 projections; shape `a78990cf0735`
 - **Parts**: the binding shared: one permutation per relation, for every token
 
@@ -1076,141 +1194,139 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | S04.2 | L69's order of search learned from a late reward: ask the relation first, climb to the type if it fails | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | S04.3 | L69's order of search learned, each choice paying for the time it waits for its reward | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | S04.5 | L69's order of search learned, a choice that changes nothing punished at once | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
-| lib/held_question | A question held and answered on the map: its relations in slots, its answer stored, a name defined | consts @b34651cddb8f, net @a78990cf0735, params @7e99e716c8a2 |
-| lib/puzzle_synaptic | A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept | net @a78990cf0735, params @7e99e716c8a2 |
+| lib/puzzles/puzzle_synaptic | A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept | net @a78990cf0735, params @7e99e716c8a2 |
+| lib/questions/held_question | A question held and answered on the map: its relations in slots, its answer stored, a name defined | consts @b34651cddb8f, net @a78990cf0735, params @7e99e716c8a2 |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/held_question, lib/puzzle_synaptic | S04.2, S04.3, S04.5 |
-| `tried` | state | `until` L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/held_question, lib/puzzle_synaptic | L73, lib/held_question, lib/puzzle_synaptic |
-| `link` | state | `<-` L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/held_question | L74, lib/held_question |
-| `step` | state | `until` L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic; `<-` S04.2, S04.3, S04.5 | S04.2, S04.3, S04.5 |
-| `exhausted` | population | `until` L73, lib/held_question, lib/puzzle_synaptic | S04.2, S04.3, S04.5 |
-| `current` | register | `<-` lib/puzzle_synaptic | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
-| `address` | bus | `+=` L74, lib/held_question, lib/puzzle_synaptic |  |
-| `ch_clear` | population | `until` lib/held_question, lib/puzzle_synaptic |  |
-| `got` | population | `until` lib/held_question, lib/puzzle_synaptic | lib/puzzle_synaptic |
-| `hit` | population | `until` L68.1, lib/puzzle_synaptic; `+=` L68.1, lib/puzzle_synaptic |  |
-| `done_copy` | population | `until` lib/puzzle_synaptic |  |
-| `toward` | state | `<-` lib/puzzle_synaptic |  |
-| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/held_question, lib/puzzle_synaptic |
-| `landing` | population |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/held_question, lib/puzzle_synaptic |
-| `moved` | state |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/held_question, lib/puzzle_synaptic |
-| `prev_id` | bus |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/held_question, lib/puzzle_synaptic |
-| `relation` | input |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/held_question, lib/puzzle_synaptic |
-| `act` | register |  | L68.1, L70, L71, L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
-| `chosen` | population |  | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
-| `dead` | state |  | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
-| `start` | input |  | L72, L73, L74, lib/held_question, lib/puzzle_synaptic |
-| `again` | input |  | L68.1, L73, lib/held_question, lib/puzzle_synaptic |
-| `clear_prog` | input |  | L68.1, L73, lib/held_question, lib/puzzle_synaptic |
-| `ask` | input |  | L74, lib/held_question, lib/puzzle_synaptic |
+| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question | S04.2, S04.3, S04.5 |
+| `tried` | state | `until` L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question | L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `link` | state | `<-` L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/questions/held_question | L74, lib/questions/held_question |
+| `step` | state | `until` L70, L71, L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question; `<-` S04.2, S04.3, S04.5 | S04.2, S04.3, S04.5 |
+| `exhausted` | population | `until` L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question | S04.2, S04.3, S04.5 |
+| `current` | register | `<-` lib/puzzles/puzzle_synaptic | L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `address` | bus | `+=` L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |  |
+| `ch_clear` | population | `until` lib/puzzles/puzzle_synaptic, lib/questions/held_question |  |
+| `got` | population | `until` lib/puzzles/puzzle_synaptic, lib/questions/held_question | lib/puzzles/puzzle_synaptic |
+| `hit` | population | `until` L68.1, lib/puzzles/puzzle_synaptic; `+=` L68.1, lib/puzzles/puzzle_synaptic |  |
+| `done_copy` | population | `until` lib/puzzles/puzzle_synaptic |  |
+| `toward` | state | `<-` lib/puzzles/puzzle_synaptic |  |
+| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `landing` | population |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `moved` | state |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `prev_id` | bus |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `relation` | input |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `act` | register |  | L68.1, L70, L71, L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `chosen` | population |  | L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `dead` | state |  | L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `start` | input |  | L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `again` | input |  | L68.1, L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `clear_prog` | input |  | L68.1, L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `ask` | input |  | L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
 | `ch_ask` | population |  | S04.2, S04.3, S04.5 |
-| `identity` | bus |  | L74, lib/held_question, lib/puzzle_synaptic |
-| `storing` | population |  | L74, lib/held_question, lib/puzzle_synaptic |
-| `clear_wave` | input |  | L68.1, lib/puzzle_synaptic |
-| `hop` | population |  | lib/held_question, lib/puzzle_synaptic |
-| `reached` | register |  | L68.1, lib/puzzle_synaptic |
-| `seeded` | population |  | L68.1, lib/puzzle_synaptic |
-| `survey` | input |  | L68.1, lib/puzzle_synaptic |
-| `asking` | population |  | lib/held_question |
-| `ch_copy` | population |  | lib/puzzle_synaptic |
-| `heading` | register |  | lib/puzzle_synaptic |
-| `lit` | state |  | lib/puzzle_synaptic |
+| `identity` | bus |  | L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `storing` | population |  | L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `clear_wave` | input |  | L68.1, lib/puzzles/puzzle_synaptic |
+| `hop` | population |  | lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `reached` | register |  | L68.1, lib/puzzles/puzzle_synaptic |
+| `seeded` | population |  | L68.1, lib/puzzles/puzzle_synaptic |
+| `survey` | input |  | L68.1, lib/puzzles/puzzle_synaptic |
+| `asking` | population |  | lib/questions/held_question |
+| `ch_copy` | population |  | lib/puzzles/puzzle_synaptic |
+| `heading` | register |  | lib/puzzles/puzzle_synaptic |
+| `lit` | state |  | lib/puzzles/puzzle_synaptic |
 | `reading` | population |  | L74 |
-| `related` | population |  | lib/puzzle_synaptic |
+| `related` | population |  | lib/puzzles/puzzle_synaptic |
 
 Not touched by any user (3): bound, bound_back, stored.
 
-## lib/needs_suppose: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named
+## lib/map/tour_walk: A tour written as tokens, a walk that searches its moves
 
-L123's network (experiments/lif/17_agent/l123_needs_ask_and_try), its controls left to the experiment (every
-condition cuts `ask.ch_ask` and `came.write`). NEEDS may be more than the needs that have a goal (GOAL): a need with
-no goal shows nothing, and the experiment says what it does (L124's curiosity). What L110 to L122 built one at a
-time, in one network (lib/held_question_synaptic, L80's), with nobody asking: needs compete for the workspace
-(L120); the one in control shows it the thing that would meet it; its question is not wired: it is a chain of
-relations kept under that thing's token, called back (L118); the relations are not named: how two things stand comes
-as a pattern, taken by the first free key (L122); where the question lacks a link (it ends on a kind: "a key", no
-key in particular), the things of that kind are listed and supposed in turn, on layers of their own (L116, L119),
-the least doubted first (L121); the world tries what the question ends on and answers that the need is met, or that
-it is not (L117's test, by acting): refuted, the supposition is dropped and the next taken; what stood is written as
-a belief, by the write every link uses. An opening the beliefs foretold is asked under no supposition, and writes
-nothing (L111: written only by what was not predicted). `is a` is the network's own relation, not the world's (a
-kind is told here; lib/kinds deduces it from traits): its key is the one the library climbs by, and no way takes it.
-L119's, L120's, L121's and L122's lines are copied (docs/tech_debt.md); the names two of them shared are changed on
-the needs' side (clearing, voicing, under_way).
+A tour of a grid written as tokens and a walk that searches its moves: L65 as published
+(experiments/lif/08_tokens/l65_tour_walk), on lib/bound_links (L62's tokens and bound links), with L63's way back (a
+token found again by content, as lib/tokens_fixed had it before the fix of `taken`) and L65a's four relations. Each
+step of the tour shows the object seen with the move that led there: the token just written stores a link back to
+the one before (by the inverse move), as the one before stores the link on. Asked a goal, the walk starts on the
+token of the place where the agent is and asks the moves one at a time, the move back excluded: a move that reaches
+no token is given up by its timer and marked tried, a move that reaches one is taken. The walk stops on the token
+that holds the goal.
 
-- **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/held_question_synaptic` @88f4a7be48b6: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 10864 populations, 225000 neurons, 28171 projections; shape `5635d30d1314`
-- **Inputs**: `how : HOW_UNITS`, `drop`, `new_question`, `keep`, `recall`, `need : NEEDS`, `met : NEEDS`, `settle`, `shut`
-- **Parts**: a question waits for a write, and a relation given up is no longer asked; how two things stand: a pattern the world gives, no relation named; a way two things can stand: the first free one takes a pattern none knows, and answers it from then on; the way that answers is the relation: of a link with a thing in view, of a question's word with none; what is supposed is written apart; the question kept: its words, the thing it is asked of, and where it lacked a link; a chain of relations kept under a token, and called by it; needs: a level each, one in control at a time; the need in control asks its question: the workspace wiped, what would meet it shown, its chain called, the loop started; the things of a kind: a token answers the token it was said to be one of; the world's answer to what was tried; refuted, or nothing in particular: the supposition dropped, its token marked, the loop cleared; the next supposition: the least doubted token listed and not ruled out; how much each thing is doubted as a supposition, from one question to the next; the supposed link written: the token that lacked a link, to the token tried, under the relation that reached nothing; the question asked again: the loop back on its subject, its words back in the slots, started; what stood is kept: the supposed link written again, as a belief
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/map/bound_links` @7c5e4d3b8ee5: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 9756 populations, 200970 neurons, 20693 projections; shape `7af16dbeae8e`
+- **Inputs**: `back`, `start`, `again`, `here`, `mark`, `goal : OBJECTS`
+- **Parts**: coming back: the token holding the object shown with `back` becomes the last written, none is recruited; links back: the token arriving stores the identity of the one before, by the inverse move; the question: where the agent is, a goal, start, a reset of the loop; the choice of token let go with the agent: held by its own excitation, it kept the token left; detectors of state; latches of the walk; the search: the moves asked in turn, the move back and those tried excluded; the candidates: each channel's conditions; the selection: one channel at a time, held until done; the commands; done: each command's effect seen while its channel is on, or its timer; controls
+- **Lesions**: "tokens" cuts `ask.ch_ask`; "types" cuts `ask.ch_ask`; "no back links" cuts `ask.ch_ask, prev_id.encode`; "no search" cuts `ask.ask_by`
 
-**Used by** (2)
+**Used by** (8)
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L124 | One agent looks by itself: a need it cannot meet yields to curiosity, which looks where the question stopped, and the needs are met from what was found | consts @8584f5daa475, net @5635d30d1314, params @9b2c5c79b2ca |
-| lib/agent_looks | An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped | consts @8584f5daa475, net @5635d30d1314, params @9b2c5c79b2ca |
+| L65 | A tour written as tokens, a walk that searches its moves | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| L66.1 | The questions ended once answered | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| L66.2 | The moves carried out in the world, the place reached checked | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| L66.3 | Exploration by curiosity | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| bench/tour_walk_control | Bench: the walk's control, the memory played by the protocol | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| bench/tour_walk_memory | Bench: the tour's memory, one step at a time | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| bench/tour_walk_selection | Bench: the walk's selection of channels, alone | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
+| lib/map/map | A map written as tokens that reads back whole, a walk that searches its moves | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816, protocol (not pinned) |
 
-**Knobs** (13), as written (`tune --knob NAME=...`); those of `lib/held_question_synaptic` apply too
+**Knobs** (17), as written (`tune --knob NAME=...`); those of `lib/map/bound_links` apply too
 
 | Knob | Line | Why |
 |---|---|---|
-| `?L123_STRANGE` | `STRANGE = 0.3 ?L123_STRANGE` |  |
-| `?L123_KNOWN` | `KNOWN = 24 ?L123_KNOWN` |  |
-| `?L123_LINKING` | `LINKING = 1.5 ?L123_LINKING` |  |
-| `?L123_WORDING` | `WORDING = 2.6 ?L123_WORDING` |  |
-| `?L123_DWELL` | `DWELL = 0.15 ?L123_DWELL` | a dwell onto its slow end: about 400 ms |
-| `?L123_CMD` | `CMD = 6 ?L123_CMD` | a stage's command onto the input it drives |
-| `?L123_TELL` | `TELL = 12 ?L123_TELL` | onto an input the protocol drives at 100 Hz |
-| `?L123_SHOWN` | `SHOWN = 2.4 ?L123_SHOWN` | the need in control onto the input of its object: about the rate of a thing seen |
-| `?L123_MEMBER` | `MEMBER = 0.5 ?L123_MEMBER` |  |
-| `?L123_MULL` | `MULL = 0.7 ?L123_MULL` | the listing onto its slow end: some 300 ms (at 0.15, 3 s or never: as POSE below) |
-| `?L123_POSE` | `POSE = 0.8 ?L123_POSE` | the pace onto its slow end: the link is written for about 250 ms |
-| `?L123_RELAUNCH` | `RELAUNCH = 8 ?L123_RELAUNCH` |  |
-| `?L123_RAN` | `RAN = 2.5 ?L123_RAN` | `run` onto what says the loop runs: fired by its full rate only |
+| `?L63_SOFT` | `SOFT = 5 ?L63_SOFT` | the soft veto: at 10 both superposed reads failed; at 2 a wrong relation passed |
+| `?L63_WIRE` | `L63 = {match: 10, bias: 30, back: 15, last: 40, } ?L63_WIRE` | a coincidence of a feature and a token's unit onto its match (the features fire at ~50 Hz) |
+| `?FIX_SEEN` | `seen_again : floor=50 ?FIX_SEEN` |  |
+| `?FIX_LINK_REC` | `link : STORE \| {w_recurrent: 1.15 ?FIX_LINK_REC}, write=WRITE \| {w_hold: 60 ?FIX_LINK_HOLD, w_relea…` |  |
+| `?FIX_LINK_HOLD` | `link : STORE \| {w_recurrent: 1.15 ?FIX_LINK_REC}, write=WRITE \| {w_hold: 60 ?FIX_LINK_HOLD, w_relea…` |  |
+| `?L65_VETO` | `ID_VETO = SOFT ?L65_VETO` | L63's soft veto: the read of a move holds the other link's three units too |
+| `?L65_STALL` | `STALL = 0.07 ?L65_STALL` | a channel onto its timer, slowly: gives up after about 300 to 400 ms |
+| `?L65_ASK_STALL` | `ASK_STALL = 0.12 ?L65_ASK_STALL` | the ask's timer, which here ends every move that reaches nothing |
+| `?L65_SELF` | `SELF = 0.3 ?L65_SELF` | slow self-excitation of the current token |
+| `?L65_ASK` | `ASK = 2 ?L65_ASK` |  |
+| `?L65_STEP_HOLD` | `STEP_WRITE = GATE \| {w_hold: 220 ?L65_STEP_HOLD, w_release: 110 ?L65_STEP_RELEASE}` | into a hold: the channel's onset leaked through 90 and 140, enough to light again the move taken before |
+| `?L65_STEP_RELEASE` | `STEP_WRITE = GATE \| {w_hold: 220 ?L65_STEP_HOLD, w_release: 110 ?L65_STEP_RELEASE}` | into a hold: the channel's onset leaked through 90 and 140, enough to light again the move taken before |
+| `?L65_ADDR` | `address.asked : gate=HELD \| {w_release: 30 ?L65_ADDR}` | a link's units read into the address |
+| `?L65_COMING_RELAY` | `coming : GATE \| {w_relay: 40 ?L65_COMING_RELAY, w_release: 30}, veto=W53.veto` | opened fast: the token is last only |
+| `?L65_HIT` | `hits : GATE \| {w_relay: 30 ?L65_HIT, w_release: 30}` | the goal (an input, ~47 Hz) relayed while the |
+| `?L65_STEP_REC` | `step : LATCH \| {w_recurrent: 0.8 ?L65_STEP_REC}, write=STEP_WRITE, clear=W53.reset` |  |
+| `?L65_BIAS` | `match : floor=21 ?L65_BIAS` |  |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `let_go` | bus | `+=` L124, lib/agent_looks |  |
-| `need` | input | `until` L124, lib/agent_looks |  |
-| `urge` | population | `until` L124, lib/agent_looks | L124, lib/agent_looks |
-| `aboard` | population |  | L124, lib/agent_looks |
-| `clear_prog` | input |  | L124, lib/agent_looks |
-| `current` | register |  | L124, lib/agent_looks |
-| `felt` | population |  | L124, lib/agent_looks |
-| `gap` | population |  | L124, lib/agent_looks |
-| `new_question` | input |  | L124, lib/agent_looks |
-| `relation` | input |  | L124, lib/agent_looks |
-| `showing` | population |  | L124, lib/agent_looks |
-| `subject` | state |  | L124, lib/agent_looks |
-| `taken` | state |  | L124, lib/agent_looks |
-| `tonic` | input |  | L124, lib/agent_looks |
-| `at_a_loss` | state |  | L124 |
-| `none_left` | population |  | lib/agent_looks |
-| `settle` | input |  | lib/agent_looks |
+| `clear_answer` | input | `+=` L66.3 | L66.2 |
+| `at` | state | `until` L66.3 | L66.3 |
+| `fresh` | state | `until` L66.3 |  |
+| `kept` | population | `until` lib/map/map | lib/map/map |
+| `last` | state | `+=` L66.3 |  |
+| `moved` | state | `until` L66.3 |  |
+| `prev` | population | `until` lib/map/map |  |
+| `seen_again` | bus | `until` lib/map/map |  |
+| `sel` | population | `until` L66.2 |  |
+| `tried` | state | `<-` L66.3 | L66.3 |
+| `again` | input |  | L66.2, L66.3 |
+| `start` | input |  | L66.2, L66.3 |
+| `step` | state |  | L66.2, L66.3 |
+| `ans_on` | population |  | L66.2 |
+| `answer` | register |  | L66.2 |
+| `back` | input |  | lib/map/map |
+| `dead` | state |  | L66.3 |
+| `done_ask` | population |  | L66.2 |
+| `feature` | bus |  | lib/map/map |
+| `res_on` | population |  | L66.3 |
+| `unit` | state |  | lib/map/map |
 
-Not touched by any user (154): adopter, all_posed, asked, back_on, begin, believing, best, best_doubted, best_fair,
-best_plain, called, cand_doubted, cand_fair, cand_id, cand_plain, cand_sure, chain, chain_port, clean, cleaned,
-clearing, clearing_marked, climbing, committed, crediting, done_doubted, done_fair, done_sure, doubted,
-down_doubted, down_fair, down_plain, drop, dropped, dwelling, echo, eligible, emptied, ending, engaged, fair,
-falling_doubted, falling_fair, falling_plain, familiar, feigning, filing, guess, guess_b, hanging, has_fair,
-has_plain, has_sure, held_as, held_up, how, in_play, in_view, inked, inking, inscribing, keep, keeping, kept_true,
-kind_id, knows, lacked, lacker, launch, launched, launching, laying, lingering, linking, listed, listing, loaded,
-marked, member, met, met_any, missing, moved, musing, nobody, opened_on, outruled, owing, owned, owning, pace,
-picked, placed, plain, poised, pondering, posing, presented, presenting, pressed, proposing, ready, recall,
-recalling, refuted, relaunching, reloading, revising, rising_fair, rising_plain, rising_sure, ruled_out, set_down,
-setting_out, settled, shedding, shut, sole, some_taking, something_held, spare, spent, stands, starts, stepping,
-strange, stuck, stumped, supposer, supposing, sure, taken_in, taken_up, taking, to_doubted, to_fair, to_sure,
-trying, turning, under_way, unfelt, up_fair, up_plain, up_sure, vague, voicing, wipe, wipe_dwelling, wiped, wiping,
-won, wondering, worded, wording.
+Not touched by any user (38): ag_off, ag_on, arriving, ask_by, avail, came, ch_ask, ch_clear, ch_clear_res, ch_copy,
+ch_stop, coming, dead_in, done_clear, done_clear_res, done_copy, exhausted, found, goal, heading, here, hit, hits,
+idle, mark, pick, prev_id, res_off, run, timer_ask, timer_clear, timer_clear_res, timer_copy, want_ask, want_clear,
+want_clear_res, want_copy, want_stop.
 
-## lib/puzzle: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on
+## lib/puzzles/puzzle: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on
 
 What L76 to L78 added to lib/held_question, in one place, for the experiments after them. The walk's part: a store
 read one stage sooner, the four moves allowed while a wave or a walk runs, the walk stopped on the token the wave
@@ -1222,7 +1338,7 @@ The protocol gives the ticks of an attempt (`recall`, `refill`) and the world's 
 walk carried out in it.
 
 - **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/held_question` @f4093f90ab2f: what follows is its own; its users also see all of the libraries it builds on
+- **Builds on**: `lib/questions/held_question` @f4093f90ab2f: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 24075 populations, 523110 neurons, 53344 projections; shape `645f3872ae9d`
 - **Inputs**: `via : RELATIONS`, `intend`, `blocked`, `gained`, `barrier`, `clear_goal`, `refill`, `recall`
 - **Parts**: a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked; the moves, allowed while a wave or a walk runs; the walk stops on a token: the one the wave was seeded on (L68); the wave's pointer, written from the move back noted at the answer too; no end of the loop while no token is chosen; a goal kept, and what bars the way kept: what to ask at each attempt is the network's
@@ -1233,10 +1349,10 @@ walk carried out in it.
 |---|---|---|
 | L79 | Facts found by trying: keys tried on a door, the one that opens written by the network, then used as a fact told | consts @add2d4aa23f8, net @645f3872ae9d, params @6dccec8e1b6c, protocol (not pinned) |
 | L79.synaptic | Facts found by trying, the links held in synapses | protocol (not pinned) |
-| lib/kinds | Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles | protocol (not pinned) |
-| lib/puzzle_synaptic | A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept | consts @add2d4aa23f8 |
+| lib/kinds/kinds | Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles | protocol (not pinned) |
+| lib/puzzles/puzzle_synaptic | A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept | consts @add2d4aa23f8 |
 
-**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/held_question` apply too
+**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/questions/held_question` apply too
 
 | Knob | Line | Why |
 |---|---|---|
@@ -1268,7 +1384,7 @@ need, newest, noting, on_target, picked, quiet, re_new, re_old, recall, recall_g
 recalled, refill, resume, seeing, sent, sent_b, settling, stale, subject, taken, unbarring, unlatest, unpicked,
 unresumed, via.
 
-## lib/puzzle_synaptic: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept
+## lib/puzzles/puzzle_synaptic: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept
 
 What L70 to L78 built on the map and its walk (lib/map_plan_shared), written once, with a token's links held in
 synapses (L80). A token is a place or a thing; a link is the identity of another token, permuted by the key of a
@@ -1282,7 +1398,7 @@ is the conjunction that cannot leak and `a while b` the gate, for a brief signal
 docs/experiments/lif/11_puzzles/l79_lif_facts_by_trying.md.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Builds on**: `lib/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on
+- **Builds on**: `lib/map/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on
 - **Size**, compiled alone: 9585 populations, 199940 neurons, 25063 projections; shape `a1e9881891dd`
 - **Inputs**: `say : RELATIONS`, `clear_q`, `via : RELATIONS`, `name : RELATIONS`, `learn`, `intend`, `blocked`, `gained`, `barrier`, `clear_goal`, `refill`, `recall`
 - **Parts**: links written: a pattern on a layer every token shares, a token's port onto the layer; links read: the chosen token's ports light its links, while no token writes; the question held: a slot per relation told, the first slot still filled is the one to ask; what the search may ask: the first slot's relation, `is a` while a slot is filled, the moves of a walk; a conclusion stored: the token the question started from links to the one it ended on, under its name; a name defined: its definition kept, and put into the slots when the name itself reaches nothing; a goal kept, and what bars the way kept: what an attempt asks about is the network's; a walk to a token: it stops on the one the wave was seeded on; guards on the base's walk and wave (timing; each one's history is in the experiment's doc)
@@ -1292,9 +1408,9 @@ docs/experiments/lif/11_puzzles/l79_lif_facts_by_trying.md.
 | Experiment | Title | Pins |
 |---|---|---|
 | L79.synaptic | Facts found by trying, the links held in synapses | consts @6eaf2024749f, net @7aef40b61062 (stale: now a1e9881891dd), params @74c658d83845 |
-| lib/kinds | Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles | consts @6eaf2024749f, net @a1e9881891dd, params @74c658d83845 |
+| lib/kinds/kinds | Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles | consts @6eaf2024749f, net @a1e9881891dd, params @74c658d83845 |
 
-**Knobs** (4), as written (`tune --knob NAME=...`); those of `lib/map_plan_shared` apply too
+**Knobs** (4), as written (`tune --knob NAME=...`); those of `lib/map/map_plan_shared` apply too
 
 | Knob | Line | Why |
 |---|---|---|
@@ -1307,22 +1423,22 @@ docs/experiments/lif/11_puzzles/l79_lif_facts_by_trying.md.
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `expanding` | state | `until` L79.synaptic, lib/kinds |  |
-| `links_b` | bus | `+=` L79.synaptic, lib/kinds |  |
-| `some_write` | population | `+=` L79.synaptic, lib/kinds |  |
-| `writes_on` | population | `+=` L79.synaptic, lib/kinds |  |
+| `expanding` | state | `until` L79.synaptic, lib/kinds/kinds |  |
+| `links_b` | bus | `+=` L79.synaptic, lib/kinds/kinds |  |
+| `some_write` | population | `+=` L79.synaptic, lib/kinds/kinds |  |
+| `writes_on` | population | `+=` L79.synaptic, lib/kinds/kinds |  |
 | `current` | register | `<-` L79.synaptic |  |
-| `links_a` | bus | `+=` lib/kinds |  |
+| `links_a` | bus | `+=` lib/kinds/kinds |  |
 | `word` | state | `<-` L79.synaptic |  |
-| `clear_prog` | input |  | L79.synaptic, lib/kinds |
-| `dead` | state |  | L79.synaptic, lib/kinds |
-| `probe` | input |  | L79.synaptic, lib/kinds |
-| `tried` | state |  | L79.synaptic, lib/kinds |
-| `words_left` | population |  | L79.synaptic, lib/kinds |
+| `clear_prog` | input |  | L79.synaptic, lib/kinds/kinds |
+| `dead` | state |  | L79.synaptic, lib/kinds/kinds |
+| `probe` | input |  | L79.synaptic, lib/kinds/kinds |
+| `tried` | state |  | L79.synaptic, lib/kinds/kinds |
+| `words_left` | population |  | L79.synaptic, lib/kinds/kinds |
 | `barrier` | input |  | L79.synaptic |
 | `blocked` | input |  | L79.synaptic |
 | `clear_goal` | input |  | L79.synaptic |
-| `last` | state |  | lib/kinds |
+| `last` | state |  | lib/kinds/kinds |
 | `recruited` | population |  | L79.synaptic |
 | `resolved` | population |  | L79.synaptic |
 
@@ -1335,304 +1451,208 @@ recall, recall_goal, recall_last_met, recall_obstacle, recalled, recalled_goal, 
 refill, refilling, say, seed_reached, seen_barring, settled, step_taken, swapped, to_ask, told_about, unfilled, via,
 wave_seed, word_on, word_over.
 
-## lib/recruited_tokens: Tokens and links with no place of their own
+## lib/questions/held_question: A question held and answered on the map: its relations in slots, its answer stored, a name defined
 
-Four areas of one kind, no neuron of which is given to a thing or to a link. Each is a pool of excitatory cells
-under shared inhibition, with synapses written in one go (L80's rule) from what drives it and among its own cells.
-What is new recruits the cells it finds most excitable: a cell that has fired in a recruitment is inhibited more, by
-an inhibitory plasticity (S01's rule), until it has long been left alone. shown the thing looked at: one assembly
-per thing (a token) current the thing where the network stands: another assembly for the same token, tied to the
-first both ways link_on one assembly per fact, recruited by the current token and a relation, written onto the token
-shown link_back the same fact the other way: recruited by the token shown and the inverse relation, onto the current
-one
-
-- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Size**, compiled alone: 99 populations, 7040 neurons, 167 projections; shape `d6a89b1f98fd`
-- **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
-- **Parts**: inputs; the areas; what drives them; the probe
-
-**Used by** (3)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| S03.1 | Tokens and links with no place of their own: how many hold | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
-| S03.2 | L68's questions on tokens and links with no place of their own | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
-| lib/lottery_tokens | Tokens and links whose cells are drawn by lot | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
-
-**Surface used**: the library's names its users' own lines touch
-
-| Name | Kind | Bent by | Read by |
-|---|---|---|---|
-| `current` | bus | `until` lib/lottery_tokens; `+=` lib/lottery_tokens |  |
-| `link_back` | bus | `until` lib/lottery_tokens; `+=` lib/lottery_tokens |  |
-| `link_on` | bus | `until` lib/lottery_tokens; `+=` lib/lottery_tokens |  |
-| `shown` | bus | `until` lib/lottery_tokens; `+=` lib/lottery_tokens |  |
-
-Not touched by any user (34): back_brake, back_mix, back_pool, back_used, called, clear_current, clear_link,
-clear_shown, current_brake, current_mix, current_pool, current_shut, current_used, feature, inverse, link_shut,
-name, new_current, new_link, new_shown, on_brake, on_mix, on_pool, on_used, relation, shown_brake, shown_mix,
-shown_pool, shown_shut, shown_used, tonic, write_current, write_link, write_shown.
-
-## lib/rule_told: A rule told in three words: the sentence writes the link that an opening writes
-
-What L101 adds to lib/kind_rules, for the experiments where agents talk (L102 on). Its protocol has L93's world: a
-ring round a centre, a gate on it, a key on the centre behind a hatch, a card and a coin on the ring. In L83 to L97
-a rule is found by trying: a door opens, the kinds of what is in hand are read back and written on the kind of the
-door, `opened by`. Here a rule can also be told, in three words: HATCH, `opened by`, CARD. Each name is heard as any
-object is, and finds its kind's token by content. The order of the words gives the roles: a name heard before the
-relation is what the sentence is about, a name heard after it is what it says. The first is held where the kind of a
-door seen opening is held, the second where a kind in hand at an opening is held; the tick that writes a rule after
-an opening writes this one, by the same synapses, under the same key. Nothing marks a rule as told, so the question,
-the search and the chain (L93) use it as they use the others. Added to lib/kind_rules: `relation_heard`,
-`is_subject`, `is_needed`.
-
-- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/kind_rules` @88da32e18193: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 15078 populations, 314760 neurons, 43783 projections; shape `6f5128701a92`
-- **Inputs**: `statement`, `name_told`
-- **Parts**: a rule told: the order of the words gives each name its role, and the names are held as an opening's kinds are
-
-**Used by** (3)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| L102 | A rule said: an agent that found two rules by trying says them, and another uses them in its first episode | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-| lib/spoken_names | Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen | consts @0da571cf141f, net @6f5128701a92, params @4d82b98ed070, protocol (not pinned) |
-| lib/surprise_write | A rule written only by what was not predicted, and wiped by a prediction that fails | consts @0da571cf141f, net @6f5128701a92, params @4d82b98ed070, protocol (not pinned) |
-
-**Knobs** (1), as written (`tune --knob NAME=...`); those of `lib/kind_rules` apply too
-
-| Knob | Line | Why |
-|---|---|---|
-| `?TOLD_MOST` | `MOST = 16 ?TOLD_MOST` | walks an episode may take |
-
-**Surface used**: the library's names its users' own lines touch
-
-| Name | Kind | Bent by | Read by |
-|---|---|---|---|
-| `agent` | state | `<-` L102, lib/spoken_names |  |
-| `current` | register | `<-` L102 | L102, lib/spoken_names |
-| `inducing` | population | `until` lib/surprise_write | L102, lib/surprise_write |
-| `grasped` | state | `<-` lib/surprise_write |  |
-| `relation_heard` | state | `<-` L102 |  |
-| `thought_of` | population | `until` lib/surprise_write |  |
-| `word` | state | `<-` L102 |  |
-| `clear_goal` | input |  | L102, lib/surprise_write |
-| `clear_prog` | input |  | L102, lib/surprise_write |
-| `unit` | state |  | L102, lib/spoken_names |
-| `chosen` | population |  | lib/surprise_write |
-| `ended_here` | population |  | lib/surprise_write |
-| `forget` | input |  | lib/surprise_write |
-| `links_b` | bus |  | lib/surprise_write |
-| `nothing_lacking` | population |  | lib/surprise_write |
-| `opening_kind` | state |  | lib/surprise_write |
-| `port` | population |  | lib/surprise_write |
-| `refused` | state |  | lib/surprise_write |
-| `statement` | input |  | L102 |
-
-Not touched by any user (5): is_needed, is_subject, name_heard, name_told, relation_said.
-
-## lib/signs: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard
-
-L104's circuit, for the experiments where agents agree on signs (L104 on). The channel is a handful of signs with no
-meaning given. One agent sees an object and makes a sign; the other hears it and points to an object; both are told
-when the object pointed to is the one seen. What fixes a sign is that success, and nothing else. The speaker's sign
-comes from its synapses, those that the object seen has onto the signs, and where none has been written, from its
-own noise (`babble`). The listener's choice comes from its synapses from the signs onto the objects, and where none
-has been written, from its noise (`guess`). A success writes, in each, the synapses between what was firing then:
-the object seen and the sign made in the speaker, the sign heard and the object chosen in the listener (`<~`).
-Nothing else is learnt; nothing is unlearnt. One speaks and the other listens (the protocol gives the turns). What
-the listener hears: the signs themselves, over a `channel` (SOUND = 0), or a sound, through a bank of filters each
-of which gives spikes (SOUND = 1, L105): the protocol makes the sound of the sign made and plays it into the ear.
-With GESTURE = 1 the listener can also see what the other points at (L106). With OWN_NOISE = 1 the noise is the
-neurons' own: every sign (or object) is driven alike where nothing is written, and the one that wins is the one
-their membrane noise favours then. With OWN_TURNS = 1 the ticks are the agent's own: it makes its sign once one has
-won, points once an object has, and lets the round go when what it saw is gone or what it heard has stopped (L108).
+What L70 to L74 built on lib/map_plan_shared, in one place: each token's links in two stores by the relation (L74);
+a question told as relations, held in slots and followed in the order told, with climbs by `is a` (L70, L71); the
+answer stored on the token the question started from, under a name (L72); a name defined once as relations,
+retrieved where a conclusion is stored and computed from its definition where not (L73). The lines are those of L73
+and L74, which stay as they were written.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
-- **Size**, compiled alone: 193 populations, 4300 neurons, 435 projections; shape `aa1fae0f8eae`
-- **Inputs**: `tonic`, `clear_round`, `speak`, `choose`, `success`, `shown : OBJECTS`, `babble : SIGNS`, `guess : OBJECTS`, `ear : BANDS`, `look : OBJECTS`
-- **Parts**: the round: what is shown, the ticks of a sign and of a choice, and the shared success; the speaker: the sign its synapses recall for the object seen, or, with none, one of its noise; the listener: the object its synapses point to from the sign heard, or, with none, one of its noise; a sign picked by the agent's own noise (L108); an object picked by the agent's own noise (L108); the turns, the agent's own (L108): a sign made once one has won, an object pointed to once one has, the round let go
+- **Builds on**: `lib/map/map_plan_shared` @a78990cf0735: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 19347 populations, 421120 neurons, 41021 projections; shape `f4093f90ab2f`
+- **Inputs**: `say : RELATIONS`, `clear_q`, `name : RELATIONS`, `learn`
+- **Parts**: a pointer only from a token the survey took as reached; two losses of the walks, traced in L77; the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69); the question held: a slot per relation, the first slot still filled the one asked; the relations the search may ask: the head slot's, and `is a` while a slot is left; on a new token, every relation is to try again: held off for as long as the move is (L69); a conclusion stored: the token the question started from linked to the one it ended on, under its name; a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing
 
-**Used by** (7)
+**Used by** (18)
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L104 | Signs agreed: two agents settle what each sign means, from the successes they share | consts (not pinned), net (not pinned), params (not pinned) |
-| L105 | Signs heard: the sign made is a tone, and the listener hears it through a bank of filters | consts (not pinned), net (not pinned), params (not pinned) |
-| L106 | Words taught by pointing: a person names things and points at them, and the agent learns the names | consts (not pinned), net (not pinned), params (not pinned) |
-| L107 | Signs in an order: which of two objects acts and which is acted on, told by which sign comes first | consts (not pinned), net (not pinned), params (not pinned) |
-| L108 | Signs agreed with nobody pacing: the agents' own noise picks, and each makes its sign, points and lets go by itself | consts (not pinned), net (not pinned), params (not pinned) |
-| L109 | Signs heard through a cochlea of spiking resonators | consts (not pinned), net (not pinned), params (not pinned) |
-| bench/signs_noise_pick | Bench: a sign picked by the neurons' own noise, alone | consts (not pinned), net (not pinned), params (not pinned) |
+| L75 | One network, facts, a definition and questions mixed: retrieved where it can be, computed where not | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| L76 | A puzzle solved from what was told: a door to pass, its key to fetch first, the goal taken up again | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| L77 | A puzzle two deep: the key behind a second door, the rule applied to what bars the way, one goal kept | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| L78 | What is left to do, kept: every token that bars the way and the last one met, no return to the first door | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G01 | The two-door puzzle as its gates: the base of the pushing puzzles | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G02 | A box pushed onto its target: where to stand found by carrying the target's way to the box one place further | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G03 | A push supposed before it is made: the box's move followed on the map, the push made only if it ends on the target | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G04 | Two pushes in a row: the box's place carried by the network, moved by the push it made | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G05 | Pushes counted before they are made: the box followed in thought to its target, a step a push | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G06 | A dead box seen before it is tried: no place behind it, and the other box taken | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G07 | Where the target is, told by another: one agent knows it, the other pushes | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G08 | A box that turns: each push along the pointer of the box's own place, in a wave from the target | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G09 | A push refused, and the way changed: a place too narrow for the box, marked where the push would have led | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G10 | A box moved by someone else: seen at its new place, and the plan taken up from there | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G11 | A failure told: the place one agent was refused, named to another, which never tries it | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| G12 | Two boxes, two targets: the first box placed becomes part of the world, every later wave goes round it | consts @1476d7978f78, net @cd736ec190aa (stale: now f4093f90ab2f), params @162bc7d9d7a9 |
+| lib/puzzles/puzzle | A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on | consts @1476d7978f78, net @f4093f90ab2f, params @ec97002356a4 |
+| lib/questions/held_question_synaptic | A question held and answered on the map, the links of a token held in synapses | consts @1476d7978f78, net @f4093f90ab2f, params @ec97002356a4 |
 
-**Knobs** (5), as written (`tune --knob NAME=...`); those of `lib/inputs` apply too
+**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/map/map_plan_shared` apply too
 
 | Knob | Line | Why |
 |---|---|---|
-| `?PICK_IN` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
-| `?PICK_SELF` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
-| `?PICK_EI` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
-| `?PICK_IE` | `NOISE_PICK = {w_in: 4 ?PICK_IN, w_self: 1.2 ?PICK_SELF, w_ei: 4 ?PICK_EI, w_ie: 12 ?PICK_IE}` |  |
-| `?URGE` | `urge, hunch : w=20 ?URGE, veto=250` |  |
+| `?MAP_HOP_VETO` | `HOP_VETO = W53.veto ?MAP_HOP_VETO` | 0: a pointer from any spike of `reached`, as lib/map_plan |
+| `?MAP_REACH_FLOOR` | `REACH_FLOOR = 12 ?MAP_REACH_FLOOR` | a little over one unit of an address (decode 10); 0: none, as lib/map |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `choice` | state | `<-` L107 | L107 |
-| `seen` | state | `<-` L107 |  |
-| `uttered` | state | `<-` L107 | L107 |
-| `success` | input |  | L107 |
+| `stored` | bus | `until` lib/questions/held_question_synaptic; `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle, lib/questions/held_question_synaptic |  |
+| `stored_b` | bus | `until` lib/questions/held_question_synaptic; `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle, lib/questions/held_question_synaptic |  |
+| `act` | register | `until` G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `allowed` | bus | `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |  |
+| `current` | register | `<-` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle | G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `exhausted` | population | `until` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |  |
+| `hit` | population | `until` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle; `+=` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |  |
+| `lit` | state | `<-` G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `toward` | state | `<-` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |  |
+| `want` | state | `<-` L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle | L76, L77, L78, G01, lib/puzzles/puzzle |
+| `ch_clear` | population | `until` L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |  |
+| `agent` | state | `<-` G07, G11 |  |
+| `reading` | population | `until` lib/questions/held_question_synaptic | lib/questions/held_question_synaptic |
+| `asking` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle, lib/questions/held_question_synaptic |
+| `clear_prog` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle, lib/questions/held_question_synaptic |
+| `chosen` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `clear_wave` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `heading` | register |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `link` | state |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `link_b` | state |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `moved` | state |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `reached` | register |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `seeded` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `survey` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `tonic` | input |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `unread` | population |  | L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `got` | population |  | L78, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle |
+| `point` | bus |  | G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `follow` | input |  | G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `step` | state |  | G03, G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `at` | state |  | G04, G05, G06, G07, G08, G09, G10, G11, G12 |
+| `unit` | state |  | G07, G11 |
+| `bound` | bus |  | lib/questions/held_question_synaptic |
+| `bound_b` | bus |  | lib/questions/held_question_synaptic |
+| `bound_back` | bus |  | lib/questions/held_question_synaptic |
+| `bound_back_b` | bus |  | lib/questions/held_question_synaptic |
+| `bound_new` | bus |  | lib/questions/held_question_synaptic |
+| `closing` | population |  | lib/questions/held_question_synaptic |
+| `concluded` | population |  | lib/questions/held_question_synaptic |
+| `landing` | population |  | lib/questions/held_question_synaptic |
+| `related` | population |  | lib/questions/held_question_synaptic |
+| `storing` | population |  | lib/questions/held_question_synaptic |
 
-Not touched by any user (35): babble, babbling, band, candidate, choose, clear_round, ear, fancy, guess, guessing,
-heard, hearing, hunch, knows, listening, look, looking, option, pick, pointed, pointing, points, praised, recalled,
-rewarded, said, scene_gone, shown, sign, sign_gone, speak, tonic, urge, wanting, whim.
+Not touched by any user (41): ans_id, barred, busy, calling, clear_q, defined_head, due, expanding, filled, full,
+gone, has_rule, home, idle, is_new, learn, left_q, loading, name, named, naming, new_head, own_step, popped,
+popping, rule, ruled, say, saying, sent, sent_b, settled, swapped, target, told, unexpanded, unhopped, unruled,
+untried, vacant, waiting.
 
-## lib/spoken_names: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen
+## lib/questions/held_question_synaptic: A question held and answered on the map, the links of a token held in synapses
 
-What an agent needs to say and hear a name, for the experiments where several talk (`agents`, L102 on): a word is a
-population, one for each object, the same for all. Said: the pattern of the current token, read back as the one
-object it is. Heard: what another says drives the ear as that object would drive the eye, and the token is found by
-content. So what two agents share is what things look like, not which token stands for them. Whose turn it is, and
-what a name heard is for, are the experiment's.
+lib/held_question with its stores swapped. There a token keeps its links in two stores of latches (`link`, `link_b`:
+a latch per identity unit, each with its write gates and a gate to read it, `sent`): 25 to 30 thousand of a token's
+43 thousand neurons. Here the pattern to store appears on a layer every token shares, one layer per store and per
+pattern written at one time (the link on and the link back are written at once, by two tokens), and a token has two
+small populations, its ports: one fires while it writes a link on or a conclusion, the other while it writes a link
+back, both while it is read. A port's synapses onto the layers start at 0 and are written whole while the port, a
+unit of the layer and the token's write signal fire together (`<~`, motifs.bind;
+experiments/bench/map_link_synapses). Read, the ports alone light on the layers the units they were written with.
+What the rest reads (`stored`, `stored_b`, `address`, `reached`) and what writes (`storing`, `landing`, `closing`)
+keep their meaning. Still three links at most in a store: the limit is the code's (five units of an identity among
+64, permuted by a key), not the latches'.
 
-- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/rule_told` @6f5128701a92: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 15447 populations, 322140 neurons, 44629 projections; shape `fe276125028f`
-- **Inputs**: `say_name`
-- **Parts**: a name said: the token the network is on, read back as its object's pattern; a name heard: as its object would be seen
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/questions/held_question` @f4093f90ab2f: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 8375 populations, 173520 neurons, 20710 projections; shape `88f4a7be48b6`
+- **Parts**: the links in synapses: a layer per store and per pattern written at one time, a port per token on each
 
-**Used by** (1)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| L103 | Knowledge split in two: an agent that knows the doors asks another, which knows the things, where to go | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-
-**Surface used**: the library's names its users' own lines touch
-
-| Name | Kind | Bent by | Read by |
-|---|---|---|---|
-| `current` | register | `<-` L103 |  |
-| `lost` | state | `until` L103 |  |
-| `sought` | state | `<-` L103 | L103 |
-| `chosen` | population |  | L103 |
-
-Not touched by any user (5): name_said, name_unit, name_word, say_name, voiced.
-
-## lib/surprise_write: A rule written only by what was not predicted, and wiped by a prediction that fails
-
-What L111 adds to lib/rule_told (lib/kind_rules with a rule told). There a rule is written at every opening, with
-the kinds of everything in hand, and once written is believed. Here the network's own prediction decides (essay
-§5.2: the residual drives learning). A question that ends with nothing lacking is a prediction: a door of this kind
-will open. It is kept on the kind's token (`vouching`). - The door opens as predicted: nothing is written. A thing
-that happens to be in hand then stays out of the rule. - The door stays shut: the kind's rule is wiped, the synapses
-of its link put back to 0, and the search starts again as if nothing were known. - The door opens with no
-prediction: the rule is written, with the kinds of what was not in hand when the door last stayed shut (what was
-there when it failed does not account for its opening). The protocol paces the ticks (`whose` and `reckon` at a door
-seen shut, as `whose`, `consider` and `generalise` at one seen opening); whether anything is written or wiped is the
-network's. Added to lib/rule_told: `vouching`, `refuted`, `given_up`, `trusted`, `wrote`, `put_in_hand`.
-
-- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/rule_told` @6f5128701a92: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 15422 populations, 322180 neurons, 44593 projections; shape `0ee7619da44d`
-- **Inputs**: `reckon`, `handed`
-- **Parts**: the prediction: the question ended on this kind with nothing lacking, so a door of this kind is to open; the prediction fails: a door of a kind that vouched is seen shut, and the kind's rule is wiped; the opening predicted: nothing is written; what is credited: not a thing that was in hand when the door stayed shut; a thing put in the agent's hand by the world, not fetched
-
-**Used by** (2)
-
-| Experiment | Title | Pins |
-|---|---|---|
-| L111.1 | A thing in hand at an opening that was predicted stays out of the rule | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-| L111.2 | A rule that predicts wrongly is wiped, told or found, and the search starts again | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
-
-**Surface used**: the library's names its users' own lines touch
-
-None: its users add no lines of their own.
-
-## lib/tour_walk: A tour written as tokens, a walk that searches its moves
-
-A tour of a grid written as tokens and a walk that searches its moves: L65 as published
-(experiments/lif/08_tokens/l65_tour_walk), on lib/bound_links (L62's tokens and bound links), with L63's way back (a
-token found again by content, as lib/tokens_fixed had it before the fix of `taken`) and L65a's four relations. Each
-step of the tour shows the object seen with the move that led there: the token just written stores a link back to
-the one before (by the inverse move), as the one before stores the link on. Asked a goal, the walk starts on the
-token of the place where the agent is and asks the moves one at a time, the move back excluded: a move that reaches
-no token is given up by its timer and marked tried, a move that reaches one is taken. The walk stops on the token
-that holds the goal.
-
-- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
-- **Builds on**: `lib/bound_links` @7c5e4d3b8ee5: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 9756 populations, 200970 neurons, 20693 projections; shape `7af16dbeae8e`
-- **Inputs**: `back`, `start`, `again`, `here`, `mark`, `goal : OBJECTS`
-- **Parts**: coming back: the token holding the object shown with `back` becomes the last written, none is recruited; links back: the token arriving stores the identity of the one before, by the inverse move; the question: where the agent is, a goal, start, a reset of the loop; the choice of token let go with the agent: held by its own excitation, it kept the token left; detectors of state; latches of the walk; the search: the moves asked in turn, the move back and those tried excluded; the candidates: each channel's conditions; the selection: one channel at a time, held until done; the commands; done: each command's effect seen while its channel is on, or its timer; controls
-- **Lesions**: "tokens" cuts `ask.ch_ask`; "types" cuts `ask.ch_ask`; "no back links" cuts `ask.ch_ask, prev_id.encode`; "no search" cuts `ask.ask_by`
-
-**Used by** (8)
+**Used by** (16)
 
 | Experiment | Title | Pins |
 |---|---|---|
-| L65 | A tour written as tokens, a walk that searches its moves | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| L66.1 | The questions ended once answered | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| L66.2 | The moves carried out in the world, the place reached checked | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| L66.3 | Exploration by curiosity | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| bench/tour_walk_control | Bench: the walk's control, the memory played by the protocol | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| bench/tour_walk_memory | Bench: the tour's memory, one step at a time | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| bench/tour_walk_selection | Bench: the walk's selection of channels, alone | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816 |
-| lib/map | A map written as tokens that reads back whole, a walk that searches its moves | consts @1a59ff2a7238, net @7af16dbeae8e, params @1d3a596ea816, protocol (not pinned) |
+| L80 | L75's session on links held in synapses: the same questions on 174k neurons instead of 421k | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L110 | The workspace in the network that reasons: an object gets in whole or not at all, one of two, one thing at a time | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L113 | Confidence read from the workspace's competition: a question declined when two tokens were chosen at once | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L114 | Doubt kept as a link to a token: a wager declined later, from what was noted when the choice was contested | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L115 | Doubt said: an agent names a thing and says it doubts it, and another declines its wagers on things it never saw | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L116 | A link supposed: written apart from what is believed, its consequences derived, and dropped with them | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L117 | A supposition tested: dropped by the network when its consequence is not what is seen, kept when it is | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L118 | A chain of relations kept under a token: a question followed once, called again by one sign, on other things | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L119 | A supposition proposed: the network lists the things of a kind, supposes them in turn, and moves on from those it refutes | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L120 | Needs that compete for the workspace: the most pressing asks what would meet it, and lets go once met | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L121 | A doubt on each supposition: lower each time it stands, higher each time it is refuted, and the least doubted tried first | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L122 | Relations not named: how two things stand comes as a pattern, and the first free key takes it | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| L123 | One agent: a need asks its own question, supposes what it lacks, tries it, and keeps what stood, on relations nobody named | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| bench/ways_taken | Bench: ways taken by patterns, alone | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| bench/workspace_margin | Bench: the workspace's competition alone, two objects shown together | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
+| lib/agent/needs_suppose | An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named | consts @1476d7978f78, net @88f4a7be48b6, params @40b8fc7d604d |
 
-**Knobs** (17), as written (`tune --knob NAME=...`); those of `lib/bound_links` apply too
+**Knobs** (2), as written (`tune --knob NAME=...`); those of `lib/questions/held_question` apply too
 
 | Knob | Line | Why |
 |---|---|---|
-| `?L63_SOFT` | `SOFT = 5 ?L63_SOFT` | the soft veto: at 10 both superposed reads failed; at 2 a wrong relation passed |
-| `?L63_WIRE` | `L63 = {match: 10, bias: 30, back: 15, last: 40, } ?L63_WIRE` | a coincidence of a feature and a token's unit onto its match (the features fire at ~50 Hz) |
-| `?FIX_SEEN` | `seen_again : floor=50 ?FIX_SEEN` |  |
-| `?FIX_LINK_REC` | `link : STORE \| {w_recurrent: 1.15 ?FIX_LINK_REC}, write=WRITE \| {w_hold: 60 ?FIX_LINK_HOLD, w_relea…` |  |
-| `?FIX_LINK_HOLD` | `link : STORE \| {w_recurrent: 1.15 ?FIX_LINK_REC}, write=WRITE \| {w_hold: 60 ?FIX_LINK_HOLD, w_relea…` |  |
-| `?L65_VETO` | `ID_VETO = SOFT ?L65_VETO` | L63's soft veto: the read of a move holds the other link's three units too |
-| `?L65_STALL` | `STALL = 0.07 ?L65_STALL` | a channel onto its timer, slowly: gives up after about 300 to 400 ms |
-| `?L65_ASK_STALL` | `ASK_STALL = 0.12 ?L65_ASK_STALL` | the ask's timer, which here ends every move that reaches nothing |
-| `?L65_SELF` | `SELF = 0.3 ?L65_SELF` | slow self-excitation of the current token |
-| `?L65_ASK` | `ASK = 2 ?L65_ASK` |  |
-| `?L65_STEP_HOLD` | `STEP_WRITE = GATE \| {w_hold: 220 ?L65_STEP_HOLD, w_release: 110 ?L65_STEP_RELEASE}` | into a hold: the channel's onset leaked through 90 and 140, enough to light again the move taken before |
-| `?L65_STEP_RELEASE` | `STEP_WRITE = GATE \| {w_hold: 220 ?L65_STEP_HOLD, w_release: 110 ?L65_STEP_RELEASE}` | into a hold: the channel's onset leaked through 90 and 140, enough to light again the move taken before |
-| `?L65_ADDR` | `address.asked : gate=HELD \| {w_release: 30 ?L65_ADDR}` | a link's units read into the address |
-| `?L65_COMING_RELAY` | `coming : GATE \| {w_relay: 40 ?L65_COMING_RELAY, w_release: 30}, veto=W53.veto` | opened fast: the token is last only |
-| `?L65_HIT` | `hits : GATE \| {w_relay: 30 ?L65_HIT, w_release: 30}` | the goal (an input, ~47 Hz) relayed while the |
-| `?L65_STEP_REC` | `step : LATCH \| {w_recurrent: 0.8 ?L65_STEP_REC}, write=STEP_WRITE, clear=W53.reset` |  |
-| `?L65_BIAS` | `match : floor=21 ?L65_BIAS` |  |
+| `?SYN_BOUND` | `BOUND = 6 ?SYN_BOUND` | a synapse once written (mV) |
+| `?SYN_PORT` | `PORT = 35 ?SYN_PORT` | what makes a token's port fire |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `clear_answer` | input | `+=` L66.3 | L66.2 |
-| `at` | state | `until` L66.3 | L66.3 |
-| `fresh` | state | `until` L66.3 |  |
-| `kept` | population | `until` lib/map | lib/map |
-| `last` | state | `+=` L66.3 |  |
-| `moved` | state | `until` L66.3 |  |
-| `prev` | population | `until` lib/map |  |
-| `seen_again` | bus | `until` lib/map |  |
-| `sel` | population | `until` L66.2 |  |
-| `tried` | state | `<-` L66.3 | L66.3 |
-| `again` | input |  | L66.2, L66.3 |
-| `start` | input |  | L66.2, L66.3 |
-| `step` | state |  | L66.2, L66.3 |
-| `ans_on` | population |  | L66.2 |
-| `answer` | register |  | L66.2 |
-| `back` | input |  | lib/map |
-| `dead` | state |  | L66.3 |
-| `done_ask` | population |  | L66.2 |
-| `feature` | bus |  | lib/map |
-| `res_on` | population |  | L66.3 |
-| `unit` | state |  | lib/map |
+| `timer_ask` | population | `until` L110, L113, L114, L115, L116, L117, L118, L119, L120, L121, L123, lib/agent/needs_suppose |  |
+| `writing_now` | population | `+=` L114, L115, L119, L121, L123, lib/agent/needs_suppose | L110, L113, L114, L115, L116, L117, L118, L119, L120, L121, L123, lib/agent/needs_suppose |
+| `clear_x` | input | `+=` L119, L120, L121, L123, lib/agent/needs_suppose | L113, L114, L115, bench/workspace_margin |
+| `run` | state | `until` L113, L114, L115 | L119, L120, L121, L123, lib/agent/needs_suppose |
+| `trace` | bus | `until` L116, L117, L119, L121, L123, lib/agent/needs_suppose; `+=` L114, L115, L123, lib/agent/needs_suppose | L116, L117, L119, L121 |
+| `writing_on` | population | `+=` L114, L115, L119, L121, L123, lib/agent/needs_suppose | L116, L117, L119, L121, L123, lib/agent/needs_suppose |
+| `ask` | input | `until` L119, L121, L123, lib/agent/needs_suppose; `+=` L114, L115 |  |
+| `clear_q` | input | `+=` L119, L120, L121, L123, lib/agent/needs_suppose | L118 |
+| `current` | register | `<-` L119, L121, L123, lib/agent/needs_suppose | L117, L119, L120, L121, L123, lib/agent/needs_suppose |
+| `relation` | input | `+=` L122, L123, bench/ways_taken, lib/agent/needs_suppose | L119, L121, L123, lib/agent/needs_suppose |
+| `stored` | bus | `+=` L116, L117, L119, L121, L123, lib/agent/needs_suppose |  |
+| `stored_b` | bus | `+=` L116, L117, L119, L121, L123, lib/agent/needs_suppose |  |
+| `trace_b` | bus | `until` L116, L117, L119, L121, L123, lib/agent/needs_suppose; `+=` L123, lib/agent/needs_suppose | L116, L117, L119, L121 |
+| `want` | state | `<-` L118, L119, L120, L121, L123, lib/agent/needs_suppose | L118, L119, L121, L123, lib/agent/needs_suppose |
+| `again` | input | `+=` L119, L120, L121, L123, lib/agent/needs_suppose |  |
+| `clear_answer` | input | `+=` L119, L120, L121, L123, lib/agent/needs_suppose |  |
+| `start` | input | `+=` L119, L120, L121, L123, lib/agent/needs_suppose | L119, L121, L123, lib/agent/needs_suppose |
+| `origin` | input | `+=` L115, L120, L123, lib/agent/needs_suppose |  |
+| `trace_back` | bus | `until` L116, L117, L119, L121 | L116, L117, L119, L121 |
+| `trace_back_b` | bus | `until` L116, L117, L119, L121 | L116, L117, L119, L121 |
+| `clear_wave` | input | `+=` L120, L123, lib/agent/needs_suppose |  |
+| `say` | input | `+=` L122, L123, lib/agent/needs_suppose |  |
+| `chosen` | population |  | L113, L114, L115, L118, L119, L120, L121, L123, bench/workspace_margin, lib/agent/needs_suppose |
+| `clear_prog` | input |  | L116, L117, L118, L119, L120, L121, L122, L123, bench/ways_taken, lib/agent/needs_suppose |
+| `tonic` | input |  | L114, L115, L116, L117, L119, L120, L121, L123, lib/agent/needs_suppose |
+| `port` | population |  | L114, L115, L116, L117, L119, L121, L123, lib/agent/needs_suppose |
+| `asking` | population |  | L116, L117, L119, L121, L123, lib/agent/needs_suppose |
+| `dead` | state |  | L119, L120, L121, L123, lib/agent/needs_suppose |
+| `left_q` | population |  | L119, L120, L121, L123, lib/agent/needs_suppose |
+| `unit` | state |  | L114, L115, L117, L119, L121 |
+| `ag_on` | bus |  | L119, L121, L123, lib/agent/needs_suppose |
+| `ans_id` | bus |  | L119, L121, L123, lib/agent/needs_suppose |
+| `bound` | bus |  | L116, L117, L119, L121 |
+| `bound_b` | bus |  | L116, L117, L119, L121 |
+| `bound_back` | bus |  | L116, L117, L119, L121 |
+| `bound_back_b` | bus |  | L116, L117, L119, L121 |
+| `bound_new` | bus |  | L116, L117, L119, L121 |
+| `gap` | population |  | L122, L123, bench/ways_taken, lib/agent/needs_suppose |
+| `gone` | state |  | L119, L121, L123, lib/agent/needs_suppose |
+| `identity` | bus |  | L119, L121, L123, lib/agent/needs_suppose |
+| `landing` | population |  | L116, L117, L119, L121 |
+| `port_back` | population |  | L116, L117, L119, L121 |
+| `res_on` | population |  | L119, L121, L123, lib/agent/needs_suppose |
+| `shown` | population |  | L122, L123, bench/ways_taken, lib/agent/needs_suppose |
+| `storing` | population |  | L119, L121, L123, lib/agent/needs_suppose |
+| `tried` | state |  | L119, L121, L123, lib/agent/needs_suppose |
+| `agent` | state |  | L120, L123, lib/agent/needs_suppose |
+| `full` | state |  | L120, L123, lib/agent/needs_suppose |
+| `allowed` | bus |  | L123, lib/agent/needs_suppose |
+| `answer` | register |  | L114, L115 |
+| `ask_by` | population |  | L123, lib/agent/needs_suppose |
+| `concluded` | population |  | L123, lib/agent/needs_suppose |
+| `popped` | population |  | L119, L121 |
 
-Not touched by any user (38): ag_off, ag_on, arriving, ask_by, avail, came, ch_ask, ch_clear, ch_clear_res, ch_copy,
-ch_stop, coming, dead_in, done_clear, done_clear_res, done_copy, exhausted, found, goal, heading, here, hit, hits,
-idle, mark, pick, prev_id, res_off, run, timer_ask, timer_clear, timer_clear_res, timer_copy, want_ask, want_clear,
-want_clear_res, want_copy, want_stop.
+Not touched by any user (2): quiet, silent.
 
 ## Parts written twice
 
@@ -1640,26 +1660,26 @@ Parts of three statements or more whose lines (comments aside) appear in two fol
 library waiting to be made once both are reported, or, where a library already holds it, one that a new experiment
 would `use` (older experiments keep their own lines; `docs/netlang.md`, "Libraries").
 
-- "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/tour_walk
-- "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, lib/map_plan
+- "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/map/tour_walk
+- "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, lib/map/map_plan
 - "the token where the agent is, the last written again before the world shows the place reached (L66.3)" (4 statements): L67.2, L91, L92
 - "links back, but for `is a`: a type holds no link to its individuals" (6 statements): L69, L70, L71, L72, L73, S04.2, S04.3, S04.5
 - "the relations a question allows" (3 statements): L69, S04.2, S04.3, S04.5
-- "the relations the search may ask: the head slot's, and `is a` while a slot is left" (6 statements): L70, L71, L72, L73, L74, lib/held_question
-- "the question held: a slot per relation, the first slot still filled the one asked" (26 statements): L71, L72, L73, L74, lib/held_question
-- "a conclusion stored: the token the question started from linked to the one it ended on, under its name" (15 statements): L72, L73, L74, lib/held_question
-- "a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing" (28 statements): L73, lib/held_question
+- "the relations the search may ask: the head slot's, and `is a` while a slot is left" (6 statements): L70, L71, L72, L73, L74, lib/questions/held_question
+- "the question held: a slot per relation, the first slot still filled the one asked" (26 statements): L71, L72, L73, L74, lib/questions/held_question
+- "a conclusion stored: the token the question started from linked to the one it ended on, under its name" (15 statements): L72, L73, L74, lib/questions/held_question
+- "a rule: the name's definition kept, and put back into the slots when the name itself reaches nothing" (28 statements): L73, lib/questions/held_question
 - "controls" (3 statements): L75, L80
-- "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked" (7 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle
-- "the walk stops on a token: the one the wave was seeded on (L68)" (8 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle
-- "the wave's pointer, written from the move back noted at the answer too" (4 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle
-- "no end of the loop while no token is chosen" (5 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzle
+- "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked" (7 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle
+- "the walk stops on a token: the one the wave was seeded on (L68)" (8 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle
+- "the wave's pointer, written from the move back noted at the answer too" (4 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle
+- "no end of the loop while no token is chosen" (5 statements): L76, L77, L78, G01, G02, G03, G04, G05, G06, G07, G08, G09, G10, G11, G12, lib/puzzles/puzzle
 - "a goal kept, and taken up again: what to ask at each attempt is the network's" (28 statements): L77, G01
 - "controls" (4 statements): L77, G01
-- "a goal kept, and what bars the way kept: what to ask at each attempt is the network's" (42 statements): L78, lib/puzzle
-- "what can be taken: a thing seen as one the agent can carry" (5 statements): L79.synaptic, L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
-- "not known: a question that ends with a relation still to ask has no answer" (7 statements): L79.synaptic, lib/kinds
-- "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called" (6 statements): L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
+- "a goal kept, and what bars the way kept: what to ask at each attempt is the network's" (42 statements): L78, lib/puzzles/puzzle
+- "what can be taken: a thing seen as one the agent can carry" (5 statements): L79.synaptic, L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules
+- "not known: a question that ends with a relation still to ask has no answer" (7 statements): L79.synaptic, lib/kinds/kinds
+- "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called" (6 statements): L81.2, L83, L84.2, L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules
 - "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing" (19 statements): L83, L84.2
 - "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one refused or used" (15 statements): L83, L84.2
 - "the fact found: the obstacle's token stores the thing tried, under `opened by` (L79)" (14 statements): L83, L84.2
@@ -1667,9 +1687,9 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait" (8 statements): L84.1, L84.2
 - "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused" (14 statements): L85, L86
 - "nothing lacking: the question ends where the rule is with every kind it names in hand, and the door is tried" (8 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94
-- "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing" (19 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
-- "what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached" (6 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
-- "one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached" (4 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kind_rules
+- "where a question with no answer ended: on a kind whose place is asked, or where a fact is missing" (19 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules
+- "what the door needs and is in hand: a kind sought whose thing is fetched is provided, and no longer reached" (6 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules
+- "one kind at a time: of the kinds a rule's link reaches together, the first shown is the one reached" (4 statements): L85, L86, L87, L88, L89, L90, L91, L92, L93, L94, lib/kinds/kind_rules
 - "the kinds in hand when the door opened: read back at once from the `is a` links of everything fetched for it" (17 statements): L86, L87, L90, L91, L92
 - "a thing to try: one of the kind sought, or with no kind sought anything that can be taken; not one the door refused" (19 statements): L87, L90, L91, L92
 - "the rule: the kinds in hand at this opening, written where the fact was missing" (27 statements): L87, L90, L91, L92
@@ -1685,14 +1705,14 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the rule: the kinds in hand at this opening, written where the fact was missing" (31 statements): L93, L94
 - "a thing's own traits: kept in synapses when it is looked at, lit again when it is brought to mind" (19 statements): L96, L97
 - "the kind called under a tie: a thing that does not agree with the door is not a candidate, when one agrees" (4 statements): L96, L97
-- "the sign seen: the one the world shows now, and the one watched just before it" (11 statements): L98, L99, L112, lib/cycle_clock
-- "the clock: beats that follow one another by themselves; a turn starts it again from the first" (11 statements): L99, lib/cycle_clock
-- "how long a sign lasts: the beat the clock had reached when the sign was seen to change, kept in synapses" (4 statements): L99, lib/cycle_clock
-- "what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue" (17 statements): L99, lib/cycle_clock
-- "the sign foreseen: it starts as the sign seen; at each turn of the clock the sign that follows it takes its place" (17 statements): L99, lib/cycle_clock
-- "the gate found open: the sign foreseen then keeps it" (5 statements): L99, lib/cycle_clock
-- "at the gate: it is pushed at a fixed beat of a turn, when the gate was seen open under the sign foreseen" (10 statements): L99, lib/cycle_clock
-- "a rule told: the order of the words gives each name its role, and the names are held as an opening's kinds are" (11 statements): L101, lib/rule_told
+- "the sign seen: the one the world shows now, and the one watched just before it" (11 statements): L98, L99, L112, lib/kinds/cycle_clock
+- "the clock: beats that follow one another by themselves; a turn starts it again from the first" (11 statements): L99, lib/kinds/cycle_clock
+- "how long a sign lasts: the beat the clock had reached when the sign was seen to change, kept in synapses" (4 statements): L99, lib/kinds/cycle_clock
+- "what follows what: a sign keeps in synapses the sign it was watched after, and answers when that one is the cue" (17 statements): L99, lib/kinds/cycle_clock
+- "the sign foreseen: it starts as the sign seen; at each turn of the clock the sign that follows it takes its place" (17 statements): L99, lib/kinds/cycle_clock
+- "the gate found open: the sign foreseen then keeps it" (5 statements): L99, lib/kinds/cycle_clock
+- "at the gate: it is pushed at a fixed beat of a turn, when the gate was seen open under the sign foreseen" (10 statements): L99, lib/kinds/cycle_clock
+- "a rule told: the order of the words gives each name its role, and the names are held as an opening's kinds are" (11 statements): L101, lib/kinds/rule_told
 - "confidence: two tokens chosen at once, for long enough, is doubt" (12 statements): L113, L114
 - "the doubt consulted: offered a wager, the network asks of the token it is on whether it is sure" (3 statements): L114, L115
 - "what is supposed is written apart" (38 statements): L116, L117, L119, L121
@@ -1701,33 +1721,33 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the outcome seen, and the loop's end judged by it" (17 statements): L119, L121
 - "refuted: the supposition dropped, its token marked, the loop cleared" (21 statements): L119, L121
 - "the supposed link written: the subject linked to the token tried, under the question's first word" (15 statements): L119, L121
-- "the question asked again: the loop back on its subject, its words back in the slots, started" (14 statements): L119, L121, L123, lib/needs_suppose
-- "the next supposition: the first token listed and not ruled out" (15 statements): L121, L123, lib/needs_suppose
-- "how two things stand: a pattern the world gives, no relation named" (5 statements): L122, L123, bench/ways_taken, lib/needs_suppose
-- "the way that answers is the relation: of a link with a thing in view, of a question's word with none" (4 statements): L122, L123, lib/needs_suppose
-- "a way two things can stand: the first free one takes a pattern none knows, and answers it from then on" (15 statements): L123, bench/ways_taken, lib/needs_suppose
-- "what is supposed is written apart" (16 statements): L123, lib/needs_suppose
-- "a chain of relations kept under a token, and called by it" (14 statements): L123, lib/needs_suppose
-- "needs: a level each, one in control at a time" (10 statements): L123, lib/needs_suppose
-- "the things of a kind: a token answers the token it was said to be one of" (15 statements): L123, lib/needs_suppose
-- "the world's answer to what was tried" (7 statements): L123, lib/needs_suppose
-- "refuted, or nothing in particular: the supposition dropped, its token marked, the loop cleared" (21 statements): L123, lib/needs_suppose
-- "how much each thing is doubted as a supposition, from one question to the next" (58 statements): L123, lib/needs_suppose
-- "the supposed link written: the token that lacked a link, to the token tried, under the relation that reached nothing" (15 statements): L123, lib/needs_suppose
-- "what stood is kept: the supposed link written again, as a belief" (19 statements): L123, lib/needs_suppose
-- "curiosity: in control, it looks at the first thing not looked at" (15 statements): L124, lib/agent_looks
-- "curiosity looks first where the question stopped" (12 statements): L124, lib/agent_looks
-- "the look is over: what stands with the thing has been seen, or nothing does" (24 statements): L124, lib/agent_looks
-- "the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait" (8 statements): L125, lib/agent_sees
-- "a trait in view: the look relayed for each trait glimpsed over a floor" (8 statements): L125, lib/agent_sees
-- "a kind's traits: kept in synapses when the kind is taught, none of them lacking in what resembles it" (13 statements): L125, lib/agent_sees
-- "the kind seen: the thing looked at stores `is a` to the kind it resembles, and answers that kind's call" (16 statements): L125, lib/agent_sees
-- "an image that resembles nothing is looked at once more" (20 statements): L125, lib/agent_sees
-- "a belief that fails: the store stays shut and nothing was supposed" (6 statements): L126, lib/agent_revises
-- "the token that believed lets go of what it holds, and is to look at again" (21 statements): L126, lib/agent_revises
-- "no conclusion is named: the token a question started from writes nothing at its end" (3 statements): L126, lib/agent_revises
-- "a need held off with nothing left to look at asks again" (8 statements): L126, lib/agent_revises
-- "what failed is doubted more" (8 statements): L126, lib/agent_revises
+- "the question asked again: the loop back on its subject, its words back in the slots, started" (14 statements): L119, L121, L123, lib/agent/needs_suppose
+- "the next supposition: the first token listed and not ruled out" (15 statements): L121, L123, lib/agent/needs_suppose
+- "how two things stand: a pattern the world gives, no relation named" (5 statements): L122, L123, bench/ways_taken, lib/agent/needs_suppose
+- "the way that answers is the relation: of a link with a thing in view, of a question's word with none" (4 statements): L122, L123, lib/agent/needs_suppose
+- "a way two things can stand: the first free one takes a pattern none knows, and answers it from then on" (15 statements): L123, bench/ways_taken, lib/agent/needs_suppose
+- "what is supposed is written apart" (16 statements): L123, lib/agent/needs_suppose
+- "a chain of relations kept under a token, and called by it" (14 statements): L123, lib/agent/needs_suppose
+- "needs: a level each, one in control at a time" (10 statements): L123, lib/agent/needs_suppose
+- "the things of a kind: a token answers the token it was said to be one of" (15 statements): L123, lib/agent/needs_suppose
+- "the world's answer to what was tried" (7 statements): L123, lib/agent/needs_suppose
+- "refuted, or nothing in particular: the supposition dropped, its token marked, the loop cleared" (21 statements): L123, lib/agent/needs_suppose
+- "how much each thing is doubted as a supposition, from one question to the next" (58 statements): L123, lib/agent/needs_suppose
+- "the supposed link written: the token that lacked a link, to the token tried, under the relation that reached nothing" (15 statements): L123, lib/agent/needs_suppose
+- "what stood is kept: the supposed link written again, as a belief" (19 statements): L123, lib/agent/needs_suppose
+- "curiosity: in control, it looks at the first thing not looked at" (15 statements): L124, lib/agent/agent_looks
+- "curiosity looks first where the question stopped" (12 statements): L124, lib/agent/agent_looks
+- "the look is over: what stands with the thing has been seen, or nothing does" (24 statements): L124, lib/agent/agent_looks
+- "the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait" (8 statements): L125, lib/agent/agent_sees
+- "a trait in view: the look relayed for each trait glimpsed over a floor" (8 statements): L125, lib/agent/agent_sees
+- "a kind's traits: kept in synapses when the kind is taught, none of them lacking in what resembles it" (13 statements): L125, lib/agent/agent_sees
+- "the kind seen: the thing looked at stores `is a` to the kind it resembles, and answers that kind's call" (16 statements): L125, lib/agent/agent_sees
+- "an image that resembles nothing is looked at once more" (20 statements): L125, lib/agent/agent_sees
+- "a belief that fails: the store stays shut and nothing was supposed" (6 statements): L126, lib/agent/agent_revises
+- "the token that believed lets go of what it holds, and is to look at again" (21 statements): L126, lib/agent/agent_revises
+- "no conclusion is named: the token a question started from writes nothing at its end" (3 statements): L126, lib/agent/agent_revises
+- "a need held off with nothing left to look at asks again" (8 statements): L126, lib/agent/agent_revises
+- "what failed is doubted more" (8 statements): L126, lib/agent/agent_revises
 - "the question ended on a thing: something is to be done" (6 statements): L127, L128
 - "the question ended on a thing: something is to be done" (10 statements): L129, L130, L131
 - "where to: the thing the question ended on, then the token it passed before its end" (18 statements): L129, L130, L131
@@ -1745,8 +1765,8 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "the push supposed: where the box would go, against the target's place" (12 statements): G04, G05, G06, G07, G08, G09, G10, G11, G12
 - "the agent already behind the box: the place asked is where it stands" (6 statements): G04, G05, G06, G07, G08, G09, G10, G11, G12
 - "a name said: the token chosen, read back as its object's pattern (lib/spoken_names', on `chosen`)" (7 statements): G07, G11
-- "a name heard: as its object would be seen (lib/spoken_names)" (3 statements): G07, G11, lib/spoken_names
+- "a name heard: as its object would be seen (lib/spoken_names)" (3 statements): G07, G11, lib/kinds/spoken_names
 - "the place to push from: the box's own move toward the target, inverted" (4 statements): G08, G09, G10, G11, G12
 - "which relation next: the channel the gating loop opens, in place of the order of the indices" (12 statements): S04.2, S04.3, S04.5
 - "controls" (4 statements): S04.2, S04.5
-- "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map_plan_shared
+- "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map/map_plan_shared

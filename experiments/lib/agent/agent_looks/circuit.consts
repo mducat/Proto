@@ -1,0 +1,4 @@
+use "lib/agent/needs_suppose" @ 8584f5daa475
+NEEDS = 4                            # three of the body, each with a goal (GOAL), and curiosity
+CURIOUS = 3
+BODY = len(GOAL)                     # the needs of the body

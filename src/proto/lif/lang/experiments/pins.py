@@ -25,9 +25,16 @@ ORIGIN = ".origin"
 
 
 def origin(folder: Path) -> Path:
-    """The folder a copy came from, or `folder` itself."""
+    """The folder a copy came from (where it is now, if it was moved since), or `folder` itself."""
+    from .ids import renamed
+
     mark = Path(folder) / ORIGIN
-    return ROOT / mark.read_text(encoding="utf-8").strip() if mark.is_file() else Path(folder)
+    if not mark.is_file():
+        return Path(folder)
+    place = mark.read_text(encoding="utf-8").strip()
+    if place.startswith("experiments/"):
+        place = "experiments/" + renamed(place.removeprefix("experiments/"))
+    return ROOT / place
 
 
 def keep(folder: Path, kind: str, found: str) -> Path:

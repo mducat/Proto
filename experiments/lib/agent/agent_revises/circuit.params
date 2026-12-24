@@ -1,0 +1,21 @@
+use "lib/agent/agent_sees" @ d835d657423e
+
+# a belief that fails
+ventured         : HOLD, relay=WANT, clear=W53.reset
+belied           : w=WANT, veto=W53.veto * 3
+let_down         : AND
+letting_go       : w=9
+lapsing          : AND
+shed             : w=POSE
+hindered         : w=9
+weary, pausing   : AND
+rested           : w=POSE
+retrying         : HOLD, relay=WANT, clear=W53.reset
+in token:
+    believer, visited : HOLD, relay=WANT, clear=W53.reset
+    to_review, unlearning, looked_again : HOLD, relay=WANT, clear=W53.reset
+    reviewed     : AND
+    explored.until : w=W53.reset
+    held_here, disowning : AND
+    closing.until : w=W53.reset
+    mistaken, slipping_fair, slipping_plain, slipping_doubted : AND

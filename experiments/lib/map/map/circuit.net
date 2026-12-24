@@ -1,0 +1,25 @@
+title "A map written as tokens that reads back whole, a walk that searches its moves"
+# lib/tour_walk (L65 as published: L62's tokens and bound links, L63's way back, L65's links back, question and
+# search) with L67's fixes of the map. The tour's map as L65 writes it is wrong in ways its short walks
+# tolerate; here every token keeps its three units and its links, a token with three links reads back (identities of
+# 5 units in 48, circuit.consts), and a place seen again is found only by a token that has all its features, and only
+# when asked (`back`). A stored unit is whole or not written (no rate between: circuit.params, WHOLE), and the last
+# written holds by itself until the next is. The values and the reason of each are at the end of circuit.params. Places are
+# shown SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms before, GAP ms apart (250).
+gate conjunctions
+use "lib/map/tour_walk" @ 7af16dbeae8e
+
+# The map's (L67): a place found again by all its features, and only when asked
+part "a place seen again: only with `back`, and not a token that lacks a feature of the object shown"
+    unasked = !back
+    in token:
+        bus other
+        other += feature & back & !unit         # two shared units fired the match nearly as well as three
+        seen_again until other
+        prev until kept[k]                      # found again, it was `last` 50 ms before `arriving`: the one before
+                                                # for that long, and a link to itself half written
+        kept[k] until unasked                   # without `back` a token just written matched its own object, and
+                                                # was linked to as one found again
+        seen_again until unasked                # and the match itself: three features against its floor fired it
+                                                # at 50 to 150 Hz without `back`, a few spikes passed `kept`'s veto
+                                                # and the look-alike's first token became the last written again

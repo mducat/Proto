@@ -1,0 +1,10 @@
+# lib/kind_rules's constants for L93's world: the kinds KEY, CARD, GATE and HATCH, nine places, the gate, the hatch,
+# a key, a card and a coin (eighteen tokens).
+use "lib/kinds/kind_rules" @ 5e05fa87e041
+
+GONE = 1
+CHAINED = 1
+STRAY_STEP = 1                   # a move taken leaves nothing that the next ask can light again
+OWN_RULE = 1                     # nothing lacking: read in the rule of the door asked about
+TRAITS = 13                      # four kinds of three traits each, and one more for the coin
+MOST = 16 ?TOLD_MOST             # walks an episode may take

@@ -1,8 +1,0 @@
-use "lib/rule_told" @ 4d82b98ed070
-
-reckon, handed : rate=100
-in token:
-    vouching, given_up, wrote : HOLD, relay=WANT, clear=W53.reset
-    vouches, let_down, refuted, put_in_hand : w=9
-    trusted      : w=WANT, veto=W53.veto * 3
-    inducing.until, thought_of.until : w=W53.reset

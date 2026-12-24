@@ -1,0 +1,2 @@
+# lib/spoken_names's protocol: no schedule, lib/rule_told's steps (its `circuit.net` gives `say_name`, the tick of a name).
+use "lib/kinds/rule_told"

@@ -1,8 +1,0 @@
-use "lib/recruited_tokens" @ a080244a840c
-LOTS = 60                        # sets of cells ready in lots.npz (lots.py), of which a run draws the ones it uses
-HOW = "dealt" if "dealt" in str(condition) else "drawn"      # sets that share no cell while cells remain; or at random
-LOTS_SHOWN = matrix("lib/lottery_tokens/lots.npz", HOW + "_shown")
-LOTS_CURRENT = matrix("lib/lottery_tokens/lots.npz", HOW + "_current")
-LOTS_ON = matrix("lib/lottery_tokens/lots.npz", HOW + "_on")
-LOTS_BACK = matrix("lib/lottery_tokens/lots.npz", HOW + "_back")
-LOT_CELLS = {"shown": 50, "current": 66, "on": 70, "back": 74}   # as in lots.py: the cells written in S03, area by area

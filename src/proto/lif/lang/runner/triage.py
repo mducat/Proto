@@ -120,7 +120,7 @@ def sequence(x, above=50.0, t0=None, t1=None, bin=50.0) -> list[tuple[float, int
 
 
 class StoredMap:
-    """Tokens holding a pattern each and storing bound links (`lib/bound_links`), decoded from the rates of their
+    """Tokens holding a pattern each and storing bound links (`lib/map/bound_links`), decoded from the rates of their
     stored units: each token's object, and the token each key reads from it, as the walk would read them."""
 
     def __init__(self, units, links, keys, ids, codes, lit=LIT, full=FULL):

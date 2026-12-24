@@ -169,7 +169,7 @@ which relations share a store predicts which facts interfere.
 
 ### The central figure: one network, one session (L75)
 
-What L69 to L74 showed one at a time, in one network (`lib/held_question`, 421k neurons) and one session per seed:
+What L69 to L74 showed one at a time, in one network (`lib/questions/held_question`, 421k neurons) and one session per seed:
 facts shown; questions of one to three relations told and followed; a property inherited by two climbs; a name
 defined once, computed for two individuals and retrieved at the second ask; a fact read again once its token holds
 a link more. Building it traced the loss L70 to L73 shared (about one question in eight): the read of a store
@@ -440,7 +440,7 @@ a place that holds three links, a walled move can be read as a link, which is L7
 
 ### Rules over things never seen, a variable, a contrast (L93 to L97)
 
-On twelve held-out seeds, GPU only, on `lib/kind_rules`:
+On twelve held-out seeds, GPU only, on `lib/kinds/kind_rules`:
 
 - **Two rules found by trying, then chained** (L93): a gate opens to a key, the key lies behind a hatch that opens to
   a card. 35 episodes of 36; the first by trying in 7.33 ± 0.28 tries, the next two in 6.00, the least without

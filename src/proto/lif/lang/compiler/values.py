@@ -121,8 +121,9 @@ BLOCK = re.compile(r"in\s+(\w+)\s*:")  # `in token:`: the roles indented under i
 def find_folder(base: Path, folder: str, pin: str | None = None, kind: str = "") -> Path:
     """The folder a `use "folder"` names: relative to `base` if it starts with `.`; else the first folder of that
     name in `base` or the folders above it (`use "lib/inputs"`: `experiments/lib/inputs` from anywhere under
-    `experiments/`); or an experiment's id (`use "L65"`, `proto.lif.lang.experiments.ids`), wherever its folder is."""
-    from ..experiments.ids import ALIASES, FOLDER_ALIASES, find, is_id
+    `experiments/`); or an experiment's id (`use "L65"`, `proto.lif.lang.experiments.ids`), wherever its folder is. A
+    folder with no circuit file is not one: `lib/map`, where a group of libraries now stands, is the library it was."""
+    from ..experiments.ids import ALIASES, FOLDER_ALIASES, find, is_circuit, is_id
     from ..experiments.pins import origin
 
     if is_id(folder):
@@ -133,7 +134,7 @@ def find_folder(base: Path, folder: str, pin: str | None = None, kind: str = "")
             return base / folder
     else:
         for above in [base, *base.resolve().parents]:
-            if (above / folder).is_dir():
+            if is_circuit(above / folder):
                 return above / folder
     if folder in FOLDER_ALIASES:  # a folder renamed since (`ids.FOLDER_ALIASES`)
         return find_folder(base, FOLDER_ALIASES[folder], pin, kind)
