@@ -48,6 +48,8 @@ the `build(condition)` an `Experiment` takes. The design: `docs/design/network_d
     only "the selection", "sel_*"           # a bench: the circuit cut to these parts (or populations), what reached
                                             # them from the rest made inputs of the same name (`compiler.bench`)
     recruited until back                    # an inhibition added to a population defined elsewhere (a veto)
+    homonyms landing                        # this file's `landing` and a library's `token.landing` are two things: a
+                                            # name two files define is refused without it (`names.check_homonyms`)
     trace <~ port when storing cleared by wipe   # synapses from port onto trace that start at 0 and are written
                                             # whole while port, trace and storing fire together (`motifs.bind`)
     trace <~ port cleared by refuted        # (no `when`) one clear more for synapses a `<~ ... when` made before,

@@ -4,6 +4,7 @@ title "A failure told: the place one agent was refused, named to another, which 
 # B hears the name, which finds B's own token of that place, and marks it as if it had been refused there itself
 # (`note_refused`). B then pushes a box on the same layout: its waves from the target are shut there from the start.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 agents "a", "b"

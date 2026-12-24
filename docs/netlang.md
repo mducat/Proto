@@ -28,30 +28,34 @@ id (`L66.2`), a path, a folder's name from before the ids (`l66_world`) or a wor
     title "The moves carried out in the world, the place reached checked"
     # Added to L65: the move taken (`act`), which the world carries out, and the place the world then shows,
     # compared with the token the move reached.
-    use "lib/tour_walk" @ 7af16dbeae8e
+    use "lib/map/tour_walk" @ 7af16dbeae8e
 
 Comments say why, not what the line already says.
 
 **Libraries: experiments use libraries, libraries use libraries.** An experiment `use`s only libraries
 (`experiments/lib/`), never another experiment; a library `use`s only other libraries, pinned (`@`), never an
 experiment, so that a change to an experiment never reaches a library, and a change to a library reaches another only
-once it is pinned again (tests check both). Libraries stack: `lib/tour_walk` is `lib/bound_links` and the lines after
-its `use`, `lib/map` is `tour_walk` and the map's fixes, `lib/map_plan` is `map` and L67's plan; each is written as
+once it is pinned again (tests check both). Libraries stack: `lib/map/tour_walk` is `lib/map/bound_links` and the lines after
+its `use`, `lib/map/map` is `tour_walk` and the map's fixes, `lib/map/map_plan` is `map` and L67's plan; each is written as
 its base's `use` and its own lines, in its four files (`--expanded` shows the whole). A base goes into
-`lib/` once two experiments build on it (`lib/bound_links`: L62, for L62 to L65a; `lib/tour_walk`: L65 as published,
-for L65 and L66; `lib/map_plan`: the parts L67.1 and L67.2 shared); one that serves a single experiment is copied into
+`lib/` once two experiments build on it (`lib/map/bound_links`: L62, for L62 to L65a; `lib/map/tour_walk`: L65 as published,
+for L65 and L66; `lib/map/map_plan`: the parts L67.1 and L67.2 shared); one that serves a single experiment is copied into
 it (L63's lines in L65a). Variants of a module:
 when only values change, one library with named sets or `?knobs`; when a few lines are added, the library and the
 experiment's own lines after its `use` (new populations, `x += ...`, `until`, `lesion` to cut a projection); when the
-structure differs, a library that takes lines out of another: `use "lib/map_plan" @ <pin> without writing, coming, asked`
+structure differs, a library that takes lines out of another: `use "lib/map/map_plan" @ <pin> without writing, coming, asked`
 removes every statement of the library (and of those it uses) that names one of these populations (its definition, what
-is written into it, what reads it), and the user writes its own in their place (`lib/map_plan_shared`: the links
+is written into it, what reads it), and the user writes its own in their place (`lib/map/map_plan_shared`: the links
 written and read through a shared binding). The names the rest of the library reads must still be defined (an unknown
 name is an error, as anywhere); a name no line mentions, or a declaration of several names (`state a, b`), is refused.
 `--expanded` shows each line taken out as `pass  # without name: the line`. The pin is the library's own shape, as
 without `without`. A library whose parts are turned on by constants (`if PUT_DOWN == 1:`, given by the experiment after
 its `use`) names them on a line `switches PUT_DOWN, ...`: a part that is off is not in its shape, so its pin is then a
-hash of the shape and of the file's statements (`lib/kind_rules`).
+hash of the shape and of the file's statements (`lib/kinds/kind_rules`).
+The libraries are grouped in folders (`map/`, `questions/`, `puzzles/`, `kinds/`, `agent/`, `emergent/`; `signs` and `inputs` at the
+root; `experiments/lib/README.md`), and a `use` gives the whole path, `lib/map/tour_walk`. The files written before the
+groups (2026-12-24) keep the shorter one, `lib/tour_walk`, which still resolves; `lib/map` and `lib/kinds` are there the
+libraries, not the groups.
 What each library builds, its inputs, knobs, users and the names its users read or bend: `experiments/lib/CATALOGUE.md`,
 generated (`python -m proto.lif.lang catalogue`; a test fails when it is not current). Read it before writing a part,
 and give a new library a `title` and a description, the only part of its entry written by hand. The copies kept for pinned `use`s (`experiments/.pins/`) are pruned each time a new
@@ -135,6 +139,7 @@ part "a named block"                            # parts group the view and the p
     sel[0] until done_ask, timer_ask            # one from each (`done_ask | timer_ask` would add an OR population)
     lesion "no veto": reached.veto              # a condition's cut, by role and part (slot[1].seen.recurrent: one copy)
     only "the selection", "done"                # a bench: the circuit cut down to these parts, the rest made inputs
+    homonyms landing                            # `landing` is also a library's `token.landing`, on purpose (below)
     agents "a", "b"                             # the run holds one whole copy of this circuit for each (below)
     channel ear <- mouth : w=HEARD              # what an agent's `mouth` drives in every other (0: the channel cut)
     use "L62" @ 7c5e4d3b8ee5                    # another experiment's circuit included, by id; @ pins its shape
@@ -156,7 +161,7 @@ read looks back over its window, so wait after a `rouse` before reading). Brian2
 
 - `x = a & b` is a conjunction that cannot leak: `a` relayed, held off by the silence of `b` (the compiler makes
   `x_off = !b` and writes `x = a & !x_off`). Values `w=` and `veto=` (20 and 250 where its role gives none: shut
-  for a left operand up to 400 Hz; its kind is `and`, so a `default any` does not reach it, and it also takes `tonic=` and `silence=` for its own NOT (the set `DETECT`'s where it gives none: at 12 and 8 that NOT fires near 50 Hz and a state at 200 Hz gets through at times; `default and : w=WANT, veto=90, tonic=40, silence=120` is what lib/puzzle_synaptic uses); `python -m proto.lif.lang FOLDER --check` shows the regime of each). It costs one
+  for a left operand up to 400 Hz; its kind is `and`, so a `default any` does not reach it, and it also takes `tonic=` and `silence=` for its own NOT (the set `DETECT`'s where it gives none: at 12 and 8 that NOT fires near 50 Hz and a state at 200 Hz gets through at times; `default and : w=WANT, veto=90, tonic=40, silence=120` is what lib/puzzles/puzzle_synaptic uses); `python -m proto.lif.lang FOLDER --check` shows the regime of each). It costs one
   population more than a gate and opens a little later (the time `x_off` takes to fall silent). It needs a `tonic`
   input.
 - `x = a while b` stays the gate by disinhibition, for a brief source. With a state or a register item as its
@@ -170,6 +175,33 @@ file `use`s, nor of who uses it, so a new experiment with no such line can build
 does not declare it; do not remove it from a file that has it (every `&` of the file would become another motif, with
 other values and one population more: another network, to check as a new one). `safe conjunctions`, the line that
 asked for the conjunction by a veto before it was the default, is still read and changes nothing.
+
+**One name, one file.** A circuit and all the libraries under it share one set of names. So a name (population, bus,
+input, state, register, module) that one file defines and another file of the circuit defines too, at any level (`x`,
+`token.x` and `slot.x` are three levels of one name), is an error that gives both places: without it, a
+circuit's `committed` would take the values of a library's in `circuit.params`, and `any(slot.gone)` in a library would also
+read a circuit's `token.gone`. A definition under an `if` that is off does not count, nor a line taken out by `without`.
+What to do about it, in this order:
+
+- rename the circuit's own;
+- to replace the library's population: `use "lib/x" @ <pin> without ready`, then define `ready`;
+- to keep both under one name, at two levels: a line `homonyms landing, gone`, in the file that brings the two together (the
+  error names it). A bare name then is the one the line's own file defines, else the one of the files it uses (the
+  library goes on reading its own), and `token.landing` says which anywhere; `landing += x` takes the values of the
+  role it was made under. Two homonyms at one level (they would share their role) or of one population
+  (`token.gone` and `slot.gone` are both `gone_0`) are refused all the same.
+
+Giving values to a library's role in `circuit.params`, or another value to one of its constants, is tuning, and is not
+concerned.
+
+`module.name` (`token.x`, `token[j].x`, `token[<k].x`) reads what that module defines and nothing else; a name the
+module does not define is an error, with the nearest names it has.
+
+**`shared names`.** The circuits that had such a clash before 2026-12-24 (from L68 on, some libraries, the gate experiments,
+five copies in `.pins/`) hold a line `shared names` under their description: their clashes are accepted, and the names in clash
+are read as they were then (`module.name` takes every population of that name, whichever file made it), so that they
+give the fingerprints they gave. The line covers the clashes of the file with what it `use`s, not those of who uses it: a new
+experiment on such a library is checked. A new file does not declare it.
 
 `x[i, j]` is the population `x_i_j`. `def f(...):` defines a function of statements; `for` and `if` are Python's.
 Order is free: a name may be used before the line that defines it.
@@ -227,7 +259,7 @@ What each statement takes from its role (or from a set, or from `default KIND`).
 spike of its source to the target's synaptic variable (fast, slow or inhibitory); a drive is a constant in mV; a size
 is in neurons; `p` is the probability of each pair's synapse. *required*: no default, the params must give it. The
 defaults are the code's (`tests/test_lang_text.py` checks these tables against the functions named); the tokens
-family's sets (at the top of `lib/bound_links`'s `circuit.params`) replace most of them: `GATE`, `WRITE`, `STRONG`, `HELD` for gates, `LATCH`, `HOLD` for states,
+family's sets (at the top of `lib/map/bound_links`'s `circuit.params`) replace most of them: `GATE`, `WRITE`, `STRONG`, `HELD` for gates, `LATCH`, `HOLD` for states,
 `REGISTER`, `ITEM` for registers, `SEL` for `wta`, `DETECT` for ORs and NOTs.
 
 **Gate** (`x = a & b`, `a while b`; kind `gate`). Its values also go, as a set, under the keys `write=`, `until=` and
@@ -364,8 +396,8 @@ nothing either, and a signal still counts for 20 ms after it ends.
 A spike of `c` (one or several, `cleared by a, b`; optional) puts back to 0 the synapses written before it. Each
 synapse hears one neuron of `g` and one of `c`, chosen by its two ends. Nothing decays: a written synapse stays
 until cleared. A line with no `when`, `x <~ y cleared by d`, adds a clear to the synapses a `<~ ... when` made
-before it (a library's: `lib/surprise_write` wipes a rule's link when its prediction fails); the synapses then hear an
-OR of the clears. The cut point is `x.bind`. Used as a store (`lib/held_question_synaptic`,
+before it (a library's: `lib/kinds/surprise_write` wipes a rule's link when its prediction fails); the synapses then hear an
+OR of the clears. The cut point is `x.bind`. Used as a store (`lib/questions/held_question_synaptic`,
 `experiments/bench/map_link_synapses`): `x` a layer every token shares, where the pattern to store appears, `y` a
 token's port, `g` the token's write signal; read, the port alone lights on `x` the units it was written with. Two
 things the bench shows: a token needs a port per pattern written at one time (with one, the token storing its link
@@ -393,7 +425,7 @@ in L65 and L66, three identity units of the back links' `prev_id` too.
 folder under `experiments/bench/` `use`s the library as an experiment does, then names the parts to keep:
 
     title "Bench: the walk's selection of channels, alone"
-    use "lib/tour_walk" @ 7af16dbeae8e
+    use "lib/map/tour_walk" @ 7af16dbeae8e
     only "the candidates", "the selection", "done"   # parts, by their name or a start only one has, or "sel_*"
     lesion "no competition": sel.competition
 
@@ -430,6 +462,7 @@ confirms it on the validation seeds. Both keep every job where `tune` does, so n
 - **`atleast(n, ...)` and `!x` are logic only by their tuning**: the floor (or the tonic drive) does the work, n
   is only checked against the number of inputs. Check a new operator's values with `--check`, and the circuit on a
   page (`proto.lif.lang.viewer.view`).
+- **A name of the library's defined again is an error** ("One name, one file"): rename yours, or say what is meant.
 - **A name never defined is an error** with the nearest names the file defines (a typo: `leave` for `left`).
 - **Changing the language**: circuits already written (L62, L63, playground) keep their fingerprint, or keep their
   shape and you say which changed (`circuit.fingerprint`, `circuit.shape`; the tests in `tests/test_lang_*.py`).
@@ -534,7 +567,7 @@ def ask_goal(at, goal_object, kind, d):
     expect current fires over 150 cause "walk: no token to start on"   # an expectation that names a cause
     read answer at onset of found over WINDOW above 20 as kind expect goal_object
     cause "walk: gave up" if onset(dead) over WINDOW                  # Python, evaluated once the run is over
-    walk_causes(goal_object, WINDOW)         # a library's causes (`lib/tour_walk`'s protocol)
+    walk_causes(goal_object, WINDOW)         # a library's causes (`lib/map/tour_walk`'s protocol)
 ```
 
 A cause's condition reads the run's spikes over its window (`over`, else from the question's start): `rate(x)`,
@@ -566,7 +599,7 @@ A failed question with no cause of its own is put down to what went wrong before
 `earlier: ...`: the first question with a cause, or that failed, since the last one of the same kind ("solved 3" looks
 back to "solved 2"). It says what came before, which need not be the reason.
 
-**Steps to write an episode with.** `use "lib/kind_rules"` in a protocol, over the circuit of the same name, brings the
+**Steps to write an episode with.** `use "lib/kinds/kind_rules"` in a protocol, over the circuit of the same name, brings the
 steps L85 to L94 wrote out each time: showing a kind or a thing, naming the door, asking until the network names a
 place (`next_place`), going there, and what the world answers. The experiment writes its world and its loop:
 
@@ -588,11 +621,11 @@ for attempt in range(int(MOST)):
         thing_taken(holding[-1])
 ```
 
-The circuit's parts are turned on by constants (`experiments/lib/kind_rules/circuit.net`), given in the experiment's
+The circuit's parts are turned on by constants (`experiments/lib/kinds/kind_rules/circuit.net`), given in the experiment's
 `circuit.consts` after its `use`. A step's name is never a population's (a test checks it): `go` would have hidden
 `go_0` to `go_3` from every `wait until`.
 
-For an episode on `lib/kinds`, `ending_causes(asked, said, ended)` in its protocol names the ways a question ends wrong
+For an episode on `lib/kinds/kinds`, `ending_causes(asked, said, ended)` in its protocol names the ways a question ends wrong
 (an answer where none is known, "not known" with nothing lacking...), with the token the network is on; L92 calls it
 once each question is probed.
 
@@ -607,7 +640,7 @@ It is the report's run to the bit (a wait hears only what the protocol records, 
 copy, stopped at the window's end: about half a minute for L66.2 (`view` and `rates` take the same seed and condition).
 
 `seen on N that did not fail` beside a cause says it explains little. Libraries hold the causes of what they build:
-`use "lib/map"` (or `"lib/tour_walk"`) in a protocol brings `walk_causes(goal, span)`: no way to the goal on the
+`use "lib/map/map"` (or `"lib/map/tour_walk"`) in a protocol brings `walk_causes(goal, span)`: no way to the goal on the
 stored map, the walk leaving the map's way, giving up (no move left, a step timed out), still walking at the end,
 stopped on a token that is not the goal. Their functions' locals start with `_`: a protocol's names are global, and a
 local named like a population (`start`, `goal`) would hide it everywhere (`docs/tech_debt.md`).

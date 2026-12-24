@@ -1,0 +1,8 @@
+use "lib/kinds/kind_rules" @ 2b11b7ea95d3
+
+statement, name_told : rate=100
+relation_said    : w=9
+relation_heard   : HOLD, relay=WANT, clear=W53.reset
+in token:
+    name_heard, is_needed : w=9
+    is_subject   : w=WANT, veto=W53.veto * 3

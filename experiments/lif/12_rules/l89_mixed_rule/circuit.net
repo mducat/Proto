@@ -10,6 +10,7 @@ title "A rule that mixes and, or and not: a door opens with a badge, or with a k
 # down. In the last episode the three are read in one go: the badge is gone, the key and the card are fetched one
 # after the other, the magnet is put down, and the door is tried once. On lib/kinds; the parts of L85 to L88
 # copied in (docs/tech_debt.md).
+shared names
 use "lib/kinds" @ f79bd3531d13
 
 part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"

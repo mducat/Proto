@@ -28,7 +28,7 @@ import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..compiler.parse import DECLARED, _commas, _split_top, expand
+from ..compiler.parse import _commas, _split_top, expand, is_declaration
 from ..compiler.values import _strip
 
 DECLARATION = re.compile(r"(state|input|bus)\s+(.+)")
@@ -190,7 +190,7 @@ def gather(folder, ran: set[int], constants: set[str]) -> Flat:
         if not body:
             if not raw.strip():
                 above, pending, last, titled = [], [], None, None
-            elif raw.strip().startswith("# ----") or DECLARED.fullmatch(raw.strip().lstrip("# ")):
+            elif raw.strip().startswith("# ----") or is_declaration(raw.strip().lstrip("# ")):
                 above, last = [], None
             elif titled is not None:  # a file's description, under its title: the circuit's own is kept
                 if titled == str(path):

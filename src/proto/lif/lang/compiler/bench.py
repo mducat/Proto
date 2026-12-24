@@ -1,7 +1,7 @@
 """A module on a bench: a circuit cut down to some of its parts, what reached them from the rest made inputs.
 
     title "Bench: the selection alone"
-    use "lib/tour_walk" @ 7af16dbeae8e
+    use "lib/map/tour_walk" @ 7af16dbeae8e
     only "the selection: one channel at a time, held until done", "the commands"
 
 `only` names parts (`part "..."`, by their whole name or a start only one part has) or populations (a pattern,

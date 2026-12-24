@@ -1,0 +1,36 @@
+# lib/recruited_tokens, but the cells of what is new come from a lot: `draw_lots()` first in the schedule.
+
+use "lib/emergent/recruited_tokens"
+
+lots = {}
+
+def draw_lots(rng):                      # which lots this run uses, in what order (dealt: pack by pack)
+    for area, n in LOT_CELLS.items():
+        if "dealt" in str(condition):
+            pack = CELLS // n
+            order = [pack * p + int(i) for p in rng.permutation(LOTS // pack) for i in rng.permutation(pack)]
+        else:
+            order = [int(i) for i in rng.permutation(LOTS)]
+        lots[area] = order
+
+def recruit_shown(t, thing):
+    k = lots["shown"].pop(0)
+    look(thing, 300)
+    pulse lot_shown[k], others_shown for 300
+    wait 100
+    pulse write_shown, called[t] for 200
+    wait 200
+
+def recruit_current():
+    k = lots["current"].pop(0)
+    pulse lot_current[k], others_current for 250
+    wait 50
+    pulse write_current for 200
+    wait 250
+
+def write_fact(r, inverse_r):
+    on, back = lots["on"].pop(0), lots["back"].pop(0)
+    pulse relation[r], inverse[inverse_r], lot_on[on], lot_back[back], others_link for 250
+    wait 100
+    pulse write_link for 150
+    wait 200

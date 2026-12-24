@@ -12,6 +12,7 @@ title "One agent: a need asks its own question, supposes what it lacks, tries it
 # `is a` is the network's own relation, not the world's (a kind is told here; lib/kinds deduces it from traits):
 # its key is the one the library climbs by, and no way takes it. L119's, L120's, L121's and L122's lines are copied
 # (docs/tech_debt.md); the names two of them shared are changed on the needs' side (clearing, voicing, under_way).
+shared names
 use "lib/held_question_synaptic" @ 88f4a7be48b6 without bound_back, bound_back_b
 module way : WAYS, cleared by clear_prog
 index n : WAYS

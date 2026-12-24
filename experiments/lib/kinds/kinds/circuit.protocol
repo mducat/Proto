@@ -1,0 +1,29 @@
+# lib/kinds's protocol: no schedule, what an experiment brings in with `use "lib/kinds"` in its protocol:
+#   lib/puzzle's (how a thing is shown, relations told, the ring's world, the wave, the walk), and how what was just
+#   shown is looked at. `ending_causes(asked, said, ended)`, once a question of an episode has ended and been probed,
+#   names the ways it ends wrong, for the triage (docs/netlang.md): `asked` what it should have been ("goal": an answer;
+#   "unknown": no fact or no thing known, `doubt`; "ready": nothing lacking, `equipped`), `said` what `probe` gave.
+use "lib/puzzles/puzzle"
+
+def look_at(traits, as_kind):              # what was just shown is looked at: its traits; for a kind, the word first
+    if as_kind:
+        pulse kind for LEAD + LOOK_AT
+        wait LEAD
+    pulse examine for LOOK_AT
+    for _f in traits:
+        pulse trait[_f] for LOOK_AT
+    wait SETTLE                            # the kinds' traits come back, and what lacks one is known
+    pulse decide for DECIDE                # the kind that lacks none is read, briefly: a long write took stray units
+    wait LOOK_AT - SETTLE + GAP
+
+def _stands_on():                          # the token the network is on as the question is judged
+    _k = top("current", 20, window()[1] - 100, window()[1])
+    return None, "on no token" if _k is None else f"on token {_k}"
+
+def ending_causes(_asked, _said, _ended):
+    cause "the goal: said not known" if _ended and _asked == "goal" and _said == "doubt" and _stands_on()
+    cause "the goal: said nothing lacking" if _ended and _asked == "goal" and _said == "equipped" and _stands_on()
+    cause "an answer where none is known" if _ended and _asked == "unknown" and _said is None and _stands_on()
+    cause "nothing lacking, said too soon" if _ended and _asked == "unknown" and _said == "equipped" and _stands_on()
+    cause "not known, with nothing lacking" if _ended and _asked == "ready" and _said == "doubt" and _stands_on()
+    cause "an answer, with nothing lacking" if _ended and _asked == "ready" and _said is None and _stands_on()

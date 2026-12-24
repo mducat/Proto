@@ -3,6 +3,7 @@ title "A puzzle solved from what was told: a door to pass, its key to fetch firs
 # its token), a flag set when the world says the way is shut and cleared when what was missing is held, and what
 # to ask at each attempt taken from them: the goal, or the name the definition gives (circuit.protocol).
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

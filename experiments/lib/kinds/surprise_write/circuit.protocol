@@ -1,0 +1,98 @@
+# lib/surprise_write's protocol: no schedule. The steps of an episode at one gate in lib/rule_told's world (the hatch
+#   stands open and is not met), with what the world says at a door seen shut and at one seen opening
+#   (`use "lib/surprise_write"` brings in lib/rule_told's and lib/kind_rules's steps with them).
+#   shut_seen(door_object, name)    the way is shut: the door is seen, its kind read (`whose`), and the prediction
+#                                   reckoned (`reckon`). Whether a rule was wiped (`given_up`, read from the network)
+#   opening_seen(door_object, name) the door opens (`door_opened`). Whether a rule was written (`wrote`)
+#   gate_episode(label, land, p0, opener, with_key)   from the gate named to the gate open, or given up. `opener`: the
+#                                   kind the gate opens to, "key" or "card". `with_key`: as the key is taken the world
+#                                   puts the card in the agent's hand too. Where the agent ends
+use "lib/kinds/rule_told"
+
+def shut_seen(door_object, name):
+    says_shut(door_object, name)
+    pulse forget for 400                   # what the last door seen left is let go, as before an opening
+    wait 450
+    in_view(door_object)
+    pulse whose for CONSIDER
+    wait CONSIDER + 150
+    pulse reckon for 200
+    wait until given_up[0], given_up[1], given_up[2], given_up[3] within 350
+    _wiped = which is not None
+    wait 150
+    return _wiped
+
+def opening_seen(door_object, name):
+    door_opened(door_object, name)
+    wait until wrote[0], wrote[1], wrote[2], wrote[3] within 200
+    _written = which is not None
+    wait 100
+    return _written
+
+def gate_episode(label, land, p0, opener, with_key):
+    _edges, _objects, _thing_at, _kind_of = land["edges"], land["objects"], land["thing_at"], land["kind_of"]
+    forget_door()                          # what the last episode left: the goal, the prediction, the things refused
+    be_at(land["gate_object"])
+    world note "episode " + label + ": be at the gate"
+    world agent "agent" with at=p0
+    _spot, _solved, _walks, _shut = p0, False, 0, 0
+    _holding, _fetched, _why, _wiped, _written = [], [], None, False, None
+    for _turn in range(int(MOST)):
+        if _solved:
+            break
+        _tag = label + "." + str(_turn + 1)
+        stand(_objects[_spot])             # the agent finds itself where it is
+        _target, _why = next_place(_tag, land["place_of_token"])
+        if _target is None:
+            break
+        _why = None
+        _spot, _stopped, _barred = go_to(_edges, _objects, _spot, _target, None)
+        off recording
+        _walks = _walks + 1
+        _held = [_kind_of[_j] for _j in _holding]
+        if not _stopped:
+            _why = "the walk did not stop on a token"
+            break
+        elif _spot == land["gate_at"] and opener in _held:
+            _solved = True
+            _written = opening_seen(land["gate_object"], "gate")
+        elif _spot == land["gate_at"]:
+            _shut = _shut + 1
+            if shut_seen(land["gate_object"], "gate") and not _wiped:
+                _wiped = True
+                world note "the rule is wiped"
+        elif _spot in _thing_at and _thing_at.index(_spot) not in _holding:
+            _j = _thing_at.index(_spot)
+            _holding = _holding + [_j]
+            _fetched = _fetched + [_kind_of[_j] or "coin"]
+            thing_taken(_j)
+            _c = _kind_of.index("card")
+            if with_key and _kind_of[_j] == "key" and _c not in _holding:
+                _holding = _holding + [_c]
+                thing_handed(_c, land["thing_object"][_c])
+    off recording
+    question "solved " + label
+    _then = " ".join(sorted(str(_kind_of[_j] or "coin") for _j in _holding)) or "nothing"
+    _told = (_why or "the walks ran out") + ", holding " + _then
+    cause "unsolved" if (not _solved) and _told
+    score _solved as "solved " + label expect True label "gate"
+    score _walks if _solved else None as "walks " + label expect None label "gate"
+    score _shut if _solved else None as "shut " + label expect None label "gate"
+    for _kind in ("key", "card", "coin"):
+        score _fetched.count(_kind) if _solved else None as _kind + "s " + label expect None label "gate"
+    score int(_wiped) as "wiped " + label expect None label "gate"
+    score int(_written) if _solved else None as "written " + label expect None label "gate"
+    for _j in range(3):                    # once through, or given up: the things go back to their places
+        world thing "thing " + str(_j + 1) with held=False, label=_kind_of[_j] or "coin"
+    return _spot
+
+def ring_scene(land):                      # the replay's scene and what it shows of the network: no effect on the run
+    scene(land["edges"], land["objects"])
+    world thing "gate" with at=land["gate_at"], label="gate"
+    for _j in range(3):
+        world thing "thing " + str(_j + 1) with at=land["thing_at"][_j], label=land["kind_of"][_j] or "coin"
+    _tokens = [NAMES[_k].upper() for _k in land["order"]] + [land["tour"][_i] for _i in range(9)] + ["gate", "hatch", "thing 1", "thing 2", "thing 3"]
+    show_network(_tokens)
+    display vouching as one label "the kind whose rule said nothing was lacking" names _tokens
+    display given_up as one label "the kind whose rule was wiped" names _tokens
+    display wrote as one label "the kind a rule was written on at this opening" names _tokens

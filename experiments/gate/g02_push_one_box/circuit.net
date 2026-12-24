@@ -6,6 +6,7 @@ title "A box pushed onto its target: where to stand found by carrying the target
 # there, is not let through the box's place (`occupy`: its token lit with no pointer), so the walk there goes round;
 # a third, seeded on the box's place, takes the agent one move into it, and the world pushes the box.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

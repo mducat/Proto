@@ -1,0 +1,8 @@
+use "lib/agent/agent_looks" @ 61f7e974eadb
+TRAITS = 8                           # the parts a glyph can show (lib/kinds)
+PIXELS = 256
+LIT_SIZE = 20
+EYE_IN = matrix("lif/12_rules/l82_kinds_seen/eye.npz", "in")
+EYE_OUT = matrix("lif/12_rules/l82_kinds_seen/eye.npz", "out")
+EYE_BIAS_IN = matrix("lif/12_rules/l82_kinds_seen/eye.npz", "bias_in").repeat(LIT_SIZE, 0)
+EYE_BIAS_OUT = matrix("lif/12_rules/l82_kinds_seen/eye.npz", "bias_out").repeat(LIT_SIZE, 0)

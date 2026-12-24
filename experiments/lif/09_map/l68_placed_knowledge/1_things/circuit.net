@@ -5,6 +5,7 @@ title "Things at places, related to each other: questions across links of both k
 # and a walk that stops on a token, the one the wave was seeded on (`target`), so that a goal can be the token two
 # relational links lead to and never an object named from outside.
 gate conjunctions
+shared names
 use "lib/map_plan_shared" @ a78990cf0735
 
 part "the relations a question allows"

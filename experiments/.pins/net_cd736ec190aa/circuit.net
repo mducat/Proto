@@ -5,6 +5,7 @@ title "A question held and answered on the map: its relations in slots, its answ
 # retrieved where a conclusion is stored and computed from its definition where not (L73). The lines are those of
 # L73 and L74, which stay as they were written.
 gate conjunctions
+shared names
 use "lib/map_plan_shared" @ 57be110ff660 without bound, bound_back, stored, reading
 
 part "the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69)"

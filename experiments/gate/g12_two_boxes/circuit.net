@@ -4,6 +4,7 @@ title "Two boxes, two targets: the first box placed becomes part of the world, e
 # there (`parked_shut`: lit with no pointer): the waves that lead the second box, and those that lead the agent round
 # it and to it, so neither the second box nor the agent goes through the first.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

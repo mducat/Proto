@@ -14,6 +14,7 @@ title "One agent finds the map by walking: no way to the place wanted, it tries 
 # the move wanted is the pointer of the place where it stands, the effector fired is the one kept for that move, or
 # else the first one kept for nothing; the body says the move it made, the world shows the place reached, and the
 # network marks where it stands. An effector is kept for the effect felt while it was fired, whatever was wanted.
+shared names
 use "lib/agent_revises" @ 4cb7e9429f26 without visited
 module motor : EFFECTORS, cleared by clear_prog
 index v : WANTS

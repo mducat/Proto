@@ -4,7 +4,7 @@ import pytest
 
 from proto.lif.circuit import shape
 from proto.lif.lang.compiler import compile as compiler
-from proto.lif.lang.compiler.parse import _own
+from proto.lif.lang.compiler.parse import File, _own
 from proto.lif.lang.viewer.flat import _conjunctions, _split_names, _stem, flat_view
 from proto.lif.lang.viewer.page import resolve
 
@@ -33,7 +33,8 @@ def shapes(monkeypatch, name, condition=None):
     monkeypatch.setattr(compiler, "Scope", named)
     path = str(folder / "circuit.net")
     lines = _own(text.splitlines())
-    monkeypatch.setattr(compiler, "expand", lambda _: (lines, [(path, i + 1) for i in range(len(lines))], []))
+    monkeypatch.setattr(compiler, "expand_files", lambda _: (lines, [(path, i + 1) for i in range(len(lines))], [],
+                                                             {path: File(shared=True)}))
     # the view writes `while` for the gates of the older files, which the compiler does not refuse there
     monkeypatch.setattr(compiler, "FIRM_HOLD", 0.0)
     c2, flat, _ = compiler.compile_net(folder, condition)

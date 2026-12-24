@@ -4,6 +4,7 @@ title "A dead box seen before it is tried: no place behind it, and the other box
 # box's own (`check_behind`: `somewhere`, `nowhere`), the network says, before any walk, that this box cannot be pushed
 # onto the target, and the other box is taken up.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

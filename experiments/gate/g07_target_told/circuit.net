@@ -6,6 +6,7 @@ title "Where the target is, told by another: one agent knows it, the other pushe
 # names the place its question ends on. B hears the place's name, which finds B's own token of that place, keeps it
 # as the target's place, and pushes the box there as in G04.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 agents "a", "b"

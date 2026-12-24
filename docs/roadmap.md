@@ -92,7 +92,7 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   levels on 20 of 24, a late need waiting or taking over by its level. It opens: what meets a need learnt from the
   level falling after an act (L111's writing by surprise) instead of wired; curiosity (L112) as one of the needs,
   giving way when another presses (§4); the other goals judging the answer before the act (the vote, the motor
-  gate); the act carried out as a walk to the key and the store (lib/kind_rules); a question asked again when it
+  gate); the act carried out as a walk to the key and the store (lib/kinds/kind_rules); a question asked again when it
   ends wrong; the losses of seeds 100 and 109 traced.
 - [x] **Doubt as a token, kept and said (L114, L115).** The doubt is linked to a token that stands for it, on the
   tokens chosen: consulted tens of seconds later with the latch silent (declined 0.65 ± 0.11 against 0.13 ± 0.06,
@@ -140,7 +140,7 @@ as their question, relations not named, suppositions where a link lacks, graded 
 test, what stood kept as a belief, in one network with nobody asking (71 episodes of 72). Step 2, L124, is done and reported: no fact is
 shown unless the network looks (curiosity as a fourth need; a need that cannot be met yields, and the look goes
 where its question stopped): the world found on 12 seeds of 12. Step 3, L125, is done and reported: what a thing is, is seen
-(L82's eye, lib/kinds's kinds): every image sorted, the episodes as well as with the kinds told. Step 4, L126, is done and reported: a belief that fails is let go (the
+(L82's eye, lib/kinds/kinds's kinds): every image sorted, the episodes as well as with the kinds told. Step 4, L126, is done and reported: a belief that fails is let go (the
 world changes), the thing looked at again, the need met all the same. Step 5a, L127, is done and reported: four effectors nobody
 names, the one the world answers to found by trying (2.75 ± 0.28 fired, then 1), kept, and let go when another
 becomes the one that acts; 96 questions of 96 with the agent acting by itself. Step 5b's first half, L128, is done and reported: things have places, the
@@ -164,7 +164,7 @@ Proposed after it, in this order, each a relation understood by what it lets inf
    one to climb by, in place of key 7 wired as `is a`.
 3. *The displacement computed, not given*: where each thing is seen (a position), the agent's own moves grouping the
    pairs of positions that one move joins; two things seen side by side are then related with no move made.
-4. *The same on `lib/kinds`*: the evidence for `is a` is the network's own judgement of resemblance (L81), with no
+4. *The same on `lib/kinds/kinds`*: the evidence for `is a` is the network's own judgement of resemblance (L81), with no
    input for it.
 
 Also proposed, not decided: a chain three rules deep. Open since L89,

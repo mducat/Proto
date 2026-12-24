@@ -6,6 +6,7 @@ title "The map found by walking: no place is shown before the agent stands on it
 # when the agent stands on its place (L90). The map, the doors, the things and their kinds are all written by what
 # the agent met; then the doors are to be opened as in L90, on that map.
 # On lib/kinds; L85's, L87's and L90's parts copied in, and L67.2's exploration (docs/tech_debt.md).
+shared names
 use "lib/kinds" @ f79bd3531d13
 
 part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"

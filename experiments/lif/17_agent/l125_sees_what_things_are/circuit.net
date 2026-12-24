@@ -5,6 +5,7 @@ title "One agent sees what things are: a thing looked at is an image, and its ki
 # kinds are taught once, each from one image and the word `kind`; a store or a key looked at is an image, the eye
 # gives its traits, and the token looked at stores `is a` to the kind it lacks no trait of, by the write every
 # link uses. The relation `is a` has no input any more.
+shared names
 use "lib/agent_looks" @ 93bf76570b62
 
 part "the eye (L82.1's): pixels, a hidden layer, a glimpse of each trait"

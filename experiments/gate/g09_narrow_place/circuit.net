@@ -4,6 +4,7 @@ title "A push refused, and the way changed: a place too narrow for the box, mark
 # ends on that place; the network marks it (`note_refused`: `closed`). Every later wave from the target is shut there
 # (`route_shut`: lit with no pointer), so the box's move read on its own place leads round it.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

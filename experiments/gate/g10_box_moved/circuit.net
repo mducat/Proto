@@ -3,6 +3,7 @@ title "A box moved by someone else: seen at its new place, and the plan taken up
 # new place (the place found again by content), the network keeps that place's token as the box's (`clear_box`,
 # `keep_box`), and the next push is read, as every push in G08, from the box's own place in a wave from the target.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

@@ -7,6 +7,7 @@ title "A rule applied to what was never seen: a thing met after the rule was wri
 # seen reaches it.
 # L93's circuit, with what a door keeps lost for good (`spent` outlasts the goal): the keys stay in their locks.
 # On lib/kinds; L85's to L93's parts copied in (docs/tech_debt.md).
+shared names
 use "lib/kinds" @ f79bd3531d13
 
 part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"

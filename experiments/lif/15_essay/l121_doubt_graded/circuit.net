@@ -8,6 +8,7 @@ title "A doubt on each supposition: lower each time it stands, higher each time 
 # is announced, so that a level read during the judgement is not the one it writes. The next supposition is the
 # least doubted of the tokens listed and not refuted in this question, the first learned among equals. L119's lines
 # are copied (docs/tech_debt.md).
+shared names
 use "lib/held_question_synaptic" @ 88f4a7be48b6
 
 part "a question waits for a write"

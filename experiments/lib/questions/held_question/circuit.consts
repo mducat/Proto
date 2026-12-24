@@ -1,0 +1,48 @@
+# lib/map_plan's constants, then L72's (L71's): L69's world and three tokens more (a person, a house, the room's keeper), L69's relations with the
+# spare pair named, three slots for the relations of a question.
+use "lib/map/map_plan_shared" @ b34651cddb8f
+
+MODULES = 11                     # two keys, two doors, KEY, DOOR, THING, a room, a person, a house, a keeper
+RELATIONS = 8
+SLOTS = 3                        # the relations a question holds
+# `is a` has the highest index: the walk's search asks the lowest relation allowed first (L69)
+MOVES = ["opens", "opened by", "at", "holds", "belongs to", "owns", "new", "is a"]
+INV = [1, 0, 3, 2, 5, 4, 7, 6]
+R_OPENS, R_OPENED, R_AT, R_HOLDS, R_OWNER, R_OWNS, R_INSTANCES, R_ISA = 0, 1, 2, 3, 4, 5, 6, 7
+OBJECTS = len(CODES)
+# 8 keys and 16 identities, found by annealing: an identity stored with one key and read with another (or the same,
+# for another identity) shares one unit at most with any identity; 48 units cannot hold them (8 x 13 x 10 pairs of
+# units against 1128)
+ID_UNITS = 64
+IDS = [(16, 21, 34, 51, 60), (34, 36, 39, 43, 52), (13, 36, 42, 48, 51), (2, 5, 8, 31, 42), (4, 12, 21, 30, 31),
+       (25, 39, 42, 50, 63), (0, 5, 7, 23, 59), (1, 20, 21, 36, 53), (8, 19, 21, 29, 48), (12, 26, 34, 42, 55),
+       (3, 6, 16, 48, 56), (24, 31, 33, 48, 63), (9, 20, 30, 40, 55), (0, 13, 14, 15, 54), (3, 8, 35, 57, 61),
+       (2, 11, 23, 40, 56)]
+PERM = [list(range(64)),
+        [17, 41, 46, 15, 62, 19, 9, 54, 5, 18, 28, 60, 3, 39, 35, 55, 33, 23, 61, 49, 45, 29, 48, 4, 51, 14, 25, 8, 37,
+         12, 0, 24, 11, 57, 47, 21, 26, 7, 34, 2, 42, 36, 20, 10, 13, 31, 30, 32, 6, 50, 59, 38, 1, 44, 16, 58, 43, 63,
+         22, 52, 56, 40, 53, 27],
+        [49, 30, 22, 34, 62, 43, 7, 0, 40, 27, 36, 55, 46, 38, 11, 8, 13, 41, 57, 33, 37, 16, 52, 19, 14, 39, 3, 21, 56,
+         59, 26, 50, 42, 17, 28, 44, 63, 29, 18, 45, 60, 53, 54, 23, 58, 10, 1, 51, 61, 5, 12, 2, 20, 47, 15, 9, 6, 4,
+         25, 31, 32, 48, 35, 24],
+        [58, 42, 21, 47, 30, 2, 41, 35, 46, 4, 16, 7, 39, 32, 60, 63, 31, 52, 24, 29, 14, 23, 3, 62, 45, 54, 33, 5, 20,
+         34, 51, 49, 0, 53, 13, 17, 38, 43, 50, 37, 56, 1, 44, 59, 11, 8, 36, 40, 57, 28, 6, 25, 19, 22, 12, 18, 9, 27,
+         61, 15, 26, 48, 55, 10],
+        [1, 26, 36, 47, 51, 0, 4, 17, 22, 61, 2, 31, 5, 58, 13, 29, 8, 14, 24, 39, 49, 28, 38, 40, 42, 12, 3, 57, 56,
+         62, 37, 35, 54, 19, 41, 44, 33, 16, 30, 10, 18, 23, 11, 20, 32, 45, 46, 43, 53, 25, 48, 50, 52, 7, 27, 55, 6,
+         15, 63, 60, 34, 59, 21, 9],
+        [24, 16, 18, 28, 53, 11, 44, 42, 57, 21, 61, 50, 38, 36, 15, 23, 1, 2, 25, 58, 45, 52, 26, 32, 33, 5, 41, 6, 39,
+         7, 3, 60, 4, 35, 51, 55, 8, 29, 56, 10, 27, 31, 62, 46, 49, 17, 20, 22, 14, 12, 13, 63, 40, 9, 37, 43, 19, 48,
+         34, 47, 59, 0, 54, 30],
+        [12, 36, 50, 31, 6, 2, 46, 33, 37, 43, 58, 15, 21, 62, 19, 23, 7, 10, 34, 40, 59, 41, 13, 57, 9, 28, 26, 60, 55,
+         39, 25, 0, 3, 51, 35, 29, 49, 44, 38, 27, 56, 45, 52, 4, 17, 30, 53, 8, 32, 16, 42, 48, 63, 54, 47, 24, 1, 11,
+         5, 22, 18, 14, 20, 61],
+        [34, 4, 8, 50, 25, 37, 51, 62, 20, 26, 9, 23, 29, 30, 32, 3, 31, 28, 46, 12, 5, 16, 52, 1, 11, 22, 59, 2, 35, 0,
+         53, 7, 47, 43, 10, 49, 36, 40, 24, 56, 54, 45, 17, 61, 39, 48, 6, 27, 44, 21, 41, 58, 19, 57, 15, 18, 55, 13,
+         14, 33, 38, 60, 42, 63]]
+IDS = IDS[:MODULES]
+# with "one key", every relation stored and read with the first: the lesion of the keys
+R_NEW = R_INSTANCES               # no fact uses it (a type holds no link to its individuals): the name of a conclusion
+KEY = [PERM[0]] * RELATIONS if condition == "one key" else PERM
+# the store a relation's link is kept in: even relations in the first, odd ones in the second (L74)
+STORE_OF = [q % 2 for q in range(RELATIONS)]

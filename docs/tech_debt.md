@@ -9,7 +9,7 @@ commit.
 Reviewed on 2026-12-13, after L92 (L93 was being written and is not covered). The order is by what it gives the next
 proofs of concept (`docs/methodology.md`), not by how wrong the code is. Paid since: a
 run keeps its rows, so that a failure in a report is looked at without running it again; what L85 to L94 copied from
-each other is in a library, `lib/kind_rules`.
+each other is in a library, `lib/kinds/kind_rules`.
 
 | | Debt | What it costs now | Size |
 |---|---|---|---|
@@ -29,10 +29,10 @@ them until one of those experiments is taken up again.
   builds on it, the bench then on the library; `tune` on `L122_KNOWN` and `L122_STRANGE` when a harder world loses questions.
   Its protocol's `tell` and `ask_of` are L80's, copied a further time.
 
-- **`lib/kind_rules`: L95 and L96 are its first experiments, and each adds parts and steps of its own.** L95 keeps
+- **`lib/kinds/kind_rules`: L95 and L96 are its first experiments, and each adds parts and steps of its own.** L95 keeps
   the place aimed at, the door's synapses from it and the door expected in its own `circuit.net`, with five ticks in
   its protocol; L96 keeps a thing's own traits, the agreement with the door and the tie, and copies `next_place` to
-  hold the call 300 ms longer (`place_to_go`, `call_agreeing`). L98's signs and model and L99's clock are in `lib/cycle_clock` since L100 (L99's circuit, by `shape`; L98 and L99 keep their own files); its ring is still restarted by a latch and a delay set by hand (`turning`, `turn_due`). L101's schedule (the map, the kinds and the things of L93's world) is copied from L95's protocol: a fourth copy; its steps are in `lib/rule_told` since L102, the copies stay. L102's words said and heard are in `lib/spoken_names` since L103; L102 keeps its copy so as to keep its reported fingerprint. `OWN_RULE` and `STRAY_STEP` correct two faults of the library (L101) and are off by default, so that L93 to L100 keep their circuits: to turn on for good when one of those is run again. L97 copies L96's parts whole (the tie by contrast): the third experiment, so the move is due. L96 runs `REVISE` with `CHAINED`, not run together
+  hold the call 300 ms longer (`place_to_go`, `call_agreeing`). L98's signs and model and L99's clock are in `lib/kinds/cycle_clock` since L100 (L99's circuit, by `shape`; L98 and L99 keep their own files); its ring is still restarted by a latch and a delay set by hand (`turning`, `turn_due`). L101's schedule (the map, the kinds and the things of L93's world) is copied from L95's protocol: a fourth copy; its steps are in `lib/kinds/rule_told` since L102, the copies stay. L102's words said and heard are in `lib/kinds/spoken_names` since L103; L102 keeps its copy so as to keep its reported fingerprint. `OWN_RULE` and `STRAY_STEP` correct two faults of the library (L101) and are off by default, so that L93 to L100 keep their circuits: to turn on for good when one of those is run again. L97 copies L96's parts whole (the tie by contrast): the third experiment, so the move is due. L96 runs `REVISE` with `CHAINED`, not run together
   before (its control alone uses the revision; 9 episodes of 9 on tuning seeds). Pay off when a third experiment
   needs either: the parts under a constant of the library (`FORESEE`, `TIE`), the call's length as a parameter of
   `call_thing`. The library
@@ -49,7 +49,7 @@ them until one of those experiments is taken up again.
   of another place's identity; the wave writes a pointer through the wall. Stronger vetoes were tried in L68.1 and
   rejected (below). Not tried: the walls, seen while exploring, kept by the token, so that the wave asks only the
   moves found open. Pay off: that, on L92's tuning seeds, seed 0 first.
-- **Eighteen tokens and three links a store are a ceiling, and the fit is made by hand.** `ALL_IDS` (`lib/puzzle`)
+- **Eighteen tokens and three links a store are a ceiling, and the fit is made by hand.** `ALL_IDS` (`lib/puzzles/puzzle`)
   holds sixteen identities far enough apart under every key; L83 added two fitted to its own links, and L85 to L92 use
   the same eighteen. L89 cut its world to seven places and two doors to fit. A second link under a token needs a key
   no relation uses, picked by hand against the identities (L86 to L89: a bad key gave two units of KEY's identity in
@@ -57,10 +57,10 @@ them until one of those experiments is taken up again.
   a protocol's links (who stores what, under which key) and prints, for each read, the units lit and the largest
   overlap with another identity; then more identity units, searched as the sixteen were, when a world needs a
   nineteenth token.
-- **Three fixes found in L84 are in `lib/kind_rules`, not under it**: `WIRING = "even"`, the call of the kind (`CALL`,
+- **Three fixes found in L84 are in `lib/kinds/kind_rules`, not under it**: `WIRING = "even"`, the call of the kind (`CALL`,
   the take 250 ms into a call of 400 ms) and `DECIDE` = 150; with them `taken` held harder (260, 14) and the pick as a
-  tick of its own, from L81.2. An experiment over `lib/kinds` or `lib/puzzle` alone still has to repeat the lines.
-  Pay off: build on `lib/kind_rules`.
+  tick of its own, from L81.2. An experiment over `lib/kinds/kinds` or `lib/puzzles/puzzle` alone still has to repeat the lines.
+  Pay off: build on `lib/kinds/kind_rules`.
 - **What the protocol still decides in L90 to L92.** A thing is seen only where the agent stops, not on a place a walk
   passes; the walk is skipped when the agent already stands where it is to go (it ends on no token); L92's protocol
   says when to explore for a door not known (`roam`), when the moves are all asked (`settle`) and when what was
@@ -82,17 +82,17 @@ them until one of those experiments is taken up again.
 - **The match of a place seen again is marginal** (`seen_again` floor 50 in `lib/tokens`, archived at dda4415, 42 in `l66_explore`):
   set on seed 0's trace. Pay off: a floor tuned on the tuning seeds for both false matches and misses.
 - **The map's fixes are not searched.** The tour's map as L65 writes it is wrong in ways its short walks tolerate
-  (half-written links, half-lit units, a token found again by two shared units, links to itself); `lib/map` fixes
+  (half-written links, half-lit units, a token found again by two shared units, links to itself); `lib/map/map` fixes
   each by a value or a line (identities of 5 units in 48, `taken`, `unit`, `link`, `coming`, `prev`, `other`,
   `unasked`), first set in L67 on traces of tuning seeds 0 and 1. L65, L66 and L67 run on it do much better (their
   docs). Pay off: the values that trade off searched with `proto.lif.lang tune`.
-- **L65 and L66 on `lib/map` have no folder.** They are run from copies of their folders whose files `use
-  "lib/map"` and whose `show` is the library's (`SEE`, `LOOK`, `GAP`), not kept; the tables are in `results/` and the
+- **L65 and L66 on `lib/map/map` have no folder.** They are run from copies of their folders whose files `use
+  "lib/map/map"` and whose `show` is the library's (`SEE`, `LOOK`, `GAP`), not kept; the tables are in `results/` and the
   recipe in their docs. Two of the copies carry a value of their own that the recipe must repeat: L66.2's check
   (`mismatch : w=WANT, veto=120`; at 30 it called lost walks whose place agreed) and L66.3's relighting of the last
-  written (`last.resumed : w=80`, against that latch's floor). Pay off: experiments of their own on `lib/map` if these
+  written (`last.resumed : w=80`, against that latch's floor). Pay off: experiments of their own on `lib/map/map` if these
   numbers are to be shown.
-- **`lib/map`'s new values are set on the stored map, not searched.** A stored unit whole or not written, the write's
+- **`lib/map/map`'s new values are set on the stored map, not searched.** A stored unit whole or not written, the write's
   threshold, the last written held and its gap (`WHOLE`, `MAP_LINK_SET`, `MAP_LINK_RELAY`, `MAP_UNIT_SET`,
   `MAP_LAST_*`, `GAP`) were set on the map decoded after the tour on the 20 tuning seeds (no unit off on any, and the
   same one step either side of each value), the walk's three leaks on the triage of L66.2 on the 12 search seeds,
@@ -102,19 +102,19 @@ them until one of those experiments is taken up again.
   0.8 s and L66.3 fell to 0.89) it needs a gap of 250 ms between places. Pay
   off: a clear of the last written that does not depend on the protocol's gap (a state of its own, set when the
   next token is written).
-- **The plan's values were not set again on the map as it is now.** L67's two steps are built on `lib/map_plan`
-  (pinned on the new `lib/map`) and reported on it (2026-12-06), with the plan's values as set on the first version
+- **The plan's values were not set again on the map as it is now.** L67's two steps are built on `lib/map/map_plan`
+  (pinned on the new `lib/map/map`) and reported on it (2026-12-06), with the plan's values as set on the first version
   of the map; the check's veto (`mismatch`, 120) is now the library's. On the report seeds 2 questions of 200 of L65
   and of L66.2 still find no way on the stored map. Pay off: the triage of those seeds.
-- **L73 and L72's count do not go together**: under the count, a name asked on a token that holds no link under it read a token (two units at a high rate passing for four), so the definition was never called; L73 uses lib/map's veto. `expanding` lights again weakly after its first step (56 to 168 Hz, a few hundred ms) without effect seen.
-- **The decoding by a count is in L72 only** (four of five units against a floor of 100; lib/map's veto silences a token of four links: 0.33 against 0.85). It costs the climbs (0.78 against 0.88, an inherited fact after a writing 0.62 against 0.93: a relation a token lacks reads a token more often). Before it goes into lib/map: its limit in links, a floor and a light veto together, and the tour, L66.3 and L68.1 checked with it. L72's writing lasts until the protocol's next clear, and a wrong answer is stored like a right one.
+- **L73 and L72's count do not go together**: under the count, a name asked on a token that holds no link under it read a token (two units at a high rate passing for four), so the definition was never called; L73 uses lib/map/map's veto. `expanding` lights again weakly after its first step (56 to 168 Hz, a few hundred ms) without effect seen.
+- **The decoding by a count is in L72 only** (four of five units against a floor of 100; lib/map/map's veto silences a token of four links: 0.33 against 0.85). It costs the climbs (0.78 against 0.88, an inherited fact after a writing 0.62 against 0.93: a relation a token lacks reads a token more often). Before it goes into lib/map/map: its limit in links, a floor and a light veto together, and the tour, L66.3 and L68.1 checked with it. L72's writing lasts until the protocol's next clear, and a wrong answer is stored like a right one.
 - **L71's question of one relation is lost 6 times in 40 with the filing, 1 in 40 without** (`one slot`, the same seeds), not traced; none lost on the twelve tuning seeds. L71's firmer `due` (a veto, not a gate that leaked the next slot's relation) is not in L70, whose table was not run again.
-- **Two losses of the walks are corrected in L77 and in `lib/held_question` (as it is now; L75 to L77 pin it as it was), not in `lib/map` nor `lib/tour_walk`**: lib/map's decoding has no floor (one unit of an address reached a token: a move asked at a wall of a token whose store holds three links), and lib/tour_walk asks the clearing again just after a copy (`fresh` outlasts it; the new current token let go at times). L77 adds a floor under `reached_in` and shuts `ch_clear` while `moved` holds; L76 was reported without them, and L65 to L75 were not rerun. They belong in `lib/map` and `lib/tour_walk` once checked on the tour and on L66.3.
-- **L77's `barring` is cleared by `blocked` alone**: its line names `got` too, which inside a token is the wave's `got` of that token (a name taken twice: the world's input and lib/map_plan's item), so the barring token outlasts the key taken. Harmless as it is used (read only while `need` holds, and `blocked` clears it before the next one), found on the replay. The input should be renamed.
+- **Two losses of the walks are corrected in L77 and in `lib/questions/held_question` (as it is now; L75 to L77 pin it as it was), not in `lib/map/map` nor `lib/map/tour_walk`**: lib/map/map's decoding has no floor (one unit of an address reached a token: a move asked at a wall of a token whose store holds three links), and lib/map/tour_walk asks the clearing again just after a copy (`fresh` outlasts it; the new current token let go at times). L77 adds a floor under `reached_in` and shuts `ch_clear` while `moved` holds; L76 was reported without them, and L65 to L75 were not rerun. They belong in `lib/map/map` and `lib/map/tour_walk` once checked on the tour and on L66.3.
+- **L77's `barring` is cleared by `blocked` alone**: its line names `got` too, which inside a token is the wave's `got` of that token (a name taken twice: the world's input and lib/map/map_plan's item), so the barring token outlasts the key taken. Harmless as it is used (read only while `need` holds, and `blocked` clears it before the next one), found on the replay. The input should be renamed.
 - **L76 and L77's `no goal kept` loses the first attempt too** (nothing is asked), so it does not show what taking the goal up again adds on its own.
-- **L79 was tuned by hand on eight tuning seeds** (three keys; one seed of each other condition), its two values (the veto that makes one key the first, `doubt` read by a veto) set after one trace each, not searched. `lib/puzzle` holds the parts L76 to L78 copied, on `lib/held_question` as it is now; L76 to L78 keep their own copies and were not rerun on it.
-- **`lib/puzzle` and `lib/puzzle_synaptic` are two libraries for one thing.** L79.synaptic is level with L79 on the report seeds once two losses were traced (docs/experiments/lif/11_puzzles/l79_lif_facts_by_trying.md); L76 to L78 were not run on `lib/puzzle_synaptic`, and `lib/puzzle` stays until they are. The guard on `done_copy` (a gate of `lib/tour_walk` that leaks with the agent held, and loses a step) is in `lib/puzzle_synaptic` only: the libraries on latches do not have it, and what it would give L76 to L79 was not measured. On synapses a question with no fact is taken as answered on 3 to 10 % of the cases (1.00 said not known on latches), not traced.
-- **The language's conjunction with its default values leaks for a held left operand** (its NOT fires near 50 Hz: a state at 200 Hz passed at 26 to 57 Hz in L79.synaptic). `lib/puzzle_synaptic` sets `default and` with a NOT at 40 and 120; the language's own default (`DETECT`'s 12 and 8) is unchanged, so that the circuits written keep their fingerprint, and `docs/netlang.md` still says it holds up to 400 Hz in isolation (`--check`).
+- **L79 was tuned by hand on eight tuning seeds** (three keys; one seed of each other condition), its two values (the veto that makes one key the first, `doubt` read by a veto) set after one trace each, not searched. `lib/puzzles/puzzle` holds the parts L76 to L78 copied, on `lib/questions/held_question` as it is now; L76 to L78 keep their own copies and were not rerun on it.
+- **`lib/puzzles/puzzle` and `lib/puzzles/puzzle_synaptic` are two libraries for one thing.** L79.synaptic is level with L79 on the report seeds once two losses were traced (docs/experiments/lif/11_puzzles/l79_lif_facts_by_trying.md); L76 to L78 were not run on `lib/puzzles/puzzle_synaptic`, and `lib/puzzles/puzzle` stays until they are. The guard on `done_copy` (a gate of `lib/map/tour_walk` that leaks with the agent held, and loses a step) is in `lib/puzzles/puzzle_synaptic` only: the libraries on latches do not have it, and what it would give L76 to L79 was not measured. On synapses a question with no fact is taken as answered on 3 to 10 % of the cases (1.00 said not known on latches), not traced.
+- **The language's conjunction with its default values leaks for a held left operand** (its NOT fires near 50 Hz: a state at 200 Hz passed at 26 to 57 Hz in L79.synaptic). `lib/puzzles/puzzle_synaptic` sets `default and` with a NOT at 40 and 120; the language's own default (`DETECT`'s 12 and 8) is unchanged, so that the circuits written keep their fingerprint, and `docs/netlang.md` still says it holds up to 400 Hz in isolation (`--check`).
 - **L81 was tuned by hand** on eight (L81.1) and twenty (L81.2) tuning seeds, nothing searched (`ANSWER`, its floor,
   the hold of `taken`, the reach floor of three units). Its report seeds were run four times, the last on 2026-12-11
   with L84's fixes (its doc). In L79 two keys that look alike can recruit two tokens the same way.
@@ -124,11 +124,11 @@ them until one of those experiments is taken up again.
   token, and the place storing `holds` took three units of that gate's `is a` link (first store, the key of E): the
   wave or the walk failed there on six third episodes of its first report. Corrected in L96's protocol
   (`forget_door`, `quiet` before showing). Pay off: `show_thing` checks that no token is chosen (an `expect`), or
-  the write waits for the read to stop in `lib/puzzle_synaptic`.
+  the write waits for the read to stop in `lib/puzzles/puzzle_synaptic`.
 - **A kind's traits can come back too late for the look** (L96, report seed 108): GATE's `typical` traits lit 150
   to 200 ms into `examine`, the kind was resembled for the last 50 ms of `decide` and its `is a` link written for
   150 ms, not whole: the gate had no kind, and no rule applied to it. One thing of 72 shown in that report.
-  Pay off: `decide` given once `complete` has held, not at a fixed time (`lib/kinds`, `SETTLE`).
+  Pay off: `decide` given once `complete` has held, not at a fixed time (`lib/kinds/kinds`, `SETTLE`).
 - **The clean-up stage between the eye and the traits** (`glimpse`, `in_view`) is written in L84.1 and L84.2. It
   belongs in a library with the eye, once a `.consts` matrix can live in one ("Runner and language").
 - **`sought` cleared by `recall` alone lights again** (L83, L84.2, L81.2: found in L85, seed 0): 200 ms of clear silence the latch and it comes back 150 ms later by its slow recurrence. Harmless where one kind only is ever sought; L85 clears it by `clear_wave` too. Other latches cleared by a pulse of 200 ms may do the same: not looked for.
@@ -137,14 +137,14 @@ them until one of those experiments is taken up again.
   until `consider` ends. L85's protocol is left as run (its report stands); to change with its next run.
 - **L78 was reported on twenty report seeds**, tuned by hand on eight tuning seeds, and its gain in puzzles solved over L77 (0.95 against 0.75) is not paired nor explained beyond one attempt less; its three unexplained failures (`no cause found`: the goal twice, the puzzle once) are not traced.
 - **L77 was reported on twenty report seeds**, tuned on six tuning seeds; its values (the floor, the read's veto) were tried by hand, not searched.
-- **L70 to L74 keep the read of a store that leaks** (traced in L75: `reading` and `stored` as gates; an empty store lets two units through and a token is reached). `lib/held_question` has it by vetoes; the older experiments were not rerun on it, and `lib/map_plan_shared` still has the gates (L68 reads through them).
+- **L70 to L74 keep the read of a store that leaks** (traced in L75: `reading` and `stored` as gates; an empty store lets two units through and a token is reached). `lib/questions/held_question` has it by vetoes; the older experiments were not rerun on it, and `lib/map/map_plan_shared` still has the gates (L68 reads through them).
 - **L70 loses one question in eight, not traced** (28 of 240; 6 are loops that did not end; mostly the questions with a climb in each step, 0.82). Its
   report seeds were run three times (two leaks fixed on tuning seeds in between). Its `dictated` control does not work
   (the loop started again for each relation loses the thread), so what holding the question costs is not measured.
   Leaks were fixed one by one with stronger holds (220 on the emptying gates, 150 on the slots' write), not searched.
 - **L69's losses are not traced.** One question in ten that needs a climb fails (15 of 27 failures: the loop gave
   up; 12 with no cause named), "none" falls to 0.80 with the climb allowed, and `tried[r] until moved` is L69's own
-  line though the defect is lib/tour_walk's. It is pinned on a version of `lib/map_plan_shared` that held a veto on
+  line though the defect is lib/map/tour_walk's. It is pinned on a version of `lib/map/map_plan_shared` that held a veto on
   the wave's pointers, rejected since (no wave in L69: without effect there).
 - **L68.1's main loss is traced, not fixed.** During the wave a wall is sometimes read as a weak link (30 Hz over
   100 ms where a link reads at 130 to 250: the links a token stores, read through a relation it does not hold, cover
@@ -191,7 +191,7 @@ them until one of those experiments is taken up again.
   in the transfer (`cudaErrorAlreadyMapped` in `hostAlloc`, most likely memory) at its first batch. `--gpu 36` ran it. Paid by counting the
   pinned memory of the transfer in the batch's size.
 
-- **A matrix file is not covered by a library's pin** (`lib/lottery_tokens/lots.npz`, 2026-12-24): changed, the pinned circuit
+- **A matrix file is not covered by a library's pin** (`lib/emergent/lottery_tokens/lots.npz`, 2026-12-24): changed, the pinned circuit
   would change with no warning but its fingerprint. Paid by pinning a hash of the files a `.consts` reads.
 
 - **A protocol sees the `.params` of its first condition only.** A value the protocol uses and a condition moves is
@@ -213,25 +213,36 @@ them until one of those experiments is taken up again.
   (L113, with a test) looks at nothing earlier. Pay off: a wait that looks back still never ends before the time it
   is called; to check on L66 and the walks before changing it.
 - **L113 copies L110's line** (`timer_ask until writing_now`, with its value). Pay off: into
-  `lib/held_question_synaptic`, pinned again by L80, L110 and L113 (another fingerprint for L80: to run again).
-- **A circuit's name can replace a library's population in silence.** `kept[q] = ...` in a loop of L118's first
-  circuit replaced eight items of `lib/tour_walk`'s `kept`, and links to tokens found again were no longer written;
-  nothing was reported (a name used twice is refused only when declared whole). Again in G03 (2026-12-18): a
-  `bus landing` of the circuit's own was accepted beside lib/map's per-token `landing`, and `landing += on_goal` in
-  `in token:` added to the library's, which writes links (seen by `timeline`, renamed `box_lands`). Pay off: the
-  compiler refuses an item assigned over a population another file made, and a name declared twice at two levels.
+  `lib/questions/held_question_synaptic`, pinned again by L80, L110 and L113 (another fingerprint for L80: to run again).
+- **`lib/kinds/kind_rules` still `use`s `lib/kinds` by the path it had before the groups** (2026-12-24): its pin covers its
+  statements, the `use` line too, so the line written with the new path would unpin every experiment on it. Pay off: with
+  the library's next change.
+- **43 files keep `shared names`** (2026-12-24): since then the compiler refuses a name two files of a circuit define
+  (`docs/netlang.md`, "One name, one file"), which paid "a circuit's name can replace a library's population in
+  silence" (L118's `kept`, G03's `landing`). The circuits already written with such a clash (`idle`, `home` in
+  lib/questions/held_question, `taken` in the puzzles and the gate experiments, `lost` in lib/kinds/kind_rules, ...) are kept as they were
+  by that line, two of them with an effect on the circuit (the next two items). Pay off: rename when a library is
+  next changed and pinned again.
+- **L128's `committed : w=9` replaces lib/agent/needs_suppose's `committed : SHUT`** (found 2026-12-24 by compiling, not
+  corrected): `committed_0` to `committed_3` go from a weight of 20 to 9, and the NOT they are made with from tonic 40 and
+  silence 120 to 12 and 8, at which a state may get through at times. The effect on L128's results is not measured. Pay
+  off: L128's own renamed, `shared names` taken out, L128 reported again (its fingerprint changes).
+- **L130's `token.gone` is read by lib/agent/needs_suppose's `spent = any(slot.gone)`** (found 2026-12-24 by compiling, not
+  corrected): 40 populations more reach `spent`, which so fires when a move has been made from the place where the agent stands,
+  not only when a slot's step is taken. The effect on L130's results is not measured. Pay off: L130's renamed,
+  `shared names` taken out, L130 reported again (its fingerprint changes).
 - **A token goes on writing after its question** (`closing` holds as long as `dead`, until the question is cleared):
   a fact shown after a question with no clear in between is written on the question's first token too (traced in
   L116 and L117, whose protocols clear before `suppose`). Pay off: `closing` ended by its own write in
-  `lib/held_question` (another fingerprint for L80 and what pins it).
+  `lib/questions/held_question` (another fingerprint for L80 and what pins it).
 - **L119 copies L116's and L117's lines, and L118's echo; L121 copies L119's.** Pay off before a third:
   `lib/supposed` (L119's parts, `picked` left to the user).
-- **The walk gives up a step as its read comes** (`lib/tour_walk`, found in L119). After a relation that reaches
+- **The walk gives up a step as its read comes** (`lib/map/tour_walk`, found in L119). After a relation that reaches
   nothing, the ask's timer is still firing when the next relation is asked, and that one is marked tried within
   100 ms, as its read arrives; the relation given up is also asked for 100 to 150 ms more. 5 loops of 24 on L119's
   first eight seeds with the default wiring; none with `WIRING = "even"` and `ask[r] until tried[r]`. L116 to
   L118 have the default wiring and the same margin. Pay off: the timer reset between two asks and the line above
-  in `lib/tour_walk` (other fingerprints for what pins it), the essay family wired evenly.
+  in `lib/map/tour_walk` (other fingerprints for what pins it), the essay family wired evenly.
 - **A latch cleared for 100 to 250 ms comes back**, and a slow relay fed by a latch fires at once or never (L119's
   stages, `docs/experiments/lif/15_essay/l119_lif_supposition_proposed.md`). Pay off: a `stage` statement in the
   language (latches that hand over in turn), with a clear that lasts.
@@ -251,7 +262,7 @@ them until one of those experiments is taken up again.
   report: L114 as reported cuts some notes short. Pay off: the monitor and the note into a library
   (`lib/doubt_noted`), pinned by both, and L114 run again. Neither protocol is linted.
 - **An object can take two tokens at the facts** (seen in L114 on tuning seed 13 and L115 on seed 5: two tokens
-  recruited in one show, the later objects shifted by one). A loss of `lib/held_question_synaptic`, not traced.
+  recruited in one show, the later objects shifted by one). A loss of `lib/questions/held_question_synaptic`, not traced.
 - **L113's `CRITERION` was not searched** (the first value tried on the bench was kept), and its protocol is not
   linted (lint plays a protocol 1,020 times; a protocol that waits and loops on looks).
 - **L110's lesion of the broadcast is missing**, and its protocol is not linted (lint plays a protocol 1,020 times).
@@ -272,7 +283,7 @@ them until one of those experiments is taken up again.
   walks. Pay off: a timer's time against its weight read on the GPU (a bench of `slow` at a few weights), and the
   curve put in `GateCopy`. L125 on cannot see as gates anyway (pixels are rates): a gate agent is told its kinds.
 - **The reports of L85 to L92 kept no rows**, so the 15 questions lost in their main conditions are not traced. Since
-  2026-12-13 `run` keeps them (`runner.rows`) and a question that ends wrong has a cause (`ending_causes` in `lib/kinds`'s
+  2026-12-13 `run` keeps them (`runner.rows`) and a question that ends wrong has a cause (`ending_causes` in `lib/kinds/kinds`'s
   protocol), but only L92's protocol calls it. Pay off: the library's episode calls it for all; a lost door of L92 is
   traced from its rows at its next run.
 - **No way to run from a commit.** Several threads share the checkout, and a report of two to three and a half hours
@@ -299,13 +310,13 @@ them until one of those experiments is taken up again.
   images: the world's images belong with the world's other parts in the protocol, and a second kind of image would
   want a general way for a protocol to bring in a generator.
 - **A store in synapses is not read by the tools that read a store of latches.** `stored_map` (the triage's decoding
-  of what the tokens hold, `lib/tour_walk`) reads the rates of `link_k_u`; on `lib/held_question_synaptic` there is
+  of what the tokens hold, `lib/map/tour_walk`) reads the rates of `link_k_u`; on `lib/questions/held_question_synaptic` there is
   no such population, the links are weights (`Bench.weights`, `bound_weights()` on the GPU). Pay off: a decoding
   from the weights of `port_k` onto the layers, when a walk on that library is triaged.
 - **A bound synapse hears one neuron of its write signal and one of its clear** (chosen by its two ends,
   `motifs.third`), not the population: a write signal under 50 Hz in that neuron writes nothing. Sparse signals
   would need the population's rate (a trace per target on the GPU, a summed variable in Brian2).
-- **`lib/held_question_synaptic` keeps a population it does not use**: `idle` (a NOT per token, lib/held_question's
+- **`lib/questions/held_question_synaptic` keeps a population it does not use**: `idle` (a NOT per token, lib/questions/held_question's
   read), since `without idle` would also take out the walk's lines that name its own `idle`.
 
 - **Early stop: one clock per GPU batch.** `proto.lif.live` ends each question when the walk ends, but the copies of a
@@ -336,17 +347,17 @@ them until one of those experiments is taken up again.
 - **A protocol's names are global.** A name assigned anywhere in a protocol, a function's argument included, is a
   Python name everywhere, not a population: L65's `ask_goal(at, ...)` makes `at` (the populations `at_0`, ...) a
   NameError in its schedule, so its expectation writes `expect "at" fires`. The libraries' protocols
-  (`lib/tour_walk`'s triage causes) start their locals with `_` for this reason: `start` or `goal` as a local made
+  (`lib/map/tour_walk`'s triage causes) start their locals with `_` for this reason: `start` or `goal` as a local made
   `pulse start` and `on goal[o]` NameErrors in L65's schedule. Pay off: scope the names by function (the `_Names`
   transformer per `def`).
 - **The triage's map reading is set on one map.** `stored_map` (`runner.triage`) counts a stored unit lit at 30 Hz,
-  half lit under 150, from L65 on `lib/map`, where units are under 5 Hz or over 200; it reads a link whole only if
+  half lit under 150, from L65 on `lib/map/map`, where units are under 5 Hz or over 200; it reads a link whole only if
   every unit of one identity is lit, which the circuit's decode (with its veto) need not agree with: a link of 3
   units in 5 is "half written" for the triage and taken by the walk. `walk_causes` names the walk's populations
   (`at`, `current`, `dead`, `found`, the timers): a walk with other names needs causes of its own. A cause's
   condition is evaluated after the run, from the spikes recorded: in a protocol that does not record a span (the
   tour, in L65), a cause cannot read it. Pay off: when a new map or walk is triaged.
-- **A protocol's `use` is not pinned.** `lib/map`'s protocol uses `lib/tour_walk`'s (the walk's triage causes) as
+- **A protocol's `use` is not pinned.** `lib/map/map`'s protocol uses `lib/map/tour_walk`'s (the walk's triage causes) as
   it stands: a change there reaches every protocol that uses it at once. Protocols hold functions and constants,
   not circuits, so no fingerprint changes. Pay off: pins for protocols (`use "lib/x" @ print`), with copies in
   `.pins`, if a library's protocol comes to change what is shown.
@@ -389,11 +400,11 @@ the project is summed up and the simplified repository is made, not before. Not 
 - **L66** (the first experiment run as it goes, `proto.lif.live`, on both simulators): tokens against types, and
   against no check, on about 8 report seeds (`experiments/lif/08_tokens/crosscheck.py`, which runs Brian2 first);
   step 3, curiosity against random and no known (coverage).
-- **L67** (on `lib/map_plan` since 2026-12-06): step 1, the wave against the search alone (near, far, lost), on about 8 report seeds: `crosscheck.py
+- **L67** (on `lib/map/map_plan` since 2026-12-06): step 1, the wave against the search alone (near, far, lost), on about 8 report seeds: `crosscheck.py
   l67_explored_map/1_wave wave search near,far,lost`. Started on 2026-12-05 and stopped (decided: no check for
   now, it is not being shown yet): 16 runs at once hold about 9 GB and would take 6 to 9 h, since a question
   simulates a wave of 15 s. Step 2 is not to be shown as it is, so no check is owed for it.
-- **Bound synapses** (2026-12-08, `motifs.bind`; `lib/held_question_synaptic`, L80, `bench/map_link_synapses`): the
+- **Bound synapses** (2026-12-08, `motifs.bind`; `lib/questions/held_question_synaptic`, L80, `bench/map_link_synapses`): the
   rule is the same on both simulators without noise (`tests/test_gpu.py`), and the GPU's dynamics changed only for
   circuits that hold such synapses, so L80 is owed a statistical check on about 8 seeds before it is shown.
 - **L84** (the integrated puzzle): one tuning seed agrees (`crosscheck_seed.py`, its doc), which is not a statistical
@@ -460,17 +471,17 @@ the project is summed up and the simplified repository is made, not before. Not 
   which one a new experiment should start from.
 - **The results files of L85 to L92 have their ± garbled** (the console's encoding; the cure is in
   `docs/methodology.md`). The numbers are whole, and the docs have them.
-- **L111 and L112 (2026-12-15).** `lib/surprise_write`'s `gate_episode` is `lib/rule_told`'s `episode` copied without
+- **L111 and L112 (2026-12-15).** `lib/kinds/surprise_write`'s `gate_episode` is `lib/kinds/rule_told`'s `episode` copied without
   its hatch, with the ticks at a door seen shut: a third episode of that world. L112 copies L98's lines for the sign
-  seen and what follows what (they are also in `lib/cycle_clock`, with a clock L112 has no use for); its wipe and its
-  write by what was not foretold are L111's rule written again on signs, not shared with `lib/surprise_write`. The wipe
+  seen and what follows what (they are also in `lib/kinds/cycle_clock`, with a clock L112 has no use for); its wipe and its
+  write by what was not foretold are L111's rule written again on signs, not shared with `lib/kinds/surprise_write`. The wipe
   of a rule clears the whole second store of the kind's token (the only link there today). Neither was linted
   (`lint` plays a protocol a thousand times: L109's took 86 minutes).
 - **L123 (2026-12-17) copies L118's chain, L119's and L121's stages and doubt, L120's needs and L122's ways**: a
-  third copy of L119's parts. L123's network is now `lib/needs_suppose` (L124 uses it); L123 itself is still its own
+  third copy of L119's parts. L123's network is now `lib/agent/needs_suppose` (L124 uses it); L123 itself is still its own
   copy (its `no chain` control sets a constant by the condition). Pay off: L123 on the library, its fingerprints
   checked; then the library split (`lib/supposed`, `lib/needs`, `lib/ways`).
-- **Two races of the walk's controller** (`lib/tour_walk`, traced in L123): a relation's `tried` mark is cleared only as
+- **Two races of the walk's controller** (`lib/map/tour_walk`, traced in L123): a relation's `tried` mark is cleared only as
   the next token comes in, so its first ask there starts 100 ms late and its timer can give it up before the link
   answers; and the clear's channel of `sel`, let go, can light again between two steps and clear the token just
   copied in. About 1 episode in 30 (some 12 steps each). Pay off: `tried` cleared by the copy's start, and `sel`
@@ -478,18 +489,19 @@ the project is summed up and the simplified repository is made, not before. Not 
 - **A `?L<nn>_NAME` hook can collide with the runner's own variables** (`L123_FULL`, set by `run --full`; also `ALL`,
   `SEEDS`, `N`, `GPU`, `ONLY`, `TRACE`). Pay off: the compiler refuses a hook of such a name.
 - **L123's copy notes a second place where a link lacks** (the kind, when the walk asks `is a` on it for a moment):
-  the belief is then written on the kind too. Fixed in `lib/needs_suppose` (`placed`, found in L124); L123 and L124's
-  own circuits predate `lib/agent_looks` and are copies. Pay off: L123 on the library and reported again.
-- **L125 copies lib/kinds's two parts and L84.1's eye** onto `lib/held_question_synaptic`'s names (lib/kinds is built on
-  `lib/puzzle_synaptic`), and reads L82's `eye.npz` from another experiment's folder. Pay off: the eye and the kinds as
-  a library on names both bases share. L124's own circuit lacks two fixes `lib/agent_looks` has (the latch `at_a_loss`
+  the belief is then written on the kind too. Fixed in `lib/agent/needs_suppose` (`placed`, found in L124); L123 and L124's
+  own circuits predate `lib/agent/agent_looks` and are copies. Pay off: L123 on the library and reported again.
+- **L125 copies lib/kinds/kinds's two parts and L84.1's eye** onto `lib/questions/held_question_synaptic`'s names (lib/kinds/kinds is built on
+  `lib/puzzles/puzzle_synaptic`), and reads L82's `eye.npz` from another experiment's folder. Pay off: the eye and the kinds as
+  a library on names both bases share. L124's own circuit lacks two fixes `lib/agent/agent_looks` has (the latch `at_a_loss`
   thwarting the next need; a need held off past its episode): L124 on the library, reported again.
-- **A module's name that a library also has is read as the library's** in `any(module.name)`: L127's `some_left`
-  reads lib/held_question's `untried` and its `going` a library's `go`, so its need never yields by `helpless`
-  (nothing lost there: the world always answers). L128 renames them; the compiler should refuse or scope the name.
+- **L127 reads a library's name for its module's** in `any(module.name)` (refused in new files since 2026-12-24, L127 keeps it by
+  `shared names`): L127's `some_left`
+  reads lib/questions/held_question's `untried` and its `going` a library's `go`, so its need never yields by `helpless`
+  (nothing lost there: the world always answers). L128 renames them.
   An index named `w` repeats every line with a `w=` value. L128: the 0.47 effectors above four for a use, the loss
   on seed 101 and `a look did not end` on seed 103 are not traced; its `DECIDE = 400` (the kind read longer, the
-  link `is a` of one key in six was not written at 250) belongs in lib/agent_sees, with L125 to L127 run again.
+  link `is a` of one key in six was not written at 250) belongs in lib/agent/agent_sees, with L125 to L127 run again.
 - L129 (walk on the map): the map is not written during the agent's own walk (false links from a token that was
   not the one before): L130 has to write them rightly. The mark of the place where it stands is at its edge on
   some seeds and has no check (seed 106 stands nowhere). The place to come back to is the token the question
@@ -499,7 +511,7 @@ the project is summed up and the simplified repository is made, not before. Not 
   (hours): a lost episode should end sooner.
 - L130 (map found by walking): reported on 40 seeds where 12 were meant (no `L130_N`); half the needs met, 63
   of 81 lost questions untraced. The plan's stage chain needed a watchdog (`plan_stuck`): a stage latch set by a weak
-  slow end; the chain itself should be made firm (and moved into lib/map_plan as a network-paced plan). The move
+  slow end; the chain itself should be made firm (and moved into lib/map/map_plan as a network-paced plan). The move
   felt is let go at `pinning`, a patch for an act's pause that was cut. A need ending on a kind still plans and
   explores toward it. Not in a library: L129 and L130 copy the same network-paced plan.
 - L131 (told what it found): the turns of the exchange are the protocol's (`hear_first`, `hear_second`, `told_ink`);
@@ -507,9 +519,9 @@ the project is summed up and the simplified repository is made, not before. Not 
   untraced; the read of A's key name misses on seed 103 though B heard it (the read's window). Not checked on Brian2.
 - **L127's wait for the world's answer is short** (some 300 ms, the protocol answering in 100 to 200): the slow
   synapse's weight sets a delay steeply (0.7: 300 ms; 0.45: 9 s), so a longer wait needs a chain of timers. The 6
-  questions lost by its control `nothing kept` (seeds 103, 107) are not traced. `lib/agent_revises` is L126's net
+  questions lost by its control `nothing kept` (seeds 103, 107) are not traced. `lib/agent/agent_revises` is L126's net
   copied without its controls: L126 itself does not use it.
-- **Two parts of L126 belong in the libraries**: `closing until unnamed` (lib/held_question opens the subject's port at
+- **Two parts of L126 belong in the libraries**: `closing until unnamed` (lib/questions/held_question opens the subject's port at
   every question's end with no name given, and the token binds the link read last; L123 to L125 run with it) and "a
-  need held off with nothing left to look at asks again" (lib/agent_looks). Pay off: both in the libraries, L123 to L125
+  need held off with nothing left to look at asks again" (lib/agent/agent_looks). Pay off: both in the libraries, L123 to L125
   reported again. A loop started again under a supposition that does not run (L126, seed 106) is not traced.

@@ -45,14 +45,15 @@ WIDTH = 116
 
 def _tracked() -> set[Path] | None:
     """The files git tracks under `experiments/`, or None without git: the catalogue describes what is committed, so
-    that a folder still being written (not yet added) neither appears in it nor makes the test fail."""
+    that a folder still being written (not yet added) neither appears in it nor makes the test fail; nor does a file
+    whose local changes git is told to ignore (`skip-worktree`, the playground's)."""
     import subprocess
 
     try:
-        out = subprocess.run(["git", "ls-files", "experiments"], cwd=ROOT, capture_output=True, text=True, check=True)
+        out = subprocess.run(["git", "ls-files", "-v", "experiments"], cwd=ROOT, capture_output=True, text=True, check=True)
     except (OSError, subprocess.CalledProcessError):
         return None
-    return {(ROOT / line).resolve() for line in out.stdout.splitlines()}
+    return {(ROOT / line[2:]).resolve() for line in out.stdout.splitlines() if line[0] != "S"}
 
 
 def _folders() -> list[Path]:
@@ -64,7 +65,15 @@ def _folders() -> list[Path]:
 
 
 def libraries() -> list[Path]:
-    return [f for f in _folders() if f.parent == LIB]
+    """The libraries: those at the root of `lib/`, then group by group (`lib/map/tour_walk`)."""
+    return sorted((f for f in _folders() if LIB in f.parents), key=lambda f: (f.parent != LIB, f))
+
+
+def _used_path(text: str) -> str:
+    """The library a `use` names, by the path it has now (older experiments keep the path it had)."""
+    from .ids import FOLDER_ALIASES
+
+    return FOLDER_ALIASES.get(text, text)
 
 
 def _name(folder: Path) -> str:
@@ -86,7 +95,7 @@ def users(lib: Path) -> dict[Path, dict[str, str | None]]:
             if f.suffix not in KINDS:
                 continue
             for line in f.read_text(encoding="utf-8").splitlines():
-                if (m := USE.fullmatch(line)) and m.group(1) == _name(lib):
+                if (m := USE.fullmatch(line)) and _used_path(m.group(1)) == _name(lib):
                     out.setdefault(folder, {})[KINDS[f.suffix]] = m.group(2)
     return dict(sorted(out.items(), key=lambda item: _sort_key(item[0])))
 
@@ -106,10 +115,10 @@ def _sort_key(folder: Path):
 def _own(path: Path) -> str:
     """A `circuit.net` without its `use` lines nor its declaration of what `&` is (blank in their place), the file's
     own statements only."""
-    from ..compiler.parse import DECLARED
+    from ..compiler.parse import is_declaration
 
     return "\n".join("" if USE.fullmatch(line) or re.fullmatch(r'\s*use\s+"[^"]*".*', line)
-                     or DECLARED.fullmatch(line) else line
+                     or is_declaration(line) else line
                      for line in path.read_text(encoding="utf-8").splitlines())
 
 
@@ -122,7 +131,7 @@ def _expanded(path: Path) -> str:
 
 def _bases(path: Path) -> list[tuple[str, str | None]]:
     """The libraries a file `use`s, with their pins."""
-    return [(m.group(1), m.group(2)) for line in path.read_text(encoding="utf-8").splitlines()
+    return [(_used_path(m.group(1)), m.group(2)) for line in path.read_text(encoding="utf-8").splitlines()
             if (m := USE.fullmatch(line))] if path.is_file() else []
 
 
@@ -386,7 +395,7 @@ def duplicates() -> list[tuple[list[str], str, list[str]]]:
             continue
         for title, body in parts(_own(net)):
             if len(body) >= 3:
-                seen[tuple(body)].setdefault(_label(folder) if folder.parent != LIB else _name(folder), title)
+                seen[tuple(body)].setdefault(_label(folder) if LIB not in folder.parents else _name(folder), title)
     out = []
     for body, where in seen.items():
         if len(where) >= 2 and any(not w.startswith("lib/") for w in where):  # an experiment among them
@@ -405,8 +414,12 @@ def render() -> str:
                  "How to write and share a library: `experiments/lib/README.md`, `docs/netlang.md`."), ""]
     from .ids import title_of
 
-    out += [f"- `{_name(lib)}`" + (f": {title_of(lib)}" if title_of(lib) else "") + f", used by {len(users(lib))}"
-            for lib in libraries()]
+    group = None
+    for lib in libraries():
+        if lib.parent != group:
+            group = lib.parent
+            out += [*([""] if out[-1] else []), "**At the root**" if group == LIB else f"**`{_name(group)}/`**", ""]
+        out.append(f"- `{_name(lib)}`" + (f": {title_of(lib)}" if title_of(lib) else "") + f", used by {len(users(lib))}")
     for lib in libraries():
         out += [""] + _entry(lib)
     twice = duplicates()

@@ -1,0 +1,219 @@
+title "A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept"
+# What L70 to L78 built on the map and its walk (lib/map_plan_shared), written once, with a token's links held in
+# synapses (L80). A token is a place or a thing; a link is the identity of another token, permuted by the key of a
+# relation. A question is a list of relations held in slots and asked in the order told, from the current token;
+# its answer is the token the loop ends on, and is stored on the token the question started from, under the name
+# `R_CONCLUSION`. A name with a definition is retrieved where a conclusion is stored and computed from the
+# definition where not. A goal is told once; a token that shuts the way is kept, and each attempt recalls what to
+# ask about. The protocol gives the ticks (`say`, `name`, `learn`, `intend`, `recall`, `refill`, `start`) and the
+# world's answers (`blocked`, `barrier`, `gained`); lib/puzzle's protocol holds the world, the wave and the walk.
+# In this file `a & b` is the conjunction that cannot leak and `a while b` the gate, for a brief signal.
+# Why each guard is there: docs/experiments/lif/11_puzzles/l79_lif_facts_by_trying.md.
+use "lib/map/map_plan_shared" @ a78990cf0735 without link, bound, bound_back, stored, reading
+
+part "links written: a pattern on a layer every token shares, a token's port onto the layer"
+    # Four layers: two stores (a relation's store is STORE_OF), each with a layer for the links on and one for the
+    # links back, which two tokens write at the same time.
+    bus links_a : ID_UNITS                      # links on and conclusions, first store
+    bus links_b : ID_UNITS                      # links on, second store
+    bus back_a : ID_UNITS                       # links back, first store
+    bus back_b : ID_UNITS                       # links back, second store
+    for q in range(RELATIONS):
+        if STORE_OF[q] == 0:                    # the token written now, under the relation shown
+            links_a += permute(relation[q] while identity, KEY[q])
+        if STORE_OF[q] == 1:
+            links_b += permute(relation[q] while identity, KEY[q])
+    for q in range(RELATIONS):
+        if q != R_CONCLUSION:                   # the token before, under the inverse relation
+            if STORE_OF[q] == 0:
+                back_a += permute(relation[INV[q]] while prev_id, KEY[q])
+            if STORE_OF[q] == 1:
+                back_b += permute(relation[INV[q]] while prev_id, KEY[q])
+    in token:
+        writes_on = any(storing, concluding)    # it stores a link on, or a conclusion
+        port = any(read_now, writes_on)         # fires to write and to be read
+        port_back = any(read_now, landing)
+        links_a <~ port when writes_on cleared by clear_prog
+        links_b <~ port when writes_on cleared by clear_prog
+        back_a <~ port_back when landing cleared by clear_prog
+        back_b <~ port_back when landing cleared by clear_prog
+
+part "links read: the chosen token's ports light its links, while no token writes"
+    # A token read while another writes would hand it its links. The read does not wait for a relation to be asked:
+    # the links are on the layers as soon as a token is chosen, and the ask alone opens the address.
+    some_write = any(related, concluded, token.storing, token.landing)
+    in token:
+        read_now = tonic & chosen[k] & !some_write
+    bus read_a : ID_UNITS                       # the chosen token's links, per store
+    bus read_b : ID_UNITS
+    read_a += links_a
+    read_a += back_a
+    read_b += links_b
+    read_b += back_b
+    for u in range(ID_UNITS):
+        read_a[u] until some_write              # the layers hold what is being written too
+        read_b[u] until some_write
+    for q in range(RELATIONS):                  # the link under the relation asked: the address of a token
+        if STORE_OF[q] == 0:
+            address += unpermute(ask[q] while read_a, KEY[q])
+        if STORE_OF[q] == 1:
+            address += unpermute(ask[q] while read_b, KEY[q])
+
+part "the question held: a slot per relation told, the first slot still filled is the one to ask"
+    input say : RELATIONS                       # a relation of the question, told
+    input clear_q
+    module slot : SLOTS
+    word_on = any(say)                          # a relation is being told
+    in slot:
+        state word : RELATIONS cleared by clear_q       # the relation this slot holds
+        state full cleared by clear_q           # it took a relation, and the telling is over
+        state emptied cleared by clear_q        # its step was taken
+        unfilled = tonic & !full
+        first_unfilled = unfilled & !any(slot[<k].unfilled)
+        word[r] <- say[r] while first_unfilled
+        holds_word = any(word)
+        word_over = holds_word & !word_on
+        full <- word_over                       # marked only then, so a relation fills one slot
+        behind = any(slot[<k].holds_word)       # a slot before it is still filled
+        to_ask[r] = word[r] & !behind
+        for q in range(RELATIONS):              # its step taken and the token reached copied in: the slot is emptied
+            if q != R_ISA:                      # (a climb by `is a` empties none)
+                step_taken[q] = act[q] & to_ask[q]
+                emptying[q] = step_taken[q] & moved
+        empties = any(emptying)
+        emptied <- empties
+        word[r] until emptied
+    words_left = any(slot.holds_word)
+
+part "what the search may ask: the first slot's relation, `is a` while a slot is filled, the moves of a walk"
+    input via : RELATIONS                       # held by the protocol over a wave or a walk: the four moves
+    bus may_ask : RELATIONS
+    in slot:
+        may_ask[r] += to_ask[r]
+    may_ask[r] += via[r]
+    for q in range(RELATIONS):
+        if q != R_ISA:
+            forbidden[q] = tonic & !may_ask[q]
+    forbidden[R_ISA] = tonic & !words_left
+    avail[r] until forbidden[r]
+    step[r] until forbidden[r]
+
+part "a conclusion stored: the token the question started from links to the one it ended on, under its name"
+    # A conclusion is stored under one name, R_CONCLUSION, the only one a protocol tells or a definition calls: its
+    # write is one gate per unit (a gate per relation and unit before, 23 thousand neurons that never fired).
+    input name : RELATIONS                      # the relation the answer is stored under, told before the question
+    state named cleared by clear_q              # the answer is to be stored under the name
+    named <- name[R_CONCLUSION]
+    concluded = dead & !words_left              # the loop ended with every slot emptied: the current token answers
+    naming = named & concluded
+    bus answer_id : ID_UNITS                    # the identity of the current token
+    answer_id += encode(current, IDS)
+    links_a += permute(naming while answer_id, KEY[R_CONCLUSION])
+    in token:
+        state asked_from cleared by clear_q     # the token the question started from
+        asked_from <- start while chosen[k]
+        concluding = asked_from & concluded
+
+part "a name defined: its definition kept, and put into the slots when the name itself reaches nothing"
+    input learn                                 # the relations just told are the definition of R_CONCLUSION
+    state expanding cleared by clear_q, again   # the definition is coming into the slots
+    in slot:
+        state definition : RELATIONS cleared by clear_prog
+        definition[r] <- learn while word[r]
+        defined = any(definition)
+        name_next = any(to_ask[R_CONCLUSION])   # the name is the relation to ask
+    has_definition = any(slot.defined)
+    name_to_ask = any(slot.name_next)
+    name_failed = name_to_ask & tried[R_CONCLUSION]     # asked, and nothing reached: no conclusion stored here
+    calling = name_failed & has_definition
+    expanding <- calling
+    expanding until moved                       # until the definition's first step is taken
+    named <- expanding                          # the answer will be stored under the name
+    in slot:
+        loading[r] = definition[r] & expanding
+        word[r] <- loading[r]
+        for q in range(RELATIONS):
+            if q != R_CONCLUSION:
+                settled[q] = loading[q] & word[q]
+        swapped = any(settled)
+        word[R_CONCLUSION] until swapped        # the name leaves its slot once the slot holds its relation
+    defined_name = name_to_ask & has_definition
+
+part "a goal kept, and what bars the way kept: what an attempt asks about is the network's"
+    input intend                                # the relations just told are the goal's
+    input blocked, gained                       # the world: the way is shut; what was missing is held
+    input barrier                               # what shuts the way is seen (its token is the chosen one)
+    input clear_goal
+    input refill, recall                        # the ticks of an attempt: an object recalled, the slots filled
+    in token:
+        state obstacle cleared by resolved, clear_goal, clear_prog              # it still shuts a way
+        state last_met cleared by resolved, blocked, clear_goal, clear_prog     # the obstacle met last
+        state recalled cleared by clear_wave, clear_goal, clear_prog            # this attempt is about it
+        state goal_subject cleared by clear_goal, clear_prog                    # the goal was told about it
+        seen_barring = barrier & chosen[k]
+        obstacle <- seen_barring
+        last_met <- seen_barring
+        resolved = gained while recalled        # what was missing for it is held
+        told_about = intend & chosen[k]
+        goal_subject <- told_about
+    any_obstacle = any(token.obstacle)
+    any_last_met = any(token.last_met)
+    in slot:
+        state goal_word : RELATIONS cleared by clear_goal, clear_prog
+        goal_word[r] <- intend while word[r]
+    # filling the slots: the goal's relations, or the name of what is missing while something bars the way
+    ask_goal = refill & !any_obstacle
+    ask_name = refill & any_obstacle
+    in slot:
+        refilling[r] = goal_word[r] & ask_goal
+        word[r] <- refilling[r]
+    word[0, R_CONCLUSION] <- ask_name
+    # recalling a token: the goal's, else the obstacle met last, else one that still bars
+    recall_goal = recall & !any_obstacle
+    recall_last_met = recall & any_last_met
+    recall_obstacle = recall & any_obstacle & !any_last_met
+    in token:
+        recalled_goal = recall_goal & goal_subject
+        recalled_last = recall_last_met & last_met
+        recalled_obstacle = recall_obstacle & obstacle
+        current[k] <- recalled_goal
+        current[k] <- recalled_last
+        current[k] <- recalled_obstacle
+        recalled <- recalled_last
+        recalled <- recalled_obstacle
+
+part "a walk to a token: it stops on the one the wave was seeded on"
+    in token:
+        state wave_seed cleared by clear_wave, clear_prog
+        wave_seed <- seeded
+        seed_reached = reached[k] & wave_seed
+    on_seed = any(token.seed_reached)
+    move_given = any(act)                       # the stop waits for the move to be given to the world
+    arrived = on_seed & move_given
+    hit += arrived
+
+part "guards on the base's walk and wave (timing; each one's history is in the experiment's doc)"
+    # the loop's end
+    no_token_chosen = tonic & !any(chosen)
+    just_moved = slow(any(moved))
+    exhausted until no_token_chosen, just_moved         # a token copied in is chosen weakly at first: not the end
+    exhausted until defined_name, expanding             # a definition is left to follow: not the end
+    # the search
+    tried[r] until moved                                # on a new token every relation is to try again
+    avail[R_ISA] until name_to_ask                      # no climb for the name
+    step[R_ISA] until name_to_ask
+    ch_clear until moved                                # the clearing is not asked twice
+    no_copy = tonic & !ch_copy
+    done_copy until no_copy                             # no copy seen done while none is asked: the base's gate
+                                                        # lets the agent through, and `moved` rose with no copy
+    for k in range(MODULES):
+        reached_in[k] floor                             # one unit of an address alone reaches no token
+    # the wave
+    no_hop = tonic & !hop
+    hit until survey                                    # a survey stops on no token
+    in token:
+        got until no_hop                                # a pointer only from a token the survey took as reached
+        for q in range(RELATIONS):                      # the pointer, also from the move back noted at the answer
+            pointing[q] = got while heading[q] & !lit
+            toward[q] <- pointing[q]
+        asked_from until survey                         # a token surveyed stores no conclusion

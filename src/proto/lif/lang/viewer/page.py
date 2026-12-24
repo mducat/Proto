@@ -36,13 +36,15 @@ def resolve(name: str) -> Path:
     """The folder of an experiment: a path to it, from here or from `experiments/` (`lif/08_tokens/l64_bound_walk`),
     its id (`L66.2`, any case), a folder's name from before the ids (`l66_world`, `ids.ALIASES`), a prefix only one id
     has, or a word only one folder's path or title has (`world`). Every tool of the package takes its folder so."""
-    from ..experiments.ids import ALIASES, id_of, title_of
+    from ..experiments.ids import ALIASES, FOLDER_ALIASES, id_of, title_of
 
     path = Path(name)
     if (path / "circuit.net").is_file():
         return path.resolve()
     if (EXPERIMENTS / path / "circuit.net").is_file():
         return (EXPERIMENTS / path).resolve()
+    if (moved := FOLDER_ALIASES.get(path.as_posix().removeprefix("experiments/"))) is not None:
+        return (EXPERIMENTS / moved).resolve()
     known, key = folders(), name.strip().lower()
     key = ALIASES.get(key, key).lower()
     if key in known:
