@@ -261,6 +261,22 @@ extern "C" __global__ void pay(
         }
 }
 
+// what punishes (`x += y punished by p`): a spike takes off, per unit of the marks left
+extern "C" __global__ void punish(
+        const unsigned int* step_p, const int* spikes, const int* counts, const int* p_start, const int* p_synapse,
+        float* r_w, const float* r_e, const int* r_marked, const unsigned short* r_kind, const float* r_dip,
+        const float* r_wmax, const float* r_trace, const float* learning, const unsigned short* r_copy) {
+    unsigned int step = *step_p;
+    int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
+    int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
+    for (int k = warp; k < count; k += warps)
+        for (int c = p_start[spikes[k]] + lane; c < p_start[spikes[k] + 1]; c += 32) {
+            int s = p_synapse[c], q = r_kind[s];
+            float e = r_e[s] * expf(-(float)(step - r_marked[s]) * DT / r_trace[q]);
+            r_w[s] = fminf(fmaxf(r_w[s] - learning[r_copy[s]] * r_dip[q] * e, 0.0f), r_wmax[q]);
+        }
+}
+
 extern "C" __global__ void paid_pre(
         int n, const unsigned int* step_p, const int* spikes, const int* counts, long long* inputs,
         unsigned char* touched, const int* r_start, const int* r_post, const float* r_w, float* r_r1, int* r_seen,
@@ -312,7 +328,7 @@ def _kind(projection) -> tuple:
     """What a projection's synapses do, from what it says of them (`Projection.synapse`): ("fixed", target),
     ("depress", target, use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's),
     ("plastic", a_minus, a_plus, w_max, target, tau, alpha) (alpha -1 for the triplet rule; from 0 on, inhibitory
-    plasticity of time constant tau), ("reward", eta, cost, w_max, tau, trace) or ("bind", target, w, window in ms)."""
+    plasticity of time constant tau), ("reward", eta, cost, w_max, tau, trace, dip) or ("bind", target, w, window in ms)."""
     s = projection.synapse
     if s is None:
         raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
@@ -320,7 +336,8 @@ def _kind(projection) -> tuple:
     if bool(projection.gate) != (s.rule in ("bind", "reward")):
         raise ValueError(f"{projection.name} has a gate and is not a synapse of `motifs.bind` or `reward`, or the reverse")
     if s.rule == "reward":
-        return ("reward", float(s.a_plus), float(s.a_minus), float(s.w_max), float(s.tau), float(s.window))
+        return ("reward", float(s.a_plus), float(s.a_minus), float(s.w_max), float(s.tau), float(s.window),
+                float(s.dip))
     if s.rule == "bind":
         return ("bind", target, float(s.w), float(s.window))
     if s.rule == "fixed":
@@ -371,8 +388,9 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
         if kind[0] == "bind":  # the neuron of the gate and of the clear each synapse listens to (-1: no clear)
             gate, clear = third(p, pre, post, slices)
             part += (gate + offset, np.where(clear >= 0, clear + offset, -1))
-        if kind[0] == "reward":  # the neuron of the reward each synapse listens to
-            part += (third(p, pre, post, slices)[0] + offset,)
+        if kind[0] == "reward":  # the neuron of the reward each synapse listens to, and of what punishes (-1: none)
+            gate, clear = third(p, pre, post, slices)
+            part += (gate + offset, np.where(clear >= 0, clear + offset, -1))
         groups[kind[0]].append(part)
     return {"n": start, "slices": slices, "sizes": {p.name: p.size for p in circuit.populations},
             "drive": np.concatenate(drive) if drive else np.zeros(0, np.float32), "groups": groups}
@@ -475,6 +493,7 @@ class _Network:
         self._neurons, self._pre, self._post, self._advance = (module.get_function(f)
                                                               for f in ("neurons", "pre", "post", "advance"))
         self._rewarded = [module.get_function(f) for f in ("pay", "paid_pre", "mark")] if len(self.r["w"]) else None
+        self._punish = module.get_function("punish") if len(self.r["p_synapse"]) else None
         self.step_d = cp.zeros(1, cp.uint32)  # the step's number, as the kernels read it
         self._graph, self._stream = None, None
         # a tap on the spikes recorded, for a run that reads some populations as it goes (`proto.lif.live`):
@@ -585,15 +604,19 @@ class _Network:
             lambda k, q: np.full(len(q[0]), kinds.index(q[3][1:]))))
         by_post, c_start = _by_source(post[order], n)
         by_gate, g_start = _by_source(all_of(lambda k, q: q[5], np.int32)[order], n)
-        values = np.array(kinds or [(0, 0, 0, 1, 1)], np.float32)
+        punisher = all_of(lambda k, q: q[6], np.int32)[order]
+        heard = np.flatnonzero(punisher >= 0)
+        by_punisher, p_start = _by_source(punisher[heard], n)
+        values = np.array(kinds or [(0, 0, 0, 1, 1, 0)], np.float32)
         self.r = dict(start=cp.asarray(start), post=cp.asarray(post[order]), w=cp.asarray(w),
                       r1=cp.zeros(m, cp.float32), seen=cp.zeros(m, cp.int32), e=cp.zeros(m, cp.float32),
                       marked=cp.zeros(m, cp.int32), kind=cp.asarray(kind.astype(np.uint16)),
                       copy=cp.asarray(copy.astype(np.uint16)), c_start=cp.asarray(c_start),
                       c_synapse=cp.asarray(by_post.astype(np.int32)), g_start=cp.asarray(g_start),
-                      g_synapse=cp.asarray(by_gate.astype(np.int32)),
+                      g_synapse=cp.asarray(by_gate.astype(np.int32)), p_start=cp.asarray(p_start),
+                      p_synapse=cp.asarray(heard[by_punisher].astype(np.int32)),
                       **{name: cp.asarray(values[:, k].copy()) for k, name in enumerate(("eta", "cost", "wmax", "tau",
-                                                                                       "trace"))})
+                                                                                       "trace", "dip"))})
         self.host["reward"] = (pre[order], post[order], copy, obj, start)
 
     def bound_weights(self, first: int = 0, last: int | None = None):
@@ -638,6 +661,10 @@ class _Network:
             pay((grid_s,), (threads,), (self.step_d, self.spikes, self.counts, r["g_start"], r["g_synapse"], r["w"],
                                         r["e"], r["marked"], r["kind"], r["eta"], r["wmax"], r["trace"],
                                         self.learning_on, r["copy"]))
+            if self._punish:
+                self._punish((grid_s,), (threads,), (
+                    self.step_d, self.spikes, self.counts, r["p_start"], r["p_synapse"], r["w"], r["e"], r["marked"],
+                    r["kind"], r["dip"], r["wmax"], r["trace"], self.learning_on, r["copy"]))
             paid_pre((grid_s,), (threads,), (np.int32(n), self.step_d, self.spikes, self.counts, self.inputs,
                                              self.touched, r["start"], r["post"], r["w"], r["r1"], r["seen"],
                                              r["kind"], r["tau"]))

@@ -1,0 +1,15 @@
+use "lib/map_plan_shared" @ 2d7e0575093a
+via              : rate=100
+barred           : w=40, veto=120
+WINDOW_STEP = 2500 ?WINDOW                 # as the wired L69
+use "lib/learned_order"
+choosing         : w=20, veto=120
+pick             : w_relay=20, w_hold=150, w_release=75, veto=120
+
+QUESTIONS, WORLDS = 16 ?QUESTIONS, 2 ?WORLDS     # of the life, each world
+REWARD_AFTER = 1000 ?AFTER                       # ms, from the answer to the reward
+both_left        : w_relay=20, w_hold=90, w_release=45
+ask_left, climb_left : w=20, veto=120
+
+futile           : w=40 ?FUTILE, veto=160
+DIP = 0.0006 ?DIP                         # mV: what each spike of `futile` takes per unit of the marks left

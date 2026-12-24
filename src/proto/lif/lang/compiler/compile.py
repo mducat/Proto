@@ -337,7 +337,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_balance", "_rewarded", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
+                              "_decode_into", "_lesion", "_balance", "_rewarded", "_punished", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
                               "_agents", "_channel"])
     net, dry = scope.net, scope.dry
 
@@ -675,23 +675,24 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         net._joined = None
         return None
 
-    def unbind(target, source, clears):
-        """`layer <~ port cleared by wipe`, with no `when`: one more clear for the synapses a `<~` written before it
-        made (a library's, to which an experiment adds what erases a link): the projections take an OR of the clear
-        they had and of these. A circuit without the line is as it was."""
+    def punished(target, source, by, inline):
+        """`x += y punished by p`: what takes from the synapses an `x += y rewarded by r` made before (a library's, to
+        which an experiment adds a punishment). Value, in the line: `dip` (mV) (`motifs.reward`).
+        A circuit without the line is as it was."""
         if dry:
             return None
-        port = one(source)
+        values = dict(inline or {})
+        if set(values) != {"dip"}:
+            raise KeyError(f"`... punished by ...` takes `: dip=...`, not {sorted(values)}")
         wires = {p.name: i for i, p in enumerate(net._wires)}
-        mine = [f"{port}_binds_{t}" for t in _lanes(scope, target)]
-        missing = [n for n in mine if n not in wires or not net._wires[wires[n]].gate]
-        if missing:
-            raise KeyError(f"`{_target_stem(target)} <~ {port} cleared by ...`: no synapses written by "
-                           f"`{_target_stem(target)} <~ {port} when ...` before this line")
-        had = sorted({net._wires[wires[n]].clear for n in mine} - {""})
-        wipe = str(L.let(scope.fresh(f"{port}_wipe"), any_of(had + [one(c) for c in clears])))
-        for n in mine:
-            net._wires[wires[n]] = dataclasses.replace(net._wires[wires[n]], clear=wipe)
+        for y in _signals(source):
+            for t in _signals(target):
+                i = wires.get(f"{y}_rewarded_{t}")
+                if i is None or net._wires[i].clear:
+                    raise KeyError(f"`{t} += {y} punished by ...`: no synapses of `{t} += {y} rewarded by ...` before "
+                                   "this line, or punished already")
+                rule = dataclasses.replace(net._wires[i].synapse, dip=float(values["dip"]))
+                net._wires[i] = dataclasses.replace(net._wires[i], clear=one(by), synapse=rule, model=rule.code()[0])
         net._joined = None
         return None
 
@@ -783,8 +784,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_channel": lambda heard, said, o: None if dry else net.channels.append((heard, said, float(o["w"]))),
         "_only": lambda *names: None if dry else scope.only.extend(names),
         "_bind": bind, "_balance": balance, "_rewarded": rewarded,
-        "_unbind": unbind,
-        "_unbind": unbind,
+        "_unbind": unbind, "_punished": punished,
     }
 
     def tracked(fn):

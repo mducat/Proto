@@ -222,6 +222,72 @@ climb first.
 **Prediction:** the length of life will not cure it; what would is a rule in which one channel's gain is the other's
 loss, or a choice noisy enough to try the climb first now and then.
 
+## 4. A choice that changes nothing is punished at once (`4_futile`, `5_futile_types`)
+
+Section 2's rule is kept as it was (its gain, cost and marks of 5 s). One signal is added, which the loop already has: a channel
+that opened an operation that cannot be done lets go (`tired`). When nothing has started by then, a cell of the channel's own (`futile[c] =
+tired[c] & !any(step)`) takes from the marks the channel still has (`go[k] += fact punished by futile[k] : dip=0.0006`,
+`docs/netlang.md`). The futile choice's marks are the freshest, so they lose most. The world gives nothing more, and the reward is as before.
+
+**Which signal was needed**, on the decision alone, tuning seeds, 60 questions. Lives without the useless step at sizes 0.0001 and
+0.0003: 0 and 0 of 4 with one signal for both channels, 2 and 3 of 4 with one per channel, which leaves the climb's marks alone; the first
+was not tried at larger sizes. Taking only from the synapses active at that moment, not from the marks, did no better (6 of 6
+at its best, but the reverse order learned by 4 of 6) and was dropped. One signal per channel, seeds 0 to 11: 11 of 12
+at 0.0009, **12 of 12 at 0.0018**, kept, where `reversed` is learned by 12 lives of 12. `shuffled`, at 0.0012, is right 0.68 ± 0.12,
+against 0.81 ± 0.10 on the same seeds with no punishment. The rule in which one channel's gain is the other's loss was not written: this one held first.
+
+**Predictions, written before the validation and report runs:**
+
+1. Where only the climb is left, climb ends well above ask in every life, the relation is not asked again in vain, and a level
+   takes about 1400 ms (the wired 1160 and two choices).
+2. `none` and `new` are no longer given up, the tie between the two weights being their cause.
+3. On the decision alone, `shuffled` stays near `frozen` and `reversed` is still learned.
+
+**What would count against it:** lives that keep the step, or the third failing. The rule goes to the report seeds only if it
+holds on tuning seeds 12 to 19.
+
+**The first version failed there, and why.** With `tired` itself as the punishment (0.0018), the decision alone was perfect on seeds
+12 to 19 (`learned` and `reversed` right 8 of 8). In L69's circuit 3 lives of 8 learned, and in most others every
+weight fell toward 0. The cause, measured on seeds 14 and 18: an operation takes about 250 ms to start in L69, against about 140 on the
+decision alone, and meanwhile `tired` gives 0.3 to 0.7 stray spikes a cell. So good choices were punished as well. The gate `!any(step)` brings
+this to 0 on good choices and leaves 0.5 to 1.5 on futile ones (then raised by its weight).
+
+**The second version was too strong.** At 0.001, chosen on seeds 0 to 7 of the decision alone (8 of 8), `learned` fell to 0.87 ± 0.09 on
+seeds 12 to 19, and in L69's circuit 5 of the first 7 lives (seeds 4 to 10) lost the step while the 2 others ended with low weights and
+0.4 on the test. That run was stopped there. A futile ask also takes from the marks of the right ask made a second before on the same
+channel: when it happens often, before the climb is learned, the good choice weakens too, answers fail, and
+no reward repairs it. Sizes again, seeds 0 to 19 of the decision alone, lives without the step: 17 of 20 at 0.0002, 19 at 0.0004, **19 at
+0.0006**, kept, 19 at 0.001.
+
+**Criterion for going on, written before the third try:** in L69's circuit, seeds 4 to 19, at least 15 lives of 16 without the
+useless step and none whose weights die out. Seeds 12 to 19 are no longer fresh: two of them served to find the first fault.
+
+**Third try: not met, so the report seeds were not run.** 13 lives of 16 without the step (`results/s04_5_validation_gpu.txt`; the
+first two versions in `s04_5_validation_v1_gpu.json` and `_v2_gpu.json`). Life of 32 questions, 2.5 s a step, tuning seeds, mean ±
+standard error, sorted after the fact on the right:
+
+| | 16 lives | the 13 without the step | the 3 others (8, 9, 19) |
+|---|---|---|---|
+| last eight of the life | 0.88 ± 0.06 | 0.97 ± 0.03 | 0.50 ± 0.14 |
+| test, five kinds | 0.91 ± 0.05 | 0.97 ± 0.02 | 0.67 ± 0.18 |
+| `none` | 0.94 ± 0.06 | 1.00 ± 0.00 | 0.67 ± 0.33 |
+| `new` | 0.81 ± 0.10 | 0.92 ± 0.08 | 0.33 ± 0.33 |
+| a level climbed, ms | 1509 ± 71 (15 lives) | 1409 ± 10 | 2163 ± 188 (2 lives) |
+
+On the decision alone, seeds 12 to 19 (`results/s04_4_validation_gpu.txt`): `learned` 0.93 ± 0.07, `shuffled` 0.81 ± 0.13, `frozen` 0.60 ± 0.03, `reversed`
+0.88 ± 0.10.
+
+- **The first two predictions hold in most lives, not in all.** Where the step goes, a level takes the 1400 ms expected and `none` is
+  never given up. Climb ends more than 2 above ask in 14 lives of 16. The numbers cannot be set beside section 3's 7 of 12: other seeds,
+  the ones the rule was tuned on.
+- **The third does not hold.** `shuffled` is not near `frozen`: a punishment for what is futile sorts the choices whether or
+  not the reward means anything. `reversed` is learned by most lives, not all.
+- **What the failures share is not settled.** In life 19 the right ask itself lost its lead (3.4 against 4.0), as expected if the
+  punishment reaches its older marks; in 8 and 9 the two weights stay close where only the climb is left.
+
+**So section 2's rule stays the result to show.** Not tried: this gate with a punishment that reaches only the synapses active at that moment, which would spare
+the right ask made before on the same channel. The first trial of that kind, above, used the ungated signal.
+
 ## What it shows, and what it does not
 
 - One decision of a wired control can be replaced by a learned one, from a delayed scalar reward and a local rule, in a

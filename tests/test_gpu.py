@@ -294,6 +294,37 @@ def test_a_late_reward_changes_the_synapses_marked_as_on_brian2(paid):
     assert abs(w_gpu[1] - 1.0) < 0.05 * abs(w_gpu[0] - 1.0) + 1e-6, w_gpu
 
 
+def test_what_punishes_takes_from_the_same_synapses_as_on_brian2():
+    # `x` then `z` fire with `y`, and what punishes fires with `z`, no reward: `z` loses by its fresh marks, and `x`
+    # less, by what is left of its own
+    from dataclasses import replace
+
+    from proto.lif.motifs import reward
+
+    c = replace(LIFConfig(), noise=0.0)
+    parts = [source(c, n) for n in "xzyrp"]
+    circuit = sum(parts[1:], parts[0]) + Circuit((), tuple(
+        reward(f"{s}_to_y", s, "y", "r", w=1.0, eta=0.06, cost=0.001, w_max=3.0, trace=800.0, punisher="p", dip=0.02)
+        for s in "xz"))
+    benches = [B(circuit, c, seed=1) for B in (GpuBench, Bench)]
+    for bench in benches:
+        for name in "xz":
+            bench.set(name, True, 25.0)
+            bench.set("y", True, 20.0)
+            bench.run(150)
+            bench.set("p", name == "z", 25.0)
+            bench.run(100)
+            for n in (name, "y", "p"):
+                bench.set(n, False)
+            bench.run(100)
+    gpu, brian = benches
+    for name in "xyzp":
+        assert np.array_equal(np.round(gpu.spike_times(name) / c.dt), np.round(brian.spike_times(name) / c.dt)), name
+    w_gpu, w_brian = (b.weights(["x", "z"], ["y"], plastic=True)[:, 0] for b in benches)
+    assert np.allclose(w_gpu, w_brian, atol=1e-3), (w_gpu, w_brian)
+    assert w_gpu[1] < w_gpu[0] < 0.95, w_gpu
+
+
 def test_a_circuit_with_a_late_reward_runs_the_same_alone_and_in_a_batch():
     from proto.lif.sim.gpu import GpuBatch
 

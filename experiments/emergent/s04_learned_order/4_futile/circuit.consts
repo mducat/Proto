@@ -1,0 +1,2 @@
+use "lib/learned_order"
+WIRING = "even"                          # as L108: the noise decides the first choices, not the draw

@@ -66,6 +66,13 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
                               order=-1)
             pay.connect(i=gate, j=np.arange(len(gate)))
             objects[pay.name] = pay
+            punisher = np.concatenate(clear)
+            heard = np.flatnonzero(punisher >= 0)
+            if len(heard):  # and each spike of what punishes takes from those that listen to it, after the reward
+                dip = b2.Synapses(group, synapses, on_pre=synapse.punished(), namespace=constants,
+                                  name=f"synapses_{k}_punished", order=-1)
+                dip.connect(i=punisher[heard], j=heard)
+                objects[dip.name] = dip
         elif gate:
             # Brian2 numbers the synapses in the order they are connected, so the k-th pair given is synapse k. Each
             # gate or clear neuron's spike stamps its time on the synapses that listen to it, before they transmit

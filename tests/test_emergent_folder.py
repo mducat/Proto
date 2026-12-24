@@ -151,3 +151,16 @@ def test_s04_learns_which_channel_opens_and_starts_from_equal_weights(step, monk
 
 def test_a_pulse_can_start_later():
     assert translate("pulse reward for 200 after LATE") == "_pulse([reward], 200, after=LATE)"
+
+
+def test_a_futile_choice_is_punished_through_the_synapses_the_library_made():
+    from proto.lif.lang.compiler.parse import translate
+    from proto.lif.lang.runner.protocol import experiment
+
+    assert translate("go[k] += fact punished by futile[k] : dip=DIP").startswith("_punished(")
+    root = Path(__file__).resolve().parents[1] / "experiments" / "emergent" / "s04_learned_order"
+    plain, dipped = ({(p.source, p.target): p for p in experiment(str(root / folder)).build("learned")[1].projections
+                      if p.synapse.rule == "reward"} for folder in ("1_bench", "4_futile"))
+    assert plain.keys() == dipped.keys()
+    assert all(not p.clear and not p.synapse.dip for p in plain.values())
+    assert all(p.clear == p.target.replace("go", "futile") and p.synapse.dip > 0 for p in dipped.values())

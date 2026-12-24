@@ -77,7 +77,8 @@
   vain before it climbs (0.9 s more a level), and gives up less well where nothing is to be found (0.75 against 1.00:
   two equal weights that block each other). Making each choice pay for its wait removes the step in 7 lives of 12 only, twice the
   life does not help, the reverse order then becomes hard to learn, and a
-  reward given whatever the answer does nearly as well (5 of 12). A reward unrelated to the answer also fixes an order, at random.
+  reward given whatever the answer does nearly as well (5 of 12). Punishing at once a choice that changes nothing removes it in 13 lives of 16 on
+  tuning seeds, at a size that is hard to set: too strong, it weakens good choices as well. A reward unrelated to the answer also fixes an order, at random.
 - **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
 
 ## Known problems

@@ -1,0 +1,11 @@
+# -m proto.lif.lang run S04.4 --gpu --only learned,shuffled,frozen,reversed --save results/s04_4_validation_gpu.json {'S04D_SEEDS': '12:20'} 2026-12-24T15:57:02
+S04.4 The order of two operations learned, a choice that changes nothing punished at once: 8 seeds (12 to 19), D:/dev/Proto/experiments/emergent/s04_learned_order/4_futile, on the GPU.
+
+  circuits: learned 6fc7e6f836bd, shuffled 6fc7e6f836bd, frozen 6fc7e6f836bd, reversed 6fc7e6f836bd
+
+  condition             right          early        own_ask             ms        rewards
+  learned         0.93 ± 0.07    0.91 ± 0.04    0.93 ± 0.07 1890.25 ± 238.62   55.88 ± 2.89
+  shuffled        0.81 ± 0.13    0.79 ± 0.12    0.75 ± 0.16 2142.75 ± 311.32   55.25 ± 0.53
+  frozen          0.60 ± 0.03    0.60 ± 0.03    0.51 ± 0.02 3087.25 ± 158.31   35.38 ± 0.71
+  reversed        0.88 ± 0.10    0.77 ± 0.08    0.12 ± 0.11 3116.25 ± 219.14   50.00 ± 5.22
+  rows kept: results/s04_4_validation_gpu.json (each failed question: triage --from it)

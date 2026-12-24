@@ -1,0 +1,19 @@
+# -m proto.lif.lang run S04.5 --gpu 16 --only learned --save results/s04_5_validation_gpu.json {'S04F_SEEDS': '4:20'} 2026-12-24T15:57:01
+S04.5 L69's order of search learned, a choice that changes nothing punished at once: 16 seeds (4 to 19), D:/dev/Proto/experiments/emergent/s04_learned_order/5_futile_types, on the GPU.
+
+  circuits: learned ac076ab90eec
+
+  condition               own      inherited         second           none            new           five           ms_0           ms_1           ms_2        cut_own         cut_up       cut_none     life_right     life_early      life_late        rewards
+  learned         0.94 ± 0.06    0.94 ± 0.06    0.94 ± 0.04    0.94 ± 0.06    0.81 ± 0.10    0.91 ± 0.05  503.33 ± 3.33 1946.11 ± 56.73 3490.62 ± 137.12    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    0.84 ± 0.04    0.64 ± 0.06    0.90 ± 0.05    0.84 ± 0.04
+    triage: 225 of 752 questions failed, first cause of each:
+       113  earlier: life right wrong                       cut inherited 16, cut own 16, cut second 16, inherited 16, new 16, none 1, own 16, second 16
+        47  (no cause found)                                cut inherited 4, cut own 5, cut second 6, inherited 3, life right 16, own 6, second 7
+        16  earlier: cut own wrong                          cut inherited 9, cut second 7
+        12  earlier: second wrong                           inherited 5, own 7
+        11  earlier: own wrong                              inherited 7, second 4
+         9  earlier: cut second wrong                       cut inherited 3, cut own 6
+         8  earlier: inherited wrong                        own 3, second 5
+         8  earlier: cut inherited wrong                    cut own 5, cut second 3
+         1  earlier: none wrong                             inherited 1
+      on seeds 4 (14), 5 (14), 6 (14), 7 (14), 8 (15), 9 (14), 10 (14), 11 (14), 12 (14), 13 (14), 14 (14), 15 (14), 16 (14), 17 (14), 18 (14), 19 (14)
+  rows kept: results/s04_5_validation_gpu.json (each failed question: triage --from it)

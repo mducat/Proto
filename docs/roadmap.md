@@ -132,7 +132,7 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   without replacement (0.97 at 48 things, against 0.64). **Experiment 3 is done** (S04,
   `docs/experiments/emergent/s04_learned_order.md`, same day): in L69's circuit, the choice between asking the relation
   and climbing to the type is learned from a late reward by 12 lives of 12, within 16 questions. Making each choice pay for its
-  wait removes the useless step in 7 lives of 12. Open: a rule that separates two choices paid together, in every life (this
+  wait removes the useless step in 7 lives of 12, punishing a futile choice at once in 13 of 16 (tuning seeds, not reported). Open: a rule that separates two choices paid together, in every life (this
   also decides giving up where nothing is known), situations found rather than given, a sequence longer than one choice. What comes next is Mathias's to choose.
 
 **One agent (asked for on 2026-12-17, family `17_agent`).** Step 1, L123, is done and reported: needs, the chain
