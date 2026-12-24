@@ -74,8 +74,10 @@
   replacement hold 48 at 0.97: the loss with load is the recruitment's, and the rule spreads use less evenly than it could.
 - **S04 learns one choice, not a control.** The situations, the two channels and what is left to do are given; 5 % of the
   decision's synapses are learned. A useless step that precedes a success is paid with it, so the learned loop asks again in
-  vain before it climbs (0.9 s more a level), and gives up less well where nothing is to be found (0.75 against 1.00,
-  not traced). A reward unrelated to the answer also fixes an order, at random.
+  vain before it climbs (0.9 s more a level), and gives up less well where nothing is to be found (0.75 against 1.00:
+  two equal weights that block each other). Making each choice pay for its wait removes the step in 7 lives of 12 only, twice the
+  life does not help, the reverse order then becomes hard to learn, and a
+  reward given whatever the answer does nearly as well (5 of 12). A reward unrelated to the answer also fixes an order, at random.
 - **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
 
 ## Known problems

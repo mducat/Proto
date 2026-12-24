@@ -1,0 +1,20 @@
+# -m proto.lif.lang run S04.3 --gpu --only shuffled --save results/s04_3_waiting_long_shuffled_gpu.json {'S04W_N': '12', 'WORLDS': '4'} 2026-12-24T14:16:31
+S04.3 L69's order of search learned, each choice paying for the time it waits for its reward: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s04_learned_order/3_waiting, on the GPU.
+
+  circuits: shuffled 24d2f79ca988
+
+  condition               own      inherited         second           none            new           five           ms_0           ms_1           ms_2        cut_own         cut_up       cut_none     life_right     life_early      life_late        rewards
+  shuffled        1.00 ± 0.00    0.71 ± 0.11    0.67 ± 0.13    0.50 ± 0.15    0.83 ± 0.11    0.74 ± 0.08  495.83 ± 2.81 2325.76 ± 135.98 4055.56 ± 242.41    0.96 ± 0.04    0.02 ± 0.02    0.75 ± 0.13    0.89 ± 0.02    0.73 ± 0.05    0.91 ± 0.04    0.90 ± 0.01
+    triage: 177 of 948 questions failed, first cause of each:
+        93  earlier: life right wrong                       cut inherited 12, cut none 3, cut own 12, cut second 12, inherited 12, new 12, none 6, own 12, second 12
+        37  (no cause found)                                cut inherited 6, cut own 2, cut second 4, inherited 5, life right 12, own 3, second 5
+        10  earlier: own wrong                              inherited 6, second 4
+         8  earlier: cut own wrong                          cut inherited 2, cut second 6
+         8  earlier: cut second wrong                       cut inherited 3, cut own 5
+         7  earlier: second wrong                           inherited 1, own 6
+         6  earlier: cut inherited wrong                    cut own 4, cut second 2
+         5  earlier: inherited wrong                        own 3, second 2
+         2  earlier: cut none wrong                         cut inherited 1, cut own 1
+         1  earlier: none wrong                             second 1
+      on seeds 100 (15), 101 (14), 102 (14), 103 (14), 104 (15), 105 (15), 106 (16), 107 (14), 108 (14), 109 (15), 110 (15), 111 (16)
+  rows kept: results/s04_3_waiting_long_shuffled_gpu.json (each failed question: triage --from it)

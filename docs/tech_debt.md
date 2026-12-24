@@ -179,6 +179,10 @@ them until one of those experiments is taken up again.
 
 ## Runner and language
 
+- **S04.3 is a copy of S04.2's circuit and protocol** (`experiments/emergent/s04_learned_order/3_waiting`, 2026-12-24): only the
+  rule's three values, the step time and the conditions differ. Paid by moving the common part to `lib/`.
+- **Checks owed on Brian2:** S04's life in L69's circuit (223,760 neurons, over 5 h).
+
 - **S04's sweep is a script of its own** (`experiments/emergent/s04_learned_order/1_bench/sweep.py`, 2026-12-24): it makes one
   GPU batch of many settings, which `run` and `sensitivity` do not do for two conditions at once. Paid by a `sensitivity` that
   takes conditions and batches the settings.

@@ -185,6 +185,43 @@ test equals the wired one within its error. S04.2's rule given the same longer l
 too, the length of the life explains the gain and not the cost of waiting. `shuffled` ends below `learned`: if it does
 not, the timing of the reward does the work and what it says does not.
 
+**Second run**, lives of 64 questions, 12 report seeds; `results/s04_3_waiting_long_gpu.txt`, `s04_2_types_long_gpu.txt`,
+`s04_3_waiting_long_shuffled_gpu.txt`. Section 2's rule keeps its 4 s a step, the others have 2.5 s.
+
+| | wired L69 | section 2's rule | each choice pays for its wait | the same, reward whatever the answer |
+|---|---|---|---|---|
+| last eight of the life | | 1.00 ± 0.00 | 0.98 ± 0.01 | 0.93 ± 0.04 |
+| test, five kinds | 0.975 ± 0.013 | 0.867 ± 0.033 | 0.82 ± 0.08 | 0.74 ± 0.08 |
+| `none` | 1.00 ± 0.00 | 0.75 ± 0.13 | 0.67 ± 0.14 | 0.50 ± 0.15 |
+| `new` | 1.00 ± 0.00 | 0.83 ± 0.11 | 0.92 ± 0.08 | 0.83 ± 0.11 |
+| one climb, ms | 1526 ± 38 | 2530 ± 65 | 2124 ± 96 (11 lives) | 2326 ± 136 (11 lives) |
+| two climbs, ms | 2708 ± 45 | 4588 ± 169 | 3725 ± 221 (10 lives) | 4056 ± 242 (9 lives) |
+| lives without the useless step | | 1 of 12 | **7 of 12** | 5 of 12 |
+
+![S04: learning curve, test, time to an answer, lesion](s04_learned_order.png)
+
+*Drawn from the saved rows by `experiments/emergent/s04_learned_order/figure.py`: means and standard errors over 12 seeds.*
+
+- **The second prediction failed.** Twice the life does not make it reliable: 7 lives of 12 lose the useless step, as in the
+  first run, and the test stays 0.16 ± 0.08 below the wired one. The 6 tuning seeds of 6 were luck.
+- **The cost of waiting does what it was meant to, when it takes.** The longer life alone does not remove the step
+  (1 life of 12 with section 2's rule). One climb is 0.41 ± 0.11 s faster with the cost, seed by seed.
+- **There are two outcomes, and the two weights tell them apart.** Sorted after the fact: in the 7 lives where climb ends more than 2 above
+  ask, the test is 0.986 ± 0.014 (wired, same seeds: 0.971 ± 0.018), `none` is right every time, and a level takes
+  1396 ± 4 ms, 234 ± 30 more than wired: about what two choices a level cost. In the 5 others the test is
+  0.58 ± 0.12 and a level takes about 2.1 s. Of the 17 errors, 16 are in these five.
+- **What the reward says is no longer shown to matter.** Given as often whatever the answer, it does nearly as well: 5 lives of 12
+  without the useless step, a test 0.08 ± 0.10 below, the last 16 questions 0.08 ± 0.04 below. With short marks the
+  delay does most of the sorting: whichever choice finds an answer is close to the reward. That learning comes from a right answer rests on
+  section 2's rule, not on this one.
+
+**Why some lives do not get there** (read from the final weights; the course of the weights was not followed). The two weights grow together and
+stop at the ceiling (100, 108: 7 to 8 against 6), or neither grows for want of successes (106, 109: 2 to 5). Either way every
+trial then marks both, and nothing tells them apart. Which way a life goes is probably decided early, by whether the network happens to
+climb first.
+**Prediction:** the length of life will not cure it; what would is a rule in which one channel's gain is the other's
+loss, or a choice noisy enough to try the climb first now and then.
+
 ## What it shows, and what it does not
 
 - One decision of a wired control can be replaced by a learned one, from a delayed scalar reward and a local rule, in a
@@ -194,4 +231,7 @@ not, the timing of the reward does the work and what it says does not.
 - The reverse order was learned on the decision alone. In L69's world it would need the level climbed in the situations.
 - **Brian2.** The two simulators give the same spikes on the rule without noise (`tests/test_gpu.py`). `1_bench` on Brian2, 8 report
   seeds (`results/s04_1_bench_brian2.txt`), against the GPU's 12: `learned` 0.99 ± 0.01 (0.93 ± 0.06), `reversed` 0.89 ± 0.09
-  (0.97 ± 0.01), `frozen` 0.58 ± 0.04 (0.58 ± 0.03). **Owed:** the life in L69's circuit, 223,760 neurons, over 5 h on Brian2.
+  (0.97 ± 0.01), `frozen` 0.58 ± 0.04 (0.58 ± 0.03). With section 3's values (`results/s04_1_bench_waiting_brian2.txt`):
+  `learned` 0.99 ± 0.01 (1.00 ± 0.00), the useless step gone in 6 lives of 8 (11 of 12). `reversed` 0.80 ± 0.10 (0.52 ± 0.09), 5 lives of 8 above
+  0.9 right (3 of 12): the two differ by 0.28 ± 0.13, 2.1 standard errors, with lives that either learn or do not. So
+  that the reverse order becomes unsure is seen on both, and how often is not settled. **Owed:** the life in L69's circuit, 223,760 neurons, over 5 h on Brian2.

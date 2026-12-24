@@ -1,0 +1,9 @@
+# -m proto.lif.lang run S04.1 --only learned,reversed --save results/s04_1_bench_waiting_brian2.json {'S04B_N': '8', 'ETA': '0.0002', 'COST': '0.0010', 'TRACE': '2500'} 2026-12-24T12:46:16
+S04.1 The order of two operations learned from a late reward, on the smallest circuit that poses it: 8 seeds (100 to 107), D:/dev/Proto/experiments/emergent/s04_learned_order/1_bench.
+
+  circuits: learned 5372e3db09b3, reversed 5372e3db09b3
+
+  condition             right          early        own_ask             ms        rewards
+  learned         0.99 ± 0.01    0.93 ± 0.03    0.99 ± 0.01 1777.50 ± 100.09   58.00 ± 0.65
+  reversed        0.80 ± 0.10    0.42 ± 0.03    0.19 ± 0.04 3238.75 ± 216.64   36.62 ± 3.01
+  rows kept: results/s04_1_bench_waiting_brian2.json (each failed question: triage --from it)

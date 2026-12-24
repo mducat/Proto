@@ -301,7 +301,9 @@ at 0.97, so recruitment, not binding, is what limits the store.
 **Experiment 3, done on 2026-12-24** (S04, `docs/experiments/emergent/s04_learned_order.md`). The decision is learned from
 reward: in L69's circuit, 12 lives of 12 come to ask the relation first and climb if it fails, within 16 questions, with a
 broadcast reward 1 s after the answer and no teacher. The lesion profile is the wired one. The times are not: a climb takes about
-2.0 s against 1.15 s, because the vain step before a success is paid with it. What is given stays large: the situations and the channels
+2.0 s against 1.15 s, because the vain step before a success is paid with it. With marks that fade faster and cost more, so that each choice pays for the time it waits, the step goes in 7 lives
+of 12 (1396 ms a level) and stays in the 5 whose two weights rise or stall together: a rule that scores each channel
+alone does not make them compete. What is given stays large: the situations and the channels
 are named in advance, and 5 % of the decision's synapses are learned.
 
 ## Risks
