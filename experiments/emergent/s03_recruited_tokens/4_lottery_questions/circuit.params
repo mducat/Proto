@@ -1,0 +1,2 @@
+use "lib/lottery_tokens" @ d7b5362d8797
+feature : size=27                      # three features a thing here, as many neurons on as with four of 20

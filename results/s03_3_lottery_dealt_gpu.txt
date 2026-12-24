@@ -1,0 +1,27 @@
+# -m proto.lif.lang run S03.3 --gpu 24 --all --only "dealt load 6,dealt load 12,dealt load 18,dealt load 24,dealt load 36,dealt load 48" --save results/s03_3_lottery_dealt_gpu.json {'S03_N': '12'} 2026-12-24T05:51:38
+S03.3 How many tokens and links hold when their cells are drawn by lot: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s03_recruited_tokens/3_lottery_load, on the GPU.
+
+  circuits: dealt load 6 9a135a3fa2fd, dealt load 12 9a135a3fa2fd, dealt load 18 9a135a3fa2fd, dealt load 24 9a135a3fa2fd, dealt load 36 9a135a3fa2fd, dealt load 48 9a135a3fa2fd
+
+  condition            recall            one            two           none      wrong_one           twin            old         recent
+  dealt load 6    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 0 of 408 questions failed
+  dealt load 12    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 0 of 528 questions failed
+  dealt load 18    1.00 ± 0.00    1.00 ± 0.00    0.99 ± 0.01    0.99 ± 0.01    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 2 of 528 questions failed, first cause of each:
+         2  (no cause found)                                none 1, two 1
+      on seeds 103, 111
+  dealt load 24    1.00 ± 0.00    0.99 ± 0.01    0.98 ± 0.01    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    0.98 ± 0.02
+    triage: 3 of 528 questions failed, first cause of each:
+         3  (no cause found)                                one 1, two 2
+      on seeds 103, 109, 111
+  dealt load 36    1.00 ± 0.00    0.99 ± 0.01    0.97 ± 0.02    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 4 of 528 questions failed, first cause of each:
+         4  (no cause found)                                one 1, two 3
+      on seeds 100 (2), 101, 104
+  dealt load 48    1.00 ± 0.00    0.99 ± 0.01    0.90 ± 0.03    0.97 ± 0.02    0.01 ± 0.01    0.00 ± 0.00    0.98 ± 0.02    1.00 ± 0.00
+    triage: 15 of 528 questions failed, first cause of each:
+        15  (no cause found)                                none 3, one 2, two 10
+      on seeds 100, 101, 102, 104, 105 (2), 106, 107 (2), 108, 110 (4), 111
+  rows kept: results/s03_3_lottery_dealt_gpu.json (each failed question: triage --from it)

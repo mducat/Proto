@@ -1,0 +1,4 @@
+use "lib/lottery_tokens" @ e7f098611199
+TOKENS = 48                      # probes, one a token
+FEATURES_EACH = 4
+INV = [1, 0, 3, 2, 5, 4, 7, 6]

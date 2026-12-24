@@ -60,9 +60,8 @@ GPU, 12 report seeds (100 to 111), mean ± standard error over seeds; `results/s
 **What the control `by chance` shows, and what it does not.** With no excitability rule, assemblies do not fall at random:
 the first one, which already holds itself, wins every later recruitment, and assemblies share 0.8 to 0.9 of their cells.
 On six tuning seeds, a stronger random drive (x1.5 to x4, with or without a weaker even one) changed little: 0.03 to 0.12 of the
-questions right. So in this circuit something must keep used cells out. It is not shown that excitability beats a true
-lottery: sets of 33 cells drawn at random among 800 would share about 4 % of their cells and might do well at this
-load. That control needs another circuit and was not run.
+questions right. So in this circuit something must keep used cells out. Whether that something has to be excitability is
+the question of section 3.
 
 **On Brian2** (`recruited`, report seeds 100 to 107, `results/s03_2_placed_knowledge_brian2.txt`): 0.885 ± 0.044 of all the
 questions right (goal token included) against 0.952 ± 0.020 on the GPU for the same seeds, 0.067 ± 0.051 apart. No measure is 2 standard errors
@@ -86,8 +85,7 @@ nowhere, which nothing should answer.
 | 12, by chance | 0.08 ± 0.01 | 0.09 ± 0.02 | 0.02 ± 0.01 | 0.04 ± 0.04 | 0.066 ± 0.008 |
 | 24, by chance | 0.05 ± 0.02 | 0.02 ± 0.01 | 0.02 ± 0.01 | 0.00 ± 0.00 | 0.025 ± 0.006 |
 
-**Stated load: 18 things and 18 facts** for these 800 cells an area. Disjoint assemblies would fill `link_on` at about
-18, so past that, facts share cells.
+**Stated load: 18 things and 18 facts** for these 800 cells an area.
 
 Twelve things in pairs whose two members share m of their four features:
 
@@ -99,7 +97,53 @@ Twelve things in pairs whose two members share m of their four features:
 | 3 | 1.00 ± 0.00 | 0.94 ± 0.02 | 0.85 ± 0.06 | 0.94 ± 0.02 | 0.00 ± 0.00 |
 | 4 (they look the same) | 0.47 ± 0.02 | 0.40 ± 0.03 | 0.24 ± 0.05 | 0.58 ± 0.07 | 0.51 ± 0.02 |
 
-## 3. Each value moved by ±20 % (`2_placed_knowledge`, `--all`)
+## 3. Against a true lottery (`3_lottery_load`, `4_lottery_questions`)
+
+Does the excitability rule choose cells better than chance, or does it only keep the first assembly from capturing the
+later ones? In `experiments/lib/lottery_tokens` the recruitment is taken away: no excitability rule, no novelty drive.
+**The draw comes from outside**: at each recruitment the protocol drives a set of cells drawn beforehand, and an inhibition
+of the whole area keeps every other cell out at that moment. Binding, holding and the probe are S03's. The sets have the
+sizes S03 writes (50, 66, 70 and 74 cells, area by area, tuning seed 0). Two ways to draw:
+
+- `drawn`: each set at random among all 800 cells, used or not.
+- `dealt`: without replacement. The cells are shuffled and cut into disjoint sets, and shuffled again once they have all been
+  used (after 16 things, 11 facts).
+
+The three drives of the draw were set on tuning seeds 0 to 2. GPU, the same 12 report seeds and the same worlds;
+differences are taken seed by seed. `results/s03_4_lottery_questions_gpu.txt`, `results/s03_3_lottery_load_gpu.txt`,
+`results/s03_3_lottery_dealt_gpu.txt`.
+
+| L68's questions | one fact | none | fact and move | through a key | three links | all, with the goal token | less `recruited` |
+|---|---|---|---|---|---|---|---|
+| recruited | 0.97 ± 0.03 | 0.89 ± 0.05 | 0.92 ± 0.06 | 0.92 ± 0.06 | 0.92 ± 0.08 | 0.929 ± 0.018 | |
+| drawn | 0.97 ± 0.03 | 0.94 ± 0.04 | 0.96 ± 0.04 | 0.92 ± 0.06 | 1.00 ± 0.00 | 0.955 ± 0.018 | +0.026 ± 0.022 |
+| dealt | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.00 ± 0.00 | 1.000 ± 0.000 | +0.071 ± 0.018 |
+
+All the questions of the load curve:
+
+| Things and facts | recruited | drawn | drawn - recruited | dealt | dealt - recruited |
+|---|---|---|---|---|---|
+| 6 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.000 ± 0.000 | 1.000 ± 0.000 | 0.000 ± 0.000 |
+| 12 | 0.987 ± 0.006 | 0.989 ± 0.007 | +0.002 ± 0.010 | 1.000 ± 0.000 | +0.013 ± 0.006 |
+| 18 | 0.968 ± 0.006 | 0.983 ± 0.006 | +0.015 ± 0.010 | 0.996 ± 0.003 | +0.028 ± 0.008 |
+| 24 | 0.898 ± 0.013 | 0.981 ± 0.005 | +0.083 ± 0.016 | 0.994 ± 0.003 | +0.097 ± 0.013 |
+| 36 | 0.756 ± 0.021 | 0.858 ± 0.021 | +0.102 ± 0.022 | 0.992 ± 0.004 | +0.237 ± 0.021 |
+| 48 | 0.636 ± 0.021 | 0.449 ± 0.017 | -0.188 ± 0.021 | 0.972 ± 0.007 | +0.335 ± 0.019 |
+
+- **Excitability is a local way to get what a chance allocation gives, not an improvement on it.** The lottery does as well
+  up to 18 things, and better at 24 and 36. What the rule adds is that no one outside has to draw.
+- **At 48 the lottery falls below it, by silence**: one fact 0.07 ± 0.03, a relation that leads nowhere 0.98 ± 0.01 (nothing
+  answers either), where `recruited` answers wrongly. The cause was not traced.
+- **The ceiling is far above.** `dealt` still gets 0.97 at 48, on the same cells, sizes, binding and holding. So the loss of
+  `recruited` with load comes from which cells are recruited, not from the synapses or the holding.
+
+**The capacity law.** Disjoint sets fill an area at its size over an assembly's: 800 / 50 = 16 things, 800 / 70 = 11 facts. That
+is not where the store fails: `dealt` holds 48 facts, over four times that, though from the twelfth on each fact shares
+cells with earlier ones. `drawn` and `dealt` differ in one thing, how evenly the cells are used: at 48 facts a cell of
+`dealt` is in two to five sets, one of `drawn` in none to eleven. The reading, not tested apart:
+capacity is set by the cells used most, so a rule that spreads use evenly is what a better recruitment would need.
+
+## 4. Each value moved by ±20 % (`2_placed_knowledge`, `--all`)
 
 23 values, each at x0.8 and x1.2 with the others unchanged, on the 12 report seeds (`results/s03_2_sweep_gpu.txt`; the five kinds of
 questions together, 0.924 ± 0.022 with the values as they are). No value was changed after this.
@@ -145,6 +189,7 @@ questions together, 0.924 ± 0.022 with the values as they are). No value was ch
 ## Limits
 
 - Novelty, the moment of writing and the relation asked come from the protocol, and the steps are paced by its clock.
+- The lottery's sets come from outside, from one table of 60 sets an area, whose order is drawn for each seed.
 - The areas and what connects them are designed: only the choice of cells is not.
 - No forgetting on purpose, no replacement of a fact by another: the store only fills.
 - A question starts from a thing seen. Of two things that look the same, a look cannot say which.

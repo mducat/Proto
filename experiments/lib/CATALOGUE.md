@@ -16,13 +16,14 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/inputs`, used by 3
 - `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 9
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
+- `lib/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
 - `lib/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 41
 - `lib/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
 - `lib/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 9
 - `lib/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 2
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
-- `lib/recruited_tokens`: Tokens and links with no place of their own, used by 2
+- `lib/recruited_tokens`: Tokens and links with no place of their own, used by 3
 - `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 3
 - `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 7
 - `lib/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
@@ -776,6 +777,30 @@ once the look has settled).
 Not touched by any user (13): complete, decide, gave_up, kind, lacking, lacks, looked_at, recognised, resembles,
 shown_with, taught, typical, typical_some.
 
+## lib/lottery_tokens: Tokens and links whose cells are drawn by lot
+
+The store of lib/recruited_tokens with its recruitment taken away: a control. No novelty drive, no excitability
+rule, no random drive by content. The protocol names a lot, a set of cells drawn beforehand, and only these cells
+are driven; an inhibition of the whole area, which only they are driven enough to overcome, keeps the others out at
+that moment. Binding, holding, clearing and the probe are the library's.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/recruited_tokens` @d6a89b1f98fd: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 342 populations, 11960 neurons, 411 projections; shape `ddba4d4c5541`
+- **Inputs**: `lot_shown : LOTS`, `lot_current : LOTS`, `lot_on : LOTS`, `lot_back : LOTS`, `others_shown`, `others_current`, `others_link`
+- **Parts**: the lots
+
+**Used by** (2)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| S03.3 | How many tokens and links hold when their cells are drawn by lot | consts @e7f098611199, net @ddba4d4c5541, params @d7b5362d8797, protocol (not pinned) |
+| S03.4 | L68's questions when the cells of tokens and links are drawn by lot | consts @e7f098611199, net @ddba4d4c5541, params @d7b5362d8797, protocol (not pinned) |
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
+
 ## lib/map: A map written as tokens that reads back whole, a walk that searches its moves
 
 lib/tour_walk (L65 as published: L62's tokens and bound links, L63's way back, L65's links back, question and
@@ -1265,16 +1290,27 @@ one
 - **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
 - **Parts**: inputs; the areas; what drives them; the probe
 
-**Used by** (2)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | S03.1 | Tokens and links with no place of their own: how many hold | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S03.2 | L68's questions on tokens and links with no place of their own | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| lib/lottery_tokens | Tokens and links whose cells are drawn by lot | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 
 **Surface used**: the library's names its users' own lines touch
 
-None: its users add no lines of their own.
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `current` | bus | `until` lib/lottery_tokens; `+=` lib/lottery_tokens |  |
+| `link_back` | bus | `until` lib/lottery_tokens; `+=` lib/lottery_tokens |  |
+| `link_on` | bus | `until` lib/lottery_tokens; `+=` lib/lottery_tokens |  |
+| `shown` | bus | `until` lib/lottery_tokens; `+=` lib/lottery_tokens |  |
+
+Not touched by any user (34): back_brake, back_mix, back_pool, back_used, called, clear_current, clear_link,
+clear_shown, current_brake, current_mix, current_pool, current_shut, current_used, feature, inverse, link_shut,
+name, new_current, new_link, new_shown, on_brake, on_mix, on_pool, on_used, relation, shown_brake, shown_mix,
+shown_pool, shown_shut, shown_used, tonic, write_current, write_link, write_shown.
 
 ## lib/rule_told: A rule told in three words: the sentence writes the link that an opening writes
 

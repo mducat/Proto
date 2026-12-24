@@ -294,6 +294,9 @@ lives in each context, by the same rule: the signal then only names the situatio
 survive without assigned places: one fact is recalled at the wired rate (0.97), all of L68's relational questions at 0.924 ±
 0.022 against 0.977 ± 0.023, up to a stated load of 18 things and 18 facts. What is lost first is silence: a relation that leads
 nowhere gets an answer one time in nine. Overlap costs only from three quarters of the features shared.
+A true lottery (cells drawn from outside) does as well to 18 things and better at 24 and 36: the excitability rule is a
+local way to get what a chance allocation gives, not an improvement on it. Sets dealt without replacement hold 48 things
+at 0.97, so recruitment, not binding, is what limits the store.
 
 ## Risks
 

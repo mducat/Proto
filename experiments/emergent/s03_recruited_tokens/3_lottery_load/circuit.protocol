@@ -1,0 +1,102 @@
+# 1_load's protocol, its questions and its draws, with the cells of each assembly drawn by lot: `drawn`, at random among
+# all the cells of the area, used or not; `dealt`, among those not used yet, while there are any.
+
+experiment S03M
+conditions *[f"drawn load {n}" for n in (6, 12, 18, 24, 36, 48)]
+extra "dealt load 6", "dealt load 12", "dealt load 18", "dealt load 24", "dealt load 36", "dealt load 48"
+seeds "S03"
+judge "recall", "one", "two", "none"
+measure recall = correct("recall")
+measure one = correct("one")
+measure two = correct("two")
+measure none = correct("none")
+measure wrong_one = other("one")             # another token than the right one, among the questions on one fact
+measure twin = share("recall", lambda e, g: g == e ^ 1)   # a thing taken for the other of its pair
+measure old = third("one", 0)                # facts of the first third shown, of the last third
+measure recent = third("one", 2)
+
+def share(kind, test):
+    found = [test(e, g) for _, e, g in reads(kind) if g is not None]
+    return sum(found) / len(reads(kind))
+
+def other(kind):
+    return share(kind, lambda e, g: g != e)
+
+def third(kind, k):
+    mine = [e == g for label, e, g in reads(kind) if int(label) == k]
+    return sum(mine) / len(mine) if mine else float("nan")
+
+use "lib/lottery_tokens"
+
+def link(a, r, b, things):
+    cue(things[a])
+    pulse clear_shown for 200
+    wait 200
+    look(things[b], 350)
+    wait 100
+    write_fact(r, INV[r])
+
+def ask(a, rs, expected, things, kind, when=None):
+    question kind
+    cue(things[a])
+    for r in rs:
+        step(r)
+    read name over 100 above 20 as kind expect expected label when
+
+def number(word, otherwise):             # `load 24`: 24
+    words = str(condition).split()
+    return int(words[words.index(word) + 1]) if word in words else otherwise
+
+def drawn(rng, n):                       # n things, no two alike in more than one feature (two past 30)
+    things = []
+    while len(things) < n:
+        x = set(int(f) for f in rng.permutation(FEATURES)[:FEATURES_EACH])
+        if all(len(x & y) <= (1 if n <= 30 else 2) for y in things):
+            things.append(x)
+    return things
+
+def pairs(rng, n, shared):               # n things in pairs: the two of a pair share `shared` features
+    things = []
+    for x in drawn(rng, n // 2):
+        kept = [int(f) for f in rng.permutation(sorted(x))[:shared]]
+        others = [f for f in range(FEATURES) if f not in x]
+        things += [x, set(kept + [int(f) for f in rng.permutation(others)[:FEATURES_EACH - shared]])]
+    return things
+
+schedule:
+    draw_lots(draw(33))
+    rng = draw(3)
+    off recording
+    on tonic
+    wait 200
+    n = number("load", 12)
+    shared = number("overlap", None)
+    things = drawn(rng, n) if shared is None else pairs(rng, n, shared)
+    on learning
+    for t in range(n):
+        meet(t, things[t])
+    facts = {}
+    while len(facts) < 2 * n:            # as many facts as things, each written both ways
+        a, b = (int(x) for x in rng.permutation(n)[:2])
+        r = int(rng.integers(RELATIONS))
+        if (a, r) in facts or (b, INV[r]) in facts:
+            continue
+        link(a, r, b, things)
+        facts[a, r], facts[b, INV[r]] = b, a
+    off learning
+    for t in rng.permutation(n)[:12]:
+        question "recall"
+        cue(things[t])
+        read name over 100 above 20 as "recall" expect t
+    keys = list(facts)
+    for i in rng.permutation(len(keys))[:16]:
+        a, r = keys[i]
+        ask(a, [r], facts[a, r], things, "one", 3 * i // len(keys))
+    chains = [(a, r, s) for a, r in keys for s in range(RELATIONS) if (facts[a, r], s) in facts and s != INV[r]]
+    for i in rng.permutation(len(chains))[:8]:
+        a, r, s = chains[i]
+        ask(a, [r, s], facts[facts[a, r], s], things, "two")
+    empty = [(a, r) for a in range(n) for r in range(RELATIONS) if (a, r) not in facts]
+    for i in rng.permutation(len(empty))[:8]:
+        a, r = empty[i]
+        ask(a, [r], None, things, "none")

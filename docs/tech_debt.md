@@ -183,6 +183,9 @@ them until one of those experiments is taken up again.
   in the transfer (`cudaErrorAlreadyMapped` in `hostAlloc`, most likely memory) at its first batch. `--gpu 36` ran it. Paid by counting the
   pinned memory of the transfer in the batch's size.
 
+- **A matrix file is not covered by a library's pin** (`lib/lottery_tokens/lots.npz`, 2026-12-24): changed, the pinned circuit
+  would change with no warning but its fingerprint. Paid by pinning a hash of the files a `.consts` reads.
+
 - **A protocol sees the `.params` of its first condition only.** A value the protocol uses and a condition moves is
   silently left as it is: S01's sweep of its drives first gave seven identical rows, found because they were identical.
   S01 works its drives out itself (`regime`). Paid by evaluating `.params` for each condition when the schedule is

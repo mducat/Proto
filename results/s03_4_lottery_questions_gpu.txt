@@ -1,0 +1,14 @@
+# -m proto.lif.lang run S03.4 --gpu --save results/s03_4_lottery_questions_gpu.json {'S03_N': '12'} 2026-12-24T05:43:08
+S03.4 L68's questions when the cells of tokens and links are drawn by lot: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s03_recruited_tokens/4_lottery_questions, on the GPU.
+
+  circuits: drawn 823196d38a51, dealt 08bb447ea6ae
+
+  condition              fact           none          mixed    through_key          three     goal_token          wrong
+  drawn           0.97 ± 0.03    0.94 ± 0.04    0.96 ± 0.04    0.92 ± 0.06    1.00 ± 0.00    0.96 ± 0.04    0.02 ± 0.01
+    triage: 7 of 156 questions failed, first cause of each:
+         6  (no cause found)                                fact 1, goal token 1, none 2, through key 2
+         1  earlier: through key wrong                      mixed 1
+      on seeds 100 (2), 102 (2), 105, 108, 109
+  dealt           1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00
+    triage: 0 of 156 questions failed
+  rows kept: results/s03_4_lottery_questions_gpu.json (each failed question: triage --from it)

@@ -125,3 +125,14 @@ def test_no_cell_of_s03_is_given_to_a_token_or_a_link():
     assert len({p.target for p in onto}) == 4
     learned = [p for p in circuit.projections if p.synapse.rule == "balance"]
     assert len(learned) == 4 and all(p.weight == 0 for p in learned)
+
+
+def test_the_lottery_of_s03_has_no_recruitment_of_its_own():
+    """The control's claim: the cells come from the sets drawn beforehand, and nothing the protocol drives recruits others."""
+    from proto.lif.lang.runner.protocol import protocol
+
+    spec = protocol(S03 / "3_lottery_load")
+    spec = spec[0] if isinstance(spec, tuple) else spec
+    on = {name for _, name, value in spec.schedule(("drawn load 6", 0))[0] if value is not False}
+    assert any(name.startswith("lot_shown") for name in on) and {"others_shown", "others_current", "others_link"} <= on
+    assert not [name for name in on if name.startswith("new")]

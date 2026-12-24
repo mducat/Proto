@@ -69,8 +69,9 @@
   life is arranged so that each situation shows what its operator is for. Four benches in turn on one column, learning off, are not four columns at work together.
 - **S03's tokens find their own cells, not their own moments.** The protocol says what is new, when to write and which
   relation to follow. The store answers wrongly where it should stay silent (0.11 of the relations that lead nowhere, at 13
-  tokens) and degrades past 18 things and 18 facts for 800 cells an area. Its control without the excitability rule
-  collapses into one assembly, so excitability has not been compared with a true random choice of cells.
+  tokens) and degrades past 18 things and 18 facts for 800 cells an area. Its excitability
+  rule does no better than cells drawn by lot (worse at 24 and 36 things, better only at 48), and sets dealt without
+  replacement hold 48 at 0.97: the loss with load is the recruitment's, and the rule spreads use less evenly than it could.
 - **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
 
 ## Known problems

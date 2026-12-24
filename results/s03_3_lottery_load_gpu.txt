@@ -1,0 +1,34 @@
+# -m proto.lif.lang run S03.3 --gpu 24 --save results/s03_3_lottery_load_gpu.json {'S03_N': '12'} 2026-12-24T05:45:15
+S03.3 How many tokens and links hold when their cells are drawn by lot: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s03_recruited_tokens/3_lottery_load, on the GPU.
+
+  circuits: drawn load 6 f3f579880978, drawn load 12 f3f579880978, drawn load 18 f3f579880978, drawn load 24 f3f579880978, drawn load 36 f3f579880978, drawn load 48 f3f579880978
+
+  condition            recall            one            two           none      wrong_one           twin            old         recent
+  drawn load 6    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 0 of 408 questions failed
+  drawn load 12    1.00 ± 0.00    0.99 ± 0.01    0.95 ± 0.03    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 6 of 528 questions failed, first cause of each:
+         6  (no cause found)                                one 1, two 5
+      on seeds 107 (2), 109 (3), 110
+  drawn load 18    1.00 ± 0.00    1.00 ± 0.00    0.96 ± 0.02    0.95 ± 0.02    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 9 of 528 questions failed, first cause of each:
+         9  (no cause found)                                none 5, two 4
+      on seeds 102 (2), 103 (2), 104 (2), 106, 109, 111
+  drawn load 24    1.00 ± 0.00    0.98 ± 0.01    0.96 ± 0.02    0.98 ± 0.01    0.01 ± 0.01    0.00 ± 0.00    1.00 ± 0.00    0.96 ± 0.02
+    triage: 10 of 528 questions failed, first cause of each:
+         9  (no cause found)                                none 1, one 4, two 4
+         1  earlier: two wrong                              none 1
+      on seeds 100, 103, 104 (2), 106 (2), 107, 109, 110, 111
+  drawn load 36    1.00 ± 0.00    0.84 ± 0.03    0.65 ± 0.07    0.90 ± 0.03    0.01 ± 0.01    0.00 ± 0.00    0.96 ± 0.02    0.68 ± 0.09
+    triage: 75 of 528 questions failed, first cause of each:
+        71  (no cause found)                                none 9, one 31, two 31
+         4  earlier: one wrong                              none 1, two 3
+      on seeds 100 (9), 101 (11), 102 (9), 103 (9), 104 (6), 105 (8), 106 (5), 107 (3), 108 (3), 110 (7), 111 (5)
+  drawn load 48    0.90 ± 0.03    0.07 ± 0.03    0.00 ± 0.00    0.98 ± 0.01    0.01 ± 0.01    0.00 ± 0.00    0.08 ± 0.04    0.03 ± 0.02
+    triage: 291 of 528 questions failed, first cause of each:
+       270  (no cause found)                                none 1, one 171, recall 14, two 84
+        17  earlier: recall wrong                           none 1, one 8, two 8
+         4  earlier: one wrong                              two 4
+      on seeds 100 (24), 101 (22), 102 (26), 103 (21), 104 (26), 105 (25), 106 (27), 107 (25), 108 (26), 109 (23), 110 (27), 111 (19)
+  not run, extra conditions (S03M_ALL=1, or --all): dealt load 6, dealt load 12, dealt load 18, dealt load 24, dealt load 36, dealt load 48
+  rows kept: results/s03_3_lottery_load_gpu.json (each failed question: triage --from it)

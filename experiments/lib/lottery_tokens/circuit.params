@@ -1,0 +1,6 @@
+use "lib/recruited_tokens" @ 6f38fa6240d9
+lot_shown, lot_current, lot_on, lot_back : size=20, rate=230
+others_shown, others_current, others_link : size=40
+OTHERS = {w: 3}
+LOT = {w: 7}
+LOT_LINK = {w: 8}
