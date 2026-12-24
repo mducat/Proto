@@ -8,6 +8,7 @@ title "A puzzle's attempts: a goal kept, what bars the way kept, a wave and a wa
 # (`blocked`, `barrier`, `gained`); its own file holds the world of the puzzles (a ring of eight places round a
 # centre), the wave and the walk carried out in it.
 gate conjunctions
+shared names
 use "lib/held_question" @ f4093f90ab2f without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

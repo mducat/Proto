@@ -45,14 +45,15 @@ WIDTH = 116
 
 def _tracked() -> set[Path] | None:
     """The files git tracks under `experiments/`, or None without git: the catalogue describes what is committed, so
-    that a folder still being written (not yet added) neither appears in it nor makes the test fail."""
+    that a folder still being written (not yet added) neither appears in it nor makes the test fail; nor does a file
+    whose local changes git is told to ignore (`skip-worktree`, the playground's)."""
     import subprocess
 
     try:
-        out = subprocess.run(["git", "ls-files", "experiments"], cwd=ROOT, capture_output=True, text=True, check=True)
+        out = subprocess.run(["git", "ls-files", "-v", "experiments"], cwd=ROOT, capture_output=True, text=True, check=True)
     except (OSError, subprocess.CalledProcessError):
         return None
-    return {(ROOT / line).resolve() for line in out.stdout.splitlines()}
+    return {(ROOT / line[2:]).resolve() for line in out.stdout.splitlines() if line[0] != "S"}
 
 
 def _folders() -> list[Path]:
@@ -106,10 +107,10 @@ def _sort_key(folder: Path):
 def _own(path: Path) -> str:
     """A `circuit.net` without its `use` lines nor its declaration of what `&` is (blank in their place), the file's
     own statements only."""
-    from ..compiler.parse import DECLARED
+    from ..compiler.parse import is_declaration
 
     return "\n".join("" if USE.fullmatch(line) or re.fullmatch(r'\s*use\s+"[^"]*".*', line)
-                     or DECLARED.fullmatch(line) else line
+                     or is_declaration(line) else line
                      for line in path.read_text(encoding="utf-8").splitlines())
 
 

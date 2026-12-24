@@ -4,6 +4,7 @@ title "A conclusion stored: the answer to a question linked to where it started,
 # token it ended on, under the name's key, by the writing the map's links use. The name asked afterwards is one
 # step: the chain of two relations has become a fact.
 gate conjunctions
+shared names
 use "lib/map_plan_shared" @ 57be110ff660 without bound_back
 
 part "links back, but for `is a`: a type holds no link to its individuals (L69)"

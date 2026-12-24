@@ -3,6 +3,7 @@ title "What is left to do, kept: every token that bars the way and the last one 
 # the way and a state on the last one met: the need holds while a token bars, the last one met is asked about
 # first, and what is taken clears the token the attempt was about and no other (circuit.protocol).
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

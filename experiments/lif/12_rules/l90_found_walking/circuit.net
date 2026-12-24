@@ -7,6 +7,7 @@ title "Things found by walking: nothing shows where the things are, and the netw
 # as to a thing. What is there is then shown by the world, and its token written as any thing shown: its place, and
 # its kind by its traits (L81). Only when no place is left does a kind sought become one that cannot be had (L87).
 # On lib/kinds; L85's and L87's parts copied in (docs/tech_debt.md).
+shared names
 use "lib/kinds" @ f79bd3531d13
 
 part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"

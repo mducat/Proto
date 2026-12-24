@@ -10,6 +10,7 @@ title "A supposition proposed: the network lists the things of a kind, supposes 
 # and the loop starts again from the subject. Refuted, the supposition is dropped, its token marked as tried, and
 # the next is taken; the series ends when a supposition stands or none is left. L116's and L117's lines are copied
 # (docs/tech_debt.md).
+shared names
 use "lib/held_question_synaptic" @ 88f4a7be48b6
 
 part "a question waits for a write"

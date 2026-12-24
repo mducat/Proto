@@ -8,6 +8,7 @@ title "Rules learnt and chained: the key that opens the gate lies behind a hatch
 # way was shut is set aside until something is gained (`beyond`); a thing a door keeps is no longer in hand
 # (`spent`); and a rule is written only on the kind of the door seen opening (`opening_kind`).
 # On lib/kinds; L85's to L87's parts copied in (docs/tech_debt.md).
+shared names
 use "lib/kinds" @ f79bd3531d13
 
 part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"

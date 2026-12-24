@@ -5,6 +5,7 @@ title "Exploring by need: the network goes back to exploring when something is l
 # becomes the current token, the wave and the walk take the agent there, and it explores from there by curiosity
 # (L91). A kind sought cannot be had only when no place is left to finish.
 # On lib/kinds; L85's, L87's, L90's and L91's parts copied in (docs/tech_debt.md).
+shared names
 use "lib/kinds" @ f79bd3531d13
 
 part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"

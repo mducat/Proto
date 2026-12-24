@@ -6,6 +6,7 @@ title "A box that turns: each push along the pointer of the box's own place, in 
 # network is asked whether the box is on its target. The wave from the target is made again before each push: where
 # the box must go next is read from its own place, so the way may bend.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

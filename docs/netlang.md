@@ -135,6 +135,7 @@ part "a named block"                            # parts group the view and the p
     sel[0] until done_ask, timer_ask            # one from each (`done_ask | timer_ask` would add an OR population)
     lesion "no veto": reached.veto              # a condition's cut, by role and part (slot[1].seen.recurrent: one copy)
     only "the selection", "done"                # a bench: the circuit cut down to these parts, the rest made inputs
+    homonyms landing                            # `landing` is also a library's `token.landing`, on purpose (below)
     agents "a", "b"                             # the run holds one whole copy of this circuit for each (below)
     channel ear <- mouth : w=HEARD              # what an agent's `mouth` drives in every other (0: the channel cut)
     use "L62" @ 7c5e4d3b8ee5                    # another experiment's circuit included, by id; @ pins its shape
@@ -170,6 +171,33 @@ file `use`s, nor of who uses it, so a new experiment with no such line can build
 does not declare it; do not remove it from a file that has it (every `&` of the file would become another motif, with
 other values and one population more: another network, to check as a new one). `safe conjunctions`, the line that
 asked for the conjunction by a veto before it was the default, is still read and changes nothing.
+
+**One name, one file.** A circuit and all the libraries under it share one set of names. So a name (population, bus,
+input, state, register, module) that one file defines and another file of the circuit defines too, at any level (`x`,
+`token.x` and `slot.x` are three levels of one name), is an error that gives both places: without it, a
+circuit's `committed` would take the values of a library's in `circuit.params`, and `any(slot.gone)` in a library would also
+read a circuit's `token.gone`. A definition under an `if` that is off does not count, nor a line taken out by `without`.
+What to do about it, in this order:
+
+- rename the circuit's own;
+- to replace the library's population: `use "lib/x" @ <pin> without ready`, then define `ready`;
+- to keep both under one name, at two levels: a line `homonyms landing, gone`, in the file that brings the two together (the
+  error names it). A bare name then is the one the line's own file defines, else the one of the files it uses (the
+  library goes on reading its own), and `token.landing` says which anywhere; `landing += x` takes the values of the
+  role it was made under. Two homonyms at one level (they would share their role) or of one population
+  (`token.gone` and `slot.gone` are both `gone_0`) are refused all the same.
+
+Giving values to a library's role in `circuit.params`, or another value to one of its constants, is tuning, and is not
+concerned.
+
+`module.name` (`token.x`, `token[j].x`, `token[<k].x`) reads what that module defines and nothing else; a name the
+module does not define is an error, with the nearest names it has.
+
+**`shared names`.** The circuits that had such a clash before 2026-12-24 (from L68 on, some libraries, the gate experiments,
+five copies in `.pins/`) hold a line `shared names` under their description: their clashes are accepted, and the names in clash
+are read as they were then (`module.name` takes every population of that name, whichever file made it), so that they
+give the fingerprints they gave. The line covers the clashes of the file with what it `use`s, not those of who uses it: a new
+experiment on such a library is checked. A new file does not declare it.
 
 `x[i, j]` is the population `x_i_j`. `def f(...):` defines a function of statements; `for` and `if` are Python's.
 Order is free: a name may be used before the line that defines it.
@@ -429,6 +457,7 @@ confirms it on the validation seeds. Both keep every job where `tune` does, so n
 - **`atleast(n, ...)` and `!x` are logic only by their tuning**: the floor (or the tonic drive) does the work, n
   is only checked against the number of inputs. Check a new operator's values with `--check`, and the circuit on a
   page (`proto.lif.lang.viewer.view`).
+- **A name of the library's defined again is an error** ("One name, one file"): rename yours, or say what is meant.
 - **A name never defined is an error** with the nearest names the file defines (a typo: `leave` for `left`).
 - **Changing the language**: circuits already written (L62, L63, playground) keep their fingerprint, or keep their
   shape and you say which changed (`circuit.fingerprint`, `circuit.shape`; the tests in `tests/test_lang_*.py`).

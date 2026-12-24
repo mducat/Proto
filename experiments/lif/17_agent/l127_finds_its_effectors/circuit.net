@@ -8,6 +8,7 @@ title "One agent finds what its effectors do by trying them: the one that brings
 #   With none kept, the first effector not yet fired for this question is; one that brought no answer is left
 #   for this question (`used_up`), and the next is fired after a pause.
 #   A kept effector that brings no answer is let go (L126's rule, for an act): the search starts again.
+shared names
 use "lib/agent_revises" @ 4cb7e9429f26
 module motor : EFFECTORS, cleared by clear_prog
 

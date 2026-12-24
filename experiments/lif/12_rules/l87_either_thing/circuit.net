@@ -9,6 +9,7 @@ title "A door that opens to either of two things: an alternative written beside 
 # without what the rule names. Later, with the key gone, the card is fetched at once; with the key there, the key
 # alone is fetched and the alternative is not read: one of the two is enough (in L85's rule, which holds two
 # kinds under one key, both are needed). On lib/kinds; L85's parts copied in (docs/tech_debt.md).
+shared names
 use "lib/kinds" @ f79bd3531d13
 
 part "the things of a kind: a thing sorted keeps its kind's identity in synapses, and answers when it is called"

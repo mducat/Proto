@@ -5,6 +5,7 @@ title "A push supposed before it is made: the box's move followed on the map, th
 # the agent pushes from where it stands; if not, it goes round as in G02 (the target's own move to the box, asked from
 # the box's place, gives the place behind).
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

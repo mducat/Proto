@@ -5,6 +5,7 @@ title "Two pushes in a row: the box's place carried by the network, moved by the
 # that token replaces the old one (`clear_box`, `keep_box`). Then it checks whether the box is on its target (G03's
 # `fits`) and whether it already stands behind the box (`there`), and goes on.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

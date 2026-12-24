@@ -17,32 +17,33 @@ class Module:
     def __init__(self, scope: "Scope", name: str, count: int, clears: list):
         self.scope, self.name, self.count, self.clears, self.names = scope, name, int(count), clears, set()
 
-    def __getattr__(self, stem):  # token.rec: every copy's rec
+    def __getattr__(self, stem):  # token.rec: every copy's rec, and no population of that name made elsewhere
         if stem.startswith("_"):
             raise AttributeError(stem)
-        return Array(self.scope, stem, ())
+        return Array(self.scope, stem, (), home=self.scope.home(self.name, stem))
 
     def __getitem__(self, k):  # token[j].link: copy j's
-        return View(self.scope, (int(k),), None)
+        return View(self, (int(k),), None)
 
     def before(self, k):  # token[<k]
-        return View(self.scope, (), lambda j: j < k)
+        return View(self, (), lambda j: j < k)
 
     def after(self, k):  # token[>k]
-        return View(self.scope, (), lambda j: j > k)
+        return View(self, (), lambda j: j > k)
 
     def but(self, k):  # token[!=k]
-        return View(self.scope, (), lambda j: j != k)
+        return View(self, (), lambda j: j != k)
 
 
 class View:
-    def __init__(self, scope, prefix, keep):
-        self.scope, self.prefix, self.keep = scope, prefix, keep
+    def __init__(self, module, prefix, keep):
+        self.module, self.prefix, self.keep = module, prefix, keep
 
     def __getattr__(self, stem):
         if stem.startswith("_"):
             raise AttributeError(stem)
-        return Array(self.scope, stem, self.prefix, self.keep)
+        scope = self.module.scope
+        return Array(scope, stem, self.prefix, self.keep, scope.home(self.module.name, stem))
 
 
 class Vec:
@@ -87,19 +88,25 @@ def _vec(x) -> Vec:
 
 class Array:
     """Populations of one stem whose indices start with `prefix` (and whose next index `keep` keeps): one
-    population once every index is given, or an array (a pattern) to index further or to take whole."""
+    population once every index is given, or an array (a pattern) to index further or to take whole. `home`: only
+    those a module made (`token.x`), or, "", those made outside modules; None: every population of the stem."""
 
-    def __init__(self, scope, stem, prefix, keep=None):
-        self.scope, self.stem, self.prefix, self.keep = scope, stem, tuple(prefix), keep
+    def __init__(self, scope, stem, prefix, keep=None, home=None):
+        self.scope, self.stem, self.prefix, self.keep, self.home = scope, stem, tuple(prefix), keep, home
+
+    @property
+    def made(self) -> dict[tuple, str]:
+        """The populations it is taken from, by their indices."""
+        return self.scope.made.get(self.stem, {}) if self.home is None else self.scope.inside.get((self.home, self.stem), {})
 
     def members(self) -> list[str]:
         n = len(self.prefix)
-        made = self.scope.made.get(self.stem, {})
+        made = self.made
         return [name for index, name in sorted(made.items())
                 if index[:n] == self.prefix and len(index) > n and (self.keep is None or self.keep(index[n]))]
 
     def is_array(self) -> bool:
-        made = self.scope.made.get(self.stem, {})
+        made = self.made
         return self.keep is not None or (self.prefix not in made and bool(self.members()))
 
     def __getitem__(self, index):
@@ -108,22 +115,22 @@ class Array:
             out.stem = self.stem
             return out
         index = index if isinstance(index, tuple) else (index,)
-        return Array(self.scope, self.stem, self.prefix + tuple(int(i) for i in index))
+        return Array(self.scope, self.stem, self.prefix + tuple(int(i) for i in index), home=self.home)
 
     def __iter__(self):
         return iter([Sig(n, self.scope.net) for n in self.members()])
 
     def before(self, k):  # kept[<k]: the populations of the array numbered below k
-        return Array(self.scope, self.stem, self.prefix, lambda j: j < k)
+        return Array(self.scope, self.stem, self.prefix, lambda j: j < k, self.home)
 
     def after(self, k):  # kept[>k]: the populations of the array numbered above k
-        return Array(self.scope, self.stem, self.prefix, lambda j: j > k)
+        return Array(self.scope, self.stem, self.prefix, lambda j: j > k, self.home)
 
     def but(self, k):  # kept[!=k]: all but number k
-        return Array(self.scope, self.stem, self.prefix, lambda j: j != k)
+        return Array(self.scope, self.stem, self.prefix, lambda j: j != k, self.home)
 
     def signal(self) -> str:
-        made = self.scope.made.get(self.stem, {})
+        made = self.made
         if self.prefix in made:
             return made[self.prefix]
         if not self.is_array():  # not made yet: named as it will be
@@ -189,6 +196,12 @@ class Scope:
         self.net, self.L, self.roles = net, L, roles
         self.defaults = defaults or {}  # a kind of statement (gate, state, ...) -> its values unless its role's say
         self.where = lambda: None  # the `.net` line being run: (file, line, text, its loop variables)
+        self.line = lambda: None  # the same, as (file, line) only
+        self.files: dict = {}  # the files of the expanded circuit (`parse.File`), by path
+        self.inside: dict[tuple, dict[tuple, str]] = {}  # (module or "", stem) -> `made`'s, those defined there alone
+        self.definers: dict[str, dict[tuple, int]] = {}  # a stem -> {(module or "", file): the first line defining it}
+        self.shared: set[str] = set()  # the stems a file of `shared names` defines and another file too
+        self.homonyms: set[str] = set()  # the stems defined at two levels by two files, declared `homonyms`
         self.origins: dict[str, tuple] = {}  # a population -> the line that made it (`where`)
         self.used: dict[tuple, dict] = {}  # (file, line) -> the values each role gave it, for the blueprint
         self.module_of: dict[str, tuple] = {}  # a population made in a module -> (its name, its count, its copy)
@@ -221,11 +234,50 @@ class Scope:
         return stem + "".join(f"_{i}" for i in index)
 
     def ref(self, stem: str) -> Array:
-        """A name read: this copy's if the module being written defines it, else every population of the stem."""
-        if self.copy and stem in self.copy[-1][0].names:
-            module, k = self.copy[-1]
-            return Array(self, stem, (k,))
+        """A name read: this copy's if the module being written defines it, else every population of the stem. A
+        homonym (`homonyms x`) is the one the line's own file defines, else the one of the files it uses."""
+        module, k = self.copy[-1] if self.copy else (None, None)
+        if stem in self.homonyms and not self.dry:
+            home = self._nearest_home(stem)
+            return Array(self, stem, (k,) if module is not None and home == module.name else (), home=home)
+        if module is not None and stem in module.names:
+            return Array(self, stem, (k,), home=self.home(module.name, stem))
         return Array(self, stem, ())
+
+    def home(self, module: str, stem: str) -> str | None:
+        """Where `module.stem` is looked for: in that module alone; None (every population of the stem, whoever made
+        it) in a file of `shared names` or for a name such a file shares, and while the names are being learned."""
+        if self.dry or stem in self.shared or self._old_line():
+            return None
+        if (module, stem) not in self.inside:
+            near = _nearest(stem, sorted(s for m, s in self.inside if m == module))
+            others = sorted(self.definers.get(stem, {}))
+            raise NameError(f"`{module}.{stem}`: the module {module} defines no `{stem}`"
+                            + (f"; {' and '.join(_level(m, stem) + ' is' for m, _ in others)} defined"
+                               + (f" outside modules: write `{stem}`" if [m for m, _ in others] == [""] else "")
+                               if others else "")
+                            + (f"; did you mean {' or '.join(f'`{module}.{n}`' for n in near)}?" if near else ""))
+        return module
+
+    def _old_line(self) -> bool:
+        """Whether the line being run is of a file that declares `shared names`."""
+        if not any(f.shared for f in self.files.values()):
+            return False
+        o = self.line()
+        return o is not None and o[0] in self.files and self.files[o[0]].shared
+
+    def _nearest_home(self, stem: str) -> str:
+        """The level (a module, or "" outside them) a homonym read by its bare name is taken from: the line's own
+        file's, else that of the files it uses, else the only one there is."""
+        o = self.line()
+        file, found = o[0] if o else None, self.definers[stem]
+        for near in ({file}, closure(self.files, file) if file in self.files else set(), {f for _, f in found}):
+            if levels := sorted({m for m, f in found if f in near}):
+                if len(levels) == 1:
+                    return levels[0]
+                break
+        raise NameError(f"`{stem}` is a homonym, of {' and '.join(_level(m, stem) for m in levels)}: say which "
+                        f"(`module.{stem}`)")
 
     def role(self, stem: str) -> str:
         return f"{self.copy[-1][0].name}.{stem}" if self.copy else stem
@@ -238,8 +290,20 @@ class Scope:
             index = (k,) + index
         index = tuple(int(i) for i in index)
         name = self.name(stem, index)
-        self.made.setdefault(stem, {})[index] = name
+        self.record(stem, index, name)
         return name
+
+    def record(self, stem: str, index: tuple, name: str) -> None:
+        """A population made under a stem and its indices, and which file made it, in which module."""
+        module = self.copy[-1][0].name if self.copy else ""
+        self.made.setdefault(stem, {})[index] = name
+        self.inside.setdefault((module, stem), {})[index] = name
+        self.define_at(module, stem)
+
+    def define_at(self, module: str, stem: str) -> None:
+        """Keep, while the names are being learned, which line of which file defined a stem (its first) in a module."""
+        if self.dry and (o := self.line()) is not None:
+            self.definers.setdefault(stem, {}).setdefault((module, o[0]), o[1])
 
     def values(self, role: str | list, inline: dict | None, required: bool = True, kind: str | None = None) -> dict:
         """A role's values (`circuit.params`), over the default values of its kind (`default gate : ...`), changed
@@ -278,10 +342,77 @@ class Scope:
                 self.copy.pop()
 
 
+def _level(module: str, stem: str) -> str:
+    return f"`{module}.{stem}`" if module else f"`{stem}`"
+
+
+def _nearest(name: str, names: list[str], n: int = 3) -> list[str]:
+    """The names nearest `name`: by the start they share, then by their likeness (difflib's ratio), which alone
+    ranks short names badly (`leave` is nearer `reached` than `left` by it)."""
+    import difflib
+    import os
+
+    def score(other):
+        return len(os.path.commonprefix([name, other])) / max(len(name), 1) + difflib.SequenceMatcher(None, name, other).ratio()
+
+    return [o for o in sorted(names, key=score, reverse=True) if score(o) >= 0.6][:n]
+
+
+def closure(files: dict, file: str) -> set[str]:
+    """A file and all those it uses, in turn."""
+    out, todo = set(), [file]
+    while todo:
+        f = todo.pop()
+        if f not in out:
+            out.add(f)
+            todo += files[f].uses
+    return out
+
+
+def check_homonyms(scope: Scope) -> None:
+    """Once the names are known (the first pass, so that a definition under an `if` that is off does not count): a
+    name defined by two files, at any level (`x`, `token.x`, `slot.x`), is an error, so that no circuit takes the
+    place of a library's population, its values or its readers in silence. It is allowed when a file that brings the
+    two together declares `homonyms x` (two populations at two levels, read apart: `Scope.ref`) or `shared names` (a
+    circuit written before this check: `Scope.home`)."""
+    reach = {f: closure(scope.files, f) for f in scope.files}
+    errors = []
+    for stem, found in scope.definers.items():
+        places = sorted(found.items(), key=lambda item: (len(reach[item[0][1]]), item[0]))  # a library's before its user's
+        for i, ((m1, f1), n1) in enumerate(places):
+            for (m2, f2), n2 in places[i + 1:]:
+                if f1 == f2:
+                    continue
+                joining = [f for f, r in reach.items() if f1 in r and f2 in r]
+                if any(scope.files[f].shared for f in joining):
+                    scope.shared.add(stem)
+                    continue
+                last = min(joining, key=lambda f: len(reach[f]))  # the one that brings them together
+                said = (f"{_level(m1, stem)} ({f1}, line {n1}) and {_level(m2, stem)} ({f2}, line {n2}) are two "
+                        f"definitions of one name, in two files")
+                if any(stem in scope.files[f].homonyms for f in joining):
+                    same = set(scope.inside.get((m1, stem), ())) & set(scope.inside.get((m2, stem), ()))
+                    if stem in scope.modules:
+                        errors.append(f"{said}, declared `homonyms`, but one is a module: rename one")
+                        continue
+                    if m1 != m2 and not same:
+                        scope.homonyms.add(stem)
+                        continue
+                    errors.append(f"{said}, declared `homonyms`, but " + (
+                        "at one level: they would share their values in circuit.params" if m1 == m2 else
+                        f"they would be one population ({scope.name(stem, min(same))})") + ": rename one")
+                else:
+                    errors.append(f"{said}. Rename one; or take the library's out (`use \"...\" without {stem}`) to "
+                                  f"replace it; or, if two populations of one name are meant, at two levels, declare "
+                                  f"`homonyms {stem}` in {last}")
+    if errors:
+        raise NameError("\n".join(errors))
+
+
 def _signals(x) -> list[str]:
     """Populations of `x`: a signal, an array taken whole, or a list or generator of them."""
     if isinstance(x, Array):
-        made = x.scope.made.get(x.stem, {})
+        made = x.made
         if x.prefix in made and x.keep is None:
             return [made[x.prefix]]
         members = x.members()

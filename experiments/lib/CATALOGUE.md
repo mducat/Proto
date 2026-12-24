@@ -13,7 +13,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/cycle_clock`: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen, used by 1
 - `lib/held_question`: A question held and answered on the map: its relations in slots, its answer stored, a name defined, used by 18
 - `lib/held_question_synaptic`: A question held and answered on the map, the links of a token held in synapses, used by 16
-- `lib/inputs`, used by 3
+- `lib/inputs`, used by 2
 - `lib/kind_rules`: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold, used by 9
 - `lib/kinds`: Kinds known by their traits: a thing looked at stores `is a` to the kind it resembles, used by 17
 - `lib/learned_order`: A choice of what to do next, learned from a late reward, used by 5
@@ -571,13 +571,12 @@ mV`, `pulse seen[k] for SHOW at 120 Hz`.
 
 - **Files**: circuit.params
 
-**Used by** (3)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L82.1 | The eye alone: the traits of a thing read from an image of 16 by 16 pixels | params (not pinned) |
 | lib/signs | Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard | params @4e77f5508fce |
-| playground |  | params (not pinned) |
 
 ## lib/kind_rules: Rules on kinds learnt by trying: what opens a door written on its kind, revised, with another way and what not to hold
 

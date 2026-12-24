@@ -15,6 +15,7 @@ title "Rules on kinds learnt by trying: what opens a door written on its kind, r
 # PUT_DOWN, the two say differently what is in hand. OWN_RULE: nothing is lacking only where a rule was read that names
 # what is in hand (L101). An experiment's controls are those constants, by condition, and
 # its lesions. Each circuit was compared with that of the experiment it comes from (tests/test_lib_kind_rules.py).
+shared names
 use "lib/kinds" @ f79bd3531d13
 switches REVISE, CONTRADICTED, GONE, ALTERNATIVE, ADDED, SECOND_STORE, OPENINGS
 switches PUT_DOWN, BAN, PLACES, RETURN, CHAINED, CREDIT, BEYOND, LOST, OWN_RULE, STRAY_STEP

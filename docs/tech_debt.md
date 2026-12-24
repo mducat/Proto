@@ -214,12 +214,20 @@ them until one of those experiments is taken up again.
   is called; to check on L66 and the walks before changing it.
 - **L113 copies L110's line** (`timer_ask until writing_now`, with its value). Pay off: into
   `lib/held_question_synaptic`, pinned again by L80, L110 and L113 (another fingerprint for L80: to run again).
-- **A circuit's name can replace a library's population in silence.** `kept[q] = ...` in a loop of L118's first
-  circuit replaced eight items of `lib/tour_walk`'s `kept`, and links to tokens found again were no longer written;
-  nothing was reported (a name used twice is refused only when declared whole). Again in G03 (2026-12-18): a
-  `bus landing` of the circuit's own was accepted beside lib/map's per-token `landing`, and `landing += on_goal` in
-  `in token:` added to the library's, which writes links (seen by `timeline`, renamed `box_lands`). Pay off: the
-  compiler refuses an item assigned over a population another file made, and a name declared twice at two levels.
+- **43 files keep `shared names`** (2026-12-24): since then the compiler refuses a name two files of a circuit define
+  (`docs/netlang.md`, "One name, one file"), which paid "a circuit's name can replace a library's population in
+  silence" (L118's `kept`, G03's `landing`). The circuits already written with such a clash (`idle`, `home` in
+  lib/held_question, `taken` in the puzzles and the gate experiments, `lost` in lib/kind_rules, ...) are kept as they were
+  by that line, two of them with an effect on the circuit (the next two items). Pay off: rename when a library is
+  next changed and pinned again.
+- **L128's `committed : w=9` replaces lib/needs_suppose's `committed : SHUT`** (found 2026-12-24 by compiling, not
+  corrected): `committed_0` to `committed_3` go from a weight of 20 to 9, and the NOT they are made with from tonic 40 and
+  silence 120 to 12 and 8, at which a state may get through at times. The effect on L128's results is not measured. Pay
+  off: L128's own renamed, `shared names` taken out, L128 reported again (its fingerprint changes).
+- **L130's `token.gone` is read by lib/needs_suppose's `spent = any(slot.gone)`** (found 2026-12-24 by compiling, not
+  corrected): 40 populations more reach `spent`, which so fires when a move has been made from the place where the agent stands,
+  not only when a slot's step is taken. The effect on L130's results is not measured. Pay off: L130's renamed,
+  `shared names` taken out, L130 reported again (its fingerprint changes).
 - **A token goes on writing after its question** (`closing` holds as long as `dead`, until the question is cleared):
   a fact shown after a question with no clear in between is written on the question's first token too (traced in
   L116 and L117, whose protocols clear before `suppose`). Pay off: `closing` ended by its own write in
@@ -484,9 +492,10 @@ the project is summed up and the simplified repository is made, not before. Not 
   `lib/puzzle_synaptic`), and reads L82's `eye.npz` from another experiment's folder. Pay off: the eye and the kinds as
   a library on names both bases share. L124's own circuit lacks two fixes `lib/agent_looks` has (the latch `at_a_loss`
   thwarting the next need; a need held off past its episode): L124 on the library, reported again.
-- **A module's name that a library also has is read as the library's** in `any(module.name)`: L127's `some_left`
+- **L127 reads a library's name for its module's** in `any(module.name)` (refused in new files since 2026-12-24, L127 keeps it by
+  `shared names`): L127's `some_left`
   reads lib/held_question's `untried` and its `going` a library's `go`, so its need never yields by `helpless`
-  (nothing lost there: the world always answers). L128 renames them; the compiler should refuse or scope the name.
+  (nothing lost there: the world always answers). L128 renames them.
   An index named `w` repeats every line with a `w=` value. L128: the 0.47 effectors above four for a use, the loss
   on seed 101 and `a look did not end` on seed 103 are not traced; its `DECIDE = 400` (the kind read longer, the
   link `is a` of one key in six was not written at 250) belongs in lib/agent_sees, with L125 to L127 run again.

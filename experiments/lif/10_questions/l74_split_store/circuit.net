@@ -5,6 +5,7 @@ title "More than three links a token: the store of links in two, by the relation
 # three links a store (docs/experiments/lif/10_questions/l74_lif_split_store.md): so the store is divided, not the
 # decoding changed.
 gate conjunctions
+shared names
 use "lib/map_plan_shared" @ 57be110ff660 without bound, bound_back, stored
 
 part "the store of links in two: a relation's store by STORE_OF (no link back for `is a`, L69)"

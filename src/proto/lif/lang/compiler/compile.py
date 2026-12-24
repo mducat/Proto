@@ -13,8 +13,8 @@ from ...config import LIFConfig
 from ...net import Net, several  # noqa: F401 (`several`: imported from here before)
 from .logic import BOTH, GATE, And, Logic, Mark, Not, Or, Ref, any_of
 from .logic import _expr as as_expr
-from .names import Array, Decoding, Encoding, Weighted, Module, State, Vec, Scope, _first_name, _is_array, _signals, _vec
-from .parse import _defined, _Names, expand, translate
+from .names import Array, Decoding, Encoding, Weighted, Module, State, Vec, Scope, _first_name, _is_array, _nearest, _signals, _vec, check_homonyms
+from .parse import _defined, _Names, expand_files, translate
 from .values import Count, _merge, _strip, read_values
 
 # Python's functions a `.net` may call; any other name is a population (`set`, `copy`, `input` included)
@@ -104,7 +104,7 @@ def _cache_key(folder: Path, condition) -> str:
 
 def _compile_net(folder: Path, condition: str | None = None, config: LIFConfig | None = None):
     path = folder / "circuit.net"
-    lines, origins, pins = expand(path)
+    lines, origins, _, files = expand_files(path)
     code = translate("\n".join(lines))
     from .values import printing_once
 
@@ -124,9 +124,11 @@ def _compile_net(folder: Path, condition: str | None = None, config: LIFConfig |
         scope.dry = dry
         scope.only = []  # `only "part", ...`: a bench, the circuit cut down to those parts (`compiler.bench`)
         scope.where = _where(path, lines, origins)
+        scope.line = _line(path, origins)
+        scope.files = files
         L.where = scope.where
         if names is not None:
-            scope.made, modules = names
+            scope.made, modules, scope.inside, scope.definers, scope.shared, scope.homonyms = names
             for module in modules.values():
                 scope.modules[module.name] = Module(scope, module.name, module.count, [])
                 scope.modules[module.name].names = module.names
@@ -139,7 +141,8 @@ def _compile_net(folder: Path, condition: str | None = None, config: LIFConfig |
                 error.add_note(f"at {where}, line {n}: {lines[frame.lineno - 1].strip()}")
             raise
         if dry:
-            names = (scope.made, scope.modules)
+            check_homonyms(scope)
+            names = (scope.made, scope.modules, scope.inside, scope.definers, scope.shared, scope.homonyms)
     _finish(scope)
     L.origins = scope.origins
     L.used = scope.used
@@ -175,6 +178,21 @@ def _where(path: Path, lines: list[str], origins: list[tuple[str, int]]):
         return file, n, _strip(lines[f.f_lineno - 1]).strip(), variables
 
     return where
+
+
+def _line(path: Path, origins: list[tuple[str, int]]):
+    """`_where`, as (file, line) alone: asked at each name defined, or read in a module by its name."""
+    import sys
+
+    filename = str(path)
+
+    def line():
+        f = sys._getframe(1)
+        while f is not None and f.f_code.co_filename != filename:
+            f = f.f_back
+        return origins[f.f_lineno - 1] if f is not None and f.f_lineno <= len(origins) else None
+
+    return line
 
 
 def _axes(scope: Scope) -> dict[str, list[str]]:
@@ -325,6 +343,15 @@ def _target_stem(target) -> str:
     return str(target)
 
 
+def _target_role(scope: Scope, target) -> str:
+    """The role of what a `+=`, `floor` or `until` acts on: its name, in the module being written; a homonym's, where
+    it was made, so that `landing += x` in `in token:` does not take the values of a library's `token.landing`."""
+    stem = _target_stem(target)
+    if stem in scope.homonyms and getattr(target, "home", None) is not None:
+        return f"{target.home}.{stem}" if target.home else stem
+    return scope.role(stem)
+
+
 def _lanes(scope: Scope, target) -> list[str]:
     """The populations a write or a `+=` reaches: a state's latches (by name), a register's input relays."""
     names = _signals(target)
@@ -398,6 +425,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
                         net.drives[name] = mv
 
     def module(name, count, clears):
+        scope.define_at("", name)  # a module's name hides a population's of that name, and a module's of another file
         m = scope.modules.get(name) or Module(scope, name, count, clears)
         m.clears, m.count = clears, int(count)
         scope.modules[name] = m
@@ -425,8 +453,8 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         if scope.copy:
             raise ValueError("a register is declared outside modules")
         for k in range(int(count)):
-            scope.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
-            scope.made.setdefault(f"{stem}_in", {})[(k,)] = f"{stem}_in_{k}"
+            scope.record(stem, (k,), f"{stem}_{k}")
+            scope.record(f"{stem}_in", (k,), f"{stem}_in_{k}")
         if dry:
             return
         values = scope.values(stem, inline, kind="register")
@@ -497,7 +525,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             return None
         before = net.mark()
         drive_(target, source, inline)
-        role = scope.role(_target_stem(target))
+        role = _target_role(scope, target)
         scope.cut(f"{role}.{_first_name(source)}", scope.copy[-1][1] if scope.copy else None, _names(net.since(before)))
         return None
 
@@ -506,7 +534,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         if stem not in scope.made:  # a target the file never declares nor defines: a typo, say
             _undefined(scope, stem, f"`{stem} += ...`")
         targets = _lanes(scope, target)
-        role = scope.role(_target_stem(target))
+        role = _target_role(scope, target)
         edge = f"{role}.{_first_name(source)}"
         values = scope.values([edge, role], inline, required=False, kind="drive")
         if "w" not in values:
@@ -559,7 +587,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
     def floor(target, inline):
         if dry:
             return None
-        role = scope.role(_target_stem(target))
+        role = _target_role(scope, target)
         values = scope.values(role, inline, required=False, kind="floor")
         before = net.mark()
         for t in _signals(target):
@@ -570,7 +598,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
     def until(target, cond, inline):
         if dry:
             return None
-        role = scope.role(_target_stem(target))
+        role = _target_role(scope, target)
         o = scope.values([f"{role}.until", role], inline, required=False, kind="until")
         w = o.pop("w", None) or o.pop("clear")
         before = net.mark()
@@ -584,7 +612,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         (ms), `p`, by the edge `x.y`, then `x`."""
         if dry:
             return None
-        role = scope.role(_target_stem(target))
+        role = _target_role(scope, target)
         edge = f"{role}.{_first_name(source)}"
         values = scope.values([edge, role], inline, required=False, kind="until")
         values.pop("size", None)
@@ -606,7 +634,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         learned."""
         if dry:
             return None
-        role = scope.role(_target_stem(target))
+        role = _target_role(scope, target)
         edge = f"{role}.{_first_name(source)}"
         values = scope.values([edge, role], inline, required=False, kind="until")
         values.pop("size", None)
@@ -632,7 +660,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         stem = _target_stem(target)
         if stem not in scope.made:
             _undefined(scope, stem, f"`{stem} <~ ...`")
-        role = scope.role(stem)
+        role = _target_role(scope, target)
         edge = f"{role}.{_first_name(source)}"
         values = scope.values([edge, role], inline, required=False, kind="bind")
         values.pop("size", None)  # the population's own, where the values come from its role
@@ -724,7 +752,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
 
     def wta(stem, inputs, inline):
         for k in range(len(_signals(inputs))):
-            scope.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
+            scope.record(stem, (k,), f"{stem}_{k}")
         if dry:
             return None
         before = net.mark()
@@ -743,7 +771,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         if scope.copy:
             raise ValueError("a ring is declared outside modules")
         for k in range(int(count)):
-            scope.made.setdefault(stem, {})[(k,)] = f"{stem}_{k}"
+            scope.record(stem, (k,), f"{stem}_{k}")
         if dry:
             return
         values = dict(scope.values(stem, None, kind="ring"))
@@ -903,18 +931,6 @@ def _finish_state(scope: Scope, s) -> None:
                 gate = _materialize(scope, s.until, f"{lane}_until", _merge(values["until"]))
                 L.until(lane, gate, values["until_w"])
                 scope.cut(f"{s.role}.until", s.copy, _names(net.since(before)))
-
-
-def _nearest(name: str, names: list[str], n: int = 3) -> list[str]:
-    """The names nearest `name`: by the start they share, then by their likeness (difflib's ratio), which alone
-    ranks short names badly (`leave` is nearer `reached` than `left` by it)."""
-    import difflib
-    import os
-
-    def score(other):
-        return len(os.path.commonprefix([name, other])) / max(len(name), 1) + difflib.SequenceMatcher(None, name, other).ratio()
-
-    return [o for o in sorted(names, key=score, reverse=True) if score(o) >= 0.6][:n]
 
 
 def _undefined(scope: Scope, stem: str, where: str) -> None:

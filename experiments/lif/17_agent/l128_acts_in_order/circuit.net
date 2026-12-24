@@ -9,6 +9,7 @@ title "One agent goes, takes, comes back and uses: acts in order toward a need, 
 # to be where the question passed before it ended (the store), and the store opened. At each step it fires the
 # effector it knows for that effect, or else the effectors in turn until the effect comes; the effector that
 # brought an effect is kept for that effect.
+shared names
 use "lib/agent_revises" @ 4cb7e9429f26
 module motor : EFFECTORS, cleared by clear_prog
 index v : WANTS

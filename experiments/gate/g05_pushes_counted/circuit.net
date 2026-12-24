@@ -5,6 +5,7 @@ title "Pushes counted before they are made: the box followed in thought to its t
 # the target's (`fits`): the pushes it will need, counted by the steps of a supposition the world never sees. Then the
 # pushes are made as in G04.
 gate conjunctions
+shared names
 use "lib/held_question" @ cd736ec190aa without sent, sent_b
 
 part "a store read one stage sooner: its units vetoed by the token not chosen and by no relation asked"

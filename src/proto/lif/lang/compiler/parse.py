@@ -4,6 +4,7 @@ points at the `.net` line."""
 from __future__ import annotations
 
 import ast
+import dataclasses
 import re
 from pathlib import Path
 
@@ -97,6 +98,22 @@ def _without(lines: list[str], names: list[str], where: str) -> tuple[list[str],
 DECLARED = re.compile(r"\s*(gate|safe) conjunctions\s*(#.*)?")
 GATES = re.compile(r"\s*gate conjunctions\s*(#.*)?")
 SAFE_BY_DEFAULT = True
+SHARED = re.compile(r"\s*shared names\s*(#.*)?")
+HOMONYMS = re.compile(r"\s*homonyms\s+(\w+(?:\s*,\s*\w+)*)\s*(#.*)?")
+
+
+def is_declaration(line: str) -> bool:
+    """Whether a line only says how its file is read (`gate conjunctions`, `shared names`, `homonyms a, b`)."""
+    return any(p.fullmatch(line) for p in (DECLARED, SHARED, HOMONYMS))
+
+
+@dataclasses.dataclass
+class File:
+    """A `circuit.net` of an expanded circuit, for the check of its names (`names.check_homonyms`)."""
+
+    shared: bool = False  # it declares `shared names`: written before two files could not define one name
+    homonyms: set = dataclasses.field(default_factory=set)  # the names it declares `homonyms`
+    uses: set = dataclasses.field(default_factory=set)  # the files it `use`s, by path
 
 
 def _marked(line: str) -> str:
@@ -118,13 +135,16 @@ def _own(lines: list[str]) -> list[str]:
     before the conjunction by a veto was the language's) keeps `a & b` and `a while b` as one operator, the gate by
     disinhibition; in any other `a & b` is a conjunction by a veto and `a while b` the gate. The declaration is the
     file's own, not that of what it uses; it becomes a comment (as `safe conjunctions`, the declaration of the
-    conjunction by a veto before it was the default, still accepted)."""
+    conjunction by a veto before it was the default, still accepted). `shared names` and `homonyms a, b`, read by
+    `expand_files`, become comments too."""
     gates = any(GATES.fullmatch(line) for line in lines)
     safe = not gates and (SAFE_BY_DEFAULT or any(DECLARED.fullmatch(line) for line in lines))
     out = []
     for line in lines:
         if DECLARED.fullmatch(line):
             out.append(re.sub(r"(gate|safe) conjunctions", r"# \1 conjunctions", line, count=1))
+        elif is_declaration(line):
+            out.append(re.sub(r"(shared|homonyms)", r"# \1", line, count=1))
         else:
             out.append(_marked(line) if safe else line)
     return out
@@ -133,11 +153,19 @@ def _own(lines: list[str]) -> list[str]:
 def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int]], list[tuple[Path, str]]]:
     """A `circuit.net` with every `use "folder"` replaced by that folder's `circuit.net`, expanded in turn, between
     two comment lines: (its lines, where each comes from as (file, line), the pins `use "folder" @ shape` asks)."""
+    return expand_files(path, seen)[:3]
+
+
+def expand_files(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int]], list[tuple[Path, str]], dict[str, File]]:
+    """`expand`, and the files it read, by path, each with what it declares of its names and the files it uses."""
     path = Path(path)
     if path.resolve() in seen:
         raise RecursionError(f"{path} uses itself: {' -> '.join(str(p) for p in seen)}")
     lines, origins, pins = [], [], []
     own = path.read_text(encoding="utf-8").splitlines()
+    me = File(any(SHARED.fullmatch(line) for line in own),
+              {name for line in own if (m := HOMONYMS.fullmatch(line)) for name in _commas(m.group(1))})
+    files = {str(path): me}
     own = _own(own)  # this file's own `&` and `while`, not those of what it uses
     for n, line in enumerate(own, 1):
         m = USE.fullmatch(line)
@@ -152,7 +180,9 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
 
             folder = resolve_pin(folder, m.group(3), "net", shape_of, m.group(2), f"{path}: ")
             pins.append((folder, m.group(3)))
-        inner, inner_origins, inner_pins = expand(folder / "circuit.net", seen + (path.resolve(),))
+        inner, inner_origins, inner_pins, inner_files = expand_files(folder / "circuit.net", seen + (path.resolve(),))
+        me.uses.add(str(folder / "circuit.net"))
+        files.update(inner_files)
         note = ""
         if m.group(4):  # `without a, b`: the library's statements naming them taken out, for this user to write its own
             inner, counts = _without(inner, _commas(m.group(4)), f'{path}:{n}: use "{m.group(2)}"')
@@ -165,7 +195,7 @@ def expand(path: Path, seen: tuple = ()) -> tuple[list[str], list[tuple[str, int
         lines.append(f"{indent}# ---- end of {m.group(2)}/circuit.net ----")
         origins.append((str(path), n))
         pins += inner_pins
-    return lines, origins, pins
+    return lines, origins, pins, files
 
 
 INDEX = re.compile(r"index\s+(.+)")
@@ -177,8 +207,9 @@ SWITCHES = re.compile(r"switches\s+([A-Z]\w*(?:\s*,\s*[A-Z]\w*)*)")  # the const
 
 def switched(source: str) -> str | None:
     """The statements of a `.net` that declares `switches`, without comments, title and part names; None for one that
-    does not. A part that is off as the library gives it is not in the library's shape: this says whether it changed."""
-    lines = [_strip(raw).rstrip() for raw in source.splitlines()]
+    does not. A part that is off as the library gives it is not in the library's shape: this says whether it changed.
+    What the file declares of its names (`shared names`, `homonyms`) makes nothing and is left out."""
+    lines = [_strip(raw).rstrip() for raw in source.splitlines() if not (SHARED.fullmatch(raw) or HOMONYMS.fullmatch(raw))]
     if not any(SWITCHES.fullmatch(line.strip()) for line in lines):
         return None
     return "\n".join(re.sub(r'part\s+"[^"]*"', "part", line) for line in lines

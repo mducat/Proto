@@ -91,7 +91,7 @@
       ]
     },
     "names": {
-      "match": "^\\s*(names)\\s+([A-Za-z_]\\w*)",
+      "match": "^\\s*(names|homonyms)\\s+([A-Za-z_]\\w*)",
       "captures": {
         "1": { "name": "keyword.other.names.proto" },
         "2": { "name": "entity.name.variable.proto" }
