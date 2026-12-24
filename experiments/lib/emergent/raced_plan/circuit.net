@@ -4,7 +4,7 @@ title "The next move as a race: which way out of the place where it stands does 
 # links, a cell fires if its partner does and the place it leads to is the one held: of all the links the wave
 # goes through, only those that arrive where the network stands are heard. The first of them names the move that
 # undoes it and shuts the others out. The wave comes from the goal, so that move goes towards it.
-use "lib/emergent/learned_plan"
+use "lib/emergent/learned_plan" @ f6edea34bb8a
 
 part "where it stands"
     input notice                             # hears the places as they are lit (on while the map is learned, too)

@@ -171,8 +171,8 @@ def test_a_modulator_scales_the_synapses_the_library_made():
     from proto.lif.lang.runner.protocol import experiment
 
     assert translate("link_on <~ current scaled by replay : by=RECALL").startswith("_scaled(")
-    root = Path(__file__).resolve().parents[1] / "experiments" / "emergent" / "s05_learned_plan"
+    root = Path(__file__).resolve().parents[1] / "experiments" / "emergent" / "s05_learned_plan" / "1_wave"
     made = {p.name: p for p in experiment(str(root)).build("wave")[1].projections}
     link, trace = made["current_binds_link_on"], made["shown_traces_link_on"]
     assert link.scaler == "replay" and link.synapse.scale > 1 and "scaled" in link.on_pre
-    assert trace.synapse.after > 0 and not trace.scaler
+    assert trace.synapse.after > 0 and trace.scaler == "replay" and trace.synapse.scale == 0

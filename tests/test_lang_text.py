@@ -601,7 +601,7 @@ def test_a_link_bound_in_synapses_names_its_gate_and_its_clear(tmp_path):
 
     plain = compile_net(folder(tmp_path, "input tonic, a\nbus b\nb += a\n", "", "b : w=5"))[1].circuit()
     # (nor what a population and a projection say of themselves since: `kind`, `of`, `synapse`, `role`)
-    projections = [{k: v for k, v in asdict(p).items() if k not in ("gate", "clear", "matrix", "synapse", "role")}
+    projections = [{k: v for k, v in asdict(p).items() if k not in ("gate", "clear", "scaler", "matrix", "synapse", "role")}
                    for p in plain.projections]
     populations = [{k: v for k, v in asdict(p).items() if k not in ("kind", "of")} for p in plain.populations]
     data = {"populations": populations, "projections": projections}

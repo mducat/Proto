@@ -1,2 +1,2 @@
-use "lib/emergent/learned_plan"
+use "lib/emergent/learned_plan" @ b6f8c32001a6
 SAME = matrix("lib/emergent/raced_plan/same.npz", "same")   # one to one: a cell and its partner

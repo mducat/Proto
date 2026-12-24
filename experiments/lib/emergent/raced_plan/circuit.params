@@ -1,4 +1,4 @@
-use "lib/emergent/learned_plan"
+use "lib/emergent/learned_plan" @ 157d83018d37
 deep_shown, deep_current, deep_on, deep_back : size=1076
 deep_shown_brake, deep_current_brake : size=100
 notice, keep, clear_headed : size=40

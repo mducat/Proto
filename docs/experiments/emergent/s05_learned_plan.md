@@ -45,7 +45,7 @@ Written before the runs. "Wired" is L67 step 1 on the same seeds (0.96 near, 0.8
 **What would count against it.** Places lit in an order that does not follow the distance; or a walk that does as well
 with no wave.
 
-## State on 2026-12-24 (unfinished; tuning seeds only, nothing to cite)
+## State on 2026-12-24: first runs on tuning seeds, not a report (unfinished, nothing to cite)
 
 - Marks (`2_walk`), 12 tuning seeds, 800 cells: near 0.92 ± 0.06, far 0.42 ± 0.10; no wave 0.33 ± 0.11 and 0.38 ± 0.11; no mark
   0.46 ± 0.11 and 0.38 ± 0.11. With 1076 or 1260 cells and other readings (7 settings): near 0.92 to 1.00, far 0.42 to 0.58.

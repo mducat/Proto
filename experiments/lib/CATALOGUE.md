@@ -21,8 +21,10 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 **`lib/emergent/`**
 
 - `lib/emergent/learned_order`: A choice of what to do next, learned from a late reward, used by 5
+- `lib/emergent/learned_plan`: A plan from learned links: a wave of activity from the goal leaves the way back at each place, used by 3
 - `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
-- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 3
+- `lib/emergent/raced_plan`: The next move as a race: which way out of the place where it stands does the wave light first, used by 1
+- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 4
 
 **`lib/kinds/`**
 
@@ -466,6 +468,85 @@ reads it.
 
 Not touched by any user (3): reward, settled, urge.
 
+## lib/emergent/learned_plan: A plan from learned links: a wave of activity from the goal leaves the way back at each place
+
+Places and the links between them are assemblies recruited from pools (lib/recruited_tokens, S03). To plan, the
+goal's assembly is lit and the network put in another mode (`replay`): the floor of the link areas is made up for,
+the shared inhibition is held back, and a cell that has fired tires for a while. Activity passes from each place to
+its links and on to the places they lead to, over the whole front at once. A place is bound, as it lights, to the
+link that was firing just before (`after`): the one it was reached through. Nothing says which generation it is, nor
+when to pass on. At the walk, the place where the agent stands lights the link so marked, and that link names the
+move that undoes it.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/emergent/recruited_tokens` @d6a89b1f98fd: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 85 populations, 7920 neurons, 172 projections; shape `f6edea34bb8a`
+- **Inputs**: `replay`, `tire`, `wipe`, `walk`
+- **Parts**: the wave; the mark a wave leaves; asking for the way; one link at a time at the walk; the move that undoes a link
+
+**Used by** (3)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| S05.1 | S05, step 1: the wave alone, and the direction it leaves at each place | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| S05.2 | S05, step 2: the walk that follows the directions a wave has left | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+| lib/emergent/raced_plan | The next move as a race: which way out of the place where it stands does the wave light first | consts @b6f8c32001a6, net @f6edea34bb8a, params @157d83018d37, protocol (not pinned) |
+
+**Knobs** (34), as written (`tune --knob NAME=...`); those of `lib/emergent/recruited_tokens` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?LIFT` | `LIFT = {w: 0.726 ?LIFT, p: 1}` |  |
+| `?LIFTP` | `LIFT_PLACE = {w: 0.022 ?LIFTP, p: 1}` |  |
+| `?LOOSE` | `LOOSE = {w: 16.45 ?LOOSE}` |  |
+| `?LOOSEB` | `LOOSE_BRAKE = {w: 12 ?LOOSEB}` |  |
+| `?REST` | `TIRE = {w: 0.0, rate: 17 ?REST, eta: 0.09 ?TIRE, w_max: 40 ?TMAX}` |  |
+| `?TIRE` | `TIRE = {w: 0.0, rate: 17 ?REST, eta: 0.09 ?TIRE, w_max: 40 ?TMAX}` |  |
+| `?TMAX` | `TIRE = {w: 0.0, rate: 17 ?REST, eta: 0.09 ?TIRE, w_max: 40 ?TMAX}` |  |
+| `?REST` | `TIRE_LINK = {w: 0.0, rate: 17 ?REST, eta: 0.493 ?TIREL, w_max: 40 ?TMAX}` |  |
+| `?TIREL` | `TIRE_LINK = {w: 0.0, rate: 17 ?REST, eta: 0.493 ?TIREL, w_max: 40 ?TMAX}` |  |
+| `?TMAX` | `TIRE_LINK = {w: 0.0, rate: 17 ?REST, eta: 0.493 ?TIREL, w_max: 40 ?TMAX}` |  |
+| `?BACK` | `BACK = {w: 2.5 ?BACK, p: 0.5}` |  |
+| `?MARK` | `MARK = {w: 0.01 if str(condition) == "no mark" else 2.5 ?MARK, p: 0.5, after: 50}` |  |
+| `?GO` | `GO = {w: 20 ?GO}` |  |
+| `?RIV` | `RIVALS = {w: 4 ?RIV}` |  |
+| `?USEDR` | `USED = {w: 0.0, rate: 0.667 ?USEDR, eta: 0.05 ?USEDE, w_max: 12 ?USEDM}` |  |
+| `?USEDE` | `USED = {w: 0.0, rate: 0.667 ?USEDR, eta: 0.05 ?USEDE, w_max: 12 ?USEDM}` |  |
+| `?USEDM` | `USED = {w: 0.0, rate: 0.667 ?USEDR, eta: 0.05 ?USEDE, w_max: 12 ?USEDM}` |  |
+| `?BY` | `BY = {w: 1.9 ?BY, p: 0.5}` |  |
+| `?FROM` | `FROM = {w: 0.5 ?FROM, p: 0.5}` |  |
+| `?FROM` | `FROM_SHOWN = {w: 0.5 ?FROM, p: 0.5}` |  |
+| `?TO` | `TO = {w: 2.6 ?TO}` |  |
+| `?FLOOR` | `FLOOR = {w: 3 ?FLOOR}` |  |
+| `?CELLS` | `shown, current, link_on, link_back : size=1076 ?CELLS` |  |
+| `?NEWL` | `NEW_LINK = {w: 2.4 ?NEWL, p: 1}` |  |
+| `?HOLD` | `HOLD = {w: 0.467 ?HOLD, slow: True}` |  |
+| `?HOLDL` | `HOLD_LINK = {w: 0.575 ?HOLDL, slow: True}` |  |
+| `?REC` | `RECALL = 15.2 ?REC` |  |
+| `?RECT` | `RECALL_TO = 1.727 ?RECT` |  |
+| `?EITH` | `EITHER = {w: 0.6 ?EITH}` |  |
+| `?LIFTW` | `LIFT_WALK = {w: 1 ?LIFTW, p: 1}` |  |
+| `?HUSH` | `HUSH = 0 ?HUSH` |  |
+| `?WAT` | `WRITE_AT = 100 ?WAT` |  |
+| `?HOFF` | `HOLD_OFF = 300 ?HOFF` |  |
+| `?GLIM` | `GLIMPSE = 150 ?GLIM` |  |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `current` | bus |  | lib/emergent/raced_plan |
+| `inverse` | input |  | lib/emergent/raced_plan |
+| `link_back` | bus |  | lib/emergent/raced_plan |
+| `link_on` | bus |  | lib/emergent/raced_plan |
+| `relation` | input |  | lib/emergent/raced_plan |
+| `shown` | bus |  | lib/emergent/raced_plan |
+| `write_current` | input |  | lib/emergent/raced_plan |
+| `write_link` | input |  | lib/emergent/raced_plan |
+| `write_shown` | input |  | lib/emergent/raced_plan |
+
+Not touched by any user (9): go, links_pool, replay, rivals, tire, walk, way_back, way_on, wipe.
+
 ## lib/emergent/lottery_tokens: Tokens and links whose cells are drawn by lot
 
 The store of lib/recruited_tokens with its recruitment taken away: a control. No novelty drive, no excitability
@@ -490,6 +571,43 @@ that moment. Binding, holding, clearing and the probe are the library's.
 
 None: its users add no lines of their own.
 
+## lib/emergent/raced_plan: The next move as a race: which way out of the place where it stands does the wave light first
+
+lib/learned_plan's wave, and no mark. Each cell of the four areas has a partner in a deeper layer, which hears it
+alone. In the layer under the places, the place where the network stands is held while the wave runs. In the layer
+under the links, a cell fires if its partner does and the place it leads to is the one held: of all the links the
+wave goes through, only those that arrive where the network stands are heard. The first of them names the move that
+undoes it and shuts the others out. The wave comes from the goal, so that move goes towards it.
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Builds on**: `lib/emergent/learned_plan` @f6edea34bb8a: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 109 populations, 13004 neurons, 240 projections; shape `2696624f7532`
+- **Inputs**: `notice`, `keep`, `clear_headed`
+- **Parts**: where it stands; the links that arrive there; the first of them
+
+**Used by** (1)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| S05.3 | S05, step 3: each move is the first way out the wave lights | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
+
+**Knobs** (8), as written (`tune --knob NAME=...`); those of `lib/emergent/learned_plan` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?PART` | `PARTNER = {w: 70 ?PART}` |  |
+| `?PARTL` | `PARTNER_LINK = {w: 55 ?PARTL}` |  |
+| `?KEEP` | `KEEP = 14 ?KEEP` |  |
+| `?HEARD` | `HEARD = 14 ?HEARD` |  |
+| `?DPOOL` | `DEEP_POOL = {w: 1.0 ?DPOOL}` |  |
+| `?ALONG` | `ALONG = {w: 0.05 ?ALONG, slow: True}` |  |
+| `?QUI` | `QUIET = {w: 2 ?QUI}` |  |
+| `?QUIL` | `QUIET_LINK = {w: 2.5 ?QUIL}` |  |
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
+
 ## lib/emergent/recruited_tokens: Tokens and links with no place of their own
 
 Four areas of one kind, no neuron of which is given to a thing or to a link. Each is a pool of excitatory cells
@@ -506,27 +624,39 @@ one
 - **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
 - **Parts**: inputs; the areas; what drives them; the probe
 
-**Used by** (3)
+**Used by** (4)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | S03.1 | Tokens and links with no place of their own: how many hold | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S03.2 | L68's questions on tokens and links with no place of their own | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| lib/emergent/learned_plan | A plan from learned links: a wave of activity from the goal leaves the way back at each place | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | lib/emergent/lottery_tokens | Tokens and links whose cells are drawn by lot | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `current` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens |  |
-| `link_back` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens |  |
-| `link_on` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens |  |
-| `shown` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens |  |
+| `current` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
+| `link_back` | bus | `until` lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
+| `link_on` | bus | `until` lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
+| `shown` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
+| `back_brake` | bus |  | lib/emergent/learned_plan |
+| `back_pool` | bus |  | lib/emergent/learned_plan |
+| `current_brake` | bus |  | lib/emergent/learned_plan |
+| `current_pool` | bus |  | lib/emergent/learned_plan |
+| `inverse` | input |  | lib/emergent/learned_plan |
+| `new_link` | input |  | lib/emergent/learned_plan |
+| `on_brake` | bus |  | lib/emergent/learned_plan |
+| `on_pool` | bus |  | lib/emergent/learned_plan |
+| `relation` | input |  | lib/emergent/learned_plan |
+| `shown_brake` | bus |  | lib/emergent/learned_plan |
+| `shown_pool` | bus |  | lib/emergent/learned_plan |
+| `write_link` | input |  | lib/emergent/learned_plan |
 
-Not touched by any user (34): back_brake, back_mix, back_pool, back_used, called, clear_current, clear_link,
-clear_shown, current_brake, current_mix, current_pool, current_shut, current_used, feature, inverse, link_shut,
-name, new_current, new_link, new_shown, on_brake, on_mix, on_pool, on_used, relation, shown_brake, shown_mix,
-shown_pool, shown_shut, shown_used, tonic, write_current, write_link, write_shown.
+Not touched by any user (22): back_mix, back_used, called, clear_current, clear_link, clear_shown, current_mix,
+current_shut, current_used, feature, link_shut, name, new_current, new_shown, on_mix, on_used, shown_mix,
+shown_shut, shown_used, tonic, write_current, write_shown.
 
 ## lib/kinds/cycle_clock: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen
 
