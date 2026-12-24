@@ -1,0 +1,160 @@
+# L69's world and questions, its order of search learned (S04). A life of WORLDS worlds, each drawn anew (which object is
+# which) and shown as L69 shows its own, QUESTIONS questions in each: `own` half of the time, `inherited`, `second`. A right
+# answer is rewarded REWARD_AFTER ms later; nothing else tells the network how it did. Then learning is switched off and
+# L69's own test is run, in L69's own world for this seed: its five kinds, then the kinds again with no climb allowed.
+#   learned     the reward follows a right answer
+#   shuffled    as often, at the same moment, whatever the answer
+#   any moment  as often, at a moment drawn at random over the question and what follows it
+#   frozen      the synapses stay as they started
+
+experiment S04T
+conditions "learned", "shuffled", "any moment", "frozen"
+seeds "S04T"
+
+LIFE = ("own", "inherited", "second")
+TEST = ("own", "inherited", "second", "none", "new")
+def share(*kinds):
+    return float(np.mean([r[2] for r in reads(*kinds)]))
+measure own = correct("own")
+measure inherited = correct("inherited")
+measure second = correct("second")
+measure none = correct("none")
+measure new = correct("new")
+measure five = float(np.mean([correct(k) for k in TEST]))
+measure ms_0 = mean("ms 0")
+measure ms_1 = mean("ms 1")
+measure ms_2 = mean("ms 2")
+measure cut_own = correct("cut own")
+measure cut_up = float(np.mean([correct("cut inherited"), correct("cut second")]))
+measure cut_none = correct("cut none")
+measure life_right = share("life right")
+measure life_early = float(np.mean([r[2] for r in reads("life right")][:8]))
+measure life_late = float(np.mean([r[2] for r in reads("life right")][-16:]))
+measure rewards = share("life paid")
+
+use "lib/map"                              # show: how an object is shown, alone or found again (`back`)
+
+SHUFFLED = 0.9                             # the share of questions rewarded in `shuffled` and `any moment`
+REWARD_FOR = 200
+ACTED = 150                                # ms after a step is seen before the next wait (its latch let go)
+
+def ask_of(thing, q, climb=True):          # L69's question, up to the relation taken or the loop giving up
+    pulse clear_wave, again, clear_x, clear_answer for 400
+    wait 450
+    pulse origin[thing] for 300            # the object as the agent's: its token matches (L62)
+    wait 250
+    on via[q]
+    if climb:
+        on via[R_ISA]                      # `is a` allowed beside the relation asked: when to climb is the search's
+    wait 200
+    on recording
+    pulse start for 100
+    took = 0
+    for _ in range(4):                     # three climbs at most (two levels above an individual, and one refused)
+        wait until act[q], act[R_ISA], dead within WINDOW_STEP
+        took += waited
+        if which != "act_" + str(R_ISA):
+            break
+        wait ACTED                         # the climb's latch let go before the next wait
+        took += ACTED
+    return None if which is None else str(which), took
+
+def done_with(q):
+    off via[q], via[R_ISA]
+    wait until dead within 1500
+    off recording
+    wait 100
+
+def test(thing, q, expected, kind, climbs, cut=""):
+    question cut + kind + " " + MOVES[q]
+    ended, took = ask_of(thing, q, not cut)
+    taken = ended == "act_" + str(q)
+    if expected is None:
+        score ended == "dead" as cut + kind expect True label MOVES[q]
+    else:
+        read answer over 100 above 20 as cut + kind expect expected label MOVES[q]
+        score took if taken else None as cut + "ms " + str(climbs) expect None label kind
+    done_with(q)
+
+def live(thing, q, expected, kind, rng):    # a question of the life: the answer held is what is rewarded
+    question "life " + kind
+    by_chance, moment = rng.random() < SHUFFLED, float(rng.uniform(0, 5000))
+    if condition == "any moment" and by_chance:
+        pulse reward for REWARD_FOR after moment
+    ended, took = ask_of(thing, q)
+    if ended == "act_" + str(q):
+        wait until *[answer[o] for o in range(OBJECTS)] within 400 from now
+        right = which == "answer_" + str(expected)
+    else:
+        right = False
+    paid = right if condition == "learned" else by_chance and condition != "frozen"
+    score float(right) as "life right" expect float(right) label kind
+    score float(paid) as "life paid" expect float(paid) label kind
+    score took as "life ms" expect took label kind
+    if paid and condition != "any moment":
+        pulse reward for REWARD_FOR after REWARD_AFTER
+    done_with(q)
+    wait REWARD_AFTER
+
+def world(rng):                            # L69's showing of its world, with these objects
+    objects = [int(o) for o in rng.permutation(OBJECTS)]
+    key_a, key_b, key_c, door_1, door_2, a_key, a_door, a_thing, box = objects[:9]
+    pulse clear_prog for 300
+    wait 400
+    show(a_key, None, False)               # a key opens a door
+    show(a_door, R_OPENS, False)
+    show(a_thing, None, False)             # things are kept in the box
+    show(box, R_AT, False)
+    show(a_key, None, True)                # a key is a thing, a door is a thing
+    show(a_thing, R_ISA, True)
+    show(a_door, None, True)
+    show(a_thing, R_ISA, True)
+    show(key_a, None, False)               # key A is a key, and opens door 1
+    show(a_key, R_ISA, True)
+    show(key_a, None, True)
+    show(door_1, R_OPENS, False)
+    show(a_door, R_ISA, True)              # door 1 is a door
+    show(key_b, None, False)               # key B is a key
+    show(a_key, R_ISA, True)
+    show(door_2, None, False)              # door 2 is a door
+    show(a_door, R_ISA, True)
+    wait 300
+    return objects
+
+def asks_of(objects):
+    key_a, key_b, key_c, door_1, door_2, a_key, a_door, a_thing, box = objects[:9]
+    return [(key_a, R_OPENS, door_1, "own", 0), (door_1, R_OPENED, key_a, "own", 0),
+            (key_b, R_OPENS, a_door, "inherited", 1), (door_2, R_OPENED, a_key, "inherited", 1),
+            (key_b, R_AT, box, "second", 2), (door_1, R_AT, box, "second", 2),
+            (key_a, R_HOLDS, None, "none", 3)]
+
+schedule:
+    display bound as links by storing keys KEY ids IDS relations MOVES cleared by clear_prog label "links on"
+    on tonic
+    off recording                          # spikes are kept only over the questions
+    wait 300
+    life = draw(4)
+    if condition != "frozen":
+        on learning
+    for _ in range(int(WORLDS)):
+        asks = asks_of(world(life))
+        for _ in range(int(QUESTIONS)):
+            kind = LIFE[int(life.choice(3, p=[0.5, 0.3, 0.2]))]
+            mine = [a for a in asks if a[3] == kind]
+            live(*mine[int(life.integers(len(mine)))][:4], life)
+    off learning
+    wait 1500
+    for a in range(ACTIONS):
+        for f in range(FACTS):
+            read weight of fact[f] onto go[a] as f"w {f} {a}"
+    rng = draw(69)                         # L69's world for this seed, its questions in its order
+    objects = world(rng)
+    asks = asks_of(objects)
+    for i in rng.permutation(len(asks)):
+        test(*asks[i])
+    show(objects[2], None, False)          # key C, never seen, shown once
+    show(objects[5], R_ISA, True)
+    wait 300
+    test(objects[2], R_OPENS, objects[6], "new", 1)
+    for i in rng.permutation(len(asks)):   # and with no climb allowed: the lesion's profile
+        test(*asks[i], cut="cut ")

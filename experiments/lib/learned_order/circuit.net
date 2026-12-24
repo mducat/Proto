@@ -1,0 +1,34 @@
+title "A choice of what to do next, learned from a late reward"
+# A gating loop, the smallest: cells that read the state of a loop (`fact`, one group per situation: both operations
+# left to do, the first only, the second only) fire while a choice is wanted, and drive the channels (`go`), which compete. Every fact
+# drives every channel, all with the same weight at the start: which channel wins is then the neurons' noise. The
+# synapses learn by three factors (`rewarded by`, motifs.reward): what fired before a channel is marked, a mark costs a
+# little, and a reward that comes seconds later pays the marks still there. What the user of this library writes: what
+# drives `holds_now`, when a choice is `wanted`, and what each `go`
+# opens. A circuit with a `tonic` of its own takes this one out (`use "lib/learned_order" without tonic`), and writes
+# `settled` again, which reads it.
+gate conjunctions
+
+input reward                             # broadcast, given by the world when the answer was right
+bus holds_now : FACTS                    # the state of the loop, written by the circuit that uses this
+bus wanted                               # a choice is wanted
+index f : FACTS
+index c : ACTIONS
+
+part "the state, read only while a choice is wanted"
+    fact[f] = holds_now[f] & wanted
+
+part "the channels: one opens, and only while a choice is wanted"
+    bus urge : ACTIONS                                 # a weak drive to choose, the same to each
+    for k in range(ACTIONS):
+        urge[k] += wanted
+    go = wta(urge)
+    go += fact rewarded by reward
+    opened[c] = go[c] & !any(go[!=c])                  # a clear winner: what the rest of the circuit reads
+    settled = tonic & !wanted
+    tired[c] = slow(any(opened[c])) & !settled              # what was chosen cannot be done: that channel lets go, and
+    for k in range(ACTIONS):                           # another has its turn
+        go[k] until settled
+        go[k] until tired[k]
+
+input tonic                              # on all along

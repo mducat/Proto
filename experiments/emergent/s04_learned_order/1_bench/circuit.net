@@ -1,0 +1,25 @@
+title "The order of two operations learned from a late reward, on the smallest circuit that poses it"
+# lib/learned_order with the world of L69's search played by the protocol: a question allows the relation asked and a
+# climb (`is a`); each can be free, being done, or tried in vain. The protocol answers what the network does with L69's
+# delays, and rewards the right answer. A bench to find the rule's values: what is claimed is claimed on L69's circuit
+# (2_inherit).
+gate conjunctions
+use "lib/learned_order"
+
+input asking                             # the loop wants its next step
+input free : ACTIONS                     # allowed and not yet tried: 0 the relation asked, 1 the climb
+input step_over                          # the step is done or given up
+index a : ACTIONS
+state step : ACTIONS cleared by step_over
+both_left = free[0] & free[1]            # the three situations a choice is made in
+ask_left = free[0] & !free[1]
+climb_left = free[1] & !free[0]
+holds_now[0] += both_left
+holds_now[1] += ask_left
+holds_now[2] += climb_left
+
+step[a] <- opened[a] & free[a]
+for k in range(ACTIONS):                  # one step at a time
+    step[k] until step[!=k] : w=60
+no_step = asking & !any(step)
+wanted += no_step

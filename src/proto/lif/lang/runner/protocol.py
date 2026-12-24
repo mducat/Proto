@@ -148,6 +148,8 @@ def _statement(s: str, line: int = 0) -> str:
         return f"_switch([{', '.join(_names(m.group(1)))}], True{_at(m)})"
     if m := re.fullmatch(r"off\s+(.+)", s):
         return f"_switch([{', '.join(_names(m.group(1)))}], False)"
+    if m := re.fullmatch(r"pulse\s+(.+?)\s+for\s+(.+?)\s+after\s+(.+)", s):  # later, whatever happens meanwhile
+        return f"_pulse([{', '.join(_names(m.group(1)))}], {m.group(2)}, after={m.group(3)})"
     if m := re.fullmatch(r"pulse\s+(.+?)\s+for\s+(.+?)" + AT, s):
         return f"_pulse([{', '.join(_names(m.group(1)))}], {m.group(2)}{_at(m)})"
     if m := re.fullmatch(r"wait\s+until\s+(.+?)\s+within\s+(.+?)(\s+from\s+now)?", s):
@@ -656,10 +658,10 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
         if "recording" in names:
             recording[0] = on
 
-    def pulse(names, ms, mv=None):
+    def pulse(names, ms, mv=None, after=0):
         for n in names:
-            run.events += [(run.t, of(n), drive(n, mv)),
-                           (run.t + ms, of(n), False)]
+            run.events += [(run.t + after, of(n), drive(n, mv)),
+                           (run.t + after + ms, of(n), False)]
 
     def rest(name, on):
         run.events.append((run.t, f"rest {name}_", bool(on)))

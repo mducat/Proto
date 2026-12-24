@@ -1,0 +1,12 @@
+# -m proto.lif.lang run S04.1 --gpu --save results/s04_1_bench_gpu.json {'S04B_N': '12'} 2026-12-24T07:58:50
+S04.1 The order of two operations learned from a late reward, on the smallest circuit that poses it: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s04_learned_order/1_bench, on the GPU.
+
+  circuits: learned ca3d10a33b89, shuffled ca3d10a33b89, any moment ca3d10a33b89, frozen ca3d10a33b89, reversed ca3d10a33b89
+
+  condition             right          early        own_ask             ms        rewards
+  learned         0.93 ± 0.06    0.86 ± 0.04    0.92 ± 0.07 2046.17 ± 125.54   53.75 ± 2.96
+  shuffled        0.74 ± 0.11    0.69 ± 0.10    0.67 ± 0.14 2557.50 ± 331.87   54.50 ± 0.86
+  any moment      0.77 ± 0.11    0.76 ± 0.10    0.75 ± 0.13 2483.00 ± 321.65   54.50 ± 0.86
+  frozen          0.58 ± 0.03    0.60 ± 0.02    0.49 ± 0.03 2936.17 ± 81.52   34.75 ± 0.87
+  reversed        0.97 ± 0.01    0.84 ± 0.05    0.00 ± 0.00 3743.67 ± 108.52   55.25 ± 1.45
+  rows kept: results/s04_1_bench_gpu.json (each failed question: triage --from it)

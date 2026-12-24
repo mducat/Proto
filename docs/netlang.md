@@ -456,6 +456,7 @@ measure wrong = wrong()
 def show(o):
     pulse object[o] for SHOW        # an input on for SHOW ms from now; the clock does not move
     pulse cue for SHOW at 80 Hz     # at a drive of its own (`at 30 mV`, or a rate); `on x at ...` too
+    pulse reward for 200 after 1000 # the pulse starts 1000 ms from now, whatever the protocol does meanwhile
     wait SHOW + GAP                 # the clock moves
 
 schedule:                           # one seed, one condition (`seed`, `condition` in scope)

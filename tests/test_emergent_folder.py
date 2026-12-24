@@ -136,3 +136,18 @@ def test_the_lottery_of_s03_has_no_recruitment_of_its_own():
     on = {name for _, name, value in spec.schedule(("drawn load 6", 0))[0] if value is not False}
     assert any(name.startswith("lot_shown") for name in on) and {"others_shown", "others_current", "others_link"} <= on
     assert not [name for name in on if name.startswith("new")]
+
+
+@pytest.mark.parametrize("step", ["1_bench", "2_types"])
+def test_s04_learns_which_channel_opens_and_starts_from_equal_weights(step, monkeypatch):
+    from proto.lif.lang.experiments import pins
+
+    monkeypatch.setattr(pins, "PINS", EMERGENT.parent / ".pins")  # step 2 uses kept copies, as L69 does
+    _, net, _ = compile_net(EMERGENT / "s04_learned_order" / step, "learned")
+    learned = [p for p in net.circuit().projections if p.synapse.rule == "reward"]
+    assert {(p.source, p.target) for p in learned} == {(f"fact_{f}", f"go_{c}") for f in range(3) for c in range(2)}
+    assert len({p.weight for p in learned}) == 1
+
+
+def test_a_pulse_can_start_later():
+    assert translate("pulse reward for 200 after LATE") == "_pulse([reward], 200, after=LATE)"
