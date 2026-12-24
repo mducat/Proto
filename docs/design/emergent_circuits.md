@@ -287,7 +287,8 @@ runs.
 **Experiment 1, done on 2026-12-24** (S01, `docs/experiments/emergent/s01_one_column.md`). The four operators pass from
 one set of weights, on 12 report seeds of 12. The balance does set itself: the inhibition is learned from zero, and
 makes up for part of a ±20 % change of the other weights. The drive that picks the operator is still given, and has to
-be right within about 10 % for the AND and the timer: that is what is left of the tuning wall here.
+be right within about 10 % for the AND and the timer. **S02** (`s02_tone_learned.md`) has the column learn it from what it
+lives in each context, by the same rule: the signal then only names the situation, and stands ±20 %.
 
 ## Risks
 

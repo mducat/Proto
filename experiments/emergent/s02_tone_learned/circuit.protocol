@@ -1,0 +1,222 @@
+# The column lives 400 episodes with its inhibitory plasticity on, each in one of four situations drawn at random: inputs
+# alone and together (context 0), inputs alone (context 1), a source that stays and is at times called for (context 2),
+# a cue then a stop (no context). Its weights are then kept, and S01's four benches run on it, the AND's in context 0,
+# the timer's in context 1, the gate's in context 2, the latch's in none. S01's criteria:
+#   AND    under 1 Hz with no input, over 10 with both and over 4 times the rate with either, under 2 after
+#   latch  before its set under 1, held over 20 for a second after it, under 2 after its reset
+#   gate   the place alone under 3 (at 47 and 83 Hz, and at the onset of 83), the modulator alone under 1, both over 15
+#   timer  its input on for 150 ms: under 2 then and after; on for 1 s: under 2 in the first 150 ms, over 10 in the last
+#          300, under 2 from 200 ms after it
+#
+# Conditions: `one weight W`, the three SOM groups' inhibition given and the same (what is added, removed); `one context`,
+# every situation named alike; `wrong context`, the AND's bench in the timer's context and the other way round; `lives
+# swapped`, the two situations lived in each other's context, and benched there; `CONTEXT x0.8`, the contexts' rate
+# moved in the benches only, after the life; `plain contexts`, their synapses without depression.
+
+experiment S02
+conditions "column", "one weight 4.5", "one context", "wrong context", "lives swapped"
+extra "plain contexts", "plain contexts CONTEXT x0.8", "plain contexts CONTEXT x1.2", "one weight 3", "one weight 6.5", "one weight 12", *["CONTEXT " + x for x in ("x0.6", "x0.8", "x1.2", "x1.5")], *[n + x for n in [*COLUMN, *RULE, *ADDED, *LIFE] for x in (" x0.8", " x1.2")], "LONG x0.6", "LONG x1.5"
+seeds "S02"
+
+HZ = 50                         # every context's rate
+
+def hz(kind):
+    return reads(kind)[0][2]
+
+def passes(motif):
+    v = hz
+    if motif == "and":
+        return v("00") < 1 and v("11") > 10 and v("11") > 4 * max(v("10"), v("01")) and v("and after") < 2
+    if motif == "latch":
+        return v("before") < 1 and v("held") > 20 and v("latch after") < 2
+    if motif == "gate":
+        return max(v("place 47"), v("place 83"), v("onset 83")) < 3 and v("modulator") < 1 and v("both 47") > 15
+    return max(v("short"), v("short after")) < 2 and v("early") < 2 and v("late") > 10 and v("timer after") < 2
+
+def delay():
+    bins = [k for k, r in enumerate(reads("ramp")) if r[2] > 10]
+    return 50.0 * (bins[0] + 1) if bins else float("nan")
+
+measure AND = float(passes("and"))
+measure latch = float(passes("latch"))
+measure gate = float(passes("gate"))
+measure timer = float(passes("timer"))
+measure all_four = float(all([passes(m) for m in ("and", "latch", "gate", "timer")]))
+measure one = max(hz("10"), hz("01"))
+measure both = hz("11")
+measure and_after = hz("and after")
+measure held = hz("held")
+measure latch_after = hz("latch after")
+measure shut = max(hz("place 47"), hz("place 83"), hz("onset 83"))
+measure p47 = hz("place 47")
+measure p83 = hz("place 83")
+measure onset = hz("onset 83")
+measure opened = hz("both 47")
+measure early = hz("early")
+measure late = hz("late")
+measure timer_after = hz("timer after")
+measure delay = delay()
+measure som_hz = hz("som")
+measure w_pv = hz("w pv")
+measure w_and = hz("w 0")
+measure w_timer = hz("w 1")
+measure w_gate = hz("w 2")
+
+def value(name, x):             # a value of the protocol's own, moved by the conditions `NAME x0.8`
+    words = str(condition).split()
+    return x * (float(words[words.index(name) + 1][1:]) if name in words else 1.0)
+
+def situation(g):
+    for h in range(GROUPS):
+        off context[h]
+    if g is not None:
+        benches = now() > BENCH[0]
+        if condition == ("wrong context" if benches else "lives swapped") or (benches and condition == "lives swapped"):
+            g = (1, 0, 2)[g]            # AND's and timer's: named by the other's context
+        if condition == "one context":
+            g = 0
+        k = value("CONTEXT", value(f"CONTEXT_{g}", 1.0)) if benches else 1.0
+        on context[g] at HZ * k Hz
+
+BENCH = [1e12]                  # when the benches start
+
+def settle():
+    for h in range(GROUPS):
+        off context[h]
+    pulse stopper for 300
+    wait 700
+
+def life(rng):
+    for trial in range(int(TRIALS)):
+        g = int(rng.integers(4))
+        ms = int(rng.integers(4, round(value("LONG", 13)) + 1)) * 50
+        situation(g if g < 3 else None)
+        if g == 2:
+            on place at float(rng.uniform(value("PLACE_LOW", 25), value("PLACE", 50))) mV
+        wait 300
+        if g == 0:                      # inputs alone and together
+            which = int(rng.integers(3))
+            if which != 1:
+                on in_a
+            if which != 0:
+                on in_b
+            wait ms
+        if g == 1:                      # inputs alone
+            if rng.random() < 0.5:
+                on in_a
+            else:
+                on in_b
+            wait ms
+        if g == 2:                      # a source that stays, at times called for
+            wait 1000
+            if rng.random() < 0.3:
+                on modulator
+            wait ms
+        if g == 3:                      # a cue, then a stop
+            pulse in_a for 200
+            wait 200 + ms
+            pulse stopper for 200
+            wait 200
+        off in_a, in_b, modulator
+        wait round(value("GAP", 14)) * 50
+        off place
+
+def bench_and():
+    situation(0)
+    wait 500
+    for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        if x:
+            on in_a
+        if y:
+            on in_b
+        wait 500
+        read rate of pyr over 400 as f"{x}{y}"
+        if x + y == 0:
+            read rate of som_0 over 400 as "som"
+        off in_a, in_b
+    wait 500
+    read rate of pyr over 300 as "and after"
+
+def bench_latch():
+    situation(None)
+    wait 300
+    read rate of pyr over 200 as "before"
+    pulse in_a for 200
+    wait 1200
+    read rate of pyr over 900 as "held"
+    pulse stopper for 200
+    wait 1200
+    read rate of pyr over 900 as "latch after"
+
+def seen(kind, ms):
+    wait ms
+    read rate of pyr over ms as kind
+
+def bench_gate():
+    situation(2)
+    wait 300
+    on place
+    wait 1000
+    seen("place 47", 200)
+    off place
+    wait 500
+    on place at 35 mV
+    seen("onset 83", 200)
+    wait 800
+    seen("place 83", 200)
+    off place
+    wait 500
+    on modulator
+    seen("modulator", 200)
+    off modulator
+    wait 500
+    on place
+    wait 1000
+    on modulator
+    seen("both 47", 200)
+    off place, modulator
+    wait 500
+
+def timed(kind, over):
+    read rate of pyr over over as kind
+
+def bench_timer():
+    situation(1)
+    wait 500
+    on in_a
+    wait 150
+    timed("short", 150)
+    off in_a
+    wait 300
+    timed("short after", 300)
+    wait 550
+    on in_a
+    for k in range(20):
+        wait 50
+        timed("ramp", 50)
+        if k == 2:
+            timed("early", 150)
+    timed("late", 300)
+    off in_a
+    wait 500
+    timed("timer after", 300)
+
+schedule:
+    off recording
+    BENCH[0] = 1e12
+    rng = draw(1)
+    on learning
+    life(rng)
+    off learning
+    BENCH[0] = now() - 1
+    settle()
+    bench_and()
+    settle()
+    bench_latch()
+    settle()
+    bench_gate()
+    settle()
+    bench_timer()
+    read weight of pv onto pyr as "w pv"
+    for g in range(3):
+        read weight of som[g] onto pyr as f"w {g}"

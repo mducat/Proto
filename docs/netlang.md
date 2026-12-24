@@ -343,7 +343,7 @@ holds it off: removed, the phases rush on).
 
 | Statement (kind) | Roles looked up | Keys |
 |---|---|---|
-| `x += y` (`drive`) | `x.y`, then `x` | `w` (mV, required), `slow` (false), `facilitate` (`(use, decay, recovery)`: the share of `w` a first spike gives, then ms, ms; none unless given), `gate` (a gate set, required when `y` is `a & b`); `x += decode(...)` takes `w` and `veto` |
+| `x += y` (`drive`) | `x.y`, then `x` | `w` (mV, required), `slow` (false), `facilitate` (`(use, decay, recovery)`: the share of `w` a first spike gives, then ms, ms; none unless given), `depress` (`(use, recovery)`: a share, then ms; levels off as `y`'s rate rises), `gate` (a gate set, required when `y` is `a & b`); `x += decode(...)` takes `w` and `veto` |
 | `x <~ y when g cleared by c` (`bind`) | `x.y`, then `x` | `w` (mV, required: a synapse once written), `p` (0.5), `window` (20 ms), `slow` (false) |
 | `x until c` (`until`) | `x.until`, then `x` | `w` (or `clear`): `c` onto `x` in mV; when `c` is an expression, its gate's values beside it |
 | `x until y balanced` (`until`) | `x.y`, then `x` | inhibition of `x` by the population `y` whose weight is learned while `on learning`, toward a rate of `x` (Vogels et al. 2011, `motifs.balance`): `w` (mV at the start, may be 0), `rate` (Hz), `eta` (mV a pairing) and `w_max` (mV) required, `tau` (20 ms), `p` (0.5) (S01) |

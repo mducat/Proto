@@ -1,0 +1,8 @@
+# -m proto.lif.lang run S02 --only column --save results\s02_tone_learned_brian2.json {'S02_N': '8', 'PYTHONUTF8': '1'} 2026-12-24T01:22:17
+S02 One column that learns, context by context, which operator it is: 8 seeds (100 to 107), D:/dev/Proto/experiments/emergent/s02_tone_learned.
+
+  circuits: column 6802db92a7f9
+
+  condition               AND          latch           gate          timer       all_four            one           both      and_after           held    latch_after           shut            p47            p83          onset         opened          early           late    timer_after          delay         som_hz           w_pv          w_and        w_timer         w_gate
+  column          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.05 ± 0.02   21.77 ± 0.90    0.00 ± 0.00   34.19 ± 0.60    0.00 ± 0.00    0.45 ± 0.18    0.00 ± 0.00    0.29 ± 0.13    0.20 ± 0.17   33.42 ± 0.98    0.12 ± 0.04   28.89 ± 0.79    0.05 ± 0.03 468.75 ± 24.89   27.14 ± 1.16   16.97 ± 0.40    4.11 ± 0.13    2.49 ± 0.08   10.45 ± 0.16
+  rows kept: results/s02_tone_learned_brian2.json (each failed question: triage --from it)

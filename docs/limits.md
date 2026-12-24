@@ -64,8 +64,9 @@
   (`docs/tech_debt.md`). L85 to L109 are short reports, on twelve report seeds each, where one seed lost moves a rate
   by 0.08.
 - **S01's operators emerge from one set of weights, but not their choice.** One column is an AND, a gate, a latch or a
-  timer according to a drive the protocol gives, right within about 10 % for the AND and the timer; nothing yet sets
-  that drive from inside. Four benches in turn on one column, learning off, are not four columns at work together.
+  timer according to a drive the protocol gives, right within about 10 % for the AND and the timer. In S02 the column
+  learns it, but the situation is still named by the protocol, each context has a group of cells wired to it, and the
+  life is arranged so that each situation shows what its operator is for. Four benches in turn on one column, learning off, are not four columns at work together.
 - **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
 
 ## Known problems

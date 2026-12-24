@@ -531,7 +531,8 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
                                f"circuit.params")
             signal = as_expr(e).pop if isinstance(as_expr(e), Ref) else \
                 _materialize(scope, e, scope.fresh(t), _merge(values.get("gate", {})))
-            L.drive(t, signal, values["w"], values.get("slow", False), facilitate=values.get("facilitate"))
+            L.drive(t, signal, values["w"], values.get("slow", False), facilitate=values.get("facilitate"),
+                    depress=values.get("depress"))
         return None
 
     def let(name, expr, inline):

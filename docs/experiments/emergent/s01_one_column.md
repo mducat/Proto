@@ -123,8 +123,7 @@ inputs -1.4 ± 0.8 Hz, held 1.2 ± 0.8 Hz, the gate open -2.2 ± 0.9 Hz, the tim
 
 ## Limits
 
-- The tones are given, by the protocol. What sets a column's tone from its history or its neighbours is the open part,
-  and the next step if this line goes on: the ±10 % found here is what it would have to reach.
+- The tones are given, by the protocol. S02 has the column learn them (`s02_tone_learned.md`).
 - The two target rates and the column's other weights were searched, for these four benches, on tuning seeds. What is
   learned is two mean inhibitions, not the whole column.
 - One bench at a time, on one column, with learning off. Nothing shows that four columns with different tones work

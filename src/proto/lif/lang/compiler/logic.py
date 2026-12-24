@@ -318,10 +318,11 @@ class Logic:
         self._say(target, f"until {source} balanced")
         return self.sig(source).balances(target, w, rate, **rule)
 
-    def drive(self, target: str, source: str, w: float, slow: bool = False, facilitate: tuple | None = None) -> str:
+    def drive(self, target: str, source: str, w: float, slow: bool = False, facilitate: tuple | None = None,
+              depress: tuple | None = None) -> str:
         """`source` excites `target`: an input of an OR written elsewhere, or a relay into a latch's set."""
         self._say(target, f"+= {source}")
-        return self.sig(source).excites(target, w, slow=slow, facilitate=facilitate)
+        return self.sig(source).excites(target, w, slow=slow, facilitate=facilitate, depress=depress)
 
     def bind(self, target: str, source: str, gate: str, w: float, clear: str = "", **synapse) -> str:
         """Synapses from `source` onto `target` written in one go while both and `gate` fire, erased by `clear`

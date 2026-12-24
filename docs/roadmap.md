@@ -123,7 +123,10 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   inhibitory plasticity. A prior found by gradient is a last resort. **Experiment 1 is done** (S01,
   `docs/experiments/emergent/s01_one_column.md`, 2026-12-24): the four operators come from one set of weights on 12
   seeds of 12, and stand ±20 % of each weight nearly always, but not ±20 % of the drive that picks the AND or the
-  timer. Open: what sets that drive, then experiment 2 (tokens and links without assigned places).
+  timer. **S02**
+  (`docs/experiments/emergent/s02_tone_learned.md`, same day) has the column learn that drive, context by context: 12 of
+  12, and the signal stands ±20 %. Open: the timer's sensitivity to its inputs, a column that finds which situation it is
+  in; then experiment 2 (tokens and links without assigned places).
 
 **One agent (asked for on 2026-12-17, family `17_agent`).** Step 1, L123, is done and reported: needs, the chain
 as their question, relations not named, suppositions where a link lacks, graded doubt, the world's answer as the

@@ -1,0 +1,6 @@
+GROUPS = 3                      # groups of SOM cells, all with the same values: which one a context reaches is all it says
+# what the ±20 % sweep moves, one at a time (conditions `NAME x0.8` and `NAME x1.2`)
+COLUMN = ["W_IN", "W_IN_PV", "W_REC", "W_PYR_PV", "W_PYR_SOM", "W_MOD", "W_VIP", "USE", "DECAY", "RECOVERY"]
+RULE = ["PV_RATE", "SOM_RATE", "ETA", "TAU"]
+ADDED = ["W_CONTEXT", "C_USE", "C_RECOVERY", "N_SOM"]
+LIFE = ["LONG", "GAP", "PLACE"]

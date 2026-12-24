@@ -1,0 +1,51 @@
+# A condition `NAME x0.8` moves one value; `one weight 4.5` gives every SOM group that weight, not learned.
+words = str(condition).split()
+moved = lambda name, x=1.0: x * (float(words[words.index(name) + 1][1:]) if name in words else 1.0)
+
+# the column: S01's values
+W_IN = moved("W_IN", 16.0)
+USE = moved("USE", 0.08)
+DECAY = moved("DECAY", 700.0)
+RECOVERY = moved("RECOVERY", 20.0)
+W_IN_PV = moved("W_IN_PV", 0.4)
+W_REC = moved("W_REC", 0.57)
+W_PYR_PV = moved("W_PYR_PV", 2.1)
+W_PYR_SOM = moved("W_PYR_SOM", 1.2)
+W_MOD = moved("W_MOD", 16.0)
+W_VIP = moved("W_VIP", 37.0)
+
+# the contexts, all alike
+W_CONTEXT = moved("W_CONTEXT", 315.0)    # mV, times the share a synapse has left (about 1/20 at 50 Hz)
+C_USE = moved("C_USE", 0.5)
+C_RECOVERY = moved("C_RECOVERY", 800.0)
+
+# the rule: S01's, slower; one target rate for the three SOM groups
+ETA = moved("ETA", 0.015)
+TAU = moved("TAU", 20.0)
+PV_RATE = moved("PV_RATE", 39.0)
+SOM_RATE = moved("SOM_RATE", 1.3)     # Hz of pyr while som fires, whatever the context
+MOST = 40.0
+ONE = float(words[2]) if words[:2] == ["one", "weight"] else None
+
+pyr           : size=80
+place         : size=40
+pyr.in_a      : w=W_IN, facilitate=(USE, DECAY, RECOVERY)
+pyr.in_b      : w=W_IN, facilitate=(USE, DECAY, RECOVERY)
+pyr.place     : w=W_IN, facilitate=(USE, DECAY, RECOVERY)
+pyr.pyr       : w=W_REC, slow=True
+pv.in_a       : w=W_IN_PV
+pv.in_b       : w=W_IN_PV
+pv.place      : w=W_IN_PV
+pv.pyr        : w=W_PYR_PV
+som.pyr       : w=W_PYR_SOM
+som.stopper   : w=W_MOD
+PLAIN = words[0] == "plain"            # `plain contexts`: synapses that do not depress, for the same rate of som
+som.context   : w=8.0 if PLAIN else W_CONTEXT, depress=None if PLAIN else (C_USE, C_RECOVERY)
+som.until     : w=W_VIP
+vip.modulator : w=W_MOD
+pyr.pv        : w=0.0, rate=PV_RATE, eta=ETA, w_max=MOST, tau=TAU
+pyr.som       : w=ONE or 0.0, rate=SOM_RATE, eta=0.0 if ONE else ETA, w_max=MOST, tau=TAU
+som           : size=int(moved("N_SOM", 40))
+context       : size=int(moved("N_CONTEXT", 20))
+
+TRIALS = 400 ?S02_TRIALS     # episodes of life, some 100 a situation

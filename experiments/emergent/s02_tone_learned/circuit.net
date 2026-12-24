@@ -1,0 +1,34 @@
+title "One column that learns, context by context, which operator it is"
+# S01's column, but nobody gives its tone. S01 picked the operator by the exact strength of a drive onto the SOM cells.
+# Here a context only names the situation: it excites its own group of SOM cells, every context as strongly as the
+# others and every group with the same values. How much each group inhibits the excitatory cells is learned from zero,
+# by one rule with one target rate for all (Vogels et al. 2011), while the column lives through that situation. So what
+# a context makes of the column comes from what was lived in it. The contexts' synapses depress, so that the strength of
+# the signal matters little.
+
+part "inputs"
+    input in_a, in_b                    # the two inputs of the AND; in_a also sets the latch and starts the timer
+    input place                         # the gate's source (40 neurons)
+    input modulator                     # opens the gate
+    input stopper                       # resets the latch
+    input context : GROUPS              # names the situation, and nothing else
+
+part "the column"
+    bus pyr, pv, vip
+    bus som : GROUPS
+    pyr += in_a                         # as in S01: facilitating synapses
+    pyr += in_b
+    pyr += place
+    pv += in_a
+    pv += in_b
+    pv += place
+    pyr += pyr                          # slow (NMDA-like) recurrence
+    pv += pyr
+    pyr until pv balanced               # learned, from 0
+    for g in range(GROUPS):
+        som[g] += pyr
+        som[g] += stopper
+        som[g] += context[g]            # depressing synapses: levels off with the context's rate
+        som[g] until vip
+        pyr until som[g] balanced       # learned, from 0: this is what S01's tone becomes
+    vip += modulator

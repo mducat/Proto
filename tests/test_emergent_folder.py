@@ -13,6 +13,7 @@ from proto.lif.lang.runner.protocol import experiment, translate
 
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "experiments" / "emergent"
 S01 = EMERGENT / "s01_one_column"
+S02 = EMERGENT / "s02_tone_learned"
 
 NET = "input a, b\nbus x\nx += a\nx until b balanced\n"
 PARAMS = "x.a : w=9, facilitate=(0.1, 700, 20)\nx.b : w=0, rate=5, eta=0.1, w_max=40\n"
@@ -80,3 +81,26 @@ def test_a_tone_moved_by_its_condition_reaches_the_bench():
 
     plain, moved = tones("frozen"), tones("frozen TONE_AND x0.8")
     assert 17.6 in plain and 14.08 in moved and 17.6 not in moved
+
+
+def test_a_depressing_input(tmp_path):
+    _, net, _ = compile_net(write(tmp_path, params=PARAMS.replace("facilitate=(0.1, 700, 20)", "depress=(0.5, 800)")))
+    driven = next(p for p in net.circuit().projections if (p.source, p.target) == ("a", "x"))
+    assert (driven.synapse.rule, driven.synapse.use, driven.synapse.recovery) == ("depress", 0.5, 800)
+    assert driven.synapse.decay is None
+
+
+def test_the_contexts_of_s02_are_given_nothing_of_their_operator():
+    """S02's claim: the three SOM groups and their contexts have the same values; only what is lived differs."""
+    _, net, _ = compile_net(S02, "column")
+    circuit = net.circuit()
+
+    def of(g):
+        own = {f"som_{g}", f"context_{g}"}
+        strip = lambda name: name.replace(f"_{g}", "_g")
+        return sorted((strip(p.source), strip(p.target), p.weight, p.p, repr(p.synapse)) for p in circuit.projections
+                      if own & {p.source, p.target})
+
+    assert of(0) == of(1) == of(2) and len(of(0)) > 4
+    learned = [p for p in circuit.projections if p.synapse.rule == "balance" and p.source.startswith("som")]
+    assert len(learned) == 3 and all(p.weight == 0 for p in learned)
