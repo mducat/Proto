@@ -1,0 +1,47 @@
+# How things are met, linked and asked about on this store: what an experiment brings in with `use "lib/recruited_tokens"`
+# in its protocol. The protocol says what is new, as L68's does (`back`), and paces the steps of a question.
+
+def clear_all():
+    pulse clear_shown, clear_current, clear_link for 250
+    wait 350
+
+def look(thing, ms):                     # its features on
+    for f in thing:
+        pulse feature[f] for ms
+
+def recruit_shown(t, thing):             # a new thing, looked at: a token recruited in `shown` (t: its probe)
+    look(thing, 300)
+    pulse new_shown for 300
+    wait 100
+    pulse write_shown, called[t] for 200
+    wait 200
+
+def recruit_current():                   # the token shown gets its assembly in `current`, tied to it both ways
+    pulse new_current for 250
+    wait 50
+    pulse write_current for 200
+    wait 250
+
+def meet(t, thing):                      # a new thing, linked to nothing
+    clear_all()
+    recruit_shown(t, thing)
+    recruit_current()
+
+def cue(thing):                          # a known thing: its token in both areas
+    clear_all()
+    look(thing, 150)
+    wait 300
+
+def write_fact(r, inverse_r):            # the current token and the one shown, linked both ways
+    pulse relation[r], inverse[inverse_r], new_link for 250
+    wait 100
+    pulse write_link for 150
+    wait 200
+
+def step(r):                             # from the token in both areas to the one its relation leads to, if any
+    pulse clear_link for 250
+    wait 300
+    pulse relation[r], inverse[r] for ASKED
+    wait ASKED
+    pulse clear_shown, clear_current for 250
+    wait 700

@@ -1,0 +1,22 @@
+# -m proto.lif.lang run S03.2 --gpu --save results/s03_2_placed_knowledge_gpu.json {'S03_N': '12'} 2026-12-24T02:52:47
+S03.2 L68's questions on tokens and links with no place of their own: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s03_recruited_tokens/2_placed_knowledge, on the GPU.
+
+  circuits: recruited 117988d4dfa4, by chance 0f447fd7d8b7
+
+  condition              fact           none          mixed    through_key          three     goal_token          wrong
+  recruited       0.97 ± 0.03    0.89 ± 0.05    0.92 ± 0.06    0.92 ± 0.06    0.92 ± 0.08    0.96 ± 0.04    0.05 ± 0.02
+    triage: 11 of 156 questions failed, first cause of each:
+         9  (no cause found)                                fact 1, goal token 1, mixed 1, none 4, through key 2
+         2  earlier: none wrong                             mixed 1, three 1
+      on seeds 100 (2), 102, 103, 106, 108, 109, 110 (2), 111 (2)
+  by chance       0.08 ± 0.06    0.00 ± 0.00    0.04 ± 0.04    0.08 ± 0.06    0.08 ± 0.08    0.12 ± 0.07    0.95 ± 0.02
+    triage: 146 of 156 questions failed, first cause of each:
+        40  (no cause found)                                fact 9, goal token 11, mixed 4, none 11, three 1, through key 4
+        30  earlier: fact wrong                             goal token 3, mixed 7, none 11, three 4, through key 5
+        27  earlier: none wrong                             fact 8, goal token 4, mixed 5, three 3, through key 7
+        22  earlier: through key wrong                      fact 7, goal token 2, mixed 5, none 6, three 2
+        18  earlier: mixed wrong                            fact 7, goal token 1, none 6, three 1, through key 3
+         9  earlier: three wrong                            fact 2, mixed 2, none 2, through key 3
+      on seeds 100 (12), 101 (11), 102 (11), 103 (11), 104 (13), 105 (11), 106 (12), 107 (13), 108 (13), 109 (13), 110 (13), 111 (13)
+  not run, extra conditions (S03P_ALL=1, or --all): CELLS x0.8, CELLS x1.2, MIX x0.8, MIX x1.2, SPREAD_IN x0.8, SPREAD_IN x1.2, SPREAD x0.8, SPREAD x1.2, HOLD x0.8, HOLD x1.2, HOLD_LINK x0.8, HOLD_LINK x1.2, NEW x0.8, NEW x1.2, NEW_LINK x0.8, NEW_LINK x1.2, EI x0.8, EI x1.2, IE x0.8, IE x1.2, TO_BRAKE x0.8, TO_BRAKE x1.2, BRAKE x0.8, BRAKE x1.2, MAX x0.8, MAX x1.2, ETA x0.8, ETA x1.2, RATE x0.8, RATE x1.2, SEEN x0.8, SEEN x1.2, ACROSS x0.8, ACROSS x1.2, ACROSS_BACK x0.8, ACROSS_BACK x1.2, FROM x0.8, FROM x1.2, FROM_SHOWN x0.8, FROM_SHOWN x1.2, BY x0.8, BY x1.2, TO x0.8, TO x1.2, FLOOR x0.8, FLOOR x1.2
+  rows kept: results/s03_2_placed_knowledge_gpu.json (each failed question: triage --from it)

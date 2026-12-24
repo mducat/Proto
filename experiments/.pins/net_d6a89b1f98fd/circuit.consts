@@ -1,0 +1,7 @@
+FEATURES = 24                    # what things look like
+RELATIONS = 8
+TOKENS = 13                      # probes, one a token (reading only: the pools set no number of tokens)
+ASKED = 150                      # ms: how long a question names its relation
+# what a sweep moves, one at a time (conditions `NAME x0.8` and `NAME x1.2`)
+SWEPT = ["CELLS", "MIX", "SPREAD_IN", "SPREAD", "HOLD", "HOLD_LINK", "NEW", "NEW_LINK", "EI", "IE", "TO_BRAKE", "BRAKE", "MAX", "ETA", "RATE",
+         "SEEN", "ACROSS", "ACROSS_BACK", "FROM", "FROM_SHOWN", "BY", "TO", "FLOOR"]

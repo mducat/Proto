@@ -1,0 +1,138 @@
+# L68's world and questions (experiments/lif/09_map/l68_placed_knowledge/1_things: the same draws, so the same world and
+# the same questions as its seed), on a store where nothing has a place of its own. Shown in the same order: L67's tour,
+# each door at its place, each key at its place and the door it opens. The keys look alike, each new when it is shown.
+# An answer is a token, not a look: of two keys that look alike, the right one. Not asked here: the fetches (the wave and
+# the walk), of which `goal token` is the part that is links.
+#   fact one link, none a relation that leads nowhere, mixed a link and a move, through key two links through a key,
+#   three three links, goal token the two links that name the place to go to
+
+experiment S03P
+conditions "recruited", "by chance"
+extra "CELLS x0.8", "CELLS x1.2", *[n + x for n in SWEPT[1:] for x in (" x0.8", " x1.2")]   # one value moved
+seeds "S03"
+contrast through_key: "recruited", "by chance"
+judge "fact", "none", "mixed", "through key", "three", "goal token"
+measure fact = correct("fact")
+measure none = correct("none")
+measure mixed = correct("mixed")
+measure through_key = correct("through key")
+measure three = correct("three")
+measure goal_token = correct("goal token")
+measure wrong = wrong("fact", "none", "mixed", "through key", "three")
+
+use "lib/recruited_tokens"
+
+DROW, DCOL = [-1, 0, 1, 0], [0, 1, 0, -1]  # N E S W
+RING = [(0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0), (0, 0)]   # from the junction
+def turned(rc, s):                         # one of the eight symmetries of the square
+    row, col = rc
+    for _ in range(s % 4):
+        row, col = col, 2 - row
+    return 3 * row + (2 - col if s >= 4 else col)
+
+def move_of(a, b):                         # the move from a place to the next one
+    return [(DROW[r], DCOL[r]) for r in range(4)].index((b // 3 - a // 3, b % 3 - a % 3))
+
+def reach(edges, a, r):                    # the place a move leads to, or the same place at a wall
+    row, col = a // 3 + DROW[r], a % 3 + DCOL[r]
+    b = 3 * row + col
+    return b if 0 <= row < 3 and 0 <= col < 3 and (a, b) in edges else a
+
+def moves_between(edges, a, b):            # the fewest moves from a to b
+    depth, queue = {a: 0}, [a]
+    while queue:
+        x = queue.pop(0)
+        for r in range(4):
+            y = reach(edges, x, r)
+            if y not in depth:
+                depth[y] = depth[x] + 1
+                queue.append(y)
+    return depth[b]
+
+def a_move(rng, edges, p):                # a move open from a place, drawn
+    open_moves = [x for x in range(4) if reach(edges, p, x) != p]
+    return open_moves[int(rng.integers(len(open_moves)))]
+
+
+def show(o, r, t=None):                    # an object shown, with the relation that leads to it from where the
+    if r is None:                          # network stands; t: its number if it is new
+        if t is None:
+            cue(CODES[o])
+        else:
+            meet(t, CODES[o])
+        return
+    pulse clear_shown, clear_link for 250
+    wait 250
+    if t is None:
+        look(CODES[o], 350)
+        wait 150
+    else:
+        recruit_shown(t, CODES[o])
+        look(CODES[o], 350)
+    write_fact(r, INV[r])
+    pulse clear_current for 250            # it stands there now
+    wait 250
+    if t is None:
+        wait 200
+    else:
+        recruit_current()
+
+def ask(thing, relations, expected, kind):
+    question kind + " " + " ".join(MOVES[x] for x in relations)
+    cue(CODES[thing])
+    for r in relations:
+        step(r)
+    read name over 100 above 20 as kind expect expected label " ".join(MOVES[x] for x in relations)
+
+schedule:
+    off recording
+    on tonic
+    wait 200
+    rng = draw(68)
+    objects = list(rng.permutation(OBJECTS))
+    door, key_object = objects[9:11], objects[11]
+    s, way = int(rng.integers(8)), int(rng.integers(2))
+    ring = [turned(x, s) for x in (RING if way else RING[:1] + RING[:0:-1])]
+    tour = [4] + ring + ring[:1]           # the centre, round the ring, the junction again
+    edges = {(tour[i], tour[i + 1]) for i in range(9)} | {(tour[i + 1], tour[i]) for i in range(9)}
+    spots = [int(p) for p in rng.permutation([p for p in range(9) if p != ring[0]])[:4]]
+    door_place, key_place = spots[:2], spots[2:]
+    token_of = {tour[i]: i for i in range(9)}      # tokens are recruited in the order shown
+    on learning
+    for i in range(10):
+        show(objects[tour[i]], None if i == 0 else move_of(tour[i - 1], tour[i]), None if i == 9 else i)
+    for d in range(2):                     # the doors, each at its place
+        show(objects[door_place[d]], None)
+        show(door[d], R_HOLDS, 9 + d)
+    for d in range(2):                     # the keys, each at its place, each opening its door
+        show(objects[key_place[d]], None)
+        show(key_object, R_HOLDS, 11 + d)
+        show(door[d], R_OPENS)
+    off learning
+    wait 300
+
+    busy = door_place + key_place
+    empty = [p for p in range(9) if p not in busy]
+    d0, d1 = (int(x) for x in rng.permutation(2))
+    asks = []
+    things = [9, 10, 11, 12]   # what each busy place holds
+    j = int(rng.integers(4))
+    asks.append((objects[busy[j]], (R_HOLDS,), things[j], "fact"))
+    asks.append((door[d0], (R_AT,), token_of[door_place[d0]], "fact"))
+    asks.append((door[d1], (R_OPENED,), 11 + d1, "fact"))
+    asks.append((objects[empty[int(rng.integers(len(empty)))]], (R_HOLDS,), None, "none"))
+    asks.append((door[d0], (R_OPENS,), None, "none"))
+    asks.append((objects[busy[int(rng.integers(4))]], (R_AT,), None, "none"))
+    m = a_move(rng, edges, door_place[d1])
+    asks.append((door[d1], (R_AT, m), token_of[reach(edges, door_place[d1], m)], "mixed"))
+    near_busy = [(p, mm) for p in range(9) for mm in range(4) if reach(edges, p, mm) in busy and reach(edges, p, mm) != p]
+    p, m = near_busy[int(rng.integers(len(near_busy)))]
+    asks.append((objects[p], (m, R_HOLDS), things[busy.index(reach(edges, p, m))], "mixed"))
+    asks.append((objects[key_place[d0]], (R_HOLDS, R_OPENS), 9 + d0, "through key"))
+    asks.append((door[d1], (R_OPENED, R_AT), token_of[key_place[d1]], "through key"))
+    m = a_move(rng, edges, key_place[d0])
+    asks.append((door[d0], (R_OPENED, R_AT, m), token_of[reach(edges, key_place[d0], m)], "three"))
+    for i in rng.permutation(len(asks)):
+        ask(*asks[i])
+    for d in range(2):                     # the goal of L68's fetches: the token of the key's place
+        ask(door[d], (R_OPENED, R_AT), token_of[key_place[d]], "goal token")

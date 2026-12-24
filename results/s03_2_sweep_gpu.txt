@@ -1,0 +1,307 @@
+# -m proto.lif.lang run S03.2 --gpu 36 --all --save results/s03_2_sweep_gpu.json {'S03_N': '12'} 2026-12-24T04:25:31
+S03.2 L68's questions on tokens and links with no place of their own: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s03_recruited_tokens/2_placed_knowledge, on the GPU.
+
+  circuits: recruited 117988d4dfa4, by chance 0f447fd7d8b7, CELLS x0.8 e83bdb58538e, CELLS x1.2 0f2dc9788745, MIX x0.8 ae46bdb1e004, MIX x1.2 441132eafaea, SPREAD_IN x0.8 0cf2709a119c, SPREAD_IN x1.2 e871422311c6, SPREAD x0.8 2555be436c4c, SPREAD x1.2 1d6ffd5347b0, HOLD x0.8 7088a91276b0, HOLD x1.2 d4ec32059427, HOLD_LINK x0.8 6529a13056e9, HOLD_LINK x1.2 30c9102bce4b, NEW x0.8 50a26165fb3b, NEW x1.2 f409b5171e64, NEW_LINK x0.8 7ee3ccb2a23f, NEW_LINK x1.2 849acdaaf4bf, EI x0.8 d0f072d0f76f, EI x1.2 56c18b6e4eff, IE x0.8 5c7e99d4ea6a, IE x1.2 2f24e7b100dc, TO_BRAKE x0.8 6366e2dc3c24, TO_BRAKE x1.2 98fd8144d757, BRAKE x0.8 7cc3d60fae7b, BRAKE x1.2 bec59a30cbef, MAX x0.8 a44ef60ce96a, MAX x1.2 10f2d16cfe58, ETA x0.8 0ec1df6cb09f, ETA x1.2 ba14455edb33, RATE x0.8 6918b1b6657b, RATE x1.2 ba114fbfada2, SEEN x0.8 87035ee3ad38, SEEN x1.2 5a153ba11281, ACROSS x0.8 e343adba1557, ACROSS x1.2 d7067f83d7de, ACROSS_BACK x0.8 6531b35b8349, ACROSS_BACK x1.2 0289ec57f27f, FROM x0.8 4fc7cf39f8b0, FROM x1.2 19e598390e29, FROM_SHOWN x0.8 7ae458328511, FROM_SHOWN x1.2 34046ca82278, BY x0.8 5ec7732c7a10, BY x1.2 ea5efec70492, TO x0.8 a5ccb33b0afd, TO x1.2 13e92ac6de9c, FLOOR x0.8 ee8912856053, FLOOR x1.2 923a974aaa0a
+
+  condition              fact           none          mixed    through_key          three     goal_token          wrong
+  recruited       0.97 ± 0.03    0.89 ± 0.05    0.92 ± 0.06    0.92 ± 0.06    0.92 ± 0.08    0.96 ± 0.04    0.05 ± 0.02
+    triage: 11 of 156 questions failed, first cause of each:
+         9  (no cause found)                                fact 1, goal token 1, mixed 1, none 4, through key 2
+         2  earlier: none wrong                             mixed 1, three 1
+      on seeds 100 (2), 102, 103, 106, 108, 109, 110 (2), 111 (2)
+  by chance       0.08 ± 0.06    0.00 ± 0.00    0.04 ± 0.04    0.08 ± 0.06    0.08 ± 0.08    0.12 ± 0.07    0.95 ± 0.02
+    triage: 146 of 156 questions failed, first cause of each:
+        40  (no cause found)                                fact 9, goal token 11, mixed 4, none 11, three 1, through key 4
+        30  earlier: fact wrong                             goal token 3, mixed 7, none 11, three 4, through key 5
+        27  earlier: none wrong                             fact 8, goal token 4, mixed 5, three 3, through key 7
+        22  earlier: through key wrong                      fact 7, goal token 2, mixed 5, none 6, three 2
+        18  earlier: mixed wrong                            fact 7, goal token 1, none 6, three 1, through key 3
+         9  earlier: three wrong                            fact 2, mixed 2, none 2, through key 3
+      on seeds 100 (12), 101 (11), 102 (11), 103 (11), 104 (13), 105 (11), 106 (12), 107 (13), 108 (13), 109 (13), 110 (13), 111 (13)
+  CELLS x0.8      0.97 ± 0.03    0.83 ± 0.05    0.83 ± 0.07    0.88 ± 0.07    0.67 ± 0.14    0.83 ± 0.07    0.06 ± 0.02
+    triage: 22 of 156 questions failed, first cause of each:
+        11  (no cause found)                                fact 1, goal token 1, mixed 1, none 6, three 1, through key 1
+         9  earlier: none wrong                             goal token 3, mixed 2, three 3, through key 1
+         1  earlier: through key wrong                      mixed 1
+         1  earlier: three wrong                            through key 1
+      on seeds 100, 102, 103 (2), 104 (3), 105 (2), 106, 107 (2), 108 (4), 109 (4), 110 (2)
+  CELLS x1.2      0.94 ± 0.04    0.97 ± 0.03    0.92 ± 0.08    0.83 ± 0.07    0.83 ± 0.11    0.92 ± 0.06    0.05 ± 0.03
+    triage: 13 of 156 questions failed, first cause of each:
+         9  (no cause found)                                fact 2, mixed 2, none 1, three 1, through key 3
+         2  earlier: three wrong                            goal token 1, through key 1
+         1  earlier: through key wrong                      goal token 1
+         1  earlier: none wrong                             three 1
+      on seeds 100 (2), 102 (2), 106, 107 (3), 109 (4), 110
+  MIX x0.8        0.92 ± 0.04    0.97 ± 0.03    0.92 ± 0.06    0.79 ± 0.07    0.75 ± 0.13    0.79 ± 0.07    0.05 ± 0.02
+    triage: 19 of 156 questions failed, first cause of each:
+        14  (no cause found)                                fact 3, goal token 4, mixed 2, none 1, through key 4
+         2  earlier: through key wrong                      goal token 1, three 1
+         2  earlier: mixed wrong                            three 2
+         1  earlier: fact wrong                             through key 1
+      on seeds 100 (2), 101, 102 (2), 103, 104, 105 (3), 106 (2), 107 (2), 108 (3), 111 (2)
+  MIX x1.2        0.89 ± 0.06    0.81 ± 0.05    0.92 ± 0.06    0.92 ± 0.06    0.75 ± 0.13    0.75 ± 0.10    0.10 ± 0.03
+    triage: 24 of 156 questions failed, first cause of each:
+        17  (no cause found)                                fact 4, goal token 3, mixed 1, none 7, three 1, through key 1
+         5  earlier: none wrong                             goal token 2, three 2, through key 1
+         2  earlier: fact wrong                             goal token 1, mixed 1
+      on seeds 100, 101 (2), 103, 104 (3), 106, 107 (5), 108 (2), 109 (6), 110 (2), 111
+  SPREAD_IN x0.8    1.00 ± 0.00    0.92 ± 0.04    0.92 ± 0.06    0.92 ± 0.06    0.92 ± 0.08    0.88 ± 0.07    0.02 ± 0.01
+    triage: 11 of 156 questions failed, first cause of each:
+         7  (no cause found)                                goal token 1, mixed 2, none 2, through key 2
+         2  earlier: none wrong                             goal token 1, three 1
+         2  earlier: through key wrong                      goal token 1, none 1
+      on seeds 103, 105, 106, 107 (2), 108 (3), 109 (3)
+  SPREAD_IN x1.2    0.92 ± 0.06    0.89 ± 0.05    0.92 ± 0.06    0.71 ± 0.10    0.92 ± 0.08    0.75 ± 0.10    0.07 ± 0.02
+    triage: 23 of 156 questions failed, first cause of each:
+        16  (no cause found)                                fact 2, goal token 3, mixed 1, none 4, through key 6
+         3  earlier: mixed wrong                            fact 1, goal token 1, through key 1
+         2  earlier: none wrong                             goal token 1, three 1
+         1  earlier: through key wrong                      goal token 1
+         1  earlier: fact wrong                             mixed 1
+      on seeds 100 (4), 103, 104 (3), 105 (2), 106, 107 (3), 108 (6), 109, 110, 111
+  SPREAD x0.8     0.92 ± 0.04    1.00 ± 0.00    0.92 ± 0.06    0.88 ± 0.07    0.92 ± 0.08    0.75 ± 0.08    0.05 ± 0.02
+    triage: 15 of 156 questions failed, first cause of each:
+        13  (no cause found)                                fact 3, goal token 5, mixed 2, three 1, through key 2
+         2  earlier: fact wrong                             goal token 1, through key 1
+      on seeds 100, 101, 103, 104, 105 (2), 106, 107 (3), 108 (2), 109 (3)
+  SPREAD x1.2     1.00 ± 0.00    0.89 ± 0.05    0.88 ± 0.07    0.88 ± 0.07    1.00 ± 0.00    0.92 ± 0.06    0.04 ± 0.01
+    triage: 12 of 156 questions failed, first cause of each:
+        10  (no cause found)                                goal token 2, mixed 2, none 4, through key 2
+         1  earlier: through key wrong                      mixed 1
+         1  earlier: none wrong                             through key 1
+      on seeds 100 (2), 103, 104, 105 (3), 106, 107 (2), 108, 110
+  HOLD x0.8       0.89 ± 0.05    0.94 ± 0.04    1.00 ± 0.00    0.92 ± 0.08    0.92 ± 0.08    0.92 ± 0.06    0.04 ± 0.01
+    triage: 11 of 156 questions failed, first cause of each:
+        10  (no cause found)                                fact 4, goal token 1, none 2, three 1, through key 2
+         1  earlier: through key wrong                      goal token 1
+      on seeds 100 (3), 101, 102, 104, 107, 108 (2), 110, 111
+  HOLD x1.2       0.94 ± 0.04    0.94 ± 0.04    0.96 ± 0.04    0.92 ± 0.06    1.00 ± 0.00    0.92 ± 0.06    0.04 ± 0.02
+    triage: 9 of 156 questions failed, first cause of each:
+         6  (no cause found)                                fact 1, goal token 1, mixed 1, none 2, through key 1
+         2  earlier: through key wrong                      fact 1, goal token 1
+         1  earlier: none wrong                             through key 1
+      on seeds 100 (3), 106, 107 (2), 108 (2), 110
+  HOLD_LINK x0.8    0.75 ± 0.06    0.97 ± 0.03    0.42 ± 0.12    0.42 ± 0.06    0.17 ± 0.11    0.54 ± 0.10    0.02 ± 0.01
+    triage: 59 of 156 questions failed, first cause of each:
+        23  (no cause found)                                fact 5, goal token 8, mixed 3, none 1, three 1, through key 5
+        13  earlier: fact wrong                             mixed 5, three 4, through key 4
+         8  earlier: through key wrong                      goal token 2, mixed 3, three 3
+         6  earlier: mixed wrong                            fact 3, three 1, through key 2
+         5  earlier: three wrong                            fact 1, mixed 2, through key 2
+         4  earlier: none wrong                             goal token 1, mixed 1, three 1, through key 1
+      on seeds 100 (6), 101 (4), 102 (6), 103 (4), 104 (4), 105 (8), 106 (4), 107 (5), 108 (5), 109 (3), 110 (6), 111 (4)
+  HOLD_LINK x1.2    0.94 ± 0.04    0.89 ± 0.06    0.79 ± 0.10    0.92 ± 0.08    0.92 ± 0.08    0.88 ± 0.07    0.08 ± 0.03
+    triage: 17 of 156 questions failed, first cause of each:
+        13  (no cause found)                                fact 2, goal token 2, mixed 3, none 4, three 1, through key 1
+         2  earlier: through key wrong                      goal token 1, mixed 1
+         1  earlier: mixed wrong                            through key 1
+         1  earlier: fact wrong                             mixed 1
+      on seeds 100 (4), 101, 102, 103, 104, 105, 108 (5), 109, 110 (2)
+  NEW x0.8        0.94 ± 0.04    0.92 ± 0.04    0.83 ± 0.09    0.92 ± 0.06    0.92 ± 0.08    0.88 ± 0.07    0.05 ± 0.02
+    triage: 15 of 156 questions failed, first cause of each:
+        13  (no cause found)                                fact 2, goal token 3, mixed 2, none 3, three 1, through key 2
+         2  earlier: none wrong                             mixed 2
+      on seeds 100, 101 (2), 102, 105 (2), 107 (4), 108, 109, 110 (3)
+  NEW x1.2        0.94 ± 0.04    0.92 ± 0.04    0.92 ± 0.06    0.83 ± 0.07    0.83 ± 0.11    0.88 ± 0.07    0.05 ± 0.02
+    triage: 16 of 156 questions failed, first cause of each:
+        12  (no cause found)                                fact 2, goal token 2, mixed 1, none 3, three 1, through key 3
+         3  earlier: none wrong                             goal token 1, mixed 1, through key 1
+         1  earlier: through key wrong                      three 1
+      on seeds 100, 103, 104 (3), 105 (2), 107 (3), 108, 110 (2), 111 (3)
+  NEW_LINK x0.8    0.97 ± 0.03    0.89 ± 0.05    0.88 ± 0.07    0.92 ± 0.06    0.83 ± 0.11    0.96 ± 0.04    0.05 ± 0.02
+    triage: 13 of 156 questions failed, first cause of each:
+        11  (no cause found)                                fact 1, goal token 1, mixed 1, none 4, three 2, through key 2
+         2  earlier: none wrong                             mixed 2
+      on seeds 100, 101, 105 (2), 106, 107 (2), 108 (2), 109, 110, 111 (2)
+  NEW_LINK x1.2    0.92 ± 0.04    0.89 ± 0.05    0.83 ± 0.07    0.71 ± 0.11    0.83 ± 0.11    0.92 ± 0.08    0.08 ± 0.02
+    triage: 22 of 156 questions failed, first cause of each:
+        15  (no cause found)                                fact 3, goal token 1, mixed 2, none 3, through key 6
+         3  earlier: mixed wrong                            none 1, three 2
+         2  earlier: through key wrong                      goal token 1, mixed 1
+         2  earlier: fact wrong                             mixed 1, through key 1
+      on seeds 100 (4), 102 (2), 103, 104 (2), 105 (3), 106, 107, 108 (2), 109 (3), 110, 111 (2)
+  EI x0.8         0.92 ± 0.06    0.86 ± 0.05    0.79 ± 0.11    0.88 ± 0.07    0.83 ± 0.11    0.67 ± 0.09    0.11 ± 0.02
+    triage: 26 of 156 questions failed, first cause of each:
+        19  (no cause found)                                fact 1, goal token 5, mixed 5, none 4, three 1, through key 3
+         4  earlier: through key wrong                      fact 1, goal token 1, none 1, three 1
+         2  earlier: none wrong                             fact 1, goal token 1
+         1  earlier: mixed wrong                            goal token 1
+      on seeds 100, 101, 102, 103 (3), 104 (2), 106 (2), 107 (5), 108 (2), 109 (6), 110, 111 (2)
+  EI x1.2         0.92 ± 0.04    0.97 ± 0.03    0.79 ± 0.07    0.71 ± 0.07    0.75 ± 0.13    0.92 ± 0.06    0.01 ± 0.01
+    triage: 21 of 156 questions failed, first cause of each:
+        14  (no cause found)                                fact 2, goal token 2, mixed 5, none 1, through key 4
+         6  earlier: mixed wrong                            fact 1, three 3, through key 2
+         1  earlier: fact wrong                             through key 1
+      on seeds 102 (3), 103 (4), 104, 105 (3), 106, 107, 108 (4), 109, 110 (2), 111
+  IE x0.8         0.94 ± 0.04    0.86 ± 0.06    0.79 ± 0.07    0.83 ± 0.07    0.75 ± 0.13    0.79 ± 0.10    0.11 ± 0.03
+    triage: 24 of 156 questions failed, first cause of each:
+        15  (no cause found)                                fact 2, goal token 2, mixed 4, none 4, three 1, through key 2
+         4  earlier: none wrong                             goal token 1, mixed 1, three 2
+         3  earlier: mixed wrong                            goal token 1, none 1, through key 1
+         2  earlier: three wrong                            goal token 1, through key 1
+      on seeds 100 (3), 101, 102, 103, 104 (3), 106, 107, 108 (2), 109 (5), 110 (3), 111 (3)
+  IE x1.2         0.97 ± 0.03    0.97 ± 0.03    0.75 ± 0.10    0.79 ± 0.07    0.75 ± 0.13    0.92 ± 0.06    0.04 ± 0.01
+    triage: 18 of 156 questions failed, first cause of each:
+        14  (no cause found)                                fact 1, goal token 2, mixed 6, none 1, through key 4
+         2  earlier: mixed wrong                            three 1, through key 1
+         1  earlier: none wrong                             three 1
+         1  earlier: through key wrong                      three 1
+      on seeds 100, 101 (2), 102 (2), 103, 105, 107 (4), 108 (2), 109, 110 (2), 111 (2)
+  TO_BRAKE x0.8    0.81 ± 0.06    0.69 ± 0.08    0.79 ± 0.10    0.67 ± 0.09    0.83 ± 0.11    0.75 ± 0.10    0.22 ± 0.03
+    triage: 39 of 156 questions failed, first cause of each:
+        20  (no cause found)                                fact 3, goal token 1, mixed 2, none 11, through key 3
+         6  earlier: fact wrong                             goal token 2, mixed 1, through key 3
+         6  earlier: through key wrong                      fact 2, goal token 2, mixed 1, three 1
+         6  earlier: none wrong                             fact 1, goal token 1, mixed 1, three 1, through key 2
+         1  earlier: mixed wrong                            fact 1
+      on seeds 100 (4), 101 (2), 102 (6), 103 (3), 104 (3), 105 (6), 106 (2), 107 (2), 108 (2), 109 (4), 110 (2), 111 (3)
+  TO_BRAKE x1.2    0.89 ± 0.07    0.92 ± 0.04    0.79 ± 0.10    0.50 ± 0.06    0.50 ± 0.15    0.71 ± 0.11    0.04 ± 0.02
+    triage: 37 of 156 questions failed, first cause of each:
+        18  (no cause found)                                fact 2, goal token 3, mixed 3, none 3, through key 7
+         6  earlier: fact wrong                             goal token 1, mixed 1, three 2, through key 2
+         4  earlier: none wrong                             goal token 1, three 2, through key 1
+         3  earlier: through key wrong                      goal token 2, three 1
+         3  earlier: three wrong                            fact 1, mixed 1, through key 1
+         3  earlier: mixed wrong                            fact 1, three 1, through key 1
+      on seeds 100 (3), 101, 102 (3), 103 (4), 104 (4), 105, 106 (3), 107 (4), 108 (9), 109, 110 (3), 111
+  BRAKE x0.8      0.97 ± 0.03    0.89 ± 0.05    0.92 ± 0.06    0.96 ± 0.04    1.00 ± 0.00    0.88 ± 0.07    0.06 ± 0.02
+    triage: 11 of 156 questions failed, first cause of each:
+        10  (no cause found)                                fact 1, goal token 2, mixed 2, none 4, through key 1
+         1  earlier: none wrong                             goal token 1
+      on seeds 101, 103, 104 (2), 106, 108 (4), 110, 111
+  BRAKE x1.2      0.97 ± 0.03    0.97 ± 0.03    0.88 ± 0.07    0.83 ± 0.09    0.67 ± 0.14    0.83 ± 0.07    0.05 ± 0.02
+    triage: 17 of 156 questions failed, first cause of each:
+        13  (no cause found)                                fact 1, goal token 4, mixed 1, none 1, three 3, through key 3
+         2  earlier: mixed wrong                            three 1, through key 1
+         1  earlier: three wrong                            mixed 1
+         1  earlier: none wrong                             mixed 1
+      on seeds 100, 101 (4), 102, 103, 104, 105 (2), 107 (3), 110 (2), 111 (2)
+  MAX x0.8        0.97 ± 0.03    0.92 ± 0.04    0.88 ± 0.07    0.88 ± 0.09    0.83 ± 0.11    0.83 ± 0.07    0.05 ± 0.01
+    triage: 16 of 156 questions failed, first cause of each:
+        11  (no cause found)                                fact 1, goal token 3, mixed 1, none 3, through key 3
+         3  earlier: through key wrong                      goal token 1, mixed 1, three 1
+         2  earlier: none wrong                             mixed 1, three 1
+      on seeds 100 (3), 101, 102, 103, 105, 107 (2), 108, 110 (2), 111 (4)
+  MAX x1.2        0.97 ± 0.03    0.92 ± 0.04    0.83 ± 0.09    0.96 ± 0.04    0.83 ± 0.11    0.88 ± 0.07    0.05 ± 0.01
+    triage: 14 of 156 questions failed, first cause of each:
+        12  (no cause found)                                fact 1, goal token 2, mixed 3, none 3, three 2, through key 1
+         1  earlier: fact wrong                             goal token 1
+         1  earlier: none wrong                             mixed 1
+      on seeds 100 (3), 102, 103, 104 (2), 105 (2), 107 (2), 108 (2), 110
+  ETA x0.8        0.94 ± 0.04    0.94 ± 0.04    1.00 ± 0.00    0.96 ± 0.04    1.00 ± 0.00    0.96 ± 0.04    0.03 ± 0.02
+    triage: 6 of 156 questions failed, first cause of each:
+         6  (no cause found)                                fact 2, goal token 1, none 2, through key 1
+      on seeds 105, 108 (2), 109, 110, 111
+  ETA x1.2        0.94 ± 0.04    0.94 ± 0.04    0.92 ± 0.06    0.83 ± 0.07    0.67 ± 0.14    0.83 ± 0.07    0.04 ± 0.01
+    triage: 18 of 156 questions failed, first cause of each:
+        12  (no cause found)                                fact 1, goal token 2, mixed 1, none 2, three 3, through key 3
+         5  earlier: none wrong                             goal token 2, mixed 1, three 1, through key 1
+         1  earlier: through key wrong                      fact 1
+      on seeds 101 (3), 102, 103 (2), 104, 106, 107, 108 (3), 109 (2), 110 (4)
+  RATE x0.8       0.97 ± 0.03    0.97 ± 0.03    1.00 ± 0.00    0.96 ± 0.04    0.83 ± 0.11    0.92 ± 0.06    0.02 ± 0.01
+    triage: 7 of 156 questions failed, first cause of each:
+         5  (no cause found)                                fact 1, goal token 1, none 1, three 2
+         2  earlier: fact wrong                             goal token 1, through key 1
+      on seeds 101 (3), 105 (2), 108, 110
+  RATE x1.2       0.94 ± 0.04    0.92 ± 0.04    1.00 ± 0.00    0.92 ± 0.06    0.83 ± 0.11    0.88 ± 0.07    0.06 ± 0.02
+    triage: 12 of 156 questions failed, first cause of each:
+        11  (no cause found)                                fact 2, goal token 3, none 3, three 1, through key 2
+         1  earlier: none wrong                             three 1
+      on seeds 101, 103, 104, 105, 106, 107 (2), 108, 109, 110 (2), 111
+  SEEN x0.8       0.92 ± 0.04    0.94 ± 0.04    0.88 ± 0.07    0.92 ± 0.06    1.00 ± 0.00    0.88 ± 0.07    0.05 ± 0.03
+    triage: 13 of 156 questions failed, first cause of each:
+        13  (no cause found)                                fact 3, goal token 3, mixed 3, none 2, through key 2
+      on seeds 100, 101 (2), 103, 104, 107 (2), 108 (4), 110, 111
+  SEEN x1.2       0.94 ± 0.04    0.92 ± 0.04    1.00 ± 0.00    0.92 ± 0.06    0.75 ± 0.13    0.92 ± 0.06    0.04 ± 0.02
+    triage: 12 of 156 questions failed, first cause of each:
+        11  (no cause found)                                fact 2, goal token 2, none 3, three 2, through key 2
+         1  earlier: none wrong                             three 1
+      on seeds 102, 104, 105 (2), 106, 107 (3), 108, 109 (2), 110
+  ACROSS x0.8     0.94 ± 0.04    0.94 ± 0.04    0.96 ± 0.04    0.83 ± 0.07    0.83 ± 0.11    0.96 ± 0.04    0.05 ± 0.01
+    triage: 12 of 156 questions failed, first cause of each:
+        10  (no cause found)                                fact 2, goal token 1, none 2, three 2, through key 3
+         2  earlier: none wrong                             mixed 1, through key 1
+      on seeds 100, 103, 104, 105 (2), 107, 109 (2), 110 (3), 111
+  ACROSS x1.2     0.94 ± 0.04    0.97 ± 0.03    0.92 ± 0.06    0.92 ± 0.06    0.75 ± 0.13    0.88 ± 0.07    0.05 ± 0.02
+    triage: 13 of 156 questions failed, first cause of each:
+        11  (no cause found)                                fact 2, goal token 2, mixed 1, none 1, three 3, through key 2
+         1  earlier: fact wrong                             goal token 1
+         1  earlier: none wrong                             mixed 1
+      on seeds 100 (3), 101 (2), 102, 105, 107 (2), 108 (2), 110 (2)
+  ACROSS_BACK x0.8    0.94 ± 0.04    0.94 ± 0.04    0.92 ± 0.06    0.83 ± 0.07    0.92 ± 0.08    0.96 ± 0.04    0.04 ± 0.02
+    triage: 12 of 156 questions failed, first cause of each:
+        11  (no cause found)                                fact 2, goal token 1, mixed 2, none 2, three 1, through key 3
+         1  earlier: mixed wrong                            through key 1
+      on seeds 100, 101 (3), 105, 107 (2), 108 (2), 109, 110, 111
+  ACROSS_BACK x1.2    0.94 ± 0.04    0.94 ± 0.04    1.00 ± 0.00    0.88 ± 0.07    0.83 ± 0.11    0.92 ± 0.06    0.05 ± 0.01
+    triage: 11 of 156 questions failed, first cause of each:
+         9  (no cause found)                                fact 2, goal token 2, none 2, three 1, through key 2
+         1  earlier: through key wrong                      three 1
+         1  earlier: none wrong                             through key 1
+      on seeds 100, 102, 103, 105 (3), 108 (2), 109, 110 (2)
+  FROM x0.8       0.94 ± 0.04    0.94 ± 0.04    0.79 ± 0.07    0.71 ± 0.07    0.83 ± 0.11    0.96 ± 0.04    0.04 ± 0.01
+    triage: 19 of 156 questions failed, first cause of each:
+        13  (no cause found)                                fact 2, goal token 1, mixed 3, none 2, through key 5
+         3  earlier: through key wrong                      mixed 1, three 2
+         3  earlier: none wrong                             mixed 1, through key 2
+      on seeds 100 (2), 101, 102, 103, 104, 105 (3), 106, 107, 108 (2), 109, 110 (3), 111 (2)
+  FROM x1.2       0.92 ± 0.04    0.97 ± 0.03    0.96 ± 0.04    0.88 ± 0.07    1.00 ± 0.00    0.92 ± 0.06    0.05 ± 0.02
+    triage: 10 of 156 questions failed, first cause of each:
+         6  (no cause found)                                fact 2, none 1, through key 3
+         3  earlier: through key wrong                      fact 1, goal token 2
+         1  earlier: none wrong                             mixed 1
+      on seeds 100 (2), 102 (3), 103, 109 (2), 110 (2)
+  FROM_SHOWN x0.8    0.92 ± 0.04    0.92 ± 0.04    0.92 ± 0.06    0.79 ± 0.07    0.92 ± 0.08    0.92 ± 0.06    0.05 ± 0.02
+    triage: 16 of 156 questions failed, first cause of each:
+        12  (no cause found)                                fact 3, goal token 2, mixed 2, none 3, through key 2
+         2  earlier: mixed wrong                            through key 2
+         2  earlier: none wrong                             three 1, through key 1
+      on seeds 101 (2), 103, 105 (3), 107 (2), 108 (4), 109, 110 (2), 111
+  FROM_SHOWN x1.2    0.97 ± 0.03    0.89 ± 0.05    1.00 ± 0.00    0.83 ± 0.07    0.83 ± 0.11    0.92 ± 0.06    0.07 ± 0.02
+    triage: 13 of 156 questions failed, first cause of each:
+        12  (no cause found)                                fact 1, goal token 1, none 4, three 2, through key 4
+         1  earlier: through key wrong                      goal token 1
+      on seeds 100 (2), 101, 102, 106, 107, 108 (3), 109 (2), 110, 111
+  BY x0.8         0.89 ± 0.05    0.94 ± 0.04    0.50 ± 0.11    0.50 ± 0.06    0.67 ± 0.14    0.83 ± 0.07    0.04 ± 0.02
+    triage: 38 of 156 questions failed, first cause of each:
+        21  (no cause found)                                fact 3, goal token 3, mixed 9, none 1, through key 5
+         8  earlier: mixed wrong                            fact 1, goal token 1, three 2, through key 4
+         3  earlier: through key wrong                      mixed 1, none 1, three 1
+         3  earlier: fact wrong                             mixed 1, three 1, through key 1
+         2  earlier: none wrong                             mixed 1, through key 1
+         1  earlier: three wrong                            through key 1
+      on seeds 100 (3), 101 (4), 102 (3), 103, 104 (4), 105 (3), 106 (2), 107 (5), 108 (4), 109 (3), 110 (3), 111 (3)
+  BY x1.2         0.86 ± 0.05    0.92 ± 0.04    0.88 ± 0.07    0.96 ± 0.04    0.92 ± 0.08    0.92 ± 0.06    0.08 ± 0.02
+    triage: 15 of 156 questions failed, first cause of each:
+        13  (no cause found)                                fact 4, goal token 1, mixed 3, none 3, three 1, through key 1
+         2  earlier: through key wrong                      fact 1, goal token 1
+      on seeds 100, 102 (3), 103, 104, 106 (2), 107, 108 (2), 109 (2), 110, 111
+  TO x0.8         0.97 ± 0.03    0.89 ± 0.05    0.96 ± 0.04    0.83 ± 0.07    0.83 ± 0.11    1.00 ± 0.00    0.06 ± 0.02
+    triage: 12 of 156 questions failed, first cause of each:
+         8  (no cause found)                                fact 1, none 4, three 1, through key 2
+         3  earlier: none wrong                             three 1, through key 2
+         1  earlier: through key wrong                      mixed 1
+      on seeds 101 (2), 102, 104, 106, 107, 109, 110 (2), 111 (3)
+  TO x1.2         0.89 ± 0.05    0.97 ± 0.03    0.92 ± 0.06    0.83 ± 0.07    0.83 ± 0.11    0.75 ± 0.08    0.06 ± 0.02
+    triage: 19 of 156 questions failed, first cause of each:
+        16  (no cause found)                                fact 4, goal token 5, mixed 1, none 1, three 2, through key 3
+         2  earlier: none wrong                             mixed 1, through key 1
+         1  earlier: fact wrong                             goal token 1
+      on seeds 100 (3), 101 (2), 103 (2), 105 (2), 106, 107, 108 (3), 109, 110 (3), 111
+  FLOOR x0.8      0.94 ± 0.04    0.83 ± 0.05    0.75 ± 0.10    0.92 ± 0.06    1.00 ± 0.00    0.92 ± 0.06    0.10 ± 0.02
+    triage: 18 of 156 questions failed, first cause of each:
+        13  (no cause found)                                fact 1, goal token 1, mixed 4, none 6, through key 1
+         2  earlier: fact wrong                             goal token 1, mixed 1
+         2  earlier: mixed wrong                            fact 1, through key 1
+         1  earlier: none wrong                             mixed 1
+      on seeds 100 (4), 102, 103 (2), 104, 106, 107, 108 (5), 110, 111 (2)
+  FLOOR x1.2      0.75 ± 0.06    0.97 ± 0.03    0.58 ± 0.10    0.50 ± 0.09    0.50 ± 0.15    0.79 ± 0.07    0.02 ± 0.01
+    triage: 43 of 156 questions failed, first cause of each:
+        20  (no cause found)                                fact 4, goal token 4, mixed 6, none 1, through key 5
+         7  earlier: mixed wrong                            fact 3, three 1, through key 3
+         7  earlier: through key wrong                      fact 2, goal token 1, mixed 2, three 2
+         5  earlier: fact wrong                             mixed 1, three 2, through key 2
+         3  earlier: none wrong                             mixed 1, three 1, through key 1
+         1  earlier: three wrong                            through key 1
+      on seeds 100, 101 (3), 102 (4), 103 (2), 104 (6), 105 (3), 106 (3), 107 (7), 108 (3), 109 (3), 110 (4), 111 (4)
+  rows kept: results/s03_2_sweep_gpu.json (each failed question: triage --from it)

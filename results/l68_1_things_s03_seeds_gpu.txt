@@ -1,0 +1,13 @@
+# -m proto.lif.lang run L68.1 --gpu --only bound --save results/l68_1_things_s03_seeds_gpu.json {'L68_N': '12'} 2026-12-24T04:14:26
+L68.1 Things at places, related to each other: questions across links of both kinds: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/09_map/l68_placed_knowledge/1_things, on the GPU.
+
+  circuits: bound 68778df96487
+
+  condition              fact           none          mixed    through_key          three           near            far     short_near      short_far     goal_token        planned          wrong           lost        wave_ms
+  bound           0.97 ± 0.03    1.00 ± 0.00    1.00 ± 0.00    0.96 ± 0.04    0.92 ± 0.08    1.00 ± 0.00    0.75 ± 0.13    1.00 ± 0.00    0.75 ± 0.13    0.88 ± 0.09    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00 15450.00 ± 870.91
+    triage: 9 of 156 questions failed, first cause of each:
+         4  (no cause found)                                goal token 4
+         4  links: a step reached no token                  fact 1, goal token 1, three 1, through key 1; seen on 36 that did not fail
+         1  earlier: links: a step reached no token         goal token 1
+      on seeds 100, 105 (2), 108, 109 (5)
+  rows kept: results/l68_1_things_s03_seeds_gpu.json (each failed question: triage --from it)

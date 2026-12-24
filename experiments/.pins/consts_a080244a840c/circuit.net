@@ -1,0 +1,72 @@
+title "Tokens and links with no place of their own"
+# Four areas of one kind, no neuron of which is given to a thing or to a link. Each is a pool of excitatory cells under
+# shared inhibition, with synapses written in one go (L80's rule) from what drives it and among its own cells. What is new
+# recruits the cells it finds most excitable: a cell that has fired in a recruitment is inhibited more, by an inhibitory
+# plasticity (S01's rule), until it has long been left alone.
+#   shown      the thing looked at: one assembly per thing (a token)
+#   current    the thing where the network stands: another assembly for the same token, tied to the first both ways
+#   link_on    one assembly per fact, recruited by the current token and a relation, written onto the token shown
+#   link_back  the same fact the other way: recruited by the token shown and the inverse relation, onto the current one
+
+part "inputs"
+    input tonic
+    input feature : FEATURES            # what a thing looks like: several features each
+    input relation : RELATIONS          # onto link_on
+    input inverse : RELATIONS           # onto link_back
+    input new_shown, new_current, new_link        # something new: drives the whole pool, and the inhibition of the cells used
+    input write_shown, write_current, write_link  # the write signals
+    input clear_shown, clear_current, clear_link  # empties an area
+    input called : TOKENS               # the probe's teacher (reading only)
+
+part "the areas"
+    bus shown, current, link_on, link_back
+    bus shown_pool, current_pool, on_pool, back_pool
+    bus shown_used, current_used, on_used, back_used
+    bus shown_mix, current_mix, on_mix, back_mix
+    bus shown_brake, current_brake, on_brake, back_brake
+    shown_shut = !new_shown
+    current_shut = !new_current
+    link_shut = !new_link
+    def area(cells, pool, brake, used, mix, shut, new, write, clear, drive=NEW, hold=HOLD):
+        cells += mix : MIX                      # fixed and random: which cells a new thing favours
+        mix until shut : SHUT                   # ... heard while something is new only
+        cells <~ cells when write : hold        # an assembly holds itself
+        cells += new : drive
+        pool += cells : TO_POOL
+        cells until pool : POOL
+        brake += cells : TO_BRAKE               # silent at a held assembly's rate, strong above it: bounds the rate
+        cells until brake : BRAKE
+        used += new : TO_USED
+        cells until used balanced : USED        # excitability: down with use, back up with disuse
+        cells until clear : CLEAR
+    area(shown, shown_pool, shown_brake, shown_used, shown_mix, shown_shut, new_shown, write_shown, clear_shown)
+    area(current, current_pool, current_brake, current_used, current_mix, current_shut, new_current, write_current, clear_current)
+    link_on until tonic : FLOOR              # a fact needs its two inputs: one alone stays under this floor,
+    link_back until tonic : FLOOR            # which the drive of something new makes up for
+    area(link_on, on_pool, on_brake, on_used, on_mix, link_shut, new_link, write_link, clear_link, NEW_LINK, HOLD_LINK)
+    area(link_back, back_pool, back_brake, back_used, back_mix, link_shut, new_link, write_link, clear_link, NEW_LINK, HOLD_LINK)
+
+part "what drives them"
+    for f in range(FEATURES):
+        shown_mix += feature[f] : SPREAD_IN
+        shown <~ feature[f] when write_shown : SEEN
+    current_mix += shown : SPREAD
+    current <~ shown when write_current : ACROSS
+    shown <~ current when write_current : ACROSS_BACK
+    on_mix += current : SPREAD
+    back_mix += shown : SPREAD
+    link_on <~ current when write_link : FROM
+    link_back <~ shown when write_link : FROM_SHOWN
+    for r in range(RELATIONS):
+        on_mix += relation[r] : SPREAD_IN
+        back_mix += inverse[r] : SPREAD_IN
+        link_on <~ relation[r] when write_link : BY
+        link_back <~ inverse[r] when write_link : BY
+    shown <~ link_on when write_link : TO
+    current <~ link_back when write_link : TO
+
+part "the probe"                        # reading only: nothing of the network hears it
+    bus name : TOKENS
+    for t in range(TOKENS):
+        name[t] += called[t] : TEACH
+        name[t] <~ shown when write_shown : READ

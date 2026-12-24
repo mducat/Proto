@@ -67,6 +67,10 @@
   timer according to a drive the protocol gives, right within about 10 % for the AND and the timer. In S02 the column
   learns it, but the situation is still named by the protocol, each context has a group of cells wired to it, and the
   life is arranged so that each situation shows what its operator is for. Four benches in turn on one column, learning off, are not four columns at work together.
+- **S03's tokens find their own cells, not their own moments.** The protocol says what is new, when to write and which
+  relation to follow. The store answers wrongly where it should stay silent (0.11 of the relations that lead nowhere, at 13
+  tokens) and degrades past 18 things and 18 facts for 800 cells an area. Its control without the excitability rule
+  collapses into one assembly, so excitability has not been compared with a true random choice of cells.
 - **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
 
 ## Known problems

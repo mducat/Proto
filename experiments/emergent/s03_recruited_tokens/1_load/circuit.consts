@@ -1,0 +1,4 @@
+use "lib/recruited_tokens" @ a080244a840c
+TOKENS = 48                      # probes, one a token
+FEATURES_EACH = 4
+INV = [1, 0, 3, 2, 5, 4, 7, 6]

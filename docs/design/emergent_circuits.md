@@ -290,6 +290,11 @@ makes up for part of a ±20 % change of the other weights. The drive that picks 
 be right within about 10 % for the AND and the timer. **S02** (`s02_tone_learned.md`) has the column learn it from what it
 lives in each context, by the same rule: the signal then only names the situation, and stands ±20 %.
 
+**Experiment 2, done on 2026-12-24** (S03, `docs/experiments/emergent/s03_recruited_tokens.md`). Tokens and links do
+survive without assigned places: one fact is recalled at the wired rate (0.97), all of L68's relational questions at 0.924 ±
+0.022 against 0.977 ± 0.023, up to a stated load of 18 things and 18 facts. What is lost first is silence: a relation that leads
+nowhere gets an answer one time in nine. Overlap costs only from three quarters of the features shared.
+
 ## Risks
 
 - **The control may not be learned.** Learning an order of operations from late reward with local rules is unsolved

@@ -1,0 +1,13 @@
+# -m proto.lif.lang run S03.2 --only recruited --save results/s03_2_placed_knowledge_brian2.json {'S03_N': '8', 'PYTHONUTF8': '1'} 2026-12-24T02:55:50
+S03.2 L68's questions on tokens and links with no place of their own: 8 seeds (100 to 107), D:/dev/Proto/experiments/emergent/s03_recruited_tokens/2_placed_knowledge.
+
+  circuits: recruited 117988d4dfa4
+
+  condition              fact           none          mixed    through_key          three     goal_token          wrong
+  recruited       0.92 ± 0.05    1.00 ± 0.00    0.81 ± 0.09    0.81 ± 0.09    0.75 ± 0.16    0.88 ± 0.08    0.03 ± 0.02
+    triage: 12 of 104 questions failed, first cause of each:
+         7  (no cause found)                                fact 1, goal token 1, mixed 2, three 1, through key 2
+         4  earlier: through key wrong                      fact 1, goal token 1, mixed 1, three 1
+         1  earlier: mixed wrong                            through key 1
+      on seeds 101 (2), 102 (5), 104, 105, 106, 107 (2)
+  rows kept: results/s03_2_placed_knowledge_brian2.json (each failed question: triage --from it)

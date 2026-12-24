@@ -125,8 +125,11 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   seeds of 12, and stand ±20 % of each weight nearly always, but not ±20 % of the drive that picks the AND or the
   timer. **S02**
   (`docs/experiments/emergent/s02_tone_learned.md`, same day) has the column learn that drive, context by context: 12 of
-  12, and the signal stands ±20 %. Open: the timer's sensitivity to its inputs, a column that finds which situation it is
-  in; then experiment 2 (tokens and links without assigned places).
+  12, and the signal stands ±20 %. **Experiment 2 is done** (S03, `docs/experiments/emergent/s03_recruited_tokens.md`,
+  same day): tokens and facts that recruit their own cells answer L68's relational questions at 0.92 against 0.98 wired,
+  up to 18 things and 18 facts. Open: the timer's sensitivity to its inputs, a column that finds which situation it is
+  in, a store that stays silent when nothing is known, a lottery as control; next in the design, experiment 3 (one
+  control decision learned).
 
 **One agent (asked for on 2026-12-17, family `17_agent`).** Step 1, L123, is done and reported: needs, the chain
 as their question, relations not named, suppositions where a link lacks, graded doubt, the world's answer as the

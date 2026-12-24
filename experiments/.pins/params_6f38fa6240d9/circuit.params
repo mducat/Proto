@@ -1,0 +1,40 @@
+# A condition `NAME x0.8` moves one value; `by chance` takes the excitability rule out.
+words = str(condition).split()
+moved = lambda name, x=1.0: x * (float(words[words.index(name) + 1][1:]) if name in words else 1.0)
+
+CELLS = int(moved("CELLS", 800))
+default input : rate=120
+shown, current, link_on, link_back : size=CELLS
+shown_pool, current_pool, on_pool, back_pool : size=100
+shown_brake, current_brake, on_brake, back_brake : size=100
+shown_used, current_used, on_used, back_used : size=40
+shown_mix, current_mix, on_mix, back_mix : size=200
+relation, inverse : size=40
+new_shown, new_current, new_link, clear_shown, clear_current, clear_link, write_shown, write_current, write_link : size=40
+
+MIX = {w: moved("MIX", 11), p: 0.1}
+SPREAD_IN = {w: moved("SPREAD_IN", 6), p: 0.1}
+SPREAD = {w: moved("SPREAD", 8), p: 0.1}
+SHUT = {w: 20}
+HOLD = {w: moved("HOLD", 0.7), slow: True}
+NEW = {w: moved("NEW", 0.6), p: 1}
+HOLD_LINK = {w: moved("HOLD_LINK", 0.7), slow: True}
+TO_POOL = {w: moved("EI", 2)}
+POOL = {w: moved("IE", 1.0)}
+TO_BRAKE = {w: moved("TO_BRAKE", 0.6)}
+BRAKE = {w: moved("BRAKE", 16)}
+TO_USED = {w: 4}
+CHANCE = "by chance" in str(condition)   # no excitability rule: a cell's past does not count
+USED = {w: 0.0, rate: moved("RATE", 4), eta: 0.0 if CHANCE else moved("ETA", 0.05), w_max: moved("MAX", 12)}
+FLOOR = {w: moved("FLOOR", 1.8)}
+NEW_LINK = {w: moved("NEW_LINK", 1.6), p: 1}
+CLEAR = {w: 40}
+SEEN = {w: moved("SEEN", 3)}
+ACROSS = {w: moved("ACROSS", 1.2)}
+ACROSS_BACK = {w: moved("ACROSS_BACK", 1.0)}
+FROM = {w: moved("FROM", 0.9), p: 0.5}
+FROM_SHOWN = {w: moved("FROM_SHOWN", 0.9), p: 0.5}
+BY = {w: moved("BY", 2.1), p: 0.5}
+TO = {w: moved("TO", 2.6)}
+TEACH = {w: 8}
+READ = {w: 1.5}

@@ -14,6 +14,7 @@ from proto.lif.lang.runner.protocol import experiment, translate
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "experiments" / "emergent"
 S01 = EMERGENT / "s01_one_column"
 S02 = EMERGENT / "s02_tone_learned"
+S03 = EMERGENT / "s03_recruited_tokens"
 
 NET = "input a, b\nbus x\nx += a\nx until b balanced\n"
 PARAMS = "x.a : w=9, facilitate=(0.1, 700, 20)\nx.b : w=0, rate=5, eta=0.1, w_max=40\n"
@@ -104,3 +105,23 @@ def test_the_contexts_of_s02_are_given_nothing_of_their_operator():
     assert of(0) == of(1) == of(2) and len(of(0)) > 4
     learned = [p for p in circuit.projections if p.synapse.rule == "balance" and p.source.startswith("som")]
     assert len(learned) == 3 and all(p.weight == 0 for p in learned)
+
+
+def test_a_drive_takes_its_probability(tmp_path):
+    def of(params):
+        _, net, _ = compile_net(write(tmp_path, params=params))
+        return next(p for p in net.circuit().projections if (p.source, p.target) == ("a", "x")).p
+
+    assert of(PARAMS) == 0.5 and of(PARAMS.replace("x.a : w=9", "x.a : w=9, p=1")) == 1
+
+
+def test_no_cell_of_s03_is_given_to_a_token_or_a_link():
+    """S03's claim: the areas are pools; only the probe and its teacher, which nothing hears, are counted by tokens."""
+    _, net, _ = compile_net(S03 / "1_load", "load 12")
+    circuit = net.circuit()
+    probes = {p.name for p in circuit.populations if p.name.startswith(("name_", "called_"))}
+    assert probes and not [p for p in circuit.projections if p.source in probes and p.target not in probes]
+    onto = [p for p in circuit.projections if p.target in ("shown", "current", "link_on", "link_back")]
+    assert len({p.target for p in onto}) == 4
+    learned = [p for p in circuit.projections if p.synapse.rule == "balance"]
+    assert len(learned) == 4 and all(p.weight == 0 for p in learned)

@@ -1,0 +1,4 @@
+title "L68's questions on tokens and links with no place of their own"
+# The world and the questions of the wired L68 (there tokens and links have places given by hand) on
+# lib/recruited_tokens, where every token and every fact recruits its own cells from a pool. No walk here.
+use "lib/recruited_tokens" @ d6a89b1f98fd

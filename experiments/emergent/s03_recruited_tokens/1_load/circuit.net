@@ -1,0 +1,4 @@
+title "Tokens and links with no place of their own: how many hold"
+# How many tokens and links the store of lib/recruited_tokens holds, and what it confuses. Things are met, facts between
+# them shown, then asked about: against the number of things and facts, and against how alike two things look.
+use "lib/recruited_tokens" @ d6a89b1f98fd

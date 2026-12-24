@@ -1,0 +1,73 @@
+# -m proto.lif.lang run S03.1 --gpu --save results/s03_1_load_gpu.json {'S03_N': '12'} 2026-12-24T02:54:01
+S03.1 Tokens and links with no place of their own: how many hold: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s03_recruited_tokens/1_load, on the GPU.
+
+  circuits: load 6 a34193a590a4, load 12 a34193a590a4, load 18 a34193a590a4, load 24 a34193a590a4, load 36 a34193a590a4, load 48 a34193a590a4, by chance load 6 df93ef1d2cb1, by chance load 12 df93ef1d2cb1, by chance load 24 df93ef1d2cb1, overlap 0 a34193a590a4, overlap 1 a34193a590a4, overlap 2 a34193a590a4, overlap 3 a34193a590a4, overlap 4 a34193a590a4
+
+  condition            recall            one            two           none      wrong_one           twin            old         recent
+  load 6          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 0 of 408 questions failed
+  load 12         1.00 ± 0.00    1.00 ± 0.00    0.95 ± 0.03    0.98 ± 0.01    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 7 of 528 questions failed, first cause of each:
+         7  (no cause found)                                none 2, two 5
+      on seeds 101 (3), 102, 103, 104, 108
+  load 18         1.00 ± 0.00    0.99 ± 0.01    0.94 ± 0.02    0.90 ± 0.03    0.01 ± 0.01    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 17 of 528 questions failed, first cause of each:
+        17  (no cause found)                                none 10, one 1, two 6
+      on seeds 100 (2), 101 (3), 102 (2), 104, 105 (2), 106, 107 (2), 108, 109 (2), 110
+  load 24         1.00 ± 0.00    0.93 ± 0.02    0.81 ± 0.04    0.77 ± 0.05    0.07 ± 0.02    0.00 ± 0.00    0.92 ± 0.03    0.95 ± 0.03
+    triage: 54 of 528 questions failed, first cause of each:
+        50  (no cause found)                                none 18, one 14, two 18
+         3  earlier: one wrong                              none 3
+         1  earlier: two wrong                              none 1
+      on seeds 100 (2), 101 (6), 102 (7), 103 (3), 104 (3), 105 (5), 106 (2), 107 (3), 108 (6), 109 (8), 110 (4), 111 (5)
+  load 36         0.99 ± 0.01    0.75 ± 0.03    0.61 ± 0.04    0.55 ± 0.06    0.23 ± 0.03    0.00 ± 0.00    0.80 ± 0.04    0.75 ± 0.06
+    triage: 129 of 528 questions failed, first cause of each:
+       119  (no cause found)                                none 36, one 48, recall 1, two 34
+         9  earlier: one wrong                              none 6, two 3
+         1  earlier: recall wrong                           none 1
+      on seeds 100 (9), 101 (13), 102 (6), 103 (15), 104 (14), 105 (13), 106 (13), 107 (8), 108 (9), 109 (7), 110 (14), 111 (8)
+  load 48         0.95 ± 0.02    0.65 ± 0.04    0.34 ± 0.06    0.43 ± 0.06    0.34 ± 0.04    0.00 ± 0.00    0.66 ± 0.07    0.61 ± 0.07
+    triage: 192 of 528 questions failed, first cause of each:
+       172  (no cause found)                                none 48, one 63, recall 7, two 54
+        11  earlier: recall wrong                           none 3, one 4, two 4
+         9  earlier: one wrong                              none 4, two 5
+      on seeds 100 (22), 101 (11), 102 (15), 103 (15), 104 (17), 105 (20), 106 (16), 107 (13), 108 (16), 109 (13), 110 (20), 111 (14)
+  by chance load 6    0.17 ± 0.04    0.19 ± 0.04    0.12 ± 0.03    0.14 ± 0.06    0.81 ± 0.04    0.17 ± 0.03    0.15 ± 0.05    0.23 ± 0.08
+    triage: 344 of 408 questions failed, first cause of each:
+       314  (no cause found)                                none 73, one 108, recall 60, two 73
+        30  earlier: recall wrong                           none 10, one 9, two 11
+      on seeds 100 (32), 101 (32), 102 (23), 103 (30), 104 (29), 105 (29), 106 (29), 107 (27), 108 (32), 109 (32), 110 (24), 111 (25)
+  by chance load 12    0.08 ± 0.01    0.09 ± 0.02    0.02 ± 0.01    0.04 ± 0.04    0.91 ± 0.02    0.08 ± 0.01    0.09 ± 0.04    0.11 ± 0.05
+    triage: 493 of 528 questions failed, first cause of each:
+       457  (no cause found)                                none 80, one 162, recall 133, two 82
+        36  earlier: recall wrong                           none 12, one 12, two 12
+      on seeds 100 (40), 101 (42), 102 (43), 103 (40), 104 (43), 105 (39), 106 (42), 107 (41), 108 (40), 109 (41), 110 (41), 111 (41)
+  by chance load 24    0.05 ± 0.02    0.02 ± 0.01    0.02 ± 0.01    0.00 ± 0.00    0.98 ± 0.01    0.02 ± 0.01    0.03 ± 0.02    0.00 ± 0.00
+    triage: 515 of 528 questions failed, first cause of each:
+       479  (no cause found)                                none 84, one 176, recall 137, two 82
+        36  earlier: recall wrong                           none 12, one 12, two 12
+      on seeds 100 (43), 101 (44), 102 (44), 103 (43), 104 (43), 105 (43), 106 (42), 107 (43), 108 (42), 109 (43), 110 (41), 111 (44)
+  overlap 0       1.00 ± 0.00    0.98 ± 0.01    0.95 ± 0.02    0.98 ± 0.01    0.02 ± 0.01    0.00 ± 0.00    0.96 ± 0.03    0.97 ± 0.03
+    triage: 11 of 528 questions failed, first cause of each:
+        10  (no cause found)                                none 2, one 4, two 4
+         1  earlier: one wrong                              two 1
+      on seeds 100, 101, 102 (2), 105 (2), 107 (3), 109, 111
+  overlap 1       1.00 ± 0.00    0.98 ± 0.01    0.99 ± 0.01    0.94 ± 0.02    0.02 ± 0.01    0.00 ± 0.00    0.99 ± 0.01    0.97 ± 0.02
+    triage: 11 of 528 questions failed, first cause of each:
+        11  (no cause found)                                none 6, one 4, two 1
+      on seeds 100, 101, 102, 103, 104, 105 (2), 108 (2), 111 (2)
+  overlap 2       1.00 ± 0.00    1.00 ± 0.00    0.98 ± 0.02    0.93 ± 0.02    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00
+    triage: 9 of 528 questions failed, first cause of each:
+         9  (no cause found)                                none 7, two 2
+      on seeds 100, 101, 102, 104 (3), 105, 108 (2)
+  overlap 3       1.00 ± 0.00    0.94 ± 0.02    0.85 ± 0.06    0.94 ± 0.02    0.03 ± 0.01    0.00 ± 0.00    0.95 ± 0.03    0.92 ± 0.06
+    triage: 31 of 528 questions failed, first cause of each:
+        29  (no cause found)                                none 6, one 11, two 12
+         2  earlier: one wrong                              two 2
+      on seeds 100, 101 (5), 103 (2), 104, 105 (3), 106, 108 (9), 109 (5), 110 (4)
+  overlap 4       0.47 ± 0.02    0.40 ± 0.03    0.24 ± 0.05    0.58 ± 0.07    0.50 ± 0.03    0.51 ± 0.02    0.41 ± 0.06    0.49 ± 0.05
+    triage: 304 of 528 questions failed, first cause of each:
+       289  (no cause found)                                none 37, one 111, recall 76, two 65
+        15  earlier: recall wrong                           none 3, one 4, two 8
+      on seeds 100 (24), 101 (20), 102 (24), 103 (29), 104 (24), 105 (30), 106 (30), 107 (22), 108 (30), 109 (25), 110 (25), 111 (21)
+  rows kept: results/s03_1_load_gpu.json (each failed question: triage --from it)

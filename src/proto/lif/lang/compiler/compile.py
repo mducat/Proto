@@ -532,7 +532,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             signal = as_expr(e).pop if isinstance(as_expr(e), Ref) else \
                 _materialize(scope, e, scope.fresh(t), _merge(values.get("gate", {})))
             L.drive(t, signal, values["w"], values.get("slow", False), facilitate=values.get("facilitate"),
-                    depress=values.get("depress"))
+                    depress=values.get("depress"), p=values.get("p", 0.5))
         return None
 
     def let(name, expr, inline):
@@ -587,6 +587,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         role = scope.role(_target_stem(target))
         edge = f"{role}.{_first_name(source)}"
         values = scope.values([edge, role], inline, required=False, kind="until")
+        values.pop("size", None)
         needed, known = {"w", "rate", "eta", "w_max"}, {"w", "rate", "eta", "w_max", "tau", "p"}
         if needed - set(values) or set(values) - known:
             raise KeyError(f"`{role} until {_first_name(source)} balanced` takes {sorted(known)} ({sorted(needed)} "
@@ -611,6 +612,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         role = scope.role(stem)
         edge = f"{role}.{_first_name(source)}"
         values = scope.values([edge, role], inline, required=False, kind="bind")
+        values.pop("size", None)  # the population's own, where the values come from its role
         if "w" not in values:
             raise KeyError(f"no weight for `{role} <~ ...`: give `{edge} : w=...` in circuit.params (the weight of "
                            f"a synapse once written, mV)")

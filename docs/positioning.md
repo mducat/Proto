@@ -217,6 +217,8 @@ supervisor could make.
    memory (Kanerva 1988; memory); phasor associative memories with spikes timed on a rhythm (Frady and Sommer 2019,
    PNAS; abstract), the code behind the resonator networks on Loihi. The question it would let us state: does the
    online one-shot write (L80) survive on a distributed code, and what does it cost in neurons against the SPA's.
+   **First answer** (S03, 2026-12-24): it survives on assemblies recruited from a pool, 18 things and 18 facts for four
+   areas of 800 cells, with a gradual loss past that. The cost against the SPA's is not worked out.
 2. **Phase-amplitude coupling (theta-gamma)** for working memory: items held each in one gamma cycle of a theta cycle
    (Lisman and Idiart 1995, Science; memory), a capacity of about seven by the ratio of the periods (a figure from a
    lecture's slides, to check); reviewed by Lisman and Jensen 2013, Neuron (abstract); items seen in sequence at

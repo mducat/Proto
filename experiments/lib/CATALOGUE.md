@@ -22,6 +22,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 2
 - `lib/puzzle`: A puzzle's attempts: a goal kept, what bars the way kept, a wave and a walk to the token a question ended on, used by 4
 - `lib/puzzle_synaptic`: A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept, used by 2
+- `lib/recruited_tokens`: Tokens and links with no place of their own, used by 2
 - `lib/rule_told`: A rule told in three words: the sentence writes the link that an opening writes, used by 3
 - `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 7
 - `lib/spoken_names`: Names said and heard: the token the network is on named aloud, and a name heard as its object would be seen, used by 1
@@ -1247,6 +1248,33 @@ naming, no_copy, no_hop, no_token_chosen, obstacle, on_seed, pointing, port, por
 recall, recall_goal, recall_last_met, recall_obstacle, recalled, recalled_goal, recalled_last, recalled_obstacle,
 refill, refilling, say, seed_reached, seen_barring, settled, step_taken, swapped, to_ask, told_about, unfilled, via,
 wave_seed, word_on, word_over.
+
+## lib/recruited_tokens: Tokens and links with no place of their own
+
+Four areas of one kind, no neuron of which is given to a thing or to a link. Each is a pool of excitatory cells
+under shared inhibition, with synapses written in one go (L80's rule) from what drives it and among its own cells.
+What is new recruits the cells it finds most excitable: a cell that has fired in a recruitment is inhibited more, by
+an inhibitory plasticity (S01's rule), until it has long been left alone. shown the thing looked at: one assembly
+per thing (a token) current the thing where the network stands: another assembly for the same token, tied to the
+first both ways link_on one assembly per fact, recruited by the current token and a relation, written onto the token
+shown link_back the same fact the other way: recruited by the token shown and the inverse relation, onto the current
+one
+
+- **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
+- **Size**, compiled alone: 99 populations, 7040 neurons, 167 projections; shape `d6a89b1f98fd`
+- **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
+- **Parts**: inputs; the areas; what drives them; the probe
+
+**Used by** (2)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| S03.1 | Tokens and links with no place of their own: how many hold | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| S03.2 | L68's questions on tokens and links with no place of their own | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
 
 ## lib/rule_told: A rule told in three words: the sentence writes the link that an opening writes
 
