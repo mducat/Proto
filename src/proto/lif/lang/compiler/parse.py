@@ -339,6 +339,8 @@ def _statement(s: str) -> str:
         out = f"_balance({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
     elif m := re.fullmatch(r"(.+?)\s+until\s+(.+)", head):  # `x until a, b`: an inhibition from each, as two lines
         out = "; ".join(f"_until({_expr(m.group(1))}, {_expr(c)}, {_opts(opts)})" for c in _commas(m.group(2)))
+    elif m := re.fullmatch(r"(.+?)\s*\+=\s*(.+?)\s+rewarded\s+by\s+(.+)", head):  # learned from a late reward
+        out = f"_rewarded({_expr(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(opts)})"
     elif m := re.fullmatch(r"(.+?)\s*\+=\s*(.+)", head):
         out = f"_drive({_expr(m.group(1))}, {_expr(m.group(2))}, {_opts(opts)})"
     elif m := re.fullmatch(r"(.+?)\s+floor", head):

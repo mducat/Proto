@@ -453,6 +453,19 @@ def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str =
     return _projection(name, source_, target, synapse, p, 0.0, gate=gate, clear=clear)
 
 
+def reward(name: str, source_: str, target: str, gate: str, w: float, eta: float, cost: float, w_max: float,
+           trace: float, tau: float = 20.0, p: float = 0.5) -> Projection:
+    """Fast excitation whose weight is learned, from `w` (mV), by a late reward (three factors: Izhikevich 2007;
+    Fremaux and Gerstner 2016). A spike of the target marks the synapse by its presynaptic neuron's recent spikes
+    (within `tau`, ms): the mark adds to an eligibility trace that decays over `trace` (ms). Each spike of `gate`, the
+    reward (one neuron of it, the synapse's own: `third`), adds `eta` (mV) times the trace. Each mark also takes off
+    `cost` (mV) times itself: what a reward always there would be compared with, so a synapse used without reward
+    after it weakens, and one that is not used stays. Between 0 and `w_max`. It sees its two neurons' spikes and one
+    broadcast signal. `Bench.learning` turns it on and off."""
+    synapse = Synapse("reward", "ga", a_plus=eta, a_minus=cost, w_max=w_max, tau=tau, window=trace)
+    return _projection(name, source_, target, synapse, p, w, gate=gate)
+
+
 def held_register(c: LIFConfig, name: str, sources: list[str], gate: str, clear: str, w_relay: float = 10.0,
                   w_hold: float = 20.0, w_release: float = 10.0, w_write: float = 32.0, w_self: float = 0.65,
                   w_ei: float = 4.0, w_ie: float = 8.0, w_clear: float = 15.0, size: int = 40,

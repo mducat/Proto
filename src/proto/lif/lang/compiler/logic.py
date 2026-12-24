@@ -318,6 +318,12 @@ class Logic:
         self._say(target, f"until {source} balanced")
         return self.sig(source).balances(target, w, rate, **rule)
 
+    def rewarded(self, target: str, source: str, gate: str, **rule) -> str:
+        """An excitation of `target` by `source` whose weight is learned from the late reward `gate`
+        (`motifs.reward`)."""
+        self._say(target, f"+= {source} rewarded by {gate}")
+        return self.sig(source).is_paid(target, gate, **rule)
+
     def drive(self, target: str, source: str, w: float, slow: bool = False, facilitate: tuple | None = None,
               depress: tuple | None = None, p: float = 0.5) -> str:
         """`source` excites `target`: an input of an OR written elsewhere, or a relay into a latch's set."""

@@ -42,7 +42,7 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start
         pre, post = draw(p, seed, n_pre, n_post)
-        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], [], [], []])
+        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], [], [], [], p.synapse])
         entry[0].append(pre + source.start)
         entry[1].append(post + target.start)
         entry[2].append(np.full(len(pre), weights_of(p, pre, post)))
@@ -51,7 +51,7 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
             entry[3].append(gate)
             entry[4].append(clear)
     objects = {"neurons": group, "spikes": b2.SpikeMonitor(group, name="spikes")}
-    for k, ((model, on_pre, on_post, switches), (pre, post, w, gate, clear)) in enumerate(kinds.items()):
+    for k, ((model, on_pre, on_post, switches), (pre, post, w, gate, clear, synapse)) in enumerate(kinds.items()):
         synapses = b2.Synapses(group, group, model=model, on_pre=on_pre or None, on_post=on_post or None,
                                namespace=constants, name=f"synapses_{k}")
         synapses.connect(i=np.concatenate(pre), j=np.concatenate(post))
@@ -59,7 +59,14 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
         for switch in switches:
             setattr(synapses, switch, 1.0)
         objects[synapses.name] = synapses
-        if gate:
+        if gate and synapse.rule == "reward":  # each spike of the reward pays the synapses that listen to it, before
+            # they transmit and are marked (order -1), as the GPU simulator does
+            gate = np.concatenate(gate)
+            pay = b2.Synapses(group, synapses, on_pre=synapse.paid(), namespace=constants, name=f"synapses_{k}_paid",
+                              order=-1)
+            pay.connect(i=gate, j=np.arange(len(gate)))
+            objects[pay.name] = pay
+        elif gate:
             # Brian2 numbers the synapses in the order they are connected, so the k-th pair given is synapse k. Each
             # gate or clear neuron's spike stamps its time on the synapses that listen to it, before they transmit
             # (order -1), as the GPU simulator reads the spikes of the same step

@@ -337,7 +337,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_balance", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
+                              "_decode_into", "_lesion", "_balance", "_rewarded", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
                               "_agents", "_channel"])
     net, dry = scope.net, scope.dry
 
@@ -599,6 +599,29 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         scope.cut(f"{role}.{_first_name(source)}", scope.copy[-1][1] if scope.copy else None, _names(net.since(before)))
         return None
 
+    def rewarded(target, source, gate, inline):
+        """`x += y rewarded by r`: excitation of `x` by `y` whose weight is learned from a late reward, `r`
+        (`motifs.reward`). Values: `w` (mV at the start), `eta`, `cost`, `w_max` (mV), `trace`, `tau` (ms), `p`, by
+        the edge `x.y`, then `x`. An array on both sides is all to all: which of `y` drives which of `x` is what is
+        learned."""
+        if dry:
+            return None
+        role = scope.role(_target_stem(target))
+        edge = f"{role}.{_first_name(source)}"
+        values = scope.values([edge, role], inline, required=False, kind="until")
+        values.pop("size", None)
+        needed = {"w", "eta", "cost", "w_max", "trace"}
+        known = needed | {"tau", "p"}
+        if needed - set(values) or set(values) - known:
+            raise KeyError(f"`{role} += {_first_name(source)} rewarded by ...` takes {sorted(known)} ({sorted(needed)} "
+                           f"needed), given in circuit.params as `{edge} : w=..., eta=..., ...`; it has {sorted(values)}")
+        before = net.mark()
+        for y in _signals(source):
+            for t in _signals(target):
+                L.rewarded(t, y, one(gate), **values)
+        scope.cut(f"{role}.{_first_name(source)}", scope.copy[-1][1] if scope.copy else None, _names(net.since(before)))
+        return None
+
     def bind(target, source, gate, clears, inline):
         """`layer <~ port when writing cleared by wipe`: from `port` onto each population of `layer`, synapses that
         start at 0 and are written whole while `port`, the population and `writing` fire together (`motifs.bind`),
@@ -759,7 +782,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_agents": lambda *names: None if dry else net.agents.extend(names),
         "_channel": lambda heard, said, o: None if dry else net.channels.append((heard, said, float(o["w"]))),
         "_only": lambda *names: None if dry else scope.only.extend(names),
-        "_bind": bind, "_balance": balance,
+        "_bind": bind, "_balance": balance, "_rewarded": rewarded,
         "_unbind": unbind,
         "_unbind": unbind,
     }

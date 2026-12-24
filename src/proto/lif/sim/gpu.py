@@ -243,6 +243,61 @@ extern "C" __global__ void post(
     }
 }
 
+#if REWARD
+// synapses that learn from a late reward (`motifs.reward`), in three passes a step: the reward's spikes pay the traces
+// of the synapses that listen to them, the presynaptic spikes transmit and count, the postsynaptic ones mark
+extern "C" __global__ void pay(
+        const unsigned int* step_p, const int* spikes, const int* counts, const int* g_start, const int* g_synapse,
+        float* r_w, const float* r_e, const int* r_marked, const unsigned short* r_kind, const float* r_eta,
+        const float* r_wmax, const float* r_trace, const float* learning, const unsigned short* r_copy) {
+    unsigned int step = *step_p;
+    int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
+    int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
+    for (int k = warp; k < count; k += warps)
+        for (int c = g_start[spikes[k]] + lane; c < g_start[spikes[k] + 1]; c += 32) {
+            int s = g_synapse[c], q = r_kind[s];  // each synapse listens to one neuron: no two threads on one
+            float e = r_e[s] * expf(-(float)(step - r_marked[s]) * DT / r_trace[q]);
+            r_w[s] = fminf(fmaxf(r_w[s] + learning[r_copy[s]] * r_eta[q] * e, 0.0f), r_wmax[q]);
+        }
+}
+
+extern "C" __global__ void paid_pre(
+        int n, const unsigned int* step_p, const int* spikes, const int* counts, long long* inputs,
+        unsigned char* touched, const int* r_start, const int* r_post, const float* r_w, float* r_r1, int* r_seen,
+        const unsigned short* r_kind, const float* r_tau) {
+    unsigned int step = *step_p;
+    int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
+    int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
+    for (int k = warp; k < count; k += warps)
+        for (int s = r_start[spikes[k]] + lane; s < r_start[spikes[k] + 1]; s += 32) {
+            add(inputs, touched, n, 0, r_post[s], r_w[s]);
+            r_r1[s] = r_r1[s] * expf(-(float)(step - r_seen[s]) * DT / r_tau[r_kind[s]]) + 1.0f;
+            r_seen[s] = step;
+        }
+}
+
+extern "C" __global__ void mark(
+        const unsigned int* step_p, const int* spikes, const int* counts, const int* c_start, const int* c_synapse,
+        float* r_w, const float* r_r1, const int* r_seen, float* r_e, int* r_marked, const unsigned short* r_kind,
+        const float* r_tau, const float* r_trace, const float* r_cost, const float* r_wmax, const float* learning,
+        const unsigned short* r_copy, const int* copy_of, const int* post_active) {
+    unsigned int step = *step_p;
+    int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
+    int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
+    for (int k = warp; k < count; k += warps) {
+        int j = spikes[k];
+        if (!post_active[copy_of[j]]) continue;
+        for (int c = c_start[j] + lane; c < c_start[j + 1]; c += 32) {
+            int s = c_synapse[c], q = r_kind[s];
+            float r = r_r1[s] * expf(-(float)(step - r_seen[s]) * DT / r_tau[q]);
+            r_e[s] = r_e[s] * expf(-(float)(step - r_marked[s]) * DT / r_trace[q]) + r;
+            r_marked[s] = step;
+            r_w[s] = fminf(fmaxf(r_w[s] - learning[r_copy[s]] * r_cost[q] * r, 0.0f), r_wmax[q]);
+        }
+    }
+}
+#endif
+
 // the step's number, kept on the device so that a CUDA graph can replay steps
 extern "C" __global__ void advance(unsigned int* step_p) { *step_p += 1; }
 """
@@ -257,13 +312,15 @@ def _kind(projection) -> tuple:
     """What a projection's synapses do, from what it says of them (`Projection.synapse`): ("fixed", target),
     ("depress", target, use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's),
     ("plastic", a_minus, a_plus, w_max, target, tau, alpha) (alpha -1 for the triplet rule; from 0 on, inhibitory
-    plasticity of time constant tau) or ("bind", target, w, window in ms)."""
+    plasticity of time constant tau), ("reward", eta, cost, w_max, tau, trace) or ("bind", target, w, window in ms)."""
     s = projection.synapse
     if s is None:
         raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
     target = TARGET[s.onto]
-    if bool(projection.gate) != (s.rule == "bind"):
-        raise ValueError(f"{projection.name} has a gate and is not a synapse of `motifs.bind`, or the reverse")
+    if bool(projection.gate) != (s.rule in ("bind", "reward")):
+        raise ValueError(f"{projection.name} has a gate and is not a synapse of `motifs.bind` or `reward`, or the reverse")
+    if s.rule == "reward":
+        return ("reward", float(s.a_plus), float(s.a_minus), float(s.w_max), float(s.tau), float(s.window))
     if s.rule == "bind":
         return ("bind", target, float(s.w), float(s.window))
     if s.rule == "fixed":
@@ -298,7 +355,7 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
         slices[p.name] = slice(start, start + p.size)
         start += p.size
         drive.append(np.full(p.size, float(str(p.initial.get("drive", 0.0)).replace("*mV", "")), np.float32))
-    groups = {"fixed": [], "depress": [], "plastic": [], "bind": []}
+    groups = {"fixed": [], "depress": [], "plastic": [], "bind": [], "reward": []}
     kinds: dict[tuple, int] = {}  # the Brian2 objects build_merged would make, in its order
     for p in circuit.projections:
         if p.connect not in ("random", "even", "all", "matrix"):
@@ -314,6 +371,8 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
         if kind[0] == "bind":  # the neuron of the gate and of the clear each synapse listens to (-1: no clear)
             gate, clear = third(p, pre, post, slices)
             part += (gate + offset, np.where(clear >= 0, clear + offset, -1))
+        if kind[0] == "reward":  # the neuron of the reward each synapse listens to
+            part += (third(p, pre, post, slices)[0] + offset,)
         groups[kind[0]].append(part)
     return {"n": start, "slices": slices, "sizes": {p.name: p.size for p in circuit.populations},
             "drive": np.concatenate(drive) if drive else np.zeros(0, np.float32), "groups": groups}
@@ -375,6 +434,7 @@ class _Network:
             raise ValueError("at most 65 535 kinds of plastic synapses (rates, bound, target, time constant)")
         self._build(built, plastic_kinds)
         self._build_bound(built, bind_kinds)
+        self._build_rewarded(built)
         self.v = cp.full(n, c.rest, cp.float32)
         self.ga, self.gn, self.gi = (cp.zeros(n, cp.float32) for _ in range(3))
         self.last = cp.full(n, NEVER, cp.int32)
@@ -408,11 +468,13 @@ class _Network:
                    "THRESHOLD": _f(c.threshold), "RESET": _f(c.reset),
                    "BIND": str(int(len(self.b["w"]) > 0))}  # the bound synapses' loop, compiled only with some
         defines["BALANCE"] = str(int(any(k[5] >= 0 for k in plastic_kinds)))  # and inhibitory plasticity's branch
+        defines["REWARD"] = str(int(len(self.r["w"]) > 0))
         pop_t = "unsigned short" if self.pop.dtype == np.uint16 else "unsigned int"
         code = "".join(f"#define {k} ({v})\n" for k, v in defines.items()) + f"typedef {pop_t} pop_t;\n" + _CODE
         module = cp.RawModule(code=code, options=("--std=c++14",))
         self._neurons, self._pre, self._post, self._advance = (module.get_function(f)
                                                               for f in ("neurons", "pre", "post", "advance"))
+        self._rewarded = [module.get_function(f) for f in ("pay", "paid_pre", "mark")] if len(self.r["w"]) else None
         self.step_d = cp.zeros(1, cp.uint32)  # the step's number, as the kernels read it
         self._graph, self._stream = None, None
         # a tap on the spikes recorded, for a run that reads some populations as it goes (`proto.lif.live`):
@@ -503,6 +565,37 @@ class _Network:
                       window=cp.asarray(np.array([int(round(k[2] / dt)) for k in kinds] or [0], np.int32)))
         self.host["bind"] = (pre[order], post[order], copy[order], obj[order], start)
 
+    def _build_rewarded(self, built: list[dict]) -> None:
+        """The synapses that learn from a late reward (`motifs.reward`), sorted by source, and their order by target
+        and by the neuron of the reward they listen to."""
+        n = self.n
+        parts = [(k, part) for k, b in enumerate(built) for part in b["groups"]["reward"]]
+        kinds = list(dict.fromkeys(q[3][1:] for _, q in parts))
+        empty = np.zeros(0, np.int64)
+
+        def all_of(values, dtype):
+            return np.concatenate([values(k, q) for k, q in parts] or [empty]).astype(dtype)
+
+        pre, post = all_of(lambda k, q: q[0], np.int32), all_of(lambda k, q: q[1], np.int32)
+        order, start = _by_source(pre, n)
+        m = len(pre)
+        w = all_of(lambda k, q: np.full(len(q[0]), q[2]), np.float32)[order]
+        obj, copy, kind = (all_of(value, np.int32)[order] for value in (
+            lambda k, q: np.full(len(q[0]), q[4]), lambda k, q: np.full(len(q[0]), k),
+            lambda k, q: np.full(len(q[0]), kinds.index(q[3][1:]))))
+        by_post, c_start = _by_source(post[order], n)
+        by_gate, g_start = _by_source(all_of(lambda k, q: q[5], np.int32)[order], n)
+        values = np.array(kinds or [(0, 0, 0, 1, 1)], np.float32)
+        self.r = dict(start=cp.asarray(start), post=cp.asarray(post[order]), w=cp.asarray(w),
+                      r1=cp.zeros(m, cp.float32), seen=cp.zeros(m, cp.int32), e=cp.zeros(m, cp.float32),
+                      marked=cp.zeros(m, cp.int32), kind=cp.asarray(kind.astype(np.uint16)),
+                      copy=cp.asarray(copy.astype(np.uint16)), c_start=cp.asarray(c_start),
+                      c_synapse=cp.asarray(by_post.astype(np.int32)), g_start=cp.asarray(g_start),
+                      g_synapse=cp.asarray(by_gate.astype(np.int32)),
+                      **{name: cp.asarray(values[:, k].copy()) for k, name in enumerate(("eta", "cost", "wmax", "tau",
+                                                                                       "trace"))})
+        self.host["reward"] = (pre[order], post[order], copy, obj, start)
+
     def bound_weights(self, first: int = 0, last: int | None = None):
         """The bound synapses' weights (mV) as they stand, on the device: a synapse whose clear neuron spiked since
         it was written is 0, though its array says so only once it is used again."""
@@ -540,6 +633,18 @@ class _Network:
                 self.step_d, self.spikes, self.counts, p["c_start"], p["c_synapse"], p["w"], p["r1"], p["o1"],
                 p["o2"], p["last"], p["kind"], p["plus"], p["wmax"], self.learning_on, p["copy"], self.copy_of,
                 self.post_active, p["tau"], p["alpha"]))
+        if self._rewarded:
+            r, (pay, paid_pre, mark) = self.r, self._rewarded
+            pay((grid_s,), (threads,), (self.step_d, self.spikes, self.counts, r["g_start"], r["g_synapse"], r["w"],
+                                        r["e"], r["marked"], r["kind"], r["eta"], r["wmax"], r["trace"],
+                                        self.learning_on, r["copy"]))
+            paid_pre((grid_s,), (threads,), (np.int32(n), self.step_d, self.spikes, self.counts, self.inputs,
+                                             self.touched, r["start"], r["post"], r["w"], r["r1"], r["seen"],
+                                             r["kind"], r["tau"]))
+            mark((grid_s,), (threads,), (self.step_d, self.spikes, self.counts, r["c_start"], r["c_synapse"], r["w"],
+                                         r["r1"], r["seen"], r["e"], r["marked"], r["kind"], r["tau"], r["trace"],
+                                         r["cost"], r["wmax"], self.learning_on, r["copy"], self.copy_of,
+                                         self.post_active))
         self._advance((1,), (1,), (self.step_d,))
 
     def run(self, duration: float, flush: bool = True) -> None:
@@ -643,7 +748,8 @@ class _Network:
 
     STATE = ("v", "ga", "gn", "gi", "last", "inputs", "touched", "spikes", "counts", "drive", "recording_on",
              "learning_on", "post_active", "watched")
-    SYNAPSES = {"d": ("x", "z", "last"), "p": ("w", "r1", "o1", "o2", "last"), "b": ("w", "seen", "heard", "set")}
+    SYNAPSES = {"d": ("x", "z", "last"), "p": ("w", "r1", "o1", "o2", "last"), "b": ("w", "seen", "heard", "set"),
+                "r": ("w", "r1", "seen", "e", "marked")}
 
     def state(self, spikes: bool = True) -> dict[str, np.ndarray]:
         """Everything a run goes on from, as host arrays: the clock, each neuron's and synapse's variables, the
@@ -842,8 +948,8 @@ class _Copy:
     def _groups(self, plastic: bool):
         """Per group: its arrays, and this copy's range, sources and targets (numbered within the copy)."""
         for name, arrays in (("fixed", self.net.f), ("depress", self.net.d), ("plastic", self.net.p),
-                             ("bind", self.net.b)):
-            if plastic and name != "plastic":
+                             ("bind", self.net.b), ("reward", self.net.r)):
+            if plastic and name not in ("plastic", "reward"):
                 continue
             a, b = self._range(name)
             pre, post = self.net.host[name][:2]
@@ -889,6 +995,8 @@ class _Copy:
     def plastic_state(self) -> list[np.ndarray]:
         """As `Bench.plastic_state`: the plastic weights (mV), one array per Brian2 object build_merged would make,
         in its order."""
+        if len(np.diff(self._range("reward"))) and np.diff(self._range("reward"))[0]:
+            raise NotImplementedError("the weights of synapses learned from a reward are read with `weights`")
         first, last = self._range("plastic")
         w = self.net.p["w"][first:last].get()
         return [w[where].astype(np.float64) for where in self.net.copies[self.k]["plastic_objects"]]

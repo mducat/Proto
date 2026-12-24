@@ -254,3 +254,56 @@ def test_inhibitory_plasticity_settles_near_its_rate_on_both_simulators():
         bench.run(8000)
         rates.append(bench.rate("e", 5000, 8000))
     assert all(4.0 < r < 14.0 for r in rates), rates  # about 47 Hz without it
+
+
+def _rewarded(c):
+    from proto.lif.motifs import reward
+
+    return source(c, "x") + source(c, "z") + source(c, "y") + source(c, "r") + Circuit((), tuple(
+        reward(f"{s}_to_y", s, "y", "r", w=1.0, eta=0.06, cost=0.02, w_max=3.0, trace=800.0) for s in "xz"))
+
+
+@pytest.mark.parametrize("paid", [True, False])
+def test_a_late_reward_changes_the_synapses_marked_as_on_brian2(paid):
+    # `x` fires with `y`, `z` later without it; the reward comes 500 ms after: spike for spike and weight for weight on
+    # both simulators, the synapses from `x` alone paid, and weakened by their marks when nothing pays them
+    from dataclasses import replace
+
+    c = replace(LIFConfig(), noise=0.0)
+    circuit = _rewarded(c)
+    benches = [B(circuit, c, seed=1) for B in (GpuBench, Bench)]
+    for bench in benches:
+        bench.set("x", True, 25.0)
+        bench.set("y", True, 20.0)
+        bench.run(150)
+        bench.set("x", False)
+        bench.set("y", False)
+        bench.run(100)
+        bench.set("z", True, 25.0)
+        bench.run(100)
+        bench.set("z", False)
+        bench.run(300)
+        bench.set("r", paid, 25.0)
+        bench.run(100)
+    gpu, brian = benches
+    for name in "xyzr":
+        assert np.array_equal(np.round(gpu.spike_times(name) / c.dt), np.round(brian.spike_times(name) / c.dt)), name
+    w_gpu, w_brian = (b.weights(["x", "z"], ["y"], plastic=True)[:, 0] for b in benches)
+    assert np.allclose(w_gpu, w_brian, atol=1e-3), (w_gpu, w_brian)
+    assert (w_gpu[0] > 1.1) if paid else (w_gpu[0] < 0.95), w_gpu
+    assert abs(w_gpu[1] - 1.0) < 0.05 * abs(w_gpu[0] - 1.0) + 1e-6, w_gpu
+
+
+def test_a_circuit_with_a_late_reward_runs_the_same_alone_and_in_a_batch():
+    from proto.lif.sim.gpu import GpuBatch
+
+    c = LIFConfig()
+    circuit = _rewarded(c)
+    events = [(0.0, "x", 25.0), (0.0, "y", 20.0), (600.0, "r", 25.0), (800.0, "r", False)]
+    alone = GpuBench(circuit, c, seed=2)
+    alone.play(events, 1000)
+    batch = GpuBatch([(circuit, 1), (circuit, 2)], c)
+    batch.play([events, events], 1000)
+    for name in "xy":
+        assert np.array_equal(alone.spike_times(name), batch.copies[1].spike_times(name))
+    assert np.array_equal(alone.weights(["x", "z"], ["y"]), batch.copies[1].weights(["x", "z"], ["y"]))

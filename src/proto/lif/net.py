@@ -82,6 +82,15 @@ class Pop(str):
                        (str(self), "-|", str(target), w))
         return name
 
+    def is_paid(self, target: str, gate: str, w: float, eta: float, cost: float, w_max: float, trace: float,
+                tau: float = 20.0, p: float = 0.5, name: str | None = None) -> str:
+        """Excitation from this population to `target` whose weight is learned, from `w` (mV), by the late reward
+        `gate` (`motifs.reward`): the name of the projection."""
+        name = name or f"{self}_rewarded_{target}"
+        self.net._wire(motifs.reward(name, str(self), str(target), str(gate), w, eta, cost, w_max, trace, tau, p),
+                       (str(self), "->", str(target), w))
+        return name
+
     def binds(self, target: str, w: float, gate: str, clear: str = "", slow: bool = False, p: float = 0.5,
               window: float = motifs.BIND_WINDOW, name: str | None = None) -> str:
         """Synapses from this population to `target` written in one go (to `w` mV) while both and `gate` fire,

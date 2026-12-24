@@ -231,6 +231,7 @@ class Synapse:
     """What a projection's synapses do, for a population of motifs: the rule (`"fixed"`: a weight that stays;
     `"depress"`: resources used by each spike, with `decay` those that facilitate too; `"plastic"`: the triplet rule;
     `"balance"`: inhibitory plasticity, toward a rate of the target (Vogels et al. 2011);
+    `"reward"`: excitation changed by a late reward through an eligibility trace;
     `"bind"`: written in one go under a third signal) and what a spike adds to (`onto`: "ga" fast excitation, "gn"
     slow, "gi" inhibition), with the rule's values as they were given (their text goes into Brian2's code as is)."""
 
@@ -246,6 +247,8 @@ class Synapse:
     window: float = 0.0  # bind: ms
     tau: float = 20.0  # balance: ms, of both traces (its rate is `a_plus`, mV)
     rate: float = 0.0  # balance: Hz, the rate of the target the rule settles at
+    # reward: `a_plus` (mV, what a spike of the reward pays per unit of trace), `a_minus` (mV, what a mark costs),
+    # `w_max`, `tau` (ms, how long a presynaptic spike counts) and `window` (ms, the trace's time constant)
 
     @property
     def alpha(self) -> float:
@@ -284,6 +287,13 @@ class Synapse:
                                 "r1 += 1"))
             on_post = "\n".join((f"w = clip(w + learning * {self.a_plus}*mV * r1, 0*mV, {self.w_max}*mV)", "o1 += 1"))
             return model, on_pre, on_post, ("learning",)
+        if self.rule == "reward":
+            # `gain` says the reward's part (`paid`), which acts through synapses of its own, in the circuit's text
+            model = "\n".join(("w : volt", "learning : 1 (shared)", f"dr1/dt = -r1 / ({self.tau}*ms) : 1 (event-driven)",
+                               "trace : 1", "marked : second", f"gain = {self.a_plus}*mV : volt"))
+            on_post = "\n".join((f"trace = trace * exp(-(t - marked) / ({self.window}*ms)) + r1", "marked = t",
+                                 f"w = clip(w - learning * {self.a_minus}*mV * r1, 0*mV, {self.w_max}*mV)"))
+            return model, "\n".join((f"{onto} += w", "r1 += 1")), on_post, ("learning",)
         if self.rule == "bind":
             window = self.window
             model = "\n".join(("w : volt", "seen : second", "heard : second", "written : second", "gated : second",
@@ -296,6 +306,11 @@ class Synapse:
                                 "seen = t", "heard = lastspike_post"))
             return model, on_pre, "", ()
         raise ValueError(f"no synapses of rule {self.rule!r}")
+
+    def paid(self) -> str:
+        """reward: what a spike of the reward's neuron does to a synapse that listens to it (Brian2's code)."""
+        return (f"w_post = clip(w_post + learning_post * {self.a_plus}*mV * trace_post "
+                f"* exp(-(t - marked_post) / ({self.window}*ms)), 0*mV, {self.w_max}*mV)")
 
 
 @dataclass(frozen=True)
@@ -582,7 +597,7 @@ def build(circuit: Circuit, c: LIFConfig, replicas: int, constants: dict) -> tup
             monitors[p.monitor] = b2.SpikeMonitor(objects[p.name], name=p.monitor)
     for p in circuit.projections:
         if p.gate:
-            raise ValueError(f"{p.name}: bound synapses are built merged only (`sim.brian.build_merged`)")
+            raise ValueError(f"{p.name}: synapses that listen to a third signal are built merged only (`sim.brian.build_merged`)")
         source, target = objects[p.source], objects[p.target]
         synapses = b2.Synapses(source, target, model=p.model, on_pre=p.on_pre or None, on_post=p.on_post or None,
                                namespace=constants, name=p.name)
