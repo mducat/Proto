@@ -75,3 +75,11 @@ def third(p, pre: np.ndarray, post: np.ndarray, slices: dict) -> tuple[np.ndarra
         return listens, np.full(len(pre), -1, np.int64)
     clear = slices[p.clear]
     return listens, clear.start + (pre + 2 * post) % (clear.stop - clear.start)
+
+
+def scaler(p, pre: np.ndarray, post: np.ndarray, slices: dict) -> np.ndarray:
+    """The neuron that scales what each bound synapse transmits (`Projection.scaler`), or -1, as `third`."""
+    if not p.scaler:
+        return np.full(len(pre), -1, np.int64)
+    s = slices[p.scaler]
+    return s.start + (2 * pre + post) % (s.stop - s.start)

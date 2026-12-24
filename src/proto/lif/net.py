@@ -92,11 +92,11 @@ class Pop(str):
         return name
 
     def binds(self, target: str, w: float, gate: str, clear: str = "", slow: bool = False, p: float = 0.5,
-              window: float = motifs.BIND_WINDOW, name: str | None = None) -> str:
+              window: float = motifs.BIND_WINDOW, after: float = 0.0, name: str | None = None) -> str:
         """Synapses from this population to `target` written in one go (to `w` mV) while both and `gate` fire,
         erased by `clear` (`motifs.bind`): the name of the projection."""
         name = name or f"{self}_binds_{target}"
-        self.net._wire(motifs.bind(name, str(self), str(target), w, str(gate), str(clear or ""), slow, p, window),
+        self.net._wire(motifs.bind(name, str(self), str(target), w, str(gate), str(clear or ""), slow, p, window, after),
                        (str(self), "~>", str(target), w))
         return name
 
@@ -526,7 +526,8 @@ def several(circuit: Circuit, agents: list[str], channels: list[tuple[str, str, 
                                 of=f"{a}_{p.of}" if p.of else "")
                         for p in circuit.populations]
         projections += [replace(p, name=f"{a}_{p.name}", source=f"{a}_{p.source}", target=f"{a}_{p.target}",
-                                gate=f"{a}_{p.gate}" if p.gate else "", clear=f"{a}_{p.clear}" if p.clear else "")
+                                gate=f"{a}_{p.gate}" if p.gate else "", clear=f"{a}_{p.clear}" if p.clear else "",
+                                scaler=f"{a}_{p.scaler}" if p.scaler else "")
                         for p in circuit.projections]
     for heard, said, w in channels:
         ears, mouths = members(heard), members(said)

@@ -325,6 +325,65 @@ def test_what_punishes_takes_from_the_same_synapses_as_on_brian2():
     assert w_gpu[1] < w_gpu[0] < 0.95, w_gpu
 
 
+def _order_and_scale(by):
+    from dataclasses import replace
+
+    from proto.lif.motifs import bind
+
+    c = replace(LIFConfig(), noise=0.0)
+    parts = [source(c, n) for n in "xyzgmu"]
+    sources = sum(parts[1:], parts[0])
+    links = (bind("x_y", "x", "y", 1.0, gate="g", after=50.0), bind("z_y", "z", "y", 1.0, gate="g", after=50.0),
+             bind("x_u", "x", "u", 3.0, gate="g"))
+    if by != 1.0:  # as the language makes them (`scaled by`)
+        rule = replace(links[2].synapse, scale=by)
+        links = links[:2] + (replace(links[2], synapse=rule, scaler="m", model=rule.code()[0], on_pre=rule.code()[1]),)
+    return c, sources + Circuit((), links)
+
+
+def test_a_mark_goes_to_what_fired_before_as_on_brian2():
+    # `y` fires before `x` starts: marked (`after`). `z` starts before `y`: not
+    c, circuit = _order_and_scale(1.0)
+    benches = [B(circuit, c, seed=1) for B in (GpuBench, Bench)]
+    for bench in benches:
+        bench.set("g", True, 45.0)
+        for name in "zyx":
+            bench.set(name, True, 45.0)
+            bench.run(60)
+        bench.run(60)
+    gpu, brian = benches
+    for name in "xyzu":
+        assert np.array_equal(np.round(gpu.spike_times(name) / c.dt), np.round(brian.spike_times(name) / c.dt)), name
+    w_gpu, w_brian = (b.weights(["x", "z"], ["y"])[:, 0] for b in benches)
+    assert np.allclose(w_gpu, w_brian, atol=1e-3), (w_gpu, w_brian)
+    assert w_gpu[0] > 0.3 and w_gpu[1] == 0, w_gpu
+
+
+def test_a_modulator_scales_what_bound_synapses_send_as_on_brian2():
+    rates = {}
+    for by in (1.0, 3.0):
+        c, circuit = _order_and_scale(by)
+        benches = [B(circuit, c, seed=1) for B in (GpuBench, Bench)]
+        for bench in benches:
+            for name in "gxu":
+                bench.set(name, True, 45.0)
+            bench.run(150)  # written
+            bench.set("g", False)
+            bench.set("u", False)
+            bench.run(100)
+            bench.set("m", True, 45.0)
+            bench.run(150)
+            bench.set("m", False)
+            bench.run(150)
+        gpu, brian = benches
+        for name in "xum":
+            assert np.array_equal(np.round(gpu.spike_times(name) / c.dt),
+                                  np.round(brian.spike_times(name) / c.dt)), (by, name)
+        t = gpu.spike_times("u")
+        rates[by] = [int(((t > a) & (t < b)).sum()) for a, b in ((170, 250), (260, 400), (460, 550))]
+    assert rates[3.0][1] > 1.5 * rates[1.0][1] and rates[3.0][0] == rates[1.0][0], rates
+
+
 def test_a_circuit_with_a_late_reward_runs_the_same_alone_and_in_a_batch():
     from proto.lif.sim.gpu import GpuBatch
 

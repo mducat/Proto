@@ -44,9 +44,9 @@ warnings.filterwarnings("ignore", message="CUDA path could not be detected")
 import cupy as cp  # noqa: E402
 import numpy as np  # noqa: E402
 
-from ..circuit import Circuit
+from ..circuit import SCALED, Circuit
 from ..config import LIFConfig
-from ..synapses import draw, third, weights_of
+from ..synapses import draw, scaler, third, weights_of
 from ..synapses import key as key_of
 from . import INPUT_DRIVE, REST, _on
 
@@ -153,7 +153,8 @@ extern "C" __global__ void pre(
         const unsigned short* p_copy, const float* p_tau, const float* p_alpha, const float* plus_b,
         const int* last, const int* b_start, const int* b_post, float* b_w, int* b_seen, int* b_heard, int* b_set,
         const int* b_gate, const int* b_clear, const unsigned char* b_kind, const unsigned char* b_target,
-        const float* b_wmax, const int* b_window) {
+        const float* b_wmax, const int* b_window, const int* b_after,
+        const int* b_scaler, const float* b_scale) {
     unsigned int step = *step_p;
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
@@ -200,9 +201,14 @@ extern "C" __global__ void pre(
             int q = b_kind[s], now = (int)step, window = b_window[q], c = b_clear[s], heard = last[b_post[s]];
             float w = b_w[s];
             if (c >= 0 && last[c] >= b_set[s]) w = 0.0f;
-            if (w != 0.0f) add(inputs, touched, n, b_target[q], b_post[s], w);
-            if (now - b_seen[s] <= window && now - heard <= window && heard > b_heard[s]
-                    && now - b_heard[s] <= window && now - last[b_gate[s]] <= window) {
+            // (scaled while its scaler's neuron fires: a modulator)
+            float sent = b_scaler[s] >= 0 && now - last[b_scaler[s]] <= SCALED ? w * b_scale[q] : w;
+            if (sent != 0.0f) add(inputs, touched, n, b_target[q], b_post[s], sent);
+            // (or, with `after`, at this neuron's first spike after that long a silence, if the target fired before it)
+            int after = b_after[q];
+            if (now - heard <= window && now - last[b_gate[s]] <= window
+                    && (after ? now - b_seen[s] >= after
+                              : now - b_seen[s] <= window && heard > b_heard[s] && now - b_heard[s] <= window)) {
                 w = b_wmax[q];
                 b_set[s] = now;
             }
@@ -328,7 +334,7 @@ def _kind(projection) -> tuple:
     """What a projection's synapses do, from what it says of them (`Projection.synapse`): ("fixed", target),
     ("depress", target, use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's),
     ("plastic", a_minus, a_plus, w_max, target, tau, alpha) (alpha -1 for the triplet rule; from 0 on, inhibitory
-    plasticity of time constant tau), ("reward", eta, cost, w_max, tau, trace, dip) or ("bind", target, w, window in ms)."""
+    plasticity of time constant tau), ("reward", eta, cost, w_max, tau, trace, dip) or ("bind", target, w, window in ms, after in ms)."""
     s = projection.synapse
     if s is None:
         raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
@@ -339,7 +345,7 @@ def _kind(projection) -> tuple:
         return ("reward", float(s.a_plus), float(s.a_minus), float(s.w_max), float(s.tau), float(s.window),
                 float(s.dip))
     if s.rule == "bind":
-        return ("bind", target, float(s.w), float(s.window))
+        return ("bind", target, float(s.w), float(s.window), float(s.after), float(s.scale))
     if s.rule == "fixed":
         return ("fixed", target)
     if s.rule == "depress":
@@ -387,7 +393,8 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
                 weights_of(p, pre, post), kind, kinds[key])
         if kind[0] == "bind":  # the neuron of the gate and of the clear each synapse listens to (-1: no clear)
             gate, clear = third(p, pre, post, slices)
-            part += (gate + offset, np.where(clear >= 0, clear + offset, -1))
+            scales = scaler(p, pre, post, slices)
+            part += (gate + offset, np.where(clear >= 0, clear + offset, -1), np.where(scales >= 0, scales + offset, -1))
         if kind[0] == "reward":  # the neuron of the reward each synapse listens to, and of what punishes (-1: none)
             gate, clear = third(p, pre, post, slices)
             part += (gate + offset, np.where(clear >= 0, clear + offset, -1))
@@ -480,7 +487,7 @@ class _Network:
         self._bins = np.zeros((0, max(int(pops), 1)), np.uint16)
         block = 1.0 + c.mg / 3.57 * np.exp(-0.062 * c.threshold)
         defines = {"SCALE_F": f"{SCALE:.1f}f", "REFRACTORY_STEPS": str(int((c.refractory + 1e-3 * c.dt) / c.dt)),
-                   "MG": _f(c.mg), "BLOCK_TOP": _f(block), "DT": _f(c.dt), "REST": _f(c.rest),
+                   "MG": _f(c.mg), "BLOCK_TOP": _f(block), "DT": _f(c.dt), "SCALED": int(round(SCALED / c.dt)), "REST": _f(c.rest),
                    "TAU_M": _f(c.tau_m), "NOISE_STEP": _f(c.noise * np.sqrt(2 * c.dt / c.tau_m)),
                    "TAU_AMPA": _f(c.tau_ampa), "TAU_NMDA": _f(c.tau_nmda), "TAU_INH": _f(c.tau_inh),
                    "THRESHOLD": _f(c.threshold), "RESET": _f(c.reset),
@@ -569,6 +576,7 @@ class _Network:
         post = np.concatenate([q[1] for _, q in parts] or [empty]).astype(np.int32)
         gate = np.concatenate([q[5] for _, q in parts] or [empty]).astype(np.int32)
         clear = np.concatenate([q[6] for _, q in parts] or [empty]).astype(np.int32)
+        scales = np.concatenate([q[7] for _, q in parts] or [empty]).astype(np.int32)
         obj = np.concatenate([np.full(len(q[0]), q[4], np.int32) for _, q in parts] or [empty]).astype(np.int32)
         copy = np.concatenate([np.full(len(q[0]), k, np.int32) for k, q in parts] or [empty]).astype(np.int32)
         kind = np.concatenate([np.full(len(q[0]), kinds.index(q[3][1:]), np.uint8) for _, q in parts]
@@ -581,7 +589,10 @@ class _Network:
                       gate=cp.asarray(gate[order]), clear=cp.asarray(clear[order]), kind=cp.asarray(kind[order]),
                       target=cp.asarray(np.array([k[0] for k in kinds] or [0], np.uint8)),
                       wmax=cp.asarray(np.array([k[1] for k in kinds] or [0], np.float32)),
-                      window=cp.asarray(np.array([int(round(k[2] / dt)) for k in kinds] or [0], np.int32)))
+                      window=cp.asarray(np.array([int(round(k[2] / dt)) for k in kinds] or [0], np.int32)),
+                      after=cp.asarray(np.array([int(round(k[3] / dt)) for k in kinds] or [0], np.int32)),
+                      scaler=cp.asarray(scales[order]),
+                      scale=cp.asarray(np.array([k[4] for k in kinds] or [1], np.float32)))
         self.host["bind"] = (pre[order], post[order], copy[order], obj[order], start)
 
     def _build_rewarded(self, built: list[dict]) -> None:
@@ -650,7 +661,7 @@ class _Network:
             p["wmax"], p["target"], self.learning_on, p["copy"],
             p["tau"], p["alpha"], p["plus"],
             self.last, b["start"], b["post"], b["w"], b["seen"], b["heard"], b["set"], b["gate"], b["clear"], b["kind"],
-            b["target"], b["wmax"], b["window"]))
+            b["target"], b["wmax"], b["window"], b["after"], b["scaler"], b["scale"]))
         if len(p["w"]) > 0:
             self._post((grid_s,), (threads,), (
                 self.step_d, self.spikes, self.counts, p["c_start"], p["c_synapse"], p["w"], p["r1"], p["o1"],

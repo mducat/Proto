@@ -1,0 +1,112 @@
+# L67.1's world, tour and questions (experiments/lif/09_map/l67_explored_map/1_wave: the same draws).
+experiment S05
+conditions "wave"
+seeds "S05"
+judge "near", "far"
+measure near = correct("near")
+
+use "lib/recruited_tokens"
+
+DROW, DCOL = [-1, 0, 1, 0], [0, 1, 0, -1]  # N E S W
+RING = [(0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0), (0, 0)]   # from the junction
+QUESTIONS = 2                              # of each kind, a seed
+WAVE = 1500                                # ms in the mode of the wave
+
+def turned(rc, s):                         # one of the eight symmetries of the square
+    row, col = rc
+    for _ in range(s % 4):
+        row, col = col, 2 - row
+    return 3 * row + (2 - col if s >= 4 else col)
+
+def move_of(a, b):                         # the move from a place to the next one
+    return [(DROW[r], DCOL[r]) for r in range(4)].index((b // 3 - a // 3, b % 3 - a % 3))
+
+def reach(edges, a, r):                    # the place a move leads to, or the same place at a wall
+    row, col = a // 3 + DROW[r], a % 3 + DCOL[r]
+    b = 3 * row + col
+    return b if 0 <= row < 3 and 0 <= col < 3 and (a, b) in edges else a
+
+def moves_between(edges, a, b):            # the fewest moves from a to b
+    depth, queue = {a: 0}, [a]
+    while queue:
+        x = queue.pop(0)
+        for r in range(4):
+            y = reach(edges, x, r)
+            if y not in depth:
+                depth[y] = depth[x] + 1
+                queue.append(y)
+    return depth[b]
+
+def show(o, r, t=None):                    # a place shown, with the move that led to it; t: its number if it is new
+    if r is None:
+        meet(t, CODES[o])
+        return
+    pulse clear_shown, clear_link for 250
+    wait 250
+    if t is None:
+        look(CODES[o], 350)
+        wait 200
+    else:
+        recruit_shown(t, CODES[o])
+        look(CODES[o], 200)
+        wait 50
+    pulse clear_link for 150               # what the places know already is put aside
+    wait 200
+    pulse relation[r], inverse[INV[r]], new_link for 250     # the link: recruited by the two places and the move
+    wait WRITE_AT
+    pulse write_link for 150
+    wait 200
+    pulse clear_current for 250            # it stands there now
+    wait 250
+    if t is None:
+        wait 200
+    else:
+        recruit_current()
+
+def rest_all():                            # every area emptied, and the cells no longer tired
+    pulse clear_shown, clear_current, clear_link, tire for 1000
+    wait 1100
+
+def stand(thing):                         # a known place: the links heard once both its assemblies are lit, not one before
+    clear_all()                            # the other
+    pulse clear_link for HOLD_OFF
+    look(thing, GLIMPSE)
+    wait HOLD_OFF
+
+def wave(o):                               # the goal is lit, then the mode is on: nothing else is timed
+    pulse wipe for 100
+    rest_all()
+    look(CODES[o], 150)
+    wait 300
+    on replay, tire
+    wait WAVE
+    off replay, tire
+    rest_all()
+
+schedule:
+    on tonic
+    wait 200
+    rng = draw(67)
+    objects = list(rng.permutation(OBJECTS))[:9]
+    s, way = int(rng.integers(8)), int(rng.integers(2))
+    ring = [turned(x, s) for x in (RING if way else RING[:1] + RING[:0:-1])]
+    tour = [4] + ring + ring[:1]           # the centre, round the ring, the junction again
+    edges = {(tour[i], tour[i + 1]) for i in range(9)} | {(tour[i + 1], tour[i]) for i in range(9)}
+    token_of = {tour[i]: i for i in range(9)}
+    on learning
+    for i in range(10):
+        show(objects[tour[i]], None if i == 0 else move_of(tour[i - 1], tour[i]), None if i == 9 else i)
+    wait 300
+    pairs = [(a, b) for a in range(9) for b in range(9) if a != b]
+    pairs = [pairs[i] for i in rng.permutation(len(pairs))]
+    close = [x for x in pairs if moves_between(edges, x[0], x[1]) <= 2][:QUESTIONS]
+    away = [x for x in pairs if moves_between(edges, x[0], x[1]) >= 3][:QUESTIONS]
+    for i in rng.permutation(2 * QUESTIONS):
+        p0, p1 = (close + away)[i]
+        kind = "near" if i < QUESTIONS else "far"
+        wave(objects[p1])
+        for p in tour[:9] * int(READ_MARKS): # what is marked at each place
+            stand(CODES[objects[p]])
+            pulse walk for 300
+            wait 300
+            read go over 200 above 20 as "mark" expect p label (p, p1)

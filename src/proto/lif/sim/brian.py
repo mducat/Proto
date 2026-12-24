@@ -6,7 +6,7 @@ import numpy as np
 
 from ..circuit import Circuit, build, namespace
 from ..config import LIFConfig
-from ..synapses import draw, third, weights_of
+from ..synapses import draw, scaler, third, weights_of
 from . import INPUT_DRIVE, REST, _on
 
 
@@ -42,7 +42,7 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start
         pre, post = draw(p, seed, n_pre, n_post)
-        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], [], [], [], p.synapse])
+        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], [], [], [], [], p.synapse])
         entry[0].append(pre + source.start)
         entry[1].append(post + target.start)
         entry[2].append(np.full(len(pre), weights_of(p, pre, post)))
@@ -50,8 +50,9 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
             gate, clear = third(p, pre, post, slices)
             entry[3].append(gate)
             entry[4].append(clear)
+            entry[5].append(scaler(p, pre, post, slices))
     objects = {"neurons": group, "spikes": b2.SpikeMonitor(group, name="spikes")}
-    for k, ((model, on_pre, on_post, switches), (pre, post, w, gate, clear, synapse)) in enumerate(kinds.items()):
+    for k, ((model, on_pre, on_post, switches), (pre, post, w, gate, clear, scales, synapse)) in enumerate(kinds.items()):
         synapses = b2.Synapses(group, group, model=model, on_pre=on_pre or None, on_post=on_post or None,
                                namespace=constants, name=f"synapses_{k}")
         synapses.connect(i=np.concatenate(pre), j=np.concatenate(post))
@@ -80,7 +81,11 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
             synapses.seen = synapses.heard = synapses.written = synapses.gated = -1000 * b2.second
             synapses.cleared = -2000 * b2.second
             gate, clear = np.concatenate(gate), np.concatenate(clear)
-            for what, neurons in (("gated", gate), ("cleared", clear)):
+            stamped = [("gated", gate), ("cleared", clear)]
+            if synapse.scale != 1.0:
+                synapses.scaled = -1000 * b2.second
+                stamped.append(("scaled", np.concatenate(scales)))
+            for what, neurons in stamped:
                 heard = np.flatnonzero(neurons >= 0)
                 if len(heard):
                     stamps = b2.Synapses(group, synapses, on_pre=f"{what}_post = t", namespace=constants,

@@ -51,7 +51,7 @@ def carve(net, items: list[str], c, logic=None) -> list[str]:
     boundary = {p.source for p in circuit.projections if p.target in keep and p.source not in keep}
     # what gates or clears a bound projection kept is an input too
     boundary |= {end for p in circuit.projections if p.target in keep and (p.source in keep or p.source in boundary)
-                 for end in (p.gate, p.clear) if end and end not in keep}
+                 for end in (p.gate, p.clear, p.scaler) if end and end not in keep}
     if "tonic" in {p.name for p in circuit.populations}:  # kept, reaching nothing or not: protocols turn it on
         boundary.add("tonic")
     populations = []

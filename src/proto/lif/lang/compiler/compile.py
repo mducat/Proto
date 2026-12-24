@@ -337,7 +337,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_balance", "_rewarded", "_punished", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
+                              "_decode_into", "_lesion", "_balance", "_rewarded", "_punished", "_scaled", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
                               "_agents", "_channel"])
     net, dry = scope.net, scope.dry
 
@@ -626,7 +626,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         """`layer <~ port when writing cleared by wipe`: from `port` onto each population of `layer`, synapses that
         start at 0 and are written whole while `port`, the population and `writing` fire together (`motifs.bind`),
         erased by `wipe` (several: an OR of them, made here). Values: `w` (mV once written), `p`, `window` (ms),
-        `slow`, by the edge `layer.port`, then `layer`, then `default bind`."""
+        `slow`, `after` (ms), by the edge `layer.port`, then `layer`, then `default bind`."""
         if dry:
             return None
         stem = _target_stem(target)
@@ -639,9 +639,9 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         if "w" not in values:
             raise KeyError(f"no weight for `{role} <~ ...`: give `{edge} : w=...` in circuit.params (the weight of "
                            f"a synapse once written, mV)")
-        unknown = set(values) - {"w", "p", "window", "slow"}
+        unknown = set(values) - {"w", "p", "window", "slow", "after"}
         if unknown:
-            raise KeyError(f"{edge}: a bound synapse takes w, p, window and slow, not {sorted(unknown)}")
+            raise KeyError(f"{edge}: a bound synapse takes w, p, window, slow and after, not {sorted(unknown)}")
         port, opener = one(source), one(gate)
         copy = scope.copy[-1][1] if scope.copy else None
         wipes = [one(c) for c in clears]
@@ -651,7 +651,8 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             wipe = wipes[0] if wipes else ""
         before = net.mark()
         for t in _lanes(scope, target):
-            L.bind(t, port, opener, values["w"], wipe, **{k: v for k, v in values.items() if k != "w"})
+            named = {"name": f"{port}_traces_{t}"} if values.get("after") else {}   # beside the links of `port` onto `t`
+            L.bind(t, port, opener, values["w"], wipe, **{k: v for k, v in values.items() if k != "w"}, **named)
         scope.cut(f"{role}.bind", copy, _names(net.since(before)))
         return None
 
@@ -672,6 +673,28 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         wipe = str(L.let(scope.fresh(f"{port}_wipe"), any_of(had + [one(c) for c in clears])))
         for n in mine:
             net._wires[wires[n]] = dataclasses.replace(net._wires[wires[n]], clear=wipe)
+        net._joined = None
+        return None
+
+    def scaled(target, source, by, inline):
+        """`x <~ y scaled by m`: while `m` fires, what the synapses an `x <~ y when g` wrote transmit is multiplied by
+        `by` (a neuromodulator's action on them; a library's synapses, too). Their writing is as it was. Value, in the
+        line: `by`. A circuit without the line is as it was."""
+        if dry:
+            return None
+        values = dict(inline or {})
+        if set(values) != {"by"}:
+            raise KeyError(f"`... scaled by ...` takes `: by=...`, not {sorted(values)}")
+        wires = {p.name: i for i, p in enumerate(net._wires)}
+        for y in _signals(source):
+            for t in _signals(target):
+                i = wires.get(f"{y}_binds_{t}")
+                if i is None or net._wires[i].scaler:
+                    raise KeyError(f"`{t} <~ {y} scaled by ...`: no synapses of `{t} <~ {y} when ...` before this line, "
+                                   "or scaled already")
+                rule = dataclasses.replace(net._wires[i].synapse, scale=float(values["by"]))
+                model, on_pre, _, _ = rule.code()
+                net._wires[i] = dataclasses.replace(net._wires[i], scaler=one(by), synapse=rule, model=model, on_pre=on_pre)
         net._joined = None
         return None
 
@@ -784,7 +807,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_channel": lambda heard, said, o: None if dry else net.channels.append((heard, said, float(o["w"]))),
         "_only": lambda *names: None if dry else scope.only.extend(names),
         "_bind": bind, "_balance": balance, "_rewarded": rewarded,
-        "_unbind": unbind, "_punished": punished,
+        "_unbind": unbind, "_punished": punished, "_scaled": scaled,
     }
 
     def tracked(fn):
@@ -806,7 +829,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return run
 
     for name in ("_input", "_relay", "_state", "_register", "_write", "_let", "_until", "_hold", "_drive", "_floor",
-                 "_wta", "_atleast", "_encode_into", "_decode_into", "_bind", "_unbind", "_ring"):
+                 "_wta", "_atleast", "_encode_into", "_decode_into", "_bind", "_unbind", "_scaled", "_ring"):
         helpers[name] = tracked(helpers[name])
     return helpers
 
@@ -933,7 +956,7 @@ def _check_names(scope: Scope) -> None:
     made = {p.name for p in circuit.populations}
     missing: dict[str, list[str]] = {}
     for p in circuit.projections:
-        for end in (p.source, p.target, p.gate, p.clear):
+        for end in (p.source, p.target, p.gate, p.clear, p.scaler):
             if end and end not in made:
                 missing.setdefault(end, []).append(p.name)
     if not missing:

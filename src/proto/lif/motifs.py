@@ -431,7 +431,7 @@ BIND_WINDOW = 20.0  # ms: how recent a spike must be to count in `bind`'s coinci
 
 
 def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str = "", slow: bool = False, p: float = 0.5,
-         window: float = BIND_WINDOW) -> Projection:
+         window: float = BIND_WINDOW, after: float = 0.0) -> Projection:
     """Excitation written in one go by a third signal, and held in the synapse: a fast Hebbian link.
 
     Each synapse starts at 0 and takes the weight `w` (mV) at a presynaptic spike that finds the three firing
@@ -446,10 +446,15 @@ def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str =
     the synapse was written puts it back to 0, when the synapse is next used. Nothing else changes it: it holds
     without activity, and reading it (the source firing alone) leaves it as it is.
 
+    With `after` (ms), the order counts instead: the synapse is written at the first spike of its presynaptic neuron
+    after at least that long a silence, if its postsynaptic neuron fired within `window` before it (and the gate). So
+    a source is bound to what was firing when it started, not to what it goes on to light (S05's trace of a wave:
+    post before pre, as in Ponulak and Hopfield 2013).
+
     A spike is transmitted at the weight before this spike's writing. On Brian2 the gate and the clear reach the
     synapses through synapses of their own (`build_merged`); the GPU simulator reads the neurons' last spikes.
     """
-    synapse = Synapse("bind", "gn" if slow else "ga", w=w, window=window)
+    synapse = Synapse("bind", "gn" if slow else "ga", w=w, window=window, after=after)
     return _projection(name, source_, target, synapse, p, 0.0, gate=gate, clear=clear)
 
 

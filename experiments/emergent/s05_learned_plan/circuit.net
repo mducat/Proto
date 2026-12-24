@@ -1,0 +1,65 @@
+title "A plan from learned links: a wave of activity from the goal leaves the way back at each place"
+# Places and the links between them are assemblies recruited from pools (lib/recruited_tokens, S03). To plan, the goal's
+# assembly is lit and the network put in another mode (`replay`): the floor of the link areas is made up for, the shared
+# inhibition is held back, and a cell that has fired tires for a while. Activity passes from each place to its links and
+# on to the places they lead to, over the whole front at once. A place is bound, as it lights, to the link that
+# was firing just before (`after`): the one it was reached through. Nothing says which generation it is, nor when to pass
+# on. At the walk, the place where the agent stands lights the link so marked, and that link names the move that
+# undoes it.
+use "lib/recruited_tokens" @ d6a89b1f98fd
+
+part "the wave"
+    input replay                             # the mode: one signal, broadcast
+    input tire                               # ... in which a cell that fires is soon inhibited, by a plasticity (S01's rule)
+    input wipe                               # forgets the marks of the wave before
+    for cells in (link_on, link_back):
+        cells += replay : LIFT               # one input is enough for a link
+    for cells in (shown, current):
+        cells += replay : LIFT_PLACE
+    link_on <~ current scaled by replay : by=RECALL       # ... and the learned synapses transmit more than while the map is
+    link_back <~ shown scaled by replay : by=RECALL       # written (acetylcholine: Hasselmo 2006)
+    shown <~ link_on scaled by replay : by=RECALL_TO
+    current <~ link_back scaled by replay : by=RECALL_TO
+    for pool in (shown_pool, current_pool, on_pool, back_pool):
+        pool until replay : LOOSE            # several assemblies at a time
+    for brake in (shown_brake, current_brake, on_brake, back_brake):
+        brake until replay : LOOSE_BRAKE
+    for cells in (shown, current):
+        cells until tire balanced : TIRE
+    for cells in (link_on, link_back):
+        cells until tire balanced : TIRE_LINK
+
+part "the mark a wave leaves"
+    link_on <~ shown when write_link : BACK        # learned with the map: a place onto the links that lead to it, too
+    link_back <~ current when write_link : BACK    # weak to light them
+    link_on <~ shown when replay cleared by wipe : MARK
+    link_back <~ current when replay cleared by wipe : MARK
+
+part "asking for the way"                    # a signal of the walk: one place is enough for a marked link
+    input walk
+    for cells in (link_on, link_back):
+        cells += walk : LIFT_WALK
+
+part "one link at a time at the walk"        # the two link areas compete, but while a link is written and in the wave
+    bus links_pool
+    links_pool += link_on : TO_POOL
+    links_pool += link_back : TO_POOL
+    for quiet in (new_link, write_link, replay):
+        links_pool until quiet : SHUT
+    link_on until links_pool : EITHER
+    link_back until links_pool : EITHER
+
+part "the move that undoes a link"           # learned with the map, from the moves named then
+    bus way_on : MOVES
+    bus way_back : MOVES
+    bus go : MOVES
+    bus rivals
+    for m in range(MOVES):
+        way_on[m] += inverse[m] : TEACH
+        way_on[m] <~ link_on when write_link : READ
+        way_back[m] += relation[m] : TEACH
+        way_back[m] <~ link_back when write_link : READ
+        go[m] += way_on[m] : GO
+        go[m] += way_back[m] : GO
+        rivals += go[m] : TO_RIVALS
+        go[m] until rivals : RIVALS

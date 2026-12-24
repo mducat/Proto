@@ -1,0 +1,46 @@
+# Experiment S05: a plan from learned links (`experiments/emergent/s05_learned_plan/`)
+
+**State: in progress. This section was written before any run on validation or report seeds.** Values were being
+chosen on tuning seeds 0 to 2 when it was written.
+
+L67 plans a way over a map it has explored: a wave is stepped from the goal, place by place, by a chain of stages wired
+for that, and leaves at each place the move that leads back. This is experiment 4 of `docs/design/emergent_circuits.md`:
+does the same plan come from links that were learned, with nothing that says when to pass on to the next place?
+
+## What is new against S03, and what stays given
+
+S03 (`s03_recruited_tokens.md`) has things and facts written on assemblies recruited from pools. Here the things are places,
+the facts are moves between them, and what is new is what is done with them.
+
+| Given | Not given |
+|---|---|
+| The areas of S03, their pools and their inhibition | Which cells are a place, which cells are a link |
+| The tour, shown from outside as in L67.1: what is seen at each place and the move that led there | The links between places, both ways |
+| The goal, named by the object seen there | How many steps the wave takes, and when it passes on |
+| A mode, `replay`, on for a fixed time: three signals broadcast to whole areas (drive, less shared inhibition, stronger learned synapses) | The direction at each place |
+| A refractory state, by an inhibition that grows on the cells that fire (S01's rule) | Which link belongs to which place in the wave |
+| The pace of the walk: the protocol asks at each place and carries out the move | |
+| Four groups of cells for the four moves, taught with the map | |
+
+**Mechanism.** The goal's assembly is lit and the mode turned on. Activity passes from a place to its links and on to the
+places they lead to. A place that lights is bound, by a fast synapse, to the link that was firing just before it did
+(post before pre, as in Ponulak and Hopfield 2013). At the walk, the place lights the link so marked, and the link names the
+move that undoes it.
+
+## Predictions
+
+Written before the runs. "Wired" is L67 step 1 on the same seeds (0.96 near, 0.84 far, 15.4 s a plan).
+
+1. **The wave.** Every place lights once in a wave, after a time that grows with its distance from the goal. The time per
+   step is that of two synapses and an ignition, some tens of ms, so a plan takes under 1 s.
+2. **The direction.** At most places the marked move lies on a shortest path.
+3. **The walk.** Near goals are reached about as often as wired; far ones less often, since one wrong mark anywhere on
+   the way is enough.
+4. **How it fails.** Where the wired wave cannot: a place reached the long way round the ring because the short way was late; two
+   marks where two ways are equal; a wave that dies before the far side. Errors should fall mostly at the junction, which holds three
+   links, and at the place facing the goal.
+
+**Controls.** No wave (the mode never on); the wave with nothing written; the wired L67.1 on the same seeds.
+
+**What would count against it.** Places lit in an order that does not follow the distance; or a walk that does as well
+with no wave.

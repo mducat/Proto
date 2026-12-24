@@ -287,6 +287,8 @@ On the decision alone, seeds 12 to 19 (`results/s04_4_validation_gpu.txt`): `lea
 
 **So section 2's rule stays the result to show.** Not tried: this gate with a punishment that reaches only the synapses active at that moment, which would spare
 the right ask made before on the same channel. The first trial of that kind, above, used the ungated signal.
+Not tried either: one channel's gain as the other's loss, so that two weights cannot
+stay close. These two are what would come next here.
 
 ## What it shows, and what it does not
 
