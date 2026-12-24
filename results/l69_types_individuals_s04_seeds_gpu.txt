@@ -1,0 +1,17 @@
+# -m proto.lif.lang run L69 --gpu --full --only "inherit,no climb" --save results/l69_types_individuals_s04_seeds_gpu.json {'L69_N': '12'} 2026-12-24T08:45:12
+L69 Types and individuals: a fact on a type read for an individual, by the walk's own search: 12 seeds (100 to 111), D:/dev/Proto/experiments/lif/10_questions/l69_types_individuals, on the GPU.
+
+  circuits: inherit a2c8fc8e9849, no climb a2c8fc8e9849
+
+  condition               own      inherited         second           none            new          wrong           ms_0           ms_1           ms_2
+  inherit         1.00 ± 0.00    0.92 ± 0.06    0.96 ± 0.04    1.00 ± 0.00    1.00 ± 0.00    0.01 ± 0.01  397.92 ± 2.08 1526.39 ± 37.52 2708.33 ± 44.95
+    triage: 3 of 96 questions failed, first cause of each:
+         2  no relation taken: the loop gave up             inherited 1, second 1; seen on 12 that did not fail
+         1  (no cause found)                                inherited 1
+      on seeds 100, 103, 105
+  no climb        1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    0.01 ± 0.01  393.75 ± 4.49         500.00               
+    triage: 60 of 96 questions failed, first cause of each:
+        59  no relation taken: the loop gave up             inherited 23, new 12, second 24; seen on 12 that did not fail
+         1  earlier: no relation taken: the loop gave up    inherited 1
+      on seeds 100 (5), 101 (5), 102 (5), 103 (5), 104 (5), 105 (5), 106 (5), 107 (5), 108 (5), 109 (5), 110 (5), 111 (5)
+  rows kept: results/l69_types_individuals_s04_seeds_gpu.json (each failed question: triage --from it)

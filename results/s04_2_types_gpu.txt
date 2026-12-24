@@ -1,0 +1,56 @@
+# -m proto.lif.lang run S04.2 --gpu --save results/s04_2_types_gpu.json {'S04T_N': '12'} 2026-12-24T08:50:12
+S04.2 L69's order of search learned from a late reward: ask the relation first, climb to the type if it fails: 12 seeds (100 to 111), D:/dev/Proto/experiments/emergent/s04_learned_order/2_types, on the GPU.
+
+  circuits: learned f692dafe7fa9, shuffled f692dafe7fa9, any moment f692dafe7fa9, frozen f692dafe7fa9
+
+  condition               own      inherited         second           none            new           five           ms_0           ms_1           ms_2        cut_own         cut_up       cut_none     life_right     life_early      life_late        rewards
+  learned         1.00 ± 0.00    0.96 ± 0.04    0.96 ± 0.04    0.75 ± 0.13    0.83 ± 0.11    0.90 ± 0.04  497.92 ± 2.08 2495.14 ± 61.34 4560.42 ± 141.27    0.92 ± 0.06    0.00 ± 0.00    0.83 ± 0.11    0.90 ± 0.03    0.76 ± 0.09    0.99 ± 0.01    0.90 ± 0.03
+    triage: 173 of 564 questions failed, first cause of each:
+        89  earlier: life right wrong                       cut inherited 12, cut none 2, cut own 12, cut second 12, inherited 12, new 12, none 3, own 12, second 12
+        38  (no cause found)                                cut inherited 6, cut own 2, cut second 4, inherited 5, life right 12, own 3, second 6
+        10  earlier: own wrong                              inherited 6, second 4
+         9  earlier: cut second wrong                       cut inherited 3, cut own 6
+         8  earlier: cut own wrong                          cut inherited 2, cut second 6
+         6  earlier: second wrong                           inherited 1, own 5
+         6  earlier: cut inherited wrong                    cut own 4, cut second 2
+         5  earlier: inherited wrong                        own 3, second 2
+         1  earlier: cut none wrong                         cut inherited 1
+         1  earlier: none wrong                             own 1
+      on seeds 100 (15), 101 (14), 102 (14), 103 (14), 104 (14), 105 (15), 106 (14), 107 (16), 108 (15), 109 (14), 110 (14), 111 (14)
+  shuffled        0.58 ± 0.15    0.46 ± 0.13    0.92 ± 0.06    0.75 ± 0.13    0.50 ± 0.15    0.64 ± 0.09  514.29 ± 9.22 2953.57 ± 336.88 4254.17 ± 188.89    1.00 ± 0.00    0.00 ± 0.00    0.83 ± 0.11    0.62 ± 0.11    0.62 ± 0.10    0.63 ± 0.12    0.91 ± 0.01
+    triage: 173 of 564 questions failed, first cause of each:
+        89  earlier: life right wrong                       cut inherited 12, cut none 2, cut own 12, cut second 12, inherited 12, new 12, none 3, own 12, second 12
+        37  (no cause found)                                cut inherited 6, cut own 1, cut second 4, inherited 5, life right 12, own 3, second 6
+        10  earlier: own wrong                              inherited 6, second 4
+         9  earlier: cut second wrong                       cut inherited 3, cut own 6
+         8  earlier: cut own wrong                          cut inherited 2, cut second 6
+         7  earlier: second wrong                           inherited 1, own 6
+         6  earlier: cut inherited wrong                    cut own 4, cut second 2
+         5  earlier: inherited wrong                        own 3, second 2
+         2  earlier: cut none wrong                         cut inherited 1, cut own 1
+      on seeds 100 (16), 101 (14), 102 (14), 103 (14), 104 (14), 105 (15), 106 (14), 107 (14), 108 (14), 109 (14), 110 (16), 111 (14)
+  any moment      0.71 ± 0.13    0.67 ± 0.14    0.88 ± 0.09    0.75 ± 0.13    0.67 ± 0.14    0.73 ± 0.10 516.67 ± 18.16 2583.33 ± 56.69 4252.27 ± 179.69    0.92 ± 0.06    0.00 ± 0.00    0.92 ± 0.08    0.74 ± 0.10    0.64 ± 0.10    0.80 ± 0.10    0.91 ± 0.01
+    triage: 172 of 564 questions failed, first cause of each:
+        88  earlier: life right wrong                       cut inherited 12, cut none 1, cut own 12, cut second 12, inherited 12, new 12, none 3, own 12, second 12
+        38  (no cause found)                                cut inherited 7, cut own 2, cut second 4, inherited 5, life right 12, own 3, second 5
+        10  earlier: own wrong                              inherited 6, second 4
+         9  earlier: cut second wrong                       cut inherited 3, cut own 6
+         8  earlier: cut own wrong                          cut inherited 2, cut second 6
+         7  earlier: second wrong                           inherited 1, own 6
+         5  earlier: inherited wrong                        own 3, second 2
+         5  earlier: cut inherited wrong                    cut own 3, cut second 2
+         1  earlier: cut none wrong                         cut own 1
+         1  earlier: none wrong                             second 1
+      on seeds 100 (14), 101 (14), 102 (15), 103 (14), 104 (15), 105 (14), 106 (15), 107 (14), 108 (14), 109 (15), 110 (14), 111 (14)
+  frozen          0.38 ± 0.12    0.17 ± 0.07    1.00 ± 0.00    1.00 ± 0.00    0.42 ± 0.15    0.59 ± 0.05 1102.50 ± 150.11 2582.14 ± 316.36 4708.33 ± 185.59    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    0.56 ± 0.03    0.53 ± 0.04    0.58 ± 0.04    0.00 ± 0.00
+    triage: 168 of 564 questions failed, first cause of each:
+        84  earlier: life right wrong                       cut inherited 12, cut own 12, cut second 12, inherited 12, new 12, own 12, second 12
+        39  (no cause found)                                cut inherited 7, cut own 2, cut second 4, inherited 5, life right 12, own 3, second 6
+        10  earlier: own wrong                              inherited 6, second 4
+         9  earlier: cut second wrong                       cut inherited 3, cut own 6
+         8  earlier: cut own wrong                          cut inherited 2, cut second 6
+         7  earlier: second wrong                           inherited 1, own 6
+         6  earlier: cut inherited wrong                    cut own 4, cut second 2
+         5  earlier: inherited wrong                        own 3, second 2
+      on seeds 100 (14), 101 (14), 102 (14), 103 (14), 104 (14), 105 (14), 106 (14), 107 (14), 108 (14), 109 (14), 110 (14), 111 (14)
+  rows kept: results/s04_2_types_gpu.json (each failed question: triage --from it)

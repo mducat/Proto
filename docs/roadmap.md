@@ -129,8 +129,11 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   same day): tokens and facts that recruit their own cells answer L68's relational questions at 0.92 against 0.98 wired,
   up to 18 things and 18 facts. Open: the timer's sensitivity to its inputs, a column that finds which situation it is
   in, a store that stays silent when nothing is known, a recruitment that uses cells as evenly as a deal
-  without replacement (0.97 at 48 things, against 0.64); next in the design, experiment 3 (one
-  control decision learned).
+  without replacement (0.97 at 48 things, against 0.64). **Experiment 3 is done** (S04,
+  `docs/experiments/emergent/s04_learned_order.md`, same day): in L69's circuit, the choice between asking the relation
+  and climbing to the type is learned from a late reward by 12 lives of 12, within 16 questions. Open: a useless step
+  that stays because it is paid with the success after it, giving up where nothing is known, situations found rather
+  than given, a sequence longer than one choice. What comes next is Mathias's to choose.
 
 **One agent (asked for on 2026-12-17, family `17_agent`).** Step 1, L123, is done and reported: needs, the chain
 as their question, relations not named, suppositions where a link lacks, graded doubt, the world's answer as the

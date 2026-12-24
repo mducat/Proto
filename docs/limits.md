@@ -72,6 +72,10 @@
   tokens) and degrades past 18 things and 18 facts for 800 cells an area. Its excitability
   rule does no better than cells drawn by lot (worse at 24 and 36 things, better only at 48), and sets dealt without
   replacement hold 48 at 0.97: the loss with load is the recruitment's, and the rule spreads use less evenly than it could.
+- **S04 learns one choice, not a control.** The situations, the two channels and what is left to do are given; 5 % of the
+  decision's synapses are learned. A useless step that precedes a success is paid with it, so the learned loop asks again in
+  vain before it climbs (0.9 s more a level), and gives up less well where nothing is to be found (0.75 against 1.00,
+  not traced). A reward unrelated to the answer also fixes an order, at random.
 - **Nothing here measures experience.** These are functional markers only (§9.3, §9.4).
 
 ## Known problems
