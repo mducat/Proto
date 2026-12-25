@@ -121,6 +121,24 @@ the values are not finely chosen. ±20 % of each value has not been run.
   marks, not better. The rule set before the last runs was to keep the race only if it beat the marks: it is stopped here.
   It was not run without a wave, and its values were chosen on the seeds it is scored on.
 
+## A slowed wave (written on 2026-12-25, before any of its runs)
+
+**Prediction.** If the wave's own speeding up is what ends the order of arrival, then a wave that is slowed, or cut into cycles,
+keeps that order beyond three steps, the marks at four and five steps become informative, and far goals rise.
+
+**Against it.** The order holds further and far goals do not rise; or no setting keeps a slowed wave alive.
+
+**Two ways.** (a) A rhythm made by the network: activity in the areas sets off an inhibition of all of them, and slow synapses
+carry what was lit over the silence. (b) No rhythm: slow synapses between places and links, a weaker gain on the fast ones.
+
+**Scoring, tuning seeds only.** First the order: over neighbouring places of which one is a step further, the further one at three steps or more, the share where
+the nearer lights first (a place not lit counts as a miss); the share of waves in the order of their distance throughout; the marks right at 3, 4 and 5 steps.
+At most three settings of each way, chosen on these, go to the walks.
+
+**Bar.** On tuning seeds 0 to 11, far goals above 0.58 (the marks as reported), by two standard errors of the difference seed by
+seed; then, on seeds 12 to 19, a difference that is again positive by one standard error at least. A setting that passes is reported once on
+the 12 report seeds. If none passes, that is the result.
+
 ## Owed
 
 - ±20 % of each new value; where on the map the errors fall; the wave with the gain on learned synapses off.
