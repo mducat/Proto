@@ -1,0 +1,82 @@
+# Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
+
+**State (2026-12-25): planned, nothing run.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
+acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
+`fetching`, `grasping`, `homing`, `applying`).
+
+## The question (written before any run)
+
+Can the agent's own circuit, 266,000 neurons, learn from the need being met alone which act to want next, and does it then do the errand as the wired agent does?
+
+### The circuit and the world
+
+L128's network and world, the smallest of the two agents that act in order. L129's (a map, a plan, a walk step by step) is **not** taken, for two reasons: its wired agent already loses 18
+later needs of 60 for reasons that are not the order (a look that does not end, a place not marked, another store pointed at), and a life there would last some 1000 s simulated, about 15 h of GPU a report (an estimate, not measured). What L129 has that matters here is kept in another way: **going takes a time that
+depends on the way**, drawn for each pair of places (0.5 to 6 s), in place of L128's instant trip.
+
+| Replaced by learning | Stays the wired agent's |
+|---|---|
+| the four latches that set one another in order | the question that finds the store and the key of a need, by the network's own loop |
+| | where to go, once going to the thing or to the store is wanted (`dest`) |
+| | an act: an effector fired, its effect awaited, a pause |
+| | which effector brings which effect: given here, where L128 finds it by trying |
+
+**The situations** (4), read from the body and from what the question left: away from the thing with empty hands; at it with empty hands; holding it, away from the store; holding it at the store.
+
+**The channels** (4), the effects wanted: be at the thing; hold it; be at the store; the store opened. Each situation drives each channel with the same weight at the start.
+
+**A wrong choice** costs its time, or undoes: going to the store with empty hands leaves the key, going to the key's place with the key in hand leaves the store. Taking or using where nothing can be taken or
+used does nothing.
+
+**The reward** is the need met, given to the learning cells at that moment and at no other. Nothing says that an act was right.
+
+**Cut from L128**, to keep a life short: the search for the effectors, curiosity, suppositions. The facts (which store holds what the need wants, which key opens it) are shown at the start. A need left unmet for 90 s is
+withdrawn, unpaid.
+
+### Two rules, neither favoured by S06
+
+S06 did not separate them on its bench: the reward alone, with marks set for the length, learned twelve choices as surely as the learned value, and faster.
+
+- **`reward`**: the reward pays the marks still there; their duration and cost are chosen for this task.
+- **`value`**: each choice is paid by the rise of what the situation is worth, with marks set for one act.
+
+In both, a choice stays held, and goes on leaving marks, until its effect comes or is given up: otherwise a mark of 500 ms would be gone at the end of any walk. Each rule gets the same tuning: at most eight settings, on seeds 0 to 3.
+
+**Which one this world should favour, and why.** `value`. An errand lasts some 5 to 15 s once known, 20 to 60 s before, according to the ways. A mark paid by the reward has to outlast the longest, and then it pays the
+useless acts of the short ones, which is what broke three settings of four in S06. A mark paid by the next situation has one act to outlast. **But there are four choices only**, which both rules learned on the bench, so they may not come apart here
+either, and that would be the result.
+
+### Predictions
+
+1. With `value`, the order is learned within some 8 needs (4.5 ± 0.3 episodes on the bench for four choices) in most lives, and an errand then takes four acts, as the wired agent's.
+2. With `reward`, too, but later or in fewer lives, and the failures are useless acts kept, not a first choice never learned.
+3. Once learned, an errand lasts as long as the wired agent's, plus the time of four choices (some 0.1 to 0.2 s each).
+4. With the weights frozen, errands stay long, and some needs are never met.
+5. Lives differ: some learn fully, some keep a useless act (10 of 16 in S06's `3_types`, 13 of 16 in S04.5).
+
+### The bar
+
+*A life is learned* when its last six needs are all met, in 4.5 acts a need or fewer on average. On seeds 12 to 19, for at least one rule: **7 lives of 8 learned**, and none with the weights frozen. If it holds, the report seeds (100 to 111) are
+run once.
+
+*What is reported in each case.* Two rules are two chances to pass, so no rule is ever reported alone:
+
+- **Both pass**: both go to the report seeds, and the result is that the order is learned; the difference between them is given with its error, whichever way it falls.
+- **One passes**: both go to the report seeds, the one that failed too, and the claim is made for the one that passed *against* the other, in lives learned. If the other does as well there, no preference is claimed.
+- **None passes**: the lives are described, the report seeds are not run and nothing is claimed.
+
+For the claim on the report seeds: at least 10 lives of 12 learned with the rule, none with the weights frozen.
+
+**What would count against the idea.** The frozen circuit does the errand in few acts (then the world decides, not the learning). Or the weights are learned and the errand is not done as the wired agent does it. **Against the value:** `reward` learns
+in as many lives and as few needs, on long and varied ways: then it buys nothing in the case that should suit it best.
+
+### Controls and measures
+
+- **`wired`**: L128's order written, each situation opening its own want, in the same circuit, same world, same seeds (L128's latches set one another; here the order is read from the situations, so that a lost act is made
+  again). Compared seed by seed: needs met, acts and seconds a need, and how each fails. **`frozen`**: the learned circuit, its weights left at the start. The rule kept is lesioned by the other one, which has the same circuit and another third factor.
+- Needs before the order is learned; acts and seconds a need against the wired agent's, against the length of the way; which act is useless when one is kept; how lives differ.
+
+### Cost, before a timed piece
+
+L128's report took 80 min for 36 lives of some 90 s simulated: about 1.5 s of GPU time for a second of one life. A life of 16 needs should last 300 to 450 s, so some 10 min; two rules, frozen and wired on 12 seeds, **6 to 8 h: one night**. To be measured on a first
+run, and cut if it is more. Brian2 is owed: at 1.5 to 2 min of a core per simulated second a single life is over 5 h.
