@@ -73,6 +73,19 @@ none settles later than the third episode. Then once on 112 to 123. The law is n
 *Read on 2026-12-26* (`results/s06_1_bench_burst_validation_gpu.json`, 8 lives a cell): **the prediction holds.** On the chain 8 lives of 8 settle, all from the second episode on, in no order from the end (-0.13 ± 0.09, over the 6 lives where it is defined).
 At the door 6 of 8 are locked from the first episode; the other 2 settle at the second. Not one reward was given in these 16 lives. The same cell runs once on 112 to 123.
 
+*A second fault of the signal, found on S07's bench while the report was running, before any of its lives was read* (2026-12-26). `better` was meant to fire when the worth rises. It also fires, on and on, in a situation worth much where nothing
+changes: its comparison with the recent past (`before`) falls behind at high rates. Measured on S07's bench, which has this rule's values: worths frozen, one situation held, rates over 3 s, one life a level.
+
+| Weight of the worth (it goes from 0.7 to 6) | 0.7 | 1.5 | 2.5 | 3.5 | 4.5 | 6 |
+|---|---|---|---|---|---|---|
+| `worth` (Hz) | 27 | 48 | 74 | 97 | 118 | 146 |
+| `before` (Hz) | 23 | 40 | 61 | 78 | 91 | 106 |
+| **`better`, nothing changing (Hz)** | 0 | 0 | 3 | **45** | **144** | **255** |
+
+So the rule as reported pays a choice by the rise *and* by being in a situation already worth much. What is counted stands (lives that settle, none without reward or with the worths frozen), but not the sentence "paid by the rise alone". In
+the chain it does no visible harm: a situation is worth much once what follows it is learned. In S07 one life of two was locked by it. With `better` held back more by `before` (14 in place of 9.5) it is silent at 3.5 and at 6; that setting has not been run on
+S06's tasks.
+
 **Not run, and why**: the value at 24 choices and the Brian2 check of the reported setting, which would have measured the leak; the reward alone at 24.
 
 ## Results in short (report seeds 100 to 111, `results/s06_1_bench_gpu.txt`)

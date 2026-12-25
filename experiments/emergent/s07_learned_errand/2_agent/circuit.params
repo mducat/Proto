@@ -33,7 +33,7 @@ lately.steady    : w=2.5
 before.steady    : w=2.5
 held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
 sight            : w=55, depress=(0.5, 100)
-worth.sight      : w=0.7, eta=0.0006 ?ETA_V, cost=0, w_max=6, trace=500, ripen=200
+worth.sight      : w=0.7 ?V0, eta=0.0006 ?ETA_V, cost=0, w_max=6, trace=500, ripen=200
 DIP_VALUE = 0.0006 ?ETA_V
 sit_old       : w=0.8 ?STAY
 sit_new         : AND
@@ -42,7 +42,7 @@ lately.worth     : w=0.064 ?LATE, slow=True     # as S06's repaired rule
 before.lately    : w=0.064 ?LATE, slow=True
 better.worth     : w=20
 better.reward    : w=60
-better.until     : w=9.5
+better.until     : w=14 ?BEFORE                 # S06 has 9.5: there `better` fires on and on, up to 255 Hz, in a situation worth much where nothing changes
 better.steady    : w=0.5
 worse.before     : w=12
 worse.until      : w=8

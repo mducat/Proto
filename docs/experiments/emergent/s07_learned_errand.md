@@ -118,3 +118,18 @@ First run of the agent with the repaired value (burst masked) and the wait's tim
 - **The wait for an act's effect lasted 50 ms**, on the bench and in the agent, whose wiring is the same: its timer was driven by a latch, not by `tonic`. It was over before the body set off, the next choice was made on the way, and the arrival was
   not taken in: the situation at the store read as the one before, which was then paid in its place. Paced by `tonic` with `WAIT` 1.0, the bench's wired condition (neurons, seeds 0 and 1) meets 6 needs of 6 in 4 acts each, the situation read right
   24 times of 24. At 0.7 the wait took 0.6 to 1.5 s and one act of 21 never ended. The table above was made before this.
+
+**The bench with both corrections** (2026-12-26, tuning seeds 0 and 1, 16 needs a life; two lives a cell, development only: no claim).
+
+| condition | needs met, of 16 | acts a need, last six (4 is the least) | situations whose right want leads by 1 mV, of 4 |
+|---|---|---|---|
+| `value` | 4; 16 | none met; 4.2 | 3; 3 |
+| `reward` | 14; 9 | 8.4 over the five met; 12.3 over the three met | 3; 2 |
+| `unpaid` | 16; 16 | 14.2; 7.7 | 0; 0 |
+
+- **`value`, one life learns the errand**: in 4 or 5 acts from the fifth need on. **The other learns three situations and locks in the fourth**: at the store it goes to the store again, or leaves it. Cause: `better` fires at some 250 Hz after *any* act made there (323 acts that
+  changed nothing), because it does not fall silent in a situation worth much (table in [S06](s06_learned_sequence.md)). Corrected with `BEFORE` 14, chosen on the rates and not on what is learned.
+- **`reward`** keeps one useless act in each life, `3 > 1` (take, at the store), as prediction 2 says.
+- **`unpaid` favours no want, but its acts fall.** Right choices: 46 of 312 (0.15) in the first five needs, 92 of 231 (0.40) after; chance is 0.25, so the first needs are under it. Not explained: to be
+  compared with frozen weights (`s07_bench3`). A cause to test: each mark
+  costs a little, a useless act is made again and again and a right one once, so the cost alone wears the useless ones faster (`COST=0`, `s07_bench4`).
