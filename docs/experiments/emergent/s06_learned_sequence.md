@@ -50,6 +50,8 @@ two slow steps), the setting where the leak is at its worst; at the setting repo
 - **A law, with its limit: a signal that says "something changed" is enough to teach a sequence, in one or two passes, in a world where only the right act changes anything. Where a wrong act undoes, it locks the learner in a loop** (three lives of four),
   reward or no reward. With the burst left, the reward adds nothing in either world.
 - **The learned worth is what carries the learning back**: frozen, the last choices alone are learned, as with short marks and no value.
+- **Another repair was tried and not kept**: `better` reading the worth through slow synapses (`SLOWLY=1`), so that a change counts only if it lasts, with no detector added. It does not leak, but with the reward it does not learn the twelve in
+  13 to 15 episodes, at strengths of 1 (`LATE` 0.08 and 0.064), 1.5 and 2.2 (0.064), 2 lives each.
 - The reward alone, with long marks, learns the chain too (below). This table does not say that a sequence needs a value; it says what the value does.
 
 *Validation, bar written before the run* (seeds 12 to 19, 40 episodes, burst silenced, `LATE` 0.064). Passed if: 12 choices with the reward, at least 7 lives of 8 settle; the door with the reward, at least 7 of 8; with no reward, none of 8 settles in either;

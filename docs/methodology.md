@@ -30,6 +30,9 @@ is not traded for speed: seeds kept for reporting, a control, standard errors, a
   Moving a decision from the protocol into the network is a result; leaving one there is a limit.
 - Choose the controls now. Usually two: the lesion of what the experiment adds (`no return`), and the comparison the
   result is stated against (`first`, the previous way). Others go on the protocol's `extra` line.
+- When a circuit learns by a signal that is not the reward itself (a rise in worth, a punishment, a surprise), one control is not optional: the same lives with
+  **the reward withheld**, in every world reported, before any tuning. What they learn is not learned from the reward. S06's value was reported without it, and
+  part of its result came from a burst at each new situation. A setting that does much better than expected is run so before it is believed.
 - Choose one or two measures that say how it works (attempts, time, what is lost under a lesion), not only whether it
   succeeds.
 

@@ -184,6 +184,8 @@ them until one of those experiments is taken up again.
 - **S06's learned value has two sets of values** (2026-12-25; `experiments/lib/emergent/learned_value`): the benches' and, in `3_types`, smaller steps, because a choice lasts longer in
   L69's circuit and leaves more marks. A rule that normalised its marks would need one.
 - **`use ... without tonic` also takes out the lines that drive S06's value cells** (2026-12-25): `3_types` writes them again. Forgotten, the cells stay silent and nothing warns.
+- **S06's value cells see a rise at every change of situation** (2026-12-25; `experiments/lib/emergent/learned_value`): the new situation's depressing synapses begin with a burst while the old one is still on, some 60 ms.
+  The repair (`MASKED` in S06's `1_bench`, and S07) is not in the library: `2_order` and `3_types` still have the leak, and were never run with the reward withheld. Paid by moving it to the library once validated.
 - **S05's times of arrival come from a scratch script** (2026-12-25; `results/scratch/`, not kept by git): the protocol cannot measure when an
   assembly chosen during the run lights. Paid by such a measure in the language.
 - **Checks owed on Brian2:** S04's life in L69's circuit (223,760 neurons, over 5 h).

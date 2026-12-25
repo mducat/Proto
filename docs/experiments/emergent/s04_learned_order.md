@@ -224,6 +224,9 @@ loss, or a choice noisy enough to try the climb first now and then.
 
 ## 4. A choice that changes nothing is punished at once (`4_futile`, `5_futile_types`)
 
+*(Control not run, noted 2026-12-25 after S06: the lives with the reward withheld altogether. The punishment is a signal of its own, and may teach something without the reward; `shuffled` gives the reward at another moment, which
+is not the same. Sections 1 to 3 are paid by the reward only.)*
+
 Section 2's rule is kept as it was (its gain, cost and marks of 5 s). One signal is added, which the loop already has: a channel
 that opened an operation that cannot be done lets go (`tired`). When nothing has started by then, a cell of the channel's own (`futile[c] =
 tired[c] & !any(step)`) takes from the marks the channel still has (`go[k] += fact punished by futile[k] : dip=0.0006`,

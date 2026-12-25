@@ -38,8 +38,8 @@ DIP_VALUE = 0.0006 ?ETA_V
 sit_old       : w=0.8 ?STAY
 sit_new         : AND
 just_changed            : w=9
-lately.worth     : w=0.08, slow=True
-before.lately    : w=0.08, slow=True
+lately.worth     : w=0.064 ?LATE, slow=True     # as S06's repaired rule
+before.lately    : w=0.064 ?LATE, slow=True
 better.worth     : w=20
 better.reward    : w=60
 better.until     : w=9.5

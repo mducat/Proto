@@ -1,6 +1,6 @@
 # Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
 
-**State (2026-12-25): planned, nothing run.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
+**State (2026-12-25): planned; first lives on tuning seeds, nothing tuned or reported.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
 acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
 `fetching`, `grasping`, `homing`, `applying`).
 
@@ -53,6 +53,17 @@ either, and that would be the result.
 3. Once learned, an errand lasts as long as the wired agent's, plus the time of four choices (some 0.1 to 0.2 s each).
 4. With the weights frozen, errands stay long, and some needs are never met.
 5. Lives differ: some learn fully, some keep a useless act (10 of 16 in S06's `3_types`, 13 of 16 in S04.5).
+
+### Added on 2026-12-25, after the first lives and before any tuning
+
+S06's value was found to learn part of its chain with no reward: its signal of a rise fired at each new situation. S07's first life did the same (three situations of four with the right choice, no need met). So:
+
+- **A control more, `unpaid`**: the value's circuit, learning on, needs met but never paid. **No tuning starts while it learns an order.** It runs in the validation and in the report, beside `frozen`: none of its lives may be learned.
+- The rule `value` takes S06's repair (nothing is paid while a situation is new) and its value of `LATE`, 0.064. Its validation on S06's bench is under way. If the repaired rule fails there, or `unpaid` learns here, **S07 runs with `reward` alone**: the
+  bar is then `reward`'s, 7 lives of 8, against `frozen`, and nothing is said of the value.
+- `reward` is paid by the reward and by nothing else. Its own law is asked for: lives learned, and needs before, against the length of the ways, since its mark has to outlast the longest.
+- Two faults of the circuit found in development, both corrected: the latches of the last choice stayed on after the need was met; the wait for an act's effect ended while the body was still on its way, so a second act was chosen in between and
+  the situation misread.
 
 ### The bar
 
