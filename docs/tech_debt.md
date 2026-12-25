@@ -181,6 +181,9 @@ them until one of those experiments is taken up again.
 
 - **S04.3 and S04.5 are copies of S04.2's circuit and protocol, S04.4 of S04.1's** (`experiments/emergent/s04_learned_order`, 2026-12-24): only the
   rule's values, a line that punishes, the step time and the conditions differ. Paid by moving the common part to `lib/`.
+- **S06's learned value has two sets of values** (2026-12-25; `experiments/lib/emergent/learned_value`): the benches' and, in `3_types`, smaller steps, because a choice lasts longer in
+  L69's circuit and leaves more marks. A rule that normalised its marks would need one.
+- **`use ... without tonic` also takes out the lines that drive S06's value cells** (2026-12-25): `3_types` writes them again. Forgotten, the cells stay silent and nothing warns.
 - **S05's times of arrival come from a scratch script** (2026-12-25; `results/scratch/`, not kept by git): the protocol cannot measure when an
   assembly chosen during the run lights. Paid by such a measure in the language.
 - **Checks owed on Brian2:** S04's life in L69's circuit (223,760 neurons, over 5 h).

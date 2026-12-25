@@ -63,15 +63,17 @@ def main(out, chains):
                 b.errorbar(n + shift, done.mean(), done.std(ddof=1) / np.sqrt(len(done)) if len(done) > 1 else 0, marker="o",
                            color=style["color"], markersize=7, elinewidth=1.4, capsize=3, markeredgecolor="white")
             if len(done) < len(at):
-                b.text(n + shift * 2.2, top, f"{len(at) - len(done)} of {len(at)}\nnever", ha="center", va="top", fontsize=8,
-                       color=INK)
+                b.plot(n + shift, episodes, marker="o", markersize=7, markerfacecolor="white", markeredgecolor=style["color"],
+                       markeredgewidth=1.6)
+                b.text(n + shift - 0.35, episodes, f"not in {episodes}\n({len(at) - len(done)} lives of {len(at)})", ha="right", va="center",
+                       fontsize=8, color=INK)
     b.set(title="b. Episodes before it is learned", xlabel="choices in the chain", ylabel="episode from which it stays short",
           xticks=LENGTHS, xlim=(2.5, 14), ylim=(0, top * 1.03))
 
     band(c, series(rows["value 12"], "rise reward"), dict(color=SOFT, linestyle="-"), "at the reward")
-    band(c, series(rows["value 12"], "rise start"), dict(color=INK, linestyle="-"), "at the start of the episode")
-    c.set(title="c. The signal of a rise moves to the start", xlabel="episode", ylabel="rate of `better` (Hz)", ylim=(0, None))
-    c.legend(frameon=False, fontsize=8, loc="center right")
+    band(c, series(rows["value 12"], "rise start"), dict(color=INK, linestyle="-"), "at the start")
+    c.set(title="c. The signal of a rise moves to the start", xlabel="episode", ylabel="rate of the 'better' cells (Hz)", ylim=(0, None))
+    c.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(0.06, 0.6))
 
     for ax in (a, b, c):
         ax.spines[["top", "right"]].set_visible(False)

@@ -72,6 +72,10 @@
   tokens) and degrades past 18 things and 18 facts for 800 cells an area. Its excitability
   rule does no better than cells drawn by lot (worse at 24 and 36 things, better only at 48), and sets dealt without
   replacement hold 48 at 0.97: the loss with load is the recruitment's, and the rule spreads use less evenly than it could.
+- **S06 learns twelve choices in a row where the situations are given**, one act leads on in each and the others only lose time: no dead end, no
+  loop, no situation that looks like another. The protocol shows the situation, says when a choice is wanted and when the episode ends. The worth of every situation rises to its
+  ceiling in some 35 episodes, so the network ends knowing that a place is good and not how far it is. In L69's circuit the rule
+  is not reliable: 10 lives of 16 lose the useless step (S04.5's punishment: 13 of 16), 2 learn the wrong order, and the values are not the benches' (steps 3 to 10 times smaller).
 - **S05 plans reliably two steps away, not further.** Its wave lights the places in the order of their distance to three steps, then
   together (97, 93 and 84 ms at 3, 4 and 5 steps), so the marks left at four steps are no better than with no wave. Slowing the wave (90 settings) or giving it a rhythm (100)
   did not lengthen this reach, and why the order ends there is not known. Far goals are

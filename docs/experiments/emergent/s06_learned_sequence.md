@@ -4,6 +4,33 @@ S04 learned one decision from a reward that comes after the answer. The reward p
 step before a success was paid too, and the rules added against it worked in some lives only. Here the network has to learn four
 choices in a row, paid once at the end.
 
+## Results in short (report seeds 100 to 111, `results/s06_1_bench_gpu.txt`)
+
+![S06: twelve choices, episodes against length, the signal's move](s06_learned_sequence.png)
+
+*Drawn by `experiments/emergent/s06_learned_sequence/figure.py`. Means and standard errors over 12 lives of 60 episodes. In c the rule is `value`.*
+
+| Choices in a row | paid by the rise of what the situation is worth (`value`) | | paid by the reward alone (S04, `marks alone`) | |
+|---|---|---|---|---|
+| | lives that settle | after, episodes | lives that settle | after, episodes |
+| 4 | 12 of 12 | 4.5 ± 0.3 | 12 of 12 | 2.6 ± 0.1 |
+| 8 | 12 of 12 | 10.0 ± 0.3 | 12 of 12 | 8.2 ± 0.4 |
+| **12** | **12 of 12** | **15.4 ± 0.4** | **0 of 12** | not in 60 |
+
+*Settled: ten episodes in a row that take less than half an act too many on average.*
+
+- **Twelve choices in a row are learned from one reward at the end, when each is paid by the rise it brings.** The last ten episodes take 12.00 ± 0.00 acts,
+  against 14.46 ± 0.36 with the reward alone (2.46 ± 0.36 fewer, seed by seed). What was written before these seeds were run holds.
+- **The law:** with `value`, about 1.4 episodes more for each choice added, from 4 to 12. With the reward alone, faster than that up to 8, then a wall: the first
+  three choices of twelve are never learned in 4 to 7 lives of 12, and late in the others.
+- **The wall is where the mark's life puts it, roughly.** About 8 choices were predicted from S04's values: 8 is learned in every life, not "barely", and 12 is not.
+- **The sequence is learned from its end** (rank of the situation against the episode it is learned at, correlation -0.88 ± 0.02 at 12).
+- **The signal moves from the reward to the start of the episode**, in some 35 episodes: `better` fires at 119 ± 2 Hz at the reward in the first three episodes and 3 ± 0 in the
+  last ten, 1 ± 0 and 285 ± 1 Hz at the start. This is what dopamine cells do in a trained animal (Schultz, Dayan and Montague 1997); it is a functional likeness, and the
+  value learns so in both conditions, since only what pays the choices differs.
+- **For four choices the value is not needed**, and it is slower: the first prediction below fails.
+- **In L69's circuit it does not do what was hoped**: the useless step goes in 10 lives of 16 only (last section).
+
 ## The question, the prediction and the bar (written on 2026-12-25, before any run)
 
 *Left as written. What was added after the first runs is in the next section.*

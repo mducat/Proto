@@ -1,4 +1,4 @@
-# Synthesis: from a wired circuit to one that learns its wiring (S01 to S05)
+# Synthesis: from a wired circuit to one that learns its wiring (S01 to S06)
 
 Written 2026-12-25, for a prospective supervisor. It stands alone; `docs/synthesis.md` gives the wired work it starts
 from, `docs/design/emergent_circuits.md` the theory behind it, and `docs/experiments/emergent/` one file per experiment.
@@ -34,6 +34,7 @@ same seeds.
 | S04 | Can one control decision be learned from a late reward? | 12 lives of 12; 0.900 ± 0.044 on L69's test | 0.975 ± 0.013 | 0.59 ± 0.05 |
 | S05 | Does a plan come from learned links? Near goals | 0.96 ± 0.04 | 0.88 ± 0.07 | 0.29 ± 0.10 |
 | | Far goals | 0.50 ± 0.09 | 0.88 ± 0.07 | 0.12 ± 0.09 |
+| S06 | Can a sequence be learned from one late reward? Twelve choices, on a small circuit | 12 lives of 12, after 15.4 ± 0.4 episodes | not wired | 0 of 12 in 60 episodes with S04's rule |
 
 - **The balance sets itself (S01, S02).** One local rule, inhibition that grows until the cells fire at a target rate, sets
   the two inhibitions that a motif by hand needs tuned. Which operator results depends on what is lived: inputs that meet give an AND, inputs that
@@ -45,6 +46,8 @@ same seeds.
   the decision alone, that one is learned.
 - **A plan can be a wave over learned links (S05).** Nothing says when to pass to the next place. It takes about 0.1 s of simulated time, against 15.5 s
   for the wired stages.
+- **A sequence can be learned from its end (S06).** The network learns what each situation is worth, and each choice is paid by the rise it brings, not by the
+  reward itself. The signal of a rise moves from the reward to the start of the episode, as dopamine's does in a trained animal. Each choice added costs about 1.4 episodes.
 
 ## What it costs
 
@@ -55,7 +58,8 @@ The losses are the useful part: a wired circuit cannot show them, and each can b
 2. **Overload answers wrongly.** Past 18 things and 18 facts the store does not fall silent: at 48, it names another thing 0.34 ± 0.04 of
    the time. Old facts are not lost before new ones.
 3. **A useless step is kept if a success follows it.** The network asks again in vain before it climbs, since the reward
-   pays both choices: about 2.0 s a level against 1.15 s. Making each choice pay for its wait removes the step in 7 lives of 12.
+   pays both choices: about 2.0 s a level against 1.15 s. Making each choice pay for its wait removes the step in 7 lives of 12, punishing a
+   vain choice in 13 of 16, S06's rule in 10 of 16 (both on tuning seeds).
 4. **A plan has a short reach.** Places light in the order of their distance for three steps (20, 70, 97 ms), then nearly together. Slowing
    the wave was predicted to lengthen its reach, with a bar set beforehand; over 190 settings it did not. The cause is not known.
 5. **Lives differ.** With S04's added rules the result is bimodal: a life learns fully or fails. A wired circuit fails at a line one can
@@ -73,9 +77,10 @@ is aimed there.
 | S02 | the operator of each context | which situation this is; a group of cells for each |
 | S03 | which cells stand for what, and their links | four areas, novelty, when to write, the relation asked |
 | S04 | which of two operations in each of three situations (5 % of the decision's synapses) | the situations, the two channels, the rest of L69 |
+| S06 | what each situation is worth, which act in each | the situations, the acts, when a choice is wanted, when the episode ends |
 | S05 | places, links, the direction at each place | the tour, the signal that starts the wave and its duration, the pace of the walk |
 
-So the control is not learned: one decision of it is. On the ladder of the design document, S03 and S05 stand at level 2 (a generic
+So the control is not learned: one decision of it is, and a sequence on a small circuit apart. On the ladder of the design document, S03 and S05 stand at level 2 (a generic
 pool, contents that find their cells), S04 at the foot of level 3.
 
 ## How far it can be trusted
