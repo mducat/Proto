@@ -1,0 +1,73 @@
+use "lib/agent/agent_revises" @ e4639708154f
+
+# an errand is on, and where it stands
+q_ended, q_plain, biding : AND
+RIPE = 0.7 ?RIPE                          # L128's: longer than a listing takes
+ripe             : w=RIPE
+errand, errand_over, at_thing, at_store, holding : HOLD, relay=WANT, clear=W53.reset
+arrived, moving, gained, reward, told_effect, told_hand : rate=100
+came_to_thing, came_to_store, empty, laden, case : AND
+
+# a choice
+pausing_hand, any_held, any_aim : w=9
+choosing, taken_case : AND
+held_case, aims  : HOLD, relay=WANT, clear=W53.reset
+fact             : w_relay=20, w_hold=90, w_release=45
+opened           : AND
+urging           : w=20
+settled_go       : w=20, veto=250
+go               : w_in=3, w_self=2, w_ei=4, w_ie=12          # lib/emergent/learned_order's
+go.until         : w=300
+
+# what pays it. A choice is held to its act's end, up to some seconds, and leaves more marks than on the benches: smaller steps, as in S06.3
+BY_VALUE = {w: 2, eta: 0.001 ?ETA, cost: 0.0001 ?COST, w_max: 8, trace: 500 ?TRACE}
+BY_REWARD = {w: 2, eta: 0.0001 ?ETA_R, cost: 0.0001 ?COST_R, w_max: 8, trace: 15000 ?TRACE_R}
+go.fact          : BY_VALUE if VALUED else BY_REWARD
+DIP = 0.0003 ?DIP
+
+# what a situation is worth (S06's repaired rule, its values)
+steady           : rate=100
+worth, lately, before, better, worse : size=100
+worth.steady     : w=3
+lately.steady    : w=2.5
+before.steady    : w=2.5
+held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
+sight            : w=55, depress=(0.5, 100)
+worth.sight      : w=0.7, eta=0.0006 ?ETA_V, cost=0, w_max=6, trace=500, ripen=200
+DIP_VALUE = 0.0006 ?ETA_V
+sit_old       : w=0.8 ?STAY
+sit_new         : AND
+just_changed            : w=9
+lately.worth     : w=0.064 ?LATE, slow=True     # as S06's repaired rule
+before.lately    : w=0.064 ?LATE, slow=True
+better.worth     : w=20
+better.reward    : w=60
+better.until     : w=9.5
+better.steady    : w=0.5
+worse.before     : w=12
+worse.until      : w=8
+worse.steady     : w=1
+
+# where to
+in token:
+    trod         : HOLD, relay=WANT, clear=W53.reset
+    inner, passed, to_thing, to_store : AND
+    dest         : w=9
+
+# an act (L128's values)
+wished           : w=9
+acted, lull, renewed, rehanded : HOLD, relay=WANT, clear=W53.reset
+some_fired, unsettled, waited : w=9
+hanging_on, lull_due, hand_down, calm, stilled : AND
+WAIT = 0.7 ?WAIT
+wait_over        : w=WAIT
+rested_hand, still_long : w=POSE
+in motor:
+    apt, fired   : HOLD, relay=WANT, clear=W53.reset
+    shown_apt, suited, set_off : AND
+    fit          : w=9
+
+NEEDS_MET = 16 ?NEEDS_MET                 # needs in a life
+W_NEED = 90000 ?W_NEED                    # ms: a need not met by then is withdrawn, unpaid
+NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
+FAR = 6000 ?FAR

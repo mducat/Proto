@@ -94,3 +94,24 @@ in as many lives and as few needs, on long and varied ways: then it buys nothing
 
 L128's report took 80 min for 36 lives of some 90 s simulated: about 1.5 s of GPU time for a second of one life. A life of 16 needs should last 300 to 450 s, so some 10 min; two rules, frozen and wired on 12 seeds, **6 to 8 h: one night**. To be measured on a first
 run, and cut if it is more. Brian2 is owed: at 1.5 to 2 min of a core per simulated second a single life is over 5 h.
+
+## Development (2026-12-25): the value leaks in the agent, and a bench for it
+
+Two folders now: `2_agent` is the experiment above, `1_bench` its learned part alone (6,000 neurons instead of 264,000), with what the agent's network does before it (the question, where to go) played by the protocol. What holds on the bench
+is run in the agent before anything is said of it.
+
+First run of the agent with the repaired value (burst masked) and the wait's timer corrected: tuning seeds 0 and 1, 6 needs a life. Two lives a cell, development only: no claim.
+
+| condition | needs met, of 6 (seed 0, seed 1) | acts a need (mean ± s.e. of the two lives) | weights of the first situation at the end (start: 2) |
+|---|---|---|---|
+| `value` | 0, 0 | none met; about 92 tried a need | 3.4 6.1 3.1 5.4; 3.1 5.8 4.4 5.3 |
+| `unpaid` (no reward ever) | 0, 0 | the same lives, act for act | the same |
+| `reward` | 6, 5 | 34.5 ± 7.5 over the needs met | 6.6 3.1 3.7 7.9; 2.4 2.2 2.2 2.2 |
+
+- **The value strengthens choices though nothing was ever paid**, here too: it locks on an act that brings nothing (hold the thing, away from it), so no need is met. The control asked before any tuning fails: none was started.
+- The suspected cause: the cells of the value and of its rise had for background the agent's `tonic` (47 Hz, made up by a weight 2.1 times larger), where S06's bench has 100 Hz. They now have an input of their own at 100 Hz (`steady`). Not yet shown: on
+  the bench one life of 15 s without reward leaves the weights at 1.2 to 2.0 and the worths at 0.7, too short to conclude.
+- `reward` meets needs but not in the order: one useless act is kept (0 then 3, 3 then 2).
+- The bench's `wired` condition, as gates, makes 4 acts a need on the 40 lives run. They were seeds 100 to 139 by mistake (the seeds' variable is `S07_SEEDS` for both folders, not `S07A_SEEDS`). Nothing learns there and nothing was tuned on it, but the
+  worlds of seeds 100 to 111 were seen once, with the order written.
+- Memory: that run held up to 18 GB, one life at a time, because every neuron's spikes were kept (`docs/tech_debt.md`). 8,260 neurons of 264,354 are kept now; the memory of a life is to be measured again before the next run of the agent.

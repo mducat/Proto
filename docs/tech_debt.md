@@ -186,6 +186,8 @@ them until one of those experiments is taken up again.
 - **`use ... without tonic` also takes out the lines that drive S06's value cells** (2026-12-25): `3_types` writes them again. Forgotten, the cells stay silent and nothing warns.
 - **S06's value cells see a rise at every change of situation** (2026-12-25; `experiments/lib/emergent/learned_value`): the new situation's depressing synapses begin with a burst while the old one is still on, some 60 ms.
   The repair (`MASKED` in S06's `1_bench`, and S07) is not in the library: `2_order` and `3_types` still have the leak, and were never run with the reward withheld. Paid by moving it to the library once validated.
+- **An f-string that is a bare value makes a run keep every spike** (2026-12-25): `cause f"{why}"` reads as the pattern `*`, so `Experiment.reads` is the whole circuit, and nothing says so. S07 held over 15 GB that way (6 lives of 264,354
+  neurons; 8,260 a life once the text was `f"lost: {why}"`). Paid by a run that prints how many neurons it keeps, or a lint line.
 - **S05's times of arrival come from a scratch script** (2026-12-25; `results/scratch/`, not kept by git): the protocol cannot measure when an
   assembly chosen during the run lights. Paid by such a measure in the language.
 - **Checks owed on Brian2:** S04's life in L69's circuit (223,760 neurons, over 5 h).

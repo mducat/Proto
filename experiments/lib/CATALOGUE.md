@@ -14,7 +14,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 **`lib/agent/`**
 
 - `lib/agent/agent_looks`: An agent that looks by itself: curiosity as a need with no goal, a need that cannot be met yields, the look goes where its question stopped, used by 2
-- `lib/agent/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 5
+- `lib/agent/agent_revises`: One agent where what it believed stops being true: a belief that fails is let go, and the thing is looked at again, used by 6
 - `lib/agent/agent_sees`: One agent sees what things are: a thing looked at is an image, and its kind is the one it resembles, used by 2
 - `lib/agent/needs_suppose`: An agent: needs that ask their own question, suppose what it lacks, try it and keep what stood, on relations nobody named, used by 2
 
@@ -195,7 +195,7 @@ failed more doubted than before.
 - **Size**, compiled alone: 12554 populations, 256124 neurons, 32825 projections; shape `4cb7e9429f26`
 - **Parts**: a belief that fails: the store stays shut and nothing was supposed; the token that believed lets go of what it holds, and is to look at again; no conclusion is named: the token a question started from writes nothing at its end; a need held off with nothing left to look at asks again; what failed is doubted more
 
-**Used by** (5)
+**Used by** (6)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -204,14 +204,15 @@ failed more doubted than before.
 | L129 | One agent walks to what it wants: a plan from the place wanted, a step by the pointer of the place where it stands, the effectors that move it known by the moves felt | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 | L130 | One agent finds the map by walking: no way to the place wanted, it tries the moves not tested from where it stands, writes each joint it walks, and plans again | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 | L131 | One agent tells another what it found: which key opened the store, said in two names; the other writes it as a belief and goes for that key first | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
+| S07.2 | The order of an errand learned in the agent's own circuit, from the need being met | consts @98f6087579dd, net @4cb7e9429f26, params @e4639708154f |
 
 **Surface used**: the library's names its users' own lines touch
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `concluded` | population | `until` L129, L130, L131 | L127, L128, L129, L130, L131 |
+| `concluded` | population | `until` L129, L130, L131 | L127, L128, L129, L130, L131, S07.2 |
+| `current` | register | `<-` L129, L130, L131 | L128, L129, L130, L131, S07.2 |
 | `naught` | input | `+=` L127, L128, L129, L130, L131 | L127 |
-| `current` | register | `<-` L129, L130, L131 | L128, L129, L130, L131 |
 | `advance` | input | `+=` L129, L130, L131 |  |
 | `again` | input | `+=` L129, L130, L131 | L129, L130, L131 |
 | `allowed` | bus | `+=` L129, L130, L131 |  |
@@ -239,18 +240,18 @@ failed more doubted than before.
 | `trace_b` | bus | `+=` L131 |  |
 | `writing_now` | population | `+=` L131 |  |
 | `writing_on` | population | `+=` L131 |  |
-| `clear_prog` | input |  | L127, L128, L129, L130, L131 |
+| `clear_prog` | input |  | L127, L128, L129, L130, L131, S07.2 |
+| `met_any` | population |  | L127, L128, L129, L130, L131, S07.2 |
+| `new_question` | input |  | L127, L128, L129, L130, L131, S07.2 |
+| `pressed` | population |  | L127, L128, L129, L130, L131, S07.2 |
+| `revising` | state |  | L127, L128, L129, L130, L131, S07.2 |
+| `tonic` | input |  | L127, L128, L129, L130, L131, S07.2 |
+| `wondering` | population |  | L127, L128, L129, L130, L131, S07.2 |
 | `dead` | state |  | L127, L128, L129, L130, L131 |
 | `left_q` | population |  | L127, L128, L129, L130, L131 |
-| `met_any` | population |  | L127, L128, L129, L130, L131 |
-| `new_question` | input |  | L127, L128, L129, L130, L131 |
-| `pressed` | population |  | L127, L128, L129, L130, L131 |
 | `relaunching` | state |  | L127, L128, L129, L130, L131 |
-| `revising` | state |  | L127, L128, L129, L130, L131 |
 | `shut` | input |  | L127, L128, L129, L130, L131 |
-| `tonic` | input |  | L127, L128, L129, L130, L131 |
-| `wondering` | population |  | L127, L128, L129, L130, L131 |
-| `subject` | state |  | L128, L129, L130, L131 |
+| `subject` | state |  | L128, L129, L130, L131, S07.2 |
 | `asked` | population |  | L129, L130, L131 |
 | `at` | state |  | L129, L130, L131 |
 | `believer` | state |  | L129, L130, L131 |
@@ -265,6 +266,7 @@ failed more doubted than before.
 | `shown` | population |  | L129, L130, L131 |
 | `step` | state |  | L129, L130, L131 |
 | `chosen` | population |  | L131 |
+| `settle` | input |  | S07.2 |
 | `supposing` | state |  | L131 |
 | `unit` | state |  | L131 |
 

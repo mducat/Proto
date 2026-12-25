@@ -1,24 +1,19 @@
-title "The order of an errand learned in the agent's own circuit, from the need being met"
-# L128's agent (lib/agent/agent_revises, 266,000 neurons) goes to a key, takes it, comes back to the store and uses it, in an order written
-# as four latches that set one another. Here nothing says the order: the body's senses tell which of four situations the errand is in, every
-# situation drives every want with the same weight at the start, and those weights are learned from the need being met. Two rules:
-# the reward pays the marks still there (S04), or each choice is paid by the rise of what the situation is worth (S06's lib/emergent/learned_value,
-# whose lines are copied: its names are the agent's too). Where to go, how an effector is fired and awaited, and the need's question are L128's.
-use "lib/agent/agent_revises" @ 4cb7e9429f26
+title "The order of an errand learned from the need being met, without the agent: the learned part alone"
+# The lines of 2_agent that learn the order, and those of an act, copied; what the agent's network does before them (the question, where to go) is
+# played by the protocol. For developing the rules in minutes: what holds here is run in the agent before anything is said of it.
 module motor : EFFECTORS, cleared by clear_prog
 index s : CASES
 index c : CHANNELS
 index e : EFFECTS
 
-part "the question ended on a thing: an errand is on"
-    # L128's lines.
-    q_ended = concluded & pressed
-    q_plain = q_ended & !wondering
-    biding = tonic & q_plain
-    ripe = slow(any(biding))
+part "what the agent gives, played"
+    input tonic                                 # at the rate of the agent's
+    input clear_prog, new_question
+    input ended_on                              # the question ended on a thing
+    input met_any, settle                       # the need met; withdrawn
     state errand cleared by new_question, errand_over
-    errand <- ripe
-    state errand_over cleared by new_question   # the need is met (or withdrawn)
+    errand <- ended_on
+    state errand_over cleared by new_question
     errand_over <- met_any
     errand_over <- settle
 
@@ -74,24 +69,25 @@ part "the channels: one opens, and what it stands for is wanted until the pause"
     input reward                                # broadcast, with the need met
 
 part "what a situation is worth, and its change (lib/emergent/learned_value's lines)"
+    input steady                                # on throughout, at 100 Hz as on S06's bench: the agent's `tonic` is slower
     register held_in : CASES cleared by errand_over
     held_in <- case
     bus sight : CASES
     sight[s] += held_in[s]
     bus worth, lately, before, better, worse
-    worth += tonic
-    lately += tonic
+    worth += steady
+    lately += steady
     lately += worth
-    before += tonic
+    before += steady
     before += lately
     better += worth
     better += reward
     better until before
-    better until tonic
+    better until steady
     worse += before
     worse until worth
     worse until reward
-    worse until tonic
+    worse until steady
     worth += sight rewarded by better
     worth += sight punished by worse : dip=DIP_VALUE
     # a situation that comes sets off a burst, whatever it is worth; it passed for a rise, and taught with no reward at all (S06)
@@ -100,17 +96,6 @@ part "what a situation is worth, and its change (lib/emergent/learned_value's li
     just_changed = any(sit_new)
     better until just_changed
     worse until just_changed
-
-part "where to: the thing the question ended on, or the token it passed before its end"
-    # L128's lines, asked by what is aimed at instead of the latch.
-    in token:
-        state trod cleared by new_question, revising
-        trod <- current[k]
-        inner = trod & !subject
-        passed = inner & !current[k]            # the store
-        to_thing = aims[TO_THING] & current[k]
-        to_store = aims[TO_STORE] & passed
-        dest = any(to_thing, to_store)          # read by the world: where the effector that goes takes the agent
 
 part "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next"
     # L128's stages; the wait for the effect does not run while the body is on its way
@@ -147,10 +132,3 @@ part "an act: the effector that brings what is wanted, its effect awaited, a pau
     stilled = tonic & calm
     still_long = slow(any(stilled))
     rehanded <- still_long
-
-part "controls"                                 # every relation asked at once cut, and the arrival's write, as in L128's every condition
-    lesion "value": ask.ch_ask, came.write
-    lesion "reward": ask.ch_ask, came.write
-    lesion "unpaid": ask.ch_ask, came.write
-    lesion "frozen": ask.ch_ask, came.write
-    lesion "wired": ask.ch_ask, came.write

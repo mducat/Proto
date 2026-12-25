@@ -26,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "results" / "scratch" / "jobs"
+RAM = 12.0  # GB a job may hold, itself and all it starts, before it is stopped (Mathias works on this machine, 32 GB)
 PULSE = 40.0  # minutes: waits of 48 and 56 silent minutes were heard of, those of 63 and more were not
 ENDED = ("done", "failed", "lost")
 
@@ -103,7 +104,7 @@ def state_of(name: str) -> dict:
 
 
 def start(name: str, command: list[str], out: str | None = None, env: dict | None = None,
-          after: str | None = None) -> None:
+          after: str | None = None, ram: float = RAM) -> None:
     FOLDER.mkdir(parents=True, exist_ok=True)
     if after:
         _read(after)
@@ -113,7 +114,7 @@ def start(name: str, command: list[str], out: str | None = None, env: dict | Non
         raise SystemExit(f"{name} is already running")
     if command[0] == "python":
         command = [sys.executable, *command[1:]]
-    _write(name, {"name": name, "status": "starting", "command": command, "env": env or {}, "after": after,
+    _write(name, {"name": name, "status": "starting", "command": command, "env": env or {}, "after": after, "ram": ram,
                   "out": str((ROOT / out) if out else _file(name, "out")), "err": str(_file(name, "err"))})
     options = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "cwd": ROOT}
     if sys.platform == "win32":
@@ -130,6 +131,27 @@ def start(name: str, command: list[str], out: str | None = None, env: dict | Non
     raise SystemExit(f"{name} did not start: see {_file(name, 'err')}")
 
 
+def _watched(command: list[str], ram: float | None, every: float = 5.0, **options) -> tuple[int, float, bool]:
+    """The command run to its end, or stopped with all it started once they hold more than `ram` GB of private memory:
+    its exit code, the most it held (GB, looked at every few seconds) and whether it was stopped."""
+    job = subprocess.Popen(command, **options)
+    peak = 0.0
+    while True:
+        try:
+            return job.wait(timeout=every), peak, False
+        except subprocess.TimeoutExpired:
+            pass
+        if sys.platform != "win32":
+            continue
+        from .memory import tree_memory
+
+        peak = max(peak, tree_memory(job.pid))
+        if ram and peak > ram:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(job.pid)], capture_output=True,
+                           creationflags=subprocess.CREATE_NO_WINDOW)
+            return job.wait(), peak, True
+
+
 def _run(name: str) -> None:
     """The detached process: waits for its turn, runs the command and writes how it ended."""
     with _lock(name) as free:
@@ -141,7 +163,7 @@ def _run(name: str) -> None:
             while state_of(state["after"])["status"] not in ENDED:
                 time.sleep(2)
         _write(name, state := {**state, "status": "running", "started": _now()})
-        code = None
+        code, peak, cut = None, 0.0, False
         try:
             out = Path(state["out"])
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -149,10 +171,14 @@ def _run(name: str) -> None:
                 table.write(f"# {subprocess.list2cmdline(state['command'][1:])} {state['env'] or ''} "
                             f"{state['started']}\n".encode())
                 table.flush()
-                code = subprocess.run(state["command"], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=table,
-                                      env={**os.environ, "PYTHONUTF8": "1", **state["env"]}).returncode
+                code, peak, cut = _watched(state["command"], state.get("ram"), cwd=ROOT, stdin=subprocess.DEVNULL,
+                                           stdout=table, env={**os.environ, "PYTHONUTF8": "1", **state["env"]})
+                if cut:
+                    print(f"stopped by its watch: it held {peak:.1f} GB, over the {state['ram']:g} GB allowed (--ram)",
+                          file=sys.stderr, flush=True)
         finally:
-            _write(name, {**state, "status": "done" if code == 0 else "failed", "code": code, "ended": _now()})
+            _write(name, {**state, "status": "done" if code == 0 and not cut else "failed", "code": code, "ended": _now(),
+                          "peak_gb": round(peak, 1)})
 
 
 def _tail(path: str, lines: int) -> str:
@@ -174,7 +200,8 @@ def wait(names: list[str], pulse: float = PULSE, poll: float = 5.0) -> int:
     left = [name for name in names if name not in ended]
     for name in ended:
         state = states[name]
-        print(f"{name}: {state['status']} (exit code {state.get('code')}), output in {state['out']}")
+        print(f"{name}: {state['status']} (exit code {state.get('code')}), {state.get('peak_gb', '?')} GB at most, "
+              f"output in {state['out']}")
         print(_tail(state["out"], 40))
         if state["status"] != "done":
             print(f"--- last errors, {state['err']}\n{_tail(state['err'], 25)}")
@@ -190,7 +217,8 @@ def wait(names: list[str], pulse: float = PULSE, poll: float = 5.0) -> int:
 def status() -> None:
     for file in sorted(FOLDER.glob("*.json"), key=lambda f: f.stat().st_mtime):
         state = state_of(file.stem)
-        print(f"{state['name']:24} {state['status']:9} {state.get('started', ''):20} {state.get('ended', ''):20}")
+        print(f"{state['name']:24} {state['status']:9} {state.get('started', ''):20} {state.get('ended', ''):20} "
+              + (f"{state['peak_gb']} GB" if "peak_gb" in state else ""))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -206,6 +234,8 @@ def main(argv: list[str] | None = None) -> int:
     one.add_argument("--out", help="file for its output, from the root (default: results/scratch/jobs/NAME.out)")
     one.add_argument("--env", action="append", default=[], metavar="KEY=VALUE")
     one.add_argument("--after", metavar="JOB", help="start when this job has ended, well or not")
+    one.add_argument("--ram", type=float, default=RAM, metavar="GB",
+                     help="stop the job, and all it started, once they hold more memory than this (default %(default)g)")
     many = sub.add_parser("wait", help="exit when one of the jobs ends, or after --pulse minutes")
     many.add_argument("names", nargs="+")
     many.add_argument("--pulse", type=float, default=PULSE)
@@ -215,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.action == "start":
         if not command:
             parser.error("the command goes after --")
-        start(args.name, command, args.out, dict(pair.split("=", 1) for pair in args.env), args.after)
+        start(args.name, command, args.out, dict(pair.split("=", 1) for pair in args.env), args.after, args.ram)
     elif args.action == "wait":
         return wait(args.names, args.pulse)
     elif args.action == "status":

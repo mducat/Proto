@@ -8,7 +8,7 @@
 # "value": each choice paid by the rise of what the situation is worth.   "reward": by the reward alone, on longer marks.
 # "unpaid": the value's circuit, learning on, the needs met but no reward ever: what it learns there is not learned from the reward.
 # "wired": each situation its own want, written.   "frozen": the value's circuit, nothing learned.
-experiment S07                             # its environment: S07_GPU, S07_ONLY, S07_SEEDS, S07_N
+experiment S07B                            # its environment: S07_GPU, S07_ONLY, S07_SEEDS, S07_N
 conditions "value", "reward", "wired", "unpaid", "frozen"
 seeds "S07"
 
@@ -148,7 +148,7 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
     if not _is_met:
         off need[i]
         pulse settle for 300
-    cause f"{_lost}" if _lost is not None
+    cause f"lost: {_lost}" if _lost is not None
     score _is_met as "met" expect True label n
     score _acts as "acts" expect None label n
     score (now() - _t0) / 1000 as "seconds" expect None label n
@@ -156,7 +156,7 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
     wait 1200
 
 schedule:
-    on tonic
+    on tonic, steady
     wait 300
     rng = draw(123)
     others = [int(o) for o in rng.permutation(range(len(GOAL), OBJECTS))]
@@ -203,8 +203,8 @@ schedule:
         on learning
     for n in range(int(NEEDS_MET) if condition != "frozen" else min(8, int(NEEDS_MET))):
         errand_for(n, roles[n % 3], body, ways, effect, object_of, called, key_things, stores)
-        if condition != "wired":
-            for a in range(CASES):
-                for b in range(CHANNELS):
-                    read weight of fact[a] onto go[b] as f"w {a} {b}" label n
-                read weight of sight[a] onto worth as f"v {a}" label n
+    if condition != "wired":
+        for a in range(CASES):
+            for b in range(CHANNELS):
+                read weight of fact[a] onto go[b] as f"w {a} {b}"
+            read weight of sight[a] onto worth as f"v {a}"

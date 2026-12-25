@@ -59,3 +59,12 @@ def test_killed_job_is_lost(name, capsys):
 def test_unknown_job():
     with pytest.raises(SystemExit, match="no job named"):
         jobs.wait(["never-started"])
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the memory is read through Windows")
+def test_a_job_over_its_memory_is_stopped(name, capsys):
+    jobs.start(name, ["python", "-c", "import time; x = b'1' * 300_000_000; time.sleep(60)"], ram=0.2)
+    assert jobs.wait([name], pulse=1, poll=0.1) == 1
+    printed = capsys.readouterr().out
+    assert "failed" in printed and "stopped by its watch" in printed
+    assert jobs._read(name)["peak_gb"] >= 0.2
