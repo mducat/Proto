@@ -66,8 +66,9 @@ The losses are the useful part: a wired circuit cannot show them, and each can b
    name; a learned one fails in some lives.
 
 **A reading, not a result.** What is stored, and one choice at a time, come through local learning with small losses. What must be
-*ordered in time*, several choices paid by one reward or several steps of a wave, is where it breaks. The next experiment
-is aimed there.
+*ordered in time*, several choices paid by one reward or several steps of a wave, is where it breaks. S06 was aimed there. On a small circuit the order
+of choices no longer breaks, up to twelve, once the network also learns what each situation is worth. In L69's circuit it still does in 6 lives of 16, and the
+wave of S05 was not touched.
 
 ## What is still designed
 
@@ -109,7 +110,8 @@ Every reference here is cited from memory or from an abstract (`docs/positioning
 
 No mechanism is new: inhibitory plasticity (Vogels et al. 2011), assemblies (Papadimitriou et al. 2020; Müller et al.
 2020), eligibility traces with a reward (Izhikevich 2007; Frémaux and Gerstner 2016), a planning wave that leaves a direction
-(Ponulak and Hopfield 2013). Learned gating is the subject of PBWM (O'Reilly and Frank 2006).
+(Ponulak and Hopfield 2013), the reward's error of prediction as the one broadcast signal (Schultz, Dayan and Montague 1997; as a spiking actor and
+critic, Frémaux, Sprekeler and Gerstner 2013), marks that count only after a while (Yagishita et al. 2014). Learned gating is the subject of PBWM (O'Reilly and Frank 2006).
 
 What may be ours is the comparison: the same capacity wired and learned, on the same questions, so that the price of learning it is measured
 capacity by capacity. No search was made for earlier work of this form.
@@ -121,8 +123,9 @@ capacity by capacity. No search was made for earlier work of this form.
 
 ## What a thesis would ask
 
-1. **A sequence of choices from one late reward.** Two decisions, the second reached only through the first. S04 gives the obstacle in its
-   smallest form: a reward that pays every recent choice does not say which one mattered. This is the next experiment.
+1. **A sequence of choices in the full circuit.** S04 gave the obstacle in its smallest form: a reward that pays every recent choice does not say which
+   one mattered. S06 answers it on a small circuit: twelve choices in a row, 12 lives of 12. Two things are left: the same in the circuit and the world of the
+   wired agent, and a rule that holds in every life in L69's circuit, where 6 lives of 16 still go wrong.
 2. **Situations found, not named.** S02 and S04 are told which situation this is. Can the recruitment of S03 find it?
 3. **A store that knows when it does not know.** Silence is the first thing lost, in two experiments of different kinds.
 4. **What ends the order of a wave.** Shared cells, ignition without a goal and speed are ruled out.

@@ -3,7 +3,7 @@
 # after PATIENCE acts.
 experiment S06A
 conditions "value door", "marks alone door", "value 4", "marks alone 4", "value 8", "marks alone 8", "value 12", "marks alone 12"
-extra "shuffled door", "frozen door"
+extra "short marks 8", "short marks 12", "shuffled door", "frozen door"
 seeds "S06A"
 
 

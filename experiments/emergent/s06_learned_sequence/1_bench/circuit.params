@@ -1,4 +1,5 @@
 use "lib/emergent/learned_value"
+go.fact : BY_REWARD if RULE == "marks alone" else BY_VALUE     # `short marks`: the reward pays, on marks as short as value's
 WIRING = "even"                          # as L108: the noise decides the first choices, not the draw
 tonic, asking, ended, sit : rate=100
 

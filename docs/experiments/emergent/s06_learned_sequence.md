@@ -125,6 +125,31 @@ measure with no upper bound. The report seeds are run all the same, and this is 
 **For the report seeds, written before they are run** (100 to 111, 60 episodes, lengths 4, 8 and 12): what is claimed is counted in lives. At 12, at least 11 lives of
 12 settle with `value` and at most 1 of 12 with `marks alone`; with `value`, the episodes before a chain settles grow with its length. The means are given too.
 
+## Two controls added after the report: what is predicted (written on 2026-12-25, before their results are read)
+
+**Marks as short as `value`'s, paid by the reward (`short marks`).** `marks alone` differs from `value` by several things at once: the value, but also the marks'
+duration, their cost and their step. Prediction 1 named the control at equal marks, and the bench had been left without it. Same
+marks as `value` on the choices (500 ms, step 0.003, cost 0.001), paid by the reward alone, with nothing to punish. Lengths 8 and 12, report seeds, once.
+By the formula above its reach is 0.5 s x ln(20 x 0.003 / 0.001) = 2.0 s, the last choice or the last two. *Predicted: no life settles at 8 or at 12, the
+last choice is learned and the first ones never.*
+
+**Longer marks without the value**, tuning seeds 0 to 3. The same formula, reach = duration x ln(20 x step / cost), less the 1 s before the reward, at 0.85 s a choice:
+
+| marks last | cost | reach | predicted wall, choices | run at | predicted |
+|---|---|---|---|---|---|
+| 5 s (S04) | 0.0004 | 8.0 s | 8 | 4, 8, 12 | (the report above) |
+| 2.5 s | 0.0004 | 4.0 s | 4 | 4, 8 | 4 barely, 8 not |
+| 10 s | 0.0004 | 16.1 s | 18 | 16, 24 | 16 learned, 24 not |
+| 15 s | 0.0004 | 24.1 s | 27 | 12 | learned |
+| 15 s | 0.0002 | 34.5 s | 39 | 12 | learned |
+| 15 s | 0.0008 | 13.7 s | 15 | 12 | learned |
+| 5 s | 0.0001 | 15.0 s | 16 | 12 | learned |
+
+The four rows at 12 were already running when this was written, with no result seen; the others are launched after it. The formula counts only what pays the right choice.
+A longer mark also pays more of the useless acts made on the way, which it leaves out: *if chains inside the reach are not learned, that is the reason to look
+at first.* **What would count against the claim made for the value:** a longer mark that learns 12 as surely and as fast as `value`. Then the value buys a
+reach that does not have to be set in advance, and no more.
+
 ## In L69's circuit (`3_types`): the fourth prediction fails
 
 Same circuit, life (32 questions) and test as S04.2, with the value in place of the reward's marks, and smaller steps than on the benches: a choice leaves more marks
