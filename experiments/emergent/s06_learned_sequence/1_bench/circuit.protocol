@@ -39,7 +39,10 @@ schedule:
     on tonic
     wait 1000
     rng = draw(6)
+    spent = 0
     for episode in range(int(EPISODES)):
+        if spent >= BUDGET:
+            break
         at, taken = 0, 0
         if rule == "shuffled":
             pulse reward for REWARD_FOR after float(rng.uniform(0, 10000))
@@ -62,6 +65,7 @@ schedule:
             wait SEEN
             read rate of value over 100 as "value" label f"{episode} {at}"
         score taken as "acts" expect None label episode
+        spent += taken
         wait REWARD_AFTER - SEEN
         off sit[at]
         pulse ended for 200

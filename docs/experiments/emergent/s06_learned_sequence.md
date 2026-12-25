@@ -145,7 +145,9 @@ last choice is learned and the first ones never.*
 | 15 s | 0.0008 | 13.7 s | 15 | 12 | learned |
 | 5 s | 0.0001 | 15.0 s | 16 | 12 | learned |
 
-The four rows at 12 were already running when this was written, with no result seen; the others are launched after it. The formula counts only what pays the right choice.
+The four rows at 12 were already running when this was written, with no result seen; the others are launched after it.
+That first run was stopped after 6 h, unread: some of its lives went on far longer than any before. The controls therefore stop starting new episodes once a life has made a set number of acts (`BUDGET`: 1500 at 12,
+where the longest life of the report made 1218 in 60 episodes; 1000 at 4 and 8 for the wall, 1500 for `short marks`, 2500 at 16 and 24, there with 40 episodes at most). A life cut that way has not settled. The formula counts only what pays the right choice.
 A longer mark also pays more of the useless acts made on the way, which it leaves out: *if chains inside the reach are not learned, that is the reason to look
 at first.* **What would count against the claim made for the value:** a longer mark that learns 12 as surely and as fast as `value`. Then the value buys a
 reach that does not have to be set in advance, and no more.

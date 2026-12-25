@@ -4,3 +4,4 @@ WIRING = "even"                          # as L108: the noise decides the first 
 tonic, asking, ended, sit : rate=100
 
 EPISODES = 60 ?EPISODES
+BUDGET = 100000 ?BUDGET                  # acts in a life: no episode begins past it (a life that learns nothing is long to run, and tells no more)
