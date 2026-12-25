@@ -3,7 +3,7 @@
 Circuits whose operators are not wired one by one (`docs/design/emergent_circuits.md`, decided by Mathias on
 2026-12-23): one generic column, local rules, and later areas given as connection statistics. The folders are in
 `experiments/emergent/` (`sNN_<slug>/`, no families), one doc each here. The wired circuits (`lif/`) and the gate
-experiments (`gate/`) stay as controls.
+experiments (`gate/`) stay as controls. `docs/synthesis_emergent.md` puts the five together.
 
 | Experiment | Main result |
 |---|---|
@@ -11,3 +11,4 @@ experiments (`gate/`) stay as controls.
 | [S02 The tone learned, context by context](s02_tone_learned.md) | Nobody gives the drive that picks the operator any more: a context names the situation, and the column learns from what it lives there, by one rule, to be an AND, a timer or a gate (12 report seeds of 12; operators swap when lives do). The signal can vary by ±20 % (0.92 and 1.00); the timer stays sensitive to the strength of its inputs |
 | [S03 Tokens and links with no place of their own](s03_recruited_tokens.md) | Pools of alike cells: a thing or a fact recruits its own assembly, by an excitability that rises with disuse, and is bound in one go. L68's relational questions 0.92 ± 0.02 right against 0.98 ± 0.02 wired (12 report seeds); 0.05 without the excitability rule. Holds to 18 things and 18 facts; past that it answers wrongly rather than not at all. Cells drawn by lot from outside do as well to 18 and better at 24 and 36, worse at 48; dealt without replacement, 0.97 at 48 |
 | [S04 One decision of the control learned from a late reward](s04_learned_order.md) | L69's choice of the next operation, ask the relation or climb to the type, learned by six groups of synapses from a reward 1 s after the answer. In L69's circuit, 12 lives of 12 learn it within 16 questions and end at 1.00 right (0.61 with weights frozen, 0.62 with the reward given whatever the answer). On the decision alone, the reverse order is learned when it is the one rewarded. Slower per climb than wired, because a useless step before a success is paid too |
+| [S05 A plan from learned links](s05_learned_plan.md) | A wave from the goal over S03's learned links leaves a direction at each place. Goals one or two steps away are reached as often as with the wired wave (0.96 ± 0.04, 0.88 ± 0.07), those three to five away less (0.50 ± 0.09, 0.88 ± 0.07; 0.12 ± 0.09 with no wave): the places light in order for three steps only, and a slowed or paced wave goes no further |

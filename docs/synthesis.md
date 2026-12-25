@@ -6,6 +6,8 @@ not, and what a thesis would take up. The details are in the essay (`essay_v0.0.
 on seeds never used for tuning, unless it says otherwise; where a result comes from tuning seeds only, it says so.
 All outputs are functional markers; nothing here bears on experience (essay §9.3, §9.4).
 
+`docs/synthesis_emergent.md` is the companion of this account: which of these capacities a network can learn rather than be wired for (S01 to S05).
+
 ## In short
 
 A network of about 400 thousand LIF neurons, built from a handful of circuit motifs (gates by disinhibition,

@@ -134,7 +134,7 @@ Back to the essay (asked for on 2026-12-15, family `15_essay`):
   and climbing to the type is learned from a late reward by 12 lives of 12, within 16 questions. Making each choice pay for its
   wait removes the useless step in 7 lives of 12, punishing a futile choice at once in 13 of 16 (tuning seeds, not reported). Open: a rule that separates two choices paid together, in every life (this
   also decides giving up where nothing is known), situations found rather than given, a sequence longer than one choice. **Experiment 4 is done** (S05, `docs/experiments/emergent/s05_learned_plan.md`,
-  2026-12-25): a wave over learned links plans near goals as well as L67's wired one (0.96, 0.88) and far ones less (0.50, 0.88). Slowing the wave or pacing it did not lengthen its reach. Open: what ends its order after three steps. What comes next is Mathias's to choose.
+  2026-12-25): a wave over learned links plans near goals as well as L67's wired one (0.96, 0.88) and far ones less (0.50, 0.88). Slowing the wave or pacing it did not lengthen its reach. Open: what ends its order after three steps. `docs/synthesis_emergent.md` puts the five experiments together. **Next** (Mathias, 2026-12-25): the line of experiment 3, a sequence of choices learned from one late reward.
 
 **One agent (asked for on 2026-12-17, family `17_agent`).** Step 1, L123, is done and reported: needs, the chain
 as their question, relations not named, suppositions where a link lacks, graded doubt, the world's answer as the
