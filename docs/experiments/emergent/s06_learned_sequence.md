@@ -1,5 +1,9 @@
 # Experiment S06: a sequence of choices learned from one late reward (`experiments/emergent/s06_learned_sequence/`)
 
+> **Withdrawn, 2026-12-25: what this file says of `value` on the chains of 4, 8 and 12 choices.** With the reward withheld altogether, the setting reported here still goes from 28 and 31 acts to 16 and 21
+> in 20 episodes (12 is the least; 2 lives, tuning seeds): the signal of a rise fires a little at every new situation, and in the chain only the right act brings one. How much of the result is owed to the reward is
+> not known yet; the controls are running. The rows of the reward alone (`marks alone`) are paid by nothing else and stand.
+
 S04 learned one decision from a reward that comes after the answer. The reward paid every choice still marked, so a useless
 step before a success was paid too, and the rules added against it worked in some lives only. Here the network has to learn four
 choices in a row, paid once at the end.

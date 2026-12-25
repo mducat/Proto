@@ -34,7 +34,7 @@ same seeds.
 | S04 | Can one control decision be learned from a late reward? | 12 lives of 12; 0.900 ± 0.044 on L69's test | 0.975 ± 0.013 | 0.59 ± 0.05 |
 | S05 | Does a plan come from learned links? Near goals | 0.96 ± 0.04 | 0.88 ± 0.07 | 0.29 ± 0.10 |
 | | Far goals | 0.50 ± 0.09 | 0.88 ± 0.07 | 0.12 ± 0.09 |
-| S06 | Can a sequence be learned from one late reward? Twelve choices, on a small circuit | 12 lives of 12, after 15.4 ± 0.4 episodes | not wired | 0 of 12 in 60 episodes with S04's rule and values; 4 of 4 with marks set for the length (tuning seeds) |
+| S06 | Can a sequence be learned from one late reward? Twelve choices, on a small circuit | 12 lives of 12, after 15.4 ± 0.4 episodes | not wired | 0 of 12 in 60 episodes with S04's rule and values; 4 of 4 with marks set for the length (tuning seeds) **The value's result is withdrawn (2026-12-25)**: with the reward withheld, the same circuit still learns part of the chain, because its signal of a rise fires at any new situation and only the right act brings one. The reward alone is not touched. Controls are running. |
 
 - **The balance sets itself (S01, S02).** One local rule, inhibition that grows until the cells fire at a target rate, sets
   the two inhibitions that a motif by hand needs tuned. Which operator results depends on what is lived: inputs that meet give an AND, inputs that
@@ -46,6 +46,7 @@ same seeds.
   the decision alone, that one is learned.
 - **A plan can be a wave over learned links (S05).** Nothing says when to pass to the next place. It takes about 0.1 s of simulated time, against 15.5 s
   for the wired stages.
+- *(The next point is withdrawn, as is S06's part of the thesis questions below: The value's result is withdrawn (2026-12-25): with the reward withheld, the same circuit still learns part of the chain, because its signal of a rise fires at any new situation and only the right act brings one. The reward alone is not touched. Controls are running.)*
 - **A sequence can be learned from its end (S06).** The network learns what each situation is worth, and each choice is paid by the rise it brings, not by the
   reward itself. The signal of a rise moves from the reward to the start of the episode, as dopamine's does in a trained animal. Each choice added costs about 1.4 episodes.
   The value is not shown to be needed: the reward alone also learns twelve, and faster, when its marks are set for that length.

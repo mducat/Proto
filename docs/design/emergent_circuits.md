@@ -307,6 +307,8 @@ alone does not make them compete. A second signal, from the loop itself, that pu
 16, tuning seeds) but not in every life: its marks are the channel's, so it also reaches the right choice made just before. What is given stays large: the situations and the channels
 are named in advance, and 5 % of the decision's synapses are learned.
 
+**The value's result is withdrawn (2026-12-25)**: with the reward withheld, the same circuit still learns part of the chain, because its signal of a rise fires at any new situation and only the right act brings one. The reward alone is not touched. Controls are running.
+
 **Experiment 3, continued on 2026-12-25** (S06, `docs/experiments/emergent/s06_learned_sequence.md`). A sequence is learned too: twelve choices from one reward at the end, by 12
 lives of 12, when the network also learns what each situation is worth and each choice is paid by the rise it brings; S04's rule, with S04's values, stops
 between 8 and 12; with marks set for the length it learns twelve as well, and faster. The situations and the acts are still given. In L69's circuit it is not reliable (10 lives of 16 without the useless step).
