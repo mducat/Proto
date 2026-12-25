@@ -1,0 +1,78 @@
+# Two worlds, played. A key and a door: four acts (go to the key, grasp, go to the door, apply), one leads on in each situation; leaving the key for
+# the door, empty-handed, goes back to the first. A chain of N situations: one act leads on in each, the others only lose time. The reward comes REWARD_AFTER the door opens. An episode ends there or
+# after PATIENCE acts.
+experiment S06A
+conditions "value door", "marks alone door", "value 4", "marks alone 4", "value 8", "marks alone 8", "value 12", "marks alone 12"
+extra "shuffled door", "frozen door"
+seeds "S06A"
+
+
+ACT, SEEN = 500, 100                     # ms an act takes; ms before the next choice is wanted, the new situation shown
+REWARD_AFTER, REWARD_FOR, REST = 1000, 200, 2000
+LAST = 10
+
+def of(kind):
+    return [r[2] for r in reads(kind)]
+def settled():                           # the first episode from which ten in a row take half an act too many at most
+    acts = of("acts")
+    good = [i for i in range(len(acts) - 9) if np.mean(acts[i:i + 10]) < of("length")[0] + 0.5]
+    return float(good[0] + 1) if good else None
+
+measure acts = float(np.mean(of("acts")[-LAST:]))
+measure early = float(np.mean(of("acts")[:LAST]))
+measure shortest = float(np.mean([a == of("length")[0] for a in of("acts")[-LAST:]]))
+measure settles = settled()
+
+DOOR = {(0, 0): 1, (1, 1): 2, (1, 2): 0, (2, 2): 3, (2, 0): 2, (3, 3): 4, (3, 0): 2}
+def after(at, a, world):                 # the world
+    if world == "door":
+        return DOOR.get((at, a), at)
+    return at + 1 if a == at % ACTIONS else at
+
+schedule:
+    rule, world = condition.rsplit(" ", 1)
+    long = 4 if world == "door" else int(world)
+    patience = 10 * long
+    score long as "length" expect None
+    if rule != "frozen":
+        on learning
+    on tonic
+    wait 1000
+    rng = draw(6)
+    for episode in range(int(EPISODES)):
+        at, taken = 0, 0
+        if rule == "shuffled":
+            pulse reward for REWARD_FOR after float(rng.uniform(0, 10000))
+        on sit[0]
+        wait 300
+        read rate of better over 300 as "rise start" label episode
+        while at < long and taken < patience:
+            on asking
+            wait until opened[0], opened[1], opened[2], opened[3] within 2000 from now
+            off asking
+            taken += 1
+            a = None if which is None else int(str(which)[-1])
+            score a as "choice" expect None label f"{episode} {at}"
+            wait ACT
+            new = at if a is None else after(at, a, world)
+            if new != at:
+                off sit[at]
+                on sit[new]
+                at = new
+            wait SEEN
+            read rate of value over 100 as "value" label f"{episode} {at}"
+        score taken as "acts" expect None label episode
+        wait REWARD_AFTER - SEEN
+        off sit[at]
+        pulse ended for 200
+        if at == long and rule != "shuffled":
+            pulse reward for REWARD_FOR
+        wait 200
+        read rate of better over 200 as "rise reward" label episode
+        read rate of worse over 200 as "fall reward" label episode
+        wait REST
+    for s in range(long):
+        for k in range(ACTIONS):
+            read weight of fact[s] onto go[k] as f"w {s} {k}"
+    for s in range(long + 1):
+        read weight of sight[s] onto value as f"v {s}"

@@ -1,0 +1,31 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s06_learned_sequence/3_types --only "value,marks alone" --full --save D:/dev/Proto/results/scratch/wt/results/s06_3_types_validation_gpu.json --gpu 3 {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S06C_SEEDS': '4:20'} 2026-12-25T09:47:02
+S06.3 L69's order of search learned, each choice paid by the rise of what the situation is worth: 16 seeds (4 to 19), D:/dev/Proto/results/scratch/wt/experiments/emergent/s06_learned_sequence/3_types, on the GPU.
+
+  circuits: value 214232f79316, marks alone 6da61c342e1f
+
+  condition               own      inherited         second           none            new           five           ms_0           ms_1           ms_2        cut_own         cut_up       cut_none     life_right     life_early      life_late        rewards
+  value           0.88 ± 0.09    0.78 ± 0.10    0.81 ± 0.10    0.75 ± 0.11    0.69 ± 0.12    0.78 ± 0.07  500.00 ± 0.00 2200.00 ± 127.58 3405.77 ± 134.90    1.00 ± 0.00    0.00 ± 0.00    0.94 ± 0.06    0.91 ± 0.02    0.89 ± 0.03    0.89 ± 0.04    0.91 ± 0.02
+    triage: 229 of 752 questions failed, first cause of each:
+       117  earlier: life right wrong                       cut inherited 16, cut none 1, cut own 16, cut second 16, inherited 16, new 16, none 4, own 16, second 16
+        47  (no cause found)                                cut inherited 4, cut own 5, cut second 6, inherited 3, life right 16, own 6, second 7
+        16  earlier: cut own wrong                          cut inherited 9, cut second 7
+        13  earlier: second wrong                           inherited 6, own 7
+        11  earlier: own wrong                              inherited 7, second 4
+         9  earlier: cut second wrong                       cut inherited 3, cut own 6
+         8  earlier: inherited wrong                        own 3, second 5
+         8  earlier: cut inherited wrong                    cut own 5, cut second 3
+      on seeds 4 (15), 5 (15), 6 (15), 7 (14), 8 (14), 9 (14), 10 (14), 11 (15), 12 (14), 13 (14), 14 (14), 15 (14), 16 (14), 17 (14), 18 (14), 19 (15)
+  marks alone     1.00 ± 0.00    0.81 ± 0.09    0.72 ± 0.09    0.44 ± 0.13    0.75 ± 0.11    0.74 ± 0.05  500.00 ± 0.00 2530.00 ± 63.24 4683.93 ± 62.66    0.94 ± 0.04    0.00 ± 0.00    0.81 ± 0.10    0.91 ± 0.02    0.80 ± 0.06    0.95 ± 0.01    0.91 ± 0.02
+    triage: 236 of 752 questions failed, first cause of each:
+       124  earlier: life right wrong                       cut inherited 16, cut none 3, cut own 16, cut second 16, inherited 16, new 16, none 9, own 16, second 16
+        46  (no cause found)                                cut inherited 4, cut own 4, cut second 6, inherited 3, life right 16, own 6, second 7
+        16  earlier: cut own wrong                          cut inherited 9, cut second 7
+        11  earlier: own wrong                              inherited 7, second 4
+        10  earlier: second wrong                           inherited 4, own 6
+         9  earlier: cut second wrong                       cut inherited 3, cut own 6
+         8  earlier: cut inherited wrong                    cut own 5, cut second 3
+         7  earlier: inherited wrong                        own 2, second 5
+         4  earlier: none wrong                             inherited 2, own 2
+         1  earlier: cut none wrong                         cut own 1
+      on seeds 4 (15), 5 (15), 6 (14), 7 (15), 8 (15), 9 (15), 10 (14), 11 (15), 12 (14), 13 (14), 14 (14), 15 (16), 16 (15), 17 (15), 18 (16), 19 (14)
+  rows kept: results/s06_3_types_validation_gpu.json (each failed question: triage --from it)

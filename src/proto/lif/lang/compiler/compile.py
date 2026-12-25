@@ -642,7 +642,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         values = scope.values([edge, role], inline, required=False, kind="until")
         values.pop("size", None)
         needed = {"w", "eta", "cost", "w_max", "trace"}
-        known = needed | {"tau", "p"}
+        known = needed | {"tau", "p", "ripen"}
         if needed - set(values) or set(values) - known:
             raise KeyError(f"`{role} += {_first_name(source)} rewarded by ...` takes {sorted(known)} ({sorted(needed)} "
                            f"needed), given in circuit.params as `{edge} : w=..., eta=..., ...`; it has {sorted(values)}")

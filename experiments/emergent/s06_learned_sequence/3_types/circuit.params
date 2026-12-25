@@ -1,0 +1,28 @@
+use "lib/map_plan_shared" @ 2d7e0575093a
+via              : rate=100
+barred           : w=40, veto=120
+WINDOW_STEP = 2500 ?WINDOW                 # as the wired L69
+use "lib/emergent/learned_value"
+# a choice lasts longer here than on the benches and leaves more marks: smaller steps, or one failure wipes a whole order
+BY_VALUE = {w: 2, eta: 0.001 ?ETA, cost: 0.0001 ?COST, w_max: 8, trace: 500 ?TRACE, ripen: 0 ?RIPE}
+go.fact          : BY_VALUE if VALUED else BY_REWARD
+DIP = 0.0003 ?DIP
+choosing         : w=20, veto=120
+pick             : w_relay=20, w_hold=150, w_release=75, veto=120
+
+QUESTIONS, WORLDS = 16 ?QUESTIONS, 2 ?WORLDS     # of the life, each world
+REWARD_AFTER = 1000 ?AFTER                       # ms, from the answer to the reward
+both_left        : w_relay=20, w_hold=90, w_release=45
+ask_left, climb_left : w=20, veto=120
+asked, took      : w=20
+withdrawn          : w=20, veto=120
+reached_it          : w_relay=20, w_hold=150, w_release=75
+seeking, unanswered, sought : w=20, veto=150
+left             : w=20
+# this circuit's `tonic` fires at 47 Hz, the benches' at 100: the same drive for the cells of the value
+MORE = 100 / 47
+value.tonic      : w=3 * MORE
+lately.tonic     : w=2.5 * MORE
+before.tonic     : w=2.5 * MORE
+better.tonic     : w=0.5 * MORE
+worse.tonic      : w=1 * MORE

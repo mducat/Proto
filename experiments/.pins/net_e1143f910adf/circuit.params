@@ -1,0 +1,12 @@
+# the gating loop's values (S04, developed on experiments/emergent/s04_learned_order/1_bench)
+reward     : rate=100
+holds_now  : w=20
+wanted     : w=20
+urge       : w=20
+fact       : w_relay=20, w_hold=90, w_release=45
+go         : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4, w_ie=12 ?GO_IE    # as L108, whose noise picks, with more self-excitation: a winner in 100 ms
+go.fact    : w=2 ?W0, eta=0.0001 ?ETA, cost=0.0004 ?COST, w_max=8 ?W_MAX, trace=5000 ?TRACE
+opened     : w=20, veto=120
+settled    : w=20, veto=250
+tired      : w=0.05 ?TIRED, veto=150           # slower than an operation takes to start and the choice to be withdrawn (200 ms on L69)
+go.until   : w=300

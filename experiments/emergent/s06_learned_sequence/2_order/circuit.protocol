@@ -1,0 +1,96 @@
+# The world of L69's search, played: `asking` until a step is taken; a relation that reaches nothing is given up after
+# TIMER, a climb arrives after CLIMB on a token where everything is free again. Questions: `own` (the individual's own
+# link differs from its type's: climbing first gives the wrong answer), `inherited`, `second` (the link is one or two
+# levels up). The reward, REWARD_AFTER the answer if it is right.
+experiment S06B
+conditions "value", "marks alone", "value reversed", "marks alone reversed", "shuffled", "frozen"
+seeds "S06B"
+
+TIMER, CLIMB, COPY = 400, 300, 400       # ms: L69's steps
+REWARD_FOR = 200
+SHUFFLED = 0.9                          # the share of questions rewarded at random in `shuffled`
+OWN, NAMES = 0.5, ["ask", "climb"]
+LAST = 25
+
+def of(kind, a=0, b=10**9):
+    return [r[2] for r in reads(kind)][a:b]
+
+measure right = float(np.mean(of("right", -LAST)))
+measure early = float(np.mean(of("right", 0, LAST)))
+measure own_ask = float(np.mean(of("own first", -LAST)))
+measure ms = float(np.mean(of("ms", -LAST)))
+measure rewards = float(np.sum(of("paid")))
+
+schedule:
+    RULE_OF = condition.replace(" reversed", "")
+    if RULE_OF != "frozen":
+        on learning
+    on tonic
+    wait 300
+    rng = draw(4)
+    TOP = "reversed" in condition            # the world where the most general answer is the right one
+    kinds = [["own", "inherited", "second"][int(rng.choice(3, p=[OWN, 0.3, 0.2]))] for _ in range(int(QUESTIONS))]
+    for kind in kinds:
+        level, held = 0, {"own": {0, 1}, "inherited": {1}, "second": {2}}[kind]
+        if TOP:
+            held = held | {2}
+        by_chance = rng.random() < SHUFFLED
+        top = 2
+        left = {0, 1}
+        answer, t0, firsts = None, now(), []
+        on free[0], free[1]
+        on asking
+        for _ in range(12):
+            asked_at = now()
+            wait until step[0], step[1] within 3000 from now
+            score now() - asked_at as "choice" expect None label f"{level} {sorted(left)} {which}"
+            if which is None:
+                break
+            a = int(str(which)[-1])
+            if 0 in left and 1 in left:
+                firsts.append(a)
+            off asking
+            if a == 0 and level in held:         # the relation reaches a token
+                wait 250
+                answer = level
+                break
+            if a == 1 and level < top:           # climbed: a new token, all left
+                wait CLIMB
+                off free[0], free[1]
+                wait COPY
+                level += 1
+                left = {0, 1}
+            else:                                # reaches nothing: given up
+                wait TIMER
+                left = left - {a}
+                off free[a]
+            pulse step_over for 200
+            wait 200
+            if not left:
+                break
+            for b in left:
+                on free[b]
+            on asking
+        right = answer is not None and answer == (max(held) if TOP else min(held))
+        score float(right) as "right" expect None label kind
+        took = now() - t0
+        score took as "ms" expect None label kind
+        if kind == "own" and firsts:
+            score float(firsts[0] == 0) as "own first" expect None
+        off asking, free[0], free[1]
+        if answer is not None:
+            on answered
+        pulse step_over for 200
+        paid = by_chance if RULE_OF == "shuffled" else right
+        score float(paid) as "paid" expect None
+        wait REWARD_AFTER
+        off answered
+        pulse ended for 200
+        if paid:
+            pulse reward for REWARD_FOR
+        wait REWARD_FOR + 500
+    for f in range(FACTS):
+        for a in range(ACTIONS):
+            read weight of fact[f] onto go[a] as f"w {f} {a}"
+    for f in range(4):
+        read weight of sight[f] onto value as f"v {f}"

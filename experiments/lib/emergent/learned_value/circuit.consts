@@ -1,0 +1,3 @@
+use "lib/emergent/learned_order" @ 6c378d9a0498
+SITUATIONS = 3                           # those `value` learns the worth of: as many as the user tells apart
+VALUED = True                            # False: the reward pays the marks itself (S04's rule), the control

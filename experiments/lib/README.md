@@ -67,6 +67,7 @@ The folders are grouped by what they build (since 2026-12-24):
 **`emergent/`**: circuits whose connections are not laid down by hand (`docs/design/emergent_circuits.md`).
 
 - `learned_order/`: a choice between operations, learned from a late reward (S04).
+- `learned_value/`: the same choice, paid by the rise of what the situation is worth, which the network learns (S06).
 - `recruited_tokens/`: tokens and links with no place of their own: assemblies recruited by what is new (S03).
 - `lottery_tokens/`: `recruited_tokens` with its cells drawn by lot rather than recruited, a control (S03).
 

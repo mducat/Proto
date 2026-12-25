@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s06_learned_sequence/1_bench --only "value 12,marks alone 12,value door,marks alone door" --full --save D:/dev/Proto/results/scratch/wt/results/s06_1_bench_validation_gpu.json --gpu 16 {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S06A_SEEDS': '12:20'} 2026-12-25T09:09:14
+S06.1 A sequence of choices learned from one late reward, on the smallest circuit that poses it: 8 seeds (12 to 19), D:/dev/Proto/results/scratch/wt/experiments/emergent/s06_learned_sequence/1_bench, on the GPU.
+
+  circuits: value 12 51a13000ad5d, marks alone 12 c3c127a4fb5d, value door 3a403eefbc20, marks alone door ef35b2bea995
+
+  condition              acts          early       shortest        settles
+  value 12       12.00 ± 0.00   30.99 ± 0.23    1.00 ± 0.00   15.75 ± 0.67
+  marks alone 12   20.36 ± 6.54   32.62 ± 2.14    0.16 ± 0.06               
+  value door      4.00 ± 0.00    7.00 ± 0.30    1.00 ± 0.00    4.12 ± 0.12
+  marks alone door    4.00 ± 0.00    5.96 ± 0.27    1.00 ± 0.00    2.75 ± 0.16
+  rows kept: results/s06_1_bench_validation_gpu.json (each failed question: triage --from it)

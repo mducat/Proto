@@ -459,7 +459,8 @@ def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str =
 
 
 def reward(name: str, source_: str, target: str, gate: str, w: float, eta: float, cost: float, w_max: float,
-           trace: float, tau: float = 20.0, p: float = 0.5, punisher: str = "", dip: float = 0.0) -> Projection:
+           trace: float, tau: float = 20.0, p: float = 0.5, punisher: str = "", dip: float = 0.0,
+           ripen: float = 0.0) -> Projection:
     """Fast excitation whose weight is learned, from `w` (mV), by a late reward (three factors: Izhikevich 2007;
     Fremaux and Gerstner 2016). A spike of the target marks the synapse by its presynaptic neuron's recent spikes
     (within `tau`, ms): the mark adds to an eligibility trace that decays over `trace` (ms). Each spike of `gate`, the
@@ -467,8 +468,10 @@ def reward(name: str, source_: str, target: str, gate: str, w: float, eta: float
     `cost` (mV) times itself: what a reward always there would be compared with, so a synapse used without reward
     after it weakens, and one that is not used stays. Between 0 and `w_max`. It sees its two neurons' spikes and one
     broadcast signal. `Bench.learning` turns it on and off.
-    With `punisher`, each spike of it (one neuron, the synapse's own) takes off at once `dip` (mV) times the trace."""
-    synapse = Synapse("reward", "ga", a_plus=eta, a_minus=cost, w_max=w_max, tau=tau, window=trace, dip=dip)
+    With `punisher`, each spike of it (one neuron, the synapse's own) takes off at once `dip` (mV) times the trace.
+    With `ripen` (ms), a mark counts only after a while: its trace rises with this constant before it fades (a reward pays
+    what came some hundreds of ms before it, not what fires with it: Yagishita et al. 2014)."""
+    synapse = Synapse("reward", "ga", a_plus=eta, a_minus=cost, w_max=w_max, tau=tau, window=trace, dip=dip, ripen=ripen)
     return _projection(name, source_, target, synapse, p, w, gate=gate, clear=punisher)
 
 

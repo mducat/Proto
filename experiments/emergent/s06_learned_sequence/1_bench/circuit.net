@@ -1,0 +1,13 @@
+title "A sequence of choices learned from one late reward, on the smallest circuit that poses it"
+# lib/emergent/learned_value with a world played by the protocol: which situation this is, and four acts always possible.
+use "lib/emergent/learned_value"
+
+input sit : SITUATIONS                   # what the world shows, given
+input asking                             # a choice is wanted
+input ended                              # the reward is due, or not coming
+wanted += asking
+over += ended
+for s in range(SITUATIONS):
+    sees[s] += sit[s]
+for s in range(FACTS):
+    holds_now[s] += sit[s]

@@ -51,3 +51,72 @@ mark's cost: about 8 s before the reward with S04's values (5 s x ln(20 spikes x
 episodes than one of 4.
 
 **What would count against it.** The plain rule learns 12 as well as 4; or `value` fails at 12 as well.
+
+## The circuit (`experiments/lib/emergent/learned_value`)
+
+S04's situations and channels, with another third factor:
+
+- **`value`**, 100 cells just over threshold, driven by the situation held. Their rate follows the learned weights.
+- **`before`**, the same rate two slow steps late (some 200 ms).
+- **`better`** fires when `value` exceeds `before`, or at a reward that `before` does not cancel; **`worse`** when it falls short. Both are silent while
+  nothing changes.
+- **Every learned synapse**, on `value` and on the channels, is paid by `better` for the marks it still has and loses by `worse`.
+- **The situation is held** in a register until the next one, and cleared when the episode ends.
+
+## What was tried (tuning seeds)
+
+- **`better` and `worse` balanced over part of the range only.** At high rates `better` fired with nothing changing and paid the value that drove it: every
+  worth ran to its ceiling and the choices were lost. `before` now runs a little above `value` at rest, over the whole range.
+- **No situation while an act is under way.** The worth fell to nothing in the gap, and that fall punished the climb. Holding the situation until the next one
+  removed it.
+- **Marks of 1 s.** A useless act just before the right one was still paid, and both weights reached their ceiling. Marks of 500 ms, shorter than an act, and
+  a cost per mark ten times higher separate them.
+- **A cost on `value`'s own marks**, to keep its worths off their ceiling: it shortens the reach (a chain of 8 no longer learned in 20
+  episodes). Dropped.
+- **A wiring drawn at random by mistake** (`WIRING = "even"` lost in a copy) took S04's own rule from 0.96 to 0.63 of the last 25 questions right, on two or three
+  seeds: a channel's draw then decides more than its learning.
+- **`value` paid by its own rise.** The cells that start firing with a new situation are marked just as `better` fires, so a worth paid itself up to its
+  ceiling. A mark now ripens: it counts after some 200 ms (`ripen`, `docs/netlang.md`), as a late dopamine pulse is found to act on synapses used a little before it
+  and not on those used with it (Yagishita et al. 2014, from memory). A chain of 8 is then learned in about 10 episodes in place of 13.
+- **In L69's circuit, the search went on after the answer** until the reward came, a second later, and the reward paid what it was doing then: asking in vain. An answer
+  held now ends the search. S04.2 has the same loop, so this could have been why it kept its useless step: it is not (below).
+
+## Before the validation (written on 2026-12-25, after tuning seeds 0 to 3)
+
+On tuning seeds the two rules learn the door and the chain of 4 alike, so the first prediction above is expected to **fail**: four choices do not need a value. The
+chains tell them apart: at 12, 4 lives of 4 settle with `value` (after 15 to 18 episodes) and none of 4 with `marks alone` in 60 episodes.
+
+**The bar for the chains**, seeds 12 to 19, 60 episodes: at 12, at least 7 lives of 8 settle with `value`, and it takes fewer acts than `marks alone` over the last ten
+episodes by more than 2 standard errors, seed by seed. If it holds, the report seeds are run once on lengths 4, 8 and 12.
+
+**Validation of the chains, seeds 12 to 19** (`results/s06_1_bench_validation_gpu.txt`; mean ± standard error over 8 lives). At 12, with `value`, 8 lives of 8 settle, after 15.8 ± 0.7 episodes,
+and the last ten episodes take 12.00 ± 0.00 acts. With `marks alone` none of 8 settles in 60.
+**The second clause of the bar is not met as written.** `marks alone` takes 8.4 ± 6.5 acts more, 1.3 standard errors: seven lives end at 13.2 to 14.8 acts and one
+goes to 66, which carries the mean and its error alike. Every life of the 8 is longer than its pair. The clause was badly chosen: it asked a mean of a
+measure with no upper bound. The report seeds are run all the same, and this is a departure from the rule set above.
+
+**For the report seeds, written before they are run** (100 to 111, 60 episodes, lengths 4, 8 and 12): what is claimed is counted in lives. At 12, at least 11 lives of
+12 settle with `value` and at most 1 of 12 with `marks alone`; with `value`, the episodes before a chain settles grow with its length. The means are given too.
+
+## In L69's circuit (`3_types`): the fourth prediction fails
+
+Same circuit, life (32 questions) and test as S04.2, with the value in place of the reward's marks, and smaller steps than on the benches: a choice leaves more marks
+there, and with the benches' values one failure erased the whole order. Seeds 4 to 19, those of S04.5 (`results/s06_3_types_validation_gpu.txt`), mean ± standard error; the
+last column is S04.5's own run, whose rule was tuned on part of these seeds.
+
+| | `value` | `marks alone` | S04.5: the futile choice punished |
+|---|---|---|---|
+| lives without the useless step (one climb in under 2.1 s) | **10 of 16** | 1 of 16 | 13 of 16 |
+| one climb, ms | 2200 ± 128 (14 lives) | 2530 ± 63 (15) | 1946 ± 57 (15) |
+| two climbs, ms | 3406 ± 135 (13) | 4684 ± 63 (14) | 3491 ± 137 (16) |
+| test, five kinds | 0.78 ± 0.07 | 0.74 ± 0.05 | 0.91 ± 0.05 |
+| last 16 questions of the life | 0.89 ± 0.04 | 0.95 ± 0.01 | 0.90 ± 0.05 |
+
+- **The bar (15 lives of 16) is not met, so the report seeds were not run on this circuit.**
+- **There are two outcomes, as in S04.3.** Sorted after the fact: the 10 lives without the step answer 0.98 ± 0.02 of the test, with one climb in 1928 ± 14 ms and two in 3360 ± 19.
+  The 6 others answer 0.45 ± 0.07.
+- **How the 6 fail** (read from the final weights). In two (7, 13) the climb won first where both are open: it answers half of the questions, is paid for them, and
+  the order learned is the wrong one. In three (5, 6, 19) ask and climb end within 0.7 of each other where only the climb is left. In one (4) asking in vain ends above.
+- **Why the prediction was wrong.** "Asking in vain leads nowhere better, so nothing pays it" holds only if the marks of the vain ask are gone when the climb pays
+  off. It is made some 0.5 s before the climb, about as long as a mark lasts.
+- `marks alone` here also stops searching once it has an answer, and keeps its useless step: the search going on after the answer was not what kept it.

@@ -1,0 +1,8 @@
+# A condition is a rule and a world: `value door`, `marks alone 8` (a chain of 8 situations).
+use "lib/emergent/learned_value"
+RULE, WORLD = str(condition).rsplit(" ", 1) if " " in str(condition) else ("value", "door")
+LENGTH = 4 if WORLD == "door" else int(WORLD)
+VALUED = RULE != "marks alone"           # what pays is the change of value, or the reward itself
+FACTS = LENGTH                           # the situations a choice is made in
+ACTIONS = 4
+SITUATIONS = LENGTH + 1                  # and the last, where the reward is waited for

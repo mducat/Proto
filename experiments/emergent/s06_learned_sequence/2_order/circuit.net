@@ -1,0 +1,33 @@
+title "S04's order of two operations, each choice paid by the rise of what the situation is worth"
+# lib/emergent/learned_value with the world of L69's search played by the protocol: a question allows the relation asked and a
+# climb (`is a`); each can be free, being done, or tried in vain. The protocol answers what the network does with L69's
+# delays, and rewards the right answer. A bench to find the rule's values: what is claimed is claimed on L69's circuit
+# (3_types).
+gate conjunctions
+use "lib/emergent/learned_value"
+
+input asking                             # the loop wants its next step
+input answered                           # an answer is held, its reward not known yet
+input ended                              # the reward is due, or not coming
+input free : ACTIONS                     # allowed and not yet tried: 0 the relation asked, 1 the climb
+input step_over                          # the step is done or given up
+index a : ACTIONS
+state step : ACTIONS cleared by step_over
+both_left = free[0] & free[1]            # the three situations a choice is made in
+ask_left = free[0] & !free[1]
+climb_left = free[1] & !free[0]
+holds_now[0] += both_left
+holds_now[1] += ask_left
+holds_now[2] += climb_left
+
+step[a] <- opened[a] & free[a]
+for k in range(ACTIONS):                  # one step at a time
+    step[k] until step[!=k] : w=60
+no_step = asking & !any(step)
+wanted += no_step
+
+sees[0] += both_left                     # what `value` learns the worth of
+sees[1] += ask_left
+sees[2] += climb_left
+sees[3] += answered
+over += ended

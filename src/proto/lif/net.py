@@ -83,11 +83,12 @@ class Pop(str):
         return name
 
     def is_paid(self, target: str, gate: str, w: float, eta: float, cost: float, w_max: float, trace: float,
-                tau: float = 20.0, p: float = 0.5, name: str | None = None) -> str:
+                tau: float = 20.0, p: float = 0.5, name: str | None = None, ripen: float = 0.0) -> str:
         """Excitation from this population to `target` whose weight is learned, from `w` (mV), by the late reward
         `gate` (`motifs.reward`): the name of the projection."""
         name = name or f"{self}_rewarded_{target}"
-        self.net._wire(motifs.reward(name, str(self), str(target), str(gate), w, eta, cost, w_max, trace, tau, p),
+        self.net._wire(motifs.reward(name, str(self), str(target), str(gate), w, eta, cost, w_max, trace, tau, p,
+                                      ripen=ripen),
                        (str(self), "->", str(target), w))
         return name
 

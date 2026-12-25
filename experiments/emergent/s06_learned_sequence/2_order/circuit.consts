@@ -1,0 +1,5 @@
+RULE = str(condition).replace(" reversed", "")   # `reversed`: the world where the most general answer is the right one
+use "lib/emergent/learned_value"
+VALUED = RULE != "marks alone"
+SITUATIONS = 4                           # the three a choice is made in, and an answer held
+WIRING = "even"                          # as S04

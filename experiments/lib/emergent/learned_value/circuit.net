@@ -1,0 +1,49 @@
+title "Choices paid by the rise of what the situation is worth"
+# lib/learned_order with another third factor. There the reward pays the marks of every choice still marked. Here `value`
+# learns what each situation is worth; `better` fires when that rises, a reward counting as a rise, `worse` when it falls. `better` pays
+# the marks and `worse` takes from them, for the choices and for `value` alike: temporal differences, the reward's
+# error of prediction as the one broadcast signal. What the user writes besides learned_order's: what drives `sees`, one bus a situation, on while
+# it is there, and `over`, on when the episode ends (the reward given or not).
+use "lib/emergent/learned_order" @ e1143f910adf without go
+
+bus sees : SITUATIONS
+bus over                                 # the episode has ended: nothing is held any more
+index v : SITUATIONS
+
+part "the situation held until the next one"
+    # an act takes time, and what it was chosen on may be gone before what it leads to is there: with nothing held, the worth
+    # fell in between and punished the act (S06.2)
+    register held_in : SITUATIONS cleared by over
+    held_in <- sees
+    bus sight : SITUATIONS
+    sight[v] += held_in[v]
+
+part "what a situation is worth, and its change"
+    bus value, lately, before, better, worse
+    value += tonic
+    lately += tonic                                    # two slow steps: what it was worth a moment ago
+    lately += value
+    before += tonic
+    before += lately
+    better += value
+    better += reward
+    better until before
+    better until tonic                                 # both silent while nothing changes, whatever the worth
+    worse += before
+    worse until value
+    worse until reward
+    worse until tonic
+    value += sight rewarded by better
+    value += sight punished by worse : dip=DIP_VALUE
+
+part "the channels, as in learned_order, and what pays them"
+    go = wta(urge)
+    for k in range(ACTIONS):
+        go[k] until settled
+        go[k] until tired[k]
+    opened[c] = go[c] & !any(go[!=c])
+    if VALUED:
+        go += fact rewarded by better
+        go += fact punished by worse : dip=DIP
+    if not VALUED:
+        go += fact rewarded by reward

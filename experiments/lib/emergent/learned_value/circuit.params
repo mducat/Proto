@@ -1,0 +1,25 @@
+# the value's values (S06, developed on experiments/emergent/s06_learned_sequence/1_bench)
+use "lib/emergent/learned_order" @ bcdc7fa33431
+BY_VALUE = {w: 2, eta: 0.003 ?ETA, cost: 0.001 ?COST, w_max: 8, trace: 500 ?TRACE, ripen: 0 ?RIPE}   # marks shorter than an act
+BY_REWARD = {w: 2, eta: 0.0001 ?ETA_R, cost: 0.0004 ?COST_R, w_max: 8, trace: 5000 ?TRACE_R}   # learned_order's
+go.fact        : BY_VALUE if VALUED else BY_REWARD
+DIP = 0.003 ?DIP
+
+value, lately, before, better, worse : size=100
+value.tonic    : w=3 ?BIAS               # just over threshold: its rate then follows the learned weight
+lately.tonic   : w=2.5 ?BIAS_L
+before.tonic   : w=2.5 ?BIAS_L
+sees, over     : w=20
+held_in        : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
+sight          : w=55 ?SEES, depress=(0.5, 100)      # about one rate, whatever the source's
+value.sight    : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V
+DIP_VALUE = 0.0006 ?ETA_V
+lately.value   : w=0.08 ?LATE, slow=True
+before.lately  : w=0.08 ?LATE, slow=True
+better.value   : w=20 ?RISE
+better.reward  : w=60 ?PAID
+better.until   : w=9.5 ?HOLD_B            # an inhibitory synapse lasts twice as long as a fast excitatory one
+better.tonic   : w=0.5 ?SILENT_B
+worse.before   : w=12 ?FALL
+worse.until    : w=8 ?HOLD_W
+worse.tonic    : w=1 ?SILENT

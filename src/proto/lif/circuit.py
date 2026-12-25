@@ -258,6 +258,7 @@ class Synapse:
     # reward: `a_plus` (mV, what a spike of the reward pays per unit of trace), `a_minus` (mV, what a mark costs),
     # `w_max`, `tau` (ms, how long a presynaptic spike counts) and `window` (ms, the trace's time constant)
     dip: float = 0.0  # reward: mV, what a spike of the punishing neuron (`Projection.clear`) takes off per unit of trace
+    ripen: float = 0.0  # reward: ms a mark takes to count (its trace rises with this constant, then fades; 0: at once)
 
     @property
     def alpha(self) -> float:
@@ -301,8 +302,10 @@ class Synapse:
             # (and `loss` the punishment's, `punished`)
             loss = (f"loss = {self.dip}*mV : volt",) if self.dip else ()
             model = "\n".join(("w : volt", "learning : 1 (shared)", f"dr1/dt = -r1 / ({self.tau}*ms) : 1 (event-driven)",
-                               "trace : 1", "marked : second", f"gain = {self.a_plus}*mV : volt") + loss)
-            on_post = "\n".join((f"trace = trace * exp(-(t - marked) / ({self.window}*ms)) + r1", "marked = t",
+                               "trace : 1", "marked : second", f"gain = {self.a_plus}*mV : volt") + loss
+                              + (("green : 1",) if self.ripen else ()))
+            green = (f"green = green * exp(-(t - marked) / ({self.ripen}*ms)) + r1",) if self.ripen else ()
+            on_post = "\n".join((f"trace = trace * exp(-(t - marked) / ({self.window}*ms)) + r1", *green, "marked = t",
                                  f"w = clip(w - learning * {self.a_minus}*mV * r1, 0*mV, {self.w_max}*mV)"))
             return model, "\n".join((f"{onto} += w", "r1 += 1")), on_post, ("learning",)
         if self.rule == "bind":
@@ -325,16 +328,21 @@ class Synapse:
             return model, on_pre, "", ()
         raise ValueError(f"no synapses of rule {self.rule!r}")
 
+    @property
+    def _ripe(self) -> str:
+        """reward: what is left of the marks, less those too fresh to count (Brian2's code, from another synapse)."""
+        left = f"trace_post * exp(-(t - marked_post) / ({self.window}*ms))"
+        return f"({left} - green_post * exp(-(t - marked_post) / ({self.ripen}*ms)))" if self.ripen else left
+
     def paid(self) -> str:
         """reward: what a spike of the reward's neuron does to a synapse that listens to it (Brian2's code)."""
-        return (f"w_post = clip(w_post + learning_post * {self.a_plus}*mV * trace_post "
-                f"* exp(-(t - marked_post) / ({self.window}*ms)), 0*mV, {self.w_max}*mV)")
-
+        return (f"w_post = clip(w_post + learning_post * {self.a_plus}*mV * {self._ripe}"
+                f", 0*mV, {self.w_max}*mV)")
 
     def punished(self) -> str:
         """reward: what a spike of the punishing neuron does to a synapse that listens to it (Brian2's code)."""
-        return (f"w_post = clip(w_post - learning_post * {self.dip}*mV * trace_post "
-                f"* exp(-(t - marked_post) / ({self.window}*ms)), 0*mV, {self.w_max}*mV)")
+        return (f"w_post = clip(w_post - learning_post * {self.dip}*mV * {self._ripe}"
+                f", 0*mV, {self.w_max}*mV)")
 
 
 @dataclass(frozen=True)

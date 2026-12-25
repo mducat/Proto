@@ -325,6 +325,41 @@ def test_what_punishes_takes_from_the_same_synapses_as_on_brian2():
     assert w_gpu[1] < w_gpu[0] < 0.95, w_gpu
 
 
+def test_a_mark_that_ripens_is_paid_late_and_not_at_once_as_on_brian2():
+    # `x` with `y` and the reward just after, `z` with `y` and the reward 300 ms after: `z` gains more
+    from dataclasses import replace
+
+    from proto.lif.motifs import reward
+
+    c = replace(LIFConfig(), noise=0.0)
+    parts = [source(c, n) for n in "xzyrp"]
+    circuit = sum(parts[1:], parts[0]) + Circuit((), tuple(
+        reward(f"{s}_to_y", s, "y", "r", w=1.0, eta=0.06, cost=0.001, w_max=30.0, trace=500.0, ripen=250.0,
+               punisher="p", dip=0.02) for s in "xz"))
+    benches = [B(circuit, c, seed=1) for B in (GpuBench, Bench)]
+    for bench in benches:
+        for name, late in (("x", 0), ("z", 300)):
+            for n in (name, "y"):
+                bench.set(n, True, 25.0)
+            bench.run(60)
+            for n in (name, "y"):
+                bench.set(n, False)
+            bench.run(20 + late)
+            bench.set("r", True, 25.0)
+            bench.run(60)
+            bench.set("r", False)
+            bench.set("p", True, 25.0)
+            bench.run(40)
+            bench.set("p", False)
+            bench.run(3000)
+    gpu, brian = benches
+    for name in "xyzrp":
+        assert np.array_equal(np.round(gpu.spike_times(name) / c.dt), np.round(brian.spike_times(name) / c.dt)), name
+    w_gpu, w_brian = (b.weights(["x", "z"], ["y"], plastic=True)[:, 0] for b in benches)
+    assert np.allclose(w_gpu, w_brian, atol=1e-3), (w_gpu, w_brian)
+    assert w_gpu[1] - 1 > 1.3 * (w_gpu[0] - 1) > 0, w_gpu
+
+
 def _order_and_scale(by):
     from dataclasses import replace
 

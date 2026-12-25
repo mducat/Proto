@@ -1,0 +1,76 @@
+title "L69's order of search learned, each choice paid by the rise of what the situation is worth"
+# S04.2's circuit, line for line, with lib/emergent/learned_value in place of learned_order: the reward pays through what the situation is
+# worth. S04.2 kept a useless step, the relation asked again in vain before the climb, because the reward paid it with the climb.
+gate conjunctions
+use "lib/map_plan_shared" @ 57be110ff660 without bound_back, pick
+use "lib/emergent/learned_value" without tonic
+settled = tonic & !wanted
+part "the drive of the value's cells"       # `without tonic` takes these lines out of the library with its input
+    value += tonic
+    lately += tonic
+    before += tonic
+    better until tonic
+    worse until tonic
+
+part "links back, but for `is a`: a type holds no link to its individuals"
+    # with the link back, a type's store would hold a link per individual under one relation, superposed: several
+    # targets for a relation, which a store does not hold (roadmap, one-to-many)
+    bus bound_back : ID_UNITS
+    for q in range(RELATIONS):
+        if q != R_INSTANCES:
+            bound_back += permute(relation[INV[q]] & prev_id, KEY[q])
+    in token:
+        link <- landing & bound_back
+
+part "an answer held ends the search: nothing more is asked until the question is withdrawn"
+    # the loop went on past the answer, and the reward, due a second later, paid what it was doing then
+    asked = any(via)
+    took = any(act[!=R_ISA])
+    reached_it = took & asked
+    withdrawn = tonic & !asked
+    state answered cleared by withdrawn
+    answered <- reached_it
+    seeking = ch_ask & !answered
+
+part "the relations a question allows"
+    input via : RELATIONS
+    barred[r] = tonic & !via[r]
+    avail[r] until barred[r]
+
+part "on a new token, every relation is to try again: held off for as long as the move is"
+    # the relation asked is always tried and given up before a climb (in a walk on a map a move usually reaches a
+    # place first); cleared by the copy alone, `tried` lit again at 30 Hz once the copy ended, and the relation was
+    # not asked on the type
+    tried[r] until moved
+
+part "which relation next: the channel the gating loop opens, in place of the order of the indices"
+    asked_free = any(avail[!=R_ISA])
+    both_left = asked_free & avail[R_ISA]              # the three situations a choice is made in
+    ask_left = asked_free & !avail[R_ISA]
+    climb_left = avail[R_ISA] & !asked_free
+    holds_now[0] += both_left
+    holds_now[1] += ask_left
+    holds_now[2] += climb_left
+    choosing = seeking & !any(step) & !exhausted
+    wanted += choosing
+    for q in range(RELATIONS):
+        pick[q] = avail[q] & opened[1 if q == R_ISA else 0] & !any(step)   # one move at a time, as in L69
+        step[q] <- ch_ask & pick[q]
+
+part "what the network learns the worth of"
+    bus left : SITUATIONS
+    unanswered = tonic & !answered
+    left[0] += both_left
+    left[1] += ask_left
+    left[2] += climb_left
+    for v in range(3):
+        sought[v] = left[v] & unanswered
+        sees[v] += sought[v]
+    sees[3] += answered                                # an answer is held, its reward not known yet
+    over += withdrawn
+
+part "controls"                            # every move asked at once cut, in every condition as in L69
+    lesion "value": ask.ch_ask
+    lesion "marks alone": ask.ch_ask
+    lesion "shuffled": ask.ch_ask
+    lesion "frozen": ask.ch_ask

@@ -1,0 +1,5 @@
+use "lib/emergent/learned_value"
+WIRING = "even"                          # as L108: the noise decides the first choices, not the draw
+tonic, asking, ended, sit : rate=100
+
+EPISODES = 60 ?EPISODES

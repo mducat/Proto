@@ -1,0 +1,11 @@
+use "lib/emergent/learned_value"
+default gate   : w_relay=20, w_hold=90, w_release=45
+default state  : w_recurrent=0.8, w_set=60, w_reset=150, w_ei=4, w_ie=16, write={w_relay: 20, w_hold: 220, w_release: 110}, relay=20, clear=150
+default and    : w=20, veto=90, tonic=40, silence=120
+tonic, asking, answered, ended, free, step_over : rate=100
+no_step        : w=20, veto=90
+both_left      : w_relay=20, w_hold=90, w_release=45
+ask_left, climb_left : w=20, veto=120
+
+QUESTIONS = 60 ?QUESTIONS
+REWARD_AFTER = 1000 ?AFTER               # ms, from the answer to the reward

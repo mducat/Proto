@@ -20,8 +20,9 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 **`lib/emergent/`**
 
-- `lib/emergent/learned_order`: A choice of what to do next, learned from a late reward, used by 5
+- `lib/emergent/learned_order`: A choice of what to do next, learned from a late reward, used by 6
 - `lib/emergent/learned_plan`: A plan from learned links: a wave of activity from the goal leaves the way back at each place, used by 3
+- `lib/emergent/learned_value`: Choices paid by the rise of what the situation is worth, used by 3
 - `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
 - `lib/emergent/raced_plan`: The next move as a race: which way out of the place where it stands does the wave light first, used by 1
 - `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 4
@@ -38,9 +39,9 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 **`lib/map/`**
 
 - `lib/map/bound_links`: Tokens that hold patterns, linked by bound relations, used by 5
-- `lib/map/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 44
+- `lib/map/map`: A map written as tokens that reads back whole, a walk that searches its moves, used by 45
 - `lib/map/map_plan`: A plan on the map: a wave from the goal sets a pointer on each token, the walk follows them, used by 3
-- `lib/map/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 12
+- `lib/map/map_plan_shared`: The map and its plan, the binding shared: one permutation per relation, for every token, used by 13
 - `lib/map/tour_walk`: A tour written as tokens, a walk that searches its moves, used by 8
 
 **`lib/puzzles/`**
@@ -430,7 +431,7 @@ reads it.
 - **Inputs**: `reward`, `tonic`
 - **Parts**: the state, read only while a choice is wanted; the channels: one opens, and only while a choice is wanted
 
-**Used by** (5)
+**Used by** (6)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -439,6 +440,7 @@ reads it.
 | S04.3 | L69's order of search learned, each choice paying for the time it waits for its reward | consts (not pinned), net (not pinned), params (not pinned) |
 | S04.4 | The order of two operations learned, a choice that changes nothing punished at once | consts (not pinned), net (not pinned), params (not pinned) |
 | S04.5 | L69's order of search learned, a choice that changes nothing punished at once | consts (not pinned), net (not pinned), params (not pinned) |
+| lib/emergent/learned_value | Choices paid by the rise of what the situation is worth | consts @6c378d9a0498, net @e1143f910adf, params @bcdc7fa33431 |
 
 **Knobs** (9), as written (`tune --knob NAME=...`)
 
@@ -461,12 +463,15 @@ reads it.
 | `holds_now` | bus | `+=` S04.1, S04.2, S04.3, S04.4, S04.5 |  |
 | `wanted` | bus | `+=` S04.1, S04.2, S04.3, S04.4, S04.5 | S04.2, S04.3, S04.5 |
 | `opened` | population |  | S04.1, S04.2, S04.3, S04.4, S04.5 |
-| `tonic` | input |  | S04.2, S04.3, S04.5 |
-| `fact` | population |  | S04.4, S04.5 |
+| `tonic` | input |  | S04.2, S04.3, S04.5, lib/emergent/learned_value |
+| `fact` | population |  | S04.4, S04.5, lib/emergent/learned_value |
+| `tired` | population |  | S04.4, S04.5, lib/emergent/learned_value |
 | `go` | population |  | S04.4, S04.5 |
-| `tired` | population |  | S04.4, S04.5 |
+| `reward` | input |  | lib/emergent/learned_value |
+| `settled` | population |  | lib/emergent/learned_value |
+| `urge` | bus |  | lib/emergent/learned_value |
 
-Not touched by any user (3): reward, settled, urge.
+Not touched by any user (0): .
 
 ## lib/emergent/learned_plan: A plan from learned links: a wave of activity from the goal leaves the way back at each place
 
@@ -546,6 +551,77 @@ move that undoes it.
 | `write_shown` | input |  | lib/emergent/raced_plan |
 
 Not touched by any user (9): go, links_pool, replay, rivals, tire, walk, way_back, way_on, wipe.
+
+## lib/emergent/learned_value: Choices paid by the rise of what the situation is worth
+
+lib/learned_order with another third factor. There the reward pays the marks of every choice still marked. Here
+`value` learns what each situation is worth; `better` fires when that rises, a reward counting as a rise, `worse`
+when it falls. `better` pays the marks and `worse` takes from them, for the choices and for `value` alike: temporal
+differences, the reward's error of prediction as the one broadcast signal. What the user writes besides
+learned_order's: what drives `sees`, one bus a situation, on while it is there, and `over`, on when the episode ends
+(the reward given or not).
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Builds on**: `lib/emergent/learned_order` @e1143f910adf: what follows is its own; its users also see all of the libraries it builds on
+- **Size**, compiled alone: 41 populations, 1320 neurons, 76 projections; shape `109e04c604f4`
+- **Parts**: the situation held until the next one; what a situation is worth, and its change; the channels, as in learned_order, and what pays them
+
+**Used by** (3)
+
+| Experiment | Title | Pins |
+|---|---|---|
+| S06.1 | A sequence of choices learned from one late reward, on the smallest circuit that poses it | consts (not pinned), net (not pinned), params (not pinned) |
+| S06.2 | S04's order of two operations, each choice paid by the rise of what the situation is worth | consts (not pinned), net (not pinned), params (not pinned) |
+| S06.3 | L69's order of search learned, each choice paid by the rise of what the situation is worth | consts (not pinned), net (not pinned), params (not pinned) |
+
+**Knobs** (26), as written (`tune --knob NAME=...`); those of `lib/emergent/learned_order` apply too
+
+| Knob | Line | Why |
+|---|---|---|
+| `?ETA` | `BY_VALUE = {w: 2, eta: 0.003 ?ETA, cost: 0.001 ?COST, w_max: 8, trace: 500 ?TRACE, ripen: 0 ?RIPE}` | marks shorter than an act |
+| `?COST` | `BY_VALUE = {w: 2, eta: 0.003 ?ETA, cost: 0.001 ?COST, w_max: 8, trace: 500 ?TRACE, ripen: 0 ?RIPE}` | marks shorter than an act |
+| `?TRACE` | `BY_VALUE = {w: 2, eta: 0.003 ?ETA, cost: 0.001 ?COST, w_max: 8, trace: 500 ?TRACE, ripen: 0 ?RIPE}` | marks shorter than an act |
+| `?RIPE` | `BY_VALUE = {w: 2, eta: 0.003 ?ETA, cost: 0.001 ?COST, w_max: 8, trace: 500 ?TRACE, ripen: 0 ?RIPE}` | marks shorter than an act |
+| `?ETA_R` | `BY_REWARD = {w: 2, eta: 0.0001 ?ETA_R, cost: 0.0004 ?COST_R, w_max: 8, trace: 5000 ?TRACE_R}` | learned_order's |
+| `?COST_R` | `BY_REWARD = {w: 2, eta: 0.0001 ?ETA_R, cost: 0.0004 ?COST_R, w_max: 8, trace: 5000 ?TRACE_R}` | learned_order's |
+| `?TRACE_R` | `BY_REWARD = {w: 2, eta: 0.0001 ?ETA_R, cost: 0.0004 ?COST_R, w_max: 8, trace: 5000 ?TRACE_R}` | learned_order's |
+| `?DIP` | `DIP = 0.003 ?DIP` |  |
+| `?BIAS` | `value.tonic : w=3 ?BIAS` | just over threshold: its rate then follows the learned weight |
+| `?BIAS_L` | `lately.tonic : w=2.5 ?BIAS_L` |  |
+| `?BIAS_L` | `before.tonic : w=2.5 ?BIAS_L` |  |
+| `?SEES` | `sight : w=55 ?SEES, depress=(0.5, 100)` | about one rate, whatever the source's |
+| `?ETA_V` | `value.sight : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V` |  |
+| `?COST_V` | `value.sight : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V` |  |
+| `?TRACE` | `value.sight : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V` |  |
+| `?RIPE_V` | `value.sight : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V` |  |
+| `?ETA_V` | `DIP_VALUE = 0.0006 ?ETA_V` |  |
+| `?LATE` | `lately.value : w=0.08 ?LATE, slow=True` |  |
+| `?LATE` | `before.lately : w=0.08 ?LATE, slow=True` |  |
+| `?RISE` | `better.value : w=20 ?RISE` |  |
+| `?PAID` | `better.reward : w=60 ?PAID` |  |
+| `?HOLD_B` | `better.until : w=9.5 ?HOLD_B` | an inhibitory synapse lasts twice as long as a fast excitatory one |
+| `?SILENT_B` | `better.tonic : w=0.5 ?SILENT_B` |  |
+| `?FALL` | `worse.before : w=12 ?FALL` |  |
+| `?HOLD_W` | `worse.until : w=8 ?HOLD_W` |  |
+| `?SILENT` | `worse.tonic : w=1 ?SILENT` |  |
+
+**Surface used**: the library's names its users' own lines touch
+
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `holds_now` | bus | `+=` S06.1, S06.2, S06.3 |  |
+| `over` | bus | `+=` S06.1, S06.2, S06.3 |  |
+| `sees` | bus | `+=` S06.1, S06.2, S06.3 |  |
+| `wanted` | bus | `+=` S06.1, S06.2, S06.3 | S06.3 |
+| `before` | bus | `+=` S06.3 |  |
+| `better` | bus | `until` S06.3 |  |
+| `lately` | bus | `+=` S06.3 |  |
+| `value` | bus | `+=` S06.3 |  |
+| `worse` | bus | `until` S06.3 |  |
+| `opened` | population |  | S06.2, S06.3 |
+| `tonic` | input |  | S06.3 |
+
+Not touched by any user (3): go, held_in, sight.
 
 ## lib/emergent/lottery_tokens: Tokens and links whose cells are drawn by lot
 
@@ -1127,7 +1203,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 - **Size**, compiled alone: 17137 populations, 358190 neurons, 35807 projections; shape `b20723579984`
 - **Parts**: a place seen again: only with `back`, and not a token that lacks a feature of the object shown
 
-**Used by** (44)
+**Used by** (45)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -1170,6 +1246,7 @@ SEE ms (300), a place seen again LOOK ms (400), with the move ended 100 ms befor
 | S04.2 | L69's order of search learned from a late reward: ask the relation first, climb to the type if it fails | protocol (not pinned) |
 | S04.3 | L69's order of search learned, each choice paying for the time it waits for its reward | protocol (not pinned) |
 | S04.5 | L69's order of search learned, a choice that changes nothing punished at once | protocol (not pinned) |
+| S06.3 | L69's order of search learned, each choice paid by the rise of what the situation is worth | protocol (not pinned) |
 | bench/map_eight_keys | Bench: eight relation keys on the map, things at places written and read back | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_link_synapses | Bench: a token's links held in synapses, written in one go by three signals | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
 | bench/map_shared_binding | Bench: the binding shared, the permutation done once on a bus | consts @b34651cddb8f, net @b20723579984, params @de22fb0fa6e2, protocol (not pinned) |
@@ -1319,7 +1396,7 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 - **Size**, compiled alone: 8617 populations, 188720 neurons, 18696 projections; shape `a78990cf0735`
 - **Parts**: the binding shared: one permutation per relation, for every token
 
-**Used by** (12)
+**Used by** (13)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -1333,6 +1410,7 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | S04.2 | L69's order of search learned from a late reward: ask the relation first, climb to the type if it fails | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | S04.3 | L69's order of search learned, each choice paying for the time it waits for its reward | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | S04.5 | L69's order of search learned, a choice that changes nothing punished at once | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
+| S06.3 | L69's order of search learned, each choice paid by the rise of what the situation is worth | consts @b34651cddb8f, net @57be110ff660 (stale: now a78990cf0735), params @2d7e0575093a |
 | lib/puzzles/puzzle_synaptic | A puzzle's attempts on the map: a question held in slots, a conclusion stored, a goal and what bars it kept | net @a78990cf0735, params @7e99e716c8a2 |
 | lib/questions/held_question | A question held and answered on the map: its relations in slots, its answer stored, a name defined | consts @b34651cddb8f, net @a78990cf0735, params @7e99e716c8a2 |
 
@@ -1340,11 +1418,11 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question | S04.2, S04.3, S04.5 |
-| `tried` | state | `until` L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question | L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
-| `link` | state | `<-` L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/questions/held_question | L74, lib/questions/held_question |
-| `step` | state | `until` L70, L71, L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question; `<-` S04.2, S04.3, S04.5 | S04.2, S04.3, S04.5 |
-| `exhausted` | population | `until` L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question | S04.2, S04.3, S04.5 |
+| `avail` | population | `until` L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, S06.3, lib/puzzles/puzzle_synaptic, lib/questions/held_question | S04.2, S04.3, S04.5, S06.3 |
+| `tried` | state | `until` L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, S06.3, lib/puzzles/puzzle_synaptic, lib/questions/held_question | L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `link` | state | `<-` L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, S06.3, lib/questions/held_question | L74, lib/questions/held_question |
+| `step` | state | `until` L70, L71, L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question; `<-` S04.2, S04.3, S04.5, S06.3 | S04.2, S04.3, S04.5, S06.3 |
+| `exhausted` | population | `until` L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question | S04.2, S04.3, S04.5, S06.3 |
 | `current` | register | `<-` lib/puzzles/puzzle_synaptic | L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
 | `address` | bus | `+=` L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |  |
 | `ch_clear` | population | `until` lib/puzzles/puzzle_synaptic, lib/questions/held_question |  |
@@ -1352,19 +1430,19 @@ library's three gates are taken out (`without`); what the rest reads (`link`, `a
 | `hit` | population | `until` L68.1, lib/puzzles/puzzle_synaptic; `+=` L68.1, lib/puzzles/puzzle_synaptic |  |
 | `done_copy` | population | `until` lib/puzzles/puzzle_synaptic |  |
 | `toward` | state | `<-` lib/puzzles/puzzle_synaptic |  |
-| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
-| `landing` | population |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
-| `moved` | state |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
-| `prev_id` | bus |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
-| `relation` | input |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
-| `act` | register |  | L68.1, L70, L71, L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `tonic` | input |  | L68.1, L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, S06.3, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `landing` | population |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, S06.3, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `moved` | state |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, S06.3, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `prev_id` | bus |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, S06.3, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `relation` | input |  | L69, L70, L71, L72, L73, L74, S04.2, S04.3, S04.5, S06.3, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `act` | register |  | L68.1, L70, L71, L72, L73, L74, S06.3, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
 | `chosen` | population |  | L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
 | `dead` | state |  | L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
 | `start` | input |  | L72, L73, L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
 | `again` | input |  | L68.1, L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
+| `ch_ask` | population |  | S04.2, S04.3, S04.5, S06.3 |
 | `clear_prog` | input |  | L68.1, L73, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
 | `ask` | input |  | L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
-| `ch_ask` | population |  | S04.2, S04.3, S04.5 |
 | `identity` | bus |  | L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
 | `storing` | population |  | L74, lib/puzzles/puzzle_synaptic, lib/questions/held_question |
 | `clear_wave` | input |  | L68.1, lib/puzzles/puzzle_synaptic |
@@ -1802,8 +1880,8 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "coming back: the token holding the object shown with `back` becomes the last written, none is recruited" (12 statements): L63, L65a, lib/map/tour_walk
 - "the world seen: the object of the place moved to, against the object of the token the move reached" (10 statements): L66.2, lib/map/map_plan
 - "the token where the agent is, the last written again before the world shows the place reached (L66.3)" (4 statements): L67.2, L91, L92
-- "links back, but for `is a`: a type holds no link to its individuals" (6 statements): L69, L70, L71, L72, L73, S04.2, S04.3, S04.5
-- "the relations a question allows" (3 statements): L69, S04.2, S04.3, S04.5
+- "links back, but for `is a`: a type holds no link to its individuals" (6 statements): L69, L70, L71, L72, L73, S04.2, S04.3, S04.5, S06.3
+- "the relations a question allows" (3 statements): L69, S04.2, S04.3, S04.5, S06.3
 - "the relations the search may ask: the head slot's, and `is a` while a slot is left" (6 statements): L70, L71, L72, L73, L74, lib/questions/held_question
 - "the question held: a slot per relation, the first slot still filled the one asked" (26 statements): L71, L72, L73, L74, lib/questions/held_question
 - "a conclusion stored: the token the question started from linked to the one it ended on, under its name" (15 statements): L72, L73, L74, lib/questions/held_question
