@@ -72,6 +72,8 @@
   tokens) and degrades past 18 things and 18 facts for 800 cells an area. Its excitability
   rule does no better than cells drawn by lot (worse at 24 and 36 things, better only at 48), and sets dealt without
   replacement hold 48 at 0.97: the loss with load is the recruitment's, and the rule spreads use less evenly than it could.
+- **S06 does not show that a sequence needs a learned value.** The reward alone, with marks set for the length (15 s, twice the cost), learns twelve choices too, in half the episodes. What failed at twelve is S04's
+  rule with S04's values.
 - **S06 learns twelve choices in a row where the situations are given**, one act leads on in each and the others only lose time: no dead end, no
   loop, no situation that looks like another. The protocol shows the situation, says when a choice is wanted and when the episode ends. The worth of every situation rises to its
   ceiling in some 35 episodes, so the network ends knowing that a place is good and not how far it is. In L69's circuit the rule

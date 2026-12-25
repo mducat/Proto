@@ -308,8 +308,8 @@ alone does not make them compete. A second signal, from the loop itself, that pu
 are named in advance, and 5 % of the decision's synapses are learned.
 
 **Experiment 3, continued on 2026-12-25** (S06, `docs/experiments/emergent/s06_learned_sequence.md`). A sequence is learned too: twelve choices from one reward at the end, by 12
-lives of 12, when the network also learns what each situation is worth and each choice is paid by the rise it brings; S04's rule stops
-between 8 and 12. The situations and the acts are still given. In L69's circuit it is not reliable (10 lives of 16 without the useless step).
+lives of 12, when the network also learns what each situation is worth and each choice is paid by the rise it brings; S04's rule, with S04's values, stops
+between 8 and 12; with marks set for the length it learns twelve as well, and faster. The situations and the acts are still given. In L69's circuit it is not reliable (10 lives of 16 without the useless step).
 
 **Experiment 4, done on 2026-12-25** (S05, `docs/experiments/emergent/s05_learned_plan.md`). A plan does come from learned
 links, over a short reach: on L67.1's questions, near goals 0.96 ± 0.04 against 0.88 ± 0.07 wired, far ones 0.50 ± 0.09 against

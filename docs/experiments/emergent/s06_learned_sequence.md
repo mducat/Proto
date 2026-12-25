@@ -19,6 +19,9 @@ choices in a row, paid once at the end.
 
 *Settled: ten episodes in a row that take less than half an act too many on average.*
 
+- **Read this first: the reward alone also learns twelve choices, if its marks are set for that length** (control added after the report, tuning seeds 0 to 3). With marks of 15 s
+  in place of S04's 5, each costing twice as much, 4 lives of 4 settle, after 7.5 ± 0.6 episodes: about twice as fast as with `value`. So the table does *not* show that a sequence of twelve needs a learned
+  value. It shows that S04's rule, with the values S04 gave it, does not reach that far. Three other settings of long marks fail in 11 lives of 12 (section "What the longer marks gave").
 - **Twelve choices in a row are learned from one reward at the end, when each is paid by the rise it brings.** The last ten episodes take 12.00 ± 0.00 acts,
   against 14.46 ± 0.36 with the reward alone (2.46 ± 0.36 fewer, seed by seed). What was written before these seeds were run holds.
 - **The law:** with `value`, about 1.4 episodes more for each choice added, from 4 to 12. With the reward alone, faster than that up to 8, then a wall: the first
@@ -151,6 +154,22 @@ where the longest life of the report made 1218 in 60 episodes; 1000 at 4 and 8 f
 A longer mark also pays more of the useless acts made on the way, which it leaves out: *if chains inside the reach are not learned, that is the reason to look
 at first.* **What would count against the claim made for the value:** a longer mark that learns 12 as surely and as fast as `value`. Then the value buys a
 reach that does not have to be set in advance, and no more.
+
+### What the longer marks gave (tuning seeds 0 to 3, 12 choices, `results/s06_1_bench_longer_gpu.json`)
+
+| marks last | cost | predicted | lives that settle | after, episodes | what the others do |
+|---|---|---|---|---|---|
+| 15 s | 0.0008 | learned | **4 of 4** | 7.5 ± 0.6 | |
+| 15 s | 0.0004 | learned | 0 of 4 | | eleven situations right, one locked on a useless act, 14.7 to 17.0 acts |
+| 15 s | 0.0002 | learned | 0 of 4 | | the acts tie at their ceiling; cut at 1500 acts |
+| 5 s | 0.0001 | learned | 1 of 4 | 8 | the same |
+
+- **What was set down as counting against the claim has happened**: a longer mark learns 12 as surely as `value`, and faster. On this bench the value buys no ability that a well-set mark lacks, up to twelve.
+- **The formula is wrong for three rows of four.** It gives the reach, and forgets the useless acts, which a long mark pays as well. What separates them is the cost: it has to be high enough that an act made
+  long before the reward loses, and low enough that the first choice does not. Inside the reach, a cheap mark locks a useless act in.
+- **What may be left to the value**: its marks are shorter than an act whatever the length, where those of the reward have to be set for the length to learn. That is an argument, not yet a result. *Test, predicted before
+  it is run, at 24 choices, tuning seeds 0 to 3, 60 episodes or 2500 acts: `value`, unchanged, settles after some 32 episodes (1.4 a choice); the reward alone with the setting that won at 12 (its reach is 15 choices) does not;
+  with marks of 30 s at the same cost (reach 31) it does.* If `value` fails at 24, or if the setting of 12 also learns 24, nothing is left of the claim made for it on this bench.
 
 ## In L69's circuit (`3_types`): the fourth prediction fails
 
