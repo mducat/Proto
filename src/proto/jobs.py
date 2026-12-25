@@ -27,8 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = Path(os.environ.get("PROTO_JOBS") or ROOT / "results" / "scratch" / "jobs")  # the variable: for the tests
 RAM = 12.0  # GB a job may hold, itself and all it starts, and all jobs together: Mathias works on this machine (32 GB)
-NIGHT_RAM = 20.0  # the most `--ram` may ask, for a session that knows he is away; it ends at the next MORNING
-MORNING = 7  # local hour from which every ceiling is RAM again
+NIGHT_RAM = 20.0  # the most `--ram` may ask at night; it ends at the next MORNING
+NIGHT, MORNING = 1, 12  # local hours of his night (Mathias, 2026-12-25); from MORNING every ceiling is RAM again
 FLOOR = 3.0  # GB: with less free on the machine, a job over RAM is stopped at any hour
 PULSE = 40.0  # minutes: waits of 48 and 56 silent minutes were heard of, those of 63 and more were not
 ENDED = ("done", "failed", "lost")
@@ -138,7 +138,7 @@ def _others(name: str) -> list[dict]:
 
 
 def start(name: str, command: list[str], out: str | None = None, env: dict | None = None,
-          after: str | None = None, ram: float = RAM) -> None:
+          after: str | None = None, ram: float = RAM, asleep: bool = False) -> None:
     FOLDER.mkdir(parents=True, exist_ok=True)
     if after:
         _read(after)
@@ -147,8 +147,10 @@ def start(name: str, command: list[str], out: str | None = None, env: dict | Non
     if _file(name, "json").exists() and state_of(name)["status"] not in ENDED:
         raise SystemExit(f"{name} is already running")
     if not 0 < ram <= NIGHT_RAM:
-        raise SystemExit(f"--ram {ram:g}: at most {RAM:g} GB, or up to {NIGHT_RAM:g} when Mathias is known to be away")
+        raise SystemExit(f"--ram {ram:g}: at most {RAM:g} GB, or up to {NIGHT_RAM:g} at night")
     now = datetime.now()
+    if ram > RAM and not (asleep or NIGHT <= now.hour < MORNING):
+        raise SystemExit(f"--ram {ram:g}: over {RAM:g} GB only from {NIGHT}:00 to {MORNING}:00, or with --asleep once Mathias has said so")
     morning = now.replace(hour=MORNING, minute=0, second=0, microsecond=0)
     raised_until = morning if now < morning else morning + timedelta(days=1)
     if command[0] == "python":
@@ -284,7 +286,8 @@ def main(argv: list[str] | None = None) -> int:
     one.add_argument("--after", metavar="JOB", help="start when this job has ended, well or not")
     one.add_argument("--ram", type=float, default=RAM, metavar="GB",
                      help="the most the job may hold, with all it starts (default %(default)g); above, up to "
-                          f"{NIGHT_RAM:g} and until {MORNING}:00, only when Mathias is known to be away")
+                          f"{NIGHT_RAM:g} at night, from {NIGHT}:00 to {MORNING}:00")
+    one.add_argument("--asleep", action="store_true", help="Mathias has said he is going to sleep: the night has begun before its hour")
     many = sub.add_parser("wait", help="exit when one of the jobs ends, or after --pulse minutes")
     many.add_argument("names", nargs="+")
     many.add_argument("--pulse", type=float, default=PULSE)
@@ -294,7 +297,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.action == "start":
         if not command:
             parser.error("the command goes after --")
-        start(args.name, command, args.out, dict(pair.split("=", 1) for pair in args.env), args.after, args.ram)
+        start(args.name, command, args.out, dict(pair.split("=", 1) for pair in args.env), args.after, args.ram, args.asleep)
     elif args.action == "wait":
         return wait(args.names, args.pulse)
     elif args.action == "status":

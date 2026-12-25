@@ -68,8 +68,8 @@ def test_a_job_over_its_memory_is_stopped(name, capsys):
 
 def test_the_ceiling_of_the_night_ends_in_the_morning():
     day = {"ram": 12.0, "raised_until": None}
-    night = {"ram": 20.0, "raised_until": "2026-12-26T07:00:00"}
-    before, after = datetime(2026, 12, 26, 6, 59), datetime(2026, 12, 26, 7, 0)
+    night = {"ram": 20.0, "raised_until": "2026-12-26T12:00:00"}
+    before, after = datetime(2026, 12, 26, 11, 59), datetime(2026, 12, 26, 12, 0)
     assert jobs.ceiling(night, before) == 20 and jobs.ceiling(night, after) == 12
     assert jobs.ceiling({"ram": 3.0}, after) == 3 and jobs.ceiling({}, before) == 12
     assert jobs.too_much(night, 18, 8, before) is None
@@ -79,8 +79,8 @@ def test_the_ceiling_of_the_night_ends_in_the_morning():
 
 
 def test_jobs_share_the_memory():
-    night = {"ram": 20.0, "raised_until": "2026-12-26T07:00:00"}
-    at_night, by_day = datetime(2026, 12, 26, 3), datetime(2026, 12, 26, 9)
+    night = {"ram": 20.0, "raised_until": "2026-12-26T12:00:00"}
+    at_night, by_day = datetime(2026, 12, 26, 3), datetime(2026, 12, 26, 14)
     assert jobs.room_for({"ram": 12.0}, [], by_day)
     assert not jobs.room_for({"ram": 12.0}, [{"ram": 3.0}], by_day)
     assert jobs.room_for({"ram": 6.0}, [{"ram": 3.0}, {"ram": 3.0}], by_day)
@@ -88,9 +88,24 @@ def test_jobs_share_the_memory():
     assert not jobs.room_for({"ram": 3.0}, [night], at_night)
 
 
-def test_more_than_the_night_allows_is_refused(name):
-    with pytest.raises(SystemExit, match="known to be away"):
-        jobs.start(name, ["python", "-c", "0"], ram=24)
+def test_more_than_the_day_allows_is_for_the_night(name, monkeypatch):
+    class At(datetime):
+        hour_now = 0
+
+        @classmethod
+        def now(cls):
+            return cls(2026, 12, 26, cls.hour_now, 30)
+
+    monkeypatch.setattr(jobs, "datetime", At)
+    with pytest.raises(SystemExit, match="at most 12 GB"):
+        jobs.start(name, ["python", "-c", "0"], ram=24, asleep=True)
+    for At.hour_now in (0, 12, 23):
+        with pytest.raises(SystemExit, match="only from 1:00 to 12:00"):
+            jobs.start(name, ["python", "-c", "0"], ram=20)
+    for At.hour_now, asleep, end in ((1, False, "2026-12-26T12:00:00"), (0, True, "2026-12-26T12:00:00"), (23, True, "2026-12-27T12:00:00")):
+        jobs.start(f"{name}-{At.hour_now}", ["python", "-c", "0"], ram=20, asleep=asleep)
+        assert jobs._read(f"{name}-{At.hour_now}")["raised_until"] == end
+        jobs.wait([f"{name}-{At.hour_now}"], pulse=1, poll=0.1)
 
 
 def test_a_job_waits_for_room(name, monkeypatch):

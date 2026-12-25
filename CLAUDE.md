@@ -22,9 +22,9 @@ Before starting or continuing an experiment, read `docs/methodology.md`: the cyc
   disappears, and every 40 minutes otherwise. When it says STILL RUNNING, start the same wait again before ending the
   turn, and post nothing. When the job has ended, go on with the next step (docs, commit, next run) without
   waiting to be asked. No `until [ -f x.done ]` loops: past an hour of silence the app closes the session and they are lost.
-- Estimate a run's memory before launching it, as its time. Our jobs together stay under 12 GB while Mathias uses the machine; at night they may go higher
-  (Mathias, 2026-12-25). Defaults of ours until he sets them: night is once he has said he is going to sleep, or 01:00 to 07:00 local with no message from him for
-  an hour; then up to 20 GB, leaving at least 3 GB free for his other projects; a job launched at night is back under 12 GB by 07:00 (`proto.jobs --ram`, `docs/tools.md`).
+- Estimate a run's memory before launching it, as its time. Our jobs together stay under 12 GB while Mathias uses the machine; at night they may go higher.
+  The night is 01:00 to 12:00 local, or from when he has said he is going to sleep (Mathias, 2026-12-25). Defaults of ours until he sets them: then up to 20 GB, leaving at
+  least 3 GB free for his other projects. A job launched at night is back under 12 GB by 12:00 (`proto.jobs --ram`, `docs/tools.md`).
 - A spiking-core experiment gives its circuit, trials and measures to `proto.lif.experiment.Experiment`, which
   runs the jobs on Brian2 or the GPU and prints the table (`docs/tools.md`); it doesn't copy those runners.
 - All parameters live in `src/proto/rate/config.py` and `src/proto/lif/config.py`. Experiments vary them
