@@ -12,7 +12,7 @@ before.tonic   : w=2.5 ?BIAS_L
 sees, over     : w=20
 held_in        : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
 sight          : w=55 ?SEES, depress=(0.5, 100)      # about one rate, whatever the source's
-value.sight    : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V
+value.sight    : w=0.7 ?W0, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V
 DIP_VALUE = 0.0006 ?ETA_V
 lately.value   : w=0.08 ?LATE, slow=True
 before.lately  : w=0.08 ?LATE, slow=True

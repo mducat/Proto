@@ -5,3 +5,11 @@ tonic, asking, ended, sit : rate=100
 
 EPISODES = 60 ?EPISODES
 BUDGET = 100000 ?BUDGET                  # acts in a life: no episode begins past it (a life that learns nothing is long to run, and tells no more)
+REWARDED = 1 ?REWARDED                    # 0: no reward ever comes, to see what is learned without it
+
+# while a situation arrives (MASKED)
+settled_in       : w=0.8 ?STAY           # how long a situation is new
+arriving         : w=110, veto=250
+newly            : w=9
+SLOWLY = 0 ?SLOWLY                       # 1: `better` reads the worth through slow synapses, so that a change counts only if it lasts
+better.value     : {w: 1 ?RISE_S, slow: True} if SLOWLY else {w: 20 ?RISE}

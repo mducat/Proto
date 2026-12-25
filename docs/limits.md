@@ -72,7 +72,7 @@
   tokens) and degrades past 18 things and 18 facts for 800 cells an area. Its excitability
   rule does no better than cells drawn by lot (worse at 24 and 36 things, better only at 48), and sets dealt without
   replacement hold 48 at 0.97: the loss with load is the recruitment's, and the rule spreads use less evenly than it could.
-- **The value's result is withdrawn (2026-12-25)**: with the reward withheld, the same circuit still learns part of the chain, because its signal of a rise fires at any new situation and only the right act brings one. The reward alone is not touched. Controls are running.
+- **S06: the value's result on the chains is withdrawn (2026-12-25)**: with the reward withheld, S06's small circuit still learns part of the chain, because its signal of a rise fires at any new situation and only the right act brings one. The reward alone is not touched. Controls are running.
 - **S06 does not show that a sequence needs a learned value.** The reward alone, with marks set for the length (15 s, twice the cost), learns twelve choices too, in half the episodes. What failed at twelve is S04's
   rule with S04's values.
 - **S06 learns twelve choices in a row where the situations are given**, one act leads on in each and the others only lose time: no dead end, no

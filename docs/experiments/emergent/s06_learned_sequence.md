@@ -8,6 +8,55 @@ S04 learned one decision from a reward that comes after the answer. The reward p
 step before a success was paid too, and the rules added against it worked in some lives only. Here the network has to learn four
 choices in a row, paid once at the end.
 
+## With the reward withheld (2026-12-25, tuning seeds 0 to 3, `results/s06_1_bench_unrewarded_gpu.json`)
+
+The setting reported below, `value`, 60 episodes, no reward ever (`REWARDED=0`). Drawn from the file by `experiments/emergent/s06_learned_sequence/crossing.py`.
+
+| World | lives that settle with no reward | after, episodes | acts, last ten | order the choices settle in, no reward | with the reward (report seeds): after | order |
+|---|---|---|---|---|---|---|
+| chain of 4 | 2 of 4 | 26.5 ± 6.5 (2 lives) | 4.85 ± 0.09 | 0.72 ± 0.07 | 4.5 ± 0.3 | |
+| chain of 8 | 2 of 4 | 49.5 ± 0.5 (2 lives) | 8.92 ± 0.43 | 0.77 ± 0.01 | 10.0 ± 0.3 | -0.95 ± 0.01 |
+| chain of 12 | 3 of 4 | 46.3 ± 1.2 (3 lives) | 12.52 ± 0.43 | 0.68 ± 0.03 | 15.4 ± 0.4 | -0.88 ± 0.02 |
+| the door | **0 of 4, all locked** | | 40 (the most allowed) | | see below | |
+
+*Order: the correlation, in each life, of a choice's place in the chain with the episode from which it is right. Negative: learned from the end; positive: from the start.*
+
+- **The chain teaches with no reward at all**, some three times more slowly than with it. Where the only act that changes the situation is the right one, "something changed" is enough.
+- **The two causes leave opposite orders.** With the reward the last choice settles first; without it, the first. The order from the end is therefore the reward's mark, and the reported lives bear it.
+- **At the door, where a wrong act changes the situation too, the same signal misleads**: four lives of four end in a loop. What is learned at the door with the reward does not come from this leak.
+- **The signal that grows at the start of an episode proves nothing by itself** (panel c below): with no reward it grows as well, from 1 to 262 ± 21 Hz at 12 choices.
+
+*Where the false signal comes from* (spikes in 20 ms bins round 122 changes of situation, 2 lives): for some 60 ms the worth nearly doubles, from 53 to 102 spikes a bin, and comes back to what it was. The new
+situation's depressing synapses start with a burst (84 spikes against 43 once settled) while the old one is still on. `better` sees a rise; nothing has changed in the worth.
+
+
+**Four settings of the ±20 % check leak much more** (`BIAS_L` 2, `LATE` 0.064, `RISE` 24, `HOLD_B` 7.6): twelve choices learned in one to three episodes, the same with no reward; at the door, with the reward, 12 lives of 16 are
+locked from the first episode, where the reported setting settles in 4 of 4. This is how the leak was found.
+
+## The burst and the reward, crossed (tuning seeds 0 to 3, `results/s06_1_bench_crossing_gpu.json`, read by the same script)
+
+The repair (`MASKED=1`): `better` and `worse` are silenced for as long as a situation is new (`arriving`, in `1_bench/circuit.net`). It is a detector more, given and not learned. `LATE` is 0.064 in every cell (the weight of the
+two slow steps), the setting where the leak is at its worst; at the setting reported, 0.08, the repaired rule learns nothing in 15 episodes (2 lives): there the leak was doing part of the work. 40 episodes, or 900 acts.
+
+| Burst | Reward | chain of 12: lives that settle | after, episodes | order | the door: lives that settle | after | lives locked |
+|---|---|---|---|---|---|---|---|
+| **silenced** | **given** | **4 of 4** | **13.5 ± 0.7** | **-0.98 ± 0.01** | **4 of 4** | **5.3 ± 0.3** | 0 |
+| silenced | none | 0 of 4 | | none | 0 of 4 | | 0 |
+| left | given | 4 of 4 | 2.0 ± 0.0 | -0.19 ± 0.11 | 1 of 4 | 2 | 3 |
+| left | none | 4 of 4 | 2.0 ± 0.0 | -0.19 ± 0.11 | 1 of 4 | 2 | 3 |
+| silenced, **the worths frozen** (`ETA_V=0`) | given | 0 of 4 | | none | 0 of 4 (7.4 ± 0.4 acts, 4 the least) | | 0 |
+
+- **Repaired, the rule learns from the reward and from nothing else**: with none, no life improves, and the signal of a rise stays at 0.02 Hz from the first episode to the last.
+- **A law, with its limit: a signal that says "something changed" is enough to teach a sequence, in one or two passes, in a world where only the right act changes anything. Where a wrong act undoes, it locks the learner in a loop** (three lives of four),
+  reward or no reward. With the burst left, the reward adds nothing in either world.
+- **The learned worth is what carries the learning back**: frozen, the last choices alone are learned, as with short marks and no value.
+- The reward alone, with long marks, learns the chain too (below). This table does not say that a sequence needs a value; it says what the value does.
+
+*Validation, bar written before the run* (seeds 12 to 19, 40 episodes, burst silenced, `LATE` 0.064). Passed if: 12 choices with the reward, at least 7 lives of 8 settle; the door with the reward, at least 7 of 8; with no reward, none of 8 settles in either;
+worths frozen, none of 8 settles at 12. If it passes, the same cells run once on seeds 112 to 123, never looked at (100 to 111 are spent). If it does not, nothing is claimed for the value.
+
+**Not run, and why**: the value at 24 choices and the Brian2 check of the reported setting, which would have measured the leak; the reward alone at 24.
+
 ## Results in short (report seeds 100 to 111, `results/s06_1_bench_gpu.txt`)
 
 ![S06: twelve choices, episodes against length, the signal's move](s06_learned_sequence.png)

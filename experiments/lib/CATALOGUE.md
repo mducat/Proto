@@ -574,7 +574,7 @@ learned_order's: what drives `sees`, one bus a situation, on while it is there, 
 | S06.2 | S04's order of two operations, each choice paid by the rise of what the situation is worth | consts (not pinned), net (not pinned), params (not pinned) |
 | S06.3 | L69's order of search learned, each choice paid by the rise of what the situation is worth | consts (not pinned), net (not pinned), params (not pinned) |
 
-**Knobs** (26), as written (`tune --knob NAME=...`); those of `lib/emergent/learned_order` apply too
+**Knobs** (27), as written (`tune --knob NAME=...`); those of `lib/emergent/learned_order` apply too
 
 | Knob | Line | Why |
 |---|---|---|
@@ -590,10 +590,11 @@ learned_order's: what drives `sees`, one bus a situation, on while it is there, 
 | `?BIAS_L` | `lately.tonic : w=2.5 ?BIAS_L` |  |
 | `?BIAS_L` | `before.tonic : w=2.5 ?BIAS_L` |  |
 | `?SEES` | `sight : w=55 ?SEES, depress=(0.5, 100)` | about one rate, whatever the source's |
-| `?ETA_V` | `value.sight : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V` |  |
-| `?COST_V` | `value.sight : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V` |  |
-| `?TRACE` | `value.sight : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V` |  |
-| `?RIPE_V` | `value.sight : w=0.7, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?RIPE_V` |  |
+| `?W0` | `value.sight : w=0.7 ?W0, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?R…` |  |
+| `?ETA_V` | `value.sight : w=0.7 ?W0, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?R…` |  |
+| `?COST_V` | `value.sight : w=0.7 ?W0, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?R…` |  |
+| `?TRACE` | `value.sight : w=0.7 ?W0, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?R…` |  |
+| `?RIPE_V` | `value.sight : w=0.7 ?W0, eta=0.0006 ?ETA_V, cost=0 ?COST_V, w_max=6, trace=500 ?TRACE, ripen=200 ?R…` |  |
 | `?ETA_V` | `DIP_VALUE = 0.0006 ?ETA_V` |  |
 | `?LATE` | `lately.value : w=0.08 ?LATE, slow=True` |  |
 | `?LATE` | `before.lately : w=0.08 ?LATE, slow=True` |  |
@@ -613,15 +614,16 @@ learned_order's: what drives `sees`, one bus a situation, on while it is there, 
 | `over` | bus | `+=` S06.1, S06.2, S06.3 |  |
 | `sees` | bus | `+=` S06.1, S06.2, S06.3 |  |
 | `wanted` | bus | `+=` S06.1, S06.2, S06.3 | S06.3 |
+| `better` | bus | `until` S06.1, S06.3 |  |
+| `worse` | bus | `until` S06.1, S06.3 |  |
 | `before` | bus | `+=` S06.3 |  |
-| `better` | bus | `until` S06.3 |  |
 | `lately` | bus | `+=` S06.3 |  |
 | `value` | bus | `+=` S06.3 |  |
-| `worse` | bus | `until` S06.3 |  |
 | `opened` | population |  | S06.2, S06.3 |
+| `held_in` | register |  | S06.1 |
 | `tonic` | input |  | S06.3 |
 
-Not touched by any user (3): go, held_in, sight.
+Not touched by any user (2): go, sight.
 
 ## lib/emergent/lottery_tokens: Tokens and links whose cells are drawn by lot
 

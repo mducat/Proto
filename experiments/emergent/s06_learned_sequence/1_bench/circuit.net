@@ -11,3 +11,14 @@ for s in range(SITUATIONS):
     sees[s] += sit[s]
 for s in range(FACTS):
     holds_now[s] += sit[s]
+
+if MASKED:
+    part "nothing is paid while a situation arrives"
+        # a situation that comes sets off a burst, whatever it is worth, and that burst passed for a rise: the network learned to change
+        # situation with no reward at all (docs/experiments/emergent/s06_learned_sequence.md)
+        for s in range(SITUATIONS):
+            settled_in[s] = slow(any(held_in[s]))
+            arriving[s] = held_in[s] & !settled_in[s]
+        newly = any(arriving)
+        better until newly
+        worse until newly

@@ -6,3 +6,4 @@ VALUED = RULE not in ("marks alone", "short marks")  # what pays is the change o
 FACTS = LENGTH                           # the situations a choice is made in
 ACTIONS = 4
 SITUATIONS = LENGTH + 1                  # and the last, where the reward is waited for
+MASKED = 0 ?MASKED                       # 1: neither payment while a situation arrives

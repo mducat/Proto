@@ -1,0 +1,156 @@
+title "The order of an errand learned in the agent's own circuit, from the need being met"
+# L128's agent (lib/agent/agent_revises, 266,000 neurons) goes to a key, takes it, comes back to the store and uses it, in an order written
+# as four latches that set one another. Here nothing says the order: the body's senses tell which of four situations the errand is in, every
+# situation drives every want with the same weight at the start, and those weights are learned from the need being met. Two rules:
+# the reward pays the marks still there (S04), or each choice is paid by the rise of what the situation is worth (S06's lib/emergent/learned_value,
+# whose lines are copied: its names are the agent's too). Where to go, how an effector is fired and awaited, and the need's question are L128's.
+use "lib/agent/agent_revises" @ 4cb7e9429f26
+module motor : EFFECTORS, cleared by clear_prog
+index s : CASES
+index c : CHANNELS
+index e : EFFECTS
+
+part "the question ended on a thing: an errand is on"
+    # L128's lines.
+    q_ended = concluded & pressed
+    q_plain = q_ended & !wondering
+    biding = tonic & q_plain
+    ripe = slow(any(biding))
+    state errand cleared by new_question, errand_over
+    errand <- ripe
+    state errand_over cleared by new_question   # the need is met (or withdrawn)
+    errand_over <- met_any
+    errand_over <- settle
+
+part "where the errand stands: the body's senses"
+    input arrived                               # it is where it was going
+    input moving                                # it is on its way
+    input gained                                # it holds the thing it stood by
+    state at_thing cleared by moving, new_question
+    state at_store cleared by moving, new_question
+    state holding cleared by new_question
+    came_to_thing = arrived & aims[TO_THING]
+    came_to_store = arrived & aims[TO_STORE]
+    at_thing <- came_to_thing
+    at_store <- came_to_store
+    holding <- gained
+    empty = errand & !holding
+    laden = errand & holding
+    case[0] = empty & !at_thing
+    case[1] = empty & at_thing
+    case[2] = laden & !at_store
+    case[3] = laden & at_store
+
+part "a choice: open from the end of the last act's pause to the end of its own act"
+    pausing_hand = any(lull, renewed, errand_over)
+    choosing = errand & !pausing_hand
+    # the situation it is made in, kept to its end: the marks laid while the act lasts are for that situation, not for the one it leads to
+    any_held = any(held_case)
+    state held_case : CASES cleared by renewed, errand_over, new_question
+    taken_case[s] = case[s] & choosing & !any_held
+    held_case[s] <- taken_case[s]
+    fact[s] = held_case[s] & choosing
+
+part "the channels: one opens, and what it stands for is wanted until the pause"
+    state aims : CHANNELS cleared by renewed, errand_over, new_question
+    any_aim = any(aims)
+    if WIRED:
+        opened[c] = fact[c] & !any_aim         # the order written: each situation its own want
+    if not WIRED:
+        bus urging : CHANNELS                   # a weak drive to choose, the same to each
+        for i in range(CHANNELS):
+            urging[i] += choosing
+        go = wta(urging)
+        settled_go = tonic & !choosing
+        for i in range(CHANNELS):
+            go[i] until settled_go
+        opened[c] = go[c] & !any(go[!=c]) & !any_aim
+        if VALUED:
+            go += fact rewarded by better
+            go += fact punished by worse : dip=DIP
+        if not VALUED:
+            go += fact rewarded by reward
+    aims[c] <- opened[c]
+    input reward                                # broadcast, with the need met
+
+part "what a situation is worth, and its change (lib/emergent/learned_value's lines)"
+    register held_in : CASES cleared by errand_over
+    held_in <- case
+    bus sight : CASES
+    sight[s] += held_in[s]
+    bus worth, lately, before, better, worse
+    worth += tonic
+    lately += tonic
+    lately += worth
+    before += tonic
+    before += lately
+    better += worth
+    better += reward
+    better until before
+    better until tonic
+    worse += before
+    worse until worth
+    worse until reward
+    worse until tonic
+    worth += sight rewarded by better
+    worth += sight punished by worse : dip=DIP_VALUE
+    # a situation that comes sets off a burst, whatever it is worth; it passed for a rise, and taught with no reward at all (S06)
+    sit_old[s] = slow(any(held_in[s]))
+    sit_new[s] = held_in[s] & !sit_old[s]
+    just_changed = any(sit_new)
+    better until just_changed
+    worse until just_changed
+
+part "where to: the thing the question ended on, or the token it passed before its end"
+    # L128's lines, asked by what is aimed at instead of the latch.
+    in token:
+        state trod cleared by new_question, revising
+        trod <- current[k]
+        inner = trod & !subject
+        passed = inner & !current[k]            # the store
+        to_thing = aims[TO_THING] & current[k]
+        to_store = aims[TO_STORE] & passed
+        dest = any(to_thing, to_store)          # read by the world: where the effector that goes takes the agent
+
+part "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next"
+    # L128's stages; the wait for the effect does not run while the body is on its way
+    for j in range(EFFECTS):
+        wished[j] = any(aims[i] for i in range(CHANNELS) if BRINGS[i] == j)
+    input told_effect : EFFECTS                      # given at the start: the effector shown brings this effect
+    input told_hand : EFFECTORS
+    in motor:
+        state apt : EFFECTS cleared by clear_prog
+        for j in range(EFFECTS):
+            shown_apt[j] = told_hand[k] & told_effect[j]
+            apt[j] <- shown_apt[j]
+            suited[j] = apt[j] & wished[j]
+        fit = any(suited)
+        set_off = fit & !acted
+        state fired cleared by renewed, errand_over, new_question   # the act: read by the world
+        fired <- set_off
+    state acted cleared by renewed, errand_over, new_question   # one act a choice
+    some_fired = any(motor.fired)
+    acted <- some_fired
+    state lull cleared by renewed, new_question
+    state renewed cleared by rehanded, new_question
+    state rehanded cleared by lull, new_question
+    waited = any(moving, lull, renewed)
+    hanging_on = acted & !waited
+    wait_over = slow(any(hanging_on))
+    lull_due = wait_over & !moving              # the wait has begun before the body sets off: what is left of it does not end it on the way
+    lull <- lull_due
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    renewed <- rested_hand
+    unsettled = any(lull, some_fired)
+    calm = renewed & !unsettled
+    stilled = tonic & calm
+    still_long = slow(any(stilled))
+    rehanded <- still_long
+
+part "controls"                                 # every relation asked at once cut, and the arrival's write, as in L128's every condition
+    lesion "value": ask.ch_ask, came.write
+    lesion "reward": ask.ch_ask, came.write
+    lesion "unpaid": ask.ch_ask, came.write
+    lesion "frozen": ask.ch_ask, came.write
+    lesion "wired": ask.ch_ask, came.write

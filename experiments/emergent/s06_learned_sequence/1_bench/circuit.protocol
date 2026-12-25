@@ -69,7 +69,7 @@ schedule:
         wait REWARD_AFTER - SEEN
         off sit[at]
         pulse ended for 200
-        if at == long and rule != "shuffled":
+        if at == long and rule != "shuffled" and REWARDED:
             pulse reward for REWARD_FOR
         wait 200
         read rate of better over 200 as "rise reward" label episode

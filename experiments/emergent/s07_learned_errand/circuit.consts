@@ -1,0 +1,10 @@
+use "lib/agent/agent_revises" @ 98f6087579dd
+RULE = str(condition)                # what teaches the choice: `value`, `reward`; `unpaid`: the value's circuit, no reward ever; `frozen`: the value's circuit, learning off; `wired`: nothing learned
+WIRED = RULE == "wired"
+VALUED = RULE != "reward"            # what pays a choice: the rise of what the situation is worth, or the reward itself
+EFFECTORS = 4                        # go, take, use, and one that does nothing: which is which is the world's
+EFFECTS = 3                          # what an effector can bring: arrived, held, opened
+CASES = 4                            # where the errand stands: away from the thing, at it, holding it away from the store, holding it at the store
+CHANNELS = 4                         # what can be wanted next: be at the thing, hold it, be at the store, the store opened
+TO_THING, TO_HOLD, TO_STORE, TO_OPEN = 0, 1, 2, 3
+BRINGS = [0, 1, 0, 2]                # the effect each channel asks of the hand: going serves two of them
