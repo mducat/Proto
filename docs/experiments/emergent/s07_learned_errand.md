@@ -58,7 +58,10 @@ either, and that would be the result.
 
 S06's value was found to learn part of its chain with no reward: its signal of a rise fired at each new situation. S07's first life did the same (three situations of four with the right choice, no need met). So:
 
-- **A control more, `unpaid`**: the value's circuit, learning on, needs met but never paid. **No tuning starts while it learns an order.** It runs in the validation and in the report, beside `frozen`: none of its lives may be learned.
+- **A control more, `unpaid`**: the value's circuit, learning on, needs met but never paid. **No tuning starts while it learns an order.** It runs in the validation and in the report, beside `frozen`.
+  **It is judged on what is learned, not on needs met** (the leak had three right choices of four and no need met). In each life: in how many situations of four the heaviest want is the right one, by 1 mV or more over the next (all start
+  equal, at 2; the most is 8). *Limit, written before any tuning:* over the lives, 0.5 situations of four or fewer on average, and no life with two or more; the same for `frozen`, where it must be 0. If wrong wants grow instead, that is given beside.
+  Beside it, the rate of `better` as an act ends, in the first and the last 20 acts. The first life with the leak: 3 of 4. The two `unpaid` lives run since with the repair (seeds 0 and 1, 6 needs): 0 of 4 and 0 of 4.
 - The rule `value` takes S06's repair (nothing is paid while a situation is new) and its value of `LATE`, 0.064. Its validation on S06's bench is under way. If the repaired rule fails there, or `unpaid` learns here, **S07 runs with `reward` alone**: the
   bar is then `reward`'s, 7 lives of 8, against `frozen`, and nothing is said of the value.
 - `reward` is paid by the reward and by nothing else. Its own law is asked for: lives learned, and needs before, against the length of the ways, since its mark has to outlast the longest.

@@ -55,7 +55,10 @@ two slow steps), the setting where the leak is at its worst; at the setting repo
 - The reward alone, with long marks, learns the chain too (below). This table does not say that a sequence needs a value; it says what the value does.
 
 *Validation, bar written before the run* (seeds 12 to 19, 40 episodes, burst silenced, `LATE` 0.064). Passed if: 12 choices with the reward, at least 7 lives of 8 settle; the door with the reward, at least 7 of 8; with no reward, none of 8 settles in either;
-worths frozen, none of 8 settles at 12. If it passes, the same cells run once on seeds 112 to 123, never looked at (100 to 111 are spent). If it does not, nothing is claimed for the value.
+worths frozen, none of 8 settles at 12. Beside the counts: the order the choices settle in, and the rate of `better` in the first and last episodes. If it passes, the same cells run once on seeds 112 to 123, never looked at (100 to 111 are spent). If it does not, nothing is claimed for the value.
+
+*The law of the burst, on the same seeds* (added before any life of the validation had run): burst left, no reward. Predicted: on the chain of 12, at least 7 lives of 8 settle, within three episodes; at the door, at least 5 of 8 are locked, and
+none settles later than the third episode. Then once on 112 to 123. The law is not stated in the synthesis unless this holds.
 
 **Not run, and why**: the value at 24 choices and the Brian2 check of the reported setting, which would have measured the leak; the reward alone at 24.
 

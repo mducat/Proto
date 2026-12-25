@@ -2,6 +2,8 @@
 # act is chosen at a time: be at the thing found, hold it, be at the store, the store opened. Nothing says which. Going takes a time that depends on the way.
 #   acts      acts a need met takes, over the last six needs (4 at the least).      met: of the last six, those met.
 #   learned   the last six all met, in 4.5 acts or fewer on average.                after: the need from which six in a row are so.
+#   right     the situations, of 4, whose heaviest want is the right one by 1 mV or more (they start equal); wrong: a wrong one.
+#   rise      the rate of `better` as an act ends, the first and the last 20 acts.
 #   seconds   from the need to its being met, the last six.                         slack: less the time spent on the way.
 # "value": each choice paid by the rise of what the situation is worth.   "reward": by the reward alone, on longer marks.
 # "unpaid": the value's circuit, learning on, the needs met but no reward ever: what it learns there is not learned from the reward.
@@ -34,6 +36,20 @@ measure acts = mean_of([a for a, m in zip(of("acts")[-LAST:], of("met")[-LAST:])
 measure met_last = mean_of(of("met")[-LAST:])
 measure seconds = mean_of([a for a, m in zip(of("seconds")[-LAST:], of("met")[-LAST:]) if m])
 measure slack = mean_of([a - w for a, w, m in zip(of("seconds")[-LAST:], of("on the way")[-LAST:], of("met")[-LAST:]) if m])
+def favoured(right):                       # situations of 4 whose heaviest want, by 1 mV or more over the next, is the right one (or a wrong one)
+    n = 0
+    for a in range(CASES):
+        w = [r for r in (of(f"w {a} {b}")[-1:] for b in range(CHANNELS)) if r]
+        if len(w) == CHANNELS:
+            w = [float(x[0] or 0) for x in w]
+            best = int(np.argmax(w))
+            n += w[best] - sorted(w)[-2] >= 1 and (best == a) == right
+    return float(n)
+
+measure right = favoured(True)
+measure wrong = favoured(False)
+measure rise_early = mean_of(of("rise act")[:20])
+measure rise_late = mean_of(of("rise act")[-20:])
 measure early = mean_of(of("acts")[:3])
 
 def felt_as(rel, rng):                     # one example of a relation: never twice the same (L122)
@@ -124,6 +140,7 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
         if which is None:
             _lost = "an act did not end"
             break
+        read rate of better over 300 as "rise act" label n
         wait until rehanded within 4000
         if which is None:
             _lost = "the pause after an act did not end"
