@@ -307,6 +307,11 @@ alone does not make them compete. A second signal, from the loop itself, that pu
 16, tuning seeds) but not in every life: its marks are the channel's, so it also reaches the right choice made just before. What is given stays large: the situations and the channels
 are named in advance, and 5 % of the decision's synapses are learned.
 
+**Experiment 4, done on 2026-12-25** (S05, `docs/experiments/emergent/s05_learned_plan.md`). A plan does come from learned
+links, over a short reach: on L67.1's questions, near goals 0.96 ± 0.04 against 0.88 ± 0.07 wired, far ones 0.50 ± 0.09 against
+0.88 ± 0.07 (0.12 ± 0.09 with no wave). Nothing times the steps of the wave, and that is its limit: the order of arrival holds to
+three steps, then the places light together. The mode that starts the wave is still given.
+
 ## Risks
 
 - **The control may not be learned.** Learning an order of operations from late reward with local rules is unsolved

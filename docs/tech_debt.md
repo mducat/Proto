@@ -181,6 +181,8 @@ them until one of those experiments is taken up again.
 
 - **S04.3 and S04.5 are copies of S04.2's circuit and protocol, S04.4 of S04.1's** (`experiments/emergent/s04_learned_order`, 2026-12-24): only the
   rule's values, a line that punishes, the step time and the conditions differ. Paid by moving the common part to `lib/`.
+- **S05's times of arrival come from a scratch script** (2026-12-25; `results/scratch/`, not kept by git): the protocol cannot measure when an
+  assembly chosen during the run lights. Paid by such a measure in the language. The sensitivity to ±20 % is owed too.
 - **Checks owed on Brian2:** S04's life in L69's circuit (223,760 neurons, over 5 h).
 
 - **S04's sweep is a script of its own** (`experiments/emergent/s04_learned_order/1_bench/sweep.py`, 2026-12-24): it makes one

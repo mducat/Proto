@@ -1,7 +1,7 @@
 # Experiment S05: a plan from learned links (`experiments/emergent/s05_learned_plan/`)
 
-**State: in progress. This section was written before any run on validation or report seeds.** Values were being
-chosen on tuning seeds 0 to 2 when it was written.
+**State: done, reported on 12 report seeds (GPU).** The predictions below were written before any run on validation or
+report seeds.
 
 L67 plans a way over a map it has explored: a wave is stepped from the goal, place by place, by a chain of stages wired
 for that, and leaves at each place the move that leads back. This is experiment 4 of `docs/design/emergent_circuits.md`:
@@ -45,15 +45,60 @@ Written before the runs. "Wired" is L67 step 1 on the same seeds (0.96 near, 0.8
 **What would count against it.** Places lit in an order that does not follow the distance; or a walk that does as well
 with no wave.
 
-## State on 2026-12-24: first runs on tuning seeds, not a report (unfinished, nothing to cite)
+## Results
 
-- Marks (`2_walk`), 12 tuning seeds, 800 cells: near 0.92 ± 0.06, far 0.42 ± 0.10; no wave 0.33 ± 0.11 and 0.38 ± 0.11; no mark
-  0.46 ± 0.11 and 0.38 ± 0.11. With 1076 or 1260 cells and other readings (7 settings): near 0.92 to 1.00, far 0.42 to 0.58.
-  Far goals are not shown to be better than without a wave: from the third step on, generations come within about 20 ms.
-- Tried for the order: 64 settings around 1200 cells (marks right 0.87 at best; new random connections alone move
-  that to 0.80), more fatigue or inhibition (the wave dies), a rhythm made by the network (4 settings of 80 run, 0.42 at
-  best, then stopped: not a fair try; its lines are in `results/scratch/beat.net`, not kept by git).
-- `scaled by` first acted on the `_binds_` synapses only, so runs with HUSH=0 before 20:00 did not silence the marks. Corrected.
+Report seeds 100 to 111, two near and two far goals a seed, 7,920 neurons (four areas of 1,076 cells). `2_walk`:
+
+| Condition | Near | Far | Far, shortest path |
+|---|---|---|---|
+| Wave | 0.96 ± 0.04 | 0.50 ± 0.09 | 0.42 ± 0.08 |
+| No wave | 0.29 ± 0.10 | 0.12 ± 0.09 | 0.04 ± 0.04 |
+| No mark | 0.25 ± 0.10 | 0.21 ± 0.10 | 0.08 ± 0.06 |
+| Wired, L67.1, same seeds | 0.88 ± 0.07 | 0.88 ± 0.07 | 0.88 ± 0.07 |
+
+Seed by seed, far goals: +0.38 ± 0.09 against no wave, +0.29 ± 0.13 against no mark (a little over two standard errors),
+-0.38 ± 0.11 against wired. Near goals: +0.08 ± 0.08 against wired, not told apart.
+
+`1_wave`, same seeds: the network is put at each place after a wave; share of the moves read that lie on a shortest path, by
+distance from the goal, and when the place lights (first of its two assemblies, 48 waves read on the spikes, bins of 10 ms):
+
+| Steps from the goal | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Right, wave (0.82 ± 0.02 over all) | 0.99 ± 0.01 | 0.83 ± 0.03 | 0.69 ± 0.04 | 0.71 ± 0.06 | |
+| Right, no wave (0.55 ± 0.02) | 0.47 ± 0.03 | 0.50 ± 0.04 | 0.47 ± 0.04 | 0.78 ± 0.04 | |
+| Lit at (ms) | 20 ± 0 | 70 ± 4 | 97 ± 4 | 93 ± 3 | 84 ± 4 |
+
+At four steps two moves are often both right, so 0.78 is what no wave gives: the marks there carry no measured information.
+
+Before the report, same circuit: tuning seeds 0 to 11, wave 1.00 and 0.58 ± 0.10 (no wave 0.50 and 0.29; wired 0.96
+and 0.79); validation seeds 12 to 19, wave 1.00 and 0.69 ± 0.09 (no wave 0.69 and 0.25; wired 0.81 and 0.81).
+
+On Brian2, wave only, seeds 100 to 107: near 0.88 ± 0.08, far 0.31 ± 0.13, against 0.94 ± 0.06 and 0.44 ± 0.11 on the GPU for the same
+seeds (seed by seed -0.06 ± 0.06 and -0.12 ± 0.08). Not told apart, but 8 seeds would not show a small loss, and both differences go
+the same way; the controls were not run there.
+
+**Against the predictions.**
+
+1. The wave: half right. It takes about 0.1 s where the wired one takes 15.5 ± 0.6 s, and reaches 8.7 of the 9 places. The
+   time grows with the distance to three steps only. Beyond, places light together or out of order: every place in the
+   order of its distance in 4 waves of 48. This is the item listed above as counting against it.
+2. The direction: yes to three steps, not at four.
+3. The walk: as predicted, near goals as often as wired, far ones less.
+4. How it fails: by wandering. Of 12 far walks missed, 11 use up the 8 moves and one stops with no move named. The wired
+   walk was not seen to do so (0.00 lost). That the errors gather at the junction was not measured.
+
+**What it says.** Learned links are enough for a plan of two steps or so, with no stage wired. A plan's reach is set by how
+long the order of arrival outlasts the wave's own speeding up, not by the number of places held. A prediction: slowing the
+wave should lengthen the reach. It is not tested; the rhythm below was a first try.
+
+**Sizes and values.** 1,076 cells an area, and the other values, come from a random search of 64 settings around 1,200 cells on
+tuning seeds; 800 to 1,260 cells gave far 0.42 to 0.58. New random connections alone move the marks right by 0.07, so
+the values are not finely chosen. ±20 % of each value has not been run.
+
+## What was tried and not kept
+
+- For the order: more fatigue or inhibition (the wave dies); a rhythm made by the network (4 settings of 80 run, 0.42 at
+  best: not tried enough to say).
 - Race (`3_race`, `lib/emergent/raced_plan`): one wave a move, and the first link lit among those that arrive where the
   network stands names the move. In 20 recorded waves the neighbour nearer the goal lights first at 0.95 of places, so the
   order is there; reading it in the circuit is what was hard. On 12 tuning seeds, walks reached (near, far):
@@ -75,4 +120,8 @@ with no wave.
   enough, every move at one step is right (32 of 32), but 0.33 of 60 at three steps, and the walks do as well as the
   marks, not better. The rule set before the last runs was to keep the race only if it beat the marks: it is stopped here.
   It was not run without a wave, and its values were chosen on the seeds it is scored on.
-- Owed: controls with the values as written, wired L67.1 on the same seeds, seeds 12 to 19, the report, the full tests, the catalogue.
+
+## Owed
+
+- ±20 % of each new value; where on the map the errors fall; the wave with the gain on learned synapses off.
+- The gain in the wave is often read as acetylcholine's (Hasselmo). That is cited from memory, to be read before a claim rests on it.

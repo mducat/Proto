@@ -1,0 +1,15 @@
+# -m proto.lif.lang run experiments/lif/09_map/l67_explored_map/1_wave --gpu --only wave {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'L67_N': '12'} 2026-12-25T01:39:06
+L67.1 A wave from the goal sets a pointer on each token, the walk follows them: 12 seeds (100 to 111), D:/dev/Proto/results/scratch/wt/experiments/lif/09_map/l67_explored_map/1_wave, on the GPU.
+
+  circuits: wave ce3ef7749488
+
+  condition              near            far     short_near      short_far          wrong           lost        planned        wave_ms        walk_ms
+  wave            0.88 ± 0.07    0.88 ± 0.07    0.88 ± 0.07    0.88 ± 0.07    0.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00 15501.04 ± 574.80 1310.49 ± 50.08
+    triage: 114 of 288 questions failed, first cause of each:
+        57  earlier: wave ms wrong                          answer 1, far 2, lost 48, near 2, short far 2, short near 2
+        39  earlier: lost wrong                             answer 4, far 1, near 1, short far 1, short near 1, wave ms 31
+        12  (no cause found)                                wave ms 12
+         5  earlier: answer wrong                           wave ms 5
+         1  earlier: near wrong                             answer 1
+      on seeds 100 (14), 101 (8), 102 (8), 103 (8), 104 (8), 105 (11), 106 (11), 107 (8), 108 (11), 109 (11), 110 (8), 111 (8)
+  rows kept: results/rows/L67W_2026-12-25_013909.json (each failed question: triage --from it)

@@ -1,0 +1,10 @@
+# -m proto.lif.lang run experiments/emergent/s05_learned_plan/1_wave --gpu 6 --full {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S05_N': '12'} 2026-12-25T01:46:46
+S05.1 S05, step 1: the wave alone, and the direction it leaves at each place: 12 seeds (100 to 111), D:/dev/Proto/results/scratch/wt/experiments/emergent/s05_learned_plan/1_wave, on the GPU.
+
+  circuits: wave 6b2f49136487, no wave 6b2f49136487, no mark 7809a9d66ab5
+
+  condition             right        right_1        right_2        right_3        right_4
+  wave            0.82 ± 0.02    0.99 ± 0.01    0.83 ± 0.03    0.69 ± 0.04    0.71 ± 0.06
+  no wave         0.55 ± 0.02    0.47 ± 0.03    0.50 ± 0.04    0.47 ± 0.04    0.78 ± 0.04
+  no mark         0.55 ± 0.02    0.48 ± 0.02    0.50 ± 0.04    0.47 ± 0.04    0.80 ± 0.04
+  rows kept: results/rows/S05A_2026-12-25_014649.json (each failed question: triage --from it)
