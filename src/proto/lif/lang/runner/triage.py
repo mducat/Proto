@@ -429,6 +429,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("folder", nargs="?")
     parser.add_argument("--gpu", default=None, nargs="?", const="auto")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
+    parser.add_argument("--report", action="store_true", help="allow the report seeds (100 to 139); refused without it")
     parser.add_argument("--all", action="store_true", help="the protocol's extra conditions too")
     parser.add_argument("--ok", action="store_true", help="a line per question, not only those that failed")
     parser.add_argument("--save", default=None, help="the file of the rows, for --from (by default one in results/rows/)")
@@ -464,6 +465,9 @@ def main(argv: list[str] | None = None) -> None:
     for key, value in (("GPU", args.gpu), ("ONLY", args.only), ("ALL", "1" if args.all else None)):
         if value is not None:
             os.environ[f"{e.name}_{key}"] = value
+    from .run import asked_for
+
+    asked_for(e.seeds, args.report)
     seeds = list(e.seeds)
     header = f"{label(Path(args.folder))}: {len(seeds)} seeds ({min(seeds)} to {max(seeds)}), {Path(args.folder).as_posix()}"
 

@@ -70,6 +70,9 @@ worths frozen, none of 8 settles at 12. Beside the counts: the order the choices
 *The law of the burst, on the same seeds* (added before any life of the validation had run): burst left, no reward. Predicted: on the chain of 12, at least 7 lives of 8 settle, within three episodes; at the door, at least 5 of 8 are locked, and
 none settles later than the third episode. Then once on 112 to 123. The law is not stated in the synthesis unless this holds.
 
+*Read on 2026-12-26* (`results/s06_1_bench_burst_validation_gpu.json`, 8 lives a cell): **the prediction holds.** On the chain 8 lives of 8 settle, all from the second episode on, in no order from the end (-0.13 ± 0.09, over the 6 lives where it is defined).
+At the door 6 of 8 are locked from the first episode; the other 2 settle at the second. Not one reward was given in these 16 lives. The same cell runs once on 112 to 123.
+
 **Not run, and why**: the value at 24 choices and the Brian2 check of the reported setting, which would have measured the leak; the reward alone at 24.
 
 ## Results in short (report seeds 100 to 111, `results/s06_1_bench_gpu.txt`)

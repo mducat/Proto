@@ -580,3 +580,14 @@ def test_lib_kinds_names_the_ways_a_question_of_an_episode_ends_wrong():
     assert found("ready", "doubt") == [("not known, with nothing lacking", "on token 4")]
     assert found("unknown", None) == [("an answer where none is known", "on token 4")]
     assert found("unknown", None, ended=False) == []
+
+
+def test_report_seeds_are_asked_for():
+    import pytest
+
+    from proto.lif.lang.runner.run import asked_for
+
+    asked_for([0, 12, 19], report=False)
+    asked_for(range(100, 112), report=True)
+    with pytest.raises(SystemExit, match="--report"):
+        asked_for([3, 112], report=False)
