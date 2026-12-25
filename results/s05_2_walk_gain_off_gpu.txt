@@ -1,0 +1,8 @@
+# -m proto.lif.lang run experiments/emergent/s05_learned_plan/2_walk --gpu 6 --only wave {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S05_N': '12', 'REC': '1', 'RECT': '1'} 2026-12-25T03:25:17
+S05.2 S05, step 2: the walk that follows the directions a wave has left: 12 seeds (100 to 111), D:/dev/Proto/results/scratch/wt/experiments/emergent/s05_learned_plan/2_walk, on the GPU.
+
+  circuits: wave dd95226a6407
+
+  condition              near            far     short_near      short_far        walk_ms
+  wave            0.29 ± 0.10    0.12 ± 0.09    0.29 ± 0.10    0.04 ± 0.04 5800.00 ± 280.17
+  rows kept: results/rows/S05_2026-12-25_032520.json (each failed question: triage --from it)

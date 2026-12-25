@@ -73,7 +73,8 @@
   rule does no better than cells drawn by lot (worse at 24 and 36 things, better only at 48), and sets dealt without
   replacement hold 48 at 0.97: the loss with load is the recruitment's, and the rule spreads use less evenly than it could.
 - **S05 plans reliably two steps away, not further.** Its wave lights the places in the order of their distance to three steps, then
-  together (97, 93 and 84 ms at 3, 4 and 5 steps), so the marks left at four steps are no better than with no wave. Far goals are
+  together (97, 93 and 84 ms at 3, 4 and 5 steps), so the marks left at four steps are no better than with no wave. Slowing the wave (90 settings) or giving it a rhythm (100)
+  did not lengthen this reach, and why the order ends there is not known. Far goals are
   reached 0.50 ± 0.09 against 0.88 ± 0.07 wired. The mode, its duration and the pace of the walk are given.
 - **S04 learns one choice, not a control.** The situations, the two channels and what is left to do are given; 5 % of the
   decision's synapses are learned. A useless step that precedes a success is paid with it, so the learned loop asks again in

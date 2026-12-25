@@ -54,6 +54,7 @@ Report seeds 100 to 111, two near and two far goals a seed, 7,920 neurons (four 
 | Wave | 0.96 ± 0.04 | 0.50 ± 0.09 | 0.42 ± 0.08 |
 | No wave | 0.29 ± 0.10 | 0.12 ± 0.09 | 0.04 ± 0.04 |
 | No mark | 0.25 ± 0.10 | 0.21 ± 0.10 | 0.08 ± 0.06 |
+| Wave, no gain on the learned synapses | 0.29 ± 0.10 | 0.12 ± 0.09 | 0.04 ± 0.04 |
 | Wired, L67.1, same seeds | 0.88 ± 0.07 | 0.88 ± 0.07 | 0.88 ± 0.07 |
 
 Seed by seed, far goals: +0.38 ± 0.09 against no wave, +0.29 ± 0.13 against no mark (a little over two standard errors),
@@ -87,9 +88,9 @@ the same way; the controls were not run there.
 4. How it fails: by wandering. Of 12 far walks missed, 11 use up the 8 moves and one stops with no move named. The wired
    walk was not seen to do so (0.00 lost). That the errors gather at the junction was not measured.
 
-**What it says.** Learned links are enough for a plan of two steps or so, with no stage wired. A plan's reach is set by how
-long the order of arrival outlasts the wave's own speeding up, not by the number of places held. A prediction: slowing the
-wave should lengthen the reach. It is not tested; the rhythm below was a first try.
+**What it says.** Learned links are enough for a plan of two steps or so, with no stage wired. Its
+reach is two to three steps, where the order of arrival ends. Why it ends there is not known: that the wave speeds up was the
+first explanation, and slowing it does not lengthen the reach (last section but one).
 
 **Sizes and values.** 1,076 cells an area, and the other values, come from a random search of 64 settings around 1,200 cells on
 tuning seeds; 800 to 1,260 cells gave far 0.42 to 0.58. New random connections alone move the marks right by 0.07, so
@@ -97,8 +98,8 @@ the values are not finely chosen. ±20 % of each value has not been run.
 
 ## What was tried and not kept
 
-- For the order: more fatigue or inhibition (the wave dies); a rhythm made by the network (4 settings of 80 run, 0.42 at
-  best: not tried enough to say).
+- For the order: more fatigue or inhibition (the wave dies); a rhythm made by the network (a first 4 settings; the
+  full search is below).
 - Race (`3_race`, `lib/emergent/raced_plan`): one wave a move, and the first link lit among those that arrive where the
   network stands names the move. In 20 recorded waves the neighbour nearer the goal lights first at 0.95 of places, so the
   order is there; reading it in the circuit is what was hard. On 12 tuning seeds, walks reached (near, far):
@@ -139,7 +140,36 @@ At most three settings of each way, chosen on these, go to the walks.
 seed; then, on seeds 12 to 19, a difference that is again positive by one standard error at least. A setting that passes is reported once on
 the 12 report seeds. If none passes, that is the result.
 
+### What came out (tuning seeds)
+
+- **(b), 90 settings on seeds 0 to 3.** The wave stays alive (8.5 places of 9 or more) in 32. Among them the time to the third step runs from under 95 to over 160 ms and
+  says nothing of the order: over neighbours at three steps or more, 0.51, 0.54, 0.52 and 0.51 in the order in bins of that time (correlation -0.07); 0.54 ± 0.05
+  for the circuit as reported. **The wave's speed is not what ends its order: the explanation the prediction rested on is not supported.** One setting stands out, 0.73 ± 0.05, the best of 90.
+- **Where the order goes wrong** (circuit as reported, 8 seeds, 32 waves). At four steps, 10 places of 39 light with no link that leads to them lit
+  before; at five, 6 of 7. Not shared cells (0 to 2 % of a place's cells belong to places lit before it), and not
+  ignition by the mode alone (no goal lit: no place in 24 waves).
+- **Learned synapses outside the map.** 27 % of those between the areas join cells that are not the two ends of a link or of a place (most have an
+  end in no assembly). Erased between the tour and the first wave, the wave dies early; as many erased at random do the
+  same harm (order 0.28 ± 0.09 against 0.38 ± 0.06 for those between two wrong assemblies, 0.04 against 0.00 for the others). So they are not shown to be the cause,
+  and the wave is shown to have little margin. What lights the far places early is not known.
+- **(a), 100 settings on seeds 0 to 3** (52 drawn, 48 around the best; the ranges first planned put the wave out in all 5 settings run, so they were widened
+  towards a weaker rhythm). The wave stays alive in 21, with a mean order of 0.54, as without a rhythm; 0.67 ± 0.04 at best.
+- **Walks**, the three best of each way on seeds 0 to 11, against the circuit as reported on the same seeds (near 1.00, far 0.58):
+
+  | Setting (order at three steps or more, seeds 0 to 3) | Near | Far | Far, difference seed by seed |
+  |---|---|---|---|
+  | Slow, 1st (0.73) | 0.96 | 0.42 ± 0.10 | -0.17 ± 0.13 |
+  | Slow, 2nd (0.64) | 1.00 | 0.71 ± 0.11 | +0.12 ± 0.09 |
+  | Slow, 3rd (0.59) | 0.92 | 0.58 ± 0.10 | 0.00 ± 0.12 |
+  | Rhythm, 1st (0.67) | 0.96 | 0.58 ± 0.12 | 0.00 ± 0.15 |
+  | Rhythm, 2nd (0.60) | 0.96 | 0.54 ± 0.13 | -0.04 ± 0.11 |
+  | Rhythm, 3rd (0.60) | 1.00 | 0.58 ± 0.08 | 0.00 ± 0.11 |
+
+**None passes the bar** (two standard errors), so nothing was run on seeds 12 to 19 nor on report seeds. The setting with the best order has the worst
+walks: the order gained was the luck of the best of 90. A reach of two to three steps stands as the result, and the prediction was not confirmed.
+The circuits with slow synapses and a rhythm are not kept as experiments.
+
 ## Owed
 
-- ±20 % of each new value; where on the map the errors fall; the wave with the gain on learned synapses off.
+- ±20 % of each new value; where on the map the errors fall.
 - The gain in the wave is often read as acetylcholine's (Hasselmo). That is cited from memory, to be read before a claim rests on it.
