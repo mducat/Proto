@@ -170,6 +170,12 @@ reach that does not have to be set in advance, and no more.
 - **What may be left to the value**: its marks are shorter than an act whatever the length, where those of the reward have to be set for the length to learn. That is an argument, not yet a result. *Test, predicted before
   it is run, at 24 choices, tuning seeds 0 to 3, 60 episodes or 2500 acts: `value`, unchanged, settles after some 32 episodes (1.4 a choice); the reward alone with the setting that won at 12 (its reach is 15 choices) does not;
   with marks of 30 s at the same cost (reach 31) it does.* If `value` fails at 24, or if the setting of 12 also learns 24, nothing is left of the claim made for it on this bench.
+- **The short side, predicted before it is run:** the setting that won at 12 (15 s, 0.0008), at 4 and 8 choices, same seeds. Its reach (13.7 s) then covers the whole episode and part of the one before, so useless acts are paid too, but
+  in the chain of 12 the last situations were in that case and were learned. *Predicted: 4 lives of 4 settle at both lengths.* The comparison is then one setting for 4, 8, 12 and 24 choices, for each rule.
+- **What rests on which seeds.** On report seeds: S04's rule with S04's values stops between 8 and 12, `value` learns 4, 8 and 12 with one setting. On tuning seeds only: everything about longer marks. It
+  qualifies the first result; it is not itself a result until it has validation seeds of its own.
+- **What a length does not test.** Here every act takes the same time. `value`'s marks (500 ms) are set for that time, as the reward's are for the length: with acts that last several seconds they would be gone before
+  the next situation comes, unless the choice is held until its effect. "One setting" is about the number of choices, not about how long each takes.
 
 ## In L69's circuit (`3_types`): the fourth prediction fails
 
