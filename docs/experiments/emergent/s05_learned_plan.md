@@ -93,8 +93,13 @@ reach is two to three steps, where the order of arrival ends. Why it ends there 
 first explanation, and slowing it does not lengthen the reach (last section but one).
 
 **Sizes and values.** 1,076 cells an area, and the other values, come from a random search of 64 settings around 1,200 cells on
-tuning seeds; 800 to 1,260 cells gave far 0.42 to 0.58. New random connections alone move the marks right by 0.07, so
-the values are not finely chosen. ±20 % of each value has not been run.
+tuning seeds; 800 to 1,260 cells gave far 0.42 to 0.58. New random connections alone move the marks right by 0.07.
+
+Each of the 27 values the circuit reads, moved by ±20 %, one at a time, tuning seeds 0 to 11; the measure is near + far (1.58 as written), its
+difference taken seed by seed. Of 54 moves, 3 lose over two standard errors (about one would by chance), all downward: the hold of a place's
+assembly by itself (HOLD, -0.79 ± 0.14), the learned synapses from a place to its links (FROM, -0.29 ± 0.10), the cells of an area
+(CELLS, -0.25 ± 0.10). None gains. The gain on the learned synapses, the fatigue and the marks stand it. A loss under about 0.2 would not be seen.
+Rows: `results/s05_2_walk_sensitivity_gpu.txt`.
 
 ## What was tried and not kept
 
@@ -151,7 +156,7 @@ the 12 report seeds. If none passes, that is the result.
 - **Learned synapses outside the map.** 27 % of those between the areas join cells that are not the two ends of a link or of a place (most have an
   end in no assembly). Erased between the tour and the first wave, the wave dies early; as many erased at random do the
   same harm (order 0.28 ± 0.09 against 0.38 ± 0.06 for those between two wrong assemblies, 0.04 against 0.00 for the others). So they are not shown to be the cause,
-  and the wave is shown to have little margin. What lights the far places early is not known.
+  and the wave does lose from a few synapses less (4 % of them in the first case). What lights the far places early is not known.
 - **(a), 100 settings on seeds 0 to 3** (52 drawn, 48 around the best; the ranges first planned put the wave out in all 5 settings run, so they were widened
   towards a weaker rhythm). The wave stays alive in 21, with a mean order of 0.54, as without a rhythm; 0.67 ± 0.04 at best.
 - **Walks**, the three best of each way on seeds 0 to 11, against the circuit as reported on the same seeds (near 1.00, far 0.58):
@@ -171,5 +176,5 @@ The circuits with slow synapses and a rhythm are not kept as experiments.
 
 ## Owed
 
-- ±20 % of each new value; where on the map the errors fall.
+- Where on the map the errors fall.
 - The gain in the wave is often read as acetylcholine's (Hasselmo). That is cited from memory, to be read before a claim rests on it.

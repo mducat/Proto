@@ -1,0 +1,94 @@
+# -m proto.lif.lang sensitivity experiments/emergent/s05_learned_plan/2_walk --objective "near + far" --seeds 0:12 --gpu 6 {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src'} 2026-12-25T04:34:48
+2_walk: 31 knobs, 30 numbers moved by ±20%, 12 seeds (0 to 11), wave, on gpu; kept in results/tuning/2_walk.jsonl
+
+  ran as written: 12 jobs in 1.3 min
+  ran LIFT=0.5808: 12 jobs in 1.5 min
+  ran LIFT=0.8712: 12 jobs in 1.8 min
+  ran LIFTP=0.0176: 12 jobs in 1.8 min
+  ran LIFTP=0.0264: 12 jobs in 1.5 min
+  ran LOOSE=13.16: 12 jobs in 1.2 min
+  ran LOOSE=19.74: 12 jobs in 1.7 min
+  ran LOOSEB=9.6: 12 jobs in 1.8 min
+  ran LOOSEB=14.4: 12 jobs in 1.8 min
+  ran REST=13.6: 12 jobs in 1.7 min
+  ran REST=20.4: 12 jobs in 1.5 min
+  ran TIRE=0.072: 12 jobs in 1.8 min
+  ran TIRE=0.108: 12 jobs in 1.8 min
+  ran TMAX=32: 12 jobs in 1.4 min
+  ran TMAX=48: 12 jobs in 1.3 min
+  ran TIREL=0.3944: 12 jobs in 1.7 min
+  ran TIREL=0.5916: 12 jobs in 1.8 min
+  ran BACK=2: 12 jobs in 1.8 min
+  ran BACK=3: 12 jobs in 1.5 min
+  ran MARK=2: 12 jobs in 1.2 min
+  ran MARK=3: 12 jobs in 1.2 min
+  ran GO=16: 12 jobs in 1.2 min
+  ran GO=24: 12 jobs in 1.3 min
+  ran RIV=3.2: 12 jobs in 1.2 min
+  ran RIV=4.8: 12 jobs in 1.3 min
+  ran USEDR=0.5336: 12 jobs in 1.2 min
+  ran USEDR=0.8004: 12 jobs in 1.3 min
+  ran USEDE=0.04: 12 jobs in 1.3 min
+  ran USEDE=0.06: 12 jobs in 1.3 min
+  ran USEDM=9.6: 12 jobs in 1.2 min
+  ran USEDM=14.4: 12 jobs in 1.2 min
+  ran BY=1.52: 12 jobs in 1.2 min
+  ran BY=2.28: 12 jobs in 1.3 min
+  ran FROM=0.4: 12 jobs in 1.3 min
+  ran FROM=0.6: 12 jobs in 1.2 min
+  ran TO=2.08: 12 jobs in 1.2 min
+  ran TO=3.12: 12 jobs in 1.2 min
+  ran FLOOR=2.4: 12 jobs in 1.3 min
+  ran FLOOR=3.6: 12 jobs in 1.2 min
+  ran CELLS=860.8: 12 jobs in 1.0 min
+  ran CELLS=1291: 12 jobs in 1.5 min
+  ran NEWL=1.92: 12 jobs in 1.2 min
+  ran NEWL=2.88: 12 jobs in 1.2 min
+  ran HOLD=0.3736: 12 jobs in 1.2 min
+  ran HOLD=0.5604: 12 jobs in 1.5 min
+  ran HOLDL=0.46: 12 jobs in 1.8 min
+  ran HOLDL=0.69: 12 jobs in 1.8 min
+  ran REC=12.16: 12 jobs in 1.7 min
+  ran REC=18.24: 12 jobs in 1.3 min
+  ran RECT=1.382: 12 jobs in 1.3 min
+  ran RECT=2.072: 12 jobs in 1.3 min
+  ran EITH=0.48: 12 jobs in 1.2 min
+  ran EITH=0.72: 12 jobs in 1.2 min
+  ran LIFTW=0.8: 12 jobs in 1.2 min
+  ran LIFTW=1.2: 12 jobs in 1.2 min
+
+  objective: near + far, against the values as written; slope 0, peak 0, edge 3, flat 24
+
+  knob               -step                  +step         shape
+  HOLD        -0.79 ± 0.14 loss      -0.08 ± 0.10 noise   edge
+  FROM        -0.29 ± 0.10 loss      +0.00 ± 0.09 same    edge
+  CELLS       -0.25 ± 0.10 loss      -0.21 ± 0.14 noise   edge
+  BACK        -0.12 ± 0.07 noise     -0.17 ± 0.14 noise   flat
+  MARK        -0.12 ± 0.07 noise     +0.00 ± 0.00 same    flat
+  FLOOR       -0.17 ± 0.09 noise     +0.00 ± 0.11 same    flat
+  USEDE       -0.21 ± 0.14 noise     -0.17 ± 0.11 noise   flat
+  USEDR       -0.04 ± 0.13 noise     -0.17 ± 0.11 noise   flat
+  RECT        -0.12 ± 0.09 noise     -0.04 ± 0.10 noise   flat
+  USEDM       -0.12 ± 0.14 noise     -0.17 ± 0.13 noise   flat
+  REST        +0.00 ± 0.06 same      +0.04 ± 0.04 noise   flat
+  TIREL       +0.04 ± 0.07 noise     -0.04 ± 0.04 noise   flat
+  GO          -0.04 ± 0.04 noise     -0.08 ± 0.08 noise   flat
+  RIV         +0.00 ± 0.00 same      -0.04 ± 0.04 noise   flat
+  REC         -0.04 ± 0.04 noise     +0.00 ± 0.06 same    flat
+  LIFTW       +0.00 ± 0.00 same      -0.04 ± 0.04 noise   flat
+  EITH        -0.08 ± 0.08 noise     +0.04 ± 0.11 noise   flat
+  TO          -0.12 ± 0.14 noise     +0.00 ± 0.09 same    flat
+  NEWL        -0.08 ± 0.12 noise     -0.04 ± 0.14 noise   flat
+  BY          +0.00 ± 0.11 same      -0.04 ± 0.07 noise   flat
+  LIFT        +0.00 ± 0.06 same      -0.04 ± 0.07 noise   flat
+  LOOSE       +0.00 ± 0.00 same      -0.04 ± 0.07 noise   flat
+  HOLDL       -0.04 ± 0.10 noise     +0.04 ± 0.07 noise   flat
+  LIFTP       +0.00 ± 0.00 same      +0.00 ± 0.06 same    flat
+  LOOSEB      +0.00 ± 0.06 same      +0.00 ± 0.06 same    flat
+  TIRE        +0.00 ± 0.06 same      +0.00 ± 0.06 same    flat
+  TMAX        +0.00 ± 0.00 same      +0.00 ± 0.00 same    flat
+
+  not read by the circuit (the same fingerprint both ways): WAT, HOFF, GLIM
+
+  Over 2 standard errors one way at least: HOLD, FROM, CELLS. The first pairs of them, two knobs at a time:
+    python -m proto.lif.lang pairs experiments/emergent/s05_learned_plan/2_walk --gpu 6
