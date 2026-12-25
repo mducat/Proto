@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 import time
+from datetime import datetime
 
 import pytest
 
@@ -11,17 +12,12 @@ from proto import jobs
 
 
 @pytest.fixture
-def name():
-    """A job name of its own in the real folder (the detached process finds it there), removed afterwards."""
-    base = f"test-{time.time_ns()}"
-    yield base
-    for file in jobs.FOLDER.glob(f"{base}*"):
-        for _ in range(50):
-            try:
-                file.unlink(missing_ok=True)
-                break
-            except PermissionError:
-                time.sleep(0.1)
+def name(tmp_path, monkeypatch):
+    """A job name in a folder of the test's own, which the detached process finds by the variable: the jobs that really run
+    would make the test's wait for room."""
+    monkeypatch.setenv("PROTO_JOBS", str(tmp_path))
+    monkeypatch.setattr(jobs, "FOLDER", tmp_path)
+    return f"test-{time.time_ns()}"
 
 
 def test_done_failed_and_queued(name, capsys):
@@ -68,3 +64,41 @@ def test_a_job_over_its_memory_is_stopped(name, capsys):
     printed = capsys.readouterr().out
     assert "failed" in printed and "stopped by its watch" in printed
     assert jobs._read(name)["peak_gb"] >= 0.2
+
+
+def test_the_ceiling_of_the_night_ends_in_the_morning():
+    day = {"ram": 12.0, "raised_until": None}
+    night = {"ram": 20.0, "raised_until": "2026-12-26T07:00:00"}
+    before, after = datetime(2026, 12, 26, 6, 59), datetime(2026, 12, 26, 7, 0)
+    assert jobs.ceiling(night, before) == 20 and jobs.ceiling(night, after) == 12
+    assert jobs.ceiling({"ram": 3.0}, after) == 3 and jobs.ceiling({}, before) == 12
+    assert jobs.too_much(night, 18, 8, before) is None
+    assert "12 GB allowed" in jobs.too_much(night, 18, 8, after)
+    assert "free on the machine" in jobs.too_much(night, 13, 2.5, before)
+    assert jobs.too_much(day, 11, 1, before) is None  # under 12 GB the floor is not its doing
+
+
+def test_jobs_share_the_memory():
+    night = {"ram": 20.0, "raised_until": "2026-12-26T07:00:00"}
+    at_night, by_day = datetime(2026, 12, 26, 3), datetime(2026, 12, 26, 9)
+    assert jobs.room_for({"ram": 12.0}, [], by_day)
+    assert not jobs.room_for({"ram": 12.0}, [{"ram": 3.0}], by_day)
+    assert jobs.room_for({"ram": 6.0}, [{"ram": 3.0}, {"ram": 3.0}], by_day)
+    assert jobs.room_for(night, [], by_day)
+    assert not jobs.room_for({"ram": 3.0}, [night], at_night)
+
+
+def test_more_than_the_night_allows_is_refused(name):
+    with pytest.raises(SystemExit, match="known to be away"):
+        jobs.start(name, ["python", "-c", "0"], ram=24)
+
+
+def test_a_job_waits_for_room(name, monkeypatch):
+    running = [{"ram": 12.0}]
+    monkeypatch.setattr(jobs, "_others", lambda _: running)
+    monkeypatch.setattr(jobs.time, "sleep", lambda _: running.clear())  # the other job ends while this one waits
+    jobs.FOLDER.mkdir(parents=True, exist_ok=True)
+    jobs._write(name, {"name": name, "status": "starting", "command": [sys.executable, "-c", "print('ran')"], "env": {},
+                       "after": None, "ram": 12.0, "out": str(jobs._file(name, "out")), "err": str(jobs._file(name, "err"))})
+    jobs._run(name)
+    assert jobs._read(name)["status"] == "done" and not running

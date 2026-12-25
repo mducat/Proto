@@ -21,12 +21,15 @@ import subprocess
 import sys
 import time
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDER = ROOT / "results" / "scratch" / "jobs"
-RAM = 12.0  # GB a job may hold, itself and all it starts, before it is stopped (Mathias works on this machine, 32 GB)
+FOLDER = Path(os.environ.get("PROTO_JOBS") or ROOT / "results" / "scratch" / "jobs")  # the variable: for the tests
+RAM = 12.0  # GB a job may hold, itself and all it starts, and all jobs together: Mathias works on this machine (32 GB)
+NIGHT_RAM = 20.0  # the most `--ram` may ask, for a session that knows he is away; it ends at the next MORNING
+MORNING = 7  # local hour from which every ceiling is RAM again
+FLOOR = 3.0  # GB: with less free on the machine, a job over RAM is stopped at any hour
 PULSE = 40.0  # minutes: waits of 48 and 56 silent minutes were heard of, those of 63 and more were not
 ENDED = ("done", "failed", "lost")
 
@@ -103,6 +106,37 @@ def state_of(name: str) -> dict:
     return state if state["status"] in ENDED else {**state, "status": "lost"}
 
 
+def ceiling(state: dict, now: datetime) -> float:
+    """What the job may hold now (GB): what it was given, and no more than RAM from the first morning after its launch."""
+    given = state.get("ram") or RAM
+    until = state.get("raised_until")
+    return given if given <= RAM or (until and now < datetime.fromisoformat(until)) else RAM
+
+
+def too_much(state: dict, held: float, free: float, now: datetime) -> str | None:
+    """Why a job that holds `held` GB must stop, on a machine with `free` GB left."""
+    allowed = ceiling(state, now)
+    if held > allowed:
+        return f"it held {held:.1f} GB, over the {allowed:g} GB allowed at this hour (--ram)"
+    if held > RAM and free < FLOOR:
+        return f"it held {held:.1f} GB with {free:.1f} GB free on the machine, under {FLOOR:g}"
+    return None
+
+
+def room_for(state: dict, running: list[dict], now: datetime) -> bool:
+    """Whether the job may start beside those running: their ceilings with its own stay under RAM, or under the highest of them
+    when one was raised for the night."""
+    all_ = [ceiling(s, now) for s in (state, *running)]
+    return sum(all_) <= max(RAM, *all_)
+
+
+def _others(name: str) -> list[dict]:
+    """The jobs of this checkout that run now."""
+    names = [f.stem for f in FOLDER.glob("*.json") if f.stem != name]
+    said = [n for n in names if _read(n)["status"] == "running"]
+    return [s for s in map(state_of, said) if s["status"] == "running"]
+
+
 def start(name: str, command: list[str], out: str | None = None, env: dict | None = None,
           after: str | None = None, ram: float = RAM) -> None:
     FOLDER.mkdir(parents=True, exist_ok=True)
@@ -112,9 +146,15 @@ def start(name: str, command: list[str], out: str | None = None, env: dict | Non
             raise SystemExit("a job cannot wait for itself")
     if _file(name, "json").exists() and state_of(name)["status"] not in ENDED:
         raise SystemExit(f"{name} is already running")
+    if not 0 < ram <= NIGHT_RAM:
+        raise SystemExit(f"--ram {ram:g}: at most {RAM:g} GB, or up to {NIGHT_RAM:g} when Mathias is known to be away")
+    now = datetime.now()
+    morning = now.replace(hour=MORNING, minute=0, second=0, microsecond=0)
+    raised_until = morning if now < morning else morning + timedelta(days=1)
     if command[0] == "python":
         command = [sys.executable, *command[1:]]
     _write(name, {"name": name, "status": "starting", "command": command, "env": env or {}, "after": after, "ram": ram,
+                  "raised_until": raised_until.isoformat() if ram > RAM else None,
                   "out": str((ROOT / out) if out else _file(name, "out")), "err": str(_file(name, "err"))})
     options = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "cwd": ROOT}
     if sys.platform == "win32":
@@ -131,25 +171,27 @@ def start(name: str, command: list[str], out: str | None = None, env: dict | Non
     raise SystemExit(f"{name} did not start: see {_file(name, 'err')}")
 
 
-def _watched(command: list[str], ram: float | None, every: float = 5.0, **options) -> tuple[int, float, bool]:
-    """The command run to its end, or stopped with all it started once they hold more than `ram` GB of private memory:
-    its exit code, the most it held (GB, looked at every few seconds) and whether it was stopped."""
-    job = subprocess.Popen(command, **options)
+def _watched(state: dict, every: float = 5.0, **options) -> tuple[int, float, str | None]:
+    """The job's command run to its end, or stopped with all it started once they hold too much private memory
+    (`too_much`): its exit code, the most it held (GB, looked at every few seconds) and why it was stopped."""
+    job = subprocess.Popen(state["command"], **options)
     peak = 0.0
     while True:
         try:
-            return job.wait(timeout=every), peak, False
+            return job.wait(timeout=every), peak, None
         except subprocess.TimeoutExpired:
             pass
         if sys.platform != "win32":
             continue
-        from .memory import tree_memory
+        from .memory import memory, tree_memory
 
-        peak = max(peak, tree_memory(job.pid))
-        if ram and peak > ram:
+        held = tree_memory(job.pid)
+        peak = max(peak, held)
+        why = too_much(state, held, memory()[0], datetime.now())
+        if why:
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(job.pid)], capture_output=True,
                            creationflags=subprocess.CREATE_NO_WINDOW)
-            return job.wait(), peak, True
+            return job.wait(), peak, why
 
 
 def _run(name: str) -> None:
@@ -162,8 +204,15 @@ def _run(name: str) -> None:
             _write(name, state := {**state, "status": "queued"})
             while state_of(state["after"])["status"] not in ENDED:
                 time.sleep(2)
-        _write(name, state := {**state, "status": "running", "started": _now()})
-        code, peak, cut = None, 0.0, False
+        while state["status"] != "running":
+            with _lock("_start") as mine:  # one job looks for room at a time, or two would take the same
+                if mine and room_for(state, _others(name), datetime.now()):
+                    _write(name, state := {**state, "status": "running", "started": _now()})
+                    break
+            if state["status"] != "queued":
+                _write(name, state := {**state, "status": "queued"})
+            time.sleep(2)
+        code, peak, cut = None, 0.0, None
         try:
             out = Path(state["out"])
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -171,11 +220,10 @@ def _run(name: str) -> None:
                 table.write(f"# {subprocess.list2cmdline(state['command'][1:])} {state['env'] or ''} "
                             f"{state['started']}\n".encode())
                 table.flush()
-                code, peak, cut = _watched(state["command"], state.get("ram"), cwd=ROOT, stdin=subprocess.DEVNULL,
-                                           stdout=table, env={**os.environ, "PYTHONUTF8": "1", **state["env"]})
+                code, peak, cut = _watched(state, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=table,
+                                           env={**os.environ, "PYTHONUTF8": "1", **state["env"]})
                 if cut:
-                    print(f"stopped by its watch: it held {peak:.1f} GB, over the {state['ram']:g} GB allowed (--ram)",
-                          file=sys.stderr, flush=True)
+                    print(f"stopped by its watch: {cut}", file=sys.stderr, flush=True)
         finally:
             _write(name, {**state, "status": "done" if code == 0 and not cut else "failed", "code": code, "ended": _now(),
                           "peak_gb": round(peak, 1)})
@@ -235,7 +283,8 @@ def main(argv: list[str] | None = None) -> int:
     one.add_argument("--env", action="append", default=[], metavar="KEY=VALUE")
     one.add_argument("--after", metavar="JOB", help="start when this job has ended, well or not")
     one.add_argument("--ram", type=float, default=RAM, metavar="GB",
-                     help="stop the job, and all it started, once they hold more memory than this (default %(default)g)")
+                     help="the most the job may hold, with all it starts (default %(default)g); above, up to "
+                          f"{NIGHT_RAM:g} and until {MORNING}:00, only when Mathias is known to be away")
     many = sub.add_parser("wait", help="exit when one of the jobs ends, or after --pulse minutes")
     many.add_argument("names", nargs="+")
     many.add_argument("--pulse", type=float, default=PULSE)
