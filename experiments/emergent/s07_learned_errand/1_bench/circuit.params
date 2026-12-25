@@ -58,7 +58,7 @@ wished           : w=9
 acted, lull, renewed, rehanded : HOLD, relay=WANT, clear=W53.reset
 some_fired, unsettled, waited : w=9
 hanging_on, lull_due, hand_down, calm, stilled : AND
-WAIT = 0.7 ?WAIT
+WAIT = 1.0 ?WAIT                          # 0.7 left it at its threshold: 0.6 to 1.5 s, and one act in 21 that never ended
 wait_over        : w=WAIT
 rested_hand, still_long : w=POSE
 in motor:

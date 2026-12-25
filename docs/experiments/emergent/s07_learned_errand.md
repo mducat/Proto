@@ -109,9 +109,12 @@ First run of the agent with the repaired value (burst masked) and the wait's tim
 | `reward` | 6, 5 | 34.5 ± 7.5 over the needs met | 6.6 3.1 3.7 7.9; 2.4 2.2 2.2 2.2 |
 
 - **The value strengthens choices though nothing was ever paid**, here too: it locks on an act that brings nothing (hold the thing, away from it), so no need is met. The control asked before any tuning fails: none was started.
-- The suspected cause: the cells of the value and of its rise had for background the agent's `tonic` (47 Hz, made up by a weight 2.1 times larger), where S06's bench has 100 Hz. They now have an input of their own at 100 Hz (`steady`). Not yet shown: on
-  the bench one life of 15 s without reward leaves the weights at 1.2 to 2.0 and the worths at 0.7, too short to conclude.
+- The suspected cause: the cells of the value and of its rise had for background the agent's `tonic` (47 Hz, made up by a weight 2.1 times larger), where S06's bench has 100 Hz. They now have an input of their own at 100 Hz (`steady`). On the
+  bench so changed, two lives without reward keep every weight between 0.9 and 2.0 and every worth at 0.7; with the reward the weights of the situation paid rise (seeds 0 and 1, one need met a life). Still to be shown in the agent.
 - `reward` meets needs but not in the order: one useless act is kept (0 then 3, 3 then 2).
 - The bench's `wired` condition, as gates, makes 4 acts a need on the 40 lives run. They were seeds 100 to 139 by mistake (the seeds' variable is `S07_SEEDS` for both folders, not `S07A_SEEDS`). Nothing learns there and nothing was tuned on it, but the
   worlds of seeds 100 to 111 were seen once, with the order written.
 - Memory: that run held up to 18 GB, one life at a time, because every neuron's spikes were kept (`docs/tech_debt.md`). 8,260 neurons of 264,354 are kept now; the memory of a life is to be measured again before the next run of the agent.
+- **The wait for an act's effect lasted 50 ms**, on the bench and in the agent, whose wiring is the same: its timer was driven by a latch, not by `tonic`. It was over before the body set off, the next choice was made on the way, and the arrival was
+  not taken in: the situation at the store read as the one before, which was then paid in its place. Paced by `tonic` with `WAIT` 1.0, the bench's wired condition (neurons, seeds 0 and 1) meets 6 needs of 6 in 4 acts each, the situation read right
+  24 times of 24. At 0.7 the wait took 0.6 to 1.5 s and one act of 21 never ended. The table above was made before this.

@@ -120,7 +120,7 @@ part "an act: the effector that brings what is wanted, its effect awaited, a pau
     state renewed cleared by rehanded, new_question
     state rehanded cleared by lull, new_question
     waited = any(moving, lull, renewed)
-    hanging_on = acted & !waited
+    hanging_on = tonic & acted & !waited        # paced by `tonic`: a latch alone drove the timer to its end in 50 ms, before the body set off
     wait_over = slow(any(hanging_on))
     lull_due = wait_over & !moving              # the wait has begun before the body sets off: what is left of it does not end it on the way
     lull <- lull_due

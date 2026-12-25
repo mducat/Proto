@@ -51,7 +51,7 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores):   # one need,
     question "need %d" % n
     _t0, _acts, _walked, _is_met, _lost = now(), 0, 0, False, None
     body["holds"] = None
-    pulse new_question for 200
+    pulse new_question for 400
     wait 700
     pulse ended_on for 100
     while now() - _t0 < W_NEED:
