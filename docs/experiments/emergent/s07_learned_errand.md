@@ -121,15 +121,32 @@ First run of the agent with the repaired value (burst masked) and the wait's tim
 
 **The bench with both corrections** (2026-12-26, tuning seeds 0 and 1, 16 needs a life; two lives a cell, development only: no claim).
 
-| condition | needs met, of 16 | acts a need, last six (4 is the least) | situations whose right want leads by 1 mV, of 4 |
-|---|---|---|---|
-| `value` | 4; 16 | none met; 4.2 | 3; 3 |
-| `reward` | 14; 9 | 8.4 over the five met; 12.3 over the three met | 3; 2 |
-| `unpaid` | 16; 16 | 14.2; 7.7 | 0; 0 |
+| condition | needs met, of 16 | acts a need, last six (4 is the least) | situations whose right want leads by 1 mV, of 4 | lives learned | lives locked (the last six needs all unmet) |
+|---|---|---|---|---|---|
+| `value` | 4; 16 | none met; 4.2 | 3; 3 | 1 | 1 |
+| `reward` | 14; 9 | 8.4 over the five met; 12.3 over the three met | 3; 2 | 0 | 0 |
+| `unpaid` | 16; 16 | 14.2; 7.7 | 0; 0 | 0 | 0 |
+
+- **A rule that learns can do worse than one that does not, by locking**: without reward every need is met in the end, by chance.
 
 - **`value`, one life learns the errand**: in 4 or 5 acts from the fifth need on. **The other learns three situations and locks in the fourth**: at the store it goes to the store again, or leaves it. Cause: `better` fires at some 250 Hz after *any* act made there (323 acts that
-  changed nothing), because it does not fall silent in a situation worth much (table in [S06](s06_learned_sequence.md)). Corrected with `BEFORE` 14, chosen on the rates and not on what is learned.
+  changed nothing), because it does not fall silent in a situation worth much (table in [S06](s06_learned_sequence.md)). Corrected by a stronger hold of `better` by `before` (`BEFORE`, below).
 - **`reward`** keeps one useless act in each life, `3 > 1` (take, at the store), as prediction 2 says.
 - **`unpaid` favours no want, but its acts fall.** Right choices: 46 of 312 (0.15) in the first five needs, 92 of 231 (0.40) after; chance is 0.25, so the first needs are under it. Not explained: to be
-  compared with frozen weights (`s07_bench3`). A cause to test: each mark
+  compared with frozen weights (`s07_bench3`). It is not "no preference and no repeat": late, the right want is the first one tried in 42 visits of 92 (0.46; 0.25 with no preference), and the last want is made again at the next try 0.37 of the time, as early.
+  Early it is first in 4 visits of 46, and the wrong wants are repeated away from the thing (1 and 3) and holding it (0, 1 and 3 alike). A cause to test: each mark
   costs a little, a useless act is made again and again and a right one once, so the cost alone wears the useless ones faster (`COST=0`, `s07_bench4`).
+
+**The hold on `better`, chosen on rates** (2026-12-26, `rise.py`: the wired bench, worths frozen, one life a cell, `better` in Hz in the first 100 ms of a situation, then from 0.5 to 1 s).
+
+| `BEFORE` | worth 0.7 to 2 | 2 to 4 | 4 to 6 | 4.5 to 5.5 |
+|---|---|---|---|---|
+| 9.5 (S06's) | 182, 0 | 330, 112 | 366, 257 | 335, 225 |
+| 10.5 | 131, 0 | 292, 12 | 327, 154 | 277, 112 |
+| 11 | 106, 0 | 270, 1 | 300, 89 | 237, 45 |
+| **12** | 67, 0 | 220, 0 | 239, 0 | 166, 0 |
+| 14 | 7, 0 | 139, 0 | 123, 0 | 88, 0 |
+
+- **12 is kept**: silent when nothing changes, and every rise seen. At 14 a small rise is all but missed.
+- **What is left**: where situations are worth much, a change is seen for some 100 ms even when it brings no rise (6 to 6: 148 to 187 Hz; 3.5 to 3.5: 80 to 123) or a fall (6 to 4: 97 to 109). The burst of a new situation gets through before it is silenced. An act that goes back is
+  then paid a little. At a worth of 0.7, where a life without reward stays, there is none.

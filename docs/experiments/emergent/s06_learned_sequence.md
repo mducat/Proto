@@ -83,8 +83,8 @@ changes: its comparison with the recent past (`before`) falls behind at high rat
 | **`better`, nothing changing (Hz)** | 0 | 0 | 3 | **45** | **144** | **255** |
 
 So the rule as reported pays a choice by the rise *and* by being in a situation already worth much. What is counted stands (lives that settle, none without reward or with the worths frozen), but not the sentence "paid by the rise alone". In
-the chain it does no visible harm: a situation is worth much once what follows it is learned. In S07 one life of two was locked by it. With `better` held back more by `before` (14 in place of 9.5) it is silent at 3.5 and at 6; that setting has not been run on
-S06's tasks.
+the chain it does no visible harm: a situation is worth much once what follows it is learned. In S07 one life of two was locked by it. With `better` held back more by `before` (12 in place of 9.5) it is silent once a situation has settled and still sees a rise ([S07](s07_learned_errand.md)). **Owed**: that setting on
+S06's tasks, with a validation and new report seeds (124 on).
 
 **Not run, and why**: the value at 24 choices and the Brian2 check of the reported setting, which would have measured the leak; the reward alone at 24.
 

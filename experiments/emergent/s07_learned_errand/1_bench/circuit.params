@@ -47,7 +47,7 @@ lately.worth     : w=0.064 ?LATE, slow=True     # as S06's repaired rule
 before.lately    : w=0.064 ?LATE, slow=True
 better.worth     : w=20
 better.reward    : w=60
-better.until     : w=14 ?BEFORE                 # S06 has 9.5: there `better` fires on and on, up to 255 Hz, in a situation worth much where nothing changes
+better.until     : w=12 ?BEFORE                 # S06 has 9.5: there `better` fires on and on, up to 255 Hz, in a situation worth much where nothing changes; at 14 small rises are missed
 better.steady    : w=0.5
 worse.before     : w=12
 worse.until      : w=8
