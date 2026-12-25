@@ -32,6 +32,18 @@ id (`L66.2`), a path, a folder's name from before the ids (`l66_world`) or a wor
 
 Comments say why, not what the line already says.
 
+**Short names for the pages.** A part is named by a sentence, too long for the page's list, its score or a node drawn
+small. There its name is cut from the sentence and its group is the folder that writes it. A folder may say
+better in an optional `parts.names` beside its `circuit.net`:
+
+    group Supposing and doubt
+        next supposition = the next supposition
+        ways = module way
+
+After `=`: the part's name or its start, or `module` and a module's name (its count is added, `ways ×4`). The names of
+the libraries a circuit `use`s come with them (as the libraries are now, whatever their pin); the experiment's own win. The compiler, the pins and the
+runs' keys do not read this file: naming a part changes no fingerprint and runs nothing again (`proto.lif.view.names`).
+
 **Libraries: experiments use libraries, libraries use libraries.** An experiment `use`s only libraries
 (`experiments/lib/`), never another experiment; a library `use`s only other libraries, pinned (`@`), never an
 experiment, so that a change to an experiment never reaches a library, and a change to a library reaches another only

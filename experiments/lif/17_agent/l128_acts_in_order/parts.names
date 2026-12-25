@@ -1,0 +1,12 @@
+# What the pages call this circuit's parts, and the group each is shown in (docs/netlang.md, "Short names").
+
+group Needs
+    nothing can be done = nothing can be done
+
+group Acting
+    something to do = the question ended on a thing
+    what is wanted next = what is wanted, in order
+    where to = where to: the thing
+    an act = an act: an effector fired
+    which effector = which effector
+    effectors = module motor

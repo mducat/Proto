@@ -7,17 +7,20 @@
 <style>
 :root {
   --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #d9d7cf; --grid: #e6e4dc;
-  --accent: #2f5fd0; --bad: #cf3f3f;
+  --accent: #2f5fd0; --bad: #cf3f3f; --key: #1f5a52; --now: #cf3f3f; --chosen: #1d1d1b; --wire: #cfcdc4; --into: #2f5fd0; --outof: #2e7d4f; --area: #3a8271;
+  --ramp: #e6e4dc, #1f5a52;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
-    --accent: #7ea2ff; --bad: #f07272;
+    --accent: #7ea2ff; --bad: #f07272; --key: #e6f5b8; --now: #ff8a65; --chosen: #ffffff; --wire: #3a3935; --into: #7ea2ff; --outof: #e6f5b8; --area: #cbe0ad;
+  --ramp: #2a2a27, #e6f5b8;
   }
 }
 :root[data-theme="dark"] {
   --bg: #161615; --panel: #20201e; --ink: #ecebe6; --muted: #9a998f; --line: #3a3935; --grid: #2a2a27;
-  --accent: #7ea2ff; --bad: #f07272;
+  --accent: #7ea2ff; --bad: #f07272; --key: #e6f5b8; --now: #ff8a65; --chosen: #ffffff; --wire: #3a3935; --into: #7ea2ff; --outof: #e6f5b8; --area: #cbe0ad;
+  --ramp: #2a2a27, #e6f5b8;
 }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--ink); display: flex; flex-direction: column; overflow: hidden; }
@@ -35,8 +38,7 @@ body { background: var(--bg); color: var(--ink); display: flex; flex-direction: 
 <script>
 const G = JSON.parse(document.getElementById("data").textContent);
 document.title = G.title;
-const bp = Blueprint(document.getElementById("app"), G, { title: G.title });
-window.addEventListener("resize", () => bp.fit());
+Blueprint(document.getElementById("app"), G, { title: G.title });
 </script>
 </body>
 </html>

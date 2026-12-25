@@ -1,0 +1,13 @@
+# What the pages call this library's parts, and the group each is shown in (docs/netlang.md, "Short names").
+
+group Senses
+    inputs and clock = inputs: objects and relations
+
+group Tokens and links
+    tokens = module token
+    writing = writing: the first free token
+    links = links: each token
+
+group Asking and searching
+    current token, answer = the agent, the token reached
+    step along a link = the step: the matched token

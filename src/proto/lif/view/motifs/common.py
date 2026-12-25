@@ -189,15 +189,31 @@ def _deflate(raw: bytes) -> str:
     return base64.b64encode(zlib.compress(raw, 6)).decode("ascii")
 
 
+def with_names(run: dict, entries) -> dict:
+    """A run with what the page derives from it as it is drawn, not kept with it: the short names and groups of its
+    circuit's parts (`view.names`, from the entries of its folder), and its leaks by family."""
+    from ...lang.viewer.rates import leak_families
+    from ..names import named
+
+    graph = run.get("blueprint")
+    if graph:
+        run = {**run, "blueprint": {**graph, "short": named(graph, entries)}}
+    if run.get("windows"):
+        run = {**run, "windows": [{**w, "families": leak_families(w["leaks"])} for w in run["windows"]]}
+    return run
+
+
+ASSETS = ("blueprint.css", "page.css", "blueprint.js", "replay.js", "page.js", "scenes.js")  # each at its /*NAME_EXT*/
+
+
 def write_page(data: dict, out: Path) -> None:
     """The page with its data compressed, which it inflates as it opens: the data as JSON (deflate, then base64), and
     each run's activity apart, every population's bytes one after the other in the order of its `names` (`packed`:
-    the index of its blob). A page of L78 held 119 MB of activity as base64 a population and 10 MB of blueprint: 38 MB
+    the index of its blob); `data["names"]`, the entries of `view.names`, is read here. A page of L78 held 119 MB of activity as base64 a population and 10 MB of blueprint: 38 MB
     and 1 MB so (most bins repeat)."""
-    from proto.lif.view.blueprint import assets
-
     blobs, runs = [], []
     for r in data.get("runs", []):
+        r = with_names(r, data.get("names") or ())
         a = r.get("activity") or {}
         if a.get("rates"):
             names = list(a["rates"])
@@ -205,12 +221,14 @@ def write_page(data: dict, out: Path) -> None:
             r = {**r, "activity": {**{k: v for k, v in a.items() if k != "rates"}, "rates": {}, "names": names,
                                    "packed": len(blobs) - 1}}
         runs.append(r)
+    data = {k: v for k, v in data.items() if k != "names"}  # read above
     data = {"deflated": _deflate(json.dumps({**data, "runs": runs}, separators=(",", ":")).encode("utf-8")),
             "blobs": blobs}
 
-    style, script = assets()  # the blueprint card's component
-    template = resources.files("proto.lif.view").joinpath("motifs.html").read_text(encoding="utf-8")
-    template = template.replace("/*BLUEPRINT_CSS*/", style).replace("/*BLUEPRINT_JS*/", script)
+    here = resources.files("proto.lif.view")
+    template = here.joinpath("motifs.html").read_text(encoding="utf-8")
+    for name in ASSETS:
+        template = template.replace(f"/*{name.upper().replace('.', '_')}*/", here.joinpath(name).read_text(encoding="utf-8"))
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(template.replace("/*DATA*/null", payload), encoding="utf-8")

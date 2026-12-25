@@ -1,0 +1,12 @@
+# What the pages call this library's parts, and the group each is shown in (docs/netlang.md, "Short names").
+
+group The map
+    surveying = surveying
+    the wave = the wave: the goal
+    wave read-out = what the protocol reads of the wave
+    guided walk = the walk guided
+    where the agent is = where the agent is, moved
+    move taken = the move taken
+
+group Senses
+    world seen = the world seen

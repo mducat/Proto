@@ -1,0 +1,4 @@
+# What the pages call this library's parts, and the group each is shown in (docs/netlang.md, "Short names").
+
+group Tokens and links
+    shared binding = the binding shared

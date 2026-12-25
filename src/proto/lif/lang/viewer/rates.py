@@ -184,6 +184,26 @@ def leaks(bench, net, t0: float, t1: float) -> list[tuple]:
     return sorted(found, key=lambda x: -x[1])
 
 
+def leak_families(found: list) -> list[dict]:
+    """The leaks (`leaks`, or a page's rows of the same shape) by family, the gates of one name but for its indices:
+    {"name": "match_k_wj", "rows": [their places in `found`], "top": the highest rate}, the worst family first. An
+    index all of them share stays a number (`taken_k_w0`)."""
+    families: dict[tuple, list[int]] = {}
+    for i, row in enumerate(found):
+        pieces = re.split(r"(\d+)", row[0])
+        families.setdefault(tuple(pieces[0::2]), []).append(i)
+    out = []
+    for words, rows in families.items():
+        numbers = [re.findall(r"\d+", found[i][0]) for i in rows]
+        letters = iter("kjnmpq" + "x" * len(words))
+        name = words[0]
+        for at, word in enumerate(words[1:]):
+            same = {n[at] for n in numbers}
+            name += (same.pop() if len(same) == 1 else next(letters)) + word
+        out.append({"name": name, "rows": rows, "top": max(found[i][1] for i in rows)})
+    return sorted(out, key=lambda f: -f["top"])
+
+
 def trace(bench, names: list[str], t0: float, t1: float, ms: float = 50.0) -> str:
     lines = ["  ms  " + " ".join(f"{n[-10:]:>10}" for n in names)]
     for a in np.arange(t0, t1, ms):

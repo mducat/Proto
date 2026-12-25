@@ -6,15 +6,22 @@
 // and nodes don't open.
 //
 // With a recording (options.activity: every population's rate, packed by the motif viewer, with options.phases and
-// options.end), a time bar lights nodes, ports, populations and links by their rates at the time chosen; the time
-// can be shared with a page (options.time, options.onTime, bp.setTime).
+// options.end), nodes, ports, populations and links are lit by their rates at the time shown, which the page gives
+// (options.time, bp.setTime) and a click in a chart asks to change (options.onTime).
 //
-//   const bp = Blueprint(element, graph, { title, lesion, activity, phases, end, time, onTime, names });
+//   const bp = Blueprint(element, graph, { title, lesion, activity, phases, end, time, onTime, names, side, onChoose });
 // options.names: what a population stands for ({at_0: "where it places itself: o10 (place 4)"}, from a protocol's
 // `display` lines), shown beside its name. In a module's block, a copy's index is named by the module (`token k=3`).
-//   bp.fit(), bp.setTime(t), bp.reveal(populations), bp.destroy()
+// options.side: an element of the page for the details of what is chosen (else a panel of its own, on the right).
+// graph.short: the parts' short names and groups (proto.lif.view.names).
+//   bp.items: what a list or a score of the circuit has a row for: its parts (a large circuit) or its nodes, each
+//     { key, name, full, group, pops, series (its highest rate, a byte a bin), median }; bp.level(item, t): 0 to 1
+//   bp.choose(key), options.onChoose(key or null): the item chosen, from the page or from the drawing
+//   bp.fit(), bp.setTime(t), bp.reveal(populations), bp.redraw() (the page's colours changed), bp.destroy(), bp.help
 // bp.reveal opens the parts that hold the populations given, chooses their node (its details and chart in the panel)
 // and centres the view on it; it returns false when no node holds them.
+// Zoomed far out, a part's card is a plain node lit by its rate, with the names of the part chosen, of the one under
+// the pointer and its neighbours, and of the parts firing well above their own median (`placeNames`).
 function Blueprint(root, G, options = {}) {
   const NS = "http://www.w3.org/2000/svg", uid = "bp" + Math.random().toString(36).slice(2, 8);
   const css = name => getComputedStyle(root).getPropertyValue(name).trim();
@@ -48,52 +55,46 @@ function Blueprint(root, G, options = {}) {
   root.innerHTML = `
     <div class="bp-bar">
       ${options.title ? `<b class="bp-title">${esc(options.title)}</b>` : ""}
-      <label class="bp-meta">lesion <select class="bp-lesion"></select></label>
-      <button class="bp-fold">fold all</button><button class="bp-unfold">unfold all</button>
-      <button class="bp-open" title="open every node shown that has more than one population (families folded stay folded: unfold them first to open their members); the layout can take a few seconds">open all</button>
-      <button class="bp-close" title="close every node opened">close all</button><button class="bp-fit">fit</button>
-      ${G.statements ? `<button class="bp-parts-close" title="each part of circuit.net as one card, the links between parts one per pair">close parts</button>
-      <button class="bp-parts-open" title="every part opened: a node per line (the links between parts still one per pair; hover a node for its own)">open parts</button>` : ""}
-      <label class="bp-meta" title="a gate by disinhibition is a gate and its hold: drawn as a lock on the gate, or as two populations">
-        <input type="checkbox" class="bp-holds"> show holds</label>
-      <input class="bp-find" placeholder="find a node" aria-label="find a node" size="14">
-      <span class="bp-legend">
+      <button class="bp-fit" title="the whole circuit in view">Fit</button>
+      ${G.statements ? `<button class="bp-parts-open" title="every part opened: a node per line (the links between parts still one per pair; hover a node for its own)">Open parts</button>
+      <button class="bp-parts-close" title="each part of circuit.net as one card, the links between parts one per pair">Close parts</button>` : ""}
+      <input class="bp-find" type="search" placeholder="Find a node" aria-label="Find a node or a population in the drawing">
+      <details class="bp-more"><summary>More</summary><div class="bp-more-in">
+        <label>Lesion <select class="bp-lesion"></select></label>
+        <div class="bp-pair"><button class="bp-unfold" title="the copies of a line, each its own node">Unfold copies</button><button class="bp-fold" title="the copies of a line back into one node">Fold copies</button></div>
+        <div class="bp-pair"><button class="bp-open" title="open every node shown that has more than one population (families folded stay folded: unfold them first to open their members); the layout can take a few seconds">Open nodes</button>
+        <button class="bp-close" title="close every node opened">Close nodes</button></div>
+        <label title="a gate by disinhibition is a gate and its hold: drawn as a lock on the gate, or as two populations">
+          <input type="checkbox" class="bp-holds"> Show holds</label>
+        ${options.activity ? `<label title="off: the drawing without its activity"><input type="checkbox" class="bp-active" checked> Show activity</label>` : ""}
+        <div class="bp-legend">
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="var(--accent)" stroke-width="2"/></svg>excites</span>
         <span><svg width="30" height="10"><path d="M2 5 H24" stroke="var(--bad)" stroke-width="2"/><path d="M26 1 V9" stroke="var(--bad)" stroke-width="2"/></svg>inhibits</span>
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="rgb(var(--learn))" stroke-width="2" stroke-dasharray="5 3"/></svg>learned</span>
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="1 3"/></svg>opens a gate (🔒)</span>
         <span><svg width="30" height="10"><path d="M2 5 H26" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 3" opacity=".5"/></svg>cut by the lesion</span>
-        ${G.statements ? `<span class="bp-legend-head" title="a part's card takes the colour of most of its lines (the inputs it declares and grey ones aside); the strip at its foot gives the share of each kind">parts:</span>` +
-          [["--m-input", "input"], ["--m-latch", "state"], ["--m-register", "register"], ["--m-gate", "gate, write"], ["--m-and", "a &amp; !b"], ["--m-not", "not"], ["--m-binding", "wta, atleast"], ["--m-population", "any, bus, +="]]
-            .map(([c, name]) => `<span><svg width="10" height="10"><rect width="10" height="10" rx="2" fill="rgb(var(${c}))"/></svg>${name}</span>`).join("") : ""}
-      </span>
+        ${G.statements ? [["--m-input", "input"], ["--m-latch", "state"], ["--m-register", "register"], ["--m-gate", "gate, write"], ["--m-and", "a &amp; !b"], ["--m-not", "not"], ["--m-binding", "wta, atleast"], ["--m-population", "any, bus, +="]]
+            .map(([c, name]) => `<span title="a part's card takes the colour of most of its lines (the inputs it declares and grey ones aside); the strip at its foot gives the share of each kind"><svg width="30" height="10"><rect x="9" width="10" height="10" rx="2" fill="rgb(var(${c}))"/></svg>${name}</span>`).join("") : ""}
+        </div>
+      </div></details>
     </div>
-    ${options.activity ? `<div class="bp-timebar">
-      <button class="bp-play">play</button>
-      <button class="bp-stop" title="stop: the drawing without its activity; moving the time or playing brings it back">stop</button>
-      <select class="bp-speed" title="the speed of play, in the run's time per second" aria-label="speed of play">
-        <option value="100">×0.1</option><option value="250">×0.25</option><option value="500" selected>×0.5</option>
-        <option value="1000">×1</option><option value="2000">×2</option><option value="4000">×4</option>
-        <option value="8000">×8</option><option value="16000">×16</option><option value="32000">×32</option><option value="64000">×64</option></select>
-      <button class="bp-step" data-dir="-1" title="the phase before">◀</button>
-      <button class="bp-step" data-dir="1" title="the phase after">▶</button>
-      <input type="range" class="bp-time" min="0" step="10" aria-label="time in the run">
-      <span class="bp-at bp-meta"></span></div>` : ""}
     <div class="bp-main">
       <div class="bp-view">
-        <svg class="bp-canvas" aria-label="the circuit as a blueprint"><g class="bp-world"></g></svg>
+        <svg class="bp-canvas" aria-label="the circuit as a blueprint"><g class="bp-world"></g></svg><div class="bp-names"></div>
         <div class="bp-tip"></div><div class="bp-loading">laying out…</div><div class="bp-probes"></div>
       </div>
-      <aside class="bp-side"><p class="bp-meta">${G.statements ? STATEMENTS + HELP.slice(HELP.indexOf("Drag the background")) : HELP}</p></aside>
+      ${options.side ? "" : `<aside class="bp-side"></aside>`}
     </div>`;
   const $ = sel => root.querySelector(sel);
-  const svg = $(".bp-canvas"), world = $(".bp-world"), tip = $(".bp-tip"), side = $(".bp-side"), find = $(".bp-find");
-  const loading = $(".bp-loading"), lesionMenu = $(".bp-lesion");
+  const svg = $(".bp-canvas"), world = $(".bp-world"), tip = $(".bp-tip"), side = options.side || $(".bp-side"), find = $(".bp-find");
+  const loading = $(".bp-loading"), lesionMenu = $(".bp-lesion"), help = G.statements ? STATEMENTS + HELP.slice(HELP.indexOf("Drag the background")) : HELP;
+  side.classList.add("bp-details");
+  const empty = () => { side.innerHTML = options.side ? `<p class="bp-meta">Click a ${units === "parts" ? "part" : "node"}, in the drawing or in the list, for its details and its rate over the run.</p>` : `<p class="bp-meta">${help}</p>`; };
 
   // ---- activity: every population's rate (Hz, a byte per bin), decoded on demand ----
   const A = options.activity || null, phases = options.phases || [], end = options.end || (A ? A.n * A.bin : 0);
-  let now = Math.max(0, Math.min(end - 1, options.time || 0)), playing = null;
-  let stopped = false;  // stopped: the drawing as it is without a recording (the time bar or play bring it back)
+  let now = Math.max(0, Math.min(end - 1, options.time || 0));
+  let stopped = false;  // stopped: the drawing as it is without a recording ("Show activity" unticked)
   const decoded = {};
   function series(pop) {
     if (!(pop in decoded)) {
@@ -114,6 +115,56 @@ function Blueprint(root, G, options = {}) {
   const lit = hz => Math.min(1, hz / 80);
   const elk = typeof ELK !== "undefined" ? new ELK() : null;
 
+  let copyOf = new Map();  // a copy's block -> { module (its module's block), k }
+  // ---- the parts' names, and the items a page's list and score have a row for ----
+  const NAMED = (G.short || {}).names || {};
+  function short(part) {
+    if (NAMED[part]) return NAMED[part][0];
+    const copy = copyOf.get(part);  // a copy of a module's block, unfolded: `tokens 3`
+    return copy ? `${short(copy.module).replace(/ ×\d+$/, "")} ${copy.k}` : part;
+  }
+  // the highest rate among `pops` in each bin, a byte a bin
+  function highest(pops) {
+    const out = new Uint8Array(A ? A.n : 0);
+    for (const p of pops) {
+      const s = series(p);
+      if (s) for (let i = 0; i < out.length; i++) if (s[i] > out[i]) out[i] = s[i];
+    }
+    return out;
+  }
+  const readable = name => name.replace(/\u200b/g, "");
+  function itemsOf() {  // a part of a large circuit, a node (a family of copies) of a small one
+    const found = new Map();
+    for (const n of G.nodes) {
+      const key = units === "parts" ? n.part : n.group ? `${n.part}|${n.group}` : "n" + n.id;
+      if (!found.has(key)) found.set(key, { key, raws: [], pops: [], ...(units === "parts"
+        ? { name: short(n.part), full: n.part, group: (NAMED[n.part] || [])[1] || "circuit" }
+        : { name: readable(n.group || n.name), full: n.text || n.motif, group: short(n.part) }) });
+      const it = found.get(key);
+      it.raws.push(n);
+      const outs = Object.values(n.outputs).flat();
+      it.pops.push(...(outs.length ? outs : units === "parts" ? [] : n.pops));
+    }
+    const list = [...found.values()], rank = (G.short || {}).groups || [];
+    for (const it of list) {
+      if (!it.pops.length) it.pops = it.raws.flatMap(n => n.pops);
+      if (units === "nodes" && it.raws.length > 1) it.name += ` ×${it.raws.length}`;
+      if (!A) continue;
+      it.series = highest(it.pops);
+      it.median = Math.min(1, [...it.series].sort((a, b) => a - b)[it.series.length >> 1] / 80);
+    }
+    const written = p => (G.parts || []).indexOf(p) + 1 || 1e9;
+    if (units === "parts") list.sort((a, b) => rank.indexOf(a.group) - rank.indexOf(b.group) || written(a.key) - written(b.key));
+    return list;
+  }
+  function itemRate(it, t = now) {
+    const i = Math.floor(t / A.bin), s = it.series;
+    if (A.bin >= 50) return s[i] || 0;
+    return ((s[i - 1] || 0) + (s[i] || 0) + (s[i + 1] || 0)) / 3;
+  }
+  const level = (it, t = now) => A && !stopped ? lit(itemRate(it, t)) : 0;
+  const UNUSUAL = .42;  // a part is named when it is lit this much more than at its median
+
   // ---- the view: raw nodes, with folded families merged, and the nodes opened ----
   const unfolded = new Set(), opened = new Set();
   let lesion = options.lesion && G.lesions[options.lesion] ? options.lesion : "", showHolds = false;
@@ -126,7 +177,6 @@ function Blueprint(root, G, options = {}) {
   let view = null, pos = {}, portRel = {}, selected = null, hovered = null, hoveredBox = null, layers = {}, generation = 0, destroyed = false;
   // a module's block (statements: `in token ×8`) unfolds into one block per copy (`token[3]`)
   const unfoldedModules = new Set(), MODULES = G.modules || {};
-  let copyOf = new Map();  // a copy's block -> { module (its module's block), k }
   const partOf = n => n.copy != null && unfoldedModules.has(n.part) ? `${MODULES[n.part].name}[${n.copy}]` : n.part;
   const familyKey = n => n.group ? `${partOf(n)}|${n.group}` : null;
   // a circuit written as text, past a few dozen nodes: each part (a section of circuit.net, a module's block) drawn
@@ -135,6 +185,11 @@ function Blueprint(root, G, options = {}) {
   const expanded = new Set();
   const nodeCount = () => new Set(G.nodes.map(n => familyKey(n) || n.id)).size;
   let collapsing = !!G.statements && nodeCount() > 60;
+  const units = collapsing ? "parts" : "nodes", items = itemsOf(), itemByKey = new Map(items.map(it => [it.key, it]));
+  const itemOfRaw = new Map(items.flatMap(it => it.raws.map(n => [n.id, it])));
+  let chosen = null;  // the key of the item chosen: kept when its part is opened or closed
+  const tell = key => { if (key !== chosen) { chosen = key; if (options.onChoose) options.onChoose(key); } };
+  empty();
   const isCollapsed = part => collapsing && !expanded.has(part);
   const LINK_KIND = l => l.plastic ? "learned" : l.kind === "opens" ? "opens" : l.sign;
   function buildView() {
@@ -340,7 +395,7 @@ function Blueprint(root, G, options = {}) {
     };
     for (const l of [...next.links, ...next.partLinks]) delete l.route;
     if (elk) {
-      const out = await elk.layout(graph);
+      const out = await elk.layout(graph), wider = G.statements && collapsing ? spread(out) : null;
       for (const part of out.children) {
         if (isCard(part)) {  // a part not opened: one node, its links in on its left, out on its right
           placed[part.id] = { x: part.x, y: part.y, w: part.width, h: part.height, boxes: {} };
@@ -356,6 +411,7 @@ function Blueprint(root, G, options = {}) {
         }
       }
       if (G.statements) routes(out, 0, 0);
+      if (wider) for (const pl of next.partLinks) if (pl.route) pl.route = pl.route.map(([x, y]) => [wider(x), y]);
     } else {  // no ELK (offline): the parts in columns
       let x = 0;
       for (const part of graph.children) {
@@ -370,9 +426,34 @@ function Blueprint(root, G, options = {}) {
       }
     }
     if (mine !== generation || destroyed) return;  // a newer layout, or the blueprint is gone
-    view = next; pos = placed; portRel = rel;
+    view = next; pos = placed; portRel = rel; boxCache.clear();
     loading.style.display = "none";
     render();
+  }
+  // the layers of parts moved apart, for a drawing about as wide for its height as the view (ELK's is a tall column):
+  // the gaps between layers widened alike, the parts themselves as they are. Gives where a point of a link goes
+  function spread(out) {
+    const r = svg.getBoundingClientRect(), wanted = Math.max(1.2, Math.min(2.6, r.width / Math.max(1, r.height)));
+    const layers = [];
+    for (const c of [...out.children].sort((a, b) => a.x - b.x)) {
+      const last = layers[layers.length - 1];
+      if (last && c.x <= last[1]) last[1] = Math.max(last[1], c.x + c.width); else layers.push([c.x, c.x + c.width]);
+    }
+    if (layers.length < 2) return null;
+    const x0 = layers[0][0], width = layers[layers.length - 1][1] - x0, top = Math.min(...out.children.map(c => c.y));
+    const height = Math.max(...out.children.map(c => c.y + c.height)) - top;
+    const more = Math.min(420, (wanted * height - width) / (layers.length - 1));
+    if (more <= 0) return null;
+    const at = x => {
+      let moved = 0;
+      for (let k = 1; k < layers.length; k++) {
+        const from = layers[k - 1][1], to = layers[k][0];
+        moved += more * Math.max(0, Math.min(1, (x - from) / Math.max(1e-6, to - from)));
+      }
+      return x + moved;
+    };
+    for (const c of out.children) c.x = at(c.x);
+    return at;
   }
   // a part's nodes for ELK; those with a frame (statements: in a module's block, the part of their line) framed
   const isFrame = c => c.id.startsWith("frame:");
@@ -489,6 +570,10 @@ function Blueprint(root, G, options = {}) {
     }
     return { boxes, inner };
   }
+  let T = { x: 40, y: 40, k: 1 };      // the view: where the drawing's origin is, and the zoom
+  const FAR = .5;                       // under this zoom, a part's card is a plain node
+  let distant = false, fitted = true;   // fitted: nobody has moved the view since it was fitted
+  const boxCache = new Map();  // the box of each part, for the names of the drawing zoomed out
   function render() {
     world.innerHTML = "";
     const defs = el("defs", {}, world);
@@ -514,7 +599,7 @@ function Blueprint(root, G, options = {}) {
     for (const [part, b] of boxes) {
       if (moduleOf(part)) { moduleFrame(part, b); continue; }
       el("rect", { x: b[0] - 16, y: b[1] - 36, width: b[2] - b[0] + 32, height: b[3] - b[1] + 52, rx: 10,
-        fill: "var(--panel)", "fill-opacity": .55, stroke: "var(--line)" }, layers.frames);
+        fill: "var(--panel)", "fill-opacity": .55, stroke: part === chosen ? "var(--chosen)" : "var(--line)" }, layers.frames);
       const t = el("text", { x: b[0] - 6, y: b[1] - 14, class: "bp-frame-label" }, layers.frames);
       const room = Math.max(8, Math.floor((b[2] - b[0] + 20) / 6.6));  // the label cut to the frame's width
       t.textContent = part.length > room ? part.slice(0, room - 1) + "…" : part;
@@ -581,7 +666,9 @@ function Blueprint(root, G, options = {}) {
   function setPart(part, open) {
     open ? expanded.add(part) : expanded.delete(part);
     selected = null;
+    if (chosen !== part && itemByKey.has(part)) tell(part);
     layout().then(() => {
+      if (itemByKey.has(part)) { const card = view.nodes.get("P:" + part); if (card) selected = card.id; cardDetails(partOfView(part)); drawNodes(); emphasize(); }
       const mine = [...view.nodes.values()].filter(v => v.part === part).map(v => pos[v.id]);
       if (open && mine.length) fitTo(mine, 1); else fit();
     });
@@ -680,7 +767,7 @@ function Blueprint(root, G, options = {}) {
       // a link back (to a part drawn before its source, against the flow): drawn faint until its part is hovered
       const a = boxOf(pl.from), b = boxOf(pl.to);
       pl.back = !!(a && b) && b[0] + b[2] <= a[0] + a[2];
-      pl.el = el("path", { d, fill: "none", stroke: kind === "mixed" ? "var(--muted)" : STROKE[kind],
+      pl.el = el("path", { d, class: "bp-wire", fill: "none", stroke: kind === "mixed" ? "var(--muted)" : STROKE[kind],
         "stroke-width": Math.min(7, 1.2 + Math.log2(Math.max(1, pl.n)) * .55), "stroke-opacity": .9,
         "stroke-dasharray": kind === "learned" ? "7 4" : kind === "opens" ? "2 4" : "none",
         "marker-end": kind === "opens" ? "" : `url(#${uid}-part-${kind})` }, layers.parts);
@@ -695,7 +782,7 @@ function Blueprint(root, G, options = {}) {
   const KIND_WORD = { "+": "excite", "-": "inhibit", learned: "learned", opens: "open a gate" };
   function partLinkTip(pl) {
     const cut = cutSet(), gone = lesion ? pl.projections.filter(p => cut.has(p)).length : 0;
-    return `<b>${esc(pl.from)}</b><br>→ <b>${esc(pl.to)}</b><br>${pl.n} projection${pl.n > 1 ? "s" : ""}: ` +
+    return `<b>${esc(short(pl.from))}</b> → <b>${esc(short(pl.to))}</b><br>${pl.n} projection${pl.n > 1 ? "s" : ""}: ` +
       Object.entries(pl.kinds).map(([k, n]) => `${n} ${KIND_WORD[k] || k}`).join(", ") +
       (gone ? `<br><span style="color:var(--bad)">${gone} cut by the lesion “${esc(lesion)}”</span>` : "") +
       `<br><span class="bp-tag">open the parts (their cards, ▸) to see which lines they join</span>`;
@@ -751,6 +838,7 @@ function Blueprint(root, G, options = {}) {
       if (v.card) {
         drawCard(g, v, p);
         g.addEventListener("mousedown", ev => startDrag(ev, v));
+        v.item = itemByKey.get(v.part);  // none for a copy of a module's block: its own outputs' rates
         g.addEventListener("dblclick", ev => { ev.stopPropagation(); setPart(v.part, true); });
         g.addEventListener("mouseenter", () => hover(v.id, null));
         g.addEventListener("mouseleave", unhover);
@@ -778,7 +866,10 @@ function Blueprint(root, G, options = {}) {
     paint();
   }
   // a part not opened: its title, what it holds, the names its lines define, a button that opens it
-  function drawCard(g, v, p) {
+  function drawCard(whole, v, p) {
+    v.far = el("rect", { class: "bp-far-node", rx: 4 }, whole);  // the part as a plain node, drawn far out
+    sizeFar(v);
+    const g = el("g", { class: "bp-card" }, whole);
     const t = cardText(v), mix = cardMix(v);
     // coloured by what its lines compute: the kind most of them are (the inputs it declares, then grey ones, only
     // when there is nothing else), and a strip along its foot with the share of each kind
@@ -787,7 +878,7 @@ function Blueprint(root, G, options = {}) {
     v.color = css(main); v.portEls = [];
     const accent = `rgb(${v.color})`;
     el("rect", { width: p.w, height: p.h, rx: 9, fill: "var(--panel)", stroke: accent,
-      "stroke-width": selected === v.id ? 2.6 : t.module ? 2.2 : 1.5 }, g);
+      class: selected === v.id ? "bp-chosen" : "", "stroke-width": selected === v.id ? 2.6 : t.module ? 2.2 : 1.5 }, g);
     v.band = el("path", { d: `M0 9 a9 9 0 0 1 9 -9 H${p.w - 9} a9 9 0 0 1 9 9 V${CARD_HEAD(t)} H0 z`,
       fill: `rgba(${v.color}, .32)` }, g);
     const total = mix.reduce((n, m) => n + m.n, 0), strip = el("g", {}, g);
@@ -817,7 +908,12 @@ function Blueprint(root, G, options = {}) {
     titled(b, "open the part: a node per line, with the links between them (or double-click the card)");
     b.addEventListener("mousedown", ev => ev.stopPropagation());
     b.addEventListener("click", ev => { ev.stopPropagation(); setPart(v.part, true); });
-    titled(g, v.part);
+    titled(whole, v.part);
+  }
+  function sizeFar(v) {  // its size on the screen at least that of a small node, whatever the zoom
+    const p = pos[v.id], w = Math.max(p.w, 22 / T.k), h = Math.max(Math.min(p.h, (16 + 200 * Math.max(0, T.k - .15)) / T.k), 8 / T.k);
+    for (const [k, x] of [["x", (p.w - w) / 2], ["y", (p.h - h) / 2], ["width", w], ["height", h]]) v.far.setAttribute(k, x.toFixed(1));
+    v.far.setAttribute("rx", (Math.min(4 / T.k, h / 3)).toFixed(1));
   }
   // inside a node opened, in the node's own coordinates (so that it moves with the node)
   function drawInside(g, v) {
@@ -923,6 +1019,8 @@ function Blueprint(root, G, options = {}) {
     const focusCard = focus && view.nodes.get(focus) && view.nodes.get(focus).card;
     for (const pl of view.partLinks) if (pl.el) {
       const mine = hoveredPart ? pl === hoveredPart : focusPart && (pl.from === focusPart || pl.to === focusPart);
+      const from = !hoveredPart && pl.from === focusPart, to = !hoveredPart && pl.to === focusPart;
+      pl.el.classList.toggle("bp-outof", from || pl === hoveredPart); pl.el.classList.toggle("bp-into", to && !from);
       fade(pl.el, hoveredPart || focusPart ? (mine ? (focusCard || hoveredPart ? 1 : .35) : .07) : pl.back ? .14 : .55);
     }
     // inside the nodes opened: in the population's own node, what touches it; in the others, the links across their
@@ -945,7 +1043,51 @@ function Blueprint(root, G, options = {}) {
       if (!v.g) continue;
       const match = !q || v.name.toLowerCase().includes(q) || v.members.some(m => m.pops.some(p => p.toLowerCase().includes(q)));
       fade(v.g, match ? "" : .25);
+      if (v.far) v.far.classList.toggle("bp-chosen", selected === v.id);
     }
+    if (distant) placeNames();
+  }
+  // the names shown over the drawing zoomed far out, in this order while there is room: the part chosen, the one under
+  // the pointer, its neighbours, and the parts lit well above their own median now
+  const names = $(".bp-names");
+  function placeNames() {
+    if (!distant || !view || !view.partLinks) { names.innerHTML = ""; return; }
+    const over = hovered && view.nodes.get(hovered) ? view.nodes.get(hovered).part : null, order = new Map();
+    const want = (part, cls) => { if (part && !order.has(part)) order.set(part, cls); };
+    if (units === "parts") want(chosen, "bp-name-chosen");
+    want(over, "bp-name-over");
+    if (hoveredPart) { want(hoveredPart.from, "bp-name-over"); want(hoveredPart.to, "bp-name-over"); }
+    if (over) for (const pl of view.partLinks) {
+      if (pl.to === over) want(pl.from, "bp-name-in");
+      if (pl.from === over) want(pl.to, "bp-name-out");
+    }
+    if (A && !stopped && units === "parts") {
+      const lit_ = items.map(it => [level(it) - it.median, it]).filter(x => x[0] >= UNUSUAL).sort((a, b) => b[0] - a[0]);
+      for (const [, it] of lit_) want(it.key, "bp-name-lit");
+    }
+    if (!A) for (const part of G.parts || []) want(part, "");  // nothing recorded: every name there is room for
+    const W = svg.clientWidth, H = svg.clientHeight, put = [], html = [];
+    for (const [part, cls] of order) {
+      const b = boxIn(part);
+      if (!b) continue;
+      const card = view.nodes.has("P:" + part), half = card ? Math.max((b[2] - b[0]) * T.k, 22) / 2 : (b[2] - b[0]) * T.k / 2;
+      const cx = T.x + (b[0] + b[2]) / 2 * T.k, y = card ? T.y + (b[1] + b[3]) / 2 * T.k : T.y + b[1] * T.k - 10;
+      if (cx < 0 || cx > W || y < 0 || y > H) continue;
+      const text = short(part), w = text.length * 6.9 + 12;
+      const sides = card ? [cx + half + 3, cx - half - 3 - w] : [cx - half];
+      const x = sides.find(x => x >= 0 && x + w <= W && !put.some(q => Math.abs(q.y - y) < 18 && x < q.x1 && x + w > q.x0));
+      if (x === undefined) continue;
+      put.push({ y, x0: x, x1: x + w });
+      html.push(`<span class="${cls}" style="${x < cx && card ? `right:${(W - x - w).toFixed(0)}px` : `left:${x.toFixed(0)}px`};top:${(y - 9).toFixed(0)}px">${esc(text)}</span>`);
+    }
+    names.innerHTML = html.join("");
+  }
+  function boxIn(part) {
+    if (!boxCache.has(part)) {
+      const b = partBox(part);
+      if (b) boxCache.set(part, b); else return null;
+    }
+    return boxCache.get(part);
   }
   function showTip(ev, html) {
     const r = $(".bp-view").getBoundingClientRect();
@@ -959,19 +1101,40 @@ function Blueprint(root, G, options = {}) {
   // what a node's activity is read from: its outputs (else all its populations), at most 12
   const watched = v => (v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops)).slice(0, 12);
   function cardDetails(v) {
-    const t = cardText(v), lines = new Map();
+    const t = cardText(v), lines = new Map(), it = itemByKey.get(v.part), copy = copyOf.get(v.part);
     for (const n of v.members) if (!lines.has(n.where || n.text)) lines.set(n.where || n.text, n);
-    const byPart = dir => view.partLinks.filter(pl => (dir === "in" ? pl.to : pl.from) === v.part)
-      .sort((a, b) => b.n - a.n).map(pl => `<li>${esc(dir === "in" ? pl.from : pl.to)} <span class="bp-tag">(${
-        Object.entries(pl.kinds).map(([k, n]) => `${n} ${KIND_WORD[k] || k}`).join(", ")})</span></li>`).join("");
-    side.innerHTML = `<h3 class="bp-name">${esc(t.module ? t.title[0] : v.part)}</h3><div class="bp-meta">a part of circuit.net, closed · ${esc(t.stats)}</div>` +
-      `<p><button class="bp-open-part">open the part ▸</button></p>` +
-      (A ? `<h4>activity (its outputs, Hz)</h4><div class="bp-panel-chart"></div>` : "") +
+    const joined = dir => view.partLinks.filter(pl => (dir === "in" ? pl.to : pl.from) === v.part).sort((a, b) => b.n - a.n);
+    const byPart = dir => joined(dir).map(pl => { const other = dir === "in" ? pl.from : pl.to; return `<li title="${esc(other)}">${esc(short(other))} <span class="bp-tag">(${
+        Object.entries(pl.kinds).map(([k, n]) => `${n} ${KIND_WORD[k] || k}`).join(", ")})</span></li>`; }).join("");
+    const isOpen = !view.nodes.has("P:" + v.part), m = moduleOf(v.part), group = (NAMED[copy ? copy.module : v.part] || [])[1];
+    side.innerHTML = `<h3 class="bp-name">${esc(short(v.part))}</h3><div class="bp-meta">${group ? esc(group) + " · " : ""}${esc(t.stats)}</div>` +
+      `<p class="bp-says">${esc(m ? t.title.join(", ") : v.part)}</p>` +
+      (A ? `<div class="bp-panel-chart" title="the highest rate among its outputs; a click sets the time"></div>` : "") +
+      `<p class="bp-meta"><span class="bp-in">${joined("in").length} parts in</span>, <span class="bp-out">${joined("out").length} parts out</span> ` +
+      `<button class="bp-open-part">${isOpen ? "Close the part" : "Open the part"}</button></p>` +
       `<h4>its lines (${lines.size})</h4><ul>${[...lines.values()].slice(0, 60).map(n =>
-        `<li><b>${esc((n.group || n.name).replace(/​/g, "").split(" · ")[0])}</b> <span class="bp-tag">${esc(n.text || "")}</span></li>`).join("")}${lines.size > 60 ? "<li>…</li>" : ""}</ul>` +
+        `<li><b>${esc(readable(n.group || n.name).split(" · ")[0])}</b> <span class="bp-tag">${esc(n.text || "")}</span></li>`).join("")}${lines.size > 60 ? "<li>…</li>" : ""}</ul>` +
       `<h4>from the parts</h4><ul>${byPart("in") || none}</ul><h4>to the parts</h4><ul>${byPart("out") || none}</ul>`;
-    side.querySelector(".bp-open-part").onclick = () => setPart(v.part, true);
-    panelChart(watched(v));
+    side.querySelector(".bp-open-part").onclick = () => setPart(v.part, !isOpen);
+    if (it) panelChart([it.name], [it.series]); else panelChart(watched(v));
+  }
+  // a part as its card has it, whether it is drawn closed or opened
+  const partOfView = part => view.nodes.get("P:" + part) || { part, card: true, outputs: new Map([["out", []]]),
+    members: G.nodes.filter(n => n.part === part || partOf(n) === part) };
+  // an item chosen from the page: its details, its node marked and brought into view where it isn't
+  function choose(key) {
+    const it = itemByKey.get(key);
+    if (!it || !view) return;
+    const raws = new Set(it.raws), shown = [...view.nodes.values()].filter(v => v.members.some(m => raws.has(m)));
+    if (!shown.length) return;
+    tell(key);
+    selected = units === "nodes" || shown[0].card ? shown[0].id : null;
+    units === "parts" ? cardDetails(partOfView(it.key)) : details(shown[0]);
+    drawFrames(); drawNodes(); emphasize();
+    const r = svg.getBoundingClientRect(), xs = shown.map(v => pos[v.id]);
+    const cx = T.x + (Math.min(...xs.map(p => p.x)) + Math.max(...xs.map(p => p.x + p.w))) / 2 * T.k;
+    const cy = T.y + (Math.min(...xs.map(p => p.y)) + Math.max(...xs.map(p => p.y + p.h))) / 2 * T.k;
+    if (cx < 20 || cy < 20 || cx > r.width - 20 || cy > r.height - 20) { T.x += r.width / 2 - cx; T.y += r.height / 2 - cy; fitted = false; apply(); }
   }
   function details(v) {
     if (v.card) return cardDetails(v);
@@ -986,7 +1149,7 @@ function Blueprint(root, G, options = {}) {
     }).join("");
     const cutInside = v.internal.filter(x => cut.has(x));
     side.innerHTML =
-      `<h3 class="bp-name">${esc(v.name)}${v.folded ? ` ×${v.members.length}` : ""}</h3><div class="bp-meta">${v.text ? `${esc(v.kind)} · ${esc(v.where)}` : esc(v.motif)} · ${esc(v.part)}</div>` +
+      `<h3 class="bp-name">${esc(v.name)}${v.folded ? ` ×${v.members.length}` : ""}</h3><div class="bp-meta">${v.text ? `${esc(v.kind)} · ${esc(v.where)}` : esc(v.motif)} · ${esc(short(v.part))}</div>` +
       (v.text ? `<pre class="bp-line">${esc(v.text)}</pre>` : "") +
       (v.values && Object.keys(v.values).length ? `<h4>values (circuit.params, resolved)</h4><ul>${Object.entries(v.values).map(([role, vs]) =>
         `<li><b>${esc(role)}</b>: ${esc(flat(vs))}</li>`).join("")}</ul>` : "") +
@@ -1021,7 +1184,7 @@ function Blueprint(root, G, options = {}) {
   }
 
   // ---- interaction: drag nodes, pan, zoom ----
-  let T = { x: 40, y: 40, k: 1 }, drag = null;
+  let drag = null;
   const pinned = new Set();  // probe windows pinned to the canvas: their place in the drawing's coordinates
   const placePinned = w => {
     const s = T.k / w.k0;  // the zoom since the window was pinned
@@ -1036,6 +1199,10 @@ function Blueprint(root, G, options = {}) {
     applying = 0;
     world.setAttribute("transform", `translate(${T.x},${T.y}) scale(${T.k})`);
     svg.classList.toggle("bp-far", T.k < .4);
+    const far = T.k < FAR && !!view && [...view.nodes.values()].some(v => v.card);
+    if (far !== distant) { distant = far; svg.classList.toggle("bp-distant", far); paint(); }
+    if (far) for (const v of view.nodes.values()) if (v.far) sizeFar(v);
+    placeNames();
     for (const w of pinned) placePinned(w);
   };
   const apply = () => { if (!applying) applying = requestAnimationFrame(applyNow); };
@@ -1058,7 +1225,7 @@ function Blueprint(root, G, options = {}) {
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
     if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
     drag.x = ev.clientX; drag.y = ev.clientY;
-    if (drag.pan) { T.x += dx; T.y += dy; apply(); return; }
+    if (drag.pan) { T.x += dx; T.y += dy; fitted = false; apply(); return; }
     if (drag.box) return;
     // a node, or a frame with its nodes: moved, the frames drawn again, and the links that end on them or on a
     // frame's port (a module's clears) traced again
@@ -1067,7 +1234,7 @@ function Blueprint(root, G, options = {}) {
       const p = pos[v.id]; p.x += dx / T.k; p.y += dy / T.k;
       v.g.setAttribute("transform", `translate(${p.x},${p.y})`);
     }
-    drawFrames();
+    boxCache.clear(); drawFrames(); if (distant) placeNames();
     // a route of ELK's moves with its two ends, and is given up for a curve when only one of them moves
     const shift = l => { l.route = l.route.map(([x, y]) => [x + dx / T.k, y + dy / T.k]); };
     for (const l of view.links) if (l.clears || ids.has(l.source) || ids.has(l.target)) {
@@ -1083,9 +1250,10 @@ function Blueprint(root, G, options = {}) {
   };
   const onUp = ev => {
     if (drag && drag.other && !drag.moved && ev && ev.button === 2) menu(drag.target, drag.x0, drag.y0);
-    if (drag && drag.box && !drag.moved) { selected = boxId(drag.v, drag.pop); popDetails(drag.v, drag.pop); drawNodes(); emphasize(); }
-    else if (drag && drag.node && !drag.moved) { selected = drag.node.id; details(drag.node); drawNodes(); emphasize(); }
-    else if (drag && drag.pan && !drag.other && !drag.moved && selected) { selected = null; drawNodes(); emphasize(); }
+    const pick = v => tell((itemOfRaw.get(v.members[0].id) || {}).key || null);
+    if (drag && drag.box && !drag.moved) { selected = boxId(drag.v, drag.pop); popDetails(drag.v, drag.pop); drawNodes(); emphasize(); pick(drag.v); }
+    else if (drag && drag.node && !drag.moved) { selected = drag.node.id; pick(drag.node); details(drag.node); drawNodes(); emphasize(); }
+    else if (drag && drag.pan && !drag.other && !drag.moved && (selected || chosen)) { selected = null; tell(null); empty(); drawFrames(); drawNodes(); emphasize(); }
     drag = null; svg.classList.remove("bp-panning");
   };
   window.addEventListener("mousemove", onMove);
@@ -1094,22 +1262,27 @@ function Blueprint(root, G, options = {}) {
     ev.preventDefault();
     const r = svg.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
     const k = Math.min(3, Math.max(.05, T.k * Math.exp(-ev.deltaY * .0015)));
-    T.x = mx - (mx - T.x) * k / T.k; T.y = my - (my - T.y) * k / T.k; T.k = k; apply();
+    T.x = mx - (mx - T.x) * k / T.k; T.y = my - (my - T.y) * k / T.k; T.k = k; fitted = false; apply();
   }, { passive: false });
-  function fit(only) { fitTo(only ? [pos[only]] : Object.values(pos)); }  // the whole graph, or one node
+  function fit() { fitTo(Object.values(pos)); fitted = true; }  // the whole graph
   function fitTo(xs, most = 1.2) {  // the boxes `xs` in view, zoomed in at most `most`
+    fitted = false;
     const r = svg.getBoundingClientRect();
     if (!xs.length || !xs[0] || !r.width) return;
     const x0 = Math.min(...xs.map(p => p.x)) - 40, y0 = Math.min(...xs.map(p => p.y)) - 60;
     const x1 = Math.max(...xs.map(p => p.x + p.w)) + 40, y1 = Math.max(...xs.map(p => p.y + p.h)) + 40;
-    T.k = Math.min(most, r.width / (x1 - x0), r.height / (y1 - y0));
-    T.x = (r.width - (x1 - x0) * T.k) / 2 - x0 * T.k; T.y = (r.height - (y1 - y0) * T.k) / 2 - y0 * T.k; apply();
+    const top = Math.max(0, $(".bp-bar").getBoundingClientRect().bottom - r.top), high = r.height - top;  // a bar over the drawing
+    T.k = Math.min(most, r.width / (x1 - x0), high / (y1 - y0));
+    T.x = (r.width - (x1 - x0) * T.k) / 2 - x0 * T.k; T.y = top + (high - (y1 - y0) * T.k) / 2 - y0 * T.k; apply();
   }
+
+  const resized = new ResizeObserver(() => { if (fitted && view) fit(); else apply(); });
+  resized.observe($(".bp-view"));
 
   // ---- charts: a population's rate over the run, the phases behind, the time chosen as a line; a click sets it ----
   const PALETTE = ["#4e79a7", "#f28e2b", "#e15759", "#59a14f", "#b07aa1", "#76b7b2", "#edc948", "#ff9da7", "#9c755f", "#bab0ac", "#2f8fd0", "#d0602f"];
   const charts = new Set();
-  function chart(host, pops) {
+  function chart(host, pops, given = null) {  // given: the series to draw, else each population's own
     const canvas = document.createElement("canvas"), legend = document.createElement("div");
     canvas.className = "bp-chart"; legend.className = "bp-chart-legend";
     host.appendChild(canvas); host.appendChild(legend);
@@ -1123,21 +1296,32 @@ function Blueprint(root, G, options = {}) {
       const ctx = canvas.getContext("2d"); ctx.setTransform(sharp, 0, 0, sharp, 0, 0); ctx.clearRect(0, 0, w, h);
       const left = 30, bottom = 14, pw = w - left - 4, ph = h - bottom - 4, x = tt => left + tt / end * pw;
       phases.forEach((p, k) => { if (k % 2) { ctx.fillStyle = css("--grid"); ctx.fillRect(x(p.start), 2, x(p.end) - x(p.start), ph); } });
-      const data = pops.map(series);
+      const data = given || pops.map(series);
       if (c.top === undefined) c.top = Math.max(20, ...data.map(s => s ? s.reduce((m, v) => Math.max(m, v), 0) : 0));
       const top = c.top;
-      ctx.fillStyle = css("--muted"); ctx.font = "10px system-ui, sans-serif";
+      ctx.fillStyle = css("--muted"); ctx.font = `11px ${getComputedStyle(root).fontFamily}`;
       ctx.fillText(`${Math.round(top)}`, 2, 10); ctx.fillText("0", 2, ph + 2); ctx.fillText(`${Math.round(end)} ms`, w - 52, h - 2);
       data.forEach((s, k) => {
         if (!s) return;
+        if (given) {  // the highest rate of a part: an area, a column a pixel (the highest of the bins under it)
+          ctx.fillStyle = css("--area");
+          for (let px = 0; px < pw; px++) {
+            let v = 0;
+            for (let i = Math.floor(px / pw * s.length), to = Math.max(i + 1, Math.floor((px + 1) / pw * s.length)); i < to; i++) if (s[i] > v) v = s[i];
+            if (v) ctx.fillRect(left + px, 2 + ph - v / top * ph, 1, v / top * ph);
+          }
+          return;
+        }
         ctx.strokeStyle = PALETTE[k % PALETTE.length]; ctx.lineWidth = 1.3; ctx.beginPath();
         for (let i = 0; i < s.length; i++) { const xx = x((i + .5) * A.bin), yy = 2 + ph - s[i] / top * ph; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
         ctx.stroke();
       });
-      ctx.strokeStyle = css("--bad"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(now), 2); ctx.lineTo(x(now), ph + 2); ctx.stroke();
+      ctx.strokeStyle = css("--now"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x(now), 2); ctx.lineTo(x(now), ph + 2); ctx.stroke();
       ctx.fillStyle = css("--ink");
-      const at = pops.map((p, k) => [k, rateAt(p)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
-      ctx.fillText(at.map(([k, r]) => `${pops.length > 1 ? pops[k] + " " : ""}${Math.round(r)} Hz`).join(" · "), left + 4, 11);
+      const i = Math.floor(now / A.bin), at = pops.map((p, k) => [k, given ? given[k][i] || 0 : rateAt(p)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const says = at.map(([k, r]) => `${pops.length > 1 ? pops[k] + " " : ""}${Math.round(r)} Hz`).join(" · ");
+      ctx.strokeStyle = css("--panel"); ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeText(says, left + 4, 11);  // readable over the rates
+      ctx.fillText(says, left + 4, 11);
     } };
     canvas.addEventListener("click", ev => {
       const r = canvas.getBoundingClientRect(), left = 30, pw = r.width - left - 4;
@@ -1146,9 +1330,9 @@ function Blueprint(root, G, options = {}) {
     charts.add(c); c.draw();
     return c;
   }
-  function panelChart(pops) {
+  function panelChart(pops, given = null) {
     const host = side.querySelector(".bp-panel-chart");
-    if (A && host) chart(host, pops);
+    if (A && host) chart(host, pops, given);
   }
 
   // ---- probes: windows over the blueprint, each tracking a node's or a population's activity ----
@@ -1223,16 +1407,24 @@ function Blueprint(root, G, options = {}) {
   // ---- painting the activity at the time chosen ----
   // an attribute set only when its value changes: most of the drawing keeps its look from one frame to the next
   const set = (e, k, v) => { const m = e.bpPainted || (e.bpPainted = {}); if (m[k] !== v) { m[k] = v; e.setAttribute(k, v); } };
+  let ramp = [];  // the colours of a rate, from silent to 80 Hz and above (--ramp)
   function paint() {
-    if (!A || !view || !layers.nodes) return;
+    ramp = css("--ramp").split(/\s*,\s*(?=#)/);
+    if (!view || !layers.nodes) return;
     root.classList.toggle("bp-stopped", stopped);
-    if (stopped) { const at = $(".bp-at"); if (at) at.textContent = "stopped: no activity shown"; return; }
+    if (!A || stopped) { for (const v of view.nodes.values()) if (v.far) set(v.far, "fill", ramp[0]); return; }
     for (const l of view.links) if (l.el && !l.gone) set(l.el, "stroke-opacity", (.12 + .83 * lit(maxRate(l.sources))).toFixed(3));
-    for (const pl of view.partLinks) if (pl.el) set(pl.el, "stroke-opacity", (.3 + .7 * lit(maxRate(pl.srcs))).toFixed(3));
+    if (!distant) for (const pl of view.partLinks) if (pl.el) set(pl.el, "stroke-opacity", (.3 + .7 * lit(maxRate(pl.srcs))).toFixed(3));
     for (const v of view.nodes.values()) {
       if (!v.band) continue;
-      const own = v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops);
-      const glow = lit(maxRate(own));
+      const own = v.item ? null : v.outputs.size ? [...v.outputs.values()].flat() : v.members.flatMap(m => m.pops);
+      const glow = v.item ? level(v.item) : lit(maxRate(own));
+      if (v.far) {
+        set(v.far, "fill", ramp[Math.round(glow * (ramp.length - 1))]);
+        const bright = !!v.item && glow - v.item.median >= UNUSUAL;
+        if (v.far.bpBright !== bright) { v.far.bpBright = bright; v.far.classList.toggle("bp-bright", bright); }
+        if (distant) continue;  // the card itself isn't shown: painted when the view comes nearer
+      }
       set(v.band, "fill", `rgba(${v.color}, ${(.1 + .7 * glow).toFixed(3)})`);
       if (v.g && (v.g.bpLit || false) !== glow > .3) { v.g.bpLit = glow > .3; v.g.classList.toggle("bp-lit", v.g.bpLit); }
       for (const p of v.portEls || []) {
@@ -1256,41 +1448,10 @@ function Blueprint(root, G, options = {}) {
       }
     }
     for (const c of charts) c.draw();
-    const bar = $(".bp-time"), at = $(".bp-at");
-    if (bar) {
-      bar.max = Math.max(0, end - 1); bar.value = now;
-      const ph = phases.find(p => now >= p.start && now < p.end);
-      at.textContent = `${Math.round(now)} ms${ph ? " · " + ph.label : ""}`;
-      at.title = at.textContent;  // the label keeps its width (cut short), so that the time bar does not move
-    }
+    if (distant) placeNames();
   }
-  const resume = () => { if (stopped) { stopped = false; render(); } };  // the static drawing again, then painted
-  const setNow = t => { t = Math.max(0, Math.min(end - 1, t)); resume(); if (options.onTime) options.onTime(t); else { now = t; paint(); } };
-  function stopPlay() { if (playing) { clearInterval(playing); playing = null; } const b = $(".bp-play"); if (b) b.textContent = "play"; }
-  if (A) {
-    $(".bp-time").addEventListener("input", ev => setNow(+ev.target.value));
-    {  // the speed at first: the slowest that plays the whole run in two minutes or less (×0.5 for a run of a
-      const speeds = [...$(".bp-speed").options].map(o => +o.value);  // minute; a session of minutes was 8 minutes long at ×0.5)
-      $(".bp-speed").value = String(speeds.find(s => s >= 500 && end / s <= 120) || speeds[speeds.length - 1]);
-    }
-    $(".bp-play").onclick = () => {
-      if (playing) { stopPlay(); return; }
-      resume();
-      $(".bp-play").textContent = "pause";
-      let last = performance.now();
-      playing = setInterval(() => {  // the run's time advances by the speed chosen (ms of the run per second)
-        const tick = performance.now(), step = (+$(".bp-speed").value) * (tick - last) / 1000;
-        last = tick;
-        if (now + step >= end) { stopPlay(); return; }
-        setNow(now + step);
-      }, 40);
-    };
-    $(".bp-stop").onclick = () => { stopPlay(); if (!stopped) { stopped = true; render(); } };  // render draws it unmodulated
-    root.querySelectorAll(".bp-step").forEach(b => b.onclick = () => {
-      const k = phases.findIndex(p => now >= p.start && now < p.end), p = phases[Math.max(0, Math.min(phases.length - 1, k + (+b.dataset.dir)))];
-      if (p) setNow(p.end - Math.min(60, (p.end - p.start) / 2));
-    });
-  }
+  const setNow = t => { t = Math.max(0, Math.min(end - 1, t)); if (options.onTime) options.onTime(t); else { now = t; paint(); } };
+  if (A) $(".bp-active").addEventListener("change", ev => { stopped = !ev.target.checked; render(); });
 
   // ---- controls ----
   lesionMenu.innerHTML = `<option value="">none</option>` + Object.entries(G.lesions)
@@ -1320,10 +1481,15 @@ function Blueprint(root, G, options = {}) {
   $(".bp-holds").addEventListener("change", ev => { showHolds = ev.target.checked; if (opened.size) layout(); });
   find.addEventListener("input", emphasize);
   if (!elk) loading.textContent = "ELK could not be loaded (offline?): a plain layout instead, and nodes don't open";
+  root.addEventListener("click", ev => {  // the menu closes on a click elsewhere, not on one inside it
+    const more = $(".bp-more"); if (more && more.open && !more.contains(ev.target)) more.open = false; });
   layout().then(() => fit());
   return {
     fit: () => fit(),
-    setTime(t) { now = Math.max(0, Math.min(end - 1, t)); if (stopped) { stopped = false; render(); } else paint(); },
+    setTime(t) { now = Math.max(0, Math.min(end - 1, t)); paint(); },
+    items, units, help, choose, level,
+    chosen: () => chosen,
+    redraw() { if (view) render(); },
     reveal(populations) {
       const want = new Set(populations), raws = new Set(G.nodes.filter(n => n.pops.some(p => want.has(p))));
       if (!raws.size) return false;
@@ -1333,13 +1499,13 @@ function Blueprint(root, G, options = {}) {
         if (destroyed) return;
         const shown = [...view.nodes.values()].filter(v => v.members.some(m => raws.has(m)));
         if (!shown.length) return;
-        selected = shown[0].id; details(shown[0]); drawNodes(); emphasize();
+        selected = shown[0].id; tell((itemOfRaw.get([...raws][0].id) || {}).key || null); details(shown[0]); drawFrames(); drawNodes(); emphasize();
         fitTo(shown.map(v => pos[v.id]), 1);
       });
       return true;
     },
     destroy() {
-      destroyed = true; stopPlay(); closeMenu(); if (applying) cancelAnimationFrame(applying);
+      destroyed = true; closeMenu(); resized.disconnect(); if (applying) cancelAnimationFrame(applying);
       if (emphasizing) cancelAnimationFrame(emphasizing); clearTimeout(leaving);
       window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
       root.innerHTML = ""; root.classList.remove("bp");

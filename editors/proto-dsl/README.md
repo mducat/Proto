@@ -46,28 +46,28 @@ Language Defaults); that also changes the languages that use it and have no colo
 
 ## The viewer's colours
 
-The viewer's page colours the source files (its source card, `src/proto/lif/view/motifs.html`) in five categories:
+The viewer's page colours the source files (its tab *Sources*, `src/proto/lif/view/page.js`) in five categories:
 comments, keywords, the language's primitives (`entity.name.function.primitive.proto` here), strings, numbers:
 
 | Category | Light page | Dark page |
 |---|---|---|
-| Comment | `#6b6a64`, italic | `#9a998f`, italic |
-| Keyword | `#2f5fd0`, bold | `#7ea2ff`, bold |
-| Primitive (`any`, `wta`, ...) | `#9a3fb5`, bold | `#d08cf0`, bold |
-| String | `#2e9d5b` | `#5cc98a` |
-| Number | `#d9822b` | `#f0a050` |
+| Comment | `#4b6462`, italic | `#a9bfbc`, italic |
+| Keyword | `#2a6f8c`, bold | `#7fb4c9`, bold |
+| Primitive (`any`, `wta`, ...) | `#7d2f9c`, bold | `#d3a6f0`, bold |
+| String | `#1f7a48` | `#7fd0a0` |
+| Number | `#be6414` | `#f0a050` |
 
 In VS Code, the same in `settings.json`:
 
 ```json
 "editor.tokenColorCustomizations": {
   "textMateRules": [
-    { "scope": "comment.line.number-sign.proto", "settings": { "foreground": "#6b6a64", "fontStyle": "italic" } },
+    { "scope": "comment.line.number-sign.proto", "settings": { "foreground": "#4b6462", "fontStyle": "italic" } },
     { "scope": ["keyword.control.proto", "keyword.control.part.proto", "storage.type.proto"],
-      "settings": { "foreground": "#2f5fd0", "fontStyle": "bold" } },
-    { "scope": "entity.name.function.primitive.proto", "settings": { "foreground": "#9a3fb5", "fontStyle": "bold" } },
-    { "scope": "string.quoted.double.proto", "settings": { "foreground": "#2e9d5b" } },
-    { "scope": "constant.numeric.proto", "settings": { "foreground": "#d9822b" } }
+      "settings": { "foreground": "#2a6f8c", "fontStyle": "bold" } },
+    { "scope": "entity.name.function.primitive.proto", "settings": { "foreground": "#7d2f9c", "fontStyle": "bold" } },
+    { "scope": "string.quoted.double.proto", "settings": { "foreground": "#1f7a48" } },
+    { "scope": "constant.numeric.proto", "settings": { "foreground": "#be6414" } }
   ]
 }
 ```
