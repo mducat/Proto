@@ -1,22 +1,30 @@
 use "lib/emergent/learned_plan"
 
 def race(here, goal):                      # one wave a move: where it stands is noticed and kept, the goal lit, the mode on
+    on learning
+    on ready                               # with nothing held, it is forgotten
     rest_all()
+    wait SETTLE
     on clear_headed
+    off ready
     on notice
     look(CODES[here], 150)
     wait 150
     on keep
     wait 150
     off notice
+    on ready                               # every link that arrives here is brought to the same start
     rest_all()
-    look(CODES[goal], 150)
-    wait 300
+    wait SETTLE
+    off learning                           # settled before the goal is seen, and kept as it is: else it cancels the
+    look(CODES[goal], 150)                 # goal's own link
+    wait LIT_FOR
     off clear_headed
+    on learning                            # the cells tire in the wave
     if str(condition) != "no wave":
         on replay, tire
 
 def race_over():
-    off replay, tire, keep
+    off replay, tire, keep, ready
     pulse clear_headed for 150
     wait 150

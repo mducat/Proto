@@ -28,13 +28,19 @@ part "where it stands"
     deep_shown <~ deep_current scaled by keep : by=KEEP
 
 part "the links that arrive there"
+    input ready                              # an inhibition that settles while the place is held, before the goal is lit
     bus deep_on, deep_back
     deep_on += weights(link_on, SAME) : PARTNER_LINK
     deep_back += weights(link_back, SAME) : PARTNER_LINK
     for deep in (deep_on, deep_back):
         deep until unnoticed : QUIET_LINK
+        deep until ready balanced : READY    # ... and brought to one low rate, whatever was learned: all at the same start
     deep_on <~ deep_shown when write_link : ARRIVES
     deep_back <~ deep_current when write_link : ARRIVES
+    deep_on <~ current when write_link : COMES         # ... and the place it comes from: heard as it lights, before the link is
+    deep_back <~ shown when write_link : COMES
+    deep_on <~ current scaled by keep : by=LIT
+    deep_back <~ shown scaled by keep : by=LIT
     deep_on <~ deep_shown scaled by keep : by=HEARD
     deep_back <~ deep_current scaled by keep : by=HEARD
 
@@ -45,9 +51,9 @@ part "the first of them"
     bus headed : MOVES
     for m in range(MOVES):
         first_on[m] += inverse[m] : TEACH
-        first_on[m] <~ deep_on when write_link : READ
+        first_on[m] <~ deep_on when write_link : READ_DEEP
         first_back[m] += relation[m] : TEACH
-        first_back[m] <~ deep_back when write_link : READ
+        first_back[m] <~ deep_back when write_link : READ_DEEP
         headed[m] += first_on[m] : GO
         headed[m] += first_back[m] : GO
         headed[m] += headed[m] : HOLD_HEADED

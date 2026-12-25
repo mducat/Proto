@@ -1,2 +1,4 @@
 use "lib/emergent/learned_plan" @ b6f8c32001a6
 SAME = matrix("lib/emergent/raced_plan/same.npz", "same")   # one to one: a cell and its partner
+LIT_FOR = 300 ?LITF                # ms from the goal's sight to the wave
+SETTLE = 5000 ?SETT                   # ms more for the inhibition of the links to settle

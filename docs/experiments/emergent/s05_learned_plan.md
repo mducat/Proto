@@ -54,7 +54,25 @@ with no wave.
   that to 0.80), more fatigue or inhibition (the wave dies), a rhythm made by the network (4 settings of 80 run, 0.42 at
   best, then stopped: not a fair try; its lines are in `results/scratch/beat.net`, not kept by git).
 - `scaled by` first acted on the `_binds_` synapses only, so runs with HUSH=0 before 20:00 did not silence the marks. Corrected.
-- Race (`3_race`, `lib/emergent/raced_plan`): in 20 recorded waves the neighbour nearer the goal lights first at 0.95 of
-  places. In the circuit, on seeds 0 and 1, the place is held and the links arriving there are told apart, but the move is
-  right in 0.68 of 22 races only (0.38 at 3 steps or more, 0.71 at one). Cause not found. No walk has been scored since.
-- Owed: the race's reading, controls, wired L67.1 on the same seeds, seeds 12 to 19, the report, the full tests, the catalogue.
+- Race (`3_race`, `lib/emergent/raced_plan`): one wave a move, and the first link lit among those that arrive where the
+  network stands names the move. In 20 recorded waves the neighbour nearer the goal lights first at 0.95 of places, so the
+  order is there; reading it in the circuit is what was hard. On 12 tuning seeds, walks reached (near, far):
+
+  | Reading | Near | Far |
+  |---|---|---|
+  | The place it comes from heard as well (a lead of ~25 ms between places is ~4 ms between links) | 0.75 ± 0.08 | 0.33 ± 0.07 |
+  | The held place heard through a slow, NMDA-like input (24 random settings; the best near, the best far) | 0.75, 0.54 | 0.46, 0.54 |
+  | A learned inhibition brings the links to one rate, eta 0.2, capped at 4 mV | 0.62 ± 0.12 | 0.54 ± 0.13 |
+  | The same, up to 25 mV, eta 1 | 0.00 | 0.00 |
+  | The same, held still while the goal is shown, free in the wave (6 settings; the best) | 0.42 ± 0.10 | 0.12 ± 0.07 |
+  | The same, eta 0.1 and 5 s more to settle (the values kept) | 0.92 ± 0.06 | 0.42 ± 0.10 |
+  | The same with the held place heard less (HEARD 10) | 0.96 ± 0.04 | 0.38 ± 0.09 |
+  | The same, eta 0.03 and 12 s to settle | 0.88 ± 0.07 | 0.29 ± 0.11 |
+
+  Two causes were found. The links a place holds are learned with unequal strengths, and the stronger one fired with no wave (about 200
+  spikes in 20 ms against 17 for its rival) and won whatever the wave did. An inhibition that evens them must not
+  move during the wave: a fast one cancelled the first link lit, the one from the goal (no right move at one step out of 71). Slow
+  enough, every move at one step is right (32 of 32), but 0.33 of 60 at three steps, and the walks do as well as the
+  marks, not better. The rule set before the last runs was to keep the race only if it beat the marks: it is stopped here.
+  It was not run without a wave, and its values were chosen on the seeds it is scored on.
+- Owed: controls with the values as written, wired L67.1 on the same seeds, seeds 12 to 19, the report, the full tests, the catalogue.

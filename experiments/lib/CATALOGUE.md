@@ -581,8 +581,8 @@ undoes it and shuts the others out. The wave comes from the goal, so that move g
 
 - **Files**: circuit.consts, circuit.net, circuit.params, circuit.protocol
 - **Builds on**: `lib/emergent/learned_plan` @f6edea34bb8a: what follows is its own; its users also see all of the libraries it builds on
-- **Size**, compiled alone: 109 populations, 13004 neurons, 240 projections; shape `2696624f7532`
-- **Inputs**: `notice`, `keep`, `clear_headed`
+- **Size**, compiled alone: 110 populations, 13044 neurons, 244 projections; shape `c5500fef2056`
+- **Inputs**: `notice`, `keep`, `ready`, `clear_headed`
 - **Parts**: where it stands; the links that arrive there; the first of them
 
 **Used by** (1)
@@ -591,18 +591,27 @@ undoes it and shuts the others out. The wave comes from the goal, so that move g
 |---|---|---|
 | S05.3 | S05, step 3: each move is the first way out the wave lights | consts (not pinned), net (not pinned), params (not pinned), protocol (not pinned) |
 
-**Knobs** (8), as written (`tune --knob NAME=...`); those of `lib/emergent/learned_plan` apply too
+**Knobs** (17), as written (`tune --knob NAME=...`); those of `lib/emergent/learned_plan` apply too
 
 | Knob | Line | Why |
 |---|---|---|
 | `?PART` | `PARTNER = {w: 70 ?PART}` |  |
-| `?PARTL` | `PARTNER_LINK = {w: 55 ?PARTL}` |  |
+| `?PARTL` | `PARTNER_LINK = {w: 23 ?PARTL}` |  |
 | `?KEEP` | `KEEP = 14 ?KEEP` |  |
-| `?HEARD` | `HEARD = 14 ?HEARD` |  |
+| `?HEARD` | `HEARD = 16 ?HEARD` |  |
+| `?HOLDH` | `HOLD_HEADED = {w: 1.72 ?HOLDH, slow: True}` |  |
+| `?SHUTO` | `SHUT_OUT = {w: 4 ?SHUTO}` |  |
 | `?DPOOL` | `DEEP_POOL = {w: 1.0 ?DPOOL}` |  |
 | `?ALONG` | `ALONG = {w: 0.05 ?ALONG, slow: True}` |  |
 | `?QUI` | `QUIET = {w: 2 ?QUI}` |  |
-| `?QUIL` | `QUIET_LINK = {w: 2.5 ?QUIL}` |  |
+| `?QUIL` | `QUIET_LINK = {w: 5.07 ?QUIL}` |  |
+| `?LIT` | `LIT = 40 ?LIT` |  |
+| `?READD` | `READ_DEEP = {w: 1.96 ?READD}` |  |
+| `?RDR` | `READY = {w: 0.0, rate: 10 ?RDR, eta: 0.1 ?RDE, w_max: 25 ?RDW}` |  |
+| `?RDE` | `READY = {w: 0.0, rate: 10 ?RDR, eta: 0.1 ?RDE, w_max: 25 ?RDW}` |  |
+| `?RDW` | `READY = {w: 0.0, rate: 10 ?RDR, eta: 0.1 ?RDE, w_max: 25 ?RDW}` |  |
+| `?LITF` | `LIT_FOR = 300 ?LITF` | ms from the goal's sight to the wave |
+| `?SETT` | `SETTLE = 5000 ?SETT` | ms more for the inhibition of the links to settle |
 
 **Surface used**: the library's names its users' own lines touch
 
