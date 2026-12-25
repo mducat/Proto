@@ -35,8 +35,8 @@ same seeds.
 | S05 | Does a plan come from learned links? Near goals | 0.96 ± 0.04 | 0.88 ± 0.07 | 0.29 ± 0.10 |
 | | Far goals | 0.50 ± 0.09 | 0.88 ± 0.07 | 0.12 ± 0.09 |
 
-- **The balance sets itself (S01, S02).** One local rule, inhibition that grows until a cell fires at a low target rate, finds the
-  weights that had to be tuned by hand. Which operator results depends on what is lived: inputs that meet give an AND, inputs that
+- **The balance sets itself (S01, S02).** One local rule, inhibition that grows until the cells fire at a target rate, sets
+  the two inhibitions that a motif by hand needs tuned. Which operator results depends on what is lived: inputs that meet give an AND, inputs that
   come alone give a timer.
 - **A token need not be a place (S03).** A new thing recruits some 30 to 50 cells among 800 alike, and one write binds them. One
   fact is recalled at the wired rate (0.97 ± 0.03 for both).
@@ -83,12 +83,20 @@ pool, contents that find their cells), S04 at the foot of level 3.
 - **Seeds and controls.** Tuning, validation and report seeds are kept apart, and each result has its lesion. Exceptions are in the files: S04's longer life
   is a second look at its report seeds.
 - **±20 % of the values, one at a time.** S01 keeps its four operators on 0.98 of the runs, but not when the drive that picks
-  the AND or the timer moves. S03 loses clearly on 5 settings of 46, S05 on 3 of 54.
+  the AND or the timer moves. S02 keeps all four on 0.90 of the runs, and its timer falls to 0.25 ± 0.13 with inputs 20 % weaker. S03 loses clearly on 5 settings of 46, S05 on 3 of 54. S04's rule, on the decision alone, learns the useful order in 96 lives of 96 and the reverse one in 85.
 - **A second simulator.** On Brian2 (8 seeds), S01 and S02 give the same verdicts. S03 gives 0.885 ± 0.044 against 0.952 ± 0.020 on the GPU, and
   S05's far goals 0.31 ± 0.13 against 0.44 ± 0.11: not told apart, but both lower. S04 was checked on the decision alone; its life in the full circuit
   is **owed**, and so is S05's control without a wave.
-- **Scale.** 9 to 48 things, 2 channels, 9 places.
+- **Scale.** 6 to 48 things and as many facts (13 and 15 on L68's questions), 2 channels, 9 places.
 - **Several results failed and are kept**: S04's two attempts to remove the useless step in every life, S05's reading of the wave as a race, and its slowed wave.
+
+## Owed before it is shown
+
+- Brian2: S04's life in L69's circuit (over 5 h as it stands, so to cut down or leave owed); S05's controls; and a word on S03 and S05, which
+  both lean lower there on 8 seeds.
+- The references below, to be read, and a search for earlier work of this form.
+- The share of designed synapses, defined and reported for each experiment: only S04 has a number.
+- Where on the map S05's errors fall.
 
 ## Against the literature
 

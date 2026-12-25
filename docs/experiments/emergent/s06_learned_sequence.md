@@ -6,6 +6,8 @@ choices in a row, paid once at the end.
 
 ## The question, the prediction and the bar (written on 2026-12-25, before any run)
 
+*Left as written. What was added after the first runs is in the next section.*
+
 **The task.** The order of acts the wired agent has written in its circuit (L128, L129: `fetching`, `grasping`, `homing`,
 `applying`). A key lies somewhere and a door is shut. Four acts are always possible: go to the key, grasp, go to the
 door, apply. Four situations: away from the key with empty hands; at the key; holding it, away from the door; holding it at the
@@ -36,3 +38,16 @@ by seed. For the fourth prediction the bar is S04.5's: 15 lives of 16 without th
 
 **What would count against it.** `marks alone` does as well: then four choices do not need a value. Or the lives stay as different as S04.3's:
 then the prediction error does not cure what S04 found.
+
+## Added after the first runs (2026-12-25): the length of the sequence
+
+Two tuning seeds of eight episodes showed S04's rule coming down to four or five acts already: four choices may not need a value, which would fail the
+first prediction above. The question becomes how long a sequence each rule can learn, so chains of N situations are added to the door:
+four acts possible in each, one leads on, the others only lose time.
+
+**Prediction, before any run on a chain.** Under S04's rule a choice gains weight only if what the reward pays, fading with the mark (5 s), is more than the
+mark's cost: about 8 s before the reward with S04's values (5 s x ln(20 spikes x 0.0001 / 0.0004)). A step takes about 0.85 s and the reward comes 1 s after the last, so its reach is about
+8 choices: chains of 4 are learned, of 8 barely, of 12 not from their start. With `value` the reach has no such bound: a chain of 12 is learned, in more
+episodes than one of 4.
+
+**What would count against it.** The plain rule learns 12 as well as 4; or `value` fails at 12 as well.
