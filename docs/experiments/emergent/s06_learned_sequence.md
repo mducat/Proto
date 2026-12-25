@@ -57,12 +57,13 @@ two slow steps), the setting where the leak is at its worst; at the setting repo
 *Validation, bar written before the run* (seeds 12 to 19, 40 episodes, burst silenced, `LATE` 0.064). Passed if: 12 choices with the reward, at least 7 lives of 8 settle; the door with the reward, at least 7 of 8; with no reward, none of 8 settles in either;
 worths frozen, none of 8 settles at 12. Beside the counts: the order the choices settle in, and the rate of `better` in the first and last episodes. If it passes, the same cells run once on seeds 112 to 123, never looked at (100 to 111 are spent). If it does not, nothing is claimed for the value.
 
-*Validation, first four cells* (2026-12-25, `results/s06_1_bench_repaired_validation_gpu.json`, 8 lives a cell; the frozen worths and the burst are still running, so the bar as a whole is not decided):
+*Validation* (2026-12-25, `results/s06_1_bench_repaired_validation_gpu.json`, 8 lives a cell; the worths frozen in `results/s06_1_bench_repaired_frozen_validation_gpu.json`). **The bar is passed**; the same cells run once on seeds 112 to 123:
 
 | Reward | Task | lives that settle | after, episodes | order | acts, last ten episodes | `better` at the start, first three and last ten (Hz) | at the reward |
 |---|---|---|---|---|---|---|---|
 | given | chain of 12 | **8 of 8** (bar: 7) | 12.4 ± 0.2 | -0.98 ± 0.01 | 12.00 ± 0.00 | 0.02 ± 0.01, 354.0 ± 0.3 | 211 ± 3, 47 ± 1 |
 | given | the door | **8 of 8** (bar: 7) | 5.0 ± 0.2 | | 4.00 ± 0.00 | 0.02 ± 0.01, 353.2 ± 0.2 | 206 ± 3, 49 ± 0.3 |
+| given, **worths frozen** | chain of 12 | **0 of 8** (bar: 0) | | none | 49.3 ± 1.0 | 0.02 ± 0.01, 0.03 ± 0.01 | 268 ± 3, 267 ± 1 |
 | none | chain of 12 | **0 of 8** (bar: 0) | | none | 60.2 ± 1.1 | 0.02 ± 0.01, 0.03 ± 0.01 | 0, 0 |
 | none | the door | **0 of 8** (bar: 0) | | | 24.3 ± 0.9 | 0.02 ± 0.01, 0.01 ± 0.00 | 0, 0 |
 

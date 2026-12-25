@@ -728,7 +728,8 @@ the base of the pushing puzzles.
 - `start` runs the command detached and hidden. `--after` starts it when another job has ended, well or not, so one
   that fails does not leave the GPU idle. States, errors and outputs without `--out` are in `results/scratch/jobs/`.
 - **A job is stopped by its own watch when it and all it started hold more than 12 GB** (`--ram GB`; private memory, looked at every 5 s), and says so in its errors; the most it held is in `status` and `wait`. The memory of a run is
-  estimated before its launch, as its time is, from a piece measured. It is mostly the spikes kept on the host: 4 bytes each, over the whole run.
+  estimated before its launch, as its time is, from a piece measured. It is mostly the spikes kept on the host: 4 bytes each, over the whole run. Measured: 5.2 GB at most for 32 lives of S06's bench run together
+  (some 900 neurons kept a life, up to 900 acts each); 18 GB for one life at a time of S07's agent with all its 264,354 neurons kept.
 - `wait` exits, which is what wakes the session, when one of its jobs is done (exit code 0), has failed or was killed
   (1; a job cut by a restart of the PC is "lost", found by its lock), or after 40 minutes with all still running (3).
   In that last case the session starts the same wait again before ending its turn.
