@@ -218,8 +218,10 @@ also takes `gpu=True` (then `--gpu` runs it on the GPU); the page shows the scen
 replays an earlier one on a later circuit is a line in its module's table (the experiment's module and its two
 conditions), not a function.
 
-The page shows, for each run, the rate of every population over time (inputs in orange, the motif's
-populations in blue; only for a run without a blueprint, whose card shows the same activity), the phases (which inputs were on), what the motif should do, and the circuit as data.
+The page is the one of an experiment (below, "The page"), each run chosen in a menu; what these scenes add is on its tab
+*Scene*, the first shown for a run without a blueprint: the rate of every population over time (inputs in orange, the
+motif's populations in green; only for a run without a blueprint, whose score shows the same activity), the phases (which
+inputs were on), what the motif should do, and the circuit as data.
 For the position register it also shows the walk: the place held after each step, against the place on the
 path and against where the move leads from the place held before. For the move chooser, the walk is judged
 against a place one step closer to the goal, which is marked on the grid. The walls are drawn on the grid.
@@ -232,25 +234,11 @@ move leads to (the move, the register's node that teaches it, the comparator, th
 the wave), and the map the comparators learned; the walk's grid also shows the pointers the wave set (green
 toward the goal, red not). For L30 a card draws the circuit: the relation register, the role items, the
 conjunctions (a square per relation and object), the associations and the answer, each lit by its rate at the
-time chosen (a slider, the phases, the next question, play, or a click on the trace), with the links learned
+time shown, with the links learned
 drawn from their source to their item and lit as their source fires; for L31 to L33 the same card, with the
 result register below the answer. For L30 to L45, written with `proto.lif.net`, each row of the trace shows its
-population's kind beside its name, and a menu shows one kind at a time; and a card draws the run's circuit as a
-blueprint (`proto.lif.view.blueprint`), its lesion chosen, with a button that puts it on the whole screen. Those runs
-also record every population's rate (20 ms bins, a byte a bin), and the card shows the activity at the time chosen
-(its own time bar, shared with the page's, played at a speed chosen, ×0.1 to ×4 the run's time; *stop* shows the drawing without its activity until the time is moved or played again): a node's header by its outputs' rates, its ports by theirs, the
-populations of a node opened by theirs, a link (outside or inside a node opened) by its sources'; a gate's lock opens (🔓) while what opens it fires, and the links from what opens it (onto its hold) turn from faint dots to a solid red stroke.
-A click on a node or a population charts its rate over the run in the side panel; a right click (without dragging)
-offers to track it in a window over the blueprint, moved by its title and resized by its corner, as Nengo's probes;
-a window can be minimized to its title, or pinned to the canvas, so that it moves and zooms with the drawing.
-A click in a chart sets the time.
-Drawing stays fast on large circuits: the trace is drawn once per run, kind shown, width and theme, and moving the
-time only copies it and draws its line (L45's trace, 195 rows of 8000 bins, took 150 ms a step before, so the page played
-at about 6 frames a second; now one frame, 16 ms); the blueprint repaints only the attributes whose value changed, moves
-its view at most once a frame, hides the labels under 4 px on screen when zoomed out below 0.4, tests nothing under
-the pointer while panning, and on a hover changes only the opacities that differ, at most once a frame, waiting
-120 ms before it leaves a node or a population (going from one to the next then repaints only their links, not the
-whole drawing: about three times less work a hover with every node opened).
+population's kind beside its name, and a menu shows one kind at a time; the run's circuit is drawn as a blueprint on the
+tab *Circuit*, its lesion chosen. Those runs also record every population's rate (20 ms bins, a byte a bin).
 For L42 to L45 a card draws the facts as a graph, as the network holds them: an object per node, shown only from
 the first fact that names it, and a fact per arrow from its agent to its patient, coloured by its relation, shown
 from the time its relation is held. An arrow's width is read from the synapses of the units recruited for its fact
@@ -259,7 +247,7 @@ patient and relation), at the end of each phase (`record`'s `track`, read once a
 the recall back (`au` → `ag`) or the wave (the weakest of its three links), each scaled by its largest. An arrow
 glows by the rate of a population of its fact's own (its unit in either pool, its comparator, its pointer, its
 loop's gate), a node fills by its object's (the roles held, the patient or agent recalled, the answer, the result,
-the wave's places or climbs), and rings show the origin and goal registers. Its time is the binding card's.
+the wave's places or climbs), and rings show the origin and goal registers. Every card follows the page's one time.
 L57's two scenes (`--only freed_tokens --gpu`: its first trial, freed and without the freeing, every module's items, tags, links, the current token and the answer, with the blueprint; the expected and given answers under each) take about 10 s on the GPU and weigh 6 MB. L45's two scenes take about 9 minutes on the GPU. L48's three (`--only pulsed_register`: the pulsed register, its lesion, and L44's register held by firing, with the blueprint) take about 25 s on Brian2. L49's two (`--only pulsed_registers`: L45's circuit with its origin and goal held in facilitating synapses, and the lesion without facilitation; the wave scene of L42 to L45, its phases cut at each refresh pulse) take about 43 minutes on Brian2 and weigh about 25 MB. The page for L30 to L32 on one seed weighs about 15 MB; for L30 to L38, about 74 MB. L26's to L45's circuits come from their experiments (`experiments/lif/`), so the viewer runs from the
 project root. `--no-l25-lesion` and `--no-l26-lesion` leave out a lesion, each of which explores
 400 moves of its own; `--only planner,walls` records only some scenarios. The scenarios run in parallel;
@@ -450,11 +438,7 @@ name from before the ids (`l66_world`), a prefix only one id has, or a word only
 protocol's first; since 2026-12-17 the default, `--all` for every condition), each condition a tab
 (in a circuit of several agents, a tab per condition and agent, `said · a`, with that agent's blueprint, activity and
 rates; the replay is shared),
-and writes the motif viewer's page (results/traces/lif/<family>/, as experiments/ is laid out: `results/traces/lif/08_tokens/l62_s0.html`; a replay goes beside it): the phases, each read with the answer expected and given, and
-the circuit as a blueprint lit by its activity (the card that drew every population's rate as a trace was dropped:
-the blueprint shows the same). `--until` keeps the first ms of a long run, `--gpu` runs on the GPU. Its card *rates by line, and the gates that leak* gives `.rates`' lines and leaks for the
-whole run and for each read's window (chosen in a menu), filtered by a name, a click on a leak's gate, opener or source
-filtering by it. A page asked again is drawn from results/traces/cache/ in a few seconds, without simulating or
+and writes its page (results/traces/lif/<family>/, as experiments/ is laid out: `results/traces/lif/08_tokens/l62_s0.html`; a replay goes beside it; "The page", below). `--until` keeps the first ms of a long run, `--gpu` runs on the GPU. A page asked again is drawn from results/traces/cache/ in a few seconds, without simulating or
 compiling: each condition's run and the page's data are kept under a key of what decides them (the folder's files with
 those of the libraries they use, the environment's values they read, the seed, the options; not the code, which
 other work edits all the time: a run kept under other code is drawn with a warning); `--fresh` runs again,
@@ -467,6 +451,27 @@ a recall on a cue; its README says what to change):
 .venv\Scripts\python -m proto.lif.lang view lif/08_tokens/l62_bound_links --until 6000 --only bound
 ```
 
+**The page** (`proto.lif.view`: `motifs.html` the shell, `page.css`, `page.js`, with `blueprint.js`, `replay.js` and
+`scenes.js`; `write_page` puts them in one file, which opens from the disk) is one screen with one time:
+
+- *top*: the experiment, its conditions or agents, the tabs *Circuit*, *Rates and leaks* (with the number of gates that leak
+  over the run) and *Sources*; *Full screen* leaves the blueprint and the time bar alone; *Light* or *Dark* is kept for every page;
+  *About* has the circuit's description, what the run's reads gave and the help;
+- *left*: the parts by group, each with a dot lit by its rate now, searched by name or by population; for a circuit of at
+  most 60 nodes, its lines;
+- *centre*: the blueprint (below, "A circuit as a blueprint"), its rarer controls under *More* (lesion, copies, nodes, holds,
+  activity, legend);
+- *right*: the world at this time, what the network holds, the image shown, then on a click the inputs, the links between
+  tokens and what happened; under them the details of the part chosen and its rate over the run;
+- *bottom*: play (space; the arrows move by 0.1 s, 1 s with Shift), speed, phases, next question, the last event; then the
+  questions and answers, a track per display (per array of inputs on demand), and the score: a thin row per part over the whole run, coloured by
+  the highest rate among its outputs, a group opened to named rows by a click. A click or a drag there sets the time. The band's upper edge is dragged
+  to resize it.
+
+*Rates and leaks* gives `.rates`' lines and leaks for the whole run or a read's window: the leaks by family (gates of one
+name but for its indices, `match_k_wj`), opened on a click, the lines filtered by a name. Parts are named from
+their sentences in `circuit.net`, or by a `parts.names` file (`docs/netlang.md`, "Short names for the pages").
+
 `python -m proto.lif.lang pages` renders the pages of every experiment written as text that has none yet (ids given:
 those only; `--fresh` runs them again; the main condition only, every condition with `--all`), newest first, one at
 a time in a process of its own, each only once no other Python process has been on the GPU for a minute in a row (`nvidia-smi
@@ -474,7 +479,7 @@ a time in a process of its own, each only once no other Python process has been 
 A run past `--timeout` (120 min) or failing is noted and skipped, its log beside the page. A render starts with `--free` (5 GB)
 of memory at hand; one that holds over `--max-gb` (12) or leaves the machine under 2 GB is cut and put last, made
 again on the main condition's first `--short` seconds once the lighter pages are done. A page made so says it at its top
-(`SHORT VERSION`) and in the index, from the file `view` writes beside it (`l78_s0.short.txt`). `results/traces/index.html`
+(`Short version`) and in the index, from the file `view` writes beside it (`l78_s0.short.txt`). `results/traces/index.html`
 lists the pages by family, rewritten after each one (`--index` writes it alone). Open it in the browser, or serve
 `results/traces` (`python -m http.server 8765 --bind 127.0.0.1`) for the built-in browser.
 
@@ -491,10 +496,11 @@ show of the network (`display` lines: a flag, one of several, a set), every inpu
 per display and per input over the run, with a cursor to play or drag. The page holds its data and needs nothing else, so it can be
 sent or put on a site as it is. It is driven by the data alone (`docs/netlang.md`, "A replay of the agent in its
 world"): another world or other populations need lines in the protocol, not a change to the page. The experiment's
-own page (`python -m proto.lif.lang view L76 --gpu`) shows the same replay in a card, for each condition it
-ran (for every protocol since the inputs are shown: those with no `world` line show the inputs and the displays). There its time is the page's (the blueprint's time bar, the trace), both ways, and each
+own page (`python -m proto.lif.lang view L76 --gpu`) shows the same replay in its right panel, for each condition it
+ran (a protocol with no `world` line shows the inputs and the displays), at the page's time; there each
 display has a *link* that opens on the blueprint the part holding the populations of the value shown, its node chosen
-and centred.
+and centred. Both draw it with one component (`proto.lif.view`'s `replay.js`), the scene at the size it is shown at: a place is
+a box around its name, cut to the room it has (the whole name on hover).
 
 ### A circuit as a blueprint (`proto.lif.view.blueprint`)
 
@@ -521,8 +527,22 @@ the holds as boxes. A click on a box tells what keeps it shut, what opens it, an
 out. Long chains (the pointer's places) wrap into rows, and each column keeps the motif's order. `graph()` gives
 each node its projections with their ends (`inner`), each link its ends, and each hold its gate (`holds`);
 `tests/test_net.py` checks them. Any experiment with `net_of(condition)` can be drawn (L30 to L45). The drawing is a component
-(`blueprint.js`, `blueprint.css`, `assets()`): the page is a shell around it, and the motif viewer uses it for its
-blueprint card.
+(`blueprint.js`, `blueprint.css`, `assets()`): this page is a shell around it, and an experiment's page has it at its centre.
+
+With a recording (an experiment's page), a node's header is lit by its outputs' rates, its ports by theirs, the
+populations of a node opened by theirs, a link by its sources'; a gate's lock opens (🔓) while what opens it fires, and the
+links from what opens it (onto its hold) turn from faint dots to a solid red stroke. A click on a node or a population charts
+its rate over the run beside the drawing; a click in a chart sets the time. A right click (without dragging) offers to track
+it in a window over the blueprint, moved by its title and resized by its corner, as Nengo's probes; a window can be
+minimized to its title, or pinned to the canvas, so that it moves and zooms with the drawing.
+A large circuit (over 60 nodes) starts with a card a part. Under a zoom of 0.5 a card is a plain node lit by the highest
+rate of its part, the links thin lines, and only these parts are named: the one chosen, the one under the pointer with its neighbours
+(what comes in in blue, what goes out in green), and those lit well above their own median at this time. The gaps between
+the layers of parts are widened to the shape of the view.
+Drawing stays fast on large circuits: the blueprint repaints only the attributes whose value changed, moves
+its view at most once a frame, hides the labels under 4 px on screen when zoomed out below 0.4, tests nothing under
+the pointer while panning, and on a hover changes only the opacities that differ, at most once a frame, waiting
+120 ms before it leaves a node or a population.
 
 ## Running an experiment (`proto.lif.experiment`)
 

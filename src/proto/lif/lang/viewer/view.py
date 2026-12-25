@@ -33,8 +33,8 @@ CACHE = Path("results") / "traces" / "cache"
 FORMAT = 2  # the shape of the data kept: raised when what is recorded changes (a new key for every run)
 # the code a run's data depends on (what is simulated and how it is recorded), by path under src/proto. It is not in
 # the key (other work edits it all the time, and a run kept would never be found again): a run kept under other code
-# is used with a warning, and `--fresh` runs it again. The page's own code (motifs.html, blueprint.js, the replay's
-# page) draws the data kept, as it is when the page is asked.
+# is used with a warning, and `--fresh` runs it again. The page's own code (`proto.lif.view`: motifs.html, page.js, blueprint.js,
+# replay.js...) draws the data kept, as it is when the page is asked.
 CODE = ["lif/sim", "lif/lang/compiler", "lif/lang/runner", "lif/lang/viewer/view.py", "lif/lang/viewer/replay.py",
         "lif/lang/viewer/graph.py", "lif/lang/viewer/timeline.py", "lif/lang/viewer/rates.py",
         "lif/view/motifs/common.py", "lif/circuit.py", "lif/motifs.py", "lif/config.py"]
@@ -417,8 +417,20 @@ def short_note(main: bool, until: float | None) -> str:
     return ", ".join(parts)
 
 
-def main(argv: list[str] | None = None) -> None:
+def draw(folder: Path, runs: list[dict], sources: dict, seed: int, out: Path, short: str = "") -> None:
+    """The page of runs made or kept, with the page's code, the folder's description and its parts' names as they are
+    now."""
     from ...view.motifs.common import write_page
+    from ...view.names import of_folder
+    from ..experiments.ids import description_of, id_of, title_of
+
+    write_page({"seed": seed, "runs": runs, "sources": sources, "names": of_folder(folder), "id": id_of(folder),
+                "heading": title_of(folder) or folder.name, "description": description_of(folder), "short": short,
+                "meta": f"{folder.as_posix()}, seed {seed}. The circuit and its protocol are written as text "
+                        f"(proto.lif.lang): their files are under Sources."}, out)
+
+
+def main(argv: list[str] | None = None) -> None:
     from ..runner.protocol import _loaded_protocol
 
     parser = argparse.ArgumentParser(prog="python -m proto.lif.lang view")
@@ -445,7 +457,7 @@ def main(argv: list[str] | None = None) -> None:
                              "nothing, when the run is not kept")
     args = parser.parse_args(argv)
     args.main = not args.all
-    from ..experiments.ids import description_of, label, pages_folder, short_marker, stem
+    from ..experiments.ids import pages_folder, short_marker, stem
     from .page import resolve
 
     args.folder = str(resolve(args.folder))
@@ -485,15 +497,8 @@ def main(argv: list[str] | None = None) -> None:
         sources = expanded_sources(folder)
         if kept is not None:
             _keep(kept, {"runs": runs, "sources": sources})
-    replay = {}
-    if any("replay" in r for r in runs):  # the replay's own page, once: the card shows it with the run's data
-        from .replay import PAGE
-
-        replay = {"replay_page": PAGE}
     short = short_note(False, args.until)  # the main condition alone is the default, not a short page
-    write_page({**replay, "seed": args.seed, "runs": runs, "sources": sources, "description": description_of(folder), "title": f"{label(folder)}: "
-                f"{folder.as_posix()}", "meta": (f"SHORT VERSION ({short}) · " if short else "") + f"Seed {args.seed} · "
-                f"each condition a tab · the circuit and its protocol written as text (proto.lif.lang), their files below"}, out)
+    draw(folder, runs, sources, args.seed, out, short)
     marker = short_marker(out)  # read by `pages`' index
     if short:
         marker.write_text(short, encoding="utf-8")

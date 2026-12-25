@@ -30,24 +30,31 @@
                                     border-radius: 6px; padding: 3px 8px; }
 .bp button { cursor: pointer; }
 .bp button:hover { border-color: var(--accent); }
-.bp-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.bp-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
 .bp-legend svg { vertical-align: middle; margin-right: 2px; }
 .bp-legend > span { white-space: nowrap; }
-.bp-legend-head { margin-left: 6px; }
-.bp-timebar { display: flex; gap: 8px; align-items: center; padding: 0 0 8px; }
-.bp-timebar .bp-time { flex: 1; min-width: 160px; }
-.bp-at { flex: none; width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-         font-variant-numeric: tabular-nums; }
+.bp-more { position: relative; }
+.bp-more summary { list-style: none; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; }
+.bp-more summary::-webkit-details-marker { display: none; }
+.bp-more[open] summary { border-color: var(--accent); }
+.bp-more-in { position: absolute; left: 0; top: calc(100% + 4px); z-index: 6; width: 300px; background: var(--panel); border: 1px solid var(--line);
+              border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+.bp-more-in label { display: flex; align-items: center; gap: 8px; } .bp-more-in .bp-lesion { flex: 1; min-width: 0; }
+.bp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .bp-main { flex: 1; display: flex; min-height: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .bp-view { flex: 1; position: relative; min-width: 0; }
 .bp-canvas { width: 100%; height: 100%; display: block; cursor: grab; background: var(--bg)
   radial-gradient(circle, var(--grid) 1px, transparent 1px) 0 0 / 22px 22px; }
 .bp-canvas.bp-panning { cursor: grabbing; }
 .bp-side { width: 320px; border-left: 1px solid var(--line); background: var(--panel); overflow: auto; padding: 10px 12px; font-size: 12px; }
-.bp-side .bp-name { font-size: 14px; margin: 0 0 2px; }
-.bp-side h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; font-weight: 600; }
-.bp-side ul { margin: 0; padding-left: 16px; }
-.bp-side li { margin: 1px 0; }
+.bp-details .bp-name { font-size: 18px; line-height: 1.25; font-weight: 600; margin: 0 0 2px; overflow-wrap: anywhere; }
+.bp-details h4 { font-size: 14px; color: var(--muted); margin: 12px 0 3px; font-weight: 500; }
+.bp-details h4::first-letter { text-transform: uppercase; }
+.bp-details p { margin: 6px 0 8px; } .bp-details { overflow-wrap: anywhere; }
+.bp-details button { font: inherit; }
+.bp-in { color: var(--into); } .bp-out { color: var(--outof); }
+.bp-details ul { margin: 0; padding-left: 16px; }
+.bp-details li { margin: 1px 0; }
 .bp-tag { color: var(--muted); }
 .bp-line { white-space: pre-wrap; font-size: 12px; margin: 6px 0; padding: 6px 8px; background: var(--panel); border-radius: 6px; }
 .bp-tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
@@ -63,7 +70,7 @@
 .bp-card-stats { font-size: 11px; fill: var(--muted); }
 .bp-badge { cursor: pointer; }
 @media (max-width: 760px) { .bp-side { display: none; } }
-.bp-chart { width: 100%; height: 120px; display: block; cursor: crosshair; }
+.bp-chart { width: 100%; height: 96px; display: block; cursor: crosshair; }
 .bp-chart-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--muted); margin-top: 2px; }
 .bp-chart-legend i { display: inline-block; width: 10px; height: 3px; margin-right: 3px; vertical-align: middle; }
 .bp-probes { position: absolute; inset: 0; pointer-events: none; }
@@ -86,12 +93,10 @@
 .bp-probe.bp-pinned { border-color: var(--accent); }
 .bp-probe.bp-pinned .bp-probe-pin { background: var(--accent); border-color: var(--accent); }
 .bp .bp-probe-head button { padding: 0 7px; line-height: 18px; }
-.bp-speed { padding: 2px 4px; }
 /* layers: pinned probes belong to the drawing, behind the side panel; loose ones float over it */
 .bp-side { position: relative; z-index: 2; }
 .bp-probe.bp-pinned { z-index: 1; }
 .bp-tip { z-index: 5; }
-.bp.bp-stopped .bp-stop { background: var(--accent); border-color: var(--accent); }
 /* zoomed out (blueprint.js): the labels under 4 px on screen hidden; while panning, nothing under the pointer is tested */
 .bp-far .bp-port, .bp-far :not(.bp-badge) > .bp-node-motif, .bp-far .bp-box-title, .bp-far .bp-lock { display: none; }
 .bp-canvas.bp-panning .bp-world { pointer-events: none; }
@@ -102,3 +107,17 @@
 .bp-far .bp-lit .bp-node-title, .bp-far .bp-lit .bp-card-title { stroke: none; }
 .bp-lit .bp-node-motif { fill: var(--ink); }
 .bp-lit .bp-badge .bp-node-motif { stroke: none; }
+/* zoomed far out (blueprint.js): a part's card a plain node lit by its rate, the links between parts thin and plain, those
+   of the part chosen or under the pointer coloured by their direction; the names over the drawing, at the size of the page */
+.bp-far-node { display: none; stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.bp-distant .bp-far-node { display: inline; } .bp-distant .bp-card { display: none; }
+.bp-far-node.bp-bright { filter: drop-shadow(0 0 60px var(--key)); }
+.bp-far-node.bp-chosen { stroke: var(--chosen); stroke-width: 2.5px; }
+.bp-card .bp-chosen { stroke: var(--chosen); }
+.bp-distant .bp-wire { stroke: var(--wire); stroke-width: 1px; stroke-opacity: 1; stroke-dasharray: none; marker-end: none; vector-effect: non-scaling-stroke; opacity: 1 !important; }
+.bp-distant .bp-wire.bp-into { stroke: var(--into); stroke-width: 1.6px; }
+.bp-distant .bp-wire.bp-outof { stroke: var(--outof); stroke-width: 1.6px; }
+.bp-names { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bp-names span { position: absolute; padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--bg) 86%, transparent); font-size: 14px; line-height: 18px; white-space: nowrap; }
+.bp-name-lit { color: var(--key); } .bp-name-chosen { color: var(--chosen); font-weight: 600; } .bp-name-over { color: var(--ink); font-weight: 600; }
+.bp-name-in { color: var(--into); } .bp-name-out { color: var(--outof); }

@@ -1,0 +1,16 @@
+# What the pages call this library's parts, and the group each is shown in (docs/netlang.md, "Short names").
+
+group The map
+    survey pointer = a pointer only from a token the survey
+
+group Asking and searching
+    walk losses mended = two losses of the walks
+    question held = the question held
+    slots = module slot
+    relations to ask = the relations the search may ask
+    relations to try again = on a new token, every relation
+    rule kept = a rule: the name's definition
+
+group Tokens and links
+    two link stores = the store of links in two
+    conclusion stored = a conclusion stored

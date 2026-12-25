@@ -1,0 +1,16 @@
+# What the pages call this library's parts, and the group each is shown in (docs/netlang.md, "Short names").
+
+group Tokens and links
+    links back = links back
+
+group Asking and searching
+    coming back = coming back
+    the question = the question: where the agent is
+    token let go = the choice of token let go
+    state detectors = detectors of state
+    walk latches = latches of the walk
+    moves asked in turn = the search: the moves asked in turn
+    candidates = the candidates
+    selection = the selection
+    commands = the commands
+    command done = done: each command

@@ -29,9 +29,11 @@ def assets() -> tuple[str, str]:
 
 def write(graph: dict, path, title: str) -> None:
     """The page for `graph` (`Net.graph()`), at `path`."""
+    from .names import named
+
     style, script = assets()
     page = TEMPLATE.read_text(encoding="utf-8").replace("/*BLUEPRINT_CSS*/", style).replace("/*BLUEPRINT_JS*/", script)
-    data = json.dumps({"title": title, **graph}, separators=(",", ":")).replace("</", "<\\/")
+    data = json.dumps({"title": title, "short": named(graph), **graph}, separators=(",", ":")).replace("</", "<\\/")
     page = page.replace("/*DATA*/null", data).replace("<title>Blueprint</title>", f"<title>{title}</title>")
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

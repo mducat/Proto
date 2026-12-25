@@ -19,7 +19,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "proto.rate.viewers" = ["*.html"]
-"proto.lif.view" = ["viewer.html", "motifs.html", "blueprint.html", "blueprint.js", "blueprint.css"]
+"proto.lif.view" = ["viewer.html", "motifs.html", "blueprint.html", "blueprint.js", "blueprint.css",
+                    "page.css", "page.js", "scenes.js", "replay.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

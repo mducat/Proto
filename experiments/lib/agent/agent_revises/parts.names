@@ -1,0 +1,12 @@
+# What the pages call this library's parts, and the group each is shown in (docs/netlang.md, "Short names").
+
+group Tokens and links
+    no conclusion named = no conclusion is named
+
+group Supposing and doubt
+    belief fails = a belief that fails
+    believer lets go = the token that believed lets go
+    failure doubted = what failed is doubted more
+
+group Needs
+    held off, asks again = a need held off with nothing left
