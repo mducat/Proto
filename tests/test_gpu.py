@@ -360,6 +360,36 @@ def test_a_mark_that_ripens_is_paid_late_and_not_at_once_as_on_brian2():
     assert w_gpu[1] - 1 > 1.3 * (w_gpu[0] - 1) > 0, w_gpu
 
 
+def test_a_mark_that_needs_a_burst_is_left_by_the_cell_that_fires_on_and_not_by_the_other_as_on_brian2():
+    # `x` drives `y`, which fires on, and `u`, which is stopped after a spike or two; the reward pays both the same
+    from dataclasses import replace
+
+    from proto.lif.motifs import reward
+
+    c = replace(LIFConfig(), noise=0.0)
+    parts = [source(c, n) for n in "xyur"]
+    for burst, both in ((4.0, False), (0.0, True)):
+        circuit = sum(parts[1:], parts[0]) + Circuit((), tuple(
+            reward(f"x_to_{t}", "x", t, "r", w=1.0, eta=0.06, cost=0.001, w_max=30.0, trace=500.0, burst=burst) for t in "yu"))
+        benches = [B(circuit, c, seed=1) for B in (GpuBench, Bench)]
+        for bench in benches:
+            for n in "xyu":
+                bench.set(n, True, 40.0)
+            bench.run(30)
+            bench.set("u", False)
+            bench.run(120)
+            for n in "xy":
+                bench.set(n, False)
+            bench.set("r", True, 25.0)
+            bench.run(60)
+        gpu, brian = benches
+        fired = [len(brian.spike_times(n)) / brian.sizes[n] for n in "yu"]
+        assert fired[0] > 8 and 1 <= fired[1] <= 4, fired
+        w_gpu, w_brian = (b.weights(["x"], ["y", "u"], plastic=True)[0] for b in benches)
+        assert np.allclose(w_gpu, w_brian, atol=1e-3), (w_gpu, w_brian)
+        assert w_gpu[0] > 1.01 and (w_gpu[1] > 1.001 if both else w_gpu[1] == 1.0), w_gpu
+
+
 def _order_and_scale(by):
     from dataclasses import replace
 

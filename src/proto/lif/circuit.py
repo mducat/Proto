@@ -230,6 +230,7 @@ class Projection:
 
 
 SCALED = 50.0  # ms: how long a spike of the scaler counts (its neurons fire at about 100 Hz)
+BURST = 50.0  # ms a spike counts in a target's burst (`Synapse.burst`)
 
 
 @dataclass(frozen=True)
@@ -259,6 +260,7 @@ class Synapse:
     # `w_max`, `tau` (ms, how long a presynaptic spike counts) and `window` (ms, the trace's time constant)
     dip: float = 0.0  # reward: mV, what a spike of the punishing neuron (`Projection.clear`) takes off per unit of trace
     ripen: float = 0.0  # reward: ms a mark takes to count (its trace rises with this constant, then fades; 0: at once)
+    burst: float = 0.0  # reward: a spike of the target marks only when it has fired more than this many of late (each counted for BURST ms, itself too)
 
     @property
     def alpha(self) -> float:
@@ -303,10 +305,15 @@ class Synapse:
             loss = (f"loss = {self.dip}*mV : volt",) if self.dip else ()
             model = "\n".join(("w : volt", "learning : 1 (shared)", f"dr1/dt = -r1 / ({self.tau}*ms) : 1 (event-driven)",
                                "trace : 1", "marked : second", f"gain = {self.a_plus}*mV : volt") + loss
-                              + (("green : 1",) if self.ripen else ()))
-            green = (f"green = green * exp(-(t - marked) / ({self.ripen}*ms)) + r1",) if self.ripen else ()
-            on_post = "\n".join((f"trace = trace * exp(-(t - marked) / ({self.window}*ms)) + r1", *green, "marked = t",
-                                 f"w = clip(w - learning * {self.a_minus}*mV * r1, 0*mV, {self.w_max}*mV)"))
+                              + (("green : 1",) if self.ripen else ()) + (("fired : 1",) if self.burst else ()))
+            r1 = "r1"
+            count = ()
+            if self.burst:
+                r1 = "sure"
+                count = (f"fired = fired * exp(-(t - marked) / ({BURST}*ms)) + 1", f"sure = r1 * int(fired > {self.burst})")
+            green = (f"green = green * exp(-(t - marked) / ({self.ripen}*ms)) + {r1}",) if self.ripen else ()
+            on_post = "\n".join((*count, f"trace = trace * exp(-(t - marked) / ({self.window}*ms)) + {r1}", *green, "marked = t",
+                                 f"w = clip(w - learning * {self.a_minus}*mV * {r1}, 0*mV, {self.w_max}*mV)"))
             return model, "\n".join((f"{onto} += w", "r1 += 1")), on_post, ("learning",)
         if self.rule == "bind":
             window = self.window

@@ -428,7 +428,19 @@ So S07 learns its order and does not keep it by itself. What marks a want that i
 *How it was found, a wrong cause first.* A first count, over the last 600 ms of the act, saw the rival fire 2.8 to 4.4 Hz and was read as a rival not quite silent while the act lasts (`results/s07_1_bench_creep_gpu.json`; this was written here, and told, as the cause). The window took in the race. The cure drawn from it, the others silenced once a want is open (`QUIET`), was run with its
 prediction written before: a rival moving by less than 0.1 mV in each life. **It failed**: +0.39 ± 0.14 mV in the mean, a climb in 3 lives of 4, and in seed 0 the same life with the same rate (`results/s07_1_bench_quiet_gpu.json`; the order learned in 4 lives of 4, by need 10 at the latest, in none of 4 with the reward withheld). So the spikes came before the silence, and the two moments were counted apart.
 
-*What follows.* Any rule where a spike or two of a loser counts as much as the winner's will let such a rival climb wherever the reward comes within the marks' life. *Not tried:* a mark that needs a burst (the winner fires 30 spikes a cell in the race, a loser 2), which stays local to the synapse.
+*What follows.* Any rule where a spike or two of a loser counts as much as the winner's will let such a rival climb wherever the reward comes within the marks' life.
+
+### A mark that needs a burst (written on 2026-12-26, before any run of it)
+
+*The rule:* a spike of a want marks its synapses only when that cell has fired more than 5 times of late, itself counted, each spike counting for 50 ms (`burst`, `docs/netlang.md`; `GO_BURST` on the bench, 0 in all that is reported, where the circuit keeps its fingerprint). It is local: a cell sees its own spikes. The winner fires some 30 a cell in the race, a loser 2.
+On Brian2 and the GPU it gives the same weights (`tests/test_gpu.py`). 5 is chosen from those counts, not tuned.
+
+*Bench, `value` and `unpaid`, seeds 0 to 3, 48 needs. Expected:*
+
+1. **The rival stops**: at the store it moves by less than 0.1 mV between needs 12 and 48 in each life.
+2. **Where it comes from.** If the race is also where a rival first grows (early on the four wants weigh the same, and each race pays every loser a little), then no rival grows at all: every life is of the clean kind, its lead at the store 5 mV or so by need 16. If one still reaches some 5 mV early and then stops, its growth has another source: a useless act chosen and then paid with the right one.
+3. **None learns with the reward withheld.**
+4. **The cost**: the order holds at most two needs later than with the rule as it is (8.5 ± 0.3). More would be a price to state.
 
 ## How far each value can move (written on 2026-12-26, before any run of it)
 

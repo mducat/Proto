@@ -44,7 +44,7 @@ warnings.filterwarnings("ignore", message="CUDA path could not be detected")
 import cupy as cp  # noqa: E402
 import numpy as np  # noqa: E402
 
-from ..circuit import SCALED, Circuit
+from ..circuit import BURST, SCALED, Circuit
 from ..config import LIFConfig
 from ..synapses import draw, scaler, third, weights_of
 from ..synapses import key as key_of
@@ -306,7 +306,8 @@ extern "C" __global__ void mark(
         const unsigned int* step_p, const int* spikes, const int* counts, const int* c_start, const int* c_synapse,
         float* r_w, const float* r_r1, const int* r_seen, float* r_e, int* r_marked, const unsigned short* r_kind,
         const float* r_tau, const float* r_trace, const float* r_cost, const float* r_wmax, const float* learning,
-        const unsigned short* r_copy, const int* copy_of, const int* post_active, float* r_green, const float* r_ripen) {
+        const unsigned short* r_copy, const int* copy_of, const int* post_active, float* r_green, const float* r_ripen,
+        float* r_fired, const float* r_burst) {
     unsigned int step = *step_p;
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
@@ -316,6 +317,10 @@ extern "C" __global__ void mark(
         for (int c = c_start[j] + lane; c < c_start[j + 1]; c += 32) {
             int s = c_synapse[c], q = r_kind[s];
             float r = r_r1[s] * expf(-(float)(step - r_seen[s]) * DT / r_tau[q]);
+            if (r_burst[q] > 0) {  // a spike alone, or the first few, leaves no mark
+                r_fired[s] = r_fired[s] * expf(-(float)(step - r_marked[s]) * DT / BURST) + 1.0f;
+                if (r_fired[s] <= r_burst[q]) r = 0.0f;
+            }
             r_e[s] = r_e[s] * expf(-(float)(step - r_marked[s]) * DT / r_trace[q]) + r;
             if (r_ripen[q] > 0)
                 r_green[s] = r_green[s] * expf(-(float)(step - r_marked[s]) * DT / r_ripen[q]) + r;
@@ -340,7 +345,7 @@ def _kind(projection) -> tuple:
     """What a projection's synapses do, from what it says of them (`Projection.synapse`): ("fixed", target),
     ("depress", target, use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's),
     ("plastic", a_minus, a_plus, w_max, target, tau, alpha) (alpha -1 for the triplet rule; from 0 on, inhibitory
-    plasticity of time constant tau), ("reward", eta, cost, w_max, tau, trace, dip, ripen) or ("bind", target, w, window in ms, after in ms)."""
+    plasticity of time constant tau), ("reward", eta, cost, w_max, tau, trace, dip, ripen, burst) or ("bind", target, w, window in ms, after in ms)."""
     s = projection.synapse
     if s is None:
         raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
@@ -349,7 +354,7 @@ def _kind(projection) -> tuple:
         raise ValueError(f"{projection.name} has a gate and is not a synapse of `motifs.bind` or `reward`, or the reverse")
     if s.rule == "reward":
         return ("reward", float(s.a_plus), float(s.a_minus), float(s.w_max), float(s.tau), float(s.window),
-                float(s.dip), float(s.ripen))
+                float(s.dip), float(s.ripen), float(s.burst))
     if s.rule == "bind":
         return ("bind", target, float(s.w), float(s.window), float(s.after), float(s.scale))
     if s.rule == "fixed":
@@ -493,7 +498,7 @@ class _Network:
         self._bins = np.zeros((0, max(int(pops), 1)), np.uint16)
         block = 1.0 + c.mg / 3.57 * np.exp(-0.062 * c.threshold)
         defines = {"SCALE_F": f"{SCALE:.1f}f", "REFRACTORY_STEPS": str(int((c.refractory + 1e-3 * c.dt) / c.dt)),
-                   "MG": _f(c.mg), "BLOCK_TOP": _f(block), "DT": _f(c.dt), "SCALED": int(round(SCALED / c.dt)), "REST": _f(c.rest),
+                   "MG": _f(c.mg), "BLOCK_TOP": _f(block), "DT": _f(c.dt), "BURST": _f(BURST), "SCALED": int(round(SCALED / c.dt)), "REST": _f(c.rest),
                    "TAU_M": _f(c.tau_m), "NOISE_STEP": _f(c.noise * np.sqrt(2 * c.dt / c.tau_m)),
                    "TAU_AMPA": _f(c.tau_ampa), "TAU_NMDA": _f(c.tau_nmda), "TAU_INH": _f(c.tau_inh),
                    "THRESHOLD": _f(c.threshold), "RESET": _f(c.reset),
@@ -624,17 +629,18 @@ class _Network:
         punisher = all_of(lambda k, q: q[6], np.int32)[order]
         heard = np.flatnonzero(punisher >= 0)
         by_punisher, p_start = _by_source(punisher[heard], n)
-        values = np.array(kinds or [(0, 0, 0, 1, 1, 0, 0)], np.float32)
+        values = np.array(kinds or [(0, 0, 0, 1, 1, 0, 0, 0)], np.float32)
         self.r = dict(start=cp.asarray(start), post=cp.asarray(post[order]), w=cp.asarray(w),
                       r1=cp.zeros(m, cp.float32), seen=cp.zeros(m, cp.int32), e=cp.zeros(m, cp.float32),
-                      green=cp.zeros(m, cp.float32),
+                      green=cp.zeros(m, cp.float32), fired=cp.zeros(m, cp.float32),
                       marked=cp.zeros(m, cp.int32), kind=cp.asarray(kind.astype(np.uint16)),
                       copy=cp.asarray(copy.astype(np.uint16)), c_start=cp.asarray(c_start),
                       c_synapse=cp.asarray(by_post.astype(np.int32)), g_start=cp.asarray(g_start),
                       g_synapse=cp.asarray(by_gate.astype(np.int32)), p_start=cp.asarray(p_start),
                       p_synapse=cp.asarray(heard[by_punisher].astype(np.int32)),
                       **{name: cp.asarray(values[:, k].copy()) for k, name in enumerate(("eta", "cost", "wmax", "tau",
-                                                                                       "trace", "dip", "ripen"))})
+                                                                                       "trace", "dip", "ripen",
+                                                                                       "burst"))})
         self.host["reward"] = (pre[order], post[order], copy, obj, start)
 
     def bound_weights(self, first: int = 0, last: int | None = None):
@@ -690,7 +696,7 @@ class _Network:
             mark((grid_s,), (threads,), (self.step_d, self.spikes, self.counts, r["c_start"], r["c_synapse"], r["w"],
                                          r["r1"], r["seen"], r["e"], r["marked"], r["kind"], r["tau"], r["trace"],
                                          r["cost"], r["wmax"], self.learning_on, r["copy"], self.copy_of,
-                                         self.post_active, r["green"], r["ripen"]))
+                                         self.post_active, r["green"], r["ripen"], r["fired"], r["burst"]))
         self._advance((1,), (1,), (self.step_d,))
 
     def run(self, duration: float, flush: bool = True) -> None:
@@ -795,7 +801,7 @@ class _Network:
     STATE = ("v", "ga", "gn", "gi", "last", "inputs", "touched", "spikes", "counts", "drive", "recording_on",
              "learning_on", "post_active", "watched")
     SYNAPSES = {"d": ("x", "z", "last"), "p": ("w", "r1", "o1", "o2", "last"), "b": ("w", "seen", "heard", "set"),
-                "r": ("w", "r1", "seen", "e", "marked", "green")}
+                "r": ("w", "r1", "seen", "e", "marked", "green", "fired")}
 
     def state(self, spikes: bool = True) -> dict[str, np.ndarray]:
         """Everything a run goes on from, as host arrays: the clock, each neuron's and synapse's variables, the
