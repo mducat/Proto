@@ -53,6 +53,13 @@ Each step is developed on tuning seeds, validated once (12 to 19), and the last 
 4. If 2 and 3 both hold, neither is enough, and the useful version is the two together: units recruited on *part* of what is lived. That would be a step added, with its own prediction.
 5. Where it fails, it confuses the two situations that differ by one sense: at the store with the thing or without it, at the thing with it in hand or not.
 
+## Added before step 2 (2026-12-26, before any life of the bench was read)
+
+- **The size of the sheet.** With both useless senses, 6 x 3 x 2 = 36 patterns can be lived: more than 16 units. Step 2 has 40 units, so that running out does not pass for slow learning. How many are used, and the needs at which a pattern found none, are read in every life.
+- **Prediction 6: false recognitions grow with the number of senses.** Two neighbouring patterns share two lines of three with the three senses, four of five with two more. The room between "known" and "new" narrows, so a new pattern should more often be taken for its neighbour and recruit no unit. What sets that room (`MATCH` against `AGAINST`)
+  is the first value moved by ±20 % once step 1 learns.
+- **A control of the detector** (`told`, on the `extra` line): the protocol says when a pattern is new, as in S03. What the network loses by finding it itself is the difference.
+
 ## Measures
 
 S07's (lives learned, need from which the order holds, acts a need, right want first against `unpaid` seed by seed). As laws: needs to learn against the number of patterns lived, and against the share of units two situations have in common; for a failed life, the two situations confused. And for the units: how many are used, how many patterns have more than one unit or none, how long a new pattern waits for its unit.

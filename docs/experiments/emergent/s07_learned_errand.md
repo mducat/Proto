@@ -376,6 +376,22 @@ need from which the order holds and need 48; with `reward`, whose marks last 8 s
 2. **In the agent**, once: `value` alone, 48 needs, the weights read every 8, seeds 112 to 123, never used by S07 (S06's bench used them; its circuit is another). *Bar:* at least 10 lives of 12 learn the order within 16 needs, and at most one of those takes more than 4.5 acts a need over its last six needs.
    Beside it: how many lives make a useless act after learning, at which need, and the rival's weight along the life. New seeds rather than longer lives of 100 to 111: the first 16 needs then repeat the report on 12 other lives. Expected some 950 s simulated a life, 2 to 2.5 h in all, timed on one life first.
 
+### On the bench (2026-12-26, tuning seeds 0 to 3, 48 needs, `results/s07_1_bench_long_gpu.json`, read with `rival.py`)
+
+| | `value` (4 lives) | `reward` (4 lives) |
+|---|---|---|
+| Lives learned at need 48 | 4 | 3 |
+| Need from which the order holds | 8.5 ± 0.3 | 2.7 ± 0.3 (the 3 that learn) |
+| Useless acts from need 9 on | none, in 160 needs | none in the 3 that learn; the fourth never learns |
+
+**The order holds for 40 needs, and the prediction is wrong all the same: the rival does not stop.** In the last situation, holding the thing at the store, the strongest useless want goes from 5.52 ± 0.32 mV at need 12 to 6.03 ± 0.37 at need 48, up in the 4 lives; the three other situations do not move.
+From the first reading after the order holds, the rise is 0.54 ± 0.06 mV, over the 0.5 written. Nor does it slow: +0.012 ± 0.001 mV a need between needs 12 and 28, +0.017 ± 0.002 between 32 and 48. No useless act was made meanwhile, so the reason given for its stopping (a want not chosen leaves no mark) does not hold: something marks it
+without its being chosen. What does is not traced.
+
+The right want's lead falls with it, from 2.03 ± 0.31 mV to 1.24 ± 0.28. *What it foretells, not tested:* at 0.015 mV a need, the lead at the store is gone some 80 needs later, and useless acts come back there first, in the lives with the smallest lead (seed 3: 0.71 mV at need 48).
+
+With `reward` the prediction (growing in the lives that keep a useless act) cannot be told from four lives: one only is of that kind, and its wants already stand near their ceiling of 8 mV.
+
 ## How far each value can move (written on 2026-12-26, before any run of it)
 
 On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±20 %, one at a time, `value` at each move and `unpaid` too for the values of the signal, since S06's leak showed only there. Read as before: lives learned, and the right want first against `unpaid`, seed by seed.

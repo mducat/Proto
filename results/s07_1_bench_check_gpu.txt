@@ -1,0 +1,16 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/1_bench --gpu --only value,unpaid --save D:/dev/Proto/results/scratch/wt/results/s07_1_bench_check_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S07_SEEDS': '20:28'} 2026-12-26T12:36:08
+S07.1 The order of an errand learned from the need being met, without the agent: the learned part alone: 8 seeds (20 to 27), D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/1_bench, on the GPU.
+
+  circuits: value 9417704749fa, unpaid 9417704749fa
+
+  condition           learned          after           acts       met_last        seconds          slack          first          right          wrong     rise_early      rise_late          early
+  value           1.00 ± 0.00    8.38 ± 0.46    4.00 ± 0.00    1.00 ± 0.00   11.28 ± 0.72    4.75 ± 0.03    1.00 ± 0.00    4.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   22.63 ± 0.56   30.88 ± 2.17
+    triage: 6 of 128 questions failed, first cause of each:
+         6  lost: given up, its time was over               
+      on seeds 20, 22, 24, 25, 26, 27
+  unpaid          0.00 ± 0.00                  19.62 ± 1.43    1.00 ± 0.00   35.62 ± 2.28   26.49 ± 1.85    0.22 ± 0.03    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   35.00 ± 1.65
+    triage: 8 of 128 questions failed, first cause of each:
+         7  lost: given up, its time was over               
+         1  lost: an act did not end                        
+      on seeds 20, 21 (2), 22, 24, 25, 26, 27
+  rows kept: results/s07_1_bench_check_gpu.json (each failed question: triage --from it)
