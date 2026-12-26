@@ -1,6 +1,6 @@
 # Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
 
-**State (2026-12-26): with the learned value the agent learns the errand in 4 lives of 4 on tuning seeds; validation queued, nothing reported.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
+**State (2026-12-26): the validation is passed by the learned value, 8 lives of 8; the reward alone is being validated, the report (seeds 100 to 111) is queued.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
 acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
 `fetching`, `grasping`, `homing`, `applying`).
 
@@ -237,4 +237,23 @@ A life holds 2.2 GB, and two take 18 min (4.3 GB in all).
 - **The setting kept is at the edge of what was tried** (shortest marks, highest cost). The eight are spent: what lies past it is not known, and is not looked for before the validation.
 - **A failure of its own: nothing is chosen.** In the run whose causes are kept (`s07_bench2`, two lives a condition), 5 of the 9 needs `reward` left unmet ended so, and 7 of the 12 of the locked `value` life: no want wins in time; none of `unpaid`'s. Two wants of close weight holding each other is the likely cause; not traced.
 - *Next:* four lives in the agent, then the validation seeds, whatever those four give: the plan sends both rules on once one has earned it.
+
+## The validation (2026-12-26, the agent, seeds 12 to 19, 8 lives a condition, 16 needs, 8 with `frozen`)
+
+`results/s07_2_agent_validation_gpu.json`, read by `experiments/emergent/s07_learned_errand/lives.py`.
+
+| condition | lives learned | locked | needs met | acts a need, last six | seconds a need, last six | right want first, needs 1 to 5 | the same, last six | right wants leading by 1 mV, of 4 |
+|---|---|---|---|---|---|---|---|---|
+| **`value`** | **8 of 8**, from need 7.4 ± 0.4 on | 0 | 15.4 ± 0.3 of 16 | **4.00 ± 0.00** | 14.6 ± 0.5 | 0.38 ± 0.04 | **1.00 ± 0.00** | 3.9 ± 0.1 |
+| `wired` (L128's order) | 8 of 8, from the first | 0 | 16 ± 0 of 16 | 4.00 ± 0.00 | 14.5 ± 0.5 | 1.00 | 1.00 | none learned |
+| `unpaid` | 0 of 8 | 0 | 14.8 ± 0.3 of 16 | 19.2 ± 1.2 | 38.5 ± 2.2 | 0.15 ± 0.02 | 0.24 ± 0.02 | 0 ± 0 |
+| `frozen` | 0 of 8 | 0 | 4.9 ± 0.4 of 8 | 28.7 ± 2.2 | 53.5 ± 3.1 | 0.14 ± 0.02 | 0.15 ± 0.03 | 0 ± 0 |
+
+- **The bar is passed by `value`**: 8 lives of 8 (7 asked), none with `frozen`, and beyond `unpaid` seed by seed: the right want first 0.76 ± 0.02 more often, 15.2 ± 1.2 acts a need fewer.
+- **Once learned, the errand is the wired agent's**: four acts, and the same time (14.57 ± 0.48 s against 14.52 ± 0.48, of which some 7 s on the way; the time over the way 7.50 ± 0.04 against 7.45 ± 0.03). Prediction 3 allowed some 0.1 to 0.2 s a choice more.
+- **What learning costs**: some seven needs of trying, and 5 needs of 128 not met, all among the first five, given up at 90 s. No life fails; none keeps a useless act in its last six needs.
+- **A habit no control had shown: without learning, the want just made is made again in the next situation** (0.62 of the time with `frozen`, 0.48 with `unpaid`, 0.10 with `value`). So "no preference" is not 0.25 here but some 0.15, and the comparison to hold is the one with `unpaid`.
+- **What stays given**: which situation this is, the four wants, where to go, which effector does what. What is learned is 16 weights and four worths.
+
+**Launched after this reading**: `reward` in the agent (seeds 0 to 3, then 12 to 19), then the report, once, on seeds 100 to 111, five conditions, 12 lives each. As the plan says, both rules go to the report since one has passed. Expected from the validation: 4.5 h of GPU, under 5 GB.
 

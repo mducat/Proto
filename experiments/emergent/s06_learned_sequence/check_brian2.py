@@ -36,6 +36,7 @@ def gather(out):
 
 
 def run(out, hours, workers):
+    os.environ.update(OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_NUM_THREADS="1")  # each life reserved 0.9 GB for its threads, 0.2 with one
     end, todo, going = time.time() + hours * 3600, [(c, s) for s in SEEDS for c in range(len(CELLS)) if not Path(f"{out}.{c}.{s}").exists()], []
     while (todo or going) and time.time() < end:
         going = [p for p in going if p.poll() is None]
