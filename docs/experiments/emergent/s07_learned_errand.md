@@ -412,22 +412,23 @@ The first half repeats the report on 12 new lives. The second half says what the
 
 So S07 learns its order and does not keep it by itself. What marks a want that is not chosen is looked for on the bench next.
 
-### What marks a want that is not chosen (2026-12-26, bench, tuning seeds 0 to 3, 48 needs, `results/s07_1_bench_creep_gpu.json`)
+### What marks a want that is not chosen (2026-12-26, bench, tuning seeds 0 to 3, 48 needs)
 
-*The guess, written before the count:* once a want is open, the situation goes on driving all four until the pause, and their competition does not hold a heavy rival quite silent. Its few spikes lay marks, and at the store the act ends on the reward, which pays them. *Predicted:* some spikes a need at the store, more for a heavier rival, near none elsewhere.
+**It is marked in the race that chooses, not while the act lasts.** The four wants compete for some tens of milliseconds before one is open. A rival that has grown heavy fires about two spikes a cell there before it is silenced. At the store the act ends 200 ms after the choice, on the reward, and marks last 500 ms: the rival's are still there and are paid with the right one's.
 
-*Counted* (rate of each want over the last 600 ms of the right act at the store, needs 13 to 48):
+| Seed | The rival at the store, need 12 to 48 | Its spikes a cell, in the race | Its spikes a cell, from the choice to the act's end | The right want's, race and after |
+|---|---|---|---|---|
+| 2 | 4.70 to 5.12 mV | 1.68 | 0 | 29 and 73 |
+| 0 | 5.30 to 5.74 mV | 1.94 | 0 | 28 and 72 |
+| 3 | 5.94 to 6.55 mV | 2.56 | 0 | 31 and 79 |
+| 1 | 6.13 to 6.73 mV | 2.61 | 0 | 30 and 83 |
 
-| Seed | The rival's weight at need 48 | Its rate | The two other wants |
-|---|---|---|---|
-| 2 | 5.1 mV | 2.80 Hz | 0 |
-| 0 | 5.7 mV | 3.24 Hz | 0 |
-| 3 | 6.5 mV | 4.27 Hz | 0 |
-| 1 | 6.7 mV | 4.35 Hz | 0 |
+(Means over needs 13 to 48, `results/s07_1_bench_race_gpu.json`, 36 needs a life; the zeros are so at every need.) The heavier the rival, the more it fires and the more it gains: it feeds itself. In the three other situations no want not chosen fires in the race, their weights being under 2 mV.
 
-It holds: the rival alone fires, the more the heavier it is, some 70 to 100 spikes a need over its 40 cells. In the three other situations the wants not chosen are silent at the right act, but for a visit here and there. So a rival that has once grown past some 5 mV feeds itself, which is also why the agent's lives are of two kinds.
+*How it was found, a wrong cause first.* A first count, over the last 600 ms of the act, saw the rival fire 2.8 to 4.4 Hz and was read as a rival not quite silent while the act lasts (`results/s07_1_bench_creep_gpu.json`; this was written here, and told, as the cause). The window took in the race. The cure drawn from it, the others silenced once a want is open (`QUIET`), was run with its
+prediction written before: a rival moving by less than 0.1 mV in each life. **It failed**: +0.39 ± 0.14 mV in the mean, a climb in 3 lives of 4, and in seed 0 the same life with the same rate (`results/s07_1_bench_quiet_gpu.json`; the order learned in 4 lives of 4, by need 10 at the latest, in none of 4 with the reward withheld). So the spikes came before the silence, and the two moments were counted apart.
 
-**The cure tried** (`QUIET`, off in all that is reported): once a want is open, the others are silenced until the pause. *Expected, written before it is read, same seeds:* the rival at the store moves by less than 0.1 mV between needs 12 and 48 in each life, the order is learned in 4 lives of 4 by need 12 at the latest, and in none with the reward withheld.
+*What follows.* Any rule where a spike or two of a loser counts as much as the winner's will let such a rival climb wherever the reward comes within the marks' life. *Not tried:* a mark that needs a burst (the winner fires 30 spikes a cell in the race, a loser 2), which stays local to the synapse.
 
 ## How far each value can move (written on 2026-12-26, before any run of it)
 

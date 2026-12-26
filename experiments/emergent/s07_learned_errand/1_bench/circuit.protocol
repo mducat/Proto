@@ -78,6 +78,10 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores):   # one need,
         score _aim as "choice" expect None label f"{n} {_case}"
         read held_case over 100 above 20 as "case" expect None label f"{n} {_case}"
         _acts += 1
+        if int(WEIGH):                           # each want in the race that ends on this choice, then (below) from there to the act's end: where a want not chosen lays its marks
+            for b in range(CHANNELS):
+                read rate of go[b] over 300 as f"race {_case} {b}" label f"{n} {_aim}"
+        _chosen = now()
         wait until *[fired[_e] for _e in range(EFFECTORS)] within 1500
         if which is None:
             _lost = "no effector fired"
@@ -104,9 +108,11 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores):   # one need,
                 pulse reward for 200
             wait 100
             read rate of better over 100 as "rise reward" label n
-            if int(WEIGH):                       # what each want fired while the act lasted, its last half second: a want not chosen that fires lays marks
+            if int(WEIGH):
+                score now() - _chosen as f"lasted {_case}" expect None label f"{n} {_aim}"
                 for b in range(CHANNELS):
                     read rate of go[b] over 600 as f"go {_case} {b}" label f"{n} {_aim}"
+                    read rate of go[b] over now() - _chosen as f"act {_case} {b}" label f"{n} {_aim}"
             break
         wait until lull within 2500
         if which is None:
@@ -114,8 +120,10 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores):   # one need,
             break
         read rate of better over 300 as "rise act" label n
         if int(WEIGH):
+            score now() - _chosen as f"lasted {_case}" expect None label f"{n} {_aim}"
             for b in range(CHANNELS):
                 read rate of go[b] over 600 as f"go {_case} {b}" label f"{n} {_aim}"
+                read rate of go[b] over now() - _chosen as f"act {_case} {b}" label f"{n} {_aim}"
         wait until rehanded within 4000
         if which is None:
             _lost = "the pause after an act did not end"
