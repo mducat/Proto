@@ -1,6 +1,6 @@
 # Experiment S08: the situations found, not named (`experiments/emergent/s08_found_situations/`)
 
-**State (2026-12-26): the bench is being developed, nothing learned yet to report.** Chosen by Mathias after S07: "Situations trouvées, non nommées". In S07 the agent learned which act to want in each of four situations, but the four situations were written by hand. Here no cell is assigned to one: cells recruit themselves on what the agent lives, and the order is learned on top.
+**State (2026-12-26): step 1 learns on its bench, on 4 tuning seeds: 4 lives of 4 learn the order on units nobody assigned, as soon as with the four situations written. Not a report.** Chosen by Mathias after S07: "Situations trouvées, non nommées". In S07 the agent learned which act to want in each of four situations, but the four situations were written by hand. Here no cell is assigned to one: cells recruit themselves on what the agent lives, and the order is learned on top.
 
 **What stays given:** the body's three senses and their latches (at the thing, at the store, the thing in hand), each with its opposite (not at the thing...); the four wants and what each stands for; the moment to choose; the hold of a choice to its act's end; that an errand is on; the reward, when the need is met. What tells that a pattern is new is **not** played by the protocol, as it was in S03: the network finds it, by a rule written here.
 
@@ -73,3 +73,33 @@ If `recruited` does not learn with the three senses, the experiment stops there 
 ## Cost, estimated
 
 The bench has some 6,200 neurons; 16 units in place of 4 cases add about 4,000. A life lasts some 400 s simulated. From S07's bench (32 lives in 46 min), four conditions on four seeds should take about half an hour on the GPU, under 6 GB. The agent: S07's, 4 to 9 min a life.
+
+## Step 1, tuning seeds 0 to 3 (2026-12-26, GPU, 16 needs a life)
+
+| Condition | Lives that learn the order | Need it holds from | Acts a need, last 4 | Right want first, last 4 needs | Units a choice was made on |
+|---|---|---|---|---|---|
+| `recruited` | 4 of 4 | 9.0 ± 0.4 | 4.0 ± 0.0 | 1.00 ± 0.00 | 6.0 ± 0.0 |
+| `named` (S07's four) | 4 of 4 | 8.5 ± 0.3 | 4.0 ± 0.0 | 1.00 ± 0.00 | 4 |
+| `unpaid` | 0 of 4 | | 17.6 ± 2.3 | 0.34 ± 0.04 | 5.5 ± 0.3 |
+| `frozen` (8 needs) | 0 of 4 | | 26.1 ± 4.2 | 0.17 ± 0.03 | 5.8 ± 0.5 |
+
+(`results/s08_1_bench_gpu.json`. The bar for tuning seeds, 3 lives of 4, is met; no useless sense yet, and `drawn` has not run. The values of the units were set by hand on the same seeds, before these lives.)
+
+- **Prediction 1 is half wrong.** It learns in as many lives, but no later: 9.0 needs against 8.5, where 12 to 13 were expected. The count of patterns was the wrong one. The two that S07 folds into its four (at the store with empty hands; the thing in hand and at neither place) lie off the path that is learned; four lie on it, as in S07.
+- **No unit stands for two patterns** in any of the 12 lives.
+- **A pattern sometimes has two units**: 4 lives of 12, always "at the store with the thing", in the passage from the pattern before it. In the three `recruited` lives the second serves one choice, once. In one `frozen` life it serves a third of them. A choice made there starts again from weights that know nothing.
+- **The first choice of a life is made on no unit**: the pattern is still new.
+- **The want that climbs is here too**: at the store, a rival ends at 5.5 and 5.1 mV in two lives, against 7.8 and 7.5 for the right one. The rule is S07's, so is its flaw.
+
+## What sets known from new, moved by 20 % (written before the runs)
+
+`MATCH` (5.4 mV, what each line adds to the units written with it) and `AGAINST` (4.4 mV, what each line takes from every unit). With three lines on, a unit whose whole pattern is there gets 3 x (5.4 - 4.4) = 3.0 mV a volley; one that differs by a sense gets 2 x 5.4 - 3 x 4.4 = -2.4.
+
+| Value moved | Whole match | One sense off | Expected |
+|---|---|---|---|
+| `MATCH` 4.32 | -0.2 | -4.6 | no unit knows its own pattern: unit after unit is taken, nothing is learned |
+| `AGAINST` 5.28 | +0.4 | -5.0 | the same, or units that answer now and then |
+| `MATCH` 6.48 | +6.2 | -0.2 | learned; at worst a new pattern taken now and then for its neighbour |
+| `AGAINST` 3.52 | +5.6 | +0.2 | as the line above, a little more often |
+
+So the values should not hold both ways: they sit nearer the side where a unit misses its own pattern. If so, the pair is to be moved toward the middle before step 2, where the room is narrower. Run: `recruited` and `unpaid`, seeds 0 to 3.
