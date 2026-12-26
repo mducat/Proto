@@ -216,7 +216,7 @@ A life holds 2.2 GB, and two take 18 min (4.3 GB in all).
 | `unpaid` (seeds 0 and 1) | 0 of 2 | 0 | 15.5 ± 0.5 of 16 | 25.4 ± 6.6 | 0.14 ± 0.01 | 0.28 ± 0.03 |
 
 - **What the bench said holds in the agent's own circuit** (264,000 neurons), with the same values. The condition for validation (3 lives of 4 with one rule) is met by `value`.
-- **One life keeps a rival**: in seed 3, at the store, wanting the store again has 6.6 mV against 6.2 for the right want, and its last need took 7 acts. The act changes nothing there; the burst of a situation worth much still pays it a little (what the hold on `better` leaves).
+- **One life keeps a rival**: in seed 3, at the store, wanting the store again has 6.6 mV against 6.2 for the right want, and its last need took 7 acts. The act changes nothing there. What pays it is not traced; what the hold on `better` leaves after a change of situation is one candidate.
 - **The validation, as fixed before, now queued**: seeds 12 to 19, `value`, `wired`, `frozen`, `unpaid`; `reward` joins with the setting its tuning gives, on the same seeds. *Passed for `value` if:* 7 lives of 8 learned, none with `frozen`, and more than `unpaid`, seed by seed, over 2 standard errors, on the right want first and on the acts of the needs met.
 
 ## The tuning of `reward` (2026-12-26, bench, tuning seeds 0 to 3, 16 needs, 32 lives in 46 min)
@@ -270,7 +270,7 @@ the tool takes for an answer that should have been none. It says nothing of the 
 | **holding it, at the store** | **3.5 ± 0.7** | **0.9** |
 
 - In 4 lives of 8 (seeds 12, 13, 14, 18), wanting to take, which does nothing there, ends at 5.0 to 6.1 beside 6.7 to 7.7; in the 4 others the next want is at 2.1 to 2.3, about where all started. The right want is still the first one tried in each of the last six needs.
-- It is the situation worth most apart from the last step, where the signal of a rise is seen for some 100 ms after any change. *Predicted from it:* the errors a life makes once it has learned are useless acts at the store, not earlier. The one seen on the tuning seeds was (seed 3).
+- Its cause is not traced: the store is not the situation worth most (4.0 to 4.5 at the end, against 4.8 to 6.0 for the one before it). *Predicted from the weights:* the errors a life makes once it has learned are useless acts at the store, not earlier. The one seen on the tuning seeds was (seed 3).
 - Whether the rival grows or shrinks along a life is not known: the weights are read once, at the end. Owed, on the bench.
 
 ## `reward` in the agent (2026-12-26, tuning seeds 0 to 3, 16 needs, marks of 8 s, cost 0.0004)
