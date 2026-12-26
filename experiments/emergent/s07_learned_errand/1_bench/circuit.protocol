@@ -2,6 +2,7 @@
 #   acts      acts a need met takes, over the last six needs (4 at the least).      met: of the last six, those met.
 #   learned   the last six all met, in 4.5 acts or fewer on average.                after: the need from which six in a row are so.
 #   right     the situations, of 4, whose heaviest want is the right one by 1 mV or more (they start equal); wrong: a wrong one.
+#   first     over the last six needs, the share of visits to a situation where the right want is the first tried (0.25: no preference).
 #   rise      the rate of `better` as an act ends, the first and the last 20 acts.
 #   seconds   from the need to its being met, the last six.                         slack: less the time spent on the way.
 # "value": each choice paid by the rise of what the situation is worth.   "reward": by the reward alone, on longer marks.
@@ -41,6 +42,17 @@ def favoured(right):                       # situations of 4 whose heaviest want
             n += w[best] - sorted(w)[-2] >= 1 and (best == a) == right
     return float(n)
 
+def right_first():                         # over the last six needs: the visits to a situation where the right want is the first one tried
+    _last = len(of("acts")) - LAST
+    _first, _was = [], None
+    for _label, _, _got, *_ in reads("choice"):
+        _n, _s = _label.split()
+        if (_n, _s) != _was and int(_n) >= _last:
+            _first.append(_got == int(_s))
+        _was = (_n, _s)
+    return mean_of(_first)
+
+measure first = right_first()
 measure right = favoured(True)
 measure wrong = favoured(False)
 measure rise_early = mean_of(of("rise act")[:20])

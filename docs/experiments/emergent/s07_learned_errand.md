@@ -150,3 +150,18 @@ First run of the agent with the repaired value (burst masked) and the wait's tim
 - **12 is kept**: silent when nothing changes, and every rise seen. At 14 a small rise is all but missed.
 - **What is left**: where situations are worth much, a change is seen for some 100 ms even when it brings no rise (6 to 6: 148 to 187 Hz; 3.5 to 3.5: 80 to 123) or a fall (6 to 4: 97 to 109). The burst of a new situation gets through before it is silenced. An act that goes back is
   then paid a little. At a worth of 0.7, where a life without reward stays, there is none.
+
+## The unpaid life as the comparison (written on 2026-12-26, before the lives that test it were read, and before any tuning)
+
+**What was missed.** The criterion on the weights (a lead of 1 mV) passed, 0 of 4 and 0 of 4, while the acts showed a preference. It is kept as it was set, and a measure that sees the preference is added: `first`, over the last six needs, the share of visits to
+a situation where the right want is the first one tried (0.25 with no preference).
+
+**A route by which the cost alone can teach.** Every mark costs a little. The right want is made once a visit, since it ends the visit; one that changes nothing is made again and again, and is worn faster. That is "do what changes something", as S06's burst taught, by
+another road. Predicted, if it is so:
+
+1. With `COST=0` (`s07_bench4`) and with the weights frozen (`s07_bench3`), the right want is not first more often late than early.
+2. Among the wrong wants, those that undo (at the thing, wanting the store: 1 > 2; at the store, wanting the thing: 3 > 0) are spared like the right ones; those that do nothing are worn.
+3. The share levels off well short of four acts a need.
+
+**What it changes in the plan.** Every table gives `unpaid` beside each rule on the same seeds: needs met, acts a need, `first`. A rule is said to learn the order *from the reward* only by what it does beyond `unpaid`: seed by seed, over 2 standard errors, on `first`
+and on the acts of the needs met, on top of the bar already set. The cost is in `reward` too, so both rules are held to it. If the cost's teaching is confirmed it is stated as a property, with its limit; it is not removed.
