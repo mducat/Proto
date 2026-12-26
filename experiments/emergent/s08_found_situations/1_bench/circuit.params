@@ -16,9 +16,14 @@ came_to_thing, came_to_store, empty, laden, case : AND
 # a pattern of the senses, and the unit that knows it
 line             : AND
 KNOW = {match: 5.4 ?MATCH, against: 4.4 ?AGAINST, call: 60 ?CALL}
-case.line        : w=KNOW.match, p=1
+HOLD_BACK = {push: 9 ?PUSH, hold: 15 ?HELD, call: 120 ?CALL_IN}
+case.line        : w=HOLD_BACK.hold if VETO else KNOW.match, p=1
+sensed           : w=9
+case.sensed      : w=HOLD_BACK.push
 case.until       : w=KNOW.against, p=1
-case.noted       : w=KNOW.call
+case.noted       : w=HOLD_BACK.call if VETO else KNOW.call
+recalled         : AND
+recognised       : w=9
 known            : w=9
 unknown          : AND
 strange          : w=0.5 ?STRANGE                 # how long nothing answers before a unit is recruited

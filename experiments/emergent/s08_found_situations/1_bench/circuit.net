@@ -59,8 +59,14 @@ if not NAMED and not DRAWN:
         line[5] = errand & !holding
         bus case : UNITS
         for i in range(LINES):
-            case[s] until line[i]               # each line that is on holds every unit back ...
-            case[s] <~ line[i] when noted[s]    # ... and drives, by more, the units written with it: a whole match alone gets through
+            if not VETO:
+                case[s] until line[i]               # each line that is on holds every unit back ...
+                case[s] <~ line[i] when noted[s]    # ... and drives, by more, the units written with it: a whole match alone gets through
+            if VETO:
+                case[s] <~ line[i] when noted[s] : veto=True   # each line that is on holds back every unit but those written with it ...
+        if VETO:                                    # ... and what is left to drive a unit is that something is sensed
+            sensed = any(line)
+            case[s] += sensed
         # the senses hold still and nothing answers: the pattern is new
         known = any(case)
         unknown = errand & !known
@@ -74,6 +80,10 @@ if not NAMED and not DRAWN:
         settled_pick = tonic & !strange
         pick[s] until settled_pick
         pick[s] until used[s]                   # once written it stops: left on, it was written with the next pattern too
+        if ONCE:                                # a passage from one pattern to a known one passed for a new pattern: a second unit was written with it
+            recalled[s] = case[s] & used[s]
+            recognised = any(recalled)
+            pick[s] until recognised
         noted[s] = pick[s] & !any(pick[!=s])
         done[s] = slow(any(noted[s]))           # the time to be written
         used[s] <- done[s]

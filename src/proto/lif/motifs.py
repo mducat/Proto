@@ -431,7 +431,7 @@ BIND_WINDOW = 20.0  # ms: how recent a spike must be to count in `bind`'s coinci
 
 
 def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str = "", slow: bool = False, p: float = 0.5,
-         window: float = BIND_WINDOW, after: float = 0.0) -> Projection:
+         window: float = BIND_WINDOW, after: float = 0.0, veto: bool = False) -> Projection:
     """Excitation written in one go by a third signal, and held in the synapse: a fast Hebbian link.
 
     Each synapse starts at 0 and takes the weight `w` (mV) at a presynaptic spike that finds the three firing
@@ -451,10 +451,16 @@ def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str =
     a source is bound to what was firing when it started, not to what it goes on to light (S05's trace of a wave:
     post before pre, as in Ponulak and Hopfield 2013).
 
+    With `veto`, the reverse is transmitted: each synapse inhibits by `w` from the start, and is silent once written
+    (inhibition lifted where both ends fired under the write signal). A neuron so written is held back by every source
+    it was not written with, however many it was (S08).
+
     A spike is transmitted at the weight before this spike's writing. On Brian2 the gate and the clear reach the
     synapses through synapses of their own (`build_merged`); the GPU simulator reads the neurons' last spikes.
     """
-    synapse = Synapse("bind", "gn" if slow else "ga", w=w, window=window, after=after)
+    if veto and slow:
+        raise ValueError(f"{name}: a synapse that inhibits until written is not slow")
+    synapse = Synapse("bind", "gi" if veto else "gn" if slow else "ga", w=w, window=window, after=after, veto=veto)
     return _projection(name, source_, target, synapse, p, 0.0, gate=gate, clear=clear)
 
 

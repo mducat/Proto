@@ -154,7 +154,7 @@ extern "C" __global__ void pre(
         const int* last, const int* b_start, const int* b_post, float* b_w, int* b_seen, int* b_heard, int* b_set,
         const int* b_gate, const int* b_clear, const unsigned char* b_kind, const unsigned char* b_target,
         const float* b_wmax, const int* b_window, const int* b_after,
-        const int* b_scaler, const float* b_scale) {
+        const int* b_scaler, const float* b_scale, const unsigned char* b_veto) {
     unsigned int step = *step_p;
     int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
     int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
@@ -202,7 +202,8 @@ extern "C" __global__ void pre(
             float w = b_w[s];
             if (c >= 0 && last[c] >= b_set[s]) w = 0.0f;
             // (scaled while its scaler's neuron fires: a modulator)
-            float sent = b_scaler[s] >= 0 && now - last[b_scaler[s]] <= SCALED ? w * b_scale[q] : w;
+            float sent = b_veto[q] ? b_wmax[q] - w : w;  // (or the reverse: it inhibits until it is written)
+            if (b_scaler[s] >= 0 && now - last[b_scaler[s]] <= SCALED) sent = sent * b_scale[q];
             if (sent != 0.0f) add(inputs, touched, n, b_target[q], b_post[s], sent);
             // (or, with `after`, at this neuron's first spike after that long a silence, if the target fired before it)
             int after = b_after[q];
@@ -345,7 +346,7 @@ def _kind(projection) -> tuple:
     """What a projection's synapses do, from what it says of them (`Projection.synapse`): ("fixed", target),
     ("depress", target, use, recovery, decay) (decay 0 for synapses that depress only, else the facilitation's),
     ("plastic", a_minus, a_plus, w_max, target, tau, alpha) (alpha -1 for the triplet rule; from 0 on, inhibitory
-    plasticity of time constant tau), ("reward", eta, cost, w_max, tau, trace, dip, ripen, burst) or ("bind", target, w, window in ms, after in ms)."""
+    plasticity of time constant tau), ("reward", eta, cost, w_max, tau, trace, dip, ripen, burst) or ("bind", target, w, window in ms, after in ms, scale, veto)."""
     s = projection.synapse
     if s is None:
         raise ValueError(f"{projection.name} is not a synapse of motifs the GPU simulator knows")
@@ -356,7 +357,7 @@ def _kind(projection) -> tuple:
         return ("reward", float(s.a_plus), float(s.a_minus), float(s.w_max), float(s.tau), float(s.window),
                 float(s.dip), float(s.ripen), float(s.burst))
     if s.rule == "bind":
-        return ("bind", target, float(s.w), float(s.window), float(s.after), float(s.scale))
+        return ("bind", target, float(s.w), float(s.window), float(s.after), float(s.scale), bool(s.veto))
     if s.rule == "fixed":
         return ("fixed", target)
     if s.rule == "depress":
@@ -603,7 +604,8 @@ class _Network:
                       window=cp.asarray(np.array([int(round(k[2] / dt)) for k in kinds] or [0], np.int32)),
                       after=cp.asarray(np.array([int(round(k[3] / dt)) for k in kinds] or [0], np.int32)),
                       scaler=cp.asarray(scales[order]),
-                      scale=cp.asarray(np.array([k[4] for k in kinds] or [1], np.float32)))
+                      scale=cp.asarray(np.array([k[4] for k in kinds] or [1], np.float32)),
+                      veto=cp.asarray(np.array([k[5] for k in kinds] or [0], np.uint8)))
         self.host["bind"] = (pre[order], post[order], copy[order], obj[order], start)
 
     def _build_rewarded(self, built: list[dict]) -> None:
@@ -674,7 +676,7 @@ class _Network:
             p["wmax"], p["target"], self.learning_on, p["copy"],
             p["tau"], p["alpha"], p["plus"],
             self.last, b["start"], b["post"], b["w"], b["seen"], b["heard"], b["set"], b["gate"], b["clear"], b["kind"],
-            b["target"], b["wmax"], b["window"], b["after"], b["scaler"], b["scale"]))
+            b["target"], b["wmax"], b["window"], b["after"], b["scaler"], b["scale"], b["veto"]))
         if len(p["w"]) > 0:
             self._post((grid_s,), (threads,), (
                 self.step_d, self.spikes, self.counts, p["c_start"], p["c_synapse"], p["w"], p["r1"], p["o1"],

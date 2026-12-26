@@ -8,6 +8,8 @@ UNITS = 4 if NAMED else 12 if DRAWN else 16           # what stands for a situat
 LOT = [(a, b) for a in range(6) for b in range(a + 1, 6) if a // 2 != b // 2]   # every pair of lines that can be on together, once: what a large lot would give
 HEARD = 3 if DRAWN else 1            # the units that answer to one pattern: each weighs so much less
 ONE = (0 ?ONE) and not NAMED and not DRAWN   # 1: of the units that know the pattern one alone answers
+VETO = 0 ?VETO                       # 1: a unit is held back by the lines it was not written with, and by no other (0: by all, against those written, summed)
+ONCE = 0 ?ONCE                       # 1: no unit is picked while one that is written answers
 LINES = 6                            # the body's senses and their opposites: at the thing, not; at the store, not; the thing in hand, not
 CHANNELS = 4                         # what can be wanted next: be at the thing, hold it, be at the store, the store opened
 TO_THING, TO_HOLD, TO_STORE, TO_OPEN = 0, 1, 2, 3

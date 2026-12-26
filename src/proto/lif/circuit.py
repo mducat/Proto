@@ -254,6 +254,7 @@ class Synapse:
     window: float = 0.0  # bind: ms
     after: float = 0.0  # bind: ms its neuron was silent for, a first spike that finds the target firing (0: both fire on)
     scale: float = 1.0  # bind: what a spike transmits is multiplied by this while the scaler fires (`Projection.scaler`)
+    veto: bool = False  # bind: it inhibits by `w` until it is written, and transmits nothing once written
     tau: float = 20.0  # balance: ms, of both traces (its rate is `a_plus`, mV)
     rate: float = 0.0  # balance: Hz, the rate of the target the rule settles at
     # reward: `a_plus` (mV, what a spike of the reward pays per unit of trace), `a_minus` (mV, what a mark costs),
@@ -325,10 +326,10 @@ class Synapse:
             if self.after:  # the source starts while the target fires already
                 hit = (f"hit = int(t - lastspike_post <= {window}*ms) * int(t - gated <= {window}*ms) "
                        f"* int(t - seen >= {self.after}*ms)")
-            sent = "w"
+            sent = f"({self.w}*mV - w)" if self.veto else "w"
             if self.scale != 1.0:
                 model += "\nscaled : second"
-                sent = f"w * (1 + ({self.scale} - 1) * int(t - scaled <= {SCALED}*ms))"
+                sent = f"{sent} * (1 + ({self.scale} - 1) * int(t - scaled <= {SCALED}*ms))"
             on_pre = "\n".join(("w = w * int(cleared < written)", f"{onto} += {sent}", hit,
                                 f"w = w + hit * ({self.w}*mV - w)", "written = written + hit * (t - written)",
                                 "seen = t", "heard = lastspike_post"))

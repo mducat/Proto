@@ -390,6 +390,42 @@ def test_a_mark_that_needs_a_burst_is_left_by_the_cell_that_fires_on_and_not_by_
         assert w_gpu[0] > 1.01 and (w_gpu[1] > 1.001 if both else w_gpu[1] == 1.0), w_gpu
 
 
+def test_a_synapse_that_inhibits_until_written_frees_its_target_from_that_source_alone_as_on_brian2():
+    # `u` is driven all along; `x` and `z` hold it back; written with `x`, it fires on under `x` and not under `z`, until cleared
+    from dataclasses import replace
+
+    from proto.lif.motifs import bind
+
+    c = replace(LIFConfig(), noise=0.0)
+    parts = [source(c, n) for n in "xzugk"]
+    circuit = sum(parts[1:], parts[0]) + Circuit((), tuple(bind(f"{s}_u", s, "u", 1.3, gate="g", clear="k", p=1.0, veto=True) for s in "xz"))
+    benches = [B(circuit, c, seed=1) for B in (GpuBench, Bench)]
+    spans = {}
+    for bench in benches:
+        now = 0.0
+        def during(name, on, ms, drive=60.0):
+            nonlocal now
+            for n in on:
+                bench.set(n, True, 160.0 if n == "u" and "g" in on else drive)
+            bench.run(ms)
+            spans[name] = (now + 20, now + ms)
+            now += ms
+            for n in on:
+                bench.set(n, False)
+        during("x before", "xu", 100)
+        during("written", "xug", 100)
+        during("x after", "xu", 100)
+        during("z after", "zu", 100)
+        during("cleared", "k", 60)
+        during("x cleared", "xu", 100)
+    gpu, brian = benches
+    for name in "xzugk":
+        assert np.array_equal(np.round(gpu.spike_times(name) / c.dt), np.round(brian.spike_times(name) / c.dt)), name
+    at = brian.spike_times("u")
+    rate = {k: ((at >= a) & (at < b)).sum() / brian.sizes["u"] / (b - a) * 1000 for k, (a, b) in spans.items()}
+    assert rate["x after"] > 50 and max(rate["x before"], rate["z after"], rate["x cleared"]) < rate["x after"] / 3, rate
+
+
 def _order_and_scale(by):
     from dataclasses import replace
 

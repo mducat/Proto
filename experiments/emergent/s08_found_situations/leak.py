@@ -12,7 +12,7 @@ for st in settings:
     for s in map(int, seeds.split(",")):
         os.environ.update(old); os.environ.update({"NEEDS_MET": needs}); os.environ.update(dict(x.split("=") for x in st.split("+") if "=" in x))
         protocol._loaded.clear(); e = protocol.experiment(H); config, circuit = e.build("unpaid"); jobs.append((st, s, e, config, circuit, e.live(("unpaid", s))))
-        for k in ("MATCH", "AGAINST"): os.environ.pop(k, None)
+        for x in st.split("+"): os.environ.pop(x.split("=")[0], None)
 net = GpuBatch([(j[4], j[1]) for j in jobs], jobs[0][3])
 want = [f"{p}_{i}" for p in ("case", "answer", "held_in", "sit_new", "sit_old", "sight") for i in range(16)] + ["better", "worse", "just_changed", "worth", "lately", "before", "moving"] + [f"line_{i}" for i in range(6)]
 for copy, j in zip(net.copies, jobs):
@@ -32,7 +32,14 @@ for copy, j in zip(net.copies, jobs):
     for i in range(16):
         if len(sp[f"case_{i}"]):
             r = np.histogram(sp[f"case_{i}"], np.append(T, end + B))[0] / copy.sizes[f"case_{i}"] * 50; print(f"  case_{i} typical rate on {np.median(r[r > 40]) if (r > 40).any() else 0:.0f} Hz")
-    for i in on[:7]:
+    two = np.zeros(len(T)); seen = {}
+    H16 = np.array([np.histogram(sp[f"case_{i}"], np.append(T, end + B))[0] / copy.sizes[f"case_{i}"] * 50 for i in range(16)]) > 40
+    L6 = np.array([np.histogram(sp[f"line_{i}"], np.append(T, end + B))[0] / copy.sizes[f"line_{i}"] * 50 for i in range(6)]) > 200
+    for k in range(6, len(T)):
+        if (L6[:, k - 5:k + 1].all(1) == L6[:, k]).all() and L6[:, k].sum() == 3 and not L6[:, k-5:k+1].any(1)[~L6[:, k]].any(): seen.setdefault(tuple(np.flatnonzero(L6[:, k])), []).append(tuple(np.flatnonzero(H16[:, k])))
+    from collections import Counter
+    for pat, us in seen.items(): print("   pattern", pat, "steady %.1f s, units answering:" % (len(us) * B / 1000), dict(Counter(us).most_common(4)))
+    for i in on[:int(os.environ.get("BURSTS", 7))]:
         t = T[i]; print(f"  burst at {t/1000:.2f} s, {h[i:i+10].sum():.1f} spikes a cell in 200 ms; bins of 40 ms from -200 to +120")
         for n in sp:
             r = [rate(n, a, a + 40) for a in np.arange(t - 200, t + 120, 40)]

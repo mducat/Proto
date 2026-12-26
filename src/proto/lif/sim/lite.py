@@ -153,6 +153,9 @@ class LiteNet:
                 self.unsupported["weights by a matrix"] += 1
                 continue
             value = (q.weight or 0.0) * q.p * sizes[q.source]
+            if q.synapse.rule == "bind" and q.synapse.veto:
+                self.unsupported["synapses that inhibit until written"] += 1
+                continue
             if q.synapse.rule == "bind":  # `<~`
                 value = float(q.synapse.w) * q.p * sizes[q.source] * (GN if q.slow else 1.0)
                 gates = [ix[q.gate]] if q.gate else []

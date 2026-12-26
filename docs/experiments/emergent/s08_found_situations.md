@@ -123,7 +123,19 @@ Two other causes were guessed before the trace, units that fire harder and one t
 **The cure tried: one answers** (`ONE`, 0 in all that is above). The units that know the pattern go through a winner-take-all, and what follows hears the winner. *Expected, before it runs:* the bursts go at every setting; `unpaid` picks the right want first no more than as written (0.34) and learns in no life; `recruited` still learns in 4 of 4 as written and at `MATCH` 6.48. The cost: with twins, now one and now the other wins, so what is learned is split and a life may learn later.
 
 **What no setting can give: a law of the rule.** A pattern of *n* lines drives its own unit by *n* (m - a) and a neighbour one sense off by (*n* - 1) m - *n* a. The first must be above 0 and the second not: a/m has to lie between 1 - 1/*n* and 1. The room is 1/*n*: a third with three senses, a fifth with five. With three, moving m or a by 20 % leaves it from any starting point but one.
-*Foretold for step 2:* with five senses this rule holds to some ±10 % at best, whatever is tuned. If step 2 needs more, a unit must weigh the *share* of its lines that is on, not their sum.
+*Foretold for step 2:* with five senses this rule holds to some ±10 % at best, whatever is tuned.
+(It was first written here that weighing the share of its lines instead of their sum would do better. It would not: a neighbour's share is 1 - 1/*n*, so the room is the same.)
+
+**A rule without that limit** (`VETO`). The error is in what the unit counts. What tells a neighbour from the pattern is not that fewer of its lines are on, it is that a line it does not know is on. So each line holds back every unit by a lot, and writing *lifts* this for the lines on at that moment (`veto` on `<~`, `docs/netlang.md`: inhibition that goes where both ends fire under the write signal); all units are driven alike as soon as something is sensed.
+A unit written with the pattern is held back by nothing; a neighbour by a whole line, however many senses there are; one not used, by all. One value has to beat another with no upper bound, instead of lying in a gap.
+
+**No second unit** (`ONCE`): no unit is picked while a written one answers. It acts before the twins exist, where `ONE` acts after.
+
+**The first result is not covered by its own control yet.** Three rewarded lives of four had twins and no unrewarded one did, so "none learns with the reward withheld" was shown only where the fault did not occur. It is *to be confirmed*, by the version kept.
+
+*What the version kept must show, on seeds 0 to 3, `recruited` and `unpaid`, as written and with each of its values moved by 20 %:* 4 lives of 4 learn, none unpaid, and the right want first in `unpaid` no higher than 0.34 by more than 2 standard errors. And the twins are counted in the unpaid lives: if there is none, the control says nothing of them, and lives are added, or a twin planted, until `better` has been seen silent on one.
+With `ONE`, the worth can still step when one twin takes over from the other: `better` is read at each change of winner within a pattern.
+*Expected:* `ONE` stops the bursts that two units make together but not all, and does nothing for the room; `ONCE` with `VETO` leaves no twin, and holds at ±20 % on both of its values. **If `VETO` does not hold here, step 2 is not started with it.**
 
 ## `drawn`, the lesion (written before its runs)
 
