@@ -34,7 +34,7 @@ same seeds.
 | S04 | Can one control decision be learned from a late reward? | 12 lives of 12; 0.900 ± 0.044 on L69's test | 0.975 ± 0.013 | 0.59 ± 0.05 |
 | S05 | Does a plan come from learned links? Near goals | 0.96 ± 0.04 | 0.88 ± 0.07 | 0.29 ± 0.10 |
 | | Far goals | 0.50 ± 0.09 | 0.88 ± 0.07 | 0.12 ± 0.09 |
-| S06 | Can a sequence be learned from one late reward? Twelve choices, on a small circuit | 12 lives of 12, after 15.4 ± 0.4 episodes | not wired | 0 of 12 in 60 episodes with S04's rule and values; 4 of 4 with marks set for the length (tuning seeds) **The value's result is withdrawn (2026-12-25)**: with the reward withheld, the same circuit still learns part of the chain, because its signal of a rise fires at any new situation and only the right act brings one. The reward alone is not touched. Controls are running. |
+| S06 | Can a sequence be learned from one late reward? Twelve choices, on a small circuit | 12 lives of 12, after 12.8 ± 0.3 episodes (a learned worth); none of 12 with the reward withheld | not wired | 0 of 12 with the learned worth frozen. The reward alone: 0 of 12 with S04's rule and values, 4 of 4 with marks set for the length (tuning seeds) |
 
 - **The balance sets itself (S01, S02).** One local rule, inhibition that grows until the cells fire at a target rate, sets
   the two inhibitions that a motif by hand needs tuned. Which operator results depends on what is lived: inputs that meet give an AND, inputs that
@@ -46,10 +46,9 @@ same seeds.
   the decision alone, that one is learned.
 - **A plan can be a wave over learned links (S05).** Nothing says when to pass to the next place. It takes about 0.1 s of simulated time, against 15.5 s
   for the wired stages.
-- *(The next point is withdrawn, as is S06's part of the thesis questions below: The value's result is withdrawn (2026-12-25): with the reward withheld, the same circuit still learns part of the chain, because its signal of a rise fires at any new situation and only the right act brings one. The reward alone is not touched. Controls are running.)*
-- **A sequence can be learned from its end (S06).** The network learns what each situation is worth, and each choice is paid by the rise it brings, not by the
-  reward itself. The signal of a rise moves from the reward to the start of the episode, as dopamine's does in a trained animal. Each choice added costs about 1.4 episodes.
-  The value is not shown to be needed: the reward alone also learns twelve, and faster, when its marks are set for that length.
+- **A sequence can be learned from its end (S06).** The network learns what each situation is worth, and a choice is paid by the rise it brings and by standing in a situation worth much. Each choice added costs about one episode.
+  With the reward withheld nothing is learned; the first version of the rule did learn then, and its result was withdrawn.
+  The value is not shown to be needed: the reward alone also learns twelve, when its marks are set for that length.
 
 ## What it costs
 
@@ -61,15 +60,17 @@ The losses are the useful part: a wired circuit cannot show them, and each can b
    the time. Old facts are not lost before new ones.
 3. **A useless step is kept if a success follows it.** The network asks again in vain before it climbs, since the reward
    pays both choices: about 2.0 s a level against 1.15 s. Making each choice pay for its wait removes the step in 7 lives of 12, punishing a
-   vain choice in 13 of 16, S06's rule in 10 of 16 (both on tuning seeds).
+   vain choice in 13 of 16, S06's first rule in 10 of 16 (both on tuning seeds; this rule was later found to learn in part without the reward, and was not run again there).
 4. **A plan has a short reach.** Places light in the order of their distance for three steps (20, 70, 97 ms), then nearly together. Slowing
    the wave was predicted to lengthen its reach, with a bar set beforehand; over 190 settings it did not. The cause is not known.
 5. **Lives differ.** With S04's added rules the result is bimodal: a life learns fully or fails. A wired circuit fails at a line one can
    name; a learned one fails in some lives.
+6. **A signal can teach without a reward.** A cell that fires when "something changed" teaches a chain in one or two passes, with no reward, where only the right act changes anything; where a wrong act changes things too, it locks
+   most lives in a loop (S06). So a learned rule is judged beside the same life with the reward withheld.
 
 **A reading, not a result.** What is stored, and one choice at a time, come through local learning with small losses. What must be
 *ordered in time*, several choices paid by one reward or several steps of a wave, is where it breaks. S06 was aimed there. On a small circuit the order
-of choices no longer breaks, up to twelve, once the network also learns what each situation is worth, or once the marks the reward pays are set for the length. In L69's circuit it still does in 6 lives of 16, and the
+of choices no longer breaks, up to twelve, once the network also learns what each situation is worth, or once the marks the reward pays are set for the length. In L69's circuit it still did in 6 lives of 16 with S06's first rule, and the
 wave of S05 was not touched.
 
 ## What is still designed
@@ -126,8 +127,8 @@ capacity by capacity. No search was made for earlier work of this form.
 ## What a thesis would ask
 
 1. **A sequence of choices in the full circuit.** S04 gave the obstacle in its smallest form: a reward that pays every recent choice does not say which
-   one mattered. S06 answers it on a small circuit: twelve choices in a row, 12 lives of 12. Two things are left: the same in the circuit and the world of the
-   wired agent, and a rule that holds in every life in L69's circuit, where 6 lives of 16 still go wrong.
+   one mattered. S06 answers it on a small circuit: twelve choices in a row, 12 lives of 12, none without the reward. Two things are left: the same in the circuit and the world of the
+   wired agent, and a rule that holds in every life in L69's circuit, where 6 lives of 16 went wrong with S06's first rule.
 2. **Situations found, not named.** S02 and S04 are told which situation this is. Can the recruitment of S03 find it?
 3. **A store that knows when it does not know.** Silence is the first thing lost, in two experiments of different kinds.
 4. **What ends the order of a wave.** Shared cells, ignition without a goal and speed are ruled out.

@@ -72,12 +72,11 @@
   tokens) and degrades past 18 things and 18 facts for 800 cells an area. Its excitability
   rule does no better than cells drawn by lot (worse at 24 and 36 things, better only at 48), and sets dealt without
   replacement hold 48 at 0.97: the loss with load is the recruitment's, and the rule spreads use less evenly than it could.
-- **S06: the value's result on the chains is withdrawn (2026-12-25)**: with the reward withheld, S06's small circuit still learns part of the chain, because its signal of a rise fires at any new situation and only the right act brings one. The reward alone is not touched. Controls are running.
-- **S06 does not show that a sequence needs a learned value.** The reward alone, with marks set for the length (15 s, twice the cost), learns twelve choices too, in half the episodes. What failed at twelve is S04's
+- **S06's choices are paid by more than the rise of the worth**: its signal also fires, up to 255 Hz, in a situation worth much where nothing changes. The counts stand (none learned with the reward withheld); a stronger hold cures the signal on S07's bench and is not yet run on S06's tasks.
+- **S06 does not show that a sequence needs a learned value.** The reward alone, with marks set for the length (15 s, twice the cost), learns twelve choices too (tuning seeds). What failed at twelve is S04's
   rule with S04's values.
 - **S06 learns twelve choices in a row where the situations are given**, one act leads on in each and the others only lose time: no dead end, no
-  loop, no situation that looks like another. The protocol shows the situation, says when a choice is wanted and when the episode ends. The worth of every situation rises to its
-  ceiling in some 35 episodes, so the network ends knowing that a place is good and not how far it is. In L69's circuit the rule
+  loop, no situation that looks like another. The protocol shows the situation, says when a choice is wanted and when the episode ends. The network ends knowing that a place is good and not how far it is. In L69's circuit the rule's first version
   is not reliable: 10 lives of 16 lose the useless step (S04.5's punishment: 13 of 16), 2 learn the wrong order, and the values are not the benches' (steps 3 to 10 times smaller).
 - **S05 plans reliably two steps away, not further.** Its wave lights the places in the order of their distance to three steps, then
   together (97, 93 and 84 ms at 3, 4 and 5 steps), so the marks left at four steps are no better than with no wave. Slowing the wave (90 settings) or giving it a rhythm (100)

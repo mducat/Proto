@@ -1,30 +1,68 @@
 # Experiment S06: a sequence of choices learned from one late reward (`experiments/emergent/s06_learned_sequence/`)
 
-> **Withdrawn, 2026-12-25: what this file says of `value` on the chains of 4, 8 and 12 choices.** With the reward withheld altogether, the setting reported here still goes from 28 and 31 acts to 16 and 21
-> in 20 episodes (12 is the least; 2 lives, tuning seeds): the signal of a rise fires a little at every new situation, and in the chain only the right act brings one. How much of the result is owed to the reward is
-> not known yet; the controls are running. The rows of the reward alone (`marks alone`) are paid by nothing else and stand.
-
 S04 learned one decision from a reward that comes after the answer. The reward paid every choice still marked, so a useless
-step before a success was paid too, and the rules added against it worked in some lives only. Here the network has to learn four
+step before a success was paid too, and the rules added against it worked in some lives only. Here the network has to learn
 choices in a row, paid once at the end.
 
-## With the reward withheld (2026-12-25, tuning seeds 0 to 3, `results/s06_1_bench_unrewarded_gpu.json`)
+## Results (report seeds 112 to 123, run once, 2026-12-26)
 
-The setting reported below, `value`, 60 episodes, no reward ever (`REWARDED=0`). Drawn from the file by `experiments/emergent/s06_learned_sequence/crossing.py`.
+![S06: twelve choices, the door, the order in which the choices are learned](s06_learned_sequence.png)
+
+*Drawn by `experiments/emergent/s06_learned_sequence/figure.py`. Means and standard errors over 12 lives of 40 episodes, or 900 acts for a life that does not get shorter (drawn as far as all go).*
+
+A small circuit (1,920 neurons at the door). Cells learn what each situation is worth; other cells (`better`, `worse`) compare it with its recent past and pay or punish the choices and the worth alike. The first version of this rule learned with no
+reward at all and its result was withdrawn; this one is repaired, and was validated on seeds 12 to 19 against a bar written before (sections below).
+
+| Rule | Reward | Task | lives that settle | after, episodes | acts, last ten episodes | order |
+|---|---|---|---|---|---|---|
+| **the repaired value** | given | **12 choices in a row** | **12 of 12** | 12.8 ± 0.3 | 12.00 ± 0.00 (12 the least) | -0.99 ± 0.00 |
+| the same | given | **the door**: 4 choices, a wrong one undoes | **12 of 12** | 4.9 ± 0.2 | 4.00 ± 0.00 (4 the least) | |
+| the same | **none** | 12 choices | **0 of 12** | | 59.6 ± 0.9 | |
+| the same | **none** | the door | **0 of 12** | | 25.0 ± 1.0 | |
+| the worths frozen | given | 12 choices | **0 of 12** | | 49.1 ± 1.2 | |
+| the repair taken out | none | 12 choices | 12 of 12 | 2.0 ± 0.0 | 12.00 ± 0.00 | 0.00 ± 0.12 (10 lives) |
+| the repair taken out | none | the door | 2 of 12; **10 locked** | 1.5 ± 0.5 (2 lives) | 34.0 ± 4.1 (40 the most allowed) | |
+
+*Settled: ten episodes in a row that take less than half an act too many on average. Order: the correlation, in each life, of a choice's place in the chain with the episode from which it is right; negative, learned from the end. Files:
+`results/s06_1_bench_repaired_gpu.json`, `..._repaired_frozen_gpu.json`, `..._burst_gpu.json`, read by `crossing.py`.*
+
+- **Twelve choices in a row, and four where a wrong one undoes, are learned from one reward at the end.** Without the reward nothing is learned; without the learned worth the learning stays at the last choices.
+- **The law: the learning goes back from the last choice to the first, about one episode a choice** (panel c: the twelfth is right from episode 1.9, the first from 13.3).
+- **A second law: a signal that says "something changed" teaches a sequence in one or two passes, with no reward, in a world where only the right act changes anything. Where a wrong act changes things too, it locks the learner in a loop.** With the repair taken out and no reward ever given, 12 lives of 12 learn the chain from the second episode, in no order, and 10 of 12 are locked at the door (predicted before validation: at least 7 of 8 and 5 of 8; found there 8 and 6).
+- **How a choice is paid, exactly**: by the rise of the worth, *and* by standing in a situation already worth much. `better` should be silent there and is not (up to 255 Hz with nothing changing; "A second fault", below). So "paid by the rise alone" would be false, and whether
+  the rule learns as well without this fault is not known (owed).
+- **`better` at the reward falls and does not vanish**: 208 ± 2 Hz in the first three episodes, 47 ± 0.4 in the last ten. At the start of an episode it goes from 0.05 ± 0.02 to 353 ± 0.2 Hz; part of that is the standing fire just said, so
+  it is not shown here as the signal moving from the reward to what announces it. With no reward it stays at 0.03 to 0.05 Hz.
+
+**What is not shown**
+
+- **That a sequence needs a learned value.** The reward alone, with marks of 15 s set for that length, also learns twelve choices (4 lives of 4, tuning seeds, after 7.5 ± 0.6 episodes). With the marks S04 gave it (5 s) it does not go past some 8: 12 lives of 12
+  settle at 4 and at 8 choices, 0 of 12 at 12 (report seeds 100 to 111, `results/s06_1_bench_gpu.txt`; this rule is paid by nothing but the reward and is not touched by the withdrawal).
+- The repaired rule at 4, 8 or 24 choices in a row; the rule with the standing fire removed too (**owed**: validation, then seeds 124 on); a check on Brian2 (**owed** before it is shown).
+- **In L69's circuit the first version of the rule does not do what was hoped**: the useless step goes in 10 lives of 16 only (last section). It was not run there repaired, nor with the reward withheld.
+
+## How the first version was found to learn with no reward
+
+*The first version's results are withdrawn. On report seeds 100 to 111 it settled in 12 lives of 12 at 4, 8 and 12 choices, after 4.5 ± 0.3, 10.0 ± 0.3 and 15.4 ± 0.4 episodes (`results/s06_1_bench_gpu.txt`); how much of it was owed to the reward is what the
+next two sections measure. What follows is in the order it was done.*
+
+### With the reward withheld (2026-12-25, tuning seeds 0 to 3, `results/s06_1_bench_unrewarded_gpu.json`)
+
+The setting of the first report, `value`, 60 episodes, no reward ever (`REWARDED=0`). Drawn from the file by `experiments/emergent/s06_learned_sequence/crossing.py`.
 
 | World | lives that settle with no reward | after, episodes | acts, last ten | order the choices settle in, no reward | with the reward (report seeds): after | order |
 |---|---|---|---|---|---|---|
 | chain of 4 | 2 of 4 | 26.5 ± 6.5 (2 lives) | 4.85 ± 0.09 | 0.72 ± 0.07 | 4.5 ± 0.3 | |
 | chain of 8 | 2 of 4 | 49.5 ± 0.5 (2 lives) | 8.92 ± 0.43 | 0.77 ± 0.01 | 10.0 ± 0.3 | -0.95 ± 0.01 |
 | chain of 12 | 3 of 4 | 46.3 ± 1.2 (3 lives) | 12.52 ± 0.43 | 0.68 ± 0.03 | 15.4 ± 0.4 | -0.88 ± 0.02 |
-| the door | **0 of 4, all locked** | | 40 (the most allowed) | | see below | |
+| the door | **0 of 4, all locked** | | 40 (the most allowed) | | not run | |
 
 *Order: the correlation, in each life, of a choice's place in the chain with the episode from which it is right. Negative: learned from the end; positive: from the start.*
 
 - **The chain teaches with no reward at all**, some three times more slowly than with it. Where the only act that changes the situation is the right one, "something changed" is enough.
 - **The two causes leave opposite orders.** With the reward the last choice settles first; without it, the first. The order from the end is therefore the reward's mark, and the reported lives bear it.
 - **At the door, where a wrong act changes the situation too, the same signal misleads**: four lives of four end in a loop. What is learned at the door with the reward does not come from this leak.
-- **The signal that grows at the start of an episode proves nothing by itself** (panel c below): with no reward it grows as well, from 1 to 262 ± 21 Hz at 12 choices.
+- **The signal that grows at the start of an episode proves nothing by itself** (the first version's figure): with no reward it grows as well, from 1 to 262 ± 21 Hz at 12 choices.
 
 *Where the false signal comes from* (spikes in 20 ms bins round 122 changes of situation, 2 lives): for some 60 ms the worth nearly doubles, from 53 to 102 spikes a bin, and comes back to what it was. The new
 situation's depressing synapses start with a burst (84 spikes against 43 once settled) while the old one is still on. `better` sees a rise; nothing has changed in the worth.
@@ -33,7 +71,7 @@ situation's depressing synapses start with a burst (84 spikes against 43 once se
 **Four settings of the ±20 % check leak much more** (`BIAS_L` 2, `LATE` 0.064, `RISE` 24, `HOLD_B` 7.6): twelve choices learned in one to three episodes, the same with no reward; at the door, with the reward, 12 lives of 16 are
 locked from the first episode, where the reported setting settles in 4 of 4. This is how the leak was found.
 
-## The burst and the reward, crossed (tuning seeds 0 to 3, `results/s06_1_bench_crossing_gpu.json`, read by the same script)
+### The burst and the reward, crossed (tuning seeds 0 to 3, `results/s06_1_bench_crossing_gpu.json`, read by the same script)
 
 The repair (`MASKED=1`): `better` and `worse` are silenced for as long as a situation is new (`arriving`, in `1_bench/circuit.net`). It is a detector more, given and not learned. `LATE` is 0.064 in every cell (the weight of the
 two slow steps), the setting where the leak is at its worst; at the setting reported, 0.08, the repaired rule learns nothing in 15 episodes (2 lives): there the leak was doing part of the work. 40 episodes, or 900 acts.
@@ -71,7 +109,7 @@ worths frozen, none of 8 settles at 12. Beside the counts: the order the choices
 none settles later than the third episode. Then once on 112 to 123. The law is not stated in the synthesis unless this holds.
 
 *Read on 2026-12-26* (`results/s06_1_bench_burst_validation_gpu.json`, 8 lives a cell): **the prediction holds.** On the chain 8 lives of 8 settle, all from the second episode on, in no order from the end (-0.13 ± 0.09, over the 6 lives where it is defined).
-At the door 6 of 8 are locked from the first episode; the other 2 settle at the second. Not one reward was given in these 16 lives. The same cell runs once on 112 to 123.
+At the door 6 of 8 are locked from the first episode; the other 2 settle at the second. Not one reward was given in these 16 lives. On 112 to 123 it holds too (Results).
 
 *A second fault of the signal, found on S07's bench while the report was running, before any of its lives was read* (2026-12-26). `better` was meant to fire when the worth rises. It also fires, on and on, in a situation worth much where nothing
 changes: its comparison with the recent past (`before`) falls behind at high rates. Measured on S07's bench, which has this rule's values: worths frozen, one situation held, rates over 3 s, one life a level.
@@ -87,36 +125,6 @@ the chain it does no visible harm: a situation is worth much once what follows i
 S06's tasks, with a validation and new report seeds (124 on).
 
 **Not run, and why**: the value at 24 choices and the Brian2 check of the reported setting, which would have measured the leak; the reward alone at 24.
-
-## Results in short (report seeds 100 to 111, `results/s06_1_bench_gpu.txt`)
-
-![S06: twelve choices, episodes against length, the signal's move](s06_learned_sequence.png)
-
-*Drawn by `experiments/emergent/s06_learned_sequence/figure.py`. Means and standard errors over 12 lives of 60 episodes. In c the rule is `value`.*
-
-| Choices in a row | paid by the rise of what the situation is worth (`value`) | | paid by the reward alone (S04, `marks alone`) | |
-|---|---|---|---|---|
-| | lives that settle | after, episodes | lives that settle | after, episodes |
-| 4 | 12 of 12 | 4.5 ± 0.3 | 12 of 12 | 2.6 ± 0.1 |
-| 8 | 12 of 12 | 10.0 ± 0.3 | 12 of 12 | 8.2 ± 0.4 |
-| **12** | **12 of 12** | **15.4 ± 0.4** | **0 of 12** | not in 60 |
-
-*Settled: ten episodes in a row that take less than half an act too many on average.*
-
-- **Read this first: the reward alone also learns twelve choices, if its marks are set for that length** (control added after the report, tuning seeds 0 to 3). With marks of 15 s
-  in place of S04's 5, each costing twice as much, 4 lives of 4 settle, after 7.5 ± 0.6 episodes: about twice as fast as with `value`. So the table does *not* show that a sequence of twelve needs a learned
-  value. It shows that S04's rule, with the values S04 gave it, does not reach that far. Three other settings of long marks fail in 11 lives of 12 (section "What the longer marks gave").
-- **Twelve choices in a row are learned from one reward at the end, when each is paid by the rise it brings.** The last ten episodes take 12.00 ± 0.00 acts,
-  against 14.46 ± 0.36 with the reward alone (2.46 ± 0.36 fewer, seed by seed). What was written before these seeds were run holds.
-- **The law:** with `value`, about 1.4 episodes more for each choice added, from 4 to 12. With the reward alone, faster than that up to 8, then a wall: the first
-  three choices of twelve are never learned in 4 to 7 lives of 12, and late in the others.
-- **The wall is where the mark's life puts it, roughly.** About 8 choices were predicted from S04's values: 8 is learned in every life, not "barely", and 12 is not.
-- **The sequence is learned from its end** (rank of the situation against the episode it is learned at, correlation -0.88 ± 0.02 at 12).
-- **The signal moves from the reward to the start of the episode**, in some 35 episodes: `better` fires at 119 ± 2 Hz at the reward in the first three episodes and 3 ± 0 in the
-  last ten, 1 ± 0 and 285 ± 1 Hz at the start. This is what dopamine cells do in a trained animal (Schultz, Dayan and Montague 1997); it is a functional likeness, and the
-  value learns so in both conditions, since only what pays the choices differs.
-- **For four choices the value is not needed**, and it is slower: the first prediction below fails.
-- **In L69's circuit it does not do what was hoped**: the useless step goes in 10 lives of 16 only (last section).
 
 ## The question, the prediction and the bar (written on 2026-12-25, before any run)
 

@@ -1,5 +1,6 @@
-"""python experiments/emergent/s06_learned_sequence/figure.py [OUT.png [CHAINS.json]]: S06's figure on the chains, drawn from the
-rows saved in results/. Lines are means over the lives, bands one standard error."""
+"""python experiments/emergent/s06_learned_sequence/figure.py [OUT.png [PAID_AND_UNPAID.json FROZEN.json]]: S06's figure, the repaired rule and its two
+controls, from the lives saved in results/. Lines are means over the lives, bands one standard error. A condition that never gets shorter stops at 900
+acts: it is drawn as far as every one of its lives goes."""
 
 import json
 import sys
@@ -13,17 +14,34 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs" / "experiments" / "emergent" / "s06_learned_sequence.png"
-CHAINS = ROOT / "results" / "s06_1_bench_gpu.json"
+FILES = [ROOT / "results" / "s06_1_bench_repaired_gpu.json", ROOT / "results" / "s06_1_bench_repaired_frozen_gpu.json"]
 INK, SOFT, RULE = "#191919", "#666666", "#dddddd"
-VALUE = dict(color="#1757ac", linestyle="-")
-ALONE = dict(color="#f47230", linestyle="--")
-NAMES = {"value": "paid by the rise of what the situation is worth", "marks alone": "paid by the reward alone (S04)"}
-LENGTHS = (4, 8, 12)
+STYLES = {"paid": ("with the reward", dict(color="#1757ac", linestyle="-")),
+          "frozen": ("with the reward, the learned worth frozen", dict(color="#3f8f5b", linestyle="-.")),
+          "unpaid": ("without any reward", dict(color="#d9541e", linestyle="--"))}
 
 
-def series(rows, kind):
-    """Lives by episodes."""
-    return np.array([[np.nan if x[3] is None else x[3] for x in r["trace"] if x[0] == kind] for r in rows], float)
+def cell(life):
+    s = life["setting"]
+    return "unpaid" if s.get("REWARDED") == "0" else "frozen" if s.get("ETA_V") == "0" else "paid"
+
+
+def series(lives, kind):
+    """Lives by episodes, as far as all go."""
+    rows = [[np.nan if r["got"] is None else r["got"] for r in life["reads"] if r["kind"] == kind] for life in lives]
+    n = min(map(len, rows))
+    return np.array([r[:n] for r in rows], float)
+
+
+def settled_at(life, n):
+    """For each choice of the chain, the first episode from which the first try is right five times running, nan if none."""
+    first = {}
+    for r in life["reads"]:
+        if r["kind"] == "choice":
+            episode, place = map(int, r["label"].split())
+            first.setdefault((place, episode), r["got"])
+    last = max(episode for _, episode in first)
+    return [next((e + 1 for e in range(last - 3) if all(first.get((p, k)) == p % 4 for k in range(e, e + 5))), np.nan) for p in range(n)]
 
 
 def band(ax, y, style, label=None):
@@ -33,47 +51,31 @@ def band(ax, y, style, label=None):
     ax.plot(x, mean, linewidth=1.8, label=label, **style)
 
 
-def settled(acts, length, run=10):
-    """The first episode from which `run` in a row take half an act too many at most on average, nan if none."""
-    good = [i + 1 for i in range(len(acts) - run + 1) if acts[i:i + run].mean() < length + 0.5]
-    return good[0] if good else np.nan
-
-
-def main(out, chains):
+def main(out, files):
     plt.rcParams.update({"font.size": 9, "font.family": "sans-serif", "axes.edgecolor": SOFT, "text.color": INK,
                          "axes.labelcolor": INK, "xtick.color": SOFT, "ytick.color": SOFT, "axes.titlesize": 10})
-    rows = json.loads(Path(chains).read_text(encoding="utf-8"))["rows"]
+    cells = {}
+    for file in files:
+        for life in json.loads(Path(file).read_text(encoding="utf-8")):
+            cells.setdefault((life["condition"], cell(life)), []).append(life)
     fig, (a, b, c) = plt.subplots(1, 3, figsize=(12, 3.9), dpi=200, layout="constrained")
 
-    for rule, style in (("value", VALUE), ("marks alone", ALONE)):
-        band(a, series(rows[f"{rule} 12"], "acts"), style, NAMES[rule])
-    a.axhline(12, color=SOFT, linewidth=0.8, linestyle=":")
-    a.text(60, 11.4, "the shortest: 12", ha="right", va="top", fontsize=8, color=SOFT)
-    a.set(title="a. Twelve choices, one reward at the end", xlabel="episode", ylabel="acts to the end of the chain", ylim=(0, None))
+    for ax, task, least in ((a, "value 12", 12), (b, "value door", 4)):
+        for key, (name, style) in STYLES.items():
+            if (task, key) in cells:
+                band(ax, series(cells[task, key], "acts"), style, name)
+        ax.axhline(least, color=SOFT, linewidth=0.8, linestyle=":")
+        ax.text(40, least * 0.93, f"the fewest: {least}", ha="right", va="top", fontsize=8, color=SOFT)
+        ax.set(xlabel="episode", ylim=(0, None), xlim=(0, 41))
+    a.set(title="a. Twelve choices, one reward at the end", ylabel="acts in the episode")
+    b.set(title="b. Four choices, where a wrong one undoes", ylabel="acts in the episode")
 
-    episodes = series(rows["value 12"], "acts").shape[1]
-    top = episodes * 1.12
-    for rule, style, shift in (("value", VALUE, -0.25), ("marks alone", ALONE, 0.25)):
-        for n in LENGTHS:
-            if f"{rule} {n}" not in rows:
-                continue
-            at = np.array([settled(y, n) for y in series(rows[f"{rule} {n}"], "acts")])
-            done = at[~np.isnan(at)]
-            if len(done):
-                b.errorbar(n + shift, done.mean(), done.std(ddof=1) / np.sqrt(len(done)) if len(done) > 1 else 0, marker="o",
-                           color=style["color"], markersize=7, elinewidth=1.4, capsize=3, markeredgecolor="white")
-            if len(done) < len(at):
-                b.plot(n + shift, episodes, marker="o", markersize=7, markerfacecolor="white", markeredgecolor=style["color"],
-                       markeredgewidth=1.6)
-                b.text(n + shift - 0.35, episodes, f"not in {episodes}\n({len(at) - len(done)} lives of {len(at)})", ha="right", va="center",
-                       fontsize=8, color=INK)
-    b.set(title="b. Episodes before it is learned", xlabel="choices in the chain", ylabel="episode from which it stays short",
-          xticks=LENGTHS, xlim=(2.5, 14), ylim=(0, top * 1.03))
-
-    band(c, series(rows["value 12"], "rise reward"), dict(color=SOFT, linestyle="-"), "at the reward")
-    band(c, series(rows["value 12"], "rise start"), dict(color=INK, linestyle="-"), "at the start")
-    c.set(title="c. The signal of a rise moves to the start", xlabel="episode", ylabel="rate of the 'better' cells (Hz)", ylim=(0, None))
-    c.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(0.06, 0.6))
+    at = np.array([settled_at(life, 12) for life in cells["value 12", "paid"]])
+    mean, err = np.nanmean(at, axis=0), np.nanstd(at, axis=0, ddof=1) / np.sqrt((~np.isnan(at)).sum(axis=0))
+    c.errorbar(np.arange(1, 13), mean, err, marker="o", markersize=6, linewidth=1.4, elinewidth=1.4, capsize=3, markeredgecolor="white",
+               color=STYLES["paid"][1]["color"])
+    c.set(title="c. The last choice is learned first", xlabel="place of the choice in the chain", ylabel="episode from which it is right",
+          xticks=range(1, 13), ylim=(0, None))
 
     for ax in (a, b, c):
         ax.spines[["top", "right"]].set_visible(False)
@@ -81,9 +83,9 @@ def main(out, chains):
         ax.set_axisbelow(True)
         ax.title.set_fontweight("bold")
     lines, names = a.get_legend_handles_labels()
-    fig.legend(lines, names, frameon=False, loc="outside upper center", ncols=2)
+    fig.legend(lines, names, frameon=False, loc="outside upper center", ncols=3)
     fig.savefig(out, facecolor="white")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else OUT, sys.argv[2] if len(sys.argv) > 2 else CHAINS)
+    main(Path(sys.argv[1]) if len(sys.argv) > 1 else OUT, sys.argv[2:] or FILES)
