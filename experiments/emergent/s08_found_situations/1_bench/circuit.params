@@ -16,7 +16,7 @@ came_to_thing, came_to_store, empty, laden, case : AND
 # a pattern of the senses, and the unit that knows it
 line             : AND
 KNOW = {match: 5.4 ?MATCH, against: 4.4 ?AGAINST, call: 60 ?CALL}
-HOLD_BACK = {push: 9 ?PUSH, hold: 15 ?HELD, call: 120 ?CALL_IN}
+HOLD_BACK = {push: 9 ?PUSH, hold: 5 ?HELD, call: 120 ?CALL_IN}
 case.line        : w=HOLD_BACK.hold if VETO else KNOW.match, p=1
 sensed           : w=9
 case.sensed      : w=HOLD_BACK.push
@@ -32,7 +32,7 @@ used             : HOLD, relay=WANT, clear=W53.reset
 free             : w=20
 free.until       : w=60
 pick             : w_in=3 ?PICK_IN, w_self=2, w_ei=4, w_ie=12
-answer           : w_in=3 ?ANSWER_IN, w_self=2, w_ei=4, w_ie=12
+answer           : w_in=3 ?ANSWER_IN, w_self=0.5 ?ANSWER_SELF, w_ei=4, w_ie=12
 answer.until     : w=300
 settled_answer   : w=20, veto=250
 settled_pick     : w=20, veto=250

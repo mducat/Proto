@@ -137,6 +137,24 @@ A unit written with the pattern is held back by nothing; a neighbour by a whole 
 With `ONE`, the worth can still step when one twin takes over from the other: `better` is read at each change of winner within a pattern.
 *Expected:* `ONE` stops the bursts that two units make together but not all, and does nothing for the room; `ONCE` with `VETO` leaves no twin, and holds at ±20 % on both of its values. **If `VETO` does not hold here, step 2 is not started with it.**
 
+**First look (two seeds, 2 needs, nothing paid, `leak.py`, `results/s08_1_bench_cures_trace.txt`), as written and with `MATCH` 6.48 or `AGAINST` 3.52:**
+
+| | Patterns with two units, 6 lives | Bursts of `better` | |
+|---|---|---|---|
+| `ONE` | 8, in 5 of the lives | **0** | the case the control lacked: twins, nothing paid, and `better` silent |
+| `ONCE` | **0** | 4, one in each life with a value moved | see below |
+
+- **There is a second way in, that `ONCE` does not close.** When an errand starts the lines do not come on together: for some 30 ms three units or four that share the lines already on answer at once, and their worths add up. All 4 bursts are this. `ONE` closes it too, since one alone is heard.
+- So the two are kept together: `ONE` for what is heard, `ONCE` so that what is learned is not split between twins.
+- **`VETO` recruited no unit** in its 12 lives: held back by three lines at 15 mV, no unit could be called. The hold has to beat what drives the units (9 mV) and be beaten by the call (120 mV) once per line; it is now 5. This bounds it from above after all, by the call and the number of lines, but the call can be made larger, where a gap of 1/*n* could not be.
+
+**The winner stuck (one life each on Brian2, seed 2, one need).** With the hold at 5 mV the units are recruited, one a pattern. But once the agent went from the store back to the thing, the unit of the store went on answering: in the winner-take-all the winner's drive on itself (2) kept it going after its pattern had left. At 0.5 and at 0 each pattern keeps its unit, there and back. It is now 0.5.
+So the look at `ONE` above was made with a winner that could stick, and its silence may owe something to that: it is to be read again in the table.
+
+**The table to come** (`moves.py`, `VETO`, `ONE` and `ONCE` on, seeds 0 to 3): as written, then `HELD`, `PUSH`, `CALL_IN`, `ANSWER_IN`, `ANSWER_SELF` and `STRANGE` moved by 20 %, one at a time, each with `recruited` and `unpaid`; 104 lives. Beside the bar above it counts the bursts of `better` in the unpaid lives and the patterns with two units.
+*Expected:* at least 3 lives of 4 learn at each of the 13 settings and none unpaid; no burst in the unpaid lives; no pattern with two units. If there is none, twins are planted for the control.
+
+
 ## `drawn`, the lesion (written before its runs)
 
 Each unit fires when both of two lines are on. Nothing is written, nothing competes, and three units answer to each pattern. Each weighs a third of what one did: the weight it starts with, its steps and its bounds. The situation is not held by a register, which would keep one unit: the units go straight to its worth.
@@ -145,3 +163,17 @@ Each unit fires when both of two lines are on. Nothing is written, nothing compe
 
 *Expected (prediction 3, made exact):* on the path, "nowhere, empty hands" and "at the thing, empty hands" share one unit of three, and so do "at the thing, empty hands" and "at the thing, in hand"; the two others share none. A shared unit votes for both acts, a third against two thirds. So `drawn` should learn in most lives (3 or 4 of 4), later than `recruited` (9.0 ± 0.4), and lose the order more easily where units are shared.
 `drawn unpaid` learns in none. **If `drawn` learns as surely and as soon, the written units have nothing to justify them with three senses**, and only step 2 can.
+
+**Read (seeds 0 to 3, 16 needs, `results/s08_1_bench_drawn_gpu.json`): it learns in no life, and does worse than with the reward withheld.**
+
+| | Lives that learn | Right want first, last 6 needs | Needs met, of 16 |
+|---|---|---|---|
+| `drawn` | 0 of 4 | 0.22 ± 0.02 | 5.8 ± 0.3 |
+| `drawn unpaid` | 0 of 4 | 0.24 ± 0.04 | 15.3 ± 0.5 |
+| `recruited` (above) | 4 of 4 | 1.00 ± 0.00 | 15.8 ± 0.3 |
+
+- **The expectation was wrong** (3 or 4 lives of 4), in the direction that favours the written units.
+- **How it fails is the failure foretold: neighbours are confused.** The two acts nearest the reward are learned in all four lives (at the store with the thing, use it: 5.2 to 7.8 mV; at the thing with it in hand, come back: 6.6 to 7.1). Then each spills over by the unit it shares with a neighbour. At the thing with empty hands the strongest want becomes "come back" (1.5 to 2.2 mV, against 0.5 to 1.0 for taking), and at the store with empty hands "use", in three lives.
+  The agent leaves without the thing, or tries to use what it does not have, so it meets fewer needs than one that has learned nothing.
+- **The change of worth never fires** outside the reward itself (0 acts of 2,941): the worth of a shared situation does not rise. So nothing teaches the first two steps, and nothing undoes the spill.
+- *What this does not say:* this version was given no tuning, and its weights, a third of the others', were set by arithmetic. It shows that hearing pairs is not enough *as built*, not that no version of it would do.
