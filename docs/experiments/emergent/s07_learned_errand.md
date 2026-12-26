@@ -459,6 +459,23 @@ On Brian2 and the GPU it gives the same weights (`tests/test_gpu.py`). 5 is chos
 *In the agent, written before its run:* `value`, 48 needs, on the validation seeds 12 to 19, `GO_BURST` 5. Expected: 8 lives of 8 learn, none loses the order afterwards (of 12, 2 did with the rule as it is), no useless act once it holds, and the rival at the store moves by less than 0.1 mV from need 16 to 48 in each life (+1.07 ± 0.13 in 7 lives of 12).
 *Held if* at least 7 of 8 learn and none loses it. `unpaid` beside it, 16 needs, on the same seeds: none learns. Only then is a report on new seeds asked for.
 
+**Read, `value` (`results/s07_2_agent_burst_gpu.json`): every point expected holds.**
+
+| Seeds 12 to 19, 48 needs | |
+|---|---|
+| Lives that learn | 8 of 8, from need 8.25 ± 0.56 |
+| Acts a need, last six | 4.00 ± 0.00 |
+| Needs met | 47.38 ± 0.26 of 48; the 5 given up are all among the first two of a life |
+| Lives that lose the order afterwards | 0 of 8 |
+| Useless acts once needs are met in 4 acts | 0 |
+| Move of the rival at the store, need 16 to 48 | 0.00 mV in each life |
+
+**`unpaid`, 16 needs, same seeds (`results/s07_2_agent_burst_unpaid_gpu.json`): 0 lives of 8 learn**, 19.02 ± 0.98 acts a need over the last six, the right want first 0.26 ± 0.02 of the time (chance is 0.25). Its lives are three times shorter than the rewarded ones, but these had learned by need 6 to 10. So the bar is met: 8 of 8 learn, none loses it, none learns unpaid.
+
+- **What is left is as on the bench:** in 5 lives of 8 a rival at the store had already reached 4.0 to 5.4 mV by need 8, and stays there. The lead of the right want is 1.7 to 3.3 mV in those, about 5.5 in the three others. No life pays for it in 48 needs. How a rival grows that early is not traced.
+- In one life a rival in situation 0 (nowhere yet, hands empty) goes from 0 to 0.84 mV after need 16, against 7.5 for the right want; the seven others do not move.
+- *What this does not say:* these are validation seeds, and the comparison with the earlier rule (2 lives of 12 lost the order) is across other seeds.
+
 ## How far each value can move (written on 2026-12-26, before any run of it)
 
 On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±20 %, one at a time, `value` at each move and `unpaid` too for the values of the signal, since S06's leak showed only there. Read as before: lives learned, and the right want first against `unpaid`, seed by seed.
