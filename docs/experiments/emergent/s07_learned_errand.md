@@ -1,6 +1,6 @@
 # Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
 
-**State (2026-12-25): planned; first lives on tuning seeds, nothing tuned or reported.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
+**State (2026-12-26): the life without reward learns no order in the agent, so tuning may start; nothing validated or reported.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
 acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
 `fetching`, `grasping`, `homing`, `applying`).
 
@@ -165,3 +165,26 @@ another road. Predicted, if it is so:
 
 **What it changes in the plan.** Every table gives `unpaid` beside each rule on the same seeds: needs met, acts a need, `first`. A rule is said to learn the order *from the reward* only by what it does beyond `unpaid`: seed by seed, over 2 standard errors, on `first`
 and on the acts of the needs met, on top of the bar already set. The cost is in `reward` too, so both rules are held to it. If the cost's teaching is confirmed it is stated as a property, with its limit; it is not removed.
+
+## The unpaid lives in the agent, and the tuning (2026-12-26)
+
+**With no reward, no order is learned in the agent** (`unpaid`, tuning seeds 0 and 1, 16 needs, the corrected circuit). The criterion written before asked for 0.5 situations of four at most on average, and no life with two.
+
+| life | right wants leading by 1 mV, of 4 | needs met, of 16 | acts a need, last six | `first` | worths at the end (start: 0.7) |
+|---|---|---|---|---|---|
+| seed 0 | 0 | 15 | 32.0 | | 0.7, all four |
+| seed 1 | 0 | 16 | 18.8 | | 0.7, all four |
+| both | 0 ± 0 | 15.5 ± 0.5 | 25.4 ± 6.6 | 0.28 ± 0.03 (0.25: no preference) | |
+
+A life holds 2.2 GB, and two take 18 min (4.3 GB in all).
+
+**The tuning, written before any of its lives was run.** On the bench, seeds 0 to 3, 16 needs, each setting against the values as written; eight settings a rule, no more.
+
+| | 1 (as written) | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| `value` | steps 0.001, cost 0.0001, marks 500 ms | step 0.0005 | step 0.002 | cost 0.0003 | no cost | marks 1 s | the worth learns twice as fast (0.0012) | falls punish more (0.001 for 0.0003) |
+| `reward` | step 0.0001, cost 0.0001, marks 15 s | cost 0.0002 | cost 0.0004 | marks 8 s | marks 8 s, cost 0.0002 | marks 8 s, cost 0.0004 | marks 30 s, cost 0.0002 | step 0.0002, cost 0.0004 |
+
+- *Expected:* for `reward`, a higher cost removes the useless act that is kept (S06: it separated the rows that learned from those that did not).
+- *Choice:* the most lives learned (last six needs met, 4.5 acts or fewer); then the fewest locked; then the fewest acts. The values as written are kept unless another setting learns at least two lives more of the four: four lives cannot tell less.
+- *Then:* the setting kept runs in the agent on the same four seeds, beside `unpaid` on the same seeds. Validation (12 to 19) only if at least 3 lives of 4 are learned there with one rule.
