@@ -119,6 +119,27 @@ class Bench:
             self.slices = None
         self.network = b2.Network(*self.objects.values())
         self.sizes = {p.name: p.size for p in circuit.populations}
+        self._taken: dict[str, list[np.ndarray]] | None = None  # by population, once `take_spikes` has been called
+
+    def take_spikes(self) -> None:
+        """Move the monitor's spikes to one list a population, and empty it (merged build). Called after each step of a
+        run that reads as it goes (`proto.lif.live`): otherwise every read goes through every spike since the start, and a
+        run's time grows as the square of its length. From then on `spike_times` answers from the lists, up to the last call."""
+        if self._taken is None:
+            self._taken = {name: [] for name in self.slices}
+            self._names = list(self.slices)
+            self._of = np.concatenate([np.full(where.stop - where.start, k) for k, where in enumerate(self.slices.values())])
+        monitor = self.objects["spikes"]
+        which = self._of[np.asarray(monitor.i)]
+        if not len(which):
+            return
+        times, order = np.asarray(monitor.t / b2.ms), np.argsort(which, kind="stable")
+        times, which = times[order], which[order]
+        cuts = np.flatnonzero(np.diff(which)) + 1
+        for k, part in zip(which[np.r_[0, cuts]], np.split(times, cuts)):
+            self._taken[self._names[k]].append(part.copy())
+        monitor.resize(0)
+        monitor.variables["N"].set_value(0)
 
     @property
     def t(self) -> float:
@@ -254,6 +275,11 @@ class Bench:
         """The times (ms) of the spikes of a population."""
         if self.slices is None:
             return np.asarray(self.objects[f"{name}_spikes"].t / b2.ms)
+        if self._taken is not None:
+            parts = self._taken[name]
+            if len(parts) > 1:
+                parts[:] = [np.concatenate(parts)]
+            return parts[0] if parts else np.zeros(0)
         monitor, where = self.objects["spikes"], self.slices[name]
         index = np.asarray(monitor.i)
         return np.asarray(monitor.t / b2.ms)[(index >= where.start) & (index < where.stop)]

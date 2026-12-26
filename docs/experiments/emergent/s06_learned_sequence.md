@@ -46,8 +46,8 @@ reward at all and its result was withdrawn; this one is repaired, and was valida
 `check_brian2.py`: the five cells of the report's first table, 8 seeds each (112 to 119), shorter lives: 25 episodes, or 600 acts (the report: 40 and 900), as a life of twelve choices takes a core over an hour. The GPU's lives are cut at the same length for the comparison.
 
 *Agreement if:* with the reward, at least 7 lives of 8 settle in both tasks; without it, or with the worths frozen, none; and over the five cells no measure (episodes to settle, acts in the first and last five episodes, `better` at the reward and at the start) is
-over 3 standard errors from the GPU's, two at most over 2. *During the run (2026-12-26, 8:10, no life read):* fourteen lives at once go some 3 times slower than one or two (the estimate, 3.3 h for the 40, was from two), so about three seeds of each long cell will be done at the deadline of 4.9 h. The other seeds are for a second run of the
-same length another night; the script goes on from the lives already written. What three seeds say is given as such. *Limit:* a life without reward ends after some 12 episodes at twelve choices, so it says that the lives go as on the GPU, not that none would settle later.
+over 3 standard errors from the GPU's, two at most over 2. *First run lost (2026-12-26, no life ended or read):* stopped by its memory ceiling after 94 minutes. Each wait read again all the spikes since the start of the life, so a long life cost much more than the short ones timed. The spikes are now taken as they come, with identical reads
+(`docs/tools.md`), and the run was started again at 8:31 with the same lives and the same bar, a deadline of 3.4 h. *Limit:* a life without reward ends after some 12 episodes at twelve choices, so it says that the lives go as on the GPU, not that none would settle later.
 
 ## How the first version was found to learn with no reward
 

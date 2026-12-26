@@ -117,7 +117,12 @@ class Experiment:
             from .live import play_live
 
             live = self.live(job)
-            play_live([live], [bench], bench.run, lambda k, name: bench.spike_times(name))
+
+            def advance(ms):
+                bench.run(ms)
+                bench.take_spikes()
+
+            play_live([live], [bench], advance, lambda k, name: bench.spike_times(name))
             return self._measure(bench, live.info, condition)
         events, end, info = self.schedule(job)
         # Brian2 keeps the spikes of the windows recorded only, as the GPU does; with `watch`, every spike (its one

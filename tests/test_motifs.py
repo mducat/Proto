@@ -50,6 +50,25 @@ def test_a_latch_holds_after_its_set_and_stops_at_its_reset():
     assert before == 0 and held > 20 and after < 2
 
 
+def test_spikes_taken_as_they_come_are_those_of_the_monitor():
+    """`Bench.take_spikes` empties the monitor at each step; the times it gives, and the run, stay the same."""
+    c = LIFConfig()
+    circuit = source(c, "a") + source(c, "b") + and_gate(c, "y", "a", "b", 4.0, slow=False)
+    times = []
+    for take in (False, True):
+        bench = Bench(circuit, c, seed=0)
+        bench.set("a", True)
+        bench.set("b", True)
+        for _ in range(4):
+            bench.run(50)
+            if take:
+                bench.take_spikes()
+        times.append({name: bench.spike_times(name) for name in ("a", "b", "y")})
+    assert len(bench.objects["spikes"].i) == 0
+    for name, kept in times[0].items():
+        assert len(kept) and (kept == times[1][name]).all()
+
+
 def test_a_selector_lets_the_strongest_input_through():
     from proto.lif.motifs import selector
 
