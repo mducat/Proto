@@ -164,8 +164,9 @@ def _statement(s: str, line: int = 0) -> str:
                 f"onset={m.group(2)})")
     if m := re.fullmatch(r"read\s+rate\s+of\s+(\S+)\s+over\s+(.+?)\s+as\s+(.+?)(?:\s+label\s+(.+))?", s):
         return f"_read({m.group(1)}, {m.group(2)}, 0, {m.group(3)}, None, {m.group(4) or 'None'}, rate=True)"
-    if m := re.fullmatch(r"read\s+weight\s+of\s+(\S+)\s+onto\s+(\S+)\s+as\s+(.+?)(?:\s+label\s+(.+))?", s):
-        return f"_weight({m.group(1)}, {m.group(2)}, {m.group(3)}, {m.group(4) or 'None'})"
+    if m := re.fullmatch(r"read\s+weight\s+(now\s+)?of\s+(\S+)\s+onto\s+(\S+)\s+as\s+(.+?)(?:\s+label\s+(.+))?", s):
+        return (f"_weight({m.group(2)}, {m.group(3)}, {m.group(4)}, {m.group(5) or 'None'}"
+                + (", now=True)" if m.group(1) else ")"))
     if m := re.fullmatch(r"score\s+(.+?)\s+as\s+(.+?)\s+expect\s+(.+?)(?:\s+label\s+(.+))?", s):
         return f"_score({m.group(1)}, {m.group(2)}, {m.group(3)}, {m.group(4) or 'None'})"
     if m := re.fullmatch(r"read\s+(\S+)\s+over\s+(.+?)(?:\s+above\s+(.+?))?\s+as\s+(.+?)\s+expect\s+(.+?)"
@@ -605,11 +606,17 @@ def wrong(*kinds: str) -> float:
 def _seeds(prefix: str):
     """An experiment's seeds as the Python experiments read them: the report seeds, the tuning ones with
     `{prefix}_SEEDS=tuning`, the first n with `{prefix}_N=n`. `{prefix}_SEEDS=a:b` or `a,b,c`: those seeds, for
-    tracing on seeds no setting was tuned on (never the report seeds, which are the default)."""
+    tracing on seeds no setting was tuned on (never the report seeds, which are the default). `{prefix}_SEEDS=report:a:b`:
+    those of the report seeds, for a second report on seeds the first did not use (`run` still asks for --report)."""
     from ...config import REPORT_SEEDS, TUNING_SEEDS
 
     asked = os.environ.get(f"{prefix}_SEEDS", "")
-    if asked and asked != "tuning":
+    if asked.startswith("report:"):
+        a, b = (int(x) for x in asked.split(":")[1:])
+        if not set(range(a, b)) <= set(REPORT_SEEDS):
+            raise SystemExit(f"{asked}: not all report seeds")
+        seeds = list(range(a, b))
+    elif asked and asked != "tuning":
         from .tune import seeds_of
 
         seeds = seeds_of(asked)
@@ -631,6 +638,9 @@ def _plain(value):
     if isinstance(value, (float, np.floating)):
         return float(value)
     return None if value is None else str(value)
+
+
+WEIGH = "weigh"  # the event of a `read weight now`: the read, answered by the bench at that time (`proto.lif.live`)
 
 
 def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -> dict:
@@ -676,8 +686,12 @@ def _runtime(run: Run, drives: dict | None = None, live: "Live | None" = None) -
                                    "expected": None if expected is None else int(expected), "label": label,
                                    "onset": None if onset is None else of(onset)} | ({"rate": True} if rate else {})))
 
-    def weight(source, target, kind, label):  # as it stands when the run ends
-        run.reads.append(run.mark({"weight": (of(source), of(target)), "kind": kind, "label": label}))
+    def weight(source, target, kind, label, now=False):  # as it stands when the run ends, or at this moment
+        run.reads.append(run.mark({"weight": (of(source), of(target)), "kind": kind, "expected": None, "label": label}))
+        if now:
+            if live is None:
+                raise RuntimeError("`read weight now` is for a run that goes as the network does (with a `wait until`)")
+            run.events.append((run.t, WEIGH, run.reads[-1]))
 
     def score(got, kind, expected, label):
         run.reads.append(run.mark({"got": got, "kind": kind, "expected": expected, "label": label}))

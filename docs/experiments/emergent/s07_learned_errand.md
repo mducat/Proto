@@ -24,7 +24,7 @@ The agent's circuit has some 264,000 neurons. Its four acts (go to the key, take
 
 - **The reward does it.** Beyond the unpaid life of the same seed, `value` has the right want first 0.77 ± 0.02 more often and takes 14.8 ± 0.7 acts fewer a need; `reward` 0.65 ± 0.03 and 13.4 ± 0.7.
 - **The learned worth is the surer rule here**: 12 lives against 6, and in the six seeds where they differ it is always the one that learns (p = 0.03, sign test); 8 against 4 at the validation. This holds for `reward` as tuned here (eight settings on the bench, marks of 8 s).
-- **The reward alone is the quicker at first**: 13.0 ± 1.9 acts a need over the first five, against 23.1 ± 1.4. Over the whole life it makes 44 ± 14 acts fewer. One of its lives (seed 100) made four right acts at its first need, by luck, and never left them.
+- **The reward alone is the quicker at first**: 13.0 ± 1.9 acts a need over the first five, against 23.1 ± 1.4 (every need counted, met or given up; `value`'s needs met alone take 21.5 ± 1.3). Over the whole life it makes 44 ± 14 acts fewer. One of its lives (seed 100) made four right acts at its first need, by luck, and never left them.
 
 ### What the circuit predicts
 
@@ -50,7 +50,7 @@ The agent's circuit has some 264,000 neurons. Its four acts (go to the key, take
 - The four situations, the four acts and the moment to choose are given; only which act in which situation, and what each situation is worth, are learned. The facts are shown at the start, and the store and key are found by the wired question.
 - Four choices, always the same order. Nothing here says what happens if the order that pays changes during a life.
 - Not checked on Brian2: a life of the agent there would take over 5 hours. Only the bench can be checked.
-- Where the rival want at the store comes from is not known, nor whether it grows along a life (weights are read at the end only).
+- **Whether the order holds beyond 16 needs.** With `value`, a wrong want at the store has grown to 4.4 to 5.8 mV in 7 lives of 12 (coming back in five, taking in two), beside 6.6 to 7.5 for the right one: a lead of 1.2 to 2.4 mV in those. With `reward` it is at the ceiling (8.0) in two lives, which keep five acts a need or more. Where it comes from is not known, nor whether it still grows once the order is learned: see *A longer life*, below.
 
 Files: `results/s07_2_agent_gpu.json`, `.txt`; `python experiments/emergent/s07_learned_errand/lives.py results/s07_2_agent_gpu.json` gives each life.
 
@@ -358,3 +358,26 @@ The bar for the claim is the one of the plan: at least 10 lives of 12 learned wi
 - One need of 128 was not met, an act of it did not end (seed 12).
 - The plan sends both rules to the report, which is running. The claim in lives learned is made there, not on these 8 (4 lives apart, all the same way).
 
+## The check of the bench on Brian2 (written on 2026-12-26, before it runs)
+
+The bench only (`1_bench`, 6,170 neurons, the same rule and situations, the agent's questions played by the protocol): a life of the agent (264,000 neurons) would take over 5 hours. So it says whether the *rule* depends on the simulator, not whether the agent does.
+
+`value` and `unpaid`, 16 needs, 8 lives each on seeds 20 to 27, used nowhere before, on both simulators. *Agreement if:* at least 7 lives of 8 learned with `value` and none with `unpaid` on each; and no measure (need from which the order holds, acts and right want first over the last six needs, acts over the first three, needs met) is
+over 3 standard errors apart, one at most over 2. Expected: 7 s of a core for a simulated second, some 3 h on eight processes, after S06's check.
+
+## A longer life (written on 2026-12-26, before any run of it)
+
+*Question:* the useless want that grew at the store in 7 lives of 12, does it stop once the order is learned, or does it climb until the life takes a useless act again?
+
+*Why it could stop:* a want no longer chosen leaves no mark, so nothing pays it. *Why it could climb:* chosen now and then by noise just before the need is met, it is paid with the right one; its weight only comes down by the cost of being chosen. *Prediction:* it stops. With `value` the rival's weight moves by less than 0.5 mV in the mean between the
+need from which the order holds and need 48; with `reward`, whose marks last 8 s, it goes on growing in the lives that keep a useless act.
+
+1. **On the bench**: `value` and `reward`, tuning seeds 0 to 3, 48 needs, the weights read every 4 needs. It says how the rival moves, and claims nothing.
+2. **In the agent**, once: `value` alone, 48 needs, the weights read every 8, seeds 112 to 123, never used by S07 (S06's bench used them; its circuit is another). *Bar:* at least 10 lives of 12 learn the order within 16 needs, and at most one of those takes more than 4.5 acts a need over its last six needs.
+   Beside it: how many lives make a useless act after learning, at which need, and the rival's weight along the life. New seeds rather than longer lives of 100 to 111: the first 16 needs then repeat the report on 12 other lives. Expected some 950 s simulated a life, 2 to 2.5 h in all, timed on one life first.
+
+## How far each value can move (written on 2026-12-26, before any run of it)
+
+On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±20 %, one at a time, `value` at each move and `unpaid` too for the values of the signal, since S06's leak showed only there. Read as before: lives learned, and the right want first against `unpaid`, seed by seed.
+
+*Prediction:* the hold of `better` (`better.until`, 12) loses both ways: 9.6 is next to 9.5, which fires on standing, and 14.4 next to 14, which misses small rises; so it is also tried at ±10 %. The rates (`eta`), the costs and the traces hold at ±20 %. *What would count as lost:* two lives of four or more not learned, or, with two seeds, both; or `unpaid` learning in any life.

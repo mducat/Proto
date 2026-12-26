@@ -171,6 +171,34 @@ def test_l65a_s_four_keys_keep_every_identity_read_with_another_key_off_every_id
                 assert all(len({int(back[u]) for u in a} & set(b)) <= 1 for a in ids for b in ids)
 
 
+def test_a_slice_of_the_report_seeds_is_named_as_such(monkeypatch):
+    import pytest
+
+    from proto.lif.lang.runner.protocol import _seeds
+
+    monkeypatch.setenv("SLC_SEEDS", "report:112:115")
+    assert _seeds("SLC") == [112, 113, 114]
+    for text in ("112:115", "report:98:101"):  # not named as report seeds; not all report seeds
+        monkeypatch.setenv("SLC_SEEDS", text)
+        with pytest.raises(SystemExit):
+            _seeds("SLC")
+
+
+def test_a_weight_read_now_is_that_of_the_moment(tmp_path, monkeypatch):
+    (tmp_path / "circuit.net").write_text("input go, quiet\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment WNO\nconditions "intact"\nseeds "WNO"\nmeasure n = len(reads("now"))\n'
+        "schedule:\n    wait 100\n    read weight now of go onto quiet as \"now\" label 1\n    pulse go for 250 at 150 Hz\n"
+        "    wait until go within 1000\n    read weight now of go onto quiet as \"now\" label 2\n    wait 100\n"
+        "    read weight of go onto quiet as \"end\"\n", encoding="utf-8")
+    from proto.lif.sim.brian import Bench
+
+    monkeypatch.setattr(Bench, "weights", lambda self, a, b: __import__("numpy").array([[self.t]]))  # the time as the weight
+    trace = experiment(tmp_path).run(("intact", 100))["trace"]
+    (_, _, _, first, _), (_, _, _, second, _), (_, _, _, end, _) = trace
+    assert first == 100 and 200 <= second < end, trace
+
+
 def _waiting(tmp_path):
     (tmp_path / "circuit.net").write_text("input go, quiet\n", encoding="utf-8")
     (tmp_path / "circuit.protocol").write_text(

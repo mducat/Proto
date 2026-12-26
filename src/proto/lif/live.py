@@ -76,6 +76,9 @@ def _apply(copy, name: str, on) -> None:
         copy.learning(on)
     elif name == "recording":
         copy.recording(on)
+    elif name == "weigh":  # `read weight now`: `on` is the read
+        source, target = on["weight"]
+        on["got"] = float(copy.weights([source], [target])[0, 0])
     else:
         copy.set(name, on)
 

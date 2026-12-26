@@ -67,6 +67,7 @@ in motor:
     fit          : w=9
 
 NEEDS_MET = 16 ?NEEDS_MET                 # needs in a life
+WEIGH = 0 ?WEIGH                         # the weights read every so many needs too (0: at the end only)
 W_NEED = 90000 ?W_NEED                    # ms: a need not met by then is withdrawn, unpaid
 NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
 FAR = 6000 ?FAR

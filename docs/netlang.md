@@ -519,7 +519,7 @@ schedule:                           # one seed, one condition (`seed`, `conditio
                                     # (50 Hz over 100 ms) in the last WINDOW ms, none if it never does
 ```
 
-`read weight of y onto x as "w"` reads the mean weight (mV) of the synapses from `y` onto `x` at the end of the run (S01).
+`read weight of y onto x as "w"` reads the mean weight (mV) of the synapses from `y` onto `x` at the end of the run (S01). `read weight now of y onto x as "w" label n` reads it at that moment, in a protocol with a `wait until` (S07).
 The values a protocol takes from `.params` are those of its first condition: a value the protocol itself uses (a drive,
 a duration) and a condition changes is worked out in the protocol, from `condition` (S01's `regime`).
 

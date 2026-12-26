@@ -218,6 +218,10 @@ schedule:
         on learning
     for n in range(int(NEEDS_MET) if condition != "frozen" else min(8, int(NEEDS_MET))):
         errand_for(n, roles[n % 3], body, ways, effect, object_of, called, key_things, stores)
+        if int(WEIGH) and condition != "wired" and (n + 1) % int(WEIGH) == 0:   # along the life, for how a rival want moves
+            for a in range(CASES):
+                for b in range(CHANNELS):
+                    read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
     if condition != "wired":
         for a in range(CASES):
             for b in range(CHANNELS):
