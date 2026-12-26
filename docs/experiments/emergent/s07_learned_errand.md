@@ -283,3 +283,13 @@ the tool takes for an answer that should have been none. It says nothing of the 
 - **It learns, beyond `unpaid`** (17.6 ± 3.4 acts a need fewer, the right want first 0.56 ± 0.04 more often), meets every need, **and keeps one or two useless acts**: prediction 2, as written before any run. In three lives a useless want is within 0.4 mV of the right one, both near the ceiling of 8.
 - The bench flattered it (3 of 4 there): the setting was the best of eight on four lives.
 
+## What the report is expected to give (written on 2026-12-26 before it started, seeds 100 to 111)
+
+The bar for the claim is the one of the plan: at least 10 lives of 12 learned with the rule, none with `frozen`, and beyond `unpaid` seed by seed. From the validation and the tuning lives:
+
+1. `value`: the order learned from need 6 to 9 on average; needs given up only among the first five; once learned, no more than 0.2 s a need over `wired`.
+2. `reward`: needs met as often or more often, in fewer lives learned; what it keeps is one or two useless acts, at the thing or at the store.
+3. The lead of the right want is least at the store, for both rules.
+4. **The length of the walks.** The plan says `reward` depends on it (its mark has to outlast the errand) and `value` does not. The validation does not bear the second half out: `value` learned 0.59 ± 0.28 needs later for each second more in the mean walk (8 lives). For `reward`,
+   0.61 ± 0.33 acts more a need for each second, on four lives. Both are read again in the report, 12 lives each; a slope within 2 errors of 0 says nothing either way.
+

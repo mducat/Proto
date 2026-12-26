@@ -29,7 +29,7 @@ for f in sys.argv[1:]:
         late=[v for v in vis if v[0]>=N-6]
         fr=lambda V:np.mean([v[2][0]==v[1] for v in V]) if V else np.nan
         A=[a for a,b in zip(acts[-6:],met[-6:]) if b]
-        L=dict(met=sum(met),n=N,learned=all(met[-6:]) and np.mean(acts[-6:])<=4.5,locked=not any(met[-6:]),acts=np.mean(A) if A else np.nan,first=fr(late),first0=fr([v for v in vis if v[0]<5]),right=right,wrong=wrong,vis=vis)
+        L=dict(met=sum(met),n=N,learned=all(met[-6:]) and np.mean(acts[-6:])<=4.5,locked=not any(met[-6:]),acts=np.mean(A) if A else np.nan,first=fr(late),first0=fr([v for v in vis if v[0]<5]),w=w,way=g("on the way"),list=list(zip(acts,met)),right=right,wrong=wrong,vis=vis)
         G.setdefault((st,c),[]).append((s,L))
         print(st,c,s,f"met {sum(met)}/{N}",f"learned {int(L['learned'])} locked {int(L['locked'])} acts {L['acts']:.1f} first {L['first0']:.2f}>{L['first']:.2f} right {right} wrong {wrong}","acts"," ".join(f"{int(a)}{'' if b else 'x'}" for a,b in zip(acts,met)))
         print("     w"," | ".join(" ".join(f"{x:.1f}" for x in r) for r in w)," v"," ".join(f"{float(W.get(f'v {a}') or 0):.1f}" for a in range(4)))
@@ -37,6 +37,22 @@ print()
 for (st,c),L in G.items():
     x=lambda k:[l[k] for _,l in L if l[k]==l[k]]
     print(f"{st:45s} {c:7s} n {len(L)} learned {sum(x('learned'))} locked {sum(x('locked'))} met {m(x('met'))} acts {m(x('acts'))} first {m(x('first0'))} > {m(x('first'))} right {m(x('right'))} wrong {m(x('wrong'))}")
+def corr(x, y):
+    """The slope of y over x with its error, and the correlation."""
+    x, y = np.array(x, float), np.array(y, float)
+    if len(x) < 4 or x.std() == 0 or y.std() == 0:
+        return "-"
+    b = np.cov(x, y)[0, 1] / x.var(ddof=1)
+    rest = y - y.mean() - b * (x - x.mean())
+    return f"{b:+.2f} ± {(rest @ rest / (len(x) - 2) / ((x - x.mean()) @ (x - x.mean()))) ** .5:.2f} (r {np.corrcoef(x, y)[0, 1]:+.2f}, n {len(x)})"
+for (st, c), L in G.items():
+    after = [next((i + 1 for i in range(l["n"] - 5) if all(b for _, b in l["list"][i:i + 6]) and np.mean([a for a, _ in l["list"][i:i + 6]]) <= 4.5), None) for _, l in L]
+    gone = [i + 1 for _, l in L for i, (_, b) in enumerate(l["list"]) if not b]
+    walk = [np.mean(l["way"][-6:]) for _, l in L]            # s: the mean walk of a life's last six needs, the shortest where the order is learned
+    print(f"{st:45s} {c:7s} learned from need {m([a for a in after if a])}; needs given up {len(gone)}, at ranks {sorted(gone)}")
+    if c not in ("wired", "frozen", "unpaid"):
+        print(" " * 54 + "lead of the right want by situation, mV: " + "; ".join(m([l["w"][a][a] - max(x for b, x in enumerate(l["w"][a]) if b != a) for _, l in L]) for a in range(4)))
+        print(" " * 54 + f"against the walk of the life (s): acts, last six {corr(walk, [l['acts'] for _, l in L])}; first need learned {corr([w for w, a in zip(walk, after) if a], [a for a in after if a])}")
 base = {s: l for (st, c), L in G.items() if c == "unpaid" for s, l in L}
 for (st, c), L in G.items():
     pairs = [(l, base[s]) for s, l in L if s in base]
