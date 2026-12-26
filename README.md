@@ -43,7 +43,7 @@ The spiking core is faster with Microsoft C++ Build Tools installed, from PowerS
 |---|---|
 | [docs/essay_v0.0.3.md](docs/essay_v0.0.3.md) | The essay: the architecture and its claims C1 to C16 |
 | [docs/synthesis.md](docs/synthesis.md) | A short account for a prospective supervisor: the question, results so far, limits, next steps |
-| [docs/synthesis_emergent.md](docs/synthesis_emergent.md) | The same for the circuits that learn their wiring (S01 to S06): what came through, what it costs, what is still given |
+| [docs/synthesis_emergent.md](docs/synthesis_emergent.md) | The same for the circuits that learn their wiring (S01 to S07): what came through, what it costs, what is still given |
 | [docs/positioning.md](docs/positioning.md) | Where the project stands against the literature, and what it could add |
 | [docs/experiments/](docs/experiments/README.md) | The status table, one line per experiment with its main result; then one file per experiment, setup, controls, results and its own limits: `rate/` for the rate model (e01 to e26), `lif/` for the spiking core (L01 on), by family (`01_core` to `17_agent`, each with a README); `gate/` for the gate experiments (G01 on), run only as their gates; `emergent/` for circuits whose operators are not wired (S01 on) |
 | [docs/experiments/lif/lif_core.md](docs/experiments/lif/lif_core.md) | How the spiking core is built |

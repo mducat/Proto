@@ -6,7 +6,7 @@ not, and what a thesis would take up. The details are in the essay (`essay_v0.0.
 on seeds never used for tuning, unless it says otherwise; where a result comes from tuning seeds only, it says so.
 All outputs are functional markers; nothing here bears on experience (essay §9.3, §9.4).
 
-`docs/synthesis_emergent.md` is the companion of this account: which of these capacities a network can learn rather than be wired for (S01 to S06).
+`docs/synthesis_emergent.md` is the companion of this account: which of these capacities a network can learn rather than be wired for (S01 to S07).
 
 ## In short
 

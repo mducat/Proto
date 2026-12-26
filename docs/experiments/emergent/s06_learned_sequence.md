@@ -47,7 +47,7 @@ reward at all and its result was withdrawn; this one is repaired, and was valida
 
 *Agreement if:* with the reward, at least 7 lives of 8 settle in both tasks; without it, or with the worths frozen, none; and over the five cells no measure (episodes to settle, acts in the first and last five episodes, `better` at the reward and at the start) is
 over 3 standard errors from the GPU's, two at most over 2. *First run lost (2026-12-26, no life ended or read):* stopped by its memory ceiling after 94 minutes. Each wait read again all the spikes since the start of the life, so a long life cost much more than the short ones timed. The spikes are now taken as they come, with identical reads
-(`docs/tools.md`), and the run was started again at 8:31 with the same lives and the same bar, a deadline of 3.4 h. *Limit:* a life without reward ends after some 12 episodes at twelve choices, so it says that the lives go as on the GPU, not that none would settle later.
+(`docs/tools.md`), and the run was started again at 8:31 with the same lives and the same bar, a deadline of 3.4 h. *Second run:* 13 lives of 40 at its deadline, three or four in each cell but the rewarded chain, where none ended. A life that learns costs more there: its worth cells fire more, and each of their spikes updates learning synapses. The rest is cut to six lives of the rewarded chain (seeds 112 to 117), started at 12:03; the other cells keep the lives they have. *Limit:* a life without reward ends after some 12 episodes at twelve choices, so it says that the lives go as on the GPU, not that none would settle later.
 
 ## How the first version was found to learn with no reward
 

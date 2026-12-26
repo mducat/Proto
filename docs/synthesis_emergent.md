@@ -1,6 +1,6 @@
-# Synthesis: from a wired circuit to one that learns its wiring (S01 to S06)
+# Synthesis: from a wired circuit to one that learns its wiring (S01 to S07)
 
-Written 2026-12-25, for a prospective supervisor. It stands alone; `docs/synthesis.md` gives the wired work it starts
+Written 2026-12-25, S07 added on 2026-12-26, for a prospective supervisor. It stands alone; `docs/synthesis.md` gives the wired work it starts
 from, `docs/design/emergent_circuits.md` the theory behind it, and `docs/experiments/emergent/` one file per experiment.
 Numbers are means with standard errors over 12 seeds never used to tune the circuit they report, unless said otherwise. Outputs are
 functional markers; nothing here bears on experience.
@@ -11,13 +11,13 @@ The project has a spiking network that stores facts in one showing, reasons over
 population has a role someone gave it. This raises a fair objection: the function sits in the wiring diagram, and
 the neurons only carry it out.
 
-These five experiments take the objection as a question. Which of those capacities can come from unnamed cells, local plasticity and one broadcast
+These experiments take the objection as a question. Which of those capacities can come from unnamed cells, local plasticity and one broadcast
 signal, and what is lost? The wired circuit gives something rare: a known answer, on the same questions and the
 same seeds.
 
-- **What came through:** the four operators the circuits are made of, facts and things with no place of their own, one decision of the control, and plans
-  one or two steps long.
-- **What did not:** plans three steps long or more, and a second decision learned reliably beside the first.
+- **What came through:** the four operators the circuits are made of, facts and things with no place of their own, one decision of the control, the order of
+  an agent's four acts, and plans one or two steps long.
+- **What did not:** plans three steps long or more, and, in L69's circuit, a second decision learned reliably beside the first.
 - **What is still given:** the situations, the moment to write, the areas, the signals that start a mode.
 
 ![Wired, learned, and learned without its mechanism](experiments/emergent/synthesis_emergent.png)
@@ -35,6 +35,7 @@ same seeds.
 | S05 | Does a plan come from learned links? Near goals | 0.96 ± 0.04 | 0.88 ± 0.07 | 0.29 ± 0.10 |
 | | Far goals | 0.50 ± 0.09 | 0.88 ± 0.07 | 0.12 ± 0.09 |
 | S06 | Can a sequence be learned from one late reward? Twelve choices, on a small circuit | 12 lives of 12, after 12.8 ± 0.3 episodes (a learned worth); none of 12 with the reward withheld | not wired | 0 of 12 with the learned worth frozen. The reward alone: 0 of 12 with S04's rule and values, 4 of 4 with marks set for the length (tuning seeds) |
+| S07 | Can the agent's own circuit learn the order of its acts from the need being met? | 12 lives of 12, from need 7.8 ± 0.3 on; then 4.00 ± 0.00 acts a need | 4 acts; 0.07 ± 0.05 s a need less | 0 of 12 with nothing learned, 0 of 12 with the reward withheld. The reward alone, without a learned worth: 6 of 12 |
 
 - **The balance sets itself (S01, S02).** One local rule, inhibition that grows until the cells fire at a target rate, sets
   the two inhibitions that a motif by hand needs tuned. Which operator results depends on what is lived: inputs that meet give an AND, inputs that
@@ -49,6 +50,11 @@ same seeds.
 - **A sequence can be learned from its end (S06).** The network learns what each situation is worth, and a choice is paid by the rise it brings and by standing in a situation worth much. Each choice added costs about one episode.
   With the reward withheld nothing is learned; the first version of the rule did learn then, and its result was withdrawn.
   The value is not shown to be needed: the reward alone also learns twelve, when its marks are set for that length.
+- **The order holds in the agent (S07).** In a circuit of some 264,000 neurons, with walks of 0.5 to 6 s between acts, the agent comes to go, take, come back and use as the one wired by hand. Here the learned worth does better than the reward alone, 12 lives against 6.
+
+![Acts a need along the life, and seconds a need once learned](experiments/emergent/s07_learned_errand.png)
+
+*S07, 12 lives a line, mean and standard error.*
 
 ## What it costs
 
@@ -68,9 +74,11 @@ The losses are the useful part: a wired circuit cannot show them, and each can b
 6. **A signal can teach without a reward.** A cell that fires when "something changed" teaches a chain in one or two passes, with no reward, where only the right act changes anything; where a wrong act changes things too, it locks
    most lives in a loop (S06). So a learned rule is judged beside the same life with the reward withheld.
 
+7. **Learning is paid in time.** S07's agent spends 114 ± 8 acts more than the wired one over 16 needs before it is as good, and gives up 3 needs of 192, all among the first two of a life.
+
 **A reading, not a result.** What is stored, and one choice at a time, come through local learning with small losses. What must be
 *ordered in time*, several choices paid by one reward or several steps of a wave, is where it breaks. S06 was aimed there. On a small circuit the order
-of choices no longer breaks, up to twelve, once the network also learns what each situation is worth, or once the marks the reward pays are set for the length. In L69's circuit it still did in 6 lives of 16 with S06's first rule, and the
+of choices no longer breaks, up to twelve, once the network also learns what each situation is worth, or once the marks the reward pays are set for the length. In the agent's circuit it holds for four acts in every life (S07). In L69's circuit it still broke in 6 lives of 16 with S06's first rule, and the
 wave of S05 was not touched.
 
 ## What is still designed
@@ -82,9 +90,10 @@ wave of S05 was not touched.
 | S03 | which cells stand for what, and their links | four areas, novelty, when to write, the relation asked |
 | S04 | which of two operations in each of three situations (5 % of the decision's synapses) | the situations, the two channels, the rest of L69 |
 | S06 | what each situation is worth, which act in each | the situations, the acts, when a choice is wanted, when the episode ends |
+| S07 | which of four acts in each of four situations, what each is worth | the situations, the acts, when to choose, the question that finds the store and its key |
 | S05 | places, links, the direction at each place | the tour, the signal that starts the wave and its duration, the pace of the walk |
 
-So the control is not learned: one decision of it is, and a sequence on a small circuit apart. On the ladder of the design document, S03 and S05 stand at level 2 (a generic
+So the control is not learned: one decision of it is (S04), and the order of an agent's four acts (S07). On the ladder of the design document, S03 and S05 stand at level 2 (a generic
 pool, contents that find their cells), S04 at the foot of level 3.
 
 ## How far it can be trusted
@@ -95,13 +104,13 @@ pool, contents that find their cells), S04 at the foot of level 3.
   the AND or the timer moves. S02 keeps all four on 0.90 of the runs, and its timer falls to 0.25 ± 0.13 with inputs 20 % weaker. S03 loses clearly on 5 settings of 46, S05 on 3 of 54. S04's rule, on the decision alone, learns the useful order in 96 lives of 96 and the reverse one in 85.
 - **A second simulator.** On Brian2 (8 seeds), S01 and S02 give the same verdicts. S03 gives 0.885 ± 0.044 against 0.952 ± 0.020 on the GPU, and
   S05's far goals 0.31 ± 0.13 against 0.44 ± 0.11: not told apart, but both lower. S04 was checked on the decision alone; its life in the full circuit
-  is **owed**, and so is S05's control without a wave.
+  is **owed**, and so are S05's control without a wave, S06 (running) and S07 (its bench only: the agent's life is over 5 h).
 - **Scale.** 6 to 48 things and as many facts (13 and 15 on L68's questions), 2 channels, 9 places.
 - **Several results failed and are kept**: S04's two attempts to remove the useless step in every life, S05's reading of the wave as a race, and its slowed wave.
 
 ## Owed before it is shown
 
-- Brian2: S04's life in L69's circuit (over 5 h as it stands, so to cut down or leave owed); S05's controls; and a word on S03 and S05, which
+- Brian2: S06, running; S07's bench; S04's life in L69's circuit (over 5 h as it stands, so to cut down or leave owed); S05's controls; and a word on S03 and S05, which
   both lean lower there on 8 seeds.
 - The references below, to be read, and a search for earlier work of this form.
 - The share of designed synapses, defined and reported for each experiment: only S04 has a number.
@@ -127,8 +136,7 @@ capacity by capacity. No search was made for earlier work of this form.
 ## What a thesis would ask
 
 1. **A sequence of choices in the full circuit.** S04 gave the obstacle in its smallest form: a reward that pays every recent choice does not say which
-   one mattered. S06 answers it on a small circuit: twelve choices in a row, 12 lives of 12, none without the reward. Two things are left: the same in the circuit and the world of the
-   wired agent, and a rule that holds in every life in L69's circuit, where 6 lives of 16 went wrong with S06's first rule.
+   one mattered. S06 answers it on a small circuit: twelve choices in a row, 12 lives of 12, none without the reward. S07 does it in the wired agent's own circuit, for its four acts: 12 lives of 12. What is left: an order that changes with the need or during a life, longer errands, and a rule that holds in every life in L69's circuit, where 6 of 16 went wrong with S06's first rule.
 2. **Situations found, not named.** S02 and S04 are told which situation this is. Can the recruitment of S03 find it?
 3. **A store that knows when it does not know.** Silence is the first thing lost, in two experiments of different kinds.
 4. **What ends the order of a wave.** Shared cells, ignition without a goal and speed are ruled out.

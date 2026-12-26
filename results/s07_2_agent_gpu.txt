@@ -1,0 +1,25 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/2_agent --gpu --report --only value,reward,wired,frozen,unpaid --save D:/dev/Proto/results/scratch/wt/results/s07_2_agent_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S07_N': '12'} 2026-12-26T07:26:33
+S07.2 The order of an errand learned in the agent's own circuit, from the need being met: 12 seeds (100 to 111), D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/2_agent, on the GPU.
+
+  circuits: value 49424b93cfc6, reward 7b0e36b7bacf, wired 6426ad89129e, frozen 49424b93cfc6, unpaid 49424b93cfc6
+
+  condition           learned          after           acts       met_last        seconds          slack          first          right          wrong     rise_early      rise_late          early
+  value           1.00 ± 0.00    7.75 ± 0.28    4.00 ± 0.00    1.00 ± 0.00   14.17 ± 0.47    7.53 ± 0.03    1.00 ± 0.00    4.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   39.08 ± 1.55   29.81 ± 1.99
+    triage: 3 of 204 questions failed, first cause of each:
+         3  lost: given up, its time was over               
+      on seeds 101, 103, 105
+  reward          0.50 ± 0.15    3.00 ± 1.24    5.39 ± 0.61    0.96 ± 0.02   16.35 ± 1.11    9.36 ± 0.84    0.88 ± 0.04    3.75 ± 0.13    0.00 ± 0.00    0.88 ± 0.52   35.45 ± 2.02   13.11 ± 1.90
+    triage: 6 of 204 questions failed, first cause of each:
+         6  lost: nothing chosen                            
+      on seeds 101, 103, 104, 107 (2), 110
+  wired           1.00 ± 0.00    1.00 ± 0.00    4.00 ± 0.00    1.00 ± 0.00   14.10 ± 0.45    7.46 ± 0.03    1.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    4.00 ± 0.00
+    triage: 0 of 204 questions failed
+  frozen          0.00 ± 0.00                  30.85 ± 1.28    0.60 ± 0.06   58.01 ± 2.80   43.75 ± 1.80    0.16 ± 0.02    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   37.22 ± 2.46
+    triage: 37 of 108 questions failed, first cause of each:
+        37  lost: given up, its time was over               
+      on seeds 100 (3), 101 (2), 102 (2), 103 (6), 104 (4), 105 (4), 106, 107 (3), 108, 109 (5), 110 (2), 111 (4)
+  unpaid          0.00 ± 0.00                  18.82 ± 0.67    0.99 ± 0.01   37.35 ± 1.14   27.81 ± 0.87    0.23 ± 0.02    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   40.33 ± 2.17
+    triage: 14 of 204 questions failed, first cause of each:
+        14  lost: given up, its time was over               
+      on seeds 101, 102, 103 (2), 104, 105 (2), 106, 107, 108 (2), 109 (2), 110
+  rows kept: results/s07_2_agent_gpu.json (each failed question: triage --from it)

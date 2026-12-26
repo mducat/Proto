@@ -1,6 +1,6 @@
 """S06's report cells again on Brian2, with shorter lives, and their comparison with the GPU's lives cut at the same length.
 
-    python check_brian2.py run OUT.json [--hours H] [--workers N]     from PowerShell; a life is written as it ends; stopped at H hours
+    python check_brian2.py run OUT.json [--hours H] [--workers N] [--cells 0,3] [--seeds 6]     from PowerShell; a life is written as it ends; stopped at H hours
     python check_brian2.py compare OUT.json                           a line per cell and measure: Brian2, GPU, their difference over its error"""
 import json
 import os
@@ -35,9 +35,9 @@ def gather(out):
     return parts, lives
 
 
-def run(out, hours, workers):
+def run(out, hours, workers, cells, seeds):
     os.environ.update(OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_NUM_THREADS="1")  # each life reserved 0.9 GB for its threads, 0.2 with one
-    end, todo, going = time.time() + hours * 3600, [(c, s) for s in SEEDS for c in range(len(CELLS)) if not Path(f"{out}.{c}.{s}").exists()], []
+    end, todo, going = time.time() + hours * 3600, [(c, s) for s in SEEDS[:seeds] for c in cells if not Path(f"{out}.{c}.{s}").exists()], []
     while (todo or going) and time.time() < end:
         going = [p for p in going if p.poll() is None]
         while todo and len(going) < workers:
@@ -89,5 +89,6 @@ def compare(out):
 if __name__ == "__main__":
     what, out, *rest = sys.argv[1:]
     option = dict(zip(rest[::2], rest[1::2])) if what == "run" else {}
-    {"one": lambda: one(out, int(rest[0]), int(rest[1])), "run": lambda: run(out, float(option.get("--hours", 4.9)), int(option.get("--workers", 14))),
+    {"one": lambda: one(out, int(rest[0]), int(rest[1])), "run": lambda: run(out, float(option.get("--hours", 4.9)), int(option.get("--workers", 14)),
+                        [int(c) for c in option.get("--cells", "0,1,2,3,4").split(",")], int(option.get("--seeds", len(SEEDS)))),
      "compare": lambda: compare(out)}[what]()

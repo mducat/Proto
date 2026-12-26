@@ -1,8 +1,58 @@
 # Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
 
-**State (2026-12-26): the validation is passed by the learned value, 8 lives of 8; by the reward alone in 4 of 8, under the bar; the report (seeds 100 to 111, both rules) is running.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
+**State (2026-12-26): done, reported on 12 new seeds (GPU; Brian2 owed). With a learned worth of each situation, the agent learns the order of its errand in 12 lives of 12; with the reward alone in 6 of 12.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
 acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
 `fetching`, `grasping`, `homing`, `applying`).
+
+## Results (2026-12-26, seeds 100 to 111, 12 lives a condition, 16 needs a life, 8 with `frozen`)
+
+![Acts a need along the life, and seconds a need once learned](s07_learned_errand.png)
+
+*Mean and standard error over 12 lives. Drawn by `experiments/emergent/s07_learned_errand/figure.py`. Right: each life's last six needs (`nothing learned`: of its eight), a point a life.*
+
+The agent's circuit has some 264,000 neurons. Its four acts (go to the key, take it, come back, use it) start with equal weights in every situation, and the one thing it is told is that the need is met. The bar was 10 lives of 12, none with `frozen`, written before.
+
+| | lives learned | needs met | acts a need, last six | right want first, last six | seconds a need beyond the walk, last six |
+|---|---|---|---|---|---|
+| `value`: learned worth | **12 of 12**, from need 7.8 ± 0.3 on | 15.75 ± 0.13 of 16 | **4.00 ± 0.00** | 1.00 ± 0.00 | 7.53 ± 0.03 |
+| `reward`: the reward alone | 6 of 12, from need 3.0 ± 1.2 on | 15.50 ± 0.19 of 16 | 5.4 ± 0.6 | 0.88 ± 0.04 | 9.4 ± 0.8 |
+| `wired`: the order by hand | 12 of 12 | 16 of 16 | 4.00 ± 0.00 | 1.00 ± 0.00 | 7.46 ± 0.03 |
+| `unpaid`: `value`, reward withheld | 0 of 12 | 14.83 ± 0.21 of 16 | 18.8 ± 0.7 | 0.23 ± 0.02 | 27.8 ± 0.9 |
+| `frozen`: nothing learned | 0 of 12 | 4.9 ± 0.5 of 8 | 30.9 ± 1.3 | 0.16 ± 0.02 | 43.8 ± 1.8 |
+
+(Acts and seconds are those of the needs met.) No life was locked.
+
+- **The reward does it.** Beyond the unpaid life of the same seed, `value` has the right want first 0.77 ± 0.02 more often and takes 14.8 ± 0.7 acts fewer a need; `reward` 0.65 ± 0.03 and 13.4 ± 0.7.
+- **The learned worth is the surer rule here**: 12 lives against 6, and in the six seeds where they differ it is always the one that learns (p = 0.03, sign test); 8 against 4 at the validation. This holds for `reward` as tuned here (eight settings on the bench, marks of 8 s).
+- **The reward alone is the quicker at first**: 13.0 ± 1.9 acts a need over the first five, against 23.1 ± 1.4. Over the whole life it makes 44 ± 14 acts fewer. One of its lives (seed 100) made four right acts at its first need, by luck, and never left them.
+
+### What the circuit predicts
+
+1. **How long.** Once learned, an errand lasts what the wired agent's does: 0.07 ± 0.05 s more a need, on the same seeds.
+2. **What learning costs.** Some eight needs, 114 ± 8 acts more than the wired agent over the life, and the needs given up (3 of 192) are the first ones (needs 1, 2 and 2).
+3. **How the reward alone fails.** Half its lives keep one or two useless acts, and it loses needs late (6 of 192, at needs 6 to 16), where after a last choice no want rises any more. `value` loses them early, its time over.
+4. **What holds the order.** The lead of the right want over the next, with `value`: 7.2 ± 0.1 mV away from the thing, 6.3 ± 0.1 at it, 5.7 ± 0.1 with it in hand, 3.2 ± 0.5 at the store. The last step, the one paid directly, is the least sure. A noise that grew would break it there first.
+5. **What one repeats.** Without a reward, the want just made is made again in the next situation 0.50 ± 0.02 of the time, 0.63 ± 0.02 with nothing learned; 0.12 ± 0.01 with `value`.
+
+### Against what was expected
+
+| Written before | Found |
+|---|---|
+| `value` learned from need 6 to 9, needs given up among the first five, at most 0.2 s over `wired` | yes, all three |
+| `reward`: as many needs met, fewer lives | yes |
+| `reward`'s useless acts at the thing or at the store | **no**: from need 11 on, 42 of 93 at the first step, 28 at the thing or on the way back, 23 at the store. At the validation all 39 were at the store: that was those eight seeds |
+| `reward` learns later (the plan) | **no**, sooner where it learns |
+| the lead least at the store, for both rules | for `value`; for `reward` it is not told apart (3.4 ± 0.7 against 3.8 ± 0.6 at the thing) |
+| long walks hurt `reward`, not `value` (the plan) | **not seen**. `reward`: 0.43 ± 0.39 acts a need for each second of mean walk. `value`, if anything, learns later: 0.33 ± 0.16 needs for each second, 0.59 ± 0.28 at the validation |
+
+### What it does not show
+
+- The four situations, the four acts and the moment to choose are given; only which act in which situation, and what each situation is worth, are learned. The facts are shown at the start, and the store and key are found by the wired question.
+- Four choices, always the same order. Nothing here says what happens if the order that pays changes during a life.
+- Not checked on Brian2: a life of the agent there would take over 5 hours. Only the bench can be checked.
+- Where the rival want at the store comes from is not known, nor whether it grows along a life (weights are read at the end only).
+
+Files: `results/s07_2_agent_gpu.json`, `.txt`; `python experiments/emergent/s07_learned_errand/lives.py results/s07_2_agent_gpu.json` gives each life.
 
 ## The question (written before any run)
 
