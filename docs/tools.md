@@ -109,8 +109,10 @@ spiking core faster, without changing what a network computes:
   as in the chain experiments, can share a network this way. With one replica a core is unchanged.
 - **Cython.** With Microsoft C++ Build Tools installed, Brian2 compiles its code: about 1.7 times
   faster than NumPy, after a first compilation of a few minutes that is then cached. `proto.lif`
-  uses Cython only if MSVC's environment loads, and NumPy otherwise. From Git Bash it doesn't load
-  (vcvarsall gives back nothing), so run experiments from PowerShell or cmd to get Cython. Floating-point
+  uses Cython only if MSVC's environment loads, and NumPy otherwise. Until 2026-12-26
+  it loaded neither from Git Bash nor in a job of `proto.jobs`: vcvarsall did not find `vswhere`, and its complaint
+  shifted the list of variables by a byte. `core.py` now puts `vswhere` on the PATH; a job on Brian2 before that ran
+  on NumPy, S06's check most likely among them (its launch was the same; not looked at while it ran). Floating-point
   rounding differs between the two targets, which over a long run can change individual spikes. L01 to
   L04 were run again on Cython: the conclusions hold, and shares moved by at most 0.10 (each file says
   what changed).
@@ -749,8 +751,7 @@ from 6:12 to 13:34. A turn every 40 minutes keeps the session open: on the 14th,
 job of 100 minutes with nobody writing woke its session at 40 and 80 minutes, then when it ended.
 
 What it does not cover: the app closed, the PC restarted or offline, or a usage limit reached. The queued jobs then go
-on if the PC does, and the thread learns of them at its next message. On Brian2, a hidden detached process may not find
-MSVC (NumPy, about 1.7 times slower): start those as a background command of the PowerShell tool.
+on if the PC does, and the thread learns of them at its next message. A job on Brian2 is compiled like any other run.
 
 ## Sleep during a run
 

@@ -66,6 +66,9 @@ part "the channels: one opens, and what it stands for is wanted until the pause"
         if not VALUED:
             go += fact rewarded by reward
     aims[c] <- opened[c]
+    if QUIET and not WIRED:
+        other_open[c] = any(aims[!=c])
+        go[c] until other_open[c]              # once one is open the others are silenced: a want not chosen lays no mark
     input reward                                # broadcast, with the need met
 
 part "what a situation is worth, and its change (lib/emergent/learned_value's lines)"

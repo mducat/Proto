@@ -104,12 +104,18 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores):   # one need,
                 pulse reward for 200
             wait 100
             read rate of better over 100 as "rise reward" label n
+            if int(WEIGH):                       # what each want fired while the act lasted, its last half second: a want not chosen that fires lays marks
+                for b in range(CHANNELS):
+                    read rate of go[b] over 600 as f"go {_case} {b}" label f"{n} {_aim}"
             break
         wait until lull within 2500
         if which is None:
             _lost = "an act did not end"
             break
         read rate of better over 300 as "rise act" label n
+        if int(WEIGH):
+            for b in range(CHANNELS):
+                read rate of go[b] over 600 as f"go {_case} {b}" label f"{n} {_aim}"
         wait until rehanded within 4000
         if which is None:
             _lost = "the pause after an act did not end"

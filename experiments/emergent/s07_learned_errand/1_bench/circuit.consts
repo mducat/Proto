@@ -9,3 +9,4 @@ CASES = 4                            # where the errand stands: away from the th
 CHANNELS = 4                         # what can be wanted next: be at the thing, hold it, be at the store, the store opened
 TO_THING, TO_HOLD, TO_STORE, TO_OPEN = 0, 1, 2, 3
 BRINGS = [0, 1, 0, 2]                # the effect each channel asks of the hand: going serves two of them
+QUIET = 0 ?QUIET                     # 1: once a channel is open the other wants are silenced until the pause

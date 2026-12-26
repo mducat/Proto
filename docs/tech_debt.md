@@ -386,12 +386,6 @@ them until one of those experiments is taken up again.
   a weight that matters in one gate and not in another shows as their sum. Pay off: knobs per role, generated, if a
   search ever needs them.
 
-- **A job started hidden runs Brian2 on NumPy.** In a process started with `Start-Process -WindowStyle Hidden`, the
-  lookup of MSVC's environment (`_compiler_works`, `src/proto/lif/core.py`) comes back empty and Brian2 falls back to
-  NumPy, about 1.7 times slower, with no error. Worked around by loading the variables saved from a working shell,
-  with `DISTUTILS_USE_SDK=1`, in the launcher. Pay off: the core saves and reuses them itself, or says which target
-  it took.
-
 - **`rest` and `rouse` are placed by hand, and nothing checks them.** A protocol says when an agent is at rest
   (L102, L103; `docs/tools.md`); what is sent to an agent at rest is dropped and a read of it finds silence, with no
   warning. The run is not the one without rests to the bit (L103: one tick on one exchange in twelve seeds). Brian2

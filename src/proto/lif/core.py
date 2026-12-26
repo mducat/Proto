@@ -10,6 +10,7 @@ Every object has a fixed name, because Brian2 orders the objects of a network by
 names depend on how many networks came before, which changed the order the noise was drawn in.
 """
 
+import os
 import sys
 from dataclasses import dataclass
 
@@ -25,6 +26,11 @@ def _compiler_works() -> bool:
     of falling back."""
     if sys.platform != "win32":
         return True
+    # vcvarsall calls vswhere, which is not on the PATH. In a process with no window (every job of `proto.jobs`) its
+    # complaint lands in the UTF-16 list of variables and shifts it by a byte: no compiler was found, with no word said.
+    installer = os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Microsoft Visual Studio", "Installer")
+    if os.path.isdir(installer) and installer not in os.environ.get("PATH", ""):
+        os.environ["PATH"] = installer + os.pathsep + os.environ.get("PATH", "")
     try:
         from setuptools._distutils.compilers.C import msvc
         return bool(msvc._get_vc_env("x86_amd64"))

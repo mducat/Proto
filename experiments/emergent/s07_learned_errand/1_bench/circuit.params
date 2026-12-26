@@ -23,6 +23,7 @@ urging           : w=20
 settled_go       : w=20, veto=250
 go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_IE          # lib/emergent/learned_order's
 go.until         : w=300
+other_open       : w=9                          # with QUIET only
 
 # what pays it. A choice is held to its act's end, up to some seconds, and leaves more marks than on the benches: smaller steps, as in S06.3
 BY_VALUE = {w: 2 ?W_START, eta: 0.001 ?ETA, cost: 0.0001 ?COST, w_max: 8 ?W_MAX, trace: 500 ?TRACE}
