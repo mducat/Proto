@@ -110,7 +110,8 @@ everywhere is a research programme of its own.
 Each experiment could report its **share of designed synapses**: among the synapses that matter for the task (those
 whose lesion changes the result), the fraction whose weight was set by the designer and not by a rule. The wired
 circuits sit near 1. A falling number, at equal capacity, is the progress this direction claims. It also guards
-against a prior that hides the design. It needs a precise definition before it is used.
+against a prior that hides the design. Defined and counted on 2026-12-26 as the **innate share**, over all synapses rather
+than those whose lesion matters: `docs/design/innate_share.md`.
 
 ## Proposed architecture
 
