@@ -1,6 +1,6 @@
 """How far each value of the learned part can move, on the bench (`1_bench`), on the GPU.
 
-    python moves.py run OUT.json [--seeds 0:2] [--batch 48] [--only BEFORE,LATE]    lives already in OUT.json are not run again
+    python moves.py run OUT.json [--seeds 0:2] [--batch 48] [--only BEFORE,LATE]    lives already in OUT.json are not run again; a value given in the environment (GO_BURST=5) is the one moved
     python moves.py read OUT.json                                                   a line per move: lives learned, the right want first, less `unpaid`"""
 import json
 import os
@@ -10,17 +10,17 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).parent / "1_bench"
-CHOICE = ["GO_IN", "GO_SELF", "GO_EI", "GO_IE", "W_START", "ETA", "COST", "W_MAX", "TRACE", "DIP"]                 # `value` alone
+CHOICE = ["GO_IN", "GO_SELF", "GO_EI", "GO_IE", "W_START", "ETA", "COST", "W_MAX", "TRACE", "DIP", "GO_BURST"]            # `value` alone
 SIGNAL = ["BEFORE", "LATE", "STAY", "WORTH_ON", "LATELY_ON", "BEFORE_ON", "RISE", "PAID", "FALL", "FALL_HOLD",     # with `unpaid`
           "V0", "ETA_V", "V_MAX", "V_TRACE", "V_RIPEN", "SIGHT_USE", "SIGHT_BACK"]
 STEPS = {"BEFORE": (.8, .9, 1.1, 1.2)}
 
 
 def cells(only):
-    written = {name: float(value) for value, name in re.findall(r"([\d.]+) \?(\w+)", (HERE / "circuit.params").read_text(encoding="utf8"))}
+    written = {name: float(os.environ.get(name, value)) for value, name in re.findall(r"([\d.]+) \?(\w+)", (HERE / "circuit.params").read_text(encoding="utf8"))}
     out = [({}, "value"), ({}, "unpaid")]
     for name in SIGNAL + CHOICE:
-        for step in STEPS.get(name, (.8, 1.2)):
+        for step in STEPS.get(name, (.8, 1.2)) if written[name] else ():   # 0: a part turned off
             if not only or name in only:
                 out += [({name: f"{written[name] * step:.6g}"}, c) for c in (("value", "unpaid") if name in SIGNAL else ("value",))]
     return out

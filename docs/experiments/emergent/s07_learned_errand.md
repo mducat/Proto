@@ -442,6 +442,23 @@ On Brian2 and the GPU it gives the same weights (`tests/test_gpu.py`). 5 is chos
 3. **None learns with the reward withheld.**
 4. **The cost**: the order holds at most two needs later than with the rule as it is (8.5 ± 0.3). More would be a price to state.
 
+**Read (`results/s07_1_bench_burst_gpu.json`): the rival no longer moves, at no cost in needs.**
+
+| | Rule as it is (`race` run) | A mark needs a burst |
+|---|---|---|
+| Lives that learn, `value` | 4 of 4 | 4 of 4 |
+| Need the order holds from | 8.5 ± 0.3 (8 lives) | 8.3 ± 0.6 |
+| The rival at the store, need 12 to 48 | +0.42 to +0.61 mV, 4 lives of 4 | **0.00 mV, 4 lives of 4** |
+| Its spikes a cell in the race | 1.7 to 2.6 | 1.8, 0, 0.05, 1.2 |
+| Lives that learn, `unpaid` | (0 of 4, `quiet` run) | 0 of 4, 25.5 ± 0.4 acts a need |
+
+- 1, 3 and 4 hold. The rival fires as before where it is heavy, and is no longer paid for it.
+- **2 does not hold as a whole.** In two lives no rival grows (2.0 mV, where it began: a lead of some 5 mV). In the two others one had reached 5.2 and 4.1 mV by need 12, then stops there. So the race makes a rival climb, but does not alone make it: its first growth comes from the needs before the order holds, most likely a useless act chosen, then paid with the right one after it (not traced).
+- *What is left:* where a rival grew early, the lead stays at 2 to 3 mV for good, as the right want does not climb above its bound.
+
+*In the agent, written before its run:* `value`, 48 needs, on the validation seeds 12 to 19, `GO_BURST` 5. Expected: 8 lives of 8 learn, none loses the order afterwards (of 12, 2 did with the rule as it is), no useless act once it holds, and the rival at the store moves by less than 0.1 mV from need 16 to 48 in each life (+1.07 ± 0.13 in 7 lives of 12).
+*Held if* at least 7 of 8 learn and none loses it. `unpaid` beside it, 16 needs, on the same seeds: none learns. Only then is a report on new seeds asked for.
+
 ## How far each value can move (written on 2026-12-26, before any run of it)
 
 On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±20 %, one at a time, `value` at each move and `unpaid` too for the values of the signal, since S06's leak showed only there. Read as before: lives learned, and the right want first against `unpaid`, seed by seed.
