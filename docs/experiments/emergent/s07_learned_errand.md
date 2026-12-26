@@ -1,6 +1,6 @@
 # Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
 
-**State (2026-12-26): the life without reward learns no order in the agent, so tuning may start; nothing validated or reported.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
+**State (2026-12-26): with the learned value the agent learns the errand in 4 lives of 4 on tuning seeds; validation queued, nothing reported.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
 acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
 `fetching`, `grasping`, `homing`, `applying`).
 
@@ -207,4 +207,15 @@ A life holds 2.2 GB, and two take 18 min (4.3 GB in all).
   A likely cause, not tested: a want is held until its act ends, a walk lasts up to 6 s where the others end at once, and marks are paid for as long as they are laid. So the cost teaches *not to undo*, which shortens the errands, and not the order.
 - **The first prediction is not settled**: with the cost the right want is first 0.14 then 0.25 of the time, never above chance. The 0.46 read before was on two lives.
 - **The measure on the weights sees none of this**, as they stay within 1 mV: hence the comparison with `unpaid`, seed by seed, and not with chance. On these four seeds `value` beats it by 0.75 ± 0.05 on the right want first.
+
+## `value` in the agent (2026-12-26, tuning seeds 0 to 3, 16 needs, values as written)
+
+| condition | lives learned | locked | needs met | acts a need, last six | right want first, needs 1 to 5 | the same, last six |
+|---|---|---|---|---|---|---|
+| **`value`** | **4 of 4**, from need 8.8 ± 0.8 on | 0 | 15.5 ± 0.3 of 16 | **4.1 ± 0.1** | 0.37 ± 0.05 | **0.99 ± 0.01** |
+| `unpaid` (seeds 0 and 1) | 0 of 2 | 0 | 15.5 ± 0.5 of 16 | 25.4 ± 6.6 | 0.14 ± 0.01 | 0.28 ± 0.03 |
+
+- **What the bench said holds in the agent's own circuit** (264,000 neurons), with the same values. The condition for validation (3 lives of 4 with one rule) is met by `value`.
+- **One life keeps a rival**: in seed 3, at the store, wanting the store again has 6.6 mV against 6.2 for the right want, and its last need took 7 acts. The act changes nothing there; the burst of a situation worth much still pays it a little (what the hold on `better` leaves).
+- **The validation, as fixed before, now queued**: seeds 12 to 19, `value`, `wired`, `frozen`, `unpaid`; `reward` joins with the setting its tuning gives, on the same seeds. *Passed for `value` if:* 7 lives of 8 learned, none with `frozen`, and more than `unpaid`, seed by seed, over 2 standard errors, on the right want first and on the acts of the needs met.
 
