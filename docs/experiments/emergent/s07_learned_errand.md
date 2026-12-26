@@ -1,6 +1,6 @@
 # Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
 
-**State (2026-12-26): the validation is passed by the learned value, 8 lives of 8; the reward alone is being validated, the report (seeds 100 to 111) is queued.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
+**State (2026-12-26): the validation is passed by the learned value, 8 lives of 8; by the reward alone in 4 of 8, under the bar; the report (seeds 100 to 111, both rules) is running.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
 acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
 `fetching`, `grasping`, `homing`, `applying`).
 
@@ -292,4 +292,19 @@ The bar for the claim is the one of the plan: at least 10 lives of 12 learned wi
 3. The lead of the right want is least at the store, for both rules.
 4. **The length of the walks.** The plan says `reward` depends on it (its mark has to outlast the errand) and `value` does not. The validation does not bear the second half out: `value` learned 0.59 ± 0.28 needs later for each second more in the mean walk (8 lives). For `reward`,
    0.61 ± 0.33 acts more a need for each second, on four lives. Both are read again in the report, 12 lives each; a slope within 2 errors of 0 says nothing either way.
+
+## The validation of `reward` (2026-12-26, the agent, seeds 12 to 19, `results/s07_2_agent_reward_validation_gpu.json`)
+
+| rule | lives learned | needs met, of 16 | acts a need, needs 1 to 5 | acts a need, last six | right want first, last six | seconds a need beyond the walk, last six |
+|---|---|---|---|---|---|---|
+| `reward` | **4 of 8** (7 asked), from need 4.8 ± 1.2 on | 15.9 ± 0.1 | **15.6 ± 1.7** | 4.8 ± 0.4 | 0.88 ± 0.05 | 8.6 ± 0.5 |
+| `value` | **8 of 8**, from need 7.4 ± 0.4 on | 15.4 ± 0.3 | 24.3 ± 1.4 | **4.0 ± 0.0** | 1.00 ± 0.00 | 7.5 ± 0.0 |
+| `reward` less `value`, seed by seed | -4 lives | +0.5 ± 0.2 | -8.7 ± 2.2 | +0.8 ± 0.4 | -0.13 ± 0.05 | |
+
+- **The bar is not passed by `reward`.** It does learn from the reward: beyond `unpaid`, the right want is first 0.63 ± 0.05 more often and a need takes 14.4 ± 0.9 acts fewer.
+- **The two rules fail differently, as prediction 2 said.** `reward` finds the way sooner and keeps useless acts, all of them at the store by the last six needs (39 useless tries of 39; from the sixth need on, 128 of 167): taking or going to the store again, just before the need is met,
+  is probably paid nearly as much as using the key (not traced). `value` is slower at first and ends clean.
+- **Over a whole life of 16 needs `reward` makes no more acts than `value`** (143 ± 16 against 178 ± 10; difference -35 ± 19): what it saves early it has not lost by then. In a longer life the order would turn: about 0.8 act a need. An estimate, not run.
+- One need of 128 was not met, an act of it did not end (seed 12).
+- The plan sends both rules to the report, which is running. The claim in lives learned is made there, not on these 8 (4 lives apart, all the same way).
 
