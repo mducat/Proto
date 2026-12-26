@@ -1,0 +1,10 @@
+GOAL = [0, 1, 2]                     # the things that meet the needs, among the objects of the agent's world
+OBJECTS = 11
+NAMED = str(condition).startswith("named")   # the situations written by hand, as in S07; else found (`recruited`, `unpaid`, `frozen`)
+EFFECTORS = 4                        # go, take, use, and one that does nothing: which is which is the world's
+EFFECTS = 3                          # what an effector can bring: arrived, held, opened
+UNITS = 4 if NAMED else 16           # what stands for a situation: a unit, given to no pattern
+LINES = 6                            # the body's senses and their opposites: at the thing, not; at the store, not; the thing in hand, not
+CHANNELS = 4                         # what can be wanted next: be at the thing, hold it, be at the store, the store opened
+TO_THING, TO_HOLD, TO_STORE, TO_OPEN = 0, 1, 2, 3
+BRINGS = [0, 1, 0, 2]                # the effect each channel asks of the hand: going serves two of them

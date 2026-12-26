@@ -619,3 +619,24 @@ def test_report_seeds_are_asked_for():
     asked_for(range(100, 112), report=True)
     with pytest.raises(SystemExit, match="--report"):
         asked_for([3, 112], report=False)
+
+
+def test_a_read_takes_the_populations_its_condition_s_circuit_has(tmp_path):
+    """A stem with fewer populations in one condition than in the first (S08: 16 units, or 4 written situations)."""
+    (tmp_path / "circuit.consts").write_text('N = 2 if str(condition) == "few" else 4\n', encoding="utf-8")
+    (tmp_path / "circuit.net").write_text("input tonic\ninput cue : N\n", encoding="utf-8")
+    (tmp_path / "circuit.params").write_text("cue : rate=100\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text('''experiment FEW
+conditions "many", "few"
+seeds "FEW"
+measure got = reads("cue")[0][2]
+schedule:
+    on cue[1]
+    wait 200
+    read cue over 150 above 20 as "cue" expect None
+''', encoding="utf-8")
+    from proto.lif.lang.runner.protocol import experiment
+
+    e = experiment(tmp_path)
+    assert e.run(("many", 0))["got"] == 1
+    assert e.run(("few", 0))["got"] == 1

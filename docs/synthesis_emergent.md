@@ -110,7 +110,7 @@ pool, contents that find their cells), S04 at the foot of level 3.
 
 ## Owed before it is shown
 
-- Brian2: S06, running; S07's bench; S04's life in L69's circuit (over 5 h as it stands, so to cut down or leave owed); S05's controls; and a word on S03 and S05, which
+- Brian2: S06, 19 lives that end as on the GPU, its bar missed by one measure (five more lives owed); S07's bench; S04's life in L69's circuit (over 5 h as it stands, so to cut down or leave owed); S05's controls; and a word on S03 and S05, which
   both lean lower there on 8 seeds.
 - The references below, to be read, and a search for earlier work of this form.
 - The share of designed synapses, defined and reported for each experiment: only S04 has a number.

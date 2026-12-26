@@ -190,7 +190,7 @@ them until one of those experiments is taken up again.
   neurons; 8,260 a life once the text was `f"lost: {why}"`). Paid by a run that prints how many neurons it keeps, or a lint line.
 - **S05's times of arrival come from a scratch script** (2026-12-25; `results/scratch/`, not kept by git): the protocol cannot measure when an
   assembly chosen during the run lights. Paid by such a measure in the language.
-- **Checks owed on Brian2:** S06's rewarded chain (running, 2026-12-26); S07's bench (its agent's life is over 5 h); S04's life in L69's circuit (223,760 neurons, over 5 h).
+- **Checks owed on Brian2:** S06's door without reward (five more lives: with three, two measures are just over 2 SE from the GPU's); S07's bench (its agent's life is over 5 h); S04's life in L69's circuit (223,760 neurons, over 5 h).
 
 - **S04's sweep is a script of its own** (`experiments/emergent/s04_learned_order/1_bench/sweep.py`, 2026-12-24): it makes one
   GPU batch of many settings, which `run` and `sensitivity` do not do for two conditions at once. Paid by a `sensitivity` that

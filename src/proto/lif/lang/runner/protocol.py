@@ -387,6 +387,8 @@ class Protocol:
             t0, t1 = read["window"]
             stem = read["stem"]
             names = [f"{stem}_{i}" for i in range(self.populations[stem])] if stem in self.populations else [stem]
+            has = getattr(bench, "sizes", names)
+            names = [n for n in names if n in has] or names  # a condition whose circuit has fewer of them than the first's
             at = None
             if read.get("onset"):  # the answer at the onset of a population held, or none if it never holds
                 at = _onset(bench, read["onset"], t0, t1)

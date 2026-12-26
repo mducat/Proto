@@ -1,0 +1,91 @@
+# the agent's values (its libraries')
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH
+HOLD = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+POSE = 0.8
+WIRING = "even"
+tonic            : rate=47
+clear_prog, new_question, ended_on, met_any, settle : rate=100
+# an errand is on, and where it stands
+errand, errand_over, at_thing, at_store, holding : HOLD, relay=WANT, clear=W53.reset
+arrived, moving, gained, reward, told_effect, told_hand : rate=100
+came_to_thing, came_to_store, empty, laden, case : AND
+
+# a pattern of the senses, and the unit that knows it
+line             : AND
+KNOW = {match: 5.4 ?MATCH, against: 4.4 ?AGAINST, call: 60 ?CALL}
+case.line        : w=KNOW.match, p=1
+case.until       : w=KNOW.against, p=1
+case.noted       : w=KNOW.call
+known            : w=9
+unknown          : AND
+strange          : w=0.5 ?STRANGE                 # how long nothing answers before a unit is recruited
+clear_units      : rate=100
+used             : HOLD, relay=WANT, clear=W53.reset
+free             : w=20
+free.until       : w=60
+pick             : w_in=3 ?PICK_IN, w_self=2, w_ei=4, w_ie=12
+settled_pick     : w=20, veto=250
+pick.until       : w=300
+noted            : AND
+done             : w=0.8 ?DONE
+
+# a choice
+pausing_hand, any_held, any_aim : w=9
+choosing, taken_case : AND
+held_case, aims  : HOLD, relay=WANT, clear=W53.reset
+fact             : w_relay=20, w_hold=90, w_release=45
+opened           : AND
+urging           : w=20
+settled_go       : w=20, veto=250
+go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_IE          # lib/emergent/learned_order's
+go.until         : w=300
+
+# what pays it. A choice is held to its act's end, up to some seconds, and leaves more marks than on the benches: smaller steps, as in S06.3
+BY_VALUE = {w: 2 ?W_START, eta: 0.001 ?ETA, cost: 0.0001 ?COST, w_max: 8 ?W_MAX, trace: 500 ?TRACE}
+go.fact          : BY_VALUE
+DIP = 0.0003 ?DIP
+
+# what a situation is worth (S06's repaired rule, its values)
+steady           : rate=100
+worth, lately, before, better, worse : size=100
+worth.steady     : w=3 ?WORTH_ON
+lately.steady    : w=2.5 ?LATELY_ON
+before.steady    : w=2.5 ?BEFORE_ON
+held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
+sight            : w=55, depress=(0.5 ?SIGHT_USE, 100 ?SIGHT_BACK)
+worth.sight      : w=0.7 ?V0, eta=0.0006 ?ETA_V, cost=0, w_max=6 ?V_MAX, trace=500 ?V_TRACE, ripen=200 ?V_RIPEN
+DIP_VALUE = 0.0006 ?ETA_V
+sit_old       : w=0.8 ?STAY
+sit_new         : AND
+just_changed            : w=9
+lately.worth     : w=0.064 ?LATE, slow=True     # as S06's repaired rule
+before.lately    : w=0.064 ?LATE, slow=True
+better.worth     : w=20 ?RISE
+better.reward    : w=60 ?PAID
+better.until     : w=12 ?BEFORE                 # S06 has 9.5: there `better` fires on and on, up to 255 Hz, in a situation worth much where nothing changes; at 14 small rises are missed
+better.steady    : w=0.5
+worse.before     : w=12 ?FALL
+worse.until      : w=8 ?FALL_HOLD
+worse.steady     : w=1
+
+# an act (L128's values)
+wished           : w=9
+acted, lull, renewed, rehanded : HOLD, relay=WANT, clear=W53.reset
+some_fired, unsettled, waited : w=9
+hanging_on, lull_due, hand_down, calm, stilled : AND
+WAIT = 1.0 ?WAIT                          # 0.7 left it at its threshold: 0.6 to 1.5 s, and one act in 21 that never ended
+wait_over        : w=WAIT
+rested_hand, still_long : w=POSE
+in motor:
+    apt, fired   : HOLD, relay=WANT, clear=W53.reset
+    shown_apt, suited, set_off : AND
+    fit          : w=9
+
+NEEDS_MET = 16 ?NEEDS_MET                 # needs in a life
+WEIGH = 0 ?WEIGH                         # the weights read every so many needs too (0: at the end only)
+W_NEED = 90000 ?W_NEED                    # ms: a need not met by then is withdrawn, unpaid
+NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
+FAR = 6000 ?FAR

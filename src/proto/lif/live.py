@@ -31,6 +31,7 @@ def hold(times: np.ndarray, size: int, t0: float, t1: float, rise: str = "") -> 
     edges = np.arange(t0, t1 + BIN, BIN)
     if len(edges) < 11:
         return None
+    times = times[(times >= edges[0]) & (times <= edges[-1])]  # the span alone: sorting a whole life at each tick took more time than the network
     rate = np.histogram(times, edges)[0] / size / (BIN / 1000)
     held = np.flatnonzero(np.convolve(rate, np.ones(10) / 10, "valid") > HELD)
     if rise == "let go":

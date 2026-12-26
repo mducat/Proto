@@ -38,7 +38,7 @@ reward at all and its result was withdrawn; this one is repaired, and was valida
 
 - **That a sequence needs a learned value.** The reward alone, with marks of 15 s set for that length, also learns twelve choices (4 lives of 4, tuning seeds, after 7.5 ± 0.6 episodes). With the marks S04 gave it (5 s) it does not go past some 8: 12 lives of 12
   settle at 4 and at 8 choices, 0 of 12 at 12 (report seeds 100 to 111, `results/s06_1_bench_gpu.txt`; this rule is paid by nothing but the reward and is not touched by the withdrawal).
-- The repaired rule at 4, 8 or 24 choices in a row; the rule with the standing fire removed too (**owed**: validation, then seeds 124 on); a check on Brian2 (**owed** before it is shown).
+- The repaired rule at 4, 8 or 24 choices in a row; the rule with the standing fire removed too (**owed**: validation, then seeds 124 on).
 - **In L69's circuit the first version of the rule does not do what was hoped**: the useless step goes in 10 lives of 16 only (last section). It was not run there repaired, nor with the reward withheld.
 
 ## The check on Brian2 (written on 2026-12-26, before it runs)
@@ -48,6 +48,21 @@ reward at all and its result was withdrawn; this one is repaired, and was valida
 *Agreement if:* with the reward, at least 7 lives of 8 settle in both tasks; without it, or with the worths frozen, none; and over the five cells no measure (episodes to settle, acts in the first and last five episodes, `better` at the reward and at the start) is
 over 3 standard errors from the GPU's, two at most over 2. *First run lost (2026-12-26, no life ended or read):* stopped by its memory ceiling after 94 minutes. Each wait read again all the spikes since the start of the life, so a long life cost much more than the short ones timed. The spikes are now taken as they come, with identical reads
 (`docs/tools.md`), and the run was started again at 8:31 with the same lives and the same bar, a deadline of 3.4 h. *Second run:* 13 lives of 40 at its deadline, three or four in each cell but the rewarded chain, where none ended. A life that learns costs more there: its worth cells fire more, and each of their spikes updates learning synapses. The rest is cut to six lives of the rewarded chain (seeds 112 to 117), started at 12:03; the other cells keep the lives they have. *Limit:* a life without reward ends after some 12 episodes at twelve choices, so it says that the lives go as on the GPU, not that none would settle later.
+
+**Result (2026-12-26, 19 lives, `results/s06_1_bench_repaired_brian2.json`): the lives end as on the GPU, and the bar is missed by one measure.**
+
+| Cell | Lives (Brian2 / GPU) | Settle, Brian2 | Settle, GPU | Episodes to settle, Brian2 | GPU |
+|---|---|---|---|---|---|
+| Twelve choices, reward | 6 / 12 | 6 of 6 | 12 of 12 | 12.00 ± 0.52 | 12.83 ± 0.27 |
+| Door, reward | 4 / 12 | 4 of 4 | 12 of 12 | 4.75 ± 0.25 | 4.92 ± 0.15 |
+| Twelve choices, no reward | 3 / 12 | 0 | 0 | | |
+| Twelve choices, worths frozen | 3 / 12 | 0 | 0 | | |
+| Door, no reward | 3 / 12 | 0 | 0 | | |
+
+No measure is over 3 standard errors from the GPU's, but three are over 2, where two at most were allowed: `better` at the start in the rewarded chain (354.3 ± 0.4 Hz against 352.9 ± 0.3, +2.8), and in the door without reward the acts of the last five episodes (31.6 ± 2.4 against 25.5 ± 1.5, +2.1) and `better` at the start (0.01 Hz against 0.03, -2.1).
+Of 18 measures compared, about one is expected over 2 by chance. The two of the door rest on three lives. The first is a gap of 0.4 %, on a rate that hardly varies from life to life; it changes nothing in what is learned, and its cause is not traced.
+
+*What may be said:* what is learned, in which lives and how soon, was found again on Brian2, on fewer lives than planned (19 of 40; "7 lives of 8" could not be judged as written). *What may not:* that the check passed by its bar. The five other lives of the door without reward would tell whether its gap is real.
 
 ## How the first version was found to learn with no reward
 
