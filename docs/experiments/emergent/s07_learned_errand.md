@@ -481,3 +481,23 @@ On Brian2 and the GPU it gives the same weights (`tests/test_gpu.py`). 5 is chos
 On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±20 %, one at a time, `value` at each move and `unpaid` too for the values of the signal, since S06's leak showed only there. Read as before: lives learned, and the right want first against `unpaid`, seed by seed.
 
 *Prediction:* the hold of `better` (`better.until`, 12) loses both ways: 9.6 is next to 9.5, which fires on standing, and 14.4 next to 14, which misses small rises; so it is also tried at ±10 %. The rates (`eta`), the costs and the traces hold at ±20 %. *What would count as lost:* two lives of four or more not learned, or, with two seeds, both; or `unpaid` learning in any life.
+
+## The report of marks that need a burst (written on 2026-12-26 before it runs, the agent, seeds 124 to 135)
+
+**It runs only if the table above allows it**: with `GO_BURST` 5, no unpaid life learns at any move, and the value of the burst itself holds at 4 and at 6. If one of the two fails it is not started: four report seeds are left for this circuit after it (136 to 139), so the rule reported has to be the one kept.
+
+| Condition | Needs | What it is for |
+|---|---|---|
+| `value`, `GO_BURST` 5 | 48 | the claim: an order learned and kept |
+| `value`, `GO_BURST` 0 | 48 | the lesion of what is added, on the same seeds, so that "kept, where it was lost" is said seed by seed |
+| `unpaid`, `GO_BURST` 5 | 16 | the reward withheld |
+
+`wired` and `frozen` are not run again: the burst changes only which spikes mark a plastic synapse, and neither learns. The time once learned is compared with the `wired` value already reported, so across seeds.
+
+*Bar:* at least 10 lives of 12 learn within 16 needs; of those, at most one is over 4.5 acts a need in its last six needs of 48; no `unpaid` life learns, and `value` is beyond it, seed by seed, by more than 2 standard errors on the right want first (needs 11 to 16 of both).
+
+*Expected:* 12 of 12 learn, from need 8 to 9, none loses the order, none learns unpaid.
+
+*The lesion, a measure and not a bar:* the move of the rival at the store from need 16 to 48, with and without the burst rule, seed by seed. Expected: 0.0 mV with it in every life; without it some +0.6 mV on average (7 lives of 12 moved by 1.07 before), and 1 to 3 lives of 12 that make useless acts again. If none does without the rule either, the report shows a rival that stops and not an order kept that would have been lost, and says so.
+
+*Cost:* some 1 h 40 for each long run and 1 h 20 for `unpaid`, 5 GB, one after the other on the GPU.
