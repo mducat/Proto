@@ -412,6 +412,23 @@ The first half repeats the report on 12 new lives. The second half says what the
 
 So S07 learns its order and does not keep it by itself. What marks a want that is not chosen is looked for on the bench next.
 
+### What marks a want that is not chosen (2026-12-26, bench, tuning seeds 0 to 3, 48 needs, `results/s07_1_bench_creep_gpu.json`)
+
+*The guess, written before the count:* once a want is open, the situation goes on driving all four until the pause, and their competition does not hold a heavy rival quite silent. Its few spikes lay marks, and at the store the act ends on the reward, which pays them. *Predicted:* some spikes a need at the store, more for a heavier rival, near none elsewhere.
+
+*Counted* (rate of each want over the last 600 ms of the right act at the store, needs 13 to 48):
+
+| Seed | The rival's weight at need 48 | Its rate | The two other wants |
+|---|---|---|---|
+| 2 | 5.1 mV | 2.80 Hz | 0 |
+| 0 | 5.7 mV | 3.24 Hz | 0 |
+| 3 | 6.5 mV | 4.27 Hz | 0 |
+| 1 | 6.7 mV | 4.35 Hz | 0 |
+
+It holds: the rival alone fires, the more the heavier it is, some 70 to 100 spikes a need over its 40 cells. In the three other situations the wants not chosen are silent at the right act, but for a visit here and there. So a rival that has once grown past some 5 mV feeds itself, which is also why the agent's lives are of two kinds.
+
+**The cure tried** (`QUIET`, off in all that is reported): once a want is open, the others are silenced until the pause. *Expected, written before it is read, same seeds:* the rival at the store moves by less than 0.1 mV between needs 12 and 48 in each life, the order is learned in 4 lives of 4 by need 12 at the latest, and in none with the reward withheld.
+
 ## How far each value can move (written on 2026-12-26, before any run of it)
 
 On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±20 %, one at a time, `value` at each move and `unpaid` too for the values of the signal, since S06's leak showed only there. Read as before: lives learned, and the right want first against `unpaid`, seed by seed.

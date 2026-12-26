@@ -1,0 +1,9 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/1_bench --gpu --only value --save D:/dev/Proto/results/scratch/wt/results/scratch/s07_creep.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S07_SEEDS': '0:4', 'NEEDS_MET': '48', 'WEIGH': '4'} 2026-12-26T16:31:46
+S07.1 The order of an errand learned from the need being met, without the agent: the learned part alone: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/1_bench, on the GPU.
+
+  circuits: value 9417704749fa
+
+  condition           learned          after           acts       met_last        seconds          slack          first          right          wrong     rise_early      rise_late          early
+  value           1.00 ± 0.00    8.50 ± 0.29    4.00 ± 0.00    1.00 ± 0.00   10.74 ± 0.57    4.76 ± 0.07    1.00 ± 0.00    3.50 ± 0.29    0.00 ± 0.00    0.00 ± 0.00   47.27 ± 2.06   29.08 ± 6.01
+    triage: 0 of 192 questions failed
+  rows kept: results/scratch/s07_creep.json (each failed question: triage --from it)
