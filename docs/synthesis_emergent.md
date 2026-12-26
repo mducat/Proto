@@ -35,7 +35,7 @@ same seeds.
 | S05 | Does a plan come from learned links? Near goals | 0.96 ± 0.04 | 0.88 ± 0.07 | 0.29 ± 0.10 |
 | | Far goals | 0.50 ± 0.09 | 0.88 ± 0.07 | 0.12 ± 0.09 |
 | S06 | Can a sequence be learned from one late reward? Twelve choices, on a small circuit | 12 lives of 12, after 12.8 ± 0.3 episodes (a learned worth); none of 12 with the reward withheld | not wired | 0 of 12 with the learned worth frozen. The reward alone: 0 of 12 with S04's rule and values, 4 of 4 with marks set for the length (tuning seeds) |
-| S07 | Can the agent's own circuit learn the order of its acts from the need being met? | 12 lives of 12, from need 7.8 ± 0.3 on; then 4.00 ± 0.00 acts a need | 4 acts; 0.07 ± 0.05 s a need less | 0 of 12 with nothing learned, 0 of 12 with the reward withheld. The reward alone, without a learned worth: 6 of 12 |
+| S07 | Can the agent's own circuit learn the order of its acts from the need being met? | 12 lives of 12, from need 7.8 ± 0.3 on; then 4.00 ± 0.00 acts a need. Over 48 needs, 12 of 12 learn it and 2 lose it again | 4 acts; 0.07 ± 0.05 s a need less | 0 of 12 with nothing learned, 0 of 12 with the reward withheld. The reward alone, without a learned worth: 6 of 12 |
 
 - **The balance sets itself (S01, S02).** One local rule, inhibition that grows until the cells fire at a target rate, sets
   the two inhibitions that a motif by hand needs tuned. Which operator results depends on what is lived: inputs that meet give an AND, inputs that
@@ -50,7 +50,7 @@ same seeds.
 - **A sequence can be learned from its end (S06).** The network learns what each situation is worth, and a choice is paid by the rise it brings and by standing in a situation worth much. Each choice added costs about one episode.
   With the reward withheld nothing is learned; the first version of the rule did learn then, and its result was withdrawn.
   The value is not shown to be needed: the reward alone also learns twelve, when its marks are set for that length.
-- **The order holds in the agent (S07).** In a circuit of some 264,000 neurons, with walks of 0.5 to 6 s between acts, the agent comes to go, take, come back and use as the one wired by hand. Here the learned worth does better than the reward alone, 12 lives against 6.
+- **The order holds in the agent (S07).** In a circuit of some 264,000 neurons, with walks of 0.5 to 6 s between acts, the agent comes to go, take, come back and use as the one wired by hand. Here the learned worth does better than the reward alone, 12 lives against 6. **It is not kept for good**: on 12 other lives three times as long, a useless want climbs at the store in 7, and 2 make useless acts again.
 
 ![Acts a need along the life, and seconds a need once learned](experiments/emergent/s07_learned_errand.png)
 
@@ -136,7 +136,7 @@ capacity by capacity. No search was made for earlier work of this form.
 ## What a thesis would ask
 
 1. **A sequence of choices in the full circuit.** S04 gave the obstacle in its smallest form: a reward that pays every recent choice does not say which
-   one mattered. S06 answers it on a small circuit: twelve choices in a row, 12 lives of 12, none without the reward. S07 does it in the wired agent's own circuit, for its four acts: 12 lives of 12. What is left: an order that changes with the need or during a life, longer errands, and a rule that holds in every life in L69's circuit, where 6 of 16 went wrong with S06's first rule.
+   one mattered. S06 answers it on a small circuit: twelve choices in a row, 12 lives of 12, none without the reward. S07 does it in the wired agent's own circuit, for its four acts: 12 lives of 12, two of 12 longer ones losing it later. What is left: an order that changes with the need or during a life, longer errands, and a rule that holds in every life in L69's circuit, where 6 of 16 went wrong with S06's first rule.
 2. **Situations found, not named.** S02 and S04 are told which situation this is. Can the recruitment of S03 find it?
 3. **A store that knows when it does not know.** Silence is the first thing lost, in two experiments of different kinds.
 4. **What ends the order of a wave.** Shared cells, ignition without a goal and speed are ruled out.

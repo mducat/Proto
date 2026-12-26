@@ -1,6 +1,6 @@
 # Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
 
-**State (2026-12-26): done, reported on 12 new seeds (GPU; Brian2 owed). With a learned worth of each situation, the agent learns the order of its errand in 12 lives of 12; with the reward alone in 6 of 12.** Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
+**State (2026-12-26): done, reported on 12 new seeds (GPU; Brian2 owed). With a learned worth of each situation, the agent learns the order of its errand in 12 lives of 12; with the reward alone in 6 of 12. It does not keep it for good in all: over 48 needs, 2 lives of 12 lose it again** (*A longer life*, below). Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
 acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
 `fetching`, `grasping`, `homing`, `applying`).
 
@@ -50,7 +50,7 @@ The agent's circuit has some 264,000 neurons. Its four acts (go to the key, take
 - The four situations, the four acts and the moment to choose are given; only which act in which situation, and what each situation is worth, are learned. The facts are shown at the start, and the store and key are found by the wired question.
 - Four choices, always the same order. Nothing here says what happens if the order that pays changes during a life.
 - Not checked on Brian2: a life of the agent there would take over 5 hours. Only the bench can be checked.
-- **Whether the order holds beyond 16 needs.** With `value`, a wrong want at the store has grown to 4.4 to 5.8 mV in 7 lives of 12 (coming back in five, taking in two), beside 6.6 to 7.5 for the right one: a lead of 1.2 to 2.4 mV in those. With `reward` it is at the ceiling (8.0) in two lives, which keep five acts a need or more. Where it comes from is not known, nor whether it still grows once the order is learned: see *A longer life*, below.
+- **That the order holds beyond 16 needs: it does not in every life.** On 12 other seeds and 48 needs, all learn it and two lose it again, the bar allowing one. In these 16 needs, with `value`, a wrong want at the store has grown to 4.4 to 5.8 mV in 7 lives of 12 (coming back in five, taking in two), beside 6.6 to 7.5 for the right one: a lead of 1.2 to 2.4 mV in those. With `reward` it is at the ceiling (8.0) in two lives, which keep five acts a need or more. Where it comes from is not known; it does go on growing once the order is learned: see *A longer life*, below.
 
 Files: `results/s07_2_agent_gpu.json`, `.txt`; `python experiments/emergent/s07_learned_errand/lives.py results/s07_2_agent_gpu.json` gives each life.
 
@@ -391,6 +391,26 @@ without its being chosen. What does is not traced.
 The right want's lead falls with it, from 2.03 ± 0.31 mV to 1.24 ± 0.28. *What it foretells, not tested:* at 0.015 mV a need, the lead at the store is gone some 80 needs later, and useless acts come back there first, in the lives with the smallest lead (seed 3: 0.71 mV at need 48).
 
 With `reward` the prediction (growing in the lives that keep a useless act) cannot be told from four lives: one only is of that kind, and its wants already stand near their ceiling of 8 mV.
+
+### In the agent (2026-12-26, seeds 112 to 123, run once, 48 needs, `results/s07_2_agent_long_gpu.json`)
+
+**Every life learns the order, and two lose it again: the bar is missed.**
+
+| | `value`, 12 lives | Bar |
+|---|---|---|
+| Lives that learn within 16 needs | **12 of 12**, from need 8.5 ± 0.4 on (7 to 11) | at least 10 |
+| Of these, over 4.5 acts a need in the last six | **2** (8.2 and 7.7 acts) | at most 1 |
+| Needs met | 567 of 576; the 9 given up are among the first three | |
+
+The first half repeats the report on 12 new lives. The second half says what the report could not see:
+
+- **The lives are of two kinds.** In 5, no other want ever grew at the store: the right one leads by 5.1 to 5.5 mV to the end, and no useless act is made. In 7, one did (taking in 6, coming back in 1), and it climbs in all 7: by 1.07 ± 0.13 mV from need 16 to need 48, some 0.03 mV a need, against 0.01 ± 0.00 in the 5 others. That is twice the bench's pace or more, and it does not stop.
+- **The lead goes from 1.89 ± 0.26 mV at need 16 to 0.39 ± 0.23 at need 48** in these 7 lives, the right want losing 0.4 mV as well. Useless acts come back in 3 of them: from need 25 (seed 116, 16 needs of the last 24), from need 43 (117), and one at need 46 (119). At the reading nearest to the first of them the lead was -0.02, +0.21 and +0.04 mV.
+- **No need is lost to it**: once the order is learned, all are met, with acts too many.
+
+*What it foretells:* useless acts come back when the lead at the store is under some 0.2 mV; at the pace measured, most of the 7 lives would reach that by need 60. *What the bench had said:* the climb, and that the store is where it would break; it was too slow there to show a useless act.
+
+So S07 learns its order and does not keep it by itself. What marks a want that is not chosen is looked for on the bench next.
 
 ## How far each value can move (written on 2026-12-26, before any run of it)
 
