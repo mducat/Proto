@@ -2,6 +2,7 @@
 
     python moves.py run OUT.json [--seeds 0:2] [--batch 48] [--only BEFORE,LATE]    lives already in OUT.json are not run again; a value given in the environment (GO_BURST=5) is the one moved
     python moves.py read OUT.json                                                   a line per move: lives learned, the right want first, less `unpaid`"""
+import gc
 import json
 import os
 import re
@@ -57,8 +58,9 @@ def run(out, seeds, batch, only):
             m = e.measure(copy, {"reads": life.run.reads})
             done.append(dict(setting=st, condition=c, seed=s, reads=[dict(kind=x[0], label=x[1], got=x[3]) for x in m["trace"]]))
         Path(out).write_text(json.dumps(done, default=float), encoding="utf8")
-        del net, advance, times
-        print(f"{first + len(jobs)} of {len(todo)}, {time.time() - t:.0f} s", flush=True)
+        del net, advance, times, jobs, copy, e, life, m, config, circuit     # any of them holds the batch while the next is built
+        gc.collect()
+        print(f"{min(first + batch, len(todo))} of {len(todo)}, {time.time() - t:.0f} s", flush=True)
 
 
 def life(r):
