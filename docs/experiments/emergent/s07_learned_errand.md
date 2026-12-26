@@ -188,3 +188,23 @@ A life holds 2.2 GB, and two take 18 min (4.3 GB in all).
 - *Expected:* for `reward`, a higher cost removes the useless act that is kept (S06: it separated the rows that learned from those that did not).
 - *Choice:* the most lives learned (last six needs met, 4.5 acts or fewer); then the fewest locked; then the fewest acts. The values as written are kept unless another setting learns at least two lives more of the four: four lives cannot tell less.
 - *Then:* the setting kept runs in the agent on the same four seeds, beside `unpaid` on the same seeds. Validation (12 to 19) only if at least 3 lives of 4 are learned there with one rule.
+
+## The bench with every correction (2026-12-26, tuning seeds 0 to 3, 16 needs, four lives a condition)
+
+| condition | lives learned | locked | needs met | acts a need, last six (4 the least) | right want first, needs 1 to 5 | the same, last six | right wants leading by 1 mV, of 4 |
+|---|---|---|---|---|---|---|---|
+| **`value`** | **4 of 4**, from needs 8 to 9 on | 0 | 16 of 16 | **4.00 ± 0.00** | 0.39 ± 0.02 | **1.00 ± 0.00** | 4 ± 0 |
+| `unpaid` | 0 of 4 | 0 | 15.5 ± 0.3 of 16 | 20.2 ± 2.3 | 0.14 ± 0.02 | 0.25 ± 0.05 | 0 ± 0 |
+| `unpaid`, no cost (`COST=0`) | 0 of 4 | 0 | 10.5 ± 1.2 of 16 | 30.8 ± 3.7 | 0.28 ± 0.02 | 0.14 ± 0.03 | 0 ± 0 |
+| `frozen` | 0 of 4 | 0 | 5.3 ± 1.0 of 8 | 23.3 ± 1.0 | 0.28 ± 0.02 | 0.26 ± 0.03 | 0 ± 0 |
+
+*Acts: over the needs met. No reward ever in the second and third lines. Development: no claim.*
+
+- **With the stronger hold (`BEFORE` 12), `value` learns the errand in the four lives**, the one that locked before included. Prediction 1 said some 8 needs.
+- **No tuning of `value` on the bench**: the rule of choice asks another setting for two lives more than the values as written, which have the four. The eight settings announced were taken off the queue before any had run; nothing is known of how far each value can move. `reward` keeps its eight.
+- **What a life without reward owes to the cost.** Without it nothing moves a weight: the lives without cost are the frozen ones, act for act, as long as those last (8 needs). Seed by seed the cost brings 5.0 ± 0.9 needs more of 16.
+- **It is not "do what changes something"; the second prediction is wrong, the other way round.** The wants that undo are the ones worn: at the thing, wanting the store is 5 tries of 153 late in life with the cost and 62 of 311 without; at the store, wanting the thing, 4 of 85 and 26 of 204.
+  A likely cause, not tested: a want is held until its act ends, a walk lasts up to 6 s where the others end at once, and marks are paid for as long as they are laid. So the cost teaches *not to undo*, which shortens the errands, and not the order.
+- **The first prediction is not settled**: with the cost the right want is first 0.14 then 0.25 of the time, never above chance. The 0.46 read before was on two lives.
+- **The measure on the weights sees none of this**, as they stay within 1 mV: hence the comparison with `unpaid`, seed by seed, and not with chance. On these four seeds `value` beats it by 0.75 ± 0.05 on the right want first.
+
