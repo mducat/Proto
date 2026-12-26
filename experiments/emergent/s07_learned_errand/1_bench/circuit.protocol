@@ -11,6 +11,7 @@
 experiment S07A                            # its environment: S07_GPU, S07_ONLY, S07_SEEDS, S07_N
 conditions "value", "reward", "wired", "unpaid", "frozen"
 seeds "S07"
+judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
 
 WISHES = ["be at the thing", "hold it", "be at the store", "the store opened"]
 LAST = 6
@@ -115,6 +116,8 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores):   # one need,
             break
     if not _is_met:
         pulse settle for 300
+    if not _is_met and _lost is None:
+        _lost = "given up, its time was over"
     cause f"lost: {_lost}" if _lost is not None
     score _is_met as "met" expect True label n
     score _acts as "acts" expect None label n

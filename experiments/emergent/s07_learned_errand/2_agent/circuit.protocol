@@ -12,6 +12,7 @@
 experiment S07B                            # its environment: S07_GPU, S07_ONLY, S07_SEEDS, S07_N
 conditions "value", "reward", "wired", "unpaid", "frozen"
 seeds "S07"
+judge "met", "told"                            # a need fails when it is not met: the other scores are measures, with nothing expected
 
 RELATION_NAMES = ["way 0 (the world's: kept in)", "way 1 (the world's: opened by)"] + WAY_NAMES[2:]
 KEPT_IN, OPENED_BY = 0, 1
@@ -160,6 +161,8 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
     if not _is_met:
         off need[i]
         pulse settle for 300
+    if not _is_met and _lost is None:
+        _lost = "given up, its time was over"
     cause f"lost: {_lost}" if _lost is not None
     score _is_met as "met" expect True label n
     score _acts as "acts" expect None label n

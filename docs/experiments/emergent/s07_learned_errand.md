@@ -257,3 +257,29 @@ A life holds 2.2 GB, and two take 18 min (4.3 GB in all).
 
 **Launched after this reading**: `reward` in the agent (seeds 0 to 3, then 12 to 19), then the report, once, on seeds 100 to 111, five conditions, 12 lives each. As the plan says, both rules go to the report since one has passed. Expected from the validation: 4.5 h of GPU, under 5 GB.
 
+**How to read that table's file.** `results/s07_2_agent_validation_gpu.txt` says under every condition, `wired` included, that 128 of 136 questions "failed". It counts the needs with at least one measure in them (the want chosen, the acts, the seconds): these are written `expect None`, which
+the tool takes for an answer that should have been none. It says nothing of the needs met. The protocol now names what is judged (`judge "met", "told"`) and gives a need abandoned its cause; the circuit is the same (fingerprint 49424b93cfc6). Files made after 6:52 on 2026-12-26 may have it, the report's will.
+
+**A rival want survives at the store** (`value`, weights at the end of the 8 lives of the validation, mV).
+
+| situation | lead of the right want over the next | least of the 8 lives |
+|---|---|---|
+| away from the thing, empty hands | 6.9 ± 0.2 | 6.2 |
+| at the thing | 6.2 ± 0.1 | 5.8 |
+| holding it, away from the store | 5.8 ± 0.1 | 5.4 |
+| **holding it, at the store** | **3.5 ± 0.7** | **0.9** |
+
+- In 4 lives of 8 (seeds 12, 13, 14, 18), wanting to take, which does nothing there, ends at 5.0 to 6.1 beside 6.7 to 7.7; in the 4 others the next want is at 2.1 to 2.3, about where all started. The right want is still the first one tried in each of the last six needs.
+- It is the situation worth most apart from the last step, where the signal of a rise is seen for some 100 ms after any change. *Predicted from it:* the errors a life makes once it has learned are useless acts at the store, not earlier. The one seen on the tuning seeds was (seed 3).
+- Whether the rival grows or shrinks along a life is not known: the weights are read once, at the end. Owed, on the bench.
+
+## `reward` in the agent (2026-12-26, tuning seeds 0 to 3, 16 needs, marks of 8 s, cost 0.0004)
+
+| condition | lives learned | needs met | acts a need, last six | right want first, last six | lead at the thing, mV | lead at the store, mV |
+|---|---|---|---|---|---|---|
+| `reward` | 1 of 4 | 16 ± 0 of 16 | 5.6 ± 0.4 | 0.78 ± 0.03 | 3.2 ± 1.2 | 1.3 ± 1.6 |
+| `value`, same seeds | 4 of 4 | 15.5 ± 0.3 of 16 | 4.1 ± 0.1 | 0.99 ± 0.01 | 6.0 ± 0.3 | 2.1 ± 1.1 |
+
+- **It learns, beyond `unpaid`** (17.6 ± 3.4 acts a need fewer, the right want first 0.56 ± 0.04 more often), meets every need, **and keeps one or two useless acts**: prediction 2, as written before any run. In three lives a useless want is within 0.4 mV of the right one, both near the ceiling of 8.
+- The bench flattered it (3 of 4 there): the setting was the best of eight on four lives.
+
