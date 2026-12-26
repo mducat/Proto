@@ -21,7 +21,7 @@ go.until         : w=300
 
 # what pays it. A choice is held to its act's end, up to some seconds, and leaves more marks than on the benches: smaller steps, as in S06.3
 BY_VALUE = {w: 2, eta: 0.001 ?ETA, cost: 0.0001 ?COST, w_max: 8, trace: 500 ?TRACE}
-BY_REWARD = {w: 2, eta: 0.0001 ?ETA_R, cost: 0.0001 ?COST_R, w_max: 8, trace: 15000 ?TRACE_R}
+BY_REWARD = {w: 2, eta: 0.0001 ?ETA_R, cost: 0.0004 ?COST_R, w_max: 8, trace: 8000 ?TRACE_R}   # chosen on the bench, seeds 0 to 3, of eight settings
 go.fact          : BY_VALUE if VALUED else BY_REWARD
 DIP = 0.0003 ?DIP
 

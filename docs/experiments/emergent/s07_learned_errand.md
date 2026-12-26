@@ -219,3 +219,22 @@ A life holds 2.2 GB, and two take 18 min (4.3 GB in all).
 - **One life keeps a rival**: in seed 3, at the store, wanting the store again has 6.6 mV against 6.2 for the right want, and its last need took 7 acts. The act changes nothing there; the burst of a situation worth much still pays it a little (what the hold on `better` leaves).
 - **The validation, as fixed before, now queued**: seeds 12 to 19, `value`, `wired`, `frozen`, `unpaid`; `reward` joins with the setting its tuning gives, on the same seeds. *Passed for `value` if:* 7 lives of 8 learned, none with `frozen`, and more than `unpaid`, seed by seed, over 2 standard errors, on the right want first and on the acts of the needs met.
 
+## The tuning of `reward` (2026-12-26, bench, tuning seeds 0 to 3, 16 needs, 32 lives in 46 min)
+
+| marks last | cost | step | lives learned | needs met, of 16 | acts a need, last six (4 the least) | right want first, last six |
+|---|---|---|---|---|---|---|
+| 15 s (as written) | 0.0001 | 0.0001 | 0 of 4 | 12.5 ± 1.3 | 13.0 ± 2.1 | 0.65 ± 0.10 |
+| 15 s | 0.0002 | 0.0001 | 1 | 14.3 ± 1.0 | 7.3 ± 2.1 | 0.77 ± 0.10 |
+| 15 s | 0.0004 | 0.0001 | 1 | 15.0 ± 0.4 | 7.1 ± 1.6 | 0.80 ± 0.07 |
+| 8 s | 0.0001 | 0.0001 | 0 | 15.0 ± 0.4 | 9.7 ± 2.4 | 0.76 ± 0.01 |
+| 8 s | 0.0002 | 0.0001 | 1 | 15.0 ± 0.7 | 9.1 ± 2.5 | 0.76 ± 0.09 |
+| **8 s** | **0.0004** | **0.0001** | **3** | **15.8 ± 0.3** | **4.8 ± 0.8** | **0.92 ± 0.08** |
+| 30 s | 0.0002 | 0.0001 | 0 | 11.3 ± 0.9 | 15.8 ± 4.9 | 0.46 ± 0.08 |
+| 15 s | 0.0004 | 0.0002 | 0 | 15.0 ± 0.4 | 7.6 ± 1.6 | 0.70 ± 0.07 |
+
+- **Kept: 8 s, 0.0004** (three lives more than as written; the rule asked for two). It is now the value written in both folders. It is the best of eight on four lives, so its 3 of 4 is flattered; the validation tells.
+- **As expected, a dearer mark removes useless acts, and a longer one keeps them.** When it learns it is quick: six needs in 4.5 acts or fewer start at needs 2, 3 and 3 in the three lives, at 8 to 9 with `value`.
+- **The setting kept is at the edge of what was tried** (shortest marks, highest cost). The eight are spent: what lies past it is not known, and is not looked for before the validation.
+- **A failure of its own: nothing is chosen.** In the run whose causes are kept (`s07_bench2`, two lives a condition), 5 of the 9 needs `reward` left unmet ended so, and 7 of the 12 of the locked `value` life: no want wins in time; none of `unpaid`'s. Two wants of close weight holding each other is the likely cause; not traced.
+- *Next:* four lives in the agent, then the validation seeds, whatever those four give: the plan sends both rules on once one has earned it.
+
