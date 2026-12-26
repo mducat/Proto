@@ -88,10 +88,15 @@ wave of S05 was not touched.
 | S01 | two mean inhibitions | the column, its target rates, the drive that picks the operator |
 | S02 | the operator of each context | which situation this is; a group of cells for each |
 | S03 | which cells stand for what, and their links | four areas, novelty, when to write, the relation asked |
-| S04 | which of two operations in each of three situations (5 % of the decision's synapses) | the situations, the two channels, the rest of L69 |
+| S04 | which of two operations in each of three situations (9.6 % of the decision's synapses) | the situations, the two channels, the rest of L69 |
 | S06 | what each situation is worth, which act in each | the situations, the acts, when a choice is wanted, when the episode ends |
 | S07 | which of four acts in each of four situations, what each is worth | the situations, the acts, when to choose, the question that finds the store and its key |
 | S05 | places, links, the direction at each place | the tour, the signal that starts the wave and its duration, the pace of the walk |
+
+**The innate share** (`docs/design/innate_share.md`) is the share of synapses whose weight the designer set and no rule changes. It is 100 %
+in the wired L67 to L69. With learned stores it falls to 21.5 % (S03) and 17.4 % (S05), mostly because whole areas are joined by synapses that may be
+written. Where a choice is learned it hardly moves: 99.96 % for S04 in L69's circuit, and 86.8 % for S07's agent against 86.9 % for the wired one, whose
+store was plastic already. Contents have left the wiring, control has not. The number does not count what the protocol gives.
 
 So the control is not learned: one decision of it is (S04), and the order of an agent's four acts (S07). On the ladder of the design document, S03 and S05 stand at level 2 (a generic
 pool, contents that find their cells), S04 at the foot of level 3.
@@ -113,7 +118,6 @@ pool, contents that find their cells), S04 at the foot of level 3.
 - Brian2: S06, 19 lives that end as on the GPU, its bar missed by one measure (five more lives owed); S07's bench; S04's life in L69's circuit (over 5 h as it stands, so to cut down or leave owed); S05's controls; and a word on S03 and S05, which
   both lean lower there on 8 seeds.
 - The references below, to be read, and a search for earlier work of this form.
-- The share of designed synapses, defined and reported for each experiment: only S04 has a number.
 - Where on the map S05's errors fall.
 
 ## Against the literature
@@ -140,4 +144,4 @@ capacity by capacity. No search was made for earlier work of this form.
 2. **Situations found, not named.** S02 and S04 are told which situation this is. Can the recruitment of S03 find it?
 3. **A store that knows when it does not know.** Silence is the first thing lost, in two experiments of different kinds.
 4. **What ends the order of a wave.** Shared cells, ignition without a goal and speed are ruled out.
-5. **The parts together**, in the world the wired agent lives in, with the share of designed synapses reported.
+5. **The parts together**, in the world the wired agent lives in, with the innate share reported.

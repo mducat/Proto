@@ -97,6 +97,7 @@ one is kept, of those no circuit needs any more (`python -m proto.lif.lang pins`
     .venv\Scripts\python -m proto.lif.lang triage FOLDER --gpu 2  # the same on a run of its own (`question`, `cause`)
     .venv\Scripts\python -m proto.lif.lang lint FOLDER           # before a run: what cannot fire, gates never opened, weights out of range
     .venv\Scripts\python -m proto.lif.lang sensitivity FOLDER --gpu 2   # every ?NAME moved by ±20 %, ranked by what the objective feels
+    .venv\Scripts\python -m proto.lif.lang innate               # the innate share of the emergent circuits (docs/design/innate_share.md); `innate L128 S07.2:value` for any other
     .venv\Scripts\python -m proto.lif.lang pairs FOLDER --gpu 2  # the knobs that matter, two at a time, and their interaction
 
 FOLDER is a path, from the project or from `experiments/` (`lif/08_tokens/l64_bound_walk`), or a folder's name (`l64`) or a prefix

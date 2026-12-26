@@ -107,8 +107,8 @@ if the wait itself costs reward.
 **With no climb allowed**, the lesion's profile is the wired one: `own` stays (0.92 ± 0.06 against 1.00 ± 0.00), `inherited`
 and `second` fall to 0, `none` stays (0.83 ± 0.11 against 1.00 ± 0.00).
 
-**What was designed.** The decision's part has about 50,600 synapses, of which 2,400 (5 %) are learned. The other
-95 % (situations, competition, letting go, the link to the search) are drawn by hand, and so is the rest of L69.
+**What was designed.** The decision's part (what L69 does not have) has 25,000 synapses, of which 2,400 (9.6 %) are learned; over the
+whole circuit, 99.96 % are innate (`docs/design/innate_share.md`, which corrects the 5 % given here before). The other 90.4 % of the part (situations, competition, letting go, the link to the search) are drawn by hand, and so is the rest of L69.
 
 **The rule's values moved by 20 %**, one at a time, on `1_bench` (six values up and down: gain, cost, fading of the
 marks, delay of the reward, starting weight, tiring; seeds 12 to 19, on which nothing was tuned; last 25 questions; GPU, `results/s04_1_sweep_gpu.txt`,

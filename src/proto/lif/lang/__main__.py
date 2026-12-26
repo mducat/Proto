@@ -18,6 +18,7 @@
     lint L65               the circuit checked before it runs: what cannot fire, values out of range (`compiler.lint`)
     pins                   the pinned copies, with what pins each (`experiments.pins`)
     catalogue              experiments/lib/CATALOGUE.md written from the libraries (`experiments.catalogue`)
+    innate                 the innate share: synapses set by the designer against those a rule writes (`experiments.innate`)
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ from .compiler.compile import compile_net
 COMMANDS = {"run": "runner.run", "tune": "runner.tune", "view": "viewer.view", "page": "viewer.page",
             "rates": "viewer.rates", "timeline": "viewer.timeline", "diff": "viewer.diff", "graph": "viewer.graph", "flat": "viewer.flat", "lint": "compiler.lint", "triage": "runner.triage", "replay": "viewer.replay", "pages": "viewer.pages",
             "sensitivity": "runner.sensitivity", "pairs": "runner.sensitivity:pairs_main", "pins": "experiments.pins",
-            "catalogue": "experiments.catalogue", "gates": "..proto.lif.sim.gates"}
+            "catalogue": "experiments.catalogue", "innate": "experiments.innate", "gates": "..proto.lif.sim.gates"}
 
 
 def main(argv: list[str] | None = None) -> None:
