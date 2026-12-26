@@ -1,0 +1,39 @@
+"""What fires around each unrewarded burst of `better` on S08's bench: leak08.py OUT SEEDS NEEDS SETTING..."""
+import os, sys, json, warnings; warnings.filterwarnings("ignore")
+import numpy as np
+from pathlib import Path
+out, seeds, needs, *settings = sys.argv[1:]
+from proto.lif.lang.runner import protocol
+from proto.lif.live import play_live
+from proto.lif.sim.gpu import GpuBatch, listen
+H = "experiments/emergent/s08_found_situations/1_bench"
+jobs = []; old = dict(os.environ)
+for st in settings:
+    for s in map(int, seeds.split(",")):
+        os.environ.update(old); os.environ.update({"NEEDS_MET": needs}); os.environ.update(dict(x.split("=") for x in st.split("+") if "=" in x))
+        protocol._loaded.clear(); e = protocol.experiment(H); config, circuit = e.build("unpaid"); jobs.append((st, s, e, config, circuit, e.live(("unpaid", s))))
+        for k in ("MATCH", "AGAINST"): os.environ.pop(k, None)
+net = GpuBatch([(j[4], j[1]) for j in jobs], jobs[0][3])
+want = [f"{p}_{i}" for p in ("case", "answer", "held_in", "sit_new", "sit_old", "sight") for i in range(16)] + ["better", "worse", "just_changed", "worth", "lately", "before", "moving"] + [f"line_{i}" for i in range(6)]
+for copy, j in zip(net.copies, jobs):
+    copy.learning(False); copy.watch(sorted({n for n in list(j[2].reads) + want if n in copy.sizes}))
+advance, times = listen(net.net, net.copies)
+play_live([j[5] for j in jobs], net.copies, advance, times)
+net.net._flush(only_if_full=False)
+B = 20.0
+for copy, j in zip(net.copies, jobs):
+    sp = {n: copy.spike_times(n) for n in want if n in copy.sizes}
+    def rate(n, a, b): return ((sp[n] >= a) & (sp[n] < b)).sum() / copy.sizes[n] * 1000 / (b - a)
+    end = max(x.max() for x in sp.values() if len(x)); T = np.arange(0, end, B)
+    h = np.histogram(sp["better"], np.append(T, end + B))[0] / copy.sizes["better"]
+    on = [i for i in np.flatnonzero(h > .05) if not (h[max(0, i - 10):i] > .05).any()]
+    print("=====", j[0], "seed", j[1], "bursts of better", len(on), "in %.0f s" % (end / 1000))
+    active = [n for n in sp if n.startswith("case_")]
+    for i in range(16):
+        if len(sp[f"case_{i}"]):
+            r = np.histogram(sp[f"case_{i}"], np.append(T, end + B))[0] / copy.sizes[f"case_{i}"] * 50; print(f"  case_{i} typical rate on {np.median(r[r > 40]) if (r > 40).any() else 0:.0f} Hz")
+    for i in on[:7]:
+        t = T[i]; print(f"  burst at {t/1000:.2f} s, {h[i:i+10].sum():.1f} spikes a cell in 200 ms; bins of 40 ms from -200 to +120")
+        for n in sp:
+            r = [rate(n, a, a + 40) for a in np.arange(t - 200, t + 120, 40)]
+            if max(r) > 3 and (n.split("_")[0] in ("case", "answer", "held", "sit", "sight", "better", "just", "worse", "worth", "before", "lately", "moving") or max(r) - min(r) > 30): print(f"     {n:13s}", " ".join(f"{x:4.0f}" for x in r))

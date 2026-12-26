@@ -38,7 +38,18 @@ part "where the errand stands: the body's senses"
         case[2] = laden & !at_store
         case[3] = laden & at_store
 
-if not NAMED:
+if DRAWN:
+    part "a pattern of the senses, heard in part by units that nothing writes"
+        line[0] = errand & at_thing
+        line[1] = errand & !at_thing
+        line[2] = errand & at_store
+        line[3] = errand & !at_store
+        line[4] = errand & holding
+        line[5] = errand & !holding
+        for i in range(UNITS):
+            case[i] = line[LOT[i][0]] & line[LOT[i][1]]
+
+if not NAMED and not DRAWN:
     part "a pattern of the senses, and the unit that knows it"
         line[0] = errand & at_thing
         line[1] = errand & !at_thing
@@ -67,6 +78,10 @@ if not NAMED:
         done[s] = slow(any(noted[s]))           # the time to be written
         used[s] <- done[s]
         case[s] += noted[s]
+        if ONE:                                 # two units can know one pattern: together they were worth twice, and that passed for a rise
+            answer = wta(case)
+            settled_answer = tonic & !known
+            answer[s] until settled_answer
 
 part "a choice: open from the end of the last act's pause to the end of its own act"
     pausing_hand = any(lull, renewed, errand_over)
@@ -74,7 +89,10 @@ part "a choice: open from the end of the last act's pause to the end of its own 
     # the situation it is made in, kept to its end: the marks laid while the act lasts are for that situation, not for the one it leads to
     any_held = any(held_case)
     state held_case : UNITS cleared by renewed, errand_over, new_question
-    taken_case[s] = case[s] & choosing & !any_held
+    if ONE:
+        taken_case[s] = answer[s] & choosing & !any_held
+    if not ONE:
+        taken_case[s] = case[s] & choosing & !any_held
     held_case[s] <- taken_case[s]
     fact[s] = held_case[s] & choosing
 
@@ -96,10 +114,20 @@ part "the channels: one opens, and what it stands for is wanted until the pause"
 
 part "what a situation is worth, and its change (lib/emergent/learned_value's lines)"
     input steady                                # on throughout, at 100 Hz as on S06's bench: the agent's `tonic` is slower
-    register held_in : UNITS cleared by errand_over
-    held_in <- case
-    bus sight : UNITS
-    sight[s] += held_in[s]
+    if DRAWN:                                    # several at once: a register would keep one
+        bus sight : UNITS
+        heard_now[s] = case[s] & !errand_over
+        sight[s] += heard_now[s]
+        sit_old[s] = slow(any(heard_now[s]))
+        sit_new[s] = heard_now[s] & !sit_old[s]
+    if not DRAWN:
+        register held_in : UNITS cleared by errand_over
+        if ONE:
+            held_in <- answer
+        if not ONE:
+            held_in <- case
+        bus sight : UNITS
+        sight[s] += held_in[s]
     bus worth, lately, before, better, worse
     worth += steady
     lately += steady
@@ -117,8 +145,9 @@ part "what a situation is worth, and its change (lib/emergent/learned_value's li
     worth += sight rewarded by better
     worth += sight punished by worse : dip=DIP_VALUE
     # a situation that comes sets off a burst, whatever it is worth; it passed for a rise, and taught with no reward at all (S06)
-    sit_old[s] = slow(any(held_in[s]))
-    sit_new[s] = held_in[s] & !sit_old[s]
+    if not DRAWN:
+        sit_old[s] = slow(any(held_in[s]))
+        sit_new[s] = held_in[s] & !sit_old[s]
     just_changed = any(sit_new)
     better until just_changed
     worse until just_changed

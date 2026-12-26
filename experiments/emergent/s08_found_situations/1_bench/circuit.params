@@ -27,6 +27,9 @@ used             : HOLD, relay=WANT, clear=W53.reset
 free             : w=20
 free.until       : w=60
 pick             : w_in=3 ?PICK_IN, w_self=2, w_ei=4, w_ie=12
+answer           : w_in=3 ?ANSWER_IN, w_self=2, w_ei=4, w_ie=12
+answer.until     : w=300
+settled_answer   : w=20, veto=250
 settled_pick     : w=20, veto=250
 pick.until       : w=300
 noted            : AND
@@ -44,9 +47,9 @@ go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_
 go.until         : w=300
 
 # what pays it. A choice is held to its act's end, up to some seconds, and leaves more marks than on the benches: smaller steps, as in S06.3
-BY_VALUE = {w: 2 ?W_START, eta: 0.001 ?ETA, cost: 0.0001 ?COST, w_max: 8 ?W_MAX, trace: 500 ?TRACE}
+BY_VALUE = {w: (2 ?W_START) / HEARD, eta: (0.001 ?ETA) / HEARD, cost: (0.0001 ?COST) / HEARD, w_max: (8 ?W_MAX) / HEARD, trace: 500 ?TRACE}
 go.fact          : BY_VALUE
-DIP = 0.0003 ?DIP
+DIP = (0.0003 ?DIP) / HEARD
 
 # what a situation is worth (S06's repaired rule, its values)
 steady           : rate=100
@@ -55,9 +58,10 @@ worth.steady     : w=3 ?WORTH_ON
 lately.steady    : w=2.5 ?LATELY_ON
 before.steady    : w=2.5 ?BEFORE_ON
 held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
+heard_now        : AND
 sight            : w=55, depress=(0.5 ?SIGHT_USE, 100 ?SIGHT_BACK)
-worth.sight      : w=0.7 ?V0, eta=0.0006 ?ETA_V, cost=0, w_max=6 ?V_MAX, trace=500 ?V_TRACE, ripen=200 ?V_RIPEN
-DIP_VALUE = 0.0006 ?ETA_V
+worth.sight      : w=(0.7 ?V0) / HEARD, eta=(0.0006 ?ETA_V) / HEARD, cost=0, w_max=(6 ?V_MAX) / HEARD, trace=500 ?V_TRACE, ripen=200 ?V_RIPEN
+DIP_VALUE = (0.0006 ?ETA_V) / HEARD
 sit_old       : w=0.8 ?STAY
 sit_new         : AND
 just_changed            : w=9

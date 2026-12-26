@@ -1,0 +1,15 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/1_bench --gpu --only recruited,unpaid --save D:/dev/Proto/results/scratch/wt/results/s08_1_bench_match_4_32_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S08_SEEDS': '0:4', 'MATCH': '4.32'} 2026-12-26T19:02:06
+S08.1 The order of an errand learned on situations nobody named: the bench, three senses: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/1_bench, on the GPU.
+
+  circuits: recruited b86cdb1bb922, unpaid b86cdb1bb922
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  recruited       0.00 ± 0.00                  23.90 ± 2.87    0.67 ± 0.12   42.73 ± 5.83   32.27 ± 3.80    0.15 ± 0.02    1.25 ± 0.75    5.75 ± 0.25    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   29.33 ± 3.59
+    triage: 20 of 64 questions failed, first cause of each:
+        20  lost: given up, its time was over               
+      on seeds 0 (5), 1 (5), 2 (5), 3 (5)
+  unpaid          0.00 ± 0.00                  23.90 ± 2.87    0.67 ± 0.12   42.73 ± 5.83   32.27 ± 3.80    0.15 ± 0.02    1.25 ± 0.75    5.75 ± 0.25    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   29.33 ± 3.59
+    triage: 20 of 64 questions failed, first cause of each:
+        20  lost: given up, its time was over               
+      on seeds 0 (5), 1 (5), 2 (5), 3 (5)
+  rows kept: results/s08_1_bench_match_4_32_gpu.json (each failed question: triage --from it)

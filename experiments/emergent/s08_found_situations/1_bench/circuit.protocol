@@ -6,8 +6,9 @@
 #   units     the units a choice was ever made on.                                  lived: the patterns of the senses it was made in (6 at the most).
 #   mixed     the choices made on a unit that most often stood for another pattern (0: a unit means one pattern).
 # "recruited": the result.   "named": S07's four situations, written.   "unpaid": as recruited, learning on, no reward ever.   "frozen": units recruited, nothing learned after them.
+# "drawn": no unit is written: each hears two lines (every pair once), and three answer at once, each weighing a third.   "drawn unpaid": the same, no reward ever.
 experiment S08A                            # its environment: S08A_GPU, S08A_ONLY, S08_SEEDS, S08_N
-conditions "recruited", "named", "unpaid", "frozen"
+conditions "recruited", "named", "unpaid", "frozen", "drawn", "drawn unpaid"
 seeds "S08"
 judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
 
@@ -97,7 +98,7 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores):   # one need,
         elif _does == "use" and body["holds"] is not None and body["at"] == stores[i]:
             _is_met = True
             pulse met_any for 200
-            if condition != "unpaid":
+            if "unpaid" not in condition:
                 pulse reward for 200
             wait 100
             read rate of better over 100 as "rise reward" label n
@@ -140,7 +141,7 @@ schedule:
             ways[tuple(sorted((places[a], places[b])))] = int(lengths.uniform(NEAR, FAR))
     body = {"at": start_at, "holds": None}
     pulse clear_prog for 300
-    if condition != "named":
+    if condition != "named" and not condition.startswith("drawn"):
         pulse clear_units for 300
     wait 400
 
@@ -155,10 +156,10 @@ schedule:
     for n in range(int(NEEDS_MET) if condition != "frozen" else min(8, int(NEEDS_MET))):
         errand_for(n, roles[n % 3], body, ways, effect, fit, key_things, stores)
         if int(WEIGH) and (n + 1) % int(WEIGH) == 0:   # along the life, for how a rival want moves
-            for a in range(4 if condition == "named" else UNITS):
+            for a in range(4 if condition == "named" else 12 if condition.startswith("drawn") else UNITS):
                 for b in range(CHANNELS):
                     read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
-    for a in range(4 if condition == "named" else UNITS):
+    for a in range(4 if condition == "named" else 12 if condition.startswith("drawn") else UNITS):
         for b in range(CHANNELS):
             read weight of fact[a] onto go[b] as f"w {a} {b}"
         read weight of sight[a] onto worth as f"v {a}"

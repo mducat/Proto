@@ -1,0 +1,19 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/1_bench --gpu --only recruited,unpaid --save D:/dev/Proto/results/scratch/wt/results/s08_1_bench_against_3_52_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S08_SEEDS': '0:4', 'AGAINST': '3.52'} 2026-12-26T19:57:42
+S08.1 The order of an errand learned on situations nobody named: the bench, three senses: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/1_bench, on the GPU.
+
+  circuits: recruited c592841b06d9, unpaid c592841b06d9
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  recruited       0.50 ± 0.29    7.00 ± 3.00    4.28 ± 0.28    0.75 ± 0.25   11.34 ± 0.65    5.14 ± 0.37    0.86 ± 0.13    6.75 ± 0.63    4.75 ± 0.63    0.02 ± 0.02    0.66 ± 0.46 186.14 ± 65.03   35.42 ± 9.37
+    triage: 26 of 64 questions failed, first cause of each:
+        15  lost: given up, its time was over               
+         9  lost: nothing chosen                            
+         2  lost: an act did not end                        
+      on seeds 0 (9), 1 (16), 3
+  unpaid          0.25 ± 0.25          11.00    5.08 ± 0.58    0.50 ± 0.29   13.02 ± 1.86    6.35 ± 0.87    0.68 ± 0.14    7.00 ± 0.82    4.75 ± 0.63    0.02 ± 0.01    0.66 ± 0.46  88.25 ± 79.51   35.83 ± 9.19
+    triage: 32 of 64 questions failed, first cause of each:
+        18  lost: given up, its time was over               
+        12  lost: nothing chosen                            
+         2  lost: an act did not end                        
+      on seeds 0 (15), 1 (16), 3
+  rows kept: results/s08_1_bench_against_3_52_gpu.json (each failed question: triage --from it)

@@ -103,3 +103,33 @@ The bench has some 6,200 neurons; 16 units in place of 4 cases add about 4,000. 
 | `AGAINST` 3.52 | +5.6 | +0.2 | as the line above, a little more often |
 
 So the values should not hold both ways: they sit nearer the side where a unit misses its own pattern. If so, the pair is to be moved toward the middle before step 2, where the room is narrower. Run: `recruited` and `unpaid`, seeds 0 to 3.
+
+**Read (2026-12-26, `results/s08_1_bench_{match,against}_*_gpu.json`): neither value holds both ways, as expected, and the side that should have held leaks.**
+
+| | `recruited` learns | Right want first | `unpaid` learns | Right want first |
+|---|---|---|---|---|
+| as written | 4 of 4 | 1.00 ± 0.00 | 0 of 4 | 0.34 ± 0.04 |
+| `MATCH` 4.32 | 0 of 4 | 0.15 ± 0.02 | 0 of 4 | 0.15 ± 0.02 |
+| `AGAINST` 5.28 | 0 of 4 | 0.18 ± 0.04 | 0 of 4 | 0.16 ± 0.03 |
+| `MATCH` 6.48 | 4 of 4 | 1.00 ± 0.00 | 0 of 4 | **0.61 ± 0.12** |
+| `AGAINST` 3.52 | 2 of 4 | 0.86 ± 0.13 | **1 of 4** | **0.68 ± 0.14** |
+
+- *The two first are as expected*: no unit knows its own pattern, and choices are made on none.
+- *The two others are not.* With nothing paid, `better` fires all the same after some acts (61 of 1,193 acts at `MATCH` 6.48, 640 of 1,151 at `AGAINST` 3.52, against 1 of 1,489 as written), and wants climb to 5 to 8 mV on it. At `AGAINST` 3.52 one life learns the whole order so. This is S06's leak, by a new way: **the bar's `unpaid` line would have caught it, the table of successes would not.**
+
+**Cause, traced (`leak.py`, `results/s08_1_bench_two_units_trace.txt`): two units answer to one pattern.** In 11 bursts of 11 printed (four lives), two units come on together, each brings its own worth, `worth` rises by as much as for a better situation, and `better` fires. The veto on what is new lasts some 60 ms and ends first. The two are twins (both written with the pattern) or a unit and its neighbour, which answers at a third of the rate when the room is too small.
+Two other causes were guessed before the trace, units that fire harder and one that flickers: neither is it. As written, twins exist too (3 `recruited` lives of 4), but no unrewarded life had any.
+
+**The cure tried: one answers** (`ONE`, 0 in all that is above). The units that know the pattern go through a winner-take-all, and what follows hears the winner. *Expected, before it runs:* the bursts go at every setting; `unpaid` picks the right want first no more than as written (0.34) and learns in no life; `recruited` still learns in 4 of 4 as written and at `MATCH` 6.48. The cost: with twins, now one and now the other wins, so what is learned is split and a life may learn later.
+
+**What no setting can give: a law of the rule.** A pattern of *n* lines drives its own unit by *n* (m - a) and a neighbour one sense off by (*n* - 1) m - *n* a. The first must be above 0 and the second not: a/m has to lie between 1 - 1/*n* and 1. The room is 1/*n*: a third with three senses, a fifth with five. With three, moving m or a by 20 % leaves it from any starting point but one.
+*Foretold for step 2:* with five senses this rule holds to some ±10 % at best, whatever is tuned. If step 2 needs more, a unit must weigh the *share* of its lines that is on, not their sum.
+
+## `drawn`, the lesion (written before its runs)
+
+Each unit fires when both of two lines are on. Nothing is written, nothing competes, and three units answer to each pattern. Each weighs a third of what one did: the weight it starts with, its steps and its bounds. The situation is not held by a register, which would keep one unit: the units go straight to its worth.
+
+*One change to the plan.* It said two lines given by lot. A first lot of 16 was drawn and left before any run: the patterns of the path hardly shared a unit in it, so it would have flattered the lesion. The 12 pairs that can be on together are there once each, which is what a large lot gives, and does not depend on luck.
+
+*Expected (prediction 3, made exact):* on the path, "nowhere, empty hands" and "at the thing, empty hands" share one unit of three, and so do "at the thing, empty hands" and "at the thing, in hand"; the two others share none. A shared unit votes for both acts, a third against two thirds. So `drawn` should learn in most lives (3 or 4 of 4), later than `recruited` (9.0 ± 0.4), and lose the order more easily where units are shared.
+`drawn unpaid` learns in none. **If `drawn` learns as surely and as soon, the written units have nothing to justify them with three senses**, and only step 2 can.
