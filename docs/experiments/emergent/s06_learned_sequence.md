@@ -41,6 +41,13 @@ reward at all and its result was withdrawn; this one is repaired, and was valida
 - The repaired rule at 4, 8 or 24 choices in a row; the rule with the standing fire removed too (**owed**: validation, then seeds 124 on); a check on Brian2 (**owed** before it is shown).
 - **In L69's circuit the first version of the rule does not do what was hoped**: the useless step goes in 10 lives of 16 only (last section). It was not run there repaired, nor with the reward withheld.
 
+## The check on Brian2 (written on 2026-12-26, before it runs)
+
+`check_brian2.py`: the five cells of the report's first table, 8 seeds each (112 to 119), shorter lives: 25 episodes, or 600 acts (the report: 40 and 900), as a life of twelve choices takes a core over an hour. The GPU's lives are cut at the same length for the comparison.
+
+*Agreement if:* with the reward, at least 7 lives of 8 settle in both tasks; without it, or with the worths frozen, none; and over the five cells no measure (episodes to settle, acts in the first and last five episodes, `better` at the reward and at the start) is
+over 3 standard errors from the GPU's, two at most over 2. *Limit:* a life without reward ends after some 12 episodes at twelve choices, so it says that the lives go as on the GPU, not that none would settle later.
+
 ## How the first version was found to learn with no reward
 
 *The first version's results are withdrawn. On report seeds 100 to 111 it settled in 12 lives of 12 at 4, 8 and 12 choices, after 4.5 ± 0.3, 10.0 ± 0.3 and 15.4 ± 0.4 episodes (`results/s06_1_bench_gpu.txt`); how much of it was owed to the reward is what the

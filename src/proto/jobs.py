@@ -124,10 +124,11 @@ def too_much(state: dict, held: float, free: float, now: datetime) -> str | None
 
 
 def room_for(state: dict, running: list[dict], now: datetime) -> bool:
-    """Whether the job may start beside those running: their ceilings with its own stay under RAM, or under the highest of them
-    when one was raised for the night."""
+    """Whether the job may start beside those running: their ceilings with its own stay under RAM by day and NIGHT_RAM at
+    night, or under the highest of them when one was raised before the night's hour. Nothing brings the sum down at noon: jobs
+    meant to run past it are given ceilings that hold in RAM together."""
     all_ = [ceiling(s, now) for s in (state, *running)]
-    return sum(all_) <= max(RAM, *all_)
+    return sum(all_) <= max(NIGHT_RAM if NIGHT <= now.hour < MORNING else RAM, *all_)
 
 
 def _others(name: str) -> list[dict]:

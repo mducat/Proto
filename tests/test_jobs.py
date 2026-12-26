@@ -86,6 +86,8 @@ def test_jobs_share_the_memory():
     assert jobs.room_for({"ram": 6.0}, [{"ram": 3.0}, {"ram": 3.0}], by_day)
     assert jobs.room_for(night, [], by_day)
     assert not jobs.room_for({"ram": 3.0}, [night], at_night)
+    assert jobs.room_for({"ram": 8.0}, [{"ram": 12.0}], at_night) and not jobs.room_for({"ram": 9.0}, [{"ram": 12.0}], at_night)
+    assert not jobs.room_for({"ram": 8.0}, [{"ram": 12.0}], by_day)
 
 
 def test_more_than_the_day_allows_is_for_the_night(name, monkeypatch):

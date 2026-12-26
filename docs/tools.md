@@ -728,7 +728,7 @@ the base of the pushing puzzles.
 - `start` runs the command detached and hidden. `--after` starts it when another job has ended, well or not, so one
   that fails does not leave the GPU idle. States, errors and outputs without `--out` are in `results/scratch/jobs/`.
 - **A job is stopped by its own watch when it and all it started hold more than its ceiling**: 12 GB, or `--ram GB` (private memory, looked at every 5 s). It says so in its errors; the most it held is in `status` and `wait`.
-  - A lower `--ram` leaves room beside it: a job starts only when its ceiling and those of the jobs running stay under 12 GB together, and is `queued` until then. Two jobs left at 12 follow each other.
+  - A lower `--ram` leaves room beside it: a job starts only when its ceiling and those of the jobs running stay under 12 GB together (20 from 1:00 to 12:00), and is `queued` until then. Two jobs left at 12 follow each other. The sum is not brought down at noon: give jobs that may run past it ceilings that hold in 12 together.
   - A higher one, up to 20, is taken at night only, from 1:00 to 12:00 local, or before with `--asleep` once Mathias has said he is going to sleep. It ends at the next 12:00: from then on the ceiling is 12, and a job over it is stopped. Plan a night job to end before.
   - At any hour a job over 12 GB is stopped if the machine has less than 3 GB free.
   - Only the jobs of the same checkout are seen (`results/scratch/jobs/` of each worktree), and none started without `proto.jobs`: for the others there is only the 3 GB floor.
