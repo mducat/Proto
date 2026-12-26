@@ -21,11 +21,11 @@ fact             : w_relay=20, w_hold=90, w_release=45
 opened           : AND
 urging           : w=20
 settled_go       : w=20, veto=250
-go               : w_in=3, w_self=2, w_ei=4, w_ie=12          # lib/emergent/learned_order's
+go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_IE          # lib/emergent/learned_order's
 go.until         : w=300
 
 # what pays it. A choice is held to its act's end, up to some seconds, and leaves more marks than on the benches: smaller steps, as in S06.3
-BY_VALUE = {w: 2, eta: 0.001 ?ETA, cost: 0.0001 ?COST, w_max: 8, trace: 500 ?TRACE}
+BY_VALUE = {w: 2 ?W_START, eta: 0.001 ?ETA, cost: 0.0001 ?COST, w_max: 8 ?W_MAX, trace: 500 ?TRACE}
 BY_REWARD = {w: 2, eta: 0.0001 ?ETA_R, cost: 0.0004 ?COST_R, w_max: 8, trace: 8000 ?TRACE_R}   # chosen on the bench, seeds 0 to 3, of eight settings
 go.fact          : BY_VALUE if VALUED else BY_REWARD
 DIP = 0.0003 ?DIP
@@ -33,24 +33,24 @@ DIP = 0.0003 ?DIP
 # what a situation is worth (S06's repaired rule, its values)
 steady           : rate=100
 worth, lately, before, better, worse : size=100
-worth.steady     : w=3
-lately.steady    : w=2.5
-before.steady    : w=2.5
+worth.steady     : w=3 ?WORTH_ON
+lately.steady    : w=2.5 ?LATELY_ON
+before.steady    : w=2.5 ?BEFORE_ON
 held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
-sight            : w=55, depress=(0.5, 100)
-worth.sight      : w=0.7 ?V0, eta=0.0006 ?ETA_V, cost=0, w_max=6, trace=500, ripen=200
+sight            : w=55, depress=(0.5 ?SIGHT_USE, 100 ?SIGHT_BACK)
+worth.sight      : w=0.7 ?V0, eta=0.0006 ?ETA_V, cost=0, w_max=6 ?V_MAX, trace=500 ?V_TRACE, ripen=200 ?V_RIPEN
 DIP_VALUE = 0.0006 ?ETA_V
 sit_old       : w=0.8 ?STAY
 sit_new         : AND
 just_changed            : w=9
 lately.worth     : w=0.064 ?LATE, slow=True     # as S06's repaired rule
 before.lately    : w=0.064 ?LATE, slow=True
-better.worth     : w=20
-better.reward    : w=60
+better.worth     : w=20 ?RISE
+better.reward    : w=60 ?PAID
 better.until     : w=12 ?BEFORE                 # S06 has 9.5: there `better` fires on and on, up to 255 Hz, in a situation worth much where nothing changes; at 14 small rises are missed
 better.steady    : w=0.5
-worse.before     : w=12
-worse.until      : w=8
+worse.before     : w=12 ?FALL
+worse.until      : w=8 ?FALL_HOLD
 worse.steady     : w=1
 
 # an act (L128's values)
