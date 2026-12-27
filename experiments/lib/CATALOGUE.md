@@ -1993,6 +1993,10 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "where the errand stands: the body's senses" (17 statements): S07.1, S07.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S07.1, S07.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S07.1, S07.2
-- "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S07.1, S07.2, S08.1
-- "what the agent gives, played" (9 statements): S07.1, S08.1
+- "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S07.1, S07.2, S08.1, S08.2
+- "what the agent gives, played" (9 statements): S07.1, S08.1, S08.2
+- "a pattern of the senses, heard in part by units that nothing writes" (8 statements): S08.1, S08.2
+- "a choice: open from the end of the last act's pause to the end of its own act" (10 statements): S08.1, S08.2
+- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2
+- "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (37 statements): S08.1, S08.2
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map/map_plan_shared
