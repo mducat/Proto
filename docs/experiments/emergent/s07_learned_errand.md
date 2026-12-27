@@ -48,6 +48,7 @@ The agent's circuit has some 264,000 neurons. Its four acts (go to the key, take
 ### What it does not show
 
 - The four situations, the four acts and the moment to choose are given; only which act in which situation, and what each situation is worth, are learned. The facts are shown at the start, and the store and key are found by the wired question.
+- **That the signal is sturdy: it is not.** `better` is a threshold on the rise of a worth, and does not cancel the level of that worth. So the circuit predicts two failures close to each other: held a little more, it misses the small rises of the first steps and the order is not learned; held a little less, it pays standing still where a situation is worth much, and a life can lock on an act that changes nothing. For its threshold (`BEFORE`, 12) the window between the two is some 5 % each way (*How far each value can move*, below).
 - Four choices, always the same order. Nothing here says what happens if the order that pays changes during a life.
 - Not checked on Brian2: a life of the agent there would take over 5 hours. Only the bench can be checked.
 - **That the order holds beyond 16 needs: it does not in every life.** On 12 other seeds and 48 needs, all learn it and two lose it again, the bar allowing one. In these 16 needs, with `value`, a wrong want at the store has grown to 4.4 to 5.8 mV in 7 lives of 12 (coming back in five, taking in two), beside 6.6 to 7.5 for the right one: a lead of 1.2 to 2.4 mV in those. With `reward` it is at the ceiling (8.0) in two lives, which keep five acts a need or more. Where it comes from is not known; it does go on growing once the order is learned: see *A longer life*, below.
@@ -500,17 +501,32 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 
 *Prediction:* the hold of `better` (`better.until`, 12) loses both ways: 9.6 is next to 9.5, which fires on standing, and 14.4 next to 14, which misses small rises; so it is also tried at ±10 %. The rates (`eta`), the costs and the traces hold at ±20 %. *What would count as lost:* two lives of four or more not learned, or, with two seeds, both; or `unpaid` learning in any life.
 
-**Read (`GO_BURST` 5, seeds 0 and 1, `results/s07_1_bench_moves_gpu.json`, 58 moves, 192 lives): the part that chooses holds everywhere, the signal does not.** No life of the 74 `unpaid` learns, at any move of the signal (the moves of the choice were not run unpaid).
+**Read (`GO_BURST` 5, seeds 0 and 1, `results/s07_1_bench_moves_gpu.json`, 58 moves, 192 lives): the part that chooses holds everywhere, the signal does not.** Without a reward the signal stays silent at every move of it, on two seeds: at most 1.8 Hz, in at most 12 acts of a life's 280 to 390, the worths within 0.02 of their start, and no life learns. (74 lives, but 57 of the 72 moved ones are the as-written life of their seed to the last read, since the value moved never comes into play when nothing is paid. The moves of the choice were not run unpaid.)
 
 | Moved | Moves | Lost (both lives) | One life of two |
 |---|---|---|---|
 | The choice and its marks (`GO_*`, `ETA`, `COST`, `TRACE`, `DIP`, `W_*`), the burst at 4 and 6 included | 22 | none | none |
 | The signal and the worths | 36 | `BEFORE` 13.2 and 14.4, `LATE` 0.0768, `LATELY_ON` 3, `BEFORE_ON` 3, `RISE` 16, `PAID` 48, `V_TRACE` 400 | `LATE` 0.0512, `ETA_V` 0.00048 |
 
-- **The losses point one way: a signal that is too weak.** More of what holds `better` back (`BEFORE`, `BEFORE_ON`, `LATELY_ON`) or less of what drives it (`RISE`, `PAID`) loses; the opposite move of each holds. The values as written sit near that edge.
+- **The losses point one way: a signal that is too weak.** More of what holds `better` back (`BEFORE`, `BEFORE_ON`, `LATELY_ON`) or less of what drives it (`RISE`, `PAID`) loses; the opposite move of each holds. The values as written sit near that edge. For `BEFORE` the window is some 5 % each way: at 11 `better` stands at 89 Hz in a situation worth 4 to 6 (table of the hold), at 13.2 both lives are lost, so it holds from about 11.5 to 12.5 (the ends are read between those points, not measured).
 - **They cannot simply be moved away from it.** At `BEFORE` 10.5 `better` goes on at 154 Hz in a situation worth much where nothing changes (table of the hold, above), which 16 needs on the bench do not show. So the window is narrow on both sides: too weak and a small rise is missed, too strong and standing still is paid.
 - *How it fails:* most lost lives are met every time and stay at 8 to 20 acts, as a life half learned. `V_TRACE` 400 and `ETA_V` 0.00048 are late: their last four or five needs take 4 acts. One life locks (`LATE` 0.0512, seed 0: some 70 acts a need, 12 needs given up in a row).
+- **What that control cannot show:** a situation is worth much only in a life that is rewarded, so standing still can be paid only there. One life shows it. At `LATE` 0.0512, seed 0, the agent at the thing with empty hands wants `go` again and again, which changes nothing, and `better` pays it 297 Hz each time (780 of its last 791 acts): its want climbs to 7.4 mV, over the right one's 6.6. Too strong, the signal teaches to stay.
+- **What a loss looks like in the signal** (`margin.py`: `better` over the 300 ms after an act, once a first need has been met, two lives a cell):
+
+| | after `go`, `take`, `back` when they are the step forward, Hz | after an act that changes nothing |
+|---|---|---|
+| As written, bench | 3 ± 1, 20 ± 2, 19 ± 2 | 0 (138 acts) |
+| The seven moves lost with a weak signal, `V_TRACE` apart | 0, 0, 0 to 8 | 0 |
+| `V_TRACE` 400, `ETA_V` 0.00048 (late) | 0, 5 to 10, 16 to 19 | 0 |
+| `BEFORE` 10.8 | 53 ± 4, 71 ± 0, 48 ± 8 | 0 (107 acts) |
+| `LATE` 0.0512 | 228, 145, 196 | up to 315, 91 % of 920 acts over 50 |
+| As written, in the agent (8 lives of 48 needs, seeds 12 to 19) | 38 ± 0, 47 ± 1, 37 ± 0 | 0 (575 acts) |
+
+  So the step next to the reward is taught at most moves and the first ones are not, once the rise they bring falls under the threshold: the order is lost from its beginning. One life pair does without it (`WORTH_ON` 2.4: 0 Hz after `go`, both learn). On the bench as written `go` has almost no margin; in the agent's lives it has more.
 - *Against the prediction:* `BEFORE` up was foreseen, `BEFORE` down (9.6) holds where a loss was foreseen; "the traces hold" is wrong for the worths' trace.
+
+**Owed, after the report (written on 2026-12-27, before any run): the strong side over a longer life.** On the bench, tuning seeds, 48 needs, `value`: `BEFORE` 10.8 and 9.6, `LATE` 0.0512, `LATELY_ON` 2, `BEFORE_ON` 2, `RISE` 24, `PAID` 72. Read: whether an order once learned is kept, and `better` after an act that changes nothing. *Expected:* the learned order is kept at `BEFORE` 10.8, `LATELY_ON` 2, `BEFORE_ON` 2 and `PAID` 72, since a life that makes no useless act gives the fault nothing to pay; at `LATE` 0.0512, and in some lives at `BEFORE` 9.6 and `RISE` 24, a want that changes nothing is paid and the life locks.
 
 ## The report of marks that need a burst (written on 2026-12-26 before it runs, the agent, seeds 124 to 135)
 
@@ -529,5 +545,7 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 *Expected:* 12 of 12 learn, from need 8 to 9, none loses the order, none learns unpaid.
 
 *The lesion, a measure and not a bar:* the move of the rival at the store from need 16 to 48, with and without the burst rule, seed by seed. Expected: 0.0 mV with it in every life; without it some +0.6 mV on average (7 lives of 12 moved by 1.07 before), and 1 to 3 lives of 12 that make useless acts again. If none does without the rule either, the report shows a rival that stops and not an order kept that would have been lost, and says so.
+
+*A measure and not a bar (added on 2026-12-27, before any of these lives is run or read):* `margin.py` on the three runs, `better` after an act that moves the errand forward against after one that changes nothing, by situation. Expected as in the validation lives: 37 to 47 Hz against 0.
 
 *Cost:* some 1 h 40 for each long run and 1 h 20 for `unpaid`, 5 GB, one after the other on the GPU.
