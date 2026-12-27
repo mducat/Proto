@@ -82,7 +82,8 @@ The doc carries the tuning runs under "First runs (... not a report)". See "Done
 Remove-Item Env:L93_SEEDS -ErrorAction SilentlyContinue; $env:L93_N = "12"; .venv\Scripts\python -m proto.lif.lang run L93 --gpu --report --save results/l93_chained_rules_gpu.json
 ```
 
-- `run` and `triage` refuse the report seeds (100 to 139) without `--report`: they are what a protocol takes by default, and a misnamed variable was enough to run on them (S07).
+- A second set of report seeds, 140 to 179 (`MORE_REPORT_SEEDS`), is for a circuit whose line of experiments has already read the first: S08 comes after S07, which read 100 to 135. It is never a default; it is named by a slice (`S08_SEEDS=report:140:152`), written in the experiment's doc before the run. Set on 2026-12-27 by the project's assistant; Mathias may change it.
+- `run` and `triage` refuse the report seeds (100 to 179) without `--report`: they are what a protocol takes by default, and a misnamed variable was enough to run on them (S07).
 
 - The circuit is frozen: what is reported is what was committed. Report seeds are never tuned on or used to choose
   between settings; a failure seen there is traced on tuning seeds.

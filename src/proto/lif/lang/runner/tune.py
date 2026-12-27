@@ -120,9 +120,9 @@ def seeds_of(text: str) -> list[int]:
         seeds = list(range(int(a), int(b)))
     else:
         seeds = [int(s) for s in text.split(",")]
-    from ...config import REPORT_SEEDS
+    from ...config import MORE_REPORT_SEEDS, REPORT_SEEDS
 
-    if set(seeds) & set(REPORT_SEEDS):
+    if set(seeds) & {*REPORT_SEEDS, *MORE_REPORT_SEEDS}:
         raise SystemExit("the report seeds are never used for tuning")
     return seeds
 

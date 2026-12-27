@@ -931,7 +931,8 @@ numbers: L44's "held registers" on its 20 seeds gives 0.95 ± 0.02 of the paths,
 0.032 paired by seed). Their commits give the runs they report.
 
 **Seeds.** From L46, settings are tuned on `TUNING_SEEDS` (0 to 19) and results reported on `REPORT_SEEDS` (100
-to 139), never used for tuning (`proto.lif.config`).
+to 139), never used for tuning (`proto.lif.config`); a second set, `MORE_REPORT_SEEDS` (140 to 179), is taken by name only
+(`docs/methodology.md`).
 
 It needs CuPy:
 

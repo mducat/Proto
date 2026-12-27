@@ -617,8 +617,31 @@ def test_report_seeds_are_asked_for():
 
     asked_for([0, 12, 19], report=False)
     asked_for(range(100, 112), report=True)
-    with pytest.raises(SystemExit, match="--report"):
-        asked_for([3, 112], report=False)
+    asked_for(range(140, 152), report=True)
+    for seeds in ([3, 112], [139], [140], [179]):  # both sets, to their ends
+        with pytest.raises(SystemExit, match="--report"):
+            asked_for(seeds, report=False)
+
+
+def test_the_second_report_seeds_are_named_never_a_default(monkeypatch):
+    import pytest
+
+    from proto.lif.config import MORE_REPORT_SEEDS, REPORT_SEEDS
+    from proto.lif.lang.runner.protocol import _seeds
+    from proto.lif.lang.runner.tune import seeds_of
+
+    assert REPORT_SEEDS == range(100, 140) and not set(REPORT_SEEDS) & set(MORE_REPORT_SEEDS)
+    monkeypatch.delenv("SEC_SEEDS", raising=False)
+    monkeypatch.delenv("SEC_N", raising=False)
+    assert list(_seeds("SEC")) == list(REPORT_SEEDS)
+    monkeypatch.setenv("SEC_SEEDS", "report:140:152")
+    assert _seeds("SEC") == list(range(140, 152))
+    for text in ("140:152", "report:136:144", "report:170:181"):  # not named as report seeds; over two sets; past the end
+        monkeypatch.setenv("SEC_SEEDS", text)
+        with pytest.raises(SystemExit):
+            _seeds("SEC")
+    with pytest.raises(SystemExit):
+        seeds_of("140,141")
 
 
 def test_a_read_takes_the_populations_its_condition_s_circuit_has(tmp_path):

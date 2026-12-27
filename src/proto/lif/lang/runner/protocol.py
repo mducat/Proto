@@ -610,13 +610,13 @@ def _seeds(prefix: str):
     `{prefix}_SEEDS=tuning`, the first n with `{prefix}_N=n`. `{prefix}_SEEDS=a:b` or `a,b,c`: those seeds, for
     tracing on seeds no setting was tuned on (never the report seeds, which are the default). `{prefix}_SEEDS=report:a:b`:
     those of the report seeds, for a second report on seeds the first did not use (`run` still asks for --report)."""
-    from ...config import REPORT_SEEDS, TUNING_SEEDS
+    from ...config import MORE_REPORT_SEEDS, REPORT_SEEDS, TUNING_SEEDS
 
     asked = os.environ.get(f"{prefix}_SEEDS", "")
     if asked.startswith("report:"):
         a, b = (int(x) for x in asked.split(":")[1:])
-        if not set(range(a, b)) <= set(REPORT_SEEDS):
-            raise SystemExit(f"{asked}: not all report seeds")
+        if not any(set(range(a, b)) <= set(held) for held in (REPORT_SEEDS, MORE_REPORT_SEEDS)):
+            raise SystemExit(f"{asked}: not all report seeds of one set (100 to 139, or 140 to 179)")
         seeds = list(range(a, b))
     elif asked and asked != "tuning":
         from .tune import seeds_of

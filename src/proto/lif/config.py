@@ -5,6 +5,9 @@ from dataclasses import dataclass, replace
 # From L46, settings are tuned on some seeds and results reported on others, never used for tuning.
 TUNING_SEEDS = range(20)
 REPORT_SEEDS = range(100, 140)
+# A second set, for a circuit whose line of experiments has read the first (S08 after S07: docs/methodology.md). Never a
+# default: it is named by a slice, `S08_SEEDS=report:140:152`. A set of its own, so that no other report changes.
+MORE_REPORT_SEEDS = range(140, 180)
 # From L66, the tuning seeds are split (`proto.lif.lang.runner.tune`, docs/design/tuning.md): values are searched on the
 # first twelve, and a value kept only if its gain holds on the last eight, which no search has seen.
 SEARCH_SEEDS = TUNING_SEEDS[:12]

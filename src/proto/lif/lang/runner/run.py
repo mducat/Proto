@@ -33,9 +33,9 @@ from .triage import timeline_of
 def asked_for(seeds, report: bool) -> None:
     """Refuses the report seeds unless they are asked for with `--report`: they are the default of `seeds "LNN"`, and a variable
     misnamed (S07A_SEEDS for S07_SEEDS, 2026-12-25) was enough to run on them."""
-    from ...config import REPORT_SEEDS
+    from ...config import MORE_REPORT_SEEDS, REPORT_SEEDS
 
-    held = sorted(set(seeds) & set(REPORT_SEEDS))
+    held = sorted(set(seeds) & {*REPORT_SEEDS, *MORE_REPORT_SEEDS})
     if held and not report:
         raise SystemExit(f"these are report seeds ({held[0]} to {held[-1]}, {len(held)} of them), run once when a setting is final: "
                          "add --report, or name others (the variable of the protocol's `seeds` line: L93_SEEDS=0:4)")
@@ -51,7 +51,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--gates", action="store_true",
                         help="as its gates, one node per operator, event by event (proto.lif.sim.gates): a check, never a result")
     parser.add_argument("--only", default=None, help="conditions, comma-separated")
-    parser.add_argument("--report", action="store_true", help="allow the report seeds (100 to 139); refused without it")
+    parser.add_argument("--report", action="store_true", help="allow the report seeds (100 to 179); refused without it")
     parser.add_argument("--all", action="store_true", help="the protocol's extra conditions too")
     parser.add_argument("--full", action="store_true", help="every seed, even once the protocol's contrasts are established")
     parser.add_argument("--record-all", action="store_true",

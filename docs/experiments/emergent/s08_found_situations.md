@@ -31,7 +31,7 @@ S07's bench, with one part replaced.
 2. **`2_distractors`: senses that do not bear on the order**, on the bench: one fixed within a need (which thing is wanted, three values), one that changes at each arrival (drawn by lot, two values). Is the order still learned? Does what was learned for one thing hold at once for another?
 3. **`3_agent`**: L128's agent, where such senses are those it has.
 
-Each step is developed on tuning seeds, validated once (12 to 19), and the last one that holds is reported once.
+Each step is developed on tuning seeds, validated once (12 to 19), and the last one that holds is reported once. The report of `3_agent`, if it comes to it, takes seeds 140 to 151 (named on 2026-12-27, before the step is written): S07 has read 100 to 135 on this circuit.
 
 ## Conditions
 
