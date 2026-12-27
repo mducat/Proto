@@ -387,6 +387,16 @@ over 3 standard errors apart, one at most over 2. Expected: 7 s of a core for a 
 *Brian2's half is in (seeds 28 to 51, `results/s07_1_bench_first_need_brian2.json`): 29.0 ± 3.2 acts*, where its eight first lives gave 48.5. So Brian2 disagrees with itself: eight of these 32 lives drawn at random are that far from the others about 1 time in 400. Either the eight were a rare draw, or a life of one need is not the first need of a life of sixteen.
 **To close the second reading (written on 2026-12-27, before it runs):** lives of one need on seeds 20 to 27, on both simulators. *Expected:* the numbers of the lives of sixteen, one by one, as a seed fixes its life: 50, 53, 26, 45, 55, 50, 57, 52 acts on Brian2 and 11, 11, 21, 27, 12, 44, 48, 57 on the GPU. If so the eight were a rare draw and the test on seeds 28 to 51 stands. If not, the short life is another life, that test does not speak for the check, and the cause is looked for first (what `NEEDS_MET` changes, or the commits between the two runs).
 
+**Read (`results/s07_1_bench_first_need_*.json`): a chance draw, by the test as written.**
+
+| First need, acts | Brian2 | GPU | Apart, SE |
+|---|---|---|---|
+| Seeds 28 to 51 (the test) | 29.0 ± 3.2 | 29.3 ± 3.2 | 0.1 |
+| Seeds 20 to 27, again | the same eight numbers | the same eight numbers | |
+| All 32 | 33.8 ± 2.9 | 29.2 ± 2.8 | 1.1 |
+
+The lives of one need give back, on each simulator, the first needs of the lives of sixteen, so the test speaks for them. The eight of Brian2 were a rare draw, not another circuit. **What may be said:** the learning, the needs it takes and the lives without a reward agree on the two simulators; the one measure past the bar comes from the first need, where 24 new seeds find no difference. *What may not:* that the check met its bar as first written; it did not, on that measure.
+
 ## A longer life (written on 2026-12-26, before any run of it)
 
 *Question:* the useless want that grew at the store in 7 lives of 12, does it stop once the order is learned, or does it climb until the life takes a useless act again?
