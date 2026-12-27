@@ -1,6 +1,6 @@
 # Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
 
-**State (2026-12-26): done, reported on 12 new seeds (GPU; Brian2 owed). With a learned worth of each situation, the agent learns the order of its errand in 12 lives of 12; with the reward alone in 6 of 12. It does not keep it for good in all: over 48 needs, 2 lives of 12 lose it again** (*A longer life*, below). Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
+**State (2026-12-27): done, reported twice on 12 new seeds (GPU; the agent's life is not checked on Brian2, the bench is). With a learned worth of each situation, the agent learns the order of its errand in 12 lives of 12, none without a reward. With marks that need a burst (second report) it also keeps it: 0 lives of 12 lose the order over 48 needs, against 4 of 12 on the same seeds without that rule.** With the reward alone 6 lives of 12 learn (first report). Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
 acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
 `fetching`, `grasping`, `homing`, `applying`).
 
@@ -563,7 +563,7 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 
 *Cost:* some 1 h 40 for each long run and 1 h 20 for `unpaid`, 5 GB, one after the other on the GPU.
 
-**Read, two runs of three (`results/s07_2_agent_burst_report_{burst,unpaid}_gpu.*`, seeds 124 to 135): every line of the bar is met.** The run without the burst rule, a measure, is still to come.
+**Read, two runs of three (`results/s07_2_agent_burst_report_{burst,unpaid}_gpu.*`, seeds 124 to 135): every line of the bar is met.** The run without the burst rule, a measure, follows.
 
 | | Bar | `value`, 48 needs | `unpaid`, 16 needs |
 |---|---|---|---|
@@ -577,4 +577,19 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 - **The signal** (`margin.py`): 37 ± 1, 48 ± 0 and 36 ± 0 Hz after the act that moves the errand forward (go, take, back), 0 after 934 acts that change nothing.
 - **Needs not met:** 4 of 576, all the first or second of a life, before anything is learned; unpaid 10 of 192.
 - **Unpaid, the acts still fall**, from some 38 a need over the first three to 17. No want gains by it: at the thing and at the store the four weights wear down together (from 2 mV to 0.5 to 1.4 by need 16), to zero on the way. The first needs do worse than chance, as noted above; the cause is still not known.
+
+**Read, the lesion (`results/s07_2_agent_burst_report_noburst_gpu.*`, same seeds, 48 needs, `GO_BURST` 0): 12 of 12 learn as soon (need 7.67 ± 0.19), and 4 of 12 lose the order.**
+
+| Same 12 seeds, 48 needs | With the rule | Without |
+|---|---|---|
+| Lives that learn | 12 | 12 |
+| Lives with a need over four acts, or not met, once the order has held six needs | 0 | 4 (seeds 124, 127, 130, 131, from need 37, 36, 37 and 24) |
+| Acts a need, needs 17 to 48 | 4.00 ± 0.00 | 5.07 ± 0.80 |
+| Needs not met after the order held | 0 | 11, 10 of them in one life |
+
+- **Four losses were more than foretold (1 to 3).** The order is kept by the rule and not only not lost by luck, as far as 12 seeds can say: 4 of 12 against 0 of 12 is p = 0.09 (Fisher, two-sided). With the lives of 48 needs run before (2 lost of 12 without, 0 of 8 with, other seeds), 6 of 24 against 0 of 20, p = 0.03; that sum was not foretold.
+- **The measure foretold was a poor one.** The move of the rival at the store from need 16 to 48 is +0.30 ± 0.42 mV without the rule (expected +0.6), 0.00 with it: a rival that wins makes useless acts and is worn down again (−3.8 mV in seed 124), so its end says little.
+- **What the rival does before that has a law.** It climbs only where it was already high once the order was learned: 4.3 mV or more at need 16 in 7 lives, +0.2 to +0.5 mV every 8 needs; in the 5 where it was at 2.5 or less it does not move. The 4 lives lost are 4 of those 7, once it comes within some 0.5 mV of the right want (about 7 mV). *Foretold by it:* the other three (128, 129, 135; at 6.0, 5.1 and 6.6 mV at need 48) would lose the order in a longer life.
+- With the rule a rival can also be high at need 16 (4.2 to 4.8 mV in 5 lives), and stays there. Why it grows before the order holds is not traced.
+- `better` is silent there too after an act that changes nothing (10 Hz at most over 1,364 acts): the loss comes from the marks, not from the signal.
 
