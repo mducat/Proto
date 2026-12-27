@@ -64,6 +64,8 @@ Of 18 measures compared, about one is expected over 2 by chance. The two of the 
 
 *What may be said:* what is learned, in which lives and how soon, was found again on Brian2, on fewer lives than planned (19 of 40; "7 lives of 8" could not be judged as written). *What may not:* that the check passed by its bar. The five other lives of the door without reward would tell whether its gap is real.
 
+*Those five lives (written on 2026-12-27, before they run):* the door without reward, seeds 115 to 119, the same circuit and lengths, added to the three there are. *Expected:* none settles, and its two gaps fall under 2 standard errors. The bar is the one above, on the 24 lives then in: passed if no measure is over 3 and two at most over 2.
+
 ## How the first version was found to learn with no reward
 
 *The first version's results are withdrawn. On report seeds 100 to 111 it settled in 12 lives of 12 at 4, 8 and 12 choices, after 4.5 ± 0.3, 10.0 ± 0.3 and 15.4 ± 0.4 episodes (`results/s06_1_bench_gpu.txt`); how much of it was owed to the reward is what the
