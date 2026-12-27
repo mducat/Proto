@@ -332,8 +332,17 @@ Too many patterns for the life, which longer lives should mend, and the paid dra
 | cases | 9 | 66 ± 2 ms | **58 ± 3 Hz** |
 | units | 10 | 75 ± 3 ms | **69 ± 4 Hz** |
 
+**Read again on more changes, the directions apart (`python change.py run results/s08_1_bench_change.json`, seeds 0 to 11, 60 s each; `results/s08_1_bench_change.*`).** This is the read the law rests on; the one above was the first, on seeds 0 and 1, which are in both.
+
+| `better`, 300 ms from the change | All | Forward | Back | Sideways | Both drive `worth` |
+|---|---|---|---|---|---|
+| cases | **58 ± 1 Hz** (44) | 52 ± 1 (22) | 63 ± 1 (22) | none | 65 ± 1 ms |
+| units | **68 ± 1 Hz** (44) | 66 ± 2 (17) | 72 ± 2 (15) | 63 ± 2 (12) | 74 ± 1 ms |
+
+(Standard errors over the changes.) None of the 88 changes is under 20 Hz. With cases a step back is paid more than a step forward, 11.6 ± 1.1 Hz life by life (10 lives); with units the same difference is not established (6.4 ± 4.7, 7 lives). Units are paid some 10 Hz more than cases.
+
 - **Between two situations worth the same, the signal fires as much as after a step forward in a life.** For some 70 ms the old situation and the new one drive `worth` together, it goes from 145 to 200 Hz, and `better` takes that for a rise. S06's repair (nothing is paid while a situation is new) covers the first part of it only.
-- **The coordinator's guess holds:** a unit takes over a little later than a case, both drive for longer, and the burst is larger by 11 ± 5 Hz (2.2 standard errors, few changes). In the lives the difference is 12 to 16. What the store's lower weight on the bench comes from is not read.
+- **The coordinator's guess holds:** a unit takes over a little later than a case, both drive for longer, and the burst is larger by 11 ± 5 Hz in the first read, 10 ± 2 in the second. In the lives the difference is 12 to 16. What the store's lower weight on the bench comes from is not read.
 - **So the 50 to 75 Hz after each step late in a life are, for the most part, not a rise of worth.** The two are not told apart in the lives. What the order is learned from is earlier, when the situations are worth little and the overlap brings little: unpaid, the signal is silent.
 - *As a law:* once situations are worth much, any act that changes the situation is paid, forward, back or sideways, in proportion to the level; an act that changes nothing is not.
 - **What it corrects.** The useless `go` of step 2 (point 3 there). And the prediction for the lives of 192 needs, written on the ground that level worths silence the signal: they do not. *Replaced, before the run:* the useless `go` does not fade. In the last sixth `better` after a change of side is still over 30 Hz, and at least 3 lives of 4 still make that act; so longer lives mend the number of patterns and not this.
