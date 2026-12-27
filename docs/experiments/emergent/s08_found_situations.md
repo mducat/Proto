@@ -178,3 +178,21 @@ Each unit fires when both of two lines are on. Nothing is written, nothing compe
   The agent leaves without the thing, or tries to use what it does not have, so it meets fewer needs than one that has learned nothing.
 - **The change of worth never fires** outside the reward itself (0 acts of 2,941): the worth of a shared situation does not rise. So nothing teaches the first two steps, and nothing undoes the spill.
 - *What this does not say:* this version was given no tuning, and its weights, a third of the others', were set by arithmetic. It shows that hearing pairs is not enough *as built*, not that no version of it would do.
+
+**Read (`results/s08_1_bench_veto_moves_gpu.json`, 104 lives): the signal is clean, but the bar on learning is not met.**
+
+| | `recruited` | `unpaid` |
+|---|---|---|
+| Lives that learn, as written | 4 of 4 | 0 of 4 |
+| Lives that learn, all 13 settings | 36 of 52 | **0 of 52** |
+| Settings with at least 3 lives of 4 | **10 of 13** (`HELD` 6: 1; `ANSWER_SELF` 0.4: 1; `STRANGE` 0.4: 2) | |
+| Strongest `better` after an act | 98 Hz | 0.13 Hz (11 of 20,714 acts are not at zero) |
+| Lives where two units chose for one pattern | 2 | 1 |
+
+- **The signal:** nothing is taught without a reward at any setting, where the first rule had an unpaid life that learned and 0.61 to 0.68 of the right wants first (`MATCH` 6.48, `AGAINST` 3.52).
+- **The lives that miss are late, not lost.** All 16 end in 4 acts a need or close to it (last four needs: 4.0 in most, 4.75 at most; unpaid 18.9). Six needs in a row have to begin at need 11 at the latest in a life of 16, and as written they begin at 10 or 11: there is no room for a life a little slower. The first rule began at 9.0 ± 0.4. So this rule may learn later, which these lives, cut short, cannot measure.
+- A second unit was still picked in two rewarded lives (one choice of 20, and 5 of 26). Whether `better` fired there is not read. The control with twins, nothing paid, is owed.
+
+**Next, written before it runs:** the same 13 settings, `recruited` alone, seeds 0 to 3, **24 needs**. This length is chosen having seen the lives above, so it says whether they learn at all, and does not turn the bar missed into a bar met.
+*Expected:* at least 3 lives of 4 at every setting, most from need 10 to 14. *Held if so.* If a setting still falls under 3, that value is where the rule does not hold, and step 2 is not begun before it is understood.
+With it the twins: `ONE` without `ONCE`, nothing paid (`leak.py`, seeds 1 and 2, as written, `MATCH` 6.48, `AGAINST` 3.52), now that the winner does not stick. *Expected:* patterns with two units, as before, and no burst of `better`.

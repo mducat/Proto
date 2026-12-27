@@ -23,7 +23,7 @@ def cells(only):
         for step in STEPS.get(name, (.8, 1.2)) if written[name] else ():   # 0: a part turned off
             if not only or name in only:
                 out += [({name: f"{written[name] * step:.6g}"}, c) for c in (("recruited", "unpaid") if name in SIGNAL else ("recruited",))]
-    return out
+    return [(st, c) for st, c in out if c in os.environ.get("S08_CONDITIONS", c)]     # S08_CONDITIONS=recruited: those alone
 
 
 def run(out, seeds, batch, only):
