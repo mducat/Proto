@@ -1,6 +1,7 @@
 """S07's figure, from the files a run keeps: `python figure.py [OUT.png FILE.json ...]`.
 a: acts a need against the need's rank, a line per condition (an unmet need counts the acts made before it was given up);
-b: what the errands take once learned, seconds a need less the way, a point per life over its last six needs (those met)."""
+b: what the errands take once learned, seconds a need less the way, a point per life over its last six needs (those met).
+`python figure.py kept [OUT.png]`: the second report, whether a learned order is kept, with and without marks that need a burst."""
 import json
 import sys
 from pathlib import Path
@@ -59,5 +60,43 @@ def main(out, files):
     print(out, {c: len(v) for c, v in lives.items()}, n)
 
 
-if __name__ == "__main__":
+def kept(out):
+    """The second report's two runs of 48 needs, side by side: acts a need, a line a life; under it the strongest wrong want at the store."""
+    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#666", "xtick.color": "#666", "ytick.color": "#666"})
+    fig, axes = plt.subplots(2, 2, figsize=(11, 6.2), sharex=True, sharey="row", height_ratios=[1.25, 1])
+    for column, (run, title) in enumerate((("burst", "With the burst rule"), ("noburst", "Without it"))):
+        (rows,) = json.load(open(ROOT / f"results/s07_2_agent_burst_report_{run}_gpu.json", encoding="utf8"))["rows"].values()
+        top, low = axes[:, column]
+        lost = 0
+        for life in rows:
+            acts, met = got(life, "acts"), got(life, "met")
+            on = next(i for i in range(len(acts) - LAST + 1) if all(met[i:i + LAST]) and np.mean(acts[i:i + LAST]) <= 4.5)
+            loses = any(a > 4 or not m for a, m in zip(acts[on + LAST:], met[on + LAST:]))
+            lost += loses
+            look = dict(color="#c2410c" if loses else "#1757ac", linewidth=1.5 if loses else 1, alpha=.95 if loses else .6, zorder=4 if loses else 3)
+            top.plot(range(1, len(acts) + 1), acts, **look)
+            now = {(r[0], int(r[1])): r[3] for r in life["trace"] if r[0].startswith("now 3 ")}
+            read = sorted({n for _, n in now})
+            low.plot(read, [max(now[f"now 3 {j}", n] for j in range(3)) for n in read], marker="o", markersize=3.5, **look)
+            low.plot(read, [now["now 3 3", n] for n in read], color="#9a9a9a", linewidth=.8, alpha=.6, zorder=2)
+        top.set_title(f"{title}: {lost} of {len(rows)} lose the order", fontweight="bold", fontsize=11, loc="left")
+        top.set(yscale="log", ylim=(3.5, 80), yticks=[4, 10, 20, 40, 80])
+        top.set_yticklabels(["4", "10", "20", "40", "80"])
+        top.minorticks_off()
+        low.set(xlabel="need, in the order of the life", xticks=range(8, 49, 8), ylim=(0, 9), xlim=(0, 49))
+        for ax in (top, low):
+            ax.grid(axis="y", color="#ddd", linewidth=.7)
+            ax.set_axisbelow(True)
+    axes[0, 0].set_ylabel("acts a need (4 is the least)")
+    axes[1, 0].set_ylabel("weight at the store, mV")
+    key = [plt.Line2D([], [], color=c, linewidth=w, label=t) for c, w, t in (("#1757ac", 1.5, "a life that keeps the order"), ("#c2410c", 1.8, "a life that loses it"), ("#9a9a9a", 1.2, "below: the right want (use)"))]
+    fig.legend(handles=key, frameon=False, loc="upper center", ncols=3, handlelength=2.5)
+    fig.tight_layout(rect=(0, 0, 1, .95))
+    fig.savefig(out, dpi=200)
+    print(out)
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["kept"]:
+    kept(Path(sys.argv[2]) if len(sys.argv) > 2 else OUT.with_name("s07_kept_order.png"))
+elif __name__ == "__main__":
     main(Path(sys.argv[1]) if len(sys.argv) > 1 else OUT, sys.argv[2:] or FILES)

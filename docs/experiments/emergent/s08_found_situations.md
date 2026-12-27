@@ -1,6 +1,6 @@
 # Experiment S08: the situations found, not named (`experiments/emergent/s08_found_situations/`)
 
-**State (2026-12-27): step 1 stands on its bench (tuning seeds, GPU), with its second rule; not a report. On units nobody assigned, 52 lives of 52 learn the order, whichever of six values is moved by 20 %, and nothing is learned without a reward (0 of 52). They need 24 needs for it: in 16, the bar set, 36 of 52 do.** It learns a little later than with the four situations written (need 10.5 ± 0.3 against 8.5 ± 0.3). The first rule learned sooner but let one unpaid life learn. Chosen by Mathias after S07: "Situations trouvées, non nommées". In S07 the agent learned which act to want in each of four situations, but the four situations were written by hand. Here no cell is assigned to one: cells recruit themselves on what the agent lives, and the order is learned on top.
+**State (2026-12-27): step 1 stands on its bench (tuning seeds, GPU), with its second rule; not a report. On units nobody assigned, 52 lives of 52 come to the order (six needs in a row met in 4.5 acts or less on average) and 50 of 52 end with it (the same of their last six needs, the measure `learned`), whichever of six values is moved by 20 %, and nothing is learned without a reward (0 of 52). They need 24 needs for it: in 16, the bar set, 36 of 52 do.** It learns a little later than with the four situations written (need 10.5 ± 0.3 against 8.5 ± 0.3). The first rule learned sooner but let one unpaid life learn. Chosen by Mathias after S07: "Situations trouvées, non nommées". In S07 the agent learned which act to want in each of four situations, but the four situations were written by hand. Here no cell is assigned to one: cells recruit themselves on what the agent lives, and the order is learned on top.
 
 **What stays given:** the body's three senses and their latches (at the thing, at the store, the thing in hand), each with its opposite (not at the thing...); the four wants and what each stands for; the moment to choose; the hold of a choice to its act's end; that an errand is on; the reward, when the need is met. What tells that a pattern is new is **not** played by the protocol, as it was in S03: the network finds it, by a rule written here.
 
@@ -199,13 +199,13 @@ With it the twins: `ONE` without `ONCE`, nothing paid (`leak.py`, seeds 1 and 2,
 
 **The twins, read (`results/s08_1_bench_twins_gpu.json`, 8 lives of 2 needs, nothing paid): as expected.** Seven patterns have two units, in 4 of the 8 lives (`ONE` alone: none as written, 3 with `MATCH` 6.48, 1 with `AGAINST` 3.52; `VETO` with `ONE`: 3, all in one life), and `better` fires in none of the 8. The control the first table lacked is there: twins, nothing paid, nothing taught. One heard is enough for the signal; no second unit picked keeps what is learned in one place.
 
-**The longer lives, read (`results/s08_1_bench_veto_long_gpu.json`, 52 lives of 24 needs): held. 52 of 52 learn, 4 of 4 at each of the 13 settings.**
+**The longer lives, read (`results/s08_1_bench_veto_long_gpu.json`, 52 lives of 24 needs): held. 52 of 52 come to the order, 4 of 4 at each of the 13 settings; by the measure `learned`, their last six needs, 50 of 52, and 3 of 4 as written and at `PUSH` 10.8.**
 
 - The order holds from need 10.8 ± 0.2 on (8 to 13), 10.5 ± 0.3 as written. No life loses it afterwards; the most a later need takes is 7 acts.
 - The bar on lives of 16 needs stays missed: what was missing was needs, not learning, and this length was chosen knowing that.
 - **The rule learns later than the first one:** need 10.5 ± 0.3 against 9.0 ± 0.4 on the same four seeds (`named`: 8.5 ± 0.3). What slows it is not traced.
 - In 4 lives of 52 two units or three chose for one pattern (the store with the thing in hand each time), and these learn like the others.
-- Two needs once the order held were not met, after a single right act: the walk did not end in its time, as in one of the earlier runs. Not traced.
+- The two counts differ by two needs once the order held, not met after a single right act (as written, seed 0, need 21; `PUSH` 10.8, seed 2, need 20): the pause that ends the act never came, 2.5 s after the body had arrived. Being traced.
 
 So step 1 stands with the rule that lifts inhibition: each value may move by 20 %, nothing is taught unpaid, and twins do no harm. It is a result of the bench, on tuning seeds.
 

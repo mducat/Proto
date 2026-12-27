@@ -580,6 +580,10 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 
 **Read, the lesion (`results/s07_2_agent_burst_report_noburst_gpu.*`, same seeds, 48 needs, `GO_BURST` 0): 12 of 12 learn as soon (need 7.67 ± 0.19), and 4 of 12 lose the order.**
 
+![Acts a need and the rival at the store, along 48 needs, with and without the rule](s07_kept_order.png)
+
+*A thin line a life, the same 12 seeds on each side. Blue: lives that keep the order; orange: the four that lose it. Below: how strongly the most wanted wrong act is wired at the store, read every 8 needs; grey, the right one. Drawn by `figure.py kept`.*
+
 | Same 12 seeds, 48 needs | With the rule | Without |
 |---|---|---|
 | Lives that learn | 12 | 12 |
@@ -587,9 +591,9 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 | Acts a need, needs 17 to 48 | 4.00 ± 0.00 | 5.07 ± 0.80 |
 | Needs not met after the order held | 0 | 11, 10 of them in one life |
 
-- **Four losses were more than foretold (1 to 3).** The order is kept by the rule and not only not lost by luck, as far as 12 seeds can say: 4 of 12 against 0 of 12 is p = 0.09 (Fisher, two-sided). With the lives of 48 needs run before (2 lost of 12 without, 0 of 8 with, other seeds), 6 of 24 against 0 of 20, p = 0.03; that sum was not foretold.
-- **The measure foretold was a poor one.** The move of the rival at the store from need 16 to 48 is +0.30 ± 0.42 mV without the rule (expected +0.6), 0.00 with it: a rival that wins makes useless acts and is worn down again (−3.8 mV in seed 124), so its end says little.
+- **Four losses were more than foretold (1 to 3).** The order is kept by the rule and not only not lost by luck, as far as 12 seeds can say: 4 of 12 against 0 of 12 is p = 0.09 (Fisher, two-sided). With the lives of 48 needs run before (2 lost of 12 without, 0 of 8 with, other seeds), 6 of 24 against 0 of 20, p = 0.02; that sum was not foretold.
+- **The measure foretold was a poor one.** The move of the rival at the store from need 16 to 48 is +0.30 ± 0.42 mV without the rule (expected +0.6), 0.00 with it: a rival that wins makes useless acts and is worn down again (−3.8 mV in seed 124), so its end says little. *Chosen after the lives were read,* its climb from need 16 to its highest later reading, which that fall does not spoil: +0.70 ± 0.20 mV more without the rule, seed by seed (7 lives of 12 by some 0.8 mV or more, the others by 0.1 at most, none the other way), and 0.00 with it in 12 lives of 12.
 - **What the rival does before that has a law.** It climbs only where it was already high once the order was learned: 4.3 mV or more at need 16 in 7 lives, +0.2 to +0.5 mV every 8 needs; in the 5 where it was at 2.5 or less it does not move. The 4 lives lost are 4 of those 7, once it comes within some 0.5 mV of the right want (about 7 mV). *Foretold by it:* the other three (128, 129, 135; at 6.0, 5.1 and 6.6 mV at need 48) would lose the order in a longer life.
-- With the rule a rival can also be high at need 16 (4.2 to 4.8 mV in 5 lives), and stays there. Why it grows before the order holds is not traced.
+- With the rule a rival can also be high at need 16 (4.2 to 4.8 mV in 6 lives), and stays there. Why it grows before the order holds is not traced.
 - `better` is silent there too after an act that changes nothing (10 Hz at most over 1,364 acts): the loss comes from the marks, not from the signal.
 
