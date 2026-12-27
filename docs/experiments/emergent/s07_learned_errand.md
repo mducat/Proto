@@ -623,11 +623,11 @@ On the bench the hold of `better` works from about 11.5 to 12.5 only. But the be
 
 - **Corrected the same evening: the margin grows with the life, and this table sets lives of 16 needs beside lives of 48.** Over the same 16 needs and the same four seeds, `better` after `go`, `take`, `back`:
 
-| `BEFORE` | Hz, needs 1 to 16 | Hz, needs 9 to 16 | Learned by need 16 |
+| `BEFORE` | Hz, needs 1 to 16 | Hz, needs 9 to 16 | Come to the order by need 16 (six needs in a row) |
 |---|---|---|---|
 | 13.2 | 0 ± 0, 2 ± 1, 11 ± 0 | 0 ± 0, 4 ± 1, 15 ± 0 | 0 of 4 |
 | 12 | 9 ± 2, 30 ± 2, 30 ± 1 | 18 ± 5, 51 ± 4, 33 ± 1 | 4 of 4 |
-| 10.8 | 59 ± 2, 76 ± 1, 58 ± 3 | 107 ± 7, 120 ± 3, 69 ± 4 | 4 of 4 from need 5 to 7, two of them with a need lost by need 16 |
+| 10.8 | 59 ± 2, 76 ± 1, 58 ± 3 | 107 ± 7, 120 ± 3, 69 ± 4 | 4 of 4, from need 5 to 7; 2 of 4 by `learned`, the last six of the 16: seeds 12 and 13 lose need 13 |
 
   The reading does not change: 13.2 fails where 12 learns, on the same seeds and needs. But the margin after `go` at that age is 9 Hz as written, not 38; and the bench's 3 Hz (16 needs) set against the agent's 38 (48 needs) was mostly the length of the lives, which is why the wider margin of the agent foretold wrongly.
 - **Weaker by 10 %, the first step is no longer taught.** Foretold at 13.2: 3 lives of 4 and 3 to 10 Hz after `go`. Read: none, and 0 Hz. It may be late rather than lost: three lives of the four end with their last two or three needs in 4 acts, and `learned` asks for six; 16 needs do not say.
@@ -637,4 +637,8 @@ On the bench the hold of `better` works from about 11.5 to 12.5 only. But the be
 - **A sturdier signal is the next thing to build on this line**, by what was written before the run. Nothing in S07's reported circuit is changed.
 
 *An idea for that follow-up, not a plan, nothing run:* `better` after `go` falls about in a line with `BEFORE` (some 220, 95, 38 and 0 Hz at 9.6, 10.8, 12 and 13.2), and standing still is silent only from some value between 10.8 and 12. So the window is what separates the smallest rise the signal has to see from no rise at all: its width is the first step's share of the worth. Two ways out follow. Worths that fall off more steeply from the reward would widen the window, not remove it. A hold that sets itself, learned so that `better` is silent while nothing changes, as S02 learned its tone from inside, would do without a value to place.
+
+### At 13.2, late or lost? (written on 2026-12-27, before the run)
+
+*Run, if the night allows, last in the queue:* `BEFORE` 13.2 over 48 needs, `value`, `GO_BURST` 5, seeds 12 to 15. Read with `stretches.py`, by six needs from where the order holds. As written `go` is almost unpaid when the order comes to hold (0 Hz in the six needs before, 4 ± 1 in the six after, 49 to 56 later), so its silence in 16 needs does not say the order cannot be learned. *Expected:* late, not lost: at least 3 lives of 4 come to hold the order, from need 15 to 25, since the acts next to the reward are learned first and what is left to find is only the first. But `better` after `go` stays under 5 Hz to the end, so the first act is held by its lead alone and at least one life lets it go again. *Lost* if two lives or more never hold six needs in a row.
 
