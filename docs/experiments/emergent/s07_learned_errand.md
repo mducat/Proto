@@ -1,5 +1,7 @@
 # Experiment S07: the order of an errand learned in the agent's own circuit (`experiments/emergent/s07_learned_errand/`)
 
+**What the signal pays, found after the reports (2026-12-27, `s08_found_situations.md`, last sections):** once the situations are worth much, any act that changes the situation is paid, forward or not, since the old and the new one drive the worth together for some 70 ms. The order is learned before, while they are worth little and that overlap brings little; it is kept because no wrong act is then made, which the burst rule secures. The counts below stand.
+
 **State (2026-12-27): done, reported twice on 12 new seeds (GPU; the agent's life is not checked on Brian2, the bench is). With a learned worth of each situation, the agent learns the order of its errand in 12 lives of 12, none without a reward. With marks that need a burst (second report) it also keeps it: 0 lives of 12 lose the order over 48 needs, against 4 of 12 on the same seeds without that rule.** With the reward alone 6 lives of 12 learn (first report). Chosen by Mathias after S06. S04 learned one choice, S06 a sequence on a small circuit whose situations and
 acts the protocol played. Here the sequence is the one the wired agent has written in its circuit: go to the key, take it, come back to the store, use it (L128:
 `fetching`, `grasping`, `homing`, `applying`).
