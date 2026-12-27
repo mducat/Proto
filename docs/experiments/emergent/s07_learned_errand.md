@@ -621,10 +621,19 @@ On the bench the hold of `better` works from about 11.5 to 12.5 only. But the be
 | 10.8 | 48 | 4 of 4 | 6.3 ± 0.5 | 1.00 ± 0.00 | 95, 107, 71 | over 50 Hz after 58 % of 551 acts |
 | 9.6 | 48 | 1 of 1 (three lives owed) | 17 | | 221, 231, 142 | over 50 Hz after 99 % of 499 acts |
 
+- **Corrected the same evening: the margin grows with the life, and this table sets lives of 16 needs beside lives of 48.** Over the same 16 needs and the same four seeds, `better` after `go`, `take`, `back`:
+
+| `BEFORE` | Hz, needs 1 to 16 | Hz, needs 9 to 16 | Learned by need 16 |
+|---|---|---|---|
+| 13.2 | 0 ± 0, 2 ± 1, 11 ± 0 | 0 ± 0, 4 ± 1, 15 ± 0 | 0 of 4 |
+| 12 | 9 ± 2, 30 ± 2, 30 ± 1 | 18 ± 5, 51 ± 4, 33 ± 1 | 4 of 4 |
+| 10.8 | 59 ± 2, 76 ± 1, 58 ± 3 | 107 ± 7, 120 ± 3, 69 ± 4 | 4 of 4 from need 5 to 7, two of them with a need lost by need 16 |
+
+  The reading does not change: 13.2 fails where 12 learns, on the same seeds and needs. But the margin after `go` at that age is 9 Hz as written, not 38; and the bench's 3 Hz (16 needs) set against the agent's 38 (48 needs) was mostly the length of the lives, which is why the wider margin of the agent foretold wrongly.
 - **Weaker by 10 %, the first step is no longer taught.** Foretold at 13.2: 3 lives of 4 and 3 to 10 Hz after `go`. Read: none, and 0 Hz. It may be late rather than lost: three lives of the four end with their last two or three needs in 4 acts, and `learned` asks for six; 16 needs do not say.
 - **Stronger by 10 %, all learn as soon as before and end with the order, but standing still is paid.** In three lives of the four, once the order holds, one or two needs are lost whole (5 needs of 192): at the store with the thing in hand, the situation worth most, the agent wants again what changes nothing, 60 to 68 times, and `better` pays it some 110 Hz each time, until the need's time is over. The next need goes right. Foretold: `better` firing there; the needs lost were not foretold at this value.
 - **At 9.6 the one life kept** loses eight needs in a row so (needs 9 to 16), then holds the order to need 48. One lock in four lives was the prediction, so it stands. The three other lives were killed by their memory limit (a life that locks makes many times the acts); they are run again over 24 needs, for how often it happens.
-- **So the narrow window is the circuit's, not the bench's.** The agent's margin after `go` (38 Hz against 3 on the bench) does not widen it. The two sides are not alike: too weak, the order is not learned in time; too strong, it is learned, and some needs are lost in the most valued situation. *As a law:* the needs lost come where a situation is worth most, and grow with the signal's strength.
+- **So the narrow window is the circuit's, not the bench's.** The agent's margin after `go`, over the same 16 needs (9 Hz against 3 on the bench), does not widen it. The two sides are not alike: too weak, the order is not learned in time; too strong, it is learned, and some needs are lost in the most valued situation. *As a law:* the needs lost come where a situation is worth most, and grow with the signal's strength.
 - **A sturdier signal is the next thing to build on this line**, by what was written before the run. Nothing in S07's reported circuit is changed.
 
 *An idea for that follow-up, not a plan, nothing run:* `better` after `go` falls about in a line with `BEFORE` (some 220, 95, 38 and 0 Hz at 9.6, 10.8, 12 and 13.2), and standing still is silent only from some value between 10.8 and 12. So the window is what separates the smallest rise the signal has to see from no rise at all: its width is the first step's share of the worth. Two ways out follow. Worths that fall off more steeply from the reward would widen the window, not remove it. A hold that sets itself, learned so that `better` is silent while nothing changes, as S02 learned its tone from inside, would do without a value to place.
