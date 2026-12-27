@@ -1,8 +1,16 @@
-"""What fires around each unrewarded burst of `better` on S08's bench: leak08.py OUT SEEDS NEEDS SETTING..."""
+"""What fires around each unrewarded burst of `better` on S08's bench, on the GPU: python leak.py OUT.json SEEDS NEEDS SETTING...   (settings as ONE=1+MATCH=6.48)
+OUT.json keeps, for each life, its bursts of `better` (s) and, for each pattern of senses held 100 ms or more, how many bins of 20 ms each set of units answered in:
+    python leak.py read OUT.json      a line per life: patterns with two units or more (over 20 bins, 0.4 s), and the bursts."""
 import os, sys, json, warnings; warnings.filterwarnings("ignore")
 import numpy as np
 from pathlib import Path
+if sys.argv[1] == "read":
+    for r in json.load(open(sys.argv[2], encoding="utf8")):
+        two = [(p["pattern"], u, k) for p in r["patterns"] for u, k in p["answering"] if len(u) > 1 and k > 20]
+        print(f"{r['setting']:24s} seed {r['seed']}, {r['seconds']:.0f} s: {len(r['bursts'])} bursts of better; {len({tuple(t[0]) for t in two})} of {len(r['patterns'])} patterns with two units", two)
+    raise SystemExit
 out, seeds, needs, *settings = sys.argv[1:]
+kept = []
 from proto.lif.lang.runner import protocol
 from proto.lif.live import play_live
 from proto.lif.sim.gpu import GpuBatch, listen
@@ -39,8 +47,12 @@ for copy, j in zip(net.copies, jobs):
         if (L6[:, k - 5:k + 1].all(1) == L6[:, k]).all() and L6[:, k].sum() == 3 and not L6[:, k-5:k+1].any(1)[~L6[:, k]].any(): seen.setdefault(tuple(np.flatnonzero(L6[:, k])), []).append(tuple(np.flatnonzero(H16[:, k])))
     from collections import Counter
     for pat, us in seen.items(): print("   pattern", pat, "steady %.1f s, units answering:" % (len(us) * B / 1000), dict(Counter(us).most_common(4)))
+    kept.append(dict(setting=j[0], seed=j[1], needs=int(needs), condition="unpaid", seconds=float(end / 1000), bursts=[float(T[i] / 1000) for i in on],
+                     patterns=[dict(pattern=[int(x) for x in pat], answering=[[[int(x) for x in u], k] for u, k in Counter(us).most_common()]) for pat, us in seen.items()]))
     for i in on[:int(os.environ.get("BURSTS", 7))]:
         t = T[i]; print(f"  burst at {t/1000:.2f} s, {h[i:i+10].sum():.1f} spikes a cell in 200 ms; bins of 40 ms from -200 to +120")
         for n in sp:
             r = [rate(n, a, a + 40) for a in np.arange(t - 200, t + 120, 40)]
             if max(r) > 3 and (n.split("_")[0] in ("case", "answer", "held", "sit", "sight", "better", "just", "worse", "worth", "before", "lately", "moving") or max(r) - min(r) > 30): print(f"     {n:13s}", " ".join(f"{x:4.0f}" for x in r))
+if out.endswith(".json"):
+    Path(out).write_text(json.dumps(kept), encoding="utf8")

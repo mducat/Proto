@@ -1,0 +1,378 @@
+# D:/dev/Proto/results/scratch/wt/results/scratch/leak08.py x 1,2 2 ONE=1 ONE=1+MATCH=6.48 ONE=1+AGAINST=3.52 ONCE=1 ONCE=1+MATCH=6.48 ONCE=1+AGAINST=3.52 VETO=1 VETO=1+ONCE=1 VETO=1+ONCE=1+HELD=12 VETO=1+ONCE=1+PUSH=7.2 VETO=1+ONCE=1+PUSH=10.8 VETO=1+ONCE=1+HELD=18 {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'BURSTS': '1'} 2026-12-26T20:40:02
+===== ONE=1 seed 1 bursts of better 0 in 99 s
+  case_0 typical rate on 258 Hz
+  case_1 typical rate on 258 Hz
+  case_6 typical rate on 255 Hz
+  case_8 typical rate on 255 Hz
+  case_9 typical rate on 42 Hz
+  case_10 typical rate on 0 Hz
+  case_12 typical rate on 258 Hz
+  case_14 typical rate on 255 Hz
+   pattern (1, 3, 5) steady 7.4 s, units answering: {(6,): 349, (): 19}
+   pattern (1, 2, 5) steady 5.3 s, units answering: {(8,): 238, (): 25}
+   pattern (0, 3, 5) steady 10.4 s, units answering: {(14,): 500, (): 20}
+   pattern (0, 3, 4) steady 53.8 s, units answering: {(1,): 2449, (1, 9): 220, (): 21}
+   pattern (1, 3, 4) steady 9.6 s, units answering: {(12,): 461, (): 19}
+   pattern (1, 2, 4) steady 3.6 s, units answering: {(0,): 182}
+===== ONE=1 seed 2 bursts of better 0 in 94 s
+  case_2 typical rate on 258 Hz
+  case_3 typical rate on 180 Hz
+  case_4 typical rate on 102 Hz
+  case_7 typical rate on 258 Hz
+  case_8 typical rate on 258 Hz
+  case_9 typical rate on 0 Hz
+  case_10 typical rate on 258 Hz
+  case_13 typical rate on 258 Hz
+  case_15 typical rate on 258 Hz
+   pattern (1, 3, 5) steady 22.1 s, units answering: {(15,): 1084, (): 20}
+   pattern (0, 3, 5) steady 7.6 s, units answering: {(10,): 359, (): 19}
+   pattern (0, 3, 4) steady 14.2 s, units answering: {(8,): 686, (): 22}
+   pattern (1, 3, 4) steady 14.4 s, units answering: {(4, 13): 684, (): 21, (13,): 15}
+   pattern (1, 2, 4) steady 3.8 s, units answering: {(3, 7): 155, (): 21, (7,): 12}
+   pattern (1, 2, 5) steady 23.0 s, units answering: {(2,): 1131, (): 17}
+===== ONE=1+MATCH=6.48 seed 1 bursts of better 0 in 127 s
+  case_0 typical rate on 352 Hz
+  case_1 typical rate on 355 Hz
+  case_4 typical rate on 352 Hz
+  case_5 typical rate on 355 Hz
+  case_6 typical rate on 352 Hz
+  case_10 typical rate on 0 Hz
+  case_14 typical rate on 352 Hz
+   pattern (1, 3, 5) steady 10.3 s, units answering: {(6,): 494, (): 19}
+   pattern (1, 2, 5) steady 23.3 s, units answering: {(14,): 1147, (): 20}
+   pattern (0, 3, 5) steady 10.0 s, units answering: {(4,): 479, (): 21, (4, 6): 1}
+   pattern (0, 3, 4) steady 51.9 s, units answering: {(1,): 2571, (): 22}
+   pattern (1, 3, 4) steady 10.6 s, units answering: {(5,): 510, (): 20}
+   pattern (1, 2, 4) steady 10.2 s, units answering: {(0,): 507, (): 3}
+===== ONE=1+MATCH=6.48 seed 2 bursts of better 0 in 128 s
+  case_0 typical rate on 355 Hz
+  case_4 typical rate on 355 Hz
+  case_5 typical rate on 338 Hz
+  case_7 typical rate on 355 Hz
+  case_9 typical rate on 355 Hz
+  case_14 typical rate on 355 Hz
+  case_15 typical rate on 355 Hz
+   pattern (1, 3, 5) steady 26.6 s, units answering: {(15,): 1309, (): 20}
+   pattern (1, 2, 5) steady 9.1 s, units answering: {(0,): 429, (): 25}
+   pattern (0, 3, 5) steady 8.8 s, units answering: {(14,): 415, (): 24, (14, 15): 1}
+   pattern (0, 3, 4) steady 54.5 s, units answering: {(5, 7): 2682, (): 29, (7,): 13, (4, 5, 7): 1}
+   pattern (1, 3, 4) steady 14.1 s, units answering: {(4,): 685, (): 19}
+   pattern (1, 2, 4) steady 6.3 s, units answering: {(9,): 294, (): 21, (4, 9): 1}
+===== ONE=1+AGAINST=3.52 seed 1 bursts of better 0 in 139 s
+  case_3 typical rate on 342 Hz
+  case_5 typical rate on 345 Hz
+  case_6 typical rate on 342 Hz
+  case_9 typical rate on 345 Hz
+  case_10 typical rate on 325 Hz
+  case_11 typical rate on 342 Hz
+  case_14 typical rate on 342 Hz
+   pattern (1, 3, 5) steady 10.9 s, units answering: {(6,): 524, (): 19, (6, 14): 1, (3, 6): 1}
+   pattern (1, 2, 5) steady 23.6 s, units answering: {(10, 14): 1143, (): 23, (14,): 15}
+   pattern (0, 3, 5) steady 11.5 s, units answering: {(3,): 553, (): 22}
+   pattern (0, 3, 4) steady 58.7 s, units answering: {(9,): 2915, (): 20, (5, 9): 1}
+   pattern (1, 3, 4) steady 15.7 s, units answering: {(5,): 763, (): 18, (5, 11): 2, (5, 9): 1}
+   pattern (1, 2, 4) steady 9.0 s, units answering: {(11,): 447, (): 2}
+===== ONE=1+AGAINST=3.52 seed 2 bursts of better 0 in 90 s
+  case_0 typical rate on 345 Hz
+  case_2 typical rate on 328 Hz
+  case_3 typical rate on 345 Hz
+  case_4 typical rate on 345 Hz
+  case_7 typical rate on 345 Hz
+  case_8 typical rate on 345 Hz
+  case_9 typical rate on 0 Hz
+  case_10 typical rate on 345 Hz
+  case_12 typical rate on 345 Hz
+  case_15 typical rate on 345 Hz
+   pattern (1, 3, 5) steady 18.1 s, units answering: {(15,): 888, (): 19}
+   pattern (1, 2, 5) steady 2.6 s, units answering: {(12,): 103, (): 25}
+   pattern (0, 3, 5) steady 3.8 s, units answering: {(7, 10): 152, (): 27, (10,): 12}
+   pattern (0, 3, 4) steady 38.3 s, units answering: {(8,): 1889, (): 23, (0, 2, 8): 1}
+   pattern (1, 3, 4) steady 14.4 s, units answering: {(0, 2): 680, (): 23, (0,): 16, (0, 2, 8): 1}
+   pattern (1, 2, 4) steady 5.1 s, units answering: {(3, 4): 221, (): 19, (3,): 15, (0, 2, 3, 4): 1}
+===== ONCE=1 seed 1 bursts of better 0 in 96 s
+  case_2 typical rate on 255 Hz
+  case_6 typical rate on 255 Hz
+  case_9 typical rate on 255 Hz
+  case_10 typical rate on 255 Hz
+  case_11 typical rate on 222 Hz
+  case_12 typical rate on 258 Hz
+  case_15 typical rate on 258 Hz
+   pattern (1, 3, 5) steady 7.7 s, units answering: {(6,): 366, (): 19}
+   pattern (1, 2, 5) steady 6.6 s, units answering: {(10,): 305, (): 26}
+   pattern (0, 3, 5) steady 5.0 s, units answering: {(2,): 230, (): 22}
+   pattern (0, 3, 4) steady 51.1 s, units answering: {(15,): 2535, (): 22}
+   pattern (1, 3, 4) steady 9.6 s, units answering: {(12,): 433, (): 48}
+   pattern (1, 2, 4) steady 7.7 s, units answering: {(9,): 379, (): 4}
+===== ONCE=1 seed 2 bursts of better 0 in 113 s
+  case_0 typical rate on 258 Hz
+  case_7 typical rate on 258 Hz
+  case_8 typical rate on 258 Hz
+  case_9 typical rate on 0 Hz
+  case_10 typical rate on 258 Hz
+  case_11 typical rate on 258 Hz
+  case_15 typical rate on 258 Hz
+   pattern (1, 3, 5) steady 19.5 s, units answering: {(15,): 953, (): 20}
+   pattern (0, 3, 5) steady 11.2 s, units answering: {(10,): 540, (): 20}
+   pattern (0, 3, 4) steady 34.8 s, units answering: {(8,): 1719, (): 23}
+   pattern (1, 3, 4) steady 7.1 s, units answering: {(7,): 337, (): 20}
+   pattern (1, 2, 4) steady 4.8 s, units answering: {(11,): 222, (): 18}
+   pattern (1, 2, 5) steady 27.2 s, units answering: {(0,): 1332, (): 28}
+===== ONCE=1+MATCH=6.48 seed 1 bursts of better 1 in 105 s
+  case_0 typical rate on 355 Hz
+  case_4 typical rate on 355 Hz
+  case_6 typical rate on 352 Hz
+  case_9 typical rate on 355 Hz
+  case_10 typical rate on 355 Hz
+  case_14 typical rate on 352 Hz
+   pattern (1, 3, 5) steady 7.4 s, units answering: {(6,): 352, (): 19}
+   pattern (1, 2, 5) steady 18.1 s, units answering: {(14,): 883, (): 23, (6, 14): 1}
+   pattern (0, 3, 5) steady 7.6 s, units answering: {(0,): 358, (): 21}
+   pattern (0, 3, 4) steady 44.9 s, units answering: {(9,): 2222, (): 21}
+   pattern (1, 3, 4) steady 9.6 s, units answering: {(10,): 461, (): 20}
+   pattern (1, 2, 4) steady 8.8 s, units answering: {(4,): 423, (): 17}
+  burst at 42.54 s, 4.6 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_0           0    0    0    0   94   16    0    0
+     case_6           0    0    0    0  175  375  356  354
+     case_10          0    0    0    0   98   12    0    0
+     case_14          0    0    0    0   95   20    0    0
+     held_in_0        0    0    0    0  125  125    0    0
+     held_in_6        0    0    0    0  150  449  451  450
+     held_in_10       0    0    0    0  125  129    0    0
+     held_in_14       0    0    0    0  125  134    0    0
+     sit_new_0        0    0    0    0  100    2    0    0
+     sit_new_6        0    0    0    0  121    0    0    0
+     sit_new_10       0    0    0    0  100    5    0    0
+     sit_new_14       0    0    0    0   96   16    0    0
+     sit_old_0        0    0    0    0    1  201  166  110
+     sit_old_6        0    0    0    0    5  279  365  392
+     sit_old_10       0    0    0    0    0  209  171  112
+     sit_old_14       0    0    0    0    2  210  174  112
+     sight_0          0    0    0    0  124   85    0    0
+     sight_6          0    0    0    0  129  165  136  140
+     sight_10         0    0    0    0  125   94    0    0
+     sight_14         0    0    0    0  122   90    0    0
+     better           0    0    0    0    0  114    0    0
+     just_changed     0    0    0    0  100  106    0    0
+     worth           13   11   10   10   49   80   28   24
+     lately          15   12   10    9   10   35   36   31
+     before          13   13   10   13   12   14   17   23
+     line_1           0    0    0    0  209  416  404  391
+     line_3           0    0    0    0  210  415  405  390
+     line_5           0    0    0    0  208  418  409  384
+===== ONCE=1+MATCH=6.48 seed 2 bursts of better 1 in 162 s
+  case_1 typical rate on 355 Hz
+  case_7 typical rate on 355 Hz
+  case_8 typical rate on 355 Hz
+  case_9 typical rate on 355 Hz
+  case_11 typical rate on 355 Hz
+  case_15 typical rate on 355 Hz
+   pattern (1, 3, 5) steady 22.8 s, units answering: {(15,): 1121, (): 20}
+   pattern (1, 2, 5) steady 31.1 s, units answering: {(11,): 1532, (): 22, (11, 15): 1}
+   pattern (0, 3, 5) steady 8.5 s, units answering: {(9,): 406, (): 19}
+   pattern (0, 3, 4) steady 71.3 s, units answering: {(8,): 3542, (): 20, (1, 8): 1}
+   pattern (1, 3, 4) steady 14.1 s, units answering: {(1,): 684, (): 21}
+   pattern (1, 2, 4) steady 6.0 s, units answering: {(7,): 281, (): 18}
+  burst at 70.84 s, 4.6 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_1           0    0    0    0   79   31    0    0
+     case_9           0    0    0    0   81   28    0    0
+     case_11          0    0    0    0   89   29    0    0
+     case_15          0    0    0    0  152  374  359  351
+     held_in_1        0    0    0    0  100  149    0    0
+     held_in_9        0    0    0    0  100  150    0    0
+     held_in_11       0    0    0    0  101  167    0    0
+     held_in_15       0    0    0    0  125  450  450  450
+     sit_new_1        0    0    0    0   75   24    0    0
+     sit_new_9        0    0    0    0   75   21    0    0
+     sit_new_11       0    0    0    0   75   55    0    0
+     sit_new_15       0    0    0    0  100   25    0    0
+     sit_old_1        0    0    0    0    1  195  174  111
+     sit_old_9        0    0    0    0    1  191  171  116
+     sit_old_11       0    0    0    0    0  192  182  129
+     sit_old_15       0    0    0    0    0  265  362  391
+     sight_1          0    0    0    0  100  112    0    0
+     sight_9          0    0    0    0  100  119    0    0
+     sight_11         0    0    0    0  100  120    0    0
+     sight_15         0    0    0    0  120  170  139  144
+     better           0    0    0    0    0  115    0    0
+     just_changed     0    0    0    0   75  134    0    0
+     worth           11    8   10    9   38   91   26   30
+     lately          14   11   10    9   14   28   37   31
+     before          12    9   12   11   16   13   22   22
+     line_1           0    0    0    0  181  419  406  394
+     line_3           0    0    0    0  179  420  410  389
+     line_5           0    0    0    0  181  419  410  389
+===== ONCE=1+AGAINST=3.52 seed 1 bursts of better 1 in 82 s
+  case_4 typical rate on 342 Hz
+  case_5 typical rate on 340 Hz
+  case_6 typical rate on 342 Hz
+  case_9 typical rate on 342 Hz
+  case_13 typical rate on 342 Hz
+  case_14 typical rate on 342 Hz
+   pattern (1, 3, 5) steady 13.6 s, units answering: {(6,): 660, (): 19}
+   pattern (1, 2, 5) steady 11.7 s, units answering: {(14,): 561, (): 25}
+   pattern (0, 3, 5) steady 8.9 s, units answering: {(13,): 418, (): 25}
+   pattern (0, 3, 4) steady 25.4 s, units answering: {(4,): 1251, (): 21}
+   pattern (1, 3, 4) steady 4.5 s, units answering: {(9,): 204, (): 20, (5, 9): 1}
+   pattern (1, 2, 4) steady 8.8 s, units answering: {(5,): 424, (): 18}
+  burst at 51.98 s, 6.8 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_6           0    0    0    0   75  359  356  335
+     case_9           0    0    0    0   32   91    6    0
+     case_13          0    0    0    0   38   96    1    0
+     case_14          0    0    0    0   41   91    6    0
+     held_in_6        0    0    0    0   48  427  450  450
+     held_in_9        0    0    0    0    1  282    0    0
+     held_in_13       0    0    0    0    9  306    1    0
+     held_in_14       0    0    0    0   22  301    0    0
+     sit_new_6        0    0    0    0   20   82    0    0
+     sit_new_9        0    0    0    0    0   86    0    0
+     sit_new_13       0    0    0    0    0  125    0    0
+     sit_new_14       0    0    0    0    0  104    0    0
+     sit_old_6        0    0    0    0    0  204  352  385
+     sit_old_9        0    0    0    0    0  159  204  152
+     sit_old_13       0    0    0    0    0  159  221  162
+     sit_old_14       0    0    0    0    0  165  225  169
+     sight_6          0    0    0    0   30  236  135  140
+     sight_9          0    0    0    0    0  225    0    0
+     sight_13         0    0    0    0    0  231    4    0
+     sight_14         0    0    0    0    0  238    2    0
+     better           0    0    0    0    0  133   37    0
+     just_changed     0    0    0    0    0  199    0    0
+     worth           10    9   14   14   10  112   35   26
+     lately          11    8   11   14   11   26   40   29
+     before          15   10   11   11   10   14   16   21
+     line_1           0    0    0    0  100  415  411  396
+     line_3           0    0    0    0  100  414  411  394
+     line_5           0    0    0    0  100  419  406  398
+===== ONCE=1+AGAINST=3.52 seed 2 bursts of better 1 in 165 s
+  case_1 typical rate on 345 Hz
+  case_2 typical rate on 345 Hz
+  case_9 typical rate on 0 Hz
+  case_11 typical rate on 345 Hz
+  case_12 typical rate on 345 Hz
+  case_13 typical rate on 345 Hz
+  case_15 typical rate on 345 Hz
+   pattern (1, 3, 5) steady 18.5 s, units answering: {(15,): 906, (): 19, (11, 15): 1}
+   pattern (0, 3, 5) steady 9.3 s, units answering: {(11,): 442, (): 24}
+   pattern (1, 2, 5) steady 30.8 s, units answering: {(13,): 1519, (): 23}
+   pattern (0, 3, 4) steady 73.1 s, units answering: {(2,): 3633, (): 24}
+   pattern (1, 3, 4) steady 14.4 s, units answering: {(1,): 700, (): 20}
+   pattern (1, 2, 4) steady 9.9 s, units answering: {(12,): 475, (): 20}
+  burst at 82.94 s, 7.9 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_1           0    0    0    0   92   38    1    0
+     case_11          0    0    0    0   96   39    5    0
+     case_13          0    0    0    0   96   35    4    1
+     case_15          0    0    0    0  176  358  351  338
+     held_in_1        0    0    0    0  126  174    0    0
+     held_in_11       0    0    0    0  126  178    0    0
+     held_in_13       0    0    0    0  125  180    0    0
+     held_in_15       0    0    0    0  164  436  450  450
+     sit_new_1        0    0    0    0  100   16    0    0
+     sit_new_11       0    0    0    0  100    5    0    0
+     sit_new_13       0    0    0    0   96   12    0    0
+     sit_new_15       0    0    0    0  125    0    0    0
+     sit_old_1        0    0    0    0    2  221  202  139
+     sit_old_11       0    0    0    0    2  232  198  139
+     sit_old_13       0    0    0    0    1  236  199  142
+     sit_old_15       0    0    0    0    8  280  362  399
+     sight_1          0    0    0    0  125  104    0    0
+     sight_11         0    0    0    0  125  105    0    0
+     sight_13         0    0    0    0  125  112    0    0
+     sight_15         0    0    0    0  142  160  139  140
+     better           0    0    0    0    0  198    0    0
+     just_changed     0    0    0    0  100  109    0    0
+     worth           12   10   11   12   49   86   30   27
+     lately           7   10   13   13   12   34   36   35
+     before          10   10    9   12   12   12   19   22
+     line_1           0    0    0    0  225  405  419  382
+     line_3           0    0    0    0  225  405  419  376
+     line_5           0    0    0    0  225  405  419  382
+===== VETO=1 seed 1 bursts of better 0 in 91 s
+   pattern (1, 3, 5) steady 15.2 s, units answering: {(): 761}
+   pattern (1, 2, 5) steady 30.3 s, units answering: {(): 1515}
+   pattern (0, 3, 5) steady 9.1 s, units answering: {(): 457}
+   pattern (0, 3, 4) steady 20.9 s, units answering: {(): 1045}
+   pattern (1, 3, 4) steady 3.5 s, units answering: {(): 176}
+   pattern (1, 2, 4) steady 2.5 s, units answering: {(): 127}
+===== VETO=1 seed 2 bursts of better 0 in 125 s
+  case_9 typical rate on 0 Hz
+   pattern (1, 3, 5) steady 27.6 s, units answering: {(): 1382}
+   pattern (0, 3, 5) steady 16.9 s, units answering: {(): 847}
+   pattern (1, 2, 5) steady 1.4 s, units answering: {(): 68}
+   pattern (0, 3, 4) steady 28.7 s, units answering: {(): 1436}
+   pattern (1, 3, 4) steady 21.1 s, units answering: {(): 1055}
+   pattern (1, 2, 4) steady 20.1 s, units answering: {(): 1006}
+===== VETO=1+ONCE=1 seed 1 bursts of better 0 in 91 s
+   pattern (1, 3, 5) steady 15.2 s, units answering: {(): 761}
+   pattern (1, 2, 5) steady 30.3 s, units answering: {(): 1515}
+   pattern (0, 3, 5) steady 9.1 s, units answering: {(): 457}
+   pattern (0, 3, 4) steady 20.9 s, units answering: {(): 1045}
+   pattern (1, 3, 4) steady 3.5 s, units answering: {(): 176}
+   pattern (1, 2, 4) steady 2.5 s, units answering: {(): 127}
+===== VETO=1+ONCE=1 seed 2 bursts of better 0 in 125 s
+  case_9 typical rate on 0 Hz
+   pattern (1, 3, 5) steady 27.6 s, units answering: {(): 1382}
+   pattern (0, 3, 5) steady 16.9 s, units answering: {(): 847}
+   pattern (1, 2, 5) steady 1.4 s, units answering: {(): 68}
+   pattern (0, 3, 4) steady 28.7 s, units answering: {(): 1436}
+   pattern (1, 3, 4) steady 21.1 s, units answering: {(): 1055}
+   pattern (1, 2, 4) steady 20.1 s, units answering: {(): 1006}
+===== VETO=1+ONCE=1+HELD=12 seed 1 bursts of better 0 in 91 s
+   pattern (1, 3, 5) steady 15.2 s, units answering: {(): 761}
+   pattern (1, 2, 5) steady 30.3 s, units answering: {(): 1515}
+   pattern (0, 3, 5) steady 9.1 s, units answering: {(): 457}
+   pattern (0, 3, 4) steady 20.9 s, units answering: {(): 1045}
+   pattern (1, 3, 4) steady 3.5 s, units answering: {(): 176}
+   pattern (1, 2, 4) steady 2.5 s, units answering: {(): 127}
+===== VETO=1+ONCE=1+HELD=12 seed 2 bursts of better 0 in 125 s
+  case_9 typical rate on 0 Hz
+   pattern (1, 3, 5) steady 27.6 s, units answering: {(): 1382}
+   pattern (0, 3, 5) steady 16.9 s, units answering: {(): 847}
+   pattern (1, 2, 5) steady 1.4 s, units answering: {(): 68}
+   pattern (0, 3, 4) steady 28.7 s, units answering: {(): 1436}
+   pattern (1, 3, 4) steady 21.1 s, units answering: {(): 1055}
+   pattern (1, 2, 4) steady 20.1 s, units answering: {(): 1006}
+===== VETO=1+ONCE=1+PUSH=7.2 seed 1 bursts of better 0 in 91 s
+   pattern (1, 3, 5) steady 15.2 s, units answering: {(): 761}
+   pattern (1, 2, 5) steady 30.3 s, units answering: {(): 1515}
+   pattern (0, 3, 5) steady 9.1 s, units answering: {(): 457}
+   pattern (0, 3, 4) steady 20.9 s, units answering: {(): 1045}
+   pattern (1, 3, 4) steady 3.5 s, units answering: {(): 176}
+   pattern (1, 2, 4) steady 2.5 s, units answering: {(): 127}
+===== VETO=1+ONCE=1+PUSH=7.2 seed 2 bursts of better 0 in 125 s
+  case_9 typical rate on 0 Hz
+   pattern (1, 3, 5) steady 27.6 s, units answering: {(): 1382}
+   pattern (0, 3, 5) steady 16.9 s, units answering: {(): 847}
+   pattern (1, 2, 5) steady 1.4 s, units answering: {(): 68}
+   pattern (0, 3, 4) steady 28.7 s, units answering: {(): 1436}
+   pattern (1, 3, 4) steady 21.1 s, units answering: {(): 1055}
+   pattern (1, 2, 4) steady 20.1 s, units answering: {(): 1006}
+===== VETO=1+ONCE=1+PUSH=10.8 seed 1 bursts of better 0 in 91 s
+   pattern (1, 3, 5) steady 15.2 s, units answering: {(): 761}
+   pattern (1, 2, 5) steady 30.3 s, units answering: {(): 1515}
+   pattern (0, 3, 5) steady 9.1 s, units answering: {(): 457}
+   pattern (0, 3, 4) steady 20.9 s, units answering: {(): 1045}
+   pattern (1, 3, 4) steady 3.5 s, units answering: {(): 176}
+   pattern (1, 2, 4) steady 2.5 s, units answering: {(): 127}
+===== VETO=1+ONCE=1+PUSH=10.8 seed 2 bursts of better 0 in 125 s
+  case_9 typical rate on 0 Hz
+   pattern (1, 3, 5) steady 27.6 s, units answering: {(): 1382}
+   pattern (0, 3, 5) steady 16.9 s, units answering: {(): 847}
+   pattern (1, 2, 5) steady 1.4 s, units answering: {(): 68}
+   pattern (0, 3, 4) steady 28.7 s, units answering: {(): 1436}
+   pattern (1, 3, 4) steady 21.1 s, units answering: {(): 1055}
+   pattern (1, 2, 4) steady 20.1 s, units answering: {(): 1006}
+===== VETO=1+ONCE=1+HELD=18 seed 1 bursts of better 0 in 91 s
+   pattern (1, 3, 5) steady 15.2 s, units answering: {(): 761}
+   pattern (1, 2, 5) steady 30.3 s, units answering: {(): 1515}
+   pattern (0, 3, 5) steady 9.1 s, units answering: {(): 457}
+   pattern (0, 3, 4) steady 20.9 s, units answering: {(): 1045}
+   pattern (1, 3, 4) steady 3.5 s, units answering: {(): 176}
+   pattern (1, 2, 4) steady 2.5 s, units answering: {(): 127}
+===== VETO=1+ONCE=1+HELD=18 seed 2 bursts of better 0 in 125 s
+  case_9 typical rate on 0 Hz
+   pattern (1, 3, 5) steady 27.6 s, units answering: {(): 1382}
+   pattern (0, 3, 5) steady 16.9 s, units answering: {(): 847}
+   pattern (1, 2, 5) steady 1.4 s, units answering: {(): 68}
+   pattern (0, 3, 4) steady 28.7 s, units answering: {(): 1436}
+   pattern (1, 3, 4) steady 21.1 s, units answering: {(): 1055}
+   pattern (1, 2, 4) steady 20.1 s, units answering: {(): 1006}

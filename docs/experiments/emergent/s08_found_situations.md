@@ -117,7 +117,7 @@ So the values should not hold both ways: they sit nearer the side where a unit m
 - *The two first are as expected*: no unit knows its own pattern, and choices are made on none.
 - *The two others are not.* With nothing paid, `better` fires all the same after some acts (61 of 1,193 acts at `MATCH` 6.48, 640 of 1,151 at `AGAINST` 3.52, against 1 of 1,489 as written), and wants climb to 5 to 8 mV on it. At `AGAINST` 3.52 one life learns the whole order so. This is S06's leak, by a new way: **the bar's `unpaid` line would have caught it, the table of successes would not.**
 
-**Cause, traced (`leak.py`, `results/s08_1_bench_two_units_trace.txt`): two units answer to one pattern.** In 11 bursts of 11 printed (four lives), two units come on together, each brings its own worth, `worth` rises by as much as for a better situation, and `better` fires. The veto on what is new lasts some 60 ms and ends first. The two are twins (both written with the pattern) or a unit and its neighbour, which answers at a third of the rate when the room is too small.
+**Cause, traced (`leak.py`, `results/s08_1_bench_two_units_read.txt`): two units answer to one pattern.** In 11 bursts of 11 printed (four lives), two units come on together, each brings its own worth, `worth` rises by as much as for a better situation, and `better` fires. The veto on what is new lasts some 60 ms and ends first. The two are twins (both written with the pattern) or a unit and its neighbour, which answers at a third of the rate when the room is too small.
 Two other causes were guessed before the trace, units that fire harder and one that flickers: neither is it. As written, twins exist too (3 `recruited` lives of 4), but no unrewarded life had any.
 
 **The cure tried: one answers** (`ONE`, 0 in all that is above). The units that know the pattern go through a winner-take-all, and what follows hears the winner. *Expected, before it runs:* the bursts go at every setting; `unpaid` picks the right want first no more than as written (0.34) and learns in no life; `recruited` still learns in 4 of 4 as written and at `MATCH` 6.48. The cost: with twins, now one and now the other wins, so what is learned is split and a life may learn later.
@@ -137,7 +137,7 @@ A unit written with the pattern is held back by nothing; a neighbour by a whole 
 With `ONE`, the worth can still step when one twin takes over from the other: `better` is read at each change of winner within a pattern.
 *Expected:* `ONE` stops the bursts that two units make together but not all, and does nothing for the room; `ONCE` with `VETO` leaves no twin, and holds at ±20 % on both of its values. **If `VETO` does not hold here, step 2 is not started with it.**
 
-**First look (two seeds, 2 needs, nothing paid, `leak.py`, `results/s08_1_bench_cures_trace.txt`), as written and with `MATCH` 6.48 or `AGAINST` 3.52:**
+**First look (two seeds, 2 needs, nothing paid, `leak.py`, `results/s08_1_bench_cures_read.txt`), as written and with `MATCH` 6.48 or `AGAINST` 3.52:**
 
 | | Patterns with two units, 6 lives | Bursts of `better` | |
 |---|---|---|---|
@@ -197,4 +197,4 @@ Each unit fires when both of two lines are on. Nothing is written, nothing compe
 *Expected:* at least 3 lives of 4 at every setting, most from need 10 to 14. *Held if so.* If a setting still falls under 3, that value is where the rule does not hold, and step 2 is not begun before it is understood.
 With it the twins: `ONE` without `ONCE`, nothing paid (`leak.py`, seeds 1 and 2, as written, `MATCH` 6.48, `AGAINST` 3.52), now that the winner does not stick. *Expected:* patterns with two units, as before, and no burst of `better`.
 
-**The twins, read (`results/s08_1_bench_twins_trace.txt`, 8 lives of 2 needs, nothing paid): as expected.** Seven patterns have two units, in 4 of the 8 lives (`ONE` alone: none as written, 3 with `MATCH` 6.48, 1 with `AGAINST` 3.52; `VETO` with `ONE`: 3, all in one life), and `better` fires in none of the 8. The control the first table lacked is there: twins, nothing paid, nothing taught. One heard is enough for the signal; no second unit picked keeps what is learned in one place.
+**The twins, read (`results/s08_1_bench_twins_gpu.json`, 8 lives of 2 needs, nothing paid): as expected.** Seven patterns have two units, in 4 of the 8 lives (`ONE` alone: none as written, 3 with `MATCH` 6.48, 1 with `AGAINST` 3.52; `VETO` with `ONE`: 3, all in one life), and `better` fires in none of the 8. The control the first table lacked is there: twins, nothing paid, nothing taught. One heard is enough for the signal; no second unit picked keeps what is learned in one place.

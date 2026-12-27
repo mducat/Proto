@@ -1,0 +1,310 @@
+# D:/dev/Proto/results/scratch/wt/results/scratch/leak08.py x 1,2 1 none MATCH=6.48 AGAINST=3.52 {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src'} 2026-12-26T20:11:54
+===== none seed 1 bursts of better 0 in 44 s
+  case_2 typical rate on 335 Hz
+  case_3 typical rate on 255 Hz
+  case_6 typical rate on 255 Hz
+  case_8 typical rate on 255 Hz
+  case_10 typical rate on 0 Hz
+  case_11 typical rate on 255 Hz
+  case_14 typical rate on 255 Hz
+===== none seed 2 bursts of better 0 in 21 s
+  case_7 typical rate on 258 Hz
+  case_8 typical rate on 258 Hz
+  case_9 typical rate on 0 Hz
+  case_10 typical rate on 258 Hz
+  case_11 typical rate on 258 Hz
+  case_15 typical rate on 258 Hz
+===== MATCH=6.48 seed 1 bursts of better 0 in 31 s
+  case_3 typical rate on 352 Hz
+  case_4 typical rate on 352 Hz
+  case_5 typical rate on 355 Hz
+  case_6 typical rate on 352 Hz
+  case_10 typical rate on 0 Hz
+  case_13 typical rate on 355 Hz
+  case_14 typical rate on 352 Hz
+  case_15 typical rate on 355 Hz
+===== MATCH=6.48 seed 2 bursts of better 2 in 84 s
+  case_0 typical rate on 355 Hz
+  case_2 typical rate on 355 Hz
+  case_8 typical rate on 285 Hz
+  case_9 typical rate on 355 Hz
+  case_11 typical rate on 355 Hz
+  case_12 typical rate on 142 Hz
+  case_13 typical rate on 358 Hz
+  case_15 typical rate on 358 Hz
+  burst at 38.10 s, 0.5 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_2         356  354  358  328  205    0    0    0
+     case_11          0    0    0   58  328  361  355  355
+     case_12          0    0    0   22  131  148  140  144
+     held_in_2      459  457  462  456  452  194    1    0
+     held_in_11       0    0    0    0  326  449  450  450
+     held_in_12       0    0    0    0  189  391  414  429
+     sit_new_11       0    0    0    0   98    0    0    0
+     sit_new_12       0    0    0    0  105    0    0    0
+     sit_old_2      426  428  426  426  428  416  388  351
+     sit_old_11       0    0    0    0  100  332  375  399
+     sit_old_12       0    0    0    0   32  284  359  388
+     sight_2        136  141  145  135  142   85    0    0
+     sight_11         0    0    0    0  216  141  131  141
+     sight_12         0    0    0    0  176  146  140  139
+     better           0    0    0    0    0   13    0    0
+     just_changed     0    0    0    0  160    8    0    0
+     worth           25   24   28   28   67   65   48   42
+     lately          21   22   24   22   24   44   45   46
+     before          19   20   19   22   21   24   31   35
+     moving          98   94   49    0    0    0    0    0
+     line_0           0    0    0    0  211  400  399  401
+     line_1         400  400  400  230    0    0    0    0
+  burst at 80.30 s, 3.5 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_2         355  360  356  330  246    9    0    0
+     case_8           0    0    0   41  260  286  286  284
+     case_9           0    0    0   51  322  361  359  355
+     held_in_2      462  458  457  458  458  279    1    0
+     held_in_8        0    0    0    0  300  431  446  450
+     held_in_9        0    0    0    0  325  448  445  457
+     sit_new_8        0    0    0    0   92    0    0    0
+     sit_new_9        0    0    0    0  110    0    0    0
+     sit_old_2      425  425  425  425  425  422  399  354
+     sit_old_8        0    0    0    0   85  324  372  398
+     sit_old_9        0    0    0    0   98  329  378  395
+     sight_2        141  134  140  138  135  112    1    0
+     sight_8          0    0    0    0  204  146  140  138
+     sight_9          0    0    0    0  221  136  135  138
+     better           0    0    0    0    0   83    4    0
+     just_changed     0    0    0    0  136    0    0    0
+     worth           23   24   24   28   72   62   43   46
+     lately          21   22   18   22   25   42   39   43
+     before          20   19   16   20   16   23   25   34
+     moving         108   98   51    0    0    0    0    0
+     line_2           0    0    0    0  158  398  398  400
+     line_3         399  399  399  231    0    0    0    0
+===== AGAINST=3.52 seed 1 bursts of better 40 in 94 s
+  case_6 typical rate on 340 Hz
+  case_9 typical rate on 340 Hz
+  case_10 typical rate on 322 Hz
+  case_14 typical rate on 340 Hz
+  case_15 typical rate on 85 Hz
+  burst at 16.14 s, 2.0 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_6         338  346  341  331  272   78    2    0
+     case_10          2    1    0   19  265  329  319  329
+     case_14          0    1    0   20  280  341  342  342
+     held_in_6      457  459  459  458  454  420  139    0
+     held_in_10       0    0    0    0  262  434  444  453
+     held_in_14       0    0    0    0  267  433  449  451
+     sit_new_10       0    0    0    0  124    0    0    0
+     sit_new_14       0    0    0    0  119    0    0    0
+     sit_old_6      424  426  424  426  422  426  411  386
+     sit_old_10       0    0    0    0   54  318  372  390
+     sit_old_14       0    0    0    0   56  311  372  396
+     sight_6        134  144  139  139  131  136   75    0
+     sight_10         0    0    0    0  196  136  140  141
+     sight_14         0    0    0    0  196  134  138  139
+     better           0    0    0    0    0   34   17    0
+     just_changed     0    0    0    0  150    2    0    0
+     worth           26   25   24   25   66   69   55   42
+     lately          28   21   22   26   24   44   45   42
+     before          23   24   21   25   19   25   30   34
+     moving         100  101   80    0    0    0    0    0
+     line_2           0    0    0    0   31  389  389  391
+     line_3         394  394  386  318    0    0    0    0
+  burst at 29.72 s, 1.3 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_6         348  339  336  284  116    8    0    0
+     case_9           2    0    0  228  346  341  340  340
+     case_15          0    0    0   56   84   88   84   85
+     held_in_6      456  462  456  451  442  219    0    0
+     held_in_9        0    0    0  175  429  447  451  454
+     held_in_15       0    0    0    0  166  317  370  396
+     sit_new_9        0    0    0   99    0    0    0    0
+     sit_new_15       0    0    0    0   99    0    0    0
+     sit_old_6      424  425  425  426  422  416  391  346
+     sit_old_9        0    0    0   12  292  361  395  401
+     sit_old_15       0    0    0    0   28  258  339  378
+     sight_6        138  139  135  142  129  114    0    0
+     sight_9          0    0    0  150  155  139  138  131
+     sight_15         0    0    0    0  224  170  130  136
+     better           0    0    0    0    0   33    0    0
+     just_changed     0    0    0   61  114    1    0    0
+     worth           22   30   29   46   76   67   47   43
+     lately          25   24   25   27   40   51   43   44
+     before          21   24   20   25   23   30   33   30
+     moving          89   96    1    0    0    0    0    0
+     line_0           0    0    0    0  348  386  395  386
+     line_1         394  389  392    9    0    0    0    0
+  burst at 31.60 s, 2.7 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_6         336  342  342  310  234   19    2    0
+     case_9           1    4    1    0    0    0    0    0
+     case_10          0    2    0   92  292  326  325  325
+     case_14          0    1    1   90  312  348  338  346
+     held_in_6      457  466  454  458  458  347   18    0
+     held_in_10       0    0    0    0  383  440  449  451
+     held_in_14       0    0    0    0  399  429  449  454
+     sit_new_10       0    0    0    0  104    0    0    0
+     sit_new_14       0    0    0    0  102    0    0    0
+     sit_old_6      425  424  428  426  425  424  401  366
+     sit_old_10       0    0    0    0  139  339  379  400
+     sit_old_14       0    0    0    0  141  335  384  400
+     sight_6        138  141  141  144  129  129   19    0
+     sight_10         0    0    0    0  241  138  139  134
+     sight_14         0    0    0    0  241  139  140  139
+     better           0    0    0    0    0   65    3    0
+     just_changed     0    0    0    0  139    0    0    0
+     worth           27   28   23   29   82   62   54   49
+     lately          21   24   21   24   32   44   48   50
+     before          18   19   20   23   22   28   32   38
+     moving          99   98   52    0    0    0    0    0
+     line_2           0    0    0    0  154  392  386  390
+     line_3         394  389  392  198    0    0    0    0
+  burst at 35.34 s, 5.6 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_6         339  345  345  329  271   64    2    2
+     case_10          0    4    1   22  262  328  322  328
+     case_14          0    0    0   21  275  346  340  346
+     held_in_6      452  461  461  452  454  416   50    0
+     held_in_10       0    0    0    0  258  439  443  453
+     held_in_14       0    0    0    0  267  432  449  451
+     sit_new_10       0    0    0    0  118    0    0    0
+     sit_new_14       0    0    0    0  100    0    0    0
+     sit_old_6      424  425  421  425  428  424  409  374
+     sit_old_10       0    0    0    0   55  319  370  391
+     sit_old_14       0    0    0    0   68  314  371  395
+     sight_6        129  136  135  141  136  136   40    0
+     sight_10         0    0    0    0  198  145  132  140
+     sight_14         0    0    0    0  198  146  136  134
+     better           0    0    0    0    0   97   42    0
+     just_changed     0    0    0    0  138    8    0    0
+     worth           29   29   27   30   70   72   54   48
+     lately          25   25   26   23   32   42   49   49
+     before          22   26   24   24   22   21   31   37
+     moving         102  102   74    0    0    0    0    0
+     line_2           0    0    0    0   46  391  389  391
+     line_3         392  392  392  311    0    0    0    0
+  burst at 37.28 s, 0.3 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_6         345  344  329  281  106    1    0    2
+     case_9           0    5   28  271  341  344  341  338
+     case_15          0    0    6   69   86   84   88   86
+     held_in_6      464  456  452  459  433  134    0    0
+     held_in_9        0    0    0  275  449  440  459  451
+     held_in_15       0    0    0    4  211  336  376  397
+     sit_new_9        0    0    0  125    0    0    0    0
+     sit_new_15       0    0    0    0  134    0    0    0
+     sit_old_6      424  424  424  426  425  414  384  336
+     sit_old_9        0    0    0   65  316  372  395  411
+     sit_old_15       0    0    0    0   64  278  349  378
+     sight_6        135  135  138  134  131   64    0    0
+     sight_9          0    0    0  200  142  132  139  136
+     sight_15         0    0    0    0  266  159  135  136
+     better           0    0    0    0    0    7    0    0
+     just_changed     0    0    0  100  134    0    0    0
+     worth           30   32   30   56   88   64   54   50
+     lately          28   28   26   32   44   53   52   49
+     before          28   23   25   25   28   31   38   40
+     moving          95   74    0    0    0    0    0    0
+     line_0           0    0    0    0  368  390  396  385
+     line_1         386  391  308    0    0    0    0    0
+  burst at 39.12 s, 0.1 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_6         348  341  338  282  109    2    5    1
+     case_10          0    1    1  209  321  325  328  324
+     case_14          0    0    0  215  340  342  340  342
+     held_in_6      455  461  461  453  428  106    0    0
+     held_in_10       0    0    0  150  425  449  451  450
+     held_in_14       0    0    0  150  428  448  450  451
+     sit_new_10       0    0    0  120    1    0    0    0
+     sit_new_14       0    0    0  108    0    0    0    0
+     sit_old_6      424  425  422  426  425  415  379  334
+     sit_old_10       0    0    0    2  278  360  390  405
+     sit_old_14       0    0    0    6  279  361  391  405
+     sight_6        142  140  138  136  135   59    0    0
+     sight_10         0    0    0  130  178  132  138  138
+     sight_14         0    0    0  125  178  139  139  142
+     just_changed     0    0    0   96   55    0    0    0
+     worth           30   33   37   56   79   57   52   49
+     lately          30   28   33   35   46   46   52   52
+     before          28   28   32   30   32   31   41   44
+     moving         100  105    0    0    0    0    0    0
+     line_2           0    0    0    0  355  392  394  386
+     line_3         390  395  390   25    0    0    0    0
+  burst at 41.12 s, 2.8 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_6         341  340  342  275  128    5    2    0
+     case_9           1    0    1  219  341  340  341  344
+     case_10          4    0    0    0    0    0    0    0
+     case_15          1    0    0   55   86   86   85   86
+     held_in_6      452  462  459  452  440  220    0    0
+     held_in_9        0    0    0  162  438  439  458  454
+     held_in_15       0    0    0    0  163  319  372  389
+     sit_new_9        0    0    0  116    0    0    0    0
+     sit_new_15       0    0    0    0  108    0    0    0
+     sit_old_6      425  424  428  421  425  420  395  348
+     sit_old_9        0    0    0    6  281  362  391  406
+     sit_old_15       0    0    0    0   28  255  341  374
+     sight_6        132  141  138  142  139  106    1    0
+     sight_9          0    0    0  146  156  139  136  138
+     sight_15         0    0    0    0  220  156  139  134
+     better           0    0    0    0    0   67    3    0
+     just_changed     0    0    0   56  141    1    0    0
+     worth           31   31   32   44   86   76   52   49
+     lately          26   26   31   28   40   48   54   50
+     before          29   24   24   24   27   33   39   39
+     moving          95   95    2    0    0    0    0    0
+     line_0           0    0    0    0  338  389  394  391
+     line_1         386  398  385   19    0    0    0    0
+===== AGAINST=3.52 seed 2 bursts of better 2 in 83 s
+  case_0 typical rate on 345 Hz
+  case_1 typical rate on 120 Hz
+  case_4 typical rate on 345 Hz
+  case_6 typical rate on 345 Hz
+  case_7 typical rate on 345 Hz
+  case_9 typical rate on 0 Hz
+  case_10 typical rate on 345 Hz
+  case_11 typical rate on 345 Hz
+  case_12 typical rate on 345 Hz
+  case_13 typical rate on 345 Hz
+  case_15 typical rate on 345 Hz
+  burst at 22.10 s, 0.6 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_0           2    0    0   94  312  341  348  349
+     case_11          1    1    1   86  316  344  348  344
+     case_15        342  344  342  318  228   19    1    2
+     held_in_0        0    0    0    0  393  432  450  450
+     held_in_11       0    0    0    0  378  443  451  452
+     held_in_15     457  459  459  457  456  302    9    0
+     sit_new_0        0    0    0    0  110    0    0    0
+     sit_new_11       0    0    0    0  110    0    0    0
+     sit_old_0        0    0    0    0  142  339  378  399
+     sit_old_11       0    0    0    0  138  335  382  401
+     sit_old_15     428  422  422  425  426  424  399  360
+     sight_0          0    0    0    0  241  139  130  138
+     sight_11         0    0    0    0  240  141  136  132
+     sight_15       141  139  142  139  132  121   11    0
+     better           0    0    0    0    0   14    0    0
+     just_changed     0    0    0    0  146    0    0    0
+     worth           26   30   32   30   83   60   53   46
+     lately          22   25   27   30   32   42   52   48
+     before          16   20   26   24   20   30   38   39
+     moving         105   94   54    0    0    0    0    0
+     line_0           0    0    0    0  185  399  403  395
+     line_1         399  401  401  210    0    0    0    0
+  burst at 79.16 s, 0.2 spikes a cell in 200 ms; bins of 40 ms from -200 to +120
+     case_6         345  345  341  300  166    5    0    1
+     case_7           2    0    1  159  328  345  345  346
+     case_10        340  348  345  298  164    9    2    1
+     case_12          1    0    2  154  339  342  342  345
+     held_in_6      456  458  455  454  446  162    0    0
+     held_in_7        0    0    0   29  421  448  451  451
+     held_in_10     460  455  454  452  448  137    0    0
+     held_in_12       0    0    0   25  426  444  451  454
+     sit_new_7        0    0    0    6  116    0    0    0
+     sit_new_12       0    0    0    4  106    0    0    0
+     sit_old_6      426  425  426  425  425  414  388  342
+     sit_old_7        0    0    0    0  190  348  382  403
+     sit_old_10     425  425  422  424  425  420  380  342
+     sit_old_12       0    0    0    0  182  348  382  401
+     sight_6        142  136  135  138  136   74    0    0
+     sight_7          0    0    0   25  235  142  140  139
+     sight_10       138  134  141  136  138   64    0    0
+     sight_12         0    0    0   25  239  138  138  140
+     better           0    0    0    0    0    4    0    0
+     just_changed     0    0    0    0  152    0    0    0
+     worth           44   47   49   47  102   72   48   45
+     lately          42   42   43   42   50   59   56   54
+     before          40   41   38   41   36   44   50   45
+     moving          99  106   29    0    0    0    0    0
+     line_2           0    0    0    0  284  401  399  399
+     line_3         399  400  399  115    0    0    0    0
