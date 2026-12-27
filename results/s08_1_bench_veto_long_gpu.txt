@@ -1,0 +1,4 @@
+# D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/moves.py run D:/dev/Proto/results/scratch/wt/results/s08_1_bench_veto_long_gpu.json --seeds 0:4 --batch 26 {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'VETO': '1', 'ONCE': '1', 'ONE': '1', 'NEEDS_MET': '24', 'S08_CONDITIONS': 'recruited'} 2026-12-27T03:48:30
+52 lives to run
+26 of 52, 940 s
+52 of 52, 1361 s

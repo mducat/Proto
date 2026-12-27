@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/1_bench --only value --save D:/dev/Proto/results/scratch/wt/results/s07_1_bench_first_need_20_brian2.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S07_SEEDS': '20:28', 'NEEDS_MET': '1', 'PROTO_WORKERS': '4', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'} 2026-12-27T03:58:31
+S07.1 The order of an errand learned from the need being met, without the agent: the learned part alone: 8 seeds (20 to 27), D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/1_bench.
+
+  circuits: value 9417704749fa
+
+  condition           learned          after           acts       met_last        seconds          slack          first          right          wrong     rise_early      rise_late          early
+  value           0.00 ± 0.00                  45.20 ± 4.99    0.62 ± 0.18   73.21 ± 8.64   59.25 ± 6.62    0.17 ± 0.07    1.12 ± 0.35    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   48.50 ± 3.46
+    triage: 3 of 8 questions failed, first cause of each:
+         3  lost: given up, its time was over               
+      on seeds 20, 24, 26
+  rows kept: results/s07_1_bench_first_need_20_brian2.json (each failed question: triage --from it)
