@@ -23,6 +23,9 @@ them until one of those experiments is taken up again.
 
 ## Circuits
 
+- **The senses can disagree with the body after a lost need, in the agents of S07 and S08** (`2_agent`, `3_agent`; found on 2026-12-28). A need's start clears the hand and the senses and leaves
+  the body where it is. After a need lost at the thing's place the next one begins there sensing `nowhere`; `take` then works, and the senses say `holding, at no place` until the next walk. In S08 a
+  found unit of the way back is then chosen on. Both keep the same rule, since one is compared with the other. Pay off: at a need's start sense the place the body is at, in both together, checked again.
 - **The pause that ends an act is a race, in S07's circuits and S08's** (`lull`, `wait_over`; found on 2026-12-27, S08's doc). What lights `lull` is put out by it, so it can hold in
   part of its cells (some 50 Hz); the network goes on, but a protocol that waits for `lull` alone sees nothing and gives the need up: 2 needs of 1,248 on S08's bench, 2 of some 3,200 in the lives of S07's
   agent kept so far (one in the second report, in a life that had already lost its order). And it can come before the body sets off, when the world is slow to answer: the arrival is then lost. S08's step 2 waits for
