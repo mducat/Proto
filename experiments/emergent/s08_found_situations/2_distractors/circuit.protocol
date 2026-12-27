@@ -57,12 +57,12 @@ measure rise_early = mean_of(of("rise act")[:20])
 measure rise_late = mean_of(of("rise act")[-20:])
 measure early = mean_of(of("acts")[:3])
 
-def toss_for(body, tosses):                # one side or the other, whatever was there before
+def toss_for(body, tosses):                # one side or the other, whatever was there before (400 ms: after 200 the side cleared came back, and both were on)
     body["side"] = int(tosses.integers(2))
     if TOSS and body["side"] == 0:
-        pulse toss_left for 200
+        pulse toss_left for 400
     if TOSS and body["side"] == 1:
-        pulse toss_right for 200
+        pulse toss_right for 400
 
 def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # one need, from its onset to its being met or withdrawn
     question "need %d" % n
