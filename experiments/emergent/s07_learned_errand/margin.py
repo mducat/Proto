@@ -15,22 +15,24 @@ def lives(f):
     d = json.load(open(f, encoding="utf8"))
     if isinstance(d, list):
         for r in d:
-            yield json.dumps(r["setting"]), r["condition"], r["seed"], [(x["kind"], x["got"]) for x in r["reads"]]
+            yield json.dumps(r["setting"]), r["condition"], r["seed"], [(x["kind"], x["got"], x["label"]) for x in r["reads"]]
     else:
         for c, rows in d["rows"].items():
             for r in rows:
-                yield "", c, r["seed"], [(x[0], x[3]) for x in r["trace"]]
+                yield "", c, r["seed"], [(x[0], x[3], x[1]) for x in r["trace"]]
 
 
 def acts(reads):
-    """(situation, want, `better`) of each act after the first need met: the reads of an act follow one another."""
+    """(situation, want, `better`) of each act after the first need met: the reads of an act follow one another.
+    Where the situations are found (S08: the reads have a `pattern`), the unit's number says nothing: the situation is the one the world gives, in the choice's label."""
+    found = any(kind == "pattern" for kind, *_ in reads)
     out, now, paid = [], {}, False
-    for kind, got in reads:
+    for kind, got, label in reads:
         if kind == "met" and got:
             paid = True
         elif kind == "choice":
-            now = {"choice": got}
-        elif kind == "case":
+            now = {"choice": got, "case": int(label.split()[1])} if found else {"choice": got}
+        elif kind == "case" and not found:
             now["case"] = got
         elif kind == "rise act" and now.get("case") is not None and now.get("choice") is not None:
             if paid:
