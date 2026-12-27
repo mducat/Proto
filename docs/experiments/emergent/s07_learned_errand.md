@@ -597,3 +597,15 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 - With the rule a rival can also be high at need 16 (4.2 to 4.8 mV in 6 lives), and stays there. Why it grows before the order holds is not traced.
 - `better` is silent there too after an act that changes nothing (10 Hz at most over 1,364 acts): the loss comes from the marks, not from the signal.
 
+## Is the narrow window the bench's or the circuit's? (written on 2026-12-27, before any of these runs)
+
+On the bench the hold of `better` works from about 11.5 to 12.5 only. But the bench has almost no margin after `go` (3 Hz as written) where the agent has 37: the agent as written looks like the bench with `BEFORE` some 1 mV lower. So the ±20 % read on the bench may not be the agent's.
+
+*Run:* the agent, `value`, `GO_BURST` 5, validation seeds 12 to 15. `BEFORE` 13.2 and 14.4 over 16 needs; 10.8 and 9.6 over 48, where standing still has time to be paid. As written (12), the same four seeds are already run over 48 needs: 4 of 4 learn and keep the order. No report seed.
+
+*Expected:*
+1. The agent's window is the bench's moved up by some 1 mV, not a wider one. At 13.2, lost on the bench, at least 3 lives of 4 learn, `better` after `go` at 3 to 10 Hz instead of 37. At 14.4 at most 1 of 4 learns.
+2. At 10.8 all learn; `better` begins to fire after acts that change nothing in a situation worth much. At 9.6 it does so at over 100 Hz, and at least 1 life of 4 locks on a useless act or loses its order in 48 needs.
+
+*What it would say.* If 13.2 and 10.8 both hold and are kept over 48 needs, the window is ±10 % in the agent and the limit written in `docs/limits.md` is the bench's. If one of them fails, the signal is as narrow in the agent, and a sturdier one is the next thing to build on this line. Four lives a value: a loss seen is a loss, a value that holds is only not seen to fail.
+
