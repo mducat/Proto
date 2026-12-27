@@ -1,6 +1,8 @@
 # Experiment S08: the situations found, not named (`experiments/emergent/s08_found_situations/`)
 
-**State (2026-12-27): step 1 stands on its bench (tuning seeds, GPU), with its second rule; not a report. On units nobody assigned, 52 lives of 52 come to the order (six needs in a row met in 4.5 acts or less on average) and 50 of 52 end with it (the same of their last six needs, the measure `learned`), whichever of six values is moved by 20 %, and nothing is learned without a reward (0 of 52). They need 24 needs for it: in 16, the bar set, 36 of 52 do.** It learns a little later than with the four situations written (need 10.5 ± 0.3 against 8.5 ± 0.3). The first rule learned sooner but let one unpaid life learn. Chosen by Mathias after S07: "Situations trouvées, non nommées". In S07 the agent learned which act to want in each of four situations, but the four situations were written by hand. Here no cell is assigned to one: cells recruit themselves on what the agent lives, and the order is learned on top.
+**State (2026-12-27): two steps on the bench, tuning seeds, GPU; not a report. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out.**
+
+**Step 1 stands on its bench (tuning seeds, GPU), with its second rule; not a report. On units nobody assigned, 52 lives of 52 come to the order (six needs in a row met in 4.5 acts or less on average) and 50 of 52 end with it (the same of their last six needs, the measure `learned`), whichever of six values is moved by 20 %, and nothing is learned without a reward (0 of 52). They need 24 needs for it: in 16, the bar set, 36 of 52 do.** It learns a little later than with the four situations written (need 10.5 ± 0.3 against 8.5 ± 0.3). The first rule learned sooner but let one unpaid life learn. Chosen by Mathias after S07: "Situations trouvées, non nommées". In S07 the agent learned which act to want in each of four situations, but the four situations were written by hand. Here no cell is assigned to one: cells recruit themselves on what the agent lives, and the order is learned on top.
 
 **What stays given:** the body's three senses and their latches (at the thing, at the store, the thing in hand), each with its opposite (not at the thing...); the four wants and what each stands for; the moment to choose; the hold of a choice to its act's end; that an errand is on; the reward, when the need is met. What tells that a pattern is new is **not** played by the protocol, as it was in S03: the network finds it, by a rule written here.
 
@@ -251,4 +253,27 @@ The first run of the world with neither sense (`results/s08_2_distractors_neithe
 **Repaired in step 2's protocol only** (the circuit is untouched, and step 1 and S07 stay as run): the body sets off first and the unit is read after; the next stage of the pause (`renewed`) also says that an act has ended. *What stays:* both are races in the circuit's timing of an act, which S07's circuit has too. A body slower to set off than the pause would lose arrivals.
 
 *Expected of the four worlds, run again from the smallest:* as written above; and no need lost once the order holds for a reason other than a wrong want. Any that is will be counted apart.
+
+## The four worlds, read (2026-12-27, tuning seeds 0 to 3, GPU): the bar is missed in the last
+
+(`results/s08_2_distractors_{neither,toss,thing,both_recruited,both_named}_gpu.*`; the last world was split by condition, to stay within its memory. Its `unpaid` is still running, and changes nothing to the verdict.)
+
+| World | Patterns lived | Needs a life | Learn (last six needs) | Order holds from need | Acts, last six | `unpaid` learns |
+|---|---|---|---|---|---|---|
+| neither | 5.0 | 24 | 4 of 4 | 10.0 ± 0.8 | 4.00 ± 0.00 | 0 of 4 |
+| `TOSS` | 10.0 | 48 | 4 of 4 | 25.5 ± 1.5 | 4.08 ± 0.08 | 0 of 4 |
+| `THING` | 15.5 | 60 | 4 of 4 | 33.8 ± 1.3 | 4.00 ± 0.00 | 0 of 4 |
+| both | 31.8 | 96 | **2 of 4** (bar 3) | 57, 82, 87, never | 4.71 ± 0.17 | running |
+| both, `named` | 4 written | 96 | 4 of 4 | 9.3 ± 0.3 | 4.00 ± 0.00 | |
+
+Unpaid, `better` never fires after an act in the first three worlds, and the right want is first 0.84 ± 0.04, 0.73 ± 0.04 and 0.74 ± 0.04 more often with the reward, seed by seed. In the last world one of the two lives that fail had held six needs in a row from need 82 and ends at 5 acts.
+
+1. **The needs it takes grow with the patterns, about in proportion (foretold):** 2.0, 2.6 and 2.2 needs a pattern, and some 2.4 for the three lives of the last world that come to the order. Foretold were needs 10 to 11, 20, 30 and 60. The task is no harder with the two senses: `named`, deaf to them, learns at need 9. So all of the cost is that of finding situations without knowing which senses matter.
+2. **Nothing carries over, as far as it can be read.** The measure foretold (the first meeting with a new value) cannot be: every value is met in the first needs, before anything is known. *Chosen after:* while a pattern is not yet known, the right want is first about as often whether one with the same body senses is known or not (`order.py`): 0 to 0.13 in 6 of the 7 lives that have such visits with one useless sense (the seventh, 0.58, is one pattern known and missed once late), 0.11 to 0.29 with both. Chance is 0.25.
+3. **A lucky draw is paid as progress (the risk foretold).** `go` where the body already is changes nothing but draws the side again. Where the other side is worth more at that moment, `better` fires, and the useless act is paid. One life of 4 keeps it with `TOSS`; with both senses all four do: 121 of their 207 useless acts in the last third of the life, `better` at 33 to 79 Hz when the side changed, 0 when it did not (`redraw.py`). A reward was needed for this: without one every unit is worth the same.
+4. **One unit a pattern, 40 enough (foretold):** 30 to 33 used in the last world. There, in 3 lives of 4, 4 patterns were chosen on two units and 3 units on two patterns, not traced.
+5. *Not foretold:* **the order is learned from its end.** In the 12 lives with a useless sense, by the first pattern to settle for good in each situation, the act next to the reward comes first (the store with the thing in hand), then the way back (at the same need in one life), then taking the thing, and setting off last (`order.py`). It is what a worth learned from the reward backward should give.
+6. No need is lost once the order holds: the bench's two races are gone from these 16 lives.
+
+**So step 3, the agent, is not begun with this rule.** By what was written, the next thing to build is what lets a unit leave a sense out. Two faults are to be told apart there: too many patterns for the life (longer lives would mend it) and the paid draw (they may not). *As a law:* needs to learn = some 2.3 times the patterns lived, so each two-valued sense that does not matter doubles them.
 

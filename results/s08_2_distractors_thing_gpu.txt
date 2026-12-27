@@ -1,0 +1,15 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/2_distractors --gpu --only recruited,unpaid --save D:/dev/Proto/results/scratch/wt/results/s08_2_distractors_thing_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S08_SEEDS': '0:4', 'THING': '1', 'TOSS': '0', 'NEEDS_MET': '60'} 2026-12-27T10:50:41
+S08.2 The order of an errand learned on situations nobody named, among senses that do not matter: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/2_distractors, on the GPU.
+
+  circuits: recruited 116ee7588caf, unpaid 116ee7588caf
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  recruited       1.00 ± 0.00   33.75 ± 1.25    4.00 ± 0.00    1.00 ± 0.00   10.81 ± 0.59    4.84 ± 0.02    1.00 ± 0.00   15.75 ± 0.25   15.50 ± 0.29    0.00 ± 0.00    0.00 ± 0.00   62.97 ± 4.00   29.42 ± 5.64
+    triage: 5 of 240 questions failed, first cause of each:
+         5  lost: given up, its time was over               
+      on seeds 2 (2), 3 (3)
+  unpaid          0.00 ± 0.00                  16.62 ± 1.33    1.00 ± 0.00   31.32 ± 2.11   22.13 ± 1.86    0.26 ± 0.04   15.75 ± 0.25   15.75 ± 0.25    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   29.42 ± 5.64
+    triage: 8 of 240 questions failed, first cause of each:
+         8  lost: given up, its time was over               
+      on seeds 0, 1 (2), 2 (2), 3 (3)
+  rows kept: results/s08_2_distractors_thing_gpu.json (each failed question: triage --from it)

@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/2_distractors --gpu --only named --save D:/dev/Proto/results/scratch/wt/results/s08_2_distractors_both_named_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S08_SEEDS': '0:4', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '96'} 2026-12-27T13:43:39
+S08.2 The order of an errand learned on situations nobody named, among senses that do not matter: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/2_distractors, on the GPU.
+
+  circuits: named c957b03fbb60
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  named           1.00 ± 0.00    9.25 ± 0.25    4.00 ± 0.00    1.00 ± 0.00   10.46 ± 0.56    4.49 ± 0.02    1.00 ± 0.00    4.00 ± 0.00   29.00 ± 0.82    0.79 ± 0.01    0.00 ± 0.00   45.89 ± 1.20   26.67 ± 6.73
+    triage: 2 of 384 questions failed, first cause of each:
+         2  lost: given up, its time was over               
+      on seeds 2, 3
+  rows kept: results/s08_2_distractors_both_named_gpu.json (each failed question: triage --from it)
