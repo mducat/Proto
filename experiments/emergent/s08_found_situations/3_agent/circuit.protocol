@@ -125,7 +125,7 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
             _lost = "no effector fired"
             break
         _does = effect[int(which.split("_")[1])]
-        _read = False
+        _noted = False
         if _does == "go":
             wait until *[dest[_k] for _k in range(MODULES)] within 1000
             _to = None if which is None else object_of.get(int(which.split("_")[1]))
@@ -140,10 +140,10 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
                     off moving
                     _walked += _way
                     body["at"], body["sense"] = _to, 0
-                    _read = True
+                    _noted = True
                 pulse arrived for 200
                 body["sense"] = {0: 1, 2: 2}.get(_aim, body["sense"])
-            if not _read:
+            if not _noted:
                 stands(f"{n} {_case}")
         elif _does == "take" and body["at"] in key_things and body["holds"] is None:
             body["holds"] = body["at"]

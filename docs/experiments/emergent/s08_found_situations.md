@@ -307,3 +307,5 @@ Too many patterns for the life, which longer lives should mend, and the paid dra
 
 *The bar, S07's:* 7 lives of 8 of `recruited` with their last six needs all met in 4.5 acts or fewer on average, and `unpaid` in none. *If it fails:* by the units (a pattern without one, or two patterns on one), by the signal (`better` after the step forward, against S07's 37 to 47 Hz) or by the bench's races; each is read apart before anything is changed.
 
+**The first trial (2026-12-27, seeds 0 and 1, 4 needs, GPU, not kept as lives): sound.** 8 needs of 8 met. 5 patterns lived in each life, one unit each, none on two patterns; 2 choices of 230 made with no unit, each the first of a life. No act failed to end. Nothing is learned yet, as expected in four needs. (A first try stopped on a name in the protocol that the language already uses; the circuit did not change.) The lives of 24 needs come next, on the same two seeds, `recruited` and `named`.
+
