@@ -7,6 +7,7 @@
 #   units     the units a choice was ever made on.                                  lived: the patterns of the senses it was made in (6 at the most).
 #   mixed     the choices made on a unit that most often stood for another pattern (0: a unit means one pattern).
 #   rise      the rate of `better` as an act ends, the first and the last 20 acts.  early: acts a need, the first three.
+# PROBE=n: from need n on, one right act a need is not answered by the world (take, back and use in turn): the rate of `better` after it, once the worths are high. 0: never.
 # "recruited": the result.   "named": S07's four situations, written.   "unpaid": as recruited, learning on, the needs met but no reward ever.
 # "drawn": no unit is written: each hears two lines (every pair once), and three answer at once, each weighing a third.
 experiment S08C                            # its environment: S08C_GPU, S08C_ONLY, S08_SEEDS, S08_N
@@ -126,6 +127,9 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
             break
         _does = effect[int(which.split("_")[1])]
         _noted = False
+        if int(PROBE) and n >= int(PROBE) and body.get("deaf") != n and _aim == _case == (n - int(PROBE)) % 3 + 1:   # the world does not answer this act, a right one: what does the signal do?
+            body["deaf"], _does = n, "nothing"
+            score _case as "deaf" expect None label f"{n} {_case}"
         if _does == "go":
             wait until *[dest[_k] for _k in range(MODULES)] within 1000
             _to = None if which is None else object_of.get(int(which.split("_")[1]))
@@ -232,10 +236,10 @@ schedule:
     for n in range(int(NEEDS_MET)):
         errand_for(n, roles[n % 3], body, ways, effect, object_of, called, key_things, stores)
         if int(WEIGH) and (n + 1) % int(WEIGH) == 0:   # along the life, for how a rival want moves
-            for a in range(SITUATIONS):
+            for a in range(4 if condition == "named" else 12 if condition == "drawn" else SITUATIONS):
                 for b in range(CHANNELS):
                     read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
-    for a in range(SITUATIONS):
+    for a in range(4 if condition == "named" else 12 if condition == "drawn" else SITUATIONS):
         for b in range(CHANNELS):
             read weight of fact[a] onto go[b] as f"w {a} {b}"
         read weight of sight[a] onto worth as f"v {a}"
