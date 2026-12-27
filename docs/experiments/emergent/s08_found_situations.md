@@ -339,7 +339,13 @@ Too many patterns for the life, which longer lives should mend, and the paid dra
 | cases | **58 ± 1 Hz** (44) | 52 ± 1 (22) | 63 ± 1 (22) | none | 65 ± 1 ms |
 | units | **68 ± 1 Hz** (44) | 66 ± 2 (17) | 72 ± 2 (15) | 63 ± 2 (12) | 74 ± 1 ms |
 
-(Standard errors over the changes.) None of the 88 changes is under 20 Hz. With cases a step back is paid more than a step forward, 11.6 ± 1.1 Hz life by life (10 lives); with units the same difference is not established (6.4 ± 4.7, 7 lives). Units are paid some 10 Hz more than cases.
+(Standard errors over the changes.) None of the 88 changes is under 20 Hz. 
+
+*Chosen after reading the file (by the coordinator, counted again here):*
+- **`better` follows the overlap, on one line for cases and units:** -22.5 + 1.23 Hz for each ms both situations drive `worth`, over the 56 to 90 ms read (r = 0.92 with cases, 0.93 with units, 0.95 together). Arrivals and departures leave nothing beyond the line (under 1 Hz).
+- **The direction has nothing of its own.** Back is over forward with cases (11.6 ± 1.1 Hz life by life) because the steps back were departures and nearly all the steps forward arrivals, and leaving a place overlaps longer (69 against 61 ms). With units, where both directions hold both, arrivals are paid 69 and departures 67 Hz.
+- **The 10 Hz of units over cases is the same line:** 8 ms more of overlap. A unit takes over later, and that is the whole of it.
+- *A prediction, not a result:* the line reaches zero near 18 ms, well under what was read. A sturdier signal that brings the overlap under some 20 ms should no longer pay a change between two situations worth the same.
 
 - **Between two situations worth the same, the signal fires as much as after a step forward in a life.** For some 70 ms the old situation and the new one drive `worth` together, it goes from 145 to 200 Hz, and `better` takes that for a rise. S06's repair (nothing is paid while a situation is new) covers the first part of it only.
 - **The coordinator's guess holds:** a unit takes over a little later than a case, both drive for longer, and the burst is larger by 11 ± 5 Hz in the first read, 10 ± 2 in the second. In the lives the difference is 12 to 16. What the store's lower weight on the bench comes from is not read.
@@ -367,4 +373,7 @@ The validation is started on this: seeds 12 to 19, 24 needs, `recruited`, `unpai
 1. **Units:** paid at every change of the senses, leaving included: over 20 Hz on average in each kind of change, a step back (the store left with the thing, then the thing's place reached) as much as a step forward.
 2. **Cases:** paid where the case changes: reaching a place with empty hands, leaving it, reaching the store with the thing, leaving it with the thing. Silent on leaving the thing's place with the thing and on coming back to it, since S07 gave both one case.
 3. **An act that changes nothing:** under 5 Hz on average, both.
+4. **The overlap** (added before the run): read from the summed rate of the situations over the same windows, against one alone; between the kinds of change, the means of `better` rise with it, correlation over 0.8.
+
+The sharpest line is in 2: with cases, senses that change with no change of case are not paid. It tells a change of situation from the senses moving.
 

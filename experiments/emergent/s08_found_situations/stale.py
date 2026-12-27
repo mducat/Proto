@@ -3,13 +3,14 @@
     python stale.py ROWS.json [...]
 
 Each unit's own pattern is the one it answers to most: at the choices, or on the way back with the thing (3), where no choice is due. A choice is `stale` when the unit
-that answers has another own pattern than the senses then. With cases the right case is the situation itself. For each: the need (from 1), the situation, the want
+that answers has another own pattern than the senses then. With cases the right case is the one the senses give (`CASE`). For each: the need (from 1), the situation, the want
 chosen and the right one, the unit and its own pattern, `better` after the act, the acts of the need. Then the four wants of those units at the end of the life."""
 import json
 import sys
 from collections import Counter, defaultdict
 
 WANT = ("go", "take", "back", "use")
+CASE = {0: 0, 2: 0, 1: 1, 3: 2, 4: 2, 5: 3}      # the case S07 gives each pattern of the senses
 
 
 def lives(path):
@@ -43,7 +44,7 @@ def main(paths):
                 if kind == "way" and got is not None:
                     seen[got][int(label.split()[1])] += 1
             own = {u: c.most_common(1)[0][0] for u, c in seen.items() if u is not None}
-            stale = [a for a in made if a["unit"] is not None and (a["unit"] != a["case"] if condition == "named" else own[a["unit"]] != a["pattern"])]
+            stale = [a for a in made if a["unit"] is not None and (a["unit"] != CASE[a["pattern"]] if condition == "named" else own[a["unit"]] != a["pattern"])]
             none = sum(a["unit"] is None for a in made)
             total[condition, "lives"] += 1
             total[condition, "choices"] += len(made)
