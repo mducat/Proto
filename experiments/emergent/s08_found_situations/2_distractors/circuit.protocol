@@ -64,6 +64,9 @@ def toss_for(body, tosses):                # one side or the other, whatever was
     if TOSS and body["side"] == 1:
         pulse toss_right for 400
 
+def stands(label):                        # the unit the choice is made on, read once the act is under way: read before, it kept the body 100 ms from setting off,
+    read held_case over 100 above 20 as "case" expect None label label   # and the pause that ends the act could come first (1 need in some 250)
+
 def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # one need, from its onset to its being met or withdrawn
     question "need %d" % n
     _t0, _acts, _walked, _is_met, _lost = now(), 0, 0, False, None
@@ -84,11 +87,11 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # o
         _key_here, _store_here = body["at"] in key_things, body["at"] == stores[i]
         _case = (3 if _store_here else 2) if body["holds"] is not None else (1 if _key_here else 0)
         score _aim as "choice" expect None label f"{n} {_case}"
-        read held_case over 100 above 20 as "case" expect None label f"{n} {_case}"
         score body["sense"] + (3 if body["holds"] is not None else 0) + (6 * i if THING else 0) + (18 * body["side"] if TOSS else 0) as "pattern" expect None label f"{n} {_case}"
         _acts += 1
         wait until *[fired[_e] for _e in range(EFFECTORS)] within 1500
         if which is None:
+            stands(f"{n} {_case}")
             _lost = "no effector fired"
             break
         _does = effect[int(which.split("_")[1])]
@@ -98,25 +101,35 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # o
                 if _to != body["at"]:
                     _way = ways[tuple(sorted((body["at"], _to)))]
                     on moving
-                    wait _way
+                    stands(f"{n} {_case}")
+                    wait _way - 100
                     off moving
                     _walked += _way
                     body["at"] = _to
-                body["sense"] = 1 if _aim == 0 else 2
-                pulse arrived for 200
-                toss_for(body, tosses)
+                    body["sense"] = 1 if _aim == 0 else 2
+                    pulse arrived for 200
+                    toss_for(body, tosses)
+                else:                              # already there
+                    body["sense"] = 1 if _aim == 0 else 2
+                    pulse arrived for 200
+                    toss_for(body, tosses)
+                    stands(f"{n} {_case}")
         elif _does == "take" and body["at"] in key_things and body["holds"] is None:
             body["holds"] = body["at"]
             pulse gained for 200
+            stands(f"{n} {_case}")
         elif _does == "use" and body["holds"] is not None and body["at"] == stores[i]:
             _is_met = True
+            stands(f"{n} {_case}")
             pulse met_any for 200
             if "unpaid" not in condition:
                 pulse reward for 200
             wait 100
             read rate of better over 100 as "rise reward" label n
             break
-        wait until lull within 2500
+        else:                                      # an act that brings nothing here
+            stands(f"{n} {_case}")
+        wait until lull, renewed within 2500       # the pause can light in part of its cells (some 50 Hz): the network goes on, and its next stage says so
         if which is None:
             _lost = "an act did not end"
             break

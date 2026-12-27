@@ -23,6 +23,12 @@ them until one of those experiments is taken up again.
 
 ## Circuits
 
+- **The pause that ends an act is a race, in S07's circuits and S08's** (`lull`, `wait_over`; found on 2026-12-27, S08's doc). What lights `lull` is put out by it, so it can hold in
+  part of its cells (some 50 Hz); the network goes on, but a protocol that waits for `lull` alone sees nothing and gives the need up: 2 needs of 1,248 on S08's bench, 2 of some 3,200 in the lives of S07's
+  agent kept so far (one in the second report, in a life that had already lost its order). And it can come before the body sets off, when the world is slow to answer: the arrival is then lost. S08's step 2 waits for
+  the next stage too and sets off first; S07 is left as reported. L127 to L131 have a pause of the same kind (`lull <- wait_over`), not looked at. Pay off: a pause
+  lit all or none, and a timer that starts from the body's answer.
+
 - **L122's part is written twice**: in the experiment and in `experiments/bench/ways_taken` (a bench `use`s only
   libraries). Its values (`STRANGE`, `TEACH`, `KNOWN`, the floor) are the first tried, set on four tuning seeds of
   the bench on Brian2, none searched (the report loses nothing, so there is nothing to search for yet). Pay off: `lib/ways` once L123

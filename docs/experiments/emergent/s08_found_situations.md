@@ -205,7 +205,7 @@ With it the twins: `ONE` without `ONCE`, nothing paid (`leak.py`, seeds 1 and 2,
 - The bar on lives of 16 needs stays missed: what was missing was needs, not learning, and this length was chosen knowing that.
 - **The rule learns later than the first one:** need 10.5 ± 0.3 against 9.0 ± 0.4 on the same four seeds (`named`: 8.5 ± 0.3). What slows it is not traced.
 - In 4 lives of 52 two units or three chose for one pattern (the store with the thing in hand each time), and these learn like the others.
-- The two counts differ by two needs once the order held, not met after a single right act (as written, seed 0, need 21; `PUSH` 10.8, seed 2, need 20): the pause that ends the act never came, 2.5 s after the body had arrived. Being traced.
+- The two counts differ by two needs once the order held, not met after a single right act (as written, seed 0, need 21; `PUSH` 10.8, seed 2, need 20): the pause that ends the act was not seen, 2.5 s after the body had arrived. Traced (*Two needs lost to the bench*, below): it had come, too weak for the protocol to see.
 
 So step 1 stands with the rule that lifts inhibition: each value may move by 20 %, nothing is taught unpaid, and twins do no harm. It is a result of the bench, on tuning seeds.
 
@@ -240,4 +240,15 @@ The bench of step 1 with its second rule (`VETO`, `ONE`, `ONCE`), 40 units, and 
 *To be read before the table:* the same trial again. *Sound if* no unit stands for two patterns, or nearly (under 1 choice in 20), and no pattern lived more than twice is without a unit. The table is not kept otherwise.
 
 **Read (4 lives of 8 needs, both senses, GPU): sound.** Of 1,010 choices none is made on a unit that stands for two patterns, and 14 are made with no unit, each at the first visits to a pattern. 27 to 30 patterns are lived in 8 needs, each with one unit and none with two. Nothing of the order is learned yet, as expected in so few needs. The table is running.
+
+## Two needs lost to the bench (traced on 2026-12-27, the lives replayed number for number on the GPU)
+
+The first run of the world with neither sense (`results/s08_2_distractors_neither_before_gpu.*`): 4 of 4 learn, from need 10.25 ± 0.48, none of 4 unpaid. In one life a need was lost at need 18, once the order held, after 67 acts. With the two needs of step 1 that makes three; none is an order lost, and none is a wrong want learned.
+
+1. **The pause that ends an act can light in part of its cells** (step 1, seed 0, need 21; `PUSH` 10.8, seed 2, need 20). `lull` came at some 50 Hz instead of 150 to 300: what lights it is put out by it, sometimes before the whole of it holds. The network went on, ended the act and chose the right next one; the protocol waits for 50 Hz held over 100 ms, saw nothing, and gave the need up.
+2. **The pause can come before the body sets off** (this run, seed 3, need 18). The body left 350 ms after the act, 100 of them spent by the protocol on reading which unit was chosen on; the pause came 50 ms before. The act was over while the body walked, a new want was chosen on the way, and the arrival, no longer awaited, was not taken in: at the store, the network went on sensing "on the way with the thing", and did the same useless act 64 times. What was first read as a second unit for one pattern is that unit, the right one for what was sensed. The same reading is likely for the 4 lives of 52 with "two units" in step 1, where it was the same pattern each time; they were not replayed.
+
+**Repaired in step 2's protocol only** (the circuit is untouched, and step 1 and S07 stay as run): the body sets off first and the unit is read after; the next stage of the pause (`renewed`) also says that an act has ended. *What stays:* both are races in the circuit's timing of an act, which S07's circuit has too. A body slower to set off than the pause would lose arrivals.
+
+*Expected of the four worlds, run again from the smallest:* as written above; and no need lost once the order holds for a reason other than a wrong want. Any that is will be counted apart.
 
