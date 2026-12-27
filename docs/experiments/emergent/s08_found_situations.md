@@ -359,3 +359,12 @@ The validation is started on this: seeds 12 to 19, 24 needs, `recruited`, `unpai
 
 **The same probe with written situations (`results/s08_3_agent_probe_named_gpu.*`):** 1.6 Hz on average after `take` (8 acts, 7.0 at most), 0.9 after `back` (2.2), 0.0 after `use`; the right want again at once 24 times of 24. Units and cases alike: standing still is not paid.
 
+## The same read in the agent (question and prediction written 2026-12-28, before it runs)
+
+*Question:* the bench has no walk of seconds. In the agent, once every situation is worth its cap, is `better` paid at each change of the senses, leaving a place and arriving, forward and back, and silent after an act that changes nothing? `3_agent` with `CHANGES=1`, every worth at its cap and nothing learned (as `change.py`), so choices come by chance: `recruited` and `named`, seeds 0 to 3, 6 needs, GPU, some 20 minutes. *`better` is read over the 300 ms from leaving, and over the 300 and the 600 ms before the pause that ends an act* (a read covers the time before it is made).
+
+*Expected, by the bench's law:*
+1. **Units:** paid at every change of the senses, leaving included: over 20 Hz on average in each kind of change, a step back (the store left with the thing, then the thing's place reached) as much as a step forward.
+2. **Cases:** paid where the case changes: reaching a place with empty hands, leaving it, reaching the store with the thing, leaving it with the thing. Silent on leaving the thing's place with the thing and on coming back to it, since S07 gave both one case.
+3. **An act that changes nothing:** under 5 Hz on average, both.
+
