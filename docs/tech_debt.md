@@ -232,6 +232,10 @@ them until one of those experiments is taken up again.
 - **`lib/kinds/kind_rules` still `use`s `lib/kinds` by the path it had before the groups** (2026-12-24): its pin covers its
   statements, the `use` line too, so the line written with the new path would unpin every experiment on it. Pay off: with
   the library's next change.
+- **A constant of an experiment replaces a library's of the same name without a word** (2026-12-27): the guard on names covers
+  populations, not `.consts`. S08's `UNITS` changed the size of a part of the agent's libraries; one condition of three failed to
+  compile, the others built a wrong circuit. Setting a library's constant on purpose is allowed and used, so an error is too much.
+  Pay off: a warning that names the library, silenced by a word on the line.
 - **43 files keep `shared names`** (2026-12-24): since then the compiler refuses a name two files of a circuit define
   (`docs/netlang.md`, "One name, one file"), which paid "a circuit's name can replace a library's population in
   silence" (L118's `kept`, G03's `landing`). The circuits already written with such a clash (`idle`, `home` in
