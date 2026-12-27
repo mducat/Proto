@@ -1,0 +1,8 @@
+# D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/moves.py run D:/dev/Proto/results/scratch/wt/results/s07_1_bench_moves_gpu.json --seeds 0:2 --batch 36 {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'GO_BURST': '5'} 2026-12-27T01:02:07
+192 lives to run
+36 of 192, 2235 s
+72 of 192, 2128 s
+108 of 192, 1948 s
+144 of 192, 2259 s
+180 of 192, 1183 s
+192 of 192, 158 s

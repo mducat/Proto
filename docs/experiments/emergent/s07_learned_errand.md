@@ -500,6 +500,18 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 
 *Prediction:* the hold of `better` (`better.until`, 12) loses both ways: 9.6 is next to 9.5, which fires on standing, and 14.4 next to 14, which misses small rises; so it is also tried at ±10 %. The rates (`eta`), the costs and the traces hold at ±20 %. *What would count as lost:* two lives of four or more not learned, or, with two seeds, both; or `unpaid` learning in any life.
 
+**Read (`GO_BURST` 5, seeds 0 and 1, `results/s07_1_bench_moves_gpu.json`, 58 moves, 192 lives): the part that chooses holds everywhere, the signal does not.** No life of the 74 `unpaid` learns, at any move of the signal (the moves of the choice were not run unpaid).
+
+| Moved | Moves | Lost (both lives) | One life of two |
+|---|---|---|---|
+| The choice and its marks (`GO_*`, `ETA`, `COST`, `TRACE`, `DIP`, `W_*`), the burst at 4 and 6 included | 22 | none | none |
+| The signal and the worths | 36 | `BEFORE` 13.2 and 14.4, `LATE` 0.0768, `LATELY_ON` 3, `BEFORE_ON` 3, `RISE` 16, `PAID` 48, `V_TRACE` 400 | `LATE` 0.0512, `ETA_V` 0.00048 |
+
+- **The losses point one way: a signal that is too weak.** More of what holds `better` back (`BEFORE`, `BEFORE_ON`, `LATELY_ON`) or less of what drives it (`RISE`, `PAID`) loses; the opposite move of each holds. The values as written sit near that edge.
+- **They cannot simply be moved away from it.** At `BEFORE` 10.5 `better` goes on at 154 Hz in a situation worth much where nothing changes (table of the hold, above), which 16 needs on the bench do not show. So the window is narrow on both sides: too weak and a small rise is missed, too strong and standing still is paid.
+- *How it fails:* most lost lives are met every time and stay at 8 to 20 acts, as a life half learned. `V_TRACE` 400 and `ETA_V` 0.00048 are late: their last four or five needs take 4 acts. One life locks (`LATE` 0.0512, seed 0: some 70 acts a need, 12 needs given up in a row).
+- *Against the prediction:* `BEFORE` up was foreseen, `BEFORE` down (9.6) holds where a loss was foreseen; "the traces hold" is wrong for the worths' trace.
+
 ## The report of marks that need a burst (written on 2026-12-26 before it runs, the agent, seeds 124 to 135)
 
 **It runs only if the table above allows it**: with `GO_BURST` 5, no unpaid life learns at any move, and the value of the burst itself holds at 4 and at 6. If one of the two fails it is not started: four report seeds are left for this circuit after it (136 to 139), so the rule reported has to be the one kept.
