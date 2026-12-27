@@ -66,6 +66,9 @@ Of 18 measures compared, about one is expected over 2 by chance. The two of the 
 
 *Those five lives (written on 2026-12-27, before they run):* the door without reward, seeds 115 to 119, the same circuit and lengths, added to the three there are. *Expected:* none settles, and its two gaps fall under 2 standard errors. The bar is the one above, on the 24 lives then in: passed if no measure is over 3 and two at most over 2.
 
+**Read (24 lives, same file): passed, at the limit.** No measure is over 3 standard errors, two are over 2. None of the eight lives of the door without reward settles. Of its two gaps one is gone (acts of the last five episodes 28.2 ± 2.2 against 25.5 ± 1.5, +1.0) and one stays, against what was expected: `better` at the start, 0.00 Hz against 0.03 ± 0.01 (-2.2), a few stray spikes on the GPU. The other over 2 is the rewarded chain's (354.3 against 352.9 Hz, +2.8), as before.
+*What stays short of the plan:* 24 lives of 40, the rewarded cells with 6 and 4 lives (all settle), so "7 of 8" is still not judged as first written.
+
 ## How the first version was found to learn with no reward
 
 *The first version's results are withdrawn. On report seeds 100 to 111 it settled in 12 lives of 12 at 4, 8 and 12 choices, after 4.5 ± 0.3, 10.0 ± 0.3 and 15.4 ± 0.4 episodes (`results/s06_1_bench_gpu.txt`); how much of it was owed to the reward is what the
