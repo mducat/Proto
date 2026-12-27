@@ -1,7 +1,8 @@
 """How far each value of the learned part can move, on the bench (`1_bench`), on the GPU.
 
     python moves.py run OUT.json [--seeds 0:2] [--batch 48] [--only BEFORE,LATE]    lives already in OUT.json are not run again; a value given in the environment (GO_BURST=5) is the one moved
-    python moves.py read OUT.json                                                   a line per move: lives learned, the right want first, less `unpaid`"""
+    python moves.py read OUT.json                                                   a line per move: lives learned, the right want first, less `unpaid`
+    --set BEFORE=10.8,LATE=0.0512    these values and no others, one at a time, `value` alone, after the life as written (NEEDS_MET in the environment for longer lives)"""
 import gc
 import json
 import os
@@ -27,14 +28,14 @@ def cells(only):
     return out
 
 
-def run(out, seeds, batch, only):
+def run(out, seeds, batch, only, given=None):
     from proto.lif.lang.runner import protocol
     from proto.lif.live import play_live
     from proto.lif.sim.gpu import GpuBatch, listen
 
     done = json.loads(Path(out).read_text(encoding="utf8")) if Path(out).exists() else []
     had = {(json.dumps(r["setting"]), r["condition"], r["seed"]) for r in done}
-    todo = [(st, c, s) for s in seeds for st, c in cells(only) if (json.dumps(st), c, s) not in had]
+    todo = [(st, c, s) for s in seeds for st, c in (given or cells(only)) if (json.dumps(st), c, s) not in had]
     print(len(todo), "lives to run", flush=True)
     for first in range(0, len(todo), batch):
         t, jobs = time.time(), []
@@ -98,4 +99,5 @@ if __name__ == "__main__":
         read(out)
     else:
         a, b = map(int, option.get("--seeds", "0:2").split(":"))
-        run(out, range(a, b), int(option.get("--batch", 48)), option.get("--only", "").split(",") if "--only" in option else None)
+        given = [({}, "value")] + [(dict([x.split("=")]), "value") for x in option["--set"].split(",")] if "--set" in option else None
+        run(out, range(a, b), int(option.get("--batch", 48)), option.get("--only", "").split(",") if "--only" in option else None, given)

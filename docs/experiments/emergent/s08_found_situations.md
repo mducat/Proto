@@ -2,6 +2,8 @@
 
 **State (2026-12-27): two steps on the bench, tuning seeds, GPU; not a report. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out.**
 
+**The limit of S08, as written:** each combination of the senses is learned apart, some 2.3 needs a pattern, and a lucky change of a sense that does not matter is paid as progress. **Step 3, the agent, runs with the body's three senses only**, as planned: decided on 2026-12-27 by the coordinator while Mathias was away, his to change. Learning to leave a sense out is an open follow-up (`docs/roadmap.md`), not started.
+
 **Step 1 stands on its bench (tuning seeds, GPU), with its second rule; not a report. On units nobody assigned, 52 lives of 52 come to the order (six needs in a row met in 4.5 acts or less on average) and 50 of 52 end with it (the same of their last six needs, the measure `learned`), whichever of six values is moved by 20 %, and nothing is learned without a reward (0 of 52). They need 24 needs for it: in 16, the bar set, 36 of 52 do.** It learns a little later than with the four situations written (need 10.5 ± 0.3 against 8.5 ± 0.3). The first rule learned sooner but let one unpaid life learn. Chosen by Mathias after S07: "Situations trouvées, non nommées". In S07 the agent learned which act to want in each of four situations, but the four situations were written by hand. Here no cell is assigned to one: cells recruit themselves on what the agent lives, and the order is learned on top.
 
 **What stays given:** the body's three senses and their latches (at the thing, at the store, the thing in hand), each with its opposite (not at the thing...); the four wants and what each stands for; the moment to choose; the hold of a choice to its act's end; that an errand is on; the reward, when the need is met. What tells that a pattern is new is **not** played by the protocol, as it was in S03: the network finds it, by a rule written here.
@@ -256,17 +258,17 @@ The first run of the world with neither sense (`results/s08_2_distractors_neithe
 
 ## The four worlds, read (2026-12-27, tuning seeds 0 to 3, GPU): the bar is missed in the last
 
-(`results/s08_2_distractors_{neither,toss,thing,both_recruited,both_named}_gpu.*`; the last world was split by condition, to stay within its memory. Its `unpaid` is still running, and changes nothing to the verdict.)
+(`results/s08_2_distractors_{neither,toss,thing,both_recruited,both_named,both_unpaid}_gpu.*`; the last world was split by condition, to stay within its memory.)
 
 | World | Patterns lived | Needs a life | Learn (last six needs) | Order holds from need | Acts, last six | `unpaid` learns |
 |---|---|---|---|---|---|---|
 | neither | 5.0 | 24 | 4 of 4 | 10.0 ± 0.8 | 4.00 ± 0.00 | 0 of 4 |
 | `TOSS` | 10.0 | 48 | 4 of 4 | 25.5 ± 1.5 | 4.08 ± 0.08 | 0 of 4 |
 | `THING` | 15.5 | 60 | 4 of 4 | 33.8 ± 1.3 | 4.00 ± 0.00 | 0 of 4 |
-| both | 31.8 | 96 | **2 of 4** (bar 3) | 57, 82, 87, never | 4.71 ± 0.17 | running |
+| both | 31.8 | 96 | **2 of 4** (bar 3) | 57, 82, 87, never | 4.71 ± 0.17 | 0 of 4 |
 | both, `named` | 4 written | 96 | 4 of 4 | 9.3 ± 0.3 | 4.00 ± 0.00 | |
 
-Unpaid, `better` never fires after an act in the first three worlds, and the right want is first 0.84 ± 0.04, 0.73 ± 0.04 and 0.74 ± 0.04 more often with the reward, seed by seed. In the last world one of the two lives that fail had held six needs in a row from need 82 and ends at 5 acts.
+Unpaid, `better` stays silent (under 0.5 Hz after 21,571 acts of 21,572, 4 Hz after one), and the right want is first 0.84 ± 0.04, 0.73 ± 0.04, 0.74 ± 0.04 and 0.60 ± 0.01 more often with the reward, seed by seed. In the last world one of the two lives that fail had held six needs in a row from need 82 and ends at 5 acts.
 
 1. **The needs it takes grow with the patterns, about in proportion (foretold):** 2.0, 2.6 and 2.2 needs a pattern, and some 2.4 for the three lives of the last world that come to the order. Foretold were needs 10 to 11, 20, 30 and 60. The task is no harder with the two senses: `named`, deaf to them, learns at need 9. So all of the cost is that of finding situations without knowing which senses matter.
 2. **Nothing carries over, as far as it can be read.** The measure foretold (the first meeting with a new value) cannot be: every value is met in the first needs, before anything is known. *Chosen after:* while a pattern is not yet known, the right want is first about as often whether one with the same body senses is known or not (`order.py`): 0 to 0.13 in 6 of the 7 lives that have such visits with one useless sense (the seventh, 0.58, is one pattern known and missed once late), 0.11 to 0.29 with both. Chance is 0.25.
@@ -275,5 +277,33 @@ Unpaid, `better` never fires after an act in the first three worlds, and the rig
 5. *Not foretold:* **the order is learned from its end.** In the 12 lives with a useless sense, by the first pattern to settle for good in each situation, the act next to the reward comes first (the store with the thing in hand), then the way back (at the same need in one life), then taking the thing, and setting off last (`order.py`). It is what a worth learned from the reward backward should give.
 6. No need is lost once the order holds: the bench's two races are gone from these 16 lives.
 
-**So step 3, the agent, is not begun with this rule.** By what was written, the next thing to build is what lets a unit leave a sense out. Two faults are to be told apart there: too many patterns for the life (longer lives would mend it) and the paid draw (they may not). *As a law:* needs to learn = some 2.3 times the patterns lived, so each two-valued sense that does not matter doubles them.
+**What follows.** *As a law:* needs to learn = some 2.3 times the patterns lived, so each two-valued sense that does not matter doubles them. By what was written before the runs, the next thing to build was what lets a unit leave a sense out. Whether that comes first or step 3 runs with the three senses was put to Mathias on 2026-12-27: the second shows situations found in the agent's own circuit, with the choice of senses still given; the first would lift that, on the bench. Step 3 with the three senses was chosen the same day (head of this page).
+
+*An idea for the follow-up, not a plan, nothing run:* generalise first and split on surprise. A unit that matches all lines but one answers; if what follows is what its worth foretold, that line's veto is written and the unit leaves the sense out; if not, a new unit is recruited for the pattern. It would predict needs that grow with the patterns of the senses that matter plus the number of those that do not, not their product, and no paid draw, both sides sharing a unit.
+
+## Do the last world's two faults mend with time? (written on 2026-12-27, before the run)
+
+Too many patterns for the life, which longer lives should mend, and the paid draw, which they may not. *Run:* both senses, `recruited`, seeds 0 to 3, 192 needs instead of 96. Read by sixths of the life with `redraw.py`. The first 96 needs should be those already run, number for number.
+
+*Expected:* the act right in both sides of a pattern leads to the same future, so their worths come level as each is learned, a draw then brings no rise, and the useless `go` stops being paid and is worn down by its cost. So: (1) at least 3 lives of 4 end with the order; (2) `better` after a `go` on the spot that changes the side falls below 10 Hz in the last sixth, from 33 to 79 in needs 65 to 96; (3) useless acts of that kind in the last sixth are under a third of those in the third sixth. *If (2) or (3) fails* in 2 lives or more, the fault does not mend with time and the follow-up has to deal with it by itself.
+
+## Step 3, the agent (`3_agent`; written on 2026-12-27, before any life)
+
+*The question:* in the agent's own circuit, where the question, the way and the effectors are the network's, is the order still learned when the situations are found?
+
+*The circuit:* S07's agent with its burst rule, its four written cases replaced by step 1's units with the second rule; 272,214 neurons, 16 units. Built on the four written cases (`named`) it is S07's circuit, connection for connection. *One fault of writing, caught before any run:* the number of units had the name of a value of the agent's libraries and replaced it without a word; the name was changed, and every connection S07's agent shares with this one was checked to be the same. The protocol is S07's with step 2's two repairs (the body sets off before the unit is read; the next stage of the pause also ends an act).
+
+*What stays given,* more than step 1's list: **which senses the units hear**, the body's three and their opposites. The agent has others (which thing is wanted, what was seen last). Step 2 says what not giving it would cost: some 2.3 needs for each combination lived, a useless act kept where a sense changes by luck, and with two such senses 2 lives of 4. Also given: the six lines are clean, one unit is 20 cells, and which effector brings which effect.
+
+*Conditions:* `recruited`; `named`, on the same seeds; `unpaid`; `drawn` as an extra. Lives of 24 needs, the length the bench fixed. One or two tuning seeds first, then validation seeds 12 to 19. The report's seeds (140 to 151) wait for the validation to be read.
+
+*Expected:*
+1. **`recruited` learns**, from need 9.5 ± 1.5: the bench has 10.5 against 8.5 for `named`, and `named` in the agent 7.4.
+2. **Units:** 5 or 6 patterns lived, one unit each, nearly none on two patterns; 6 of 16 used at most in 7 lives of 8.
+3. **Once learned**, four acts a need and at most 0.2 s a need over `named` on the same seeds: a unit answers as a case does.
+4. **The needs given up** are among the first three of a life, as in S07. Any need lost once the order holds is counted apart if one of the two races of an act's end lost it (`lull` in part of its cells; the pause before the body sets off).
+5. **`unpaid` learns in no life**, and `better` stays under 5 Hz after an act.
+6. **The innate share does not move:** 86.7 % of the synapses, against 86.8 % for S07's agent (counted, not foretold). What the units add is 38,400 synapses written whole and 31,200 paid ones. So this step takes a choice of the designer's away without making the circuit measurably less written.
+
+*The bar, S07's:* 7 lives of 8 of `recruited` with their last six needs all met in 4.5 acts or fewer on average, and `unpaid` in none. *If it fails:* by the units (a pattern without one, or two patterns on one), by the signal (`better` after the step forward, against S07's 37 to 47 Hz) or by the bench's races; each is read apart before anything is changed.
 

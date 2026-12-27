@@ -1,22 +1,34 @@
-"""`python redraw.py FILE_gpu.json ...`: the useless acts of the last third of the rewarded lives of 2_distractors."""
+"""`python redraw.py FILE_gpu.json ... [--parts 6]`: the useless acts of the rewarded lives of 2_distractors, by parts of the life (3 by default).
+
+`again`: a `go` where the body already is, which only draws the side again; of these, those after which the pattern did change, and the rate of
+`better` after them when it did and when it did not. `other`: every other act that is not the right one."""
 import json
 import sys
 
 import numpy as np
 
-# useless acts in the last third of the rewarded lives: a `go` made where the body already is (the side is drawn again), against the others; and what `better` gave after
-for f in sys.argv[1:]:
-    for r in json.load(open(f,encoding="utf8"))["rows"]["recruited"]:
-        V=[];cur=None
-        for x in r["trace"]:
-            if x[0]=="choice": cur=[*map(int,x[1].split()),x[3],None,None]; V.append(cur)
-            if x[0]=="pattern" and cur: cur[3]=x[3]
-            if x[0]=="rise act" and cur: cur[4]=x[3]
-        N=max(v[0] for v in V)+1; red=[];oth=[]
-        for i,(n,s,w,p,b) in enumerate(V):
-            if n<N*2/3 or w==s: continue
-            nxt=V[i+1] if i+1<len(V) and V[i+1][0]==n else None
-            stay=(s==1 and w==0) or (s==3 and w==2)
-            (red if stay else oth).append((b or 0,nxt is not None and nxt[3]!=p))
-        q=lambda L:"%d (side changed %d; `better` when it did %.0f Hz, when not %.0f)"%(len(L),sum(c for _,c in L),np.mean([b for b,c in L if c] or [np.nan]),np.mean([b for b,c in L if not c] or [np.nan]))
-        print(f[23:-9],r["seed"],"last third: go again on the spot",q(red),"| other useless",len(oth),"mean better %.0f"%np.mean([b for b,_ in oth] or [np.nan]))
+args = sys.argv[1:]
+parts = int(args.pop(args.index("--parts") + 1)) if "--parts" in args else 3
+for f in [a for a in args if a != "--parts"]:
+    for r in json.load(open(f, encoding="utf8"))["rows"]["recruited"]:
+        acts, now = [], None                      # need, situation, want, pattern, `better` after
+        for kind, label, _, got, *_ in r["trace"]:
+            if kind == "choice":
+                now = [*map(int, label.split()), got, None, None]
+                acts.append(now)
+            elif kind == "pattern" and now:
+                now[3] = got
+            elif kind == "rise act" and now:
+                now[4] = got
+        needs = max(a[0] for a in acts) + 1
+        for k in range(parts):
+            again, other = [], []
+            for a, after in zip(acts, acts[1:] + [None]):
+                n, case, want, pattern, better = a
+                if not needs * k / parts <= n < needs * (k + 1) / parts or want == case:
+                    continue
+                changed = after is not None and after[0] == n and after[3] != pattern
+                (again if (case, want) in ((1, 0), (3, 2)) else other).append((better or 0, changed))
+            hz = lambda which: "%.0f" % np.mean([b for b, c in again if c == which]) if any(c == which for _, c in again) else "-"
+            print(f"{f[-34:-9]} seed {r['seed']} part {k + 1} of {parts}: again {len(again)}, changed {sum(c for _, c in again)}, better {hz(True)} Hz if so, {hz(False)} if not | other {len(other)}, "
+                  f"better {np.mean([b for b, _ in other] or [0]):.0f} Hz")

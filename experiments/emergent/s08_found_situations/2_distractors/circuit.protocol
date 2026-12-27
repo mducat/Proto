@@ -186,6 +186,7 @@ schedule:
             for a in range(4 if condition == "named" else 12 if condition.startswith("drawn") else UNITS):
                 for b in range(CHANNELS):
                     read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
+                read weight now of sight[a] onto worth as f"now v {a}" label n + 1
     for a in range(4 if condition == "named" else 12 if condition.startswith("drawn") else UNITS):
         for b in range(CHANNELS):
             read weight of fact[a] onto go[b] as f"w {a} {b}"
