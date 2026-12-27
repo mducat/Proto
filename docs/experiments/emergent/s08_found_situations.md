@@ -339,3 +339,12 @@ Too many patterns for the life, which longer lives should mend, and the paid dra
 - **What it corrects.** The useless `go` of step 2 (point 3 there). And the prediction for the lives of 192 needs, written on the ground that level worths silence the signal: they do not. *Replaced, before the run:* the useless `go` does not fade. In the last sixth `better` after a change of side is still over 30 Hz, and at least 3 lives of 4 still make that act; so longer lives mend the number of patterns and not this.
 - **What it threatens.** In the agent with the three senses no useless act changes the situation where the order is kept, but a step back does, and is foretold paid. A sturdier signal has to deal with the overlap first: either one situation puts the other out before it drives the worth, or nothing is paid until one alone is left.
 
+## The probe late in a life, with units (2026-12-27, seeds 0 and 1, 30 needs, GPU, `results/s08_3_agent_probe_recruited_gpu.*`)
+
+- **Standing still is not paid.** After a right act the world left unanswered, from need 18 on, `better` is 0.6 Hz on average after `take` (8 acts, 1.6 at most), 0.6 after `back` (8, 1.8), 0.0 after `use`, at the store (8). Foretold: means under 5 Hz. The right want comes again at once 24 times of 24, and every need takes the five acts it then needs.
+- With the section above, the signal's account once situations are worth much: paid for any change of situation, silent for none.
+- **The sixth unit is the one of the way back with the thing.** It answers in 31 and 28 of the walks read there (5 walks more had none yet), is never chosen on, and is worth 5.99 in both lives. The way there answers with the unit a need starts on. Six units are written in each life, five chosen on.
+- These lives are not the two above number for number (what is read changed): two more that learn, from needs 11 and 12, before the probe begins.
+
+The validation is started on this: seeds 12 to 19, 24 needs, `recruited`, `unpaid`, `named`, in jobs of four lives.
+
