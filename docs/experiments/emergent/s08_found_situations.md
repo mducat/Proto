@@ -209,3 +209,28 @@ With it the twins: `ONE` without `ONCE`, nothing paid (`leak.py`, seeds 1 and 2,
 
 So step 1 stands with the rule that lifts inhibition: each value may move by 20 %, nothing is taught unpaid, and twins do no harm. It is a result of the bench, on tuning seeds.
 
+## Step 2: senses that do not matter (`2_distractors`, written on 2026-12-27 before any life of it is read)
+
+The bench of step 1 with its second rule (`VETO`, `ONE`, `ONCE`), 40 units, and two senses more that the units hear like the others:
+
+- **`THING`**: which of the three things this need wants, on from its onset to its end (three lines). It changes from one need to the next.
+- **`TOSS`**: one side or the other, drawn by lot at the onset and at each arrival (two lines), also when the body goes where it already is: then the pattern changes and nothing has been gained, which is the case where a signal of progress could be fooled.
+
+| World | Patterns that can be lived | Needs a life |
+|---|---|---|
+| neither | 6 | 24 |
+| `TOSS` | 12 | 48 |
+| `THING` | 18 | 60 |
+| both | 36 | 96 |
+
+`recruited` and `unpaid` in each, `named` (the four situations written, deaf to the two senses) in the last; tuning seeds 0 to 3. `drawn` is not run: it learned nothing with three senses.
+
+*Expected:*
+1. **It learns, and the needs it takes grow with the patterns**, about in proportion (prediction 2): from need 10 to 11 with neither, some 20 with `TOSS`, 30 with `THING`, 60 with both. `named` stays at 8 to 9.
+2. **Nothing carries over:** the first time a known situation comes with a new value of a useless sense, the right want is first one time in four.
+3. **`unpaid` learns in no life** and `better` stays silent, `TOSS` included, since without a reward every unit is worth the same. In the rewarded lives a toss can pay a useless `go`, from a unit worth little to one worth more: some lives may keep a useless act there. It is the risk of this step.
+4. Units: one a pattern, 40 enough.
+
+*Held if* 3 lives of 4 learn in each world and none unpaid. The cost read in 1 is the result as much as the lives that learn: it says what finding the situations costs when nothing says which senses matter. If it is in proportion, the next thing to build is what would let a unit leave a sense out.
+
+**A fault found by the first trial (seed 2, two needs, Brian2).** With both senses no unit ever answered: units were picked and marked used one after another, none was written, and every choice was made with no situation behind it. Each line that is on holds back a unit not yet written, and five are on instead of three, against the same drive to write (`CALL_IN` 120). With 200 the first unit picked is written, answers and is held. The drive is now 40 a line on: 120 with the three senses, as before, 160 with one more, 200 with both. It is set by that count, not tuned on lives. *As a law:* what writes a unit has to grow with the number of senses it hears. The ±20 % read in step 1 was read at three lines and does not cover five.
