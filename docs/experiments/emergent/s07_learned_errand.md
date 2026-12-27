@@ -562,3 +562,19 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 *A measure and not a bar (added on 2026-12-27, before any of these lives is run or read):* `margin.py` on the three runs, `better` after an act that moves the errand forward against after one that changes nothing, by situation. Expected as in the validation lives: 37 to 47 Hz against 0.
 
 *Cost:* some 1 h 40 for each long run and 1 h 20 for `unpaid`, 5 GB, one after the other on the GPU.
+
+**Read, two runs of three (`results/s07_2_agent_burst_report_{burst,unpaid}_gpu.*`, seeds 124 to 135): every line of the bar is met.** The run without the burst rule, a measure, is still to come.
+
+| | Bar | `value`, 48 needs | `unpaid`, 16 needs |
+|---|---|---|---|
+| Lives that learn within 16 needs | at least 10 of 12; none unpaid | 12 of 12, from need 7.42 ± 0.34 (6 to 9) | 0 of 12 |
+| Learned, and over 4.5 acts a need in the last six | at most 1 | 0 | |
+| Acts a need, the last six | | 4.00 ± 0.00 | 17.29 ± 0.72 |
+| Right want first, needs 11 to 16 | apart by more than 2 SE, seed by seed | 1.00 ± 0.00 | 0.26 ± 0.02 |
+
+- **Seed by seed the right want is first 0.74 ± 0.02 more often with the reward**, 0.62 in the closest pair.
+- **No life loses the order:** from need 10 on, every need of every life takes four acts. The rival at the store moves by 0.00 mV after the order holds, in 12 lives of 12.
+- **The signal** (`margin.py`): 37 ± 1, 48 ± 0 and 36 ± 0 Hz after the act that moves the errand forward (go, take, back), 0 after 934 acts that change nothing.
+- **Needs not met:** 4 of 576, all the first or second of a life, before anything is learned; unpaid 10 of 192.
+- **Unpaid, the acts still fall**, from some 38 a need over the first three to 17. No want gains by it: at the thing and at the store the four weights wear down together (from 2 mV to 0.5 to 1.4 by need 16), to zero on the way. The first needs do worse than chance, as noted above; the cause is still not known.
+
