@@ -1,0 +1,1 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/2_agent --gpu --only value --save D:/dev/Proto/results/scratch/wt/results/s07_2_agent_before_9_6_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S07_SEEDS': '12:16', 'GO_BURST': '5', 'BEFORE': '9.6', 'NEEDS_MET': '48', 'WEIGH': '8'} 2026-12-27T18:55:29

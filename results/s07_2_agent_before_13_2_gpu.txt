@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/2_agent --gpu --only value --save D:/dev/Proto/results/scratch/wt/results/s07_2_agent_before_13_2_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S07_SEEDS': '12:16', 'GO_BURST': '5', 'BEFORE': '13.2', 'NEEDS_MET': '16', 'WEIGH': '8'} 2026-12-27T17:32:41
+S07.2 The order of an errand learned in the agent's own circuit, from the need being met: 4 seeds (12 to 15), D:/dev/Proto/results/scratch/wt/experiments/emergent/s07_learned_errand/2_agent, on the GPU.
+
+  circuits: value d03fa24b2f4f
+
+  condition           learned          after           acts       met_last        seconds          slack          first          right          wrong     rise_early      rise_late          early
+  value           0.00 ± 0.00                  10.62 ± 1.01    1.00 ± 0.00   26.73 ± 1.19   16.53 ± 1.32    0.74 ± 0.04    3.25 ± 0.48    0.00 ± 0.00    0.00 ± 0.00    4.15 ± 0.86   35.33 ± 4.79
+    triage: 3 of 68 questions failed, first cause of each:
+         3  lost: given up, its time was over               
+      on seeds 12 (2), 14
+  rows kept: results/s07_2_agent_before_13_2_gpu.json (each failed question: triage --from it)

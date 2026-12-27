@@ -609,3 +609,21 @@ On the bench the hold of `better` works from about 11.5 to 12.5 only. But the be
 
 *What it would say.* If 13.2 and 10.8 both hold and are kept over 48 needs, the window is ±10 % in the agent and the limit written in `docs/limits.md` is the bench's. If one of them fails, the signal is as narrow in the agent, and a sturdier one is the next thing to build on this line. Four lives a value: a loss seen is a loss, a value that holds is only not seen to fail.
 
+### Read (2026-12-27, validation seeds 12 to 15, GPU): the window is as narrow in the agent
+
+(`results/s07_2_agent_before_{13_2,14_4,10_8,9_6}_gpu.*`, `margin.py`.)
+
+| `BEFORE` | Needs a life | Learn | Order holds from need | Right want first, last six | `better` after `go`, `take`, `back`, Hz | After an act that changes nothing |
+|---|---|---|---|---|---|---|
+| 14.4 | 16 | 0 of 4 | | 0.59 ± 0.03 | 0, 0, 1 ± 0 | 0 (639 acts) |
+| 13.2 | 16 | 0 of 4 | | 0.74 ± 0.04 | 0, 2 ± 1, 11 ± 0 | 0 (497 acts) |
+| 12, as written (seeds 12 to 19, already run) | 48 | 8 of 8 | 8.3 ± 0.6 | 1.00 ± 0.00 | 38, 47, 37 | 0 (575 acts) |
+| 10.8 | 48 | 4 of 4 | 6.3 ± 0.5 | 1.00 ± 0.00 | 95, 107, 71 | over 50 Hz after 58 % of 551 acts |
+| 9.6 | 48 | 1 of 1 (three lives owed) | 17 | | 221, 231, 142 | over 50 Hz after 99 % of 499 acts |
+
+- **Weaker by 10 %, the first step is no longer taught.** Foretold at 13.2: 3 lives of 4 and 3 to 10 Hz after `go`. Read: none, and 0 Hz. It may be late rather than lost: three lives of the four end with their last two or three needs in 4 acts, and `learned` asks for six; 16 needs do not say.
+- **Stronger by 10 %, all learn as soon as before and end with the order, but standing still is paid.** In three lives of the four, once the order holds, one or two needs are lost whole (5 needs of 192): at the store with the thing in hand, the situation worth most, the agent wants again what changes nothing, 60 to 68 times, and `better` pays it some 110 Hz each time, until the need's time is over. The next need goes right. Foretold: `better` firing there; the needs lost were not foretold at this value.
+- **At 9.6 the one life kept** loses eight needs in a row so (needs 9 to 16), then holds the order to need 48. One lock in four lives was the prediction, so it stands. The three other lives were killed by their memory limit (a life that locks makes many times the acts); they are run again over 24 needs, for how often it happens.
+- **So the narrow window is the circuit's, not the bench's.** The agent's margin after `go` (38 Hz against 3 on the bench) does not widen it. The two sides are not alike: too weak, the order is not learned in time; too strong, it is learned, and some needs are lost in the most valued situation. *As a law:* the needs lost come where a situation is worth most, and grow with the signal's strength.
+- **A sturdier signal is the next thing to build on this line**, by what was written before the run. Nothing in S07's reported circuit is changed.
+
