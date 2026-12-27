@@ -365,6 +365,9 @@ The bench only (`1_bench`, 6,170 neurons, the same rule and situations, the agen
 `value` and `unpaid`, 16 needs, 8 lives each on seeds 20 to 27, used nowhere before, on both simulators. *Agreement if:* at least 7 lives of 8 learned with `value` and none with `unpaid` on each; and no measure (need from which the order holds, acts and right want first over the last six needs, acts over the first three, needs met) is
 over 3 standard errors apart, one at most over 2. Expected: 7 s of a core for a simulated second, some 3 h on eight processes, after S06's check.
 
+**A gap on the first need, and a test of it (written on 2026-12-27, before its run).** With 14 of the 16 lives of Brian2 in, all measures agree but one: with `unpaid` the first three needs take 43.2 ± 1.2 acts on Brian2 and 35.0 ± 1.7 on the GPU, 4 standard errors apart, which the bar above does not allow. It sits in the first need, before any reward: 48.5 ± 3.5 acts against 28.9 ± 6.5 (8 lives each; a seed's first need is the same with `value` and `unpaid`, so the two conditions are one draw and not two). From the fourth need on: 20.5 ± 1.2 against 20.7 ± 0.9.
+*The test:* the first need alone, `value`, on 24 new seeds (28 to 51), on both simulators. *A chance draw if* the two means are within 2 standard errors; *a real difference if* over 3, and its cause is then looked for before the check is called passed; between the two, undecided and said so. *Expected:* chance, since nothing has been learned yet and the later needs agree; but the eight lives give it 2.6 standard errors, so this is not a safe bet.
+
 ## A longer life (written on 2026-12-26, before any run of it)
 
 *Question:* the useless want that grew at the store in 7 lives of 12, does it stop once the order is learned, or does it climb until the life takes a useless act again?
