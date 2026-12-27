@@ -5,6 +5,7 @@
 #   first     over the last six needs, the share of visits to a situation where the right want is the first tried (0.25: no preference).
 #   seconds   from the need to its being met, the last six.                         slack: less the time spent on the way.
 #   units     the units a choice was ever made on.                                  lived: the patterns of the senses it was made in (6 at the most).
+#   written   the units written in the life, those no choice was made on included (one answers on the way with the thing).
 #   mixed     the choices made on a unit that most often stood for another pattern (0: a unit means one pattern).
 #   rise      the rate of `better` as an act ends, the first and the last 20 acts.  early: acts a need, the first three.
 # PROBE=n: from need n on, one right act a need is not answered by the world (take, back and use in turn): the rate of `better` after it, once the worths are high. 0: never.
@@ -58,6 +59,7 @@ def mixed_():
     _mine = {u: max({q for v, q in _all if v == u}, key=[q for v, q in _all if v == u].count) for u, _ in _all}
     return mean_of([_mine[u] != p for u, p in _all])
 measure units = float(len({u for u, _ in stood()}))
+measure written = float(sum((x or 0) > 20 for a in range(SITUATIONS) for x in of(f"used {a}")[-1:])) if of("used 0") else None
 measure lived = float(len(set(of("pattern"))))
 measure mixed = mixed_()
 measure rise_early = mean_of(of("rise act")[:20])
@@ -140,7 +142,13 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
                     _way = ways[tuple(sorted((body["at"], _to)))]
                     on moving
                     stands(f"{n} {_case}")
-                    wait _way - 100
+                    wait 300
+                    if condition in ("recruited", "unpaid"):   # the unit that answers on the way: no choice is made there, and it learns a worth
+                        read unit_answer over 100 above 20 as "way" expect None label f"{n} {3 if body['holds'] is not None else 0}"
+                    else:
+                        wait 100
+                    if _way > 500:
+                        wait _way - 500
                     off moving
                     _walked += _way
                     body["at"], body["sense"] = _to, 0
@@ -239,6 +247,9 @@ schedule:
             for a in range(4 if condition == "named" else 12 if condition == "drawn" else SITUATIONS):
                 for b in range(CHANNELS):
                     read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
+    if condition in ("recruited", "unpaid"):
+        for a in range(SITUATIONS):
+            read rate of unit_used[a] over 100 as f"used {a}"
     for a in range(4 if condition == "named" else 12 if condition == "drawn" else SITUATIONS):
         for b in range(CHANNELS):
             read weight of fact[a] onto go[b] as f"w {a} {b}"
