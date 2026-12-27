@@ -1,6 +1,6 @@
 """The signal at the moment the situation changes, on the bench (`1_bench`), on Brian2: every worth at its cap and nothing learned, so that no change is a rise.
 
-    python change.py run OUT.json [--seeds 0:6] [--ms 120000] [--jobs 4]      `recruited` and `named`; lives already in OUT.json are not run again
+    python change.py run OUT.json [--seeds 0:12] [--ms 60000] [--jobs 4]      `recruited` and `named`; lives already in OUT.json are not run again
     python change.py read OUT.json                                            `better` over the 300 ms from a change between two situations already known, by direction
 
 Choices are not learned either, so they come by chance and the situation goes forward, back and sideways. A row: the time, the pattern of the senses before and after
@@ -71,5 +71,5 @@ if __name__ == "__main__":
     if what == "read":
         read(out)
     else:
-        a, b = map(int, option.get("--seeds", "0:6").split(":"))
-        run(out, range(a, b), int(option.get("--ms", 120000)), int(option.get("--jobs", 4)))
+        a, b = map(int, option.get("--seeds", "0:12").split(":"))
+        run(out, range(a, b), int(option.get("--ms", 60000)), int(option.get("--jobs", 4)))

@@ -348,3 +348,5 @@ Too many patterns for the life, which longer lives should mend, and the paid dra
 
 The validation is started on this: seeds 12 to 19, 24 needs, `recruited`, `unpaid`, `named`, in jobs of four lives.
 
+**The same probe with written situations (`results/s08_3_agent_probe_named_gpu.*`):** 1.6 Hz on average after `take` (8 acts, 7.0 at most), 0.9 after `back` (2.2), 0.0 after `use`; the right want again at once 24 times of 24. Units and cases alike: standing still is not paid.
+
