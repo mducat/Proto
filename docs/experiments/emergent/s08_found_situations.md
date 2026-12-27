@@ -239,3 +239,5 @@ The bench of step 1 with its second rule (`VETO`, `ONE`, `ONCE`), 40 units, and 
 
 *To be read before the table:* the same trial again. *Sound if* no unit stands for two patterns, or nearly (under 1 choice in 20), and no pattern lived more than twice is without a unit. The table is not kept otherwise.
 
+**Read (4 lives of 8 needs, both senses, GPU): sound.** Of 1,010 choices none is made on a unit that stands for two patterns, and 14 are made with no unit, each at the first visits to a pattern. 27 to 30 patterns are lived in 8 needs, each with one unit and none with two. Nothing of the order is learned yet, as expected in so few needs. The table is running.
+
