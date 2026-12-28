@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Raisonner avec des impulsions</title>
+<meta name="claude:search" content="Une présentation en huit pages, à parcourir en un quart d'heure, d'un projet de recherche : un réseau de neurones à impulsions qui apprend un fait en une fois, raisonne et agit. On y lance de petits circuits simulés en direct, on pose des questions au réseau et on rejoue des sessions enregistrées. Fond sombre ou clair, schémas et courbes. Exposé interactif, tour du projet.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav" aria-label="Pages"></nav>
+<main>
+
+<section id="p-idee">
+  <header>
+    <h1>Un réseau de neurones qui apprend un fait en une fois, puis raisonne avec</h1>
+    <p>On lui montre, une seule fois : « la clé A ouvre la porte 1 ». Peut-il s'en servir juste après, relier ce fait à d'autres, et agir ? Un programme le fait sans peine. Nous cherchons comment des neurones peuvent le faire, et ce que cela prédit : le temps que ça prend, les erreurs, les limites.</p>
+  </header>
+  <div class="two wide-left">
+    <figure>
+      <div id="loop"></div>
+      <figcaption id="loopSay" aria-live="polite"></figcaption>
+      <div class="controls"><button id="loopPlay" class="main">Suivre une question</button><button id="loopNext">Étape suivante</button></div>
+    </figure>
+    <div class="text">
+      <h2>Trois partis pris</h2>
+      <p><b>Des neurones à impulsions.</b> Chaque neurone accumule ce qu'il reçoit et émet une impulsion quand il dépasse un seuil. Rien d'autre ne circule dans le réseau.</p>
+      <p><b>Un espace de travail.</b> Un seul contenu à la fois gagne la compétition et devient visible de toutes les parties, comme dans la théorie de l'espace de travail global (Baars, Dehaene).</p>
+      <p><b>Une lésion à chaque fois.</b> Pour chaque capacité, on retire la pièce censée la produire et on mesure ce qui disparaît, et ce qui reste.</p>
+    </div>
+  </div>
+  <h2>Par rapport à Spaun</h2>
+  <p class="lead">Spaun est le modèle de référence du domaine : un cerveau simulé, construit par l'équipe de Chris Eliasmith à Waterloo, qui voit des chiffres, réfléchit et écrit sa réponse avec un bras. Notre travail est bien plus petit. Il porte sur ce que l'équipe laissait ouvert en 2015 : écrire des connaissances en cours de route, et décider soi-même de l'étape suivante.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Spaun (2012)</th><th>Le dictionnaire en neurones de la même équipe (2015)</th><th>Ce projet</th></tr></thead>
+    <tbody>
+      <tr><th class="name">Taille</th><td>2,5 millions de neurones</td><td>2,5 millions de neurones</td><td>421 000 neurones au plus ici</td></tr>
+      <tr><th class="name">Ce qu'il fait</th><td>huit tâches, de l'image au geste</td><td>retrouve des liens entre 117 659 mots</td><td>quelques tâches sur 11 à 18 objets</td></tr>
+      <tr><th class="name">D'où viennent les connexions</th><td>surtout calculées à l'avance</td><td>calculées à l'avance</td><td class="ours">circuits câblés à la main, <b>faits écrits pendant la vie, en une fois</b></td></tr>
+      <tr><th class="name">Qui enchaîne les étapes</th><td>le réseau</td><td>l'expérimentateur</td><td class="ours"><b>le réseau</b>, sauf quelques signaux de rythme</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Eliasmith et al., <i>Science</i>, 2012 ; Crawford, Gingerich et Eliasmith, <i>Cognitive Science</i>, 2015. Une version ultérieure, Spaun 2.0 (Choo, 2018), suit aussi des consignes générales.</p>
+</section>
+
+<section id="p-motifs">
+  <header>
+    <h1>Les briques : trois petits circuits de quelques dizaines de neurones</h1>
+    <p>Laisser passer, retenir, choisir. Les grands circuits des pages suivantes sont surtout des assemblages de ces trois opérations. Ici, tout est simulé en direct : allumez les entrées, puis retirez une pièce.</p>
+  </header>
+  <div class="tabs" id="motifTabs" role="group" aria-label="Circuit"></div>
+  <div class="two">
+    <div class="text"><h2 id="motifName"></h2><p id="motifSay"></p>
+      <div class="controls" id="motifInputs"></div>
+      <div id="motifCircuit"></div>
+    </div>
+    <figure>
+      <canvas id="raster" role="img" aria-label="Impulsions de chaque neurone au cours du temps"></canvas>
+      <figcaption><span id="rasterSay"></span> <button id="motifPause" class="small">Pause</button></figcaption>
+      <div id="motifTable"></div>
+    </figure>
+  </div>
+  <details><summary>Fiche des expériences L19, L20 et L22</summary>
+    <p>Neurones « intègre et tire » avec bruit, 20 à 40 par population, une paire sur deux connectée, poids réglés à la main. Tableaux : 20 graines, moyenne et erreur standard, simulateur Brian2. La simulation de cette page résout les mêmes équations avec les mêmes valeurs ; sur 20 tirages, elle retrouve les fréquences de ces tableaux à quelques hertz près quand le circuit est intact.</p>
+    <p>Limites : les circuits sont testés seuls, avec des entrées constantes, et le verrou tient à 80 Hz, plus que l'activité soutenue mesurée dans le cortex.</p>
+  </details>
+</section>
+
+<section id="p-jetons">
+  <header>
+    <h1>Deux arbres identiques : il faut une étiquette par objet, pas par sorte d'objet</h1>
+    <p>Un agent visite douze lieux, une fois chacun. Deux d'entre eux montrent la même chose, un arbre. On lui demande ensuite de retourner à un lieu, sans lui dire par où passer.</p>
+  </header>
+  <div class="two wide-left">
+    <figure>
+      <div class="controls"><div class="seg" id="tokenMode" role="group" aria-label="Mémoire"><button data-v="tokens" class="on">Un jeton par lieu</button><button data-v="types">Une case par sorte</button></div>
+        <label for="tokenGoal">Aller à</label><select id="tokenGoal"></select><button id="tokenGo" class="main">Lancer</button></div>
+      <div id="tour"></div>
+      <figcaption id="tourSay" aria-live="polite"></figcaption>
+    </figure>
+    <div class="text">
+      <h2>Comment un fait s'écrit</h2>
+      <p><b>Un jeton.</b> Chaque chose rencontrée occupe un petit module libre, le même pour tous. Ce module est « cette chose-là ».</p>
+      <p><b>Un lien.</b> Le jeton du départ retient l'identité du jeton d'arrivée, brouillée d'une façon propre à la relation. Demander la même relation débrouille l'identité ; en demander une autre ne donne rien de lisible.</p>
+      <p><b>Une seule présentation suffit,</b> pendant que le réseau tourne.</p>
+      <h2>Buts atteints</h2>
+      <div id="tokenBars"></div>
+      <p>Avant le deuxième arbre, les deux mémoires se valent. Au-delà, la case partagée mélange les chemins des deux lieux. Dans les deux cas, le réseau échoue en ne trouvant pas, presque jamais en se trompant de but.</p>
+    </div>
+  </div>
+  <details><summary>Fiche de l'expérience L65</summary>
+    <p>365 000 neurones, 40 graines jamais utilisées pour les réglages, moyenne et erreur standard. Temps moyen d'une réponse juste : 4,0 ± 0,1 s. Le plan et le trajet dessinés ici sont un exemple schématique, pas un enregistrement.</p>
+    <p>Limites : chiffres du circuit sur la bibliothèque de carte corrigée, simulés sur GPU seulement. La première version, bien moins bonne (0,25 au-delà de l'arbre), avait été vérifiée sur Brian2. La visite est montrée, pas explorée.</p>
+  </details>
+</section>
+
+<section id="p-questions">
+  <header>
+    <h1>Il répond à des questions, et son temps de réponse suit le nombre d'étapes</h1>
+    <p>Les faits sont montrés une fois. Ensuite on énonce une question, et le réseau s'occupe du reste : quelle relation suivre, quand remonter à la catégorie, quand s'arrêter. 420 bonnes réponses sur 440.</p>
+  </header>
+  <div class="two">
+    <figure>
+      <div id="facts"></div>
+      <figcaption id="factsSay" aria-live="polite">Choisissez une question : le trajet se joue à la vitesse mesurée dans le réseau.</figcaption>
+    </figure>
+    <div class="text">
+      <div class="seg" id="lesion" role="group" aria-label="Lésion"><button data-v="whole" class="on">Réseau complet</button><button data-v="no rule">Sans garder la définition</button><button data-v="no store">Sans noter les conclusions</button></div>
+      <div id="asks"></div>
+      <p id="lesionSay"></p>
+    </div>
+  </div>
+  <div class="three">
+    <div><h2>Une étape, environ 0,8 s</h2><p>Une, deux, trois relations : 0,90, 1,66 et 2,45 s. Remonter d'un niveau de catégorie coûte environ 1,1 s, car le réseau essaie d'abord sans.</p></div>
+    <div><h2>Calculer, puis se souvenir</h2><p>La deuxième fois, la réponse est lue au lieu d'être recalculée : 0,94 s contre 2,24. Le gain ne passe pas à une autre porte.</p></div>
+    <div><h2>Une limite nette</h2><p>Une mémoire de jeton tient trois liens. Au quatrième elle devient presque muette (0,33 de réussite) ; en la divisant en deux, on revient à 0,90 (L74).</p></div>
+  </div>
+  <details><summary>Fiche de l'expérience L75</summary>
+    <p>421 000 neurones, 11 jetons (9 dessinés ici), une seule session par graine, 40 graines jamais utilisées pour les réglages, moyenne et erreur standard.</p>
+    <p>Limites : GPU seulement, pas encore vérifié sur Brian2. Une question sur vingt est perdue, sans cause trouvée. Face aux données humaines, la forme est la bonne pour les hiérarchies et l'automatisation, mais la remontée est environ dix fois trop lente, et l'effet d'éventail (plus on sait de choses sur un objet, plus on est lent) est absent.</p>
+  </details>
+</section>
+
+<section id="p-regle">
+  <header>
+    <h1>Des pixels à une règle : deux portes ouvertes par essais, la troisième du premier coup</h1>
+    <p>Personne ne dit au réseau ce qu'est chaque chose, ni ce qui ouvre quoi. Il connaît seulement deux sortes, CLÉ et PORTE, montrées par une image chacune. Voici une session enregistrée.</p>
+  </header>
+  <div class="two wide-left">
+    <figure>
+      <div class="controls"><button id="ruleBack" aria-label="Moment précédent">◀</button><button id="rulePlay" class="main">Rejouer</button><button id="ruleNext" aria-label="Moment suivant">▶</button><span class="seg" id="ruleJump" role="group" aria-label="Aller à"></span></div>
+      <div id="world"></div>
+      <input type="range" id="ruleAt" min="0" value="0" aria-label="Moment de la session">
+      <figcaption id="worldSay" aria-live="polite"></figcaption>
+    </figure>
+    <div class="text">
+      <div class="eye"><div id="eye"></div><p id="eyeSay"></p></div>
+      <h2>Ce que le réseau a écrit</h2>
+      <ul id="written"></ul>
+      <h2>Trajets pour ouvrir la troisième porte</h2>
+      <div id="ruleBars"></div>
+      <p>Trois est le minimum : aller à la porte, chercher la clé, revenir. Il y arrive en trois dans 85 % des sessions. Œil coupé, jamais : sans sortes, pas de règle, et il doit de nouveau essayer les choses une à une.</p>
+    </div>
+  </div>
+  <details><summary>Fiche de l'expérience L84</summary>
+    <p>290 000 neurones, 18 jetons. L'enregistrement est la graine 0, qui a servi aux réglages. Les barres portent sur 40 autres graines, jamais utilisées pour les réglages : portes ouvertes dans 1,00, 0,95 et 0,95 des sessions, règle écrite après deux succès dans 0,93 ± 0,04. L'attente entre deux déplacements est surtout celle du plan, une onde qui part du but ; elle est abrégée ici.</p>
+    <p>Limites : l'œil est entraîné à l'avance sur des images synthétiques ; toutes les clés ouvrent toutes les portes ; le nombre de succès avant d'écrire la règle est fixé à la main ; GPU, avec une seule graine rejouée sur Brian2 (mêmes portes, mêmes trajets).</p>
+  </details>
+</section>
+
+<section id="p-mots">
+  <header>
+    <h1>Deux réseaux se mettent d'accord sur des mots que personne ne leur a donnés</h1>
+    <p>L'un voit un objet et émet un signe. L'autre entend le signe et désigne un objet. Au départ, aucun signe n'a de sens. Seul un succès, annoncé aux deux, laisse une trace.</p>
+  </header>
+  <div class="two">
+    <figure>
+      <div class="controls"><button id="gamePlay" class="main">Jouer</button><button id="gameEnd">Aller à la fin</button><span class="seg" id="gameSeed" role="group" aria-label="Paire de réseaux"><button data-v="103" class="on">Première paire</button><button data-v="101">Autre paire</button></span></div>
+      <div id="game"></div>
+      <figcaption id="gameSay" aria-live="polite"></figcaption>
+    </figure>
+    <div class="text">
+      <h2>Manches réussies, par dizaine</h2>
+      <div id="gameChart" class="chart"></div>
+      <p><b>Il faut que les deux apprennent.</b> Si l'on coupe le canal, ou si un seul retient ses succès, on reste au niveau du hasard.</p>
+      <p><b>La convention est arbitraire.</b> L'autre paire de réseaux aboutit à un autre lexique.</p>
+      <p><b>L'écriture est du même genre que pour un fait :</b> ce qui s'active ensemble au moment du succès est relié d'un coup.</p>
+    </div>
+  </div>
+  <div class="three">
+    <div><h2>Puis l'ordre des mots</h2><p>Avec deux mots par phrase, l'ordre finit par dire qui agit sur quoi : 0,98 ± 0,01 de phrases comprises, contre 0,47 ± 0,04 si l'ordre n'est pas retenu (L107).</p></div>
+    <div><h2>Puis de vrais sons</h2><p>Avec une cochlée à impulsions, l'accord tient sans bruit (0,91 ± 0,05) et encore en partie quand le bruit égale le son (0,64 ± 0,09) (L109).</p></div>
+    <div><h2>Et avec un humain</h2><p>Une personne simulée nomme un objet en le montrant : une fois par mot suffit, 0,99 ± 0,01 ensuite sans le geste (L106).</p></div>
+  </div>
+  <details><summary>Fiche de l'expérience L104</summary>
+    <p>Jeu de signaux de Lewis : 5 objets, 8 signes, 100 manches, 12 graines jamais utilisées pour les réglages. 10 paires sur 12 atteignent dix succès de suite, vers la manche 60 ± 7. Mêmes résultats, manche par manche, sur Brian2 (8 graines).</p>
+    <p>Les deux parties jouées ici sont celles des graines 103 et 101 : les succès viennent du rapport, les signes d'une nouvelle exécution du même protocole en logique, qui redonne les 100 mêmes issues.</p>
+    <p>Limites : le hasard qui fait essayer un signe est tiré par le protocole (L108 le remplace par le bruit des neurones, 0,89 ± 0,04) ; les rôles sont fixes ; rien ne se désapprend. L107 et L109 sont sur GPU seulement.</p>
+  </details>
+</section>
+
+<section id="p-apprendre">
+  <header>
+    <h1>Et si on ne câble plus tout ? Une partie s'apprend, et on sait à quel prix</h1>
+    <p>Une objection juste : jusqu'ici, l'intelligence est dans le schéma. Nous reprenons donc les mêmes capacités avec des cellules sans rôle attribué, des règles locales et une récompense, et nous comparons au circuit câblé.</p>
+  </header>
+  <div class="two wide-left">
+    <figure>
+      <h2>Rapporter une clé à la réserve et s'en servir : combien d'actes ?</h2>
+      <div id="errandChart" class="chart tall"></div>
+      <div class="controls"><label for="needAt">Une vie enregistrée, besoin n° <output id="needNo">1</output></label><input type="range" id="needAt" min="1" max="24" value="1"></div>
+      <div id="acts"></div>
+      <figcaption id="actsSay"></figcaption>
+    </figure>
+    <div class="text">
+      <p><b>Rien ne dit l'ordre.</b> L'agent peut aller, prendre, revenir, utiliser. Seul le besoin satisfait à la fin est récompensé. Il trouve l'ordre dans 12 vies sur 12, après une dizaine de besoins.</p>
+      <p><b>Ses situations non plus ne sont pas nommées.</b> Des unités libres se recrutent sur ce que l'agent vit. Cela coûte 2,9 ± 0,3 besoins de plus que des situations écrites à la main.</p>
+      <p><b>Les briques aussi.</b> Une même colonne de cellules, dont l'inhibition part de zéro et se règle seule, sert de porte, de verrou, de ET ou de minuterie selon une seule commande : les quatre sur 12 graines de 12, aucune sans cet apprentissage (S01).</p>
+      <h2>Ce que ça coûte</h2>
+      <p>Avec des faits stockés sans place attribuée, le réseau répond juste à 0,92 contre 0,98 câblé, et perd d'abord le silence : il répond parfois à une question sans réponse (S03). Les plans appris vont bien à deux pas, mal au-delà (0,50 contre 0,88 ; S05).</p>
+    </div>
+  </div>
+  <details><summary>Fiche de l'expérience S08</summary>
+    <p>12 vies de 24 besoins par condition, sur des graines jamais utilisées pour les réglages, moyenne et erreur standard. Un besoin non satisfait compte les actes faits avant l'abandon. Vie dessinée : graine 140.</p>
+    <p>Limites : les quatre actes, les trois sens du corps et le moment de choisir restent donnés. Le reste de l'agent est câblé : ce sont surtout les contenus qui ont quitté le câblage, pas encore le contrôle. Avec deux sens inutiles en plus, 2 vies sur 4 seulement apprennent sur le banc d'essai. GPU seulement. S01 est vérifié sur Brian2 (8 graines).</p>
+  </details>
+</section>
+
+<section id="p-suite">
+  <header>
+    <h1>Ce qui tient, ce qui ne tient pas encore, et ce qu'une thèse chercherait</h1>
+    <p>Le projet est une preuve de concept. Il montre qu'une telle architecture peut fonctionner et quelles pièces lui sont nécessaires, pas que le cerveau fait ainsi.</p>
+  </header>
+  <div class="two">
+    <div class="text">
+      <h2>Ce qui tient</h2>
+      <ul>
+        <li>Des faits, des règles, des conclusions et des mots écrits en une fois, par des règles locales, pendant que le réseau tourne.</li>
+        <li>Un raisonnement en plusieurs étapes que le réseau conduit lui-même.</li>
+        <li>Des prédictions qu'un programme ne donne pas : temps par étape, capacité de trois liens, effet de chaque lésion.</li>
+      </ul>
+    </div>
+    <div class="text">
+      <h2>Ce qui ne tient pas encore</h2>
+      <ul>
+        <li><b>Petit.</b> 11 à 18 objets, et des milliers de neurones pour chacun.</li>
+        <li><b>Beaucoup est câblé à la main.</b> Le contrôle ne s'apprend que par morceaux.</li>
+        <li><b>Une partie du rythme vient du dehors</b>, dont l'onde de planification.</li>
+        <li><b>La vérification sur un second simulateur est incomplète</b> pour les plus grands circuits.</li>
+      </ul>
+    </div>
+  </div>
+  <h2>Quatre questions pour une thèse</h2>
+  <div class="asks4">
+    <div><h3>Apprendre le contrôle</h3><p>L'ordre de quatre actes s'apprend. Jusqu'où, quand la récompense vient après une longue suite de choix ?</p></div>
+    <div><h3>Moins de neurones par fait</h3><p>Des milliers ici, une vingtaine par mot dans le dictionnaire de 2015. Qu'est-ce qui coûte, et de quoi un objet a-t-il besoin au minimum ?</p></div>
+    <div><h3>Confronter aux humains</h3><p>Temps par étape, passage du calcul au souvenir, généralisation après un ou deux exemples : autant de prédictions à tester.</p></div>
+    <div><h3>Savoir qu'on ne sait pas</h3><p>Une mémoire apprise perd d'abord le silence. Qu'est-ce qui permet à un réseau de reconnaître une question sans réponse ?</p></div>
+  </div>
+  <p class="note">Toutes les sorties décrites ici sont des marqueurs fonctionnels ; aucune n'est présentée comme un signe d'expérience vécue.</p>
+</section>
+</main>
+<footer id="foot"><button id="prev">◀ <span></span></button><button id="next" class="main"><span></span> ▶</button></footer>
+<script src="lif.js"></script>
+<script src="data.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>
