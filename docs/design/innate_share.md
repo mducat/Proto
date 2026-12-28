@@ -39,6 +39,9 @@ Each experiment's main condition. S08 is in development: its line is of 2026-12-
 | S07.2, the same in the agent | 8,699,800 | **86.8 %** | 1,142,400 | | 10,400 | L128, 86.9 % | 186,800, 94.4 % |
 | S08.1, situations found, bench | 669,800 | **88.1 %** | 38,400 | | 41,600 | | |
 | S09.1, the same with where to go asked of S03's store | 5,288,180 | **30.9 %** | 3,550,000 | 64,000 | 41,600 | S08.1, 88.1 % (S08.3, the agent with its wired store: 86.7 %) | 4,739,780, 23.8 % |
+| S09.2, the same asked by the circuit's own clock, as the agent asks | 5,616,520 | **37.4 %** | 3,412,800 | 64,000 | 41,600 | S08.3, 86.7 %; S08.3 cut down to the errand (no eye, look, supposition or revised belief; 5,686,400 synapses): 88.1 % | 5,207,320, 33.2 % |
+
+S09.2's count moves by about 1 % from one compilation to the next (36.9 to 37.4 %): its store is wired by lot. The cut-down S08.3 is counted, not run: S08.3's projections sorted by the part that declares their target, the parts of the eye, the looks, the suppositions and the revised beliefs left out; leaving out the walk on a map too gives 4,346,000 synapses, 84.4 %.
 
 The counts are exact, or the mean over seeds where a projection is drawn synapse by synapse. There is no standard error: nothing is sampled.
 

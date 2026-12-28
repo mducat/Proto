@@ -1,0 +1,220 @@
+title "The errand's memory on cells nobody assigned, asked by the circuit itself"
+# 1_bench's circuit, the steps of a question moved from the protocol into the network: when a want to be somewhere opens, a clock of beats (L33's ring)
+# empties the store, lets the need light its token, names one relation or two, and says when the answer stands. What the store hears then are the cells it
+# heard at the showing: the need, the relations and their inverses go to it through relays, driven by the protocol at the showing and by the clock after.
+part "the steady signals"
+    input tonic                                 # the agent's, at its rate: its gates are set for it
+    input floor_on                              # the store's (S03's `tonic`, at its rate)
+use "lib/emergent/recruited_tokens" @ d6a89b1f98fd without tonic, relation, inverse
+module motor : EFFECTORS, cleared by clear_prog
+index s : UNITS
+index l : LINES
+index c : CHANNELS
+index e : EFFECTS
+
+part "the store heard by a need"
+    link_on until floor_on : FLOOR              # a fact needs its two inputs
+    link_back until floor_on : FLOOR
+    input told_need : NEEDS                     # what the thing that meets a need is known by, at the showing: it has no other look
+    input need_now : NEEDS                      # a need is felt, as long as it lasts
+    input told_rel : RELATIONS                  # a relation named at the showing
+    input told_inv : RELATIONS
+    for n in range(NEEDS):
+        need_recalled[n] = need_now[n] & cueing
+        need_on[n] = any(told_need[n], need_recalled[n])
+        need[n] = floor_on & need_on[n]
+    for r in range(RELATIONS):
+        if r == R_KEPT_IN:
+            rel_on[r] = any(told_rel[r], naming_first)
+            inv_on[r] = any(told_inv[r], naming_first)
+        if r == R_OPENED_BY:
+            rel_on[r] = any(told_rel[r], naming_second)
+            inv_on[r] = any(told_inv[r], naming_second)
+        if r not in (R_KEPT_IN, R_OPENED_BY):
+            rel_on[r] = any(told_rel[r])
+            inv_on[r] = any(told_inv[r])
+        relation[r] = floor_on & rel_on[r]
+        inverse[r] = floor_on & inv_on[r]
+        on_mix += relation[r] : REL_IN              # the store's own lines for a relation, from the relays
+        back_mix += inverse[r] : REL_IN
+        link_on <~ relation[r] when write_link : REL_BY
+        link_back <~ inverse[r] when write_link : REL_BY
+    for n in range(NEEDS):
+        shown_mix += need[n] : NEED_IN
+        shown <~ need[n] when write_shown : NEED_SEEN
+
+part "the question: a want to be somewhere starts a clock of beats, which asks the store"
+    input probe_near, probe_far                 # the same question asked from outside, to score the store alone
+    input clear_answer
+    want_far = any(aims[TO_THING], probe_far)   # the key: two relations from the need's thing
+    want_near = any(aims[TO_STORE], probe_near) # the store: one
+    ask_due = any(want_far, want_near)
+    held_off = any(lull, renewed, errand_over)
+    state answered cleared by renewed, errand_over, new_question, clear_answer
+    state begun cleared by renewed, errand_over, new_question, clear_answer
+    querying = ask_due & !answered & !held_off
+    kick = querying & !begun
+    ring beat : BEATS started by kick stopped by answered
+    begun <- beat[0]
+    for b in range(BEATS):
+        beat[b] until new_question
+    cueing = slow(any([beat[b] for b in CUE]))
+    naming_first = slow(any([beat[b] for b in NAME_FIRST]))
+    naming_second = slow(any([beat[b] for b in NAME_SECOND]))
+    wipe_tokens = slow(any([beat[b] for b in EMPTY_ALL + EMPTY_TOKENS]))
+    wipe_links = slow(any([beat[b] for b in EMPTY_ALL + EMPTY_LINKS]))
+    shown until wipe_tokens : WIPE
+    current until wipe_tokens : WIPE
+    link_on until wipe_links : WIPE
+    link_back until wipe_links : WIPE
+    end_near = slow(any([beat[b] for b in END_NEAR]))
+    end_far = slow(any([beat[b] for b in END_FAR]))
+    near_done = want_near & end_near
+    answered <- near_done
+    answered <- end_far
+
+part "what the agent gives, played"
+    input clear_prog, new_question
+    input ended_on                              # an errand begins
+    input met_any, settle                       # the need met; withdrawn
+    state errand cleared by new_question, errand_over
+    errand <- ended_on
+    state errand_over cleared by new_question
+    errand_over <- met_any
+    errand_over <- settle
+
+part "where the errand stands: the body's senses"
+    input arrived                               # it is where it was going
+    input moving                                # it is on its way
+    input gained                                # it holds the thing it stood by
+    state at_thing cleared by moving, new_question
+    state at_store cleared by moving, new_question
+    state holding cleared by new_question
+    came_to_thing = arrived & aims[TO_THING]
+    came_to_store = arrived & aims[TO_STORE]
+    at_thing <- came_to_thing
+    at_store <- came_to_store
+    holding <- gained
+
+part "a pattern of the senses, and the unit that knows it"   # S08's, with its second rule
+    line[0] = errand & at_thing
+    line[1] = errand & !at_thing
+    line[2] = errand & at_store
+    line[3] = errand & !at_store
+    line[4] = errand & holding
+    line[5] = errand & !holding
+    bus case : UNITS
+    for i in range(LINES):
+        case[s] <~ line[i] when noted[s] : veto=True   # each line that is on holds back every unit but those written with it ...
+    sensed = any(line)
+    case[s] += sensed                           # ... and what is left to drive a unit is that something is sensed
+    known = any(case)
+    unknown = errand & !known
+    strange = slow(any(unknown))                # the senses hold still and nothing answers: the pattern is new
+    input clear_units
+    state spent : UNITS cleared by clear_units
+    bus free : UNITS
+    free[s] += strange
+    free[s] until spent[s]
+    pick = wta(free)
+    settled_pick = tonic & !strange
+    pick[s] until settled_pick
+    pick[s] until spent[s]
+    recalled[s] = case[s] & spent[s]
+    recognised = any(recalled)
+    pick[s] until recognised
+    noted[s] = pick[s] & !any(pick[!=s])
+    done[s] = slow(any(noted[s]))
+    spent[s] <- done[s]
+    case[s] += noted[s]
+    answer = wta(case)
+    settled_answer = tonic & !known
+    answer[s] until settled_answer
+
+part "a choice: open from the end of the last act's pause to the end of its own act"
+    pausing_hand = any(lull, renewed, errand_over)
+    choosing = errand & !pausing_hand
+    any_held = any(held_case)
+    state held_case : UNITS cleared by renewed, errand_over, new_question
+    taken_case[s] = answer[s] & choosing & !any_held
+    held_case[s] <- taken_case[s]
+    fact[s] = held_case[s] & choosing
+
+part "the channels: one opens, and what it stands for is wanted until the pause"
+    state aims : CHANNELS cleared by renewed, errand_over, new_question
+    any_aim = any(aims)
+    bus urging : CHANNELS
+    for i in range(CHANNELS):
+        urging[i] += choosing
+    go = wta(urging)
+    settled_go = tonic & !choosing
+    for i in range(CHANNELS):
+        go[i] until settled_go
+    opened[c] = go[c] & !any(go[!=c]) & !any_aim
+    go += fact rewarded by better
+    go += fact punished by worse : dip=DIP
+    aims[c] <- opened[c]
+    input reward                                # broadcast, with the need met
+
+part "what a situation is worth, and its change (lib/emergent/learned_value's lines)"
+    input steady
+    register held_in : UNITS cleared by errand_over
+    held_in <- answer
+    bus sight : UNITS
+    sight[s] += held_in[s]
+    bus worth, lately, before, better, worse
+    worth += steady
+    lately += steady
+    lately += worth
+    before += steady
+    before += lately
+    better += worth
+    better += reward
+    better until before
+    better until steady
+    worse += before
+    worse until worth
+    worse until reward
+    worse until steady
+    worth += sight rewarded by better
+    worth += sight punished by worse : dip=DIP_VALUE
+    sit_old[s] = slow(any(held_in[s]))
+    sit_new[s] = held_in[s] & !sit_old[s]
+    just_changed = any(sit_new)
+    better until just_changed
+    worse until just_changed
+
+part "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next"
+    for j in range(EFFECTS):
+        wished[j] = any(aims[i] for i in range(CHANNELS) if BRINGS[i] == j)
+    input told_effect : EFFECTS
+    input told_hand : EFFECTORS
+    in motor:
+        state apt : EFFECTS cleared by clear_prog
+        for j in range(EFFECTS):
+            shown_apt[j] = told_hand[k] & told_effect[j]
+            apt[j] <- shown_apt[j]
+            suited[j] = apt[j] & wished[j]
+        fit = any(suited)
+        set_off = fit & !acted
+        state fired cleared by renewed, errand_over, new_question   # the act: read by the world
+        fired <- set_off
+    state acted cleared by renewed, errand_over, new_question
+    some_fired = any(motor.fired)
+    acted <- some_fired
+    state lull cleared by renewed, new_question
+    state renewed cleared by rehanded, new_question
+    state rehanded cleared by lull, new_question
+    waited = any(moving, lull, renewed, querying)   # the memory is being asked where to go: the wait for the effect does not run then either
+    hanging_on = tonic & acted & !waited
+    wait_over = slow(any(hanging_on))
+    lull_due = wait_over & !moving
+    lull <- lull_due
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    renewed <- rested_hand
+    unsettled = any(lull, some_fired)
+    calm = renewed & !unsettled
+    stilled = tonic & calm
+    still_long = slow(any(stilled))
+    rehanded <- still_long

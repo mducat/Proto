@@ -111,8 +111,45 @@ The part S09 adds to S08's bench (the store and what asks it) is 23.8 % innate. 
 - **Two steady signals.** The compiler builds every NOT on the population `tonic`. The store's is at 120 Hz and the agent's at 47: with the store's, one need in ten ended on an effector that never fired. The agent keeps its own, and the store's floor has an input of its own (`floor_on`); the store's three NOTs run on the agent's, which changes nothing measurable (0.98 after the showing).
 - **A key lying where the body stands.** After a lost need the body can stand by a key it did not come to; S08's bench took any key. Here a key is taken only where the body arrived in this need, and a store used with the wrong key withdraws the need.
 
+## Step 2 (`2_paced`): the question asked by the circuit, as in the agent
+
+In S08.3's agent the errand's question is followed by the network itself (a kept chain, replayed when a need rises). Its store, its links and that question are what the recruited store replaces; the rest of that agent (suppositions, beliefs let go, looks, the eye's kinds) hangs latches on a module per token, which a recruited token does not have, and S08's errand does not use them. So step 2 is the errand's agent with this memory: step 1's circuit, and the steps of a question moved from the protocol into it.
+
+**The circuit.** When a want to be somewhere opens (`aims`), a clock of 38 beats of about 125 ms (L33's ring, `beat`) starts: the store is emptied, the need felt lights its token, `kept in` is named, the tokens are emptied so that the fact's lights the store, and for a key `opened by` is named the same way; a last beat sets `answered`, which stops the clock and lets the act's wait run. The world reads the token then lit. What the store hears at a question are the cells it heard at the showing: the need and the relations reach it through relays (20 neurons each, where the protocol's inputs had 81 and 40; their links weigh four and two times more), driven by the protocol at the showing and by the clock after. The showing itself stays paced by the protocol, as the facts shown are the world's.
+
+**Predictions, written before any life is run** (the store alone, asked by the clock, was seen first: 48 places of 48 named right on tuning seeds 0 to 3).
+
+1. A life ends with the order as often as in step 1: 6 lives of 8 or more on the tuning seeds, from the same need within two.
+2. A question lasts what the clock makes it last, about 2.9 s for a store and 4.6 s for a key, where the protocol took 2.3 and 3.5: the questions of a need take about 7.5 s (5.2 in step 1), and a need about 20 s.
+3. `unpaid`: no life learns. `by chance`: no need is met.
+4. A failure step 1 cannot have: a question the clock does not end, or starts twice when a pause clears its answer. Expected in fewer than one question in 50; counted.
+5. The innate share rises over step 1's 30.9 % (smaller relays, the clock's wiring): about 37 %, against 86.7 % for S08.3 whole.
+
+**Tuning seeds 0 to 7, 24 needs a life** (`results/s09b_tune8a.txt`, `8b`; `recruited` again after the fix below, `8c`).
+
+| condition | lives with the order | from need | places named right | needs met, last 8 | acts, last 8 | a need, s | its questions, s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `recruited` | 8 of 8 | 14.3 ± 0.9 | 598 of 598 | 1.00 ± 0.00 | 4.02 ± 0.02 | 19.1 ± 0.4 | 7.36 ± 0.05 |
+| `played` | 7 of 8 (before the fix) | 14.7 ± 0.9 | 620 of 620 | 0.98 ± 0.02 | 4.00 ± 0.00 | 19.0 ± 0.4 | 7.29 ± 0.01 |
+| `unpaid` | 0 of 8 | | 972 of 972 | 0.81 ± 0.04 | 14.5 ± 0.9 | 47.8 ± 2.3 | 18.9 ± 1.2 |
+| `by chance` | 0 of 8 | | 0 of 567 | 0.00 ± 0.00 | | | |
+
+Against the predictions: 1 holds (8 of 8, where step 1 had 7; from need 14.3, step 1's 14.8 on its report). 2 holds (7.36 s of questions a need for 7.5, 19.1 s a need for 20). 3 holds. 4: no question was left unended or started twice in 2,190; the failure met was elsewhere, an act's pause lit in part of its cells, which the world waited for in vain (3 needs of 192, and seed 4's life): the world now takes the stage after the pause as its end too, as S08.3's does, and those are gone. 5 holds: 37 % (`docs/design/innate_share.md`), against 86.7 % for S08.3 whole and 88.1 % for S08.3 cut down to what this circuit does. The 13 needs given up of 192 are all from before the order is learned, as in step 1.
+
+**The report's bar, written before it is run** (seeds 164 to 175, never used): `recruited` ends with the order in 9 lives of 12 or more; `unpaid` and `by chance` in none; places named right over 0.95.
+
+## What stays given
+
+Step 2's circuit holds no token, no link and no place of a fact that a designer assigned. What a designer still set, in full:
+
+- **The clock's schedule**: which beat empties, cues, names a relation and ends (`circuit.consts`), and that a key's question names two relations where a store's names one. S08.3 learns that chain from being told; here it is wired.
+- **The showing's pace**: the protocol shows a need, a relation and a thing in turn, with the write signals. The facts are the world's; their timing could be the circuit's (L99's own pace), not tried.
+- **The relays** from the need felt and from the relations to the store, and their weights; the store's own pools, brakes and write gates (S03's).
+- **The errand's choice** (S08's channels, situations, value) and **the world's going**: where to is read by the world from the token lit.
+
+What S08.3 has and this agent lacks: a supposition where a link is missing, a belief let go when it fails, a look at what is not known, kinds by the eye. Each hangs a latch on a token's module (`supposed`, `believer`, `visited`), which a recruited token does not have: they would have to become marks on assemblies, bound as links are.
 ## Open
 
-- **Step 2, the question paced by the circuit.** The store's inputs (clear, relation, cue) are sources the protocol switches; a circuit that paces them needs either relays the store learns from at the showing too, or sources that a population can switch (a change to the language and to both simulators). Not started; a choice.
-- **The unsteady fact** (seed 0) is not traced to its cells.
-- **Places and plans (S05)** have no use in the errand's world, where going is the world's.
+- **The marks on a token** (above), for the agent's suppositions and looks to move onto recruited tokens.
+- **Places and plans (S05)** have no use in the errand's world, where going is the world's: they need a world with a map.
+- **The unsteady fact** of step 1 (seed 0) is not traced to its cells; step 2, which wipes harder between the steps of a question, named every place right on the same seeds.
