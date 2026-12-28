@@ -1,6 +1,10 @@
 # Experiment S08: the situations found, not named (`experiments/emergent/s08_found_situations/`)
 
-**State (2026-12-28): step 3, the agent, reported on 12 new seeds (GPU; not checked on Brian2): on situations it finds, 12 lives of 12 learn the errand's order (bar 10), from need 10.6 ± 0.2, and 0 of 12 with the reward withheld; with the situations written by hand 12 of 12, from need 7.7 ± 0.3. Its lesion, units drawn by lot, is not read yet in the agent; whether the order is kept past 24 needs is not read. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out.**
+**State (2026-12-28): step 3, the agent, reported on 12 new seeds (GPU; not checked on Brian2): on situations it finds, 12 lives of 12 learn the errand's order (bar 10), from need 10.6 ± 0.2, and 0 of 12 with the reward withheld; with the situations written by hand 12 of 12, from need 7.7 ± 0.3. Its lesion, units drawn by lot, learns in 0 of 12. Whether the order is kept past 24 needs is not read. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out.**
+
+![Acts a need along the life, four conditions; the need from which the order holds, found against written](s08_found_situations.png)
+
+*The report, seeds 140 to 151. a: mean and standard error over 12 lives. b: a line joins the two lives of a seed. Drawn by `experiments/emergent/s08_found_situations/figure.py`.*
 
 **The limit of S08, as written:** each combination of the senses is learned apart, some 2.3 needs a pattern, and any change of a sense that does not matter is paid once the situations are worth much, whether it brings more or less. **Step 3, the agent, runs with the body's three senses only**, as planned: decided on 2026-12-27 by the coordinator while Mathias was away, his to change. Learning to leave a sense out is an open follow-up (`docs/roadmap.md`), not started.
 
@@ -478,6 +482,21 @@ Acts and seconds a need are over the needs met. `unpaid` lost 5 of its last 72: 
 2. The right want first: under 0.35 over the last six needs, and `recruited` beyond it by over 2 standard errors, seed by seed.
 3. Fewer needs met than with the reward withheld (266 of 288): under 192, two thirds.
 4. In 8 lives of 12 or more, `use` is over half of what is wanted with empty hands away from the thing, from need 13 on.
+
+**Read (2026-12-28, `results/s08_3_agent_report_drawn_*_gpu.*`, fingerprint 2268fa600222): it learns in no life of 12, and all four predictions hold.**
+
+| 12 lives | `recruited` | `unpaid` | `drawn` |
+|---|---|---|---|
+| Learned | 12 | 0 | **0** |
+| The right want tried first, last six | 1.00 ± 0.00 | 0.25 ± 0.02 | 0.23 ± 0.02 |
+| Acts a need, all of the last six | 4.01 ± 0.01 | 22.5 ± 1.3 | 49.9 ± 1.6 |
+| Needs met, of 288 | 282 | 266 | **101** |
+
+`recruited` is beyond it on the right want first by 0.77 ± 0.02, seed by seed. `use` is 76 ± 2 % of what is wanted with empty hands away from the thing from need 13 on, 64 % at least, in 12 lives of 12.
+
+- **Where it is stuck: at the store, empty hands, wanting `use`** (4,989 of the 6,355 choices made there from need 13 on). One of the units that answer there hears "at the store" and "not at the thing": it answers as well at the store with the thing, where `use` is what the reward pays. That is what a unit shared by two situations costs, and what a unit written on the whole pattern avoids. (Read from the weights and the choices; no lesion of that unit was run.)
+- **`better` never fires after an act** (0.0 Hz at most, 13,919 acts), only at the reward (197 Hz): the situations end worth 0.7 to 2.1, against 4.7 to 6 for the situations of the errand with found units, so nothing but the last act is ever paid.
+- *What it does not say:* the settings are those of `recruited`, not tuned for `drawn`. It shows that units drawn by lot do not do in the place of found ones, not that no setting would.
 
 *If two or more lives learn,* the units drawn by lot are not a clean lesion in the agent, and the page says so; if as many as `recruited`, the simpler version is kept.
 
