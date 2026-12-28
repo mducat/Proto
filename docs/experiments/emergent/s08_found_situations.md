@@ -469,3 +469,24 @@ Acts and seconds a need are over the needs met. `unpaid` lost 5 of its last 72: 
 
 **The rule of the world** (a need begun at the thing's place sensing nowhere, after a lost one): `recruited` 5 needs in 4 lives, `named` 6 in 5, `unpaid` 13 in 11.
 
+## The lesion in the agent: units drawn by lot (`drawn`)
+
+**One tuning life (seed 0, 24 needs, 2026-12-28, `results/s08_3_agent_tune_drawn_gpu.*`):** as expected, the order never holds. 8 needs met of 24, the right want first in 0.18 of the last visits, `better` silent after every act. From need 13 on, with empty hands away from the thing, the agent wants `use`, the last act of the errand, 476 times of 598. *A likely reason, not tested:* a unit that answers in several situations is paid in one of them and votes in the others.
+
+**The prediction for the twelve (written before they run; seeds 140 to 151, 24 needs, a job a life, since a life that locks makes over a thousand acts):**
+1. The order comes to hold and stays in none of 12 lives; one would not surprise, two would.
+2. The right want first: under 0.35 over the last six needs, and `recruited` beyond it by over 2 standard errors, seed by seed.
+3. Fewer needs met than with the reward withheld (266 of 288): under 192, two thirds.
+4. In 8 lives of 12 or more, `use` is over half of what is wanted with empty hands away from the thing, from need 13 on.
+
+*If two or more lives learn,* the units drawn by lot are not a clean lesion in the agent, and the page says so; if as many as `recruited`, the simpler version is kept.
+
+## Is the order kept over 48 needs? (prediction written on 2026-12-28, before the run)
+
+`recruited`, validation seeds 12 to 19, 48 needs, the circuit as reported. *Compared with* S07's lives with written situations on the same seeds and at the same length (`results/s07_2_agent_burst_gpu.*`: 8 of 8 learned, none lost the order). The protocol differs by the two repairs of S08's step 2 (the end of an act is also seen by the next stage; the body sets off before the unit is read). *The first 24 needs should be the validation's own lives, number for number.*
+
+*A slip* is a need, from the seventh after the order holds, that takes over 4 acts or is not met. *A life has kept the order* if its last six needs are met in 4.5 acts or fewer on average.
+1. **7 lives of 8 or more keep it.**
+2. **Slips:** 1 need of 68 in the validation, so some 4 of the 260 or so lived here; 1 to 8 would not surprise. In 4 lives at most.
+3. **A slip that wrote itself in** (seed 19, `go` on the unit of the way back): it is made again only if that unit answers at the store again, so once at most in the 24 needs added; if it answers there, the want is `go`.
+4. **No useless want climbs,** as S07's did without the burst rule: at need 48 the strongest wrong want on the store's unit is under 3.
