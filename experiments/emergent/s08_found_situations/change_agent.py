@@ -39,7 +39,7 @@ def main(paths):
                 name = where if a < 0 else f"{where}: {NAMES[a]} -> {NAMES[b]}{same}"
                 error = f" ± {v.std(ddof=1) / len(v) ** .5:.1f}" if len(v) > 1 else ""
                 print(f"  {name:75s} {len(v):4d}  better {v.mean():5.1f}{error}{wide}, lowest {v.min():.0f}, highest {v.max():.0f}; overlap {over.mean():.0f} ms")
-                if len(v) >= 5 and (CASE[a] != CASE[b] if condition == "named" else a != b):      # a change of situation, met often enough
+                if a >= 0 and len(v) >= 5 and (CASE[a] != CASE[b] if condition == "named" else a != b):      # a change of situation, met often enough
                     means.append((over.mean(), v.mean()))
             if len(means) > 2:
                 x, y = np.array(means).T
