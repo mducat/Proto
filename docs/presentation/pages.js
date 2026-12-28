@@ -15,25 +15,29 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
 
 // ---- 1. the idea: one question going round the loop
 {
-  const at = { see: [95, 70], work: [320, 165], mem: [545, 70], ctl: [545, 270], act: [95, 270] };
-  const label = { see: ["Sens", "ce qui est vu"], work: ["Espace de travail", "un contenu à la fois"], mem: ["Mémoire", "les faits, en liens"], ctl: ["Contrôle", "la suite à donner"], act: ["Action", "un plan, des pas"] };
+  // what can fill the workspace, one at a time, and the control, half of it inside: the goal and the doubt are contents, the choice of the step is not
+  const boxes = { see: [80, 66, 75, 34, "Sens", "ce qui est vu"], mem: [565, 66, 73, 34, "Mémoire", "les faits, en liens"], act: [80, 272, 75, 34, "Action", "un plan, des pas"], ctl: [371, 272, 71, 34, "Étapes, portes", "que faire ensuite"],
+    seen: [245, 142, 38, 21, "chose"], goal: [331, 142, 32, 21, "but"], doubt: [407, 142, 37, 21, "doute"] };
   const steps = [
-    ["see", "work", "La porte est vue.", [177, 100, 226, 130]],
-    ["work", "ctl", "Quelle relation suivre ?", [414, 200, 463, 230]],
-    ["ctl", "mem", "« Ouverte par » ?", [545, 232, 545, 112]],
-    ["mem", "work", "La clé A.", [463, 100, 414, 130]],
-    ["work", "act", "Y aller.", [226, 200, 177, 230]],
-    ["act", "see", "Noter ce qui arrive.", [95, 232, 95, 112]],
+    ["see", "seen", "La porte est vue."],
+    ["seen", "goal", "Elle est fermée : l'ouvrir devient le but."],
+    ["goal", "ctl", "Quelle relation suivre ?"],
+    ["ctl", "mem", "« Ouverte par » ?"],
+    ["mem", "seen", "La clé A."],
+    ["seen", "act", "Y aller."],
+    ["act", "see", "Noter ce qui arrive."],
   ];
+  const lines = [[157, 74, 194, 86], null, [342, 165, 356, 236], [444, 262, 555, 102], [490, 74, 464, 86], [218, 182, 142, 236], [80, 236, 80, 102]];
   let k = -1, timer = 0;
   const draw = () => {
-    const s = steps[k], w = { work: 104 };
-    $("#loop").innerHTML = `<svg viewBox="0 0 640 335" role="img" aria-label="Sens, espace de travail, mémoire, contrôle et action, reliés en boucle">${heads("l")}` +
-      steps.map((x, i) => { const p = x[3];
-        return line(p, `stroke="${i === k ? "var(--now)" : "var(--line)"}" stroke-width="${i === k ? 5 : 2.5}" marker-end="url(#le)"`); }).join("") +
-      Object.entries(at).map(([n, [x, y]]) => { const on = s && s[1] === n, was = s && s[0] === n, hw = w[n] || 80, hh = n === "work" ? 46 : 36;
-        return `<rect x="${x - hw}" y="${y - hh}" width="${2 * hw}" height="${2 * hh}" rx="${n === "work" ? 46 : 8}" fill="${on ? "var(--now)" : "var(--panel)"}" stroke="${on || was ? "var(--now)" : "var(--line)"}" stroke-width="2"/>` +
-          text(x, y - 2, label[n][0], `font-size="20" font-weight="600"${on ? ' style="fill:var(--on-now)"' : ""}`) + text(x, y + 20, label[n][1], `font-size="15"${on ? ' style="fill:var(--on-now)"' : ' class="soft"'}`); }).join("") + "</svg>";
+    const s = steps[k];
+    $("#loop").innerHTML = `<svg viewBox="0 0 640 336" role="img" aria-label="Un espace de travail qui tient un contenu à la fois : une chose, un but ou un doute. Le contrôle est à cheval : le but et le doute sont dedans, le choix des étapes est dehors">${heads("l")}` +
+      `<rect x="196" y="50" width="266" height="130" rx="24" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>` + text(329, 76, "Espace de travail", 'font-size="20" font-weight="600"') +
+      `<rect x="291" y="110" width="160" height="214" rx="16" fill="none" stroke="var(--ex)" stroke-width="2.5" stroke-dasharray="7 6"/><text x="462" y="320" font-size="18" font-weight="600" style="fill:var(--ex)">Contrôle</text>` + text(329, 97, "un contenu à la fois", 'font-size="15" class="soft"') +
+      lines.map((p, i) => p ? line(p, `stroke="${i === k ? "var(--now)" : "var(--line)"}" stroke-width="${i === k ? 5 : 2.5}" marker-end="url(#le)"`) : "").join("") +
+      Object.entries(boxes).map(([n, [x, y, hw, hh, name, sub]]) => { const on = s && s[1] === n, was = s && s[0] === n, ink = on ? ' style="fill:var(--on-now)"' : "";
+        return `<rect x="${x - hw}" y="${y - hh}" width="${2 * hw}" height="${2 * hh}" rx="${sub ? 8 : 22}" fill="var(--${on ? "now" : sub ? "panel" : "bg"})" stroke="var(--${on || was ? "now" : "line"})" stroke-width="2"/>` +
+          text(x, sub ? y - 2 : y + 6, name, `font-size="${sub ? 19 : 17}" font-weight="600"${ink}`) + (sub ? text(x, y + 20, sub, `font-size="15"${ink || ' class="soft"'}`) : ""); }).join("") + "</svg>";
     $("#loopSay").textContent = s ? s[2] : "";
     $("#loopPlay").textContent = timer ? "Arrêter" : "Suivre une question";
   };
