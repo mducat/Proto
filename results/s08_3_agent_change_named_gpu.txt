@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/9_copy --gpu --only named --save D:/dev/Proto/results/scratch/wt/results/s08_3_agent_change_named_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S08_SEEDS': '0:4', 'NEEDS_MET': '6', 'CHANGES': '1', 'V0': '6', 'ETA_V': '1e-9', 'ETA': '1e-9', 'COST': '1e-9', 'DIP': '1e-9'} 2026-12-28T01:38:36
+S08.9 The order of an errand learned in the agent's own circuit, on situations nobody named: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/9_copy, on the GPU.
+
+  circuits: named 2b1cdff7960c
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units        written          lived          mixed     rise_early      rise_late          early
+  named           0.00 ± 0.00                  28.60 ± 2.53    0.50 ± 0.12   47.29 ± 3.49   39.66 ± 3.32    0.14 ± 0.02    4.00 ± 0.00                   5.25 ± 0.25    0.10 ± 0.02    7.62 ± 1.27    5.37 ± 0.70   36.75 ± 2.78
+    triage: 12 of 28 questions failed, first cause of each:
+        12  lost: given up, its time was over               
+      on seeds 0 (2), 1 (2), 2 (5), 3 (3)
+  rows kept: results/s08_3_agent_change_named_gpu.json (each failed question: triage --from it)

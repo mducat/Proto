@@ -377,6 +377,28 @@ The validation is started on this: seeds 12 to 19, 24 needs, `recruited`, `unpai
 
 The sharpest line is in 2: with cases, senses that change with no change of case are not paid. It tells a change of situation from the senses moving.
 
+**Read (2026-12-28, seeds 0 to 3, 6 needs, GPU; `results/s08_3_agent_change_{recruited,named}_gpu.*`, `change_agent.py`): the signal pays a change of situation, not a change of the senses.** `better`, Hz ± standard error over the acts (their number); in brackets, the ms both situations drive `worth`.
+
+| The senses change | cases | units |
+|---|---|---|
+| nowhere → at the thing | 49 ± 2 (42) [54] | 63 ± 4 (39) [63] |
+| the thing taken | 56 ± 2 (20) [61] | 58 ± 6 (22) [60] |
+| arriving at the store with it | 48 ± 2 (32) [53] | 57 ± 4 (37) [55] |
+| leaving the thing's place, empty hands | 65 ± 1 (21) [68] | 67 ± 2 (17) [68] |
+| **leaving the store with it (a step back)** | **65 ± 1** (17) [69] | **57 ± 5** (18) [60] |
+| *arriving at the store, empty hands* | **1.3 ± 0.3** (36) [0] | 52 ± 5 (28) [54] |
+| *leaving the store, empty hands* | **0.9 ± 0.3** (34) [-1] | 63 ± 1 (28) [67] |
+| *leaving the thing's place with it* | **1.8 ± 0.5** (32) [0] | 54 ± 5 (37) [56] |
+| *coming back to the thing's place with it* | **0.6 ± 0.2** (18) [0] | 60 ± 5 (20) [60] |
+| nothing changes, first act of a need left out | 1.0 ± 0.1 (757) | 1.0 ± 0.1 (784) |
+
+- **In italics, the four changes that S07 gave one case.** The same body makes the same move: with cases nothing is paid, 2 Hz at most on average; with units each is paid, 52 to 63 Hz, since each pattern has its own unit. All four predictions hold.
+- **The overlap makes it**, as on the bench: between the ten kinds of change with 5 acts or more, the correlation of the overlap and `better` is 1.00 with cases and 0.97 with units (foretold over 0.8). With cases the kinds are in two groups, which is most of it.
+- **A step back is paid as a step forward**, in the agent too, with cases and with units.
+- *Not foretold:* the first act of a need that changes nothing is paid, 19 ± 4 Hz with cases (13 acts), 68 ± 11 with units (11), 297 at most in a unit life's very first act. A need's start is itself a change; not traced further.
+- *And with units,* the first time a pattern is met its arrival is paid 15 Hz (18 arrivals) against 65 ± 1 after (130): S06's repair, nothing is paid while a unit is new.
+- The protocol's reads for this (`CHANGES`) go into `3_agent` once the report has run, so that no file of the report changes while it is queued.
+
 ## The validation of the agent (seeds 12 to 19, 24 needs, GPU, 2026-12-27 and 28): the bar is passed
 
 `results/s08_3_agent_validation_{recruited,named,unpaid}_{12,16}_gpu.*`. Means ± standard error over 8 lives.
