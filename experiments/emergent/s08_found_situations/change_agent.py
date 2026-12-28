@@ -39,10 +39,13 @@ def main(paths):
                 name = where if a < 0 else f"{where}: {NAMES[a]} -> {NAMES[b]}{same}"
                 error = f" ± {v.std(ddof=1) / len(v) ** .5:.1f}" if len(v) > 1 else ""
                 print(f"  {name:75s} {len(v):4d}  better {v.mean():5.1f}{error}{wide}, lowest {v.min():.0f}, highest {v.max():.0f}; overlap {over.mean():.0f} ms")
-                if a >= 0:
+                if len(v) >= 5 and (CASE[a] != CASE[b] if condition == "named" else a != b):      # a change of situation, met often enough
                     means.append((over.mean(), v.mean()))
             if len(means) > 2:
-                print(f"  between the {len(means)} kinds of change: correlation of the overlap and `better` {np.corrcoef(np.array(means).T)[0, 1]:.2f}")
+                x, y = np.array(means).T
+                slope, start = np.polyfit(x, y, 1)
+                print(f"  between the {len(means)} kinds where the situation changes (5 acts or more): correlation of the overlap and `better` {np.corrcoef(x, y)[0, 1]:.3f}, "
+                      f"{slope:.2f} Hz a ms from {start:.0f}")
 
 
 if __name__ == "__main__":
