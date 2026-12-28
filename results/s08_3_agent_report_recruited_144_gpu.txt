@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/3_agent --gpu --report --only recruited --save D:/dev/Proto/results/scratch/wt/results/s08_3_agent_report_recruited_144_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S08_SEEDS': 'report:144:148', 'NEEDS_MET': '24', 'WEIGH': '6'} 2026-12-28T02:17:26
+S08.3 The order of an errand learned in the agent's own circuit, on situations nobody named: 4 seeds (144 to 147), D:/dev/Proto/results/scratch/wt/experiments/emergent/s08_found_situations/3_agent, on the GPU.
+
+  circuits: recruited 9ad79eaf6479
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units        written          lived          mixed     rise_early      rise_late          early
+  recruited       1.00 ± 0.00   10.75 ± 0.48    4.00 ± 0.00    1.00 ± 0.00   13.15 ± 0.63    7.44 ± 0.04    1.00 ± 0.00    5.75 ± 0.25    6.00 ± 0.00    5.50 ± 0.29    0.00 ± 0.00    0.00 ± 0.00   61.60 ± 1.35   31.08 ± 2.14
+    triage: 2 of 100 questions failed, first cause of each:
+         2  lost: given up, its time was over               
+      on seeds 144, 145
+  rows kept: results/s08_3_agent_report_recruited_144_gpu.json (each failed question: triage --from it)

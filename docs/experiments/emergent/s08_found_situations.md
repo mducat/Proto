@@ -1,6 +1,6 @@
 # Experiment S08: the situations found, not named (`experiments/emergent/s08_found_situations/`)
 
-**State (2026-12-28): step 3, the agent, passes its validation (8 seeds, GPU; not the report, which waits): on situations it finds, 8 lives of 8 learn the errand's order, from need 10.5 ± 0.4, 0 of 8 with no reward; with the situations written by hand 8 of 8, from need 7.5 ± 0.4. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out.**
+**State (2026-12-28): step 3, the agent, reported on 12 new seeds (GPU; not checked on Brian2): on situations it finds, 12 lives of 12 learn the errand's order (bar 10), from need 10.6 ± 0.2, and 0 of 12 with the reward withheld; with the situations written by hand 12 of 12, from need 7.7 ± 0.3. Its lesion, units drawn by lot, is not read yet in the agent; whether the order is kept past 24 needs is not read. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out.**
 
 **The limit of S08, as written:** each combination of the senses is learned apart, some 2.3 needs a pattern, and any change of a sense that does not matter is paid once the situations are worth much, whether it brings more or less. **Step 3, the agent, runs with the body's three senses only**, as planned: decided on 2026-12-27 by the coordinator while Mathias was away, his to change. Learning to leave a sense out is an open follow-up (`docs/roadmap.md`), not started.
 
@@ -416,12 +416,12 @@ The sharpest line is in 2: with cases, senses that change with no change of case
 
 **The predictions:** 1 holds (10.5; foretold 9.5 ± 1.5). 2 holds as first written (6 units used at most in 7 of 8) and **fails as made exact** (5 chosen on, 6 written, in 7 of 8): 4 of 8. 3 holds on its edge (0.20 s, foretold 0.2 at most). 4 fails by one need: the 8 needs lost are among the first four of a life, not the first three; none was lost once the order held, in 116 needs, and all were given up at the end of their time, none by the races of an act's end.
 
-**What found situations cost here, as a law: a choice made while the unit of the situation just left still answers** (`stale.py`). 5 choices of 2,236, in 2 lives of 8; with cases 0 of 1,835 on the same seeds.
+**A choice made while the unit of another situation answers** (`stale.py`). 5 choices of 2,236, in 2 lives of 8; with cases 0 of 1,835 on the same seeds. (*Withdrawn after the report:* this was called what found situations cost. The report has it with written situations as often: next section.) Two kinds: the unit of the way back holds on at the store, once for three choices in a row (seed 12), or the unit of a place left earlier answers there (seed 19, need 22). All are arrivals at the store. Where no unit takes over nothing is paid, though the senses changed: `better` after the `back` that led there is 0.0 Hz at seed 12 need 6 (18.9 and 42.9 in the needs around) and seed 19 need 16 (40.2 the need before, 68.4 at the second `back`), as the read of the change foretells. `unpaid` has 3 of 4,634, in one life: the slip does not need the reward.
 - Seed 12, need 6, at the store, on the unit of the way back: `take`, `take`, `back`, not paid (0, 0, 8 Hz).
 - Seed 19, need 16, at the store, on the same unit: `go`, back to the thing's place, **paid at 50 Hz**: the step back foretold for units, seen once. That unit ends with `go` at 7.5 against 1.2 to 1.8 for its other wants, so the slip can write itself in; the weights are read at the end only, so what this one act did is inferred.
 - Seed 19, need 22, at the store, on the unit of the thing's place: `back`; then a second unit is written for the store, whose wants are not learned, and two more useless acts follow. None paid.
 
-So 2 needs of the 116 lived after the order held took 2 and 3 acts too many. Seed 19 counts as learned on the edge itself: 27 acts in its last six needs, 4.5.
+*Corrected:* this said 2 needs of the 116 lived after the order held took acts too many. It is 12 of 116 (1 to 3 acts), nearly all in the first six, where the order is still settling; with cases 7 of 140. From the seventh need on it is 1 of 68, seed 19's need 22, and 0 of 92 with cases. Seed 19 counts as learned on the edge itself: 27 acts in its last six needs, 4.5.
 
 **A rule of the world met here, and S07's too:** a need's start clears the hand and the senses and leaves the body where it is. After a need lost at the thing's place, the next one begins there sensing `nowhere`; `take` then works, and the senses say `holding, at no place`, the pattern of the way back, until the next walk. Needs begun so: `recruited` 4, in 4 lives (12, 15, 16, 19), the thing then taken at once in 3 of them; `named` 5, in 5 lives (12, 15, 16, 18, 19), 2; `unpaid` 11, in all 8 lives, 9. So it is met with cases as with units; with units it adds the unit of the way back to those chosen on (seeds 15, 16, 19). Not repaired before the report (`docs/tech_debt.md`).
 
@@ -438,4 +438,32 @@ Seeds 140 to 151, twelve lives a condition, 24 needs, `recruited`, `named`, `unp
 5. **Needs lost:** all in the first five of a life; once the order holds, 2 at most over the twelve lives.
 6. **`unpaid`:** 15 acts a need or more at the end, `better` under 1 Hz.
 7. **Seconds a need** at the end: 0 to 0.4 more than `named`, seed by seed.
+
+## The report (seeds 140 to 151, 24 needs, GPU, 2026-12-28): the bar is passed
+
+`results/s08_3_agent_report_{recruited,named,unpaid}_{140,144,148}_gpu.*`, the circuit as validated (fingerprints `recruited` and `unpaid` 9ad79eaf6479, `named` 886a9500f77b). Means ± standard error over 12 lives.
+
+| | `recruited` | `named` | `unpaid` |
+|---|---|---|---|
+| Learned (last six needs met, 4.5 acts or fewer) | **12 of 12** (bar 10) | 12 of 12 | **0 of 12** (bar 0) |
+| The need from which the order holds | 10.6 ± 0.2 | 7.7 ± 0.3 | none |
+| Acts a need, last six | 4.01 ± 0.01 | 4.00 ± 0.00 | 21.3 ± 1.0 |
+| The right want tried first, last six | 1.00 ± 0.00 | 1.00 ± 0.00 | 0.25 ± 0.02 |
+| Seconds a need, last six | 13.6 ± 0.5 | 13.4 ± 0.5 | 39.7 ± 1.4 |
+| Needs met, of 288 | 282 | 279 | 266 |
+| Units chosen on; written | 5.5 ± 0.2; 6.1 ± 0.1 | 4 cases | 5.8 ± 0.1; 6.0 ± 0.0 |
+| `better` at needs +6 to +11 after `go`, `take`, `back` (Hz) | 80 ± 2, 68 ± 3, 51 ± 2 | 52 ± 4, 64 ± 2, 35 ± 1 | 0.0 at most after any of 7,131 acts |
+
+**The bar's three clauses hold:** 12 lives of 12 (10 asked), `unpaid` in none, and the right want first beyond `unpaid` by 0.74 ± 0.02, seed by seed (over 2 standard errors asked).
+
+**What finding the situations costs,** seed by seed: 2.9 ± 0.3 needs more before the order holds, then 0.17 ± 0.03 s a need.
+
+**The predictions:** 1 holds. 2 holds: no life on the wrong side of the edge (the slip rate it was drawn from was miscounted: correction above). 3 holds: 6 units written in 11 lives, 5 chosen on in 6 of 12; the sources are a choice on another's unit in 3 lives, a need begun at the thing's place with the thing then taken in 3 (4 or 5 foretold, 2 to 8 allowed). **4 fails for cases:** none was foretold, there are 5. 5 holds: the 6 needs lost are among the first three of a life, none once the order held. 6 holds. 7 fails by one seed: 0.17 on average, but 0.43 s in seed 142 (0.4 at most foretold), the life with the late slip.
+
+**Choices on another situation's unit are not a cost of finding the situations.** With units 3 of 3,230, in 3 lives; **with cases 5 of 2,790, in 2 lives**; `unpaid` 4 of 7,397, in 2. With the validation: 8 of 5,466 with units (5 lives of 20), 5 of 4,625 with cases (2 of 20). So few, and several in a row in one need, that no difference can be told.
+- With cases: seed 150, need 2, at the store, four choices in a row on the case of the thing in hand (`take` three times, then `use`, right); seed 144, need 15, the same case, `back`, 0 Hz.
+- With units: seed 142, need 19 (`back`, 1 Hz; a second unit is then written for the store); seed 146, need 5 (`back`, 0 Hz); seed 150, need 24, on the unit of the way back: `use`, right and rewarded, so that unit now holds the right want for the store (4.96 against 2.0). A slip can mend itself as it can write itself in.
+- Late in a life, from the seventh need after the order holds: 1 need of 101 took an act too many with units, 1 of 136 with cases.
+
+**The rule of the world** (a need begun at the thing's place sensing nowhere, after a lost one): `recruited` 5 needs in 4 lives, `named` 6 in 5, `unpaid` 13 in 11.
 
