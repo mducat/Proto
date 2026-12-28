@@ -119,7 +119,7 @@ def against_modules(key, read: dict) -> dict:
     truth, count = path(key), len({x for a, _, b in path(key) for x in (a, b)})
     module = np.full(len(key.cell), -1)
     for name, where in key.slices.items():
-        for stem in ("reached_in_", "reached_", "current_", "chosen_", "match_"):
+        for stem in ("reached_in_", "reached_", "current_in_", "current_", "chosen_", "match_"):
             if name.startswith(stem) and name[len(stem):].isdigit():
                 module[key.cell[where]] = int(name[len(stem):])
     name = {}

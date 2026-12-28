@@ -718,6 +718,15 @@ L123 give their rows; L104 and L105 (signs agreed, heard) give part of them; L12
 end of a look (a strong slow timer, above), and L125 on cannot see (the eye's pixels are rates). G01 is L77 copied,
 the base of the pushing puzzles.
 
+## Reading a network without its names (`proto.lif.decode`)
+
+    python -m proto.lif.decode recruited --seeds 0:3 --only "load 18"   # S03's tokens and facts, from its synapses
+    python -m proto.lif.decode wired --seeds 0:3                        # L62's, from its wiring and its state
+
+`docs/design/decoder.md` says what each reader is given and how far it was tried. On another network with S03's store:
+`record.record(folder, condition, seeds, writes=...)`, then `written.read_synapses(hidden)`. About 1.5 min for a condition of 12
+seeds at 6 to 18 things, 4 at 48, and 1 min a seed for `wired`; up to 7 GB.
+
 ## Waiting for a long run
 
 `proto.jobs` starts a run that outlives the Claude session, and wakes the session when the run ends:

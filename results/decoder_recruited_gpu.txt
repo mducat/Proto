@@ -1,0 +1,35 @@
+# -m proto.lif.decode recruited --seeds 140:152 --report --save results/decoder_recruited_gpu.json  2026-12-28T13:27:44
+python -m proto.lif.decode recruited: seeds 140 to 151, on the GPU; mean ± standard error over seeds
+
+                            tokens    false tokens           looks           links     false links        as meant   tokens by lot    links by lot
+  load 6               1.00 ± 0.00     0.00 ± 0.00     1.00 ± 0.00     1.00 ± 0.00     0.00 ± 0.00     1.00 ± 0.00     0.00 ± 0.00     0.00 ± 0.00
+                            tokens    false tokens           looks           links     false links        as meant   tokens by lot    links by lot
+  load 18              1.00 ± 0.00     0.00 ± 0.00     0.99 ± 0.01     1.00 ± 0.00     0.01 ± 0.01     0.99 ± 0.01     0.00 ± 0.00     0.00 ± 0.00
+                            tokens    false tokens           looks           links     false links        as meant   tokens by lot    links by lot
+  load 24              0.99 ± 0.01     0.08 ± 0.08     0.93 ± 0.01     0.96 ± 0.02     0.07 ± 0.02     0.93 ± 0.02     0.00 ± 0.00     0.00 ± 0.00
+                            tokens    false tokens           looks           links     false links        as meant   tokens by lot    links by lot
+  load 36              0.92 ± 0.01     0.33 ± 0.19     0.72 ± 0.03     0.79 ± 0.04     0.34 ± 0.04     0.81 ± 0.03     0.00 ± 0.00     0.00 ± 0.00
+                            tokens    false tokens           looks           links     false links        as meant   tokens by lot    links by lot
+  load 48              0.81 ± 0.02     1.00 ± 0.28     0.61 ± 0.03     0.63 ± 0.03     0.51 ± 0.02     0.72 ± 0.02     0.00 ± 0.00     0.00 ± 0.00
+                            tokens    false tokens           looks           links     false links        as meant   tokens by lot    links by lot
+  overlap 3            1.00 ± 0.00     0.00 ± 0.00     1.00 ± 0.00     1.00 ± 0.00     0.00 ± 0.00     0.93 ± 0.02     0.00 ± 0.00     0.00 ± 0.00
+                            tokens    false tokens           looks           links     false links        as meant   tokens by lot    links by lot
+  dealt load 48        1.00 ± 0.00     0.00 ± 0.00     0.98 ± 0.01     1.00 ± 0.00     0.00 ± 0.00     1.00 ± 0.00     0.00 ± 0.00     0.00 ± 0.00
+
+                            tokens    false tokens           looks           links     false links        as meant   tokens by lot    links by lot
+  load 6               1.00 ± 0.00     0.00 ± 0.00     1.00 ± 0.00     1.00 ± 0.00     0.00 ± 0.00     1.00 ± 0.00     0.00 ± 0.00     0.00 ± 0.00
+  load 18              1.00 ± 0.00     0.00 ± 0.00     0.99 ± 0.01     1.00 ± 0.00     0.01 ± 0.01     0.99 ± 0.01     0.00 ± 0.00     0.00 ± 0.00
+  load 24              0.99 ± 0.01     0.08 ± 0.08     0.93 ± 0.01     0.96 ± 0.02     0.07 ± 0.02     0.93 ± 0.02     0.00 ± 0.00     0.00 ± 0.00
+  load 36              0.92 ± 0.01     0.33 ± 0.19     0.72 ± 0.03     0.79 ± 0.04     0.34 ± 0.04     0.81 ± 0.03     0.00 ± 0.00     0.00 ± 0.00
+  load 48              0.81 ± 0.02     1.00 ± 0.28     0.61 ± 0.03     0.63 ± 0.03     0.51 ± 0.02     0.72 ± 0.02     0.00 ± 0.00     0.00 ± 0.00
+  overlap 3            1.00 ± 0.00     0.00 ± 0.00     1.00 ± 0.00     1.00 ± 0.00     0.00 ± 0.00     0.93 ± 0.02     0.00 ± 0.00     0.00 ± 0.00
+  dealt load 48        1.00 ± 0.00     0.00 ± 0.00     0.98 ± 0.01     1.00 ± 0.00     0.00 ± 0.00     1.00 ± 0.00     0.00 ± 0.00     0.00 ± 0.00
+
+  the network's answers to a question of one step or more, foretold by following the links read:
+  load 6           right 333 of 333, wrong 0 of 3
+  load 18          right 364 of 365, wrong 0 of 19
+  load 24          right 315 of 333, wrong 7 of 51
+  load 36          right 216 of 266, wrong 31 of 118
+  load 48          right 147 of 194, wrong 28 of 190
+  overlap 3        right 347 of 350, wrong 19 of 34
+  dealt load 48    right 369 of 369, wrong 0 of 15

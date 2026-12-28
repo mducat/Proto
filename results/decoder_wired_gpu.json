@@ -1,0 +1,124 @@
+{
+ "L62 bound": [
+  {
+   "populations": 1.0,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 140,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 0.9994821336095288,
+   "tokens": 0.8,
+   "false tokens": 0,
+   "links": 0.75,
+   "false links": 0.0,
+   "seed": 141,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 0.9994821336095288,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 142,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 0.9994821336095288,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 143,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 1.0,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 144,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 0.9994821336095288,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 145,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 0.9984464008285863,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 146,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 0.9994821336095288,
+   "tokens": 0.8,
+   "false tokens": 0,
+   "links": 0.5,
+   "false links": 0.0,
+   "seed": 147,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 1.0,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 148,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 0.9989642672190575,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 149,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 0.9989642672190575,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 150,
+   "tokens wiped": 0,
+   "links wiped": 0
+  },
+  {
+   "populations": 1.0,
+   "tokens": 1.0,
+   "false tokens": 0,
+   "links": 1.0,
+   "false links": 0.0,
+   "seed": 151,
+   "tokens wiped": 0,
+   "links wiped": 0
+  }
+ ]
+}

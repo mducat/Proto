@@ -240,7 +240,8 @@ tokens, links and gates? A different solution that works is the more interesting
 **As a test bench for the decoder** (Mathias's point). A decoder is needed to read a learned network. It can be
 developed on a wired circuit with its names removed: given only the populations and projections, it should recover
 the structure of the code (tokens, links, gates, stages). A decoder that cannot do this on a circuit whose answer is
-known cannot be trusted on a learned one.
+known cannot be trusted on a learned one. **Built** (2026-12-28, `docs/design/decoder.md`): one reader for memory held in
+written synapses (S03), one for memory held as state (L62).
 
 **As a teacher, when discovery fails.** A generic network can be trained to reproduce the wired circuit's activity by
 a local error-driven rule: FORCE-style learning in spiking networks (Nicola and Clopath 2017), or the PES rule of
