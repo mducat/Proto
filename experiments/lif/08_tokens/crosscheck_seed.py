@@ -131,36 +131,40 @@ def run(folder: str, condition: str, seed: int, sim: str, out: str) -> None:
     names = [p.name for p in circuit.populations]
     sizes = np.array([p.size for p in circuit.populations])
     live = experiment.live(job)
-    t = time.time()
+    from proto.lif.lang.runner.protocol import _loaded_protocol
+
+    spec = _loaded_protocol(str(experiment.schedule.folder))
+    t, bins = time.time(), None  # bins: spikes by population and Drained.BIN ms, where not every spike was kept
     if sim in ("brian2", "brian2-full"):  # brian2-full: every spike kept in the monitor (a short run only)
         from proto.lif.motifs import Bench
 
-        from proto.lif.lang.runner.protocol import _loaded_protocol
-
-        spec = _loaded_protocol(str(experiment.schedule.folder))
         raw = Bench(circuit, c, seed=seed)
         raw.learning(False)
         bench = Drained(raw, names, set(spec.reads) | set(spec.watched), 400_000.0) if sim == "brian2" else raw
         end = play_live([live], [bench], bench.run, lambda k, name: bench.spike_times(name))
+        bins = bench.bins if sim == "brian2" else None
     else:
         from proto.lif.sim.gpu import GpuBatch, listen
 
         batch = GpuBatch([(circuit, seed)], c)
         bench = batch.copies[0]
-        bench.learning(False)  # every population recorded (no `watch`): one copy holds them
+        bench.learning(False)
+        read = set(spec.reads) | set(spec.watched)
+        bench.keep_only([n for n in names if n in read], Drained.BIN)  # as Drained: every spike of L75 held over 12 GB
         advance, times = listen(batch.net, batch.copies)
         end = play_live([live], [bench], advance, times)
         batch.net._flush(only_if_full=False)
+        bins = batch.net._bins[:, [batch.net.copies[0]["pops"][n] for n in names]].T
     took = time.time() - t
     measures = experiment._measure(bench, live.info, condition)
     spans = intervals(live.run.events)
     reads = [r for r in live.info["reads"] if "window" in r]
     counts = np.zeros((len(reads), len(names)), np.int64)  # spikes of each population in each read's window
-    if isinstance(bench, Drained):  # from its bins (the windows fall on them: the protocol's times are in tens of ms)
+    if bins is not None:  # from the bins (the windows fall on them: the protocol's times are in tens of ms)
         for i, r in enumerate(reads):
             t0, t1 = r["window"]
-            counts[i] = bench.bins[:, int(round(t0 / bench.BIN)):int(round(t1 / bench.BIN))].sum(axis=1)
-        total = bench.bins.sum(axis=1, dtype=np.int64)
+            counts[i] = bins[:, int(round(t0 / Drained.BIN)):int(round(t1 / Drained.BIN))].sum(axis=1)
+        total = bins.sum(axis=1, dtype=np.int64)
     else:
         pop, at = all_spikes(bench, names)
         for i, r in enumerate(reads):
