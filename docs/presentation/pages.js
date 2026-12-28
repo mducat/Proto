@@ -18,12 +18,12 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
   const at = { see: [95, 70], work: [320, 165], mem: [545, 70], ctl: [545, 270], act: [95, 270] };
   const label = { see: ["Sens", "ce qui est vu"], work: ["Espace de travail", "un contenu à la fois"], mem: ["Mémoire", "les faits, en liens"], ctl: ["Contrôle", "la suite à donner"], act: ["Action", "un plan, des pas"] };
   const steps = [
-    ["see", "work", "« Où est ce qui ouvre cette porte ? » La porte est vue ; elle gagne la compétition et entre dans l'espace de travail.", [177, 100, 226, 130]],
-    ["work", "ctl", "Son contenu est visible de tous. Le contrôle choisit la première relation à suivre : « ouverte par ».", [414, 200, 463, 230]],
-    ["ctl", "mem", "La mémoire est interrogée avec cette relation. Le fait n'a été montré qu'une fois.", [545, 232, 545, 112]],
-    ["mem", "work", "Elle répond : la clé A. La clé remplace la porte dans l'espace de travail, et la question continue avec « se trouve à ».", [463, 100, 414, 130]],
-    ["work", "act", "Le lieu est trouvé. Une onde part du but, trace le chemin, et l'agent s'y rend.", [226, 200, 177, 230]],
-    ["act", "see", "Le monde répond. Ce que l'agent constate s'écrit à son tour en mémoire.", [95, 232, 95, 112]],
+    ["see", "work", "La porte est vue.", [177, 100, 226, 130]],
+    ["work", "ctl", "Quelle relation suivre ?", [414, 200, 463, 230]],
+    ["ctl", "mem", "« Ouverte par » ?", [545, 232, 545, 112]],
+    ["mem", "work", "La clé A.", [463, 100, 414, 130]],
+    ["work", "act", "Y aller.", [226, 200, 177, 230]],
+    ["act", "see", "Noter ce qui arrive.", [95, 232, 95, 112]],
   ];
   let k = -1, timer = 0;
   const draw = () => {
@@ -34,7 +34,7 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
       Object.entries(at).map(([n, [x, y]]) => { const on = s && s[1] === n, was = s && s[0] === n, hw = w[n] || 80, hh = n === "work" ? 46 : 36;
         return `<rect x="${x - hw}" y="${y - hh}" width="${2 * hw}" height="${2 * hh}" rx="${n === "work" ? 46 : 8}" fill="${on ? "var(--now)" : "var(--panel)"}" stroke="${on || was ? "var(--now)" : "var(--line)"}" stroke-width="2"/>` +
           text(x, y - 2, label[n][0], `font-size="20" font-weight="600"${on ? ' style="fill:var(--on-now)"' : ""}`) + text(x, y + 20, label[n][1], `font-size="15"${on ? ' style="fill:var(--on-now)"' : ' class="soft"'}`); }).join("") + "</svg>";
-    $("#loopSay").textContent = s ? s[2] : "Le circuit complet est une boucle : ce qui est vu, ce qui est su et ce qui est à faire passent par le même espace de travail.";
+    $("#loopSay").textContent = s ? s[2] : "";
     $("#loopPlay").textContent = timer ? "Arrêter" : "Suivre une question";
   };
   const stop = () => { clearInterval(timer); timer = 0; };
@@ -90,7 +90,7 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
     all("#motifTabs button").forEach(b => b.classList.toggle("on", b.dataset.v === k));
     $("#motifName").textContent = m.name; $("#motifSay").textContent = m.say;
     $("#motifInputs").innerHTML = m.inputs.map(i => `<button>${i[0]}</button>`).join("") + (m.cut ? `<button class="cut">${m.cut[0]}</button>` : "");
-    $("#rasterSay").textContent = k === "neuron" ? `La tension d'un neurone, ${fr(1000 / m.speed, 1)} fois plus lente que le temps du réseau.` : `Chaque ligne est un neurone, chaque trait une impulsion. Ralenti ${fr(1000 / m.speed, 1)} fois.`;
+    $("#rasterSay").textContent = k === "neuron" ? `Ralenti ${fr(1000 / m.speed, 0)} fois.` : `Une ligne, un neurone. Ralenti ${fr(1000 / m.speed, 1).replace(",0", "")} fois.`;
     $("#motifTable").innerHTML = m.table ? `<div class="scroll"><table style="min-width:0"><tr>${m.table[0].map((c, i) => `<th${i ? ' class="num" style="white-space:normal"' : ""}>${c}</th>`).join("")}</tr>${m.table.slice(1).map(r => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</table></div>` : "";
     apply(); circuit(); paint();
   };
@@ -174,14 +174,14 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
         return `<rect x="${x - 48}" y="${y - 32}" width="96" height="64" rx="8" fill="${g ? "var(--key)" : "var(--panel)"}" stroke="var(--${tree ? (shared ? "inh" : "good") : "line"})" stroke-width="${tree ? 3 : 1.5}"/>` +
           text(x, y - 4, n, `font-size="18" font-weight="${g || tree ? 600 : 400}"${g ? ' style="fill:var(--on-key)"' : ""}`) + text(x, y + 18, tree && shared ? "case arbre" : `jeton ${p + 1 - (shared && p > 7 ? 1 : 0)}`, `font-size="14"${g ? ' style="fill:var(--on-key)"' : ' class="soft"'}`); }).join("") +
       `<circle cx="${dot[0] + 40}" cy="${dot[1] - 30}" r="12" fill="var(--now)" stroke="var(--bg)" stroke-width="3"/></svg>`;
-    $("#tourSay").textContent = end || (shared ? "Les deux arbres partagent une seule case : elle porte les liens des deux lieux." : "L'agent (point orange) est au bout de sa visite. Chaque lieu a son jeton, même les deux arbres.");
+    $("#tourSay").textContent = end || (shared ? "Une seule case pour les deux arbres." : "");
   };
   const reset = () => { clearInterval(timer); timer = 0; at = 11; path = []; end = ""; draw(); };
   const step = () => {
     const goal = +$("#tokenGoal").value;
-    if (at === goal) { end = `Arrivé : ${names[goal]}. À chaque lieu, le réseau essaie les directions et suit un lien qui existe.`; clearInterval(timer); timer = 0; }
-    else if (at === 7 && mode === "types") { path.push([7, 6, 1], [2, 3, 1]); end = "À la case « arbre », la direction « est » a deux réponses, la roue et la statue. Elles se mélangent, la lecture n'est plus lisible, et la marche se perd."; clearInterval(timer); timer = 0; }
-    else { path.push([at, at - 1]); at--; end = `Il passe par : ${names[at]}.`; }
+    if (at === goal) { end = `Arrivé : ${names[goal]}.`; clearInterval(timer); timer = 0; }
+    else if (at === 7 && mode === "types") { path.push([7, 6, 1], [2, 3, 1]); end = "Deux réponses mêlées : il se perd."; clearInterval(timer); timer = 0; }
+    else { path.push([at, at - 1]); at--; end = ""; }
     draw();
   };
   $("#tokenGo").onclick = () => { reset(); timer = setInterval(step, 750); step(); };
@@ -224,7 +224,7 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
   };
   const list = () => {
     $("#asks").innerHTML = asks.map(a => `<button data-k="${a[0]}" class="${now === a[0] ? "on " : ""}${rate(a) ? "" : "none"}"><span>${a[1]}</span><span>${rate(a) ? fr(time(a) / 1000) + " s" : "rien"}</span><span>${fr(rate(a))}</span><i style="width:${time(a) / 31}%"></i></button>`).join("");
-    $("#lesionSay").innerHTML = `${notes[lesion]} <span class="soft">À droite, le temps de réponse et la part de bonnes réponses.</span>`;
+    $("#lesionSay").innerHTML = `${notes[lesion]}`;
   };
   const play = k => {
     clearTimeout(timer); now = k; list();
@@ -233,12 +233,13 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
     if (off) way = way.slice(0, 1);
     let i = 0; const go = () => {
       draw(way.slice(0, i + 1), way[i]); const done = i === way.length - 1;
-      $("#factsSay").textContent = off ? (done && i === 0 ? "Le mot n'a plus de définition : le réseau s'arrête sans réponse." : "") : done ? `Réponse : ${label[way[i]]}, en ${fr(T / 1000)} s. ${k === "again" && lesion !== "whole" ? "Il a fallu tout recalculer." : say[k]}` : "…";
+      $("#factsSay").textContent = off ? (done && i === 0 ? "Pas de réponse." : "") : done ? `${label[way[i]][0].toUpperCase() + label[way[i]].slice(1)}, en ${fr(T / 1000)} s.` : "…";
+      if (done) $("#factsMore").textContent = off ? "" : say[k];
       if (!done) { i++; timer = setTimeout(go, T / (way.length - 1)); } };
     go();
   };
   $("#asks").onclick = e => { const b = e.target.closest("button"); if (b) play(b.dataset.k); };
-  pick($("#lesion"), v => { lesion = v; now = null; clearTimeout(timer); list(); draw(); $("#factsSay").textContent = "Choisissez une question."; });
+  pick($("#lesion"), v => { lesion = v; now = null; clearTimeout(timer); list(); draw(); $("#factsSay").textContent = ""; });
   leave.questions = () => clearTimeout(timer);
   list(); draw();
 }
@@ -246,14 +247,14 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
 // ---- 5. the session of L84, replayed
 {
   const S = DATA.session, start = { 1: 24000, 2: 88850, 3: 218600 };
-  const kinds = { "the kind KEY": ["une CLÉ", "On lui montre ce qu'est une CLÉ : trois formes simples."], "the kind DOOR": ["une PORTE", "Et ce qu'est une PORTE."], "door 1": ["PORTE", "La porte 1 : il reconnaît les formes d'une PORTE."], "door 2": ["PORTE", "La porte 2."], "a key": ["CLÉ", "Une clé."], "the coin": ["", "Une pièce de monnaie : elle ne ressemble à aucune sorte connue."], "door 3": ["PORTE", "Une troisième porte, jamais vue."], "a key (new)": ["CLÉ", "Une nouvelle clé, jamais vue."] };
+  const kinds = { "the kind KEY": ["une CLÉ", "Voici une CLÉ."], "the kind DOOR": ["une PORTE", "Voici une PORTE."], "door 1": ["PORTE", "Porte 1 : une PORTE."], "door 2": ["PORTE", "Porte 2 : une PORTE."], "a key": ["CLÉ", "Une clé."], "the coin": ["", "Une pièce : sorte inconnue."], "door 3": ["PORTE", "Une porte jamais vue."], "a key (new)": ["CLÉ", "Une clé jamais vue."] };
   const known = { "door 1": "porte 1 est une PORTE", "door 2": "porte 2 est une PORTE", "door 3": "porte 3 est une PORTE", "a key (new)": "la nouvelle clé est une CLÉ" };
   const told = t => { let m;
     if (m = t.match(/^episode (\d)/)) return `But ${m[1]} : franchir la porte ${m[1]}.`;
     if (m = t.match(/way is shut by door (\d)/)) return `La porte ${m[1]} est fermée.`;
     if (/^not known/.test(t)) return "?";
-    if (m = t.match(/^thing (\d) taken/)) return { 1: "Il prend une clé.", 2: "Il prend la pièce de monnaie : un essai pour rien.", 3: "Il prend l'autre clé.", 4: "Il prend la nouvelle clé, directement, sans rien essayer d'autre." }[m[1]];
-    if (m = t.match(/^door (\d) opened/)) return { 1: "La porte 1 s'ouvre : premier succès.", 2: "La porte 2 s'ouvre : deuxième succès, encore avec une clé. Il écrit la règle.", 3: "La porte 3 s'ouvre, du premier coup." }[m[1]]; };
+    if (m = t.match(/^thing (\d) taken/)) return { 1: "Il prend une clé.", 2: "Il essaie la pièce : raté.", 3: "Il prend l'autre clé.", 4: "Il prend la nouvelle clé, directement." }[m[1]];
+    if (m = t.match(/^door (\d) opened/)) return { 1: "La porte 1 s'ouvre.", 2: "La porte 2 s'ouvre : il écrit la règle.", 3: "La porte 3 s'ouvre, du premier coup." }[m[1]]; };
   // the moments: the world as it stands after each event worth a stop
   const places = {}, walls = [], things = {}, facts = [], moments = [];
   let agent = null, eye = null, tries = { 1: 0, 2: 0, 3: 0 }, episode = 0, say = "";
@@ -264,14 +265,14 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
     if (w.kind === "place") places[w.id] = [w.fields.x, w.fields.y];
     else if (w.kind === "edge") walls.push(w.id);
     else if (w.kind === "thing") things[w.id] = { ...things[w.id], ...w.fields };
-    else if (w.kind === "agent") { const moved = agent !== null && agent !== w.fields.at; agent = w.fields.at; if (moved) keep(w.t, "Il marche en suivant son plan."); }
+    else if (w.kind === "agent") { const moved = agent !== null && agent !== w.fields.at; agent = w.fields.at; if (moved) keep(w.t, "Il marche."); }
     else if (/^an image is shown: /.test(w.id)) {
       const n = w.id.slice(19), k = kinds[n], last = Object.keys(things).at(-1); eye = [imageAt(w.t), k[0]]; if (last && !/kind/.test(n)) image[last] = eye[0];
       if (n === "a key") facts.push(`clé ${++keys} est une CLÉ`); else if (known[n]) facts.push(known[n]);
       keep(w.t, k[1]);
     } else { const s = told(w.id); if (!s) continue;
       if (/^episode/.test(w.id)) { episode = +w.id[8]; tries[episode] = 1; eye = null; }
-      if (/^not known/.test(w.id)) { tries[episode]++; keep(w.t, episode === 3 ? "La règle dit ce qu'il faut : une CLÉ. Il cherche une chose de cette sorte." : "Il ne sait pas ce qui l'ouvre : il va essayer une chose."); continue; }
+      if (/^not known/.test(w.id)) { tries[episode]++; keep(w.t, episode === 3 ? "La règle : il faut une CLÉ." : "Qu'est-ce qui l'ouvre ? Il essaie."); continue; }
       if (/taken$/.test(w.id)) tries[episode]++;
       if (/^door 2 opened/.test(w.id)) facts.push("!une PORTE s'ouvre avec une CLÉ");
       keep(w.t, s); }
@@ -289,16 +290,16 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
       out += pixels(image[id], x - 26, y - 42, 3.3, `var(--${door ? (open ? "good" : "inh") : "ex"})`) + text(x, y + 38, name, `font-size="17"${open ? ' style="fill:var(--good)"' : ""}`); }
     if (m.agent !== null) { const [x, y] = xy(m.agent); out += `<circle cx="${x + 52}" cy="${y - 30}" r="15" fill="var(--now)" stroke="var(--bg)" stroke-width="3"/>`; if (held) out += `<rect x="${x + 28}" y="${y - 12}" width="42" height="42" rx="5" fill="var(--bg)" stroke="var(--now)" stroke-width="2"/>` + pixels(image[held[0]], x + 33, y - 7, 2, "var(--ex)"); }
     $("#world").innerHTML = out + "</svg>";
-    $("#worldSay").innerHTML = `${m.say} <span class="soft">${m.episode ? `Trajet ${m.tries[m.episode]}, ` : ""}${fr(m.t / 1000, 0)} s dans le temps du réseau.</span>`;
+    $("#worldSay").innerHTML = `${m.say} <span class="soft">${m.episode ? `Trajet ${m.tries[m.episode]}` : ""}</span>`;
     $("#eye").innerHTML = `<svg viewBox="0 0 16 16" role="img" aria-label="L'image montrée à l'œil">${m.eye ? pixels(m.eye[0], 0, 0, 1, "var(--ink)") : ""}</svg>`;
-    $("#eyeSay").innerHTML = m.eye ? `Ce que l'œil voit : 16 pixels sur 16.<br><b>${m.eye[1] || "aucune sorte connue"}</b>` : "L'œil ne reçoit pas d'image : l'agent agit de mémoire.";
+    $("#eyeSay").innerHTML = m.eye ? `<b>${m.eye[1] || "inconnu"}</b>` : "de mémoire";
     $("#written").innerHTML = m.facts.map(f => f[0] === "!" ? `<li class="rule">${f.slice(1)}</li>` : `<li>${f}</li>`).join("") || "<li>rien encore</li>";
     $("#ruleAt").value = k; $("#rulePlay").textContent = timer ? "Arrêter" : "Rejouer"; $("#ruleBack").disabled = false;
     const ep = m.episode && m.t < 212000 || m.episode === 3 && m.t >= start[3] ? String(m.episode) : m.t < 24000 ? "0" : "n";
     all("#ruleJump button").forEach(b => b.classList.toggle("on", b.dataset.v === ep));
   };
   const stop = () => { clearTimeout(timer); timer = 0; };
-  const run = () => { if (k >= moments.length - 1) { stop(); draw(); return; } k++; const walk = /marche/.test(moments[k].say); timer = setTimeout(run, walk ? 420 : 2100); draw(); };
+  const run = () => { if (k >= moments.length - 1) { stop(); draw(); return; } k++; const walk = moments[k].say === "Il marche."; timer = setTimeout(run, walk ? 420 : 2100); draw(); };
   const go = i => { stop(); k = Math.max(0, Math.min(moments.length - 1, i)); draw(); };
   $("#ruleJump").innerHTML = [["0", "Découverte"], ["1", "Porte 1"], ["2", "Porte 2"], ["3", "Porte 3"]].map(([v, n]) => `<button data-v="${v}">${n}</button>`).join("");
   $("#ruleJump").onclick = e => { const v = e.target.dataset.v; if (v) go(v === "0" ? 0 : moments.findIndex(m => m.t >= start[v])); };
@@ -346,7 +347,7 @@ const chart = (el, o) => {
       things.map((_, o) => thing(o, 72, Y(o), .95, "var(--ex)") + signs.map((_, s) => { const on = wrote.has(o + " " + s), cur = now && now[0] === o && now[1] === s;
         return `<rect x="${X(s) - 26}" y="${Y(o) - 16}" width="52" height="32" rx="4" fill="var(--${on ? "key" : "panel"})" stroke="${cur ? "var(--now)" : "none"}" stroke-width="4"/>`; }).join("")).join("") + "</svg>";
     const last = rounds.slice(Math.max(0, n - 10), n).filter(r => r[0] === r[2]).length;
-    $("#gameSay").textContent = !n ? "Cinq objets, huit signes, aucun sens au départ." : n < 100 || timer ? `Manche ${n} sur 100. ${last} réussie${last > 1 ? "s" : ""} sur les ${Math.min(n, 10)} dernières.` : `Manche 100. ${last} réussies sur les 10 dernières.`;
+    $("#gameSay").textContent = !n ? "" : `Manche ${n} sur 100.`;
     $("#gamePlay").textContent = timer ? "Arrêter" : n >= 100 ? "Rejouer" : n ? "Reprendre" : "Jouer";
   };
   const stop = () => { clearTimeout(timer); timer = 0; };
@@ -370,7 +371,7 @@ const chart = (el, o) => {
   const draw = () => {
     const a = E.life[need - 1], best = a.join() === "0,1,2,3";
     $("#needNo").textContent = need; $("#acts").innerHTML = a.map(i => `<span${best ? ' class="ok"' : ""}>${acts[i]}</span>`).join("");
-    $("#actsSay").textContent = best ? "Quatre actes, le minimum : aller, prendre, revenir, utiliser." : `${a.length} actes avant que le besoin soit satisfait. Le minimum est quatre (ligne pointillée).`;
+    $("#actsSay").textContent = `${a.length} actes${best ? ", le minimum" : ""}.`;
     redraw();
   };
   $("#needAt").oninput = e => { need = +e.target.value; draw(); };
