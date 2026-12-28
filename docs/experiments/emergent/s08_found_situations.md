@@ -4,7 +4,7 @@
 
 ![Acts a need along the life, four conditions; the need from which the order holds, found against written](s08_found_situations.png)
 
-*The report, seeds 140 to 151. a: mean and standard error over 12 lives. b: a line joins the two lives of a seed. Drawn by `experiments/emergent/s08_found_situations/figure.py`.*
+*The report, seeds 140 to 151. a: mean and standard error over 12 lives; a need that is not met counts the acts made before it was given up (187 of the 288 with units drawn by lot). b: a line joins the two lives of a seed. Drawn by `experiments/emergent/s08_found_situations/figure.py`.*
 
 **The limit of S08, as written:** each combination of the senses is learned apart, some 2.3 needs a pattern, and any change of a sense that does not matter is paid once the situations are worth much, whether it brings more or less. **Step 3, the agent, runs with the body's three senses only**, as planned: decided on 2026-12-27 by the coordinator while Mathias was away, his to change. Learning to leave a sense out is an open follow-up (`docs/roadmap.md`), not started.
 
