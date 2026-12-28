@@ -256,7 +256,9 @@ neuron that a veto or a gate's hold does not reach fires alone and can set a lat
 its first step). With the line `WIRING = "even"` in its `circuit.params`, every projection of the circuit gives each
 neuron of its target the same number of synapses (the probability times the source's size, rounded, one at least),
 from sources still drawn by the seed (`motifs.draw`). It is another circuit, with another fingerprint: the circuits
-written without the line are as they were. From L83 on.
+written without the line are as they were. From L83 on. `WIRING_BY_LOT = "shown|current|link_.*"` beside it leaves the
+projections onto the populations whose whole name it matches drawn link by link: a pool whose cells recruit themselves by what
+their lot gave them (`lib/emergent/recruited_tokens`) names nothing right with even wiring (S09: 0.17 against 0.92).
 
 Old experiments keep running when what they use changes (`proto.lif.lang.experiments.pins`). Each time a pinned `use` (of a
 `.net` at its shape, or of values at their print) resolves, the folder's `circuit.*` files are copied to

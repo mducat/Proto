@@ -38,6 +38,7 @@ Each experiment's main condition. S08 is in development: its line is of 2026-12-
 | S07.1, order of an errand, bench | 239,400 | **95.7 %** | | | 10,400 | | |
 | S07.2, the same in the agent | 8,699,800 | **86.8 %** | 1,142,400 | | 10,400 | L128, 86.9 % | 186,800, 94.4 % |
 | S08.1, situations found, bench | 669,800 | **88.1 %** | 38,400 | | 41,600 | | |
+| S09.1, the same with where to go asked of S03's store | 5,288,180 | **30.9 %** | 3,550,000 | 64,000 | 41,600 | S08.1, 88.1 % (S08.3, the agent with its wired store: 86.7 %) | 4,739,780, 23.8 % |
 
 The counts are exact, or the mean over seeds where a projection is drawn synapse by synapse. There is no standard error: nothing is sampled.
 

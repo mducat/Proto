@@ -118,6 +118,7 @@ def _compile_net(folder: Path, condition: str | None = None, config: LIFConfig |
         c = config or LIFConfig()
         net = Net(c)
         net.even = env.get("WIRING") == "even"  # each neuron of a projection's target with the same number of synapses
+        net.by_lot = env.get("WIRING_BY_LOT", "")  # but onto these targets (a pattern): a pool that recruits by its lot
         detect = env.get("DETECT", {"on": 8.0, "tonic": 12.0, "silence": 8.0})
         L = Logic(net, detect={k: float(v) for k, v in detect.items()})
         scope = Scope(net, L, env["_roles"], env.get("_defaults"))

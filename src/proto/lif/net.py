@@ -214,6 +214,7 @@ class Net(LegacyMotifs):
         self.channels: list[tuple[str, str, float]] = []  # `channel heard <- said : w=...`, between the agents
         self.drives: dict[str, float] = {}  # an input's drive when on (mV), where its role gives one
         self.even = False  # `WIRING = "even"`: every random projection with the same number of synapses a neuron
+        self.by_lot = ""  # `WIRING_BY_LOT`: a pattern of target populations whose projections stay drawn link by link
         if base:
             self.parts[base_name].append(f"{len(base.populations)} populations, {len(base.projections)} projections")
             fed = {p.target for p in base.projections}
@@ -282,8 +283,12 @@ class Net(LegacyMotifs):
         """The circuit, with the links of `condition`'s lesion removed (none if it declared none)."""
         circuit = self._motifs + Circuit((), tuple(self._wires))
         if self.even:
-            circuit = Circuit(circuit.populations, tuple(replace(p, connect="even") if p.connect == "random" else p
-                                                         for p in circuit.projections))
+            import re
+
+            lot = re.compile(self.by_lot) if self.by_lot else None
+            circuit = Circuit(circuit.populations, tuple(
+                replace(p, connect="even") if p.connect == "random" and not (lot and lot.fullmatch(p.target)) else p
+                for p in circuit.projections))
         links = self._lesions.get(condition, [])
         return circuit.without(*links) if links else circuit
 

@@ -36,6 +36,7 @@ EMERGENT = [
     ("S07.1:value", None, ""),
     ("S07.2:value", "L128", ""),  # not S07's own `wired`, which keeps the learned worth beside the order written
     ("S08.1:recruited", None, ""),
+    ("S09.1:recruited", "S08.1:recruited", r"name_"),  # the part under test: the store and what asks it
 ]
 
 

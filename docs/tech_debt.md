@@ -23,6 +23,12 @@ them until one of those experiments is taken up again.
 
 ## Circuits
 
+- **S09's bench copies S08's bench line by line** (`experiments/emergent/s09_recruited_memory/1_bench`, 2026-12-28), as S08's copied S07's: an experiment uses `lib/` only. Paid by a library
+  of the errand's bench (senses, units, wants, worth, act), which S07, S08 and S09 would share.
+- **Every NOT of a circuit is built on the population `tonic`, whatever library wrote it** (found in S09, 2026-12-28). Two libraries set for two rates of it cannot both have theirs: S09 keeps the agent's
+  (47 Hz), takes the store's out (`without tonic`) and gives the store's floor its own input; the store's three NOTs then run at 47 Hz, measured harmless there. Pay off: a steady signal a library names for its own NOTs.
+- **`lib/emergent/recruited_tokens` does not work with `WIRING = "even"`** (0.17 named right against 0.92; S09). `WIRING_BY_LOT` in the experiment's params leaves its pools drawn by lot; the pattern names the
+  library's populations from outside. Pay off: the library says it itself (which changes its pin for S03 and S05).
 - **The senses can disagree with the body after a lost need, in the agents of S07 and S08** (`2_agent`, `3_agent`; found on 2026-12-28). A need's start clears the hand and the senses and leaves
   the body where it is. After a need lost at the thing's place the next one begins there sensing `nowhere`; `take` then works, and the senses say `holding, at no place` until the next walk. In S08 a
   found unit of the way back is then chosen on. Both keep the same rule, since one is compared with the other. Pay off: at a need's start sense the place the body is at, in both together, checked again.

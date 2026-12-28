@@ -1,0 +1,103 @@
+# Experiment S09: the agent's memory on cells nobody assigned (`experiments/emergent/s09_recruited_memory/`)
+
+**State (2026-12-28): step 1 holds on 8 tuning seeds (GPU; not a report, not checked on Brian2). With where to go asked of the recruited store, 7 lives of 8 end with the errand's order (8 of 8 with the answer played, 0 of 8 with the reward withheld, 0 of 8 with the store's lesion, where no need is met). The store names the right place in 0.97 ± 0.01 of 612 questions; it costs 5.3 s a need, and one life of 8 loses one need in three to a key named for another. Innate share of the bench: 30.9 % of its synapses, against 88.1 % for S08's bench without a memory and 86.7 to 86.9 % for the wired agents. The steps of a question are still paced by the protocol. Report on new seeds: launched, section to come.**
+
+First of three pieces of the plan Mathias approved on 2026-12-27 ("Oui c'est un bon plan"): the agent's memory, then the moment to choose, then the acts. In S07 and S08 the order of the errand's acts is learned and the situations are found, but what the agent knows of its world (what is kept where, which key opens which store) sits in a wired store, each thing and each link at its place (L128's, `lib/agent`), or is played by the protocol's table (the benches). Here that knowledge is on S03's store (`lib/emergent/recruited_tokens`), where a thing or a fact recruits its own cells.
+
+## The question (written before any run)
+
+Can the errand be learned and carried out when where to go is asked of a store nobody laid out, at the rate it reaches with the answer given? And what does the store cost: in time a need, in needs lost, in synapses given by the designer?
+
+## The circuit
+
+S08's bench (its second rule: the units held back by the lines they were not written with, one answer, a known pattern recruits nothing), with S03's store beside it. The bench's lines are copied (an experiment uses `lib/` only; recorded in `docs/tech_debt.md`).
+
+| S08's bench | S09 |
+|---|---|
+| the protocol's table says where the key and the store of a need are | the store is asked: the need lights its thing's token, `kept in` leads to the store, `opened by` to the key, and the token left lit names the place |
+| nothing is shown before the life | the facts are shown once: for each need its thing, the store (new), the key (new, or seen again: one key opens two stores) |
+
+**What the three things look like.** The things that meet the needs have no look in the errand's world: the need itself (an input a need, `need[i]`) recruits its thing's token and lights it again, in place of a look's features.
+
+**The question, each time the agent wants to be somewhere.** When the effector that goes fires, an input `asking` holds the act's wait (as `moving` does on the way), the store is cued and stepped as in S03 (some 1.9 s for the store, 3 s for the key), the token lit is read on S03's probe, and the body goes to the place of that token. No token: the body stays, and the agent chooses again (three times, then the need is withdrawn). A wrong one: the body goes there. A store used with the wrong key stays shut and the need is withdrawn.
+
+**Nothing is held across the errand.** The store is asked again at each want; a destination held for a whole errand (15 to 40 s) is not tried.
+
+## What stays given (step 1)
+
+- The store's four areas, their pools and their rule of excitability (S03's).
+- At the showing: what is new (`new_*`), the moments of writing, the relation named, the order shown. As in S03.
+- At a question: its relations and their order (`kept in`, then `opened by` for the key), **its pacing by the protocol** (step 2 moves it into the circuit), the probe that reads the token (reading only) and the table from a token to a place of the world.
+- All that S08's bench gives: the senses and their latches, the four wants, the moment to choose, what each effector brings, the reward.
+
+What is no longer given: a place for a thing or a fact, and the answer to "where".
+
+## Steps
+
+1. **`1_bench`**: the store in S08's bench, the question paced by the protocol.
+2. **`2_paced`**: the steps of the question paced by the circuit; the innate share against the wired agent's (`python -m proto.lif.lang innate`).
+
+S05's learned plans (a wave over learned links) are not used: in the errand's world going is carried out by the world, there is no map to cross. They come in when the agent walks a map.
+
+## Conditions and controls
+
+- `recruited`: the result.
+- `played`: the same circuit and the same questions, asked and scored, but the body is sent by the protocol's table. S08's bench with the time of the questions: what the errand's learning does when the memory is never wrong.
+- `unpaid`: as `recruited`, no reward ever. Run before any tuning.
+- `by chance`: the store's lesion (S03's: cells taken with no regard to their past).
+
+## Predictions (before any run)
+
+1. **Right after the showing** the six places are named right in nearly all lives (`taught` near 1.0): eight tokens and six facts are well under S03's 18 and 18. Risk: one key in two facts (the second write of `opens` from the same key meets the first one's assembly).
+2. **Along the life** `sent` stays where `taught` is, and `kept` (asked again at the end) too: asking writes nothing. A fall along the life would be a finding.
+3. **The order is learned as in `played`**: no later than a need or two, since the learning sees only the senses. With `sent` at p a question, a need (two questions) is lost or lengthened at about 2(1 - p).
+4. **`unpaid` learns in no life.**
+5. **`by chance` loses the memory** (S03: 0.05): few needs met, so little reward and no order.
+6. **A need takes some 5 s more** than on S08's bench, the two questions.
+7. **How it fails**: an unnamed place costs one act (the agent asks again); a wrong place costs a need when it is the wrong key, a way when it is the wrong store. S03 answers wrongly rather than not at all when loaded: wrong places rather than unnamed ones.
+
+## Results on tuning seeds (0 to 7, 24 needs, GPU, 2026-12-28)
+
+Nothing was tuned: the values are S08's bench's and S03's, as written. Two faults of the assembly were found on the first runs and repaired before these (below).
+
+| Condition | Lives that end with the order | From need | Acts a need, last six | Last six met | Places named right | Named right at the end (`kept`) | Seconds a need | Of which asking |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `recruited` | 7 of 8 | 13.0 ± 0.8 | 4.12 ± 0.06 | 0.96 ± 0.04 | 0.97 ± 0.01 | 0.94 ± 0.03 | 17.1 ± 0.5 | 5.3 ± 0.2 |
+| `played` | 8 of 8 | 13.0 ± 0.7 | 4.00 ± 0.00 | 1.00 ± 0.00 | 0.97 ± 0.01 (asked, not used) | 0.96 ± 0.03 | 16.8 ± 0.4 | 5.0 ± 0.0 |
+| `unpaid` | 0 of 8 | | 15.8 ± 0.6 | 0.96 ± 0.03 | 0.97 ± 0.01 | 0.98 ± 0.02 | 45.3 ± 2.3 | 14.5 ± 1.1 |
+| `by chance` | 0 of 8 | | | 0.00 ± 0.00 | 0.06 ± 0.02 | 0.10 ± 0.04 | | |
+
+Mean and standard error over the 8 lives. Right after the showing (`taught`) 0.98 ± 0.02 of the six places are named right (0.08 ± 0.03 `by chance`).
+
+**Against the predictions.** 1 holds (0.98). 2 holds (0.97 along the life, 0.94 at the end). 3 holds for the order: from need 13.0 in both, the right want first in 0.99 ± 0.01 of the situations at the end; but one life of 8 does not end with six needs met. 4 holds (0 of 8, the right want first in 0.33 ± 0.02). 5 holds, more sharply than written: no need at all is met, 192 of 192 withdrawn because no place was named. 6 holds (5.3 s). 7 holds in kind: of 612 questions 14 named no place and 3 a wrong one; the 14 cost an act each and no need, the 3 cost a need each.
+
+**How it fails, as a prediction.** The life that does not end with the order (seed 0) has learned it: from need 14 on every need takes 4 acts. It loses 3 needs of 24 because one store's key is named as the other key in 3 questions of 8 on that fact; right after the showing the same question was answered right, and wrongly once at the end. So a fact of the store can be *unsteady*: right at times, and when wrong it gives the other thing that the same relation leads to from elsewhere (here the key that opens the two other stores). An agent on this store errs by need, not by act, and on a link, not on the order. The fact not named (14 questions, mostly a key) is silent and costs one act: the agent asks again and is answered.
+
+**The lost needs of the start are S08's.** 11 needs of 192 are given up in `recruited` and the same 11 in `played`, early in a life, while the order is not learned.
+
+## The report: what it should say (written before it runs; seeds 152 to 163, 24 needs, the circuit as on the tuning seeds)
+
+Bar: `recruited` ends with the order in 9 lives of 12 or more, `unpaid` in none, `by chance` in none. Expected: 10 or 11 of 12 for `recruited`, 12 of 12 for `played`; places named right 0.95 to 0.98; one or two lives with an unsteady fact, losing needs to a wrong key or a wrong store; the order learned from the same need in `recruited` and `played`, within one need.
+
+## Innate share (`python -m proto.lif.lang innate`)
+
+| Circuit | Synapses | Innate | `bind` | `balance` | `reward` |
+|---|---:|---:|---:|---:|---:|
+| S09.1, the bench with the recruited store | 5,288,180 | **30.9 %** | 3,550,000 | 64,000 | 41,600 |
+| S08.1, the bench, where to go played | 669,800 | 88.1 % | 38,400 | | 41,600 |
+| S08.3, the agent, wired store | 9,186,200 | 86.7 % | 1,180,800 | | 41,600 |
+| L128, the wired agent | 8,728,400 | 86.9 % | 1,142,400 | | |
+
+The part S09 adds to S08's bench (the store and what asks it) is 23.8 % innate. Read with care: the share is low because a pool can bind any cell to any other, so it follows the size of the pools (four of 800 cells, S03's, which hold 18 things and 18 facts; the errand uses 8 and 6), not what was learned. And the bench is not the agent: the question's pacing, which the protocol plays here, is wired in the agents and counted there. What the number does say: the knowledge of the world no longer sits in synapses the designer set.
+
+## What the first runs found in the assembly
+
+- **A pool that recruits needs its wiring drawn by lot.** The agent's circuits give each neuron the same number of synapses from a population (`WIRING = "even"`, from L83 on). With that, the store names 0.17 of the places after the showing; with S03's wiring, 0.92 and more. What makes a cell the one a new thing takes is what the lot gave it. The language got `WIRING_BY_LOT` (a pattern of populations left drawn by lot, `docs/netlang.md`); the extra condition `recruited even store` shows the loss.
+- **Two steady signals.** The compiler builds every NOT on the population `tonic`. The store's is at 120 Hz and the agent's at 47: with the store's, one need in ten ended on an effector that never fired. The agent keeps its own, and the store's floor has an input of its own (`floor_on`); the store's three NOTs run on the agent's, which changes nothing measurable (0.98 after the showing).
+- **A key lying where the body stands.** After a lost need the body can stand by a key it did not come to; S08's bench took any key. Here a key is taken only where the body arrived in this need, and a store used with the wrong key withdraws the need.
+
+## Open
+
+- **Step 2, the question paced by the circuit.** The store's inputs (clear, relation, cue) are sources the protocol switches; a circuit that paces them needs either relays the store learns from at the showing too, or sources that a population can switch (a change to the language and to both simulators). Not started; a choice.
+- **The unsteady fact** (seed 0) is not traced to its cells.
+- **Places and plans (S05)** have no use in the errand's world, where going is the world's.

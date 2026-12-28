@@ -8,7 +8,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 **At the root**
 
-- `lib/inputs`, used by 2
+- `lib/inputs`, used by 3
 - `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 7
 
 **`lib/agent/`**
@@ -25,7 +25,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/emergent/learned_value`: Choices paid by the rise of what the situation is worth, used by 3
 - `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
 - `lib/emergent/raced_plan`: The next move as a race: which way out of the place where it stands does the wave light first, used by 1
-- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 4
+- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 5
 
 **`lib/kinds/`**
 
@@ -65,12 +65,13 @@ mV`, `pulse seen[k] for SHOW at 120 Hz`.
 
 - **Files**: circuit.params
 
-**Used by** (2)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L82.1 | The eye alone: the traits of a thing read from an image of 16 by 16 pixels | params (not pinned) |
 | lib/signs | Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard | params @4e77f5508fce |
+| playground |  | params (not pinned) |
 
 ## lib/signs: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard
 
@@ -714,12 +715,13 @@ one
 - **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
 - **Parts**: inputs; the areas; what drives them; the probe
 
-**Used by** (4)
+**Used by** (5)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | S03.1 | Tokens and links with no place of their own: how many hold | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S03.2 | L68's questions on tokens and links with no place of their own | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| S09.1 | The errand's memory on cells nobody assigned: the bench | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | lib/emergent/learned_plan | A plan from learned links: a wave of activity from the goal leaves the way back at each place | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | lib/emergent/lottery_tokens | Tokens and links whose cells are drawn by lot | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 
@@ -727,10 +729,11 @@ one
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
+| `link_back` | bus | `until` S09.1, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
+| `link_on` | bus | `until` S09.1, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
+| `shown` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.1, lib/emergent/learned_plan |
 | `current` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
-| `link_back` | bus | `until` lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
-| `link_on` | bus | `until` lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
-| `shown` | bus | `until` lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
+| `shown_mix` | bus | `+=` S09.1 |  |
 | `back_brake` | bus |  | lib/emergent/learned_plan |
 | `back_pool` | bus |  | lib/emergent/learned_plan |
 | `current_brake` | bus |  | lib/emergent/learned_plan |
@@ -743,10 +746,11 @@ one
 | `shown_brake` | bus |  | lib/emergent/learned_plan |
 | `shown_pool` | bus |  | lib/emergent/learned_plan |
 | `write_link` | input |  | lib/emergent/learned_plan |
+| `write_shown` | input |  | S09.1 |
 
-Not touched by any user (22): back_mix, back_used, called, clear_current, clear_link, clear_shown, current_mix,
-current_shut, current_used, feature, link_shut, name, new_current, new_shown, on_mix, on_used, shown_mix,
-shown_shut, shown_used, tonic, write_current, write_shown.
+Not touched by any user (20): back_mix, back_used, called, clear_current, clear_link, clear_shown, current_mix,
+current_shut, current_used, feature, link_shut, name, new_current, new_shown, on_mix, on_used, shown_shut,
+shown_used, tonic, write_current.
 
 ## lib/kinds/cycle_clock: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen
 
@@ -2001,6 +2005,6 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a pattern of the senses, heard in part by units that nothing writes" (8 statements): S08.1, S08.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (10 statements): S08.1, S08.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (37 statements): S08.1, S08.2
-- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3
+- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3, S09.1
 - "where the errand stands: the body's senses" (18 statements): S08.1, S08.3
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map/map_plan_shared

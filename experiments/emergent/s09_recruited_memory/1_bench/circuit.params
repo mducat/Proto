@@ -1,0 +1,104 @@
+use "lib/recruited_tokens" @ 6f38fa6240d9
+# the store, heard by a need
+feature          : size=27, rate=120      # three features a thing, as S03.2
+need             : size=81, rate=120      # as many neurons on as a look's three features
+asking           : rate=100
+
+# S08's bench, its second rule (its values; its set HOLD is KEPT here: the store has a HOLD of its own)
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH
+KEPT = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+POSE = 0.8
+WIRING = "even"
+WIRING_BY_LOT = "" if "even store" in str(condition) else r"(shown|current|on|back)(_(mix|pool|brake|used))?|link_(on|back)|name_\d+"   # the store recruits by what the lot gave each cell: 0.17 named right with even wiring
+tonic            : rate=47
+floor_on         : rate=120
+clear_prog, new_question, ended_on, met_any, settle : rate=100
+# an errand is on, and where it stands
+errand, errand_over, at_thing, at_store, holding : KEPT, relay=WANT, clear=W53.reset
+arrived, moving, gained, reward, told_effect, told_hand : rate=100
+came_to_thing, came_to_store, case : AND
+
+# a pattern of the senses, and the unit that knows it
+line             : AND
+HOLD_BACK = {push: 9 ?PUSH, hold: 5 ?HELD, call: 120 ?CALL_IN}
+case.line        : w=HOLD_BACK.hold, p=1
+sensed           : w=9
+case.sensed      : w=HOLD_BACK.push
+case.noted       : w=HOLD_BACK.call
+recalled         : AND
+recognised       : w=9
+known            : w=9
+unknown          : AND
+strange          : w=0.5 ?STRANGE                 # how long nothing answers before a unit is recruited
+clear_units      : rate=100
+spent             : KEPT, relay=WANT, clear=W53.reset
+free             : w=20
+free.until       : w=60
+pick             : w_in=3 ?PICK_IN, w_self=2, w_ei=4, w_ie=12
+answer           : w_in=3 ?ANSWER_IN, w_self=0.5 ?ANSWER_SELF, w_ei=4, w_ie=12
+answer.until     : w=300
+settled_answer   : w=20, veto=250
+settled_pick     : w=20, veto=250
+pick.until       : w=300
+noted            : AND
+done             : w=0.8 ?DONE
+
+# a choice
+pausing_hand, any_held, any_aim : w=9
+choosing, taken_case : AND
+held_case, aims  : KEPT, relay=WANT, clear=W53.reset
+fact             : w_relay=20, w_hold=90, w_release=45
+opened           : AND
+urging           : w=20
+settled_go       : w=20, veto=250
+go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_IE
+go.until         : w=300
+
+# what pays it
+BY_VALUE = {w: (2 ?W_START) / HEARD, eta: (0.001 ?ETA) / HEARD, cost: (0.0001 ?COST) / HEARD, w_max: (8 ?W_MAX) / HEARD, trace: 500 ?TRACE}
+go.fact          : BY_VALUE
+DIP = (0.0003 ?DIP)
+# what a situation is worth (S06's repaired rule, its values)
+steady           : rate=100
+worth, lately, before, better, worse : size=100
+worth.steady     : w=3 ?WORTH_ON
+lately.steady    : w=2.5 ?LATELY_ON
+before.steady    : w=2.5 ?BEFORE_ON
+held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
+sight            : w=55, depress=(0.5 ?SIGHT_USE, 100 ?SIGHT_BACK)
+worth.sight      : w=(0.7 ?V0) / HEARD, eta=(0.0006 ?ETA_V) / HEARD, cost=0, w_max=(6 ?V_MAX) / HEARD, trace=500 ?V_TRACE, ripen=200 ?V_RIPEN
+DIP_VALUE = (0.0006 ?ETA_V)
+sit_old          : w=0.8 ?STAY
+sit_new          : AND
+just_changed     : w=9
+lately.worth     : w=0.064 ?LATE, slow=True
+before.lately    : w=0.064 ?LATE, slow=True
+better.worth     : w=20 ?RISE
+better.reward    : w=60 ?PAID
+better.until     : w=12 ?BEFORE
+better.steady    : w=0.5
+worse.before     : w=12 ?FALL
+worse.until      : w=8 ?FALL_HOLD
+worse.steady     : w=1
+
+# an act (L128's values)
+wished           : w=9
+acted, lull, renewed, rehanded : KEPT, relay=WANT, clear=W53.reset
+some_fired, unsettled, waited : w=9
+hanging_on, lull_due, hand_down, calm, stilled : AND
+WAIT = 1.0 ?WAIT
+wait_over        : w=WAIT
+rested_hand, still_long : w=POSE
+in motor:
+    apt, fired   : KEPT, relay=WANT, clear=W53.reset
+    shown_apt, suited, set_off : AND
+    fit          : w=9
+
+NEEDS_MET = 16 ?NEEDS_MET                 # needs in a life
+W_NEED = 90000 ?W_NEED                    # ms: a need not met by then is withdrawn, unpaid
+NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
+FAR = 6000 ?FAR
+DEBUG = 0 ?DEBUG                          # rates of the store read at each question
