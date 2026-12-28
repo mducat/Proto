@@ -1,6 +1,6 @@
 # Experiment S09: the agent's memory on cells nobody assigned (`experiments/emergent/s09_recruited_memory/`)
 
-**State (2026-12-28): step 1 holds on 8 tuning seeds (GPU; not a report, not checked on Brian2). With where to go asked of the recruited store, 7 lives of 8 end with the errand's order (8 of 8 with the answer played, 0 of 8 with the reward withheld, 0 of 8 with the store's lesion, where no need is met). The store names the right place in 0.97 ± 0.01 of 612 questions; it costs 5.3 s a need, and one life of 8 loses one need in three to a key named for another. Innate share of the bench: 30.9 % of its synapses, against 88.1 % for S08's bench without a memory and 86.7 to 86.9 % for the wired agents. The steps of a question are still paced by the protocol. Report on new seeds: launched, section to come.**
+**State (2026-12-28): step 1 reported on 12 new seeds (152 to 163, GPU; not checked on Brian2): the bar is passed. With where to go asked of the recruited store, 11 lives of 12 end with the errand's order (bar 9), 12 of 12 with the answer played, 0 of 12 with the reward withheld, 0 of 12 with the store's lesion, where no need is met. The store names the right place in 0.96 ± 0.01 of the questions (982); the questions cost 5.2 ± 0.1 s a need; three lives of 12 lose two needs each to a key named for another. Innate share of the bench: 30.9 % of its synapses, against 88.1 % for S08's bench without a memory and 86.7 to 86.9 % for the agents with a wired store. The steps of a question are still paced by the protocol: step 2, not started.**
 
 First of three pieces of the plan Mathias approved on 2026-12-27 ("Oui c'est un bon plan"): the agent's memory, then the moment to choose, then the acts. In S07 and S08 the order of the errand's acts is learned and the situations are found, but what the agent knows of its world (what is kept where, which key opens which store) sits in a wired store, each thing and each link at its place (L128's, `lib/agent`), or is played by the protocol's table (the benches). Here that knowledge is on S03's store (`lib/emergent/recruited_tokens`), where a thing or a fact recruits its own cells.
 
@@ -78,6 +78,21 @@ Mean and standard error over the 8 lives. Right after the showing (`taught`) 0.9
 ## The report: what it should say (written before it runs; seeds 152 to 163, 24 needs, the circuit as on the tuning seeds)
 
 Bar: `recruited` ends with the order in 9 lives of 12 or more, `unpaid` in none, `by chance` in none. Expected: 10 or 11 of 12 for `recruited`, 12 of 12 for `played`; places named right 0.95 to 0.98; one or two lives with an unsteady fact, losing needs to a wrong key or a wrong store; the order learned from the same need in `recruited` and `played`, within one need.
+
+## The report (seeds 152 to 163, 24 needs, GPU, 2026-12-28): the bar is passed
+
+| Condition | Lives that end with the order | From need | Acts a need, last six | Last six met | Places named right | Named right at the end | Seconds a need | Of which asking |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `recruited` | **11 of 12** | 14.8 ± 0.6 (11 lives) | 4.07 ± 0.04 | 0.99 ± 0.01 | 0.96 ± 0.01 | 0.93 ± 0.03 | 17.2 ± 0.4 | 5.2 ± 0.1 |
+| `played` | 12 of 12 | 13.6 ± 0.5 | 4.00 ± 0.00 | 1.00 ± 0.00 | 0.96 ± 0.01 (asked, not used) | 0.94 ± 0.03 | 17.0 ± 0.4 | 5.0 ± 0.0 |
+| `unpaid` | 0 of 12 | | 15.3 ± 1.1 | 0.81 ± 0.05 | 0.95 ± 0.01 | 0.99 ± 0.01 | 45.6 ± 2.7 | 14.9 ± 1.3 |
+| `by chance` | 0 of 12 | | | 0.00 ± 0.00 | 0.12 ± 0.02 | 0.11 ± 0.03 | | |
+
+Mean and standard error over the 12 lives. After the showing 0.96 ± 0.02 of the six places are named right (0.12 ± 0.03 `by chance`). The right want is the first tried in 1.00 ± 0.00 of the situations at the end in `recruited` (0.33 ± 0.02 `unpaid`).
+
+**Against what was written.** The bar is passed (11 of 12 for 9; 0 and 0). `recruited` 11 and `played` 12 are as expected, and the places named right (0.96) too. Two things are not: **three lives, not one or two, have an unsteady fact** (seeds 154, 157, 159: two needs each lost to the other key, 6 wrong places of 982 questions, all six "key 7 for key 6"), and **the order comes a need later than with the answer played** (14.8 ± 0.6 against 13.6 ± 0.5; "within one need" was written). The life that does not end with the order (157) loses two of its last needs to a wrong key.
+
+**What a question costs, counted.** Of 982 questions, 30 name nothing: each costs an act and is asked again; one need of 288 is withdrawn after three in a row. 6 name a wrong place, each a need. 20 needs are given up at the start of a life as in `played` (19), before the order is learned.
 
 ## Innate share (`python -m proto.lif.lang innate`)
 
