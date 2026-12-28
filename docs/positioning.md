@@ -1,9 +1,11 @@
 # Where the project stands against the literature
 
 Written 2026-12-06 after a quick search and one paper read in full; searched again on 2026-12-17, through L121, with
-the Dehaene angle searched for the first time. What a reference is worth is marked: **read** (in full), **abstract**
-(its abstract, its publisher's page or its lab's listing, found by search on 2026-12-17), **memory** (cited from
-memory, not found again). Only Crawford et al. 2015 has been read in full. Before a claim below is made to a
+the Dehaene angle searched for the first time; and on 2026-12-28, for the groups active now ("Closest recent work"
+below). What a reference is worth is marked: **read** (in full), **text** (its text questioned through a reading tool
+on 2026-12-28, some of it cut at the end: more than an abstract, less than a reading), **abstract** (its abstract, its
+publisher's page or its lab's listing, found by search), **memory** (cited from memory, not found again). Only Crawford
+et al. 2015 has been read in full. Before a claim below is made to a
 supervisor, the papers it stands against are to be read: the list at the end says which.
 
 Aim: a proposal for a PhD with Chris Eliasmith's group if possible, otherwise with Stanislas Dehaene's. The two read
@@ -81,6 +83,51 @@ mental operations, and his group's "languages of thought", with contact to human
   levels (local, global non-conscious, global conscious), Hebbian learning locally and reward globally, tested on
   trace and delay conditioning.
 
+### Closest recent work (search of 2026-12-28)
+
+- **Rate-Coding Bundle Memory**: van Gils, Sommers, Ostarek and Hagoort 2026, arXiv 2608.29189 (text, the end not
+  seen). Symbols as rates; the attributes of a thing bound in one showing, by fast Hebbian plasticity, to a memory
+  neuron taken at random among the free ones; control neurons for novelty, a known thing, ambiguity and suppression;
+  14 tasks of their own above 95 %, with lesions; the problem of two addressed. **The nearest to our tokens** (L53,
+  L65, S03): one-shot binding to a recruited individual under a wired control. What differs: rate units, not spikes;
+  "a" or "the" and an end-of-sentence sign tell the control when to open and close a memory (in ours too the protocol
+  says when to write); a memory is a flat bundle of attributes, tested up to four, where ours are links between tokens
+  that a loop of questions follows one after another. In the text seen, no chain over several stored relations and no
+  action in a world. It predicts what fMRI or EEG should show of novelty and ambiguity, and we have no prediction as
+  direct.
+- **Hebbian memory in a spiking network**: Limbacher, Özdenizci and Legenstein 2022, arXiv 2205.11276, in IEEE TNNLS
+  under another title (text of the preprint). LIF neurons; a key layer and a value layer of 100 neurons joined by
+  synapses that a local Hebbian rule writes online, from zero at each sequence; everything around them trained offline
+  by gradient (BPTT). Up to 50 pairs held above 90 %; one-shot Omniglot 92.2 %; bAbI's questions with a mean error of
+  10.9 %, 16 tasks of 20 solved. **So facts written online in spiking synapses, then questioned, are not new with
+  L80.** What differs: our weights are set by design or, in the S-series, learned by local rules, never by gradient;
+  in theirs recall is repeated by a feedback whose delay is fixed by hand, and the network does not choose what to ask
+  next nor when to stop. Its weakest tasks are those that chain (three supporting facts, about 59 % of errors; path
+  finding, about 66 %), which is where our loop of questions stands. The tasks differ, so our rates cannot be set
+  beside theirs.
+- **Planning on a learned cognitive map**: Lin, Yang, Zhao, Pezzulo and Maass 2026, Nature Machine Intelligence (text
+  of the preprint, bioRxiv 2025.05.14.654027, the end not seen; the published version not opened). Maps learned online
+  by local, self-supervised rules; plans drawn step by step with noise, on a plane, a graph of 32 nodes and
+  silhouettes to take apart. The units are linear and spikes optional. **The nearest to S05** (a wave over learned
+  links) and to the puzzles, and it goes further than S05, whose far goals are lost (0.50). What differs: one map per
+  task, no facts told once, no question on them, the goal given from outside.
+- **Language acquired by assemblies**: Mitropolsky and Papadimitriou 2025, arXiv 2507.11788 (text). Binary neurons in
+  areas laid out by hand, a k-winners cap, one Hebbian rule: nouns and verbs learned from about ten sentences a word,
+  then word order, then sentences generated. **The nearest in spirit to the S-series** (a generic area, local rules,
+  no gradient). What differs: neurons without membrane or time constant; about ten showings, not one; no question
+  answered, reasoning left to future work. Its areas and moods are set by hand, as much of our agent is.
+- **A workspace that chains, in deep learning**: Chateau-Laurent and VanRullen 2025, arXiv 2503.01906 (text). By the
+  first author of the 2020 spiking workspace above: a router (LSTM) opens gates to a shared workspace and adds two
+  digits by repeated increments. Not spiking, trained by gradient, a fixed number of steps; no stored facts. It shows
+  where that line went: the routing is *learned*, which ours is only in S04 and S06 to S08.
+- **Planning as an attractor over future steps**: Jensen et al. 2026, eLife, from Behrens's group (text of a reviewed
+  preprint, the end not seen). A rate network, one population per future step, settles on a whole path at once. An
+  alternative to our waves, with predictions for prefrontal recordings; problems of the key-and-door kind (our L76 on)
+  are left to future work.
+- **Binding by fast Hebbian synapses in a spiking cortex**: Fiebig, Herman and Lansner, bioRxiv 334821 (abstract). A
+  joint assembly formed through prefrontal cortex binds items of long-term memory for a while: the biology nearest to
+  L80's store, with no control or questions.
+
 ### Other neighbours
 
 - **Wavefront planning in spiking networks**: Ponulak and Hopfield 2013, Frontiers in Computational Neuroscience
@@ -140,6 +187,9 @@ effects of lesions) and constraints that explain. This is why each experiment re
 1. **Knowledge acquired online, in one showing**, then queried and used to act: new individuals and new facts while
    the network runs. Crawford 2015 leaves it to future work, and the lab's recent listings do not take it up. To be
    said with it: our memory was held in activity until L80 (in fast synapses since), and the scale is 11 to 18 tokens.
+   **To be narrowed** (2026-12-28): facts written online in spiking synapses and questioned exist (Limbacher et al.
+   2022), and so does one-shot binding to an individual (van Gils et al. 2026, in rates). What is left to claim is the
+   two together with point 2: facts written once, then followed link after link by a control the network runs itself.
 2. **Control by the network itself**: which relation to follow next, when to climb, when a question is done. Done:
    L69 to L73 (climbs, a question of up to three relations held in slots, its order from the telling, the answer
    stored and retrieved), L75 (0.95 of 440 questions), the puzzles and the rules found by trying (L76 to L97), the
@@ -247,3 +297,6 @@ In this order, each with the claim it bears on:
 6. Rasmussen and Eliasmith 2011: the induction claim, L83.
 7. Insabato et al. 2010, Wei and Wang 2015: confidence in spiking attractors.
 8. A search for neural models of supposition and hypothetical reasoning, done properly.
+9. van Gils et al. 2026 and Limbacher et al. 2022: the one-shot claim, L80, S03. Before any contact, these two go
+   first with Chateau-Laurent et al. 2020.
+10. Lin et al. 2026, and Mitropolsky and Papadimitriou 2025: what the S-series adds, S03 and S05.
