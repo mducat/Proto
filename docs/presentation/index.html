@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Raisonner avec des impulsions</title>
 <meta name="claude:search" content="Une présentation en huit pages, à parcourir en un quart d'heure, d'un projet de recherche : un réseau de neurones à impulsions qui apprend un fait en une fois, raisonne et agit. On y lance de petits circuits simulés en direct, on pose des questions au réseau et on rejoue des sessions enregistrées. Fond sombre ou clair, schémas et courbes. Exposé interactif, tour du projet.">
+<meta name="description" content="Un réseau de neurones à impulsions qui apprend un fait en une fois, raisonne et agit : huit pages animées, un quart d'heure.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
@@ -34,7 +35,8 @@
     <p><b>Un espace de travail.</b> Un seul contenu à la fois gagne la compétition et devient visible de toutes les parties, comme dans la théorie de l'espace de travail global (Baars, Dehaene).</p>
     <p><b>Le contrôle est à cheval.</b> Le but et le doute sont des contenus : ils peuvent occuper l'espace de travail comme une chose vue. Le choix de l'étape suivante, lui, se fait dehors : la question en cours est gardée dans des cases à part, et des portes laissent passer ou non. Dans les expériences montrées ici, le but entre dans l'espace de travail à la page « La règle » (L84) : il est gardé à côté, puis rappelé dedans à chaque trajet. Il reste dehors pour les jetons (L65) et les questions (L75). Un besoin qui y fait entrer son but (L120) et un doute devenu jeton (L114) sont d'autres expériences du projet.</p>
     <p><b>Une lésion à chaque fois.</b> Pour chaque capacité, on retire la pièce censée la produire et on mesure ce qui disparaît, et ce qui reste.</p>
-    <p>Spaun est le modèle de référence du domaine : un cerveau simulé, construit par l'équipe de Chris Eliasmith à Waterloo, qui voit des chiffres, réfléchit et écrit sa réponse avec un bras. Notre travail est bien plus petit. Il porte sur ce que l'équipe laissait ouvert en 2015 : écrire des connaissances en cours de route, et décider soi-même de l'étape suivante.</p>
+    <p>Spaun est le modèle de référence du domaine : un cerveau simulé, construit par l'équipe de Chris Eliasmith à Waterloo, qui voit des chiffres, réfléchit et écrit sa réponse avec un bras. Notre travail est bien plus petit. Il porte sur deux choses ensemble : écrire des connaissances en cours de route, et décider soi-même de l'étape suivante.</p>
+    <p><b>Ce qui n'est pas nouveau, et ce que nous cherchons.</b> Écrire des faits en direct dans des synapses à impulsions, puis les interroger, a déjà été fait, par exemple à Graz en 2022 avec un réseau entraîné par gradient. Nous étudions la combinaison : des faits appris en une fois, puis suivis lien après lien par un contrôle que le réseau conduit lui-même.</p>
     <div class="scroll"><table>
     <thead><tr><th></th><th>Spaun (2012)</th><th>Le dictionnaire en neurones de la même équipe (2015)</th><th>Ce projet</th></tr></thead>
     <tbody>
@@ -44,7 +46,7 @@
       <tr><th class="name">Qui enchaîne les étapes</th><td>le réseau</td><td>l'expérimentateur</td><td class="ours"><b>le réseau</b>, sauf quelques signaux de rythme</td></tr>
     </tbody>
   </table></div>
-    <p class="note">Eliasmith et al., <i>Science</i>, 2012 ; Crawford, Gingerich et Eliasmith, <i>Cognitive Science</i>, 2015. Une version ultérieure, Spaun 2.0 (Choo, 2018), suit aussi des consignes générales.</p>
+    <p class="note">Eliasmith et al., <i>Science</i>, 2012 ; Crawford, Gingerich et Eliasmith, <i>Cognitive Science</i>, 2015. Limbacher, Özdenizci et Legenstein, arXiv 2205.11276, 2022. Une version ultérieure, Spaun 2.0 (Choo, 2018), suit aussi des consignes générales.</p>
   </details>
 </section>
 
