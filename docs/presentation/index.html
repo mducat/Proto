@@ -177,6 +177,7 @@
       <h2>Ouvrir le coffre : la première fois, la vingt-quatrième fois</h2>
       <div id="errand"></div>
       <div class="controls"><button id="errandPlay" class="main">Lancer</button><button id="errandAgain">↺ Recommencer</button><figcaption id="errandSay"></figcaption></div>
+      <p class="note"><b>Récompense</b> : un bref signal que le monde simulé envoie au réseau quand le coffre s'ouvre, et jamais pour les étapes d'avant.</p>
     </figure>
   <div class="big column">
     <div><b>12 vies sur 12</b><span>trouvent l'ordre, par la seule récompense</span></div>
@@ -190,6 +191,7 @@
     <div id="errandChart" class="chart tall"></div>
     <p>Une objection juste : jusqu'ici, l'intelligence est dans le schéma. Nous reprenons donc les mêmes capacités avec des cellules sans rôle attribué, des règles locales et une récompense, et nous comparons au circuit câblé.</p>
     <p><b>Rien ne dit l'ordre.</b> L'agent peut aller, prendre, revenir, utiliser. Seul le besoin satisfait à la fin est récompensé. Il trouve l'ordre dans 12 vies sur 12, après une dizaine de besoins.</p>
+    <p><b>Récompense et progrès sont deux signaux.</b> La récompense vient du monde : 0,2 seconde, quand le besoin est satisfait. Elle ne dit pas quel acte était le bon. Le signal de progrès, lui, est calculé par le réseau : il apprend ce que vaut chaque situation, et s'active quand il passe à une situation qui vaut plus. Les deux renforcent les choix qui viennent d'être faits. Sans récompense, l'ordre n'est jamais appris (0 vie sur 12).</p>
     <p><b>Ses situations non plus ne sont pas nommées.</b> Des unités libres se recrutent sur ce que l'agent vit. Cela coûte 2,9 ± 0,3 besoins de plus que des situations écrites à la main.</p>
     <p><b>Les briques aussi.</b> Une même colonne de cellules, dont l'inhibition part de zéro et se règle seule, sert de porte, de verrou, de ET ou de minuterie selon une seule commande : les quatre sur 12 graines de 12, aucune sans cet apprentissage (S01).</p>
     <p>Avec des faits stockés sans place attribuée, le réseau répond juste à 0,92 contre 0,98 câblé, et perd d'abord le silence : il répond parfois à une question sans réponse (S03). Les plans appris vont bien à deux pas, mal au-delà (0,50 contre 0,88 ; S05).</p>
