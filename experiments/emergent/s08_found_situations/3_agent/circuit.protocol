@@ -9,6 +9,8 @@
 #   mixed     the choices made on a unit that most often stood for another pattern (0: a unit means one pattern).
 #   rise      the rate of `better` as an act ends, the first and the last 20 acts.  early: acts a need, the first three.
 # PROBE=n: from need n on, one right act a need is not answered by the world (take, back and use in turn): the rate of `better` after it, once the worths are high. 0: never.
+# CHANGES=1: `better` read at each change of the senses, leaving a place, arriving, taking, and after the acts that change nothing (`leave`, `end`, `end wide`: the need, the
+# pattern before, the pattern after). For lives with the worths at their cap and nothing learned: V0=6 ETA_V=1e-9 ETA=1e-9 COST=1e-9 DIP=1e-9.
 # "recruited": the result.   "named": S07's four situations, written.   "unpaid": as recruited, learning on, the needs met but no reward ever.
 # "drawn": no unit is written: each hears two lines (every pair once), and three answer at once, each weighing a third.
 experiment S08C                            # its environment: S08C_GPU, S08C_ONLY, S08_SEEDS, S08_N
@@ -106,6 +108,9 @@ def keep_as(thing):                        # the question just followed is kept 
 def stands(label):                        # the unit the choice is made on, read once the act is under way
     read held_case over 100 above 20 as "case" expect None label label
 
+def _here(body):                           # the pattern of the senses now
+    return body["sense"] + (3 if body["holds"] is not None else 0)
+
 def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):   # one need, from its onset to its being met or withdrawn
     question "need %d" % n
     _t0, _acts, _walked, _is_met, _lost = now(), 0, 0, False, None
@@ -129,6 +134,9 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
             break
         _does = effect[int(which.split("_")[1])]
         _noted = False
+        _was = _here(body)
+        if int(CHANGES):
+            read rate of sight over 100 as "alone sights" label f"{n} {_was} {_was}"   # one situation driving the worth, none changing
         if int(PROBE) and n >= int(PROBE) and body.get("deaf") != n and _aim == _case == (n - int(PROBE)) % 3 + 1:   # the world does not answer this act, a right one: what does the signal do?
             body["deaf"], _does = n, "nothing"
             score _case as "deaf" expect None label f"{n} {_case}"
@@ -143,6 +151,9 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
                     on moving
                     stands(f"{n} {_case}")
                     wait 300
+                    if int(CHANGES):
+                        read rate of better over 300 as "leave" label f"{n} {_was} {3 if body['holds'] is not None else 0}"
+                        read rate of sight over 300 as "leave sights" label f"{n} {_was} {3 if body['holds'] is not None else 0}"
                     if condition in ("recruited", "unpaid"):   # the unit that answers on the way: no choice is made there, and it learns a worth
                         read unit_answer over 100 above 20 as "way" expect None label f"{n} {3 if body['holds'] is not None else 0}"
                     else:
@@ -152,7 +163,7 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
                     off moving
                     _walked += _way
                     body["at"], body["sense"] = _to, 0
-                    _noted = True
+                    _noted, _was = True, _here(body)
                 pulse arrived for 200
                 body["sense"] = {0: 1, 2: 2}.get(_aim, body["sense"])
             if not _noted:
@@ -178,6 +189,11 @@ def errand_for(n, i, body, ways, effect, object_of, called, key_things, stores):
             _lost = "an act did not end"
             break
         read rate of better over 300 as "rise act" label n
+        if int(CHANGES):
+            read rate of better over 300 as "end" label f"{n} {_was} {_here(body)}"
+            read rate of better over 600 as "end wide" label f"{n} {_was} {_here(body)}"
+            read rate of sight over 300 as "end sights" label f"{n} {_was} {_here(body)}"
+            read rate of sight over 600 as "end wide sights" label f"{n} {_was} {_here(body)}"
         wait until rehanded within 4000
         if which is None:
             _lost = "the pause after an act did not end"

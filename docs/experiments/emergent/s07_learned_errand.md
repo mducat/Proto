@@ -545,6 +545,8 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 
 *Added on 2026-12-28 with the run started and none of its lives read or saved yet, from S08's seed 17 (its doc, last section):* does a weak signal move a want? The burst rule asks for a burst of the wanting cells, not of `better`. *Expected:* yes. Where a life makes 20 or more acts in a row that change nothing, in a situation worth over 4, with `better` between 1 and 7 Hz on average, the want repeated ends at 4 or more (it starts at 2). If no life makes such a run, the bench does not answer.
 
+**Not run (2026-12-28).** Started at 12:18 and stopped after 8 minutes, its first 8 lives not finished and nothing kept, because the GPU went to the next threads. Both predictions above stand unread. *Command:* `GO_BURST=5 NEEDS_MET=48 MOST_ACTS=700`, `python experiments/emergent/s07_learned_errand/moves.py run OUT.json --seeds 0:4 --batch 8 --set "BEFORE=10.8,BEFORE=9.6,LATE=0.0512,LATELY_ON=2,BEFORE_ON=2,RISE=24,PAID=72"` (32 lives, each stopped once it has made 700 acts). *Estimate, not measured:* 1 h to 2 h 40 of GPU by how many lives lock, under 5 GB (3.2 GB when stopped).
+
 ## The report of marks that need a burst (written on 2026-12-26 before it runs, the agent, seeds 124 to 135)
 
 **It runs only if the table above allows it**: with `GO_BURST` 5, no unpaid life learns at any move, and the value of the burst itself holds at 4 and at 6. If one of the two fails it is not started: four report seeds are left for this circuit after it (136 to 139), so the rule reported has to be the one kept.

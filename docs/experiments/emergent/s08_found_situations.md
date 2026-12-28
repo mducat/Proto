@@ -1,6 +1,6 @@
 # Experiment S08: the situations found, not named (`experiments/emergent/s08_found_situations/`)
 
-**State (2026-12-28): step 3, the agent, reported on 12 new seeds (GPU; not checked on Brian2): on situations it finds, 12 lives of 12 learn the errand's order (bar 10), from need 10.6 ± 0.2, and 0 of 12 with the reward withheld; with the situations written by hand 12 of 12, from need 7.7 ± 0.3. Its lesion, units drawn by lot, learns in 0 of 12. Over 48 needs (8 lives, validation seeds) the order is still held at the end in 8 of 8, with 7 slips in 2 of them, one of which cost a whole need; with written situations on the same seeds there was none. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out.**
+**State (2026-12-28): step 3, the agent, reported on 12 new seeds (GPU; not checked on Brian2): on situations it finds, 12 lives of 12 learn the errand's order (bar 10), from need 10.6 ± 0.2, and 0 of 12 with the reward withheld; with the situations written by hand 12 of 12, from need 7.7 ± 0.3. Its lesion, units drawn by lot, learns in 0 of 12. Over 48 needs (8 lives, validation seeds) the order is still held at the end in 8 of 8, with 7 slips in 2 of them, one of which cost a whole need; with written situations on the same seeds there was none. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out. Closed as reported on 2026-12-28; what is left open is at the end of the page.**
 
 ![Acts a need along the life, four conditions; the need from which the order holds, found against written](s08_found_situations.png)
 
@@ -401,7 +401,7 @@ The sharpest line is in 2: with cases, senses that change with no change of case
 - **A step back is paid as a step forward**, in the agent too, with cases and with units.
 - *Not foretold:* the first act of a need that changes nothing is paid, 19 ± 4 Hz with cases (13 acts), 68 ± 11 with units (11), 297 at most in a unit life's very first act. A need's start is itself a change; not traced further. *In a life:* once worths are high, the first want of a need is paid by the need's start, whatever it is. Where the order is kept that want is `go`, the right one; a wrong one made late would be paid there too. Here the worths are at the cap from the first need, which no life has.
 - *And with units,* the first time a pattern is met its arrival is paid 15 Hz (18 arrivals) against 65 ± 1 after (130): S06's repair, nothing is paid while a unit is new.
-- The protocol's reads for this (`CHANGES`) go into `3_agent` once the report has run, so that no file of the report changes while it is queued.
+- The protocol's reads for this (`CHANGES=1`) are in `3_agent` since 2026-12-28, after the report; off as written, the circuits' fingerprints unchanged.
 
 ## The validation of the agent (seeds 12 to 19, 24 needs, GPU, 2026-12-27 and 28): the bar is passed
 
@@ -533,3 +533,15 @@ Acts and seconds a need are over the needs met. `unpaid` lost 5 of its last 72: 
 
 **What a slip costs is what is written on the unit left behind.** On the unit of the way back: `use` (seed 150), nothing; `go` (seed 19), two acts, paid again; a want that changes nothing at the store (`take`, seed 17), up to the whole need, since the unit can then hold itself. That unit is the network's own: with written situations the way back is not one apart, and what is left behind at the store is "thing in hand", whose want is `back`: one useless act once it is learned (seed 144), four choices in a row before (seed 150 of `named`).
 - *Slips are not all that writes on it.* In 5 lives of 20 one want of that unit is at 6.7 to 7.5 although no choice was ever made on it (`back` in four, `go` in seed 142). How is not traced. `back` changes nothing at the store either, so these lives carry the same risk; the hold has lasted from 1 choice to 69, and what sets its length is not known.
+
+- *It comes with the length of the life.* Of the eight lives of 48 needs, 2 have a want near 6 or over on that unit at need 24 (12, 19) and 6 at need 48. In 15, 16 and 18 `back` rose between needs 25 and 48 with no choice on that unit in that time (2.0 to 7.4, 4.5 to 6.0, 2.0 to 7.5), each time between two reads six needs apart. In the report's twelve, 6 are at 6.7 or over at need 24. *A guess, not tested:* the want in force during the walk lays a mark as that unit comes on, and the arrival pays it; `back` is then what one expects. It does not say why it comes late and in one step. A repair of the handover would have to read this first.
+
+## Closed as reported (2026-12-28); what was not run
+
+**The lives of 192 needs with both useless senses: not run,** the GPU having gone to the next threads on 2026-12-28.
+- *What they would read:* whether a longer life mends the number of patterns (2 lives of 4 learn in 96 needs), and whether the useless `go` fades.
+- *Prediction, standing:* the useless `go` does not fade. In the last sixth `better` after a change of side is still over 30 Hz, and at least 3 lives of 4 still make that act. The first 96 needs should be those already run, number for number.
+- *Command:* `S08_SEEDS=0:4 THING=1 TOSS=1 NEEDS_MET=192`, `python -m proto.lif.lang run experiments/emergent/s08_found_situations/2_distractors --gpu --only recruited --save OUT.json`, then `redraw.py OUT.json --parts 6`. For the wants along the life, `WEIGH=16` too. No cap on a life's acts there: `MOST_ACTS` is in S07's bench only.
+- *Estimate:* some 2 h 30 of GPU and up to 8 GB (71 minutes and 4.2 GB for 96 needs).
+
+**Open, Mathias's to choose:** the synthesis of S06 to S08; a repair of the handover between situations (a sturdier signal, a unit that lets go), in S07's agent and S08's together; learning to leave a sense out. *Not traced:* what writes a want on a unit never chosen on, and what sets the length of the hold.
