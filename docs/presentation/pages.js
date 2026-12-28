@@ -39,11 +39,13 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
         return `<rect x="${x - hw}" y="${y - hh}" width="${2 * hw}" height="${2 * hh}" rx="${sub ? 8 : 22}" fill="var(--${on ? "now" : sub ? "panel" : "bg"})" stroke="var(--${on || was ? "now" : "line"})" stroke-width="2"/>` +
           text(x, sub ? y - 2 : y + 6, name, `font-size="${sub ? 19 : 17}" font-weight="600"${ink}`) + (sub ? text(x, y + 20, sub, `font-size="15"${ink || ' class="soft"'}`) : ""); }).join("") + "</svg>";
     $("#loopSay").textContent = s ? s[2] : "";
-    $("#loopPlay").textContent = timer ? "Arrêter" : "Suivre une question";
+    $("#loopPlay").textContent = timer ? "Pause" : k >= 0 && k < steps.length - 1 ? "Reprendre" : "Suivre une question";
   };
   const stop = () => { clearInterval(timer); timer = 0; };
   const next = () => { k = (k + 1) % steps.length; if (timer && k === steps.length - 1) stop(); draw(); };
-  $("#loopPlay").onclick = () => { if (timer) stop(); else { k = -1; timer = setInterval(next, 3600); next(); } draw(); };
+  const play = () => { if (k >= steps.length - 1) k = -1; timer = setInterval(next, 3600); next(); draw(); };
+  $("#loopPlay").onclick = () => { if (timer) { stop(); draw(); } else play(); };
+  $("#loopAgain").onclick = () => { stop(); k = -1; play(); };
   $("#loopNext").onclick = () => { stop(); next(); };
   leave.idee = () => { stop(); draw(); };
   draw();
@@ -298,7 +300,7 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
     $("#eye").innerHTML = `<svg viewBox="0 0 16 16" role="img" aria-label="L'image montrée à l'œil">${m.eye ? pixels(m.eye[0], 0, 0, 1, "var(--ink)") : ""}</svg>`;
     $("#eyeSay").innerHTML = m.eye ? `<b>${m.eye[1] || "inconnu"}</b>` : "de mémoire";
     $("#written").innerHTML = m.facts.map(f => f[0] === "!" ? `<li class="rule">${f.slice(1)}</li>` : `<li>${f}</li>`).join("") || "<li>rien encore</li>";
-    $("#ruleAt").value = k; $("#rulePlay").textContent = timer ? "Arrêter" : "Rejouer"; $("#ruleBack").disabled = false;
+    $("#ruleAt").value = k; $("#rulePlay").textContent = timer ? "Pause" : k > 0 && k < moments.length - 1 ? "Reprendre" : "Lancer"; $("#ruleBack").disabled = false;
     const ep = m.episode && m.t < 212000 || m.episode === 3 && m.t >= start[3] ? String(m.episode) : m.t < 24000 ? "0" : "n";
     all("#ruleJump button").forEach(b => b.classList.toggle("on", b.dataset.v === ep));
   };
@@ -310,6 +312,7 @@ const bars = (el, list, max) => { el.className = "bars"; el.innerHTML = list.map
   $("#ruleAt").max = moments.length - 1; $("#ruleAt").oninput = e => go(+e.target.value);
   $("#ruleBack").onclick = () => go(k - 1); $("#ruleNext").onclick = () => go(k + 1);
   $("#rulePlay").onclick = () => { if (timer) { stop(); draw(); } else { if (k >= moments.length - 1) k = -1; run(); } };
+  $("#ruleAgain").onclick = () => { stop(); k = -1; run(); };
   leave.regle = () => { stop(); draw(); };
   bars($("#ruleBars"), [["avec l'œil", 3.21, "3,21 ± 0,10", 1], ["œil coupé", 5, "5,00 ± 0,00"]], 5);
   k = moments.findIndex(m => m.t >= start[1]); draw();
@@ -352,11 +355,12 @@ const chart = (el, o) => {
         return `<rect x="${X(s) - 26}" y="${Y(o) - 16}" width="52" height="32" rx="4" fill="var(--${on ? "key" : "panel"})" stroke="${cur ? "var(--now)" : "none"}" stroke-width="4"/>`; }).join("")).join("") + "</svg>";
     const last = rounds.slice(Math.max(0, n - 10), n).filter(r => r[0] === r[2]).length;
     $("#gameSay").textContent = !n ? "" : `Manche ${n} sur 100.`;
-    $("#gamePlay").textContent = timer ? "Arrêter" : n >= 100 ? "Rejouer" : n ? "Reprendre" : "Jouer";
+    $("#gamePlay").textContent = timer ? "Pause" : n && n < 100 ? "Reprendre" : "Jouer";
   };
   const stop = () => { clearTimeout(timer); timer = 0; };
   const run = () => { if (n >= 100) { stop(); draw(); return; } n++; timer = setTimeout(run, n < 8 ? 1100 : n < 30 ? 420 : 170); draw(); };
   $("#gamePlay").onclick = () => { if (timer) { stop(); draw(); } else { if (n >= 100) n = 0; run(); } };
+  $("#gameAgain").onclick = () => { stop(); n = 0; run(); };
   $("#gameEnd").onclick = () => { stop(); n = 100; draw(); };
   pick($("#gameSeed"), v => { stop(); seed = +v; draw(); });
   leave.mots = () => { stop(); draw(); };
@@ -392,11 +396,13 @@ const chart = (el, o) => {
     });
     const end = n >= lanes[0].acts.length;
     $("#errandSay").textContent = end ? "Personne ne lui a dit l'ordre." : "";
-    $("#errandPlay").textContent = timer ? "Arrêter" : end ? "Rejouer" : n ? "Reprendre" : "Lancer";
+    $("#errandPlay").textContent = timer ? "Pause" : n && !end ? "Reprendre" : "Lancer";
   };
   const stop = () => { clearInterval(timer); timer = 0; };
   const next = () => { if (++n >= lanes[0].acts.length) stop(); draw(); };
-  $("#errandPlay").onclick = () => { if (timer) stop(); else { if (n >= lanes[0].acts.length) n = 0; timer = setInterval(next, BEAT); } draw(); };
+  const play = () => { if (n >= lanes[0].acts.length) n = 0; timer = setInterval(next, BEAT); draw(); };
+  $("#errandPlay").onclick = () => { if (timer) { stop(); draw(); } else play(); };
+  $("#errandAgain").onclick = () => { stop(); n = 0; play(); };
   leave.apprendre = () => { stop(); n = 0; draw(); };
   chart($("#errandChart"), { label: "Actes par besoin au fil de la vie, quatre conditions", x: [1, 24], max: 74, ticksY: [0, 20, 40, 60], ticksX: [1, 6, 12, 18, 24], axis: "besoin, dans l'ordre de la vie", ref: [4], right: 18,
     lines: [{ v: E.acts.drawn, x, c: "muted", dash: 1, name: "unités tirées au sort", at: [24, 69], anchor: "end" }, { v: E.acts.unpaid, x, c: "inh", dash: 1, name: "sans récompense", at: [13.2, 33] }, { v: E.acts.named, x, c: "ex", name: "situations écrites à la main", at: [13.6, 12.6] }, { v: E.acts.recruited, x, c: "key", name: "situations trouvées", at: [13.6, 7] }] });
