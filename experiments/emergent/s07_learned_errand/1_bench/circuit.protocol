@@ -78,6 +78,7 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores):   # one need,
         score _aim as "choice" expect None label f"{n} {_case}"
         read held_case over 100 above 20 as "case" expect None label f"{n} {_case}"
         _acts += 1
+        body["acts"] += 1
         if int(WEIGH):                           # each want in the race that ends on this choice, then (below) from there to the act's end: where a want not chosen lays its marks
             for b in range(CHANNELS):
                 read rate of go[b] over 300 as f"race {_case} {b}" label f"{n} {_aim}"
@@ -155,7 +156,7 @@ schedule:
     for a in range(len(places)):
         for b in range(a + 1, len(places)):
             ways[tuple(sorted((places[a], places[b])))] = int(lengths.uniform(NEAR, FAR))
-    body = {"at": start_at, "holds": None}
+    body = {"at": start_at, "holds": None, "acts": 0}
     pulse clear_prog for 300
     wait 400
 
@@ -169,6 +170,8 @@ schedule:
         on learning
     for n in range(int(NEEDS_MET) if condition != "frozen" else min(8, int(NEEDS_MET))):
         errand_for(n, roles[n % 3], body, ways, effect, fit, key_things, stores)
+        if int(MOST_ACTS) and body["acts"] >= int(MOST_ACTS):
+            break
         if int(WEIGH) and condition != "wired" and (n + 1) % int(WEIGH) == 0:   # along the life, for how a rival want moves
             for a in range(CASES):
                 for b in range(CHANNELS):
