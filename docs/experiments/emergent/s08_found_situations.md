@@ -454,6 +454,8 @@ Seeds 140 to 151, twelve lives a condition, 24 needs, `recruited`, `named`, `unp
 | Units chosen on; written | 5.5 ± 0.2; 6.1 ± 0.1 | 4 cases | 5.8 ± 0.1; 6.0 ± 0.0 |
 | `better` at needs +6 to +11 after `go`, `take`, `back` (Hz) | 80 ± 2, 68 ± 3, 51 ± 2 | 52 ± 4, 64 ± 2, 35 ± 1 | 0.0 at most after any of 7,131 acts |
 
+Acts and seconds a need are over the needs met. `unpaid` lost 5 of its last 72: over all of them it takes 22.5 ± 1.3 acts.
+
 **The bar's three clauses hold:** 12 lives of 12 (10 asked), `unpaid` in none, and the right want first beyond `unpaid` by 0.74 ± 0.02, seed by seed (over 2 standard errors asked).
 
 **What finding the situations costs,** seed by seed: 2.9 ± 0.3 needs more before the order holds, then 0.17 ± 0.03 s a need.
