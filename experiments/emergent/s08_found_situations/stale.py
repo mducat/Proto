@@ -2,7 +2,8 @@
 
     python stale.py ROWS.json [...]
 
-Each unit's own pattern is the one it answers to most: at the choices, or on the way back with the thing (3), where no choice is due. A choice is `stale` when the unit
+Each unit's own pattern is the one it answers to in the most needs (in needs, not in choices: a unit once held at the store for 69 choices of one need): at the choices, or on the
+way back with the thing (3), where no choice is due. A choice is `stale` when the unit
 that answers has another own pattern than the senses then. With cases the right case is the one the senses give (`CASE`). For each: the need (from 1), the situation, the want
 chosen and the right one, the unit and its own pattern, `better` after the act, the acts of the need. Then the four wants of those units at the end of the life."""
 import json
@@ -37,12 +38,13 @@ def main(paths):
         for condition, seed, trace in lives(path):
             made = choices(trace)
             acts = Counter(a["need"] for a in made)
-            seen = defaultdict(Counter)
-            for a in made:
-                seen[a["unit"]][a["pattern"]] += 1
+            met = {(a["unit"], a["pattern"], a["need"]) for a in made}
             for kind, label, _, got, *_ in trace:
                 if kind == "way" and got is not None:
-                    seen[got][int(label.split()[1])] += 1
+                    met.add((got, int(label.split()[1]), int(label.split()[0]) + 1))
+            seen = defaultdict(Counter)
+            for unit, pattern, _ in sorted(met, key=str):
+                seen[unit][pattern] += 1
             own = {u: c.most_common(1)[0][0] for u, c in seen.items() if u is not None}
             stale = [a for a in made if a["unit"] is not None and (a["unit"] != CASE[a["pattern"]] if condition == "named" else own[a["unit"]] != a["pattern"])]
             none = sum(a["unit"] is None for a in made)

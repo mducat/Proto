@@ -1,6 +1,6 @@
 # Experiment S08: the situations found, not named (`experiments/emergent/s08_found_situations/`)
 
-**State (2026-12-28): step 3, the agent, reported on 12 new seeds (GPU; not checked on Brian2): on situations it finds, 12 lives of 12 learn the errand's order (bar 10), from need 10.6 ± 0.2, and 0 of 12 with the reward withheld; with the situations written by hand 12 of 12, from need 7.7 ± 0.3. Its lesion, units drawn by lot, learns in 0 of 12. Whether the order is kept past 24 needs is not read. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out.**
+**State (2026-12-28): step 3, the agent, reported on 12 new seeds (GPU; not checked on Brian2): on situations it finds, 12 lives of 12 learn the errand's order (bar 10), from need 10.6 ± 0.2, and 0 of 12 with the reward withheld; with the situations written by hand 12 of 12, from need 7.7 ± 0.3. Its lesion, units drawn by lot, learns in 0 of 12. Over 48 needs (8 lives, validation seeds) the order is still held at the end in 8 of 8, with 7 slips in 2 of them, one of which cost a whole need; with written situations on the same seeds there was none. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out.**
 
 ![Acts a need along the life, four conditions; the need from which the order holds, found against written](s08_found_situations.png)
 
@@ -509,3 +509,22 @@ Acts and seconds a need are over the needs met. `unpaid` lost 5 of its last 72: 
 2. **Slips:** 1 need of 68 in the validation, so some 4 of the 260 or so lived here; 1 to 8 would not surprise. In 4 lives at most.
 3. **A slip that wrote itself in** (seed 19, `go` on the unit of the way back): it is made again only if that unit answers at the store again, so once at most in the 24 needs added; if it answers there, the want is `go`.
 4. **No useless want climbs,** as S07's did without the burst rule: at need 48 the strongest wrong want on the store's unit is under 3.
+
+**Read (2026-12-28, `results/s08_3_agent_kept_{12,16}_gpu.*`, fingerprint 9ad79eaf6479): 8 lives of 8 end with the order, but not without slips. The first two predictions hold, the last two do not.** The first 24 needs are the validation's, act for act, in the eight lives.
+
+| Seeds 12 to 19, 48 needs | situations found | situations written (S07) |
+|---|---|---|
+| Lives that end with the order | 8 of 8 | 8 of 8 |
+| Slips, of the needs from the seventh after it holds | **7 of 260** | 0 of 278 |
+| Lives with a slip | 2 | 0 |
+
+1. *Kept in 7 or more:* **holds**, 8 of 8.
+2. *1 to 8 slips, in 4 lives at most:* **holds**, 7 in 2 lives (seeds 17 and 19).
+3. *A slip that wrote itself in is made again once at most:* **fails.** Seed 19's `go`, on the unit of the way back, is made at needs 16, 32, 36, 38 and 48: four times in the needs added, not one. The want is `go` each time, as foretold. It costs two acts, the way there and back, and it is paid each time (`better` 56 to 66 Hz), so nothing wears it out.
+4. *The strongest wrong want on the store's unit under 3 at need 48:* **fails as written**, 4.5 to 5.4 in 7 lives of 8. The limit was set without looking at the lives already kept: these wants were written before need 6, and none moves by more than 0.01 from there to need 48. The right one goes from 7.0 to 7.7 at need 6 to 6.3 to 7.2 at need 48. So no wrong want climbs, which is what the prediction was for.
+
+**One slip costs a whole need** (seed 17, need 31): at the store with the thing, the unit of the way back answers in the place of the store's, and `take`, which does nothing there, is wanted 69 times in a row until the need is lost. The next need is met in 4 acts, and so are all those after it. That unit had never been chosen on: its four wants stood at 2.0; `take` is at 6.0 afterwards, and still at need 48, so this slip can come back too. *A likely reason, from the circuit and not tested:* the unit that answers holds itself until no unit knows the pattern of the senses; at the store with a useless act nothing changes, so nothing makes it let go.
+
+**All seven slips are the same fault,** a choice made while the unit of another situation still answers (79 choices of 3,081 here, 69 of them in that one need). Over 24 needs it was no more frequent with found situations than with written ones (8 choices of 5,466 against 5 of 4,625). Over 48 it is seen with found ones only, but in 2 lives of 8 against 0 of 8, which does not tell the two apart; S07's runs also lack step 2's two repairs and did not keep which unit answered. **What is new is its price:** with found situations the unit left behind can be one that was never chosen on, with nothing learned to do.
+
+(`stale.py` now takes as a unit's own pattern the one it answers in the most needs, not in the most choices: the 69 choices had made the store that unit's own. The counts already given do not change.)
