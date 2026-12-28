@@ -405,7 +405,9 @@ So 2 needs of the 116 lived after the order held took 2 and 3 acts too many. See
 
 ## The report's predictions (written on 2026-12-28, before it runs; drawn from the validation)
 
-Seeds 140 to 151, twelve lives a condition, 24 needs, `recruited`, `named`, `unpaid`, the circuit as validated. *The bar,* the same share as before: **10 of 12 `recruited` learned, `unpaid` none.**
+Seeds 140 to 151, twelve lives a condition, 24 needs, `recruited`, `named`, `unpaid`, the circuit as validated. *The bar is the one written before any run (section "Bar"):* **at least 10 lives of 12 `recruited` learned, `unpaid` none, and `recruited` beyond `unpaid` by over 2 standard errors on the right want first, seed by seed** (0.73 ± 0.02 in the validation). *One clause of it is not carried over, said before the run:* "none with `frozen`". The agent's step was planned without that condition; the floor was read on the bench only (0 of 4), and with the reward withheld nothing is paid at all.
+
+**`drawn`, the lesion of what S08 adds, runs after the three conditions** (it was left as an extra by mistake): one tuning life first (seed 0), since it has never run in the agent, then seeds 140 to 151. *Expected of the tuning life, before it runs:* the order does not come to hold in 24 needs, and the right want is first in under half of the last visits, as on the bench (0 of 4; first 0.22 ± 0.02). *The prediction for the twelve is written after that life and before them.* If `drawn` learns as surely as `recruited`, that is the result, and the simpler version is kept.
 
 1. **`recruited` learns** in 11 or 12 lives of 12, from need 10.5 ± 1.5 on average; `named` in 12 of 12, from 7.5 ± 1; units cost 3 ± 1 needs, seed by seed.
 2. **Lives on the wrong side of `learned`'s edge: 0 or 1 of 12.** A slip costs 2 or 3 acts and comes in some 2 needs of 116 once the order holds, so about 1 life in 10 has one in its last six needs; it takes four acts too many there, two slips or a longer one, to fail.
