@@ -365,21 +365,42 @@ const chart = (el, o) => {
   draw();
 }
 
-// ---- 7. the errand of S08.3
+// ---- 7. the errand of S08.3: the first need and the last of one recorded life, side by side at the same pace
 {
-  const E = DATA.errand, x = E.life.map((_, i) => i + 1), acts = ["aller", "prendre", "revenir", "utiliser"];
-  let need = 1;
-  const redraw = chart($("#errandChart"), { label: "Actes par besoin au fil de la vie, quatre conditions", x: [1, 24], max: 74, ticksY: [0, 20, 40, 60], ticksX: [1, 6, 12, 18, 24], axis: "besoin, dans l'ordre de la vie", ref: [4], right: 18,
-    lines: [{ v: E.acts.drawn, x, c: "muted", dash: 1, name: "unités tirées au sort", at: [24, 69], anchor: "end" }, { v: E.acts.unpaid, x, c: "inh", dash: 1, name: "sans récompense", at: [13.2, 33] }, { v: E.acts.named, x, c: "ex", name: "situations écrites à la main", at: [13.6, 12.6] }, { v: E.acts.recruited, x, c: "key", name: "situations trouvées", at: [13.6, 7] }],
-    mark: (X, Y, b, t) => line([X(need), t, X(need), b], 'stroke="var(--now)" stroke-width="2"') });
+  const E = DATA.errand, x = E.life.map((_, i) => i + 1), words = ["vers la clé", "prendre", "vers le coffre", "ouvrir"], spot = [90, 300, 500], BEAT = 750;
+  const lanes = [["1re fois", E.life[0]], [`${E.life.length}e fois`, E.life.at(-1)]].map(([name, acts], i) => ({ name, acts, y: 18 + i * 184 }));
+  const key = `<g fill="none" stroke="var(--key)" stroke-width="5" stroke-linecap="round"><circle cx="-11" r="8"/><path d="M-3 0H18M11 0V8M18 0V8"/></g>`;
+  // what an act changed: the senses before the next one, or the chest open after the last
+  const worked = (a, i) => i === a.length - 1 || a[i + 1][1] !== a[i][1];
+  $("#errand").innerHTML = `<svg viewBox="0 0 640 358" role="img" aria-label="Deux essais du même agent, au même rythme : ${lanes[0].acts.length} actes la première fois, ${lanes[1].acts.length} la dernière">` + lanes.map((l, i) =>
+    `<g transform="translate(0 ${l.y})"><rect x="1" y="-18" width="638" height="174" rx="14" fill="var(--panel)"/><text x="20" y="14" font-size="20" font-weight="600">${l.name}</text><text id="er${i}n" x="620" y="18" text-anchor="end" font-size="26" font-weight="600" style="fill:var(--key)"></text>` +
+    line([30, 122, 610, 122], 'stroke="var(--line)" stroke-width="3"') + `<g id="er${i}k" class="glide">${key}</g>` +
+    `<g transform="translate(566 122)"><rect x="-32" y="-34" width="64" height="34" rx="4" fill="var(--ex)"/><g id="er${i}l" class="lid"><path d="M-34-34V-42Q-34-58-18-58H18Q34-58 34-42V-34Z" fill="var(--ex)" stroke="var(--panel)" stroke-width="3"/></g><circle cy="-22" r="5" fill="var(--panel)"/></g>` +
+    `<g id="er${i}r" class="glide"><g class="body"><rect x="-22" y="-46" width="44" height="38" rx="10" fill="var(--ink)"/><circle cx="-8" cy="-29" r="5" fill="var(--panel)"/><circle cx="8" cy="-29" r="5" fill="var(--panel)"/><circle cx="-12" cy="-5" r="6" fill="var(--muted)"/><circle cx="12" cy="-5" r="6" fill="var(--muted)"/></g><text id="er${i}w" y="-80" text-anchor="middle" font-size="19" font-weight="600"></text></g>` +
+    `<g id="er${i}b"></g></g>`).join("") + "</svg>";
+  let n = 0, timer = 0;
   const draw = () => {
-    const a = E.life[need - 1], best = a.join() === "0,1,2,3";
-    $("#needNo").textContent = need; $("#acts").innerHTML = a.map(i => `<span${best ? ' class="ok"' : ""}>${acts[i]}</span>`).join("");
-    $("#actsSay").textContent = `${a.length} actes${best ? ", le minimum" : ""}.`;
-    redraw();
+    lanes.forEach(({ acts }, i) => {
+      const el = s => $(`#er${i}${s}`), done = Math.min(n, acts.length), open = done === acts.length, sense = open ? 5 : acts[done][1], last = done ? acts[done - 1] : null, ok = done && worked(acts, done - 1);
+      const X = spot[sense % 3], holds = sense >= 3;
+      el("r").style.transform = `translate(${X}px, 122px)`; el("k").style.transform = holds ? `translate(${X}px, 62px)` : "translate(346px, 108px)";
+      el("l").style.transform = open ? "translate(0, -14px) rotate(24deg)" : "";
+      el("w").textContent = last && !(open && n > acts.length) ? words[last[0]] : ""; el("w").style.fill = ok ? "var(--good)" : "var(--inh)";
+      el("n").textContent = done ? `${done} acte${done > 1 ? "s" : ""}` : "";
+      if (last && !ok && n <= acts.length && !calm) el("r").firstChild.animate([0, -7, 7, -5, 0].map(d => ({ transform: `translateX(${d}px)` })), 320);
+      el("b").innerHTML = acts.slice(0, done).map((_, j) => `<circle cx="${30 + j * 32}" cy="143" r="7" fill="${worked(acts, j) ? "var(--good)" : "none"}" stroke="var(--${worked(acts, j) ? "good" : "inh"})" stroke-width="2.5"/>`).join("");
+    });
+    const end = n >= lanes[0].acts.length;
+    $("#errandSay").textContent = end ? "Personne ne lui a dit l'ordre." : "";
+    $("#errandPlay").textContent = timer ? "Arrêter" : end ? "Rejouer" : n ? "Reprendre" : "Lancer";
   };
-  $("#needAt").oninput = e => { need = +e.target.value; draw(); };
-  enter.apprendre = draw; draw();
+  const stop = () => { clearInterval(timer); timer = 0; };
+  const next = () => { if (++n >= lanes[0].acts.length) stop(); draw(); };
+  $("#errandPlay").onclick = () => { if (timer) stop(); else { if (n >= lanes[0].acts.length) n = 0; timer = setInterval(next, BEAT); } draw(); };
+  leave.apprendre = () => { stop(); n = 0; draw(); };
+  chart($("#errandChart"), { label: "Actes par besoin au fil de la vie, quatre conditions", x: [1, 24], max: 74, ticksY: [0, 20, 40, 60], ticksX: [1, 6, 12, 18, 24], axis: "besoin, dans l'ordre de la vie", ref: [4], right: 18,
+    lines: [{ v: E.acts.drawn, x, c: "muted", dash: 1, name: "unités tirées au sort", at: [24, 69], anchor: "end" }, { v: E.acts.unpaid, x, c: "inh", dash: 1, name: "sans récompense", at: [13.2, 33] }, { v: E.acts.named, x, c: "ex", name: "situations écrites à la main", at: [13.6, 12.6] }, { v: E.acts.recruited, x, c: "key", name: "situations trouvées", at: [13.6, 7] }] });
+  draw();
 }
 
 // ---- the pages themselves

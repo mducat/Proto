@@ -47,7 +47,6 @@ canvas { display: block; width: 100%; height: 330px; background: var(--panel); b
 #asks button:hover, #asks button.on { border-color: var(--key) } #asks i { grid-column: 1 / -1; height: 7px; border-radius: 3px; background: var(--ex) } #asks span + span { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap } #asks .none { color: var(--inh) } #asks .none ~ i { background: var(--inh) }
 .eye { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 120px } #eye { background: var(--panel); border-radius: 6px }
 #written { min-height: 9em; align-content: start; font-size: 16px; gap: 3px } #written .rule { color: var(--key); font-weight: 600; font-size: 18px }
-#acts { display: flex; flex-wrap: wrap; gap: 4px; min-height: 64px; align-content: start } #acts span { padding: 2px 9px; border-radius: 4px; font-size: 15px; background: var(--panel) } #acts .ok { background: var(--key); color: var(--on-key) }
 /* seen from across a table: few words, large */
 .whole { white-space: nowrap } .large h2 { font-size: 24px } .large .bar { font-size: 19px; margin-top: 12px } .large .bar i { height: 32px }
 .big { display: grid; gap: 18px 40px; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 18px } .big.column { grid-template-columns: minmax(0, 1fr); border: 0; padding: 0; gap: 24px }
@@ -59,3 +58,5 @@ canvas { display: block; width: 100%; height: 330px; background: var(--panel); b
 @media (max-width: 900px) { .two, .two.wide-left, .big { grid-template-columns: minmax(0, 1fr) } #written { min-height: 0 } }
 @media (max-width: 600px) { .asks4 { grid-template-columns: minmax(0, 1fr) } .bar { grid-template-columns: minmax(0, 1fr) auto } .bar i { grid-row: 2; grid-column: 1 / -1 } canvas { height: 300px }
   .scroll table:not(.versus) { min-width: 640px } .versus { font-size: 16px } .scroll .name { position: sticky; left: 0; background: var(--bg); width: 30vw } #foot button { max-width: 48% } }
+.glide { transition: transform .5s ease-in-out } .lid { transition: transform .4s; transform-origin: 32px -34px }
+@media (prefers-reduced-motion: reduce) { .glide, .lid { transition: none } }

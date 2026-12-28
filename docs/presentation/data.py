@@ -82,10 +82,12 @@ def errand() -> dict:
         for condition, kept in rows(f.name).items():
             lives.setdefault(condition, {}).update({r["seed"]: r for r in kept})
     acts = {c: mean_se([[float(t[3]) for t in r["trace"] if t[0] == "acts"] for r in kept.values()]) for c, kept in lives.items()}
-    needs, now = [], []
+    needs, now, aim = [], [], None     # a need: its acts, each (the want chosen, what the body's senses said before it)
     for t in lives["recruited"][140]["trace"]:
         if t[0] == "choice":
-            now.append(t[3])
+            aim = t[3]
+        elif t[0] == "pattern":
+            now.append([aim, t[3]])
         elif t[0] == "acts":
             needs.append(now)
             now = []

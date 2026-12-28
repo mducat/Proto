@@ -174,11 +174,9 @@
   <h1>Quelle part du raisonnement doit être câblée d'avance, et quelle part peut s'apprendre ?</h1>
   <div class="two wide-left">
     <figure>
-      <h2>Rapporter une clé et s'en servir : nombre d'actes</h2>
-      <div id="errandChart" class="chart tall"></div>
-      <div class="controls"><label for="needAt">Une vie enregistrée, besoin n° <output id="needNo">1</output></label><input type="range" id="needAt" min="1" max="24" value="1"></div>
-      <div id="acts"></div>
-      <figcaption id="actsSay"></figcaption>
+      <h2>Ouvrir le coffre : la première fois, la vingt-quatrième fois</h2>
+      <div id="errand"></div>
+      <div class="controls"><button id="errandPlay" class="main">Lancer</button><figcaption id="errandSay"></figcaption></div>
     </figure>
   <div class="big column">
     <div><b>12 vies sur 12</b><span>trouvent l'ordre, par la seule récompense</span></div>
@@ -188,12 +186,14 @@
   </div>
   </div>
   <details><summary>Détails : S08, S01, S03, S05</summary>
+    <h3>Actes par besoin, au fil de la vie</h3>
+    <div id="errandChart" class="chart tall"></div>
     <p>Une objection juste : jusqu'ici, l'intelligence est dans le schéma. Nous reprenons donc les mêmes capacités avec des cellules sans rôle attribué, des règles locales et une récompense, et nous comparons au circuit câblé.</p>
     <p><b>Rien ne dit l'ordre.</b> L'agent peut aller, prendre, revenir, utiliser. Seul le besoin satisfait à la fin est récompensé. Il trouve l'ordre dans 12 vies sur 12, après une dizaine de besoins.</p>
     <p><b>Ses situations non plus ne sont pas nommées.</b> Des unités libres se recrutent sur ce que l'agent vit. Cela coûte 2,9 ± 0,3 besoins de plus que des situations écrites à la main.</p>
     <p><b>Les briques aussi.</b> Une même colonne de cellules, dont l'inhibition part de zéro et se règle seule, sert de porte, de verrou, de ET ou de minuterie selon une seule commande : les quatre sur 12 graines de 12, aucune sans cet apprentissage (S01).</p>
     <p>Avec des faits stockés sans place attribuée, le réseau répond juste à 0,92 contre 0,98 câblé, et perd d'abord le silence : il répond parfois à une question sans réponse (S03). Les plans appris vont bien à deux pas, mal au-delà (0,50 contre 0,88 ; S05).</p>
-    <p>12 vies de 24 besoins par condition, sur des graines jamais utilisées pour les réglages, moyenne et erreur standard. Un besoin non satisfait compte les actes faits avant l'abandon. Vie dessinée : graine 140.</p>
+    <p>12 vies de 24 besoins par condition, sur des graines jamais utilisées pour les réglages, moyenne et erreur standard. Un besoin non satisfait compte les actes faits avant l'abandon. Vie dessinée : graine 140, ses premier et dernier besoins, acte par acte, au même rythme. Un rond plein : l'acte a changé quelque chose. Un rond vide : rien ne s'est passé. Le dessin montre une seule clé et un seul coffre : le monde de l'agent a deux clés et trois coffres.</p>
     <p>Limites : les quatre actes, les trois sens du corps et le moment de choisir restent donnés. Le reste de l'agent est câblé : ce sont surtout les contenus qui ont quitté le câblage, pas encore le contrôle. Avec deux sens inutiles en plus, 2 vies sur 4 seulement apprennent sur le banc d'essai. GPU seulement. S01 est vérifié sur Brian2 (8 graines).</p>
   </details>
 </section>
