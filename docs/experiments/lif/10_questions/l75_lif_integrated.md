@@ -55,8 +55,29 @@ Time from the start of the loop to its end (ms):
 | whole | 900 ± 3 | 1660 ± 5 | 2451 ± 7 | 3079 ± 21 | 3872 ± 32 | 2239 ± 25 | 944 ± 55 | 2313 ± 62 | 1034 ± 107 | 903 ± 4 |
 | no store | 900 ± 3 | 1660 ± 5 | 2451 ± 7 | 3079 ± 21 | 3872 ± 32 | 2239 ± 25 | 2245 ± 23 | 2318 ± 58 | 2315 ± 57 | 898 ± 3 |
 
-Tuned on the twelve tuning seeds (131 of 132 right there); the report seeds were run once. Not yet checked on
-Brian2 (its cost is being measured on one seed).
+Tuned on the twelve tuning seeds (131 of 132 right there); the report seeds were run once. On Brian2:
+one seed, below; not a statistical check.
+
+### One seed on Brian2 (2026-12-29: report seed 100, `whole`, 192 min, 3.1 GB)
+
+The seed was fixed before the run (the first report seed). `experiments/lif/08_tokens/crosscheck_seed.py` ran it on
+both simulators: the same synapses, another noise.
+
+| | right, of the 11 questions with an answer | `before` |
+|---|---|---|
+| GPU | 10 (`one more` lost) | silent |
+| Brian2 | 9 (`one more` and `up` lost) | silent |
+
+- **11 outcomes of 12 are the same**, the question lost on both included. The times of the questions answered on both
+  are within 50 ms of each other (the resolution of the read).
+- **`up` is lost on Brian2 only: the loop did not end** within its window, so the network gave no answer, not a wrong
+  one. The next question (`up two`, the same two climbs and a relation more) is right. Why it stalled is not traced;
+  one seed cannot tell whether Brian2 loses more questions than the GPU (0.05 of them over 40 seeds).
+- **Rates agree**: over the reads' windows, correlation 0.987, mean 78.6 against 78.4 Hz; over the session, 0.992 over
+  7,351 populations, 0.99 of them within a factor 1.5.
+- **Two units of a store of token 0 (`link_b_0_36`, `link_b_0_58`) are lit on Brian2 and silent on the GPU** at every
+  read (about 446 Hz against 0): a link was written with two units more. They are there in the questions answered
+  right too, so they are not shown to be the cause of the loss.
 
 ### Predictions
 

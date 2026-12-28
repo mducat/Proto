@@ -596,8 +596,9 @@ found by a search; none was read in full.
   stand as reported): their numbers above may move a little.
 - **Brian2 has checked little from L66 on.** The GPU simulator agreed with Brian2 statistically on L45 to L65 (not
   L65a; within one or two standard errors, on 8 seeds), and the eye of L82 was run on Brian2 on its 40 report seeds
-  (the same as the GPU to the second decimal). The sessions from L66 on are on the GPU only. A check of L75 (421k
-  neurons, about 3 h a seed) was stopped when the machine failed. One tuning seed of L84 was run on Brian2 (16 h): the
+  (the same as the GPU to the second decimal). The sessions from L66 on are on the GPU only. One report seed of
+  L75 (421k neurons, 3.2 h) was run on Brian2: 11 outcomes of 12 as on the GPU, times within 50 ms, and one question
+  lost on Brian2 only (the loop did not end; not traced). One tuning seed of L84 was run on Brian2 (16 h): the
   same doors opened in the same attempts, the same things picked and the same rule as on the GPU, which is an
   agreement on one seed, not a statistical check. L80's three-factor rule is identical on both simulators without
   noise. L85 to L103 and L107 to L109 have not been run on it. All are owed before a result is shown; they wait until there is more to
