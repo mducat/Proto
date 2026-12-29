@@ -25,7 +25,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/emergent/learned_value`: Choices paid by the rise of what the situation is worth, used by 3
 - `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
 - `lib/emergent/raced_plan`: The next move as a race: which way out of the place where it stands does the wave light first, used by 1
-- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 6
+- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 8
 
 **`lib/kinds/`**
 
@@ -715,7 +715,7 @@ one
 - **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
 - **Parts**: inputs; the areas; what drives them; the probe
 
-**Used by** (6)
+**Used by** (8)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -723,6 +723,8 @@ one
 | S03.2 | L68's questions on tokens and links with no place of their own | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S09.1 | The errand's memory on cells nobody assigned: the bench | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S09.2 | The errand's memory on cells nobody assigned, asked by the circuit itself | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| S10.1 | A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| S10.2 | A fact found by trying: keys proposed, refused and marked, until one opens; then known | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | lib/emergent/learned_plan | A plan from learned links: a wave of activity from the goal leaves the way back at each place | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | lib/emergent/lottery_tokens | Tokens and links whose cells are drawn by lot | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 
@@ -730,13 +732,14 @@ one
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
+| `shown` | bus | `until` S09.2, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.1, S09.2, S10.1, S10.2, lib/emergent/learned_plan |
+| `current` | bus | `until` S09.2, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S10.1, S10.2, lib/emergent/learned_plan |
 | `link_back` | bus | `until` S09.1, S09.2, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, lib/emergent/learned_plan |
 | `link_on` | bus | `until` S09.1, S09.2, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, lib/emergent/learned_plan |
-| `shown` | bus | `until` S09.2, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.1, S09.2, lib/emergent/learned_plan |
-| `current` | bus | `until` S09.2, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | lib/emergent/learned_plan |
 | `shown_mix` | bus | `+=` S09.1, S09.2 |  |
 | `back_mix` | bus | `+=` S09.2 |  |
 | `on_mix` | bus | `+=` S09.2 |  |
+| `tonic` | input |  | S10.1, S10.2 |
 | `write_link` | input |  | S09.2, lib/emergent/learned_plan |
 | `write_shown` | input |  | S09.1, S09.2 |
 | `back_brake` | bus |  | lib/emergent/learned_plan |
@@ -751,9 +754,8 @@ one
 | `shown_brake` | bus |  | lib/emergent/learned_plan |
 | `shown_pool` | bus |  | lib/emergent/learned_plan |
 
-Not touched by any user (18): back_used, called, clear_current, clear_link, clear_shown, current_mix, current_shut,
-current_used, feature, link_shut, name, new_current, new_shown, on_used, shown_shut, shown_used, tonic,
-write_current.
+Not touched by any user (17): back_used, called, clear_current, clear_link, clear_shown, current_mix, current_shut,
+current_used, feature, link_shut, name, new_current, new_shown, on_used, shown_shut, shown_used, write_current.
 
 ## lib/kinds/cycle_clock: A cycle of signs and a clock of its own: what follows what, how long a sign lasts, and the sign it is now, unseen
 
@@ -2015,4 +2017,6 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a pattern of the senses, and the unit that knows it" (33 statements): S09.1, S09.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S09.1, S09.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S09.1, S09.2
+- "the things of a kind: an assembly a kind, written onto each thing said to be one" (12 statements): S10.1, S10.2
+- "ruled out: what was proposed and refuted is held back" (7 statements): S10.1, S10.2
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map/map_plan_shared
