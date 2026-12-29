@@ -10,11 +10,15 @@ L65 is run on `lib/map` (what the tour's figures are: fingerprint df2e180fe98f, 
 folder made as its sheet says. L19, L20 and L22 are Python circuits: `python -m proto.lif.view.motifs --only and,latch,selector,register,gate --out FILE`,
 then `circuits.py OUT --back motifs FILE`.
 """
-import glob, gzip, json, re, sys
+import glob, gzip, json, sys
 from pathlib import Path
 from proto.lif.lang.viewer.view import CACHE, draw, expanded_sources
 from proto.lif.lang.viewer.graph import statement_graph
 from proto.lif.lang.compiler.compile import compile_net
+from proto.lif.lang.experiments import ids
+
+id_of = ids.id_of
+ids.id_of = lambda folder: 'L65' if Path(folder).name == 'l65' else id_of(folder)  # a copy's folder has no id
 
 BACK = {'l65': 'jetons', 'l74': 'questions', 'l75': 'questions', 'l84': 'regle', 'l104': 'mots', 'l106': 'mots', 'l107': 'mots',
         'l108': 'mots', 'l109': 'mots', 'l114': 'idee', 'l120': 'idee', 'motifs': 'motifs'}  # the tour's page each is reached from
@@ -25,9 +29,6 @@ def link_back(page: Path, key: str) -> str:
     at = '<div id="tools">'
     assert text.count(at) == 1
     text = text.replace(at, at + f'<a href="../#{BACK.get(key, "apprendre")}" lang="fr" style="color:inherit;margin-right:12px;white-space:nowrap">Présentation</a>')
-    if key == 'l65':  # its folder, a copy, has no id
-        text, n = re.subn(r'"id": ?(null|"")(, ?"heading")', r'"id": "L65"\2', text)
-        assert n == 1
     page.write_text(text, encoding='utf8')
     return text
 
