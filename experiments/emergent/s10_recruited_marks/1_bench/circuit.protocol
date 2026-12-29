@@ -1,0 +1,119 @@
+# Things of two kinds, each told to be one of its kind. Then, for each kind: one of its things is asked for, the world
+# says no, and another is asked for, until none is left; and once more after a new question.
+#   one       a proposal names one thing of the kind asked (of the proposals where one is left).
+#   fresh     ... and one not proposed before in this question.
+#   covered   the kinds whose things were all proposed, each once, in as many proposals.
+#   at_a_loss when every thing of the kind was refuted, nothing is named.
+#   again     after a new question, a thing of the kind is named again.
+# "marked": the result.   "no mark": the synapses of the mark weigh nothing.   "by chance": S03's lesion of the store.
+experiment S10A
+conditions "marked", "no mark", "by chance"
+seeds "S10"
+
+use "lib/emergent/recruited_tokens"
+
+def of(kind):
+    return [(r[0], r[2]) for r in reads(kind)]   # its label, what was named
+def mean_of(values):
+    return float(np.mean(values)) if len(values) else None
+def rounds():                              # per kind: its members, and what each proposal named
+    _by = {}
+    for _label, _got in of("proposal"):
+        _k, _i, _members = _label.split(" ", 2)
+        _by.setdefault(_k, ([int(x) for x in _members.split()], []))[1].append(_got)
+    return list(_by.values())
+
+measure one = mean_of([g in m for m, gs in rounds() for g in gs[:len(m)]])
+measure fresh = mean_of([g in m and g not in gs[:i] for m, gs in rounds() for i, g in enumerate(gs[:len(m)])])
+measure covered = mean_of([sorted(x for x in gs[:len(m)] if x is not None) == sorted(m) for m, gs in rounds()])
+measure at_a_loss = mean_of([gs[len(m)] is None for m, gs in rounds() if len(gs) > len(m)])
+measure in_order = mean_of([a < b for m, gs in rounds() for a, b in zip(gs[:len(m)], gs[1:len(m)]) if a in m and b in m])
+measure again = mean_of([g in [int(x) for x in l.split(" ", 2)[2].split()] for l, g in of("again")])
+
+def show(o, r, t=None, filed=None):        # S03.2's: an object shown, with the relation that leads to it from where the
+    if r is None:                          # network stands; t: its number if it is new
+        pulse clear_kind for 250
+        if t is None:
+            cue(CODES[o])
+        else:
+            meet(t, CODES[o])
+        return
+    pulse clear_shown, clear_link, clear_kind for 250
+    wait 250
+    if t is None:
+        look(CODES[o], 350)
+        wait 150
+    else:
+        recruit_shown(t, CODES[o])
+        look(CODES[o], 350)
+    write_fact(r, INV[r])
+    if filed is not None:                  # the thing where it stands is one of the kind shown: written under the
+        pulse filing for 500
+        if filed:                          # kind's cells, recruited if the kind is new
+            pulse new_kind for 250
+        else:
+            pulse listing for 250
+        wait 100
+        pulse write_kind for 150
+        wait 200
+    pulse clear_current, clear_kind for 250   # it stands there now
+    wait 250
+    if t is None:
+        wait 200
+    else:
+        recruit_current()
+
+def propose(kind_object):                  # one of the kind's things: the kind in view lights them, and is taken away
+    pulse clear_kind for 250
+    cue(CODES[kind_object])
+    pulse weighing for ASKED + 250 + SETTLE + 250
+    pulse listing for ASKED
+    wait ASKED
+    pulse clear_shown, clear_current for 250
+    wait SETTLE
+    pulse clear_kind for 250               # the thing taken stands by itself: the kind's other things are not lit
+    wait 250                               # when the world answers, or its no would be written on them too
+
+def refute():                              # the world says no to what is there
+    pulse refuted for 200
+    wait 300
+
+schedule:
+    off recording
+    on tonic
+    wait 200
+    rng = draw(10)
+    objects = [int(x) for x in rng.permutation(len(CODES))]
+    kind_object = objects[:KINDS]
+    member_object = [objects[KINDS + k * MEMBERS:KINDS + (k + 1) * MEMBERS] for k in range(KINDS)]
+    on learning
+    token, kind_token, members = 0, {}, [[] for _ in range(KINDS)]
+    order = [(k, j) for j in range(MEMBERS) for k in range(KINDS)]
+    for i in rng.permutation(len(order)):
+        k, j = order[i]
+        show(member_object[k][j], None, token)
+        members[k].append(token)
+        token += 1
+        if k in kind_token:
+            show(kind_object[k], R_ISA, None, False)
+        else:
+            show(kind_object[k], R_ISA, token, True)
+            kind_token[k] = token
+            token += 1
+    wait 300
+
+    for k in rng.permutation(KINDS):
+        k = int(k)
+        label = " ".join(str(x) for x in members[k])
+        pulse new_question for 200
+        wait 300
+        for i in range(MEMBERS + 1):
+            question "one of kind " + str(k) + ", proposal " + str(i)
+            propose(kind_object[k])
+            read name over 100 above 20 as "proposal" expect None label f"{k} {i} {label}"
+            refute()
+        pulse new_question for 200
+        wait 300
+        question "one of kind " + str(k) + ", after a new question"
+        propose(kind_object[k])
+        read name over 100 above 20 as "again" expect None label f"{k} 0 {label}"

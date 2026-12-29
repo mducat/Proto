@@ -156,6 +156,9 @@ class LiteNet:
             if q.synapse.rule == "bind" and q.synapse.veto:
                 self.unsupported["synapses that inhibit until written"] += 1
                 continue
+            if q.synapse.rule == "bind" and q.synapse.onto == "gi":
+                self.unsupported["synapses that inhibit once written"] += 1
+                continue
             if q.synapse.rule == "bind":  # `<~`
                 value = float(q.synapse.w) * q.p * sizes[q.source] * (GN if q.slow else 1.0)
                 gates = [ix[q.gate]] if q.gate else []

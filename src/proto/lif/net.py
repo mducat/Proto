@@ -95,12 +95,12 @@ class Pop(str):
 
     def binds(self, target: str, w: float, gate: str, clear: str = "", slow: bool = False, p: float = 0.5,
               window: float = motifs.BIND_WINDOW, after: float = 0.0, name: str | None = None,
-              veto: bool = False) -> str:
+              veto: bool = False, inhibit: bool = False) -> str:
         """Synapses from this population to `target` written in one go (to `w` mV) while both and `gate` fire,
         erased by `clear` (`motifs.bind`): the name of the projection."""
         name = name or f"{self}_binds_{target}"
         self.net._wire(motifs.bind(name, str(self), str(target), w, str(gate), str(clear or ""), slow, p, window, after,
-                                    veto),
+                                    veto, inhibit),
                        (str(self), "~>", str(target), w))
         return name
 

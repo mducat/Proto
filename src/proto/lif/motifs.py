@@ -431,7 +431,7 @@ BIND_WINDOW = 20.0  # ms: how recent a spike must be to count in `bind`'s coinci
 
 
 def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str = "", slow: bool = False, p: float = 0.5,
-         window: float = BIND_WINDOW, after: float = 0.0, veto: bool = False) -> Projection:
+         window: float = BIND_WINDOW, after: float = 0.0, veto: bool = False, inhibit: bool = False) -> Projection:
     """Excitation written in one go by a third signal, and held in the synapse: a fast Hebbian link.
 
     Each synapse starts at 0 and takes the weight `w` (mV) at a presynaptic spike that finds the three firing
@@ -455,12 +455,18 @@ def bind(name: str, source_: str, target: str, w: float, gate: str, clear: str =
     (inhibition lifted where both ends fired under the write signal). A neuron so written is held back by every source
     it was not written with, however many it was (S08).
 
+    With `inhibit`, what is written inhibits: each synapse is silent from the start and inhibits by `w` once written,
+    until cleared (an inhibitory cell's synapse onto the cells that fired with it under the write signal: a mark that
+    holds back what it was set on, S10).
+
     A spike is transmitted at the weight before this spike's writing. On Brian2 the gate and the clear reach the
     synapses through synapses of their own (`build_merged`); the GPU simulator reads the neurons' last spikes.
     """
     if veto and slow:
         raise ValueError(f"{name}: a synapse that inhibits until written is not slow")
-    synapse = Synapse("bind", "gi" if veto else "gn" if slow else "ga", w=w, window=window, after=after, veto=veto)
+    if inhibit and (veto or slow):
+        raise ValueError(f"{name}: a synapse that inhibits once written is neither slow nor one that inhibits until written")
+    synapse = Synapse("bind", "gi" if veto or inhibit else "gn" if slow else "ga", w=w, window=window, after=after, veto=veto)
     return _projection(name, source_, target, synapse, p, 0.0, gate=gate, clear=clear)
 
 

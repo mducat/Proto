@@ -426,6 +426,55 @@ def test_a_synapse_that_inhibits_until_written_frees_its_target_from_that_source
     assert rate["x after"] > 50 and max(rate["x before"], rate["z after"], rate["x cleared"]) < rate["x after"] / 3, rate
 
 
+def test_a_synapse_that_inhibits_once_written_holds_back_what_fired_at_the_write_as_on_brian2():
+    # `u` is driven all along; `x` does nothing to it until written with it (`inhibit`), holds it back after, and `z`,
+    # not written, still does nothing; cleared, `x` does nothing again (S10's mark)
+    from dataclasses import replace
+
+    from proto.lif.motifs import bind
+
+    c = replace(LIFConfig(), noise=0.0)
+    parts = [source(c, n) for n in "xzugk"]
+    circuit = sum(parts[1:], parts[0]) + Circuit((), tuple(bind(f"{s}_u", s, "u", 1.3, gate="g", clear="k", p=1.0, inhibit=True) for s in "xz"))
+    benches = [B(circuit, c, seed=1) for B in (GpuBench, Bench)]
+    spans = {}
+    for bench in benches:
+        now = 0.0
+        def during(name, on, ms, drive=60.0):
+            nonlocal now
+            for n in on:
+                bench.set(n, True, drive)
+            bench.run(ms)
+            spans[name] = (now + 20, now + ms)
+            now += ms
+            for n in on:
+                bench.set(n, False)
+        during("x before", "xu", 100)
+        during("written", "xug", 100)
+        during("x after", "xu", 100)
+        during("z after", "zu", 100)
+        during("cleared", "k", 60)
+        during("x cleared", "xu", 100)
+    gpu, brian = benches
+    for name in "xzugk":
+        assert np.array_equal(np.round(gpu.spike_times(name) / c.dt), np.round(brian.spike_times(name) / c.dt)), name
+    at = brian.spike_times("u")
+    rate = {k: ((at >= a) & (at < b)).sum() / brian.sizes["u"] / (b - a) * 1000 for k, (a, b) in spans.items()}
+    free = min(rate["x before"], rate["z after"], rate["x cleared"])
+    assert free > 50 and rate["x after"] < free / 3, rate
+
+
+def test_a_synapse_that_inhibits_once_written_is_neither_a_veto_nor_slow():
+    import pytest
+
+    from proto.lif.motifs import bind
+
+    assert bind("x_u", "x", "u", 1.0, gate="g", inhibit=True).synapse.onto == "gi"
+    for more in ({"veto": True}, {"slow": True}):
+        with pytest.raises(ValueError):
+            bind("x_u", "x", "u", 1.0, gate="g", inhibit=True, **more)
+
+
 def _order_and_scale(by):
     from dataclasses import replace
 

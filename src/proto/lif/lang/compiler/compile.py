@@ -671,9 +671,9 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         if "w" not in values:
             raise KeyError(f"no weight for `{role} <~ ...`: give `{edge} : w=...` in circuit.params (the weight of "
                            f"a synapse once written, mV)")
-        unknown = set(values) - {"w", "p", "window", "slow", "after", "veto"}
+        unknown = set(values) - {"w", "p", "window", "slow", "after", "veto", "inhibit"}
         if unknown:
-            raise KeyError(f"{edge}: a bound synapse takes w, p, window, slow, after and veto, not {sorted(unknown)}")
+            raise KeyError(f"{edge}: a bound synapse takes w, p, window, slow, after, veto and inhibit, not {sorted(unknown)}")
         port, opener = one(source), one(gate)
         copy = scope.copy[-1][1] if scope.copy else None
         wipes = [one(c) for c in clears]
@@ -686,6 +686,8 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             named = {"name": f"{port}_traces_{t}"} if values.get("after") else {}   # beside the links of `port` onto `t`
             if values.get("veto"):   # beside links of `port` onto `t` that excite
                 named = {"name": f"{port}_holds_{t}_until_written"}
+            if values.get("inhibit"):   # beside links of `port` onto `t` that excite
+                named = {"name": f"{port}_holds_{t}_once_written"}
             if values.get("slow") and f"{port}_binds_{t}" in {p.name for p in net._wires}:   # beside fast ones
                 named = {"name": f"{port}_binds_slowly_{t}"}
             L.bind(t, port, opener, values["w"], wipe, **{k: v for k, v in values.items() if k != "w"}, **named)

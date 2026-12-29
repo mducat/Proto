@@ -1,0 +1,20 @@
+use "lib/emergent/recruited_tokens" @ 6f38fa6240d9
+feature : size=27                      # three features a thing here, as many neurons on as with four of 20
+# the things of a kind: the sizes of the store's areas
+kin : size=CELLS
+kin_pool, kin_brake : size=100
+kin_used : size=40
+kin_mix : size=200
+new_kind, write_kind, clear_kind, listing : size=40
+filing : rate=120
+TO_THING = {w: 2.6 ?TO_THING}            # as a link's onto the token it leads to
+HUSH = 0.0
+LISTING = {w: 0.5 ?LISTING, p: 1}      # makes up for the floor, no more: the kind in view decides which cells
+OF_KIND = {w: 1.2 ?OF_KIND, p: 0.5}    # a kind lights its assembly alone: one input, where a link has two
+# the mark
+ruled : size=100
+weighing, refuted, new_question : rate=120
+HEARD = {w: 6 ?HEARD, p: 1}
+SET = {w: 6 ?SET, p: 1}
+NO_MARK = "no mark" in str(condition)     # the lesion: the mark's synapses weigh nothing
+RULED = {w: 0.0 if NO_MARK else 1.0 ?RULED, inhibit: True}
