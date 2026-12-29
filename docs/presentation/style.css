@@ -61,3 +61,4 @@ canvas { display: block; width: 100%; height: 330px; background: var(--panel); b
 @media (prefers-reduced-motion: reduce) { .glide, .lid { transition: none } }
 .chain { max-width: 660px; margin: 12px 0 }
 details p + h3 { margin-top: 18px }
+.circuits { color: var(--muted); font-size: 16px; margin: 0 0 12px } .circuits a { color: var(--key); display: inline-block; padding: 6px 8px }
