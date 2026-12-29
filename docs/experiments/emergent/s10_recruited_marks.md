@@ -1,9 +1,9 @@
 # Experiment S10: the agent's marks on cells nobody assigned (`experiments/emergent/s10_recruited_marks/`)
 
-**State (2026-12-29): step 1, a bench, on the tuning seeds only (GPU; not reported, not checked on Brian2). Developed
-on seeds 0 to 7; on the twelve tuning seeds not seen before the bars were written (8 to 19) the three bars are
-passed: with the mark 23 kinds of 24 have their three things proposed in turn, each once, and nothing is proposed when
-all are refuted (24 of 24); without it 0 of 24 (the same thing comes back). The mark in the errand is not built.**
+**State (2026-12-29): step 1, a bench, reported on 12 seeds not read (192 to 203, GPU; not checked on Brian2): the
+three bars are passed. With the mark 24 kinds of 24 have their three things proposed in turn, each once, and nothing
+is proposed when all are refuted (24 of 24); without it 0 of 24 (the same thing comes back). The mark in the errand
+is not built.**
 
 Chosen by Mathias on 2026-12-29 ("go pour les marques"). The wired agent (L119 to L131, `lib/agent/needs_suppose`)
 keeps what it has supposed, seen refuted, believes and has looked at in states of each token's module: `listed`,
@@ -123,6 +123,22 @@ question read.
 start at zero and are written: 4.45 million bound, 80,000 balanced). The mark itself is 100 cells and two lines for
 any number of tokens, where the wired agent has a latch and its lines for each token; the wired counterpart is not
 counted yet (it has no bench of its own to compare with).
+
+## Report, seeds 192 to 203 (2026-12-29, GPU; `results/s10_report.txt`)
+
+Twelve seeds never read, the bars as written, one run. Means over seeds, ± standard error.
+
+| condition | `one` | `fresh` | kinds covered | at a loss | `in_order` | `again` |
+|---|---:|---:|---:|---:|---:|---:|
+| `marked` | 1.00 ± 0.00 | 1.00 ± 0.00 | 24 of 24 | 24 of 24 | 0.92 ± 0.04 | 1.00 ± 0.00 |
+| `no mark` | 1.00 ± 0.00 | 0.40 ± 0.02 | 0 of 24 | 0 of 24 | 0.10 ± 0.04 | 1.00 ± 0.00 |
+| `by chance` | 0.06 ± 0.02 | 0.06 ± 0.02 | 0 of 24 | (24 of 24) | | 0.21 ± 0.07 |
+
+The three bars are passed. Capacity on the same seeds (`marked`, two batches of six seeds): kinds covered 23, 24, 23
+and 17 of 24 at 2, 3, 4 and 5 things a kind; `in_order` 0.92 ± 0.08 and 0.83 ± 0.17 at 2, 0.61 ± 0.07 and
+0.78 ± 0.04 at 4, 0.68 ± 0.09 and 0.81 ± 0.05 at 5. The predictions hold but one: fewer kinds at five things than at
+three, the order of telling kept more often than not, at a loss by silence (every batch 1.00); "all at 2" does not
+(one kind of 24 missed at two things, not traced).
 
 ## Not yet
 

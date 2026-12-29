@@ -1,0 +1,127 @@
+# C:\Users\ducat\AppData\Local\Temp\s10_report.py  2026-12-29T18:49:31
+== marked report:192:204
+S10.1 A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one: 12 seeds (192 to 203), D:/dev/Proto/experiments/emergent/s10_recruited_marks/1_bench, on the GPU.
+
+  circuits: marked 7870e31e4478
+
+  condition               one          fresh        covered      at_a_loss       in_order          again
+  marked          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.92 ± 0.04    1.00 ± 0.00
+    triage: 96 of 120 questions failed, first cause of each:
+        60  (no cause found)                                proposal 60
+        24  earlier: proposal wrong                         again 24
+        12  earlier: again wrong                            proposal 12
+      on seeds 192 (8), 193 (8), 194 (8), 195 (8), 196 (8), 197 (8), 198 (8), 199 (8), 200 (8), 201 (8), 202 (8), 203 (8)
+  rows kept: results/rows/S10A_2026-12-29_184934.json (each failed question: triage --from it)
+
+== no mark report:192:204
+S10.1 A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one: 12 seeds (192 to 203), D:/dev/Proto/experiments/emergent/s10_recruited_marks/1_bench, on the GPU.
+
+  circuits: no mark f646a7a079db
+
+  condition               one          fresh        covered      at_a_loss       in_order          again
+  no mark         1.00 ± 0.00    0.40 ± 0.02    0.00 ± 0.00    0.00 ± 0.00    0.10 ± 0.04    1.00 ± 0.00
+    triage: 120 of 120 questions failed, first cause of each:
+        84  (no cause found)                                proposal 84
+        24  earlier: proposal wrong                         again 24
+        12  earlier: again wrong                            proposal 12
+      on seeds 192 (10), 193 (10), 194 (10), 195 (10), 196 (10), 197 (10), 198 (10), 199 (10), 200 (10), 201 (10), 202 (10), 203 (10)
+  rows kept: results/rows/S10A_2026-12-29_185000.json (each failed question: triage --from it)
+
+== by chance report:192:204
+S10.1 A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one: 12 seeds (192 to 203), D:/dev/Proto/experiments/emergent/s10_recruited_marks/1_bench, on the GPU.
+
+  circuits: by chance c836d89f0712
+
+  condition               one          fresh        covered      at_a_loss       in_order          again
+  by chance       0.06 ± 0.02    0.06 ± 0.02    0.00 ± 0.00    1.00 ± 0.00                   0.21 ± 0.07
+    triage: 48 of 120 questions failed, first cause of each:
+        24  earlier: proposal wrong                         again 24
+        12  (no cause found)                                proposal 12
+        12  earlier: again wrong                            proposal 12
+      on seeds 192 (4), 193 (4), 194 (4), 195 (4), 196 (4), 197 (4), 198 (4), 199 (4), 200 (4), 201 (4), 202 (4), 203 (4)
+  rows kept: results/rows/S10A_2026-12-29_185028.json (each failed question: triage --from it)
+
+== marked MEMBERS=2 report:192:198
+S10.1 A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one: 6 seeds (192 to 197), D:/dev/Proto/experiments/emergent/s10_recruited_marks/1_bench, on the GPU.
+
+  circuits: marked 7870e31e4478
+
+  condition               one          fresh        covered      at_a_loss       in_order          again
+  marked          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.92 ± 0.08    1.00 ± 0.00
+    triage: 36 of 48 questions failed, first cause of each:
+        18  (no cause found)                                proposal 18
+        12  earlier: proposal wrong                         again 12
+         6  earlier: again wrong                            proposal 6
+      on seeds 192 (6), 193 (6), 194 (6), 195 (6), 196 (6), 197 (6)
+  rows kept: results/rows/S10A_2026-12-29_185055.json (each failed question: triage --from it)
+
+== marked MEMBERS=2 report:198:204
+S10.1 A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one: 6 seeds (198 to 203), D:/dev/Proto/experiments/emergent/s10_recruited_marks/1_bench, on the GPU.
+
+  circuits: marked 7870e31e4478
+
+  condition               one          fresh        covered      at_a_loss       in_order          again
+  marked          0.96 ± 0.04    0.96 ± 0.04    0.92 ± 0.08    1.00 ± 0.00    0.83 ± 0.17    1.00 ± 0.00
+    triage: 35 of 48 questions failed, first cause of each:
+        17  (no cause found)                                proposal 17
+        12  earlier: proposal wrong                         again 12
+         6  earlier: again wrong                            proposal 6
+      on seeds 198 (5), 199 (6), 200 (6), 201 (6), 202 (6), 203 (6)
+  rows kept: results/rows/S10A_2026-12-29_185111.json (each failed question: triage --from it)
+
+== marked MEMBERS=4 report:192:198
+S10.1 A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one: 6 seeds (192 to 197), D:/dev/Proto/experiments/emergent/s10_recruited_marks/1_bench, on the GPU.
+
+  circuits: marked 7870e31e4478
+
+  condition               one          fresh        covered      at_a_loss       in_order          again
+  marked          0.96 ± 0.04    0.96 ± 0.04    0.92 ± 0.08    1.00 ± 0.00    0.61 ± 0.07    1.00 ± 0.00
+    triage: 59 of 72 questions failed, first cause of each:
+        41  (no cause found)                                proposal 41
+        12  earlier: proposal wrong                         again 12
+         6  earlier: again wrong                            proposal 6
+      on seeds 192 (10), 193 (10), 194 (9), 195 (10), 196 (10), 197 (10)
+  rows kept: results/rows/S10A_2026-12-29_185128.json (each failed question: triage --from it)
+
+== marked MEMBERS=4 report:198:204
+S10.1 A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one: 6 seeds (198 to 203), D:/dev/Proto/experiments/emergent/s10_recruited_marks/1_bench, on the GPU.
+
+  circuits: marked 7870e31e4478
+
+  condition               one          fresh        covered      at_a_loss       in_order          again
+  marked          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    0.78 ± 0.04    1.00 ± 0.00
+    triage: 60 of 72 questions failed, first cause of each:
+        42  (no cause found)                                proposal 42
+        12  earlier: proposal wrong                         again 12
+         6  earlier: again wrong                            proposal 6
+      on seeds 198 (10), 199 (10), 200 (10), 201 (10), 202 (10), 203 (10)
+  rows kept: results/rows/S10A_2026-12-29_185153.json (each failed question: triage --from it)
+
+== marked MEMBERS=5 report:192:198
+S10.1 A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one: 6 seeds (192 to 197), D:/dev/Proto/experiments/emergent/s10_recruited_marks/1_bench, on the GPU.
+
+  circuits: marked 7870e31e4478
+
+  condition               one          fresh        covered      at_a_loss       in_order          again
+  marked          0.97 ± 0.02    0.97 ± 0.02    0.83 ± 0.11    1.00 ± 0.00    0.68 ± 0.09    1.00 ± 0.00
+    triage: 71 of 84 questions failed, first cause of each:
+        53  (no cause found)                                proposal 53
+        12  earlier: proposal wrong                         again 12
+         6  earlier: again wrong                            proposal 6
+      on seeds 192 (12), 193 (12), 194 (12), 195 (12), 196 (11), 197 (12)
+  rows kept: results/rows/S10A_2026-12-29_185217.json (each failed question: triage --from it)
+
+== marked MEMBERS=5 report:198:204
+S10.1 A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one: 6 seeds (198 to 203), D:/dev/Proto/experiments/emergent/s10_recruited_marks/1_bench, on the GPU.
+
+  circuits: marked 7870e31e4478
+
+  condition               one          fresh        covered      at_a_loss       in_order          again
+  marked          0.90 ± 0.04    0.90 ± 0.04    0.58 ± 0.15    1.00 ± 0.00    0.81 ± 0.05    0.92 ± 0.08
+    triage: 70 of 84 questions failed, first cause of each:
+        52  (no cause found)                                proposal 52
+        12  earlier: proposal wrong                         again 12
+         6  earlier: again wrong                            proposal 6
+      on seeds 198 (12), 199 (12), 200 (11), 201 (12), 202 (12), 203 (11)
+  rows kept: results/rows/S10A_2026-12-29_185246.json (each failed question: triage --from it)
+
