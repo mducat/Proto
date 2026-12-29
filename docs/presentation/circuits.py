@@ -10,7 +10,7 @@ L65 is run on `lib/map` (what the tour's figures are: fingerprint df2e180fe98f, 
 folder made as its sheet says. L19, L20 and L22 are Python circuits: `python -m proto.lif.view.motifs --only and,latch,selector,register,gate --out FILE`,
 then `circuits.py OUT --back motifs FILE`.
 """
-import glob, gzip, json, sys
+import glob, gzip, json, re, sys
 from pathlib import Path
 from proto.lif.lang.viewer.view import CACHE, draw, expanded_sources
 from proto.lif.lang.viewer.graph import statement_graph
@@ -25,6 +25,9 @@ def link_back(page: Path, key: str) -> str:
     at = '<div id="tools">'
     assert text.count(at) == 1
     text = text.replace(at, at + f'<a href="../#{BACK.get(key, "apprendre")}" lang="fr" style="color:inherit;margin-right:12px;white-space:nowrap">Présentation</a>')
+    if key == 'l65':  # its folder, a copy, has no id
+        text, n = re.subn(r'"id": ?(null|"")(, ?"heading")', r'"id": "L65"\2', text)
+        assert n == 1
     page.write_text(text, encoding='utf8')
     return text
 
@@ -34,7 +37,11 @@ if sys.argv[2:3] == ['--back']:
     raise SystemExit
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 L='experiments/lif/'
-P={'s01':('s01_one_column_page_s0','experiments/emergent/s01_one_column'),'l74':('l74_split_store_page_s0_721',L+'10_questions/l74_split_store'),
+P={'s01':('s01_one_column_page_s0','experiments/emergent/s01_one_column'),
+'s03':('2_placed_knowledge_page_s0','experiments/emergent/s03_recruited_tokens/2_placed_knowledge'),
+'s05':('2_walk_page_s0','experiments/emergent/s05_learned_plan/2_walk'),
+'s08':('3_agent_page_s140','experiments/emergent/s08_found_situations/3_agent'),
+'l65':('l65_page_s0','experiments/scratch_triage/l65'),'l74':('l74_split_store_page_s0_721',L+'10_questions/l74_split_store'),
 'l75':('l75_integrated_page_s0_069',L+'10_questions/l75_integrated'),'l84':('2_puzzle_page_s0_2b8',L+'12_rules/l84_seen_puzzle/2_puzzle'),
 'l104':('l104_signs_agreed_page',L+'14_communication/l104_signs_agreed'),'l106':('l106_words_taught_page',L+'14_communication/l106_words_taught'),
 'l107':('l107_signs_ordered_page',L+'14_communication/l107_signs_ordered'),'l108':('l108_own_turns_page',L+'14_communication/l108_own_turns'),
@@ -50,5 +57,5 @@ for k in sys.argv[2:] or P:
         assert [(n['id'], n.get('size')) for n in g['nodes']] == [(n['id'], n.get('size')) for n in r['blueprint']['nodes']], k
         r['blueprint']=g; r['summary']=r['summary'].replace(root,'')
     src=expanded_sources(Path(folder))
-    draw(Path(folder),runs,src,0,out/f'{k}.html')
+    draw(Path(folder),runs,src,140 if k=='s08' else 0,out/f'{k}.html','first 250 s of the life' if k=='s08' else '')
     t=link_back(out/f'{k}.html',k); print(k,first,len(runs),len(t)//1024,'kB','paths:',t.count('D:/dev'),t.count('D:\\\\dev'),t.count('ducat'),flush=True)
