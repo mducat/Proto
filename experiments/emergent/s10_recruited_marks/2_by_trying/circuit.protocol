@@ -1,0 +1,142 @@
+# Keys of one kind and stores; which key opens a store is told by nobody. For each store: a key is proposed, tried,
+# and the world answers; a no marks the key and another is proposed; a yes is written as a fact (the store, opened by
+# the key). Later the store's key is asked of the store, with no try.
+#   before    asked before any try, the store names no key (nothing is known).
+#   found     stores whose key was found within as many tries as there are keys.
+#   tries     tries to the key, the stores where it was found (by chance order, (keys + 1) / 2).
+#   repeats   tries of a key already refused for this store, a store.
+#   known     asked later, the store names its key at once.
+# "marked": the result.   "no mark": the synapses of the mark weigh nothing.   "by chance": S03's lesion of the store.
+experiment S10B
+conditions "marked", "no mark", "by chance"
+seeds "S10"
+
+use "lib/emergent/recruited_tokens"
+
+def of(kind):
+    return [(r[0], r[2]) for r in reads(kind)]   # its label, what was read
+def mean_of(values):
+    return float(np.mean(values)) if len(values) else None
+
+measure before = mean_of([g is None for _, g in of("before")])
+measure found = mean_of([g > 0 for _, g in of("tries")])
+measure tries = mean_of([g for _, g in of("tries") if g > 0])
+measure repeats = mean_of([g for _, g in of("repeats")])
+measure known = correct("known")
+def show(o, r, t=None, filed=None):        # S03.2's: an object shown, with the relation that leads to it from where the
+    if r is None:                          # network stands; t: its number if it is new
+        pulse clear_kind for 250
+        if t is None:
+            cue(CODES[o])
+        else:
+            meet(t, CODES[o])
+        return
+    pulse clear_shown, clear_link, clear_kind for 250
+    wait 250
+    if t is None:
+        look(CODES[o], 350)
+        wait 150
+    else:
+        recruit_shown(t, CODES[o])
+        look(CODES[o], 350)
+    write_fact(r, INV[r])
+    if filed is not None:                  # the thing where it stands is one of the kind shown: written under the
+        pulse filing for 500
+        if filed:                          # kind's cells, recruited if the kind is new
+            pulse new_kind for 250
+        else:
+            pulse listing for 250
+        wait 100
+        pulse write_kind for 150
+        wait 200
+    pulse clear_current, clear_kind for 250   # it stands there now
+    wait 250
+    if t is None:
+        wait 200
+    else:
+        recruit_current()
+
+def propose(kind_object):                  # one of the kind's things: the kind in view lights them, and is taken away
+    pulse clear_kind for 250
+    cue(CODES[kind_object])
+    pulse weighing for ASKED + 250 + SETTLE + 250
+    pulse listing for ASKED
+    wait ASKED
+    pulse clear_shown, clear_current for 250
+    wait SETTLE
+    pulse clear_kind for 250               # the thing taken stands by itself: the kind's other things are not lit
+    wait 250                               # when the world answers, or its no would be written on them too
+
+def refute():                              # the world says no to what is there
+    pulse refuted for 200
+    wait 300
+
+def named():                               # the token left lit, as the world hears it
+    wait until *[name[_t] for _t in range(TOKENS)] within 300 from now
+    return None if which is None else int(which.split("_")[1])
+
+def ask_key(store_object, expected, kind, tag):   # the store's key, asked of the store
+    cue(CODES[store_object])
+    step(R_OPENED_BY)
+    wait until *[name[_t] for _t in range(TOKENS)] within 300 from now   # the spikes are kept over a wait
+    read name over 100 above 20 as kind expect expected label tag
+
+schedule:
+    off recording
+    on tonic
+    wait 200
+    rng = draw(10)
+    objects = [int(x) for x in rng.permutation(len(CODES))]
+    kind_object, key_objects, store_objects = objects[0], objects[1:1 + MEMBERS], objects[1 + MEMBERS:1 + MEMBERS + STORES]
+    right = [int(x) for x in rng.integers(0, MEMBERS, STORES)]   # the key of each store: the world's, told to nobody
+    on learning
+    token, kind_token, key_token, store_token = 0, None, [], []
+    for j in rng.permutation(MEMBERS):     # the keys met, each said to be a key
+        j = int(j)
+        show(key_objects[j], None, token)
+        key_token.append((j, token))
+        token += 1
+        if kind_token is None:
+            show(kind_object, R_ISA, token, True)
+            kind_token = token
+            token += 1
+        else:
+            show(kind_object, R_ISA, None, False)
+    key_token = dict(key_token)
+    for s in range(STORES):                # the stores met
+        show(store_objects[s], None, token)
+        store_token.append(token)
+        token += 1
+    wait 300
+
+    for s in range(STORES):
+        question "store " + str(s) + ", before any try"
+        ask_key(store_objects[s], None, "before", s)
+
+    for s in rng.permutation(STORES):
+        s = int(s)
+        pulse new_question for 200
+        wait 300
+        tried, n, repeats = [], 0, 0
+        for i in range(MEMBERS + 1):
+            question "store " + str(s) + ", try " + str(i)
+            propose(kind_object)
+            key = named()
+            if key is None:
+                break
+            repeats += key in tried
+            tried.append(key)
+            if key == key_token[right[s]]:     # it opens: the store is seen opened by the key
+                n = len(tried)
+                cue(CODES[store_objects[s]])
+                show(key_objects[right[s]], R_OPENED_BY)
+                break
+            refute()
+        score n as "tries" expect None label s
+        score repeats as "repeats" expect None label s
+
+    pulse new_question for 200
+    wait 300
+    for s in range(STORES):
+        question "store " + str(s) + ", its key asked"
+        ask_key(store_objects[s], key_token[right[s]], "known", s)

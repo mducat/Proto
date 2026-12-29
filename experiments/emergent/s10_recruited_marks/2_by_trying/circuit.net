@@ -1,0 +1,35 @@
+title "A fact found by trying: keys proposed, refused and marked, until one opens; then known"
+# The wired agent (L119, lib/agent/needs_suppose) keeps what it has supposed and seen refuted in a state of each token's
+# module: `ruled_out`, one latch a token, and takes the next supposition by a line that names every token before it.
+# Here the tokens are S03's, assemblies no cell of which was given to a thing, and the mark is not a place either: one
+# population of inhibitory cells, whose synapses onto the cells that fire when the world says no are written then.
+# The things of a kind are lit together by the kind, on an area of the store's sort; the store's own competition keeps
+# one; the cells marked are held back while a proposal is made, so the next one is another thing.
+use "lib/emergent/recruited_tokens" @ d6a89b1f98fd
+
+part "the things of a kind: an assembly a kind, written onto each thing said to be one"
+    # The wired agent's `member` port (a token answers the token it was said to be one of), with no port: a fifth area
+    # of the store's kind. A kind met for the first time recruits its cells; a thing said to be of the kind is written
+    # under them. A kind's facts are not left to the links: facts with the same two inputs share their link cells in
+    # part, and holding one back takes another with it.
+    input new_kind, write_kind, clear_kind
+    input listing                               # the things of the kind in view are asked for
+    bus kin, kin_pool, kin_used, kin_mix, kin_brake
+    kind_shut = !new_kind
+    kin until tonic : FLOOR                     # silent unless something is new or the things are asked for
+    kin += listing : LISTING
+    area(kin, kin_pool, kin_brake, kin_used, kin_mix, kind_shut, new_kind, write_kind, clear_kind, NEW_LINK, HOLD_LINK)
+    kin_mix += shown : SPREAD
+    kin <~ shown when write_kind : OF_KIND
+    current <~ kin when write_kind : TO_THING
+    input filing                                # a thing is being written under a kind
+    current <~ kin scaled by filing : by=HUSH   # ... and the kind's other things are not called meanwhile: the one written stays
+
+part "ruled out: what was proposed and refuted is held back"
+    input weighing                              # a proposal is being made: the marks are heard
+    input refuted                               # the world's answer to what was tried
+    input new_question                          # the marks of one question do not last into the next
+    bus ruled                                   # inhibitory cells: silent unless driven
+    ruled += weighing : HEARD
+    ruled += refuted : SET
+    current <~ ruled when refuted cleared by new_question : RULED

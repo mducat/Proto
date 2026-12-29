@@ -1,9 +1,11 @@
 # Experiment S10: the agent's marks on cells nobody assigned (`experiments/emergent/s10_recruited_marks/`)
 
-**State (2026-12-29): step 1, a bench, reported on 12 seeds not read (192 to 203, GPU; not checked on Brian2): the
-three bars are passed. With the mark 24 kinds of 24 have their three things proposed in turn, each once, and nothing
-is proposed when all are refuted (24 of 24); without it 0 of 24 (the same thing comes back). The mark in the errand
-is not built.**
+**State (2026-12-29): steps 1 and 2, two benches, each reported on 12 seeds not read (GPU; not checked on Brian2), all
+bars passed. Step 1 (seeds 192 to 203): with the mark 24 kinds of 24 have their three things proposed in turn, each
+once, and nothing is proposed when all are refuted; without it 0 of 24. Step 2 (seeds 204 to 215): which key opens a
+store is found by trying for 24 stores of 24, in 1.79 ± 0.19 tries, no key proposed twice, and known afterwards
+without a try (24 of 24); without the mark 11 of 24. The protocol paces both; the errand's agent does not carry the
+mark yet.**
 
 Chosen by Mathias on 2026-12-29 ("go pour les marques"). The wired agent (L119 to L131, `lib/agent/needs_suppose`)
 keeps what it has supposed, seen refuted, believes and has looked at in states of each token's module: `listed`,
@@ -140,7 +142,67 @@ and 17 of 24 at 2, 3, 4 and 5 things a kind; `in_order` 0.92 ± 0.08 and 0.83 ±
 three, the order of telling kept more often than not, at a loss by silence (every batch 1.00); "all at 2" does not
 (one kind of 24 missed at two things, not traced).
 
+## Step 2: a fact found by trying (`2_by_trying`, 2026-12-29)
+
+Decided by the coordinator on 2026-12-29 as the next step (the mark in the errand); this is its first half, on a bench
+the protocol paces, before S09's errand carries it.
+
+**The question.** Nobody tells which key opens a store. Can the network find it by proposing keys, with the mark
+keeping it from the ones the world refused, write what it found as a fact of its store, and know it afterwards
+without a try?
+
+**The bench.** Step 1's circuit unchanged. `MEMBERS` keys (3) of one kind, two stores, each opened by one key the
+world draws. The stores are first asked for their key (`before`: nothing should be named). Then for each store, after
+a new question: a key is proposed; the protocol hears the token named (`wait until`), and answers as the world: a no
+(the mark is written), or the store seen opened by the key, which is written as S03 writes a fact (`opened by`). At
+most `MEMBERS` + 1 proposals. At the end each store is asked for its key (`known`).
+
+| measure | what it counts |
+|---|---|
+| `before` | asked before any try, the store names no key |
+| `found` | stores whose key was found |
+| `tries` | proposals to the key, the stores where it was found |
+| `repeats` | proposals of a key already refused for this store, a store |
+| `known` | asked later, the store names its key at once |
+
+**Predictions and bars (written after the development on tuning seeds 0 to 7, before seeds 8 to 19).** Seeds 0 to 7:
+`marked` found 16 stores of 16, tries 2.06 ± 0.26, repeats 0, known 1.00, before 1.00; `no mark` found 0.38 ± 0.16,
+repeats 1.81 ± 0.48; `by chance` known 0.00.
+
+1. `marked`: at least 21 stores of 24 found; repeats at most 0.10 a store; `known` at least 0.85; `before` at least
+   0.90.
+2. `no mark`: found at most 0.60 (the first proposal is right one time in three; after a no the same key comes back).
+3. `by chance`: `known` at most 0.20.
+
+Predictions, no bar: with the mark the tries to the key are those of a search without repeats, (keys + 1) / 2 on
+average: 2 with three keys, 3 with five; a store's key, once found, costs no try; without the mark the tries that
+fail are repeats.
+
+**Tuning seeds 8 to 19** (`results/s10b_tune20.txt`), then **report, seeds 204 to 215** (`results/s10b_report.txt`),
+the bars as written, one run each. Two stores a seed; means over seeds, ± standard error.
+
+| seeds | condition | `before` | `found` | `tries` | `repeats` | `known` |
+|---|---|---:|---:|---:|---:|---:|
+| 8 to 19 | `marked` | 1.00 ± 0.00 | 24 of 24 | 2.17 ± 0.13 | 0.00 ± 0.00 | 1.00 ± 0.00 |
+| | `no mark` | 1.00 ± 0.00 | 0.33 ± 0.11 | 1.50 ± 0.26 | 2.08 ± 0.30 | 0.33 ± 0.11 |
+| | `by chance` | 0.00 ± 0.00 | 0.29 ± 0.10 | 1.00 ± 0.00 | 0.00 ± 0.00 | 0.08 ± 0.06 |
+| 204 to 215 | `marked` | 1.00 ± 0.00 | 24 of 24 | 1.79 ± 0.19 | 0.00 ± 0.00 | 1.00 ± 0.00 |
+| | `no mark` | 1.00 ± 0.00 | 0.46 ± 0.11 | 1.00 ± 0.00 | 1.58 ± 0.33 | 0.46 ± 0.11 |
+| | `by chance` | 0.00 ± 0.00 | 0.38 ± 0.11 | 1.00 ± 0.00 | 0.00 ± 0.00 | 0.17 ± 0.07 |
+
+- **The three bars are passed on both sets.** With the mark every store's key is found, no key is proposed twice,
+  and every store names its key afterwards with no try.
+- **What the lesion leaves**: without the mark a key is found only when the first proposed is the right one (0.33 and
+  0.46, one in three expected), and the other tries are the same key again (1.6 to 2.1 repeats a store). With the
+  store lesioned a store names something before any try, the first proposal is right as often as by luck, and the
+  key is not known after (0.08, 0.17).
+- **Time, as predicted**: the tries are those of a search without repeats, (keys + 1) / 2: 2.17 ± 0.13 and
+  1.79 ± 0.19 with three keys (2 expected); with five keys 2.75 ± 0.54 and 2.92 ± 0.40 (seeds 8 to 19, two batches
+  of six), 3.17 ± 0.53 and 3.08 ± 0.54 (seeds 204 to 215), 3 expected, all stores found; a key once found costs no
+  try (`known` 1.00; 0.92 ± 0.08 in one batch of five keys).
+- The same circuit as step 1: nothing was changed or tuned for this step.
+
 ## Not yet
 
-The mark in the errand (S09's agent), the other marks (doubt that lasts across questions, what was looked at), the
+The mark in the errand (S09's agent, where the network paces the proposals and hears the world itself), the other marks (doubt that lasts across questions, what was looked at), the
 innate share against the wired agent's `ruled_out`, a report, Brian2.

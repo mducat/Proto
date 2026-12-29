@@ -1,0 +1,64 @@
+# C:\Users\ducat\AppData\Local\Temp\s10b_run.py 204 --report  2026-12-29T18:59:15
+== marked report:204:216
+S10.2 A fact found by trying: keys proposed, refused and marked, until one opens; then known: 12 seeds (204 to 215), D:/dev/Proto/experiments/emergent/s10_recruited_marks/2_by_trying, on the GPU.
+
+  circuits: marked 309e53075bac
+
+  condition            before          found          tries        repeats          known
+  marked          1.00 ± 0.00    1.00 ± 0.00    1.79 ± 0.19    0.00 ± 0.00    1.00 ± 0.00
+    triage: 24 of 91 questions failed, first cause of each:
+        24  (no cause found)                                
+      on seeds 204 (2), 205 (2), 206 (2), 207 (2), 208 (2), 209 (2), 210 (2), 211 (2), 212 (2), 213 (2), 214 (2), 215 (2)
+  rows kept: results/rows/S10B_2026-12-29_185918.json (each failed question: triage --from it)
+
+== no mark report:204:216
+S10.2 A fact found by trying: keys proposed, refused and marked, until one opens; then known: 12 seeds (204 to 215), D:/dev/Proto/experiments/emergent/s10_recruited_marks/2_by_trying, on the GPU.
+
+  circuits: no mark 246025dad283
+
+  condition            before          found          tries        repeats          known
+  no mark         1.00 ± 0.00    0.46 ± 0.11    1.00 ± 0.00    1.58 ± 0.33    0.46 ± 0.11
+    triage: 37 of 111 questions failed, first cause of each:
+        33  (no cause found)                                known 9, tries 24
+         4  earlier: tries wrong                            known 4
+      on seeds 204 (2), 205 (2), 206 (4), 207 (4), 208 (3), 209 (2), 210 (3), 211 (3), 212 (3), 213 (4), 214 (3), 215 (4)
+  rows kept: results/rows/S10B_2026-12-29_185943.json (each failed question: triage --from it)
+
+== by chance report:204:216
+S10.2 A fact found by trying: keys proposed, refused and marked, until one opens; then known: 12 seeds (204 to 215), D:/dev/Proto/experiments/emergent/s10_recruited_marks/2_by_trying, on the GPU.
+
+  circuits: by chance e126c304a022
+
+  condition            before          found          tries        repeats          known
+  by chance       0.00 ± 0.00    0.38 ± 0.11    1.00 ± 0.00    0.00 ± 0.00    0.17 ± 0.07
+    triage: 68 of 87 questions failed, first cause of each:
+        46  (no cause found)                                before 24, known 10, tries 12
+        22  earlier: before wrong                           known 10, tries 12
+      on seeds 204 (6), 205 (5), 206 (6), 207 (6), 208 (6), 209 (5), 210 (6), 211 (6), 212 (5), 213 (6), 214 (5), 215 (6)
+  rows kept: results/rows/S10B_2026-12-29_190008.json (each failed question: triage --from it)
+
+== marked MEMBERS=5 report:204:210
+S10.2 A fact found by trying: keys proposed, refused and marked, until one opens; then known: 6 seeds (204 to 209), D:/dev/Proto/experiments/emergent/s10_recruited_marks/2_by_trying, on the GPU.
+
+  circuits: marked 309e53075bac
+
+  condition            before          found          tries        repeats          known
+  marked          1.00 ± 0.00    1.00 ± 0.00    3.17 ± 0.53    0.00 ± 0.00    1.00 ± 0.00
+    triage: 12 of 62 questions failed, first cause of each:
+        12  (no cause found)                                
+      on seeds 204 (2), 205 (2), 206 (2), 207 (2), 208 (2), 209 (2)
+  rows kept: results/rows/S10B_2026-12-29_190032.json (each failed question: triage --from it)
+
+== marked MEMBERS=5 report:210:216
+S10.2 A fact found by trying: keys proposed, refused and marked, until one opens; then known: 6 seeds (210 to 215), D:/dev/Proto/experiments/emergent/s10_recruited_marks/2_by_trying, on the GPU.
+
+  circuits: marked 309e53075bac
+
+  condition            before          found          tries        repeats          known
+  marked          1.00 ± 0.00    1.00 ± 0.00    3.08 ± 0.54    0.00 ± 0.00    0.92 ± 0.08
+    triage: 13 of 61 questions failed, first cause of each:
+        12  (no cause found)                                tries 12
+         1  earlier: tries wrong                            known 1
+      on seeds 210 (2), 211 (2), 212 (2), 213 (2), 214 (3), 215 (2)
+  rows kept: results/rows/S10B_2026-12-29_190056.json (each failed question: triage --from it)
+
