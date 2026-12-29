@@ -63,10 +63,11 @@ def file_under(t=None):                    # the thing where the network stands 
     else:
         take_in(t, "kind")
         glance("kind", 350)
-    pulse filing for 500
     if t is None:
-        pulse told_listing for 250 + LAG
-    else:
+        pulse told_listing for 250 + LAG   # by a relay: started that much earlier
+        wait LAG
+    pulse filing for 500
+    if t is not None:
         pulse new_kind for 250
     wait 100
     pulse write_kind for 150

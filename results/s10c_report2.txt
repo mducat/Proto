@@ -1,0 +1,114 @@
+# C:\Users\ducat\AppData\Local\Temp\s10c_run.py 232 --report  2026-12-29T19:58:53
+== marked report:232:244
+S10.3 A fact found by trying, at the network's own pace: 12 seeds (232 to 243), D:/dev/Proto/experiments/emergent/s10_recruited_marks/3_own_pace, on the GPU.
+
+  circuits: marked 9b09ab3e5de0
+
+  condition            before          found          tries        repeats          known           more        seconds  seconds_known
+  marked          1.00 ± 0.00    0.96 ± 0.04    1.71 ± 0.18    0.00 ± 0.00    0.96 ± 0.04    0.08 ± 0.08   12.50 ± 0.60    3.64 ± 0.46
+    triage: 48 of 48 questions failed, first cause of each:
+        36  (no cause found)                                before 24, known 12
+        12  earlier: before wrong                           known 12
+      on seeds 232 (4), 233 (4), 234 (4), 235 (4), 236 (4), 237 (4), 238 (4), 239 (4), 240 (4), 241 (4), 242 (4), 243 (4)
+  rows kept: results/rows/S10C_2026-12-29_195856.json (each failed question: triage --from it)
+
+marked 232 [('before', 0, None, None), ('ms', 0, None, 16900.0), ('tries', 0, None, 3), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 9750.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 2, 2), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 233 [('before', 0, None, None), ('ms', 0, None, 13300.0), ('tries', 0, None, 2), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 13450.0), ('tries', 1, None, 2), ('repeats', 1, None, 0), ('known', 0, 3, 3), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 3, 3), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+marked 234 [('before', 1, None, None), ('ms', 1, None, 17000.0), ('tries', 1, None, 3), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 9800.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 2, 2), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 235 [('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 16850.0), ('tries', 0, None, 3), ('repeats', 0, None, 0), ('known', 0, 2, 2), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+marked 236 [('before', 0, None, None), ('ms', 0, None, 13350.0), ('tries', 0, None, 2), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 13350.0), ('tries', 1, None, 2), ('repeats', 1, None, 0), ('known', 0, 3, 3), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 3, 3), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 237 [('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 14150.0), ('tries', 0, None, 0), ('repeats', 0, None, 0), ('known', 0, 2, None), ('ms', 0, None, 14300.0), ('more', 0, None, 2), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 238 [('before', 1, None, None), ('ms', 1, None, 9750.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 9750.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 239 [('before', 0, None, None), ('ms', 0, None, 9850.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 240 [('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 9850.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+marked 241 [('before', 0, None, None), ('ms', 0, None, 16900.0), ('tries', 0, None, 3), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 9750.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 3, 3), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 2, 2), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 242 [('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 13300.0), ('tries', 0, None, 2), ('repeats', 0, None, 0), ('known', 0, 2, 2), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 243 [('before', 0, None, None), ('ms', 0, None, 16950.0), ('tries', 0, None, 3), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 16950.0), ('tries', 1, None, 3), ('repeats', 1, None, 0), ('known', 0, 3, 3), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 3, 3), ('ms', 1, None, 3100.0), ('more', 1, None, 0)]
+== no mark report:232:244
+S10.3 A fact found by trying, at the network's own pace: 12 seeds (232 to 243), D:/dev/Proto/experiments/emergent/s10_recruited_marks/3_own_pace, on the GPU.
+
+  circuits: no mark b5f94b83574c
+
+  condition            before          found          tries        repeats          known           more        seconds  seconds_known
+  no mark         1.00 ± 0.00    0.50 ± 0.11    1.11 ± 0.11    1.46 ± 0.32    0.50 ± 0.11    1.50 ± 0.32   13.96 ± 0.87   10.51 ± 1.56
+    triage: 48 of 48 questions failed, first cause of each:
+        36  (no cause found)                                before 24, known 12
+        12  earlier: before wrong                           known 12
+      on seeds 232 (4), 233 (4), 234 (4), 235 (4), 236 (4), 237 (4), 238 (4), 239 (4), 240 (4), 241 (4), 242 (4), 243 (4)
+  rows kept: results/rows/S10C_2026-12-29_195936.json (each failed question: triage --from it)
+
+no mark 232 [('before', 0, None, None), ('ms', 0, None, 17800.0), ('tries', 0, None, 0), ('repeats', 0, None, 3), ('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 2, None), ('ms', 0, None, 17900.0), ('more', 0, None, 3), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+no mark 233 [('before', 0, None, None), ('ms', 0, None, 17800.0), ('tries', 0, None, 0), ('repeats', 0, None, 3), ('before', 1, None, None), ('ms', 1, None, 17850.0), ('tries', 1, None, 0), ('repeats', 1, None, 3), ('known', 0, 3, None), ('ms', 0, None, 17900.0), ('more', 0, None, 3), ('known', 1, 3, None), ('ms', 1, None, 17850.0), ('more', 1, None, 3)]
+no mark 234 [('before', 1, None, None), ('ms', 1, None, 17900.0), ('tries', 1, None, 0), ('repeats', 1, None, 3), ('before', 0, None, None), ('ms', 0, None, 9800.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 2, None), ('ms', 1, None, 17900.0), ('more', 1, None, 3)]
+no mark 235 [('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 17800.0), ('tries', 0, None, 0), ('repeats', 0, None, 3), ('known', 0, 2, None), ('ms', 0, None, 17900.0), ('more', 0, None, 3), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+no mark 236 [('before', 0, None, None), ('ms', 0, None, 17850.0), ('tries', 0, None, 0), ('repeats', 0, None, 3), ('before', 1, None, None), ('ms', 1, None, 17900.0), ('tries', 1, None, 0), ('repeats', 1, None, 3), ('known', 0, 3, None), ('ms', 0, None, 17850.0), ('more', 0, None, 3), ('known', 1, 3, None), ('ms', 1, None, 17750.0), ('more', 1, None, 3)]
+no mark 237 [('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 17800.0), ('tries', 0, None, 0), ('repeats', 0, None, 3), ('known', 0, 2, None), ('ms', 0, None, 17800.0), ('more', 0, None, 3), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+no mark 238 [('before', 1, None, None), ('ms', 1, None, 9750.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 9750.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+no mark 239 [('before', 0, None, None), ('ms', 0, None, 9850.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+no mark 240 [('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 9850.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+no mark 241 [('before', 0, None, None), ('ms', 0, None, 17800.0), ('tries', 0, None, 0), ('repeats', 0, None, 2), ('before', 1, None, None), ('ms', 1, None, 13350.0), ('tries', 1, None, 2), ('repeats', 1, None, 0), ('known', 0, 3, None), ('ms', 0, None, 17750.0), ('more', 0, None, 3), ('known', 1, 2, 2), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+no mark 242 [('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 17700.0), ('tries', 0, None, 0), ('repeats', 0, None, 3), ('known', 0, 2, None), ('ms', 0, None, 17800.0), ('more', 0, None, 3), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+no mark 243 [('before', 0, None, None), ('ms', 0, None, 17900.0), ('tries', 0, None, 0), ('repeats', 0, None, 3), ('before', 1, None, None), ('ms', 1, None, 17850.0), ('tries', 1, None, 0), ('repeats', 1, None, 3), ('known', 0, 3, None), ('ms', 0, None, 17800.0), ('more', 0, None, 3), ('known', 1, 3, None), ('ms', 1, None, 17850.0), ('more', 1, None, 3)]
+== by chance report:232:244
+S10.3 A fact found by trying, at the network's own pace: 12 seeds (232 to 243), D:/dev/Proto/experiments/emergent/s10_recruited_marks/3_own_pace, on the GPU.
+
+  circuits: by chance 0384f41bb9da
+
+  condition            before          found          tries        repeats          known           more        seconds  seconds_known
+  by chance       0.00 ± 0.00    0.46 ± 0.11    1.00 ± 0.00    0.00 ± 0.00    0.46 ± 0.11    0.00 ± 0.00    8.03 ± 0.24    5.28 ± 0.45
+    triage: 48 of 48 questions failed, first cause of each:
+        36  (no cause found)                                before 24, known 12
+        12  earlier: before wrong                           known 12
+      on seeds 232 (4), 233 (4), 234 (4), 235 (4), 236 (4), 237 (4), 238 (4), 239 (4), 240 (4), 241 (4), 242 (4), 243 (4)
+  rows kept: results/rows/S10C_2026-12-29_200031.json (each failed question: triage --from it)
+
+by chance 232 [('before', 0, None, 0), ('ms', 0, None, 7050.0), ('tries', 0, None, 0), ('repeats', 0, None, 0), ('before', 1, None, 0), ('ms', 1, None, 9150.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 2, 0), ('ms', 0, None, 7050.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+by chance 233 [('before', 0, None, 0), ('ms', 0, None, 7050.0), ('tries', 0, None, 0), ('repeats', 0, None, 0), ('before', 1, None, 0), ('ms', 1, None, 7000.0), ('tries', 1, None, 0), ('repeats', 1, None, 0), ('known', 0, 3, 0), ('ms', 0, None, 7050.0), ('more', 0, None, 0), ('known', 1, 3, 0), ('ms', 1, None, 7100.0), ('more', 1, None, 0)]
+by chance 234 [('before', 1, None, 0), ('ms', 1, None, 7150.0), ('tries', 1, None, 0), ('repeats', 1, None, 0), ('before', 0, None, 0), ('ms', 0, None, 9150.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 2, 0), ('ms', 1, None, 7050.0), ('more', 1, None, 0)]
+by chance 235 [('before', 1, None, 0), ('ms', 1, None, 9150.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, 0), ('ms', 0, None, 7000.0), ('tries', 0, None, 0), ('repeats', 0, None, 0), ('known', 0, 2, 0), ('ms', 0, None, 7100.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+by chance 236 [('before', 0, None, 0), ('ms', 0, None, 7050.0), ('tries', 0, None, 0), ('repeats', 0, None, 0), ('before', 1, None, 0), ('ms', 1, None, 7050.0), ('tries', 1, None, 0), ('repeats', 1, None, 0), ('known', 0, 3, 1), ('ms', 0, None, 7050.0), ('more', 0, None, 0), ('known', 1, 3, 0), ('ms', 1, None, 7150.0), ('more', 1, None, 0)]
+by chance 237 [('before', 1, None, 0), ('ms', 1, None, 9150.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, 0), ('ms', 0, None, 7050.0), ('tries', 0, None, 0), ('repeats', 0, None, 0), ('known', 0, 2, 0), ('ms', 0, None, 7050.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+by chance 238 [('before', 1, None, 0), ('ms', 1, None, 9200.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, 0), ('ms', 0, None, 9150.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+by chance 239 [('before', 0, None, 0), ('ms', 0, None, 9200.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('before', 1, None, 0), ('ms', 1, None, 9200.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+by chance 240 [('before', 1, None, 0), ('ms', 1, None, 9200.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, 0), ('ms', 0, None, 9200.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+by chance 241 [('before', 0, None, 0), ('ms', 0, None, 7050.0), ('tries', 0, None, 0), ('repeats', 0, None, 0), ('before', 1, None, 0), ('ms', 1, None, 7050.0), ('tries', 1, None, 0), ('repeats', 1, None, 0), ('known', 0, 3, 0), ('ms', 0, None, 7050.0), ('more', 0, None, 0), ('known', 1, 2, 0), ('ms', 1, None, 7050.0), ('more', 1, None, 0)]
+by chance 242 [('before', 1, None, 0), ('ms', 1, None, 9200.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('before', 0, None, 0), ('ms', 0, None, 7000.0), ('tries', 0, None, 0), ('repeats', 0, None, 0), ('known', 0, 2, 0), ('ms', 0, None, 7050.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+by chance 243 [('before', 0, None, 0), ('ms', 0, None, 7100.0), ('tries', 0, None, 0), ('repeats', 0, None, 0), ('before', 1, None, 0), ('ms', 1, None, 7050.0), ('tries', 1, None, 0), ('repeats', 1, None, 0), ('known', 0, 3, 0), ('ms', 0, None, 7050.0), ('more', 0, None, 0), ('known', 1, 3, 0), ('ms', 1, None, 7050.0), ('more', 1, None, 0)]
+== marked MEMBERS=5 report:232:238
+S10.3 A fact found by trying, at the network's own pace: 6 seeds (232 to 237), D:/dev/Proto/experiments/emergent/s10_recruited_marks/3_own_pace, on the GPU.
+
+  circuits: marked 9b09ab3e5de0
+
+  condition            before          found          tries        repeats          known           more        seconds  seconds_known
+  marked          1.00 ± 0.00    1.00 ± 0.00    2.67 ± 0.54    0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00   15.72 ± 1.94    3.18 ± 0.01
+    triage: 24 of 24 questions failed, first cause of each:
+        18  (no cause found)                                before 12, known 6
+         6  earlier: before wrong                           known 6
+      on seeds 232 (4), 233 (4), 234 (4), 235 (4), 236 (4), 237 (4)
+  rows kept: results/rows/S10C_2026-12-29_200108.json (each failed question: triage --from it)
+
+marked 232 [('before', 1, None, None), ('ms', 1, None, 24050.0), ('tries', 1, None, 5), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 9850.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 3, 3), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+marked 233 [('before', 0, None, None), ('ms', 0, None, 9800.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 9800.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 234 [('before', 0, None, None), ('ms', 0, None, 16950.0), ('tries', 0, None, 3), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 20500.0), ('tries', 1, None, 4), ('repeats', 1, None, 0), ('known', 0, 2, 2), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 3, 3), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+marked 235 [('before', 0, None, None), ('ms', 0, None, 9750.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 9700.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+marked 236 [('before', 0, None, None), ('ms', 0, None, 20500.0), ('tries', 0, None, 4), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 20550.0), ('tries', 1, None, 4), ('repeats', 1, None, 0), ('known', 0, 3, 3), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 3, 3), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+marked 237 [('before', 0, None, None), ('ms', 0, None, 16850.0), ('tries', 0, None, 3), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 20350.0), ('tries', 1, None, 4), ('repeats', 1, None, 0), ('known', 0, 4, 4), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 5, 5), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]
+== marked MEMBERS=5 report:238:244
+S10.3 A fact found by trying, at the network's own pace: 6 seeds (238 to 243), D:/dev/Proto/experiments/emergent/s10_recruited_marks/3_own_pace, on the GPU.
+
+  circuits: marked 9b09ab3e5de0
+
+  condition            before          found          tries        repeats          known           more        seconds  seconds_known
+  marked          1.00 ± 0.00    1.00 ± 0.00    3.33 ± 0.63    0.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00   18.13 ± 2.25    3.18 ± 0.01
+    triage: 24 of 24 questions failed, first cause of each:
+        18  (no cause found)                                before 12, known 6
+         6  earlier: before wrong                           known 6
+      on seeds 238 (4), 239 (4), 240 (4), 241 (4), 242 (4), 243 (4)
+  rows kept: results/rows/S10C_2026-12-29_200143.json (each failed question: triage --from it)
+
+marked 238 [('before', 1, None, None), ('ms', 1, None, 13450.0), ('tries', 1, None, 2), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 13300.0), ('tries', 0, None, 2), ('repeats', 0, None, 0), ('known', 0, 2, 2), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 2, 2), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 239 [('before', 0, None, None), ('ms', 0, None, 9700.0), ('tries', 0, None, 1), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 9850.0), ('tries', 1, None, 1), ('repeats', 1, None, 0), ('known', 0, 0, 0), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 0, 0), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 240 [('before', 0, None, None), ('ms', 0, None, 24100.0), ('tries', 0, None, 5), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 24000.0), ('tries', 1, None, 5), ('repeats', 1, None, 0), ('known', 0, 2, 2), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 2, 2), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 241 [('before', 1, None, None), ('ms', 1, None, 17100.0), ('tries', 1, None, 3), ('repeats', 1, None, 0), ('before', 0, None, None), ('ms', 0, None, 24100.0), ('tries', 0, None, 5), ('repeats', 0, None, 0), ('known', 0, 4, 4), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 2, 2), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 242 [('before', 0, None, None), ('ms', 0, None, 20400.0), ('tries', 0, None, 4), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 16900.0), ('tries', 1, None, 3), ('repeats', 1, None, 0), ('known', 0, 4, 4), ('ms', 0, None, 3200.0), ('more', 0, None, 0), ('known', 1, 5, 5), ('ms', 1, None, 3200.0), ('more', 1, None, 0)]
+marked 243 [('before', 0, None, None), ('ms', 0, None, 24050.0), ('tries', 0, None, 5), ('repeats', 0, None, 0), ('before', 1, None, None), ('ms', 1, None, 20550.0), ('tries', 1, None, 4), ('repeats', 1, None, 0), ('known', 0, 5, 5), ('ms', 0, None, 3150.0), ('more', 0, None, 0), ('known', 1, 3, 3), ('ms', 1, None, 3150.0), ('more', 1, None, 0)]

@@ -283,11 +283,31 @@ found 0.29 ± 0.10 with nothing right before (0.00); five keys found 0.75 ± 0.1
   network's). Wanted open again, a store whose key is known takes 3.17 ± 0.01 s (20 stores), whatever the tries it had
   taken to find: one question, no search.
 
+**The loss repaired, and a second report (seeds 232 to 243, never read; `results/s10c_report2.txt`).** The cause was
+in the showing, not in the circuit: when a key is filed under a kind that exists, the signal that asks for the kind's
+things (`told_listing`) goes by a relay here and came 150 ms late, so that the kind's assembly was barely lit while the
+key was written under it; the keys filed so could push out the first one. The protocol now starts that signal 150 ms
+earlier, as it does for every other signal that goes by a relay. On the 20 tuning seeds: found 40 stores of 40, known
+40 of 40, none proposed twice; five keys 12 of 12 (seeds 0 to 5). The same bars, on 12 new seeds:
+
+| condition | before | found | tries | repeats | known | seconds | seconds, known |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| marked | 1.00 | 0.96 ± 0.04 (23 of 24) | 1.71 ± 0.18 | 0.00 | 0.96 ± 0.04 | 12.5 ± 0.6 | 3.6 ± 0.5 |
+| no mark | 1.00 | 0.50 ± 0.11 (12 of 24) | 1.11 ± 0.11 | 1.46 ± 0.32 | 0.50 ± 0.11 | 14.0 ± 0.9 | 10.5 ± 1.6 |
+| by chance | 0.00 | 0.46 ± 0.11 | 1.00 | 0.00 | 0.46 ± 0.11 | 8.0 ± 0.2 | 5.3 ± 0.5 |
+| marked, five keys (232 to 237) | 1.00 | 1.00 | 2.67 ± 0.54 | 0.00 | 1.00 | 15.7 ± 1.9 | 3.2 ± 0.0 |
+| marked, five keys (238 to 243) | 1.00 | 1.00 | 3.33 ± 0.63 | 0.00 | 1.00 | 18.1 ± 2.3 | 3.2 ± 0.0 |
+
+The three bars pass: found 0.96 with no key proposed twice; the mark's effect 0.46, 3.9 standard errors of the
+difference; `before` 1.00 and `known` 0.96 (the one miss is the one store not found, untraced). Five keys: 24 stores of
+24. The time a store takes, the 23 found: 9.79 ± 0.01 s at one try (12 stores), 13.35 ± 0.03 at two (5), 16.93 ± 0.02
+at three (6): 6.2 s plus 3.6 s a try, as on the first report; a key known, 3.18 ± 0.01 s. Both reports stand: the
+first is what the circuit gave with the showing's fault, the second with it repaired.
 **Innate share** (`python -m proto.lif.lang innate S10.3:marked`): 6,537,320 synapses, 31.35 % innate (step 2: 21.69 %):
 what the three clocks and the relays add is wired. No wired counterpart is counted.
 
 No Brian2 check (owed, with steps 1 and 2).
 ## Not yet
 
-The kind's first thing lost from its listing (step 3's four stores), the trial inside S09's errand (its needs, its body and its learned order of acts around these clocks), the other marks (doubt that lasts across questions, what was looked at), the
+The trial inside S09's errand (its needs, its body and its learned order of acts around these clocks), the other marks (doubt that lasts across questions, what was looked at), the
 innate share against the wired agent's `ruled_out`, Brian2.
