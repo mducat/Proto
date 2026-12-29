@@ -54,6 +54,16 @@ Named late, the pool has opened on the thing alone; named early, the relation al
 **Lives after the fix.** The report's twelve seeds played again, `recruited` only (`results/s09b_fixed_same.txt`; not a new report, three of these seeds were traced): 11 lives of 12 end with the order (9 before), from need 13.4 ± 0.4; 957 places of 976 named right (0.98; 0.90 before). The three lives lost before now learn it. One life (171), right before, now has a link written on another's cells (19 places wrong) and does not learn. The four report seeds never used (176 to 179, four conditions, `results/s09b_fixed_new.txt`): 281 places of 282 right, none wrong; 3 lives of 4 with the order, the fourth lost to an act that did not end, with the answer played too; `unpaid` 0 of 4, `by chance` 0 of 4.
 
 **A report of the corrected circuit, its seeds and bars written before it is run.** Seeds 180 to 191, opened for it (`MORE_REPORT_SEEDS`, never read). The bars are the first report's, unchanged: `recruited` ends with the order in 9 lives of 12 or more; `unpaid` and `by chance` in none; places named right over 0.95. The first report (9 of 12, 0.90) stays above, beside it.
+**The corrected circuit's report, seeds 180 to 191, 24 needs a life, GPU** (`results/s09b_report2_a.txt` to `_d`). Both bars passed.
+
+| condition | lives with the order | from need | places named right | needs met, last 8 | acts, last 8 | a need, s | its questions, s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `recruited` | 11 of 12 | 14.6 ± 0.7 | 951 of 955 (2 wrong, 2 unnamed); by life 1.00 ± 0.00 | 1.00 ± 0.00 | 4.06 ± 0.06 | 19.1 ± 0.5 | 7.29 ± 0.01 |
+| `played` | 11 of 12 | 14.6 ± 0.7 | 925 of 928 | 1.00 ± 0.00 | 4.06 ± 0.06 | 19.1 ± 0.5 | 7.29 ± 0.01 |
+| `unpaid` | 0 of 12 | | 1,625 of 1,630 | 0.88 ± 0.02 | 16.1 ± 0.8 | 49.0 ± 2.1 | 18.9 ± 0.8 |
+| `by chance` | 0 of 12 | | 0 of 864 | 0.00 ± 0.00 | | | |
+
+No life is lost to the store: the two places wrong (seed 181, one store named for another, twice) are in a life that ends with the order. The one life that does not (190) meets its last eight needs with every place right and is the same with the answer played: one need of its last eight takes more than four acts, which is the choice's, not the memory's.
 **As a law.** A link written on another link's cells answers for both, whole and steady for the life: what fails is one fact, every time, not every fact one time in ten. It falls on facts of the same relation, and the more so the less the relation and the pool's opening come together: 1 seed in 20 to 30 after the fix, 3 in 20 before, 16 in 20 with the relation late. The pool's exclusion of used cells is what a timing can defeat; it is the store's weak point, in S03 as here.
 ## What stays given (step 1)
 
