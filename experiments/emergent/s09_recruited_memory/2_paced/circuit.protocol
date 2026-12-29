@@ -89,8 +89,11 @@ def shown_next(what, r, t=None):           # a thing shown, with the relation th
     else:
         take_in(t, what)
         glance(what, 350)
-    pulse told_rel[r], told_inv[INV[r]] for 250 + LAG
-    wait LAG
+    # the relation is named well before the pool opens: its relay answers 50 to 200 ms late, and a relation that comes as the pool opens or after lets
+    # the new fact take the cells of an older link of the same relation (the doc: two links on the same cells)
+    pulse told_rel[r], told_inv[INV[r]] for 250 + LEAD
+    pulse clear_link for LEAD              # and the links are held down until then: the relation alone lights an older link of its own
+    wait LEAD
     pulse new_link for 250
     wait 100
     pulse write_link for 150

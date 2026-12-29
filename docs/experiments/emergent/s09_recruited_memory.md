@@ -36,6 +36,24 @@ S08's bench (its second rule: the units held back by the lines they were not wri
 - **Three lives (165, 174, 175) do not end with the order, and all three by the store**: a thing's token answers for its neighbour's (key 7 for key 6 in the three; store 5 for 4, store 4 for 3), 116 times in all, at the showing already (taught 0.94 ± 0.04). No question names nothing, none is left unended by the clock. With the right place played the same three lives learn the order (12 of 12): the choice is not what fails.
 - **As a prediction**: the errors are confusions of two things whose patterns are neighbours, whole and steady within a life (a need sent to the wrong place every time, not one time in ten), and they fall on 3 lives of 12, not evenly. Step 1 had the same pair (key 7 for key 6) in three lives too, but for two needs each: asked through relays of 20 cells, the store confuses the same things more often. Not traced to the cells; the decoder (`proto.lif.decode`) is the tool for it.
 - The tuning seeds (8 of 8, no place wrong in 598) did not show this: they flattered the result.
+### The confusion traced (2026-12-29)
+
+**Where it is.** The cells that fire at each write were recorded on the failing seeds (the decoder's recorder cannot follow this protocol, whose waits are on the network; the same reading was done on a run as it goes). The tokens are distinct: two things share 0 or 1 cell of about 50 in `shown`. What is shared is a **link**: two facts of the same relation (`kept in` from two things, `opened by` from two stores) fire the same cells of `link_on` at their writes, 44 to 68 cells of about 75 in every question that failed (seeds 8, 165, 175), 0 to 27 in the seeds without a fault. The second fact is written on the cells of the first, and a question that names the relation from the second thing follows the first thing's link: the neighbour's store, then the neighbour's key. It is not a resemblance of the things (the pairs confused share one feature of three as often as two).
+
+**Why.** The store's pool keeps a new fact off the cells already used, when the relation and the pool's opening come together, as its own inputs do in S03 and in step 1. Through a relay the relation comes 50 to 200 ms after it is named, by the seed. Three timings were tried on the store alone, tuning seeds 0 to 19, 12 questions a seed:
+
+| the relation named | seeds with a fault, of 20 | places right |
+|---|---:|---:|
+| 150 ms before the pool opens (as reported) | 3 | 0.97 ± 0.01 taught, 0.99 ± 0.01 kept |
+| as the pool opens | 16 | |
+| 300 ms before | 11 | |
+| 300 ms before, the links held down until the pool opens | 0 | 240 of 240 |
+
+Named late, the pool has opened on the thing alone; named early, the relation alone lights an older link of its own, which the pool does not put out. Finer relays (four of 20 cells a relation) change which seeds fail, not how many (2 of 20). The fix kept: the relation is named 300 ms before, and `clear_link` holds the links down until the pool opens (`LEAD`, the protocol's `shown_next`).
+
+**Lives after the fix.** The report's twelve seeds played again, `recruited` only (`results/s09b_fixed_same.txt`; not a new report, three of these seeds were traced): 11 lives of 12 end with the order (9 before), from need 13.4 ± 0.4; 957 places of 976 named right (0.98; 0.90 before). The three lives lost before now learn it. One life (171), right before, now has a link written on another's cells (19 places wrong) and does not learn. The four report seeds never used (176 to 179, four conditions, `results/s09b_fixed_new.txt`): 281 places of 282 right, none wrong; 3 lives of 4 with the order, the fourth lost to an act that did not end, with the answer played too; `unpaid` 0 of 4, `by chance` 0 of 4.
+
+**As a law.** A link written on another link's cells answers for both, whole and steady for the life: what fails is one fact, every time, not every fact one time in ten. It falls on facts of the same relation, and the more so the less the relation and the pool's opening come together: 1 seed in 20 to 30 after the fix, 3 in 20 before, 16 in 20 with the relation late. The pool's exclusion of used cells is what a timing can defeat; it is the store's weak point, in S03 as here.
 ## What stays given (step 1)
 
 - The store's four areas, their pools and their rule of excitability (S03's).
@@ -165,4 +183,5 @@ What S08.3 has and this agent lacks: a supposition where a link is missing, a be
 
 - **The marks on a token** (above), for the agent's suppositions and looks to move onto recruited tokens.
 - **Places and plans (S05)** have no use in the errand's world, where going is the world's: they need a world with a map.
-- **Two things confused** (3 lives of 12 in step 2's report, the same pair in step 1's): not traced to the cells. Candidates: the features of neighbouring things overlap in the pattern shown; the relays' 20 cells give a coarser cue than the protocol's 81.
+- **A link written on another's cells** still happens in one life of 12 after the fix (seed 171). The pool's exclusion of used cells would have to hold whatever the timing: a brake on a used cell that outlasts the relation's onset, in `lib/emergent/recruited_tokens`; not tried, it changes S03's and S05's circuits too.
+- **No report on new seeds after the fix**: 176 to 179 were the last four of the list.

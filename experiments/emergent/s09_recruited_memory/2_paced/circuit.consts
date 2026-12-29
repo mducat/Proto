@@ -32,3 +32,4 @@ EMPTY_TOKENS = [15, 29]
 END_NEAR = [22]                      # the store stands
 END_FAR = [36]                       # the key stands
 LAG = 150                            # ms: by how much a relay answers late
+LEAD = 300 ?LEAD                     # ms: by how much a relation is named before the pool of a link opens
