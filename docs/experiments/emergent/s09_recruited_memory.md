@@ -23,6 +23,19 @@ S08's bench (its second rule: the units held back by the lines they were not wri
 
 **Nothing is held across the errand.** The store is asked again at each want; a destination held for a whole errand (15 to 40 s) is not tried.
 
+**Report, seeds 164 to 175, 24 needs a life, GPU** (`results/s09b_report_a.txt`, `_b`, `_c`). The bar on lives is passed at its edge; the bar on places is missed.
+
+| condition | lives with the order | from need | places named right | needs met, last 8 | acts, last 8 | a need, s | its questions, s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `recruited` | 9 of 12 | 13.9 ± 0.6 | 0.90 (1,069 of 1,185); by life 0.95 ± 0.04 | 0.82 ± 0.11 | 4.00 ± 0.00 | 18.3 ± 0.4 | 7.30 ± 0.01 |
+| `played` | 12 of 12 | 13.8 ± 0.5 | 0.94 (906 of 963) | 1.00 ± 0.00 | 4.00 ± 0.00 | 18.3 ± 0.3 | 7.29 ± 0.01 |
+| `unpaid` | 0 of 12 | | 0.91 (1,578 of 1,733) | 0.79 ± 0.07 | 16.2 ± 0.7 | 52.0 ± 2.7 | 22.1 ± 1.5 |
+| `by chance` | 0 of 12 | | 0 of 864 | 0.00 ± 0.00 | | | |
+
+- **Nine lives are as on the tuning seeds**: every place named right, the order from need 13.9, four acts a need.
+- **Three lives (165, 174, 175) do not end with the order, and all three by the store**: a thing's token answers for its neighbour's (key 7 for key 6 in the three; store 5 for 4, store 4 for 3), 116 times in all, at the showing already (taught 0.94 ± 0.04). No question names nothing, none is left unended by the clock. With the right place played the same three lives learn the order (12 of 12): the choice is not what fails.
+- **As a prediction**: the errors are confusions of two things whose patterns are neighbours, whole and steady within a life (a need sent to the wrong place every time, not one time in ten), and they fall on 3 lives of 12, not evenly. Step 1 had the same pair (key 7 for key 6) in three lives too, but for two needs each: asked through relays of 20 cells, the store confuses the same things more often. Not traced to the cells; the decoder (`proto.lif.decode`) is the tool for it.
+- The tuning seeds (8 of 8, no place wrong in 598) did not show this: they flattered the result.
 ## What stays given (step 1)
 
 - The store's four areas, their pools and their rule of excitability (S03's).
@@ -152,4 +165,4 @@ What S08.3 has and this agent lacks: a supposition where a link is missing, a be
 
 - **The marks on a token** (above), for the agent's suppositions and looks to move onto recruited tokens.
 - **Places and plans (S05)** have no use in the errand's world, where going is the world's: they need a world with a map.
-- **The unsteady fact** of step 1 (seed 0) is not traced to its cells; step 2, which wipes harder between the steps of a question, named every place right on the same seeds.
+- **Two things confused** (3 lives of 12 in step 2's report, the same pair in step 1's): not traced to the cells. Candidates: the features of neighbouring things overlap in the pattern shown; the relays' 20 cells give a coarser cue than the protocol's 81.
