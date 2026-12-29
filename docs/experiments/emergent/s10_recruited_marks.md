@@ -202,7 +202,92 @@ the bars as written, one run each. Two stores a seed; means over seeds, ± stand
   try (`known` 1.00; 0.92 ± 0.08 in one batch of five keys).
 - The same circuit as step 1: nothing was changed or tuned for this step.
 
+## Step 3: the trial at the network's own pace (`3_own_pace`, 2026-12-29)
+
+**The question.** In step 2 the protocol paced every step: it asked the store, called the kind, emptied the areas,
+told the mark when to listen and wrote the fact. Does the same circuit find a fact by trying when the network paces all
+of it and the world only answers? Here the protocol is the world: it puts the network before a store (`wants`, the
+store's look), tries the key named when the network says one stands (`stands`, `offered`), then opens (`opened`, the
+key seen in the lock) or says no (`refuted`). Nothing else.
+
+**What was added.** Three clocks of beats (S09's `ring`), each started by a state and stopped by another:
+`ask` (a want opens it: the store emptied, the store's look let in, `opened by` named, the token left read),
+`attempt` (started when the store was asked and nothing opened, and again after each no: the kind called, its things
+asked for, the marks heard, one thing left standing) and `note` (started when a key proposed has opened: the store, then
+the key in the lock, the relation and a new link written). What the protocol drove in step 2 the clocks drive through
+relays (S09's way for a need): the looks, the kind (a line of its own here, known by no look), the relations, the
+links' `new` and `write` signals, `listing`, `weighing`. The mark, the kind's area and the store are step 2's.
+The language took one change: `use ... without x` takes one input out of a declaration of several (`input a, b, x`)
+and leaves the others, where it refused before (no circuit written used it; a test).
+
+**A fault found on the way, and its law.** With a single fact written (`store A opened by key a`), another store asked
+for its key named `a`: probed by hand, the relation alone lit the link, with nothing where the network stands. On step
+2's circuit the same probe lights nothing. The relations went by relays of 20 neurons at twice the weight (S09's way),
+where the inputs they stand for had 40: a relay fires at some 150 Hz where the input fired at 120, and S03's floor
+under a link no longer held one input down. S09 has the same relays and does not show it: there every thing asked has a
+fact, and the facts of a relation compete. A first repair (floor 4.0, token's weight 1.8) was what the bars below were
+first run with; the repair kept gives the relations' relays the 40 neurons and the weights of S03, at S03's floor. The
+prediction it leaves: a store with few facts gives a relation's only fact to things that have none as soon as one input
+alone passes the floor, and the margin is narrow.
+**Predictions and bars (written after the development on seeds 0 to 7, before seeds 8 to 19).**
+1. *Found at its own pace.* `marked` finds the key for at least 0.9 of the stores, with `repeats` at most 0.1 a store.
+2. *The mark does it.* `no mark` finds fewer, by more than 2 standard errors of the difference.
+3. *Known after.* Wanted open again, the store names its key at once for at least 0.85 of the stores (`known`), and
+   before any fact a store names nothing for at least 0.9 (`before`).
+4. *Time is the number of tries.* A store takes a time that grows with the keys tried, each try a turn of the second
+   clock (about 3.3 s); wanted open again it takes one question (about 3.2 s), not a search. Stated as a prediction of
+   the circuit: the time to a fact found is linear in the tries, and a fact known costs one question whatever the
+   number of keys.
+The bars fail if any of 1 to 3 fails. A failure stays in this file.
+
+Seeds 0 to 7 (GPU, three keys, two stores, development):
+
+| condition | before | found | tries | repeats | known | seconds | seconds, known |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| marked | 1.00 | 1.00 | 1.94 ± 0.20 | 0.00 | 0.94 ± 0.06 | 13.2 ± 0.7 | 3.4 ± 0.3 |
+| no mark | 1.00 | 0.31 ± 0.13 | | 1.81 ± 0.39 | 0.31 ± 0.13 | 15.9 ± 1.0 | 12.0 ± 1.6 |
+| by chance | 0.00 | 0.25 ± 0.13 | | 0.50 ± 0.19 | 0.31 ± 0.13 | 9.5 ± 0.5 | 7.7 ± 1.0 |
+**Seeds 8 to 19, first run (`results/s10c_tune20.txt`): bar 3 missed.** `marked`: found 0.92 ± 0.06 (22 stores of 24),
+repeats 0, before 0.96 ± 0.04, known 0.83 ± 0.07 (bar: 0.85); `no mark` found 0.33 ± 0.11. The losses read one by one:
+a store's key not found twice because the state `asked` did not hold (it was set from a beat that the state itself
+cuts short; the states that end a clock are now set from a signal that outlasts its beat, and the world's no lasts
+400 ms instead of 200, so that the states it clears run down), and twice the other store's key named (the fault above,
+of which the first repair left a part). With the repair kept, the same seeds (`results/s10c_tune20b.txt`, seen by then,
+so indicative): found 0.96 ± 0.04, repeats 0, before 1.00, known 0.96 ± 0.04; `no mark` found 0.25 ± 0.10; `by chance`
+found 0.29 ± 0.10 with nothing right before (0.00); five keys found 0.75 ± 0.17 and 0.83 ± 0.11 (six seeds each).
+
+**Report, seeds 220 to 231 (never read; GPU, `results/s10c_report.txt`): bars 1 and 3 missed.**
+
+| condition | before | found | tries | repeats | known | seconds | seconds, known |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| marked | 1.00 | 0.83 ± 0.09 (20 of 24) | 1.77 ± 0.23 | 0.00 | 0.83 ± 0.09 | 12.9 ± 0.7 | 5.0 ± 1.0 |
+| no mark | 1.00 | 0.54 ± 0.11 (13 of 24) | 1.67 ± 0.37 | 1.54 ± 0.30 | 0.50 ± 0.11 | 14.8 ± 0.9 | 10.1 ± 1.6 |
+| by chance | 0.00 | 0.46 ± 0.11 | 1.00 | 0.00 | 0.46 ± 0.11 | 8.0 ± 0.3 | 5.3 ± 0.4 |
+| marked, five keys (220 to 225) | 1.00 | 1.00 | 2.75 ± 0.25 | 0.00 | 1.00 | 16.0 ± 0.9 | 3.2 ± 0.0 |
+| marked, five keys (226 to 231) | 1.00 | 0.83 ± 0.11 | 2.75 ± 0.36 | 0.00 | 0.83 ± 0.11 | 17.3 ± 0.5 | 6.2 ± 1.9 |
+
+- Bar 1 (found at least 0.9): **missed**, 20 stores of 24. No key was proposed twice (repeats 0 over the 24 stores).
+- Bar 2 (the mark does it): passed narrowly, 0.83 against 0.54, 2.1 standard errors of the difference. Without the
+  mark a refused key comes back 1.5 times a store.
+- Bar 3: `before` 1.00 passed; `known` 0.83 **missed** (bar 0.85). Every store whose key was found names it at once
+  when wanted open again (20 of 20, none tried another key); the four misses are the four stores whose key was not
+  found.
+- The four stores not found (seeds 221 twice, 224, 225) behave alike: two keys proposed and refused, then nothing
+  proposed, on both passes, and the key never proposed is the right one; three times of four it is the first key met,
+  the one filed when the kind's own assembly is recruited. Read from the times and the counts, not from the cells: the
+  key is not among the things its kind lights (step 1's `covered`, 23 or 24 of 24 there, where the kind was a look and
+  not a line through a relay). Seed 12 of the tuning seeds shows the same on its timeline. Not repaired: the report
+  seeds are read.
+- Prediction 4, the time a store takes (the 20 stores found): 9.78 ± 0.01 s at one try (9 stores), 13.33 ± 0.02 s at
+  two (6), 16.96 ± 0.04 s at three (5): 6.2 s plus 3.6 s a try, with no spread to speak of (the clocks are the
+  network's). Wanted open again, a store whose key is known takes 3.17 ± 0.01 s (20 stores), whatever the tries it had
+  taken to find: one question, no search.
+
+**Innate share** (`python -m proto.lif.lang innate S10.3:marked`): 6,537,320 synapses, 31.35 % innate (step 2: 21.69 %):
+what the three clocks and the relays add is wired. No wired counterpart is counted.
+
+No Brian2 check (owed, with steps 1 and 2).
 ## Not yet
 
-The mark in the errand (S09's agent, where the network paces the proposals and hears the world itself), the other marks (doubt that lasts across questions, what was looked at), the
-innate share against the wired agent's `ruled_out`, a report, Brian2.
+The kind's first thing lost from its listing (step 3's four stores), the trial inside S09's errand (its needs, its body and its learned order of acts around these clocks), the other marks (doubt that lasts across questions, what was looked at), the
+innate share against the wired agent's `ruled_out`, Brian2.

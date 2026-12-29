@@ -72,7 +72,8 @@ USE = re.compile(r'(\s*)use\s+"([^"]+)"(?:\s*@\s*(\w+))?(?:\s+without\s+(\w+(?:\
 def _without(lines: list[str], names: list[str], where: str) -> tuple[list[str], dict[str, int]]:
     """The lines of a library with every statement that names one of `names` taken out (`use "lib" without a, b`):
     its definition, what is written into it, what reads it. Each becomes a `pass` that keeps the line as a comment,
-    so that the lines keep their numbers and a block left empty still stands. A declaration of several names
+    so that the lines keep their numbers and a block left empty still stands. Inputs or buses declared
+    together (`input a, b`) lose the ones named and keep the others; a declaration of several states or registers
     (`state a, b`) is refused: it would take the others with it."""
     out, counts = [], dict.fromkeys(names, 0)
     for line in lines:
@@ -81,6 +82,16 @@ def _without(lines: list[str], names: list[str], where: str) -> tuple[list[str],
         hit = [n for n in names if n in words]
         if not hit or not code.strip() or code.strip().endswith(":"):
             out.append(line)
+            continue
+        several = re.match(r"(\s*)(input|bus)\s+(\w+(?:\s*,\s*\w+)+)\s*(:.*)?$", code)
+        if several and not set(hit) - set(_commas(several.group(3))):
+            # inputs or buses declared together: the ones named go, the others stay declared
+            kept = [n for n in _commas(several.group(3)) if n not in hit]
+            for n in hit:
+                counts[n] += 1
+            head, rest = several.group(1), f" {several.group(4)}" if several.group(4) else ""
+            out.append(f"{head}{several.group(2)} {', '.join(kept)}{rest}  # without {', '.join(hit)}" if kept
+                       else f"{head}pass  # without {', '.join(hit)}: {code.strip()}")
             continue
         if re.match(r"\s*(state|input|bus|register)\b[^:]*,", code):
             raise SyntaxError(f"{where}: `without {hit[0]}` would take out a declaration of several names: "

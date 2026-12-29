@@ -280,6 +280,11 @@ def test_use_without_takes_out_the_library_lines_that_name_a_population(tmp_path
     (top / "circuit.net").write_text('use "../base" without s\n', encoding="utf-8")
     with pytest.raises(SyntaxError, match="several names"):
         compile_net(top)
+    # inputs declared together: the one named goes, the others stay declared
+    (base / "circuit.net").write_text("input tonic, a, b\ng = a while b\n", encoding="utf-8")
+    (top / "circuit.net").write_text('use "../base" without b\ninput c\ng = a while c\n', encoding="utf-8")
+    names = {p.name for p in compile_net(top)[1].circuit().populations}
+    assert {"a", "c", "g"} <= names and "b" not in names
 
 
 def test_a_pinned_use_whose_folder_changed_takes_the_copy_kept_at_its_pin(tmp_path):

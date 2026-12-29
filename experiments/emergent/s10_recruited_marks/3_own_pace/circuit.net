@@ -1,0 +1,140 @@
+title "A fact found by trying, at the network's own pace"
+# Step 2's bench with the steps of a trial moved from the protocol into the network. Before a store it wants open, a clock
+# of beats asks the store for its key; if the world does not open, a second clock proposes one of the keys, again after
+# each no (which marks the key refused); when the world opens, a third writes the fact. The world says no or opens, no more.
+part "the steady signals"
+    input tonic                                 # the gates', at its rate
+    input floor_on                              # the store's (S03's `tonic`, at its rate)
+use "lib/emergent/recruited_tokens" @ d6a89b1f98fd without tonic, relation, inverse, feature, new_link, write_link
+
+part "the store heard through relays: what the protocol tells at the showing, the network can tell itself later"
+    link_on until floor_on : LINK_FLOOR              # a fact needs its two inputs
+    link_back until floor_on : LINK_FLOOR
+    input told_look : FEATURES                  # a look shown from outside
+    input told_kind                             # the kind, known by no look: a line of its own (as S09's needs)
+    input told_rel : RELATIONS                  # a relation named from outside
+    input told_inv : RELATIONS
+    input told_new_link, told_write_link
+    for f in range(FEATURES):
+        store_seen[f] = store_look[f] & facing
+        key_seen[f] = key_look[f] & minding
+        look_on[f] = any(told_look[f], store_seen[f], key_seen[f])
+        feature[f] = floor_on & look_on[f]
+        shown_mix += feature[f] : LOOK_IN
+        shown <~ feature[f] when write_shown : LOOK_SEEN
+    kind_on = any(told_kind, calling)
+    kind_cue = floor_on & kind_on
+    shown_mix += kind_cue : KIND_IN
+    shown <~ kind_cue when write_shown : KIND_SEEN
+    for r in range(RELATIONS):
+        if r == R_OPENED_BY:
+            rel_on[r] = any(told_rel[r], naming_ask, naming_note)
+            inv_on[r] = any(told_inv[r], naming_ask)       # a question names its relation on both sides
+        if r == R_OPENS:
+            rel_on[r] = any(told_rel[r])
+            inv_on[r] = any(told_inv[r], naming_note)
+        relation[r] = floor_on & rel_on[r]
+        inverse[r] = floor_on & inv_on[r]
+        on_mix += relation[r] : REL_IN
+        back_mix += inverse[r] : REL_IN
+        link_on <~ relation[r] when write_link : REL_BY
+        link_back <~ inverse[r] when write_link : REL_BY
+    new_link_on = any(told_new_link, fresh)
+    new_link = floor_on & new_link_on
+    write_link_on = any(told_write_link, writing)
+    write_link = floor_on & write_link_on
+    link_shut = !new_link
+    area(link_on, on_pool, on_brake, on_used, on_mix, link_shut, new_link, write_link, clear_link, NEW_LINK, HOLD_LINK)
+    area(link_back, back_pool, back_brake, back_used, back_mix, link_shut, new_link, write_link, clear_link, NEW_LINK, HOLD_LINK)
+    link_on <~ current when write_link : LINK_FROM
+    link_back <~ shown when write_link : FROM_SHOWN
+    shown <~ link_on when write_link : TO
+    current <~ link_back when write_link : TO
+
+part "the things of a kind: an assembly a kind, written onto each thing said to be one"
+    input new_kind, write_kind, clear_kind
+    input told_listing                          # the things of the kind in view are asked for
+    listing_on = any(told_listing, listing_due)
+    listing = floor_on & listing_on
+    bus kin, kin_pool, kin_used, kin_mix, kin_brake
+    kind_shut = !new_kind
+    kin until floor_on : FLOOR                  # silent unless something is new or the things are asked for
+    kin += listing : LISTING
+    area(kin, kin_pool, kin_brake, kin_used, kin_mix, kind_shut, new_kind, write_kind, clear_kind, NEW_LINK, HOLD_LINK)
+    kin_mix += shown : SPREAD
+    kin <~ shown when write_kind : OF_KIND
+    current <~ kin when write_kind : TO_THING
+    input filing                                # a thing is being written under a kind
+    current <~ kin scaled by filing : by=HUSH   # ... and the kind's other things are not called meanwhile
+
+part "ruled out: what was proposed and refuted is held back"
+    weighing = floor_on & weighing_due          # a proposal is being made: the marks are heard
+    input refuted                               # the world's answer to what was tried
+    input new_question                          # the marks of one question do not last into the next
+    bus ruled                                   # inhibitory cells: silent unless driven
+    ruled += weighing : HEARD
+    ruled += refuted : SET
+    current <~ ruled when refuted cleared by new_question : RULED
+
+part "the world before it"
+    input wants                                 # it stands before a store it wants open
+    input store_look : FEATURES                 # what the store looks like, as long as it stands there
+    input key_look : FEATURES                   # the key in the lock, once it has opened
+    input opened                                # the world's yes to the key tried (its no: `refuted`)
+
+part "first the store is asked for its key"
+    state asked cleared by new_question
+    state begun cleared by new_question
+    kick = wants & !begun
+    ring ask : ASK_BEATS started by kick stopped by asked
+    begun <- ask[0]
+    for b in range(ASK_BEATS):
+        ask[b] until new_question
+    ask_over = slow(any([ask[ASK_OVER]]))       # a state is set from a signal that outlasts its beat: the state stops
+    asked <- ask_over                           # the clock, and a beat cut short left it half set (seed 8)
+    asked <- opened
+    stands = slow(any([ask[b] for b in ASK_STANDS]))   # what the store names stands now: the world may try it
+
+part "then a key is proposed, as long as none has opened"
+    state trying cleared by refuted, new_question
+    state offered cleared by refuted, new_question
+    kick_try = asked & !trying & !refuted & !opened & !unlocked
+    ring attempt : TRY_BEATS started by kick_try stopped by offered
+    trying <- attempt[0]
+    for b in range(TRY_BEATS):
+        attempt[b] until new_question
+    try_over = slow(any([attempt[TRY_OVER]]))
+    offered <- try_over                         # the key proposed stands: the world may try it
+
+part "and the fact is written when a key proposed has opened"
+    state unlocked cleared by new_question
+    unlocked <- opened
+    state begun_note cleared by new_question
+    state noted cleared by new_question
+    kick_note = unlocked & trying & !begun_note # a key the store named itself is written nowhere again
+    ring note : NOTE_BEATS started by kick_note stopped by noted
+    begun_note <- note[0]
+    for b in range(NOTE_BEATS):
+        note[b] until new_question
+    note_over = slow(any([note[NOTE_OVER]]))
+    noted <- note_over
+
+part "what the beats do"
+    facing = slow(any([ask[b] for b in ASK_FACE] + [note[b] for b in NOTE_FACE]))      # the eye on the store
+    minding = slow(any([note[b] for b in NOTE_KEY]))                                   # the eye on the key
+    calling = slow(any([attempt[b] for b in TRY_KIND]))                                # the kind called to mind
+    naming_ask = slow(any([ask[b] for b in ASK_NAME]))
+    naming_note = slow(any([note[b] for b in NOTE_NAME]))
+    listing_due = slow(any([attempt[b] for b in TRY_LIST]))
+    weighing_due = slow(any([attempt[b] for b in TRY_WEIGH]))
+    fresh = slow(any([note[b] for b in NOTE_NEW]))
+    writing = slow(any([note[b] for b in NOTE_WRITE]))
+    wipe_shown = slow(any([ask[b] for b in ASK_EMPTY + ASK_TOKENS] + [attempt[b] for b in TRY_EMPTY + TRY_TOKENS] + [note[b] for b in NOTE_EMPTY + NOTE_SHOWN]))
+    wipe_current = slow(any([ask[b] for b in ASK_EMPTY + ASK_TOKENS] + [attempt[b] for b in TRY_EMPTY + TRY_TOKENS] + [note[b] for b in NOTE_EMPTY]))
+    wipe_links = slow(any([ask[b] for b in ASK_EMPTY + ASK_LINKS] + [attempt[b] for b in TRY_EMPTY] + [note[b] for b in NOTE_EMPTY + NOTE_LINKS]))
+    wipe_kin = slow(any([ask[b] for b in ASK_EMPTY] + [attempt[b] for b in TRY_EMPTY + TRY_KIN_OFF] + [note[b] for b in NOTE_EMPTY + NOTE_SHOWN]))
+    shown until wipe_shown : WIPE
+    current until wipe_current : WIPE
+    link_on until wipe_links : WIPE
+    link_back until wipe_links : WIPE
+    kin until wipe_kin : WIPE

@@ -1,0 +1,61 @@
+use "lib/emergent/recruited_tokens" @ 6f38fa6240d9
+# S09's scaffolding: two steady signals, relays that weigh as the inputs they stand for
+WIRING = "even"
+WIRING_BY_LOT = r"(shown|current|on|back|kin)(_(mix|pool|brake|used))?|link_(on|back)|name_\d+|ruled"
+tonic : rate=47
+floor_on : rate=120
+told_rel, told_inv, told_new_link, told_write_link : size=40, rate=120
+told_look : size=27, rate=120          # three features a thing
+told_kind : size=81, rate=120          # as many neurons on as a look's three features
+RELAY = {w: 10 ?RELAY, veto: 250}
+feature, kind_cue : RELAY
+relation, inverse : w=10, veto=250, size=40      # as many neurons as the inputs they stand for
+new_link, write_link : w=10, veto=250, size=40      # as many neurons as the inputs they stand for
+look_on, kind_on, rel_on, inv_on, new_link_on, write_link_on : w=9
+# a look's or the kind's relay has 20 neurons: what it sends weighs as much more as the input it stands for had neurons
+LOOK_IN = {w: 6 * 27 / 20 ?LOOK_IN, p: 0.1}
+LOOK_SEEN = {w: 3 * 27 / 20 ?LOOK_SEEN}
+KIND_IN = {w: 6 * 4 ?KIND_IN, p: 0.1}
+KIND_SEEN = {w: 3 * 4 ?KIND_SEEN}
+REL_X = 1.0 ?REL_X                       # S03's weights: with 20 neurons at twice the weight, a relation alone lit the only fact written
+REL_BY = {w: 2.1 * REL_X, p: 0.5}
+REL_IN = {w: 6 * REL_X, p: 0.1}
+# the things of a kind: the sizes of the store's areas
+kin : size=CELLS
+kin_pool, kin_brake : size=100
+kin_used : size=40
+kin_mix : size=200
+new_kind, write_kind, clear_kind, told_listing : size=40
+listing : w=10, veto=250, size=40
+listing_on : w=9
+filing : rate=120
+TO_THING = {w: 2.6 ?TO_THING}          # as a link's onto the token it leads to
+HUSH = 0.0
+LISTING = {w: 0.5 ?LISTING, p: 1}      # makes up for the floor, no more: the kind in view decides which cells
+OF_KIND = {w: 1.2 ?OF_KIND, p: 0.5}    # a kind lights its assembly alone: one input, where a link has two
+# the mark
+ruled : size=100
+refuted, new_question : rate=120
+weighing : RELAY
+HEARD = {w: 6 ?HEARD, p: 1}
+SET = {w: 6 ?SET, p: 1}
+NO_MARK = "no mark" in str(condition)     # the lesion: the mark's synapses weigh nothing
+RULED = {w: 0.0 if NO_MARK else 1.0 ?RULED, inhibit: True}
+DEBUG = 0 ?DEBUG
+# the clocks (S09's values)
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16}
+KEPT = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+wants, opened : rate=100
+store_look, key_look : size=27, rate=120
+store_seen, key_seen, kick, kick_try, kick_note : AND
+asked, begun, trying, offered, unlocked, begun_note, noted : KEPT, relay=WANT, clear=W53.reset
+ask, attempt, note : hold=4 ?BEAT, w_start=40
+ask.until, attempt.until, note.until : w=W53.reset
+stands, facing, minding, calling, naming_ask, naming_note, listing_due, weighing_due, fresh, writing : w=1 ?SIGNAL
+wipe_shown, wipe_current, wipe_links, wipe_kin, ask_over, try_over, note_over : w=1 ?SIGNAL
+WIPE = {w: 120 ?WIPE}
+LINK_FLOOR = {w: 1.8 ?LINK_FLOOR}        # S03's floor under a link: one input alone stays under it
+LINK_FROM = {w: 0.9 ?FROM, p: 0.5}       # S03's: the token where the network stands onto a link

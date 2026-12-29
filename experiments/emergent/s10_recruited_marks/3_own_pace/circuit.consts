@@ -1,0 +1,43 @@
+use "lib/emergent/recruited_tokens" @ a080244a840c
+# S03.2's looks: three features of eight each, two things sharing two at most
+CODES = [(0, 1, 2), (0, 3, 4), (0, 5, 6), (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 4, 5), (0, 1, 3), (0, 2, 4), (0, 5, 7), (1, 2, 5), (4, 6, 7)]
+FEATURES = 8
+RELATIONS = 2
+R_OPENED_BY, R_OPENS = 0, 1
+INV = [1, 0]
+MOVES = ["opened by", "opens"]
+PLACES = 2 ?STORES                   # stores, each opened by one of the keys
+STORES = int(PLACES)
+THINGS = 3 ?MEMBERS                  # keys (2 to 5)
+MEMBERS = int(THINGS)
+TOKENS = 13                          # probes, one a token (reading only)
+SETTLE = 700 ?SETTLE                 # ms: from the question's words to the reading of what is proposed
+LAG = 150                            # ms: by how much a relay answers late
+LEAD = 300 ?LEAD                     # ms: by how much a relation is named before the pool of a link opens (S09)
+# the clocks: beats of about 125 ms; a signal read from a beat comes some 100 ms after it and outlasts it by 250 (S09)
+ASK_BEATS = 32
+ASK_EMPTY = [0, 1]                   # the store emptied
+ASK_FACE = [4]                       # the store before it lights its token
+ASK_LINKS = [9]
+ASK_NAME = [12]                      # opened by
+ASK_TOKENS = [15]
+ASK_STANDS = [22]                    # the key named stands, if the store has one
+ASK_OVER = 30                        # the world did not open
+TRY_BEATS = 26
+TRY_EMPTY = [0, 1]
+TRY_KIND = [4]                       # the kind lights its token
+TRY_LIST = [8]                       # its things are asked for
+TRY_TOKENS = [11]                    # the kind's token out of the way: one of its things takes the place
+TRY_WEIGH = list(range(8, 24))       # the marks heard meanwhile
+TRY_KIN_OFF = [20]                   # the thing taken stands by itself
+TRY_OVER = 24
+NOTE_BEATS = 24
+NOTE_EMPTY = [0, 1]
+NOTE_FACE = [4]                      # the store, where the network stands
+NOTE_SHOWN = [8]                     # then the key in the lock, shown
+NOTE_LINKS = [8, 13]
+NOTE_KEY = [10, 11, 12, 13, 14]
+NOTE_NAME = [12, 13, 14, 15, 16, 17] # opened by, and opens the other way
+NOTE_NEW = [16, 17][:int(2 ?NEW_N)]  # a new link
+NOTE_WRITE = [int(17 ?WRITE_AT)]
+NOTE_OVER = 21

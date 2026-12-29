@@ -636,7 +636,7 @@ def test_the_second_report_seeds_are_named_never_a_default(monkeypatch):
     assert list(_seeds("SEC")) == list(REPORT_SEEDS)
     monkeypatch.setenv("SEC_SEEDS", "report:140:152")
     assert _seeds("SEC") == list(range(140, 152))
-    for text in ("140:152", "report:136:144", "report:215:226"):  # not named as report seeds; over two sets; past the end
+    for text in ("140:152", "report:136:144", "report:255:266"):  # not named as report seeds; over two sets; past the end
         monkeypatch.setenv("SEC_SEEDS", text)
         with pytest.raises(SystemExit):
             _seeds("SEC")

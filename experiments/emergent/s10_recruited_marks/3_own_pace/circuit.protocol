@@ -1,0 +1,187 @@
+# Step 2's bench (keys of one kind, stores, which key opens a store told by nobody), the trial at the network's pace:
+# the protocol is the world, which tries the key named, opens or says no, and nothing else.
+#   before    asked before any try, the store names no key (nothing is known).
+#   found     stores whose key was found within as many tries as there are keys.
+#   tries     tries to the key, the stores where it was found (by chance order, (keys + 1) / 2).
+#   repeats   tries of a key already refused for this store, a store.
+#   known     wanted open again, the store names its key at once.   more: keys tried besides it then (0: none).
+#   seconds   a store takes, from wanting it open to the fact written.   seconds_known: when its key is known.
+# "marked": the result.   "no mark": the synapses of the mark weigh nothing.   "by chance": S03's lesion of the store.
+experiment S10C
+conditions "marked", "no mark", "by chance"
+seeds "S10"
+
+use "lib/emergent/recruited_tokens"
+
+def of(kind):
+    return [(r[0], r[2]) for r in reads(kind)]   # its label, what was read
+def mean_of(values):
+    return float(np.mean(values)) if len(values) else None
+
+measure before = mean_of([g is None for _, g in of("before")])
+measure found = mean_of([g > 0 for _, g in of("tries")])
+measure tries = mean_of([g for _, g in of("tries") if g > 0])
+measure repeats = mean_of([g for _, g in of("repeats")])
+measure known = correct("known")
+measure more = mean_of([g for _, g in of("more")])
+measure seconds = mean_of([g / 1000 for _, g in of("ms")[:STORES]])
+measure seconds_known = mean_of([g / 1000 for _, g in of("ms")[STORES:]])
+
+# what the protocol shows goes by relays, which answer some 150 ms late: what goes by one starts that much earlier
+def glance(what, ms):                      # what: a look (its features), or "kind" (known by no look)
+    if what == "kind":
+        pulse told_kind for ms + LAG
+    else:
+        for f in what:
+            pulse told_look[f] for ms + LAG
+    wait LAG
+
+def take_in(t, what):                      # a new thing: a token recruited in `shown` (t: its probe)
+    glance(what, 300)
+    pulse new_shown for 300
+    wait 100
+    pulse write_shown, called[t] for 200
+    wait 200
+
+def meet_thing(o, t):                      # a new thing, linked to nothing
+    pulse clear_kind for 250
+    clear_all()
+    take_in(t, CODES[o])
+    recruit_current()
+
+def recall(what):                          # a known thing: its token in both areas
+    clear_all()
+    glance(what, 150)
+    wait 300
+
+def file_under(t=None):                    # the thing where the network stands is one of the kind (t: the kind's
+    pulse clear_shown, clear_link, clear_kind for 250   # number if it is new): written under the kind's cells
+    wait 250
+    if t is None:
+        glance("kind", 350)
+        wait 150
+    else:
+        take_in(t, "kind")
+        glance("kind", 350)
+    pulse filing for 500
+    if t is None:
+        pulse told_listing for 250 + LAG
+    else:
+        pulse new_kind for 250
+    wait 100
+    pulse write_kind for 150
+    wait 200
+    pulse clear_current, clear_kind for 250   # it stands at the kind now
+    wait 250
+    if t is None:
+        wait 200
+    else:
+        recruit_current()
+
+def named():                               # the token left lit, as the world hears it
+    wait until *[name[_t] for _t in range(TOKENS)] within 300 from now
+    return None if which is None else int(which.split("_")[1])
+
+def errand(store, store_object, key_objects, key_token, right_key, kind, tag):
+    # The network before a store it wants open. The world only answers: it tries the key named when the network says one
+    # stands, opens if it is the right one (the key is then seen in the lock), says no otherwise. The network asks the
+    # store, proposes, marks and writes at its own pace. Returns the keys tried, and whether it opened.
+    start = now()
+    for f in CODES[store_object]:
+        on store_look[f]
+    on wants
+    wait until stands within 8000 from now
+    wait until *[name[_t] for _t in range(TOKENS)] within 300 from now
+    key = None if which is None else int(which.split("_")[1])
+    score key as kind expect (key_token[right_key] if kind == "known" else None) label tag   # what the world heard
+    if DEBUG:
+        for _area in (link_on, link_back, kin, current, shown):
+            read rate of _area over 300 as "hz" label f"{kind} {tag} {_area}"
+    tried, repeats, opens = [], 0, False
+    for i in range(MEMBERS + 2):
+        if key is not None:
+            repeats += key in tried
+            tried.append(key)
+            if key == key_token[right_key]:
+                opens = True
+                for f in CODES[key_objects[right_key]]:
+                    on key_look[f]
+                pulse opened for 200
+                if kind == "before":       # the fact is written: the world waits for nothing, the protocol does
+                    wait until noted within 6000 from now
+                wait 300
+                for f in CODES[key_objects[right_key]]:
+                    off key_look[f]
+                break
+            pulse refuted for 400          # long enough for the states it clears to run down
+            wait 300
+        if len(tried) > MEMBERS:
+            break
+        wait until offered within 8000 from now
+        if which is None:
+            break
+        key = named()
+        if key is None:                    # at a loss: nothing proposed
+            break
+    off wants
+    for f in CODES[store_object]:
+        off store_look[f]
+    score now() - start as "ms" expect None label tag
+    pulse new_question for 600             # long enough for what a state keeps of itself to run down
+    wait 800
+    return tried, repeats, opens
+schedule:
+    off recording
+    on tonic, floor_on
+    wait 200
+    rng = draw(10)
+    objects = [int(x) for x in rng.permutation(len(CODES))]
+    key_objects, store_objects = objects[:MEMBERS], objects[MEMBERS:MEMBERS + STORES]
+    right = [int(x) for x in rng.integers(0, MEMBERS, STORES)]   # the key of each store: the world's, told to nobody
+    on learning
+    token, kind_token, key_token, store_token = 0, None, [], []
+    for j in rng.permutation(MEMBERS):     # the keys met, each said to be a key
+        j = int(j)
+        meet_thing(key_objects[j], token)
+        key_token.append((j, token))
+        token += 1
+        if kind_token is None:
+            file_under(token)
+            kind_token = token
+            token += 1
+        else:
+            file_under()
+    key_token = dict(key_token)
+    for s in range(STORES):                # the stores met
+        meet_thing(store_objects[s], token)
+        store_token.append(token)
+        token += 1
+    wait 300
+    pulse clear_kind for 250
+    clear_all()
+    pulse new_question for 600             # long enough for what a state keeps of itself to run down
+    wait 800
+
+    for s in rng.permutation(STORES):      # each store wanted open, its key known to nobody
+        s = int(s)
+        question "store " + str(s) + ", wanted open"
+        tried, repeats, opens = errand(s, store_objects[s], key_objects, key_token, right[s], "before", s)
+        score (len(tried) if opens else 0) as "tries" expect None label s
+        score repeats as "repeats" expect None label s
+    for s in range(STORES):                # and wanted open again
+        question "store " + str(s) + ", wanted open again"
+        tried, repeats, opens = errand(s, store_objects[s], key_objects, key_token, right[s], "known", s)
+        score len(tried) - 1 as "more" expect None label s
+    if DEBUG:                              # what lights a link: the relation alone, with a thing that has no fact, by hand
+        for _what, _thing in (("nothing", None), ("a key", CODES[key_objects[0]]), ("store 0", CODES[store_objects[0]])):
+            clear_all()
+            if _thing is not None:
+                glance(_thing, 150)
+                wait 300
+            pulse clear_link for 250
+            wait 300 - LAG
+            pulse told_rel[R_OPENED_BY], told_inv[R_OPENED_BY] for ASKED + LAG
+            wait ASKED + LAG
+            wait until *[name[_t] for _t in range(TOKENS)] within 200 from now
+            for _area in (link_on, new_link, write_link, link_shut, on_mix, relation, floor_on):
+                read rate of _area over 150 as "hz" label f"probe {_what} {_area}"

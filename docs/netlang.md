@@ -59,7 +59,7 @@ structure differs, a library that takes lines out of another: `use "lib/map/map_
 removes every statement of the library (and of those it uses) that names one of these populations (its definition, what
 is written into it, what reads it), and the user writes its own in their place (`lib/map/map_plan_shared`: the links
 written and read through a shared binding). The names the rest of the library reads must still be defined (an unknown
-name is an error, as anywhere); a name no line mentions, or a declaration of several names (`state a, b`), is refused.
+name is an error, as anywhere); a name no line mentions, or a declaration of several states (`state a, b`), is refused; inputs or buses declared together (`input a, b`) lose the one named and keep the others.
 `--expanded` shows each line taken out as `pass  # without name: the line`. The pin is the library's own shape, as
 without `without`. A library whose parts are turned on by constants (`if PUT_DOWN == 1:`, given by the experiment after
 its `use`) names them on a line `switches PUT_DOWN, ...`: a part that is off is not in its shape, so its pin is then a
