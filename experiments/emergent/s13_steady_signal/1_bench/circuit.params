@@ -68,6 +68,8 @@ DIP_VALUE = (0.0006 ?ETA_V)
 sit_old          : w=(0.5 ?STAY) if SOLO else 0.8   # how long a situation is new
 sit_new         : AND
 just_changed            : w=9
+nowhere          : w=20, veto=250
+from_nowhere     : w=(0.8 ?NOWHERE)
 changed_lately   : w=0.8 ?LATELY
 at_rest          : AND
 outdone      : w=9

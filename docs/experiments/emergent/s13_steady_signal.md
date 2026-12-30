@@ -120,3 +120,13 @@ and 40) meet every one after it in 4 acts to the end, and the five others never 
   each need. That is a false signal too, and it fits both results: the order holds where the first act was the right one, and a useless first act is held as well. Over the 11 needs of that life met in 4 acts, a cell of `better` fires 33 spikes round the first choice, 12 from the second to the fourth (from 36 down to 0.5, not at every need) and 20 at the reward.
 
 *What follows.* The cost of time was there to keep the order from wearing out, and nothing wears: it is not tuned. First the start of a need is closed too, its prediction written before the run: the useless first act goes, and the first act is paid only by what it brings.
+
+## The start of a need closed too: the prediction, before the run (2026-12-30)
+
+`BEGUN=1`: while a situation comes from nothing (`from_nowhere`, a slow copy of no situation held), `better` and `worse` are held down (60 mV). Off by default for now, so that the runs under way keep their circuit; `flat` is then e0ecd81bab66. One life seen while it was put
+together (seed 7, 9 needs): `better` is silent at each start, and the arrival at the thing, the taking and the arrival at the store are paid most of the time.
+
+`flat`, seeds 0 to 7, 48 needs, `WEIGH=4`. *Foretold:*
+- 7 lives of 8 or more end with the order (5 with the start open), none in an errand of 5 acts held for 10 needs in a row (3 with the start open). **If the errand that begins at the store is still held in 2 lives or more, the start's pay was not what held it.**
+- A first need met within the first 3 in 6 lives of 8.
+- The slope of the walks stays over -0.05 mV a need. The first act was held by the start's pay; if it now wears (0.1 mV a need or more), the cost of time comes back.

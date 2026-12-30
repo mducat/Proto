@@ -180,6 +180,11 @@ part "what a situation is worth, and its change (lib/emergent/learned_value's li
         at_rest = tonic & !changed_lately
         better until at_rest : w=REST
         worse until at_rest : w=REST
+    if BEGUN:                                   # a situation that comes from nothing, at a need's start, is no progress: it fired at 300 Hz just as the first act was chosen, and paid it whatever it was
+        nowhere = tonic & !any(held_in)
+        from_nowhere = slow(any(nowhere))
+        better until from_nowhere : w=BEGUN_HOLD
+        worse until from_nowhere : w=BEGUN_HOLD
     if SOLO:                                    # it fires at twice its rate for some 30 ms, and S06's veto on that burst was as weak as `before`'s
         better until just_changed : w=BLIND
         worse until just_changed : w=BLIND
