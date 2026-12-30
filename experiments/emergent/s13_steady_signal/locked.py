@@ -2,14 +2,16 @@
 
     python locked.py ROWS.json ...
 
-A pattern is locked over the second half of a life if one wrong want is chosen in 90 % of its visits or more (4 visits at the least). For each: its unit's four wants and its worth at the reads, `better` after the act,
+A pattern is locked over the second half of a life if one wrong want is chosen in 90 % of its visits or more (`SHARE`; 4 visits at the least). For each: its unit's four wants and its worth at the reads, `better` after the act,
 the worth of the units the act led to, and when the right want was last tried on it. Last, the choices made on another unit than the pattern's own (the handover's slips, S08)."""
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 
 import numpy as np
 
+SHARE = float(os.environ.get("SHARE", .9))
 RIGHT = {0: 0, 1: 1, 2: 0, 3: 2, 4: 2, 5: 3}
 WANT = ("go", "take", "back", "use")
 mean = lambda v: f"{np.mean(v):.2f} ± {np.std(v, ddof=1) / len(v) ** .5:.2f}" if len(v) > 1 else "-"
@@ -39,7 +41,7 @@ for r in rows:
     for p in sorted({a["p"] for a in late}):
         here = [a for a in late if a["p"] == p]
         want, k = Counter(a["want"] for a in here).most_common(1)[0]
-        if want == RIGHT[p % 6] or len(here) < 4 or k < .9 * len(here):
+        if want == RIGHT[p % 6] or len(here) < 4 or k < SHARE * len(here):
             continue
         found, wrong_locked = found + 1, wrong_locked + k
         unit = Counter(a["unit"] for a in here).most_common(1)[0][0]
