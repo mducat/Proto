@@ -4,13 +4,17 @@
 bars passed: a choice is taken with no clock, when one option stands alone; how long the network waits is learned from
 its errors and from the time it spends, to the same point from too little and from too much caution (2.89 ± 0.05 and
 3.03 ± 0.05 mV, started at 2.5 and 5.0); errors twice as long make it more cautious (3.41 ± 0.05) and slower (1129 ms
-against 960). In the agent (steps 2 to 4; tuning seeds only, six lives of 24 needs, GPU; not reported): the caution on
-the choice of a want buys nothing (a negative finding); a fixed step off a want after an act with nothing felt cuts
-the acts of the first three needs by 41 % in 6 pairs of 6 with as many needs met, and two lines of its bar fail (the
-order kept in 3 lives against 5; one want taken over 130 times in a row in 3 lives), traced to the store and to the
-signal that pays, not to the choice. Eight lives the agent was never run on are queued, what they should show
-written before.**
-
+against 960). In the agent (steps 2 to 4; tuning seeds only, lives of 24 needs, GPU; not reported): the caution on
+the choice of a want buys nothing (a negative finding). A fixed step off a want after an act with nothing felt holds
+on sixteen lives it was not built on (8 pairs): in the first three needs the acts of the hand with nothing felt are
+0.54 ± 0.04 of those without it, fewer in 8 pairs of 8, with as many needs met (22.9 ± 0.5 against 22.6 ± 0.3) and
+the order learned in 7 lives against 4; it saves no time there (more walks). The faults met on the first six lives
+are the agent's own, with the step or without, and three lives kept cell by cell trace them: a hop of a question
+fails when its fact is slow to light (a relation lasts 250 ms; the 126 hops that hold light within 180); a store is
+named in place of the key when cells of an older fact, taken by a later writing, stand after the hop (4 of the 15
+asks where 10 or more stand, none of the 29 where 4 or fewer do); a want is repeated to the need's time limit when
+the signal that pays fires all through the run (4 runs of 5). A repair of the first (one more beat a hop) is queued,
+what it should show written before.**
 Folder: `experiments/emergent/s11_ready_to_choose/1_bench` (id S11A). Results: `results/s11a_*.txt`.
 
 ## Question
@@ -769,7 +773,8 @@ of the first batch). 136 hops are read: 72 first hops, and the 64 second hops as
   fact's token in about a quarter of the asks where a third of its standing cells are the older fact's, in none
   where 4 or fewer are, and a fact is the more exposed the more was written since the one it takes from.
 - **The signal that pays fires all through a long run.** In the four runs of `hold` that last to the need's time
-  limit (seed 4 need 20, seed 6 needs 17 and 20, seed 9 need 20: 137 to 142 acts with nothing felt and no reward),
+  limit (seed 4 need 20, seed 6 needs 17 and 20, seed 9 need 20: 137 to 142 acts with nothing felt and no reward,
+  counted here whatever the want; the table above counts those of `hold`),
   `better` fires at 0.85 to 1.05 Hz a cell (0.34 to 1.32 by quarter of a run), in every act but 0 to 2
   (106 to 127 spikes an act over its 100 cells, spread over the whole act), where it fires at 4.0 Hz a cell in the
   second after a reward (98 rewards). `worth` stands at 145 Hz and its copy `before` at 105 Hz, the same in every
