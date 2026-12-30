@@ -1,6 +1,6 @@
 # Experiment S13: a signal of progress that a mere change does not set off (`experiments/emergent/s13_steady_signal/`)
 
-**State (2026-12-30): step 1, a bench, on tuning seeds; nothing reported. The signal pays no mere change any more; the walks do not wear without the false pay, as was foretold they would, but the one want that nothing else pays (`take`) does; the start of a need pays whatever act comes first, closing it did not cure the lives that begin with a useless act. The root found since: the signal sees rises and hardly sees falls, so that a trip there and back is paid.** Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
+**State (2026-12-30): a bench, GPU only, nothing reported on report seeds; tuning stopped after its third round. Three bars of four are met, on tuning seeds and again on eight seeds S13 had not used: the order learned and kept in 16 lives of 16 (to need 96 in eight of them), a step back never paid, nothing written without reward in 16 of 16. The fourth is missed: among two senses that do not matter 1 life of 8 ends with the order (bar 6); the false pay is mostly gone there, the learning is slower than S08's and the useless act stays. Going on, and the agent, are to be decided.** The sections follow the order of the work; the final circuit is round 3's. Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
 
 In S07 and S08 the order of an errand is learned from `better`, a population that fires when the learned worth of the situation rises. Once the situations are worth much it fires at *any*
 change of situation, forward, back or sideways (S08's doc, "What the signal pays"). With senses that do not matter, an act that only draws one of them again is paid for ever: about one
@@ -505,3 +505,25 @@ Against its bar:
 That the useless `go` would fade with time, its pay gone and only its cost left, is a guess: nothing here shows it. The bar was also badly set: the 2 lives of 8 of S08 it was compared with were read after 192 needs, not 96.
 
 **So the stop rule applies:** three bars of four are met, the fourth is not; nothing more is tuned. The confirmation on seeds 12 to 19, already queued with the values as they stand, is read, then the state is given to Mathias.
+
+## The confirmation: the bars met on eight seeds not used before (2026-12-30)
+
+Seeds 12 to 19, the values as they stand. `results/s13_1_confirm_gpu.*` (`recruited`, 96 needs), `s13_1_confirm_unpaid_gpu.*` (`unpaid`, 24 needs):
+
+| Written before | Read |
+|---|---|
+| The order at the end in 7 lives of 8 | **8 of 8**, in place from need 13 to 22 (one later slip aside) |
+| From need 48 to 96, no want's slope under -0.01 mV a need, 7 of 8 | **8 of 8**: least -0.006; mean `go` +0.001 ± 0.001, `take` +0.002 ± 0.001, `back` +0.001 ± 0.002, `use` 0.000 ± 0.000 |
+| From need 48 to 96, no slip, 7 of 8 | **7 of 8**: 383 needs of 384 in the four right acts, one of five acts in seed 12 |
+| The worths in the errand's order, 8 of 8 | **8 of 8**: 3.69 ± 0.06, 4.32 ± 0.04, 4.62 ± 0.05, 5.91 ± 0.02 mV |
+| Unpaid: no want over 2.5, no worth over 0.8, `better` under 0.1 Hz | **8 of 8**: 2.00, 0.70, and 0.0 after each of 6584 acts |
+
+10 needs of 768 not met, all in the first ten. The start's worth has settled (3.2 to 3.5 at need 40, 3.5 to 3.9 at 96) and `go` holds: what round 3 left open at need 48 is answered.
+
+*A `go` where the body already is* makes the world pulse `arrived` though nothing moved (a remark of the S11 thread). In the paid rows of the plain world: 165 such acts, `better` over the 300 ms after them 0.04 Hz on average, 6 at most. That window could miss a short pulse later on; not read on spikes.
+
+## Where S13 stands (2026-12-30)
+
+**Established on this bench** (GPU, 16 paid and 16 unpaid lives): a signal made of the worth now against the worth a moment ago, weighed evenly both ways, silent under a floor and between needs, teaches an errand of four acts from its reward alone, keeps it, and writes nothing without the reward.
+**Not established:** that it does so among senses that do not matter (missed); that the useless act there fades in a longer life; that a learned errand is given up once it is no longer paid; the longest errand; anything in the agent or on Brian2.
+**The cause of each failure on the way,** which S07 and S08 did not show: a signal blind to falls pays a trip there and back; the first sight of a situation passes for progress; the end of a need passes for a loss, and charges the act the reward follows; without a floor, chance alone writes strong wants.
