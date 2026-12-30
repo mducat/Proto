@@ -657,6 +657,26 @@ fee`, traced:
   of the lesion's, fewer in at least 7 pairs of 8; acts there fewer in at least 7 pairs of 8; needs met not fewer
   (mean difference over −0.5).
 
+**A first hop that fails: a fact that lit too late?** (written at 21:05 on 2026-12-30, with twelve of the sixteen
+fresh lives read, before the per-cell trace is read and before any life with a longer naming is run.) Over those
+twelve lives (36 facts "kept in", one a kind of need a life, 255 asks) the first hop fails in 10 asks, and they fall
+on the facts whose area of links fires least over the first hop's stretch in the asks that go right: 2.13 ± 0.15 Hz
+for the 7 facts that fail at least once against 3.31 ± 0.12 for the 29 others (a failing fact is under another in
+0.94 of the pairs); none of the 18 facts over the median (3.2 Hz) fails in 131 asks, 7 of the 18 at or under it do
+(10 asks of 124). The rate over that stretch of half a second is how early in it the fact lit. The relation is named
+for one beat (its signal lasts some 280 ms) and a fact under one input alone stays under its floor: a fact not lit
+when the relation goes cannot light after. The second hop's 6 failures show no such relation (0.60 of the pairs).
+
+A question's relation is then named for two beats (`NAMED=2`: 129 ms more, on both hops; nothing else changes), on
+the eight lives of `whole fee 3` read above (seeds 0 to 3 and 16 to 19), where the first hop failed 7 times in 3
+lives in the asks for a key the store holds (9 times in 4 lives with the asks made before the key's fact is
+written, which the counts below leave out):
+
+- *If the relation goes too soon:* first hops that fail fall to 2 or fewer over the eight lives, and asks naming
+  nothing fall by half or more (10 now).
+- *If the fact cannot light at that ask however long it is named:* 5 or more first hops still fail.
+- The second hop's failures (3 in these lives) are not foretold to move. Nothing new may come with it: a token that
+  is not the key named in at most 1 ask more than now (1), needs met not fewer (22.9 now).
 ### The caution learned, in the agent: it buys nothing (a negative finding, on tuning lives)
 
 `cautious` is step 1's caution on the agent's choice of a want: cells that hold the choice back by a brake (0.3 mV)
