@@ -444,4 +444,20 @@ The two long lives (`results/s13_1_round3_long_paid60.txt`, `..._paid90.txt`; `r
 | Needs not met, of 384 | | 45 | 9, all before |
 
 **Passed.** The worths are in order in all 8: at need 48 start 3.42 ± 0.03, thing 3.93 ± 0.02, in hand 4.26 ± 0.06, store 5.74 ± 0.03, the empty store 0.04 ± 0.03. They are written from the reward backwards: over 2 mV by need 4 at the store, 16 in hand, 20 at the thing, 36 at the start (among the needs read).
-Three limits. The order comes later than with S08's signal (need 11 to 16, against 8 to 12). The wants end at 6.3 to 7.9 mV, under a cap of 8, where a slope near 0 is easier to have. And the last three worths are 1.08 to 1.15 times apart from one to the next, under the steps this signal was shown to see (1.25): what holds them there is not read.
+Three limits. The order comes later than with S08's signal (need 11 to 16, against 8 to 12). The wants end at 6.3 to 7.9 mV, under a cap of 8, where a slope near 0 is easier to have. And the first three worths (start, thing, in hand) are 1.08 to 1.15 times apart from one to the next, under the steps this signal was shown to see (1.25): what holds them there is not read.
+
+## Round 3, unpaid: nothing is written, in 8 lives of 8 (2026-12-30)
+
+`results/s13_1_round3_unpaid_gpu.*` (`unpaid`, seeds 0 to 7, 24 needs):
+
+| | Bar | Round 1 | Round 3 | `as S08` |
+|---|---|---|---|---|
+| Highest want of a life | 2.5 mV at most | over 4 mV in 8 of 8 | **2.00 in 8 of 8** (where they start) | nothing written in 8 of 8 |
+| Highest worth | 0.8 at most | 2.33 ± 0.23 | **0.70 in 8 of 8** (where they start) | |
+| `better` over the 300 ms after an act | under 0.1 Hz | | **0.0 after each of 6470 acts** | |
+| Needs of the last 12 met in 5 acts or fewer | none | | 1 of 96 | |
+
+**Passed but for the last line as it was written:** seed 6 met its 19th need in 4 acts, with every weight where it began, so by chance; the bar should have allowed for that. `worse` after an act was not recorded; no weight moved.
+*What this does and does not show.* Under the floor the signals are closed, so a life where every worth starts at 0.7 mV cannot begin to write without a reward: that is what the floor is for, and the two values (floor between 1.0 and 1.5, start at 0.7) are given. What happens over the floor when the reward stops coming, after the order is learned, is not tried.
+
+*Where the four bars stand after round 3:* the order in 7 of 8 and kept, **yes (8)**; no change without progress paid, **yes** on the signal alone and in the whole circuit (41 changes); nothing written unpaid, **yes**; the two-senses world, queued (`THING=1 TOSS=1`, 96 needs, seeds 0 to 7), against its bar above: `better` under 5 Hz after an act that changes only the side, the useless `go` fading, the order at the end in 6 lives of 8.
