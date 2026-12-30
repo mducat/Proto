@@ -1,4 +1,4 @@
-"""The signal at the moment the situation changes (`1_bench`, Brian2, spikes kept): the worths given, nothing learned, so that choices come by chance and the situation goes forward, back and sideways.
+"""The signal at the moment the situation changes (`1_bench`, spikes kept; Brian2, or the GPU with `--on gpu --jobs 1`): the worths given, nothing learned, so that choices come by chance and the situation goes forward, back and sideways.
 
     python change.py run OUT.json [--worths cap|low|stairs] [--seeds 0:12] [--ms 60000] [--jobs 4] [--only "named,named as S08"]     lives already in OUT.json are not run again
     python change.py read OUT.json
@@ -22,11 +22,11 @@ BIN = 5
 
 
 def life(job):
-    condition, seed, end, worths = job
+    condition, seed, end, worths, on_gpu = job
     os.environ.update(GIVEN, STAIRS="1" if worths == "stairs" else "0", **({"V0": "0.7"} if worths == "low" else {}))
     from proto.lif.lang.viewer.rates import run_one
 
-    bench, *_ = run_one(str(Path(__file__).parent / "1_bench"), condition, seed, False, end, [], {})
+    bench, *_ = run_one(str(Path(__file__).parent / "1_bench"), condition, seed, on_gpu, end, [], {})
     edges = np.arange(0, end + 1, BIN)
     smooth = lambda x, n: np.convolve(x, np.ones(n) / n, "same")
     rate = lambda n: np.histogram(bench.spike_times(n), edges)[0] / bench.sizes[n] / (BIN / 1000)
@@ -63,10 +63,10 @@ def life(job):
     return dict(condition=condition, seed=seed, ms=end, worths=worths, changes=rows, starts=starts, rest=dict(calm, most=most, seconds=float(rest.sum() * BIN / 1000)), reward=paid)
 
 
-def run(out, seeds, end, jobs, worths, only):
+def run(out, seeds, end, jobs, worths, only, on_gpu):
     done = json.loads(Path(out).read_text(encoding="utf8"))["lives"] if Path(out).exists() else []
     had = {(r["condition"], r["seed"]) for r in done}
-    todo = [(c, s, end, worths) for s in seeds for c in only if (c, s) not in had]
+    todo = [(c, s, end, worths, on_gpu) for s in seeds for c in only if (c, s) not in had]
     with Pool(jobs, maxtasksperchild=1) as pool:
         for got in pool.imap_unordered(life, todo):
             done.append(got)
@@ -108,4 +108,4 @@ if __name__ == "__main__":
     else:
         a, b = map(int, option.get("--seeds", "0:12").split(":"))
         run(out, range(a, b), int(option.get("--ms", 60000)), int(option.get("--jobs", 4)), option.get("--worths", "cap"),
-            option.get("--only", "named,named as S08" if option.get("--worths") == "stairs" else "named,named as S08,recruited,as S08").split(","))
+            option.get("--only", "named,named as S08" if option.get("--worths") == "stairs" else "named,named as S08,recruited,as S08").split(","), option.get("--on") == "gpu")
