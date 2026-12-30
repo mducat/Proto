@@ -9,7 +9,7 @@
 # "recruited": the result, one situation at a time and a worth that wears with time.   "flat": one at a time alone.   "overlap": the wear alone, the handover as it was.
 # "as S08": neither, S08's circuit as it stands in the agent (the burst rule).   "unpaid": as recruited, learning on, no reward ever.   "named ...": the same on S07's four situations, written.
 experiment S13A                            # its environment: S13A_GPU, S13A_ONLY, S13_SEEDS, S13_N
-conditions "recruited", "flat", "overlap", "as S08", "unpaid", "flat unpaid", "named", "named flat", "named overlap", "named as S08"
+conditions "recruited", "flat", "overlap", "as S08", "unpaid", "flat unpaid", "as S08 unpaid", "named", "named flat", "named overlap", "named as S08"
 seeds "S13"
 judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
 

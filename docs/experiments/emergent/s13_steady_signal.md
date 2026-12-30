@@ -236,3 +236,15 @@ order at the end in 6 lives of 8 or more, with fewer slips: over needs 24 to 48,
 
 *Next, "small steps", foretold before the run:* the dead zone, and all four steps of learning a third of what they were (`ETA_V` 0.0002, `ETA` and `DIP` 0.00033, `COST` 0.000033: the wear keeps its share). `flat`, 48 needs, 8 lives, and `flat unpaid`, 24. The slope under 0.5; the worths between two reads move by less than half of what they do with the
 large steps; the order at the end in 6 lives of 8 or more, but learned later. **If the order is learned in fewer than 5, the steps are too small for 48 needs,** and the lives are made longer before anything is said of them.
+
+## The dead zone without reward: refuted, and three rounds left (2026-12-30)
+
+`flat unpaid` with the dead zone, 24 needs, seeds 0 to 7 (`results/s13_1_dead_unpaid_gpu.*`, read by `unpaid.py`): a want over 4 mV in **8 lives of 8** (at most 1 foretold; the highest 7.13 ± 0.17 mV, 6.47 ± 0.22 without the dead zone); **no life** keeps every worth under 1.4 mV (7 foretold), the highest ends at 1.70 ± 0.31 (0.76 ± 0.03 without it). `better` is 5.4 ± 0.5 Hz after an act that changes the senses. So what
+writes wants unpaid is not only the chance between equal worths, and the dead zone alone is worse than the even signal here. Being counted: the spikes of both signals act by act in one such life, to tell chance from a lean.
+
+*A lean in the weights* (the coordinator's reading of `gain.py`'s bins, before any of it is measured apart): small differences are followed alike both ways (-0.48 moves a worth by -0.56, +0.41 by +0.50), but a large rise saturates (+2.09 gives +1.17) and a large fall does not (-2.86 gives -3.22); at no difference a worth loses 0.06 to 0.34 mV a need. The signal is even in its spikes, not in what it writes.
+
+*A bar added, for the runs not read yet* (the dead zone's unpaid run is read already: there it is a measure only): over the last 12 needs without reward, those met in 5 acts or fewer are no more than in `as S08 unpaid` on the same seeds.
+
+*Where this stops.* Three rounds are left on the bench for the signal itself: the dead zone with small steps; evenness in the weights; the cost of time. After each, the four bars: the order at the end in 7 lives of 8, and kept; no change without progress paid; no want and no worth written unpaid; the useless `go` of the world with two useless senses fading. If they are not met after the third, tuning stops, and what is
+established and what is not is written down.
