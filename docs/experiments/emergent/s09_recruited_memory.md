@@ -2,7 +2,7 @@
 
 **State (2026-12-28): step 1 reported on 12 new seeds (152 to 163, GPU; not checked on Brian2): the bar is passed. With where to go asked of the recruited store, 11 lives of 12 end with the errand's order (bar 9), 12 of 12 with the answer played, 0 of 12 with the reward withheld, 0 of 12 with the store's lesion, where no need is met. The store names the right place in 0.96 ± 0.01 of the questions (982); the questions cost 5.2 ± 0.1 s a need; three lives of 12 lose two needs each to a key named for another. Innate share of the bench: 30.9 % of its synapses, against 88.1 % for S08's bench without a memory and 86.7 to 86.9 % for the agents with a wired store. The steps of a question are still paced by the protocol: step 2, not started.**
 
-**Step 3 (2026-12-30, tuning seeds, not reported):** asked about a thing it was never told about, the store as reported gives its only fact of that relation; a variant names what it knows and nothing else (`3_silent`).
+**Step 3 (2026-12-30, tuning seeds, not reported):** asked about a thing it was never told about, the store as reported gives its only fact of that relation; a variant (`3_silent`) cures that for the errand's questions, and then gives a thing's own fact when it is asked for a relation it lacks. No repair stands yet.
 
 First of three pieces of the plan Mathias approved on 2026-12-27 ("Oui c'est un bon plan"): the agent's memory, then the moment to choose, then the acts. In S07 and S08 the order of the errand's acts is learned and the situations are found, but what the agent knows of its world (what is kept where, which key opens which store) sits in a wired store, each thing and each link at its place (L128's, `lib/agent`), or is played by the protocol's table (the benches). Here that knowledge is on S03's store (`lib/emergent/recruited_tokens`), where a thing or a fact recruits its own cells.
 
@@ -103,6 +103,8 @@ Asked for by the project after the check above. `3_silent` is step 2's circuit (
 
 *Bars.* Chosen on seeds 0 to 11, then judged on 12 to 19 (both have been used on this store before: tuning seeds, no report): on 12 to 19, at least 0.98 of the questions with no answer get none (64), and at least 0.98 of the facts are named right, with one fact (32 questions) and with six (96). For memory, seeds 0 to 19: as reported 0.00 silent and 1.00 named; at half 1.00 silent, 0.93 and 0.81 named. If none passes, it is written here and the work stops.
 
+**This repair does not stand: see the next section, where a thing is asked for a relation it lacks.** What follows is what the errand's own questions show.
+
 **Read (2026-12-30, GPU, tuning seeds; `results/s09c_leads.txt`, `s09c_judged.txt`, `s09c_margin.txt`). Lead 1 passes every bar.** Its values are those now written in `3_silent`.
 
 | Relation (`BY` / `REL_IN`) | Token (`FROM`, `FROM_SHOWN`) | One fact: named | No fact: nothing named | Six facts: named |
@@ -132,6 +134,27 @@ The errand asks only what a thing has. With the token's line doubled, the case m
 
 *Expected:* `lacks` and `alone` hold, because in the runs above a store asked for (which then stands lit, with its own fact `opened by`) never went on to its key. If one gives way it is `lacks`, in the store of six facts, and it gives the fact the thing has. As reported, `lacks` fails as `bare` does: another thing's fact of the relation asked, or none where the store holds no such relation.
 *Bars:* each of the four at 0.98 or more in each of the three stores. All passed: a report on seeds never read. One missed: no report; it is repaired or written down.
+
+**Read (2026-12-30, GPU; `results/s09c_every.txt`): the repair fails, on the two kinds feared.**
+
+| | Store | `has` | `lacks` | `bare` | `alone` |
+|---|---|---:|---:|---:|---:|
+| repair | one fact | 0.83 ± 0.06 | **0.23 ± 0.04** | 1.00 | **0.25 ± 0.06** |
+| | two | 0.71 ± 0.04 | **0.18 ± 0.04** | 1.00 | **0.18 ± 0.04** |
+| | six | 0.82 ± 0.02 | **0.21 ± 0.02** | | **0.21 ± 0.02** |
+| as reported | one fact | 1.00 | 0.63 ± 0.02 | 0.50 | 1.00 |
+| | two | 1.00 | 0.00 | 0.00 | 1.00 |
+| | six | 1.00 ± 0.01 | 0.01 ± 0.00 | | 1.00 |
+
+- **The thing alone now lights its fact, with no relation named.** The fault has changed sides: as reported the relation speaks alone, here the thing does. It costs `has` too: a thing with two facts gives the wrong one.
+- *My reading of the errand's questions was wrong:* a store standing lit was not a test of this. Those questions never set a thing's own fact against the one asked.
+- *As reported, `lacks` fails as foretold*, wherever the store holds a fact of the relation asked.
+
+### Both lines and the floor together (written on 2026-12-30, before the runs)
+
+*What the two failures say.* A link lights above some level T (the floor and the cell's threshold). The relation alone reaches it near 1.3 times S10's weight, the token alone somewhere between 0.9 and 1.8. Each has to stay under T and the two together over it. The room between is widest with both at about the same share of T, and grows with T, while the cells' noise does not: so raise the floor and both lines with it. A higher floor also holds down a new link while it is recruited (`NEW_LINK` has to make up for it) and a lit link once its inputs are gone (`HOLD_LINK`).
+*Settings* (`every.py`, seeds 0 to 11, the three stores; `REL_IN` 1): at the floor as it is, `BY` 1 with `FROM` 1.1 or 1.35; at twice the floor (3.6, `NEW_LINK` 2.5), `BY` 2 `FROM` 2 with `HOLD_LINK` 0.7 or 1.2, and `BY` 2 `FROM` 1.6 with 1.2; at three times (5.4, `NEW_LINK` 3.4), `BY` 3 `FROM` 3 with 1.8.
+*Expected:* at the floor as it is no setting passes the four bars (0.98) in the three stores; at twice, with the hold raised, one does; with the hold as it is, `has` falls. *Judged* on seeds 12 to 19, the same bars, once. This is the last lead: if it fails, where it stands is written and the work stops.
 
 ## What stays given (step 1)
 

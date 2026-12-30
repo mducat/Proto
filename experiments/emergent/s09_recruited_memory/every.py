@@ -1,4 +1,4 @@
-"""`python every.py SEEDS ["BY=2 REL_IN=2 FROM=0.9 FROM_SHOWN=0.9" ...] [--gpu N]` (from the root): 3_silent's store (as written, and at each setting
+"""`python every.py SEEDS ["BY=2 REL_IN=2 FROM=0.9 FROM_SHOWN=0.9" ...] [--gpu N]` (from the root): 3_silent's store (as written, or at each setting
 given) with one fact, two and six; every thing asked for every relation, and for none. Questions answered as they should, means and standard
 errors over the seeds (a life's questions of a kind are averaged first)."""
 import sys
@@ -16,7 +16,7 @@ if __name__ == "__main__":
         seeds = list(range(*map(int, args[0].split(":")[1:])))
     else:
         seeds = tune.seeds_of(args[0])
-    asked, stores = ["", *args[1:]], {"one fact": ("1", "2"), "two facts": ("1", "1"), "six facts": ("0", "1")}
+    asked, stores = [*args[1:]] or [""], {"one fact": ("1", "2"), "two facts": ("1", "1"), "six facts": ("0", "1")}
     folder = resolve("experiments/emergent/s09_recruited_memory/3_silent")
     settings = [{**dict(kv.split("=") for kv in a.split()), "NEEDS_MET": "0", "ONE_FACT": one, "EVERY": every}
                 for a in asked for one, every in stores.values()]
