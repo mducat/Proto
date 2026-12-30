@@ -16,6 +16,7 @@ FLOOR = {w: 1.8 ?FLOOR}
 FROM = {w: 1.8 ?FROM, p: 0.5}              # twice the store's: the token's line makes up for the relation's
 FROM_SHOWN = {w: 1.8 ?FROM_SHOWN, p: 0.5}
 NEW_LINK = {w: 1.6 ?NEW_LINK, p: 1}
+HOLD_LINK = {w: 0.7 ?HOLD_LINK, slow: True}
 need_on, rel_on, inv_on, want_far, want_near, ask_due, held_off : w=9
 
 # S08's bench, its second rule (its values; its set HOLD is KEPT here: the store has a HOLD of its own)
@@ -121,6 +122,7 @@ WIPE = {w: 120 ?WIPE}
 
 NEEDS_MET = 16 ?NEEDS_MET                 # needs in a life (0: the store alone, asked twice)
 ONE_FACT = 0 ?ONE_FACT                    # 1: only the first thing's facts are shown; the two others are met, and asked for what nobody told
+EVERY = 0 ?EVERY                          # 1: after the showing, each thing is asked for each relation, whether it has it or not, and for none; 2: the store shown holds one fact only
 W_NEED = 90000 ?W_NEED                    # ms: a need not met by then is withdrawn, unpaid
 NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
 FAR = 6000 ?FAR
