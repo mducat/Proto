@@ -780,6 +780,11 @@ brings `results/` back and removes the machine:
   own ledger, every thread's machines counted to the end of their `--hours`; nor one the balance would not pay to its
   end. A thread that reads `LOW BALANCE` in a run's errors or in `pods` (under $3 left for new machines) tells Mathias.
   At a balance of 0 Lium stops the machines 2 minutes later and keeps `/root` 24 hours: the run is lost.
+- **A faulty machine.** Lium writes "A GPU stopped responding" when its check finds a hardware fault on the node. On the
+  first night one machine had it at each of its three rentals, the seven others never. The two runs it touched
+  that could be compared gave the numbers of a sound card: the first trial (S10.1 and S10.4) those of the RTX 4070 in
+  every field, a second S10.4 those of another 3090 as far as both went (4 seeds, 6 needs). `run` no longer rents a machine so
+  reported, and says `GPU FAULT` at the end of a run where it came: play a few of its seeds again elsewhere.
 - **One large batch, on one machine.** Give a run all its conditions and seeds at once, not a machine each: `--gpu`
   there makes batches of 1 million neurons (`remote.BATCH_NEURONS`; 400,000 here), about 31 copies of S10.4: what holds
   in a machine of 30 GB. More (`--gpu 64`) needs `--ram 60`. Two

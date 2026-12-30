@@ -62,6 +62,19 @@ def machines(gpu: str = GPU, ram: float = RAM_GB) -> list[dict]:
     return sorted(nodes, key=lambda n: (n["price_per_hour"], -n["ram_gb"]))
 
 
+def faults() -> dict[str, str]:
+    """Our machines, past and present, whose GPU Lium said had stopped responding: its pod's id, and when (UTC)."""
+    told = json.loads(lium("audit", "--json", "--limit", "1000"))
+    told = told if isinstance(told, list) else next(v for v in told.values() if isinstance(v, list))
+    return {e["pod_id"]: e["created_at"][:16] for e in told if "pod-gpu-drop" in (e.get("sub_event_type") or "")}
+
+
+def faulty() -> set[str]:
+    """The machines themselves, which another pod may be offered (Lium's `executor_id`, a node's `id` in `ls`)."""
+    said = faults()
+    return {p["executor_id"] for p in json.loads(lium("billing", "history", "--format", "json"))["pods"] if p["pod_id"] in said}
+
+
 def archive() -> bytes:
     """The working tree's code, with the commit it stands on (`COMMIT.json`, read by the rows of a run)."""
     from .lif.lang.runner.rows import code
@@ -134,7 +147,8 @@ def free(ahead: float) -> float:
 
 
 def rent(gpu: str, hours: float, ram: float) -> Pod:
-    found = machines(gpu, ram)
+    bad = faulty()
+    found = [n for n in machines(gpu, ram) if n["id"] not in bad]
     if not found:
         raise SystemExit(f"no machine free with one {gpu} and {ram:g} GB of memory")
     node = found[0]
@@ -210,6 +224,9 @@ def run(command: list[str], env: dict, gpu: str, hours: float, ram: float) -> in
         print(f"about ${spent:.3f}", file=sys.stderr, flush=True)
         try:
             free(day()[1])  # tells when the balance has become low
+            if when := faults().get(pod.id):
+                print(f"GPU FAULT: Lium says this machine's GPU stopped responding at {when} UTC. Play a few of the run's "
+                      "seeds again elsewhere before its numbers are used", file=sys.stderr, flush=True)
         except SystemExit as e:  # Lium not answering: the run's own end is what counts
             print(e, file=sys.stderr)
 
