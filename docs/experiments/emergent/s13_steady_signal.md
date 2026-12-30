@@ -411,3 +411,17 @@ Seeds 0 to 7, `recruited` with round 2's steps.
 
 By the rule above the last four make 21.6, over 15: `PAID` would stay at 60. **The rule was badly made, and is changed after that read:** it counted on a dozen rewards, six came, and an average over four hides a fall that has not ended, at a worth of the store (some 74 Hz, so about 1.7 mV) where the signal alone paid three times more. The coordinator's worry stands.
 Instead, before the lives, the same life made longer (600 s) with `PAID` 60 and 90, read for the store's worth at each reward: **60 is kept if it goes over 3.5 mV, or is still rising by its last third with 15 spikes or more a reward; else 90 is taken if it goes higher with it.** Nothing else is tried.
+
+## Bar 4: round 3's signal in the whole circuit (2026-12-30)
+
+`change.py` on the GPU, 4 lives of 60 s each, nothing learned (`results/s13_change_stairs.*`, `s13_change_cap.*`); Hz over the 300 ms from a change, the error over lives:
+
+| Worths given | Changes | `better` | `worse` |
+|---|---|---|---|
+| 1.5 to 3 mV | 6 | 70.1 ± 4.8 | 0.0 |
+| 3 to 4.5 | 4 | 37.5 ± 3.0 | 0.0 |
+| 4.5 to 6 | 5 | 15.9 ± 1.1 | 0.0 |
+| any step back | 6 | 0.0 | 34.1 ± 15.2 |
+| all at the cap (6), any change | 20 | 0.5 ± 0.3 (most 5) | 0.1 ± 0.1 |
+
+At rest 0.00 for both in 407 s. **Passed**, on few changes (41 in all). The reward itself pays 8.8 ± 3.9 Hz with every worth at 6 mV, and 2.5 Hz in the one life of the staircase that met a need: near the cap the reward foretold pays next to nothing in the whole circuit, where the signal alone still had 17 spikes at 5.5 mV. So there is a ceiling, under 6 mV; where it is, the two long lives say.

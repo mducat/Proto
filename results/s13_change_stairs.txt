@@ -1,0 +1,9 @@
+named          at rest, 211 s in 4 lives: better 0.00 ± 0.00 (most over 300 ms 0.0), worse 0.00 ± 0.00; start of a need: better 0.00 ± 0.00; at a reward: better 2.50
+named          all       21 changes in  4 lives, two   8.0 ±  0.3 ms, none   0.0 ±  0.0 ms, better  31.3 ±  3.1 (most 84, over 20 Hz 11), worse  13.3 ±  8.9
+named          forward   15 changes in  4 lives, two   9.0 ±  0.8 ms, none   0.0 ±  0.0 ms, better  47.8 ± 10.0 (most 84, over 20 Hz 11), worse   0.0 ±  0.0
+named          back       6 changes in  4 lives, two   6.2 ±  1.2 ms, none   0.0 ±  0.0 ms, better   0.0 ±  0.0 (most 0, over 20 Hz 0), worse  34.1 ± 15.2
+named          0 to 1     6 changes in  4 lives, two   8.8 ±  1.2 ms, none   0.0 ±  0.0 ms, better  70.1 ±  4.8 (most 84, over 20 Hz 6), worse   0.0 ±  0.0
+named          1 to 0     2 changes in  1 lives, two   5.0 ms, none   0.0 ms, better   0.0 (most 0, over 20 Hz 0), worse  79.6
+named          1 to 2     4 changes in  3 lives, two   9.2 ±  0.8 ms, none   0.0 ±  0.0 ms, better  37.5 ±  3.0 (most 45, over 20 Hz 4), worse   0.0 ±  0.0
+named          2 to 3     5 changes in  3 lives, two   8.3 ±  1.7 ms, none   0.0 ±  0.0 ms, better  15.9 ±  1.1 (most 28, over 20 Hz 1), worse   0.0 ±  0.0
+named          3 to 2     4 changes in  3 lives, two   6.7 ±  1.7 ms, none   0.0 ±  0.0 ms, better   0.0 ±  0.0 (most 0, over 20 Hz 0), worse  18.9 ±  1.6
