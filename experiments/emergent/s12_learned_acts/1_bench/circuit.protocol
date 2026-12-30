@@ -1,0 +1,78 @@
+# A wish: one effect is wished until an effector moves; the world answers `came` if that effector brings the effect,
+# `failed` if not, and the try is cleared; the wish goes on until the effect comes or TRIES tries. Which effector brings
+# which effect is drawn for each life. After WISHES wishes the world changes: two effectors exchange their effects.
+experiment S12A
+conditions "learned", "unpunished", "frozen"
+seeds "S12"
+
+LAST = 30
+
+def of(kind, a=0, b=10**9, label=None):
+    return [r[2] for r in reads(kind) if label is None or r[0] == label][a:b]
+
+def mean_of(xs):
+    return float(np.mean(xs)) if len(xs) else None
+
+def first_run(xs, n=5):
+    # the wish from which n in a row are right at the first try (None: never)
+    for i in range(len(xs) - n + 1):
+        if all(x == 1 for x in xs[i:i + n]):
+            return float(i)
+    return None
+
+measure first_try = mean_of([float(t == 1) for t in of("tries", label="before")[-LAST:]])
+measure tries_early = mean_of(of("tries", label="before")[:9])
+measure tries_late = mean_of(of("tries", label="before")[-LAST:])
+measure learned_at = first_run(of("tries", label="before"))
+measure given_up = mean_of(of("given up", label="before"))
+measure repeats = mean_of(of("repeats", label="before")[:9])
+measure after_first = mean_of([float(t == 1) for t in of("tries", label="after")[-LAST:]])
+measure after_early = mean_of(of("tries", label="after")[:9])
+measure relearned_at = first_run(of("tries", label="after"))
+measure old_habit = mean_of(of("old habit", label="after")[:9])
+
+schedule:
+    if "frozen" not in condition:
+        on learning
+    on tonic
+    wait 300
+    rng = draw(11)
+    brings = [int(e) for e in rng.permutation(EFFECTS)]      # brings[k]: the effect of effector k
+    old = list(brings)
+    for n in range(WISHES + AFTER):
+        phase = "before" if n < WISHES else "after"
+        if n == WISHES:
+            a, b = [int(x) for x in rng.permutation(EFFECTORS)[:2]]
+            brings[a], brings[b] = brings[b], brings[a]
+        j = int(rng.integers(EFFECTS))
+        tried, t0, got = [], now(), False
+        on wished[j]
+        for _ in range(TRIES):
+            wait until moved[0], moved[1], moved[2] within 3000 from now
+            if which is None:
+                break
+            k = int(str(which)[-1])
+            tried.append(k)
+            right = brings[k] == j
+            if right:
+                got = True
+                pulse came for 200
+            else:
+                pulse failed for 200
+            wait 200
+            pulse clear for 300
+            wait 400
+            if got:
+                break
+        took = now() - t0
+        off wished[j]
+        score float(len(tried)) as "tries" expect None label phase
+        score float(not got) as "given up" expect None label phase
+        score float(len(tried) - len(set(tried))) as "repeats" expect None label phase
+        if phase == "after" and tried and old[tried[0]] != brings[tried[0]]:
+            score float(old[tried[0]] == j) as "old habit" expect None label phase
+        pulse clear for 300
+        wait 700
+    for e in range(EFFECTS):
+        for k in range(EFFECTORS):
+            read weight of wished[e] onto hand[k] as f"w {e} {k}"

@@ -1,0 +1,29 @@
+title "The acts learned by trying: which effector brings which effect, told to nobody"
+# S07 to S10's agent is shown which of its effectors brings each effect (`told_hand`, `told_effect`). Here nothing is
+# shown: an effect is wished, the effectors compete, one moves, and the world answers that the effect came or did not.
+# The synapses from the wish to the effectors are learned from that answer.
+
+input wished : EFFECTS                      # the effect wanted (S10.4's `wished`, played)
+input came                                  # the world: the effect wished came
+input failed                                # the world: something else came
+input clear                                 # the try is over
+input tonic
+index k : EFFECTORS
+
+part "the effectors compete; one moves when it stands alone"
+    wishing = any(wished)
+    bus urge : EFFECTORS
+    for i in range(EFFECTORS):
+        urge[i] += wishing
+    hand = wta(urge)
+    idle = tonic & !wishing
+    for i in range(EFFECTORS):
+        hand[i] until idle
+        hand[i] until clear
+        alone[i] = hand[i] & !any(hand[!=i])
+    state moved : EFFECTORS cleared by clear   # the act: read by the world
+    moved[k] <- alone[k]
+
+part "what the wish drives is learned from the world's answer"
+    hand += wished rewarded by came
+    hand += wished punished by failed : dip=DIP

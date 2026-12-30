@@ -1,0 +1,10 @@
+# -m proto.lif.lang run experiments/emergent/s12_learned_acts/1_bench --gpu {'S12_SEEDS': '4:16'} 2026-12-30T04:12:35
+S12.1 The acts learned by trying: which effector brings which effect, told to nobody: 12 seeds (4 to 15), D:/dev/Proto/experiments/emergent/s12_learned_acts/1_bench, on the GPU.
+
+  circuits: learned c0c4d00ee275, unpunished e63af9d1032a, frozen 19b14071dff7
+
+  condition         first_try    tries_early     tries_late     learned_at       given_up        repeats    after_first    after_early   relearned_at      old_habit
+  learned         1.00 ± 0.00    2.05 ± 0.12    1.00 ± 0.00    2.42 ± 0.38    0.00 ± 0.00    0.69 ± 0.08    1.00 ± 0.00    3.19 ± 0.28    6.75 ± 1.27    0.28 ± 0.02
+  unpunished      0.97 ± 0.03    3.98 ± 0.39    1.19 ± 0.19    6.58 ± 1.50    0.10 ± 0.02    2.98 ± 0.39    0.33 ± 0.03    5.28 ± 0.40   13.80 ± 4.93    0.98 ± 0.02
+  frozen          0.33 ± 0.02    5.47 ± 0.27    5.69 ± 0.15           3.00    0.66 ± 0.01    4.47 ± 0.27    0.34 ± 0.03    5.28 ± 0.31                   0.30 ± 0.05
+  rows kept: results/rows/S12A_2026-12-30_041238.json (each failed question: triage --from it)
