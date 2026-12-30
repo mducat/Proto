@@ -261,7 +261,27 @@ One unpaid life with its spikes (dead zone, seed 4, 120 s, Brian2; `results/s13_
 (Errors over visits, one life.) So it is a lean, at one place; later visits differ by 0.7 ± 0.5, not told from 0, with a spread of 2.6 from one to the next. *Why:* a pattern that no unit knows takes some half a second to recruit one. The unit of the situation before fades meanwhile, the worth with it (37 to 14 Hz), and the new one lights: a rise from almost nothing,
 as at the start of a need. *The fix* (`UNSEEN`): the signals are closed while a unit is being recruited and for some tenths of a second after; a situation never seen has no worth yet to compare. `flat` is b0a044e744d9; the circuits `as S08` and `named` are unchanged. All the runs above have this fault.
 
-*The dead zone with reward* (`results/s13_1_dead_gpu.*`, 48 needs, 8 lives; with the fault): **3 lives of 8 end with the order (6 foretold), and 14.2 ± 1.3 needs of the last 24 are met in the four right acts (17.6 ± 1.9 without the dead zone; more were foretold): both missed.** 20 needs of 384 not met, as before. The worths no longer jump between lives:
+*The dead zone with reward* (`results/s13_1_dead_gpu.*`, 48 needs, 8 lives; with the fault): **3 lives of 8 end with the order (6 foretold), and 14.2 ± 1.3 needs of the last 24 are met in the four right acts (17.6 ± 1.9 without the dead zone; more were foretold): both missed.** 20 needs of 384 not met, as before. The worths are alike from one life to the next:
 they end nearly level and falling along the errand (3.54 ± 0.10, 3.47 ± 0.07, 3.13 ± 0.05, 2.63 ± 0.11), so that the right steps earn nothing.
 
-**Round 1 of 3, small steps:** the run started with the fix in it, 5 minutes before this was written and before anything of it was read. The predictions written for it stand (the slope under 0.5, the order at the end in 6 of 8, fewer than 5 meaning steps too small for 48 needs). Added for its unpaid lives: no want over 4 mV in 7 of 8, now that first sights pay nothing.
+**Round 1 of 3, small steps:** the run started with the fix in it, a minute or two before this was written; nothing of it had been read. The predictions written for it stand (the slope under 0.5, the order at the end in 6 of 8, fewer than 5 meaning steps too small for 48 needs). Added for its unpaid lives: no want over 4 mV in 7 of 8, now that first sights pay nothing.
+
+## Round 1, small steps: four lives learn and keep it, four go in circles (2026-12-30)
+
+`flat`, the dead zone, first sights closed, steps of learning a third (f5ad1f5748b6; `results/s13_1_small_gpu.*`), seeds 0 to 7, 48 needs:
+
+| Foretold | Read |
+|---|---|
+| The order at the end in 6 lives of 8; fewer than 5: steps too small for 48 needs | **3** (seeds 0, 6, 7; seed 2 held it from need 3 to 41 and slips at the end) |
+| Worths move between two reads by less than half of what they do with the large steps | 0.16 ± 0.03 mV after need 24, 0.25 ± 0.09 with the dead zone alone, 1.02 ± 0.08 for the even signal: under half of the even signal's, not of the dead zone's |
+| The slope under 0.5 | not read (it takes a read at every need) |
+
+120 needs of 384 are not met, all but one in four lives (seeds 1, 3, 4, 5); the needs met in the four right acts among the last 24 are 24, 24, 24, 19 in the others and 0, 0, 0, 2 in these. **97 of the 120 are lost in circles** (`circles.py`): from the thing `back`, from the empty store `go`, five trips or more in one need. In the lives that learn, the worths rise together and
+smoothly, to near 3 mV.
+
+*Why circles last:* a trip there and back is even on the mean of the signal alone, but in the circuit later visits leave 0.7 ± 0.5 spikes each to the good (one life), about what the wear of a walk takes. Neither holds firmly, and chance decides. The rule written before says to lengthen the lives; that would be 90 s of circles for each need in four lives, and would not say more. I put the next round there instead, and say so.
+
+**Round 2, foretold before the run.** *A trip there and back must cost, not merely pay nothing:* on the wants a fall takes twice what the same rise gives (`DIP` 0.00066, `ETA` 0.00033); the worths stay even. Two arms, the same seeds, 48 needs: `flat`, and `recruited`, which adds the cost of time (`COST_V` 0.00005, a first value reckoned from the gain and the time of a walk, not tuned).
+- Circles: 5 needs or more lost in them in at most 1 life of 8, in both arms (4 of 8 here). **If 3 or more, the circles are not held by the signal's lean.**
+- `flat`: once the worths are level the right steps are taxed as well, so the order is learned in 6 lives or more and then slips.
+- `recruited`: the worths rise along the errand at need 48 (start < at the thing < in hand < at the store) in 7 lives of 8; the order at the end in 7 of 8, which is the bar. **If `flat` does as well, the cost of time is not what holds it.**
