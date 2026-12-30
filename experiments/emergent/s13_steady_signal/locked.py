@@ -3,7 +3,7 @@
     python locked.py ROWS.json ...
 
 A pattern is locked over the second half of a life if one wrong want is chosen in 90 % of its visits or more (4 visits at the least). For each: its unit's four wants and its worth at the reads, `better` after the act,
-the worth of the units the act led to, and when the right want was last tried on it."""
+the worth of the units the act led to, and when the right want was last tried on it. Last, the choices made on another unit than the pattern's own (the handover's slips, S08)."""
 import json
 import sys
 from collections import Counter, defaultdict
@@ -15,16 +15,24 @@ WANT = ("go", "take", "back", "use")
 mean = lambda v: f"{np.mean(v):.2f} ± {np.std(v, ddof=1) / len(v) ** .5:.2f}" if len(v) > 1 else "-"
 
 rows = [r for f in sys.argv[1:] for r in json.load(open(f, encoding="utf8"))["rows"]["recruited"]]
-first, all_, lives, wrong_all, wrong_locked = [], [], [], 0, 0
+first, all_, lives, wrong_all, wrong_locked, other = [], [], [], 0, 0, defaultdict(list)
 for r in rows:
     acts, weight = [], defaultdict(dict)
     for kind, label, _, got, *_ in r["trace"]:
         if kind == "choice":
-            acts.append(dict(need=int(label.split()[0]), want=got, p=None, unit=None, better=None))
+            acts.append(dict(visit=0, need=int(label.split()[0]), want=got, p=None, unit=None, better=None))
         elif kind in ("pattern", "case", "rise act") and acts:
             acts[-1][{"pattern": "p", "case": "unit", "rise act": "better"}[kind]] = got
         elif kind.startswith("now "):
             weight[tuple(kind.split()[1:])][int(label)] = got
+    seen = Counter()
+    for a in acts:
+        a["visit"] = seen[a["p"]]
+        seen[a["p"]] += 1
+    own = {p: Counter(u for _, u in {(a["need"], a["unit"]) for a in acts if a["p"] == p}).most_common(1)[0][0] for p in {a["p"] for a in acts}}
+    for a, b in zip(acts, acts[1:] + [None]):
+        if a["unit"] is not None and a["unit"] != own[a["p"]] and a["visit"] > 5:
+            other[a["p"] % 6, a["want"], a["want"] == RIGHT[a["p"] % 6]].append((r["seed"], a["better"] or 0))
     n, found = sum(q["kind"] == "met" for q in r["questions"]), 0
     late = [a for a in acts if a["need"] >= n // 2]
     wrong_all += sum(a["want"] != RIGHT[a["p"] % 6] for a in late)
@@ -60,3 +68,4 @@ all_ = [a for a in all_ if a["wrong"] and a["right"] and a["v"]]
 if all_:
     print("at the end: the useless want", mean([a["wrong"][-1] for a in all_]), "the right one", mean([a["right"][-1] for a in all_]), "; at the middle", mean([a["wrong"][len(a["wrong"]) // 2 - 1] for a in all_]), mean([a["right"][len(a["right"]) // 2 - 1] for a in all_]))
     print("worth of the locked situation", mean([a["v"][-1] for a in all_]), ", of those the act leads to", mean([a["there"] for a in all_]), "; `better` after it", mean([a["pay"] for a in all_ if a["pay"] == a["pay"]]))
+print("choices on another unit than the pattern's usual one, from its sixth visit on: " + ("; ".join(f"situation {k[0]} `{WANT[k[1]]}` {'right' if k[2] else 'WRONG'} {len(v)} (seeds {sorted({x[0] for x in v})}, better {np.mean([x[1] for x in v]):.0f} Hz)" for k, v in sorted(other.items(), key=lambda x: -len(x[1]))) or "none"))

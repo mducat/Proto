@@ -1,0 +1,74 @@
+"""How much of a pay each act gets: the marks of the wants, from the rates of one life.
+
+    python marks.py CONDITION SEED END_MS [--gpu]        (the learning steps, THING and TOSS by the environment, as the run)
+
+A want `fact_s` onto `go_c` is marked by each spike of `go_c` whose cell is in a burst (over `burst` spikes of late, 50 ms) with its fact cell's spikes of the last 20 ms; the mark fades over `trace` ms and each spike of `better` pays it
+`eta` times. The marks are recomputed here from the populations' rates (every cell taken as the average one: the GPU's bench does not keep which cell fired). For every pay (`better` over 20 Hz): what the act paid and the one before gain by it,
+before the ceiling of 8 mV, and how long before the pay each want stopped firing."""
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from proto.lif.lang.viewer.rates import run_one
+
+TRACE, TAU, BURST, OVER, ETA = float(os.environ.get("TRACE", 500)), 20.0, 50.0, float(os.environ.get("GO_BURST", 5)), float(os.environ.get("ETA", 0.001))
+STEP = 5
+
+
+def faded(x, tau):
+    """Counts `x` a step, summed and fading over `tau` ms."""
+    out, keep, now = np.zeros(len(x)), np.exp(-STEP / tau), 0.0
+    for k, v in enumerate(x):
+        now = now * keep + v
+        out[k] = now
+    return out
+
+
+if __name__ == "__main__":
+    condition, seed, end = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+    began = time.time()
+    bench, *_ = run_one(str(Path(__file__).parent / "1_bench"), condition, seed, "--gpu" in sys.argv, end, [], {})
+    facts, gos = [sorted((n for n in bench.sizes if n.startswith(p) and n[len(p):].isdigit()), key=lambda n: int(n[len(p):])) for p in ("fact_", "go_")]
+    print(f"{condition}, seed {seed}, {end / 1000:.0f} s (simulated in {time.time() - began:.0f} s); trace {TRACE:.0f} ms, eta {ETA}", flush=True)
+    count = lambda n: np.histogram(bench.spike_times(n), np.arange(0, end + STEP, STEP))[0] / bench.sizes[n]   # spikes a cell a step
+    hz = 1000 / STEP
+    F, G, better, reward = [count(n) for n in facts], [count(n) for n in gos], count("better"), count("reward")
+    pre, burst = [faded(f, TAU) for f in F], [faded(g, BURST) > OVER - .5 for g in G]
+    smooth = lambda x: np.convolve(x, np.ones(6) / 6, "same") * hz
+    f_on, g_on = np.array([smooth(f) > 30 for f in F]), np.array([smooth(g) > 60 for g in G])
+    traces = {}
+
+    def mark(s, c):
+        if (s, c) not in traces:
+            traces[s, c] = faded(G[c] * burst[c] * pre[s], TRACE)
+        return traces[s, c]
+
+    acts, now = [], None                       # one stretch of a want on a unit: (unit, want, start, stop)
+    for k in range(len(better)):
+        c = np.flatnonzero(g_on[:, k])
+        s = np.flatnonzero(f_on[:, k])
+        pair = (int(s[0]), int(c[0])) if len(c) == 1 and len(s) == 1 else None
+        if pair and now and now[:2] == list(pair) and k - now[3] < 40:
+            now[3] = k
+        elif pair:
+            now = [*pair, k, k]
+            acts.append(now)
+    acts = [a for a in acts if (a[3] - a[2]) * STEP >= 40]
+    on = smooth(better) > 20
+    starts = [k for k in range(200, len(on) - 80) if on[k] and not on[k - 60:k].any()]
+    rows = []
+    for k in starts:
+        window, past = slice(k, k + 80), [a for a in acts if a[2] < k + 10][-2:]
+        gain = [ETA * (better[window] * mark(a[0], a[1])[window]).sum() for a in past]
+        paid = reward[max(0, k - 10):k + 50].sum() * hz / 60 > 10
+        print(f"  {k * STEP / 1000:6.1f} s {'REWARD' if paid else 'pay   '} better {better[window].sum():5.1f} spikes a cell: "
+              + "; ".join(f"unit {a[0]} want {a[1]} (on {(a[3] - a[2]) * STEP} ms, off {max(0, k - a[3]) * STEP} ms before) +{g:.2f} mV" for a, g in list(zip(past, gain))[::-1]), flush=True)
+        if len(past) == 2:
+            rows.append((paid, gain[1], gain[0], max(0, k - past[0][3]) * STEP))
+    for what, some in (("rewards", [r for r in rows if r[0]]), ("other pays", [r for r in rows if not r[0]])):
+        if len(some) > 1:
+            e = lambda j: f"{np.mean([r[j] for r in some]):.2f} ± {np.std([r[j] for r in some], ddof=1) / len(some) ** .5:.2f}"
+            print(f"at {len(some)} {what}: the act paid +{e(1)} mV, the act before +{e(2)} mV, whose want had stopped {e(3)} ms before")
