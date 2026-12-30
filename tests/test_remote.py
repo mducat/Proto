@@ -108,3 +108,25 @@ def test_a_run_left_alone_on_its_machine_is_taken_up_again(monkeypatch):
     assert remote.attach("abc") == 0 and done == ["ps", "fetch", "rm"]
     with pytest.raises(SystemExit, match="no machine rented"):
         remote.attach("zzz")
+
+
+def test_tuning_rows_brought_back_are_added_to_those_kept_here(monkeypatch, tmp_path):
+    import io
+    import tarfile
+
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w:gz") as tar:
+        for name, text in (("results/tuning/a.jsonl", b"1\n2\n"), ("results/b.txt", b"there")):
+            info = tarfile.TarInfo(name)
+            info.size = len(text)
+            tar.addfile(info, io.BytesIO(text))
+    (tmp_path / "results/tuning").mkdir(parents=True)
+    (tmp_path / "results/tuning/a.jsonl").write_bytes(b"1\n3\n")
+    monkeypatch.setattr(remote, "ROOT", tmp_path)
+
+    class Pod:
+        do = staticmethod(lambda script: out.getvalue())
+
+    remote.fetch(Pod)
+    assert (tmp_path / "results/tuning/a.jsonl").read_bytes().split() == [b"1", b"3", b"2"]
+    assert (tmp_path / "results/b.txt").read_bytes() == b"there"

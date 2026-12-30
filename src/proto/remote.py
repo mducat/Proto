@@ -180,7 +180,17 @@ def fetch(pod: Pod) -> None:
     """`results/` of the machine over this one's: new files there, and those the run writes again."""
     data = pod.do("cd /root/proto && mkdir -p results && tar cz --exclude=results/scratch --exclude=results/traces results")
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
-        tar.extractall(ROOT, filter="data")  # nothing outside this folder, no links out of it
+        rows = [m for m in tar if m.isfile() and m.name.startswith("results/tuning/") and m.name.endswith(".jsonl")]
+        names = {m.name for m in rows}
+        tar.extractall(ROOT, members=[m for m in tar if m.name not in names], filter="data")  # nothing outside this folder, no links out of it
+        for m in rows:  # rows are added to at both ends: those of there that are not here yet, none of here's lost
+            here = ROOT / m.name
+            have = here.read_bytes().splitlines() if here.exists() else []
+            new = [line for line in tar.extractfile(m).read().splitlines() if line not in set(have)]
+            if ".." not in m.name and new:
+                here.parent.mkdir(parents=True, exist_ok=True)
+                with here.open("ab") as f:
+                    f.write(b"".join(line + b"\n" for line in new))
 
 
 def follow(pod: Pod, command: list[str], env: dict) -> int:
