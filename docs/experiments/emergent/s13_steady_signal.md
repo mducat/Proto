@@ -568,6 +568,8 @@ Counted more widely, any act aimed where the body already is (the coordinator's 
 | 5. A want repeated ten times or more where it brings nothing | its weight falls over the run, `better` 0.1 Hz or less | `as S08`, one case: 69 times, from 2.0 to 6.0 mV | a weight that rises |
 | 6. Unpaid (`unpaid`, 24 needs) | no want over 2.5 mV, no worth over 0.8, in 8 of 8 | S08's `unpaid` learned in 0 of 8 | any |
 
+- *S08's side of 5, seen since on the signal's own spikes* by the S11 thread, in the agent with S08's signal ([S11](s11_ready_to_choose.md), "Three lives cell by cell"; tuning seeds 4, 6 and 9): in four runs of 137 to 142 acts with nothing felt and no reward, `better` fires at 0.85 to 1.05 Hz a cell in nearly every act, `worth` at 145 Hz and `before` at 105; in a fifth, ended by wear after 73 acts, it is silent, `worth` at 37 Hz and `before` at 30.
+  Its reading: the gap between the two grows with the worth and passes for a change. Five runs in three lives: a cause shown for those runs, not a rate.
 - *What the signal should not cure:* the handover itself, a unit still answering in the place of the next. Slips are rare (7 needs of 260 in S08, in 2 lives of 8), so eight lives cannot tell their number apart; 4 and 5 are read on whatever cases there are, and may have none. The useless act among senses that do not matter is the bench's question: this agent has no such sense.
 - *A risk said now:* the cost of an act is a third of S08's here, so a want repeated in vain wears three times more slowly. 5 may hold and the run still take the whole need.
 - *What the bench does not have,* walks of 0.5 to 6 s: the signal is shut some tenths of a second after a situation comes, so a long walk should neither pay nor charge.
