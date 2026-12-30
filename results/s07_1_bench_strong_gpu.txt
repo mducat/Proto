@@ -1,0 +1,3 @@
+# -m proto.remote run --hours 2.4 --ram 40 --env GO_BURST=5 --env NEEDS_MET=48 --env MOST_ACTS=700 -- python experiments/emergent/s07_learned_errand/moves.py run results/s07_1_bench_strong_gpu.json --seeds 0:4 --batch 32 --set BEFORE=10.8,BEFORE=9.6,LATE=0.0512,LATELY_ON=2,BEFORE_ON=2,RISE=24,PAID=72  2026-12-30T03:23:47
+32 lives to run
+32 of 32, 660 s

@@ -545,7 +545,26 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 
 *Added on 2026-12-28 with the run started and none of its lives read or saved yet, from S08's seed 17 (its doc, last section):* does a weak signal move a want? The burst rule asks for a burst of the wanting cells, not of `better`. *Expected:* yes. Where a life makes 20 or more acts in a row that change nothing, in a situation worth over 4, with `better` between 1 and 7 Hz on average, the want repeated ends at 4 or more (it starts at 2). If no life makes such a run, the bench does not answer.
 
-**Not run (2026-12-28).** Started at 12:18 and stopped after 8 minutes, its first 8 lives not finished and nothing kept, because the GPU went to the next threads. Both predictions above stand unread. *Command:* `GO_BURST=5 NEEDS_MET=48 MOST_ACTS=700`, `python experiments/emergent/s07_learned_errand/moves.py run OUT.json --seeds 0:4 --batch 8 --set "BEFORE=10.8,BEFORE=9.6,LATE=0.0512,LATELY_ON=2,BEFORE_ON=2,RISE=24,PAID=72"` (32 lives, each stopped once it has made 700 acts). *Estimate, not measured:* 1 h to 2 h 40 of GPU by how many lives lock, under 5 GB (3.2 GB when stopped).
+**Not run on 2026-12-28** (run since: below). Started at 12:18 and stopped after 8 minutes, its first 8 lives not finished and nothing kept, because the GPU went to the next threads. *Command:* `GO_BURST=5 NEEDS_MET=48 MOST_ACTS=700`, `python experiments/emergent/s07_learned_errand/moves.py run OUT.json --seeds 0:4 --batch 8 --set "BEFORE=10.8,BEFORE=9.6,LATE=0.0512,LATELY_ON=2,BEFORE_ON=2,RISE=24,PAID=72"` (32 lives, each stopped once it has made 700 acts). *Estimate, not measured:* 1 h to 2 h 40 of GPU by how many lives lock, under 5 GB (3.2 GB when stopped).
+
+**Read on 2026-12-30** (`results/s07_1_bench_strong_gpu.*`; the command above in one batch of 32 lives on a rented RTX 3090: 11 minutes, $0.05).
+
+| `value`, 48 needs, 4 lives | order learned and kept to the end | from need | acts that change nothing | `better` after them, Hz (highest) | `better` after an act forward |
+|---|---:|---:|---:|---:|---:|
+| as written | 4 of 4 | 8.2 ± 0.6 | 397 | 0 (0) | 34 |
+| `BEFORE` 10.8 | 4 of 4 | 6.0 ± 0.4 | 350 | 0 (0) | 86 |
+| `BEFORE` 9.6 | 4 of 4 | 4.8 ± 0.2 | 248 | 0 (0) | 209 |
+| `LATE` 0.0512 | **3 of 4** | 5.0 ± 0.0 | 948 | 196 (346) | 263 |
+| `LATELY_ON` 2 | 4 of 4 | 5.5 ± 0.3 | 342 | 0 (0) | 55 |
+| `BEFORE_ON` 2 | 4 of 4 | 5.2 ± 0.2 | 306 | 0 (0) | 65 |
+| `RISE` 24 | 4 of 4 | 5.2 ± 0.2 | 332 | 0 (0) | 175 |
+| `PAID` 72 | 4 of 4 | 6.2 ± 0.2 | 356 | 0 (0) | 40 |
+
+- **An order once learned is kept, on the strong side too:** in the 31 lives that learn it, no need after it takes more than four acts or is lost, up to need 48.
+- *Foretold and seen:* kept at `BEFORE` 10.8, `LATELY_ON` 2, `BEFORE_ON` 2 and `PAID` 72 (16 lives of 16). At `LATE` 0.0512 a life locks (seed 0): from need 5, at the thing with empty hands, it wants to be at the thing, some 70 times a need, and `better` fires at some 296 Hz after each, as after a good act. That want ends at 7.3 against 6.6 for the right one. It is stopped after 727 acts, 4 needs met of 13.
+- *Foretold and not seen:* `BEFORE` 9.6 and `RISE` 24 lock no life (0 of 8), and pay no useless act, though `better` after a good act is five to six times as strong there as written. So it is not a strong signal that locks a life but one that no longer falls silent when nothing changes.
+- *As a law:* the fault is there from the start or not at all. It takes the life before the order holds; no life that had learned was lost to it later.
+- *Does a weak signal move a want?* Not answered: no life made 20 such acts in a row with `better` between 1 and 7 Hz. After an act that changes nothing it was either 0 or near 300.
 
 ## The report of marks that need a burst (written on 2026-12-26 before it runs, the agent, seeds 124 to 135)
 

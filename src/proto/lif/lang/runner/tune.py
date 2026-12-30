@@ -160,6 +160,10 @@ def _environment(setting: dict[str, str]) -> dict[str, str]:
     return {**os.environ, **setting}
 
 
+def _number(measure) -> float:
+    return float("nan") if measure is None else float(measure)  # None: nothing to measure in that job
+
+
 def _worker(folder: str, conditions: list[str], seeds: list[int], gpu: str | None, describe: bool) -> None:
     """In the environment of one setting: the fingerprint of each condition's circuit (`describe`), or the measures
     of each job, as JSON on the last line of the output."""
@@ -186,7 +190,7 @@ def _worker(folder: str, conditions: list[str], seeds: list[int], gpu: str | Non
     e = dataclasses.replace(e, seeds=tuple(seeds))
     jobs = [(condition, seed) for condition in conditions for seed in seeds]
     results = e.results(jobs)
-    rows = [{"condition": c, "seed": s, "measures": {k: float(r[k]) for k in e.keys}}
+    rows = [{"condition": c, "seed": s, "measures": {k: _number(r[k]) for k in e.keys}}
             for (c, s), r in zip(jobs, results)]
     print(json.dumps(rows))
 
@@ -237,7 +241,7 @@ def run_together(folder: str, settings: list[dict[str, str]], conditions: list[s
         rows = []
         for copy, (e, _), info, (n, c, s) in zip(batch.copies, of, infos, mine):
             got = e._measure(copy, info, c)
-            rows.append((n, c, s, {k: float(got[k]) for k in e.keys}))
+            rows.append((n, c, s, {k: _number(got[k]) for k in e.keys}))
         del batch, copy
         gc.collect()
         yield rows

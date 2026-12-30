@@ -544,4 +544,6 @@ Acts and seconds a need are over the needs met. `unpaid` lost 5 of its last 72: 
 - *Command:* `S08_SEEDS=0:4 THING=1 TOSS=1 NEEDS_MET=192`, `python -m proto.lif.lang run experiments/emergent/s08_found_situations/2_distractors --gpu --only recruited --save OUT.json`, then `redraw.py OUT.json --parts 6`. For the wants along the life, `WEIGH=16` too. No cap on a life's acts there: `MOST_ACTS` is in S07's bench only.
 - *Estimate:* some 2 h 30 of GPU and up to 8 GB (71 minutes and 4.2 GB for 96 needs).
 
+- *Run on 2026-12-30 with seeds 0 to 7, not 0 to 3* (written before the run; a batch of 8 costs little more on a rented card). The prediction above is judged on seeds 0 to 3, as written; seeds 4 to 7 are given beside, with the same thresholds: `better` over 30 Hz in the last sixth, and the useless act still made in at least 6 lives of 8.
+
 **Open, Mathias's to choose:** the synthesis of S06 to S08; a repair of the handover between situations (a sturdier signal, a unit that lets go), in S07's agent and S08's together; learning to leave a sense out. *Not traced:* what writes a want on a unit never chosen on, and what sets the length of the hold.
