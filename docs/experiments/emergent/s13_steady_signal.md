@@ -170,7 +170,9 @@ worths. Either way `flat` is played over 96 needs on 4 seeds: 48 cannot show an 
 
 The second read of `go` was asked for before the run was opened (each want only where it is on the errand actually run), its exact form chosen after: the next run is to confirm it. By it, a want that nothing false pays wears out, and the order with it.
 
-*Without reward* (`flat unpaid`, 12 needs): no life learns the order, but `better` is 3.3 ± 1.6 Hz after an act late in the life (bar: under 1): **missed**. The worths rise from 0.7 to between 1.2 and 1.7 with no reward ever.
+*Without reward* (`flat unpaid`, 12 needs): no life learns the order, but `better` is 3.3 ± 1.6 Hz after an act late in the life (bar: under 1): **missed**. **And much is learned with no reward ever** (recounted after the coordinator's
+remark; the first text gave only the mean worth of each situation, 1.2 to 1.7 mV, which hid it): in 8 lives of 8 three to six wants stand over 5 mV at one read or another (they start at 2); the highest worth of a life ends at 2.34 ± 0.21 mV (1.12 to 2.94; 0.7 at the start); `better` is 4.88 ± 0.41 Hz after an act that changes the senses,
+0.02 ± 0.01 after one that does not. Seed 0 meets its last four needs in 5, 6, 6 and 6 acts. So "no life learns the order" holds by its criterion only, and "nothing is learned unpaid" does not hold.
 
 **What pays the detour** (one life with its spikes, seed 6, needs 3 to 11; `round_trip.py`, `results/s13_1_begun_detour_spikes.txt`). On its way the body's senses are those of a need's start (at nothing, nothing in hand), so the start's unit lights again some 300 ms after it leaves the empty store. In needs 4 to 11 `better` fires 3.3 spikes a cell
 at that moment, 1.9 at the arrival at the thing that follows; and `worse` 0.0 to 0.1 when the body came to the store, though the worth fell (96 to 74 Hz in need 8). The start's pay is also not wholly closed: up to 8 spikes a cell round the first choice, 33 before.
@@ -179,3 +181,14 @@ at that moment, 1.9 at the arrival at the thing that follows; and `worse` 0.0 to
 fall from the top was not seen (`worse` 0 in 11 falls).
 
 *Next, in this order:* `worse` made as sensitive as `better`, now that both are closed at rest and can sit nearer their threshold, with a bar on closed paths; the start closed for longer; then the cost of time.
+
+*Counted by lives, with no measure chosen after the run:* of the six lives that ran the direct errand with the start closed, three lost the order after 26 to 34 needs, against none of five with the start open; two of the three got it back.
+
+## The bars of the even signal, before it is built into the bench (2026-12-30)
+
+- *Closed path* (the signal alone, no agent): over a step there and back, at each level and at low worths (0.7 to 1.4 mV) too, what `better` pays and what `worse` takes cancel **in the weights** (ETA against DIP on the wants, ETA_V against DIP_VALUE on the worths): the sum is at most a tenth of what the rise alone pays, or is not told from 0. As
+  built, a spike of `worse` takes from a want 0.3 of what one of `better` gives (0.0003 against 0.001), and `worse` fires far less.
+- *At rest* under 0.3 Hz for both; the reward still gets through.
+- *Without reward*, lives as long as the paid ones take to learn (24 needs): the order in none of 8; no want over 4 mV in 7 lives of 8; the highest worth under 1.4 mV in 7 of 8.
+- *What evenness will not give, foretold:* once the worths are level the right steps earn nothing, so `go` and `take` still wear, and the detour is no worse than the direct errand but for the time it takes. These are for the cost of time; `flat` is its lesion.
+- *A cycle?* Seed 4 lost its first want, its start's worth fell (3.7 to 0.6), and it learned the errand again. If that is a cycle, a life of 96 needs shows a second loss some 30 needs after the return.
