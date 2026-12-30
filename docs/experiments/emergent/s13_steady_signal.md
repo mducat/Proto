@@ -230,3 +230,9 @@ change (about 2 before at each). The price: the smallest steps up, 0.5 to 1.5 mV
 
 Passed as values, the circuit as pushed. *Foretold:* without reward (24 needs) no want over 4 mV in 7 lives of 8, the order in none, the worths under 1.4 in 7 of 8: the same bars; **if wants are still written in 3 lives or more, their chance walk has another source.** With reward (48 needs) the detour is held by no life to the end, and the
 order at the end in 6 lives of 8 or more, with fewer slips: over needs 24 to 48, more needs met in the four right acts than with the signal before it.
+
+**The steps of learning are too large: the guess holds** (`gain.py`, `results/s13_1_even_every_need_gpu.*`; the even signal before its dead zone, 8 lives of 16 needs read at every need). Over the needs met in the four right acts, a worth closes 0.82 ± 0.08 of its difference to the next situation's in one need (6 lives with enough such needs; refuted under 0.4): 1.02 for the start,
+0.89 at the thing, 0.67 with it in hand. Falls go past the mark (-2.86 mV of difference, a change of -3.22; 16 needs). So each worth is little more than a copy of the next one's last value, and what chance does to one goes up the chain. Part of the slope may be chance itself: a worth thrown low by it has a larger difference and comes back.
+
+*Next, "small steps", foretold before the run:* the dead zone, and all four steps of learning a third of what they were (`ETA_V` 0.0002, `ETA` and `DIP` 0.00033, `COST` 0.000033: the wear keeps its share). `flat`, 48 needs, 8 lives, and `flat unpaid`, 24. The slope under 0.5; the worths between two reads move by less than half of what they do with the
+large steps; the order at the end in 6 lives of 8 or more, but learned later. **If the order is learned in fewer than 5, the steps are too small for 48 needs,** and the lives are made longer before anything is said of them.
