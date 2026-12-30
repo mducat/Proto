@@ -1,0 +1,12 @@
+# -m proto.remote run --hours 2 --env S10_SEEDS=report:244:256 --env S10D_ONLY=told -- python -m proto.lif.lang run experiments/emergent/s10_recruited_marks/4_errand --gpu --report  2026-12-30T02:52:33
+S10.4 A key found by trying, inside the errand: 12 seeds (244 to 255), /root/proto/experiments/emergent/s10_recruited_marks/4_errand, on the GPU.
+
+  circuits: told e07bfef80c14
+
+  condition            taught         before          found          tries        repeats          known           sent        learned          after           acts       met_last        seconds        first_s           kept
+  told            0.97 ± 0.02                   1.00 ± 0.00    1.00 ± 0.00    0.00 ± 0.00    1.00 ± 0.00    0.98 ± 0.01    0.92 ± 0.08   12.50 ± 0.51    4.18 ± 0.17    1.00 ± 0.00   20.52 ± 1.05   83.96 ± 5.60    1.00 ± 0.00
+    triage: 4 of 288 questions failed, first cause of each:
+         2  lost: the pause after an act did not end        
+         2  lost: given up, its time was over               
+      on seeds 245, 247, 253, 254
+  rows kept: results/rows/S10D_2026-12-30_015546.json (each failed question: triage --from it)

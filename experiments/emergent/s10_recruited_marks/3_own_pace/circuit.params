@@ -9,8 +9,8 @@ told_look : size=27, rate=120          # three features a thing
 told_kind : size=81, rate=120          # as many neurons on as a look's three features
 RELAY = {w: 10 ?RELAY, veto: 250}
 feature, kind_cue : RELAY
-relation, inverse : w=10, veto=250, size=40      # as many neurons as the inputs they stand for
-new_link, write_link : w=10, veto=250, size=40      # as many neurons as the inputs they stand for
+relation, inverse : w=10, veto=250, size=40      # S03's weights. The size is not taken by a conjunction: these relays have 20 neurons (half the drive of the inputs)
+new_link, write_link : w=10, veto=250, size=40      # the same: 20 neurons
 look_on, kind_on, rel_on, inv_on, new_link_on, write_link_on : w=9
 # a look's or the kind's relay has 20 neurons: what it sends weighs as much more as the input it stands for had neurons
 LOOK_IN = {w: 6 * 27 / 20 ?LOOK_IN, p: 0.1}

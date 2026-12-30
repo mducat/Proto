@@ -1,0 +1,11 @@
+# -m proto.lif.lang run experiments\emergent\s10_recruited_marks\4_errand --gpu {'S10_SEEDS': '0:4', 'S10D_ONLY': 'marked', 'W_NEED': '180000', 'NEEDS_MET': '24'} 2026-12-29T20:54:21
+S10.4 A key found by trying, inside the errand: 4 seeds (0 to 3), D:/dev/Proto/experiments/emergent/s10_recruited_marks/4_errand, on the GPU.
+
+  circuits: marked e07bfef80c14
+
+  condition            taught         before          found          tries        repeats          known           sent        learned          after           acts       met_last        seconds        first_s           kept
+  marked          1.00 ± 0.00    1.00 ± 0.00    1.00 ± 0.00    2.17 ± 0.17    0.00 ± 0.00    0.97 ± 0.01    0.99 ± 0.00    1.00 ± 0.00   12.50 ± 0.96    4.00 ± 0.00    1.00 ± 0.00   18.50 ± 0.22  115.17 ± 5.44    1.00 ± 0.00
+    triage: 7 of 96 questions failed, first cause of each:
+         7  lost: given up, its time was over               
+      on seeds 0 (3), 1, 2, 3 (2)
+  rows kept: results/rows/S10D_2026-12-29_205424.json (each failed question: triage --from it)
