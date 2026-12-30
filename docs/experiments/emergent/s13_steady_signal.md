@@ -478,3 +478,30 @@ If a life fails there and is traced to change the circuit, those seeds count as 
 **The law the circuit states,** a prediction and not a result: the longest errand it can learn is the number of steps it can see between the floor (1.0 to 1.5 mV) and where the store's worth settles (5.3 to 5.9 mV); at 1.25 times a step, six or seven acts. An errand of ten should be learned from its end only as far as that, and its first acts stay at chance.
 
 **Limits of what stands so far:** tuning seeds; the GPU simulator only; the wants end near their cap; the unpaid result is nearly given by the floor; what happens once a learned errand is no longer paid is not tried.
+
+## The two-senses world: missed, 1 life of 8 (2026-12-30)
+
+`results/s13_1_two_senses_gpu.*` (`THING=1 TOSS=1`, `recruited`, seeds 0 to 7, 96 needs, round 3's values), by quarters of the life (`two_senses.py`), beside S08's rows on the same world:
+
+| | Life | 1st | 2nd | 3rd | 4th |
+|---|---|---|---|---|---|
+| Needs met in the four right acts, of 24 | S13, 96 needs, 8 lives | 0.2 ± 0.2 | 1.1 ± 0.2 | 2.0 ± 0.6 | 9.2 ± 1.4 |
+| | S08, 96 needs, 4 lives | 0.5 ± 0.3 | 0.8 ± 0.5 | 5.2 ± 1.1 | 11.2 ± 1.2 |
+| | S08, 192 needs, 8 lives (as a share of 24) | 0.6 ± 0.1 | 8.7 ± 0.6 | 12.1 ± 1.1 | 12.2 ± 1.1 |
+| `better` after a change of side alone, Hz | S13 | 3.0 ± 1.0 | 10.0 ± 1.4 | 6.7 ± 1.7 | **3.3 ± 0.7** |
+| | S08, 96 needs | 6.8 ± 2.6 | 12.6 ± 4.9 | 21.0 ± 3.0 | 53.8 ± 12.8 |
+| | S08, 192 needs | 8.9 ± 1.8 | 35.7 ± 3.0 | 44.5 ± 2.3 | 49.0 ± 2.0 |
+| Useless `go` a need | S13 | 2.1 ± 0.1 | 1.3 ± 0.1 | 0.8 ± 0.1 | **0.9 ± 0.0** |
+| | S08, 192 needs | 1.4 ± 0.1 | 0.9 ± 0.1 | 1.0 ± 0.1 | 1.0 ± 0.1 |
+| Other wrong acts a need | S13 | 25.3 ± 0.7 | 19.4 ± 1.4 | 14.6 ± 1.3 | 3.9 ± 1.4 |
+| | S08, 96 needs | 20.6 ± 2.5 | 10.7 ± 0.8 | 2.8 ± 0.4 | 0.5 ± 0.2 |
+
+Against its bar:
+- *The order at the end in 6 lives of 8:* **missed, 1.** 61 needs of 768 not met.
+- *`better` under 5 Hz after a change of side alone:* met in the last quarter (3.3), not over the whole life (0.4 ± 0.2 at the thing, 191 acts; 9.0 ± 1.1 at the store, 281 acts, 41 of the 472 over 20 Hz). It falls as the life goes on, where S08's rose.
+- *The useless `go` fades:* **no**, not within this life: 0.8 and 0.9 a need in the last two quarters.
+
+**What is read, and what is a guess.** The false pay is mostly gone, and the life is slower: the other wrong acts, those of an errand not yet learned, are still 3.9 a need at the end where S08 has 0.5 at the same need. 31.5 patterns are lived against 5 or 6 in the plain world, each learns on its own, and the steps of the wants and worths are a third of S08's.
+That the useless `go` would fade with time, its pay gone and only its cost left, is a guess: nothing here shows it. The bar was also badly set: the 2 lives of 8 of S08 it was compared with were read after 192 needs, not 96.
+
+**So the stop rule applies:** three bars of four are met, the fourth is not; nothing more is tuned. The confirmation on seeds 12 to 19, already queued with the values as they stand, is read, then the state is given to Mathias.
