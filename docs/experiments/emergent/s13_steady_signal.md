@@ -430,3 +430,18 @@ At rest 0.00 for both in 407 s. **Passed**, on few changes (41 in all). The rewa
 
 The two long lives (`results/s13_1_round3_long_paid60.txt`, `..._paid90.txt`; `recruited`, seed 1, 600 s, one life each). With `PAID` 60 the store's worth goes 0.7, 2.7 (6th reward), 4.2 (12th), 4.7 (20th), **5.3 mV** (29th), and the pay falls from 45 to some 2.5 spikes a reward; with 90 it is at 5.5 or over (the most this reading tells) from the 7th reward, and 38 needs are met in the time instead of 29. `worse` 0.0 at all 67 rewards.
 **60 is kept, by the rule** (over 3.5 mV). The ceiling near 2.6 mV of every life before was the charge at the end of a need, not the reward cancelling itself: the coordinator's worry does not hold here, in one life. By the steps of 1.25 times that leaves room for six between the floor and 5.3 mV. That 90 met more needs in this one life is noted, and not acted on.
+
+## Round 3, paid: the order found and kept in 8 lives of 8 (2026-12-30)
+
+`results/s13_1_round3_gpu.*` (`recruited`, seeds 0 to 7, 48 needs), against the bars above:
+
+| | Bar | Round 2 | Round 3 |
+|---|---|---|---|
+| The order at the end | 7 lives of 8 | 3 | **8** |
+| Needs of the last 24 met in the four right acts | | 14.5 ± 1.9 | **24.0, all 192** |
+| Slope of a want over the run of such needs, mV a need | none under -0.03 | | `go` +0.076 ± 0.008 (least +0.022), `take` +0.005 ± 0.002, `back` +0.002 ± 0.001, `use` 0.000 ± 0.000 |
+| Needs that slip once the order holds | read beside | | 0: from need 11 to 16 on, by the life, to the end |
+| Needs not met, of 384 | | 45 | 9, all before |
+
+**Passed.** The worths are in order in all 8: at need 48 start 3.42 ± 0.03, thing 3.93 ± 0.02, in hand 4.26 ± 0.06, store 5.74 ± 0.03, the empty store 0.04 ± 0.03. They are written from the reward backwards: over 2 mV by need 4 at the store, 16 in hand, 20 at the thing, 36 at the start (among the needs read).
+Three limits. The order comes later than with S08's signal (need 11 to 16, against 8 to 12). The wants end at 6.3 to 7.9 mV, under a cap of 8, where a slope near 0 is easier to have. And the last three worths are 1.08 to 1.15 times apart from one to the next, under the steps this signal was shown to see (1.25): what holds them there is not read.
