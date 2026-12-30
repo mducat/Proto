@@ -1,0 +1,199 @@
+"""A run on a rented GPU (Lium.io), from the renting of the machine to its removal.
+
+    python -m proto.remote machines                                    # the machines that would do, the cheapest first
+    python -m proto.remote run --hours 2 --env S10_SEEDS=0:4 -- python -m proto.lif.lang run FOLDER --gpu
+    python -m proto.remote pods                                        # what is rented now, and what is left to spend
+    python -m proto.jobs start NAME --ram 1 --out FILE -- python -m proto.remote run --hours 2 -- python -m ...
+
+`run` rents a machine, sends the working tree's `src/` and `experiments/` (what git tracks or would track; no history,
+no docs, no results, no key), installs, runs the command, prints what it prints, brings back `results/`, and removes the
+machine, whether the command ended well or not. **`--hours` is given to Lium at the renting**: the machine is removed
+then even if this PC is off, and what was not brought back is lost (`results/` comes back every 5 minutes).
+
+Needs the `lium` command in a venv of its own, `.venv-lium` (or its path in `LIUM`), and the login `lium init` keeps in
+the home folder. See `docs/tools.md`, "A rented GPU"."""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import os
+import shlex
+import subprocess
+import sys
+import tarfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GPU, RAM_GB = "RTX3090", 30  # Lium gives a machine of 32 GB as 30 or 31
+SENT = ("src", "experiments", "pyproject.toml", "README.md")
+PACKAGES = ("numpy", "brian2", "cython", "cupy-cuda12x", "pytest", "setuptools")  # at the versions installed here
+KEY = Path.home() / ".ssh" / "lium_ed25519"  # made for the rented machines only
+FETCH_EVERY = 300.0  # seconds
+INSTALL = """set -e
+cd /root/proto; export UV_CACHE_DIR=$PWD/.uvcache UV_PYTHON_INSTALL_DIR=$PWD/.uvpython
+python3 -m venv .uv; .uv/bin/pip install -q uv; .uv/bin/uv venv -q --python {python} .venv
+.uv/bin/uv pip install -q --python .venv/bin/python {packages}
+.uv/bin/uv pip install -q --python .venv/bin/python --no-deps -e .
+.venv/bin/python -c 'import cupy; cupy.zeros(1).sum()'"""
+
+
+def lium(*args: str) -> str:
+    exe = os.environ.get("LIUM") or str(ROOT / ".venv-lium" / ("Scripts/lium.exe" if sys.platform == "win32" else "bin/lium"))
+    done = subprocess.run([exe, *args], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          stdin=subprocess.DEVNULL, env={**os.environ, "PYTHONUTF8": "1"})
+    if done.returncode:
+        raise SystemExit(f"lium {args[0]} failed ({done.returncode}): {done.stderr.strip()[-1500:]}")
+    return done.stdout
+
+
+def machines(gpu: str = GPU, ram: float = RAM_GB) -> list[dict]:
+    """Whole machines with one such GPU and enough memory, the cheapest first; at one price the most memory."""
+    nodes = json.loads(lium("ls", "--gpu", gpu, "--json"))
+    nodes = [n for n in nodes if n["gpu_count"] == 1 and (n["ram_gb"] or 0) >= ram and n["gpu_type"] == gpu]
+    return sorted(nodes, key=lambda n: (n["price_per_hour"], -n["ram_gb"]))
+
+
+def archive() -> bytes:
+    """The working tree's code, with the commit it stands on (`COMMIT.json`, read by the rows of a run)."""
+    from .lif.lang.runner.rows import code
+
+    names = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z", "-co", "--exclude-standard", "--", *SENT],
+                           capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w:gz") as tar:
+        for name in sorted({n for n in names if n}):
+            if (ROOT / name).is_file():
+                info = tar.gettarinfo(ROOT / name, name)
+                info.uid = info.gid = 0
+                info.uname = info.gname = ""
+                with open(ROOT / name, "rb") as f:
+                    tar.addfile(info, f)
+        about = json.dumps(code()).encode()
+        info = tarfile.TarInfo("COMMIT.json")
+        info.size = len(about)
+        tar.addfile(info, io.BytesIO(about))
+    return out.getvalue()
+
+
+class Pod:
+    def __init__(self, about: dict):
+        self.id, self.price = about["id"], about["price_per_hour"]
+        self.at, self.port = about["ip"], str(about["ports"]["22"])
+
+    def ssh(self, script: str, data: bytes = b"", tries: int = 4) -> subprocess.CompletedProcess:
+        """A script run by bash on the machine; tried again when the connection fails (ssh's own code, 255)."""
+        known = KEY.with_name(f"known_hosts_{KEY.name}")
+        for k in range(tries):
+            done = subprocess.run(["ssh", "-i", str(KEY), "-p", self.port, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
+                                   "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15", "-o", "ForwardAgent=no",
+                                   "-o", "StrictHostKeyChecking=accept-new", "-o", f"UserKnownHostsFile={known.as_posix()}",
+                                   "-o", f"HostKeyAlias={self.id}", f"root@{self.at}", "bash -c " + shlex.quote(script)],
+                                  input=data, capture_output=True)
+            if done.returncode != 255:
+                break
+            time.sleep(5 * 2 ** k)
+        return done
+
+    def do(self, script: str, data: bytes = b"") -> bytes:
+        done = self.ssh(script, data)
+        if done.returncode:
+            raise RuntimeError(f"on the machine ({done.returncode}): {done.stderr.decode('utf-8', 'replace')[-1500:]}")
+        return done.stdout
+
+
+def rent(gpu: str, hours: float, ram: float) -> Pod:
+    found = machines(gpu, ram)
+    if not found:
+        raise SystemExit(f"no machine free with one {gpu} and {ram:g} GB of memory")
+    node = found[0]
+    told = json.loads(lium("up", node["id"], "--name", "proto", "--ttl", f"{max(1, round(hours * 60))}m", "--no-backup",
+                           "-y", "--json", "--timeout", "600"))
+    pod = Pod(told["pod"])
+    print(f"rented: {node['gpu_type']}, {node['ram_gb']} GB, {node['cpu_count']} threads, {node['country_code']}, "
+          f"${pod.price:g} an hour, removed at {told['termination_time']} at the latest", file=sys.stderr, flush=True)
+    return pod
+
+
+def install(pod: Pod) -> None:
+    from importlib.metadata import version
+
+    pod.do("mkdir -p /root/proto && tar xz --no-same-owner -C /root/proto", archive())
+    wanted = " ".join(f"'{p}{'[ctk]' if p.startswith('cupy') else ''}=={version(p)}'" for p in PACKAGES)
+    pod.do(INSTALL.format(packages=wanted, python=f"{sys.version_info[0]}.{sys.version_info[1]}"))
+
+
+def fetch(pod: Pod) -> None:
+    """`results/` of the machine over this one's: new files there, and those the run writes again."""
+    data = pod.do("cd /root/proto && mkdir -p results && tar cz --exclude=results/scratch --exclude=results/traces results")
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        tar.extractall(ROOT, filter="data")  # nothing outside this folder, no links out of it
+
+
+def follow(pod: Pod, command: list[str], env: dict, every: float = 10.0) -> int:
+    """The command run on the machine, apart from the connection; what it prints printed here; its exit code."""
+    line = " ".join(map(shlex.quote, [".venv/bin/python" if command[0] == "python" else command[0], *command[1:]]))
+    sets = " ".join(shlex.quote(f"{k}={v}") for k, v in {"PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", **env}.items())
+    script = f"cd /root/proto; env {sets} {line} >/root/out 2>/root/err </dev/null; echo $? >/root/code"
+    pod.do("rm -f /root/code; setsid nohup bash -c " + shlex.quote(script) + " >/dev/null 2>&1 </dev/null &")
+    read, fetched = 0, time.monotonic()
+    while True:
+        ended = pod.do("cat /root/code 2>/dev/null || true").strip()  # before the output, so that none is missed
+        new = pod.do(f"tail -c +{read + 1} /root/out 2>/dev/null || true")
+        read += len(new)
+        sys.stdout.buffer.write(new)
+        sys.stdout.flush()
+        if ended:
+            sys.stderr.write(pod.do("tail -c 20000 /root/err").decode("utf-8", "replace"))
+            return int(ended)
+        if time.monotonic() - fetched > FETCH_EVERY:
+            fetch(pod)
+            fetched = time.monotonic()
+        time.sleep(every)
+
+
+def run(command: list[str], env: dict, gpu: str, hours: float, ram: float) -> int:
+    if any("KEY" in k.upper() or "TOKEN" in k.upper() or "SECRET" in k.upper() for k in env):
+        raise SystemExit("no key goes to a rented machine")
+    start, pod = time.monotonic(), rent(gpu, hours, ram)
+    try:
+        install(pod)
+        print(f"installed after {time.monotonic() - start:.0f} s", file=sys.stderr, flush=True)
+        began = time.monotonic()
+        code = follow(pod, command, env)
+        print(f"ran {time.monotonic() - began:.0f} s, exit code {code}", file=sys.stderr, flush=True)
+        fetch(pod)
+        return code
+    finally:
+        print(lium("rm", pod.id, "--name-only", "-y").strip(), file=sys.stderr)
+        spent = (time.monotonic() - start) / 3600 * pod.price
+        print(f"about ${spent:.3f}", file=sys.stderr, flush=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    command = argv[argv.index("--") + 1:] if "--" in argv else []
+    p = argparse.ArgumentParser(prog="python -m proto.remote", description=__doc__.split("\n")[0])
+    p.add_argument("do", choices=("machines", "run", "pods"))
+    p.add_argument("--gpu", default=GPU, help=f"its name at Lium ({GPU})")
+    p.add_argument("--ram", type=float, default=RAM_GB, help=f"GB of memory at least ({RAM_GB})")
+    p.add_argument("--hours", type=float, help="the machine is removed then, whatever happens here")
+    p.add_argument("--env", action="append", default=[], metavar="K=V")
+    a = p.parse_args(argv[:argv.index("--")] if "--" in argv else argv)
+    if a.do == "machines":
+        for n in machines(a.gpu, a.ram):
+            print(f"${n['price_per_hour']:.2f} an hour  {n['gpu_type']}  {n['ram_gb']} GB  {n['cpu_count']} threads  "
+                  f"{n['country_code']}  {n['tier']}  {n['huid']}")
+        return 0
+    if a.do == "pods":
+        print(lium("ps"), lium("balance"), sep="\n")
+        return 0
+    if not command or not a.hours:
+        p.error("run needs --hours, and the command after --")
+    return run(command, dict(e.split("=", 1) for e in a.env), a.gpu, a.hours, a.ram)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

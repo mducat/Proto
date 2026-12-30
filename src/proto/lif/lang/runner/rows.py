@@ -38,7 +38,11 @@ def plain(x):
 
 
 def code() -> dict:
-    """The commit the run was made from, and the files of the code and the experiments that differ from it."""
+    """The commit the run was made from, and the files of the code and the experiments that differ from it. On a rented machine,
+    which has no repository, what `proto.remote` wrote beside the code."""
+    if (ROOT / "COMMIT.json").is_file():
+        return json.loads((ROOT / "COMMIT.json").read_text(encoding="utf-8"))
+
     def git(*args):
         done = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, encoding="utf-8")
         return done.stdout if done.returncode == 0 else ""

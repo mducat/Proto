@@ -762,6 +762,41 @@ job of 100 minutes with nobody writing woke its session at 40 and 80 minutes, th
 What it does not cover: the app closed, the PC restarted or offline, or a usage limit reached. The queued jobs then go
 on if the PC does, and the thread learns of them at its next message. A job on Brian2 is compiled like any other run.
 
+## A rented GPU (`proto.remote`)
+
+`python -m proto.remote run` rents a machine at Lium.io, sends the code, runs a command there, prints what it prints,
+brings `results/` back and removes the machine:
+
+    .venv\Scripts\python -m proto.remote machines                     # what is free, the cheapest first (--gpu RTX4090)
+    .venv\Scripts\python -m proto.jobs start NAME --ram 1 --out results/FILE.txt -- python -m proto.remote run --hours 2 --env K=V -- python -m proto.lif.lang run FOLDER --gpu
+    .venv\Scripts\python -m proto.remote pods                         # what is rented now, and what is left on the account
+
+- **Billing stops by itself.** `--hours` is given to Lium with the renting: the machine is removed then even if this PC
+  is off, and what it had not sent back is lost (`results/` comes back every 5 minutes). Give about twice the time
+  expected. If the command fails here, the machine is removed at once. A job killed by `proto.jobs` (or by hand) removes
+  nothing: look at `pods`, then `.venv-lium\Scripts\lium rm POD -y`.
+- The machine is a third party's: only `src/`, `experiments/`, `pyproject.toml`, `README.md` and the commit's number go
+  there, from the working tree (files not committed included, those git ignores not). No repository, docs, results or key.
+- Setup, once: `lium.io` installed in `.venv-lium`, the login of `lium init` (kept in the home folder), an SSH key of
+  its own without a password, `~/.ssh/lium_ed25519`.
+
+**Measured on 2026-12-30: an RTX 3090 (24 GB, $0.16 an hour) against the RTX 4070 Laptop.** Every measure and every
+question of the runs below is the same on both, seed by seed; the circuits' fingerprints too.
+
+| Run | RTX 4070 Laptop | RTX 3090 |
+|---|---:|---:|
+| S10.1's report (9 commands, 12 or 6 seeds each) | 3 min 40 s | 4 min 07 s |
+| S10.4, 4 seeds of one condition | 26 min 42 s | 29 min 48 s |
+| L65 (201k neurons), per copy and step: 1, 2, 4, 8 copies | 22.6, 23.2, 30.9, 55 µs | 30.2, 29.5, 26.5, 24.5 µs |
+
+The 4070's L65 figures are those above ("Report runs made faster", "The inputs read only where a synapse reached"),
+not taken back to back. So one 3090 is worth one 4070 Laptop, not more: a small circuit is bound by the launches from
+Python, and a large one is as fast on the 4070 in batches of 1 or 2 copies as on the 3090 in batches of 8. The 3090's
+memory only lets the batch be large. What renting brings is several machines at once: the conditions of a report, or
+sets of its seeds, side by side. Three runs at once on one 3090 took 76 s against 96 one after the other (S10.1, 12
+seeds). Installing takes 1 to 4 minutes a machine, by its connection. No faster card (RTX 4090, 5080) has been tried.
+On Linux the tests pass but for the six that read `docs/` or a file not committed.
+
 ## Sleep during a run
 
 On Windows, `Experiment.results` (every run, Brian2 or the GPU) and each task of the suite keep the computer from
