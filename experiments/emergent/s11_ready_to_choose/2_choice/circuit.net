@@ -1,0 +1,45 @@
+title "The agent's choice of a want, alone: what a brake on its competition changes to which want is taken, and when"
+# The lines of the choice in S12.2's agent, at its values, with one situation whose weights onto the four channels are given (in the agent a life
+# writes them): channel 0 stands LEAD mV over the three others, or WORN mV under them. Caution is S11's population, here at a given strength: it
+# brakes the four channels while no want is taken. Read: the channel taken, and after how long.
+input tonic
+input steady
+input errand_on                             # an errand begins
+input errand_over
+input pausing_hand                          # between two acts
+input answer                                # the unit that knows the situation (in the agent, a selector's output)
+input clear                                 # the act is over (the agent's `renewed`)
+index c : CHANNELS
+
+part "a choice, as in the agent"
+    state errand cleared by errand_over
+    errand <- errand_on
+    choosing = errand & !pausing_hand
+    state held_case cleared by clear
+    any_held = any(held_case)
+    taken_case = answer & choosing & !any_held
+    held_case <- taken_case
+    fact = held_case & choosing
+
+part "the channels, as in the agent: the situation's weights are given"
+    state aims : CHANNELS cleared by clear
+    any_aim = any(aims)
+    bus urging : CHANNELS
+    for i in range(CHANNELS):
+        urging[i] += choosing
+    go = wta(urging)
+    settled_go = tonic & !choosing
+    for i in range(CHANNELS):
+        go[i] until settled_go
+    go[0] += fact : KNOWN_0
+    for i in range(1, CHANNELS):
+        go[i] += fact : KNOWN_REST
+    opened[c] = go[c] & !any(go[!=c]) & !any_aim
+    aims[c] <- opened[c]
+
+part "caution, at a given strength: it brakes the channels while no want is taken"
+    wavering = choosing & !any_aim              # a choice is open: what drives caution (a veto lifted from it came 150 ms late, after the race)
+    bus caution
+    caution += wavering : CAUTION
+    for i in range(CHANNELS):
+        go[i] until caution : BRAKE

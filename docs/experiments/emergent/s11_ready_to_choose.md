@@ -4,7 +4,12 @@
 bars passed: a choice is taken with no clock, when one option stands alone; how long the network waits is learned from
 its errors and from the time it spends, to the same point from too little and from too much caution (2.89 ± 0.05 and
 3.03 ± 0.05 mV, started at 2.5 and 5.0); errors twice as long make it more cautious (3.41 ± 0.05) and slower (1129 ms
-against 960). Not in the agent yet.**
+against 960). In the agent (steps 2 to 4; tuning seeds only, six lives of 24 needs, GPU; not reported): the caution on
+the choice of a want buys nothing (a negative finding); a fixed step off a want after an act with nothing felt cuts
+the acts of the first three needs by 41 % in 6 pairs of 6 with as many needs met, and two lines of its bar fail (the
+order kept in 3 lives against 5; one want taken over 130 times in a row in 3 lives), traced to the store and to the
+signal that pays, not to the choice. Eight lives the agent was never run on are queued, what they should show
+written before.**
 
 Folder: `experiments/emergent/s11_ready_to_choose/1_bench` (id S11A). Results: `results/s11a_*.txt`.
 
@@ -113,7 +118,587 @@ The five bars pass: `learned` 2.75 ± 0.08 and `learned cautious` 3.02 ± 0.09; 
 What the bench says beside its bars: the learned balance buys little here (0.94 right against 0.93 at the starting
 strength, for 86 ms more), because the start of `learned` was close to it; the gain is in not having to be set
 (from 5.0, a choice missed in two becomes one in a hundred) and in following what errors cost.
+## Step 2: the agent's own race, alone (`2_choice`, id S11B; development on tuning seeds, Brian2)
+
+The agent of S10.4 and S12.2 already chooses a want with no clock: its four channels race (`go = wta(urging)`), each
+lifted by what its situation has learned (`go += fact rewarded by better`), and a want is taken when one channel stands
+alone (`opened`). What a brake on that race would change was asked on the race alone, cut out of the agent with its
+values: one situation, four channels, weights that do not learn. Channel 0's synapses weigh `lead` mV more than the
+others'. A trial ends when a want is taken, or after 3 s; 40 choices a life. Means ± standard error over the lives of
+seeds 0 and 1: a first look, not a report.
+
+Unbraked, the wants at 2.0 mV (where the agent's wants start):
+
+| lead of channel 0 (mV) | channel 0 taken | ms |
+|---:|---:|---:|
+| 0 | 0.26 ± 0.09 | 356 ± 1 |
+| 0.05 | 0.45 ± 0.00 | 351 ± 2 |
+| 0.1 | 0.71 ± 0.14 | 346 ± 5 |
+| 0.2 | 0.93 ± 0.00 | 329 ± 1 |
+| 0.3 | 0.99 ± 0.01 | 315 ± 1 |
+| 0.5 | 1.00 ± 0.00 | 302 ± 2 |
+
+No trial ends without a choice. The race as it is reads a lead of a tenth of a millivolt in 0.7 of the choices, and it
+takes some 50 ms less for a clear lead than for none: the time of a choice tells how clear it was.
+
+With S11.1's caution on it (cells driven while a choice is open and no want is taken, `wavering = choosing & !any_aim`,
+which brake every channel, `go[i] until caution`), frozen at a strength:
+
+| wants (mV) | lead (mV) | caution, brake (mV) | channel 0 taken | ms | no choice in 3 s |
+|---:|---:|---|---:|---:|---:|
+| 2.0 | 0.1 | none | 0.71 ± 0.14 | 346 ± 5 | 0.00 |
+| 2.0 | 0.1 | 3.5, 0.1 | 0.71 ± 0.01 | 359 ± 1 | 0.00 |
+| 2.0 | 0.1 | 3.5, 0.3 | 0.71 ± 0.06 | 395 ± 6 | 0.00 |
+| 2.0 | 0.1 | 3.5, 1.0 | 0.90 ± 0.03 | 453 ± 4 | 0.00 |
+| 2.0 | 0.1 | 2.5, 1.0 | 0.94 ± 0.06 | 414 ± 1 | 0.00 |
+| 2.0 | 0.1 | 5.0, 1.0 | | | 1.00 |
+| 2.0 | 0.05 | none | 0.45 ± 0.00 | 351 ± 2 | 0.00 |
+| 2.0 | 0.05 | 2.5, 1.0 | 0.61 ± 0.11 | 448 ± 12 | 0.00 |
+| 1.0 | 0.1 | 1.5, 1.0 | 0.74 ± 0.11 | 396 ± 8 | 0.00 |
+| 1.0 | 0.1 | 2.5, 1.0 | 0.69 ± 0.06 | 371 ± 2 | 0.00 |
+| 1.0 | 0.1 | 3.5, 1.0 | | | 1.00 |
+| 3.0 | 0.1 | 1.5, 1.0 | 0.76 ± 0.04 | 379 ± 2 | 0.00 |
+| 3.0 | 0.1 | 2.5, 1.0 | 0.89 ± 0.04 | 439 ± 2 | 0.00 |
+| 3.0 | 0.1 | 3.5, 1.0 | 0.89 ± 0.04 | 422 ± 5 | 0.00 |
+
+A brake of 1.0 mV buys accuracy for about 100 ms (0.90 to 0.94 against 0.71, the wants at 2.0 mV), in a band of
+strengths. Over the band no want is taken at all, and the band moves with the level of the wants: the caution that is
+right at 2.0 mV stops every choice at 1.0 mV. A brake of 3.0 mV stops every choice at each strength tried.
+
+**The want just taken is taken again** more often than the same choices in any order would give, in the agent's lives
+(S12.2's report rows, `tried`, needs 1 to 6: +0.123 ± 0.007 over any order; two choices back -0.067 ± 0.009) and on
+this bench, where nothing learns (lead 0.05, unbraked, three pairs of lives: +0.25 ± 0.01, +0.18 ± 0.05, +0.27 ± 0.03).
+So part of it is in the race and not in the weights.
+
+*Foretold before the run that tests it* (8 seeds, 0 to 7, the pause between two choices made 0.5, 1 and 2 s longer; the
+pause is 0.7 s on the bench): the winner's slow self-excitation (100 ms) has not run down when the next race opens, and
+what is left of it favours the same channel. Then the excess of repeats is over 0 by 2 standard errors with the pause
+as it is, falls as the pause grows, and is within 2 standard errors of 0 from 1 s more. **If it is still there with 2 s
+more,** what carries it is not that excitation.
+
+With the pause as it is, 8 lives (seeds 0 to 7): the want taken is the one before +0.170 ± 0.021 over any order with no
+lead (0.43 ± 0.02 against 0.26), +0.185 ± 0.026 with a lead of 0.05 mV; the one two choices before +0.027 ± 0.028 and
++0.046 ± 0.031. (A first run of the longer pauses did not lengthen them, a fault of the protocol: its rows are those of
+the pause as it is, and the run was made again.)
+
+| lead (mV) | pause | same want as the one before | the same choices in any order | excess | excess, two before |
+|---:|---|---:|---:|---:|---:|
+| 0 | as it is (0.7 s) | 0.43 ± 0.02 | 0.26 | +0.170 ± 0.021 | +0.027 ± 0.028 |
+| 0 | 0.5 s more | 0.27 ± 0.03 | 0.25 | +0.016 ± 0.026 | -0.016 ± 0.029 |
+| 0 | 1 s more | 0.23 ± 0.04 | 0.24 | -0.015 ± 0.035 | +0.017 ± 0.019 |
+| 0 | 2 s more | 0.24 ± 0.02 | 0.25 | -0.011 ± 0.020 | -0.031 ± 0.020 |
+| 0.05 | as it is | 0.50 ± 0.03 | 0.31 | +0.185 ± 0.026 | +0.046 ± 0.031 |
+| 0.05 | 1 s more | 0.31 ± 0.02 | 0.28 | +0.027 ± 0.021 | +0.025 ± 0.026 |
+
+As foretold: the excess is there with the pause as it is (8 standard errors) and gone with a longer one, already at
+half a second more. What carries it lasts under 1.2 s; the run does not say that it is the slow self-excitation rather
+than another trace of that length. **A prediction of the circuit:** a choice that follows the one before by under a
+second repeats it more often than its worths give (here 0.43 against 0.26 with nothing to tell the wants apart), and
+no more often once a second has passed; the lead it stands for is under 0.1 mV (a lead of 0.05 mV gives channel 0
+0.47 of the choices against 0.27, as much as the repeat). In the agent a choice follows the end of the act before by
+about 0.55 s, so the repeat is there too (+0.123 above). It was left as it is: the step below is meant to weigh more
+than that lead.
+
+## Step 3: in the agent (`3_agent`, id S11C; development on tuning seeds, GPU)
+
+S12.2's agent, copied, with caution on its choice of a want: `caution += wavering rewarded by fruitless` (an act that
+ends with nothing felt pays the marks, each spike of caution costs a little), `go[i] until caution`.
+
+**What the agent's lives already say** (no run: S12.2's report rows, `tried`, 12 lives). The first needs are slow
+because the choices are wrong, not because they are read too soon: 0.12 right choices at the first need (56 choices),
+0.13 at the second (77), 0.22 at the third; wrong choices are 0.81 ± 0.01 of needs 1 to 6, 0.57 ± 0.03 of needs 7 to
+12 and 0.09 ± 0.05 after. Away from the key with nothing in hand, the two wants of the hand are taken twice as often
+as the right one (688 and 667 choices against 359 over the lives).
+
+*A fault of this folder, found on 2026-12-30 at 13:00 and repaired.* Caution's brake was first a value named `BRAKE`,
+which is the library's name for the brake of the store's cells: this folder's value replaced it (an experiment's
+values replace a library's of the same name, and nothing warns), every thing lit every other, the store wrote
+nothing and no need was met. A first need read act by act that morning and a first batch (`s11c_d3`, four
+conditions, one life) were made so and are void; the reading that stood here (a want to go that waits 8 s for the
+store) was the store's silence. The value is now `C_BRAKE`, the showing writes again (`taught`, `kept`, `seen` and
+`apart` at 1.00 in `as S12` and with the brake, seed 4, Brian2). The benches of steps 2 and 4 do not hold the store,
+and S12.2's rows are S12.2's circuit: both stand.
+
+*One life read act by act* (seed 4, `as S12`, 8 needs: 7 met, 251 acts, 651 s; `results/rows/S11C_2026-12-30_133019.json`).
+In the first three needs, with nothing in hand and away from the key, 93 choices: the two wants of the hand 79 times
+(75 with nothing felt, 0.4 s an act), the want to go to the thing 7 times (8.6 s an act) and to the store 7 times. With
+the key in hand and away from the store, 69 choices: the hand 51 times, back to the thing 12 times, to the store 6
+times (7 s an act). What an act took from its want's paid synapses, over the acts whose want was still over 1.5 mV
+and that the next choice found in the same situation (so nothing was paid):
+
+| the act | lasted (s) | its want lost (mV) | a second (mV) | acts |
+|---|---|---|---|---|
+| a want of the hand, nothing felt | 0.42 ± 0.02 | 0.102 ± 0.003 | 0.25 ± 0.01 | 38 |
+| a want of the hand, another effector fired | 0.62 ± 0.02 | 0.139 ± 0.005 | 0.23 ± 0.00 | 3 |
+| a want to go, arrived, the situation the same after | 3.21 ± 0.04 | 0.74 ± 0.02 | 0.23 ± 0.01 | 4 |
+| a want to go, another effector fired, the store asked all the same | 8.2 | 1.65 | 0.20 | 1 |
+
+(Over all 168 acts of the hand with nothing felt the mean loss is 0.077 mV: a want near its floor has less to give.)
+
+So **a want pays for an act by how long it lasted**, 0.20 to 0.25 mV a second whatever the act: an act of the hand
+that brings nothing costs its want 0.10 mV of its 2.0, a walk of 3 s seven times that (prediction 1: over 5; the size
+is ten times the 0.02 mV a second foretold, as on the bench below). The wants of the hand, which are wrong there, are
+tried 79 times before they stay under the wants to go. S13's doc has the same law on its bench (an unpaid walk costs
+its want 0.20 mV, a short act 0.07), and a lead of 0.2 mV is taken 0.93 of the time (step 2).
+
+### The fixed step
+
+Beside the synapses that `better` pays, each want has in each situation synapses that nothing pays (1.0 mV at the
+start, never more) and that the end of an act with nothing felt lowers by a step: `go += tested punished by
+nothing_came`. `nothing_came` fires in the first part of the pause after an act when the body has felt nothing of it:
+no arrival, nothing gained, no answer of the world, and no movement other than the one wished (a fumble is the hand's,
+and the hand's own synapses pay for it). The step is the same whatever the act lasted, since the marks it takes from
+are those of the last half second. The synapses are a second set because the language gives a synapse one punisher,
+and `worse` has the first ones (`docs/tech_debt.md`). The wear per spike is left as it was.
+
+This is not S13's cost of time (a situation's worth that melts while the network stays in it): the step is on the
+want, and it is taken at the end of an act that brought nothing. The two are not to be credited together.
+
+Conditions: `fee 1` (the step: first written at 0.00007 mV a spike of `nothing_came` and mark, set at 0.0000021 on
+the bench below), `fee 3`, `fee 0.3`; `no fee`, the same synapses with nothing taken from them (the lesion); `as S12`, the synapses at nothing (S12.2's agent on this
+circuit); `frozen caution 2.5 brake 1.0`, the brake that read small leads best on the bench, nothing learned;
+`cautious caution 2.5 brake 1.0`, the same learned.
+
+### Foretold before the first run (2026-12-30; one life a condition, seed 4, then seeds 4 to 9 for those kept)
+
+1. *The wear.* In `as S12` and `no fee`, between two choices in the same situation the want just acted on has lost
+   over 5 times more after a want to go than after a want of the hand (about 0.02 mV a second of act is expected:
+   0.16 mV for 8 s, 0.01 for half a second).
+2. *The step.* In `fee 1` an act the world scores as having brought nothing lowers its want's second synapses by the
+   same step after a want to go and after a want of the hand (within a factor of 2), and an act that brought something,
+   or a fumble, by under a tenth of it. In `no fee` they do not move. `fee 3` takes three times `fee 1`. The size
+   wanted is 0.1 to 0.3 mV: enough for another want to lead after one failure. The value is set on this run.
+   The first two are asked as well of those lines alone (`4_step`, id S11D, Brian2, seeds 0 to 2: one situation, an
+   act of 0.5, 2 or 6 s as the protocol says, something felt or not, nothing ever paid; written while the agent's
+   run waited for the card, its predictions these, no row of either read).
+3. *What it buys* (6 lives). `fee` against `no fee`: a third fewer acts in the first three needs, right choices of
+   needs 1 to 6 from about 0.2 to over 0.3, and not fewer needs met in the life. `no fee` is as `as S12`.
+4. *The brake.* `frozen caution 2.5 brake 1.0` against `as S12`: each choice about 100 ms later, and not fewer acts in
+   the first three needs nor more needs met (within 2 standard errors): the wants it would read better are the worn
+   ones. **If the brake cuts the early acts by 2 standard errors, the reading above is wrong** and caution is what the
+   agent lacks.
+
+### The wear is ten times what was foretold: conditions added before any life was read
+
+A first try of `4_step` (one life of `fee 3`, six acts) gave the wear's size: an act of 0.5 s takes 0.12 mV from
+its want, one of 2 s 0.38 to 0.50, one of 6 s 1.07 to 1.45, of the 2.0 mV a want starts with. About 0.24 mV a
+second, where 0.02 was foretold (the ratio foretold, over 5, is 12). One wait of 8 s leaves a want next to nothing.
+The step was the same after 0.5, 2 and 6 s, 0.85 to 0.93 mV, and nothing when something was felt; that size is the
+synapses' cap, as the bench then showed (below).
+
+So a step added to such a wear changes little: the wear already takes more. Two conditions were added, their
+predictions written here before the agent's first lives were read:
+
+- `fee 1 unworn`: the synapses the reward pays no longer wear as their channel fires (`cost` 0). A want loses weight
+  by the step when its act brought nothing, and when the situation's worth falls (`worse`), by nothing else.
+- `no fee unworn`: its lesion, the step's synapses there and nothing taken from them.
+
+5. *No wear.* In `fee 1 unworn`, between two choices in the same situation a want's paid synapses move by under
+   0.02 mV whatever the act lasted, unless the worth fell. Away from the key with nothing in hand the two wants to go
+   are taken at least as often as the two of the hand (in S12.2's lives half as often), and the first three needs take
+   a third fewer acts than in `as S12`; `no fee unworn` takes more acts there than `fee 1 unworn`.
+6. *What the wear was for.* It is the cost of time that made a useless step go (S04.3). Without it a want that
+   brings something useless (a walk to the store with nothing in hand) falls only when the worth falls. **If
+   `fee 1 unworn` meets fewer needs than `as S12`, or keeps the errand's order (`learned`) in fewer lives, the wear is
+   needed** and the step goes beside it, not in its place. This needs whole lives (24 needs).
+
+### The wear and the step on their bench (`4_step`, id S11D; tuning seeds 0 to 2, Brian2; `results/s11d_bench.txt`)
+
+The agent's lines for the choice of a want, the end of an act and the step, alone: one situation, four wants, nothing
+ever paid. The protocol makes an act last 0.5, 2 or 6 s and says whether something was felt of it (4 trials of each
+kind, in an order drawn once). What an act took from its want, in mV, read where the weight was still whole (the paid
+synapses over 1.5 mV of their 2.0, the step's over 0.8 of their 1.0: a weight near its floor has less to give):
+
+| condition | wear, 0.5 s | wear, 2 s | wear, 6 s | step, 0.5 s | step, 2 s | step, 6 s | step, something felt | wants not taken |
+|---|---|---|---|---|---|---|---|---|
+| `fee 1` | −0.14 ± 0.01 | −0.50 ± 0.01 | −1.34 ± 0.00 | −0.16 ± 0.01 | −0.22 ± 0.00 | −0.23 ± 0.01 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| `fee 3` | −0.13 ± 0.00 | −0.46 ± 0.03 | −1.46 ± 0.06 | −0.47 ± 0.02 | −0.61 ± 0.03 | −0.72 ± 0.03 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| `fee 10` (extra) | −0.14 ± 0.01 | −0.48 ± 0.03 | −1.44 ± 0.05 | −0.91 ± 0.02 | −0.86 ± 0.07 | −0.93 ± 0.01 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| `no fee` | −0.15 ± 0.01 | −0.49 ± 0.01 | −1.32 ± 0.05 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| `fee 1 unworn` | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 | −0.18 ± 0.01 | −0.24 ± 0.01 | −0.23 ± 0.01 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+
+(mean ± standard error over 3 seeds; no trial without a want taken)
+
+- **The wear is by the second**: 0.22 to 0.28 mV a second of act, so 0.14 mV for half a second and 1.3 to 1.5 mV for
+  six seconds, of the 2.0 mV a want starts with. The ratio foretold between a long act and a short one (over 5) is 10
+  here; the size foretold was ten times too small. With the cost at nothing (`fee 1 unworn`) the paid synapses do not
+  move (prediction 5's first line, on the bench).
+- **The step is by the act**: nil when something was felt, nil in `no fee`, nil on the wants not taken, the same
+  after 2 and 6 s and 0.7 of it after half a second (the marks it takes from build up over an act's first second).
+  `fee 3` takes 2.8 to 3.1 times `fee 1`.
+- **What did not hold as first written**: the first value of the dip (33 times this `fee 1`) emptied the synapses at
+  the first act that brought nothing, and so did a third and a tenth of it (0.9 of their 1.0 mV, `fee 10` here): three
+  times it took no more. The proportion holds under the cap. The size wanted, 0.1 to 0.3 mV, is `fee 1` as now
+  written, and five acts with nothing felt empty a want's step synapses; nothing fills them again.
+
+So the two losses can be told apart in the agent: the wear grows with what an act lasted, whatever it brought; the
+step is taken once, and only when nothing was felt.
+
+### The agent's first lives after the repair (seed 4, 8 needs, one life a condition; GPU)
+
+| condition | needs met of 8 | acts | seconds | acts in needs 1 to 3 | nothing in hand, away from the key: wants to go among the choices |
+|---|---|---|---|---|---|
+| `as S12` | 7 | 251 | 651 | 185 | 0.20 |
+| `fee 1 unworn` | 3 | 247 | 1118 | 94 | 0.89 |
+
+(one life each: no standard error; `results/rows/S11C_2026-12-30_133019.json`)
+
+**How the agent's first needs go, in `as S12`.** A want's weights were followed choice by choice. Until a situation
+has been paid once, every want taken there wears and none rises: with the key in hand and away from the store the
+four wants go from 2.0 mV to under 0.05 over the first three needs (69 choices), then one walk to the store is paid
+and its want stands at 3.5 mV, 6.5 after a second pay; from there it is taken at the first choice (6 times of 6 in
+needs 4 to 8). At the store with the key, `open` is paid at the second need (7.5 mV). Away from the key with nothing in
+hand no want has been paid by the eighth need: all four are under 0.02 mV and the choice is drawn. The pay reaches
+the situations from the reward backwards, one need or so a situation (the learned worth of S06 and S07).
+
+So before its first pay a situation is searched by wearing, and **each want is tried there for about 8 s** (2.0 mV at
+0.24 mV a second): a want of the hand some 20 times (0.4 s an act), a walk one to three times. Counted on this life,
+nothing in hand and away from the key (two places): 79 acts of the hand for 14 walks in the first three needs, 2 × 2
+wants × 20 foretelling 80. Once worn out the four wants are drawn evenly, so half the choices stay acts of the hand
+until the pay comes. **A prediction of the circuit:** before anything is known of a situation, the tries of a want
+are counted in seconds, not in tries; an act ten times shorter is tried ten times more.
+
+**Without the wear** (`fee 1 unworn`) the paid synapses do not move unless paid (0.000 ± 0.000 mV over 167 walks:
+prediction 5's first line), the wants to go are taken more than the hand's where they were taken less (0.89 of the
+choices against 0.20), and the first three needs take half the acts (94 against 185). But **3 needs are met of 8,
+against 7** (prediction 6): with nothing in hand the walk to the store is taken 110 times in needs 4 to 8 (346 s,
+runs of up to 36 in a row). The body arrives each time, so something was felt and no step is taken; the situation's
+worth does not fall, so `worse` takes nothing; and the want just taken is the likelier one at an even choice
+(step 2). Nothing lowers a want that brings something felt and useless. On this one life the wear is what does it:
+**the step goes beside the wear, not in its place.** The step itself is smaller in the agent than on the bench:
+0.058 ± 0.005 mV an act of the hand with nothing felt (20 acts, 0.46 s each), 0.08 to 0.10 over the first ones, where
+the bench gave 0.16 after half a second.
+
+*Foretold before the next lives are read* (`fee 1`, `fee 3`, `no fee`, `fee 3 spare 2`, the brake; seed 4, 8 needs).
+With the wear kept, the step does not shorten the search by its size but by what its synapses weigh. A want of the
+hand that brings nothing loses its 1.0 mV of step synapses (in about 11 acts at `fee 1`, 4 at `fee 3`), while a walk
+keeps its own, since the body arrives. The walks then stand 1.0 mV over the hand's wants once all the paid synapses
+are worn, where in `as S12` all four are even. So:
+
+- `fee 1` and `fee 3` give about the same: in a situation not yet paid a want of the hand with nothing felt is taken
+  some 10 to 12 times a place, not 20, and hardly at all once the wants are worn out; the acts of needs 1 to 3 are a
+  third to a half fewer than in `no fee` (prediction 3), and `no fee` is as `as S12` (185 acts, within the spread of
+  one life, unknown here).
+- `fee 3 spare 2` (the step's synapses at 2.0 mV, as much as the paid ones): after some 7 acts with nothing felt a
+  want of the hand is under the walks for good in that situation, since the walks keep 2.0 mV and its own paid
+  synapses only wear. Under a third of `no fee`'s acts of the hand with nothing felt. **What it risks:** a want of
+  the hand written off in a situation where it is the right one is not tried again, and the need is lost there; a
+  fumble is not counted as nothing felt, so this should not happen, and if a life with the step meets fewer needs
+  than `no fee`, this is where to look.
+- The brake (`frozen caution 2.5 brake 1.0`): prediction 4 as written. What the first life adds: the choices are of
+  two kinds, drawn among wants all worn (a lead read better would be a lead that means nothing) or taken by a want
+  paid some 3 mV over the others (read without a brake). The brake has nothing to read better.
+
+### Those lives (seed 4, 8 needs, one life a condition; GPU; `results/rows/S11C_2026-12-30_142832.json`)
+
+| condition | needs met of 8 | acts | acts, needs 1 to 3 | of the hand with nothing felt | walks | right choices, needs 1 to 6 |
+|---|---|---|---|---|---|---|
+| `as S12` | 7 | 251 | 185 | 136 | 36 | 0.17 |
+| `no fee` | 7 | 237 | 188 | 140 | 36 | 0.17 |
+| `fee 1` | 4 | 273 | 147 | 80 | 58 | 0.13 |
+| `fee 3` | 8 | 144 | 117 | 68 | 34 | 0.30 |
+| `fee 3 spare 2` | 7 | 139 | 98 | 43 | 37 | 0.35 |
+| `frozen caution 2.5 brake 1.0` | 5 | 318 | 222 | 172 | 36 | 0.17 |
+
+(one life each: no standard error, and nothing here is a result yet)
+
+- **The brake does not help** on this life, as foretold (prediction 4): more acts in the first three needs (222
+  against 185), fewer needs met (5 against 7), the same share of right choices (0.17).
+- `no fee` is as `as S12` (188 acts against 185, 140 acts of the hand with nothing felt against 136).
+- `fee 3` and `fee 3 spare 2`: a third and a half fewer acts in the first three needs (117 and 98 against 188), half
+  and a third of the acts of the hand with nothing felt (68 and 43 against 140; foretold: 10 to 12 a want and a place
+  where 20, and under a third with `spare 2`: 0.31), right choices 0.30 and 0.35 against 0.17, 8 and 7 needs met.
+- **`fee 1` meets 4 needs of 8, and it is the step's doing.** Foretold as "about the same as `fee 3`": wrong. With
+  nothing in hand at the store's place, the walk to the store is taken 89 times in needs 4 to 8 (283 s, up to 34 in
+  a row), as in the life without wear. There the paid synapses of the four wants are worn to nothing, and what is
+  left is the step's synapses: 0.97 mV for the walk to the store, 0.85 for the walk to the thing, which one walk that
+  ended with nothing felt (why it did was not traced) had cost 0.13 mV. Nothing takes from the step's synapses of a
+  walk that arrives, and the wear has nothing left to take from the paid ones: a lead of 0.12 mV that nothing ends.
+  `fee 3` was spared on this life because no walk ended with nothing felt in a situation not yet paid; a step three
+  times larger would make the same lead three times larger.
+
+**The fault is in the two sets of synapses, not in the step.** In S12.2's agent all the wants of a situation not yet
+paid end at one floor, nothing, and are drawn evenly from there: no useless want stays over the others. The step's
+synapses have a floor of their own that time does not wear, so what the step once took from a walk is kept for good.
+
+**The repair, and what is foretold of it** (`whole fee N`, `whole no fee`; written before the bench and the lives).
+The want's weight before any pay, 2.0 mV, sits whole on the step's synapses, and these wear as the paid ones do
+(the same cost a spike of the channel); the paid ones start at nothing and hold what the pay adds. One weight
+before the pay, one floor, and both the wear and the step take from it. What a situation has paid a want is kept
+apart from how ready the want still is to be tried there.
+
+- On the bench (`4_step`, seeds 0 to 2): an act with something felt takes from these synapses what the wear took from
+  the paid ones (0.14, 0.50, 1.34 mV for 0.5, 2 and 6 s, within 2 standard errors), an act with nothing felt that and
+  the step (0.16 to 0.23 mV more at `whole fee 1`, 0.47 to 0.72 at `whole fee 3`); `whole no fee` the wear alone in
+  both cases; the paid synapses stay at nothing.
+- In the agent (seed 4, 8 needs): `whole no fee` is as `as S12` (within what two lives of one seed differ by: 185
+  and 188 acts in the first three needs above). In `whole fee 3` a want of the hand that brings nothing is worn out
+  in a situation after 5 to 8 acts where 20 (2.0 mV at 0.10 mV of wear and 0.15 to 0.3 mV of step an act), so the
+  acts of the hand with nothing felt in the first three needs are under half of `whole no fee`'s, and the acts
+  there a quarter to a half fewer. Once a situation's wants are all worn the draw is even, as in `as S12`: the wrong
+  choices of needs 4 to 8 keep their share of acts of the hand (0.8 in `as S12`, where `fee 3` had 0.57), and no want
+  is taken over 10 times in a row. Not fewer needs met than `whole no fee`. **If a life of `whole fee` still shows a
+  want taken tens of times in a row,** the lead is not the floor's and the trace above is wrong.
+
+*The repair on the bench* (`4_step`, seeds 0 to 2, Brian2; `results/s11d_bench_whole.txt`). What an act took from
+the want's weight, in mV, read where it still held over 1.5 of its 2.0 mV:
+
+| condition | nothing felt, 0.5 s | nothing felt, 2 s | nothing felt, 6 s | something felt, 2 s |
+|---|---|---|---|---|
+| `whole no fee` | −0.14 ± 0.01 | −0.49 ± 0.01 | −1.29 ± 0.01 | −0.42 ± 0.02 |
+| `whole fee 1` | −0.28 ± 0.03 | −0.64 ± 0.05 | −1.51 ± 0.05 | −0.44 ± 0.01 |
+| `whole fee 3` | −0.62 ± 0.06 | −0.99 ± 0.02 | −1.68 ± 0.07 | −0.43 ± 0.01 |
+
+(mean ± standard error over 3 seeds, 2 to 7 acts a cell; no act of 0.5 or 6 s with something felt found the weight
+over 1.5 mV)
+
+As foretold: the wear is the one the paid synapses had (0.14, 0.49 and 1.29 mV against 0.14, 0.50 and 1.34), an act
+with nothing felt takes the step besides (0.14 to 0.22 mV more at `whole fee 1`, 0.39 to 0.50 at `whole fee 3`, the
+last cut by the floor), an act with something felt the wear alone in the three conditions (0.42 to 0.44 mV for 2 s),
+and the paid synapses stay under 0.03 mV.
+
+*The repair in the agent, one life a condition* (seed 4, 8 needs, GPU; `results/rows/S11C_2026-12-30_151407.json`):
+
+| condition | needs met of 8 | acts | acts, needs 1 to 3 | of the hand with nothing felt | walks | right choices, needs 1 to 6 | longest run of one want |
+|---|---|---|---|---|---|---|---|
+| `whole no fee` | 7 | 258 | 200 | 156 | 32 | 0.19 | 5 |
+| `whole fee 1` | 7 | 198 | 139 | 96 | 32 | 0.25 | 5 |
+| `whole fee 3` | 8 | 185 | 105 | 59 | 32 | 0.31 | 6 |
+
+(one life each: no standard error; `fee 1` above had a run of 34, `as S12` of 6)
+
+What was foretold holds on this life. No want is taken over 6 times in a row, and `whole fee 1` meets 7 needs where
+`fee 1` met 4. `whole fee 3` has 0.38 of the lesion's acts of the hand with nothing felt in the first three needs
+(59 against 156; foretold under half) and 0.53 of its acts there (105 against 200; foretold a quarter to a half
+fewer), and meets 8 needs against 7. Once the wants are worn the draw is as the lesion's (share of acts of the hand
+in the late wrong choices 0.69 against 0.60). `whole no fee` has a few more acts than `as S12` (200 against 185 in the
+first three needs). Where the estimate was off: with nothing in hand away from the key, a want of the hand is tried
+11 times a place at `whole fee 3` against 23 in the lesion (foretold 5 to 8): the step there is nearer 0.08 mV an
+act than 0.15 to 0.3. With the key in hand it is 7 against 28.
+
+**The dose so far** (acts of the hand with nothing felt, needs 1 to 3, one life): 156 with no step, 96 at `fee 1`, 59
+at `fee 3`. If a want is tried until its 2.0 mV are gone, the count goes as 1 / (wear + step): 0.10 mV of wear an
+act gives a step of 0.06 mV at `fee 1` (0.058 ± 0.005 measured above on the other synapses) and 0.16 at `fee 3`.
+
+**Foretold for six lives** (tuning seeds 4 to 9, whole lives of 24 needs, pairs by seed; written before they run):
+
+1. `whole fee 3` against `whole no fee`: fewer acts of the hand with nothing felt in the first three needs in every
+   pair, the mean ratio under 0.6; fewer acts in the first three needs in at least 5 pairs of 6; needs met of 24 not
+   fewer (mean difference over −0.5); `learned` (the last six needs all met in 4.5 acts or fewer) in as many lives,
+   or one fewer at most; no want taken over 10 times in a row in any life.
+2. `whole no fee` against `as S12`: the acts of the first three needs and the needs met within 2 standard errors
+   of the difference.
+3. `cautious` (the caution learned, the brake on the choice) against `as S12`: not fewer acts in the first three
+   needs, not more needs met (each within 2 standard errors of nothing, or worse).
+
+If 1 holds, the report is `whole fee 3`, `whole no fee` and `as S12` on 12 report seeds (300 to 311, opened for it),
+with these bars; if 3 holds the brake is written as a negative finding on the tuning lives, with their numbers.
+
+*The six lives of `whole fee 3`, read before the others have run* (`results/rows/S11C_2026-12-30_154648.json`; a
+first batch was stopped by its watch at 7.0 GB, two minutes from its end: six lives of 24 needs hold 7.1 GB).
+22.5 ± 0.5 needs met of 24; in the first three needs 106 ± 6 acts, 61 ± 4 of the hand with nothing felt, 209 ± 5 s
+of acts; `learned` in 3 lives of 6, from need 11.5 ± 0.3 there.
+
+**The bar on runs is missed in 3 lives of 6**, and by far: `hold` is taken 137 to 139 times in a row in a late need
+(need 18 or 21) that ends lost at its time limit, four needs in the three lives, and 72 times in a need that was
+met. They are not the trap of the separate synapses (an unpaid walk kept ahead by 0.12 mV). In each of them:
+
+1. asked for the key at the need's first act, the store names another token (5 for 9 in seeds 4 and 9, 3 for 6 in
+   seed 6; the same one both times in a life that has two), and the world takes the body to that token's place
+   ("a wrong place" below; read since: tokens 3 to 5 are the three stores, so a store is named as the key);
+2. the body goes there and arrives, and the network holds the situation it holds when it has arrived at a thing,
+   since its situations are found from what its own acts brought, not from what stands at the place;
+3. in that situation `hold` is paid 7.0 to 7.6 mV on the paid synapses, the other wants under 2.3 mV: `hold` is
+   taken, brings nothing, and is taken again;
+4. its paid weight does not fall along the run in the late needs (7.0 mV at the first of 138 acts, 7.0 to 7.1 at
+   every ninth after it) while the three other wants' rise by 0.001 mV an act: something pays the situation's
+   synapses at each act as much as the wear takes. In need 12 of seed 4 the same run wore `hold` from 6.3 to 0.6 mV
+   in 72 acts (0.08 mV an act, the wear) and the need was met.
+
+The step has no hand in 3 and 4 as it is built: it takes from the weight a want has before any pay (it did: 0.31 mV
+to nothing in the first acts of the run of need 12), never from what the pay wrote. Whether it has one in 1 is the
+question. In S12.2's 12 reported lives no late need was lost to its time, and a place was almost always named right
+or not at all. But a life's showing is the same in every condition of a seed, so a link written weak at the showing
+belongs to the seed.
+
+**Foretold before `whole no fee` and `as S12` are read on these seeds.** If the wrong place is the seed's doing, both
+show it on seeds 4, 6 and 9 (a wrong place named for the same key in at least two of the three, late in the life)
+with the same long run after it and needs lost to their time in the same number, within one; then bar 1's line on
+runs was badly put (it should have been "no run of a want the reward never paid"), the comparison of the three
+conditions stands, and the long run is the agent's own fault, to be written as such. If `as S12` names no wrong
+place on these seeds and both `whole` conditions do, the weight moved to the step's synapses is the cause and the
+repair is not one.
+
+*The six lives of the three conditions* (tuning seeds 4 to 9, 24 needs a life, GPU, not checked on Brian2;
+`results/rows/S11C_2026-12-30_154648.json`, `..._161259.json`, `..._163453.json`):
+
+| measure | `whole fee 3` | `whole no fee` (the lesion) | `as S12` | the step, pairs by seed (`whole fee 3` − `whole no fee`) |
+|---|---|---|---|---|
+| needs met of 24 | 22.5 ± 0.5 | 22.8 ± 0.2 | 22.8 ± 0.2 | −0.3 ± 0.4 |
+| acts, needs 1 to 3 | 106 ± 6 | 179 ± 6 | 181 ± 8 | −72 ± 5, fewer in 6 pairs of 6, ratio 0.59 ± 0.03 |
+| of the hand with nothing felt, needs 1 to 3 | 61 ± 4 | 137 ± 5 | 137 ± 6 | −76 ± 5, fewer in 6 of 6, ratio 0.45 ± 0.03 |
+| walks, needs 1 to 3 | 32.0 ± 1.3 | 29.8 ± 1.6 | 32.5 ± 2.0 | +2.2 ± 1.0 |
+| seconds in acts, needs 1 to 3 | 209 ± 5 | 228 ± 8 | 233 ± 12 | −19 ± 6, less in 6 of 6, ratio 0.92 ± 0.02 |
+| right choices, needs 1 to 6 | 0.27 ± 0.01 | 0.19 ± 0.00 | 0.17 ± 0.00 | +0.08 ± 0.01, more in 6 of 6 |
+| acts, the whole life | 373 ± 54 | 351 ± 10 | 346 ± 9 | +23 ± 51 |
+| seconds, the whole life | 1108 ± 72 | 1083 ± 15 | 1063 ± 29 | |
+| longest run of one want, life by life | 138 5 137 7 7 139 | 5 6 5 6 9 8 | 6 7 6 6 8 6 | |
+| `learned`, lives of 6 | 3 | 5 | 6 | |
+| needs met of the last six | 0.92 ± 0.04 | 1.00 ± 0.00 | 1.00 ± 0.00 | −0.08 ± 0.04 |
+
+(mean ± standard error over the 6 lives; the last column over the 6 pairs of one seed)
+
+- **Bar 2 holds: the lesion is S12.2's agent.** `whole no fee` against `as S12`: −2 ± 6 acts in the first three needs,
+  0.0 ± 0.3 needs met, the same acts of the hand with nothing felt (+0.5 ± 5.4). Moving the weight a want has before
+  any pay to synapses of its own changes nothing by itself.
+- **Bar 1, three lines of five hold.** With the step the acts of the hand that bring nothing are under half in every
+  pair (ratio 0.45; the bar was under 0.6), the acts of the first three needs fewer in 6 pairs of 6 (0.59 of the
+  lesion's), the needs met not fewer (−0.3 ± 0.4; the bar was over −0.5). The two others fail: `learned` in 3 lives
+  against 5, and a want taken 137 to 139 times in a row in 3 lives of 6. Both failures are the late needs lost
+  above. So the report on seeds 300 to 311 is not run.
+- **What the step buys is acts, not much time**: 41 % fewer acts in the first three needs and 8 % less time in acts
+  there (19 ± 6 s of 228). The acts it spares are those of the hand, half a second each; the walks and the questions
+  asked of the store, which take the time, are as many (32.0 ± 1.3 walks against 29.8 ± 1.6).
+- **Neither reading foretold is the right one.** Neither `as S12` nor `whole no fee` names a store as the key on
+  these seeds (0 asks of 128 each), so it is not the seed's showing; and `whole no fee` has the weight on the step's
+  synapses as `whole fee 3` has, so it is not that either. It comes with the step itself, which has no synapse onto
+  the store: through what the agent does, then.
+
+*What the store named, fact by fact* (the first ask for the key in each later need of the same kind; a fact is
+"written again" when the key was not named, was sought by trying and found again):
+
+| lives | facts written | of which again | recalls of a fact written once: right, nothing, another token | the first recall of a fact: right, nothing | recalls of a fact written again: right, nothing, another token |
+|---|---|---|---|---|---|
+| `whole fee 3`, 6 | 27 | 9 | 76, 8, 0 | 13, 5 | 32, 1, 5 |
+| `whole no fee`, 6 | 21 | 3 | 108, 3, 0 | 18, 0 | 9, 0, 0 |
+| `as S12`, 6 | 20 | 2 | 112, 2, 0 | 18, 0 | 5, 0, 0 |
+| S12.2 `one pool`, 12 (seeds 260 to 271) | 41 | 5 | 215, 6, 0 | 36, 0 | 14, 0, 0 |
+| S12.2 `tried`, 12 | 57 | 22 | 159, 15, 2 | 32, 3 | 47, 8, 0 |
+| S12.2 `acts shown`, 12 | 55 | 20 | 160, 10, 1 | 30, 4 | 36, 8, 0 |
+
+(counts over the lives of each row; the three tokens named in S12.2's lives were a need's thing, not a store)
+
+Two things are read there, and the second is not understood:
+
+1. **With the step a fact fails at its first recall**: 5 first recalls of 18 name nothing, against 0 of 18 in each of
+   the two other conditions (and 0 of 36 in S12.2's `one pool`). They are the facts written in the second or the
+   third need of a life, asked again three needs later. The key is then sought by trying, found, and the fact
+   written a second time: 9 facts written again in 6 lives against 3 and 2.
+2. **A store is named as the key only for a fact written twice**: 5 recalls of 38 after a second writing, none of 84
+   before one, none of 239 in the two other conditions. In the three lives it is the third kind of need's fact, and
+   the same store both times in a life that has two (in seed 4 the store the body stands at, in seed 9 the need's
+   own store, in seed 6 neither). The same link is read right in between and after (need 11 of seed 4 names a store
+   at its first act and the key twice later in the same need). In the lives without the step the 14 recalls after a
+   second writing are right: too few to say that a second writing by itself is harmless there.
+
+So the chain, as far as it is read: the step leaves fewer acts in the first needs; a fact written then is more often
+not found at its first recall (why is not traced: nothing of the acts before the writing or before the recall tells
+the facts lost from the others, read act by act on seeds 4, 6 and 8); it is written again; a fact written twice
+sometimes names a store; the body is taken there and `hold`, paid where a thing was reached, is repeated to the
+need's time limit because its paid weight does not fall. The last two links are the agent's own, in S12.2's too; the
+first two come with the step.
+
+*The long runs, act by act* (the paid weight of the want taken, read before each act; needs counted from 0 as in the
+traces; `results/rows/S11C_2026-12-30_154648.json`):
+
+| run of `hold` with nothing felt | acts | paid weight at the first and the last act (mV) | change an act (mV) | acts where it rose |
+|---|---:|---|---:|---:|
+| seed 4, need 11 (ends by itself, the need is met) | 72 | 6.37, 0.68 | −0.080 | 0 of 71 |
+| seed 4, need 20 | 138 | 7.08, 7.06 | −0.0001 | 64 of 137 |
+| seed 6, need 17 | 109 | 7.49, 7.55 | +0.0006 | 44 of 108 |
+| seed 6, need 20 | 136 | 7.54, 7.59 | +0.0004 | 58 of 135 |
+| seed 9, need 20 | 135 | 7.05, 7.11 | +0.0004 | 62 of 134 |
+
+When nothing pays, the wear ends such a run: in seed 4's need 11 the weight falls at every act of 0.4 s, goes under
+another want's after 72 acts (29 s), the store is asked again and names the key. In the four other runs the weight is
+raised in about half the acts, by up to 0.24 mV in one, as much as the wear takes: it stays at 7.0 to 7.6 mV to the
+need's time limit. Nothing but `better` raises these synapses, so the signal of a change for the better fires while
+nothing changes. S13 found the same on its bench (a want rising at rest); here it is read by its effect on the
+weight, not on the signal's own spikes, which the per-cell trace below reads. It happens in the late needs, where the
+situation's worth is high, and not in need 11. A step for an act with nothing felt cannot reach it (it sits on other
+synapses); the repair is the signal's, S13's subject.
+
+*The six lives traced* (`LIT=1`: the rate of each token's probe in `shown` and in `current` over the last stretches of
+each question for a key, and as each fact is written; `results/rows/S11C_2026-12-30_172256.json`). The reads change
+nothing: every measure of the six lives and every entry of their traces is that of the first batch.
+
+- **Nothing is amiss where a fact is written.** In the 27 writings the key is lit alone in `shown` (83.0 ± 1.3 Hz, at
+  least 68; no other token over 0.9 Hz) and the store stands alone in `current` (66.5 ± 1.3 Hz, at least 51; no other
+  over 0.2 Hz). The facts lost at their first recall are written as the others are (seed 4: the key at 86 Hz and the
+  store at 68 for one lost, 86 and 75 for the same fact written again and kept). Two things lit together, S12.2's
+  fault, is not what happens here.
+- **The 9 asks that name nothing are of two kinds.** In 3 the first hop fails: the need's thing is lit and its store
+  is not named, a fact written at the showing and recalled in the needs before and after. In 6 the store stands, the
+  relation is named and no key comes (0 Hz on every probe).
+- **In the 5 asks that name a store**, both hops run as in the others, and once the tokens are emptied a store's
+  token comes on alone in `shown` (30.4 ± 4.1 Hz; a right key: 35.7 ± 0.4 over 115 asks) with the key at under 1 Hz
+  (3 Hz once). It is another kind's store in 4 of the 5 and the store asked in 1.
+
+So the faults are in the two areas of facts, or in what they send to `shown`, which this trace did not read. The
+eight lives below read how much each of the two areas fires over the same stretches.
+
+**Or is it the seeds?** (written before the lives below are run.) The first two links may not be the step's. S12.2's
+second pool was chosen on whole lives of tuning seeds 4 to 15: on these the agent as it stands was seen to keep its
+store clean. On S12.2's report seeds the same agent (`tried`, seeds 260 to 271) names nothing 1.9 times a life where
+`as S12` does 0.33 times here, and another token in 2 lives of 12. Any change of what the agent does gives the store
+another history; `cautious`, which has no synapse onto the store either, names nothing 5 times in the six lives where
+`as S12` does twice. So the step may only have taken the lives off the ones the values were chosen on.
+
+Asked on eight lives this agent was never run on (tuning seeds 0 to 3 and 16 to 19, 24 needs, GPU; S09's and S10's
+agents, before the acts were tried, had lives on them, so they are not report seeds), `whole fee 3` and `whole no
+fee`, traced:
+
+- *If the step is the cause:* `whole fee 3` names nothing at least once more a life than `whole no fee` (pairs by seed,
+  over 2 standard errors), and a store as the key in at least 2 lives of 8 where `whole no fee` does in none.
+- *If the seeds are:* the two are within 2 standard errors of each other, `whole no fee` names nothing once or twice a
+  life as S12.2's report did, and another token is named in either. Then the late needs lost are the agent's own
+  (its store, and the paid want that does not fall), and the step is not what brings them.
+- Either way the step's gain is asked again: acts of the hand with nothing felt in the first three needs under 0.6
+  of the lesion's, fewer in at least 7 pairs of 8; acts there fewer in at least 7 pairs of 8; needs met not fewer
+  (mean difference over −0.5).
+
+### The caution learned, in the agent: it buys nothing (a negative finding, on tuning lives)
+
+`cautious` is step 1's caution on the agent's choice of a want: cells that hold the choice back by a brake (0.3 mV)
+whose drive (3.5 mV at the start) rises with each act that brings nothing and falls with the time spent choosing.
+Six lives against `as S12` on the same seeds (4 to 9, 24 needs, GPU; `results/rows/S11C_2026-12-30_165652.json`):
+
+| measure | `cautious` | `as S12` | pairs by seed (`cautious` − `as S12`) |
+|---|---|---|---|
+| needs met of 24 | 23.0 ± 0.3 | 22.8 ± 0.2 | +0.2 ± 0.3 |
+| acts, needs 1 to 3 | 182 ± 8 | 181 ± 8 | +1 ± 10 |
+| of the hand with nothing felt, needs 1 to 3 | 143 ± 8 | 137 ± 6 | +6 ± 8 |
+| right choices, needs 1 to 6 | 0.17 ± 0.01 | 0.17 ± 0.00 | 0.00 ± 0.01 |
+| acts, the whole life | 372 ± 10 | 346 ± 9 | +27 ± 10, more in 5 pairs of 6 |
+| of the hand with nothing felt, the whole life | 219 ± 10 | 190 ± 8 | +29 ± 7, more in 6 of 6 |
+| ms a choice, needs 1 to 3 | 327 ± 2 | 300 ± 2 | |
+| ms a choice, the last six needs | 263 ± 3 | 258 ± 1 | |
+| `learned`, lives of 6 | 4 | 6 | |
+
+(mean ± standard error over the 6 lives; the last column over the 6 pairs)
+
+Bar 3 holds, and so does prediction 4's reading: the brake does not cut the early acts (+1 ± 10) nor meet more needs
+(+0.2 ± 0.3). The caution itself is learned as on the bench: it is at its ceiling of 6 mV within the first need
+(5.88 ± 0.08 mV after it), where nearly every act brings nothing, still at 5.50 ± 0.05 after need 12, and down to
+2.81 ± 0.10 after need 24, when acts that bring nothing have become rare; and the choices follow it, 27 ms later
+than `as S12`'s in the first three needs, 5 ms in the last six. What it costs is 29 ± 7 more acts of the hand with
+nothing felt over a life (more in 6 lives of 6; 6 ± 8 of them in the first three needs, where the others fall was
+not traced) and the errand's order kept in 4 lives against 6.
+
+**Why, and what it says of the two mechanisms.** Holding a choice back pays where waiting brings evidence: on the
+bench one option's drive stands a little over the other's and time lets it show. In a situation the agent has not
+been paid in, the wants weigh the same (all worn, or all whole), so no wait tells them apart; what tells them apart
+is what an act brought. "Decide later" has nothing to read there; "do not try again here what just brought nothing"
+(the step) does, and cuts those acts by half. A prediction for an animal or a model of one: caution learned from
+errors slows the choices of a new situation (here by 9 %) without making them better, as long as the errors come
+from what is not yet known and not from a reading taken too early.
+
 ## Not yet
+
+- Where a learned moment could matter more in the agent than on its choice of a want (proposals, nothing run): the
+  wait for an act's effect (how long the body waits before nothing is taken to have come: there time does bring
+  evidence), and the moment a fact is written (when one assembly stands alone, in place of a fixed beat: the facts
+  that fail at their first recall above are written on a beat).
 
 - A comparison with a choice taken at a fixed time, at the same mean time.
 - Slowing after an error (not found at this size of a payment).

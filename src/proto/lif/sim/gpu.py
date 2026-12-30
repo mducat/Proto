@@ -860,6 +860,7 @@ class _Copy:
         self._seen = -1
         self._watched: set[str] | None = None  # None: every population recorded
         self._times: dict[str, np.ndarray] = {}
+        self._found: dict[tuple, list] = {}  # where the synapses `weights` was asked for lie, per question
 
     @property
     def t(self) -> float:
@@ -999,6 +1000,17 @@ class _Copy:
         start = self.net.host[name][4]
         return int(start[self.offset]), int(start[self.offset + self.net.copies[self.k]["n"]])
 
+    def _group_arrays(self, plastic: bool):
+        """Per group, in `_groups`' order: its arrays and where this copy's range starts (nothing of the host's
+        lists of sources and targets is copied)."""
+        for name, arrays in (("fixed", self.net.f), ("depress", self.net.d), ("plastic", self.net.p),
+                             ("bind", self.net.b), ("reward", self.net.r)):
+            if plastic and name not in ("plastic", "reward"):
+                continue
+            if name == "bind":  # read as they stand (`bound_weights`); a weight set is one written now
+                arrays = _Bound(self.net)
+            yield arrays, self._range(name)[0]
+
     def _groups(self, plastic: bool):
         """Per group: its arrays, and this copy's range, sources and targets (numbered within the copy)."""
         for name, arrays in (("fixed", self.net.f), ("depress", self.net.d), ("plastic", self.net.p),
@@ -1029,21 +1041,31 @@ class _Copy:
         return self.net.p["w"][first:last].get()
 
     def weights(self, sources: list[str], targets: list[str], plastic: bool = False) -> np.ndarray:
-        """As `Bench.weights`: the mean weight (mV) from each source population to each target."""
-        n = self.net.copies[self.k]["n"]
-        source_of, target_of = np.full(n, -1), np.full(n, -1)
-        for k, name in enumerate(sources):
-            source_of[self.slices[name]] = k
-        for k, name in enumerate(targets):
-            target_of[self.slices[name]] = k
+        """As `Bench.weights`: the mean weight (mV) from each source population to each target. Where those synapses
+        lie is sought once per question (the search goes over every synapse of the copy, a third of a second at
+        32,000 neurons: a protocol that reads weights at each choice of a life asked it thousands of times); a later
+        read fetches from the card the span that holds them, no more."""
+        key = (tuple(sources), tuple(targets), plastic)
+        if key not in self._found:
+            n = self.net.copies[self.k]["n"]
+            source_of, target_of = np.full(n, -1), np.full(n, -1)
+            for k, name in enumerate(sources):
+                source_of[self.slices[name]] = k
+            for k, name in enumerate(targets):
+                target_of[self.slices[name]] = k
+            found = []
+            for _, _, _, pre, post in self._groups(plastic):
+                a, b = source_of[pre], target_of[post]
+                keep = np.flatnonzero((a >= 0) & (b >= 0))
+                found.append((keep, a[keep], b[keep]))
+            self._found[key] = found
         total = np.zeros((len(sources), len(targets)))
         count = np.zeros((len(sources), len(targets)))
-        for arrays, first, last, pre, post in self._groups(plastic):
-            a, b = source_of[pre], target_of[post]
-            keep = (a >= 0) & (b >= 0)
-            if keep.any():
-                np.add.at(total, (a[keep], b[keep]), arrays["w"][first:last].get()[keep])
-                np.add.at(count, (a[keep], b[keep]), 1)
+        for (arrays, first), (keep, a, b) in zip(self._group_arrays(plastic), self._found[key]):
+            if len(keep):
+                low, high = int(keep[0]), int(keep[-1]) + 1  # the synapses are sorted by source: a narrow span
+                np.add.at(total, (a, b), arrays["w"][first + low:first + high].get()[keep - low])
+                np.add.at(count, (a, b), 1)
         return np.divide(total, count, out=np.zeros_like(total), where=count > 0)
 
     def plastic_state(self) -> list[np.ndarray]:

@@ -34,6 +34,30 @@ def test_the_gpu_draws_the_synapses_brian2_draws():
     assert [len(w) for w in brian.plastic_state()] == [len(w) for w in gpu.plastic_state()]
 
 
+def test_a_weight_asked_again_is_read_as_it_stands():
+    # `weights` keeps where the synapses of a question lie: a second read gives the weights of its moment, in a
+    # batch as alone, and equals a read that kept nothing
+    c = LIFConfig()
+    circuit = circuit_of_every_synapse(c)
+    from proto.lif.sim.gpu import GpuBatch
+    batch = GpuBatch([(circuit, 2), (circuit, 5)], c)
+    names = [p.name for p in circuit.populations]
+    asked = [(["a", "b"], ["y"], False), (names, names, False), (["a", "b"], ["y"], True), (["a"], ["y"], False)]
+    before = [[copy.weights(*q) for q in asked] for copy in batch.copies]
+    for copy in batch.copies:
+        for name in ("a", "b", "y"):
+            copy.set(name, True)
+    batch.run(300)                                         # the plastic links learn
+    batch.copies[1].set_weights([("a", "y", 0.123)])       # and one link is set, in the second copy alone
+    for k, copy in enumerate(batch.copies):
+        again = [copy.weights(*q) for q in asked]
+        copy._found.clear()
+        fresh = [copy.weights(*q) for q in asked]
+        assert all(np.array_equal(x, y) for x, y in zip(again, fresh))
+        assert not np.array_equal(again[0], before[k][0])  # the weights moved, and the read follows them
+        assert np.isclose(again[3][0, 0], 0.123) == (k == 1)
+
+
 def test_a_seed_gives_the_same_run_twice_and_learns_as_brian2_does():
     c = LIFConfig()
     circuit = circuit_of_every_synapse(c)

@@ -1,0 +1,45 @@
+# S11.3's values for these lines
+tonic            : rate=47
+steady, never, errand_on, errand_over, answer, act_over, came, rest_over : rate=100
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16}
+KEPT = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+POSE = 0.8
+WIRING = "even"
+errand           : KEPT, relay=WANT, clear=W53.reset
+pausing_hand, any_held, any_aim : w=9
+choosing, taken_case : AND
+held_case, aims  : KEPT, relay=WANT, clear=W53.reset
+fact             : w_relay=20, w_hold=90, w_release=45
+opened           : AND
+urging           : w=20
+settled_go       : w=20, veto=250
+go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_IE
+go.until         : w=300
+better, worse    : size=100
+better.never     : w=1
+worse.never      : w=1
+WHOLE = "whole" in str(condition)         # a want's weight before any pay sits on the step's synapses, which wear as the paid ones do; the paid ones start at nothing
+WEAR = (0.0 if "unworn" in str(condition) else 0.0001 ?COST)
+go.fact          : w=(0.000001 if WHOLE else 2 ?W_START), eta=0.001 ?ETA, cost=WEAR, w_max=8 ?W_MAX, trace=500 ?TRACE
+DIP = (0.0003 ?DIP)
+
+# the end of an act
+lull, renewed, rehanded : KEPT, relay=WANT, clear=W53.reset
+hand_down        : AND
+rested_hand      : w=POSE
+felt             : KEPT, relay=WANT, clear=W53.reset
+nothing_came     : AND
+
+# the step. A condition's name gives it: "fee 1" (the step at FEE_DIP), "fee 3" (three times that), "no fee" (nothing taken)
+COND = str(condition)
+tested           : w_relay=20, w_hold=90, w_release=45
+FEE = float(COND.split("fee ")[1].split()[0]) if "fee " in COND and "no fee" not in COND else 0.0   # (a protocol reads these values with no condition)
+FEE_W = 2.0 if WHOLE else (1.0 ?FEE_W)    # mV: what these synapses weigh before any act, and at most ("whole": the want's 2 mV)
+go.tested        : w=FEE_W, eta=0, cost=(WEAR if WHOLE else 0), w_max=FEE_W, trace=500
+FEE_DIP = max(FEE * (0.0000021 ?FEE_DIP), 1e-12)   # per spike of `nothing_came` and mark still there: "fee 1" takes about 0.2 mV an act (33 times that was the first value tried: it emptied them at once)
+
+LIMIT = int(3000 ?LIMIT)                  # ms: a trial with no want taken ends
+REPEATS = int(4 ?REPEATS)                 # trials of each kind (a length, something felt or not)
