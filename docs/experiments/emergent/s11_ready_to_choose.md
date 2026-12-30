@@ -746,26 +746,43 @@ of the first batch). 136 hops are read: 72 first hops, and the 64 second hops as
   lost for want of 50 to 150 ms. The four second hops lost are the first recall of a fact written once (the facts
   lost "at their first recall" above); written again, the same four facts light in 10 to 160 ms at each of their 25
   later recalls.
-- **A store named as the key: the cells of an older fact, taken at the second writing.** The cells that stand after
-  a hop are an assembly: 28 to 38 cells, 20 to 32 of them the same from ask to ask of one fact, and 0 to 5 shared
-  between two facts. A fact written a second time is another matter. Before its second writing the key's fact is
-  driven in 19 to 64 cells of which 1 to 7 are an older fact's; after it, in 67 to 94 cells of which 4 to 21 are
-  those of one fact of the showing (a thing "kept in" its store), in each of the three lives. In the 19 asks made of
-  these three facts after their second writing, the older fact's cells standing after the hop number 1 to 15 of
-  some 32. The store of that older fact is named, and not the key, in 5 asks of the 9 where 10 or more of them
-  stand, in none of the 10 where fewer do; in all 5 the token named is the older fact's store. That is the store's
+- **A store named as the key: the cells of an older fact, taken by a later writing.** The cells that stand after a
+  hop are an assembly: 28 to 40 cells, 20 to 32 of them the same from ask to ask of one fact. A fact written a second
+  time is another matter. Before its second writing the key's fact is driven in 19 to 64 cells of which 1 to 7 are
+  an older fact's; after it, in 67 to 94 cells of which 4 to 21 are those of one fact of the showing (a thing "kept
+  in" its store), in each of the three lives. It is read on the synapses at the life's end: in seed 4 the fact
+  taken from holds written synapses from "opened by" on 24 of its 34 cells, the two other facts of the showing on 9
+  of 37 and 5 of 32. Nor is it the second writings alone: of the area's 800 cells, 124 to 209 hold written synapses
+  from both relations, where six facts of some 35 cells would need none. Over the 57 second hops that hold in the
+  three lives, what the ask names goes with the cells of a fact of the showing that stand after the hop:
+
+  | cells of a fact of the showing standing after the second hop | asks | the key named | that fact's store named |
+  |---|---:|---:|---:|
+  | 0 to 4 | 29 | 29 | 0 |
+  | 5 to 9 | 13 | 12 | 1 |
+  | 10 or more (of some 32 standing) | 15 | 11 | 4 |
+
+  The token named in the 5 is each time the store of the fact whose cells stand, never another. That is the store's
   rule at work over a long life: what is new takes the cells most excitable, and a cell once taken is kept out of
   later recruitments by an inhibition that fades with each recruitment it is not in (the fading is the rule as
-  written; it was not read on these cells' synapses). Stated as a prediction: the answer of a fact goes to another
-  fact's token in about half the asks where a third of its standing cells are the other's, and a fact is the more
-  exposed the more facts were written since the one it takes from.
-
+  written; that inhibition's weights were not kept). Stated as a prediction: a fact's answer goes to an older
+  fact's token in about a quarter of the asks where a third of its standing cells are the older fact's, in none
+  where 4 or fewer are, and a fact is the more exposed the more was written since the one it takes from.
+- **The signal that pays fires all through a long run.** In the four runs of `hold` that last to the need's time
+  limit (seed 4 need 20, seed 6 needs 17 and 20, seed 9 need 20: 137 to 142 acts with nothing felt and no reward),
+  `better` fires at 0.85 to 1.05 Hz a cell (0.34 to 1.32 by quarter of a run), in every act but 0 to 2
+  (106 to 127 spikes an act over its 100 cells, spread over the whole act), where it fires at 4.0 Hz a cell in the
+  second after a reward (98 rewards). `worth` stands at 145 Hz and its copy `before` at 105 Hz, the same in every
+  quarter. In the run that the wear ends (seed 4, need 11: 73 acts), `better` does not fire once; `worth` is at
+  37 Hz and `before` at 30. So the cause S13 proposed is seen in the agent, on the signal's own spikes: a worth
+  held high is read as a change for the better at every moment (the gap between `worth` and `before` is 7 Hz at
+  37 Hz and 40 Hz at 145), and it pays the want that is being repeated. The repair is S13's signal, not run here.
 Both faults start from a hop that was not given its time: the fact not found is sought by trying and written again,
 and it is the second writing that takes an older fact's cells. So one change is tried, the time: each hop is given a
 beat more (`NAMED=2 LATE=1`: the relation is named for two beats and the tokens are emptied a beat later, so a fact's
 two inputs last 129 ms more; every other stretch of the question is as long as it was, and a question for a key lasts
 40 beats where it lasted 38, about 0.26 s more in 4.9), on the eight fresh lives of `whole fee 3` (seeds 0 to 3 and 16
-to 19), paired with the same lives above. Nothing of the store moves. *Foretold* (2026-12-30, 22:00, before any life
+to 19), paired with the same lives above. Nothing of the store moves. *Foretold* (2026-12-30, 21:50, before any life
 with a hop made longer):
 
 - asks for a key that name nothing fall from 10 over the eight lives to 4 or fewer, and facts written again from 10
