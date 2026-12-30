@@ -404,3 +404,10 @@ Seeds 0 to 7, `recruited` with round 2's steps.
 - **Paid (48 needs).** The order at the end in 7 lives of 8. *Kept:* over the runs of needs met in the four right acts, no want's slope under -0.03 mV a need, `use` and `go` named. Read beside: the needs that slip once the order first holds, and the need it holds from (`as S08`: 8 to 12).
 - **Unpaid (24 needs), as S08's control reads.** In 8 lives of 8 no want over 2.5 mV and no worth over 0.8 mV; both signals under 0.1 Hz after an act; no need of the last 12 met in 5 acts or fewer.
 - *Then* the two-senses world on tuning seeds, if these hold; if not, the state is written and tuning stops.
+
+## The paid life with its spikes: the act is not charged any more; the rule for the reward changed (2026-12-30)
+
+`results/s13_1_round3_at_reward.txt` (`recruited`, seed 1, 220 s, 6 rewards): `worse` fires **0.0** spikes a cell at each reward (7.2 on average in round 2): the closing does what it is for. `better` pays 45.5, 37.1, 32.1, 24.1, 16.7, 13.4.
+
+By the rule above the last four make 21.6, over 15: `PAID` would stay at 60. **The rule was badly made, and is changed after that read:** it counted on a dozen rewards, six came, and an average over four hides a fall that has not ended, at a worth of the store (some 74 Hz, so about 1.7 mV) where the signal alone paid three times more. The coordinator's worry stands.
+Instead, before the lives, the same life made longer (600 s) with `PAID` 60 and 90, read for the store's worth at each reward: **60 is kept if it goes over 3.5 mV, or is still rising by its last third with 15 spikes or more a reward; else 90 is taken if it goes higher with it.** Nothing else is tried.
