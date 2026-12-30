@@ -1,0 +1,246 @@
+title "The steady signal of progress in the agent's own circuit"
+# S08's agent (3_agent: 266,000 neurons, situations nobody named), with the signal of 1_bench in place of its own: the worth now against the worth a moment ago, weighed evenly both
+# ways, closed under a floor, at rest, at the start and the end of a need and while a situation is new. `as S08` and `named as S08`: S08's circuit as it was.
+use "lib/agent/agent_revises" @ 4cb7e9429f26
+module motor : EFFECTORS, cleared by clear_prog
+index s : SITUATIONS
+index c : CHANNELS
+index e : EFFECTS
+
+part "the question ended on a thing: an errand is on"
+    # L128's lines.
+    q_ended = concluded & pressed
+    q_plain = q_ended & !wondering
+    biding = tonic & q_plain
+    ripe = slow(any(biding))
+    state errand cleared by new_question, errand_over
+    errand <- ripe
+    state errand_over cleared by new_question   # the need is met (or withdrawn)
+    errand_over <- met_any
+    errand_over <- settle
+
+part "where the errand stands: the body's senses"
+    input arrived                               # it is where it was going
+    input moving                                # it is on its way
+    input gained                                # it holds the thing it stood by
+    state at_thing cleared by moving, new_question
+    state at_store cleared by moving, new_question
+    state holding cleared by new_question
+    came_to_thing = arrived & aims[TO_THING]
+    came_to_store = arrived & aims[TO_STORE]
+    at_thing <- came_to_thing
+    at_store <- came_to_store
+    holding <- gained
+    empty = errand & !holding
+    laden = errand & holding
+    if NAMED:
+        case[0] = empty & !at_thing
+        case[1] = empty & at_thing
+        case[2] = laden & !at_store
+        case[3] = laden & at_store
+
+if not NAMED:
+    part "the lines the units hear: each sense and its opposite"
+        sense_line[0] = errand & at_thing
+        sense_line[1] = errand & !at_thing
+        sense_line[2] = errand & at_store
+        sense_line[3] = errand & !at_store
+        sense_line[4] = errand & holding
+        sense_line[5] = errand & !holding
+
+if FOUND:
+    part "a pattern of the senses, and the unit that knows it"
+        bus case : SITUATIONS
+        for i in range(LINES):
+            case[s] <~ sense_line[i] when unit_noted[s] : veto=True   # each line that is on holds back every unit but those written with it ...
+        sensed = any(sense_line)
+        case[s] += sensed                           # ... and what is left to drive a unit is that something is sensed
+        # the senses hold still and nothing answers: the pattern is new
+        pattern_known = any(case)
+        pattern_unknown = errand & !pattern_known
+        pattern_new = slow(any(pattern_unknown))
+        input clear_units
+        state unit_used : SITUATIONS cleared by clear_units
+        bus unit_free : SITUATIONS
+        unit_free[s] += pattern_new
+        unit_free[s] until unit_used[s]
+        unit_pick = wta(unit_free)
+        settled_unit_pick = tonic & !pattern_new
+        unit_pick[s] until settled_unit_pick
+        unit_pick[s] until unit_used[s]             # once written it stops: left on, it was written with the next pattern too
+        known_again[s] = case[s] & unit_used[s]     # a passage from one pattern to a known one passed for a new pattern: a second unit was written with it
+        some_known_again = any(known_again)
+        unit_pick[s] until some_known_again
+        unit_noted[s] = unit_pick[s] & !any(unit_pick[!=s])
+        unit_written[s] = slow(any(unit_noted[s]))  # the time to be written
+        unit_used[s] <- unit_written[s]
+        case[s] += unit_noted[s]
+        unit_answer = wta(case)                     # two units can know one pattern: together they were worth twice, and that passed for a rise
+        settled_unit_answer = tonic & !pattern_known
+        unit_answer[s] until settled_unit_answer
+
+part "a choice: open from the end of the last act's pause to the end of its own act"
+    pausing_hand = any(lull, renewed, errand_over)
+    choosing = errand & !pausing_hand
+    # the situation it is made in, kept to its end: the marks laid while the act lasts are for that situation, not for the one it leads to
+    any_held = any(held_case)
+    state held_case : SITUATIONS cleared by renewed, errand_over, new_question
+    if FOUND:
+        taken_case[s] = unit_answer[s] & choosing & !any_held
+    if not FOUND:
+        taken_case[s] = case[s] & choosing & !any_held
+    held_case[s] <- taken_case[s]
+    fact[s] = held_case[s] & choosing
+
+part "the channels: one opens, and what it stands for is wanted until the pause"
+    state aims : CHANNELS cleared by renewed, errand_over, new_question
+    any_aim = any(aims)
+    bus urging : CHANNELS                   # a weak drive to choose, the same to each
+    for i in range(CHANNELS):
+        urging[i] += choosing
+    go = wta(urging)
+    settled_go = tonic & !choosing
+    for i in range(CHANNELS):
+        go[i] until settled_go
+    opened[c] = go[c] & !any(go[!=c]) & !any_aim
+    go += fact rewarded by better
+    go += fact punished by worse : dip=DIP
+    aims[c] <- opened[c]
+    input reward                                # broadcast, with the need met
+
+part "what a situation is worth, and its change (lib/emergent/learned_value's lines)"
+    input steady                                # on throughout, at 100 Hz as on S06's bench: the agent's `tonic` is slower
+    register held_in : SITUATIONS cleared by errand_over
+    if FOUND:
+        held_in <- unit_answer
+    if NAMED:
+        held_in <- case
+    bus sight : SITUATIONS
+    sight[s] += held_in[s]
+    sit_old[s] = slow(any(held_in[s]))
+    sit_new[s] = held_in[s] & !sit_old[s]
+    if SOLO:                                    # two copies of the worth made alike, one at once and one late: equal at every level once nothing changes, so that what is left is the change
+        bus worth, lately, better, worse
+        worth += steady
+        lately += steady
+        lately += worth
+        better += reward
+        worse until reward
+        bus worth_now
+        worth_now += steady
+        worth_now += worth
+        better += worth_now : w=PULL
+        better until lately : w=PULL * EVEN_UP
+        better += steady : w=READY_UP
+        worse += lately : w=PULL
+        worse until worth_now : w=PULL * EVEN_DOWN
+        worse += steady : w=READY_DOWN
+        if ENDED:                               # the situation goes out as the need is met: `worse` took it for a loss, and charged the very act that the reward follows
+            worse until errand_over : w=BEGUN_HOLD
+        if FLOOR:                               # `better` closed by what the situation that comes is worth, `worse` by what the one that goes was: a step across the floor is paid up and charged down alike
+            bus over_floor, was_over_floor
+            over_floor += worth_now
+            over_floor until steady
+            was_over_floor += lately
+            was_over_floor until steady
+            under_floor = tonic & !over_floor & !errand_over   # the need met, the reward must go through, and its situation is gone by then
+            was_under_floor = tonic & !was_over_floor
+            better until under_floor : w=FLOOR_HOLD
+            worse until was_under_floor : w=FLOOR_HOLD
+    if not SOLO:                                # as S06 to S08: the worth itself against a copy of its late copy
+        bus worth, lately, before, better, worse
+        worth += steady
+        lately += steady
+        lately += worth
+        before += steady
+        before += lately
+        better += worth
+        better += reward
+        better until before
+        better until steady
+        worse += before
+        worse until worth
+        worse until reward
+        worse until steady
+    worth += sight rewarded by better
+    worth += sight punished by worse : dip=DIP_VALUE
+    # a situation that comes sets off a burst, whatever it is worth; it passed for a rise, and taught with no reward at all (S06)
+    just_changed = any(sit_new)
+    if SOLO:                                    # where no situation has come for some tenths of a second nothing can have got better: without it a leak of 1 Hz at rest paid the first act tried for ever
+        changed_lately = slow(any(just_changed))
+        nothing_new = tonic & !changed_lately
+        better until nothing_new : w=REST
+        worse until nothing_new : w=REST
+    if BEGUN:                                   # a situation that comes from nothing, at a need's start, is no progress: it fired at 300 Hz just as the first act was chosen, and paid it whatever it was
+        no_situation = tonic & !any(held_in)
+        from_none = slow(any(no_situation))
+        better until from_none : w=BEGUN_HOLD
+        worse until from_none : w=BEGUN_HOLD
+    if UNSEEN:                                  # a situation never met takes half a second to get its unit; the one before fades meanwhile, and the new one passed for a rise from nothing (5 to 16 spikes at each first visit)
+        from_strange = slow(any(pattern_new))
+        better until from_strange : w=BEGUN_HOLD
+        worse until from_strange : w=BEGUN_HOLD
+    if SOLO:                                    # it fires at twice its rate for some 30 ms, and S06's veto on that burst was as weak as `before`'s
+        better until just_changed : w=BLIND
+        worse until just_changed : w=BLIND
+    if not SOLO:
+        better until just_changed
+        worse until just_changed
+    if SOLO:                                    # the one that comes is on before the other goes: together they were worth twice, and that was paid as progress (S08)
+        outdone[s] = any(sit_new[!=s])
+        held_in[s] until outdone[s]
+        sight[s] until outdone[s]
+
+part "where to: the thing the question ended on, or the token it passed before its end"
+    # L128's lines, asked by what is aimed at instead of the latch.
+    in token:
+        state trod cleared by new_question, revising
+        trod <- current[k]
+        inner = trod & !subject
+        passed = inner & !current[k]            # the store
+        to_thing = aims[TO_THING] & current[k]
+        to_store = aims[TO_STORE] & passed
+        dest = any(to_thing, to_store)          # read by the world: where the effector that goes takes the agent
+
+part "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next"
+    # L128's stages; the wait for the effect does not run while the body is on its way
+    for j in range(EFFECTS):
+        wished[j] = any(aims[i] for i in range(CHANNELS) if BRINGS[i] == j)
+    input told_effect : EFFECTS                      # given at the start: the effector shown brings this effect
+    input told_hand : EFFECTORS
+    in motor:
+        state apt : EFFECTS cleared by clear_prog
+        for j in range(EFFECTS):
+            shown_apt[j] = told_hand[k] & told_effect[j]
+            apt[j] <- shown_apt[j]
+            suited[j] = apt[j] & wished[j]
+        fit = any(suited)
+        set_off = fit & !acted
+        state fired cleared by renewed, errand_over, new_question   # the act: read by the world
+        fired <- set_off
+    state acted cleared by renewed, errand_over, new_question   # one act a choice
+    some_fired = any(motor.fired)
+    acted <- some_fired
+    state lull cleared by renewed, new_question
+    state renewed cleared by rehanded, new_question
+    state rehanded cleared by lull, new_question
+    waited = any(moving, lull, renewed)
+    hanging_on = tonic & acted & !waited        # paced by `tonic`: a latch alone drove the timer to its end in 50 ms, before the body set off
+    wait_over = slow(any(hanging_on))
+    lull_due = wait_over & !moving              # the wait has begun before the body sets off: what is left of it does not end it on the way
+    lull <- lull_due
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    renewed <- rested_hand
+    unsettled = any(lull, some_fired)
+    calm = renewed & !unsettled
+    stilled = tonic & calm
+    still_long = slow(any(stilled))
+    rehanded <- still_long
+
+part "controls"                                 # every relation asked at once cut, and the arrival's write, as in L128's every condition
+    lesion "recruited": ask.ch_ask, came.write
+    lesion "as S08": ask.ch_ask, came.write
+    lesion "unpaid": ask.ch_ask, came.write
+    lesion "charged end": ask.ch_ask, came.write
+    lesion "named as S08": ask.ch_ask, came.write

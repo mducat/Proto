@@ -613,3 +613,7 @@ the project is summed up and the simplified repository is made, not before. Not 
   w=1` are thus run at `better.until`'s 12 and `worse.until`'s 8. Their results stand as run; S13 writes the weight on the line (`better until y : w=...`), which is obeyed. To pay: refuse such an edge, or obey it
   behind a declaration, so that the circuits already written keep their fingerprint.
 - **S10.3's clocks reset by long pulses** (2026-12-29): a state kept by slow excitation comes back after a clear of 200 ms, so the protocol's `new_question` lasts 600 ms and the world's no 400 ms. A clear that held the state down until it has run out would not depend on the world's timing.
+- **A library's constant takes the place of a circuit's of the same name, and nothing is said** (found 2026-12-30 building S13's agent): `SHUT = 40` in `circuit.consts` was read as `needs_suppose`'s `SHUT`, a dict, in a `w=SHUT`
+  of `circuit.net`; the circuit compiled and only `lint` failed, on a type. Two populations of one name in two files are refused since 2026-12-24; constants are not. To pay: refuse it too, or let the circuit's own win.
+- **A `lesion` for a condition is given by name, and a condition that no line names is not cut** (same day): S08's agent makes one cut in every condition by listing them, and a new condition escaped it in silence. To pay: a line that holds for
+  every condition.

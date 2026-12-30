@@ -543,3 +543,33 @@ Counted more widely, any act aimed where the body already is (the coordinator's 
 | The order at the end | 6 lives of 8 | 2 |
 
 *What would refute "it is only slower":* the needs in four acts level at 12 or under over the last two quarters, or the useless `go` level at 0.8 or over. Then the useless act has another cause than the false pay, and this page says so.
+
+## Step 2, the agent: the circuit made, its predictions, no life run (2026-12-30)
+
+*It starts on the coordinator's go, once the 192-need lives of the two-senses world are read and recounted.*
+
+**The circuit** (`2_agent`): S08's agent (`3_agent`) with the bench's signal in place of its own, the end of a need closed by the agent's own `errand_over`, round 3's values written as defaults.
+- `as S08` is S08's circuit to the bit: 9ad79eaf6479, and 886a9500f77b with written situations (`named as S08`, kept for that check and not run). `recruited` and `unpaid` are aaf57d81e099, `charged end` 4e72dddf9a18.
+- The signal's wiring is the bench's: of the 667 pairs of populations joined round it, none differs by its weight, its density or its synapse (`same_signal.py`).
+- Two silent faults were found by these checks before any life: a constant (`SHUT`) that one of the agent's libraries also has, and took the place of, so that the floor had no weight; and the cut that S08 makes in every condition by name, which a condition with a new name escaped (`docs/tech_debt.md`).
+
+**Conditions.** `recruited`: the repaired signal. `as S08`: the comparison the result is stated against, same seeds. `unpaid`: the reward withheld. `charged end`: the lesion, the end of a need read as a fall again. That one because it is what the bench's third round changed for the lives that lost the order, and because nothing else in the agent does its work; the floor's own lesion is the bench's unpaid lives.
+
+**Lives.** Tuning seeds 0 to 7. 48 needs for `recruited`, `as S08` and `charged end` (S08's slips and round 2's loss of the order come late), 24 for `unpaid`; the weights read every 4 needs.
+
+**Predictions and bars, before any life:**
+
+| | `recruited` | Beside it | Refuted by |
+|---|---|---|---|
+| 1. The order at the end (last six needs met, 4.5 acts or fewer) | 7 lives of 8 or more | `as S08` 8 of 8 | 6 or fewer |
+| 2. The need it holds from | 12 to 18 (the bench: 11 to 18) | `as S08` 8 to 11 | a mean over 20 |
+| 3. Kept: slope of the four right wants from need 24 on | none under -0.03 mV a need in 7 of 8 | `charged end`: `use` under it in 5 of 8 or more, the order lost in 3 or more | as many lives losing `use` in both |
+| 4. The useless trip at the store (`go` with the thing in hand there, chosen on the unit of the way back) | `better` under 5 Hz after it, and that want does not rise | `as S08` 56 to 66 Hz, the want at 7.5 | 20 Hz or more |
+| 5. A want repeated ten times or more where it brings nothing | its weight falls over the run, `better` 0.1 Hz or less | `as S08`, one case: 69 times, from 2.0 to 6.0 mV | a weight that rises |
+| 6. Unpaid (`unpaid`, 24 needs) | no want over 2.5 mV, no worth over 0.8, in 8 of 8 | S08's `unpaid` learned in 0 of 8 | any |
+
+- *What the signal should not cure:* the handover itself, a unit still answering in the place of the next. Slips are rare (7 needs of 260 in S08, in 2 lives of 8), so eight lives cannot tell their number apart; 4 and 5 are read on whatever cases there are, and may have none. The useless act among senses that do not matter is the bench's question: this agent has no such sense.
+- *A risk said now:* the cost of an act is a third of S08's here, so a want repeated in vain wears three times more slowly. 5 may hold and the run still take the whole need.
+- *What the bench does not have,* walks of 0.5 to 6 s: the signal is shut some tenths of a second after a situation comes, so a long walk should neither pay nor charge.
+
+**Time and memory, estimated.** By S12's reports (12 lives of 24 needs, 11.2 GB, 26 to 38 min) and the S11 thread's count (1.2 GB and about 1 GB a life of 24 needs): 4 lives of 48 needs hold some 9 to 10 GB and take 20 to 35 min, the first needs being longer here. So batches of 4 by day: two of `recruited`, read first; then `as S08`, `charged end` and `unpaid`, two each: 3 to 4.5 hours of the card in all. The first batch says what the estimate is worth.

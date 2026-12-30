@@ -1,0 +1,26 @@
+use "lib/agent/agent_revises" @ 98f6087579dd
+NAMED = str(condition).startswith("named")   # the situations written by hand, as in S07; else found
+FOUND = not NAMED
+SOLO = "as S08" not in str(condition)  # the signal of 1_bench; else S08's
+WEARS = SOLO                         # a worth wears with the time spent in its situation
+BLIND = 10 ?BLIND                   # mV: how firmly the signals are silenced while a situation is new
+PULL = 20 ?PULL                      # mV: how strongly the two copies of the worth pull on the signals
+EVEN_UP = 0.54 ?EVEN_UP              # the share of it that inhibits. The two are set so that a step there and back pays nothing: `better`'s spikes on the rise are `worse`'s on the fall
+EVEN_DOWN = 0.50 ?EVEN_DOWN
+READY_UP = 1.2 ?READY_UP             # mV: what keeps the signals near their threshold, for a small change to show
+READY_DOWN = 3 ?READY_DOWN
+REST = 20 ?REST                      # mV: what holds the signals down while no situation has come lately; the reward (60) goes over it
+BEGUN = SOLO and (1 ?BEGUN)          # the start of a need closed too
+BEGUN_HOLD = 60 ?BEGUN_HOLD          # mV
+UNSEEN = SOLO and not NAMED and (1 ?UNSEEN)   # the first sight of a situation closed too: it has no worth yet to compare
+FLOOR = SOLO and (1 ?FLOOR)          # a floor under the signals: closed while a worth is under what a reward gives
+FLOOR_HOLD = 40 ?FLOOR_HOLD                      # mV
+ENDED = SOLO and condition != "charged end"   # the end of a need is no fall: `worse` closed from then to the next one ("charged end", the lesion: left open)
+SITUATIONS = 4 if NAMED else 16      # what stands for a situation: a unit, given to no pattern
+LINES = 6                            # what the units hear, given: at the thing, not; at the store, not; the thing in hand, not
+LINES_ON = 3                         # of them, those on at once: each sense or its opposite
+EFFECTORS = 4                        # go, take, use, and one that does nothing: which is which is the world's
+EFFECTS = 3                          # what an effector can bring: arrived, held, opened
+CHANNELS = 4                         # what can be wanted next: be at the thing, hold it, be at the store, the store opened
+TO_THING, TO_HOLD, TO_STORE, TO_OPEN = 0, 1, 2, 3
+BRINGS = [0, 1, 0, 2]                # the effect each channel asks of the hand: going serves two of them
