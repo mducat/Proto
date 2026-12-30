@@ -527,3 +527,19 @@ Seeds 12 to 19, the values as they stand. `results/s13_1_confirm_gpu.*` (`recrui
 **Established on this bench** (GPU, 16 paid and 16 unpaid lives): a signal made of the worth now against the worth a moment ago, weighed evenly both ways, silent under a floor and between needs, teaches an errand of four acts from its reward alone, keeps it, and writes nothing without the reward.
 **Not established:** that it does so among senses that do not matter (missed); that the useless act there fades in a longer life; that a learned errand is given up once it is no longer paid; the longest errand; anything in the agent or on Brian2.
 **The cause of each failure on the way,** which S07 and S08 did not show: a signal blind to falls pays a trip there and back; the first sight of a situation passes for progress; the end of a need passes for a loss, and charges the act the reward follows; without a floor, chance alone writes strong wants.
+
+## The two-senses world at equal length, and a longer life (2026-12-30, written before it runs)
+
+**At equal length, 96 needs, last quarter:** S13 meets 9.2 ± 1.4 needs of 24 in the four right acts where S08 meets 11.2 ± 1.2 (4 lives), a gap within the errors, and its false pay is 3.3 ± 0.7 Hz where S08's is 53.8 ± 12.8. So "1 life of 8" says too little on both sides: the pay that S13 set out to remove is mostly gone, and nothing is gained by it yet in what the lives do.
+Counted more widely, any act aimed where the body already is (the coordinator's count; the narrow one leaves out the thing already in hand and the hand still empty) goes 8.1, 4.7, 3.1 and 1.3 ± 0.1 a need by quarter, still falling at the end; the narrow count is level at 0.8 and 0.9.
+
+**The run:** the same world, seeds 0 to 7, 192 needs, nothing changed, in two batches of 4 lives (`results/s13_1_two_senses_192a_gpu.*`, `..._192b_gpu.*`). On tuning seeds, with nothing tuned. Read in its last quarter against S08's 8 lives of the same length:
+
+| | Bar | S08, 192 needs |
+|---|---|---|
+| Needs met in the four right acts, of 24 | over 18 | 12.2 ± 1.1 |
+| Useless `go` a need (narrow count) | under 0.5 | 1.0 ± 0.1 |
+| `better` after a change of side alone | under 5 Hz | 49.0 ± 2.0 |
+| The order at the end | 6 lives of 8 | 2 |
+
+*What would refute "it is only slower":* the needs in four acts level at 12 or under over the last two quarters, or the useless `go` level at 0.8 or over. Then the useless act has another cause than the false pay, and this page says so.
