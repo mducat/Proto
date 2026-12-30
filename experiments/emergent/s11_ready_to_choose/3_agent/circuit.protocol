@@ -307,13 +307,14 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, place_of, toke
                 wait until answered, offered within 9000 from now
                 _by = which
                 if int(LIT) and _by is not None and _by.startswith("answered"):   # a trace: what stood in `shown` and in `current` over the question's last stretches
+                    _spans = ((900, 900), (1350, 1350 + 129 * LATE), (2700, 2700 + 129 * LATE), (3200, 3200 + 258 * LATE))   # named as with LATE = 0, as long as the stretch is
                     for _t in range(TOKENS):                                    # (beats 29 to 36, 26 to 36, 15 to 36, 12 to 36: a beat is 129 ms)
-                        for _w in (900, 1350, 2700, 3200):
-                            read rate of name[_t] over _w as f"lit {_w}" label f"{n} {_acts} {_t}"
-                            read rate of at[_t] over _w as f"stood {_w}" label f"{n} {_acts} {_t}"
-                    for _w in (900, 1350, 2700, 3200):                          # and how much of the two areas of facts fired (a rate over all their cells)
-                        read rate of link_on over _w as f"links {_w}" label f"{n} {_acts} on"
-                        read rate of link_back over _w as f"links {_w}" label f"{n} {_acts} back"
+                        for _w, _ms in _spans:
+                            read rate of name[_t] over _ms as f"lit {_w}" label f"{n} {_acts} {_t}"
+                            read rate of at[_t] over _ms as f"stood {_w}" label f"{n} {_acts} {_t}"
+                    for _w, _ms in _spans:                                      # and how much of the two areas of facts fired (a rate over all their cells)
+                        read rate of link_on over _ms as f"links {_w}" label f"{n} {_acts} on"
+                        read rate of link_back over _ms as f"links {_w}" label f"{n} {_acts} back"
                 _named = named() if _by is not None else None
                 if _by is not None and _by.startswith("answered"):   # the store was asked for the key
                     if i in found:

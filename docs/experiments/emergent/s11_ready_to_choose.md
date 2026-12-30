@@ -562,7 +562,8 @@ repair is not one.
 - **Neither reading foretold is the right one.** Neither `as S12` nor `whole no fee` names a store as the key on
   these seeds (0 asks of 128 each), so it is not the seed's showing; and `whole no fee` has the weight on the step's
   synapses as `whole fee 3` has, so it is not that either. It comes with the step itself, which has no synapse onto
-  the store: through what the agent does, then.
+  the store: through what the agent does, then. (Read since on sixteen other lives: no. The store fails as often
+  without the step; see *The sixteen fresh lives* below.)
 
 *What the store named, fact by fact* (the first ask for the key in each later need of the same kind; a fact is
 "written again" when the key was not named, was sought by trying and found again):
@@ -596,7 +597,7 @@ not found at its first recall (why is not traced: nothing of the acts before the
 the facts lost from the others, read act by act on seeds 4, 6 and 8); it is written again; a fact written twice
 sometimes names a store; the body is taken there and `hold`, paid where a thing was reached, is repeated to the
 need's time limit because its paid weight does not fall. The last two links are the agent's own, in S12.2's too; the
-first two come with the step.
+first two come with the step. (On these six lives. On sixteen others they do not: below.)
 
 *The long runs, act by act* (the paid weight of the want taken, read before each act; needs counted from 0 as in the
 traces; `results/rows/S11C_2026-12-30_154648.json`):
@@ -657,6 +658,51 @@ fee`, traced:
   of the lesion's, fewer in at least 7 pairs of 8; acts there fewer in at least 7 pairs of 8; needs met not fewer
   (mean difference over −0.5).
 
+*The sixteen fresh lives* (tuning seeds 0 to 3 and 16 to 19, 24 needs a life, GPU, not checked on Brian2;
+`results/rows/S11C_2026-12-30_201014.json`, `..._202519.json`, `..._204046.json`, `..._205836.json`):
+
+| measure | `whole fee 3` | `whole no fee` (the lesion) | the step, pairs by seed |
+|---|---|---|---|
+| needs met of 24 | 22.9 ± 0.5 | 22.6 ± 0.3 | +0.25 ± 0.25 |
+| acts, needs 1 to 3 | 127 ± 11 | 177 ± 11 | −50 ± 10, fewer in 8 pairs of 8, ratio 0.72 ± 0.05 |
+| of the hand with nothing felt, needs 1 to 3 | 70 ± 7 | 131 ± 8 | −61 ± 6, fewer in 8 of 8, ratio 0.54 ± 0.04 |
+| walks, needs 1 to 3 | 42.1 ± 4.0 | 34.1 ± 2.6 | +8.0 ± 3.1, more in 6 of 8 |
+| seconds in acts, needs 1 to 3 | 253 ± 21 | 241 ± 17 | +12 ± 15 |
+| right choices, needs 1 to 6 | 0.27 ± 0.01 | 0.19 ± 0.01 | +0.09 ± 0.02, more in 8 of 8 |
+| acts, the whole life | 275 ± 28 | 354 ± 16 | −79 ± 22, fewer in 7 of 8 |
+| seconds, the whole life | 993 ± 89 | 1090 ± 53 | −96 ± 62 |
+| longest run of one want, life by life | 5 5 6 5 4 7 9 4 | 12 7 5 6 6 8 7 5 | |
+| `learned`, lives of 8 | 7 | 4 | |
+| needs met of the last six | 0.98 ± 0.02 | 0.98 ± 0.02 | 0.00 ± 0.03 |
+| asks for a key that name nothing, a life | 1.25 ± 0.41 | 1.88 ± 0.52 | −0.62 ± 0.50 |
+| asks that name a store as the key | 0 | 0 | |
+| asks that name another key | 1 (one life) | 1 (one life) | |
+| facts written again, a life | 1.25 ± 0.37 | 1.75 ± 0.45 | −0.50 ± 0.42 |
+
+(mean ± standard error over the 8 lives; the last column over the 8 pairs of one seed)
+
+- **The seeds, not the step.** The store names nothing as often without the step as with it (−0.62 ± 0.50 a life,
+  1.3 standard errors, and on the side of the step), 1.9 times a life in the lesion as in S12.2's report (1.9), and
+  another token once in each. No store is named as the key in any of the sixteen lives, where the first reading
+  asked for 2 lives of 8 with the step. So the first two links of the chain above are not the step's: the store
+  fails at this rate in the agent as it stands, and seeds 4 to 15, on which S12.2's values were chosen, hide it
+  (0.33 a life on seeds 4 to 9).
+- **The step's gain holds on lives it was not built on.** The hand's acts with nothing felt in the first three needs
+  are 0.54 ± 0.04 of the lesion's (bar: under 0.6), fewer in 8 pairs of 8 (bar: 7), the acts there fewer in 8 of 8,
+  the needs met not fewer (+0.25 ± 0.25; bar: over −0.5). No want is taken more than 9 times in a row, and the order
+  is `learned` in 7 lives against 4.
+- **It spares the hand, not the legs, so not the time.** With the step the body walks more in the first three needs
+  (42 ± 4 walks against 34 ± 3; +8.0 ± 3.1) and the time in acts there is not less (+12 ± 15 s): a walk always
+  ends with an arrival, so the step never charges it, and the choices it takes from the hand go to the walks. A walk
+  with the question it asks of the store lasts about ten times an act of the hand (5 s against half a second, solved
+  from the two columns). On seeds 4 to 9 the walks were as many and the time 8 % less (−19 ± 6 s); here it is not.
+  What the step buys in both sets is fewer acts that bring nothing (about half), and here an order learned in more
+  lives.
+- **A store named as the key is still not understood.** It was seen in 3 lives of 6 on seeds 4 to 9 with the step
+  (5 asks, each for a fact written twice) and is seen in none of these 16, where 24 facts are written again and
+  recalled 71 times (66 right, 5 nothing, none a store). Over all the lives read, 3 of 14 with the step and 0 of 14 without: too
+  few to lay on the step (one chance in nine by chance alone), too many to drop. The per-cell trace of seeds 4, 6
+  and 9 reads those asks.
 **A first hop that fails: a fact that lit too late?** (written at 21:05 on 2026-12-30, with twelve of the sixteen
 fresh lives read, before the per-cell trace is read and before any life with a longer naming is run.) Over those
 twelve lives (36 facts "kept in", one a kind of need a life, 255 asks) the first hop fails in 10 asks, and they fall
@@ -677,6 +723,59 @@ written, which the counts below leave out):
 - *If the fact cannot light at that ask however long it is named:* 5 or more first hops still fail.
 - The second hop's failures (3 in these lives) are not foretold to move. Nothing new may come with it: a token that
   is not the key named in at most 1 ask more than now (1), needs met not fewer (22.9 now).
+*With the last four lives* (read after the lines above were written). Over the sixteen lives, 48 facts and 334 asks,
+the first hop fails in 18 asks, all of them on the 24 facts at or under the median rate (3.1 Hz: 18 asks of 161,
+none of 173 over it); the 12 facts that fail at least once fire at 2.09 ± 0.12 Hz against 3.32 ± 0.11 for the 36
+others (under another in 0.96 of the pairs). And it is the fact, not the life. The same fact in the two conditions
+of a seed (the showing is the same, what the agent does after it is not) has the same rate (r = 0.88, 0.74 to 0.95
+at 95 %, 24 facts) and fails in both: 5 facts in both, 2 in the lesion alone, none with the step alone, 17 in
+neither. Stated as a prediction: whether a fact will be found depends on how it was written at the showing, and can
+be read, before it ever fails, from how early it lights in the asks that go right.
+*Three lives cell by cell* (`whole fee 3`, seeds 4, 6 and 9, 24 needs: the spikes of the store's four areas and of the
+question's signals kept cell by cell, `results/scratch/s11c_cells.py`, a scratch trace; ask for ask they are the lives
+of the first batch). 136 hops are read: 72 first hops, and the 64 second hops asked once a key's fact is written.
+
+- **A hop is a race, and one beat is short for it.** Named for one beat, a relation fires for 250 ± 13 ms (sd); the
+  tokens begin to be emptied 285 ± 9 ms after it comes. A hop that holds has 40 cells of `link_on` firing together
+  65 ms after the relation on average for the first hop (sd 42, at most 180; 69 hops) and 79 ms for the second (sd
+  42, at most 160; 57 hops): none lights between 180 and 250 ms. The 7 hops that fail by themselves (3 first, 4
+  second; 3 more second hops follow a first hop that failed) are not silent. Their cells come in over the whole
+  250 ms (cells firing in each 50 ms: 1 6 11 17 34, 2 7 9 19 33, 1 9 8 17 32, 1 5 11 11 17, 3 9 10 15 20, 1 4 6 19
+  18, where a slow hop that holds goes 2 9 15 33 87 67) and stop when the relation goes; the seventh reaches 49
+  cells in the last 50 ms and falls back. So the race foretold above is seen, on both hops: a fact slow to light is
+  lost for want of 50 to 150 ms. The four second hops lost are the first recall of a fact written once (the facts
+  lost "at their first recall" above); written again, the same four facts light in 10 to 160 ms at each of their 25
+  later recalls.
+- **A store named as the key: the cells of an older fact, taken at the second writing.** The cells that stand after
+  a hop are an assembly: 28 to 38 cells, 20 to 32 of them the same from ask to ask of one fact, and 0 to 5 shared
+  between two facts. A fact written a second time is another matter. Before its second writing the key's fact is
+  driven in 19 to 64 cells of which 1 to 7 are an older fact's; after it, in 67 to 94 cells of which 4 to 21 are
+  those of one fact of the showing (a thing "kept in" its store), in each of the three lives. In the 19 asks made of
+  these three facts after their second writing, the older fact's cells standing after the hop number 1 to 15 of
+  some 32. The store of that older fact is named, and not the key, in 5 asks of the 9 where 10 or more of them
+  stand, in none of the 10 where fewer do; in all 5 the token named is the older fact's store. That is the store's
+  rule at work over a long life: what is new takes the cells most excitable, and a cell once taken is kept out of
+  later recruitments by an inhibition that fades with each recruitment it is not in (the fading is the rule as
+  written; it was not read on these cells' synapses). Stated as a prediction: the answer of a fact goes to another
+  fact's token in about half the asks where a third of its standing cells are the other's, and a fact is the more
+  exposed the more facts were written since the one it takes from.
+
+Both faults start from a hop that was not given its time: the fact not found is sought by trying and written again,
+and it is the second writing that takes an older fact's cells. So one change is tried, the time: each hop is given a
+beat more (`NAMED=2 LATE=1`: the relation is named for two beats and the tokens are emptied a beat later, so a fact's
+two inputs last 129 ms more; every other stretch of the question is as long as it was, and a question for a key lasts
+40 beats where it lasted 38, about 0.26 s more in 4.9), on the eight fresh lives of `whole fee 3` (seeds 0 to 3 and 16
+to 19), paired with the same lives above. Nothing of the store moves. *Foretold* (2026-12-30, 22:00, before any life
+with a hop made longer):
+
+- asks for a key that name nothing fall from 10 over the eight lives to 4 or fewer, and facts written again from 10
+  to 5 or fewer;
+- needs met are not fewer (22.9 now; mean difference by seed over −0.5), and a token that is not the key is named in
+  at most 2 asks (1 now);
+- if 7 or more asks still name nothing, time is not what the slow facts lack, and the repair is not one.
+
+The longer naming alone (`NAMED=2`, foretold above) runs after it, as the smaller dose: the trace says it leaves the
+two inputs together only some 40 ms more, since the current token goes 291 ms after the relation comes.
 ### The caution learned, in the agent: it buys nothing (a negative finding, on tuning lives)
 
 `cautious` is step 1's caution on the agent's choice of a want: cells that hold the choice back by a brake (0.3 mV)
