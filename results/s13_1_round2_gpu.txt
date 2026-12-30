@@ -1,0 +1,16 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\1_bench --gpu 8 --only recruited,flat --save D:\dev\Proto\results\scratch\wt\results\s13_1_round2_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'EVEN_UP': '0.54', 'EVEN_DOWN': '0.52', 'ETA_V': '0.0002', 'ETA': '0.00033', 'DIP': '0.00066', 'COST': '0.000033', 'COST_V': '0.00005', 'S13_SEEDS': '0:8', 'WEIGH': '4'} 2026-12-30T14:41:41
+S13.1 A signal of progress that a mere change of situation does not set off: the bench: 8 seeds (0 to 7), D:/dev/Proto/results/scratch/wt/experiments/emergent/s13_steady_signal/1_bench, on the GPU.
+
+  circuits: recruited dbc8ace531cd, flat b708a5dbf280
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  recruited       0.38 ± 0.18   15.29 ± 4.65    6.19 ± 0.65    0.92 ± 0.08   15.17 ± 1.40    7.73 ± 0.85    0.87 ± 0.05    5.25 ± 0.16    5.25 ± 0.16    0.00 ± 0.00    0.41 ± 0.17    4.80 ± 0.55   26.54 ± 4.59
+    triage: 45 of 384 questions failed, first cause of each:
+        44  lost: given up, its time was over               
+         1  lost: nothing chosen                            
+      on seeds 1, 2 (9), 3 (10), 5 (8), 6 (2), 7 (15)
+  flat            0.25 ± 0.16   18.71 ± 4.24    5.18 ± 0.77    0.83 ± 0.09   12.65 ± 1.54    6.55 ± 1.03    0.80 ± 0.07    5.75 ± 0.37    5.38 ± 0.18    0.01 ± 0.01    0.20 ± 0.07    0.99 ± 0.14   27.54 ± 4.72
+    triage: 59 of 384 questions failed, first cause of each:
+        59  lost: given up, its time was over               
+      on seeds 0 (4), 1 (5), 2 (31), 3 (6), 4 (6), 5 (5), 7 (2)
+  rows kept: results/s13_1_round2_gpu.json (each failed question: triage --from it)

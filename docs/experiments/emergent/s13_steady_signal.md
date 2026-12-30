@@ -325,3 +325,28 @@ each reward is being played (`at_reward.py`): the guess is refuted if `worse` fi
 2. a step there and back leaves nothing told from 0 (2 standard errors over the pairs) at three levels: under the floor, across it, over it;
 3. the floor and the smallest ratio paid, hence the number of steps that fit under the cap: what the circuit predicts of the longest errand it can learn; at least 5, since this errand takes 4;
 4. in the whole circuit, `change.py`'s staircase and cap redone: each step up paid, each step down and each change at the cap not, under 5 Hz; at rest under 0.3 Hz; the reward through.
+
+## Round 2: circles gone, the order lost at the rewarded act (2026-12-30)
+
+`flat` and `recruited` (the cost of time), a fall taking twice from the wants, seeds 0 to 7, 48 needs (`results/s13_1_round2_gpu.*`):
+
+| | Foretold | `flat` | `recruited` |
+|---|---|---|---|
+| Lives that lose 5 needs or more in circles (4 in round 1) | at most 1 in each | 1 | **0** |
+| The order at the end | `recruited` 7 of 8 | 2 | **3: missed** |
+| Needs of the last 24 met in the four right acts | | 13.5 ± 2.2 | 14.5 ± 1.9 |
+| Needs not met, of 384 | | 59 | 45 |
+| The worths rise strictly along the errand at need 48 | `recruited` 7 of 8 | 0 | 5: missed, but by ties |
+| Worths: start, thing, in hand, store | | 2.87, 2.80, 2.71, 2.60 | 1.47, 1.82, 1.94, 2.56 (each ± 0.15 to 0.24) |
+
+**The circles are held, and the cost of time gives the slope it is meant to give.** What fails is one act. The want `use`, which the reward follows each time, falls from 6.6 to 2.5 mV by need 12 and ends near 1 to 2 (it starts a life at 2), in 15 lives of 16. In `recruited` the first wrong act of a need is at the store with the thing in **62 of the 76** needs gone wrong from need 24 on (`lost_at.py`);
+`go`, `take` and `back` stay over 4.6 mV in all lives but one. In `flat` it is `back` that goes first (51 of 84, with the thing in hand): the store is worth less than the way to it. The coordinator's prediction, that `use` would wear faster than in round 1 in both arms and the order go first at the store, holds in `recruited`; in `flat` its first half.
+
+Bars after round 2: the order in 7 of 8, **no**; no change without progress paid, better (circles) but not read apart; nothing written unpaid, being run; the two-senses world, not run.
+
+## Round 3's signal alone: two bars of three (2026-12-30)
+
+`results/s13_signal_floor.txt`: the gate opens between 1.0 and 1.5 mV (shut under it, open some 60 ms after a situation worth more comes). Of 25 settings by 25, `EVEN_UP` 0.58, `READY_UP` 4.5, `EVEN_DOWN` 0.56, `READY_DOWN` 0.5 is taken (chosen on these very runs, one seed):
+1. between equal worths of 0.7 and 1.0 mV 0.00 spikes for both, at 2 mV 0.14 and 0.00: **passed**;
+2. there and back: nothing under the floor, -2.5 ± 2.3 of 26.3 across it, +2.5 ± 1.9 of 15.6 over it: **passed**, neither told from 0;
+3. the smallest rise paid is about 1.6 times (2.5 to 4 mV pays, 4 to 6 pays 1 spike with the setting printed): some 4 steps from the start's worth to the cap: **missed (5)**. And in the lives above the store's worth ends near 2.6, not at the cap: between the floor and that, not even two such steps fit.
