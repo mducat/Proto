@@ -457,7 +457,21 @@ Three limits. The order comes later than with S08's signal (need 11 to 16, again
 | `better` over the 300 ms after an act | under 0.1 Hz | | **0.0 after each of 6470 acts** | |
 | Needs of the last 12 met in 5 acts or fewer | none | | 1 of 96 | |
 
-**Passed but for the last line as it was written:** seed 6 met its 19th need in 4 acts, with every weight where it began, so by chance; the bar should have allowed for that. `worse` after an act was not recorded; no weight moved.
+**Passed but for the last line as it was written:** seed 6 met its 19th need in 4 acts, with every weight where it began, so by chance: the bar is missed by one need met by chance, nothing written. It was badly made (four wants at random give about 0.4 such needs in 96, by the coordinator's count), and is left as it was. `worse` after an act was not recorded; no weight moved.
 *What this does and does not show.* Under the floor the signals are closed, so a life where every worth starts at 0.7 mV cannot begin to write without a reward: that is what the floor is for, and the two values (floor between 1.0 and 1.5, start at 0.7) are given. What happens over the floor when the reward stops coming, after the order is learned, is not tried.
 
 *Where the four bars stand after round 3:* the order in 7 of 8 and kept, **yes (8)**; no change without progress paid, **yes** on the signal alone and in the whole circuit (41 changes); nothing written unpaid, **yes**; the two-senses world, queued (`THING=1 TOSS=1`, 96 needs, seeds 0 to 7), against its bar above: `better` under 5 Hz after an act that changes only the side, the useless `go` fading, the order at the end in 6 lives of 8.
+
+## Before the confirmation: what round 3 does not show, and what is run for it (2026-12-30)
+
+**The life is not settled at need 48.** The start's worth still rises (1.14 at need 24, 3.06 at 36, 3.42 at 48), `go` still gains 0.076 mV a need, and the thing is worth only 1.15 times the start, under the step of 1.25 shown to pay. What `go` earns once the start has caught up is what the cost of time leaves. So "kept" is shown over 48 needs, not at rest.
+
+**One run for that and for seeds S13 has not used:** the plain world, seeds 12 to 19, every value as it stands, nothing tuned in between. `recruited` over 96 needs, `unpaid` over 24. Written before:
+- the order at the end in 7 lives of 8;
+- from need 48 to 96, no want's slope under -0.01 mV a need and no slip (a need not met in the four right acts), both in 7 lives of 8;
+- the worths in the errand's order (start, thing, in hand, store) at the end in 8 of 8;
+- unpaid: no want over 2.5 mV and no worth over 0.8 in 8 of 8, `better` under 0.1 Hz after an act.
+
+**The law the circuit states,** a prediction and not a result: the longest errand it can learn is the number of steps it can see between the floor (1.0 to 1.5 mV) and where the store's worth settles (5.3 to 5.9 mV); at 1.25 times a step, six or seven acts. An errand of ten should be learned from its end only as far as that, and its first acts stay at chance.
+
+**Limits of what stands so far:** tuning seeds; the GPU simulator only; the wants end near their cap; the unpaid result is nearly given by the floor; what happens once a learned errand is no longer paid is not tried.
