@@ -224,3 +224,9 @@ nothing. Both sit too near their threshold.
 
 *A guess to measure, on why the worths jump:* the signal now answers to small differences, and the steps of learning (`ETA`, `ETA_V`) are those of a signal that did not. If a worth moves in one need by about the whole difference to the next one, or by more, it overshoots. `flat` over 16 needs, read at every need, will say: the slope of a worth's change on that difference. **Refuted if
 the slope is under 0.4;** the steps are then left as they are.
+
+**A dead zone, found on the signal alone** (`signal_alone/dead_zone.py`, one seed): `EVEN_UP` 0.54, `READY_UP` 0.5, `EVEN_DOWN` 0.52, `READY_DOWN` 3. A step there and back leaves -0.3 of the 18.7 spikes that the rise pays (worths 1.5 to 6 mV), +0.5 of 6.0 (0.7 to 1.45). Between equal worths of 0.7, 2 and 4 mV the two signals differ by a spread of 1.6, 0.6 and 0.1 spikes a
+change (about 2 before at each). The price: the smallest steps up, 0.5 to 1.5 mV, pay 4.6 spikes.
+
+Passed as values, the circuit as pushed. *Foretold:* without reward (24 needs) no want over 4 mV in 7 lives of 8, the order in none, the worths under 1.4 in 7 of 8: the same bars; **if wants are still written in 3 lives or more, their chance walk has another source.** With reward (48 needs) the detour is held by no life to the end, and the
+order at the end in 6 lives of 8 or more, with fewer slips: over needs 24 to 48, more needs met in the four right acts than with the signal before it.

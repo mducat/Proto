@@ -10,7 +10,8 @@ sit_old          : w=0.5 ?STAY
 sit_new, at_rest : AND
 changed_lately   : w=0.8 ?LATELY
 just_changed, outdone : w=9
-held_in.until, sight.until : w=300
+held_in.until : w=300 ?HELD_OUT
+sight.until : w=300 ?SIGHT_OUT
 CHANGES = 150 ?CHANGES
 
 now.steady, lately.steady : w=2.5 ?ON
