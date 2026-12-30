@@ -1,6 +1,6 @@
 # Experiment S13: a signal of progress that a mere change does not set off (`experiments/emergent/s13_steady_signal/`)
 
-**State (2026-12-30): a bench, GPU only, nothing reported on report seeds; tuning stopped after its third round. Three bars of four are met, on tuning seeds and again on eight seeds S13 had not used: the order learned and kept in 16 lives of 16 (to need 96 in eight of them), a step back never paid, nothing written without reward in 16 of 16. The fourth is missed: among two senses that do not matter 1 life of 8 ends with the order (bar 6); the false pay is mostly gone there, the learning is slower than S08's and the useless act stays. Going on, and the agent, are to be decided.** The sections follow the order of the work; the final circuit is round 3's. Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
+**State (2026-12-30): a bench, GPU only, nothing reported on report seeds; tuning stopped after its third round. Three bars of four are met, on tuning seeds and again on eight seeds S13 had not used: the order learned and kept in 16 lives of 16 (to need 96 in eight of them), a step back never paid, nothing written without reward in 16 of 16. The fourth is missed: among two senses that do not matter 1 life of 8 ends with the order (bar 6); the false pay is mostly gone there and the useless act stays, over 192 needs too, because it is locked in by a true progress before the right act was ever tried, in S08 as here. The agent's step is ready, not run.** The sections follow the order of the work; the final circuit is round 3's. Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
 
 In S07 and S08 the order of an errand is learned from `better`, a population that fires when the learned worth of the situation rises. Once the situations are worth much it fires at *any*
 change of situation, forward, back or sideways (S08's doc, "What the signal pays"). With senses that do not matter, an act that only draws one of them again is paid for ever: about one
@@ -525,7 +525,7 @@ Seeds 12 to 19, the values as they stand. `results/s13_1_confirm_gpu.*` (`recrui
 ## Where S13 stands (2026-12-30)
 
 **Established on this bench** (GPU, 16 paid and 16 unpaid lives): a signal made of the worth now against the worth a moment ago, weighed evenly both ways, silent under a floor and between needs, teaches an errand of four acts from its reward alone, keeps it, and writes nothing without the reward.
-**Not established:** that it does so among senses that do not matter (missed); that the useless act there fades in a longer life; that a learned errand is given up once it is no longer paid; the longest errand; anything in the agent or on Brian2.
+**Not established:** that it does so among senses that do not matter (missed); that the useless act there fades in a longer life (it does not: next section); that a learned errand is given up once it is no longer paid; the longest errand; anything in the agent or on Brian2.
 **The cause of each failure on the way,** which S07 and S08 did not show: a signal blind to falls pays a trip there and back; the first sight of a situation passes for progress; the end of a need passes for a loss, and charges the act the reward follows; without a floor, chance alone writes strong wants.
 
 ## The two-senses world at equal length, and a longer life (2026-12-30, written before it runs)
@@ -543,6 +543,30 @@ Counted more widely, any act aimed where the body already is (the coordinator's 
 | The order at the end | 6 lives of 8 | 2 |
 
 *What would refute "it is only slower":* the needs in four acts level at 12 or under over the last two quarters, or the useless `go` level at 0.8 or over. Then the useless act has another cause than the false pay, and this page says so.
+
+**Read (2026-12-30, `results/s13_1_two_senses_192{a,b}_gpu.*`, 8 lives, circuit 0d1651721805): the bars are missed, one of four is met, and "it is only slower" is refuted.**
+
+| By quarter of the life (48 needs), means ± standard error over 8 lives | 1 | 2 | 3 | 4 | Bar |
+|---|---|---|---|---|---|
+| Needs met in the four right acts, of 24 | 0.7 ± 0.2 | 5.6 ± 0.8 | 13.4 ± 1.3 | 13.8 ± 1.3 | over 18: missed |
+| Useless `go` a need (narrow count) | 1.7 ± 0.1 | 0.9 ± 0.1 | 0.8 ± 0.1 | 0.8 ± 0.2 | under 0.5: missed |
+| `better` after a change of side alone, Hz | 5.5 ± 0.9 | 5.1 ± 0.8 | 3.1 ± 1.1 | 1.4 ± 0.2 | under 5: met |
+| Other wrong acts a need | 22.3 ± 0.9 | 9.2 ± 1.2 | 0.3 ± 0.1 | 0.2 ± 0.1 | |
+
+The order at the end: 1 life of 8 (bar 6: missed). 61 needs of 1536 not met. The useless act is level at 0.8 over the last two quarters, which was to refute. Against S08's 12.2 ± 1.1 needs in four acts, 13.8 ± 1.3 is no gain. *(The narrow count is named for `go`; it holds the useless `back` at the store as well, which is most of it.)*
+
+**The other cause, found after the run** (`locked.py`; a reading of these lives, not a prediction): **the useless act is not spread out, it is locked in a few situations.** 2.9 ± 0.4 situations a life, of the 32 or so met, have one wrong want chosen at every visit; they make 750 of the 805 wrong acts of the second half. Everywhere else the order is learned.
+- 16 of the 23 are `back` with the thing in hand at the store; 4 `go` with it in hand at its place; 3 `go` at the thing.
+- **The right want was never tried there in 16 of the 23.** At the end the useless want is at 7.52 ± 0.07 mV, the right one at 1.91 ± 0.03, where it began (2).
+- *How it is locked:* in 21 of 23 the useless act was once paid over 20 Hz (56 ± 4 Hz, at the 17th ± 3 visit), and in all 21 it had only drawn the side again and led to a situation whose right act had already been made. The body was no nearer the goal; the network was, for what it knew: from a situation where it did not know what to do to one where it did. That rise of the worth is a true one, and any signal of progress pays it.
+- *Why it stays:* the act costs one act and is no longer paid (1.5 ± 0.4 Hz), but nothing takes it away: its rival is at 1.9 and the race never lets it through.
+- **S08's lives have the same locks** (its 8 lives of 192 needs, the same script): 3.4 ± 0.3 a life, 835 of the 846 wrong acts of the second half, 13 of 27 with the right want never tried, all 27 first paid so. So S08's page and this one were wrong to give the false pay as the cause of the useless act that lasts: it is there, and taking it away does not change the number of acts.
+
+**The limit, as a law to test:** a situation reached from a sibling already learned is locked if a useless act leads there before the right one is tried; the number of locked situations should grow with the number of situations that ask for the same act, and be nil where none does. In the plain world (four situations, no sibling) there is none, in 16 lives of 16 to need 96.
+
+**No return to tuning.** What a next experiment would try, not here: that the siblings share what one of them learned (a want carried by the senses that matter, not by the whole pattern), or that a want never tried where one is chosen without pay is tried once.
+
+**For the agent:** its world has no sense that does not matter, so this limit should not show there; what it has of the kind is the unit of the way back answering at the store (bar 4). The bar set for going on is missed, so it waits for a decision.
 
 ## Step 2, the agent: the circuit made, its predictions, no life run (2026-12-30)
 

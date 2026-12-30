@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\1_bench --gpu 4 --only recruited --save D:\dev\Proto\results\scratch\wt\results\s13_1_two_senses_192b_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'ETA_V': '0.0002', 'ETA': '0.00033', 'DIP': '0.00066', 'COST': '0.000033', 'COST_V': '0.00005', 'WEIGH': '16', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '192', 'S13_SEEDS': '4:8'} 2026-12-30T22:21:43
+S13.1 A signal of progress that a mere change of situation does not set off: the bench: 4 seeds (4 to 7), D:/dev/Proto/results/scratch/wt/experiments/emergent/s13_steady_signal/1_bench, on the GPU.
+
+  circuits: recruited 0d1651721805
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  recruited       0.25 ± 0.25  100.50 ± 4.91    5.62 ± 0.61    1.00 ± 0.00   14.26 ± 0.93    6.78 ± 0.70    0.82 ± 0.03   32.00 ± 0.82   32.00 ± 0.82    0.00 ± 0.00    0.00 ± 0.00    8.07 ± 0.70   24.92 ± 2.98
+    triage: 37 of 768 questions failed, first cause of each:
+        37  lost: given up, its time was over               
+      on seeds 4 (6), 5 (11), 6 (7), 7 (13)
+  rows kept: results/s13_1_two_senses_192b_gpu.json (each failed question: triage --from it)
