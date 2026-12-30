@@ -266,7 +266,7 @@ they end nearly level and falling along the errand (3.54 ± 0.10, 3.47 ± 0.07, 
 
 **Round 1 of 3, small steps:** the run started with the fix in it, a minute or two before this was written; nothing of it had been read. The predictions written for it stand (the slope under 0.5, the order at the end in 6 of 8, fewer than 5 meaning steps too small for 48 needs). Added for its unpaid lives: no want over 4 mV in 7 of 8, now that first sights pay nothing.
 
-## Round 1, small steps: four lives learn and keep it, four go in circles (2026-12-30)
+## Round 1, small steps: four lives learn it and are losing it, four go in circles (2026-12-30)
 
 `flat`, the dead zone, first sights closed, steps of learning a third (f5ad1f5748b6; `results/s13_1_small_gpu.*`), seeds 0 to 7, 48 needs:
 
@@ -287,7 +287,7 @@ smoothly, to near 3 mV.
 - `recruited`: the worths rise along the errand at need 48 (start < at the thing < in hand < at the store) in 7 lives of 8; the order at the end in 7 of 8, which is the bar. **If `flat` does as well, the cost of time is not what holds it.**
 
 **Round 1 without reward** (`flat unpaid`, 24 needs, seeds 0 to 7; `results/s13_1_small_unpaid_gpu.*`; read after round 2 was written and queued, before it started): **the bar is missed.** A want over 4 mV in 8 lives of 8 (at most 1 foretold), the highest 6.66 ± 0.26 mV; the highest worth ends at 2.33 ± 0.23 mV, and one life only keeps all under 1.4. 7 lives of 8 lose 5 needs or more in
-circles (110 of the 142 needs not met). Seed 7 meets eleven needs running (10 to 20) with no reward ever, nine of them in 4 or 5 acts. Closing the first sights was then not enough: a circle earns a little at each trip, on the wants and on the worths.
+circles (110 of the 142 needs not met). Seed 7 meets eleven needs running (10 to 20) with no reward ever, eight of them in 4 or 5 acts, 11 to 16 in 5, 4, 5, 4, 5, 4: **by the bar's own rule the order is learned with no reward, for a while**. Closing the first sights was then not enough: a circle earns a little at each trip, on the wants and on the worths.
 
 *Where the four bars stand after round 1:* the order at the end in 7 of 8: **no (3)**; no change without progress paid: **no**, by a little at each trip; nothing written unpaid: **no**; the useless `go` of the two-senses world: not run.
 
@@ -303,3 +303,13 @@ bar added for these is missed by each).
 to grow from. This control should have been run first, before the signal was made finer.
 
 *What it says for the last round:* keep S08's coarse threshold, and take away its false pay (one situation at a time, the signals closed at rest, at a need's start and at first sights), rather than make the signal fine. Round 2 is queued and foretold, and is run as written.
+
+## What round 1's page left out, and the end of a need (2026-12-30)
+
+After the coordinator's recount, checked here on the rows:
+- **The four lives that have the order are losing it.** Over their runs of four-act needs `back` loses 0.083 ± 0.017 mV a need and `use` 0.081 ± 0.010, in all four; `go` and `take` hold. `use` ends at 2.5 to 3.1 mV from about 7 at its best (5 in seed 7). Seed 2 loses the order so at need 42.
+- **Three of the four lives that circle end on the detour** (seeds 1, 3, 4: 8, 5 and 7 of their last 8 needs); seed 5 alone circles to the end. Between level worths the detour costs nothing.
+- The worths end at 2.5 to 2.6 mV with the reward and the highest at 2.33 ± 0.23 without: that level may be the signal's own, not the reward's.
+
+*The end of a need.* `use` is followed by the reward each time and falls all the same. The coordinator's guess: the need over, its situation goes, and `worse` reads that as a fall and charges `use`. **Its prediction for round 2:** `use` wears faster than in round 1 in both arms, and where the order is lost, it is lost at the store first; wrong if `use` holds in `recruited`. One paid life with its spikes round
+each reward is being played (`at_reward.py`): the guess is refuted if `worse` fires less than 0.5 spikes a cell in the 1.2 s from a reward. The reward itself may then pay less than it did, through the firmer rest (`REST` 20).
