@@ -41,6 +41,25 @@ if __name__ == "__main__":
         for want in WANT:
             slope = [np.polyfit([n for n in needs if n >= since], [v for n, v in zip(needs, wants[want]) if n >= since], 1)[0] for _, needs, _, wants, _ in lives if want in wants and sum(n >= since for n in needs) > 2]
             print(f"   {want:5s} {fine(slope)} mV a need from need {since}: " + " ".join(f"{s:+.3f}" for s in slope))
+        # a want wears or is paid only where it is used: the longest run of needs met in the four right acts, in each life
+        runs = {}
+        for r in rows:
+            met = [not q["failed"] for q in r["questions"] if q["kind"] == "met"]
+            acts = Counter(int(label.split()[0]) for kind, label, *_ in r["trace"] if kind == "choice")
+            best = here = (0, 0)
+            for n in range(len(met)):
+                here = (here[0], n + 1) if met[n] and acts[n] == 4 else (n + 1, n + 1)
+                best = max(best, here, key=lambda x: x[1] - x[0])
+            runs[r["seed"]] = best
+        print("   the longest run of needs met in the four right acts: " + ", ".join(f"seed {k} {a} to {b - 1}" if b > a else f"seed {k} none" for k, (a, b) in runs.items()))
+        for want in WANT:
+            slope = []
+            for seed, needs, _, wants, _ in lives:
+                a, b = runs[seed]
+                kept = [(n, v) for n, v in zip(needs, wants.get(want, [])) if a < n <= b]
+                if len(kept) > 3:
+                    slope.append(np.polyfit(*zip(*kept), 1)[0])
+            print(f"   {want:5s} {fine(slope)} mV a need over that run: " + " ".join(f"{x:+.3f}" for x in slope))
         for w in WHERE:
             print(f"   worth of {w:5s} at the last read {fine([worth[w][-1] for _, _, worth, _, _ in lives if w in worth], 2)}: " + " ".join(f"{worth[w][-1]:.1f}" for _, _, worth, _, _ in lives if w in worth))
         for need in (4, 8, 12, 16, 20, 24, 36, 48, 72, 96):

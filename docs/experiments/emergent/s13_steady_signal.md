@@ -1,6 +1,6 @@
 # Experiment S13: a signal of progress that a mere change does not set off (`experiments/emergent/s13_steady_signal/`)
 
-**State (2026-12-30): step 1, a bench, on tuning seeds; nothing reported. The signal pays no mere change any more; the walks do not wear without the false pay, as was foretold they would, but the one want that nothing else pays (`take`) does; the start of a need pays whatever act comes first, its repair being tested.** Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
+**State (2026-12-30): step 1, a bench, on tuning seeds; nothing reported. The signal pays no mere change any more; the walks do not wear without the false pay, as was foretold they would, but the one want that nothing else pays (`take`) does; the start of a need pays whatever act comes first, closing it did not cure the lives that begin with a useless act. The root found since: the signal sees rises and hardly sees falls, so that a trip there and back is paid.** Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
 
 In S07 and S08 the order of an errand is learned from `better`, a population that fires when the learned worth of the situation rises. Once the situations are worth much it fires at *any*
 change of situation, forward, back or sideways (S08's doc, "What the signal pays"). With senses that do not matter, an act that only draws one of them again is paid for ever: about one
@@ -154,3 +154,28 @@ together (seed 7, 9 needs): `better` is silent at each start, and the arrival at
 *Added after the run had ended and before anything of it was read* (the coordinator's prediction, from the slopes above): the start's worth comes down near the thing's, under 4.5 mV at need 48; `go` at the start has no pay left once the worths are level, and loses about 0.04 mV a need over needs 24 to 48, `take` 0.02 as now; the
 order is still there at need 48 in most lives, `go` having some 4 mV to lose. **Refuted if** `go` loses less than 0.02 or its slope is not told from 0 (2 standard errors over the lives); then what pays it is to be found. **If it holds,** the cost of time is back, `recruited` against `flat` on the same slopes and on the order of the
 worths. Either way `flat` is played over 96 needs on 4 seeds: 48 cannot show an order lost.
+
+## The start closed: the detour stays, and `go` wears (2026-12-30)
+
+`flat`, `BEGUN=1` (e0ecd81bab66), seeds 0 to 7, 48 needs (`results/s13_1_begun_gpu.*`; 57 needs of 384 not met):
+
+| Foretold | Read |
+|---|---|
+| 7 lives of 8 end with the order | **5: missed** (3 lives slip after 26 to 34 needs in the right acts: seeds 4, 5 and 7; the first two come back to it) |
+| The errand that begins at the store held in fewer than 2 lives, else the start's pay was not what held it | **Held in seeds 2 and 6, and for the first ten needs of seed 5: my explanation is refuted** |
+| A first need met within 3 in 6 lives | 4: missed |
+| The start's worth under 4.5 mV at need 48, near the thing's | 4.11 ± 0.20 (5.67 with the start open), the thing's 3.61 ± 0.06 |
+| `go` loses 0.02 mV a need or more, told from 0 | From need 24, all lives: -0.027 ± 0.024, not told from 0. Over the longest run of needs met in the four right acts, 6 lives: **-0.088 ± 0.025** (-0.013 ± 0.004 with the start open, 5 lives) |
+| `take` as before | -0.020 ± 0.009 over the same runs (-0.013 ± 0.009) |
+
+The second read of `go` was asked for before the run was opened (each want only where it is on the errand actually run), its exact form chosen after: the next run is to confirm it. By it, a want that nothing false pays wears out, and the order with it.
+
+*Without reward* (`flat unpaid`, 12 needs): no life learns the order, but `better` is 3.3 ± 1.6 Hz after an act late in the life (bar: under 1): **missed**. The worths rise from 0.7 to between 1.2 and 1.7 with no reward ever.
+
+**What pays the detour** (one life with its spikes, seed 6, needs 3 to 11; `round_trip.py`, `results/s13_1_begun_detour_spikes.txt`). On its way the body's senses are those of a need's start (at nothing, nothing in hand), so the start's unit lights again some 300 ms after it leaves the empty store. In needs 4 to 11 `better` fires 3.3 spikes a cell
+at that moment, 1.9 at the arrival at the thing that follows; and `worse` 0.0 to 0.1 when the body came to the store, though the worth fell (96 to 74 Hz in need 8). The start's pay is also not wholly closed: up to 8 spikes a cell round the first choice, 33 before.
+
+*One root for the three:* the signal sees a small rise and hardly sees a fall. **A trip there and back then earns something each time,** with or without reward, where a signal that is the change of a worth should give nothing over any closed path (the condition under which paying progress leaves the best acts what they were: Ng, Harada and Russell 1999). In read 1 already a
+fall from the top was not seen (`worse` 0 in 11 falls).
+
+*Next, in this order:* `worse` made as sensitive as `better`, now that both are closed at rest and can sit nearer their threshold, with a bar on closed paths; the start closed for longer; then the cost of time.

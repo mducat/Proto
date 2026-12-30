@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\1_bench --gpu 8 --only "flat unpaid" --save D:\dev\Proto\results\scratch\wt\results\s13_1_begun_unpaid_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S13_SEEDS': '0:8', 'NEEDS_MET': '12', 'WEIGH': '4', 'BEGUN': '1'} 2026-12-30T11:09:09
+S13.1 A signal of progress that a mere change of situation does not set off: the bench: 8 seeds (0 to 7), D:/dev/Proto/results/scratch/wt/experiments/emergent/s13_steady_signal/1_bench, on the GPU.
+
+  circuits: flat unpaid e0ecd81bab66
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  flat unpaid     0.00 ± 0.00                  12.03 ± 2.28    0.21 ± 0.12   31.91 ± 4.90   15.40 ± 3.11    0.51 ± 0.02    5.38 ± 0.18    4.88 ± 0.23    0.00 ± 0.00    0.97 ± 0.28    3.25 ± 1.60   23.08 ± 2.46
+    triage: 77 of 96 questions failed, first cause of each:
+        77  lost: given up, its time was over               
+      on seeds 0 (2), 1 (12), 2 (11), 3 (12), 4 (11), 5 (10), 6 (10), 7 (9)
+  rows kept: results/s13_1_begun_unpaid_gpu.json (each failed question: triage --from it)
