@@ -114,7 +114,8 @@ beat.until       : w=W53.reset
 cueing, naming_first, naming_second, wipe_tokens, wipe_links, end_near, end_far : w=1 ?SIGNAL
 WIPE = {w: 120 ?WIPE}
 
-NEEDS_MET = 16 ?NEEDS_MET                 # needs in a life
+NEEDS_MET = 16 ?NEEDS_MET                 # needs in a life (0: the store alone, asked twice)
+ONE_FACT = 0 ?ONE_FACT                    # 1: only the first thing's facts are shown; the two others are met, and asked for what nobody told
 W_NEED = 90000 ?W_NEED                    # ms: a need not met by then is withdrawn, unpaid
 NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
 FAR = 6000 ?FAR

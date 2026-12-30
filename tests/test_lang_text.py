@@ -311,6 +311,16 @@ def test_a_pinned_use_whose_folder_changed_takes_the_copy_kept_at_its_pin(tmp_pa
     assert read_values(top / "circuit.params", {})["G"] == 30
 
 
+def test_a_size_a_conjunction_does_not_take_is_warned_of(tmp_path, recwarn):
+    (tmp_path / "circuit.net").write_text("input tonic, a, b\ng = a & b\n", encoding="utf-8")
+    (tmp_path / "circuit.consts").write_text("", encoding="utf-8")
+    (tmp_path / "circuit.params").write_text("a : size=40\ng : w=10, veto=250, size=40", encoding="utf-8")
+    sizes = compile_net(tmp_path)[1].sizes()
+    said = [str(w.message) for w in recwarn if "is not taken" in str(w.message)]
+    assert (sizes["a"], sizes["g"]) == (40, 20)
+    assert len(said) == 1 and said[0].startswith("g: size=40")
+
+
 def _fingerprint(tmp_path, name, net, consts="", params=""):
     path = tmp_path / name
     path.mkdir()

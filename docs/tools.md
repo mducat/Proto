@@ -808,8 +808,11 @@ of the run, one batch:
 | 32 | 116 | 3.6 | 6.1 GB |
 | 64 | 170 | 2.7 | 17.5 GB |
 
-A whole run (6 needs a life) took 1055 s with 4 seeds and 1903 s with 32: 264 s a seed against 59, 4.4 times the work an
-hour, and seeds 0 to 3 the same in both. It held 14 GB of the host's memory. Two processes of 32 copies gave 4.25 µs
+A whole run (6 needs a life) took 1055 s with 4 seeds, 1903 s with 32 and 3143 s with 64: 264, 59 and 49 s a seed, so 4.4
+and 5.4 times the work an hour, some 85, 380 and 460 lives a dollar (at $0.16 an hour). The seeds two runs share are the
+same in both. 32 copies held 14 GB of the host's memory, 64 held 30, and lives of more needs hold more: with 64
+copies ask for `--ram 60`. A batch of 36 was once killed 35 s after its start (code 137) on a machine listed at 63 GB; the
+same batch built on another in 21 GB at most, so the memory a machine allows can be less than what is listed (not confirmed). Two processes of 32 copies gave 4.25 µs
 a copy and step, one of 32 alone 3.6. The same batches have not been timed on the 4070 (8 GB). Installing takes 1 to 4 minutes a machine, by its connection. No faster card (RTX 4090, 5080) has been tried.
 On Linux the tests pass but for the six that read `docs/` or a file not committed.
 

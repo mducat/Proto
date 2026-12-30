@@ -32,6 +32,7 @@ measure sent = correct("sent")
 measure went = correct("went")
 measure unnamed = mean_of([g is None for g in of("went")])
 measure kept = correct("kept")
+measure silent = mean_of([g is None for g in of("unknown")])       # ONE_FACT: asked for a thing with no fact, nothing is named
 measure learned = float(good(max(0, len(of("acts")) - LAST)))
 measure after = first_good()
 measure acts = mean_of([a for a, m in zip(of("acts")[-LAST:], of("met")[-LAST:]) if m])
@@ -127,6 +128,15 @@ def probe(i, aim, expected, kind, tag):    # the same question, asked from outsi
     pulse clear_answer for 500
     wait 800
     return _named
+
+def ask_all(kind, fit, stores, token_of):  # each need's thing asked for its store and its key
+    for i in range(NEEDS):
+        if ONE_FACT and i > 0:
+            probe(i, TO_STORE, None, "unknown", f"{i} store {kind}")
+            probe(i, TO_THING, None, "unknown", f"{i} key {kind}")
+        else:
+            probe(i, TO_STORE, token_of[stores[i]], kind, f"{i} store")
+            probe(i, TO_THING, token_of[fit[i]], kind, f"{i} key")
 
 def errand_for(n, i, body, ways, effect, fit, key_things, stores, place_of, token_of):   # one need, from its onset to its being met or withdrawn
     question "need %d" % n
@@ -242,6 +252,8 @@ schedule:
     on learning
     for i in range(NEEDS):
         first_met(i, ("need", i))
+        if ONE_FACT and i > 0:
+            continue
         token_of[stores[i]] = 3 + i
         shown_next(seen_as[stores[i]], R_KEPT_IN, 3 + i)
         if fit[i] in token_of:
@@ -251,18 +263,14 @@ schedule:
             shown_next(seen_as[fit[i]], R_OPENED_BY, token_of[fit[i]])
     place_of = {t: o for o, t in token_of.items()}
     wait 300
-    for i in range(NEEDS):
-        probe(i, TO_STORE, token_of[stores[i]], "taught", f"{i} store")
-        probe(i, TO_THING, token_of[fit[i]], "taught", f"{i} key")
+    ask_all("taught", fit, stores, token_of)
     clear_all()
 
     for n in range(int(NEEDS_MET)):
         errand_for(n, roles[n % 3], body, ways, effect, fit, key_things, stores, place_of, token_of)
     pulse new_question for 400             # the last errand is over: its end holds a question off
     wait 700
-    for i in range(NEEDS):
-        probe(i, TO_STORE, token_of[stores[i]], "kept", f"{i} store")
-        probe(i, TO_THING, token_of[fit[i]], "kept", f"{i} key")
+    ask_all("kept", fit, stores, token_of)
     for a in range(UNITS):
         for b in range(CHANNELS):
             read weight of fact[a] onto go[b] as f"w {a} {b}"

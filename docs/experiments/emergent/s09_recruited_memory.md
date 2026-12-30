@@ -65,6 +65,27 @@ Named late, the pool has opened on the thing alone; named early, the relation al
 
 No life is lost to the store: the two places wrong (seed 181, one store named for another, twice) are in a life that ends with the order. The one life that does not (190) meets its last eight needs with every place right and is the same with the answer played: one need of its last eight takes more than four acts, which is the choice's, not the memory's.
 **As a law.** A link written on another link's cells answers for both, whole and steady for the life: what fails is one fact, every time, not every fact one time in ten. It falls on facts of the same relation, and the more so the less the relation and the pool's opening come together: 1 seed in 20 to 30 after the fix, 3 in 20 before, 16 in 20 with the relation late. The pool's exclusion of used cells is what a timing can defeat; it is the store's weak point, in S03 as here.
+### Does a relation's only fact answer for a thing that has none? (written on 2026-12-30, before the run)
+
+S10.3 found that with one fact written, another thing asked by the same relation was given that fact: the relation alone, sent by relays at twice S03's weight as here, passed the link's floor. Here every thing asked had a fact, so the report could not show it. *Run:* step 2's circuit, the store alone (`NEEDS_MET=0`), tuning seeds 0 to 19, with the relations' weights as reported and at S03's (`BY=1 REL_IN=1`: half, on the same 20 neurons, which is what S10.3's repair is in fact):
+- `ONE_FACT=1`: the first need's thing has its two facts, the two other things are met and told nothing. Each is asked for its store and its key, twice: 4 questions of a life that should name (`taught`), 8 that should name nothing (`silent`).
+- `ONE_FACT=0`: the six questions of the report's showing.
+
+*Expected:* (1) as reported, `silent` is under 0.5: the store's only fact is named for things that have none. (2) At S03's weights `silent` is 0.9 or more. (3) At S03's weights the six facts are named right as often as before, 0.98 or more: halving the drive does not lose them. If (1) fails, S09's store does not have the fault, and the limit written for it goes. If (3) fails, the repair costs facts and is not to be taken as it is.
+
+**Read, one fact each of a relation (20 seeds, 2026-12-30, GPU; `results/s09b_relays_*.txt`).** The fault is there, and in every question:
+
+| relations' weights | `taught` (its own store and key) | asked for a thing with no fact: nothing named |
+|---|---:|---:|
+| as reported | 80 of 80 | **0 of 160** |
+| S03's | 74 of 80 (0.93 ± 0.04) | 160 of 160 |
+
+(1) and (2) hold. As a law: with the relation's drive at twice S03's, a store with one fact of a relation answers that fact to whoever is asked, always; at S03's, never. The price at S03's weights: in 4 seeds of 20 (1, 5, 17, 18) the key is not named, once or both times it is asked; the store always is.
+
+**Read, the six facts (same seeds).** (3) fails. As reported, 240 questions of 240 are right, no fact written on another's cells in these 20 seeds. At S03's weights 195 of 240 (right after the showing 0.83 ± 0.03 a life, asked again 0.79 ± 0.05), and all 45 failures name nothing, none names another thing.
+
+*So the two faults trade against each other* on this one drive: strong, the memory answers what it does not know; weak, it is silent on some of what it knows. In the errand as built every thing asked has a fact, so the report's numbers stand and its weights are kept; an agent that must know that it does not know (S10's, which asks before it tries) cannot use them. *Not tried:* the two uses of the relation apart, its drive onto the cells that recruit a link (`REL_IN`) kept strong and its synapses onto the link itself (`BY`) weak, or a value between.
+
 ## What stays given (step 1)
 
 - The store's four areas, their pools and their rule of excitability (S03's).

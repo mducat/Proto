@@ -1,0 +1,8 @@
+S09.2 The errand's memory on cells nobody assigned, asked by the circuit itself: 20 seeds (0 to 19), /root/new/experiments/emergent/s09_recruited_memory/2_paced, on the GPU.
+
+  circuits: recruited 66a60ec962df
+
+  condition            taught           sent           went        unnamed           kept         silent        learned          after           acts       met_last        seconds          asked          first          units
+  recruited       1.00 ± 0.00                                                 1.00 ± 0.00                   0.00 ± 0.00                                                                                              0.00 ± 0.00
+    triage: 0 of 1840 questions failed
+  rows kept: /root/s09_f0_asis.json (each failed question: triage --from it)

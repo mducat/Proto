@@ -154,6 +154,7 @@ def _compile_net(folder: Path, condition: str | None = None, config: LIFConfig |
     _check_names(scope)
     _lesions(scope)
     _warn_sources(scope)
+    _warn_sizes(scope)
     if scope.only:
         from .bench import carve
 
@@ -1020,6 +1021,21 @@ def _warn_sources(scope: Scope) -> None:
             warnings.warn(f"{gate}: its source {source} is {kind}, which fires fast and long (about 200 Hz): the gate "
                           f"leaks unless its hold is strong. Put the brief signal on the left (`brief while held`), "
                           f"or check the gate's values with --check.", stacklevel=2)
+
+
+def _warn_sizes(scope: Scope) -> None:
+    """A warning for each `size=` in the values that its population did not take: a conjunction by a veto
+    (`a & b`) or an `any(...)` has 20 neurons whatever its values say (S10.3 ran on relays of 20 thought to be of 40)."""
+    import warnings
+
+    told = set()
+    for name, size in scope.net.sizes().items():
+        role = re.sub(r"(_\d+)+$", "", name)
+        given = scope.roles.get(role, {}).get("size")
+        if given is not None and int(given) != size == 20 and role not in told:
+            told.add(role)
+            warnings.warn(f"{role}: size={int(given)} is not taken, it has {size} neurons (an input, a `bus` and a "
+                          f"population take one; a conjunction by a veto and an `any(...)` do not).", stacklevel=2)
 
 
 def _lesions(scope: Scope) -> None:
