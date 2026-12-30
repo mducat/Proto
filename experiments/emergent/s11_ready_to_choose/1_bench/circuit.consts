@@ -1,0 +1,4 @@
+OPTIONS = 2
+HALF = int(10 ?HALF)
+LINES = 2 * HALF                         # lines of evidence an option; a trial lights HALF + d of the right one's and HALF - d of the other's
+WIRING = "even"

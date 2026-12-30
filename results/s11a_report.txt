@@ -1,0 +1,14 @@
+# -m proto.lif.lang run experiments/emergent/s11_ready_to_choose/1_bench --gpu --all --report  2026-12-30T03:49:58
+S11.1 The moment to choose learned: a choice is taken when one option leads clearly, and errors and time set how clearly: 40 seeds (100 to 139), D:/dev/Proto/experiments/emergent/s11_ready_to_choose/1_bench, on the GPU.
+
+  circuits: learned c2ab1fed8dc1, learned cautious cb809e1eb2de, frozen b23c201bbae9, frozen cautious 24c17b445d9e, harsh c2ab1fed8dc1, unpaid 061087c84577, free cautious 62a76a4d36d6
+
+  condition             right             ms           none        right_1        right_4           ms_1           ms_4        caution       early_ms    early_right    after_wrong    after_right
+  learned         0.94 ± 0.00 959.80 ± 13.89    0.01 ± 0.00    0.85 ± 0.01    1.00 ± 0.00 1186.88 ± 22.68  701.40 ± 8.57    2.89 ± 0.05  865.40 ± 9.87    0.94 ± 0.01 935.68 ± 13.35 957.35 ± 13.55
+  learned cautious    0.95 ± 0.00 989.69 ± 12.11    0.01 ± 0.00    0.85 ± 0.01    1.00 ± 0.00 1239.30 ± 19.86  722.39 ± 7.46    3.03 ± 0.05 1295.22 ± 11.27    0.97 ± 0.00 1081.89 ± 23.73 987.52 ± 11.97
+  frozen          0.93 ± 0.00  873.99 ± 5.70    0.00 ± 0.00    0.82 ± 0.01    1.00 ± 0.00 1062.24 ± 10.03  670.00 ± 3.85    2.50 ± 0.00  853.30 ± 7.86    0.93 ± 0.01 858.24 ± 10.80  873.62 ± 5.49
+  frozen cautious    1.00 ± 0.00 1585.69 ± 10.88    0.55 ± 0.01    0.98 ± 0.01    1.00 ± 0.00 1948.57 ± 28.64 1468.20 ± 12.96    5.00 ± 0.00 1601.17 ± 13.79    1.00 ± 0.00 1662.50 ± 170.75 1585.41 ± 11.00
+  harsh           0.96 ± 0.00 1128.61 ± 17.49    0.06 ± 0.01    0.88 ± 0.01    1.00 ± 0.00 1434.74 ± 26.38 806.29 ± 12.61    3.41 ± 0.05 893.88 ± 13.96    0.94 ± 0.01 1153.95 ± 20.66 1126.72 ± 16.82
+  unpaid          0.93 ± 0.00  808.60 ± 4.51    0.00 ± 0.00    0.82 ± 0.01    1.00 ± 0.00  958.90 ± 8.96  633.27 ± 3.13    1.90 ± 0.00  843.30 ± 6.87    0.93 ± 0.01  836.01 ± 8.94  809.99 ± 4.46
+  free cautious    1.00 ± 0.00 1622.68 ± 15.00    0.62 ± 0.02    0.95 ± 0.02    1.00 ± 0.00 1960.66 ± 33.77 1549.60 ± 22.50    5.23 ± 0.06 1620.55 ± 14.22    1.00 ± 0.00 1910.00 ± 222.71 1621.73 ± 15.01
+  rows kept: results/rows/S11A_2026-12-30_035003.json (each failed question: triage --from it)

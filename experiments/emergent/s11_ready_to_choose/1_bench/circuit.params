@@ -1,0 +1,26 @@
+default gate   : w_relay=20, w_hold=90, w_release=45
+default state  : w_recurrent=0.8, w_set=60, w_reset=150, w_ei=4, w_ie=16, write={w_relay: 20, w_hold: 220, w_release: 110}, relay=20, clear=150
+default and    : w=20, veto=90, tonic=40, silence=120
+tonic, present, erred, clear : rate=100
+side_a, side_b : size=int(5 ?LINE_SIZE), rate=20 ?LINE_RATE     # few cells a line: the evidence is noisy
+base           : w=20
+go             : w_in=0.5 ?GO_IN, w_self=1.2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=8 ?GO_IE
+go.until       : w=300
+EVIDENCE = {w: 1.0 ?EVIDENCE, p: 0.5}
+idle           : w=20, veto=250
+caution        : size=100
+# The conditions: where caution starts, whether it learns, what an error costs.
+COND = str(condition)
+FROZEN = "frozen" in COND
+CAUTIOUS = "cautious" in COND             # starts with too much caution rather than too little
+W0 = float((5.0 if CAUTIOUS else 2.5) ?W0)    # caution's synapses at the start (mV)
+ETA = 0.0 if FROZEN or "unpaid" in COND else 0.0004 ?ETA       # an error pays the marks still there
+COST = 0.0 if FROZEN or "free" in COND else 0.0004 ?COST      # a mark costs: the time spent holding back
+caution.present : w=W0, eta=ETA, cost=COST, w_max=6, trace=1500 ?TRACE
+ready          : w=(8 ?READ), veto=(90 ?HOLD), tonic=40, silence=120
+BRAKE = {w: 0.04 ?BRAKE}
+
+TRIALS = int(400 ?TRIALS)
+LIMIT = int(3000 ?LIMIT)                  # ms: a trial with no choice ends
+GAP = int(700 ?GAP)                       # ms between trials
+WRONG_FOR = int(200 ?WRONG_FOR)           # ms of the world's no (twice as long in "harsh")

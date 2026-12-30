@@ -1,0 +1,35 @@
+title "The moment to choose learned: a choice is taken when one option leads clearly, and errors and time set how clearly"
+# Two options, each backed by a share of noisy lines of evidence. The options compete and the leader's rate climbs
+# slowly; it is taken when it passes what the cells of caution hold against it. Caution is driven by the evidence being
+# there, through synapses that are learned: every moment spent holding back costs them a little, the world's "wrong"
+# pays them. Nothing tells the network when to choose: no clock, no beat.
+
+input present                               # something is to be chosen (the evidence is in view)
+input side_a : LINES                        # the lines of evidence for each option
+input side_b : LINES
+input erred                                 # the world's no, after a choice
+input clear                                 # the choice is over
+input tonic
+index c : OPTIONS
+
+part "the options compete, each driven by its evidence"
+    bus base : OPTIONS
+    for i in range(OPTIONS):
+        base[i] += present
+    go = wta(base)
+    for k in range(LINES):
+        go[0] += side_a[k] : EVIDENCE
+        go[1] += side_b[k] : EVIDENCE
+    idle = tonic & !present
+    for i in range(OPTIONS):
+        go[i] until idle
+        go[i] until clear
+
+part "caution: what holds a choice back, learned from errors and from the time spent holding"
+    bus caution
+    caution += present rewarded by erred
+    for i in range(OPTIONS):
+        go[i] until caution : BRAKE             # it weighs on the competition itself: the options climb more slowly, and longer on the evidence
+        ready[i] = go[i] & !any(go[!=i])        # an option is taken when it stands alone
+    state picked : OPTIONS cleared by clear
+    picked[c] <- ready[c]

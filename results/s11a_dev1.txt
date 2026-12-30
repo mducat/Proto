@@ -1,0 +1,13 @@
+# -m proto.lif.lang run experiments/emergent/s11_ready_to_choose/1_bench --gpu {'S11_SEEDS': '0:4', 'TRIALS': '400'} 2026-12-30T03:37:05
+S11.1 The moment to choose learned: a choice is taken when one option leads clearly, and errors and time set how clearly: 4 seeds (0 to 3), D:/dev/Proto/experiments/emergent/s11_ready_to_choose/1_bench, on the GPU.
+
+  circuits: learned 7f5edc022d22, learned cautious 481ee343bdfc, frozen b23c201bbae9, frozen cautious 24c17b445d9e, harsh 7f5edc022d22
+
+  condition             right             ms           none        right_1        right_4           ms_1           ms_4        caution       early_ms    early_right    after_wrong    after_right
+  learned         0.97 ± 0.01 1388.50 ± 81.13    0.23 ± 0.08    0.88 ± 0.02    1.00 ± 0.00 1831.25 ± 67.67 1038.24 ± 81.59    4.32 ± 0.12 873.75 ± 30.93    0.94 ± 0.01 1177.21 ± 74.43 1400.62 ± 85.90
+  learned cautious    0.97 ± 0.01 1399.75 ± 47.89    0.19 ± 0.08    0.89 ± 0.03    1.00 ± 0.00 1719.85 ± 34.60 984.93 ± 81.04    4.39 ± 0.26 1423.75 ± 40.03    0.98 ± 0.00 1389.06 ± 134.69 1395.25 ± 40.01
+  frozen          0.95 ± 0.01 852.75 ± 22.26    0.00 ± 0.00    0.92 ± 0.02    1.00 ± 0.00 1025.74 ± 32.49 680.88 ± 21.71    2.50 ± 0.00 873.00 ± 30.81    0.93 ± 0.01 874.00 ± 19.96 850.50 ± 27.21
+  frozen cautious    1.00 ± 0.00 1541.25 ± 38.46    0.50 ± 0.04    0.97 ± 0.02    1.00 ± 0.00 2031.25 ± 106.80 1405.51 ± 36.31    5.00 ± 0.00 1544.75 ± 27.80    1.00 ± 0.00         600.00 1542.25 ± 38.43
+  harsh           0.98 ± 0.01 1415.62 ± 84.28    0.28 ± 0.08    0.88 ± 0.03    1.00 ± 0.00 1800.00 ± 51.87 1137.13 ± 113.22    4.45 ± 0.38 903.50 ± 47.35    0.93 ± 0.01 1319.02 ± 127.61 1408.75 ± 81.99
+  not run, extra conditions (S11A_ALL=1, or --all): unpaid, free cautious
+  rows kept: results/rows/S11A_2026-12-30_033708.json (each failed question: triage --from it)

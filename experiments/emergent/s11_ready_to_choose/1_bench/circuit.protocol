@@ -1,0 +1,67 @@
+# A trial: LINES lines of evidence, HALF + d for the right option and HALF - d for the other (d: 1 hard, 2, 4 easy), until
+# an option is picked or LIMIT. A wrong pick is answered by `erred`. Then nothing for GAP.
+experiment S11A
+conditions "learned", "learned cautious", "frozen", "frozen cautious", "harsh"
+extra "unpaid", "free cautious"
+seeds "S11"
+
+LAST = 100
+DIFFS = [1, 2, 4]
+
+def of(kind, a=0, b=10**9, label=None):
+    return [r[2] for r in reads(kind) if label is None or r[0] == label][a:b]
+
+def mean_of(xs):
+    return float(np.mean(xs)) if len(xs) else None
+
+measure right = mean_of(of("right", -LAST))
+measure ms = mean_of(of("ms", -LAST))
+measure none = mean_of(of("none", -LAST))
+measure right_1 = mean_of(of("right", label="1")[-LAST // 3:])
+measure right_4 = mean_of(of("right", label="4")[-LAST // 3:])
+measure ms_1 = mean_of(of("ms", label="1")[-LAST // 3:])
+measure ms_4 = mean_of(of("ms", label="4")[-LAST // 3:])
+measure caution = mean_of(of("caution"))
+measure early_ms = mean_of(of("ms", 0, 50))
+measure early_right = mean_of(of("right", 0, 50))
+measure after_wrong = mean_of(of("ms after", label="wrong")[-LAST:])
+measure after_right = mean_of(of("ms after", label="right")[-LAST:])
+
+schedule:
+    if "frozen" not in condition:
+        on learning
+    on tonic
+    wait 300
+    rng = draw(7)
+    last = None
+    for _ in range(TRIALS):
+        side, d = int(rng.integers(2)), int(rng.choice(DIFFS))
+        n = [HALF + d, HALF - d] if side == 0 else [HALF - d, HALF + d]
+        lit_a = [int(k) for k in rng.permutation(LINES)[:n[0]]]
+        lit_b = [int(k) for k in rng.permutation(LINES)[:n[1]]]
+        t0 = now()
+        on present
+        for k in lit_a:
+            on side_a[k]
+        for k in lit_b:
+            on side_b[k]
+        wait until picked[0], picked[1] within LIMIT from now
+        took = now() - t0
+        c = None if which is None else int(str(which)[-1])
+        off present
+        for k in lit_a:
+            off side_a[k]
+        for k in lit_b:
+            off side_b[k]
+        score float(c is None) as "none" expect None label str(d)
+        if c is not None:
+            score float(c == side) as "right" expect None label str(d)
+            score took as "ms" expect None label str(d)
+            if last is not None:
+                score took as "ms after" expect None label last
+            last = "right" if c == side else "wrong"
+            if c != side:
+                pulse erred for WRONG_FOR * (2 if "harsh" in condition else 1)
+        pulse clear for 300
+        wait GAP
+    read weight of present onto caution as "caution"
