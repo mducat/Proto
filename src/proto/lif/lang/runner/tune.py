@@ -168,6 +168,11 @@ def _worker(folder: str, conditions: list[str], seeds: list[int], gpu: str | Non
     from ...circuit import fingerprint
     from .protocol import experiment
 
+    if "TUNE_TOGETHER" in os.environ and not describe:
+        for rows in run_together(folder, json.loads(os.environ.pop("TUNE_TOGETHER")), conditions, seeds, gpu):
+            print("ROWS " + json.dumps(rows), flush=True)
+        return
+
     e = experiment(folder)
     if describe:
         prints = {}
@@ -184,6 +189,71 @@ def _worker(folder: str, conditions: list[str], seeds: list[int], gpu: str | Non
     rows = [{"condition": c, "seed": s, "measures": {k: float(r[k]) for k in e.keys}}
             for (c, s), r in zip(jobs, results)]
     print(json.dumps(rows))
+
+
+def run_together(folder: str, settings: list[dict[str, str]], conditions: list[str], seeds: list[int], gpu: str):
+    """Several settings' jobs on the GPU, a batch taking those of as many settings as it holds copies (`gpu`: a number,
+    or `auto`): on a small circuit a batch of 48 costs about twice one of 12. Yields each batch's rows, as
+    (the setting's place, condition, seed, measures). Each setting's experiment is made under its own environment."""
+    import gc
+
+    from ...sim.gpu import GpuBatch, listen
+    from ...live import play_live
+    from . import protocol
+
+    made, jobs = [], [(n, c, s) for n in range(len(settings)) for c in conditions for s in seeds]
+    old = dict(os.environ)
+    for setting in settings:
+        os.environ.update(setting)
+        protocol._loaded.clear()
+        e = protocol.experiment(folder)
+        built: dict = {}
+        for condition in conditions:
+            e._built(condition, built)
+        os.environ[f"{e.name}_GPU"] = gpu
+        made.append((e, built, e.batch_size([(c, 0) for c in conditions], built) if gpu != "1" else len(jobs)))
+        os.environ.clear()
+        os.environ.update(old)
+    protocol._loaded.clear()
+    per = min(m[2] for m in made)
+    for first in range(0, len(jobs), per):
+        mine = jobs[first:first + per]
+        of = [made[n][:2] for n, _, _ in mine]
+        batch = GpuBatch([(built[c][1], s) for (_, built), (_, c, s) in zip(of, mine)], of[0][1][mine[0][1]][0])
+        for copy, (e, _) in zip(batch.copies, of):
+            copy.learning(False)
+            e._recorded(copy)
+        if of[0][0].live is not None:
+            lives = [e.live((c, s)) for (e, _), (_, c, s) in zip(of, mine)]
+            advance, times = listen(batch.net, batch.copies)
+            play_live(lives, batch.copies, advance, times)
+            batch.net._flush(only_if_full=False)
+            infos = [live.info for live in lives]
+            del advance, times, lives
+        else:
+            plans = [e.schedule((c, s)) for (e, _), (_, c, s) in zip(of, mine)]
+            batch.play([events for events, _, _ in plans], max(end for _, end, _ in plans))
+            infos = [info for _, _, info in plans]
+        rows = []
+        for copy, (e, _), info, (n, c, s) in zip(batch.copies, of, infos, mine):
+            got = e._measure(copy, info, c)
+            rows.append((n, c, s, {k: float(got[k]) for k in e.keys}))
+        del batch, copy
+        gc.collect()
+        yield rows
+
+
+def _call_together(folder: str, settings: list[dict], conditions: list[str], seeds: list[int], gpu: str):
+    """`run_together` in a process of its own (the memory of its batches goes with it); its rows as they come."""
+    command = [sys.executable, "-m", "proto.lif.lang", "tune", folder, "--worker", "--seeds", ",".join(map(str, seeds)),
+               "--condition", ",".join(conditions), "--gpu", gpu]
+    job = subprocess.Popen(command, env={**os.environ, "TUNE_TOGETHER": json.dumps(settings)}, stdout=subprocess.PIPE,
+                           text=True, encoding="utf-8")
+    for line in job.stdout:
+        if line.startswith("ROWS "):
+            yield json.loads(line[5:])
+    if job.wait():
+        raise SystemExit(f"the run of {len(settings)} settings together failed (exit {job.returncode})")
 
 
 def _call(folder: str, setting: dict[str, str], conditions: list[str], seeds: list[int], gpu: str | None,
@@ -212,6 +282,25 @@ def gather(folder: Path, settings: list[dict], described: list[dict], conditions
     from ..experiments.ids import gate_only
 
     simulator = "gates" if gate_only(Path(folder)) else "gpu" if gpu else "brian2"  # a gate experiment: only as its gates
+    def keep(setting, d, condition, seed, measures):
+        r = {**record_of(setting, d, condition, seed, protocol, simulator), "measures": measures,
+             "when": time.strftime("%Y-%m-%d %H:%M")}
+        known[_key(r)] = r
+        STORE.mkdir(parents=True, exist_ok=True)
+        with store.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(r) + "\n")
+
+    if simulator == "gpu" and not dry:  # the settings nothing is known of, in the same batches
+        new = [(s, d) for s, d in zip(settings, described)
+               if all(_key(record_of(s, d, c, seed, protocol, simulator)) not in known for c in conditions for seed in seeds)]
+        if len(new) > 1:
+            start, done = time.time(), 0
+            for rows in _call_together(str(folder), [s for s, _ in new], conditions, seeds, gpu):
+                for n, condition, seed, measures in rows:
+                    keep(*new[n], condition, seed, measures)
+                done += len(rows)
+                print(f"  ran {done} jobs of {len(new) * len(conditions) * len(seeds)}, {len(new)} settings together, in "
+                      f"{(time.time() - start) / 60:.1f} min", flush=True)
     rows_of = []
     for setting, d in zip(settings, described):
         missing = [s for s in seeds
@@ -223,13 +312,8 @@ def gather(folder: Path, settings: list[dict], described: list[dict], conditions
         if missing:
             start = time.time()
             got = _call(str(folder), setting, conditions, missing, gpu, False)
-            STORE.mkdir(parents=True, exist_ok=True)
-            with store.open("a", encoding="utf-8") as f:
-                for row in got:
-                    r = {**record_of(setting, d, row["condition"], row["seed"], protocol, simulator),
-                         "measures": row["measures"], "when": time.strftime("%Y-%m-%d %H:%M")}
-                    known[_key(r)] = r
-                    f.write(json.dumps(r) + "\n")
+            for row in got:
+                keep(setting, d, row["condition"], row["seed"], row["measures"])
             print(f"  ran {name_of(setting)}: {len(got)} jobs in {(time.time() - start) / 60:.1f} min", flush=True)
         rows_of.append({(c, s): known[_key(record_of(setting, d, c, s, protocol, simulator))]["measures"]
                         for c in conditions for s in seeds})

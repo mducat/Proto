@@ -424,7 +424,8 @@ time on the grid {-20 %, 0, +20 %}² and gives each corner's interaction. Both u
 describe the settings (a compile each, 20 s for L65) in parallel processes, kept in
 `results/tuning/<folder>.prints.jsonl` (not committed) under a hash of the sources. Cost: a knob is two settings, each
 the search seeds times the conditions (L65's 61 numbers: 122 settings, about 4 h on the GPU at `--gpu 2`; pick some
-with `--knob`); a pair four settings more. On the selection bench (Brian2, 12 jobs of 6 s simulated): 2 min a setting.
+with `--knob`); a pair four settings more. On the GPU the settings share batches (since 2026-12-30: `--gpu 48`
+takes four settings of 12 seeds at a time), with the rows a run a setting gives. On the selection bench (Brian2, 12 jobs of 6 s simulated): 2 min a setting.
 
 `python -m proto.lif.lang lint FOLDER` checks a circuit before it runs (`docs/netlang.md`): no simulation, about 1 min
 for L65 (two compiles and the protocol's schedules; a thousand plays of a protocol that waits, its waits answered by
@@ -780,7 +781,8 @@ brings `results/` back and removes the machine:
   end. A thread that reads `LOW BALANCE` in a run's errors or in `pods` (under $3 left for new machines) tells Mathias.
   At a balance of 0 Lium stops the machines 2 minutes later and keeps `/root` 24 hours: the run is lost.
 - **One large batch, on one machine.** Give a run all its conditions and seeds at once, not a machine each: `--gpu`
-  there makes batches of 1.5 million neurons (`remote.BATCH_NEURONS`; 400,000 here), about 48 copies of S10.4. Two
+  there makes batches of 1 million neurons (`remote.BATCH_NEURONS`; 400,000 here), about 31 copies of S10.4: what holds
+  in a machine of 30 GB. More (`--gpu 64`) needs `--ram 60`. Two
   processes on one card are slower than one batch. Nothing comes back before a batch ends.
 - The machine is a third party's: only `src/`, `experiments/`, `pyproject.toml`, `README.md` and the commit's number go
   there, from the working tree (files not committed included, those git ignores not). No repository, docs, results or key.
@@ -812,7 +814,9 @@ A whole run (6 needs a life) took 1055 s with 4 seeds, 1903 s with 32 and 3143 s
 and 5.4 times the work an hour, some 85, 380 and 460 lives a dollar (at $0.16 an hour). The seeds two runs share are the
 same in both. 32 copies held 14 GB of the host's memory, 64 held 30, and lives of more needs hold more: with 64
 copies ask for `--ram 60`. A batch of 36 was once killed 35 s after its start (code 137) on a machine listed at 63 GB; the
-same batch built on another in 21 GB at most, so the memory a machine allows can be less than what is listed (not confirmed). Two processes of 32 copies gave 4.25 µs
+same batch built on another in 21 GB at most, so the memory a machine allows can be less than what is listed (not confirmed).
+**The memory of the building is what limits a batch**: 0.3 to 0.6 GB a copy for the circuits with a recruited store
+(S10.4: 36 copies 21 GB; 96 copies of S10.3 were killed at 55 GB). Two processes of 32 copies gave 4.25 µs
 a copy and step, one of 32 alone 3.6. The same batches have not been timed on the 4070 (8 GB). Installing takes 1 to 4 minutes a machine, by its connection. No faster card (RTX 4090, 5080) has been tried.
 On Linux the tests pass but for the six that read `docs/` or a file not committed.
 

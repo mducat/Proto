@@ -33,7 +33,7 @@ DAILY = 2.0  # $ a day (of Lium's, UTC) for all the project's threads together (
 LOW, MARGIN = 3.0, 0.10  # $: under LOW left for new machines, Mathias is told to top up; MARGIN for what Lium has yet to
 # take (it takes every 5 minutes). At 0 the machines are stopped 2 minutes later and what they ran is lost
 GPU, RAM_GB = "RTX3090", 30  # Lium gives a machine of 32 GB as 30 or 31
-BATCH_NEURONS = 1_500_000  # in a batch of `--gpu` there: an RTX 3090 goes on gaining where the 4070 Laptop stops (`docs/tools.md`)
+BATCH_NEURONS = 1_000_000  # in a batch of `--gpu` there: an RTX 3090 goes on gaining where the 4070 Laptop stops (`docs/tools.md`)
 SENT = ("src", "experiments", "pyproject.toml", "README.md")
 PACKAGES = ("numpy", "brian2", "cython", "cupy-cuda12x", "pytest", "setuptools")  # at the versions installed here
 KEY = Path.home() / ".ssh" / "lium_ed25519"  # made for the rented machines only
