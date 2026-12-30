@@ -185,6 +185,10 @@ part "what a situation is worth, and its change (lib/emergent/learned_value's li
         from_nowhere = slow(any(nowhere))
         better until from_nowhere : w=BEGUN_HOLD
         worse until from_nowhere : w=BEGUN_HOLD
+    if UNSEEN:                                  # a situation never met takes half a second to get its unit; the one before fades meanwhile, and the new one passed for a rise from nothing (5 to 16 spikes at each first visit)
+        from_strange = slow(any(strange))
+        better until from_strange : w=BEGUN_HOLD
+        worse until from_strange : w=BEGUN_HOLD
     if SOLO:                                    # it fires at twice its rate for some 30 ms, and S06's veto on that burst was as weak as `before`'s
         better until just_changed : w=BLIND
         worse until just_changed : w=BLIND

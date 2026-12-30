@@ -12,6 +12,7 @@ READY_DOWN = 3 ?READY_DOWN
 REST = 20 ?REST                      # mV: what holds the signals down while no situation has come lately; the reward (60) goes over it
 BEGUN = SOLO and (1 ?BEGUN)          # the start of a need closed too
 BEGUN_HOLD = 60 ?BEGUN_HOLD          # mV
+UNSEEN = SOLO and not NAMED and (1 ?UNSEEN)   # the first sight of a situation closed too: it has no worth yet to compare
 STAIRS = NAMED and (0 ?STAIRS)       # 1: the worths given, a staircase along the errand, and not learned (`change.py`)
 STEPS = [1.5, 3, 4.5, 6]
 EFFECTORS = 4                        # go, take, use, and one that does nothing: which is which is the world's

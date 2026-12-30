@@ -1,0 +1,47 @@
+# D:\dev\Proto\results\scratch\wt\results\scratch\unp_spikes.py "flat unpaid" 4 120000 0 99 {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'EVEN_UP': '0.54', 'EVEN_DOWN': '0.52', 'NEEDS_MET': '24'} 2026-12-30T13:11:12
+0 3190 3 0.01 0.00 +330 u4 worth 36Hz: better 0.0 worse 0.0
+0 4500 2 5.46 0.09 +2180 u5 worth 34Hz: better 5.5 worse 0.1
+0 7110 2 0.00 0.00 
+0 8380 2 0.00 0.00 
+0 9780 1 0.00 0.00 
+0 11060 0 13.95 0.41 +330 u4 worth 41Hz: better 3.3 worse 0.4 ; +4840 u1 worth 39Hz: better 0.3 worse 0.0
+0 16130 0 0.30 0.00 
+0 17400 1 7.78 0.00 +890 u6 worth 38Hz: better 7.8 worse 0.0
+0 18730 1 0.00 0.00 
+0 20000 1 0.00 0.00 
+0 21300 2 22.13 0.05 +890 u9 worth 38Hz: better 6.5 worse 0.0 ; +4690 u7 worth 37Hz: better 15.6 worse 0.0
+0 26520 2 0.00 0.00 
+0 27750 2 0.00 0.00 
+0 29010 0 7.66 2.14 +350 u9 worth 49Hz: better 7.5 worse 0.0 ; +4110 u6 worth 41Hz: better 0.1 worse 2.1
+0 34150 2 1.19 1.78 +350 u9 worth 45Hz: better 1.0 worse 1.1 ; +4100 u7 worth 45Hz: better 0.2 worse 0.7
+0 39280 0 3.31 0.83 +330 u9 worth 45Hz: better 0.6 worse 0.7 ; +4080 u6 worth 42Hz: better 2.7 worse 0.1
+0 44390 2 2.11 1.36 +360 u9 worth 48Hz: better 1.7 worse 0.4 ; +4110 u7 worth 45Hz: better 0.4 worse 1.0
+0 49520 0 0.99 1.81 +320 u9 worth 46Hz: better 0.6 worse 0.9 ; +4110 u6 worth 44Hz: better 0.4 worse 0.9
+0 54700 2 2.28 0.89 +350 u9 worth 45Hz: better 1.2 worse 0.5 ; +4120 u7 worth 46Hz: better 1.1 worse 0.4
+0 59820 0 3.91 3.48 +330 u9 worth 49Hz: better 3.5 worse 0.0 ; +4090 u6 worth 44Hz: better 0.4 worse 3.5
+0 64960 2 6.07 2.38 +330 u9 worth 44Hz: better 1.1 worse 2.3 ; +4100 u7 worth 50Hz: better 5.0 worse 0.0
+0 70080 0 0.48 5.10 +320 u9 worth 51Hz: better 0.5 worse 0.4 ; +4080 u6 worth 42Hz: better 0.0 worse 4.7
+0 75210 2 5.74 0.23 +340 u9 worth 44Hz: better 3.6 worse 0.1 ; +4090 u7 worth 51Hz: better 2.1 worse 0.1
+0 80390 2 0.00 0.00 
+0 81680 2 0.00 0.00 
+0 83010 2 0.00 0.00 
+0 84300 3 0.00 5.26 
+1 86700 2 0.11 2.00 -110 u4 worth 47Hz: better 0.0 worse 0.0 ; +3110 u5 worth 40Hz: better 0.1 worse 2.0
+1 90780 0 4.86 0.71 +320 u4 worth 45Hz: better 4.2 worse 0.1 ; +4020 u1 worth 42Hz: better 0.6 worse 0.6
+1 95830 1 2.81 0.75 +260 u6 worth 47Hz: better 2.8 worse 0.8
+1 96970 2 2.92 3.77 +310 u9 worth 45Hz: better 2.1 worse 1.7 ; +4030 u7 worth 41Hz: better 0.8 worse 2.0
+1 101990 1 0.00 0.00 
+1 103210 1 0.00 0.00 
+1 104400 1 0.00 0.00 
+1 105650 1 0.00 0.00 
+1 107020 1 0.00 0.00 
+1 108280 1 0.00 0.00 
+1 109570 2 0.00 0.00 
+1 110850 2 0.00 0.00 
+1 112100 1 0.00 0.00 
+1 113390 1 0.00 0.05 
+1 114740 2 0.00 0.00 
+1 116060 2 0.00 0.00 
+1 117310 2 0.00 0.00 
+1 118500 1 0.00 0.00 
+1 119770 1 0.00 0.00 

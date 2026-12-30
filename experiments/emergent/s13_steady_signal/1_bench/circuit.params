@@ -69,7 +69,7 @@ sit_old          : w=(0.5 ?STAY) if SOLO else 0.8   # how long a situation is ne
 sit_new         : AND
 just_changed            : w=9
 nowhere          : w=20, veto=250
-from_nowhere     : w=(1.2 ?NOWHERE)
+from_nowhere, from_strange : w=(1.2 ?NOWHERE)
 changed_lately   : w=0.8 ?LATELY
 at_rest          : AND
 outdone      : w=9

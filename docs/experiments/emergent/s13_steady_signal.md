@@ -248,3 +248,20 @@ writes wants unpaid is not only the chance between equal worths, and the dead zo
 
 *Where this stops.* Three rounds are left on the bench for the signal itself: the dead zone with small steps; evenness in the weights; the cost of time. After each, the four bars: the order at the end in 7 lives of 8, and kept; no change without progress paid; no want and no worth written unpaid; the useless `go` of the world with two useless senses fading. If they are not met after the third, tuning stops, and what is
 established and what is not is written down.
+
+## A situation never seen before was paid as progress (2026-12-30)
+
+One unpaid life with its spikes (dead zone, seed 4, 120 s, Brian2; `results/s13_1_dead_unpaid_spikes.txt`), spikes a cell at each situation that comes:
+
+| | `better` | `worse` |
+|---|---|---|
+| Its first sight (6) | **6.0 ± 2.3** (3.3 to 15.6 in five of the six; 0 at the need's start) | 0.0 |
+| Later visits (28) | 1.7 ± 0.3 | 1.0 ± 0.2 |
+
+(Errors over visits, one life.) So it is a lean, at one place; later visits differ by 0.7 ± 0.5, not told from 0, with a spread of 2.6 from one to the next. *Why:* a pattern that no unit knows takes some half a second to recruit one. The unit of the situation before fades meanwhile, the worth with it (37 to 14 Hz), and the new one lights: a rise from almost nothing,
+as at the start of a need. *The fix* (`UNSEEN`): the signals are closed while a unit is being recruited and for some tenths of a second after; a situation never seen has no worth yet to compare. `flat` is b0a044e744d9; the circuits `as S08` and `named` are unchanged. All the runs above have this fault.
+
+*The dead zone with reward* (`results/s13_1_dead_gpu.*`, 48 needs, 8 lives; with the fault): **3 lives of 8 end with the order (6 foretold), and 14.2 ± 1.3 needs of the last 24 are met in the four right acts (17.6 ± 1.9 without the dead zone; more were foretold): both missed.** 20 needs of 384 not met, as before. The worths no longer jump between lives:
+they end nearly level and falling along the errand (3.54 ± 0.10, 3.47 ± 0.07, 3.13 ± 0.05, 2.63 ± 0.11), so that the right steps earn nothing.
+
+**Round 1 of 3, small steps:** the run started with the fix in it, 5 minutes before this was written and before anything of it was read. The predictions written for it stand (the slope under 0.5, the order at the end in 6 of 8, fewer than 5 meaning steps too small for 48 needs). Added for its unpaid lives: no want over 4 mV in 7 of 8, now that first sights pay nothing.
