@@ -1,0 +1,15 @@
+# experiments/emergent/s09_recruited_memory/every.py search "BY=1 REL_IN=1 FROM=0.9 FROM_SHOWN=0.9" "BY=1 REL_IN=1 FROM=1.0 FROM_SHOWN=1.0" --gpu 12  2026-12-30T07:41:24
+  ran 12 jobs of 72, 6 settings together, in 0.9 min
+  ran 24 jobs of 72, 6 settings together, in 1.8 min
+  ran 36 jobs of 72, 6 settings together, in 3.2 min
+  ran 48 jobs of 72, 6 settings together, in 4.0 min
+  ran 60 jobs of 72, 6 settings together, in 4.8 min
+  ran 72 jobs of 72, 6 settings together, in 6.3 min
+seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+setting                                   store                      has             lacks              bare             alone   seeds with a wrong answer
+BY=1 REL_IN=1 FROM=0.9 FROM_SHOWN=0.9     one fact         1.000 ± 0.000     1.000 ± 0.000     1.000 ± 0.000     1.000 ± 0.000   
+BY=1 REL_IN=1 FROM=0.9 FROM_SHOWN=0.9     two facts        0.938 ± 0.033     1.000 ± 0.000     1.000 ± 0.000     1.000 ± 0.000   3,5,9
+BY=1 REL_IN=1 FROM=0.9 FROM_SHOWN=0.9     six facts        0.925 ± 0.022     0.968 ± 0.012                       1.000 ± 0.000   0,1,3,6,9,10,11
+BY=1 REL_IN=1 FROM=1.0 FROM_SHOWN=1.0     one fact         1.000 ± 0.000     1.000 ± 0.000     1.000 ± 0.000     0.958 ± 0.042   4
+BY=1 REL_IN=1 FROM=1.0 FROM_SHOWN=1.0     two facts        0.979 ± 0.021     0.948 ± 0.024     1.000 ± 0.000     1.000 ± 0.000   4,6,10,11
+BY=1 REL_IN=1 FROM=1.0 FROM_SHOWN=1.0     six facts        0.950 ± 0.019     0.933 ± 0.018                       0.979 ± 0.014   0,1,3,4,6,8,9,10,11

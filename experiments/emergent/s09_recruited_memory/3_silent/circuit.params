@@ -13,8 +13,8 @@ REL_BY = {w: 2.1 * 1 ?BY, p: 0.5}          # half of 2_paced's: a relation alone
 REL_IN = {w: 6 * 1 ?REL_IN, p: 0.1}
 # a link's floor, and what its token, its relation and the opening of the pool weigh against it (the store's values, given here to be moved)
 FLOOR = {w: 1.8 ?FLOOR}
-FROM = {w: 1.8 ?FROM, p: 0.5}              # twice the store's: the token's line makes up for the relation's
-FROM_SHOWN = {w: 1.8 ?FROM_SHOWN, p: 0.5}
+FROM = {w: 0.9 ?FROM, p: 0.5}              # the store's; at 1.0 a thing alone begins to light its own fact, at 1.8 it does 8 times in 10 (every.py)
+FROM_SHOWN = {w: 0.9 ?FROM_SHOWN, p: 0.5}
 NEW_LINK = {w: 1.6 ?NEW_LINK, p: 1}
 HOLD_LINK = {w: 0.7 ?HOLD_LINK, slow: True}
 need_on, rel_on, inv_on, want_far, want_near, ask_due, held_off : w=9
