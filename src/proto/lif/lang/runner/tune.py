@@ -195,6 +195,17 @@ def _worker(folder: str, conditions: list[str], seeds: list[int], gpu: str | Non
     print(json.dumps(rows))
 
 
+def own_protocol(e):
+    """The experiment holding its protocol as read under the environment of now: its steps would else read it again when
+    they are called, under another one, and a knob that only the protocol reads would be lost."""
+    from dataclasses import replace
+
+    from . import protocol
+
+    spec = protocol._loaded_protocol(e.schedule.folder)
+    return replace(e, schedule=spec.schedule, measure=spec.measure, live=spec.live if e.live is not None else None)
+
+
 def run_together(folder: str, settings: list[dict[str, str]], conditions: list[str], seeds: list[int], gpu: str):
     """Several settings' jobs on the GPU, a batch taking those of as many settings as it holds copies (`gpu`: a number,
     or `auto`): on a small circuit a batch of 48 costs about twice one of 12. Yields each batch's rows, as
@@ -210,7 +221,7 @@ def run_together(folder: str, settings: list[dict[str, str]], conditions: list[s
     for setting in settings:
         os.environ.update(setting)
         protocol._loaded.clear()
-        e = protocol.experiment(folder)
+        e = own_protocol(protocol.experiment(folder))
         built: dict = {}
         for condition in conditions:
             e._built(condition, built)

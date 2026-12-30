@@ -26,3 +26,17 @@ def test_settings_run_together_are_kept_each_as_its_own(tmp_path, monkeypatch):
                     {("a", 0): {"m": 10.0}, ("a", 1): {"m": 11.0}}]
     kept = [json.loads(line) for line in store.read_text(encoding="utf-8").splitlines()]
     assert [(r["circuit"], r["knobs"].get("X"), r["seed"]) for r in kept] == [("q", "1", 0), ("q", "1", 1), ("r", "2", 0), ("r", "2", 1), ("p", None, 1)]
+
+
+def test_a_knob_only_the_protocol_reads_stays_with_its_setting(monkeypatch):
+    from proto.lif.lang.runner import protocol
+
+    folder, made = "experiments/emergent/s09_recruited_memory/2_paced", []
+    for needs in ("0", "3"):
+        monkeypatch.setenv("NEEDS_MET", needs)
+        protocol._loaded.clear()
+        made.append(tune.own_protocol(protocol.experiment(folder)))
+    monkeypatch.delenv("NEEDS_MET")
+    protocol._loaded.clear()
+    assert [e.live.__self__.scope["NEEDS_MET"] for e in made] == [0, 3]
+    assert [e.live(("recruited", 0)).run.scope["NEEDS_MET"] for e in made] == [0, 3]
