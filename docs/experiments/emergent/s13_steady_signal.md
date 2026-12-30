@@ -342,7 +342,7 @@ each reward is being played (`at_reward.py`): the guess is refuted if `worse` fi
 **The circles are held, and the cost of time gives the slope it is meant to give.** What fails is one act. The want `use`, which the reward follows each time, falls from 6.6 to 2.5 mV by need 12 and ends near 1 to 2 (it starts a life at 2), in 15 lives of 16. In `recruited` the first wrong act of a need is at the store with the thing in **62 of the 76** needs gone wrong from need 24 on (`lost_at.py`);
 `go`, `take` and `back` stay over 4.6 mV in all lives but one. In `flat` it is `back` that goes first (51 of 84, with the thing in hand): the store is worth less than the way to it. The coordinator's prediction, that `use` would wear faster than in round 1 in both arms and the order go first at the store, holds in `recruited`; in `flat` its first half.
 
-Bars after round 2: the order in 7 of 8, **no**; no change without progress paid, better (circles) but not read apart; nothing written unpaid, being run; the two-senses world, not run.
+Bars after round 2: the order in 7 of 8, **no**; no change without progress paid, better (circles) but not read apart; nothing written unpaid, not read (its lives were stopped after some minutes to free the card: round 3 replaces the signal they would test); the two-senses world, not run.
 
 ## Round 3's signal alone: two bars of three (2026-12-30)
 
@@ -350,3 +350,17 @@ Bars after round 2: the order in 7 of 8, **no**; no change without progress paid
 1. between equal worths of 0.7 and 1.0 mV 0.00 spikes for both, at 2 mV 0.14 and 0.00: **passed**;
 2. there and back: nothing under the floor, -2.5 ± 2.3 of 26.3 across it, +2.5 ± 1.9 of 15.6 over it: **passed**, neither told from 0;
 3. the smallest rise paid is about 1.6 times (2.5 to 4 mV pays, 4 to 6 pays 1 spike with the setting printed): some 4 steps from the start's worth to the cap: **missed (5)**. And in the lives above the store's worth ends near 2.6, not at the cap: between the floor and that, not even two such steps fit.
+
+## Why `use` wears: not the reward paying less (2026-12-30)
+
+`better` in the 100 ms read at the end of the reward (its `rise reward`), needs 13 to 48, and the want `use`, by how much a fall takes against a rise in the weights; means over lives:
+
+| | `DIP` / `ETA` | `better` at the reward, Hz | `use` at need 12, 24, 48 |
+|---|---|---|---|
+| the first signals (`flat`, start open; start closed) | 0.3 | 34 to 39 | 6.5, 7.3, 7.3; 5.9, 7.3, 7.3 |
+| even; dead zone | 1 | 46 to 49; 25 to 27 | 3.6, 3.5, 3.8; 4.8, 3.6, 3.8 |
+| round 1, small steps | 1 | 23 to 34 | 6.3, 5.9, 4.3 |
+| round 2, `flat`; `recruited` | 2 | 24 to 31; 42 to 48 | 2.6, 0.8, 1.0; 2.5, 2.6, 2.0 |
+
+**The reward pays about what it did; `use` goes down as a fall is made to take more.** So my guess (the firmer rest eats the reward) is wrong, and the act is charged at some moment. The coordinator's guess, the end of the need, is not shown by this: when it is charged is to be seen in one paid life with its spikes (`at_reward.py`, `recruited` of round 2, seed 1, queued on the GPU; a first
+life of 110 s on Brian2 met no need, and showed nothing).

@@ -1,6 +1,6 @@
-"""What the signals fire round each reward, in one life with its spikes (Brian2).
+"""What the signals fire round each reward, in one life with its spikes.
 
-    python at_reward.py CONDITION SEED END_MS
+    python at_reward.py CONDITION SEED END_MS [--gpu]
 
 By 50 ms, from 300 ms before a reward to 1200 ms after it: the reward, `better`, `worse`, the situations held, the worth and its two copies (Hz); then the spikes a cell of `better` and `worse` in all."""
 import re
@@ -13,7 +13,7 @@ from proto.lif.lang.viewer.rates import run_one
 
 if __name__ == "__main__":
     condition, seed, end = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-    bench, *_ = run_one(str(Path(__file__).parent / "1_bench"), condition, seed, False, end, [], {})
+    bench, *_ = run_one(str(Path(__file__).parent / "1_bench"), condition, seed, "--gpu" in sys.argv, end, [], {})
     edges = np.arange(0, end + 1, 10)
     rate = lambda n: np.histogram(bench.spike_times(n), edges)[0] / bench.sizes[n] * 100
     names = ("reward", "better", "worse", "worth", "now", "lately")
