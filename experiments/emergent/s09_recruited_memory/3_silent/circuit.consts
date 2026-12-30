@@ -1,0 +1,36 @@
+use "lib/emergent/recruited_tokens" @ a080244a840c
+# the world of S07 and S08: three needs, the thing that meets each, three stores, two keys (one opens two stores)
+GOAL = [0, 1, 2]                     # the things that meet the needs, among the objects of the agent's world
+OBJECTS = 11
+NEEDS = 3
+# what the other objects look like (S03.2's: three features of eight each, two things sharing two at most)
+CODES = [(0, 1, 2), (0, 3, 4), (0, 5, 6), (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 4, 5), (0, 1, 3)]
+FEATURES = 8
+RELATIONS = 4
+R_KEPT_IN, R_KEEPS, R_OPENED_BY, R_OPENS = 0, 1, 2, 3
+INV = [1, 0, 3, 2]
+MOVES = ["kept in", "keeps", "opened by", "opens"]
+TOKENS = 8                           # probes, one a token (reading only): three things, three stores, two keys
+# S08's bench
+EFFECTORS = 4                        # go, take, use, and one that does nothing: which is which is the world's
+EFFECTS = 3                          # what an effector can bring: arrived, held, opened
+UNITS = 16                           # what stands for a situation: a unit, given to no pattern
+LINES = 6                            # the body's senses and their opposites
+CHANNELS = 4                         # what can be wanted next: be at the thing, hold it, be at the store, the store opened
+TO_THING, TO_HOLD, TO_STORE, TO_OPEN = 0, 1, 2, 3
+BRINGS = [0, 1, 0, 2]                # the effect each channel asks of the hand: going serves two of them
+HEARD = 1                            # the units that answer to one pattern (S08's other conditions had three)
+# the question's clock: beats of about 125 ms, and what each starts (the protocol's steps in S03 and in 1_bench). A signal read from a beat comes
+# some 100 ms after it and outlasts it by 250: one beat an action, and beats with nothing between them.
+BEATS = 38
+EMPTY_ALL = [0, 1]                    # the store emptied
+CUE = [4]                            # the need lights its token
+NAMED = 1 ?NAMED                     # beats a relation is named for in a question
+NAME_FIRST = [12 + b for b in range(int(NAMED))]              # kept in
+NAME_SECOND = [26 + b for b in range(int(NAMED))]              # opened by
+EMPTY_LINKS = [9, 23]
+EMPTY_TOKENS = [15, 29]
+END_NEAR = [22]                      # the store stands
+END_FAR = [36]                       # the key stands
+LAG = 150                            # ms: by how much a relay answers late
+LEAD = 300 ?LEAD                     # ms: by how much a relation is named before the pool of a link opens

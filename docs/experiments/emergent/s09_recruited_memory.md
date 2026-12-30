@@ -86,6 +86,21 @@ S10.3 found that with one fact written, another thing asked by the same relation
 
 *So the two faults trade against each other* on this one drive: strong, the memory answers what it does not know; weak, it is silent on some of what it knows. In the errand as built every thing asked has a fact, so the report's numbers stand and its weights are kept; an agent that must know that it does not know (S10's, which asks before it tries) cannot use them. *Not tried:* the two uses of the relation apart, its drive onto the cells that recruit a link (`REL_IN`) kept strong and its synapses onto the link itself (`BY`) weak, or a value between.
 
+### A store that names what it knows and nothing else (step 3, `3_silent`; written on 2026-12-30, before the runs)
+
+Asked for by the project after the check above. `3_silent` is step 2's circuit (same fingerprint as written) with what a link needs to light open to be moved. Step 2 and the agent stay as reported: this is a variant.
+
+*What the arithmetic says.* A cell of a link hears some 10 of the floor's 20 neurons: about 21.6 mV held off (10 x 120 Hz x 1.8 mV x 10 ms). The relation alone gives 31.5 mV as reported (10 x 150 Hz x 4.2 mV x 5 ms), over the floor by itself, and 15.8 at half, under it. The store of S03, whose relation had 40 neurons at 120 Hz, stood at 25.2. So what S10.3 took for S03's weights is 0.63 of S03's drive, and the token's own line (0.9 mV a synapse) has to make up the rest: where it is short, a known fact is not named.
+
+*Three leads* (`leads.py`; the store alone, one fact and six facts):
+1. **The token's line stronger, the relation at half:** `BY=1 REL_IN=1`, `FROM` and `FROM_SHOWN` 1.35 or 1.8 for 0.9. The relation alone still stays under the floor, and the two together pass it by more.
+2. **The relation between the two:** `BY` and `REL_IN` 1.3 or 1.6 (S03's drive).
+3. **The two uses of the relation apart:** `REL_IN` 2 (which cells are recruited), `BY` 1 (what lights them later).
+
+*Expected.* Lead 1 mends both sides, 1.8 better than 1.35; its danger is the other way round, the token alone lighting its link: then a thing asked for its store gives the key, one step too far. Lead 2 gives one side for the other: at 1.6 it is no longer silent, at 1.3 it still loses facts. Lead 3 changes little (facts still lost), since what is short is what lights a link and not which cells it has.
+
+*Bars.* Chosen on seeds 0 to 11, then judged on 12 to 19 (both have been used on this store before: tuning seeds, no report): on 12 to 19, at least 0.98 of the questions with no answer get none (64), and at least 0.98 of the facts are named right, with one fact (32 questions) and with six (96). For memory, seeds 0 to 19: as reported 0.00 silent and 1.00 named; at half 1.00 silent, 0.93 and 0.81 named. If none passes, it is written here and the work stops.
+
 ## What stays given (step 1)
 
 - The store's four areas, their pools and their rule of excitability (S03's).
