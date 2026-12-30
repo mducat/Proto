@@ -472,6 +472,9 @@ Three limits. The order comes later than with S08's signal (need 11 to 16, again
 - the worths in the errand's order (start, thing, in hand, store) at the end in 8 of 8;
 - unpaid: no want over 2.5 mV and no worth over 0.8 in 8 of 8, `better` under 0.1 Hz after an act.
 
+*The seeds.* 12 to 19 are the project's validation seeds (`VALIDATION_SEEDS`), read here once, with the values as written; a later `tune` confirms a new value there against these very rows, seed by seed.
+If a life fails there and is traced to change the circuit, those seeds count as developed on from then, and that change is confirmed elsewhere (8 to 11 are still unread for S13's lives).
+
 **The law the circuit states,** a prediction and not a result: the longest errand it can learn is the number of steps it can see between the floor (1.0 to 1.5 mV) and where the store's worth settles (5.3 to 5.9 mV); at 1.25 times a step, six or seven acts. An errand of ten should be learned from its end only as far as that, and its first acts stay at chance.
 
 **Limits of what stands so far:** tuning seeds; the GPU simulator only; the wants end near their cap; the unpaid result is nearly given by the floor; what happens once a learned errand is no longer paid is not tried.
