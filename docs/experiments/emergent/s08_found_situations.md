@@ -1,6 +1,6 @@
 # Experiment S08: the situations found, not named (`experiments/emergent/s08_found_situations/`)
 
-**State (2026-12-28): step 3, the agent, reported on 12 new seeds (GPU; not checked on Brian2): on situations it finds, 12 lives of 12 learn the errand's order (bar 10), from need 10.6 ± 0.2, and 0 of 12 with the reward withheld; with the situations written by hand 12 of 12, from need 7.7 ± 0.3. Its lesion, units drawn by lot, learns in 0 of 12. Over 48 needs (8 lives, validation seeds) the order is still held at the end in 8 of 8, with 7 slips in 2 of them, one of which cost a whole need; with written situations on the same seeds there was none. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out. Closed as reported on 2026-12-28; what is left open is at the end of the page.**
+**State (2026-12-28): step 3, the agent, reported on 12 new seeds (GPU; not checked on Brian2): on situations it finds, 12 lives of 12 learn the errand's order (bar 10), from need 10.6 ± 0.2, and 0 of 12 with the reward withheld; with the situations written by hand 12 of 12, from need 7.7 ± 0.3. Its lesion, units drawn by lot, learns in 0 of 12. Over 48 needs (8 lives, validation seeds) the order is still held at the end in 8 of 8, with 7 slips in 2 of them, one of which cost a whole need; with written situations on the same seeds there was none. Steps 1 and 2 are on the bench, tuning seeds. Step 2 misses its bar: with one sense that does not matter the order is learned in 4 lives of 4, later in proportion to the patterns lived; with two, in 2 of 4 (the bar was 3), where the situations written by hand give 4 of 4 from need 9. Finding the situations works; nothing says which senses to leave out. Over 192 needs (8 lives, 2026-12-30) the errors of too many patterns end, the useless act that is paid does not. Closed as reported on 2026-12-28; what is left open is at the end of the page.**
 
 ![Acts a need along the life, four conditions; the need from which the order holds, found against written](s08_found_situations.png)
 
@@ -538,12 +538,28 @@ Acts and seconds a need are over the needs met. `unpaid` lost 5 of its last 72: 
 
 ## Closed as reported (2026-12-28); what was not run
 
-**The lives of 192 needs with both useless senses: not run,** the GPU having gone to the next threads on 2026-12-28.
+**The lives of 192 needs with both useless senses: not run on 2026-12-28** (run since: below), the GPU having gone to the next threads on 2026-12-28.
 - *What they would read:* whether a longer life mends the number of patterns (2 lives of 4 learn in 96 needs), and whether the useless `go` fades.
 - *Prediction, standing:* the useless `go` does not fade. In the last sixth `better` after a change of side is still over 30 Hz, and at least 3 lives of 4 still make that act. The first 96 needs should be those already run, number for number.
 - *Command:* `S08_SEEDS=0:4 THING=1 TOSS=1 NEEDS_MET=192`, `python -m proto.lif.lang run experiments/emergent/s08_found_situations/2_distractors --gpu --only recruited --save OUT.json`, then `redraw.py OUT.json --parts 6`. For the wants along the life, `WEIGH=16` too. No cap on a life's acts there: `MOST_ACTS` is in S07's bench only.
 - *Estimate:* some 2 h 30 of GPU and up to 8 GB (71 minutes and 4.2 GB for 96 needs).
 
 - *Run on 2026-12-30 with seeds 0 to 7, not 0 to 3* (written before the run; a batch of 8 costs little more on a rented card). The prediction above is judged on seeds 0 to 3, as written; seeds 4 to 7 are given beside, with the same thresholds: `better` over 30 Hz in the last sixth, and the useless act still made in at least 6 lives of 8.
+
+**Read on 2026-12-30** (`results/s08_2_distractors_both_192_gpu.*`, 8 lives in one batch on a rented RTX 3090: 82 minutes, $0.23). Both useless senses, situations found; means and standard errors over the 8 lives, by sixths (32 needs each).
+
+| Needs | 1-32 | 33-64 | 65-96 | 97-128 | 129-160 | 161-192 |
+|---|---:|---:|---:|---:|---:|---:|
+| met, of 32 | 27.9 ± 0.7 | 32 | 32 | 32 | 32 | 32 |
+| acts a need met (4 is the order alone) | 22.2 ± 0.7 | 11.5 ± 0.3 | 5.6 ± 0.2 | 5.1 ± 0.2 | 5.2 ± 0.2 | 5.0 ± 0.1 |
+| needs met in exactly 4 acts | 0.01 ± 0.01 | 0.12 ± 0.02 | 0.45 ± 0.02 | 0.51 ± 0.05 | 0.48 ± 0.05 | 0.53 ± 0.04 |
+| useless `go`, all lives | 410 | 226 | 254 | 263 | 282 | 243 |
+| other wrong acts, all lives | 5455 | 1673 | 154 | 13 | 23 | 22 |
+
+- **The prediction holds: the useless `go` does not fade.** On seeds 0 to 3, `better` after a change of side is at 42 to 57 Hz in the last sixth (foretold over 30), and 4 lives of 4 still make that act (foretold at least 3). On seeds 4 to 7: 44 to 48 Hz, 4 of 4. Over the eight, 49 ± 2 Hz, and about one such act a need from need 33 to the end. After a `go` that leaves the side as it was, `better` is at most 4 Hz.
+- **A longer life does mend the number of patterns.** The other wrong acts end: 154 between needs 65 and 96, 13 between 97 and 128, and none in the last sixth in 6 lives of 8. Every need from the 33rd on is met.
+- **But by its bar the bench does not learn better:** the last six needs take 4.5 acts or fewer on average in 2 lives of 8 (2 of 4 at 96 needs). Nearly all that is missing is the useless `go`: 243 of the 265 acts too many in the last sixth. All eight lives hold the order for six needs in a row at some time, from need 83 ± 5 on, and lose it again to that act.
+- *As a law:* what comes from too many patterns goes with practice, what is paid by mistake does not. More experience is no repair for the second; the handover between two situations is.
+- **The first 96 needs are those of the shorter run, number for number,** on the 4 seeds the two share: every act, time and rate. That run was made on the RTX 4070, this one on a machine whose GPU Lium reported as faulty seven minutes after it was rented.
 
 **Open, Mathias's to choose:** the synthesis of S06 to S08; a repair of the handover between situations (a sturdier signal, a unit that lets go), in S07's agent and S08's together; learning to leave a sense out. *Not traced:* what writes a want on a unit never chosen on, and what sets the length of the hold.
