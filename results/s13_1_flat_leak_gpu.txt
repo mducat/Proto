@@ -1,0 +1,15 @@
+# -m proto.remote run --hours 1.5 --ram 60 --env S13_SEEDS=0:8 -- python -m proto.lif.lang run experiments/emergent/s13_steady_signal/1_bench --gpu 16 --only "flat,as S08" --save results/s13_1_flat_gpu.json {'LIUM': 'D:\\dev\\Proto\\.venv-lium\\Scripts\\lium.exe'} 2026-12-30T08:16:23
+S13.1 A signal of progress that a mere change of situation does not set off: the bench: 8 seeds (0 to 7), /root/proto/experiments/emergent/s13_steady_signal/1_bench, on the GPU.
+
+  circuits: flat 5e3129e2e5f2, as S08 e08ffd626432
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  flat            0.38 ± 0.18   29.33 ± 6.39    4.00 ± 0.00    0.38 ± 0.18   11.05 ± 0.63    4.86 ± 0.01    0.69 ± 0.09    4.38 ± 0.26    4.38 ± 0.26    0.00 ± 0.00    2.46 ± 0.19    3.57 ± 2.48   71.96 ± 0.52
+    triage: 325 of 384 questions failed, first cause of each:
+       325  lost: given up, its time was over               
+      on seeds 0 (18), 1 (48), 2 (27), 3 (48), 4 (48), 5 (48), 6 (48), 7 (40)
+  as S08          1.00 ± 0.00   10.75 ± 0.49    4.00 ± 0.00    1.00 ± 0.00   11.53 ± 0.43    4.80 ± 0.01    1.00 ± 0.00    5.38 ± 0.18    5.38 ± 0.18    0.00 ± 0.00    0.00 ± 0.00   60.23 ± 1.68   29.33 ± 3.42
+    triage: 5 of 384 questions failed, first cause of each:
+         5  lost: given up, its time was over               
+      on seeds 3, 4, 5 (2), 7
+  rows kept: results/s13_1_flat_gpu.json (each failed question: triage --from it)

@@ -1,11 +1,12 @@
 """The signal at the moment the situation changes (`1_bench`, Brian2, spikes kept): the worths given, nothing learned, so that choices come by chance and the situation goes forward, back and sideways.
 
-    python change.py run OUT.json [--worths cap|stairs] [--seeds 0:12] [--ms 60000] [--jobs 4] [--only "named,named as S08"]     lives already in OUT.json are not run again
+    python change.py run OUT.json [--worths cap|low|stairs] [--seeds 0:12] [--ms 60000] [--jobs 4] [--only "named,named as S08"]     lives already in OUT.json are not run again
     python change.py read OUT.json
 
-`cap`: every worth at 6, no change is a rise. `stairs`: the four written situations worth 1.5, 3, 4.5, 6 along the errand. A row, for each change of situation (found
+`cap`: every worth at 6, no change is a rise; `low`: every worth at 0.7, where a life starts. `stairs`: the four written situations worth 1.5, 3, 4.5, 6 along the errand. A row, for each change of situation (found
 ones: to a unit already known): the units, the pattern of the senses before and after (0 nowhere, 1 at the thing, 2 at the store; + 3 with it in hand), `two` and `none` (ms in which both or neither drive the worth, up
-to 300 ms after), `better` and `worse` (Hz over the 300 ms from the change), `peak` (`better` in its best 50 ms)."""
+to 300 ms after), `better` and `worse` (Hz over the 300 ms from the change), `peak` (`better` in its best 50 ms). Beside them, a life's `rest`: the two signals while a situation stays,
+from 600 ms after it came, `most` the most over 300 ms; its `starts`, the situations that come from nothing, at the start of a need; `better` over the 200 ms from each reward."""
 import json
 import os
 import re
@@ -22,7 +23,7 @@ BIN = 5
 
 def life(job):
     condition, seed, end, worths = job
-    os.environ.update(GIVEN, STAIRS="1" if worths == "stairs" else "0")
+    os.environ.update(GIVEN, STAIRS="1" if worths == "stairs" else "0", **({"V0": "0.7"} if worths == "low" else {}))
     from proto.lif.lang.viewer.rates import run_one
 
     bench, *_ = run_one(str(Path(__file__).parent / "1_bench"), condition, seed, False, end, [], {})
@@ -34,10 +35,13 @@ def life(job):
     better, worse = rate("better"), rate("worse")
     sensed = sum(k * (smooth(rate(n), 10) > 40) for k, n in ((1, "at_thing"), (2, "at_store"), (3, "holding")))
     on = sight > 40
-    rows, seen, last = [], set(), None
+    rate_on = rate("reward") > 0
+    rows, seen, last, starts = [], set(), None, []
     ms = lambda n: n // BIN
     for t in range(ms(200), len(edges) - ms(500)):
         for k in np.where(on[:, t] & ~on[:, t - 1])[0]:
+            if not on[:, t - ms(300):t].any():                                 # from nothing: the start of a need
+                starts.append(dict(ms=t * BIN, better=float(better[t:t + ms(300)].mean()), worse=float(worse[t:t + ms(300)].mean())))
             if k == last or on[k, t - ms(100):t].any():
                 continue
             known = condition.startswith("named") or k in seen             # a unit recruited just now is not a situation come back
@@ -48,7 +52,15 @@ def life(job):
                                  peak=float(smooth(better[span], ms(50)).max())))
             seen.add(int(k))
             last = k
-    return dict(condition=condition, seed=seed, ms=end, worths=worths, changes=rows)
+    # at rest: a situation on, the same for 600 ms, and no reward in that time
+    came = (on[:, 1:] & ~on[:, :-1]).any(0)
+    moved = np.convolve(np.r_[False, came] | rate_on, np.ones(ms(600)))[:len(better)] > 0
+    rest = on.any(0) & ~moved
+    rest[:ms(1000)] = False
+    calm = {q: float(x[rest].mean()) for q, x in (("better", better), ("worse", worse))}
+    most = max((float(better[t:t + ms(300)].mean()) for t in range(0, len(rest) - ms(300), ms(100)) if rest[t:t + ms(300)].all()), default=0.0)
+    paid = [float(better[t:t + ms(200)].mean()) for t in range(1, len(better) - ms(200)) if rate_on[t] and not rate_on[max(0, t - ms(500)):t].any()]
+    return dict(condition=condition, seed=seed, ms=end, worths=worths, changes=rows, starts=starts, rest=dict(calm, most=most, seconds=float(rest.sum() * BIN / 1000)), reward=paid)
 
 
 def run(out, seeds, end, jobs, worths, only):
@@ -69,16 +81,23 @@ def read(out):
     sign = lambda x: (x > 0) - (x < 0)
     step = lambda c, condition: sign(c["entered"] - c["left"]) if condition.startswith("named") else sign(PLACE[c["after"]] - PLACE[c["before"]])   # written, a situation's number is its place along the errand
     for condition in dict.fromkeys(r["condition"] for r in lives):
-        rows = [c for r in lives if r["condition"] == condition for c in r["changes"]]
-        way_of = lambda c, condition=condition: step(c, condition)
-        ways = [("all", lambda c: True), ("forward", lambda c: way_of(c) == 1), ("back", lambda c: way_of(c) == -1), ("sideways", lambda c: way_of(c) == 0)]
+        rows = [dict(c, seed=r["seed"]) for r in lives if r["condition"] == condition for c in r["changes"]]
+        ways = [("all", lambda c: True), ("forward", lambda c: step(c, condition) == 1), ("back", lambda c: step(c, condition) == -1), ("sideways", lambda c: step(c, condition) == 0)]
         if stairs:
             ways += [(f"{a} to {b}", lambda c, a=a, b=b: (c["left"], c["entered"]) == (a, b)) for a in range(4) for b in range(4) if a != b]
+        full = [r for r in lives if r["condition"] == condition and "rest" in r]
+        if full:
+            fine = lambda v: f"{np.mean(v):.2f} ± {np.std(v, ddof=1) / len(v) ** .5:.2f}" if len(v) > 1 else f"{v[0]:.2f}" if v else "-"
+            began = [np.mean([c["better"] for c in r["starts"]]) for r in full if r["starts"]]
+            print(f"{condition:14s} at rest, {sum(r['rest']['seconds'] for r in full):.0f} s in {len(full)} lives: better {fine([r['rest']['better'] for r in full])} (most over 300 ms {max(r['rest']['most'] for r in full):.1f}), "
+                  f"worse {fine([r['rest']['worse'] for r in full])}; start of a need: better {fine(began)}; at a reward: better {fine([float(np.mean(r['reward'])) for r in full if r['reward']])}")
         for name, way in ways:
             some = [c for c in rows if way(c)]
             if some:
-                print(f"{condition:14s} {name:8s} {len(some):4d} changes, two {mean([c['two'] for c in some])} ms, none {mean([c['none'] for c in some])} ms, better {mean([c['better'] for c in some])} "
-                      f"(most {max(c['better'] for c in some):.0f}, over 20 Hz {sum(c['better'] > 20 for c in some)}), worse {mean([c['worse'] for c in some])}")
+                seeds = sorted({c["seed"] for c in some})
+                over = lambda what: mean([float(np.mean([c[what] for c in some if c["seed"] == k])) for k in seeds])      # a life's mean first: the error is over the lives
+                print(f"{condition:14s} {name:8s} {len(some):3d} changes in {len(seeds):2d} lives, two {over('two')} ms, none {over('none')} ms, better {over('better')} "
+                      f"(most {max(c['better'] for c in some):.0f}, over 20 Hz {sum(c['better'] > 20 for c in some)}), worse {over('worse')}")
 
 
 if __name__ == "__main__":

@@ -175,6 +175,11 @@ part "what a situation is worth, and its change (lib/emergent/learned_value's li
     sit_old[s] = slow(any(held_in[s]))
     sit_new[s] = held_in[s] & !sit_old[s]
     just_changed = any(sit_new)
+    if SOLO:                                    # where no situation has come for some tenths of a second nothing can have got better: without it a leak of 1 Hz at rest paid the first act tried for ever
+        changed_lately = slow(any(just_changed))
+        at_rest = tonic & !changed_lately
+        better until at_rest : w=REST
+        worse until at_rest : w=REST
     if SOLO:                                    # it fires at twice its rate for some 30 ms, and S06's veto on that burst was as weak as `before`'s
         better until just_changed : w=BLIND
         worse until just_changed : w=BLIND

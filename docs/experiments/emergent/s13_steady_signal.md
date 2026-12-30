@@ -31,6 +31,7 @@ alone should lose it. That is why the repair has two parts:
      above a rise of one step was no longer seen. Two copies made alike, one by fast synapses (`now`) and one by slow (`lately`), are equal at every level once nothing changes; their difference is the change.
      Found on a small circuit of the signal alone (not kept; one life of 90 changes a setting): of a detector by depressing synapses, the old one with other weights, and this one, only this one paid a rise of one
      step at the errand's worths, and nothing at equal worths or on the way down.
+  5. *A signal closed at rest* (added after the first run below). While no situation has come for some tenths of a second, both signals are held down (`at_rest`, 12 mV; the reward, 60, goes over it): a worth can only change when the situation does.
 - **A cost of time** (`WEARS`). A situation's worth wears with the time spent in it, so that worth keeps rising along the errand, each step forward stays a small rise, and a step back a fall.
 
 ## The circuit
@@ -61,3 +62,38 @@ lesion of the new signal; `as S08`, neither; `unpaid` and `flat unpaid`, the rew
 6 lives of 8 end with the order (2 of 8 in S08).
 
 **4. The agent,** after the coordinator's go.
+
+## The first run: the signal passes its bars, and five lives of eight never start (2026-12-30)
+
+The circuit of commit 37c6666, without `at_rest` (fingerprints `flat` 5e3129e2e5f2, `named` 8f0440c63177, `as S08` e08ffd626432).
+
+*The staircase, 12 seeds of 60 s, Brian2 (the mean of the lives ± standard error over them):*
+
+| Written situations worth 1.5, 3, 4.5, 6 | The new signal | `as S08` |
+|---|---|---|
+| Step forward, `better`, Hz | 51 ± 6 | 54 ± 2 |
+| the first, the second, the last | 78 ± 1, 32 ± 3, 13 ± 1 | 47 ± 1, 56 ± 1, 64 ± 2 |
+| Step back, `better`, Hz | 0.0 ± 0.0 | 21 ± 8 |
+| Step back, `worse`, Hz | 17 ± 6 | 0.0 ± 0.0 |
+| from the top (11 and 10 falls) | `better` 0, `worse` 0 | `better` 52 ± 1, `worse` 0 |
+
+The bars pass. A step is paid by the ratio of the two worths, as foretold, and a fall from the top is not seen.
+
+*Lives of 48 needs, seeds 0 to 7, on a rented GPU:* `as S08` 8 lives of 8 end with the order, 5 needs of 384 not met; `flat` 3 of 8, 325 not met. **It is not what was foretold (learned, then lost):** the three lives that meet a first need (needs 18, 27
+and 40) meet every one after it in 4 acts to the end, and the five others never meet one. Those repeat one act: seed 0 `go to the thing` when it is there already, 45 times in a row at the start. At rest `better` leaked about
+1 Hz (1.1 after such an act; 0 in `as S08` at the same worth), more than an unpaid act costs, so that the first want tried paid for itself. `flat` was therefore no test of the analysis, and the bars below are added.
+
+## The bars added before the replay (2026-12-30; the coordinator's four remarks on the first run)
+
+**1 again, on the closed signal,** the bars as they were, and:
+- *At rest* (a situation on for more than 600 ms, no reward): `better` under 0.3 Hz on average, every worth at 0.7 (`low`, where a life starts) and every worth at the cap. An unpaid short act costs some 0.08 mV and a Hz of `better`
+  after an act is worth about as much (S08, seed 17), so a leak near 1 Hz locks the first want tried. `worse` under 0.3 Hz: with a cost of time a worth will melt during a stay, and that must punish nothing.
+- *A reward goes through the closed gate:* `better` over 60 Hz in the 200 ms from it.
+- *The start of a need,* a situation that comes from nothing, is read apart. No bar: it is paid in S08 at the cap (19 and 68 Hz), and it follows no act that could be wrongly paid within the need.
+
+**2 again, `flat` and `as S08`, seeds 0 to 7,** the wants read every 4 needs (`WEIGH=4`).
+- Each life meets a first need within its first 3 needs, or the repair of the leak has failed and nothing below is read.
+- *What tests the analysis is the slope of the right wants,* in mV a need, from the need the order holds to the last, walks (`go`, `back`) apart from short acts (`take`, `use`), with `better` after each right step. Foretold: in `flat` the walks lose 0.2 mV a
+  need (0.1 or more), and the short acts less; in `as S08` none loses 0.02. 48 needs may be too few to lose the order itself (5 mV to fall), so its loss is no longer the test.
+- **Refuted if** in `flat` the walks' slope is under 0.05 mV a need of loss, or not told from 0 (2 standard errors over the lives). Then what holds the wants with nothing paid is to be found before any cost of time is tuned.
+- `flat unpaid` is played apart and shorter (12 needs: a life without reward is many times longer).
