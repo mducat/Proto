@@ -313,3 +313,15 @@ After the coordinator's recount, checked here on the rows:
 
 *The end of a need.* `use` is followed by the reward each time and falls all the same. The coordinator's guess: the need over, its situation goes, and `worse` reads that as a fall and charges `use`. **Its prediction for round 2:** `use` wears faster than in round 1 in both arms, and where the order is lost, it is lost at the store first; wrong if `use` holds in `recruited`. One paid life with its spikes round
 each reward is being played (`at_reward.py`): the guess is refuted if `worse` fires less than 0.5 spikes a cell in the 1.2 s from a reward. The reward itself may then pay less than it did, through the firmer rest (`REST` 20).
+
+## Round 3, the last: a floor under the even signal. The bars, before anything is built (2026-12-30)
+
+*A wide zone does not do* (`results/s13_signal_wide_zone.txt`; the signal alone): with `EVEN_UP` 0.63 it is silent between equal worths (0.1 spikes at 0.7 mV, 0 at 2 and 4), and it pays 0.0 for a step to the next of the six worths and 3.6 on average: only large ratios are seen, and too few of them fit between the worth at the start and the cap for an errand of four acts.
+
+*The circuit:* the dead zone's even comparison, closed while a worth is under a floor that chance does not reach and a reward does: `better` by the worth of the situation that comes, `worse` by that of the one that goes, so that a step across the floor is paid up and charged down alike.
+
+*On the signal alone, all four before any life:*
+1. between equal worths of 0.7 mV, under 0.2 spikes a cell a change for each signal;
+2. a step there and back leaves nothing told from 0 (2 standard errors over the pairs) at three levels: under the floor, across it, over it;
+3. the floor and the smallest ratio paid, hence the number of steps that fit under the cap: what the circuit predicts of the longest errand it can learn; at least 5, since this errand takes 4;
+4. in the whole circuit, `change.py`'s staircase and cap redone: each step up paid, each step down and each change at the cap not, under 5 Hz; at rest under 0.3 Hz; the reward through.
