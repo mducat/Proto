@@ -1,0 +1,40 @@
+# A trial: the situation's unit is on, the pause ends, and a want is taken or LIMIT passes. Scores: the channel taken ("took"), after how long
+# ("ms"), or none.
+experiment S11B
+conditions "lead 0.05 caution 0 brake 0", *[f"lead {d} caution 0 brake 0" for d in (0.0, 0.1, 0.2, 0.3, 0.5)], *[f"lead {d} caution {k} brake {b}" for d in (0.05, 0.1) for k in (1.5, 2.5, 3.5, 5.0) for b in (1.0, 3.0)], *[f"lead {d} caution 0 brake 0 rest {r}" for d in (0.0, 0.05) for r in (500, 1000, 2000)]
+seeds "S11"
+
+def of(kind):
+    return [r[2] for r in reads(kind)]
+def mean_of(xs):
+    return float(np.mean(xs)) if len(xs) else None
+
+measure first = mean_of([float(c == 0) for c in of("took")])      # the share of the wants taken that are channel 0
+measure ms = mean_of(of("ms"))
+measure none = mean_of(of("none"))
+measure spread = mean_of([float(np.max(np.bincount([int(c) for c in of("took")] or [0], minlength=4)[1:]) - np.min(np.bincount([int(c) for c in of("took")] or [0], minlength=4)[1:]))])
+
+schedule:
+    on tonic, steady
+    on pausing_hand
+    wait 300
+    pulse errand_on for 200
+    wait 400
+    for _ in range(TRIALS):
+        pulse clear for 200
+        wait 300
+        on answer
+        wait 200
+        off pausing_hand
+        t0 = now()
+        wait until aims[0], aims[1], aims[2], aims[3] within LIMIT from now
+        took = now() - t0
+        c = None if which is None else int(str(which).split("_")[1])
+        score float(c is None) as "none" expect None
+        if c is not None:
+            score c as "took" expect None
+            score took as "ms" expect None
+        wait 300                               # the act
+        off answer
+        on pausing_hand
+        wait 200 + (int(condition.split("rest ")[1].split()[0]) if "rest " in condition else 0)   # the pause; "rest N" in a condition's name makes it N ms longer (read here: a protocol does not see what the parameters make of the name)

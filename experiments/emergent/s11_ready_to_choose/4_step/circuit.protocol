@@ -1,0 +1,78 @@
+# A trial: a want is taken (or LIMIT passes), its act lasts 500, 2000 or 6000 ms, something is felt of it or not, the act ends, the pause.
+# At each choice's opening the situation's weights onto each want are read: "worth c" (the synapses the reward pays), "spare c" (those of the step).
+#   wear_500, wear_2000, wear_6000   what an act of that length took from its want's paid synapses (mV), nothing felt, the want still over 1.5 mV.
+#   step_500, step_2000, step_6000   what its end took from the step's synapses when nothing was felt, where they still held over 0.8 mV of their 1.0.
+#   step_felt                        the same when something was felt (every length).
+#   others                           what a trial took from the step's synapses of the three wants not taken, nothing felt.
+#   whole_felt_*, whole_nothing_*    "whole" only: what an act took from the step's synapses, there the want's whole weight before any pay (2 mV, read over
+#                                    1.5 mV): the wear alone when something was felt, the wear and the step when nothing was.
+# "fee 1": the step.   "fee 3": three times it ("fee 10", "fee 30": more).   "no fee": nothing taken (the lesion).   "fee 1 unworn": the paid synapses do not wear.
+# "whole fee N", "whole no fee": the want's weight before any pay is on the step's synapses, which wear as the paid ones do (those start at nothing).
+experiment S11D
+conditions "fee 1", "fee 3", "no fee", "fee 1 unworn"
+extra "fee 10", "fee 30", "whole fee 1", "whole fee 3", "whole no fee"   # where the step empties the synapses at once; one weight for the wear and the step
+seeds "S11"
+
+KINDS = [(ms, brought) for ms in (500, 2000, 6000) for brought in (False, True)]
+ORDER = [int(k) % len(KINDS) for k in np.random.default_rng(7).permutation(REPEATS * len(KINDS))]
+
+def by_label(kind):
+    return {str(r[0]): r[2] for r in reads(kind)}      # a read: (label, expected, got)
+def took_from(name, lengths, brought, others=False, over=0.0):   # over: only where the weight was still that high (a weight near its floor has less to give)
+    took, acts, felt = by_label("took"), by_label("act ms"), by_label("felt")
+    out = []
+    for k, c in took.items():
+        if acts[k] in lengths and bool(felt[k]) == brought:
+            for w in range(CHANNELS):
+                if (w == int(c)) != others:
+                    now_, next_ = by_label(f"{name} {w}").get(k), by_label(f"{name} {w}").get(str(int(k) + 1))
+                    if now_ is not None and next_ is not None and now_ > over:
+                        out.append(next_ - now_)
+    return float(np.mean(out)) if out else None
+
+measure wear_500 = took_from("worth", (500,), False, over=1.5)
+measure wear_2000 = took_from("worth", (2000,), False, over=1.5)
+measure wear_6000 = took_from("worth", (6000,), False, over=1.5)
+measure step_500 = took_from("spare", (500,), False, over=0.8)
+measure step_2000 = took_from("spare", (2000,), False, over=0.8)
+measure step_6000 = took_from("spare", (6000,), False, over=0.8)
+measure step_felt = took_from("spare", (500, 2000, 6000), True, over=0.8)
+measure others = took_from("spare", (500, 2000, 6000), False, others=True, over=0.8)
+measure whole_felt_500 = took_from("spare", (500,), True, over=1.5)
+measure whole_felt_2000 = took_from("spare", (2000,), True, over=1.5)
+measure whole_felt_6000 = took_from("spare", (6000,), True, over=1.5)
+measure whole_nothing_500 = took_from("spare", (500,), False, over=1.5)
+measure whole_nothing_2000 = took_from("spare", (2000,), False, over=1.5)
+measure whole_nothing_6000 = took_from("spare", (6000,), False, over=1.5)
+measure none = mean("none")
+
+schedule:
+    on learning
+    on tonic, steady
+    wait 300
+    pulse errand_on for 200
+    wait 400
+    on answer
+    for k in range(len(ORDER) + 1):
+        wait until held_case within 3000 from now
+        for _c in range(CHANNELS):                 # what each want is worth as the choice opens
+            read weight now of fact onto go[_c] as f"worth {_c}" label f"{k}"
+            read weight now of tested onto go[_c] as f"spare {_c}" label f"{k}"
+        if k == len(ORDER):
+            break
+        _ms, _felt = KINDS[ORDER[k]]
+        wait until aims[0], aims[1], aims[2], aims[3] within LIMIT from now
+        c = None if which is None else int(str(which).split("_")[1])
+        score float(c is None) as "none" expect None label f"{k}"
+        if c is not None:
+            score c as "took" expect None label f"{k}"
+            score _ms as "act ms" expect None label f"{k}"
+            score float(_felt) as "felt" expect None label f"{k}"
+        wait _ms - 250                             # the act
+        if _felt:
+            pulse came for 200
+        wait 250
+        pulse act_over for 120
+        wait until renewed within 3000 from now
+        wait 280                                   # the pause's second part
+        pulse rest_over for 150

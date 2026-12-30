@@ -1,0 +1,194 @@
+use "lib/emergent/recruited_tokens" @ 6f38fa6240d9
+# the store, heard by a need
+told_look, store_look, key_look : size=27, rate=120   # three features a thing, as S03.2
+told_need        : size=81, rate=120      # as many neurons on as a look's three features
+told_rel, told_inv, told_new_link, told_write_link : size=40, rate=120
+told_kind        : size=81, rate=120      # as many neurons on as a look's three features
+need_now, probe_near, probe_far, clear_answer : rate=100
+RELAY = {w: 10 ?RELAY, veto: 250}
+need, feature, kind_cue : RELAY
+relation, inverse, new_link, write_link : w=10, veto=250, size=40   # S03's weights (step 3: at twice the weight a relation alone lit the only fact written); the size is not taken by a conjunction: 20 neurons
+# a relay has 20 neurons where the store's inputs had 81 (a look) and 40 (a relation): what it sends weighs as much more
+NEED_IN = {w: 6 * 4 ?NEED_IN, p: 0.1}
+NEED_SEEN = {w: 3 * 4 ?NEED_SEEN}
+LOOK_IN = {w: 6 * 27 / 20 ?LOOK_IN, p: 0.1}
+LOOK_SEEN = {w: 3 * 27 / 20 ?LOOK_SEEN}
+KIND_IN = {w: 6 * 4 ?KIND_IN, p: 0.1}
+KIND_SEEN = {w: 3 * 4 ?KIND_SEEN}
+REL_BY = {w: 2.1 ?BY, p: 0.5}
+REL_IN = {w: 6 ?REL_IN, p: 0.1}
+LINK_FLOOR = {w: 1.8 ?LINK_FLOOR}        # S03's floor under a link: one input alone stays under it
+LINK_FROM = {w: 0.9 ?FROM, p: 0.5}       # S03's: the token where the network stands onto a link
+need_on, look_on, kind_on, rel_on, inv_on, new_link_on, write_link_on, listing_on, want_far, want_near, ask_due, held_off : w=9
+
+# S08's bench, its second rule (its values; its set HOLD is KEPT here: the store has a HOLD of its own)
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH
+KEPT = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+POSE = 0.8
+WIRING = "even"
+WIRING_BY_LOT = r"(shown|current|on|back|kin)(_(mix|pool|brake|used))?|link_(on|back)|name_\d+|at_\d+|ruled|one_stands"   # the store recruits by what the lot gave each cell
+tonic            : rate=47
+floor_on         : rate=120
+clear_prog, new_question, ended_on, met_any, settle : rate=100
+# an errand is on, and where it stands
+errand, errand_over, at_thing, at_store, holding : KEPT, relay=WANT, clear=W53.reset
+went, seeking, begun_try, offered, begun_mark, marked, unlocked, begun_note, written : KEPT, relay=WANT, clear=W53.reset
+arrived, moving, gained, reward, felt_right, felt_other, led_hand, refused, dropped, led : rate=100
+came_to_thing, came_to_store, case, store_seen, key_seen : AND
+
+# a pattern of the senses, and the unit that knows it
+line             : AND
+HOLD_BACK = {push: 9 ?PUSH, hold: 5 ?HELD, call: 120 ?CALL_IN}
+case.line        : w=HOLD_BACK.hold, p=1
+sensed           : w=9
+case.sensed      : w=HOLD_BACK.push
+case.noted       : w=HOLD_BACK.call
+recalled         : AND
+recognised       : w=9
+known            : w=9
+unknown          : AND
+strange          : w=0.5 ?STRANGE                 # how long nothing answers before a unit is recruited
+clear_units      : rate=100
+spent             : KEPT, relay=WANT, clear=W53.reset
+free             : w=20
+free.until       : w=60
+pick             : w_in=3 ?PICK_IN, w_self=2, w_ei=4, w_ie=12
+answer           : w_in=3 ?ANSWER_IN, w_self=0.5 ?ANSWER_SELF, w_ei=4, w_ie=12
+answer.until     : w=300
+settled_answer   : w=20, veto=250
+settled_pick     : w=20, veto=250
+pick.until       : w=300
+noted            : AND
+done             : w=0.8 ?DONE
+
+# a choice
+pausing_hand, any_held, any_aim : w=9
+choosing, taken_case : AND
+held_case, aims  : KEPT, relay=WANT, clear=W53.reset
+fact             : w_relay=20, w_hold=90, w_release=45
+opened           : AND
+urging           : w=20
+settled_go       : w=20, veto=250
+go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_IE
+go.until         : w=300
+
+# what pays it
+UNWORN = "unworn" in str(condition)          # S11.3: a want's synapses do not wear as its channel fires (the step alone lowers a want that brought nothing)
+WHOLE = "whole" in str(condition)            # S11.3: a want's weight before any pay sits on the step's synapses, which wear as the paid ones do; the paid ones start at nothing
+WEAR = (0.0 if UNWORN else 0.0001 ?COST) / HEARD
+BY_VALUE = {w: (0.000001 if WHOLE else 2 ?W_START) / HEARD, eta: (0.001 ?ETA) / HEARD, cost: WEAR, w_max: (8 ?W_MAX) / HEARD, trace: 500 ?TRACE}
+go.fact          : BY_VALUE
+DIP = (0.0003 ?DIP)
+# what a situation is worth (S06's repaired rule, its values)
+steady           : rate=100
+worth, lately, before, better, worse : size=100
+worth.steady     : w=3 ?WORTH_ON
+lately.steady    : w=2.5 ?LATELY_ON
+before.steady    : w=2.5 ?BEFORE_ON
+held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
+sight            : w=55, depress=(0.5 ?SIGHT_USE, 100 ?SIGHT_BACK)
+worth.sight      : w=(0.7 ?V0) / HEARD, eta=(0.0006 ?ETA_V) / HEARD, cost=0, w_max=(6 ?V_MAX) / HEARD, trace=500 ?V_TRACE, ripen=200 ?V_RIPEN
+DIP_VALUE = (0.0006 ?ETA_V)
+sit_old          : w=0.8 ?STAY
+sit_new          : AND
+just_changed     : w=9
+lately.worth     : w=0.064 ?LATE, slow=True
+before.lately    : w=0.064 ?LATE, slow=True
+better.worth     : w=20 ?RISE
+better.reward    : w=60 ?PAID
+better.until     : w=12 ?BEFORE
+better.steady    : w=0.5
+worse.before     : w=12 ?FALL
+worse.until      : w=8 ?FALL_HOLD
+worse.steady     : w=1
+
+# an act (L128's values)
+wished           : w=9
+acted, lull, renewed, rehanded : KEPT, relay=WANT, clear=W53.reset
+some_fired, unsettled, waited : w=9
+hanging_on, lull_due, hand_down, calm, stilled : AND
+WAIT = 1.0 ?WAIT
+wait_over        : w=WAIT
+rested_hand, still_long : w=POSE
+fired            : KEPT, relay=WANT, clear=W53.reset
+# the effectors (S12.1's bench: the values of the choice of an act)
+wishing          : w=9
+hand_free, hand_idle, alone : AND
+urge             : w=20
+hand             : w_in=3 ?HAND_IN, w_self=2 ?HAND_SELF, w_ei=4 ?HAND_EI, w_ie=12 ?HAND_IE
+hand.until       : w=300
+SHOWN_HAND = "acts shown" in str(condition)     # the comparison: the world leads the effector, nothing of the acts is learned
+hand.wished      : w=2 ?HAND_W, eta=(0.0 if SHOWN_HAND else 0.001 ?HAND_ETA), cost=(0.0 if SHOWN_HAND else 0.0001 ?HAND_COST), w_max=8, trace=500
+DIP_HAND = 0.0 if SHOWN_HAND or "unpunished" in str(condition) else 0.0003 ?HAND_DIP
+
+# the question's clock
+need_recalled, querying, kick, near_done, asks_far, blank, unnamed, try_due, kick_try, trying_now, kick_mark, marking_now, kick_note : AND
+answered, begun  : KEPT, relay=WANT, clear=W53.reset
+beat, attempt, note, mark : hold=4 ?BEAT, w_start=40
+beat.until, attempt.until, note.until, mark.until : w=W53.reset
+cueing, naming_first, naming_second, end_near, end_far : w=1 ?SIGNAL
+facing, minding, calling, naming_note, listing_due, weighing_due, refuting, fresh, writing : w=1 ?SIGNAL
+wipe_shown, wipe_current, wipe_links, wipe_kin, try_over, note_over, mark_over : w=1 ?SIGNAL
+WIPE = {w: 120 ?WIPE}
+
+# the things of a kind: the sizes of the store's areas (step 1)
+kin : size=CELLS
+kin_pool, kin_brake : size=100
+kin_used : size=40
+kin_mix : size=200
+new_kind, write_kind, clear_kind, told_listing : size=40
+listing : w=10, veto=250, size=40
+filing : rate=120
+KIN_TO = {w: 2.6 ?KIN_TO}              # as a link's onto the token it leads to
+HUSH = 0.0
+LISTING = {w: 0.5 ?LISTING, p: 1}      # makes up for the floor, no more: the kind in view decides which cells
+OF_KIND = {w: 1.2 ?OF_KIND, p: 0.5}    # a kind lights its assembly alone: one input, where a link has two
+# the mark (step 1)
+ruled : size=100
+weighing, refuted : RELAY
+HEARD = {w: 6 ?HEARD, p: 1}
+SET = {w: 6 ?SET, p: 1}
+NO_MARK = "no mark" in str(condition)     # the lesion: the mark's synapses weigh nothing
+RULED = {w: 0.0 if NO_MARK else 1.0 ?RULED, inhibit: True}
+LED = {w: 6 ?LED}                         # the world's lead onto a channel (the condition "led")
+
+NEEDS_MET = 24 ?NEEDS_MET                 # needs in a life (S09: 16; the keys are found on the way)
+W_NEED = 180000 ?W_NEED                   # ms: a need not met by then is withdrawn, unpaid (S09: 90 s, too short to try two keys while the acts are still taken at random)
+LIT = 0 ?LIT                              # 1: the tokens lit along each question for a key are read (a trace for a store named as a key: `LIT=1`; nothing of the run)
+NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
+FAR = 6000 ?FAR
+DEBUG = 0 ?DEBUG                          # rates of the store read at each question
+
+# one thing at a time where the network stands: a second pool on `current` (without it a key shown late lit a thing shown early beside itself)
+one_stands : size=100
+ONE_STANDS = {w: 0.3 ?ONE_STANDS}         # mV, beside the library's pool (1.0)
+
+# caution: S11's cells and rule, on the choice of a want. A condition's name can give two values: "caution 3.5" (mV at the start), "brake 0.3" (mV)
+COND = str(condition)
+FEE_ON = "fee" in COND                    # the fixed step for an act that brought nothing (below): its synapses are there
+AS_S12 = "as S12" in COND or FEE_ON       # no caution ("as S12": S12.2's agent on this circuit)
+STILL = "frozen" in COND or AS_S12        # nothing of caution is learned
+caution          : size=100
+wavering, nothing_came : AND
+
+came             : w=9
+felt, fruitless  : KEPT, relay=WANT, clear=W53.reset
+C_START = float(COND.split("caution ")[1].split()[0]) if "caution " in COND else (3.5 ?C_START)
+C_ETA = 0.0 if STILL or "unheeded" in COND else (0.0004 ?C_ETA)       # an act that brought nothing pays the marks still there
+C_COST = 0.0 if STILL or "free" in COND else (0.0004 ?C_COST)       # a mark costs: the time spent holding back
+caution.wavering : w=(1e-6 if AS_S12 else C_START), eta=C_ETA, cost=C_COST, w_max=6, trace=1500 ?C_TRACE
+# (named C_BRAKE: as BRAKE it replaced the library's, the brake of the store's cells, and every thing lit every other: the runs before 13:00 on 2026-12-30)
+C_BRAKE = {w: 1e-6 if AS_S12 else (float(COND.split("brake ")[1].split()[0]) if "brake " in COND else (0.3 ?C_BRAKE))}   # `until` does not take a weight of 0
+CHOICE_FIRST = 30000 ?CHOICE_FIRST        # ms the protocol waits for a need's first want, and for the next ones, before it calls the need lost
+CHOICE_NEXT = 20000 ?CHOICE_NEXT
+
+# a fixed step for an act that brought nothing. A condition's name gives it: "fee 1" (the step at FEE_DIP), "fee 3" (three times that), "no fee" (the
+# synapses, and nothing taken from them: the lesion). Without "fee" in the name the synapses weigh nothing.
+tested           : w_relay=20, w_hold=90, w_release=45
+FEE = float(COND.split("fee ")[1].split()[0]) if FEE_ON and "no fee" not in COND else 0.0
+FEE_W = float(COND.split("spare ")[1].split()[0]) if "spare " in COND else (2.0 if WHOLE else (1.0 ?FEE_W))   # mV: what these synapses weigh before any act, and at most ("fee 3 spare 2": 2 mV; "whole": the want's 2 mV)
+go.tested        : w=(FEE_W if FEE_ON else 1e-6), eta=0, cost=(WEAR if WHOLE else 0), w_max=FEE_W, trace=500
+FEE_DIP = max(FEE * (0.0000021 ?FEE_DIP), 1e-12)   # per spike of `nothing_came` and mark still there: "fee 1" takes about 0.2 mV an act (the bench `4_step`; ten times that empties them at once)

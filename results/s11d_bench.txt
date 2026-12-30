@@ -1,0 +1,12 @@
+# -m proto.lif.lang run experiments\emergent\s11_ready_to_choose\4_step {'PROTO_WORKERS': '8', 'S11_SEEDS': '0:3', 'S11D_ONLY': 'fee 1,fee 3,no fee,fee 1 unworn,fee 10'} 2026-12-30T13:10:31
+S11.4 What an act takes from its want: the wear by how long it lasted, and a step at its end when nothing was felt: 3 seeds (0 to 2), D:/dev/Proto/experiments/emergent/s11_ready_to_choose/4_step.
+
+  circuits: fee 1 62a8473101df, fee 3 cb0fb93ba95a, no fee cd7d6a5a8fb6, fee 1 unworn cdae226e9408, fee 10 716bf2bf4d66
+
+  condition          wear_500      wear_2000      wear_6000       step_500      step_2000      step_6000      step_felt         others           none
+  fee 1          -0.14 ± 0.01   -0.50 ± 0.01   -1.34 ± 0.00   -0.16 ± 0.01   -0.22 ± 0.00   -0.23 ± 0.01    0.00 ± 0.00   -0.00 ± 0.00    0.00 ± 0.00
+  fee 3          -0.13 ± 0.00   -0.46 ± 0.03   -1.46 ± 0.06   -0.47 ± 0.02   -0.61 ± 0.03   -0.72 ± 0.03    0.00 ± 0.00   -0.00 ± 0.00    0.00 ± 0.00
+  no fee         -0.15 ± 0.01   -0.49 ± 0.01   -1.32 ± 0.05   -0.00 ± 0.00   -0.00 ± 0.00   -0.00 ± 0.00    0.00 ± 0.00   -0.00 ± 0.00    0.00 ± 0.00
+  fee 1 unworn   -0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   -0.18 ± 0.01   -0.24 ± 0.01   -0.23 ± 0.01    0.00 ± 0.00   -0.00 ± 0.00    0.00 ± 0.00
+  fee 10         -0.14 ± 0.01   -0.48 ± 0.03   -1.44 ± 0.05   -0.91 ± 0.02   -0.86 ± 0.07   -0.93 ± 0.01    0.00 ± 0.00   -0.00 ± 0.00    0.00 ± 0.00
+  rows kept: results/rows/S11D_2026-12-30_131034.json (each failed question: triage --from it)

@@ -1,0 +1,38 @@
+# S12.2's values for these lines
+tonic            : rate=47
+steady, errand_on, errand_over, pausing_hand, answer, clear : rate=100
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16}
+KEPT = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+WIRING = "even"
+errand           : KEPT, relay=WANT, clear=W53.reset
+any_held, any_aim : w=9
+choosing, taken_case : AND
+held_case, aims  : KEPT, relay=WANT, clear=W53.reset
+fact             : w_relay=20, w_hold=90, w_release=45
+opened           : AND
+urging           : w=20
+settled_go       : w=20, veto=250
+go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_IE
+go.until         : w=300
+
+# what the condition's name gives: "lead 0.5" (channel 0 over the others), "worn 0.5" (under them), "caution 3.5" (mV), "brake 0.3" (mV)
+COND = str(condition)
+LEAD = float(COND.split("lead ")[1].split()[0]) if "lead " in COND else 0.0
+WORN = float(COND.split("worn ")[1].split()[0]) if "worn " in COND else 0.0
+STRENGTH = float(COND.split("caution ")[1].split()[0]) if "caution " in COND else 0.0
+BRAKE_W = float(COND.split("brake ")[1].split()[0]) if "brake " in COND else 0.0
+START = 2.0 ?W_START                      # a weight nothing has paid yet (the agent's)
+KNOWN_0 = {w: START + LEAD - WORN}
+KNOWN_REST = {w: START}
+
+# caution: S11's cells and their drive
+caution          : size=100
+CAUTION = {w: max(STRENGTH, 1e-6)}
+BRAKE = {w: max(BRAKE_W, 1e-6)}             # `until` does not take a weight of 0
+wavering         : AND
+
+TRIALS = int(40 ?TRIALS)
+LIMIT = int(3000 ?LIMIT)                  # ms: a trial with no want taken ends

@@ -1,0 +1,10 @@
+# -m proto.lif.lang run experiments\emergent\s11_ready_to_choose\4_step {'S11_SEEDS': '0:3', 'PROTO_WORKERS': '3', 'S11D_ONLY': 'whole fee 1,whole fee 3,whole no fee'} 2026-12-30T14:50:15
+S11.4 What an act takes from its want: the wear by how long it lasted, and a step at its end when nothing was felt: 3 seeds (0 to 2), D:/dev/Proto/experiments/emergent/s11_ready_to_choose/4_step.
+
+  circuits: whole fee 1 f06b7fa0f507, whole fee 3 ccc00495b575, whole no fee 2a4ff33fe80d
+
+  condition          wear_500      wear_2000      wear_6000       step_500      step_2000      step_6000      step_felt         others whole_felt_500 whole_felt_2000 whole_felt_6000 whole_nothing_500 whole_nothing_2000 whole_nothing_6000           none
+  whole fee 1                                                 -0.29 ± 0.01   -0.64 ± 0.04   -1.38 ± 0.05   -0.46 ± 0.01   -0.00 ± 0.00                  -0.44 ± 0.01                  -0.28 ± 0.03   -0.64 ± 0.05   -1.51 ± 0.05    0.00 ± 0.00
+  whole fee 3                                                 -0.60 ± 0.03   -0.96 ± 0.04   -1.46 ± 0.04   -0.43 ± 0.01   -0.00 ± 0.00                  -0.43 ± 0.01                  -0.62 ± 0.06   -0.99 ± 0.02   -1.68 ± 0.07    0.00 ± 0.00
+  whole no fee                                                -0.13 ± 0.00   -0.48 ± 0.01   -1.29 ± 0.01   -0.50 ± 0.03   -0.00 ± 0.00                  -0.42 ± 0.02                  -0.14 ± 0.01   -0.49 ± 0.01   -1.29 ± 0.01    0.00 ± 0.00
+  rows kept: results/rows/S11D_2026-12-30_145019.json (each failed question: triage --from it)

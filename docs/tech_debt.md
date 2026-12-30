@@ -257,6 +257,56 @@ them until one of those experiments is taken up again.
   populations, not `.consts`. S08's `UNITS` changed the size of a part of the agent's libraries; one condition of three failed to
   compile, the others built a wrong circuit. Setting a library's constant on purpose is allowed and used, so an error is too much.
   Pay off: a warning that names the library, silenced by a word on the line.
+  It cost again on 2026-12-30: S11.3's `BRAKE` (caution's brake on the choice of a want) replaced `BRAKE` of
+  `lib/emergent/recruited_tokens` (the brake of the store's cells). The circuit compiled, the lint said nothing, the
+  store wrote nothing, and a batch and a morning's reading were void before the showing was looked at. The same holds
+  for a `.params` value. Until the warning exists: after copying or adding a value to an experiment on the agent's
+  libraries, run the showing alone (`NEEDS_MET=0`) and read `taught`.
+- **A synapse takes one punisher** (2026-12-30, S11.3): `go += fact punished by worse` could not also be `punished by
+  nothing_came`, so the fixed step for an act that brought nothing is on a second set of synapses from the same marks
+  (`tested`, a copy of `fact`), and a want's weight in a situation is in two parts with two reads. Paid by a list of
+  punishers on a `punished by` line, each with its dip.
+- **A protocol reads `circuit.params` with no condition** (2026-12-30, S11.3): a value a condition's name sets
+  (`fee 3`, `caution 2.5`) is seen by the protocol at its default; a measure that needs it reads the name again.
+- **The memory of a GPU batch is not foretold by the tools** (2026-12-30): about 1.2 GB of the host's memory for
+  each condition built and 0.6 to 0.75 GB a life (two conditions of one life of S11.3's agent: 3.2 GB; four: 7.2 GB;
+  six passed 8 GB), so the conditions of a batch count as much as its lives. Six lives of 24 needs of one condition
+  hold 7.1 GB at their peak (23 min): a batch declared `--ram 7` was stopped by its watch two minutes from its end, and
+  the 21 minutes of the card were lost. Until the estimate exists, declare a batch one GB over the last peak read.
+  Paid by an estimate printed before the batch starts, from the circuit's size and the jobs.
+  What grows as a batch runs is its spikes: 4 bytes a spike of every population the protocol names, kept on the host
+  to the end, then 8 bytes a spike of each population a read asks for while the rows are measured. S11.3's agent
+  records 10,152 of its 31,882 neurons (272 populations named): 0.024 GB a minute and a life (0.10 GB a minute with
+  four lives, 0.19 with eight), so 1.2 GB, and about 1 GB a life of 24 needs (six lives: 6.9 to 7.1 GB; eight would
+  end near 10). A ceiling cannot be raised once a job is queued or runs (its wrapper read it at its launch): two
+  batches of eight lives and four of four were stopped by hand for that, and a trace of three lives by its watch
+  while it saved (150 masks of 4.6 M synapses in a scratch script). Declare 1.5 GB over the estimate.
+- **A population named anywhere in a protocol is recorded in every run** (2026-12-30, S11.3): what a batch watches
+  is read from the protocol's text (`referenced`), so a read under a flag that is off (`if int(LIT): read rate of
+  link_on ...`) still has the area's spikes kept in the runs without the flag. Paid by a trace's reads in a file of
+  their own, or by `referenced` following the flags it can evaluate.
+- **`nothing_came` off `lull_due` missed acts** (2026-12-30, S11.3): read off `lull_due` (100 ms) the end of an act
+  with nothing felt was missed in 6 acts of 17; it is read off `lull` for the pause's first part. The same margin
+  holds for any signal taken from a stage that lasts 100 ms.
+- **`arrived` is given when the body is already there** (2026-12-30, S11.3): a want of a place the body stands at ends
+  as an arrival (the protocol pulses `arrived` whether or not the body moved), so the act counts as felt and neither
+  the caution nor the step sees it. S12.2's agent has the same script. Paid in the world's script (no arrival without
+  a move), on both.
+- **A paid want repeated where it brings nothing does not always lose its weight** (2026-12-30, S11.3; S12.2's agent
+  has the same lines): in four runs of `hold` at a store, 109 to 138 acts with nothing felt, the paid weight stays at
+  7.0 to 7.6 mV, raised in about half the acts as much as the wear lowers it; in a fifth (seed 4) nothing raises it
+  and the wear ends the run in 72 acts. Only `better` raises these synapses, so the signal fires with nothing
+  changed (S13 found a want rising at rest on its bench). The run costs the need its time limit. Paid by S13's
+  signal held shut at rest, once it is in the agent; a step for an act with nothing felt cannot reach a paid synapse.
+- **A fact written twice can name a store as the key** (2026-12-30, S11.3): 5 asks in 3 lives of 6 with the step
+  (none in the lives without it, where few facts are written twice); the two hops run, the tokens are emptied, and a
+  store's token comes on alone at 30 Hz where the key should. The weights do not change between a right and a wrong
+  recall of the same fact. Not traced to its cells yet (`results/scratch/s11c_cells.py`); the body is then taken to a
+  store, where the line above keeps it.
+- **`weights()` on the GPU finds its synapses once a question** (2026-12-30): a read of a want's weights searched
+  every synapse of the copy each time (a third of a second a read, two thirds of a life's time in S11.3); the places
+  are now kept by question (`_Copy._found`, `tests/test_gpu.py`). The cache is by copy and never emptied: a circuit
+  whose synapses change after the build would need it cleared.
 - **43 files keep `shared names`** (2026-12-24): since then the compiler refuses a name two files of a circuit define
   (`docs/netlang.md`, "One name, one file"), which paid "a circuit's name can replace a library's population in
   silence" (L118's `kept`, G03's `landing`). The circuits already written with such a clash (`idle`, `home` in

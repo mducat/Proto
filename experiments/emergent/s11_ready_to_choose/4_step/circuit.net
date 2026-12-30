@@ -1,0 +1,62 @@
+title "What an act takes from its want: the wear by how long it lasted, and a step at its end when nothing was felt"
+# The lines of the choice and of an act's end in S11.3's agent, at its values, with one situation. A trial: a want is taken, the act lasts what the
+# protocol says, something is felt of it or not, the act ends (`act_over`, the agent's `lull_due`), the pause, the next choice. Nothing pays
+# (`better` and `worse` stay silent). Read at each choice's opening: what the situation's synapses weigh onto each want (those `better` pays, which
+# wear with every spike of their channel; those of the step, which the end of an act with nothing felt lowers).
+input tonic
+input steady
+input never                                 # never on: `better` and `worse` are silent here
+input errand_on                             # an errand begins
+input errand_over
+input answer                                # the unit that knows the situation (in the agent, a selector's output)
+input act_over                              # the act is over (the agent's `lull_due`)
+input came                               # something was felt of the act (the agent's `came`)
+input rest_over                             # the pause is over (in the agent, a second rest of the hand)
+index c : CHANNELS
+
+part "a choice, as in the agent"
+    state errand cleared by errand_over
+    errand <- errand_on
+    state lull cleared by renewed
+    state renewed cleared by rehanded
+    state rehanded cleared by lull            # as in the agent, it holds renewed down until the next act ends (a clear of 150 ms let it come back)
+    rehanded <- rest_over
+    pausing_hand = any(lull, renewed, errand_over)
+    choosing = errand & !pausing_hand
+    state held_case cleared by renewed, errand_over
+    any_held = any(held_case)
+    taken_case = answer & choosing & !any_held
+    held_case <- taken_case
+    fact = held_case & choosing
+
+part "the channels, as in the agent: the situation's weights wear as its channel fires"
+    state aims : CHANNELS cleared by renewed, errand_over
+    any_aim = any(aims)
+    bus urging : CHANNELS
+    for i in range(CHANNELS):
+        urging[i] += choosing
+    go = wta(urging)
+    settled_go = tonic & !choosing
+    for i in range(CHANNELS):
+        go[i] until settled_go
+    opened[c] = go[c] & !any(go[!=c]) & !any_aim
+    aims[c] <- opened[c]
+    bus better, worse
+    better += never
+    worse += never
+    go += fact rewarded by better
+    go += fact punished by worse : dip=DIP
+
+part "the end of an act, as in the agent"
+    lull <- act_over
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    renewed <- rested_hand
+    state felt cleared by renewed, errand_over
+    felt <- came
+    nothing_came = lull & !felt & !renewed & !errand_over
+
+part "an act that brought nothing costs its want a step, whatever it lasted"
+    tested = held_case & choosing
+    go += tested rewarded by better             # paid nothing (eta 0): the line makes the synapses and their marks
+    go += tested punished by nothing_came : dip=FEE_DIP
