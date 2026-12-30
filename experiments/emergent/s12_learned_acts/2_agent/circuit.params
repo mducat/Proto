@@ -160,4 +160,4 @@ DEBUG = 0 ?DEBUG                          # rates of the store read at each ques
 
 # one thing at a time where the network stands: a second pool on `current` (without it a key shown late lit a thing shown early beside itself)
 one_stands : size=100
-ONE_STANDS = {w: 0.0 if "one pool" in str(condition) else 0.3 ?ONE_STANDS}   # mV, beside the library's pool (1.0); "one pool": the lesion
+ONE_STANDS = {w: 1e-6 if "one pool" in str(condition) else 0.3 ?ONE_STANDS}   # mV, beside the library's pool (1.0); "one pool": the lesion (a weight of 0 is not taken by `until`)

@@ -1,0 +1,14 @@
+# -m proto.lif.lang run experiments/emergent/s12_learned_acts/2_agent --gpu --report {'S12_SEEDS': 'report:260:272', 'S12B_ONLY': 'tried'} 2026-12-30T08:49:59
+S12.2 The agent finds its acts by trying: which effector moves, goes or grasps is shown to nobody: 12 seeds (260 to 271), D:/dev/Proto/experiments/emergent/s12_learned_acts/2_agent, on the GPU.
+
+  circuits: tried 9de4d156fc73
+
+  condition            taught         before          found          tries        repeats          known           sent        learned          after           acts       met_last        seconds        first_s           kept           seen          apart        fumbles   fumbles_late     hand_right      hand_from
+  tried           0.92 ± 0.04    1.00 ± 0.00    0.97 ± 0.03    1.72 ± 0.10    0.00 ± 0.00    0.90 ± 0.03    0.92 ± 0.02    0.83 ± 0.11   12.50 ± 0.79    5.08 ± 0.95    0.97 ± 0.03   22.83 ± 1.84  104.07 ± 5.44    0.93 ± 0.04    1.00 ± 0.00    1.00 ± 0.00    4.58 ± 0.66    0.00 ± 0.00    1.00 ± 0.00    9.17 ± 1.31
+    triage: 25 of 288 questions failed, first cause of each:
+        12  lost: given up, its time was over               
+        10  lost: no place named, three times               
+         2  lost: the pause after an act did not end        
+         1  lost: nothing chosen                            
+      on seeds 260 (12), 261, 262 (2), 265, 268 (4), 269 (3), 270, 271
+  rows kept: results/rows/S12B_2026-12-30_085004.json (each failed question: triage --from it)

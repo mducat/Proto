@@ -3,9 +3,15 @@
 **State (2026-12-30): step 1 (a bench) reported on 40 report seeds (100 to 139, GPU; not checked on Brian2), all bars
 passed: which effector brings which effect is learned from the world's answers in 2.8 ± 0.3 wishes (1.00 right at the
 first try afterwards), learned again in 5.6 ± 0.5 wishes when two effectors exchange their effects; without the world's
-no the old habit stays (0.34 right). Not in the agent yet.**
+no the old habit stays (0.34 right). Step 2, in the agent, reported on 12 seeds never read (260 to 271, GPU; no Brian2):
+with nothing showing it its acts the agent finds them in its first three needs (4.58 ± 0.66 movements not wished a
+life, none after), and loses nothing else for it (263 needs met of 288 against 249 with the acts shown, the order of
+acts learned in 10 lives of 12 against 9). Three bars passed; the fourth, on a repair of the store made on the way, is
+half missed: the second pool keeps things apart (0 of 72 against 2) and does not make more needs met than its lesion
+(263 against 268), because a store's place is then less surely written.**
 
-Folder: `experiments/emergent/s12_learned_acts/1_bench` (id S12A). Results: `results/s12a_*.txt`.
+Folders: `experiments/emergent/s12_learned_acts/1_bench` (id S12A), `2_agent` (id S12B). Results: `results/s12a_*.txt`,
+`results/s12b_*.txt`.
 
 ## Question
 
@@ -176,7 +182,60 @@ it (`S12_SEEDS=report:260:272`); 24 needs a life. Conditions `tried`, `acts show
 4. **The second pool keeps things apart.** `tried`: at most 1 thing of 72 not apart after the showing. `one pool`: at
    least 2 (about 4 expected, in 2 to 4 lives), every pair joining one of the last two things recruited with one of
    the first four, and fewer needs met than `tried`.
+
+### Report (2026-12-30, seeds 260 to 271, GPU)
+
+`results/s12b_report_tried.txt`, `results/s12b_report_shown.txt`, `results/s12b_report_onepool.txt`. Means over the 12
+lives ± standard error.
+
+| measure | `tried` | `acts shown` | `one pool` |
+|---|---:|---:|---:|
+| needs lost, of 288 | 25 | 39 | 20 |
+| stores whose key is found | 0.97 ± 0.03 | 0.97 ± 0.03 | 1.00 ± 0.00 |
+| keys tried the first time | 1.72 ± 0.10 | 1.78 ± 0.11 | 1.94 ± 0.12 |
+| a key tried again, a need | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.00 ± 0.00 |
+| lives ending with the order learned | 10 of 12 | 9 of 12 | 9 of 12 |
+| ... from need | 12.50 ± 0.79 | 11.56 ± 0.47 | 12.60 ± 0.69 |
+| last six needs met | 0.97 ± 0.03 | 0.96 ± 0.03 | 0.99 ± 0.01 |
+| stores' places named after the showing, of 36 | 33 | 33 | 36 |
+| things not apart after the showing, of 72 | 0 | 0 | 2 |
+| right effector, last 40 acts | 1.00 ± 0.00 | 0.99 ± 0.00 (led) | 1.00 ± 0.00 |
+| ten right in a row from act | 9.17 ± 1.31 | (led) | 9.25 ± 1.27 |
+| movements not wished, a life | 4.58 ± 0.66 | 1.17 ± 0.34 | 4.00 ± 0.49 |
+| ... a need, after the third | 0.00 ± 0.00 | 0.04 ± 0.01 | 0.00 ± 0.00 |
+
+1. **The acts are found: passed.** The right effector moves in 1.00 of the last 40 acts, ten in a row from act 9.17 ±
+   1.31 (bar: the 15th).
+2. **Nothing else is lost: passed.** The keys of 0.97 of the stores are found (bar: 0.875), none tried again; the order
+   of acts is learned in 10 lives of 12 (bar: 9; `acts shown`: 9).
+3. **Laws: passed.** 4.58 ± 0.66 movements not wished a life (4 to 8 foretold, 4.5 if none is made twice), none after
+   the third need. The order of acts is learned at need 12.50 ± 0.79, against 11.56 ± 0.47 with the acts shown: 0.94 ±
+   0.92 later, within 2 standard errors.
+4. **The second pool keeps things apart: passed. It makes more needs met than its lesion: missed.** With it no thing
+   of 72 stands with another; without it 2 do (lives 264 and 271), and both pairs join a key recruited last (token 8 or
+   9) with the first store (token 3), as the law of the store foretold; a third, weaker (15 Hz, life 262), is the same
+   pair. But the lives with the pool meet 263 needs of 288 and those without it 268: 0.42 ± 1.14 fewer a life, paired
+   by seed.
+
+**What the second pool costs.** With it a store's place is not named after the showing for 3 stores of 36 (lives 260,
+268, 271), for none without it. In lives 260 and 268 that store then stays silent when its place is asked (21 and 12
+times) and 8 and 3 of its needs are lost; life 271 loses nothing by it. Without the pool, the pair of life 271 costs 6
+needs (the first store's token is proposed as a key 15 times) and the pair of life 264 none. Over both sets of seeds
+(tuning 4 to 15 and these): things not apart 6 of 144 without the pool and 0 of 144 with it; stores' places not named 1
+of 72 without and 5 of 72 with. More shared inhibition where the network stands trades two assemblies lit together
+against a place not written, as the store's floor trades false answers against silences (S09.3). The gain seen on the
+tuning seeds (273 needs met against 234) was read on the lives where the fault had been found. So the second pool is
+not shown to be a repair: its weight is a value that trades two things, to be searched as one (`tune`, on search and
+validation seeds), unless the place's writing at the showing is made firm first.
+
+**What `tried` loses.** Of its 25 needs, 11 are those of a store whose place was not written (lives 260 and 268), 13 are
+among the first six needs of a life, before the order of acts is learned, and one is later (life 271, need 10). With the
+acts shown one more life is slow (261: 12 needs lost, the order not learned at its end by the measure, keys proposed
+131 times); the same seed loses one need when the agent finds its acts. Not traced.
+
 ## Not yet
 
-- In the agent (S10.4), in place of `told_hand` and `told_effect`; then with the learned moment to choose (S11).
+- The second pool's weight searched as a value that trades two things, or the writing of a store's place made firm at
+  the showing; S10.4 run again with what is kept.
+- With the learned moment to choose (S11), in one agent.
 - A Brian2 check.
