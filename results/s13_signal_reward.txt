@@ -1,0 +1,8 @@
+36 rewards, first 1357.0 apart 2196.100000000006 2204.199999999997
+levels [0, 1, 2, 3, 4, 5, 0, 1]
+PAID 60 better a cell a reward, by worth: 0.7:59.4 1.5:47.1 2.2:32.9 3:22.8 4:18.9 5.5:17.2
+PAID 75 better a cell a reward, by worth: 0.7:67.7 1.5:60.5 2.2:49.2 3:35.6 4:28.3 5.5:21.9
+PAID 90 better a cell a reward, by worth: 0.7:73.3 1.5:68.8 2.2:61.5 3:50.9 4:39.2 5.5:30.3
+PAID 110 better a cell a reward, by worth: 0.7:78.5 1.5:75.7 2.2:71.4 3:65.1 4:56.1 5.5:43.2
+PAID 140 better a cell a reward, by worth: 0.7:83.5 1.5:82.1 2.2:79.5 3:76.2 4:71.9 5.5:63.6
+rates by worth {'worth': [37, 69, 93, 119, 148, 183], 'lately': [33, 62, 82, 103, 124, 146], 'errand_over': [59, 71, 85, 60, 80, 62]}

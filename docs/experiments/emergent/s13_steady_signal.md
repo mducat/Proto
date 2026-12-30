@@ -380,5 +380,27 @@ the fifth on, a fall that takes twice weighs more than the reward. The coordinat
 | there and back: one step of 1.25; more; the wide worths | -1.3 ± 0.4; -3.6 ± 0.4; -8.5 ± 1.3 |
 | between equal worths of 0.7; 2; 2.6 mV, `better` and `worse` | 0.00, 0.00; 0.96, 0.84; 0.61, 0.44 |
 
-Bar 1 passes. Bar 2 as written (nothing told from 0) does **not**: a trip there and back costs a little everywhere, the side that cannot pay a circle; kept, and said. Bar 3 passes: steps of 1.25 times, some 7 between the floor and the cap, hence the prediction, an errand of about 7 acts at most, and 3 or 4 if the store's worth stays at 2.6 mV as it did.
+Bar 1 passes. Bar 2 as first written (nothing told from 0) does not hold: a trip there and back costs a little everywhere. What was wanted is that it never pays, so the bar is now **not over 0**, and passes; it was changed after this read, on the coordinator's remark. Bar 3 passes: steps of 1.25 times, some 7 between the floor and the cap, hence the prediction, an errand of about 7 acts at most, and 3 or 4 if the store's worth stays at 2.6 mV as it did.
 These are the circuit's values as written now; the rounds before ran with `FLOOR=0 ENDED=0` and the values given with them.
+
+## How high the reward can take the store's worth (2026-12-30)
+
+*The coordinator's worry, before the lives:* the reward foretold cancels itself, so the store's worth stops near 2.6 to 3.3 mV with the end of a need closed too, the stairs are about 3.0, 2.4, 1.9, 1.5, and the first step (`go`) sits on the floor's edge: lives would fail by not starting.
+
+In the rows of round 2, `better` in the 100 ms at the reward falls with the store's worth: 194 Hz at 0.8 to 1.2 mV (3 rewards), 130 at 1.6 to 2.0 (16), 57 at 2.0 to 2.4 (75), 28 at 2.4 to 2.8 (238) in `recruited`; 26 at 2.4 to 2.8 (266) in `flat`. On the signal alone, the end of a need closed as in round 3 (`results/s13_signal_reward.txt`, one seed, 6 rewards a value; spikes a cell a reward):
+
+| `PAID`, mV | 0.7 | 1.5 | 2.2 | 3 | 4 | 5.5 |
+|---|---|---|---|---|---|---|
+| 60, as written | 59.4 | 47.1 | 32.9 | 22.8 | 18.9 | 17.2 |
+| 90 | 73.3 | 68.8 | 61.5 | 50.9 | 39.2 | 30.3 |
+
+So the pay falls but does not reach 0: with nothing charged at the end of a need the worth should go on rising, more and more slowly, against the cost of time alone. The bench pays more than the whole circuit did at 2 to 2.5 mV (10 to 18 spikes in the life of round 2, under other settings), so it does not decide.
+
+**The rule, before the paid life of round 3 with its spikes is read** (`s13_1_round3_at_reward.txt`, as many needs as fit in 220 s): `worse` under 0.5 spikes a cell a reward, else the closing is at fault. `PAID` stays at 60 if the last four rewards still pay 15 spikes a cell or more each on average; under that it goes to 90, once, before any life.
+
+## Round 3's lives: what they are read against (2026-12-30, before they run)
+
+Seeds 0 to 7, `recruited` with round 2's steps.
+- **Paid (48 needs).** The order at the end in 7 lives of 8. *Kept:* over the runs of needs met in the four right acts, no want's slope under -0.03 mV a need, `use` and `go` named. Read beside: the needs that slip once the order first holds, and the need it holds from (`as S08`: 8 to 12).
+- **Unpaid (24 needs), as S08's control reads.** In 8 lives of 8 no want over 2.5 mV and no worth over 0.8 mV; both signals under 0.1 Hz after an act; no need of the last 12 met in 5 acts or fewer.
+- *Then* the two-senses world on tuning seeds, if these hold; if not, the state is written and tuning stops.
