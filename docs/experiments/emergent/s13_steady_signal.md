@@ -425,3 +425,8 @@ Instead, before the lives, the same life made longer (600 s) with `PAID` 60 and 
 | all at the cap (6), any change | 20 | 0.5 ± 0.3 (most 5) | 0.1 ± 0.1 |
 
 At rest 0.00 for both in 407 s. **Passed**, on few changes (41 in all). The reward itself pays 8.8 ± 3.9 Hz with every worth at 6 mV, and 2.5 Hz in the one life of the staircase that met a need: near the cap the reward foretold pays next to nothing in the whole circuit, where the signal alone still had 17 spikes at 5.5 mV. So there is a ceiling, under 6 mV; where it is, the two long lives say.
+
+## The reward's strength stays (2026-12-30)
+
+The two long lives (`results/s13_1_round3_long_paid60.txt`, `..._paid90.txt`; `recruited`, seed 1, 600 s, one life each). With `PAID` 60 the store's worth goes 0.7, 2.7 (6th reward), 4.2 (12th), 4.7 (20th), **5.3 mV** (29th), and the pay falls from 45 to some 2.5 spikes a reward; with 90 it is at 5.5 or over (the most this reading tells) from the 7th reward, and 38 needs are met in the time instead of 29. `worse` 0.0 at all 67 rewards.
+**60 is kept, by the rule** (over 3.5 mV). The ceiling near 2.6 mV of every life before was the charge at the end of a need, not the reward cancelling itself: the coordinator's worry does not hold here, in one life. By the steps of 1.25 times that leaves room for six between the floor and 5.3 mV. That 90 met more needs in this one life is noted, and not acted on.
