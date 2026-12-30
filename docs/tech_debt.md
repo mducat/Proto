@@ -555,4 +555,7 @@ the project is summed up and the simplified repository is made, not before. Not 
   every question's end with no name given, and the token binds the link read last; L123 to L125 run with it) and "a
   need held off with nothing left to look at asks again" (lib/agent/agent_looks). Pay off: both in the libraries, L123 to L125
   reported again. A loop started again under a supposition that does not run (L126, seed 106) is not traced.
+- **`x until y` ignores a value written for its edge** (`x.y : w=...` in `circuit.params`; found 2026-12-30): it takes `x.until`'s, then `x`'s, and says nothing. In S07 and S08 `better.steady : w=0.5` and `worse.steady :
+  w=1` are thus run at `better.until`'s 12 and `worse.until`'s 8. Their results stand as run; S13 writes the weight on the line (`better until y : w=...`), which is obeyed. To pay: refuse such an edge, or obey it
+  behind a declaration, so that the circuits already written keep their fingerprint.
 - **S10.3's clocks reset by long pulses** (2026-12-29): a state kept by slow excitation comes back after a clear of 200 ms, so the protocol's `new_question` lasts 600 ms and the world's no 400 ms. A clear that held the state down until it has run out would not depend on the world's timing.

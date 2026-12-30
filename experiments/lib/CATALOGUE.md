@@ -8,7 +8,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 **At the root**
 
-- `lib/inputs`, used by 3
+- `lib/inputs`, used by 2
 - `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 7
 
 **`lib/agent/`**
@@ -25,7 +25,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/emergent/learned_value`: Choices paid by the rise of what the situation is worth, used by 3
 - `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
 - `lib/emergent/raced_plan`: The next move as a race: which way out of the place where it stands does the wave light first, used by 1
-- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 10
+- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 11
 
 **`lib/kinds/`**
 
@@ -65,13 +65,12 @@ mV`, `pulse seen[k] for SHOW at 120 Hz`.
 
 - **Files**: circuit.params
 
-**Used by** (3)
+**Used by** (2)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L82.1 | The eye alone: the traits of a thing read from an image of 16 by 16 pixels | params (not pinned) |
 | lib/signs | Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard | params @4e77f5508fce |
-| playground |  | params (not pinned) |
 
 ## lib/signs: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard
 
@@ -715,7 +714,7 @@ one
 - **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
 - **Parts**: inputs; the areas; what drives them; the probe
 
-**Used by** (10)
+**Used by** (11)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -723,6 +722,7 @@ one
 | S03.2 | L68's questions on tokens and links with no place of their own | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S09.1 | The errand's memory on cells nobody assigned: the bench | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S09.2 | The errand's memory on cells nobody assigned, asked by the circuit itself | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| S09.3 | The same memory, silent about what it was never told | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S10.1 | A mark on a token nobody placed: one of a kind proposed, ruled out, and the next one | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S10.2 | A fact found by trying: keys proposed, refused and marked, until one opens; then known | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S10.3 | A fact found by trying, at the network's own pace | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
@@ -734,23 +734,23 @@ one
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `shown` | bus | `until` S09.2, S10.3, S10.4, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.1, S09.2, S10.1, S10.2, S10.3, S10.4, lib/emergent/learned_plan |
-| `current` | bus | `until` S09.2, S10.3, S10.4, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S10.1, S10.2, S10.3, S10.4, lib/emergent/learned_plan |
-| `link_back` | bus | `until` S09.1, S09.2, S10.3, S10.4, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, S10.3, S10.4, lib/emergent/learned_plan |
-| `link_on` | bus | `until` S09.1, S09.2, S10.3, S10.4, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, S10.3, S10.4, lib/emergent/learned_plan |
-| `shown_mix` | bus | `+=` S09.1, S09.2, S10.3, S10.4 |  |
-| `back_mix` | bus | `+=` S09.2, S10.3, S10.4 | S10.3, S10.4 |
-| `on_mix` | bus | `+=` S09.2, S10.3, S10.4 | S10.3, S10.4 |
-| `write_shown` | input |  | S09.1, S09.2, S10.3, S10.4 |
+| `shown` | bus | `until` S09.2, S09.3, S10.3, S10.4, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.1, S09.2, S09.3, S10.1, S10.2, S10.3, S10.4, lib/emergent/learned_plan |
+| `current` | bus | `until` S09.2, S09.3, S10.3, S10.4, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S10.1, S10.2, S10.3, S10.4, lib/emergent/learned_plan |
+| `link_back` | bus | `until` S09.1, S09.2, S09.3, S10.3, S10.4, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, S09.3, S10.3, S10.4, lib/emergent/learned_plan |
+| `link_on` | bus | `until` S09.1, S09.2, S09.3, S10.3, S10.4, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, S09.3, S10.3, S10.4, lib/emergent/learned_plan |
+| `shown_mix` | bus | `+=` S09.1, S09.2, S09.3, S10.3, S10.4 |  |
+| `back_mix` | bus | `+=` S09.2, S09.3, S10.3, S10.4 | S10.3, S10.4 |
+| `on_mix` | bus | `+=` S09.2, S09.3, S10.3, S10.4 | S10.3, S10.4 |
+| `write_shown` | input |  | S09.1, S09.2, S09.3, S10.3, S10.4 |
 | `back_brake` | bus |  | S10.3, S10.4, lib/emergent/learned_plan |
 | `back_pool` | bus |  | S10.3, S10.4, lib/emergent/learned_plan |
 | `on_brake` | bus |  | S10.3, S10.4, lib/emergent/learned_plan |
 | `on_pool` | bus |  | S10.3, S10.4, lib/emergent/learned_plan |
+| `write_link` | input |  | S09.2, S09.3, lib/emergent/learned_plan |
 | `back_used` | bus |  | S10.3, S10.4 |
 | `clear_link` | input |  | S10.3, S10.4 |
 | `on_used` | bus |  | S10.3, S10.4 |
 | `tonic` | input |  | S10.1, S10.2 |
-| `write_link` | input |  | S09.2, lib/emergent/learned_plan |
 | `current_brake` | bus |  | lib/emergent/learned_plan |
 | `current_pool` | bus |  | lib/emergent/learned_plan |
 | `inverse` | input |  | lib/emergent/learned_plan |
@@ -2015,13 +2015,16 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a pattern of the senses, heard in part by units that nothing writes" (8 statements): S08.1, S08.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (10 statements): S08.1, S08.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (37 statements): S08.1, S08.2
-- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3, S09.1, S09.2
+- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3, S09.1, S09.2, S09.3
 - "where the errand stands: the body's senses" (18 statements): S08.1, S08.3
-- "where the errand stands: the body's senses" (11 statements): S09.1, S09.2
-- "what the agent gives, played" (8 statements): S09.1, S09.2, S10.4
-- "a pattern of the senses, and the unit that knows it" (33 statements): S09.1, S09.2, S10.4
-- "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S09.1, S09.2, S10.4
-- "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S09.1, S09.2, S10.4
+- "where the errand stands: the body's senses" (11 statements): S09.1, S09.2, S09.3
+- "what the agent gives, played" (8 statements): S09.1, S09.2, S09.3, S10.4
+- "a pattern of the senses, and the unit that knows it" (33 statements): S09.1, S09.2, S09.3, S10.4
+- "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S09.1, S09.2, S09.3, S10.4
+- "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S09.1, S09.2, S09.3, S10.4
+- "the store heard by a need" (29 statements): S09.2, S09.3
+- "the question: a want to be somewhere starts a clock of beats, which asks the store" (28 statements): S09.2, S09.3
+- "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S09.2, S09.3
 - "the things of a kind: an assembly a kind, written onto each thing said to be one" (12 statements): S10.1, S10.2
 - "ruled out: what was proposed and refuted is held back" (7 statements): S10.1, S10.2
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map/map_plan_shared
