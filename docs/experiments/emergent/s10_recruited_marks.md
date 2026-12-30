@@ -18,6 +18,9 @@ keeps what it has supposed, seen refuted, believes and has looked at in states o
 names every token before it. S03's tokens have no module: a token is some thirty cells of an area, recruited when a
 thing is new. So a mark cannot be a latch beside the token; this experiment asks where it can be.
 
+The values of steps 1 to 3 moved by ±20 %, one at a time: [s10_moved_values.md](s10_moved_values.md) (tuning seeds;
+no weight is delicate, the beat at which step 3 writes a fact is).
+
 ## The question (written before any run)
 
 Can the network mark a token nobody placed, so that what it proposed and saw refuted is not proposed again and the
