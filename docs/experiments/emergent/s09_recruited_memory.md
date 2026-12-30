@@ -156,6 +156,23 @@ The errand asks only what a thing has. With the token's line doubled, the case m
 *Settings* (`every.py`, seeds 0 to 11, the three stores; `REL_IN` 1): at the floor as it is, `BY` 1 with `FROM` 1.1 or 1.35; at twice the floor (3.6, `NEW_LINK` 2.5), `BY` 2 `FROM` 2 with `HOLD_LINK` 0.7 or 1.2, and `BY` 2 `FROM` 1.6 with 1.2; at three times (5.4, `NEW_LINK` 3.4), `BY` 3 `FROM` 3 with 1.8.
 *Expected:* at the floor as it is no setting passes the four bars (0.98) in the three stores; at twice, with the hold raised, one does; with the hold as it is, `has` falls. *Judged* on seeds 12 to 19, the same bars, once. This is the last lead: if it fails, where it stands is written and the work stops.
 
+**Read (2026-12-30, seeds 0 to 11, GPU; `results/s09c_floor.txt`): no setting passes, and nothing was taken to seeds 12 to 19.** The lowest and highest of the three stores:
+
+| Floor | `BY` | `FROM` | `HOLD_LINK` | `has` | `lacks` | `bare` | `alone` |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1.8 | 1 | 1.1 | 0.7 | 1.00 | 0.79 to 0.82 | 1.00 | 0.83 to 0.93 |
+| 1.8 | 1 | 1.35 | 0.7 | 1.00 | 0.40 to 0.49 | 1.00 | 0.42 to 0.50 |
+| 3.6 | 2 | 2 | 0.7 | 0.99 to 1.00 | 0.52 to 0.66 | 0.99 to 1.00 | 0.53 to 0.63 |
+| 3.6 | 2 | 2 | 1.2 | 0.69 to 0.91 | 0.21 to 0.40 | 0.71 to 0.76 | 0.31 to 0.46 |
+| 3.6 | 2 | 1.6 | 1.2 | 0.96 to 1.00 | 0.30 to 0.60 | 0.71 to 0.76 | 0.75 to 0.80 |
+| 5.4 | 3 | 3 | 1.8 | 0.35 to 0.50 | 0.00 to 0.14 | 0.02 to 0.50 | 0.17 to 0.26 |
+
+- *Expected and seen:* no setting passes at the floor as it is. *Expected and wrong:* one at twice the floor passes; raising the hold makes it worse on every kind, and with the hold as it is `has` does not fall.
+- **Raising the floor and both lines widens nothing.** A stronger hold helps a link that one input has barely started to light itself fully, and at the lines tried the thing alone still starts it.
+- **What a thing says is the delicate side:** at the floor as it is, `alone` goes from 0.83 to 0.93 at `FROM` 1.1 to about half at 1.35 and a fifth at 1.8.
+
+*One reading more, to say where S10's store stands and not as a repair (written before the run):* `FROM` 0.9, S10's values, and 1.0, with `BY` 1, same bench and seeds. Expected: `lacks` and `alone` at 0.98 or more at 0.9 with `has` under 0.9; at 1.0 all four between 0.9 and 1.
+
 ## What stays given (step 1)
 
 - The store's four areas, their pools and their rule of excitability (S03's).
