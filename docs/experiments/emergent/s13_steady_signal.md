@@ -205,3 +205,22 @@ Both under a tenth. These two leak at rest (0.3 and 1.6 Hz at the worst), so the
 `flat` is 70d758e6ad06, `named` e64857b4cff2; `as S08` and `named as S08` are unchanged. The bench's closed path in the whole circuit (`change.py`) is still to be read.
 
 `flat`, 48 needs, *foretold:* `better` silent at every start; the detour still possible, since nothing but its time is against it; `go` and `take` wear once the worths are level. So 5 to 6 lives of 8 with the order at the end, not more: the bar of 7 is for the circuit with a cost of time.
+
+## The even signal in the bench: the detour gone, the worths unsteady (2026-12-30)
+
+`flat unpaid`, 24 needs, and `flat`, 48 needs, both seeds 0 to 7 (`results/s13_1_even_unpaid_gpu.*`, `results/s13_1_even_gpu.*`).
+
+| Bar, without reward | Read |
+|---|---|
+| The order in none of 8 | 0 of 8 |
+| The highest worth under 1.4 mV in 7 of 8 | 7 of 8 (one reached 2.24); it ends at 0.76 ± 0.03 (2.34 ± 0.21 after 12 needs with the uneven signal) |
+| No want over 4 mV in 7 of 8 | **Missed: 8 of 8 have some, 5.6 to 7.4 mV for the highest.** `better` is 7.1 ± 0.5 Hz after an act that changes the senses, 0.01 ± 0.01 after one that does not |
+
+*With reward:* 5 lives of 8 end with the order (5 to 6 foretold), 20 needs of 384 not met (57 before). **No life holds the detour to the end**, though seeds 2 and 6 run it for some needs; the empty store ends worth 0.42 ± 0.09 mV (2.54 ± 0.62 before). But the order is unsteady: most lives slip for a need or more again and again, and the worths jump
+by 2 to 4 mV between two reads 4 needs apart (seed 0, the start: 3.0, 0.4, 4.5). My forecast that `go` and `take` would wear steadily cannot be read in such swings (-0.030 ± 0.030 and -0.035 ± 0.034 mV a need from need 24).
+
+*What pays wants with no reward* (the signal alone, situations of equal worth): both signals fire at once, 4 to 8 spikes a cell a change each, with a spread of about 2 from one change to the next. The mean of the two nearly cancels; one change does not. It is not the short dip of the worth as one situation replaces another: letting the old one fade more gently changed
+nothing. Both sit too near their threshold.
+
+*A guess to measure, on why the worths jump:* the signal now answers to small differences, and the steps of learning (`ETA`, `ETA_V`) are those of a signal that did not. If a worth moves in one need by about the whole difference to the next one, or by more, it overshoots. `flat` over 16 needs, read at every need, will say: the slope of a worth's change on that difference. **Refuted if
+the slope is under 0.4;** the steps are then left as they are.
