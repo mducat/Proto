@@ -35,7 +35,7 @@ def life(job):
     better, worse = rate("better"), rate("worse")
     sensed = sum(k * (smooth(rate(n), 10) > 40) for k, n in ((1, "at_thing"), (2, "at_store"), (3, "holding")))
     on = sight > 40
-    rate_on = rate("reward") > 0
+    rate_on = smooth(rate("reward"), 10) > 30          # a pulse, not a stray spike of the input
     rows, seen, last, starts = [], set(), None, []
     ms = lambda n: n // BIN
     for t in range(ms(200), len(edges) - ms(500)):

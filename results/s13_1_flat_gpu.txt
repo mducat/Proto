@@ -1,0 +1,15 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\1_bench --gpu 8 --only "flat,as S08" --save D:\dev\Proto\results\scratch\wt\results\s13_1_flat_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'S13_SEEDS': '0:8', 'WEIGH': '4'} 2026-12-30T10:24:04
+S13.1 A signal of progress that a mere change of situation does not set off: the bench: 8 seeds (0 to 7), D:/dev/Proto/results/scratch/wt/experiments/emergent/s13_steady_signal/1_bench, on the GPU.
+
+  circuits: flat 67935ad1ac10, as S08 e08ffd626432
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  flat            0.62 ± 0.18    9.20 ± 2.44    6.52 ± 1.70    1.00 ± 0.00   16.43 ± 2.61    8.20 ± 2.22    0.91 ± 0.05    5.25 ± 0.25    5.12 ± 0.23    0.00 ± 0.00    2.23 ± 0.99    0.17 ± 0.07   28.96 ± 4.38
+    triage: 47 of 384 questions failed, first cause of each:
+        47  lost: given up, its time was over               
+      on seeds 0 (6), 1 (4), 2 (13), 3 (8), 4 (9), 5 (3), 6 (4)
+  as S08          1.00 ± 0.00   10.75 ± 0.49    4.00 ± 0.00    1.00 ± 0.00   11.53 ± 0.43    4.80 ± 0.01    1.00 ± 0.00    5.38 ± 0.18    5.38 ± 0.18    0.00 ± 0.00    0.00 ± 0.00   60.23 ± 1.68   29.33 ± 3.42
+    triage: 5 of 384 questions failed, first cause of each:
+         5  lost: given up, its time was over               
+      on seeds 3, 4, 5 (2), 7
+  rows kept: results/s13_1_flat_gpu.json (each failed question: triage --from it)

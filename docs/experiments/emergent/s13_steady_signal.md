@@ -1,6 +1,6 @@
 # Experiment S13: a signal of progress that a mere change does not set off (`experiments/emergent/s13_steady_signal/`)
 
-**State (2026-12-30): step 1, a bench, being built; nothing reported.** Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
+**State (2026-12-30): step 1, a bench, on tuning seeds; nothing reported. The signal pays no mere change any more; the wants do not wear without the false pay, so a cost of time is not what is missing; the start of a need still pays whatever act comes first, next to repair.** Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
 
 In S07 and S08 the order of an errand is learned from `better`, a population that fires when the learned worth of the situation rises. Once the situations are worth much it fires at *any*
 change of situation, forward, back or sideways (S08's doc, "What the signal pays"). With senses that do not matter, an act that only draws one of them again is paid for ever: about one
@@ -97,3 +97,26 @@ and 40) meet every one after it in 4 acts to the end, and the five others never 
   need (0.1 or more), and the short acts less; in `as S08` none loses 0.02. 48 needs may be too few to lose the order itself (5 mV to fall), so its loss is no longer the test.
 - **Refuted if** in `flat` the walks' slope is under 0.05 mV a need of loss, or not told from 0 (2 standard errors over the lives). Then what holds the wants with nothing paid is to be found before any cost of time is tuned.
 - `flat unpaid` is played apart and shorter (12 needs: a life without reward is many times longer).
+
+## The replay: the wants do not wear, and the start of a need pays whatever comes first (2026-12-30)
+
+`flat` (67935ad1ac10) and `as S08`, seeds 0 to 7, 48 needs, on the 4070 (`WEIGH=4`; `results/s13_1_flat_gpu.*`, read by `wants.py`):
+
+| | `flat` | `as S08` |
+|---|---|---|
+| Lives that end with the order | 5 of 8 | 8 of 8 |
+| The order held from need (those lives), needs not so after | 1 to 15, 0 | 8 to 12, 6 in all |
+| Needs not met, of 384 | 47 | 5 |
+| Slope of the right wants from there, walks, mV a need | **-0.006 ± 0.002** | 0.045 ± 0.004 |
+| short acts | -0.006 ± 0.004 | 0.014 ± 0.004 |
+| `better` after a walk, Hz (read at the act's end, when the new signal's pulse is mostly over) | 1.3 ± 0.3 | 52 ± 1 |
+| `better` after an act that changes nothing, Hz (the first run: 0.98 ± 0.02) | 0.16 ± 0.13 | 0.00 |
+
+- *The bar on the first need* (within 3) is missed: 0, 3, 3, 4, 4, 8, 9 and 12. The lives start, but later than in `as S08` (0 or 1). One life (seed 1) still has idle acts at 1.07 Hz: not looked into.
+- **The analysis is refuted by the bar written before the run:** without the false pay the walks lose 0.006 mV a need, where 0.2 was foretold and less than 0.05 refutes it.
+- *The three lives without the order had learned an errand of 5 acts* that begins with a useless one, the store before the thing (20 to 30 needs in a row; needs of 5 acts in seeds 0, 3 and 6). Then the wants of the empty store fall to 0 and the errand comes
+  apart. Whether that is wear or `worse` (that situation is worth 5.2, the next 3.7) was not separated.
+- **What pays the first act.** One life played with its spikes (seed 7, needs 7 to 12): the situation of a need's start comes from nothing, `better` fires at some 300 Hz for 200 ms, and the first choice is made in that time, its marks fresh. The act is paid whatever it is, at
+  each need. That is a false signal too, and it fits both results: the order holds where the first act was the right one, and a useless first act is held as well. Over the 11 needs of that life met in 4 acts, a cell of `better` fires 33 spikes round the first choice, 12 from the second to the fourth (from 36 down to 0.5, not at every need) and 20 at the reward.
+
+*What follows.* The cost of time was there to keep the order from wearing out, and nothing wears: it is not tuned. First the start of a need is closed too, its prediction written before the run: the useless first act goes, and the first act is paid only by what it brings.
