@@ -1,0 +1,12 @@
+# D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\marks.py recruited 5 600000 --gpu {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'ETA_V': '0.0002', 'ETA': '0.00033', 'DIP': '0.00066', 'COST': '0.000033', 'COST_V': '0.00005', 'WEIGH': '16', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '192'} 2026-12-31T00:37:10
+recruited, seed 5, 600 s (simulated in 216 s); trace 500 ms, eta 0.00033
+    31.7 s REWARD better  48.7 spikes a cell: unit 24 want 3 (on 275 ms, off 0 ms before) +4.20 mV; unit 9 want 2 (on 465 ms, off 965 ms before) +1.15 mV
+    82.7 s REWARD better  44.2 spikes a cell: unit 30 want 3 (on 230 ms, off 0 ms before) +4.22 mV; unit 32 want 2 (on 525 ms, off 1020 ms before) +1.20 mV
+   138.6 s REWARD better  47.6 spikes a cell: unit 15 want 3 (on 280 ms, off 0 ms before) +4.78 mV; unit 13 want 2 (on 4800 ms, off 1015 ms before) +2.11 mV
+   343.2 s REWARD better  40.0 spikes a cell: unit 15 want 3 (on 285 ms, off 0 ms before) +2.97 mV; unit 13 want 2 (on 4815 ms, off 950 ms before) +2.35 mV
+   400.8 s REWARD better  41.4 spikes a cell: unit 24 want 3 (on 265 ms, off 5 ms before) +2.59 mV; unit 26 want 2 (on 6415 ms, off 940 ms before) +2.56 mV
+   431.2 s REWARD better  37.5 spikes a cell: unit 30 want 3 (on 255 ms, off 5 ms before) +2.48 mV; unit 32 want 2 (on 500 ms, off 960 ms before) +0.93 mV
+   456.5 s REWARD better  47.4 spikes a cell: unit 16 want 3 (on 265 ms, off 0 ms before) +5.79 mV; unit 16 want 2 (on 505 ms, off 1015 ms before) +1.11 mV
+   541.8 s pay    better  13.3 spikes a cell: unit 26 want 2 (on 6480 ms, off 0 ms before) +5.61 mV; unit 25 want 1 (on 520 ms, off 7010 ms before) +0.00 mV
+   542.9 s REWARD better  34.2 spikes a cell: unit 24 want 3 (on 270 ms, off 0 ms before) +1.84 mV; unit 26 want 2 (on 6480 ms, off 975 ms before) +1.69 mV
+at 8 rewards: the act paid +3.61 ± 0.48 mV, the act before +1.64 ± 0.22 mV, whose want had stopped 980.00 ± 11.34 ms before
