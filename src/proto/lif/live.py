@@ -86,7 +86,8 @@ def _apply(copy, name: str, on) -> None:
 
 def play_live(lives: list, copies: list, advance, times, every: float = 50.0, stop: float | None = None) -> float:
     """Run `lives` (each a job's schedule as it goes, `Live`) on `copies` (their benches), `advance(ms)` moving
-    them all on, `times(k, name)` giving copy k's spikes of a population (ms) so far. Returns the end (ms): that
+    them all on, `times(k, name, since)` giving copy k's spikes of a population (ms) so far (those before `since` may be
+    left out: a wait doesn't read them). Returns the end (ms): that
     of the schedules, or `stop` if they go on past it (they are left where they are)."""
     pending: list[list] = [[] for _ in lives]  # each copy's events not yet applied: (t, order, name, on)
     seen = [0] * len(lives)
@@ -121,7 +122,7 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0, st
                         return "" if not back else "let go" if n == live.last else "rise"
 
                     onsets = [(at, n) for n in names
-                              if (at := hold(times(k, n), copies[k].sizes[n], start, now, rise(n))) is not None]
+                              if (at := hold(times(k, n, start), copies[k].sizes[n], start, now, rise(n))) is not None]
                     if onsets or now >= until - 1e-6:
                         at, which = min(onsets) if onsets else (None, None)
                         live.go_on(now, which)

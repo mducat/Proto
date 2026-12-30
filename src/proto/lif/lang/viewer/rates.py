@@ -77,8 +77,8 @@ def run_one(folder, condition: str | None, seed: int, gpu: bool, until: float | 
 
             advance, hear = listen(bench.net, [bench])
         else:
-            advance, hear = bench.run, lambda k, name: bench.spike_times(name)
-        end = play_live([live], [kept], advance, lambda k, name: kept.heard(hear(k, name)), stop=until)
+            advance, hear = bench.run, lambda k, name, since: bench.spike_times(name)
+        end = play_live([live], [kept], advance, lambda k, name, since: kept.heard(hear(k, name, since)), stop=until)
         if gpu and gpu != "lite":
             bench.net._flush(only_if_full=False)
         if expects is not None:

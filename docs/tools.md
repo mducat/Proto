@@ -775,6 +775,13 @@ brings `results/` back and removes the machine:
   is off, and what it had not sent back is lost (`results/` comes back every 5 minutes). Give about twice the time
   expected. If the command fails here, the machine is removed at once. A job killed by `proto.jobs` (or by hand) removes
   nothing: look at `pods`, then `.venv-lium\Scripts\lium rm POD -y`.
+- **The money.** No machine is rented that could bring the day over $2 (UTC day; `DAILY`, Mathias, 2026-12-30), by Lium's
+  own ledger, every thread's machines counted to the end of their `--hours`; nor one the balance would not pay to its
+  end. A thread that reads `LOW BALANCE` in a run's errors or in `pods` (under $3 left for new machines) tells Mathias.
+  At a balance of 0 Lium stops the machines 2 minutes later and keeps `/root` 24 hours: the run is lost.
+- **One large batch, on one machine.** Give a run all its conditions and seeds at once, not a machine each: `--gpu`
+  there makes batches of 1.5 million neurons (`remote.BATCH_NEURONS`; 400,000 here), about 48 copies of S10.4. Two
+  processes on one card are slower than one batch. Nothing comes back before a batch ends.
 - The machine is a third party's: only `src/`, `experiments/`, `pyproject.toml`, `README.md` and the commit's number go
   there, from the working tree (files not committed included, those git ignores not). No repository, docs, results or key.
 - Setup, once: `lium.io` installed in `.venv-lium`, the login of `lium init` (kept in the home folder), an SSH key of
@@ -790,11 +797,20 @@ question of the runs below is the same on both, seed by seed; the circuits' fing
 | L65 (201k neurons), per copy and step: 1, 2, 4, 8 copies | 22.6, 23.2, 30.9, 55 µs | 30.2, 29.5, 26.5, 24.5 µs |
 
 The 4070's L65 figures are those above ("Report runs made faster", "The inputs read only where a synapse reached"),
-not taken back to back. So one 3090 is worth one 4070 Laptop, not more: a small circuit is bound by the launches from
-Python, and a large one is as fast on the 4070 in batches of 1 or 2 copies as on the 3090 in batches of 8. The 3090's
-memory only lets the batch be large. What renting brings is several machines at once: the conditions of a report, or
-sets of its seeds, side by side. Three runs at once on one 3090 took 76 s against 96 one after the other (S10.1, 12
-seeds). Installing takes 1 to 4 minutes a machine, by its connection. No faster card (RTX 4090, 5080) has been tried.
+not taken back to back. So at the batches used on the 4070, a 3090 is no faster. **It is when its batch is large**: a step
+of 64 copies takes three times one of 4. S10.4 (32k neurons a copy), the first seconds
+of the run, one batch:
+
+| Copies | µs a step | µs a copy and step | Memory of the card |
+|---:|---:|---:|---:|
+| 4 | 54 | 13.5 | 1.1 GB |
+| 16 | 90 | 5.6 | 4.0 GB |
+| 32 | 116 | 3.6 | 6.1 GB |
+| 64 | 170 | 2.7 | 17.5 GB |
+
+A whole run (6 needs a life) took 1055 s with 4 seeds and 1903 s with 32: 264 s a seed against 59, 4.4 times the work an
+hour, and seeds 0 to 3 the same in both. It held 14 GB of the host's memory. Two processes of 32 copies gave 4.25 µs
+a copy and step, one of 32 alone 3.6. The same batches have not been timed on the 4070 (8 GB). Installing takes 1 to 4 minutes a machine, by its connection. No faster card (RTX 4090, 5080) has been tried.
 On Linux the tests pass but for the six that read `docs/` or a file not committed.
 
 ## Sleep during a run

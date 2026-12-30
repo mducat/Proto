@@ -259,9 +259,9 @@ def _run_live(spec, bench, condition: str, seed: int, until: float | None) -> tu
 
         step, hear = listen(bench.net, [bench])
     else:
-        step, hear = bench.run, lambda k, name: bench.spike_times(name)
+        step, hear = bench.run, lambda k, name, since: bench.spike_times(name)
     try:
-        play_live([live], [kept], advance, lambda k, name: kept.heard(hear(k, name)))
+        play_live([live], [kept], advance, lambda k, name, since: kept.heard(hear(k, name, since)))
     except _Enough:
         pass
     if gpu:

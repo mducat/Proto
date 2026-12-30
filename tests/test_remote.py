@@ -30,6 +30,8 @@ def test_the_machine_is_removed_whatever_happens(monkeypatch, fails):
     pod = type("P", (), {"id": "x", "price": 1.0})()
     monkeypatch.setattr(remote, "rent", lambda *args: pod)
     monkeypatch.setattr(remote, "lium", lambda *args: calls.append(args) or "")
+    monkeypatch.setattr(remote, "day", lambda: (0.0, 0.0))
+    monkeypatch.setattr(remote, "free", lambda ahead: 9.0)
     for name in ("install", "follow", "fetch"):
         def step(*args, name=name):
             if name == fails:
@@ -48,3 +50,33 @@ def test_no_key_is_sent(monkeypatch):
     monkeypatch.setattr(remote, "rent", lambda *args: pytest.fail("rented"))
     with pytest.raises(SystemExit):
         remote.run(["python"], {"LIUM_API_KEY": "sk"}, "RTX3090", 1, 30)
+
+
+def test_the_day_s_spending_is_capped_over_every_machine(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    ledger = {"pods": [{"days": [{"billing_day": f"{now:%Y-%m-%d}", "amount": 0.9}, {"billing_day": "2020-01-01", "amount": 5}]}]}
+    open_ = [{"price_per_hour": 0.2, "removal_scheduled_at": (now + timedelta(hours=2)).replace(tzinfo=None).isoformat()}]
+    node = {"price_per_hour": 0.2, "ram_gb": 64, "gpu_count": 1, "gpu_type": "RTX3090", "id": "n", "cpu_count": 8, "country_code": "FR"}
+    pod = {"pod": {"id": "p", "price_per_hour": 0.2, "ip": "h", "ports": {"22": 1}}, "termination_time": "then"}
+    answers = {"billing": ledger, "ps": open_, "ls": [node], "up": pod, "balance": {"balance_usd": 9.0}}
+    asked = []
+    monkeypatch.setattr(remote, "lium", lambda *args: asked.append(args[0]) or json.dumps(answers[args[0]]))
+    paid, ahead = remote.day()
+    assert paid == 0.9 and abs(ahead - 0.4) < 0.01
+    assert remote.rent("RTX3090", 3, 30).id == "p"
+    asked.clear()
+    with pytest.raises(SystemExit, match="not rented"):
+        remote.rent("RTX3090", 4, 30)
+    assert "up" not in asked
+
+
+def test_no_machine_is_rented_that_the_balance_would_not_pay_to_its_end(monkeypatch, capsys):
+    node = {"price_per_hour": 0.2, "ram_gb": 64, "gpu_count": 1, "gpu_type": "RTX3090", "id": "n"}
+    monkeypatch.setattr(remote, "machines", lambda *args: [node])
+    monkeypatch.setattr(remote, "day", lambda: (0.0, 0.5))  # 0.5 already promised to a machine rented now
+    monkeypatch.setattr(remote, "lium", lambda *args: json.dumps({"balance_usd": 1.0}) if args[0] == "balance" else pytest.fail(args[0]))
+    with pytest.raises(SystemExit, match="balance leaves"):
+        remote.rent("RTX3090", 3, 30)
+    assert "LOW BALANCE" in capsys.readouterr().err

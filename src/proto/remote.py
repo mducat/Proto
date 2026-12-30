@@ -7,7 +7,8 @@
 
 `run` rents a machine, sends the working tree's `src/` and `experiments/` (what git tracks or would track; no history,
 no docs, no results, no key), installs, runs the command, prints what it prints, brings back `results/`, and removes the
-machine, whether the command ended well or not. **`--hours` is given to Lium at the renting**: the machine is removed
+machine, whether the command ended well or not. No machine is rented that could bring
+the day over `DAILY`, counting every thread's, or that the balance would not pay to its `--hours`. **`--hours` is given to Lium at the renting**: the machine is removed
 then even if this PC is off, and what was not brought back is lost (`results/` comes back every 5 minutes).
 
 Needs the `lium` command in a venv of its own, `.venv-lium` (or its path in `LIUM`), and the login `lium init` keeps in
@@ -24,10 +25,15 @@ import subprocess
 import sys
 import tarfile
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+DAILY = 2.0  # $ a day (of Lium's, UTC) for all the project's threads together (Mathias, 2026-12-30)
+LOW, MARGIN = 3.0, 0.10  # $: under LOW left for new machines, Mathias is told to top up; MARGIN for what Lium has yet to
+# take (it takes every 5 minutes). At 0 the machines are stopped 2 minutes later and what they ran is lost
 GPU, RAM_GB = "RTX3090", 30  # Lium gives a machine of 32 GB as 30 or 31
+BATCH_NEURONS = 1_500_000  # in a batch of `--gpu` there: an RTX 3090 goes on gaining where the 4070 Laptop stops (`docs/tools.md`)
 SENT = ("src", "experiments", "pyproject.toml", "README.md")
 PACKAGES = ("numpy", "brian2", "cython", "cupy-cuda12x", "pytest", "setuptools")  # at the versions installed here
 KEY = Path.home() / ".ssh" / "lium_ed25519"  # made for the rented machines only
@@ -104,11 +110,42 @@ class Pod:
         return done.stdout
 
 
+def day() -> tuple[float, float]:
+    """What the account has paid today by Lium's own ledger, and what the machines rented now may still cost before
+    their removal: every thread's, since all rent on the one account."""
+    now = datetime.now(timezone.utc)
+    ledger = json.loads(lium("billing", "history", "--format", "json"))
+    paid = sum(d["amount"] for pod in ledger["pods"] for d in pod["days"] if d["billing_day"] == f"{now:%Y-%m-%d}")
+    open_, ahead = json.loads(lium("ps", "--format", "json")), 0.0
+    for pod in open_:
+        end = pod.get("removal_scheduled_at")
+        left = (datetime.fromisoformat(end).replace(tzinfo=timezone.utc) - now).total_seconds() / 3600 if end else 24.0
+        ahead += max(left, 0.0) * pod["price_per_hour"]
+    return paid, ahead
+
+
+def free(ahead: float) -> float:
+    """What the balance leaves for a new machine, those rented now paid to their removal; says so when it is low."""
+    left = json.loads(lium("balance", "--json"))["balance_usd"] - ahead - MARGIN
+    if left < LOW:
+        print(f"LOW BALANCE: ${left:.2f} left at Lium for new machines, under ${LOW:g}. Tell Mathias to top it up "
+              "(lium.io, account menu, Billing, Top up)", file=sys.stderr, flush=True)
+    return left
+
+
 def rent(gpu: str, hours: float, ram: float) -> Pod:
     found = machines(gpu, ram)
     if not found:
         raise SystemExit(f"no machine free with one {gpu} and {ram:g} GB of memory")
     node = found[0]
+    (paid, ahead), asked = day(), hours * node["price_per_hour"]
+    if paid + ahead + asked > DAILY:
+        raise SystemExit(f"not rented: ${paid:.2f} paid today, up to ${ahead:.2f} for the machines rented now, up to "
+                         f"${asked:.2f} for this one: over ${DAILY:g} a day. Ask for fewer --hours, or wait")
+    left = free(ahead)
+    if asked > left:
+        raise SystemExit(f"not rented: up to ${asked:.2f} for this machine, and the balance leaves ${left:.2f} once those "
+                         "rented now are paid to their end. Ask for fewer --hours, or have the account topped up")
     told = json.loads(lium("up", node["id"], "--name", "proto", "--ttl", f"{max(1, round(hours * 60))}m", "--no-backup",
                            "-y", "--json", "--timeout", "600"))
     pod = Pod(told["pod"])
@@ -135,7 +172,8 @@ def fetch(pod: Pod) -> None:
 def follow(pod: Pod, command: list[str], env: dict, every: float = 10.0) -> int:
     """The command run on the machine, apart from the connection; what it prints printed here; its exit code."""
     line = " ".join(map(shlex.quote, [".venv/bin/python" if command[0] == "python" else command[0], *command[1:]]))
-    sets = " ".join(shlex.quote(f"{k}={v}") for k, v in {"PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", **env}.items())
+    sets = " ".join(shlex.quote(f"{k}={v}") for k, v in {"PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
+                                                                   "PROTO_BATCH_NEURONS": str(BATCH_NEURONS), **env}.items())
     script = f"cd /root/proto; env {sets} {line} >/root/out 2>/root/err </dev/null; echo $? >/root/code"
     pod.do("rm -f /root/code; setsid nohup bash -c " + shlex.quote(script) + " >/dev/null 2>&1 </dev/null &")
     read, fetched = 0, time.monotonic()
@@ -170,6 +208,10 @@ def run(command: list[str], env: dict, gpu: str, hours: float, ram: float) -> in
         print(lium("rm", pod.id, "--name-only", "-y").strip(), file=sys.stderr)
         spent = (time.monotonic() - start) / 3600 * pod.price
         print(f"about ${spent:.3f}", file=sys.stderr, flush=True)
+        try:
+            free(day()[1])  # tells when the balance has become low
+        except SystemExit as e:  # Lium not answering: the run's own end is what counts
+            print(e, file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -188,7 +230,10 @@ def main(argv: list[str] | None = None) -> int:
                   f"{n['country_code']}  {n['tier']}  {n['huid']}")
         return 0
     if a.do == "pods":
+        paid, ahead = day()
         print(lium("ps"), lium("balance"), sep="\n")
+        print(f"today: ${paid:.2f} paid, up to ${ahead:.2f} more for the machines rented now, of ${DAILY:g} a day; "
+              f"${free(ahead):.2f} left for new machines")
         return 0
     if not command or not a.hours:
         p.error("run needs --hours, and the command after --")

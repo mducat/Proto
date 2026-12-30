@@ -141,7 +141,7 @@ def run(folder: str, condition: str, seed: int, sim: str, out: str) -> None:
         raw = Bench(circuit, c, seed=seed)
         raw.learning(False)
         bench = Drained(raw, names, set(spec.reads) | set(spec.watched), 400_000.0) if sim == "brian2" else raw
-        end = play_live([live], [bench], bench.run, lambda k, name: bench.spike_times(name))
+        end = play_live([live], [bench], bench.run, lambda k, name, since: bench.spike_times(name))
         bins = bench.bins if sim == "brian2" else None
     else:
         from proto.lif.sim.gpu import GpuBatch, listen

@@ -28,7 +28,8 @@ from dataclasses import dataclass, field
 EARLY_FIRST, EARLY_STEP, EARLY_ALPHA = 12, 4, 0.05  # a run with contrasts: the seeds before its first look, between two
 # looks, and the chance, over all its looks, of calling a contrast established where there is no difference
 
-BATCH_NEURONS = 400_000  # neurons in a GPU batch sized by `{name}_GPU=auto`: past it a copy's step costs more
+BATCH_NEURONS = int(os.environ.get("PROTO_BATCH_NEURONS", 400_000))  # neurons in a GPU batch sized by
+# `{name}_GPU=auto`: past it, on the RTX 4070 Laptop, a copy's step costs more; `proto.remote` sets more for its cards
 # (the neurons' kernel is bound by the device's memory: `docs/tools.md`, the batch's size)
 
 
@@ -122,7 +123,7 @@ class Experiment:
                 bench.run(ms)
                 bench.take_spikes()
 
-            play_live([live], [bench], advance, lambda k, name: bench.spike_times(name))
+            play_live([live], [bench], advance, lambda k, name, since: bench.spike_times(name))
             return self._measure(bench, live.info, condition)
         events, end, info = self.schedule(job)
         # Brian2 keeps the spikes of the windows recorded only, as the GPU does; with `watch`, every spike (its one
@@ -235,7 +236,7 @@ class Experiment:
             copy = Copy(nets[condition])
             if self.live is not None:
                 live = self.live((condition, seed))
-                play_live([live], [copy], copy.run, lambda k, name: copy.spike_times(name, _looked_from(live)))
+                play_live([live], [copy], copy.run, lambda k, name, since: copy.spike_times(name, _looked_from(live)))
                 info = live.info
             else:
                 events, end, info = self.schedule((condition, seed))
