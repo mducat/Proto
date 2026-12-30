@@ -8,7 +8,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 
 **At the root**
 
-- `lib/inputs`, used by 2
+- `lib/inputs`, used by 3
 - `lib/signs`: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard, used by 7
 
 **`lib/agent/`**
@@ -65,12 +65,13 @@ mV`, `pulse seen[k] for SHOW at 120 Hz`.
 
 - **Files**: circuit.params
 
-**Used by** (2)
+**Used by** (3)
 
 | Experiment | Title | Pins |
 |---|---|---|
 | L82.1 | The eye alone: the traits of a thing read from an image of 16 by 16 pixels | params (not pinned) |
 | lib/signs | Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard | params @4e77f5508fce |
+| playground |  | params (not pinned) |
 
 ## lib/signs: Signs agreed from shared successes: a sign made for an object seen, an object pointed to for a sign heard
 

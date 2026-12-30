@@ -2,7 +2,7 @@
 
 **State (2026-12-28): step 1 reported on 12 new seeds (152 to 163, GPU; not checked on Brian2): the bar is passed. With where to go asked of the recruited store, 11 lives of 12 end with the errand's order (bar 9), 12 of 12 with the answer played, 0 of 12 with the reward withheld, 0 of 12 with the store's lesion, where no need is met. The store names the right place in 0.96 ± 0.01 of the questions (982); the questions cost 5.2 ± 0.1 s a need; three lives of 12 lose two needs each to a key named for another. Innate share of the bench: 30.9 % of its synapses, against 88.1 % for S08's bench without a memory and 86.7 to 86.9 % for the agents with a wired store. The steps of a question are still paced by the protocol: step 2, not started.**
 
-**Step 3 (2026-12-30, tuning seeds, not reported):** asked about a thing it was never told about, the store as reported gives its only fact of that relation; a variant (`3_silent`) cures that for the errand's questions, and then gives a thing's own fact when it is asked for a relation it lacks. No repair stands yet.
+**Step 3 (2026-12-30, tuning seeds, not reported):** asked about a thing it was never told about, the store as reported gives its only fact of that relation; a variant (`3_silent`) cures that for the errand's questions, and then gives a thing's own fact when it is asked for a relation it lacks. Three leads, then a fourth, tried: no repair stands. The best values are S10's.
 
 First of three pieces of the plan Mathias approved on 2026-12-27 ("Oui c'est un bon plan"): the agent's memory, then the moment to choose, then the acts. In S07 and S08 the order of the errand's acts is learned and the situations are found, but what the agent knows of its world (what is kept where, which key opens which store) sits in a wired store, each thing and each link at its place (L128's, `lib/agent`), or is played by the protocol's table (the benches). Here that knowledge is on S03's store (`lib/emergent/recruited_tokens`), where a thing or a fact recruits its own cells.
 
@@ -105,7 +105,7 @@ Asked for by the project after the check above. `3_silent` is step 2's circuit (
 
 **This repair does not stand: see the next section, where a thing is asked for a relation it lacks.** What follows is what the errand's own questions show.
 
-**Read (2026-12-30, GPU, tuning seeds; `results/s09c_leads.txt`, `s09c_judged.txt`, `s09c_margin.txt`). Lead 1 passes every bar.** Its values are those now written in `3_silent`.
+**Read (2026-12-30, GPU, tuning seeds; `results/s09c_leads.txt`, `s09c_judged.txt`, `s09c_margin.txt`). Lead 1 passes every bar.** (Its values were written in `3_silent` until the next section; `as written` in `s09c_every.txt` is them.)
 
 | Relation (`BY` / `REL_IN`) | Token (`FROM`, `FROM_SHOWN`) | One fact: named | No fact: nothing named | Six facts: named |
 |---|---:|---:|---:|---:|
@@ -155,6 +155,37 @@ The errand asks only what a thing has. With the token's line doubled, the case m
 *What the two failures say.* A link lights above some level T (the floor and the cell's threshold). The relation alone reaches it near 1.3 times S10's weight, the token alone somewhere between 0.9 and 1.8. Each has to stay under T and the two together over it. The room between is widest with both at about the same share of T, and grows with T, while the cells' noise does not: so raise the floor and both lines with it. A higher floor also holds down a new link while it is recruited (`NEW_LINK` has to make up for it) and a lit link once its inputs are gone (`HOLD_LINK`).
 *Settings* (`every.py`, seeds 0 to 11, the three stores; `REL_IN` 1): at the floor as it is, `BY` 1 with `FROM` 1.1 or 1.35; at twice the floor (3.6, `NEW_LINK` 2.5), `BY` 2 `FROM` 2 with `HOLD_LINK` 0.7 or 1.2, and `BY` 2 `FROM` 1.6 with 1.2; at three times (5.4, `NEW_LINK` 3.4), `BY` 3 `FROM` 3 with 1.8.
 *Expected:* at the floor as it is no setting passes the four bars (0.98) in the three stores; at twice, with the hold raised, one does; with the hold as it is, `has` falls. *Judged* on seeds 12 to 19, the same bars, once. This is the last lead: if it fails, where it stands is written and the work stops.
+
+**Read (2026-12-30, seeds 0 to 11, GPU; `results/s09c_floor.txt`): no setting passes, and nothing was taken to seeds 12 to 19.** The lowest and highest of the three stores:
+
+| Floor | `BY` | `FROM` | `HOLD_LINK` | `has` | `lacks` | `bare` | `alone` |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1.8 | 1 | 1.1 | 0.7 | 1.00 | 0.79 to 0.82 | 1.00 | 0.83 to 0.93 |
+| 1.8 | 1 | 1.35 | 0.7 | 1.00 | 0.40 to 0.49 | 1.00 | 0.42 to 0.50 |
+| 3.6 | 2 | 2 | 0.7 | 0.99 to 1.00 | 0.52 to 0.66 | 0.99 to 1.00 | 0.53 to 0.63 |
+| 3.6 | 2 | 2 | 1.2 | 0.69 to 0.91 | 0.21 to 0.40 | 0.71 to 0.76 | 0.31 to 0.46 |
+| 3.6 | 2 | 1.6 | 1.2 | 0.96 to 1.00 | 0.30 to 0.60 | 0.71 to 0.76 | 0.75 to 0.80 |
+| 5.4 | 3 | 3 | 1.8 | 0.35 to 0.50 | 0.00 to 0.14 | 0.02 to 0.50 | 0.17 to 0.26 |
+
+- *Expected and seen:* no setting passes at the floor as it is. *Expected and wrong:* one at twice the floor passes; raising the hold makes it worse on every kind, and with the hold as it is `has` does not fall.
+- **Raising the floor and both lines widens nothing.** A stronger hold helps a link that one input has barely started to light itself fully, and at the lines tried the thing alone still starts it.
+- **What a thing says is the delicate side:** at the floor as it is, `alone` goes from 0.83 to 0.93 at `FROM` 1.1 to about half at 1.35 and a fifth at 1.8.
+
+*One reading more, to say where S10's store stands and not as a repair (written before the run):* `FROM` 0.9, S10's values, and 1.0, with `BY` 1, same bench and seeds. Expected: `lacks` and `alone` at 0.98 or more at 0.9 with `has` under 0.9; at 1.0 all four between 0.9 and 1.
+
+| `BY` 1, seeds 0 to 11 (`results/s09c_s10values.txt`) | Store | `has` | `lacks` | `bare` | `alone` |
+|---|---|---:|---:|---:|---:|
+| `FROM` 0.9 (S10's values) | one fact | 1.00 | 1.00 | 1.00 | 1.00 |
+| | two | 0.94 ± 0.03 | 1.00 | 1.00 | 1.00 |
+| | six | 0.93 ± 0.02 | 0.97 ± 0.01 | | 1.00 |
+| `FROM` 1.0 | one fact | 1.00 | 1.00 | 1.00 | 0.96 ± 0.04 |
+| | two | 0.98 ± 0.02 | 0.95 ± 0.02 | 1.00 | 1.00 |
+| | six | 0.95 ± 0.02 | 0.93 ± 0.02 | | 0.98 ± 0.01 |
+
+- *Expected:* right at 1.0. Wrong at 0.9: `has` is better than foretold, and `lacks` just misses 0.98 with six facts.
+- **Where it stands: no repair.** The best values found are S10's, which are now those written in `3_silent`. At them the store hardly ever answers what it does not know, and is silent on some 7 % of what it knows when it holds two facts or more. Asked by the circuit's own clock it lost more (45 questions of 240, further up); why the clock loses more than the questions put from outside is not read.
+- *As a law:* with one sum over one floor, what a store wrongly answers and what it leaves unsaid trade against each other. The relation's weight, the thing's, or both with the floor move the fault from one kind of question to another; none removes it.
+- *Not tried:* a rule that is not a sum, a link that only opens while a relation is named (it would end `alone`, not `lacks`), or the answer checked against the thing asked, by the link the other way.
 
 ## What stays given (step 1)
 

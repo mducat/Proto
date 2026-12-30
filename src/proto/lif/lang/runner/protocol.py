@@ -616,7 +616,8 @@ def _seeds(prefix: str):
     if asked.startswith("report:"):
         a, b = (int(x) for x in asked.split(":")[1:])
         if not any(set(range(a, b)) <= set(held) for held in (REPORT_SEEDS, MORE_REPORT_SEEDS)):
-            raise SystemExit(f"{asked}: not all report seeds of one set (100 to 139, or 140 to 259)")
+            raise SystemExit(f"{asked}: not all report seeds of one set ({REPORT_SEEDS[0]} to {REPORT_SEEDS[-1]}, or "
+                             f"{MORE_REPORT_SEEDS[0]} to {MORE_REPORT_SEEDS[-1]})")
         seeds = list(range(a, b))
     elif asked and asked != "tuning":
         from .tune import seeds_of
