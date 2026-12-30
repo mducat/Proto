@@ -295,14 +295,24 @@ them until one of those experiments is taken up again.
 - **A paid want repeated where it brings nothing does not always lose its weight** (2026-12-30, S11.3; S12.2's agent
   has the same lines): in four runs of `hold` at a store, 109 to 138 acts with nothing felt, the paid weight stays at
   7.0 to 7.6 mV, raised in about half the acts as much as the wear lowers it; in a fifth (seed 4) nothing raises it
-  and the wear ends the run in 72 acts. Only `better` raises these synapses, so the signal fires with nothing
-  changed (S13 found a want rising at rest on its bench). The run costs the need its time limit. Paid by S13's
-  signal held shut at rest, once it is in the agent; a step for an act with nothing felt cannot reach a paid synapse.
-- **A fact written twice can name a store as the key** (2026-12-30, S11.3): 5 asks in 3 lives of 6 with the step
-  (none in the lives without it, where few facts are written twice); the two hops run, the tokens are emptied, and a
-  store's token comes on alone at 30 Hz where the key should. The weights do not change between a right and a wrong
-  recall of the same fact. Not traced to its cells yet (`results/scratch/s11c_cells.py`); the body is then taken to a
-  store, where the line above keeps it.
+  and the wear ends the run in 72 acts. Read on the signal's spikes (three lives kept cell by cell): `better` fires at
+  0.85 to 1.05 Hz a cell all through the four runs, with `worth` at 145 Hz and `before` at 105, and not once in the
+  fifth (`worth` at 37 Hz, `before` at 30). The run costs the need its time limit. Paid by S13's signal held shut at
+  rest, once it is in the agent; a step for an act with nothing felt cannot reach a paid synapse.
+- **A later writing takes cells of an older fact, and the fact can then answer the older one's** (2026-12-30, S11.3;
+  the library's store, `lib/emergent/recruited_tokens`): at the end of a life of 24 needs, 124 to 209 of `link_on`'s
+  800 cells hold written synapses from both relations; a fact written a second time is driven in 67 to 94 cells of
+  which up to 21 are those of one fact of the showing. When 10 or more of them stand after the hop the older fact's
+  store is named in 4 asks of 15, and in none of the 29 where 4 or fewer stand (three lives, 57 second hops). The
+  body is then taken to a store, where the line above keeps it. The protection of a taken cell is an inhibition that
+  grows when it fires in a recruitment and falls at every recruitment it is not in (`cells until used balanced`):
+  not read on its weights, which the trace did not keep. Not paid; a protection that does not fall, or fewer second
+  writings (the line below), would be the places to start.
+- **One beat is short for a hop of a question** (2026-12-30, S11.3; the clock of beats is S03's and S09's too): a
+  relation named for one beat fires for 250 ms and the tokens are emptied 285 ms after it comes; the 126 hops that
+  hold light within 180 ms, and the 7 that fail by themselves were still filling when the relation went. The fact is
+  then sought by trying and written again, which is where the line above starts. `NAMED` and `LATE` in S11.3's
+  values give a hop more beats (default unchanged); being tried.
 - **`weights()` on the GPU finds its synapses once a question** (2026-12-30): a read of a want's weights searched
   every synapse of the copy each time (a third of a second a read, two thirds of a life's time in S11.3); the places
   are now kept by question (`_Copy._found`, `tests/test_gpu.py`). The cache is by copy and never emptied: a circuit
