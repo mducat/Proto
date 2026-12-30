@@ -1,0 +1,18 @@
+WIRING = "even"
+AND = {w: 10, veto: 250}
+tonic : rate=47
+steady, answer, stop : rate=100
+worth, now, lately, better, worse : size=100
+worth.steady     : w=3
+held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
+sight            : w=4.2 ?SIGHT_W, depress=(0.5, 1)
+sit_old          : w=0.5 ?STAY
+sit_new, at_rest : AND
+changed_lately   : w=0.8 ?LATELY
+just_changed, outdone : w=9
+held_in.until, sight.until : w=300
+CHANGES = 150 ?CHANGES
+
+now.steady, lately.steady : w=2.5 ?ON
+now.worth : w=1.0 ?NOW
+lately.worth : w=0.064 ?LATE, slow=True

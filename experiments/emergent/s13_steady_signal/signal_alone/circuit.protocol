@@ -1,0 +1,16 @@
+experiment SIG
+conditions "as is"
+seeds "SIG"
+schedule:
+    on tonic, steady
+    wait 300
+    rng = draw(5)
+    was = 0
+    for n in range(int(CHANGES)):
+        k = int(rng.integers(LEVELS - 1))
+        k = k + (k >= was)
+        score k as "to" expect None label n
+        on answer[k]
+        wait 1000
+        off answer[k]
+        was = k

@@ -1,0 +1,49 @@
+title "The signal of progress alone: what a step there and back pays"
+# Six situations of given worths, one played after another, by lot; 25 settings each of `better` and `worse` listen at once (a balance `UB` by a drive `UF`). `scan.py` plays it and reads the pairs that cancel over a closed path.
+index s : LEVELS
+part "a situation comes, played"
+    input tonic
+    input steady
+    input stop
+    input answer : LEVELS
+    register held_in : LEVELS cleared by stop
+    held_in <- answer
+    bus sight : LEVELS
+    sight[s] += held_in[s]
+    sit_old[s] = slow(any(held_in[s]))
+    sit_new[s] = held_in[s] & !sit_old[s]
+    just_changed = any(sit_new)
+    changed_lately = slow(any(just_changed))
+    at_rest = tonic & !changed_lately
+    if SOLO:
+        outdone[s] = any(sit_new[!=s])
+        held_in[s] until outdone[s]
+        sight[s] until outdone[s]
+    bus worth, now, lately
+    bus better : 25
+    bus worse : 25
+    worth += steady
+    for i in range(LEVELS):
+        worth += sight[i] : w=WORTHS[i]
+    now += steady
+    now += worth
+    lately += steady
+    lately += worth
+    for a in range(5):
+        for b in range(5):
+            better[5 * a + b] += now : w=G
+            better[5 * a + b] until lately : w=G * UB[a]
+            if UF[b] > 0:
+                better[5 * a + b] += steady : w=UF[b]
+            if UF[b] < 0:
+                better[5 * a + b] until steady : w=-UF[b]
+            better[5 * a + b] until just_changed : w=BLIND
+            better[5 * a + b] until at_rest : w=REST
+            worse[5 * a + b] += lately : w=G
+            worse[5 * a + b] until now : w=G * UB[a]
+            if UF[b] > 0:
+                worse[5 * a + b] += steady : w=UF[b]
+            if UF[b] < 0:
+                worse[5 * a + b] until steady : w=-UF[b]
+            worse[5 * a + b] until just_changed : w=BLIND
+            worse[5 * a + b] until at_rest : w=REST

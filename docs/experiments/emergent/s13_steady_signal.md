@@ -192,3 +192,16 @@ fall from the top was not seen (`worse` 0 in 11 falls).
 - *Without reward*, lives as long as the paid ones take to learn (24 needs): the order in none of 8; no want over 4 mV in 7 lives of 8; the highest worth under 1.4 mV in 7 of 8.
 - *What evenness will not give, foretold:* once the worths are level the right steps earn nothing, so `go` and `take` still wear, and the detour is no worse than the direct errand but for the time it takes. These are for the cost of time; `flat` is its lesion.
 - *A cycle?* Seed 4 lost its first want, its start's worth fell (3.7 to 0.6), and it learned the errand again. If that is a cycle, a life of 96 needs shows a second loss some 30 needs after the return.
+
+**The settings, found on the signal alone** (`signal_alone/scan.py`: six worths, 150 changes drawn by lot, one seed, Brian2; spikes a cell over the 520 ms of a change). Before (0.55 for both), rises of 0.1 to 0.6, 0.6 to 1.1, 1.1 to 2.1 and over 2.1 mV gave `better` 4, 6, 15 and 30; the same falls gave `worse` 0.2, 1.6, 7 and 22. With
+`EVEN_UP` 0.50, `READY_UP` 0.5, `EVEN_DOWN` 0.47, `READY_DOWN` 3, a step there and back leaves, over the 15 pairs of worths:
+
+| | paid by the rise | left by the trip |
+|---|---|---|
+| worths 1.5 to 6 mV | 34.5 | -1.4 |
+| worths 0.7 to 1.45 mV | 11.8 | -0.8 |
+
+Both under a tenth. These two leak at rest (0.3 and 1.6 Hz at the worst), so the closing at rest is firmer (`REST` 20, 12 before), and in the weights a fall now takes from a want what a rise gives (`DIP` 0.001, as `ETA`; it already did on the worths). The start of a need is closed for longer (`NOWHERE` 1.2).
+`flat` is 70d758e6ad06, `named` e64857b4cff2; `as S08` and `named as S08` are unchanged. The bench's closed path in the whole circuit (`change.py`) is still to be read.
+
+`flat`, 48 needs, *foretold:* `better` silent at every start; the detour still possible, since nothing but its time is against it; `go` and `take` wear once the worths are level. So 5 to 6 lives of 8 with the order at the end, not more: the bar of 7 is for the circuit with a cost of time.

@@ -145,10 +145,10 @@ part "what a situation is worth, and its change (lib/emergent/learned_value's li
         now += steady
         now += worth
         better += now : w=PULL
-        better until lately : w=PULL * EVEN
+        better until lately : w=PULL * EVEN_UP
         better += steady : w=READY_UP
         worse += lately : w=PULL
-        worse until now : w=PULL * EVEN
+        worse until now : w=PULL * EVEN_DOWN
         worse += steady : w=READY_DOWN
     if not SOLO:                                # as S06 to S08: the worth itself against a copy of its late copy
         bus worth, lately, before, better, worse
