@@ -39,6 +39,7 @@ def tree_memory(pid: int) -> float:
     k32, psapi = ctypes.windll.kernel32, ctypes.windll.psapi
     k32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
     k32.OpenProcess.restype = wintypes.HANDLE
+    k32.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(ctypes.c_ulonglong)] * 4
     snap = k32.CreateToolhelp32Snapshot(2, 0)
     children: dict[int, list[int]] = {}
     entry = Entry()
@@ -48,18 +49,25 @@ def tree_memory(pid: int) -> float:
         children.setdefault(entry.parent, []).append(entry.pid)
         more = k32.Process32Next(snap, ctypes.byref(entry))
     k32.CloseHandle(snap)
-    total, todo, seen = 0, [pid], set()
+    total, todo, seen = 0, [(pid, 0)], set()
     while todo:
-        p = todo.pop()
+        p, parent_born = todo.pop()
         if p in seen:
             continue
         seen.add(p)
-        todo += children.get(p, [])
         handle = k32.OpenProcess(0x1000 | 0x0010, False, p)  # query limited information, read
-        if handle:
+        if not handle:
+            continue
+        times = [ctypes.c_ulonglong() for _ in range(4)]
+        k32.GetProcessTimes(handle, *map(ctypes.byref, times))
+        born = times[0].value
+        # Windows gives a dead process's id to a new one, and an orphan keeps its dead parent's: a process older than
+        # its parent is an orphan of another, not ours.
+        if born >= parent_born:
             counters = Counters()
             counters.cb = ctypes.sizeof(Counters)
             if psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):
                 total += counters.private
-            k32.CloseHandle(handle)
+            todo += [(c, born) for c in children.get(p, [])]
+        k32.CloseHandle(handle)
     return total / 2**30

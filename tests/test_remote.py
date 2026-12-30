@@ -94,3 +94,17 @@ def test_a_machine_whose_gpu_was_reported_faulty_is_not_rented_again(monkeypatch
     assert remote.faults() == {"p1": "2026-12-30T02:50"} and remote.faulty() == {"bad"}
     with pytest.raises(SystemExit, match="no machine free"):
         remote.rent("RTX3090", 1, 30)
+
+
+def test_a_run_left_alone_on_its_machine_is_taken_up_again(monkeypatch):
+    done = []
+    pod = {"id": "abc-1", "price_per_hour": 0.2, "ip": "h", "ports": {"22": 1}}
+    monkeypatch.setattr(remote, "lium", lambda *args: done.append(args[0]) or (json.dumps([pod]) if args[0] == "ps" else ""))
+    monkeypatch.setattr(remote, "watch", lambda p: 0)
+    monkeypatch.setattr(remote, "fetch", lambda p: done.append("fetch"))
+    monkeypatch.setattr(remote, "day", lambda: (0, 0))
+    monkeypatch.setattr(remote, "free", lambda ahead: 9.0)
+    monkeypatch.setattr(remote, "faults", dict)
+    assert remote.attach("abc") == 0 and done == ["ps", "fetch", "rm"]
+    with pytest.raises(SystemExit, match="no machine rented"):
+        remote.attach("zzz")

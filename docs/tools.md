@@ -769,7 +769,8 @@ on if the PC does, and the thread learns of them at its next message. A job on B
 brings `results/` back and removes the machine:
 
     .venv\Scripts\python -m proto.remote machines                     # what is free, the cheapest first (--gpu RTX4090)
-    .venv\Scripts\python -m proto.jobs start NAME --ram 1 --out results/FILE.txt -- python -m proto.remote run --hours 2 --env K=V -- python -m proto.lif.lang run FOLDER --gpu
+    .venv\Scripts\python -m proto.jobs start NAME --ram 3 --out results/FILE.txt -- '.venv\Scripts\python' -m proto.remote run --hours 2 --env K=V -- python -m proto.lif.lang run FOLDER --gpu
+    .venv\Scripts\python -m proto.remote attach 2ec34a44              # a run whose follower was stopped here: it goes on alone there; this follows it to its end
     .venv\Scripts\python -m proto.remote pods                         # what is rented now, and what is left on the account
 
 - **Billing stops by itself.** `--hours` is given to Lium with the renting: the machine is removed then even if this PC

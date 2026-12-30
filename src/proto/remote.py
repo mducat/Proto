@@ -183,13 +183,17 @@ def fetch(pod: Pod) -> None:
         tar.extractall(ROOT, filter="data")  # nothing outside this folder, no links out of it
 
 
-def follow(pod: Pod, command: list[str], env: dict, every: float = 10.0) -> int:
+def follow(pod: Pod, command: list[str], env: dict) -> int:
     """The command run on the machine, apart from the connection; what it prints printed here; its exit code."""
     line = " ".join(map(shlex.quote, [".venv/bin/python" if command[0] == "python" else command[0], *command[1:]]))
     sets = " ".join(shlex.quote(f"{k}={v}") for k, v in {"PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
                                                                    "PROTO_BATCH_NEURONS": str(BATCH_NEURONS), **env}.items())
     script = f"cd /root/proto; env {sets} {line} >/root/out 2>/root/err </dev/null; echo $? >/root/code"
     pod.do("rm -f /root/code; setsid nohup bash -c " + shlex.quote(script) + " >/dev/null 2>&1 </dev/null &")
+    return watch(pod)
+
+
+def watch(pod: Pod, every: float = 10.0) -> int:
     read, fetched = 0, time.monotonic()
     while True:
         ended = pod.do("cat /root/code 2>/dev/null || true").strip()  # before the output, so that none is missed
@@ -210,11 +214,28 @@ def run(command: list[str], env: dict, gpu: str, hours: float, ram: float) -> in
     if any("KEY" in k.upper() or "TOKEN" in k.upper() or "SECRET" in k.upper() for k in env):
         raise SystemExit("no key goes to a rented machine")
     start, pod = time.monotonic(), rent(gpu, hours, ram)
-    try:
+
+    def played() -> int:
         install(pod)
         print(f"installed after {time.monotonic() - start:.0f} s", file=sys.stderr, flush=True)
+        return follow(pod, command, env)
+
+    return to_the_end(pod, played, start)
+
+
+def attach(name: str) -> int:
+    """A run whose follower was stopped here goes on alone on its machine: followed again, to the same end."""
+    pod = next((p for p in json.loads(lium("ps", "--json")) if p["id"].startswith(name)), None)
+    if pod is None:
+        raise SystemExit(f"no machine rented now has an id that starts with {name}")
+    return to_the_end(pod := Pod(pod), lambda: watch(pod), time.monotonic())
+
+
+def to_the_end(pod: Pod, played, start: float) -> int:
+    """`played` (its exit code), the results brought back, the machine removed whatever happened."""
+    try:
         began = time.monotonic()
-        code = follow(pod, command, env)
+        code = played()
         print(f"ran {time.monotonic() - began:.0f} s, exit code {code}", file=sys.stderr, flush=True)
         fetch(pod)
         return code
@@ -235,7 +256,8 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     command = argv[argv.index("--") + 1:] if "--" in argv else []
     p = argparse.ArgumentParser(prog="python -m proto.remote", description=__doc__.split("\n")[0])
-    p.add_argument("do", choices=("machines", "run", "pods"))
+    p.add_argument("do", choices=("machines", "run", "pods", "attach"))
+    p.add_argument("pod", nargs="?", help="attach: the start of its id at Lium")
     p.add_argument("--gpu", default=GPU, help=f"its name at Lium ({GPU})")
     p.add_argument("--ram", type=float, default=RAM_GB, help=f"GB of memory at least ({RAM_GB})")
     p.add_argument("--hours", type=float, help="the machine is removed then, whatever happens here")
@@ -252,6 +274,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"today: ${paid:.2f} paid, up to ${ahead:.2f} more for the machines rented now, of ${DAILY:g} a day; "
               f"${free(ahead):.2f} left for new machines")
         return 0
+    if a.do == "attach":
+        return attach(a.pod or p.error("attach needs the machine's id"))
     if not command or not a.hours:
         p.error("run needs --hours, and the command after --")
     return run(command, dict(e.split("=", 1) for e in a.env), a.gpu, a.hours, a.ram)

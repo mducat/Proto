@@ -119,3 +119,17 @@ def test_a_job_waits_for_room(name, monkeypatch):
                        "after": None, "ram": 12.0, "out": str(jobs._file(name, "out")), "err": str(jobs._file(name, "err"))})
     jobs._run(name)
     assert jobs._read(name)["status"] == "done" and not running
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
+def test_the_memory_of_a_tree_counts_its_children():
+    from proto.memory import tree_memory
+
+    inner = "import time; x = bytearray(300 << 20); print('up', flush=True); time.sleep(30)"
+    outer = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {inner!r}])"
+    held = subprocess.Popen([sys.executable, "-c", outer], stdout=subprocess.PIPE)
+    try:
+        held.stdout.readline()
+        assert 0.3 < tree_memory(held.pid) < 0.6
+    finally:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(held.pid)], capture_output=True)
