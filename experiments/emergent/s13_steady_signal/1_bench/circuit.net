@@ -150,6 +150,18 @@ part "what a situation is worth, and its change (lib/emergent/learned_value's li
         worse += lately : w=PULL
         worse until now : w=PULL * EVEN_DOWN
         worse += steady : w=READY_DOWN
+        if ENDED:                               # the situation goes out as the need is met: `worse` took it for a loss, and charged the very act that the reward follows
+            worse until errand_over : w=BEGUN_HOLD
+        if FLOOR:                               # `better` closed by what the situation that comes is worth, `worse` by what the one that goes was: a step across the floor is paid up and charged down alike
+            bus enough, was_enough
+            enough += now
+            enough until steady
+            was_enough += lately
+            was_enough until steady
+            low = tonic & !enough & !errand_over   # the need met, the reward must go through, and its situation is gone by then
+            was_low = tonic & !was_enough
+            better until low : w=SHUT
+            worse until was_low : w=SHUT
     if not SOLO:                                # as S06 to S08: the worth itself against a copy of its late copy
         bus worth, lately, before, better, worse
         worth += steady

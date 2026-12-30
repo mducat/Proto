@@ -57,7 +57,10 @@ DIP = (0.001 ?DIP) if SOLO else 0.0003   # with `SOLO` a fall takes from a want 
 
 # what a situation is worth (S06's repaired rule, its values)
 steady           : rate=100
-worth, now, lately, before, better, worse : size=100
+worth, now, lately, before, better, worse, enough, was_enough : size=100
+enough.now, was_enough.lately : w=12 ?CALL
+enough.until, was_enough.until : w=16 ?BAR     # with `CALL`, the floor: open from between 1.0 and 1.5 mV
+low, was_low     : AND
 worth.steady     : w=3 ?WORTH_ON
 lately.steady    : w=2.5 ?LATELY_ON
 before.steady    : w=2.5 ?BEFORE_ON

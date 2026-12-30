@@ -364,3 +364,21 @@ Bars after round 2: the order in 7 of 8, **no**; no change without progress paid
 
 **The reward pays about what it did; `use` goes down as a fall is made to take more.** So my guess (the firmer rest eats the reward) is wrong, and the act is charged at some moment. The coordinator's guess, the end of the need, is not shown by this: when it is charged is to be seen in one paid life with its spikes (`at_reward.py`, `recruited` of round 2, seed 1, queued on the GPU; a first
 life of 110 s on Brian2 met no need, and showed nothing).
+
+## The act is charged as its need ends; round 3's circuit settled (2026-12-30)
+
+**When `use` is charged** (`results/s13_1_round2_at_reward.txt`; `recruited` of round 2, seed 1, 12 rewards, spikes kept, on the GPU): the reward comes with the need met, the situation goes out some 50 ms later, and `worse`, which reads a worth gone to nothing, fires at 118 Hz from 50 to 100 ms after the reward's start, then nothing. Over the 12 rewards `worse` goes from 0 to 13.3 spikes a cell and `better` from 53.1 to 9.9: from
+the fifth on, a fall that takes twice weighs more than the reward. The coordinator's guess (the end of the need) is right for this life; mine was wrong twice, on the reward's rest above and on its first reading.
+
+**Two changes to the circuit** (`ENDED`, `FLOOR`; `as S08` e08ffd626432 and `named as S08` 9d30f3325f24 as before, `recruited` 7c7c3614d1d8 with the values below): `worse` is closed from the end of a need to the next one; the floor, open from between 1.0 and 1.5 mV, and not applied once the need has ended (it would close the reward, its situation being gone).
+
+**The setting changed for a finer one.** The one of the section above sees no step under 1.6 times. On other seeds (1 and 2) and worths 1.25 times apart, `better` 0.54/1.2 with `worse` 0.50/3 (chosen among 625 pairs on those same runs: `results/s13_signal_fine.txt`):
+
+| | |
+|---|---|
+| one step up of 1.25 times | 4.5 spikes, 3.4 for the least of the five |
+| there and back: one step of 1.25; more; the wide worths | -1.3 ± 0.4; -3.6 ± 0.4; -8.5 ± 1.3 |
+| between equal worths of 0.7; 2; 2.6 mV, `better` and `worse` | 0.00, 0.00; 0.96, 0.84; 0.61, 0.44 |
+
+Bar 1 passes. Bar 2 as written (nothing told from 0) does **not**: a trip there and back costs a little everywhere, the side that cannot pay a circle; kept, and said. Bar 3 passes: steps of 1.25 times, some 7 between the floor and the cap, hence the prediction, an errand of about 7 acts at most, and 3 or 4 if the store's worth stays at 2.6 mV as it did.
+These are the circuit's values as written now; the rounds before ran with `FLOOR=0 ENDED=0` and the values given with them.
