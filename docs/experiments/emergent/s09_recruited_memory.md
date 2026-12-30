@@ -124,6 +124,15 @@ Asked for by the project after the check above. `3_silent` is step 2's circuit (
 
 *Not done:* a report on new seeds, and the repair in the agent. S10's store has the same weak token's line; moving it there is a change to that experiment. The bench never asks a thing that has one fact for another relation that it lacks.
 
+### Every thing asked for every relation (written on 2026-12-30, before the run)
+
+The errand asks only what a thing has. With the token's line doubled, the case most at risk is a thing that has one fact asked for another relation: its own line could light the fact it has. *Run* (`every.py`; tuning seeds 0 to 19): after the showing, each thing met is asked for each of the four relations (kept in, keeps, opened by, opens), at the pace of the circuit's clock but from outside, since the clock asks only from a need. Three stores: one fact, two (a thing's store, the store's key), six. A key that opens two stores has two answers and is not asked that.
+- `has`: a relation it has, either way round. `lacks`: a relation it has not, the thing having another fact (one to three). `bare`: a thing with no fact at all. `alone`: a thing with facts, no relation named.
+- Beside it, the circuit as reported (`BY=2 REL_IN=2 FROM=0.9 FROM_SHOWN=0.9`).
+
+*Expected:* `lacks` and `alone` hold, because in the runs above a store asked for (which then stands lit, with its own fact `opened by`) never went on to its key. If one gives way it is `lacks`, in the store of six facts, and it gives the fact the thing has. As reported, `lacks` fails as `bare` does: another thing's fact of the relation asked, or none where the store holds no such relation.
+*Bars:* each of the four at 0.98 or more in each of the three stores. All passed: a report on seeds never read. One missed: no report; it is repaired or written down.
+
 ## What stays given (step 1)
 
 - The store's four areas, their pools and their rule of excitability (S03's).

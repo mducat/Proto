@@ -33,6 +33,10 @@ measure went = correct("went")
 measure unnamed = mean_of([g is None for g in of("went")])
 measure kept = correct("kept")
 measure silent = mean_of([g is None for g in of("unknown")])       # ONE_FACT: asked for a thing with no fact, nothing is named
+measure has = correct("has")                                        # EVERY: a thing asked for a relation it has, either way round
+measure lacks = mean_of([g is None for g in of("lacks")])           # a thing that has another fact, asked for a relation it has not
+measure bare = mean_of([g is None for g in of("bare")])             # a thing that has no fact
+measure alone = mean_of([g is None for g in of("alone")])           # a thing that has facts, no relation named
 measure learned = float(good(max(0, len(of("acts")) - LAST)))
 measure after = first_good()
 measure acts = mean_of([a for a, m in zip(of("acts")[-LAST:], of("met")[-LAST:]) if m])
@@ -137,6 +141,34 @@ def ask_all(kind, fit, stores, token_of):  # each need's thing asked for its sto
         else:
             probe(i, TO_STORE, token_of[stores[i]], kind, f"{i} store")
             probe(i, TO_THING, token_of[fit[i]], kind, f"{i} key")
+
+def asked(what, r, expected, kind, tag):   # any thing, any relation, at the clock's pace: named one beat, the tokens put out three beats later
+    recall(what)
+    pulse clear_link for 250
+    wait 400
+    if r is not None:
+        pulse told_rel[r], told_inv[r] for 300     # a question names its relation on both sides
+    wait 375
+    pulse clear_shown, clear_current for 250
+    wait 875
+    read name over 100 above 20 as kind expect expected label tag
+    wait 200
+
+def ask_every(met, facts):                 # met: {token: how it is known}; facts: [(token, relation, token)]
+    _known = {}
+    for a, r, b in facts:
+        _known.setdefault((a, r), []).append(b)
+        _known.setdefault((b, INV[r]), []).append(a)
+    for t, what in met.items():
+        _of = [k for k in _known if k[0] == t]
+        for r in range(RELATIONS):
+            _to = _known.get((t, r), [])
+            if len(_to) == 1:
+                asked(what, r, _to[0], "has", f"{t} {MOVES[r]}")
+            elif not _to:                  # a key that opens two stores has two answers: not asked
+                asked(what, r, None, "lacks" if _of else "bare", f"{t} {MOVES[r]}")
+        if _of:
+            asked(what, None, None, "alone", f"{t} nothing named")
 
 def errand_for(n, i, body, ways, effect, fit, key_things, stores, place_of, token_of):   # one need, from its onset to its being met or withdrawn
     question "need %d" % n
@@ -250,19 +282,30 @@ schedule:
 
     # the facts, shown once: what meets a need, the store it is kept in, the key that opens the store
     on learning
+    met, facts = {}, []
     for i in range(NEEDS):
         first_met(i, ("need", i))
+        met[i] = ("need", i)
         if ONE_FACT and i > 0:
             continue
         token_of[stores[i]] = 3 + i
         shown_next(seen_as[stores[i]], R_KEPT_IN, 3 + i)
+        met[3 + i] = seen_as[stores[i]]
+        facts.append((i, R_KEPT_IN, 3 + i))
+        if EVERY == 2:
+            continue
         if fit[i] in token_of:
             shown_next(seen_as[fit[i]], R_OPENED_BY)
         else:
             token_of[fit[i]] = 6 + len(token_of) - (i + 1)
             shown_next(seen_as[fit[i]], R_OPENED_BY, token_of[fit[i]])
+        met[token_of[fit[i]]] = seen_as[fit[i]]
+        facts.append((3 + i, R_OPENED_BY, token_of[fit[i]]))
     place_of = {t: o for o, t in token_of.items()}
     wait 300
+    if EVERY:
+        ask_every(met, facts)
+        return
     ask_all("taught", fit, stores, token_of)
     clear_all()
 
