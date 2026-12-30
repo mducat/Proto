@@ -285,3 +285,11 @@ smoothly, to near 3 mV.
 - Circles: 5 needs or more lost in them in at most 1 life of 8, in both arms (4 of 8 here). **If 3 or more, the circles are not held by the signal's lean.**
 - `flat`: once the worths are level the right steps are taxed as well, so the order is learned in 6 lives or more and then slips.
 - `recruited`: the worths rise along the errand at need 48 (start < at the thing < in hand < at the store) in 7 lives of 8; the order at the end in 7 of 8, which is the bar. **If `flat` does as well, the cost of time is not what holds it.**
+
+**Round 1 without reward** (`flat unpaid`, 24 needs, seeds 0 to 7; `results/s13_1_small_unpaid_gpu.*`; read after round 2 was written and queued, before it started): **the bar is missed.** A want over 4 mV in 8 lives of 8 (at most 1 foretold), the highest 6.66 ± 0.26 mV; the highest worth ends at 2.33 ± 0.23 mV, and one life only keeps all under 1.4. 7 lives of 8 lose 5 needs or more in
+circles (110 of the 142 needs not met). Seed 7 meets eleven needs running (10 to 20) with no reward ever, nine of them in 4 or 5 acts. Closing the first sights was then not enough: a circle earns a little at each trip, on the wants and on the worths.
+
+*Where the four bars stand after round 1:* the order at the end in 7 of 8: **no (3)**; no change without progress paid: **no**, by a little at each trip; nothing written unpaid: **no**; the useless `go` of the two-senses world: not run.
+
+*Added to round 2, before it started:* its unpaid lives, both arms, 24 needs. The wants are taxed, the worths are not: circles hold in at most 1 life of 8 in both arms and no want over 4 mV in 7 of 8; the worths may still rise in `flat unpaid`, and stay under 1.4 mV in 7 of 8 in `unpaid`, where time wears them. The number of needs met in 5 acts or fewer over the last 12 no more than in
+`as S08 unpaid`.
