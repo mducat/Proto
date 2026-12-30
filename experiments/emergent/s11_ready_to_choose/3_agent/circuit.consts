@@ -26,16 +26,16 @@ HEARD = 1                            # the units that answer to one pattern (S08
 # the question's clock: beats of about 125 ms, and what each starts (the protocol's steps in S03 and in 1_bench). A signal read from a beat comes
 # some 100 ms after it and outlasts it by 250: one beat an action, and beats with nothing between them.
 NAMED = int(1 ?NAMED)                # beats a question names a relation for. Named one beat it lasts 250 ms; a fact that holds has 40 cells lit within 180 ms of it, and one not lit when it goes is lost
-LATE = int(0 ?LATE)                  # beats more given to each hop: its tokens are emptied that much later, and all that follows comes that much later (a question for a key is two times that longer)
-BEATS = 38 + 2 * LATE
+LONGER = int(0 ?LONGER)              # beats more given to each hop: its tokens are emptied that much later, and all that follows comes that much later (a question for a key is two times that longer)
+BEATS = 38 + 2 * LONGER
 EMPTY_ALL = [0, 1]                    # the store emptied
 CUE = [4]                            # the need lights its token
 NAME_FIRST = list(range(12, 12 + NAMED))                  # kept in
-NAME_SECOND = list(range(26 + LATE, 26 + LATE + NAMED))   # opened by
-EMPTY_LINKS = [9, 23 + LATE]
-EMPTY_TOKENS = [15 + LATE, 29 + 2 * LATE]    # the tokens go 285 ms after the relation comes
-END_NEAR = [22 + LATE]               # the store stands
-END_FAR = [36 + 2 * LATE]            # the key stands
+NAME_SECOND = list(range(26 + LONGER, 26 + LONGER + NAMED))   # opened by
+EMPTY_LINKS = [9, 23 + LONGER]
+EMPTY_TOKENS = [15 + LONGER, 29 + 2 * LONGER]    # the tokens go 285 ms after the relation comes
+END_NEAR = [22 + LONGER]               # the store stands
+END_FAR = [36 + 2 * LONGER]            # the key stands
 LAG = 150                            # ms: by how much a relay answers late
 LEAD = 300 ?LEAD                     # ms: by how much a relation is named before the pool of a link opens
 # the clock that proposes a key, the one that writes the fact, as step 3; the one that marks the key refused

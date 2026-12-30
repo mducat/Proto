@@ -307,7 +307,7 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, place_of, toke
                 wait until answered, offered within 9000 from now
                 _by = which
                 if int(LIT) and _by is not None and _by.startswith("answered"):   # a trace: what stood in `shown` and in `current` over the question's last stretches
-                    _spans = ((900, 900), (1350, 1350 + 129 * LATE), (2700, 2700 + 129 * LATE), (3200, 3200 + 258 * LATE))   # named as with LATE = 0, as long as the stretch is
+                    _spans = ((900, 900), (1350, 1350 + 129 * LONGER), (2700, 2700 + 129 * LONGER), (3200, 3200 + 258 * LONGER))   # named as with LONGER = 0, as long as the stretch is
                     for _t in range(TOKENS):                                    # (beats 29 to 36, 26 to 36, 15 to 36, 12 to 36: a beat is 129 ms)
                         for _w, _ms in _spans:
                             read rate of name[_t] over _ms as f"lit {_w}" label f"{n} {_acts} {_t}"

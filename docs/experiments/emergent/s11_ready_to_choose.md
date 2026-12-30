@@ -784,7 +784,7 @@ of the first batch). 136 hops are read: 72 first hops, and the 64 second hops as
   37 Hz and 40 Hz at 145), and it pays the want that is being repeated. The repair is S13's signal, not run here.
 Both faults start from a hop that was not given its time: the fact not found is sought by trying and written again,
 and it is the second writing that takes an older fact's cells. So one change is tried, the time: each hop is given a
-beat more (`NAMED=2 LATE=1`: the relation is named for two beats and the tokens are emptied a beat later, so a fact's
+beat more (`NAMED=2 LONGER=1`: the relation is named for two beats and the tokens are emptied a beat later, so a fact's
 two inputs last 129 ms more; every other stretch of the question is as long as it was, and a question for a key lasts
 40 beats where it lasted 38, about 0.26 s more in 4.9), on the eight fresh lives of `whole fee 3` (seeds 0 to 3 and 16
 to 19), paired with the same lives above. Nothing of the store moves. *Foretold* (2026-12-30, 21:50, before any life
@@ -795,6 +795,18 @@ with a hop made longer):
 - needs met are not fewer (22.9 now; mean difference by seed over −0.5), and a token that is not the key is named in
   at most 2 asks (1 now);
 - if 7 or more asks still name nothing, time is not what the slow facts lack, and the repair is not one.
+*A first try that tested something else* (2026-12-31, seeds 0 and 1). The knob that gives a hop its beat was first
+named `LATE`, a name the values already read from the environment for the weight by which `lately` follows `worth` and
+`before` follows `lately` (0.064). Setting it to 1 for the hop set that weight to 1 too (fingerprint 9216cd5345de, which
+`NAMED=2 LONGER=1 LATE=1` gives again): `before` then follows `worth` at once, `better` never fires, and no want is
+ever paid (the paid weights read at each choice stay at 0.00 in every situation to the life's end, where the same
+lives unrepaired end at 5.3 to 6.8 on the right want of each situation). The order is not learned (wants taken as by
+chance at need 23 as at need 2), needs met are 23 and 16 of 24 for 24 and 23, and the lives last 1,444 and 3,120 s
+for 856 and 1,132. So these two lives say nothing of what the longer hop costs: they are an unmeant lesion of the
+progress signal, and what they show is S08's (without the pay, no order). Of the store they say this much, unpaired:
+their 192 asks for a key that had a fact all name the right key (66 and 126 asks), and no fact is written again.
+The knob is now `LONGER` (`NAMED=2 LONGER=1` is aad63d10afa5; the four circuits as written keep their fingerprints),
+and the eight lives are run again with it. The bars above stand as written.
 
 The longer naming alone (`NAMED=2`, foretold above) runs after it, as the smaller dose: the trace says it leaves the
 two inputs together only some 40 ms more, since the current token goes 291 ms after the relation comes.
