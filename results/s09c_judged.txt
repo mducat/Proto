@@ -1,0 +1,6 @@
+# experiments/emergent/s09_recruited_memory/leads.py validation "BY=1 REL_IN=1 FROM=1.8 FROM_SHOWN=1.8" --gpu 12  2026-12-30T06:22:33
+  ran 12 jobs of 16, 2 settings together, in 2.3 min
+  ran 16 jobs of 16, 2 settings together, in 3.3 min
+seeds [12, 13, 14, 15, 16, 17, 18, 19]
+setting                                              one fact: known          one fact: silent          six facts: known   seeds that lose a known fact
+BY=1 REL_IN=1 FROM=1.8 FROM_SHOWN=1.8            1.000 ± 0.000 of 32       1.000 ± 0.000 of 64       1.000 ± 0.000 of 96   

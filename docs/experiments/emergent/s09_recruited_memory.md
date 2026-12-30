@@ -2,6 +2,8 @@
 
 **State (2026-12-28): step 1 reported on 12 new seeds (152 to 163, GPU; not checked on Brian2): the bar is passed. With where to go asked of the recruited store, 11 lives of 12 end with the errand's order (bar 9), 12 of 12 with the answer played, 0 of 12 with the reward withheld, 0 of 12 with the store's lesion, where no need is met. The store names the right place in 0.96 ± 0.01 of the questions (982); the questions cost 5.2 ± 0.1 s a need; three lives of 12 lose two needs each to a key named for another. Innate share of the bench: 30.9 % of its synapses, against 88.1 % for S08's bench without a memory and 86.7 to 86.9 % for the agents with a wired store. The steps of a question are still paced by the protocol: step 2, not started.**
 
+**Step 3 (2026-12-30, tuning seeds, not reported):** asked about a thing it was never told about, the store as reported gives its only fact of that relation; a variant names what it knows and nothing else (`3_silent`).
+
 First of three pieces of the plan Mathias approved on 2026-12-27 ("Oui c'est un bon plan"): the agent's memory, then the moment to choose, then the acts. In S07 and S08 the order of the errand's acts is learned and the situations are found, but what the agent knows of its world (what is kept where, which key opens which store) sits in a wired store, each thing and each link at its place (L128's, `lib/agent`), or is played by the protocol's table (the benches). Here that knowledge is on S03's store (`lib/emergent/recruited_tokens`), where a thing or a fact recruits its own cells.
 
 ## The question (written before any run)
@@ -88,7 +90,7 @@ S10.3 found that with one fact written, another thing asked by the same relation
 
 ### A store that names what it knows and nothing else (step 3, `3_silent`; written on 2026-12-30, before the runs)
 
-Asked for by the project after the check above. `3_silent` is step 2's circuit (same fingerprint as written) with what a link needs to light open to be moved. Step 2 and the agent stay as reported: this is a variant.
+Asked for by the project after the check above. `3_silent` is step 2's circuit (the same fingerprint until the repair below was written in) with what a link needs to light open to be moved. Step 2 and the agent stay as reported: this is a variant.
 
 *What the arithmetic says.* A cell of a link hears some 10 of the floor's 20 neurons: about 21.6 mV held off (10 x 120 Hz x 1.8 mV x 10 ms). The relation alone gives 31.5 mV as reported (10 x 150 Hz x 4.2 mV x 5 ms), over the floor by itself, and 15.8 at half, under it. The store of S03, whose relation had 40 neurons at 120 Hz, stood at 25.2. So what S10.3 took for S03's weights is 0.63 of S03's drive, and the token's own line (0.9 mV a synapse) has to make up the rest: where it is short, a known fact is not named.
 
@@ -100,6 +102,27 @@ Asked for by the project after the check above. `3_silent` is step 2's circuit (
 *Expected.* Lead 1 mends both sides, 1.8 better than 1.35; its danger is the other way round, the token alone lighting its link: then a thing asked for its store gives the key, one step too far. Lead 2 gives one side for the other: at 1.6 it is no longer silent, at 1.3 it still loses facts. Lead 3 changes little (facts still lost), since what is short is what lights a link and not which cells it has.
 
 *Bars.* Chosen on seeds 0 to 11, then judged on 12 to 19 (both have been used on this store before: tuning seeds, no report): on 12 to 19, at least 0.98 of the questions with no answer get none (64), and at least 0.98 of the facts are named right, with one fact (32 questions) and with six (96). For memory, seeds 0 to 19: as reported 0.00 silent and 1.00 named; at half 1.00 silent, 0.93 and 0.81 named. If none passes, it is written here and the work stops.
+
+**Read (2026-12-30, GPU, tuning seeds; `results/s09c_leads.txt`, `s09c_judged.txt`, `s09c_margin.txt`). Lead 1 passes every bar.** Its values are those now written in `3_silent`.
+
+| Relation (`BY` / `REL_IN`) | Token (`FROM`, `FROM_SHOWN`) | One fact: named | No fact: nothing named | Six facts: named |
+|---|---:|---:|---:|---:|
+| 1 / 1 | 1.35 | 0.98 ± 0.02 (48) | 1.00 (96) | 1.00 (144) |
+| **1 / 1** | **1.8** | **1.00** (48) | **1.00** (96) | **1.00** (144) |
+| 1.3 / 1.3 | 0.9 | 1.00 | 0.94 ± 0.02 | 1.00 |
+| 1.6 / 1.6 (S03's drive) | 0.9 | 1.00 | **0.00** | 1.00 |
+| 1 / 2 | 0.9 | 0.94 ± 0.05 | 0.99 ± 0.01 | 0.92 ± 0.03 |
+| *seeds 12 to 19:* **1 / 1** | **1.8** | **1.00** (32) | **1.00** (64) | **1.00** (96) |
+
+(Seeds 0 to 11 but for the last line; questions in brackets, standard errors over the seeds.)
+
+- **The fault was not a balance to strike but a line too weak.** Raising what the thing asked about says, and not the relation, gives both sides at once. The two together then pass the floor by more, and the relation alone is as far under it as before.
+- *Expected and seen:* 1.8 at least as good as 1.35 (one question of 192 missed there); the relation at S03's drive answers for things it knows nothing about, every time; the two uses of the relation apart still lose facts. *Not as expected:* 1.3 loses no fact, its fault is on the other side (6 questions of 96 answered wrongly). The danger foretold for lead 1, a token alone lighting its link, did not show: no store asked for gave its key.
+- *Margin* (12 seeds, each value moved by 20 % around the repair): nothing under 0.98 on either side, for the token's line, the relation's, or the floor. Weaker lines or a higher floor lose 1 or 2 facts of 144; a stronger relation answers 1 unknown question of 96.
+- *In the errand* (12 lives of 16 needs, seeds 0 to 11, these values): every place asked for along the life is named right, so the repair costs the agent nothing there. This run was not planned: it came of a fault of the tuning tool, which lost the setting that cuts the life out (repaired). It has no comparison beside it.
+- *As a law:* a memory that binds a thing and a relation is silent about what it was never told as long as neither input alone passes the floor; how sure it is of what it knows depends on the weaker of the two lines, not on the stronger.
+
+*Not done:* a report on new seeds, and the repair in the agent. S10's store has the same weak token's line; moving it there is a change to that experiment. The bench never asks a thing that has one fact for another relation that it lacks.
 
 ## What stays given (step 1)
 

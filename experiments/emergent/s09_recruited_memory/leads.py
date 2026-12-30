@@ -24,7 +24,7 @@ if __name__ == "__main__":
 
     print(f"seeds {seeds}\n{'setting':42}{'one fact: known':>26}{'one fact: silent':>26}{'six facts: known':>26}   seeds that lose a known fact")
     for n, a in enumerate(asked):
-        one, six = ([rows[2 * n + k]["recruited"][s] for s in seeds] for k in (0, 1))
+        one, six = ([rows[2 * n + k]["recruited", s] for s in seeds] for k in (0, 1))
         known = [[(r["taught"] + r["kept"]) / 2 for r in of] for of in (one, six)]
         print(f"{a:42}{says(known[0], 4):>26}{says([r['silent'] for r in one], 8):>26}{says(known[1], 12):>26}   "
               + ",".join(str(s) for s, x, y in zip(seeds, *known) if min(x, y) < 1))

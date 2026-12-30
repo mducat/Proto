@@ -1,0 +1,21 @@
+# experiments/emergent/s09_recruited_memory/leads.py search "BY=1 REL_IN=1 FROM=1.44 FROM_SHOWN=1.44" "BY=1 REL_IN=1 FROM=2.16 FROM_SHOWN=2.16" "BY=0.8 REL_IN=0.8 FROM=1.8 FROM_SHOWN=1.8" "BY=1.2 REL_IN=1.2 FROM=1.8 FROM_SHOWN=1.8" "BY=1 REL_IN=1 FROM=1.8 FROM_SHOWN=1.8 FLOOR=1.44" "BY=1 REL_IN=1 FROM=1.8 FROM_SHOWN=1.8 FLOOR=2.16" --gpu 12  2026-12-30T06:27:33
+  ran 12 jobs of 144, 12 settings together, in 2.1 min
+  ran 24 jobs of 144, 12 settings together, in 4.1 min
+  ran 36 jobs of 144, 12 settings together, in 6.0 min
+  ran 48 jobs of 144, 12 settings together, in 8.0 min
+  ran 60 jobs of 144, 12 settings together, in 9.8 min
+  ran 72 jobs of 144, 12 settings together, in 11.9 min
+  ran 84 jobs of 144, 12 settings together, in 13.9 min
+  ran 96 jobs of 144, 12 settings together, in 15.9 min
+  ran 108 jobs of 144, 12 settings together, in 17.8 min
+  ran 120 jobs of 144, 12 settings together, in 19.8 min
+  ran 132 jobs of 144, 12 settings together, in 21.6 min
+  ran 144 jobs of 144, 12 settings together, in 23.7 min
+seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+setting                                              one fact: known          one fact: silent          six facts: known   seeds that lose a known fact
+BY=1 REL_IN=1 FROM=1.44 FROM_SHOWN=1.44          0.979 ± 0.021 of 48       1.000 ± 0.000 of 96      0.986 ± 0.009 of 144   1,5,9
+BY=1 REL_IN=1 FROM=2.16 FROM_SHOWN=2.16          1.000 ± 0.000 of 48       1.000 ± 0.000 of 96      1.000 ± 0.000 of 144   
+BY=0.8 REL_IN=0.8 FROM=1.8 FROM_SHOWN=1.8        1.000 ± 0.000 of 48       1.000 ± 0.000 of 96      0.986 ± 0.009 of 144   0,8
+BY=1.2 REL_IN=1.2 FROM=1.8 FROM_SHOWN=1.8        1.000 ± 0.000 of 48       0.990 ± 0.010 of 96      1.000 ± 0.000 of 144   
+BY=1 REL_IN=1 FROM=1.8 FROM_SHOWN=1.8 FLOOR=1.44       1.000 ± 0.000 of 48       1.000 ± 0.000 of 96      1.000 ± 0.000 of 144   
+BY=1 REL_IN=1 FROM=1.8 FROM_SHOWN=1.8 FLOOR=2.16       1.000 ± 0.000 of 48       1.000 ± 0.000 of 96      0.986 ± 0.009 of 144   7,9
