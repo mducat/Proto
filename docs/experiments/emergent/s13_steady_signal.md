@@ -1,6 +1,6 @@
 # Experiment S13: a signal of progress that a mere change does not set off (`experiments/emergent/s13_steady_signal/`)
 
-**State (2026-12-30): step 1, a bench, on tuning seeds; nothing reported. The signal pays no mere change any more; the wants do not wear without the false pay, so a cost of time is not what is missing; the start of a need still pays whatever act comes first, next to repair.** Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
+**State (2026-12-30): step 1, a bench, on tuning seeds; nothing reported. The signal pays no mere change any more; the walks do not wear without the false pay, as was foretold they would, but the one want that nothing else pays (`take`) does; the start of a need pays whatever act comes first, its repair being tested.** Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
 
 In S07 and S08 the order of an errand is learned from `better`, a population that fires when the learned worth of the situation rises. Once the situations are worth much it fires at *any*
 change of situation, forward, back or sideways (S08's doc, "What the signal pays"). With senses that do not matter, an act that only draws one of them again is paid for ever: about one
@@ -98,7 +98,7 @@ and 40) meet every one after it in 4 acts to the end, and the five others never 
 - **Refuted if** in `flat` the walks' slope is under 0.05 mV a need of loss, or not told from 0 (2 standard errors over the lives). Then what holds the wants with nothing paid is to be found before any cost of time is tuned.
 - `flat unpaid` is played apart and shorter (12 needs: a life without reward is many times longer).
 
-## The replay: the wants do not wear, and the start of a need pays whatever comes first (2026-12-30)
+## The replay: the walks do not wear, and the start of a need pays whatever comes first (2026-12-30)
 
 `flat` (67935ad1ac10) and `as S08`, seeds 0 to 7, 48 needs, on the 4070 (`WEIGH=4`; `results/s13_1_flat_gpu.*`, read by `wants.py`):
 
@@ -119,7 +119,27 @@ and 40) meet every one after it in 4 acts to the end, and the five others never 
 - **What pays the first act.** One life played with its spikes (seed 7, needs 7 to 12): the situation of a need's start comes from nothing, `better` fires at some 300 Hz for 200 ms, and the first choice is made in that time, its marks fresh. The act is paid whatever it is, at
   each need. That is a false signal too, and it fits both results: the order holds where the first act was the right one, and a useless first act is held as well. Over the 11 needs of that life met in 4 acts, a cell of `better` fires 33 spikes round the first choice, 12 from the second to the fourth (from 36 down to 0.5, not at every need) and 20 at the reward.
 
-*What follows.* The cost of time was there to keep the order from wearing out, and nothing wears: it is not tuned. First the start of a need is closed too, its prediction written before the run: the useless first act goes, and the first act is paid only by what it brings.
+*Want by want, read after the run* (the coordinator's reading, recounted here: `worths.py`). The bar averaged walks and short acts, and each want is held by something else. Slopes from need 24 to 48, 8 lives, mV a need:
+
+| | `flat` | `as S08` | What holds it in `flat` |
+|---|---|---|---|
+| `go`, from the start | -0.004 ± 0.004 | +0.002 ± 0.002 | the start's pay |
+| `take` | **-0.019 ± 0.005** | +0.006 ± 0.001 | nothing seen: it wears |
+| `back`, thing in hand | +0.002 ± 0.001 | -0.004 ± 0.001 | not known; the reward, through what is left of its marks, is a guess |
+| `use` | 0.000 ± 0.001 | -0.011 ± 0.001 | the reward |
+
+`take` loses 0.061 ± 0.004 mV a need where its step is a fall of 5 % or more (8 intervals between two reads), 0.015 ± 0.005 where it is level (55), and gains 0.016 ± 0.021 where it is a rise (9; the errors are over intervals, not lives). So a want whose step nothing pays does wear, as the
+analysis said, at a tenth of the pace foretold for the walks.
+
+| Worth, mV, mean of 8 lives | start | at the thing | thing in hand | at the store with it |
+|---|---|---|---|---|
+| need 8 | 1.7 | 2.1 | 2.1 | 2.4 |
+| need 24 | 4.1 | 3.2 | 3.2 | 3.0 |
+| need 48 | 5.67 ± 0.09 | 3.61 ± 0.06 | 3.47 ± 0.04 | 2.87 ± 0.10 |
+
+*The worths rise along the errand early and fall along it later:* the start comes to be worth the most, in 8 lives of 8. In the three lives of the detour the empty store follows it (5.2 at need 48; 0.7 where it is not visited), and its `go` goes to 0 once it is worth more than the thing. What pays the empty store is not known.
+
+*What follows.* The start of a need is closed too. Whether a cost of time is needed is decided by that run's bars, below: it is meant for worths that rise along the errand at rest, so that each step stays a rise.
 
 ## The start of a need closed too: the prediction, before the run (2026-12-30)
 
@@ -130,3 +150,7 @@ together (seed 7, 9 needs): `better` is silent at each start, and the arrival at
 - 7 lives of 8 or more end with the order (5 with the start open), none in an errand of 5 acts held for 10 needs in a row (3 with the start open). **If the errand that begins at the store is still held in 2 lives or more, the start's pay was not what held it.**
 - A first need met within the first 3 in 6 lives of 8.
 - The slope of the walks stays over -0.05 mV a need. The first act was held by the start's pay; if it now wears (0.1 mV a need or more), the cost of time comes back.
+
+*Added after the run had ended and before anything of it was read* (the coordinator's prediction, from the slopes above): the start's worth comes down near the thing's, under 4.5 mV at need 48; `go` at the start has no pay left once the worths are level, and loses about 0.04 mV a need over needs 24 to 48, `take` 0.02 as now; the
+order is still there at need 48 in most lives, `go` having some 4 mV to lose. **Refuted if** `go` loses less than 0.02 or its slope is not told from 0 (2 standard errors over the lives); then what pays it is to be found. **If it holds,** the cost of time is back, `recruited` against `flat` on the same slopes and on the order of the
+worths. Either way `flat` is played over 96 needs on 4 seeds: 48 cannot show an order lost.
