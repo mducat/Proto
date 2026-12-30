@@ -293,3 +293,13 @@ circles (110 of the 142 needs not met). Seed 7 meets eleven needs running (10 to
 
 *Added to round 2, before it started:* its unpaid lives, both arms, 24 needs. The wants are taxed, the worths are not: circles hold in at most 1 life of 8 in both arms and no want over 4 mV in 7 of 8; the worths may still rise in `flat unpaid`, and stay under 1.4 mV in 7 of 8 in `unpaid`, where time wears them. The number of needs met in 5 acts or fewer over the last 12 no more than in
 `as S08 unpaid`.
+
+## The control that was owed: S08's signal writes nothing without reward (2026-12-30)
+
+`as S08 unpaid`, 24 needs, seeds 0 to 7 (`results/s13_1_s08_unpaid_gpu.*`): **no want and no worth moves, in 8 lives of 8** (the highest want stays at 2.0 mV, the worths at 0.70, `better` 0.00 Hz); 11 needs of 192 not met, none in circles; over the last 12 needs none met in 5 acts or fewer (1.4 ± 0.7 with the even signal, 0.6 ± 0.4 with the dead zone, 0.9 ± 0.9 with small steps: the
+bar added for these is missed by each).
+
+*So what is written unpaid is this repair's own doing, not a fault it inherited.* S08's signal is blind to small differences: nothing passes its threshold while the worths are low, and only a reward lifts a worth enough to be seen. Its false pay comes when the worths are high. By making the signal answer to small differences, at low worths too, I took that away: chance and leans then have something
+to grow from. This control should have been run first, before the signal was made finer.
+
+*What it says for the last round:* keep S08's coarse threshold, and take away its false pay (one situation at a time, the signals closed at rest, at a need's start and at first sights), rather than make the signal fine. Round 2 is queued and foretold, and is run as written.
