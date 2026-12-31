@@ -1,0 +1,12 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\s18\experiments\emergent\s18_what_acts_need\1_bench --gpu 4 --only "heard curious coincidence" --save D:\dev\Proto\results\scratch\wt\results\s18_2_curious_coincidence_a_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s18\\src', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '60', 'WEIGH': '6', 'S18_SEEDS': '0:4'} 2026-12-31T23:31:14
+S18.1 The senses its acts need, found from what the acts bring: the bench: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/s18/experiments/emergent/s18_what_acts_need/1_bench, on the GPU.
+
+  circuits: heard curious coincidence 3cb65f63304c
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early       needless         needed           deaf
+  heard curious coincidence    0.75 ± 0.25   27.67 ± 1.33    4.54 ± 0.54    1.00 ± 0.00   11.55 ± 1.25    5.58 ± 0.68    0.93 ± 0.07   23.50 ± 1.32   29.75 ± 0.25    0.54 ± 0.03    0.00 ± 0.00    8.59 ± 2.93   25.50 ± 1.22    0.25 ± 0.25    3.00 ± 0.00   14.67 ± 0.88
+    triage: 10 of 240 questions failed, first cause of each:
+         9  lost: given up, its time was over               
+         1  lost: nothing chosen                            
+      on seeds 0, 1, 2 (2), 3 (6)
+  rows kept: D:/dev/Proto/results/scratch/wt/results/s18_2_curious_coincidence_a_gpu.json (each failed question: triage --from it)
