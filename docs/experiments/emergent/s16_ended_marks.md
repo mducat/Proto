@@ -139,3 +139,7 @@ Over the three readings (29 rewards) the act before a reward gains 0.05 mV or le
 **S08's cell with the marks ended is dropped** (2026-12-31, 11:40, before it would have started; the coordinator's call on my proposal). The claim is refuted already where the false pay is gone, and S08's signal pays any change of situation once situations are worth much, so its useless acts keep a pay of their own. The table above foretold 6 to 12 held situations for it; after these four lives I would foretell 20 or more, as in the 27 of its twins. Not run, so neither is known.
 
 **The second half of the cell was lost, and the cell is judged at half.** The job of seeds 4 to 7 was stopped on 2026-12-31 at 12:39, after 67 minutes, by its own memory watch (8.0 GB held, 8 allowed: the ceiling was set too low), and nothing of it was kept. The verdict stands on the first four lives. The rerun would only firm up two side claims (the locks move from the store to the thing; a held situation ends one step under its sibling's worth): it comes last, when the card is free, and may be dropped.
+
+## Without reward, read (2026-12-31, tuning seeds 0 to 7, 24 needs, two useless senses, 658cf9bbc7e9; `results/s16_1_unpaid_gpu.*`)
+
+As foretold, **nothing is written in 8 lives of 8**: no want ever read over the 2.00 mV it starts at (asked: under 2.5), no worth over its 0.70 (under 0.8), at the end or at any read along the life. The choices wear the wants (the lowest 0.55 to 0.96 mV). The last six needs, met by chance in 0.73 ± 0.05, take 31.4 ± 2.6 acts.

@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\wt\experiments\emergent\s16_ended_marks\1_bench --gpu 4 --only "unpaid marks ended" --save D:\dev\Proto\results\scratch\wt\results\s16_1_unpaid_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '24', 'WEIGH': '8', 'S16_SEEDS': '0:8'} 2026-12-31T13:14:49
+S16.1 A mark that the next choice ends: the bench: 8 seeds (0 to 7), D:/dev/Proto/results/scratch/wt/experiments/emergent/s16_ended_marks/1_bench, on the GPU.
+
+  circuits: unpaid marks ended 658cf9bbc7e9
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  unpaid marks ended    0.00 ± 0.00                  31.43 ± 2.56    0.73 ± 0.05   47.97 ± 3.94   40.85 ± 3.29    0.15 ± 0.02   33.00 ± 0.33   32.88 ± 0.35    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   31.58 ± 4.44
+    triage: 63 of 192 questions failed, first cause of each:
+        63  lost: given up, its time was over               
+      on seeds 0 (6), 1 (6), 2 (8), 3 (9), 4 (6), 5 (10), 6 (9), 7 (9)
+  rows kept: results/s16_1_unpaid_gpu.json (each failed question: triage --from it)
