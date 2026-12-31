@@ -489,9 +489,8 @@ Against what was foretold:
    network is (`current`), not each store's, so they do not lead from the stores (asked plainly at the end, a
    store called by its look and the relation named, nothing lights: 0 Hz for 71 to 87 Hz without the repair). The
    stores' own facts are whole there (each need names its store, 24 of 24). The same life without the look writes
-   them from the stores. Why the store did not stand there as its key was shown is not traced (the kind the keys
-   were just filed under is not let go before these facts are told, in S11.3's showing as here: a guess, no read
-   of it). One draw of sixteen, so whether the look before each fact causes it or only moved the noise is open.
+   them from the stores. Why the store did not stand there as its key was shown was then traced (below): the
+   kind the keys had just been filed under was still firing, and held a key there.
    The key's fact lights as soon with the repair as without (118 for 116 ms).
 5. **Held.** Nothing is named for a key nobody told (`before` 1.00 in the four ways); the things stay apart
    (1.00); one thing of 48 is not named at its look with `settled` alone (seed 19; `seen` 0.98 ± 0.02).
@@ -520,6 +519,34 @@ pool are read as each store is called and as each key's fact is written):
 
 Neither, or one more life in forty and nothing read in the kind's cells: said so, and the look stays out of S14
 and of a report until it is traced.
+
+**The run** (rented, 15 min; rows `S15B_2026-12-31_072618`; `agent.py --told ROWS.json` life by life, `--watch`
+for one life). Twenty lives a way, nine questions for a key in each (mean ± standard error over lives):
+
+| showing | lives that write a key's fact from another token | the kind's cells as the keys' facts are told | key named | questions lost |
+|---|---|---|---|---|
+| `told` | 0 of 20 | silent in 20 | 0.994 ± 0.006 | 1 of 180 |
+| `told settled` | 1 of 20 (seed 17 again) | 7 to 8 Hz in that life, silent in 19 | 0.950 ± 0.050 | 9 of 180, that life's |
+| `told cleared` | 0 of 20 | silent in 20 | 0.989 ± 0.008 | 2 of 180 |
+| `told settled cleared` | 0 of 20 | silent in 20 | 1.000 ± 0.000 | 0 of 180 |
+
+**The cause is the first reading's; its count is not.** In the one life the kind's cells did not fall silent once
+the keys were filed: they fire at 7 to 8 Hz over the area (their pool at 61 to 76 Hz) as each store is called and
+as each key's fact is written, and are silent (0.0 Hz) in the 79 other showings. A kind that fires calls its
+things where the network stands, and the first key filed stands there at 50 to 53 Hz while the store called by its
+look is lit in `shown` only (88, 92, 71 Hz): the store cannot stand where a key is held, and the three facts are
+written from that key. With the kind let go first that life writes its facts from the stores and names its 9
+keys of 9, and no life of 40 does otherwise. What was foretold with it did not come: without the look no life of
+20 writes from another token, with it one, the life already known. One life of 20 against none says nothing of
+the look as a cause (what the look changes is the state the kind is written in), and the second reading's count
+(3 or more of 20) is refuted.
+
+**What it bears on.** The check `told`, which told its facts with the kind still open (S11.3's showing does the
+same and was spared on its seeds): the keys' facts told from outside are told after the kind is let go (`cleared`)
+when that check is run again. Not the lives: there the showing lets the kind go before the life starts, and before
+the second telling, and the facts on keys are written by the network one at a time at the world's yes. So the
+look before each fact stays in the option the lives judge. Not read here: whether a kind can stay lit in the same
+way after its things are asked for within a life (the agent as reported, with or without this step's change).
 
 ## Limits
 

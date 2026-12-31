@@ -330,6 +330,16 @@ them until one of those experiments is taken up again.
   token called again by a look before its fact is told, and the fact told a second time (fresh facts at the
   library's hop +0.117 ± 0.023 on seeds 12 to 19). Owed: the same in the agents' showings (S11.3's, S14's), on
   tuning lives.
+- **A kind left open can hold one of its things where the network stands** (2026-12-31, S15.2; the agents'
+  showing since S10.4): the kind's cells are held silent by a floor once its things are filed, and in 1 showing of
+  80 (seed 17, with S15's look before each fact) they went on firing at 7 to 8 Hz, calling the first key filed into
+  `current`; the three facts then told about the stores (the check `told` of S11.3 and S15.2) were written from that
+  key and no key was named. Letting the kind go first (`cleared`) removes it (0 of 40). The lives are not touched
+  (the showing lets the kind go before a life starts). Owed: `told` run with `cleared` wherever it is used again;
+  not read: whether a kind stays lit this way after its things are asked for within a life.
+- **S15.2's trace `plainly` scores nothing** (2026-12-31): its `plain` score reads what is named while the thing
+  called still fills `shown`, so it always names that thing; only its `plain pool` (Hz) is a read. Left as it is
+  so that the lives run with one protocol; to mend (empty `shown` before the relation is named) if used again.
 - **A name set from the environment is set wherever `?NAME` stands, and nothing says so** (2026-12-31, S11.3): a new
   knob named `LATE` shared its name with the weight by which the progress signal's copies follow `worth`
   (`lately.worth`, `before.lately`, 0.064 in every agent since S07), so `LATE=1` for the hop also made `better`
