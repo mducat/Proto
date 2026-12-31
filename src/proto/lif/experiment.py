@@ -172,7 +172,7 @@ class Experiment:
         for first in range(0, len(jobs), per):
             mine = jobs[first:first + per]
             if self.live is not None:
-                results += self._run_gpu_live(mine, build)
+                results += self._run_gpu_live(mine, build, keep)
                 if keep:
                     keep.add(mine, results[first:])
                 continue
@@ -190,9 +190,11 @@ class Experiment:
             gc.collect()
         return results
 
-    def _run_gpu_live(self, mine: list[tuple], build: Callable) -> list[dict]:
+    def _run_gpu_live(self, mine: list[tuple], build: Callable, keep=None) -> list[dict]:
         """A batch of jobs whose schedules wait on the network, as they go (`proto.lif.live`): the spikes of the
-        populations a copy waits on are tapped from the GPU's record as they come."""
+        populations a copy waits on are tapped from the GPU's record as they come. `keep.early(job, row)` is given a copy's row
+        as its schedule ends, so that a batch stopped later loses only the lives that had not ended; the batch's own rows
+        are read at its end, as without it."""
         from .live import play_live
         from .sim.gpu import GpuBatch, listen
 
@@ -203,7 +205,13 @@ class Experiment:
             copy.learning(False)
             self._recorded(copy)
         advance, times = listen(net, batch.copies)
-        play_live(lives, batch.copies, advance, times)
+
+        def ended(k):
+            if len(mine) > 1:
+                net._flush(only_if_full=False)
+                keep.early(mine[k], self._measure(batch.copies[k], lives[k].info, mine[k][0]))
+
+        play_live(lives, batch.copies, advance, times, ended=ended if hasattr(keep, "early") else None)
         net._flush(only_if_full=False)
         results = [self._measure(copy, live.info, condition)
                    for copy, live, (condition, _) in zip(batch.copies, lives, mine)]

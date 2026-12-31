@@ -12,7 +12,7 @@ Brian2 (Cython).
 
 The protocol's expectations (`expect found holds over WINDOW`) that failed are listed under each condition's row, by
 line, with the seeds and what was seen. The rows of the run (every seed's measures, questions, causes and reads) are
-kept as its batches finish in `results/rows/`, or in the file `--save` names (a report's, beside its table); the last
+kept as its batches finish (on the GPU, as each life of a batch ends, where the protocol waits on the network) in `results/rows/`, or in the file `--save` names (a report's, beside its table); the last
 line says where, and `triage --from` that file lists each failed question without a run (`runner.rows`). `--strict` exits with 1 if one failed (a regression test:
 `--only tokens --strict` with `L65_N=2`).
 """

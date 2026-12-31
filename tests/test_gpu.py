@@ -608,3 +608,30 @@ def test_a_circuit_with_a_late_reward_runs_the_same_alone_and_in_a_batch():
     for name in "xy":
         assert np.array_equal(alone.spike_times(name), batch.copies[1].spike_times(name))
     assert np.array_equal(alone.weights(["x", "z"], ["y"]), batch.copies[1].weights(["x", "z"], ["y"]))
+
+
+def test_a_life_s_row_is_kept_as_it_ends_and_the_batch_s_rows_are_the_same(tmp_path, monkeypatch):
+    from proto.lif.lang.runner import rows
+    from proto.lif.lang.runner.protocol import experiment
+
+    (tmp_path / "circuit.net").write_text("input go, quiet\n", encoding="utf-8")
+    (tmp_path / "circuit.protocol").write_text(
+        'experiment ERL\nconditions "intact"\nseeds "ERL"\nmeasure n = len(reads("a"))\n'
+        "schedule:\n    for k in range(1 + 3 * (1 - seed % 2)):\n        pulse go for 300 at 150 Hz\n"
+        "        wait until go within 1000\n        wait 200\n        read rate of go over 200 as \"a\" label k\n        wait 300\n",
+        encoding="utf-8")
+    monkeypatch.setenv("ERL_SEEDS", "0,1")
+    e = experiment(tmp_path)
+    jobs, seen = [("intact", 0), ("intact", 1)], []
+
+    class Kept(rows.Rows):
+        def early(self, job, row):
+            super().early(job, row)
+            seen.append((job, [r["seed"] for r in rows.load(self.path)["rows"]["intact"]]))
+
+    kept = Kept("ERL", "h", [0, 1], e.keys, path=tmp_path / "rows.json")
+    with_early = e.run_gpu(jobs, keep=kept)
+    assert seen == [(("intact", 1), [1]), (("intact", 0), [1, 0])]  # the short life first, alone in the file
+    assert [r["seed"] for r in rows.load(kept.path)["rows"]["intact"]] == [0, 1]
+    without = e.run_gpu(jobs)
+    assert [r["trace"] for r in with_early] == [r["trace"] for r in without] and with_early[0]["trace"][0][3] > 0

@@ -84,11 +84,12 @@ def _apply(copy, name: str, on) -> None:
         copy.set(name, on)
 
 
-def play_live(lives: list, copies: list, advance, times, every: float = 50.0, stop: float | None = None) -> float:
+def play_live(lives: list, copies: list, advance, times, every: float = 50.0, stop: float | None = None, ended=None) -> float:
     """Run `lives` (each a job's schedule as it goes, `Live`) on `copies` (their benches), `advance(ms)` moving
     them all on, `times(k, name, since)` giving copy k's spikes of a population (ms) so far (those before `since` may be
     left out: a wait doesn't read them). Returns the end (ms): that
-    of the schedules, or `stop` if they go on past it (they are left where they are)."""
+    of the schedules, or `stop` if they go on past it (they are left where they are). `ended(k)` is called when the schedule of
+    copy k has ended, the others still running: it may read the copy, not change it."""
     pending: list[list] = [[] for _ in lives]  # each copy's events not yet applied: (t, order, name, on)
     seen = [0] * len(lives)
     order = 0
@@ -133,6 +134,8 @@ def play_live(lives: list, copies: list, advance, times, every: float = 50.0, st
                     over.add(k)  # on the GPU, a copy that has ended costs nothing more while the others go on
                     if FREEZE and hasattr(copies[k], "freeze"):
                         copies[k].freeze()
+                    if ended is not None:
+                        ended(k)
         if all(live.done for live in lives) and not any(pending) and now >= max(l.run.t for l in lives) - 1e-6:
             return now
         if stop is not None and now >= stop - 1e-6:

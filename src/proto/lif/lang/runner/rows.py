@@ -56,7 +56,7 @@ def code() -> dict:
 
 class Rows:
     """The file of a run's rows. `start(circuits)` once the circuits are made, `add(jobs, rows)` after each batch
-    (`Experiment.main`'s `keep`): the file is written again whole, in place of the one before."""
+    (`Experiment.main`'s `keep`), `early(job, row)` as a life ends in a batch on the GPU that goes on: the file is written again whole, in place of the one before."""
 
     def __init__(self, name: str, header: str, seeds: list[int], keys, again: str | None = None, path=None):
         now = datetime.now()
@@ -69,6 +69,9 @@ class Rows:
         self.data["circuits"] = circuits.strip()
 
     def add(self, jobs: list[tuple], rows: list[dict]) -> None:
+        for condition, seed in jobs:  # those given early, in the order the lives ended
+            if condition in self.data["rows"]:
+                self.data["rows"][condition] = [r for r in self.data["rows"][condition] if r["seed"] != seed]
         for (condition, seed), row in zip(jobs, rows):
             kept = {"seed": seed, "measures": {k: row[k] for k in self.data["measures"] if k in row}}
             kept |= {k: row[k] for k in OWN if k in row and k != "expects"}
@@ -78,6 +81,10 @@ class Rows:
         part = self.path.with_name(self.path.name + ".part")  # a run stopped while it writes leaves the last whole file
         part.write_text(json.dumps(self.data, ensure_ascii=False), encoding="utf-8")
         part.replace(self.path)
+
+    def early(self, job: tuple, row: dict) -> None:
+        """The row of a life that has ended in a batch still running; its batch's `add` puts its own in its place."""
+        self.add([job], [row])
 
     def shown(self) -> str:
         """The file as a command names it, from the repository if it is there."""
