@@ -1,7 +1,8 @@
 # S15 A fact told from the cells a question lights
 
 **State (2026-12-31): a repair confirmed on the validation seeds (12 to 19) after a search on seeds 0 to 11. A bench:
-tuning seeds only, no report seed read, not checked on Brian2, not yet carried into the agents.**
+tuning seeds only, no report seed read, not checked on Brian2. Its step in the agent's showing (S15.2, below) is
+written with its bars, not run.**
 `experiments/emergent/s15_same_cells/1_bench` (id S15A), the store of `lib/emergent/recruited_tokens` alone, none of
 its files changed, so the reported circuits and S14 keep their fingerprints. What is compared is how the protocol
 tells a fact: from the token as the library leaves it (`straight`), from the token called again by a look
@@ -381,6 +382,72 @@ price repeats. Nothing is chosen between settings on these seeds (`docs/design/t
 settings confirmed (`settled twice` -0.057 ± 0.023, `settled` -0.054 ± 0.026 over the loads), which the search's
 seeds do not show (+0.020 ± 0.018, +0.022 ± 0.025); and known things recalled at 36 things, 0.96 ± 0.02 for
 0.99 ± 0.01. Over the 20 seeds: later facts -0.011 ± 0.016, known things -0.004 ± 0.005.
+
+## Step 2, written before any run: the repair in the agent's showing (S15.2)
+
+`experiments/emergent/s15_same_cells/2_agent` (id S15B) is S11.3's agent as reported, copied: its circuit and its
+values to the bit (`NAMED = 2`, `LONGER = 1`), no library file touched. What changes is the protocol's showing, by
+words of a condition's name, so that the base condition (`whole fee 3`) is S11.3's life entry for entry:
+
+- **`settled`**: each need, once met and standing where the network is, is let go and called again by a look
+  (S11.3's `recall`, 0.65 s) before the fact that leads from it to its store is told.
+- **`twice`**: once every thing is shown, each of these three facts is told a second time: the need called by a look,
+  the store shown, the relation named so that the fact lights, and written with no new link (2.4 s a fact, by the
+  relays the showing speaks through).
+- `told` (S11.3's): which key opens a store is shown too, the store called by a look first. These are the bench's
+  `later` facts, told from outside; in a life the network writes them itself.
+
+**What is read.** In S11.3 a fact is judged by what its question names, and on the eight tuning lives this agent was
+not developed on (seeds 0 to 3 and 16 to 19) that leaves no room: with the beat more a hop, 3 questions for a store
+of 450 fail (rows of 2026-12-31). So two things are added, both reads that change nothing of a run:
+
+- **when a fact lights**: at each question answered, the line of its relation and the pool of the facts' area are
+  read by 25 ms over the stretch where the relation came; `lights_store` is the ms from the line coming to the pool
+  firing (the bench's `lights`), `dark_store` the share of questions where it never fires; `lights_first` and
+  `dark_first` the same for the first relation of a question for a key (the same fact), `lights_key` and `dark_key`
+  for its second (the key's fact, once known);
+- **the hop as it was** (`NAMED=1 LONGER=0`, S11.3 before 2026-12-31): there the same eight lives fail 37 questions
+  for a store of 478 and 11 for a key of 170, are taught 0.96 ± 0.04 and meet 22.9 ± 0.5 needs of 24 (23.4 ± 0.3
+  with the beat more). A repair of the showing has something to give back there.
+
+At a life's end each store is asked three times more from outside, and its key once found (`ASKS=4`; "store
+again", "key again"), after S11.3's own last questions.
+
+**Two runs, tuning lives only (seeds 0 to 3 and 16 to 19), on rented cards.**
+
+*The showing alone* (`NEEDS_MET=0 ASKS=7`: each store asked eight times from outside, and each key told): the four
+ways, and `told` with and without the repair. Foretold:
+
+1. The base's showing is S11.3's: taught, seen, apart and `before` all 1.00, as its rows have them.
+2. **The facts light sooner**: `lights_store` is lower with `settled twice` than in the base, by 10 to 30 ms (the
+   bench: 22 ± 2), life by life over 2 standard errors. Each half alone is sooner too; both together the soonest.
+3. The questions themselves have no room at this hop (base 0.97 or more): the repair is not lower.
+4. **The facts told later are not lost** at this load (ten tokens, six facts; the bench lost some at 12 to 36
+   things on one set of seeds and none on the other): with `told`, the keys' questions are right as often with the
+   repair as without (not lower by more than 0.05), and `lights_key` is the same within 2 standard errors.
+5. Nothing is named for a key nobody told (`before`: at most 2 questions of 24 more than the base name a place),
+   and the things stay apart (`seen`, `apart` not lower by more than 0.05).
+
+*Lives* of 24 needs, the base and `settled twice`, at the agent's hop and at the hop as it was. Foretold:
+
+6. The base at the agent's hop is S11.3's life (rows `S11C_2026-12-31_000219`), score for score. If not, nothing is
+   read before the difference is found.
+7. **At the hop as it was the repaired showing gives back part of what the beat more gave**: fewer questions for
+   a store fail (base about 37 of 478; half or fewer foretold), taught 1.00, and no fewer needs met. **Held** if
+   the failing questions for a store are fewer over the eight lives and in more lives than not, and `known` is not
+   lower.
+8. At the agent's hop there is nothing to gain on questions (3 of 450). **No harm** if needs met are within 0.5 of
+   the base's mean, the order is learned in 7 lives of 8 or more, and no more than 3 more questions for a store
+   fail.
+9. **The facts light sooner in a life too**: `lights_store` and `lights_first` lower with the repair in 6 lives of
+   8 or more, the mean difference over 2 standard errors, at both hops.
+10. **The later facts** (the keys' facts, which the network writes itself): the keys' questions once the fact is
+    known (`sent_key`; base 180 right of 181 at the agent's hop), `known`, and the keys asked at the end (`kept`,
+    "key again") are not lower by more than 0.03. A fall over 2 standard errors, life by life, is the repair's
+    price in the agent and is written as such.
+
+What would say the bench does not carry: the facts lighting no sooner (2 and 9 both failing), or the store's
+questions at the hop as it was failing as often. The showing is longer by 9 s in 45 (each need shown twice more).
 
 ## Limits
 
