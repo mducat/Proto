@@ -183,6 +183,53 @@ so the facts' assemblies shrink too: 56 cells at x0.6 for 67).
 
 Seeds 0 and 1, one rented batch, cells kept.
 
+**Its result** (22 copies, 3.8 minutes of play; 22 fresh facts a setting at 12 things, 24 at 36):
+
+| 12 things | recruited (R) | an ask shares with W, the least | the fact's own cells | right at 150 ms | all questions (seeds 0, 1) |
+|---|---|---|---|---|---|
+| `straight` (second run) | 72.7 ± 1.2 | 16.7 ± 0.5, 13 | 66.7 ± 1.4 | 0.91 | 0.92, 0.90 |
+| `MIX x0.7` | 60.0 ± 0.7 | 19.0 ± 0.4, 16 | 59.5 ± 1.1 | 1.00 | 0.96, 0.98 |
+| `MIX x0.6` (second run) | 53.0 ± 0.9 | 22.1 ± 0.5, 16 | 56.1 ± 1.2 | 0.95 | 0.96, 1.00 |
+| `MIX x0.5` | 39.5 ± 2.2 | 24.1 ± 0.5, 20 | 48.2 ± 1.2 | 0.82 | 0.92, 0.88 |
+| `MIX x0.4` | 0.8 ± 0.3 | none | 0.5 ± 0.1 | 0.00 | 0.32, 0.36 |
+| `MIX x0.3` | 0 | none | 0.2 ± 0.1 | 0.00 | 0.22, 0.24 |
+
+| 36 things | recruited (R) | an ask shares with W, the least | right at 150 ms | back | two | `none` | `wrong` | all questions (seeds 0, 1) |
+|---|---|---|---|---|---|---|---|---|
+| `straight` | 52.4 ± 3.5 | 19.4 ± 0.8, 11 | 0.96 | 0.62, 0.38 | 0.12, 0.50 | 0.62, 0.62 | 0.09, 0.15 | 0.75, 0.75 |
+| `twice` | 52.4 ± 3.5 | 25.9 ± 0.6, 19 | 1.00 | 0.88, 0.62 | 0.62, 0.50 | 0.62, 0.25 | 0.05, 0.23 | 0.88, 0.73 |
+| `settled twice` | 54.9 ± 2.7 | 24.9 ± 0.6, 17 | 0.88 | 0.75, 0.62 | 0.62, 0.38 | 0.62, 0.50 | 0.11, 0.24 | 0.84, 0.68 |
+| `MIX x0.6` | 46.6 ± 1.8 | 22.5 ± 0.6, 11 | 0.71 | 0.50, 0.75 | 0.38, 0.62 | 1.00, 1.00 | 0.16, 0.14 | 0.75, 0.82 |
+| `MIX x0.4` | 24.5 ± 3.7 | 15.7 ± 2.5, 0 | 0.17 | 0.38, 0.25 | 0.00, 0.25 | 0.75, 0.88 | 0.30, 0.28 | 0.45, 0.45 |
+| `twice MIX x0.6` | 46.6 ± 1.8 | 26.7 ± 0.3, 24 | 0.79 | 0.62, 0.62 | 0.50, 0.50 | 0.88, 0.88 | 0.19, 0.16 | 0.79, 0.79 |
+
+- **Prediction 11 holds, with its cliff**: the cells recruited fall with the favour (73, 60, 53, 40) and what an ask
+  shares rises (16.7, 19.0, 22.1, 24.1), until at x0.4 a new thing recruits nothing at all. But the favour moves the
+  four areas at once: the facts' own assemblies shrink with the tokens (67, 60, 56, 48 cells), and at x0.5 facts
+  are lost though their tokens share more (0.82 at 150 ms). The value has one safe step (x0.7 to x0.6) before a
+  cliff two steps further.
+- **Prediction 12, at 36 things**: `straight` answers 0.75 of all questions as foretold, and what it loses there is
+  not the fresh facts (0.96 at 150 ms) but the facts' other way, two in a row, and answers where nothing is known.
+  `twice` answers every fresh fact, and more of the other way and of two in a row; on one seed of two it answers
+  more often where nothing is known (0.25 for 0.62). A weaker favour does the opposite at that load: nothing
+  answers where nothing is known (1.00) and fresh facts are lost (0.71). Two seeds: neither is counted yet.
+
+## The wider look, its bars written before it: seeds 0 to 11, 12, 24 and 36 things
+
+`straight`, `settled`, `twice`, `settled twice` and `MIX x0.7` (the favour's safe step, as the one value tried for
+fewer cells), each at 12, 24 and 36 things, 12 seeds: 180 runs on a rented card, rows only. Differences are taken
+seed by seed against `straight` at the same load.
+
+- **A repair wins** if it answers more fresh facts at 150 ms at 12 and at 24 things, each over 2 standard errors,
+  and more of all questions at one load at least over 2 standard errors and fewer at none.
+- **Its price** is read on `none` and `wrong` at each load: stated if worse than `straight` over 2 standard errors
+  anywhere, and the repair is then offered up to the load where it is not.
+- **Foretold**: `twice` wins at 12 and 24 things (fresh at 150 ms 0.97 or more for about 0.90; all questions up by
+  0.03 or more); at 36 things it answers more facts and more often where nothing is known, the two about cancelling
+  in all questions. `settled` gains less than half of what `twice` gains and adds nothing to it. `MIX x0.7` gains
+  at 12 things and loses fresh facts at 36.
+- A winner is confirmed once on seeds 12 to 19. If none wins by these bars, the limit stays as S11 wrote it.
+
 ## Limits
 
 - A bench: the store alone, its steps paced by the protocol, a relation named by an input. Whether the agents'

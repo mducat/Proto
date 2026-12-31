@@ -20,8 +20,8 @@
 # `load n`: n things, n - 1 fresh facts and n/4 later ones.
 
 experiment S15A
-conditions "straight load 12", "settled load 12", "straight load 24", "settled load 24", "straight load 36", "settled load 36"
-extra "paused load 12", "twice load 12", "settled twice load 12", "wide load 12", "wide FROM x0.6 load 12", "wide both load 12", "settled wide load 12"
+conditions "straight load 12", "settled load 12", "twice load 12", "settled twice load 12", *[f"{way} load {n}" for n in (24, 36) for way in ("straight", "settled", "twice", "settled twice")]
+extra "straight load 12 MIX x0.7", "straight load 24 MIX x0.7", "straight load 36 MIX x0.7", "paused load 12", "wide load 12", "wide FROM x0.6 load 12", "wide both load 12", "settled wide load 12"
 seeds "S15"
 judge "recall", "fresh", "back", "later", "two", "none"
 measure recall = correct("recall")
