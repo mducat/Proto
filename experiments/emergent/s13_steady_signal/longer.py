@@ -55,7 +55,7 @@ def life(r, fetch):
 if __name__ == "__main__":
     for f in sys.argv[1:]:
         for condition, rows in json.load(open(f, encoding="utf8"))["rows"].items():
-            fetch = int(condition.split("fetch ")[1].split()[0])
+            fetch = (max(p for r in rows for c, p in zip([t for t in r["trace"] if t[0] == "choice"], [t[3] for t in r["trace"] if t[0] == "pattern"]) if c[1].split()[1] == "3") - 2) // 3    # at the store with everything
             lives = [life(r, fetch) for r in rows]
             print(f"== {condition}, {2 * fetch + 2} acts, {len(lives)} lives of {lives[0]['n']} needs")
             print(f"   the order at the end {sum(x['end'] for x in lives)} of {len(lives)}; holds from {err([x['holds'] for x in lives])} ({[x['holds'] for x in lives]}); needs lost {err([x['lost'] for x in lives])}; acts in the life {err([x['acts'] for x in lives], 0)}, a need over the last six {err([x['late'] for x in lives])}")

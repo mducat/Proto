@@ -64,6 +64,7 @@ Seeds 0 to 7 throughout, so each life has its twin. S08's kept lives have no bur
 A life of 96 needs is the first half of the same life of 192, act for act (checked in 8 of 8): a cell can be cut there and still be compared.
 
 **Before any life, a check of the manipulation** (`marks.py`'s measure on the circuit with the line, seed 5, 600 s): the act before a reward gains 0.0 ± 0.1 mV, the act paid 3.6 ± 0.5. If the act paid gains under 2.6, the mark is ended too soon and the design changes before the lives.
+*On S08's circuit too* (added before any life): without the burst rule every spike of a want marks, from the first, and the last spikes of `still_long` are only some 15 ms before it. So the same two readings are made there: where its pays fall and whether `still_long` is over before the next want's first spikes (marks as written), then what each act gains with the line in.
 
 ## Foretold
 
@@ -77,11 +78,13 @@ A life of 96 needs is the first half of the same life of 192, act for act (check
 
 - *The claim, and what refutes it.* The pay of the next act writes the locks: **refuted** if more than 11 of the 23 stay with the repaired signal, or if the ones left show no pay of their own.
 - *Fewer, seed by seed:* fewer held situations than its twin in 7 lives of 8, for each signal.
-- *The useless act falls through the life instead of levelling* (repaired signal): fewer a need in the fourth quarter than in the third in 6 lives of 8.
-- *What the two signals are worth beside the mark:* I expect the mark to be the main cause under both, and the repaired signal to add the few that S08's own false pay writes (6 of its 27). If both end alike, the signal adds nothing here either; if S08's keeps 20 or more, its false pay is a full writer and the count above misled us.
+- *The useless act goes* (repaired signal): the narrow one (`useless go` of `two_senses.py`) under 0.3 a need in the third quarter and in the fourth (0.8 and 0.8 as written). *Changed on 2026-12-31, before any life:* the first text asked for fewer in the fourth quarter than in the third in 6 lives of 8; with 0 to 4 locks left that would be settled by ties near zero.
+- *On the weights the simulator wrote* (`written.py`, not recomputed from rates; added before any life): a useless want followed at once by a paid act at a sibling rises by **under 0.2 mV an event**. As written: 1.35 ± 0.12 mV (75 events, 8 lives of 96 needs read every 8). S08's kept lives have no reads of the weights along the way, so that cell is read against this bar alone.
+- *What the two signals are worth beside the mark:* I expect the mark to be the main cause under both, and the repaired signal to add the few that S08's own false pay writes (6 of its 27). *They differ by the burst rule too* (added before any life): S08's cell goes without it, as its twins. So if the two end differently, the difference is not yet the signal's: the cell `as S08` with the burst rule, as the agents have it, marks ended, decides it and is run before anything is claimed of the signals. If both end alike it is not needed, and the signal adds nothing here either; If S08's keeps 20 or more, its false pay is a full writer and the count above misled us.
 - *Plain world:* the order at the end in 8 of 8, held later: from need 16 to 22 against 13.4 ± 0.6. `back` now gains 1.6 mV at each reward it did not bring; without it, it waits for the store's worth to pass the floor.
 - *Without reward:* nothing written (no want over 2.5 mV, no worth over 0.8, in 8 of 8).
 
 **Not run now:** a mark that fades in 150 ms with nothing to end it. It would say whether the end has to come from the choice; the table above says what it would cost.
+**Not tested here:** siblings that share what one of them learned, the other way round the same difficulty, put to Mathias by the coordinator.
 
-**Order and time** (the lives already run: 8 lives of 192 needs in 100 min, two batches of four, 7 GB; the plain world in 9): the check, 5 min; the repaired signal, 60 to 100 min (fewer useless acts, so shorter lives, if the forecast holds); S08's, 60 to 80; without reward, 20; the plain world, 10. About 3 to 3 h 30 of the card, under 9 GB.
+**Order and time** (changed before any life; from the lives already run: 8 lives of 192 needs in 100 min, two batches of four, 7 GB; the plain world in 9): the readings on spikes, 5 min each, three; then the plain world, 10 min, which says at once whether ending the mark breaks plain learning; the repaired signal, 60 to 100 min; without reward, 20; S08's signal, 60 to 80. About 3 h of the card, under 9 GB.

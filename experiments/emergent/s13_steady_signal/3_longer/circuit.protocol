@@ -1,11 +1,11 @@
-# 1_bench's life with an errand of FETCH things, brought one after the other before the way back: 4 right acts for one thing (1_bench), 6 for two, 8 for three, 10 for four.
+# 1_bench's life with an errand of FETCH things, brought one after the other before the way back: 4 right acts for one thing (1_bench), 6 for two, 8 for three, 10 for four (`FETCH`).
 # A pattern of the senses is where the body stands (0 nowhere, 1 at the thing to take next, 2 at the store) + 3 x the things in hand.
 #   learned   the last six needs all met, in half an act more than the errand's at the most, on average.    after: the need from which six in a row are so.
 #   acts      acts a need met takes, over the last six needs.    met: of the last six, those met.    first: of the last six needs' visits, those whose right want is the first tried.
 #   stages    of the errand's situations, those where the right want was the first tried at every visit of the last six needs.
 # "recruited": the repaired signal.   "as S08": S08's.   `longer.py` reads the life stage by stage.
 experiment S13C                            # its environment: S13C_GPU, S13C_ONLY, S13_SEEDS, S13_N
-conditions "recruited fetch 2", "as S08 fetch 2", "recruited fetch 3", "as S08 fetch 3", "recruited fetch 4", "as S08 fetch 4"
+conditions "recruited", "as S08"
 seeds "S13"
 judge "met"                                # a need fails when it is not met: the other scores are measures, with nothing expected
 

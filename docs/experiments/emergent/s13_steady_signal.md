@@ -709,5 +709,6 @@ Foretold, 8 lives (seeds 0 to 7) of 72 needs, `longer.py`:
 - *The law as written is refuted* by the start of the errand of eight learned in 6 lives of 8 or more, with a worth over 1.6 mV. *The law by 1.17 is refuted* by a start under 1.2 mV at the end in 5 lives of 8 or more, the store being over 5.5.
 - *S08's signal has no such limit:* its worths all go to the ceiling and it pays each step there still. So the longer the errand, the more the repair should cost in needs: a prediction against the repaired signal, to be said if it holds.
 
-**Time, estimated on the lives already run** (8 lives with two useless senses, 96 needs: 65 min, 8.8 GB; those of the plain world, half as many acts: 13 min): 8 acts some 60 min with `recruited` and 40 with `as S08`, 6 acts some 35 and 25; about 2 h 40 of the card, one condition at a time under 12 GB. Eight acts first: it is where the readings part.
+*Two needs played on Brian2 before any life found a fault of the world:* the circuit had two things to bring and the protocol asked for one, since it reads its constants before the condition's name is known. The length is now set by the environment (`FETCH`), for both.
 
+**What is run, and when** (rule set before any life): eight acts, `recruited` (some 60 min) then `as S08` (some 40), one condition at a time, under 12 GB, after S16's cells. Six acts (some 60 min for both) only if eight is learned by the repaired signal in fewer than 6 lives of 8: learned, the lives of four and of eight acts already give what the repair costs with length.

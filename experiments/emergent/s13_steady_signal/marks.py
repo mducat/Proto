@@ -111,6 +111,18 @@ if __name__ == "__main__":
             print(f"  {name:11s} in {len(cells):4d}, {np.mean(cells):5.1f} spikes a cell (least {min(cells):.1f}), from {first:.0f} to {last:.0f} ms (medians)")
     lag = [np.flatnonzero(any_go[o:o + 200] > .02) for o in inner]
     print(f"  the next want's first spikes {np.median([x[0] for x in lag if len(x)]) * STEP:.0f} ms after it, 5 % of them within {np.percentile([x[0] for x in lag if len(x)], 5) * STEP:.0f} ms", flush=True)
+    if "still_long" in bench.sizes:                                          # does what ends the marks still fire once the next want marks?
+        end_, over_, lost_, gaps = count("still_long"), 0, [], []
+        for o in inner:
+            g, e = any_go[o:o + 200], np.flatnonzero(end_[o:o + 200] > 0)
+            begun = np.flatnonzero(g > 0)
+            if len(begun) == 0:
+                continue
+            last = e[-1] if len(e) else -1
+            gaps.append((begun[0] - last) * STEP)
+            lost_.append(g[:last + 1].sum() / g.sum())
+        print(f"  from the last spike of still_long to the next want's first: {np.median(gaps):.0f} ms (median), 5 % under {np.percentile(gaps, 5):.0f}, least {min(gaps):.0f}; it overlaps in {sum(x <= 0 for x in gaps)} of {len(gaps)}; "
+              f"the share of the next want's first second fired by then: {np.mean(lost_):.4f} (most {max(lost_):.3f})", flush=True)
     print("what a pay gives with other marks (the act paid; the act before), mV before the ceiling, rewards then other pays:")
     for name, trace, ender in (("as written", TRACE, None), ("ended by still_long", TRACE, "still_long"), ("ended by rehanded", TRACE, "rehanded"), ("ended by renewed", TRACE, "renewed"), ("ended by lull", TRACE, "lull"),
                                ("150 ms", 150.0, None), ("100 ms", 100.0, None)):
