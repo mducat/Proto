@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-GIVEN = dict(NEEDS_MET="60", V0="6", ETA_V="1e-9", ETA="1e-9", COST="1e-9", DIP="1e-9", COST_V="0")
+GIVEN = dict(NEEDS_MET="60", V0="6", ETA_V="1e-9", ETA="1e-9", COST="1e-9", DIP="1e-9", COST_V="0", ETA_OLD="1e-9", COST_OLD="1e-9", ETA_V_OLD="1e-9")
 PLACE = {0: 0, 2: 0, 1: 1, 4: 2, 3: 2.5, 5: 3}      # how far along the errand each pattern is
 BIN = 5
 

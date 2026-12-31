@@ -51,9 +51,9 @@ go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_
 go.until         : w=300
 
 # what pays it. A choice is held to its act's end, up to some seconds, and leaves more marks than on the benches: smaller steps, as in S06.3
-BY_VALUE = {w: (2 ?W_START), eta: (0.001 ?ETA), cost: (0.0001 ?COST), w_max: (8 ?W_MAX), trace: 500 ?TRACE, burst: 5 ?GO_BURST}   # burst: S07's rule, as in the agents
+BY_VALUE = {w: (2 ?W_START), eta: (0.00033 ?ETA) if SOLO else (0.001 ?ETA_OLD), cost: (0.000033 ?COST) if SOLO else (0.0001 ?COST_OLD), w_max: (8 ?W_MAX), trace: 500 ?TRACE, burst: 5 ?GO_BURST}   # burst: S07's rule, as in the agents
 go.fact          : BY_VALUE
-DIP = (0.001 ?DIP) if SOLO else 0.0003   # with `SOLO` a fall takes from a want what a rise gives
+DIP = (0.00066 ?DIP) if SOLO else 0.0003   # with `SOLO` a fall takes from a want what a rise gives
 
 # what a situation is worth (S06's repaired rule, its values)
 steady           : rate=100
@@ -66,8 +66,8 @@ lately.steady    : w=2.5 ?LATELY_ON
 before.steady    : w=2.5 ?BEFORE_ON
 held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
 sight            : w=(4.2 ?SIGHT_W) if SOLO else 55, depress=(0.5 ?SIGHT_USE, 1) if SOLO else (0.5 ?SIGHT_USE, 100 ?SIGHT_BACK)   # with `SOLO` its synapses are back at once: no burst when a situation comes
-worth.sight      : w=(0.7 ?V0), eta=(0.0006 ?ETA_V), cost=((0 ?COST_V) if WEARS else 0), w_max=(6 ?V_MAX), trace=500 ?V_TRACE, ripen=200 ?V_RIPEN
-DIP_VALUE = (0.0006 ?ETA_V)
+worth.sight      : w=(0.7 ?V0), eta=((0.0002 ?ETA_V) if SOLO else (0.0006 ?ETA_V_OLD)), cost=((0.00005 ?COST_V) if WEARS else 0), w_max=(6 ?V_MAX), trace=500 ?V_TRACE, ripen=200 ?V_RIPEN
+DIP_VALUE = (0.0002 ?ETA_V) if SOLO else (0.0006 ?ETA_V_OLD)
 sit_old          : w=(0.5 ?STAY) if SOLO else 0.8   # how long a situation is new
 sit_new         : AND
 just_changed            : w=9

@@ -640,3 +640,26 @@ The order at the end: 1 life of 8 (bar 6: missed). 61 needs of 1536 not met. The
 - *S08's slips:* three needs in one life (seed 5: `back` at the store on another unit, `better` 0.9, 0.8 and 12.9 Hz). **No useless `go` at the store in either arm, so bar 4 has no case to read.** The step back that S08 was foretold to pay did not come in these 16 lives.
 - *Locks:* none in either, at 90 % and at 75 %.
 
+## The bench's report, seeds 272 to 283: what is run, and its bars (2026-12-31, written and pushed before the run)
+
+*The coordinator's calls of 2026-12-31, 08:32 local, Mathias's to change:* the agent's report (seeds 284 to 295) waits until S14 takes the repaired signal, whose first lives keep S08's; no Brian2 run for now; on the local card, in this order, this report, a bench with longer errands, then an experiment of its own on the locks.
+
+**The values are now those written in the circuit.** Round 3's five learning steps came from the environment until today; they are the defaults of `1_bench/circuit.params` wherever `SOLO` is on, S08's stay where it is off (`?ETA_OLD`, `?COST_OLD`, `?ETA_V_OLD`). With an empty environment `recruited` and `unpaid` give 5ae86517bd9d, the fingerprint of round 3 and of the confirmation, and `as S08` gives e08ffd626432, that of S08's rows here; the world with two senses gives 0d1651721805, as read.
+Three names are read at two places by one intent (`ETA_V`, `LATELY_ON`, `LATE`), no name by two (`envnames.py`).
+
+**Run:** the plain world, 12 seeds no run has read. `recruited` and `as S08` over 96 needs, `unpaid` over 24; then the staircase of `change.py` (worths given, nothing learned), 60 s a life, `named` and `named as S08`. The world with two senses is not in it: its miss at 192 needs is stated on tuning lives.
+About 20, 20, 14 and 25 to 40 min of the card, 6 to 9 GB (from 8 lives in 13 min and 5.7 GB).
+
+| | Bar |
+|---|---|
+| 1. The order at the end | `recruited` 11 lives of 12 |
+| 2. From need 48 to 96, no right want's slope under -0.01 mV a need | 11 of 12 |
+| 3. From need 48 to 96, no slip (a need not met in the four right acts) | 10 of 12 (7 of 8 is 10.5; one slip in 8 lives was read) |
+| 4. The worths in the errand's order at the end (start, thing, in hand, store) | 11 of 12; `as S08` in none, its first three being at the ceiling |
+| 5. Without reward: no want over 2.5 mV, no worth over 0.8, `better` under 0.1 Hz after an act | 12 of 12 |
+| 6. The staircase, new signal: each of the three steps up over 5 Hz, a step back under 5 Hz | on the means over lives |
+| 7. The staircase, S08's signal: a step back is paid | over 5 Hz (21 ± 8 on Brian2) |
+
+**The comparison, foretold:** `as S08` keeps the order too (11 of 12 or more) and holds it sooner: from need 9.8 ± 0.5 on seeds 0 to 7, against 13.9 ± 0.9 for the repaired signal on seeds 12 to 19. So a difference, seed by seed, of 2 to 6 needs; at 0 or less the cost of the repair is not what the tuning seeds showed.
+**What the report can claim, then:** the repaired signal pays progress and not its loss, writes nothing without a reward, and keeps an order that S08's signal keeps as well and learns sooner. It claims no gain in acts.
+

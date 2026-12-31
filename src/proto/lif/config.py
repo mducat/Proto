@@ -7,7 +7,7 @@ TUNING_SEEDS = range(20)
 REPORT_SEEDS = range(100, 140)
 # A second set, for a circuit whose line of experiments has read the first (S08 after S07: docs/methodology.md). Never a
 # default: it is named by a slice, `S08_SEEDS=report:140:152`. A set of its own, so that no other report changes.
-MORE_REPORT_SEEDS = range(140, 340)  # 140 to 179 read by S07 to S09; 180 on opened 2026-12-29 (S09.2's report after its fix: 180 to 191; S10: 192 to 215, 220 to 255); 260 on opened 2026-12-30 (S12.2: 260 to 271; 272 to 295 set aside for S13); 300 on opened 2026-12-31 (S11.3: 300 to 311)
+MORE_REPORT_SEEDS = range(140, 340)  # 140 to 179 read by S07 to S09; 180 on opened 2026-12-29 (S09.2's report after its fix: 180 to 191; S10: 192 to 215, 220 to 255); 260 on opened 2026-12-30 (S12.2: 260 to 271; 272 on opened 2026-12-31 (S13's bench: 272 to 283); 284 to 295 set aside for S13's agent); 300 on opened 2026-12-31 (S11.3: 300 to 311)
 # From L66, the tuning seeds are split (`proto.lif.lang.runner.tune`, docs/design/tuning.md): values are searched on the
 # first twelve, and a value kept only if its gain holds on the last eight, which no search has seen.
 SEARCH_SEEDS = TUNING_SEEDS[:12]
