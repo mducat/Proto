@@ -1,7 +1,7 @@
 """S17: what a life's choices were, by what the body feels of them.     kinds.py [--needs 96] ROWS.json ...
 
 The right act; an act with nothing felt (`take` or `use` where there is nothing to take or open); an act that is felt and useless (going elsewhere, or where the body already stands: it arrives, and the side is drawn again).
-Per life of each condition: the choices of each kind; the situations held over the second half (`bars.py`: one wrong want in 90 % of the choices, 4 at the least) by the act they are held on; how often a useless act is tried at one pattern over the life;
+Per life of each condition: the choices of each kind; by place, the wrong choices, and how many of them are the act that is right next door, one sense apart and nearer to the reward (learned first there, it is what the pool that misses that sense teaches); the situations held over the second half (`bars.py`: one wrong want in 90 % of the choices, 4 at the least) by the act they are held on; how often a useless act is tried at one pattern over the life;
 and, with the fixed step ("fee"), what one try with nothing felt took from the step's synapses (those not yet emptied), against an act that was felt."""
 import json
 import sys
@@ -13,6 +13,7 @@ RIGHT = {0: 0, 1: 1, 2: 0, 3: 2, 4: 2, 5: 3}
 PLACES = ("nowhere", "at the thing", "the dead end", "nowhere, laden", "at the thing, laden", "at the store, laden")
 WANTS = ("go", "take", "back", "use")
 KINDS = ("right", "nothing felt", "felt, useless")
+NEXT_DOOR = {0: 1, 1: 2, 2: 3, 3: 3}       # nowhere, less the thing's place: `take`; at the thing, less the hand: `back`; the dead end, less the hand: `use`; nowhere laden, less the store: `use`
 err = lambda v, d=0: f"{np.mean(v):.{d}f}" + (f" ± {np.std(v, ddof=1) / len(v) ** .5:.{d}f}" if len(v) > 1 else "")
 
 
@@ -47,11 +48,15 @@ if __name__ == "__main__":
             cells[condition] += rows
     for condition, rows in cells.items():
         many, held, tries, small, none = defaultdict(list), Counter(), defaultdict(list), [], []
-        for r in rows:
+        wrong = [[Counter() for _ in rows] for _ in PLACES]
+        for life, r in enumerate(rows):
             acts, left = read(r, N)
             mine = [a for a in acts if a[0] < N]
             last = max(a[0] for a in mine) + 1
             count = Counter(kind(a[2] % 6, a[1]) for a in mine)
+            for _, want, pattern, _ in mine:
+                if want != RIGHT[pattern % 6]:
+                    wrong[pattern % 6][life][want] += 1
             for k in KINDS:
                 many[k].append(count[k])
             late, by = defaultdict(list), Counter((a[2], a[1]) for a in mine)
@@ -74,6 +79,10 @@ if __name__ == "__main__":
                 none += [(room - left[q]) / m for q, m in other.items() if q not in nothing]
         print(f"== {condition}, {len(rows)} lives (seeds {sorted(r['seed'] for r in rows)}), the first {N} needs")
         print("   choices a life: " + "; ".join(f"{k} {err(many[k])}" for k in KINDS))
+        print("   wrong choices a life, by place:")
+        for p, lives in enumerate(wrong):
+            total = [sum(c.values()) for c in lives]
+            print(f"      {PLACES[p]:20s} {err(total):>12s}" + (f"; of them `{WANTS[NEXT_DOOR[p]]}`, right next door, {err([c[NEXT_DOOR[p]] / n for c, n in zip(lives, total) if n] or [0], 2)}" if p in NEXT_DOOR else ""))
         print(f"   held over the second half, in all {sum(held.values())}: " + "; ".join(f"{k} {m}" for k, m in held.most_common()))
         print("   tries of a useless act at one pattern, mean (most): " + "; ".join(f"{PLACES[p]} {WANTS[w]} {np.mean(v):.0f} ({max(v)})" for (p, w), v in sorted(tries.items()) if max(v) > 9))
         if small:

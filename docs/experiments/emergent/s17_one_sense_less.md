@@ -122,6 +122,19 @@ The same for patterns that nothing has paid yet, off the dead end: 0.24 ± 0.01 
 **What it costs is one act in one place.** All 9 are held on an act with nothing felt: `use` at the dead end (6), `take` nowhere (3). `use` at the dead end is tried 157 times a pattern (334 at the most) for 35 as written. Of the 83 needs lost, 75 were spent mostly at the dead end; the choices there doubled, where I had foretold some 15 % more.
 **The last two lives say what the first two did,** and more of it: the pool that misses the hand wants `use` there by 0.7 mV more than `go`, the five other units are at 0.00 by need 40. They fail longer: a need lost at need 62 and at 66, where the first two lose none after 53.
 
+**Where it helps, where it harms** (`kinds.py`; read after the rule was applied). What is paid first is the last act, so lessons travel from the places near the reward to their neighbours further off. Two places have no neighbour, one sense apart and nearer to the reward, that asks for another act: they only gain. The four others have one, and are taught its act by the pool that misses the sense between the two:
+
+| The place, the act that serves | The neighbour, the sense between, its act | Wrong choices a life: as written | Shared | Of them the neighbour's act: as written | Shared |
+|---|---|---|---|---|---|
+| At the store, laden: use | none | 80 ± 10 | 5 ± 1 | | |
+| At the thing, laden: back | none | 170 ± 18 | 16 ± 2 | | |
+| Nowhere, laden: back | at the store, laden; the store; `use` | 2 ± 1 | 24 ± 8 | 0.08 ± 0.08 | **0.99 ± 0.01** |
+| At the thing: take | at the thing, laden; the hand; `back` | 101 ± 3 | 71 ± 4 | 0.10 ± 0.01 | **0.35 ± 0.02** |
+| The dead end: go | at the store, laden; the hand; `use` | 639 ± 82 | 1,320 ± 81 | 0.33 ± 0.00 | **0.71 ± 0.01** |
+| Nowhere: go | at the thing; the thing's place; `take` | 537 ± 71 | 548 ± 144 | 0.51 ± 0.04 | **0.68 ± 0.04** |
+
+Four of four go the way the missing sense says (4 lives each, seeds 0 to 3), and each time one pool alone wants that act: +0.3 to +0.9 mV over the right one at the thing, +0.2 to +0.6 nowhere from need 48 on. It costs little where the right act is paid soon after, and most at the dead end, whose way out is paid last.
+
 **The law.** *Sharing by what situations have in common teaches the rule and its exception at once, and a unit that knows the exception cannot say it while it can only withdraw what it had.* The price is paid before the order: 82 of the 83 lost needs come before need 66, 1 at need 66, none after.
 *Limits:* 4 lives, tuning seeds, GPU only; `shared unpaid` was not run, so bar 5 is not read.
 
@@ -182,7 +195,7 @@ Four of its values are fitted on the course of S13's 8 kept lives as written: th
 | The step of 0.2 alone, nothing shared | 3 of 16 | 10.1 ± 0.7 | 4.4 | 94.2 ± 0.3 | 1,299 ± 15 | 474 ± 9 |
 
 The pool that misses the hand is what costs; but it can't be left out by hand, that would be telling the network which sense matters. More say to the full pattern does not do it either: it still can't say less than nothing. The step does, at any dose from 0.1 to 0.4, and alone it does not give the order. The room has to be as large as what one pool can add, and not to wear: worn, the exception is forgotten (S14's agent carries the form that wears, `whole fee 3`).
-*What this sketch gets wrong on the lives of `shared`:* it gives them 893 choices at the dead end (1,224 ± 52 lived) and the order in 7 lives of 16 (2 of 2 lived): too kind to the cost, too hard on the end.
+*What this sketch gets wrong on the lives of `shared`:* it gives them 893 choices at the dead end (1,354 ± 78 lived, 4 lives) and the order in 7 lives of 16 (4 of 4 lived): too kind to the cost, too hard on the end.
 
 ### The step, measured on spikes before any life (Brian2; `kinds.py`)
 
@@ -200,12 +213,12 @@ Two useless senses, 96 needs, tuning seeds 0 to 7, the weights kept every 8 need
 - `recruited fee`, the step alone: seeds 0 to 7, run first (it says nothing of `shared fee`).
 - `shared fee unpaid`: 2 lives of 48 needs.
 
-| | S13's 8 lives, at need 96 | Shared, its first 2 lives | Foretold, `shared fee` | Bar, 8 lives |
+| | S13's 8 lives, at need 96 | Shared, 4 lives | Foretold, `shared fee` | Bar, 8 lives |
 |---|---|---|---|---|
-| 1. The order at the end | 1 of 8 | 2 of 2 | 6 to 8 | 5 or more |
-| 2. The last 24 needs, in four acts | 9.2 ± 1.4 | 24, 24 | 20 or more | 16 or more |
-| 3. Situations held, needs 48 to 95, in all | 23 | 2 | 0 to 5 | 8 or fewer |
-| 4. Needs met; acts | 88.4 ± 1.1; 2,007 ± 72 | 80, 80; 2,037 ± 64 | 92 to 95; 1,000 to 1,400 | 90 or more; 1,500 or fewer |
+| 1. The order at the end | 1 of 8 | 4 of 4 | 6 to 8 | 5 or more |
+| 2. The last 24 needs, in four acts | 9.2 ± 1.4 | 22.5 ± 1.5 | 20 or more | 16 or more |
+| 3. Situations held, needs 48 to 95, in all | 23 | 9 | 0 to 5 | 8 or fewer |
+| 4. Needs met; acts | 88.4 ± 1.1; 2,007 ± 72 | 75.2 ± 3.3; 2,312 ± 187 | 92 to 95; 1,000 to 1,400 | 90 or more; 1,500 or fewer |
 | 5. The step alone (`recruited fee`), the order at the end | | | 0 to 2 of 8 | 3 or fewer |
 | 6. No reward: wants and worths written by pay | | | none | none |
 
@@ -214,12 +227,15 @@ Two useless senses, 96 needs, tuning seeds 0 to 7, the weights kept every 8 need
 | | The right act | Nothing felt | Felt, and useless | Held on an act that is felt | On one that is not |
 |---|---|---|---|---|---|
 | As written, 8 lives | 369 ± 6 | 1,179 ± 67 | 458 ± 19 | 22 | 1 |
-| Shared, its first 2 lives | 354 ± 0 | 1,418 ± 43 | 266 ± 22 | 0 | 2 |
+| Shared, 4 lives | 328 ± 18 | 1,713 ± 202 | 271 ± 9 | 0 | 9 |
 | The step alone, foretold (sketch, 0.2 mV) | 398 | 261 | 640 | as many, or more | none |
 | Both, foretold | 394 | 267 | under 450 | few | none |
 
 - *A useless act that brings nothing is tried a set number of times at a pattern, the room over the step,* and then hardly again: some 2 / 0.18 = 11, whatever the pools say. As written 39 to 53 on average nowhere and at the store empty-handed, 269 at the most; `use` there 137 with the pools, 230 at the most.
+- *Of the four confusions above the step can end three,* those that bring nothing (`take` nowhere, `use` at the dead end and on the way back); it leaves the one the body feels, `back` at the thing, a third or so of the wrong choices there. (Added on 2026-12-31, the four lives of `shared` read and none of step 2's.)
 - *Without reward the step still teaches something:* which acts bring anything at all, not which lead on. `shared fee unpaid` meets more needs than unpaid lives without it (sketch: 44 of 48 for 29, in half the acts a need), and never holds the order.
+
+(The column of `shared` was filled when its four lives were read; the forecasts and the bars are those written before.)
 
 *Forecast against us:* where the step can take the pay's place. A want of the hand that is right somewhere is stepped down in the full pattern alone, so its siblings still say it; but a pattern met first by a wrong choice keeps its lesson for good. If a life with the step meets fewer needs than as written, look there.
 
