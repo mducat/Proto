@@ -91,7 +91,7 @@ def there() -> int:
         code = play(["--gpu", str(batch), "--report", "--only", cond], {"S14_SEEDS": REPORT_SEEDS})
         if code:
             print(f"FAULT: `{cond}` on the report seeds ended with code {code}", flush=True)
-            return code
+            return 4
     return 0
 
 
@@ -101,9 +101,15 @@ def rent(not_before: str | None, hours: float) -> int:
         at = datetime.fromisoformat(not_before).replace(tzinfo=timezone.utc)
         while (left := (at - datetime.now(timezone.utc)).total_seconds()) > 0:
             time.sleep(min(left, 60.0))
-    print(f"# renting at {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", flush=True)
-    return subprocess.run([sys.executable, "-m", "proto.remote", "run", "--hours", f"{hours:g}", "--",
-                           "python", "experiments/emergent/s14_one_agent/report.py"], cwd=ROOT).returncode
+    for attempt in range(5):   # a machine not had (none free, the day's limit) is asked for again, 20 minutes later; a run that began is not
+        print(f"# renting at {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", flush=True)
+        began = time.monotonic()
+        code = subprocess.run([sys.executable, "-m", "proto.remote", "run", "--hours", f"{hours:g}", "--",
+                               "python", "experiments/emergent/s14_one_agent/report.py"], cwd=ROOT).returncode
+        if code != 1 or time.monotonic() - began > 240:   # 1: `proto.remote` itself gave up (what ran there ends with 0, 3 or 4)
+            break
+        time.sleep(1200)
+    return code
 
 
 def main() -> int:
@@ -115,7 +121,11 @@ def main() -> int:
     if args and args[0] == "--rent":
         value = lambda name, default: args[args.index(name) + 1] if name in args else default
         return rent(value("--not-before", None), float(value("--hours", 5)))
-    return there()
+    try:
+        return there()
+    except Exception as fault:   # not 1, which is read here as a machine not had
+        print(f"FAULT of the report's own script: {fault!r}", flush=True)
+        return 4
 
 
 if __name__ == "__main__":
