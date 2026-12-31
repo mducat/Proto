@@ -37,6 +37,7 @@ BATCH_NEURONS = 1_000_000  # in a batch of `--gpu` there: an RTX 3090 goes on ga
 SENT = ("src", "experiments", "pyproject.toml", "README.md")
 PACKAGES = ("numpy", "brian2", "cython", "cupy-cuda12x", "pytest", "setuptools")  # at the versions installed here
 KEY = Path.home() / ".ssh" / "lium_ed25519"  # made for the rented machines only
+REFUSED = ROOT / "results" / "scratch" / "remote_refused.txt"  # the machines that shut us out, one a line: its id, when; a line taken out lets it in again
 FETCH_EVERY = 300.0  # seconds
 PATIENCE, PAUSE = 600.0, 30.0  # seconds: how long a machine that refuses the connection is asked again, and how often
 INSTALL = """set -e
@@ -74,6 +75,22 @@ def faulty() -> set[str]:
     """The machines themselves, which another pod may be offered (Lium's `executor_id`, a node's `id` in `ls`)."""
     said = faults()
     return {p["executor_id"] for p in json.loads(lium("billing", "history", "--format", "json"))["pods"] if p["pod_id"] in said}
+
+
+def refused() -> set[str]:
+    """The machines (`executor_id`) where a run of ours was given up because the connection was refused or failed."""
+    return {line.split()[0] for line in REFUSED.read_text("utf-8").splitlines() if line.strip()} if REFUSED.exists() else set()
+
+
+def refuse(pod: Pod) -> None:
+    """Lium's ledger does not say it, so it is kept here."""
+    pods = json.loads(lium("billing", "history", "--format", "json"))["pods"]
+    node = next((p["executor_id"] for p in pods if p["pod_id"] == pod.id), None)
+    if node and node not in refused():
+        REFUSED.parent.mkdir(parents=True, exist_ok=True)
+        with REFUSED.open("a", encoding="utf-8") as f:
+            f.write(f"{node} {datetime.now(timezone.utc):%Y-%m-%dT%H:%M}Z pod {pod.id} at {pod.at}\n")
+        print(f"REFUSED: machine {node} is not rented again ({REFUSED.relative_to(ROOT).as_posix()})", file=sys.stderr, flush=True)
 
 
 def archive() -> bytes:
@@ -165,11 +182,11 @@ def free(ahead: float) -> float:
     return left
 
 
-def rent(gpu: str, hours: float, ram: float) -> Pod:
-    bad = faulty()
-    found = [n for n in machines(gpu, ram) if n["id"] not in bad]
+def rent(gpu: str, hours: float, ram: float, avoid: tuple[str, ...] = ()) -> Pod:
+    bad = faulty() | refused()
+    found = [n for n in machines(gpu, ram) if n["id"] not in bad and not n["id"].startswith(tuple(avoid))]
     if not found:
-        raise SystemExit(f"no machine free with one {gpu} and {ram:g} GB of memory")
+        raise SystemExit(f"no machine free with one {gpu} and {ram:g} GB of memory, but for those left out (a faulty GPU, a refused connection, --avoid)")
     node = found[0]
     (paid, ahead), asked = day(), hours * node["price_per_hour"]
     if paid + ahead + asked > DAILY:
@@ -239,10 +256,10 @@ def watch(pod: Pod, every: float = 10.0) -> int:
         time.sleep(every)
 
 
-def run(command: list[str], env: dict, gpu: str, hours: float, ram: float) -> int:
+def run(command: list[str], env: dict, gpu: str, hours: float, ram: float, avoid: tuple[str, ...] = ()) -> int:
     if any("KEY" in k.upper() or "TOKEN" in k.upper() or "SECRET" in k.upper() for k in env):
         raise SystemExit("no key goes to a rented machine")
-    start, pod = time.monotonic(), rent(gpu, hours, ram)
+    start, pod = time.monotonic(), rent(gpu, hours, ram, avoid)
 
     def played() -> int:
         install(pod)
@@ -262,17 +279,23 @@ def attach(name: str) -> int:
 
 def to_the_end(pod: Pod, played, start: float) -> int:
     """`played` (its exit code), the results brought back, the machine removed whatever happened."""
+    shut = False
     try:
         began = time.monotonic()
         code = played()
         print(f"ran {time.monotonic() - began:.0f} s, exit code {code}", file=sys.stderr, flush=True)
         patiently(fetch, pod)
         return code
+    except Unreachable:
+        shut = True
+        raise
     finally:
         print(lium("rm", pod.id, "--name-only", "-y").strip(), file=sys.stderr)
         spent = (time.monotonic() - start) / 3600 * pod.price
         print(f"about ${spent:.3f}", file=sys.stderr, flush=True)
         try:
+            if shut:
+                refuse(pod)
             free(day()[1])  # tells when the balance has become low
             if when := faults().get(pod.id):
                 print(f"GPU FAULT: Lium says this machine's GPU stopped responding at {when} UTC. Play a few of the run's "
@@ -290,12 +313,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--gpu", default=GPU, help=f"its name at Lium ({GPU})")
     p.add_argument("--ram", type=float, default=RAM_GB, help=f"GB of memory at least ({RAM_GB})")
     p.add_argument("--hours", type=float, help="the machine is removed then, whatever happens here")
+    p.add_argument("--avoid", action="append", default=[], metavar="ID", help="run: not this machine (its id, or the start of it, as `machines` gives it)")
     p.add_argument("--env", action="append", default=[], metavar="K=V")
     a = p.parse_args(argv[:argv.index("--")] if "--" in argv else argv)
+    if any(not x for x in a.avoid):
+        p.error("--avoid needs a machine's id")
     if a.do == "machines":
+        out = faulty() | refused()
         for n in machines(a.gpu, a.ram):
             print(f"${n['price_per_hour']:.2f} an hour  {n['gpu_type']}  {n['ram_gb']} GB  {n['cpu_count']} threads  "
-                  f"{n['country_code']}  {n['tier']}  {n['huid']}")
+                  f"{n['country_code']}  {n['tier']}  {n['id'][:8]}  {n['huid']}{'  LEFT OUT' if n['id'] in out or n['id'].startswith(tuple(a.avoid)) else ''}")
         return 0
     if a.do == "pods":
         paid, ahead = day()
@@ -307,7 +334,7 @@ def main(argv: list[str] | None = None) -> int:
         return attach(a.pod or p.error("attach needs the machine's id"))
     if not command or not a.hours:
         p.error("run needs --hours, and the command after --")
-    return run(command, dict(e.split("=", 1) for e in a.env), a.gpu, a.hours, a.ram)
+    return run(command, dict(e.split("=", 1) for e in a.env), a.gpu, a.hours, a.ram, tuple(a.avoid))
 
 
 if __name__ == "__main__":

@@ -133,7 +133,7 @@ def test_tuning_rows_brought_back_are_added_to_those_kept_here(monkeypatch, tmp_
 
 
 @pytest.mark.parametrize("refused_for", [120.0, float("inf")])
-def test_a_refused_connection_is_asked_again_and_the_machine_removed_in_the_end(monkeypatch, refused_for):
+def test_a_refused_connection_is_asked_again_and_the_machine_removed_in_the_end(monkeypatch, tmp_path, refused_for):
     import subprocess
 
     now, calls = [0.0], []
@@ -145,7 +145,10 @@ def test_a_refused_connection_is_asked_again_and_the_machine_removed_in_the_end(
             return subprocess.CompletedProcess(args, 255, b"", b"Permission denied (publickey,password).")
         return subprocess.CompletedProcess(args, 0, b"0" if "/root/code" in args[-1] else b"", b"")
     monkeypatch.setattr(remote.subprocess, "run", ssh)
-    monkeypatch.setattr(remote, "lium", lambda *args: calls.append(args[:2]) or "")
+    ledger = json.dumps({"pods": [{"pod_id": "y", "executor_id": "other"}, {"pod_id": "x", "executor_id": "node-1"}]})
+    monkeypatch.setattr(remote, "lium", lambda *args: ledger if args[0] == "billing" else calls.append(args[:2]) or "")
+    monkeypatch.setattr(remote, "ROOT", tmp_path)
+    monkeypatch.setattr(remote, "REFUSED", tmp_path / "scratch" / "refused.txt")
     monkeypatch.setattr(remote, "fetch", lambda pod: pod.do("true"))
     monkeypatch.setattr(remote, "day", lambda: (0.0, 0.0))
     monkeypatch.setattr(remote, "free", lambda ahead: 9.0)
@@ -154,9 +157,9 @@ def test_a_refused_connection_is_asked_again_and_the_machine_removed_in_the_end(
     if refused_for == float("inf"):
         with pytest.raises(remote.Unreachable, match="Permission denied"):
             remote.to_the_end(pod, lambda: remote.watch(pod), 0.0)
-        assert remote.PATIENCE < now[0] < remote.PATIENCE + 200
+        assert remote.PATIENCE < now[0] < remote.PATIENCE + 200 and remote.refused() == {"node-1"}
     else:
-        assert remote.to_the_end(pod, lambda: remote.watch(pod), 0.0) == 0
+        assert remote.to_the_end(pod, lambda: remote.watch(pod), 0.0) == 0 and remote.refused() == set()
     assert calls == [("rm", "x")]
 
 
@@ -169,3 +172,15 @@ def test_what_fails_on_the_machine_itself_is_not_asked_again(monkeypatch):
     with pytest.raises(RuntimeError):
         remote.patiently(ask)
     assert len(asked) == 1
+
+
+def test_the_machines_left_out_are_not_rented(monkeypatch, tmp_path):
+    monkeypatch.setattr(remote, "REFUSED", tmp_path / "refused.txt")
+    remote.REFUSED.write_text("shut-1 2026-12-31T07:01Z\n\n", "utf-8")
+    monkeypatch.setattr(remote, "faulty", set)
+    monkeypatch.setattr(remote, "machines", lambda *args: [{"id": i, "price_per_hour": 100.0} for i in ("shut-1", "slow-2", "good-3")])
+    monkeypatch.setattr(remote, "day", lambda: (0.0, 0.0))
+    with pytest.raises(SystemExit, match="over"):  # one is left, too dear for the day
+        remote.rent("RTX3090", 1, 30, ("slow",))
+    with pytest.raises(SystemExit, match="no machine free"):
+        remote.rent("RTX3090", 1, 30, ("slow", "good"))

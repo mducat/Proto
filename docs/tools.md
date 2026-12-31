@@ -779,7 +779,11 @@ brings `results/` back and removes the machine:
   nothing: look at `pods`, then `.venv-lium\Scripts\lium rm POD -y`.
 - **A refused connection is not the end of a run.** The command goes on alone on its machine, so the follower asks
   again for 10 minutes (`PATIENCE`), then gives up and removes the machine; `--hours` still ends it whatever happens
-  here. Before 2026-12-31 it gave up after four tries in under a minute or so: a run was lost at 22 minutes.
+  here. Before 2026-12-31 it gave up after four tries in under a minute or so: two runs were lost at 22 minutes,
+  both on machine `1663953b` (US, 63 GB), which refused our key from the 21st minute of each pod, for a reason we have
+  not found: the same machine had let runs of 23 to 53 minutes end earlier that day. A machine where a run is given up so
+  is not rented again: `results/scratch/remote_refused.txt`, on this PC only, one a line; take the line out to let it in. `run --avoid ID` (the start of the id
+  is enough) leaves one out for once, and `machines` shows the ids and which are left out.
 - **The money.** No machine is rented that could bring the day over $2 (UTC day; `DAILY`, Mathias, 2026-12-30), by Lium's
   own ledger, every thread's machines counted to the end of their `--hours`; nor one the balance would not pay to its
   end. A thread that reads `LOW BALANCE` in a run's errors or in `pods` (under $3 left for new machines) tells Mathias.
