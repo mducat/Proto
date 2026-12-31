@@ -1,0 +1,6 @@
+use "lib/emergent/recruited_tokens" @ a080244a840c
+TOKENS = 36                      # probes, one a token (reading only)
+FEATURES_EACH = 4
+INV = [1, 0, 3, 2, 5, 4, 7, 6]
+HOPS = [100, 150, 200, 250]      # ms a relation is named, for the facts asked at several lengths
+POOL_LIT = 20                    # Hz of the link area's pool over 50 ms: a fact is lit

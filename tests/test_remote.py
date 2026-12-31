@@ -130,3 +130,42 @@ def test_tuning_rows_brought_back_are_added_to_those_kept_here(monkeypatch, tmp_
     remote.fetch(Pod)
     assert (tmp_path / "results/tuning/a.jsonl").read_bytes().split() == [b"1", b"3", b"2"]
     assert (tmp_path / "results/b.txt").read_bytes() == b"there"
+
+
+@pytest.mark.parametrize("refused_for", [120.0, float("inf")])
+def test_a_refused_connection_is_asked_again_and_the_machine_removed_in_the_end(monkeypatch, refused_for):
+    import subprocess
+
+    now, calls = [0.0], []
+    monkeypatch.setattr(remote.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(remote.time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+
+    def ssh(args, **kw):  # refused from the start for a while, then a run that has ended well
+        if now[0] < refused_for:
+            return subprocess.CompletedProcess(args, 255, b"", b"Permission denied (publickey,password).")
+        return subprocess.CompletedProcess(args, 0, b"0" if "/root/code" in args[-1] else b"", b"")
+    monkeypatch.setattr(remote.subprocess, "run", ssh)
+    monkeypatch.setattr(remote, "lium", lambda *args: calls.append(args[:2]) or "")
+    monkeypatch.setattr(remote, "fetch", lambda pod: pod.do("true"))
+    monkeypatch.setattr(remote, "day", lambda: (0.0, 0.0))
+    monkeypatch.setattr(remote, "free", lambda ahead: 9.0)
+    monkeypatch.setattr(remote, "faults", dict)
+    pod = remote.Pod({"id": "x", "price_per_hour": 1.0, "ip": "h", "ports": {"22": 1}})
+    if refused_for == float("inf"):
+        with pytest.raises(remote.Unreachable, match="Permission denied"):
+            remote.to_the_end(pod, lambda: remote.watch(pod), 0.0)
+        assert remote.PATIENCE < now[0] < remote.PATIENCE + 200
+    else:
+        assert remote.to_the_end(pod, lambda: remote.watch(pod), 0.0) == 0
+    assert calls == [("rm", "x")]
+
+
+def test_what_fails_on_the_machine_itself_is_not_asked_again(monkeypatch):
+    asked = []
+
+    def ask():
+        asked.append(1)
+        raise RuntimeError("on the machine (1)")
+    with pytest.raises(RuntimeError):
+        remote.patiently(ask)
+    assert len(asked) == 1

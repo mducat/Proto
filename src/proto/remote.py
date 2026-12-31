@@ -38,6 +38,7 @@ SENT = ("src", "experiments", "pyproject.toml", "README.md")
 PACKAGES = ("numpy", "brian2", "cython", "cupy-cuda12x", "pytest", "setuptools")  # at the versions installed here
 KEY = Path.home() / ".ssh" / "lium_ed25519"  # made for the rented machines only
 FETCH_EVERY = 300.0  # seconds
+PATIENCE, PAUSE = 600.0, 30.0  # seconds: how long a machine that refuses the connection is asked again, and how often
 INSTALL = """set -e
 cd /root/proto; export UV_CACHE_DIR=$PWD/.uvcache UV_PYTHON_INSTALL_DIR=$PWD/.uvpython
 python3 -m venv .uv; .uv/bin/pip install -q uv; .uv/bin/uv venv -q --python {python} .venv
@@ -97,6 +98,24 @@ def archive() -> bytes:
     return out.getvalue()
 
 
+class Unreachable(RuntimeError):
+    """The connection failed or was refused: nothing is known of the run, which goes on alone on its machine."""
+
+
+def patiently(ask, *args):
+    """`ask(*args)`, asked again while the machine can't be reached, for `PATIENCE` at most. The machine's own end,
+    given to Lium at the renting, does not move: waiting costs nothing past `--hours`."""
+    since = time.monotonic()
+    while True:
+        try:
+            return ask(*args)
+        except Unreachable as e:
+            if time.monotonic() - since > PATIENCE:
+                raise
+            print(f"{datetime.now():%H:%M:%S} not reached, asked again in {PAUSE:g} s: {e}", file=sys.stderr, flush=True)
+            time.sleep(PAUSE)
+
+
 class Pod:
     def __init__(self, about: dict):
         self.id, self.price = about["id"], about["price_per_hour"]
@@ -119,7 +138,7 @@ class Pod:
     def do(self, script: str, data: bytes = b"") -> bytes:
         done = self.ssh(script, data)
         if done.returncode:
-            raise RuntimeError(f"on the machine ({done.returncode}): {done.stderr.decode('utf-8', 'replace')[-1500:]}")
+            raise (Unreachable if done.returncode == 255 else RuntimeError)(f"on the machine ({done.returncode}): {done.stderr.decode('utf-8', 'replace')[-1500:]}")
         return done.stdout
 
 
@@ -206,16 +225,16 @@ def follow(pod: Pod, command: list[str], env: dict) -> int:
 def watch(pod: Pod, every: float = 10.0) -> int:
     read, fetched = 0, time.monotonic()
     while True:
-        ended = pod.do("cat /root/code 2>/dev/null || true").strip()  # before the output, so that none is missed
-        new = pod.do(f"tail -c +{read + 1} /root/out 2>/dev/null || true")
+        ended = patiently(pod.do, "cat /root/code 2>/dev/null || true").strip()  # before the output, so that none is missed
+        new = patiently(pod.do, f"tail -c +{read + 1} /root/out 2>/dev/null || true")
         read += len(new)
         sys.stdout.buffer.write(new)
         sys.stdout.flush()
         if ended:
-            sys.stderr.write(pod.do("tail -c 20000 /root/err").decode("utf-8", "replace"))
+            sys.stderr.write(patiently(pod.do, "tail -c 20000 /root/err").decode("utf-8", "replace"))
             return int(ended)
         if time.monotonic() - fetched > FETCH_EVERY:
-            fetch(pod)
+            patiently(fetch, pod)
             fetched = time.monotonic()
         time.sleep(every)
 
@@ -247,7 +266,7 @@ def to_the_end(pod: Pod, played, start: float) -> int:
         began = time.monotonic()
         code = played()
         print(f"ran {time.monotonic() - began:.0f} s, exit code {code}", file=sys.stderr, flush=True)
-        fetch(pod)
+        patiently(fetch, pod)
         return code
     finally:
         print(lium("rm", pod.id, "--name-only", "-y").strip(), file=sys.stderr)
