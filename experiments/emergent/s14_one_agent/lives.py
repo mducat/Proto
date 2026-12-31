@@ -120,6 +120,46 @@ class Life:
         end = self.worth[max(self.worth)]
         return [end.get(u) for u, _ in steps]
 
+    def refusals(self, since=3):
+        """Each key refused from need `since` on (0-based): the worth of the store's unit as the need before ended, the
+        two signals from the drop to the act's end (spikes a cell: Hz over "no ms"; None in rows that read them before
+        the event), and what the want that used the key lost on that unit (its weight at that choice less its weight
+        the next time the unit stands). The store's unit and its want are the fourth step of the errand; a refusal is
+        matched to the choices of that want on that unit, in order."""
+        steps = self.errand(self.after or 0)
+        if steps is None:
+            return []
+        unit, want = steps[3]
+        worse, better, ms_ = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
+        for label, _, got in self.by["no worse"]:
+            worse[int(label)].append(got or 0.0)
+        for label, _, got in self.by["no better"]:
+            better[int(label)].append(got or 0.0)
+        for label, _, got in self.by["no ms"]:
+            ms_[int(label)].append(got)
+        timed = bool(self.by["no ms"])                     # else the rates were read before the event: they say nothing
+        stands = [k for k, (n, a, u, _) in enumerate(self.choices) if u == unit]
+        out = []
+        for n in sorted(worse):
+            if n < since:
+                continue
+            used = [k for k in stands if self.choices[k][0] == n and self.choices[k][3] == want]
+            if self.met[n]:
+                used = used[:-1]                           # the last use of a need met is the right key's
+            for j, hz in enumerate(worse[n]):
+                lost = None
+                if len(used) == len(worse[n]):
+                    k = used[j]
+                    later = [m for m in stands if m > k]
+                    here = self.weight.get(self.choices[k][:2], {}).get(want)
+                    then = self.weight.get(self.choices[later[0]][:2], {}).get(want) if later else None
+                    lost = here - then if here is not None and then is not None else None
+                per = ms_[n][j] / 1000 if timed and j < len(ms_[n]) else None
+                out.append({"need": n, "worth": self.worth.get(n - 1, {}).get(unit), "lost": lost,
+                            "worse": hz * per if per is not None else None,
+                            "better": better[n][j] * per if per is not None and j < len(better[n]) else None})
+        return out
+
 
 def table(name, lives, base):
     print(f"\n===== {name}: {len(lives)} lives, seeds {[x.seed for x in lives]}, {lives[0].n} needs")
@@ -162,6 +202,28 @@ def table(name, lives, base):
     print(f"    {low} lives of {read} with a right want under -0.05 mV a need; the order lost again in {lost} of {read}")
     least = [min(s for s in x.slopes() if s is not None) for x in lives if x.slopes() and any(s is not None for s in x.slopes())]
     print(f"    the lowest slope of a life: {ms(least, '%+.3f')} mV a need")
+    print("  bar 5, the world's no from the fourth need on, by what the store's unit was worth as the need before ended:")
+    every = [(x.seed, r) for x in lives for r in x.refusals()]
+    if not every:
+        print("    no key refused there")
+    for title, keep in (("1.5 mV or more", lambda w: w is not None and w >= 1.5), ("1.0 to 1.5 mV", lambda w: w is not None and 1.0 <= w < 1.5),
+                        ("under 1.0 mV", lambda w: w is not None and w < 1.0), ("worth not read", lambda w: w is None)):
+        some = [(s, r) for s, r in every if keep(r["worth"])]
+        if not some:
+            continue
+        by_life = collections.defaultdict(list)
+        for s, r in some:
+            by_life[s].append(r)
+        lost = [float(np.mean([r["lost"] for r in rs if r["lost"] is not None])) for rs in by_life.values() if any(r["lost"] is not None for r in rs)]
+        read = [(s, r) for s, r in some if r["worse"] is not None]
+        if read:                                           # 5 Hz over 400 ms is 2 spikes a cell, 2 Hz is 0.8
+            signal = (f"worse {ms([float(np.mean([r['worse'] for r in rs if r['worse'] is not None])) for rs in by_life.values() if any(r['worse'] is not None for r in rs)])} spikes a cell "
+                      f"from the drop to the act's end (by life; 2 or more in {sum(r['worse'] >= 2 for _, r in read)}, under 0.8 in {sum(r['worse'] < 0.8 for _, r in read)}), "
+                      f"better {ms([float(np.mean([r['better'] or 0.0 for r in rs if r['worse'] is not None])) for rs in by_life.values() if any(r['worse'] is not None for r in rs)])}")
+        else:
+            signal = "the signals not read (these rows read them before the drop)"
+        print(f"    {title:15s} {len(some):3d} refusals in {len(by_life)} lives: {signal}; "
+              f"the want lost {ms(lost, '%.2f')} mV (by life; {sum(r['lost'] is not None for _, r in some)} matched to their choice)")
     print("  bar 7, the worths along the errand at the last need (mV):")
     rising, capped, got = 0, 0, 0
     cols = []
@@ -196,12 +258,18 @@ def table(name, lives, base):
     line("keys refused after need 3", lambda x: float(sum(x.refused[3:])), "%.1f")
     line("acts, needs 1 to 3", lambda x: float(np.mean(x.acts[:3])), "%.1f")
     line("seconds, needs 1 to 3", lambda x: float(np.mean(x.seconds[:3])), "%.1f")
-    for k, title in (("charged", "worse after a key's drop (Hz)"),):
-        if any(x.m.get(k) is not None for x in lives):
-            line(title, lambda x, k=k: x.m.get(k), "%.1f")
-    for kind, title in (("paid", "better at the reward (Hz)"), ("end worse", "worse at the reward (Hz)"), ("no better", "better after a key's drop (Hz)")):
-        if any(x.by.get(kind) for x in lives):
-            line(title, lambda x, kind=kind: float(np.mean([g or 0.0 for _, _, g in x.by[kind]])) if x.by.get(kind) else None, "%.1f")
+    line("acts, needs 4 to 24", lambda x: float(sum(x.acts[3:24])), "%.1f")
+    line("seconds, needs 4 to 24", lambda x: float(sum(x.seconds[3:24])), "%.1f")
+    if any(x.by.get("paid ms") for x in lives):            # else the rates were read before the event
+        def spikes(x, kind, since=0):
+            got = [(g or 0.0) * t / 1000 for (label, _, g), (_, _, t) in zip(x.by[kind], x.by["paid ms"]) if int(label) >= since]
+            return float(np.mean(got)) if got else None
+        for kind, title in (("paid", "better from the reward to the note"), ("end worse", "worse from the reward to the note")):
+            line(title + " (spikes a cell)", lambda x, kind=kind: spikes(x, kind))
+            line(title + ", needs 25 on", lambda x, kind=kind: spikes(x, kind, 24))
+        line("that stretch (ms)", lambda x: float(np.mean([t for _, _, t in x.by["paid ms"]])), "%.0f")
+    else:
+        print("  the signals at the reward and after a key's drop: not read (these rows read them before the event)")
 
 
 def first(lives, other, name):

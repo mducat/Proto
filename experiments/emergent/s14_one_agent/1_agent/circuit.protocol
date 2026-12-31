@@ -36,12 +36,13 @@
 # At each choice the situation's worth for each want is read ("worth c", and "spare c" on the step's synapses; labelled by the need and the act),
 # with the unit that holds the situation ("unit"): what an act took from its want is the difference between two choices in the same situation.
 # S14.1: the agent S11.3 reported ("whole fee 3": the step, no caution; a hop named two beats), with S13's signal of progress in the place of S08's.
-# Nothing else is changed, and no value of either is tuned here. Scores added: the signals over the 400 ms that follow a key's drop after the world's
-# no ("no worse", "no better", Hz a cell; labelled by the need), over the reward ("paid", `better`) and after it ("end worse"); each unit's worth as a
-# need ends ("now v s", mV, as S13.2); the keys refused in a need ("refusals").
+# Nothing else is changed, and no value of either is tuned here. Scores added: the two signals from a key's drop after the world's no to the end of
+# the act ("no worse", "no better", Hz a cell over "no ms"; labelled by the need), from the reward to the note's start ("paid" for `better`, "end
+# worse", over "paid ms"); each unit's worth as a need ends ("now v s", mV, as S13.2); the keys refused in a need ("refusals"). In the rows kept
+# before 2026-12-31 10:30 these four rates were read before their event (a read looks back) and say nothing: they have no "no ms" or "paid ms".
 #   after, learned     S09's (above), over lives of 48 needs: the need from which six in a row are met in 4.5 acts or fewer; whether the last six are.
 #   met_late, acts_late, seconds_late   needs 25 to 48: the share met, the acts and the seconds of those met.
-#   refusals_late      keys refused from the fourth need on, a life.   charged: `worse` after those, Hz a cell over 400 ms.
+#   refusals_late      keys refused from the fourth need on, a life.   charged: `worse` after those, Hz a cell from the drop to the act's end.
 # "one agent": the result.   "as S11": S08's signal (S11.3's agent as reported, to the bit).   "unpaid": no reward is ever given (nothing is to be
 # written).   "no step": an act with nothing felt takes nothing (the step's lesion, under this signal).   "forgiven": the world's no is not read as
 # a fall (`worse` closed from the no to the next choice).   "charged end": the end of a need read as a fall (S13's lesion).   "one wear": a want's
@@ -281,6 +282,7 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, place_of, toke
                 _lead = TO_OPEN if body["at"] == stores[i] else TO_STORE
             on led[_lead]
         _tc, _came, _fumbled = now(), False, False
+        _no_at = None                          # when the world said no in this act, if it did
         wait until *[held_case[_s] for _s in range(UNITS)], aims[0], aims[1], aims[2], aims[3] within (CHOICE_FIRST if _acts == 0 else CHOICE_NEXT) from now
         _unit = int(which.split("_")[-1]) if which is not None and which.startswith("held_case") else None   # the unit that stands for the situation, if one does
         if _unit is not None:
@@ -381,16 +383,19 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, place_of, toke
                 key_gone(seen_as[body["holds"]])
                 body["holds"] = None
                 pulse dropped for 400
-                read rate of worse over 400 as "no worse" label n    # the situation with a key goes out: a fall, to the signal
-                read rate of better over 400 as "no better" label n
+                _no_at = now()                 # the situation with a key goes out: a fall, to the signal (read below, once the act has ended)
             else:
                 _is_met = True
                 pulse met_any for 200
                 if "unpaid" not in condition:
                     pulse reward for 200
-                read rate of better over 200 as "paid" label n
-                read rate of worse over 200 as "end worse" label n
+                _paid_at = now()
                 wait until begun_note within 800 from now
+                _since = now() - _paid_at      # a read looks back: the two signals from the reward to the note's start, and how long that was
+                if _since > 0:
+                    read rate of better over _since as "paid" label n
+                    read rate of worse over _since as "end worse" label n
+                    score _since as "paid ms" expect None label n
                 if which is not None:          # the fact is being written: the key stays in the lock meanwhile
                     wait until written within 6000 from now
                     if int(LIT):               # a trace: what stood in `shown` and in `current` as the fact was written (its last beats, from
@@ -411,6 +416,11 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, place_of, toke
             wait until lull, renewed within 14000
         else:
             wait until lull, renewed within 2500   # the pause can light in part of its cells: the network goes on, and its next stage says so (S08.3)
+        if _no_at is not None and now() > _no_at:   # the two signals from the key's drop to the act's end (a read looks back), and how long that was
+            _since = now() - _no_at
+            read rate of worse over _since as "no worse" label n
+            read rate of better over _since as "no better" label n
+            score _since as "no ms" expect None label n
         score now() - _ta as "act ms" expect None label f"{n} {_acts - 1} {_aim} {_prev}"   # how long the want's channel was open: what its synapses wear by
         if which is None:
             _lost = "an act did not end"
