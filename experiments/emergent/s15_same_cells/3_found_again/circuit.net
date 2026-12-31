@@ -1,0 +1,169 @@
+title "A fact found again by trying is written on the cells it holds"
+# S10.3's bench (keys of one kind, stores, which key opens a store told by nobody; the store is asked, a key is proposed and the fact is written
+# by three clocks of the network's, the world only opens or says no), with one piece more and one input of the world's.
+# The piece: the clock that writes a fact names its relation with the store where the network stands, as a question does, and waits some beats
+# before anything new. If the area of facts lights by itself, the fact is known: no pool opens, and the write falls on the cells that are lit,
+# from the cells the store's token stands on now. If nothing lights, new cells are taken as before. S11.3 and S15.2 traced what a second writing
+# on new cells costs (it takes cells of older facts, and a store comes to be named for a key); the kept lives say why the fact never answers
+# in the note as it was: 87 ms between the links wiped and the pool opened, where a fact takes 80 to 300 ms.
+# The input: `hushed` keeps a question's relation from being named, so that a store whose key is known names nothing and its key is sought
+# again, as when a question fails before it reaches the fact. It provokes the second writings the bench counts.
+part "the steady signals"
+    input tonic                                 # the gates', at its rate
+    input floor_on                              # the store's (S03's `tonic`, at its rate)
+use "lib/emergent/recruited_tokens" @ d6a89b1f98fd without tonic, relation, inverse, feature, new_link, write_link
+
+part "the store heard through relays: what the protocol tells at the showing, the network can tell itself later"
+    link_on until floor_on : LINK_FLOOR              # a fact needs its two inputs
+    link_back until floor_on : LINK_FLOOR
+    input told_look : FEATURES                  # a look shown from outside
+    input told_kind                             # the kind, known by no look: a line of its own (as S09's needs)
+    input told_rel : RELATIONS                  # a relation named from outside
+    input told_inv : RELATIONS
+    input told_new_link, told_write_link
+    for f in range(FEATURES):
+        store_seen[f] = store_look[f] & facing
+        key_seen[f] = key_look[f] & minding
+        look_on[f] = any(told_look[f], store_seen[f], key_seen[f])
+        feature[f] = floor_on & look_on[f]
+        shown_mix += feature[f] : LOOK_IN
+        shown <~ feature[f] when write_shown : LOOK_SEEN
+    kind_on = any(told_kind, calling)
+    kind_cue = floor_on & kind_on
+    shown_mix += kind_cue : KIND_IN
+    shown <~ kind_cue when write_shown : KIND_SEEN
+    for r in range(RELATIONS):
+        if r == R_OPENED_BY:
+            rel_on[r] = any(told_rel[r], naming_ask, naming_note)
+            inv_on[r] = any(told_inv[r], naming_ask)       # a question names its relation on both sides
+        if r == R_OPENS:
+            rel_on[r] = any(told_rel[r])
+            inv_on[r] = any(told_inv[r], naming_note)
+        relation[r] = floor_on & rel_on[r]
+        inverse[r] = floor_on & inv_on[r]
+        on_mix += relation[r] : REL_IN
+        back_mix += inverse[r] : REL_IN
+        link_on <~ relation[r] when write_link : REL_BY
+        link_back <~ inverse[r] when write_link : REL_BY
+    new_link_on = any(told_new_link, fresh)
+    new_link = floor_on & new_link_on
+    write_link_on = any(told_write_link, writing)
+    write_link = floor_on & write_link_on
+    link_shut = !new_link
+    area(link_on, on_pool, on_brake, on_used, on_mix, link_shut, new_link, write_link, clear_link, NEW_LINK, HOLD_LINK)
+    area(link_back, back_pool, back_brake, back_used, back_mix, link_shut, new_link, write_link, clear_link, NEW_LINK, HOLD_LINK)
+    link_on <~ current when write_link : LINK_FROM
+    link_back <~ shown when write_link : FROM_SHOWN
+    shown <~ link_on when write_link : TO
+    current <~ link_back when write_link : TO
+
+part "the things of a kind: an assembly a kind, written onto each thing said to be one"
+    input new_kind, write_kind, clear_kind
+    input told_listing                          # the things of the kind in view are asked for
+    listing_on = any(told_listing, listing_due)
+    listing = floor_on & listing_on
+    bus kin, kin_pool, kin_used, kin_mix, kin_brake
+    kind_shut = !new_kind
+    kin until floor_on : FLOOR                  # silent unless something is new or the things are asked for
+    kin += listing : LISTING
+    area(kin, kin_pool, kin_brake, kin_used, kin_mix, kind_shut, new_kind, write_kind, clear_kind, NEW_LINK, HOLD_LINK)
+    kin_mix += shown : SPREAD
+    kin <~ shown when write_kind : OF_KIND
+    current <~ kin when write_kind : TO_THING
+    input filing                                # a thing is being written under a kind
+    current <~ kin scaled by filing : by=HUSH   # ... and the kind's other things are not called meanwhile
+
+part "ruled out: what was proposed and refuted is held back"
+    weighing = floor_on & weighing_due          # a proposal is being made: the marks are heard
+    input refuted                               # the world's answer to what was tried
+    input new_question                          # the marks of one question do not last into the next
+    bus ruled                                   # inhibitory cells: silent unless driven
+    ruled += weighing : HEARD
+    ruled += refuted : SET
+    current <~ ruled when refuted cleared by new_question : RULED
+
+part "the world before it"
+    input wants                                 # it stands before a store it wants open
+    input store_look : FEATURES                 # what the store looks like, as long as it stands there
+    input key_look : FEATURES                   # the key in the lock, once it has opened
+    input opened                                # the world's yes to the key tried (its no: `refuted`)
+    input hushed                                # from outside, to provoke a search: the question's relation is not named
+
+part "first the store is asked for its key"
+    state asked cleared by new_question
+    state begun cleared by new_question
+    kick = wants & !begun
+    ring ask : ASK_BEATS started by kick stopped by asked
+    begun <- ask[0]
+    for b in range(ASK_BEATS):
+        ask[b] until new_question
+    ask_over = slow(any([ask[ASK_OVER]]))       # a state is set from a signal that outlasts its beat: the state stops
+    asked <- ask_over                           # the clock, and a beat cut short left it half set (seed 8)
+    asked <- opened
+    stands = slow(any([ask[b] for b in ASK_STANDS]))   # what the store names stands now: the world may try it
+
+part "then a key is proposed, as long as none has opened"
+    state trying cleared by refuted, new_question
+    state offered cleared by refuted, new_question
+    kick_try = asked & !trying & !refuted & !opened & !unlocked
+    ring attempt : TRY_BEATS started by kick_try stopped by offered
+    trying <- attempt[0]
+    for b in range(TRY_BEATS):
+        attempt[b] until new_question
+    try_over = slow(any([attempt[TRY_OVER]]))
+    offered <- try_over                         # the key proposed stands: the world may try it
+
+part "and the fact is written when a key proposed has opened"
+    state unlocked cleared by new_question
+    unlocked <- opened
+    state begun_note cleared by new_question
+    state noted cleared by new_question
+    kick_note = unlocked & trying & !begun_note # a key the store named itself is written nowhere again
+    ring note : NOTE_BEATS started by kick_note stopped by noted
+    begun_note <- note[0]
+    for b in range(NOTE_BEATS):
+        note[b] until new_question
+    note_over = slow(any([note[NOTE_OVER]]))
+    noted <- note_over
+
+part "what the beats do"
+    facing = slow(any([ask[b] for b in ASK_FACE] + [note[b] for b in NOTE_FACE]))      # the eye on the store
+    minding = slow(any([note[b] for b in NOTE_KEY]))                                   # the eye on the key
+    calling = slow(any([attempt[b] for b in TRY_KIND]))                                # the kind called to mind
+    naming_ask = slow(any([ask[b] for b in ASK_NAME]))
+    naming_note = slow(any([note[b] for b in NOTE_NAME]))
+    listing_due = slow(any([attempt[b] for b in TRY_LIST]))
+    weighing_due = slow(any([attempt[b] for b in TRY_WEIGH]))
+    fresh = slow(any([note[b] for b in NOTE_NEW]))
+    writing = slow(any([note[b] for b in NOTE_WRITE]))
+    wipe_shown = slow(any([ask[b] for b in ASK_EMPTY + ASK_TOKENS] + [attempt[b] for b in TRY_EMPTY + TRY_TOKENS] + [note[b] for b in NOTE_EMPTY + NOTE_SHOWN]))
+    wipe_current = slow(any([ask[b] for b in ASK_EMPTY + ASK_TOKENS] + [attempt[b] for b in TRY_EMPTY + TRY_TOKENS] + [note[b] for b in NOTE_EMPTY]))
+    wipe_links = slow(any([ask[b] for b in ASK_EMPTY + ASK_LINKS] + [attempt[b] for b in TRY_EMPTY] + [note[b] for b in NOTE_EMPTY + NOTE_LINKS]))
+    wipe_kin = slow(any([ask[b] for b in ASK_EMPTY] + [attempt[b] for b in TRY_EMPTY + TRY_KIN_OFF] + [note[b] for b in NOTE_EMPTY + NOTE_SHOWN]))
+    shown until wipe_shown : WIPE
+    current until wipe_current : WIPE
+    link_on until wipe_links : WIPE
+    link_back until wipe_links : WIPE
+    kin until wipe_kin : WIPE
+    naming_ask until hushed : HUSHED            # the bench's: a question that names no relation lights no fact
+
+if LISTEN:
+    part "what the store named and the world refused is not written again on its cells"
+        state proposing cleared by new_question
+        proposing <- attempt[0]
+        disown = refuted & !proposing           # the world's no before any key was proposed: it is to the key the store named
+        state disowned cleared by new_question
+        disowned <- disown
+
+    part "a fact that answers while the note listens takes no new cells"
+        # The relation is named and the store stands where the network is from before the links are wiped (NOTE_NAME, NOTE_LINKS): once they
+        # are no longer wiped the note is a question, and LISTEN beats pass before anything new. What answers is heard as the area's pool hears
+        # it: nothing under an assembly (in the kept lives the pool is silent in every 50 ms where fewer than 30 cells fire).
+        listening = slow(any([note[b] for b in NOTE_LISTEN]))
+        bus fact_lit
+        fact_lit += link_on : TO_HEARD
+        found = fact_lit & listening & !fresh & !disowned   # not once the pool is opening: what fires then is being recruited
+        state known_already cleared by new_question
+        known_already <- found
+        if not DEAF:                            # "deaf", the lesion: what answers is heard and changes nothing
+            fresh until known_already : NO_NEW  # no pool opens: the write falls on the cells that are lit
