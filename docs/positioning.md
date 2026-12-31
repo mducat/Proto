@@ -1,8 +1,8 @@
 # Where the project stands against the literature
 
 Written 2026-12-06 after a quick search and one paper read in full; searched again on 2026-12-17, through L121, with
-the Dehaene angle searched for the first time; and on 2026-12-28, for the groups active now ("Closest recent work"
-below). What a reference is worth is marked: **read** (in full), **text** (its text questioned through a reading tool
+the Dehaene angle searched for the first time; on 2026-12-28, for the groups active now ("Closest recent work"
+below); and on 2026-12-31, for a rule and its exceptions (S17). What a reference is worth is marked: **read** (in full), **text** (its text questioned through a reading tool
 on 2026-12-28, some of it cut at the end: more than an abstract, less than a reading), **abstract** (its abstract, its
 publisher's page or its lab's listing, found by search), **memory** (cited from memory, not found again). Only Crawford
 et al. 2015 has been read in full. Before a claim below is made to a
@@ -83,7 +83,7 @@ mental operations, and his group's "languages of thought", with contact to human
   levels (local, global non-conscious, global conscious), Hebbian learning locally and reward globally, tested on
   trace and delay conditioning.
 
-### Closest recent work (search of 2026-12-28)
+### Closest recent work (search of 2026-12-28, one added on 2026-12-31)
 
 - **Rate-Coding Bundle Memory**: van Gils, Sommers, Ostarek and Hagoort 2026, arXiv 2608.29189 (text, the end not
   seen). Symbols as rates; the attributes of a thing bound in one showing, by fast Hebbian plasticity, to a memory
@@ -116,6 +116,17 @@ mental operations, and his group's "languages of thought", with contact to human
   then word order, then sentences generated. **The nearest in spirit to the S-series** (a generic area, local rules,
   no gradient). What differs: neurons without membrane or time constant; about ten showings, not one; no question
   answered, reasoning left to future work. Its areas and moods are set by hand, as much of our agent is.
+- **Situations and acts found by a spiking agent**: Grimaud, Longin and Herzig (IRIT, Toulouse), arXiv 2411.12308,
+  version of October 2025 (text, the end not seen). A spiking network of 100 units for things and places and 400 for
+  acts is the semantic memory of an agent on a grid. A unit comes to stand for a set of features, or for a triple (a
+  situation, an act, what it brought), by a local rule, online; the units silent the longest are taken for what is
+  new. The network foretells what an act will bring (96.7 % of its predictions right and whole after 65,536 steps), by
+  general units where the case is new, and a more particular unit goes before a more general one. **The nearest to S08
+  and S17**: situations found by units recruited from a pool, what they share, and the exception. What differs: theirs
+  learns what an act leads to, without reward, one act at a time, and a separate program chooses from what it
+  foretells; ours learns what to do, from a reward that comes after four acts, and the choice is in the network. The
+  particular goes first there by a scaling that is given; S17 asks what a network needs in order to learn it. No
+  facts told, no chain of questions, planning left to future work.
 - **A workspace that chains, in deep learning**: Chateau-Laurent and VanRullen 2025, arXiv 2503.01906 (text). By the
   first author of the 2020 spiking workspace above: a router (LSTM) opens gates to a shared workspace and adds two
   digits by repeated increments. Not spiking, trained by gradient, a fixed number of steps; no stored facts. It shows
@@ -157,6 +168,18 @@ mental operations, and his group's "languages of thought", with contact to human
 - **Writing gated by prediction error**: blocking (Kamin 1969; memory) and the Rescorla-Wagner rule (1972; memory);
   third-factor rules where surprise or a neuromodulator gates a Hebbian change (reviewed in arXiv 2504.05341, 2025;
   abstract), including spiking models where surprise is a mismatch of excitation and inhibition.
+- **A rule and its exceptions** (S17): people learn by the features first and by whole objects where the features
+  foretell badly (Farashahi et al. 2017, Nature Communications; abstract); among three features, by the one that tells
+  the most, then by the pair of the others, and so do recurrent networks trained on it, which fall back on whole
+  objects once their connections from inhibitory to excitatory units are cut (Farashahi and Soltani 2021, Nature
+  Communications; text, the end not seen). In conditioning the exception is negative patterning (each of two cues
+  rewarded, not the two together): the Rescorla-Wagner model learns it with a cue for the pair that must become as
+  inhibitory as its parts are exciting, so after them and slowly (Delamater, Garr, Lawrence and Whitlow 2016,
+  Behavioural Processes; text). Models of the striatum give the refusal of an act weights of its own, which grow when
+  it disappoints (Collins and Frank 2014, Psychological Review; text). A rule beside its exceptions in memory:
+  Nosofsky, Palmeri and McKinley 1994; O'Reilly and Rudy 2001 (abstracts). What S17 has to add is small and precise:
+  in a spiking network that finds its situations and whose learned synapses only excite, which act each missing sense
+  will teach by mistake (four confusions foretold, four seen), and what the exception needs in order to be said.
 - **Curiosity by learning progress**: Gottlieb, Oudeyer, Lopes and Baranes 2013, Trends in Cognitive Sciences
   (abstract); Oudeyer and Kaplan 2007 and Schmidhuber 1991 (memory).
 - **Needs that compete**: homeostatic reinforcement learning (Keramati and Gutkin 2014, eLife; abstract), where reward
@@ -300,3 +323,4 @@ In this order, each with the claim it bears on:
 9. van Gils et al. 2026 and Limbacher et al. 2022: the one-shot claim, L80, S03. Before any contact, these two go
    first with Chateau-Laurent et al. 2020.
 10. Lin et al. 2026, and Mitropolsky and Papadimitriou 2025: what the S-series adds, S03 and S05.
+11. Grimaud et al. 2025 and Farashahi and Soltani 2021: situations found and shared, S08 and S17.
