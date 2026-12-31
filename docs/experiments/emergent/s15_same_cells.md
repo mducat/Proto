@@ -502,6 +502,25 @@ it and fires at 60 to 100 Hz once the fact lights (seed 17's profiles), so a del
 In a life the keys' facts are written by the network itself, after the showing, and not by `told`'s block: the
 count that bears on the agent is the lives' (below).
 
+### The life that wrote its keys' facts from another token: a trace, foretold before it
+
+Seed 17 with the look before each fact is one draw of sixteen. Two readings, and a run that tells them apart
+(the showing alone, `WATCH=1 ASKS=2`, seeds 0 to 19, `told` and `told settled`, each also with the word `cleared`:
+the kind the keys were just filed under is let go, 0.5 s, before their facts are told; the kind's cells and their
+pool are read as each store is called and as each key's fact is written):
+
+- **The showing's own fault, which the look only met by chance**: the kind's cells still fire as the keys' facts
+  are told (S11.3's showing lets the kind go only after them), and call a key where the store should stand. Then
+  lives that write a key's fact from another token are found without the look too over 20 seeds, in those lives
+  the kind's cells fire as the fact is written and in the others they are silent, and with `cleared` no life of 20
+  does it in either way.
+- **The look's price**: lives with the look do it clearly more often than lives without (3 or more of 20 against
+  none), whatever the kind's cells do, and `cleared` does not remove it. Then the second telling alone, which
+  gives most of the gain and lost no key, is the option to carry.
+
+Neither, or one more life in forty and nothing read in the kind's cells: said so, and the look stays out of S14
+and of a report until it is traced.
+
 ## Limits
 
 - A bench: the store alone, its steps paced by the protocol, a relation named by an input. Whether the agents'

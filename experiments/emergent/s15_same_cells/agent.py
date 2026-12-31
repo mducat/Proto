@@ -13,7 +13,7 @@ import sys
 
 import numpy as np
 
-ADDED = ("named", "pool", "hop", "store again", "key again", "wrote", "at hop", "plain", "plain pool")   # what S15.2 adds to S11.3's trace
+ADDED = ("named", "pool", "hop", "store again", "key again", "wrote", "at hop", "plain", "plain pool", "recalled")   # what S15.2 adds to S11.3's trace
 
 
 def by_25(cum):
@@ -133,7 +133,7 @@ def watch(arg, seeds):
         hops, plain, pool = {}, {}, {}
         for kind, label, expected, got in (t[:4] for t in row["trace"]):
             words = str(label).split()
-            if kind in ("wrote", "at hop", "plain") and len(words) >= 4 and words[-3] in ("current", "shown"):
+            if kind in ("wrote", "at hop", "plain", "recalled") and len(words) >= 4 and words[-3] in ("current", "shown", "kin"):
                 cum[kind, " ".join(words[:-3])][words[-3], int(words[-1])][int(words[-2])] = got or 0.0
             elif kind == "plain":
                 plain[str(label)] = (expected, got)
@@ -144,15 +144,20 @@ def watch(arg, seeds):
                 hops[number] = (rest, bool(got))
         for (kind, tag), reads in cum.items():
             out = []
-            for area in ("current", "shown"):
+            for area in ("current", "shown", "kin"):
                 spans = sorted(k for a, k in reads if a == area)
+                if not spans:
+                    continue
                 late = reads[area, spans[-1]]
                 if len(spans) > 1:
                     soon = reads[area, spans[0]]
                     rate = {t: (late[t] * spans[-1] - soon[t] * spans[0]) / (spans[-1] - spans[0]) for t in late}
                 else:
                     rate = late
-                out.append(f"{area} " + (", ".join(f"{t}: {round(v)}" for t, v in sorted(rate.items()) if v > 5) or "nothing"))
+                if area == "kin":
+                    out.append(f"kind's cells {rate.get(0, 0):.1f} Hz, their pool {rate.get(1, 0):.0f} Hz")
+                else:
+                    out.append(f"{area} " + (", ".join(f"{t}: {round(v)}" for t, v in sorted(rate.items()) if v > 5) or "nothing"))
             extra = ""
             if kind == "at hop" and tag in hops:
                 extra = f"   [{hops[tag][0]}: {'right' if hops[tag][1] else 'WRONG'}]"
@@ -161,10 +166,43 @@ def watch(arg, seeds):
             print(f"  {kind:7s} {tag:10s} {' | '.join(out)}{extra}")
 
 
+def told(files):
+    """The keys' facts told at the showing (`told` ways, WATCH=1), life by life: was each written from its store's token (the
+    token standing in `current` as it was written), how the kind's cells fired then, and the keys' questions lost."""
+    for path in files:
+        for cond, lives in json.load(open(path, encoding="utf-8"))["rows"].items():
+            if "told" not in cond:
+                continue
+            bad_lives, lost_lives, lines = 0, 0, []
+            for row in lives:
+                stands, kin, asks, wrong = collections.defaultdict(dict), {}, 0, 0
+                for kind, label, expected, got in (t[:4] for t in row["trace"]):
+                    words = str(label).split()
+                    if kind in ("wrote", "recalled") and len(words) == 5 and words[2] == "current":
+                        stands[kind, words[0], int(words[1])][int(words[3])] = got or 0.0
+                    elif kind in ("wrote", "recalled") and len(words) == 5 and words[2] == "kin" and words[3] == "0":
+                        kin[kind, words[0], int(words[1])] = got or 0.0
+                    elif (kind in ("taught", "kept") and str(label).endswith("key")) or kind == "key again":
+                        asks += 1
+                        wrong += got != expected
+                facts = sorted(n for k, w, n in stands if k == "wrote" and w == "fact")[3:]      # the keys' facts: the fourth on
+                at = [max(stands["wrote", "fact", n], key=stands["wrote", "fact", n].get) for n in facts]
+                off = [a for i, a in enumerate(at) if a != 3 + i]
+                bad_lives += bool(off)
+                lost_lives += wrong > 2
+                lines.append(f"    seed {row['seed']:3d}: written from {at}" + (" WRONG" if off else "") + f"; kind's cells then "
+                             + ", ".join(f"{kin.get(('wrote', 'fact', n), 0):.1f}" for n in facts) + " Hz, at the store's recall "
+                             + ", ".join(f"{kin.get(('recalled', 'store', i), 0):.1f}" for i in range(3)) + f" Hz; keys' questions lost {wrong} of {asks}")
+            print(f"\n===== {cond} ({path}): {bad_lives} lives of {len(lives)} write a key's fact from another token, {lost_lives} lose three questions or more")
+            print("\n".join(lines))
+
+
 def main():
     args, base, lit, files = sys.argv[1:], "whole fee 3", 20.0, []
     if args and args[0] == "--same":
         return same(args[1], args[2])
+    if args and args[0] == "--told":
+        return told(args[1:])
     if args and args[0] == "--watch":
         return watch(args[1], [int(a) for a in args[2:]])
     while args:
