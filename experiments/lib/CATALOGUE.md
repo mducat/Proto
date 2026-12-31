@@ -25,7 +25,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/emergent/learned_value`: Choices paid by the rise of what the situation is worth, used by 3
 - `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
 - `lib/emergent/raced_plan`: The next move as a race: which way out of the place where it stands does the wave light first, used by 1
-- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 14
+- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 15
 
 **`lib/kinds/`**
 
@@ -715,7 +715,7 @@ one
 - **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
 - **Parts**: inputs; the areas; what drives them; the probe
 
-**Used by** (14)
+**Used by** (15)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -731,6 +731,7 @@ one
 | S11.3 | The agent takes a want when it is ready: how long it holds back is learned from the acts that bring nothing and from the time spent | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S12.2 | The agent finds its acts by trying: which effector moves, goes or grasps is shown to nobody | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S14.1 | Every piece learned so far in one agent: tokens, facts, situations and their worth, the order of acts, the acts, the keys, and a signal that pays progress alone | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| S15.1 | A fact told from the cells a question lights | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | lib/emergent/learned_plan | A plan from learned links: a wave of activity from the goal leaves the way back at each place | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | lib/emergent/lottery_tokens | Tokens and links whose cells are drawn by lot | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 
@@ -745,6 +746,8 @@ one
 | `shown_mix` | bus | `+=` S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1 |  |
 | `back_mix` | bus | `+=` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1 | S10.3, S10.4, S11.3, S12.2, S14.1 |
 | `on_mix` | bus | `+=` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1 | S10.3, S10.4, S11.3, S12.2, S14.1 |
+| `current_pool` | bus | `until` S15.1 | lib/emergent/learned_plan |
+| `shown_pool` | bus | `until` S15.1 | lib/emergent/learned_plan |
 | `write_shown` | input |  | S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1 |
 | `back_brake` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, lib/emergent/learned_plan |
 | `back_pool` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, lib/emergent/learned_plan |
@@ -757,12 +760,10 @@ one
 | `write_link` | input |  | S09.2, S09.3, lib/emergent/learned_plan |
 | `tonic` | input |  | S10.1, S10.2 |
 | `current_brake` | bus |  | lib/emergent/learned_plan |
-| `current_pool` | bus |  | lib/emergent/learned_plan |
 | `inverse` | input |  | lib/emergent/learned_plan |
 | `new_link` | input |  | lib/emergent/learned_plan |
 | `relation` | input |  | lib/emergent/learned_plan |
 | `shown_brake` | bus |  | lib/emergent/learned_plan |
-| `shown_pool` | bus |  | lib/emergent/learned_plan |
 
 Not touched by any user (13): called, clear_current, clear_shown, current_mix, current_shut, current_used, feature,
 link_shut, name, new_current, new_shown, shown_shut, shown_used.

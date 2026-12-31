@@ -1,10 +1,72 @@
 # S15 A fact told from the cells a question lights
 
-**State (2026-12-31): three development runs on seeds 0 and 1, then a wider look on the search seeds 0 to 11; the setting kept (`settled twice`) awaits its confirmation on seeds 12 to 19.**
-`experiments/emergent/s15_same_cells/1_bench` (id S15A), the store of `lib/emergent/recruited_tokens` alone, nothing
-added to its circuit and none of its values changed: what is compared is how the protocol leaves a token once it is
-recruited, and one value of the library moved by the condition's name. Tuning seeds only (developed on 0 and 1, looked
-at wider on 0 to 11, a value taken confirmed on 12 to 19); GPU; no report seed is read; not checked on Brian2.
+**State (2026-12-31): a repair confirmed on the validation seeds (12 to 19) after a search on seeds 0 to 11. A bench:
+tuning seeds only, no report seed read, not checked on Brian2, not yet carried into the agents.**
+`experiments/emergent/s15_same_cells/1_bench` (id S15A), the store of `lib/emergent/recruited_tokens` alone, none of
+its files changed, so the reported circuits and S14 keep their fingerprints. What is compared is how the protocol
+tells a fact: from the token as the library leaves it (`straight`), from the token called again by a look
+(`settled`), told a second time (`twice`), or both. One addition to the circuit, built only in the conditions named
+`wide`, and one value of the library moved by a condition's name (`MIX`), were tried and are not taken.
+
+## Result
+
+The setting kept is `settled twice`; the figures are the validation seeds' (8 seeds, mean ± standard error over the
+seeds; differences seed by seed against `straight` at the same load).
+
+| seeds 12 to 19 | things | `straight` | `settled twice` | difference |
+|---|---|---|---|---|
+| fresh facts right at the library's hop (150 ms) | 12 | 0.91 ± 0.02 | 1.00 ± 0.00 | +0.09 ± 0.02 |
+| | 24 | 0.89 ± 0.03 | 0.99 ± 0.01 | +0.10 ± 0.03 |
+| | 36 | 0.79 ± 0.04 | 0.95 ± 0.03 | +0.16 ± 0.05 |
+| two fresh facts in a row | 12 | 0.92 ± 0.04 | 1.00 ± 0.00 | +0.08 ± 0.04 |
+| | 24 | 0.70 ± 0.08 | 0.89 ± 0.04 | +0.19 ± 0.08 |
+| | 36 | 0.38 ± 0.03 | 0.58 ± 0.07 | +0.20 ± 0.07 |
+| all questions | 12 | 0.95 ± 0.01 | 0.98 ± 0.01 | +0.03 ± 0.01 |
+| | 24 | 0.88 ± 0.01 | 0.92 ± 0.01 | +0.05 ± 0.02 |
+| | 36 | 0.73 ± 0.02 | 0.77 ± 0.02 | +0.03 ± 0.02 |
+| nothing known, no answer (`none`) | 12 | 0.94 ± 0.03 | 0.91 ± 0.04 | -0.03 ± 0.05 |
+| | 24 | 0.72 ± 0.07 | 0.72 ± 0.08 | +0.00 ± 0.10 |
+| | 36 | 0.47 ± 0.05 | 0.47 ± 0.06 | +0.00 ± 0.05 |
+| the link area lights after (ms, read by 50 ms) | 12 | 147 ± 2 | 122 ± 2 | -25 ± 2 |
+
+- **The repair**: before a fact is told from the token where the network stands, the thing is looked at once more,
+  so that the token is called as a question will call it (0.65 s a thing met); and each fact is told a second time
+  (about 1.45 s a fact). The network is the same to the bit: it is the world that shows a thing again.
+- **Over the three loads together** it answers +0.117 ± 0.023 more of the fresh facts at the library's hop and
+  +0.037 ± 0.010 more of all questions (the search had +0.081 ± 0.020 and +0.048 ± 0.010), and nothing is answered
+  more often where nothing is known (`none` -0.010 ± 0.027, false answers -0.006 ± 0.013).
+- **Why, cell by cell** (seeds 0 and 1, runs kept): at 12 things a fact is written from 35.6 ± 0.4 cells of its
+  token for 26.9 ± 0.3, and an ask lights 24.0 ± 0.6 of them for 16.7 ± 0.5 (the least over the facts: 19 for 13);
+  at 36 things 24.9 ± 0.6 for 19.4 ± 0.8 (the least: 17 for 11). `settled` alone writes from as many cells as
+  `straight` (28.4 ± 0.3) and shares 19.8 ± 0.6; `twice` alone writes from 37.6 ± 0.5 and shares 24.1 ± 0.5.
+- **Each half alone.** `settled` alone is confirmed by the same bars (+0.096 ± 0.025 and +0.035 ± 0.008): the
+  cheaper option, one look. `twice` alone answers the fresh facts and pays for them, on the search's seeds and on
+  these: the store answers more often where nothing is known (-0.062 ± 0.019 over the loads; at 36 things it stays
+  silent 0.31 ± 0.03 of the time for 0.47 ± 0.05). A fact written from more cells lights sooner for its own
+  question and for others; calling the token again first chooses the cells instead of adding to them.
+- **A price seen once, outside the bars**: on these seeds the facts told later between known things fell
+  (-0.057 ± 0.023 over the loads; 0.86 ± 0.03 for 0.97 ± 0.02 at 36 things) where the search had them up
+  (+0.020 ± 0.018); over the 20 seeds -0.011 ± 0.016. It would follow if a thing's fresh fact, once strong, took
+  from its later fact (a guess, not traced). Twelve measures are read at three loads.
+- **What it does not repair.** A hop of 100 ms stays out of reach (0.31 ± 0.06 of the facts at 12 things for
+  0.05): two asks of one thing light only 22 cells of 32 in common, which is the ceiling of any way of telling.
+  And the store's load is as it was: past 24 things it answers where nothing is known half the time, repaired or not.
+
+## What it predicts
+
+- **A fact's time is set by the cells shared.** Over 286 facts kept cell by cell, a fact's own cells light after
+  72 ± 3 ms when its ask lights under 15 of the cells it was written from, 49 ± 1 ms from 18 to 20, 38 ± 1 ms over
+  23 (rank correlation -0.70); at a hop of 150 ms it is right 0.79 of the time under 15 cells and 0.98 from 18 up.
+- **An assembly is not the same cells twice.** A token is some 72 cells written to each other of which the pool
+  lets 30 fire, drawn again at each call: two calls share 21.6 ± 0.6 of 32. Recall has a spread from call to call
+  that no telling removes.
+- **Telling twice speeds recall and, under load, false recall.** The second telling adds cells to those a fact is
+  written from (37.6 for 26.9): its own question lights it 13 to 20 ms sooner, and at 36 things the store answers
+  0.16 ± 0.05 more often where nothing is known.
+- **A weaker fixed favour trades the facts' speed for the store's size** (one value, one search, not taken):
+  tokens of 60 cells for 73; at 36 things the store stays silent where nothing is known 0.81 ± 0.04 of the time for
+  0.48 ± 0.08 and follows two facts in a row 0.64 for 0.34, with fresh facts at 0.74 for 0.84. Two steps lower
+  (x0.4) nothing is recruited at all.
 
 ## Question
 
@@ -33,6 +95,17 @@ Neither changes a file of `lib/emergent/recruited_tokens`: the reported circuits
 
 Not tried here, since they only move the edge: a stronger synapse from the token, a third beat a hop.
 
+Added after the first run, each foretold in its section below before it was run:
+
+- **`twice`**: each fresh fact is told a second time once all are told, its first thing called by a look and its
+  second shown (the protocol only). The fact is then written from the cells of two calls.
+- **`wide`**: the one addition to the circuit, built only in the conditions named so (`if WIDE:` in `circuit.net`):
+  an input that shuts the token's pool while a fact is written, so that every cell recruited would fire. Dropped:
+  the brake bounds the token at 34 cells of 72.
+- **A weaker favour** (`MIX x0.7` to `x0.3`): the drive of what is new does not set how many cells are recruited;
+  the fixed random favour does. It is one value for the four areas, so the facts' own assemblies shrink with the
+  tokens.
+
 ## The bench
 
 n things are met one after the other (four features of 24, as S03.1's). Each from the second on is shown with the
@@ -40,13 +113,16 @@ relation that leads to it from the thing met just before, which stands where the
 way S09's to S14's showings tell a fact, and S03.2's tour (a *fresh* fact; n - 1 of them, a chain). Then n/4 facts
 between things already met, each told after its first thing is called by a look (S03.1's way: a *later* fact).
 Every fact is written both ways. Then questions in a drawn order: a thing shown (*recall*); a fresh fact from its
-first thing with its relation named 100, 150 and 250 ms (twelve facts at most); from its other end (*back*); a
+first thing with its relation named 100, 150, 200 and 250 ms (twelve facts at most; 200 ms added after the first
+run, where 100 ms proved under the bench's floor); from its other end (*back*); a
 later fact; two fresh facts in a row; a relation that leads nowhere (*none*), all at the library's 150 ms a hop.
 Loads: 12, 24 and 36 things (14, 29 and 44 facts; S03.1 stated its load at 18 things and 18 facts).
 
 Read beside the answers: when the link area's pool first fires in a hop of 250 ms (`lights`, by 50 ms), and on runs
 kept cell by cell (`kept.py`, read by `sets.py`) the cells recruited with a token (R), those firing when its fact is
-written (S), those lit at an ask (T), and the hop's time to light (40 cells of `link_on` within 50 ms).
+written (S), those lit at an ask (T), the cells of the fact itself (those of `link_on` firing while it is written), and the hop's time to light (12 of
+the fact's own cells firing twice within 40 ms; first written as 40 cells of `link_on` within 50 ms, which noise
+could meet).
 
 **Controls.** `straight`: the token left as the library leaves it, which is what every result is stated against.
 `paused` (extra): left for as long as the settling takes with nothing done, so that time alone is not what settles.
@@ -291,10 +367,35 @@ price repeats. Nothing is chosen between settings on these seeds (`docs/design/t
   questions 0.98, 0.93 and 0.79; lighting about 20 ms sooner.
 - If it is not confirmed, nothing is taken and the search's result is written as what it is: one search.
 
+**Its result** (96 runs on a rented card, 14 minutes; `pairs.py results/s15_validation.json`): **both confirmed.**
+
+| seeds 12 to 19, against `straight` | fresh facts at 150 ms | all questions | `none`, worst load | `wrong`, worst load |
+|---|---|---|---|---|
+| `settled twice`, three loads together | +0.117 ± 0.023 | +0.037 ± 0.010 | -0.03 ± 0.05 (12 things) | +0.00 ± 0.01 (12) |
+| `settled`, three loads together | +0.096 ± 0.025 | +0.035 ± 0.008 | -0.02 ± 0.04 (12 things) | +0.00 ± 0.01 (12) |
+| `twice` (beside them) | +0.075 ± 0.019 | +0.020 ± 0.008 | -0.16 ± 0.05 (36 things) | +0.03 ± 0.01 (36) |
+
+`settled twice` scores what was expected of it: fresh facts at 150 ms 1.00 ± 0.00, 0.99 ± 0.01 and 0.95 ± 0.03 at
+12, 24 and 36 things (expected 1.00, 0.99, 0.92), all questions 0.98, 0.92 and 0.77 (0.98, 0.93, 0.79), lighting
+22 ± 2 ms sooner. The price of `twice` alone repeats. Outside the bars, later facts fell on these seeds for both
+settings confirmed (`settled twice` -0.057 ± 0.023, `settled` -0.054 ± 0.026 over the loads), which the search's
+seeds do not show (+0.020 ± 0.018, +0.022 ± 0.025); and known things recalled at 36 things, 0.96 ± 0.02 for
+0.99 ± 0.01. Over the 20 seeds: later facts -0.011 ± 0.016, known things -0.004 ± 0.005.
+
 ## Limits
 
 - A bench: the store alone, its steps paced by the protocol, a relation named by an input. Whether the agents'
-  slow facts go (S11.3's showing with its tokens settled, on tuning seeds) is the next step, not run.
-- `settled` asks the world to show a thing twice. A token the network recruits with nothing shown again (none in
-  S09 to S14) would need the network to let go and call again by itself.
+  slow facts go is the next step, not run: S11.3's showing with each token called again before its fact is told
+  and each fact told twice, on tuning lives.
+- Tuning seeds only: searched on 0 to 11, confirmed once on 12 to 19. No report seed is read, and nothing is
+  checked on Brian2.
+- Both halves ask the world to show a thing again. A token the network recruits with nothing shown again (none in
+  S09 to S14) would need the network to let go and call again by itself, and a fact it meets once has no second
+  telling.
+- Later facts fell on the confirmation's seeds and not on the search's (see the result): not settled.
+- The ceiling is not moved: two calls of one token share 22 cells of 32, a hop of 100 ms works for a third of the
+  facts at best, and the store's load is S03's.
+- The weaker favour's trade on the store's size is one value on one search, not confirmed and not taken.
+- The cells were read on seeds 0 and 1 only (runs kept: `results/scratch/s15k`); the wider look and the
+  confirmation are rows.
 - The fifth slow fact of S11's report was not explained by what its cells are driven with; nothing here bears on it.

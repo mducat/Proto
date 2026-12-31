@@ -323,9 +323,13 @@ them until one of those experiments is taken up again.
   cells (8 to 22; two blind draws would share 11.6). A fact told about a thing no longer looked at is written from
   the second set and driven at an ask by the first, so by their overlap: under 13 cells it fails most asks with a
   hop of one beat (60 of 82 on report seeds 305, 307 and 308) and 1 in 4 with the beat more. Read on 18 tokens and
-  on three report lives kept cell by cell (`slow_facts.py` beside S11's circuit; S11's doc). Not paid: recruiting on
-  fewer cells, or writing once the pool has closed with the twin still lit, would make the two sets one; either
-  changes the library and every fingerprint from S09 on, and is a trade to search with `tune`.
+  on three report lives kept cell by cell (`slow_facts.py` beside S11's circuit; S11's doc). Not paid in the agents.
+  On a bench of its own (S15, tuning seeds) the two ways named here first do not do it: recruiting on fewer cells
+  (a weaker `MIX`) shrinks the facts with the tokens and gains nothing, and the two sets cannot be made one, since
+  two calls of one token share only 22 cells of 32. What is confirmed there changes no file of the library: the
+  token called again by a look before its fact is told, and the fact told a second time (fresh facts at the
+  library's hop +0.117 ± 0.023 on seeds 12 to 19). Owed: the same in the agents' showings (S11.3's, S14's), on
+  tuning lives.
 - **A name set from the environment is set wherever `?NAME` stands, and nothing says so** (2026-12-31, S11.3): a new
   knob named `LATE` shared its name with the weight by which the progress signal's copies follow `worth`
   (`lately.worth`, `before.lately`, 0.064 in every agent since S07), so `LATE=1` for the hop also made `better`
