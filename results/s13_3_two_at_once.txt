@@ -1,0 +1,82 @@
+16 runs of 14950 neurons, 659 to 761 s each
+
+the register written at 12, seeds [2]: changes that bring nothing, all situations at 4 mV
+  walk 1: 5 changes, `better`   0.0 ± 0.0 Hz, over 20 Hz in 0; `worse` 6.1; none held for 30 ms or more in 0; the new one is never held; the closure once settled 0.00 Hz
+  take 1: 5 changes, `better`  17.6 ± 4.2 Hz, over 20 Hz in 1; `worse` 3.0; none held for 30 ms or more in 0; the new one is held 352 ms after (335 to 375; never in 0); the closure once settled 0.00 Hz
+  walk 2: 5 changes, `better`   0.0 ± 0.0 Hz, over 20 Hz in 0; `worse` 14.2; none held for 30 ms or more in 0; the new one is never held; the closure once settled 0.00 Hz
+  take 2: 5 changes, `better`  28.9 ± 4.7 Hz, over 20 Hz in 4; `worse` 10.8; none held for 30 ms or more in 0; the new one is held 357 ms after (345 to 375; never in 0); the closure once settled 0.00 Hz
+  walk 3: 5 changes, `better`   0.0 ± 0.0 Hz, over 20 Hz in 0; `worse` 11.4; none held for 30 ms or more in 0; the new one is never held; the closure once settled 0.00 Hz
+  take 3: 5 changes, `better`   1.9 ± 1.3 Hz, over 20 Hz in 0; `worse` 11.5; none held for 30 ms or more in 0; the new one is held 378 ms after (375 to 380; never in 3); the closure once settled 0.00 Hz
+  walk 4: 5 changes, `better`   0.0 ± 0.0 Hz, over 20 Hz in 0; `worse` 3.4; none held for 30 ms or more in 0; the new one is never held; the closure once settled 0.00 Hz
+  the walks together: 20, `better` 0.0 ± 0.0 Hz, over 20 Hz in 0, a hole in 0
+  takes 1 and 2, none held for less (10): 0 to 0 ms; `better` 23.2 ± 3.5 Hz (10 to 40), `worse` 6.9 ± 2.4; the one in between at its peak, Hz: `case` 379, `answer` 103, `held_in` 0, `sit_new` 0; `from_nowhere` 0
+
+the register written at 18, seeds [2]: changes that bring nothing, all situations at 4 mV
+  walk 1: 5 changes, `better`  25.6 ± 3.5 Hz, over 20 Hz in 4; `worse` 4.6; none held for 30 ms or more in 0; the new one is held 301 ms after (285 to 325; never in 0); the closure once settled 0.00 Hz
+  take 1: 5 changes, `better`  34.2 ± 3.2 Hz, over 20 Hz in 5; `worse` 0.2; none held for 30 ms or more in 0; the new one is held 248 ms after (235 to 260; never in 0); the closure once settled 0.00 Hz
+  walk 2: 5 changes, `better`  23.3 ± 1.9 Hz, over 20 Hz in 4; `worse` 1.9; none held for 30 ms or more in 0; the new one is held 308 ms after (285 to 315; never in 0); the closure once settled 0.00 Hz
+  take 2: 5 changes, `better`  32.5 ± 5.5 Hz, over 20 Hz in 4; `worse` 0.2; none held for 30 ms or more in 0; the new one is held 239 ms after (220 to 275; never in 0); the closure once settled 0.00 Hz
+  walk 3: 5 changes, `better`  17.4 ± 1.9 Hz, over 20 Hz in 1; `worse` 1.1; none held for 30 ms or more in 0; the new one is held 312 ms after (285 to 325; never in 0); the closure once settled 0.00 Hz
+  take 3: 5 changes, `better`  32.4 ± 2.9 Hz, over 20 Hz in 5; `worse` 3.8; none held for 30 ms or more in 0; the new one is held 275 ms after (255 to 305; never in 0); the closure once settled 0.00 Hz
+  walk 4: 5 changes, `better`  25.4 ± 2.5 Hz, over 20 Hz in 4; `worse` 2.4; none held for 30 ms or more in 0; the new one is held 292 ms after (270 to 305; never in 0); the closure once settled 0.00 Hz
+  the walks together: 20, `better` 22.9 ± 1.4 Hz, over 20 Hz in 13, a hole in 0
+  takes 1 and 2, none held for less (10): 0 to 10 ms; `better` 33.3 ± 3.0 Hz (17 to 45), `worse` 0.2 ± 0.1; the one in between at its peak, Hz: `case` 379, `answer` 103, `held_in` 0, `sit_new` 0; `from_nowhere` 0
+
+the register written at 24, seeds [2]: changes that bring nothing, all situations at 4 mV
+  walk 1: 5 changes, `better`  10.6 ± 2.6 Hz, over 20 Hz in 0; `worse` 2.3; none held for 30 ms or more in 0; the new one is held 233 ms after (225 to 245; never in 0); the closure once settled 0.00 Hz
+  take 1: 5 changes, `better`  26.8 ± 3.2 Hz, over 20 Hz in 5; `worse` 2.1; none held for 30 ms or more in 0; the new one is held 197 ms after (190 to 200; never in 0); the closure once settled 0.00 Hz
+  walk 2: 5 changes, `better`  13.8 ± 4.1 Hz, over 20 Hz in 2; `worse` 2.4; none held for 30 ms or more in 0; the new one is held 233 ms after (220 to 240; never in 0); the closure once settled 0.00 Hz
+  take 2: 5 changes, `better`  17.7 ± 4.5 Hz, over 20 Hz in 1; `worse` 0.3; none held for 30 ms or more in 0; the new one is held 199 ms after (185 to 220; never in 0); the closure once settled 0.00 Hz
+  walk 3: 5 changes, `better`  15.6 ± 2.3 Hz, over 20 Hz in 1; `worse` 0.3; none held for 30 ms or more in 0; the new one is held 239 ms after (235 to 250; never in 0); the closure once settled 0.00 Hz
+  take 3: 5 changes, `better`  17.7 ± 5.8 Hz, over 20 Hz in 2; `worse` 0.9; none held for 30 ms or more in 0; the new one is held 207 ms after (200 to 215; never in 0); the closure once settled 0.00 Hz
+  walk 4: 5 changes, `better`  10.4 ± 2.5 Hz, over 20 Hz in 0; `worse` 0.3; none held for 30 ms or more in 0; the new one is held 235 ms after (230 to 240; never in 0); the closure once settled 0.00 Hz
+  the walks together: 20, `better` 12.6 ± 1.4 Hz, over 20 Hz in 3, a hole in 0
+  takes 1 and 2, none held for less (10): 0 to 15 ms; `better` 22.2 ± 3.0 Hz (7 to 39), `worse` 1.2 ± 1.0; the one in between at its peak, Hz: `case` 379, `answer` 103, `held_in` 0, `sit_new` 0; `from_nowhere` 0
+
+the register written at 30, seeds [0, 1, 2, 3]: changes that bring nothing, all situations at 4 mV
+  walk 1: 20 changes, `better`   7.4 ± 1.8 Hz, over 20 Hz in 1; `worse` 2.5; none held for 30 ms or more in 0; the new one is held 221 ms after (210 to 235; never in 0); the closure once settled 0.00 Hz
+  take 1: 20 changes, `better`  14.9 ± 5.9 Hz, over 20 Hz in 3; `worse` 4.6; none held for 30 ms or more in 1; the new one is held 188 ms after (175 to 200; never in 0); the closure once settled 0.00 Hz
+  walk 2: 20 changes, `better`   7.0 ± 1.6 Hz, over 20 Hz in 2; `worse` 0.8; none held for 30 ms or more in 0; the new one is held 221 ms after (210 to 235; never in 0); the closure once settled 0.00 Hz
+  take 2: 20 changes, `better`   7.7 ± 1.6 Hz, over 20 Hz in 2; `worse` 0.5; none held for 30 ms or more in 0; the new one is held 188 ms after (175 to 200; never in 0); the closure once settled 0.00 Hz
+  walk 3: 20 changes, `better`   6.3 ± 1.3 Hz, over 20 Hz in 0; `worse` 0.4; none held for 30 ms or more in 0; the new one is held 224 ms after (210 to 235; never in 0); the closure once settled 0.00 Hz
+  take 3: 20 changes, `better`   7.0 ± 1.5 Hz, over 20 Hz in 1; `worse` 0.2; none held for 30 ms or more in 0; the new one is held 194 ms after (185 to 205; never in 0); the closure once settled 0.00 Hz
+  walk 4: 20 changes, `better`   5.5 ± 1.4 Hz, over 20 Hz in 1; `worse` 1.1; none held for 30 ms or more in 0; the new one is held 223 ms after (210 to 235; never in 0); the closure once settled 0.00 Hz
+  the walks together: 80, `better` 6.5 ± 0.8 Hz, over 20 Hz in 4, a hole in 0
+  takes 1 and 2, none held for 30 ms or more (1): 65 to 65 ms; `better` 124.0 ± nan Hz (124 to 124), `worse` 75.2 ± nan; the one in between at its peak, Hz: `case` 380, `answer` 105, `held_in` 245, `sit_new` 230; `from_nowhere` 0
+  takes 1 and 2, none held for less (39): 0 to 10 ms; `better` 8.4 ± 1.1 Hz (1 to 28), `worse` 0.7 ± 0.4; the one in between at its peak, Hz: `case` 380, `answer` 102, `held_in` 0, `sit_new` 0; `from_nowhere` 0
+
+the register written at 35, seeds [2]: changes that bring nothing, all situations at 4 mV
+  walk 1: 5 changes, `better`   1.9 ± 1.1 Hz, over 20 Hz in 0; `worse` 0.3; none held for 30 ms or more in 0; the new one is held 215 ms after (200 to 225; never in 0); the closure once settled 0.00 Hz
+  take 1: 5 changes, `better`  12.1 ± 4.2 Hz, over 20 Hz in 1; `worse` 0.4; none held for 30 ms or more in 0; the new one is held 179 ms after (170 to 190; never in 0); the closure once settled 0.00 Hz
+  walk 2: 5 changes, `better`   4.1 ± 2.0 Hz, over 20 Hz in 0; `worse` 0.3; none held for 30 ms or more in 0; the new one is held 215 ms after (210 to 220; never in 0); the closure once settled 0.00 Hz
+  take 2: 5 changes, `better`  29.2 ± 17.9 Hz, over 20 Hz in 1; `worse` 14.0; none held for 30 ms or more in 1; the new one is held 175 ms after (170 to 185; never in 0); the closure once settled 0.00 Hz
+  walk 3: 5 changes, `better`   3.1 ± 0.9 Hz, over 20 Hz in 0; `worse` 0.1; none held for 30 ms or more in 0; the new one is held 216 ms after (210 to 220; never in 0); the closure once settled 0.00 Hz
+  take 3: 5 changes, `better`   1.5 ± 0.9 Hz, over 20 Hz in 0; `worse` 0.6; none held for 30 ms or more in 0; the new one is held 188 ms after (185 to 190; never in 0); the closure once settled 0.00 Hz
+  walk 4: 5 changes, `better`   2.7 ± 1.2 Hz, over 20 Hz in 0; `worse` 0.2; none held for 30 ms or more in 0; the new one is held 212 ms after (200 to 220; never in 0); the closure once settled 0.00 Hz
+  the walks together: 20, `better` 3.0 ± 0.7 Hz, over 20 Hz in 0, a hole in 0
+  takes 1 and 2, none held for 30 ms or more (1): 40 to 40 ms; `better` 100.4 ± nan Hz (100 to 100), `worse` 68.9 ± nan; the one in between at its peak, Hz: `case` 380, `answer` 135, `held_in` 175, `sit_new` 150; `from_nowhere` 0
+  takes 1 and 2, none held for less (9): 0 to 5 ms; `better` 11.7 ± 2.5 Hz (3 to 27), `worse` 0.3 ± 0.2; the one in between at its peak, Hz: `case` 379, `answer` 99, `held_in` 10, `sit_new` 1; `from_nowhere` 0
+
+as written, seeds [0, 1, 2, 3]: changes that bring nothing, all situations at 4 mV
+  walk 1: 20 changes, `better`   1.5 ± 0.6 Hz, over 20 Hz in 0; `worse` 1.4; none held for 30 ms or more in 0; the new one is held 211 ms after (195 to 230; never in 0); the closure once settled 0.00 Hz
+  take 1: 20 changes, `better`  52.1 ± 12.5 Hz, over 20 Hz in 9; `worse` 36.2; none held for 30 ms or more in 8; the new one is held 180 ms after (165 to 205; never in 0); the closure once settled 0.00 Hz
+  walk 2: 20 changes, `better`   2.1 ± 0.8 Hz, over 20 Hz in 0; `worse` 0.6; none held for 30 ms or more in 0; the new one is held 211 ms after (200 to 225; never in 0); the closure once settled 0.00 Hz
+  take 2: 20 changes, `better`  30.3 ± 9.7 Hz, over 20 Hz in 6; `worse` 19.2; none held for 30 ms or more in 4; the new one is held 174 ms after (165 to 200; never in 0); the closure once settled 0.00 Hz
+  walk 3: 20 changes, `better`   2.8 ± 1.0 Hz, over 20 Hz in 0; `worse` 0.2; none held for 30 ms or more in 0; the new one is held 212 ms after (190 to 225; never in 0); the closure once settled 0.00 Hz
+  take 3: 20 changes, `better`   1.8 ± 0.7 Hz, over 20 Hz in 0; `worse` 0.2; none held for 30 ms or more in 0; the new one is held 186 ms after (175 to 200; never in 0); the closure once settled 0.00 Hz
+  walk 4: 20 changes, `better`   1.7 ± 0.8 Hz, over 20 Hz in 0; `worse` 0.5; none held for 30 ms or more in 0; the new one is held 214 ms after (200 to 230; never in 0); the closure once settled 0.00 Hz
+  the walks together: 80, `better` 2.0 ± 0.4 Hz, over 20 Hz in 0, a hole in 0
+  takes 1 and 2, none held for 30 ms or more (12): 35 to 75 ms; `better` 114.0 ± 5.5 Hz (78 to 137), `worse` 88.5 ± 5.2; the one in between at its peak, Hz: `case` 382, `answer` 106, `held_in` 222, `sit_new` 262; `from_nowhere` 0
+  takes 1 and 2, none held for less (28): 0 to 15 ms; `better` 10.0 ± 2.7 Hz (0 to 70), `worse` 1.6 ± 1.5; the one in between at its peak, Hz: `case` 379, `answer` 101, `held_in` 18, `sit_new` 8; `from_nowhere` 0
+
+the faster closure, seeds [0, 1, 2, 3]: changes that bring nothing, all situations at 4 mV
+  walk 1: 20 changes, `better`   1.5 ± 0.6 Hz, over 20 Hz in 0; `worse` 1.4; none held for 30 ms or more in 0; the new one is held 211 ms after (195 to 230; never in 0); the closure once settled 0.00 Hz
+  take 1: 20 changes, `better`   5.0 ± 1.8 Hz, over 20 Hz in 1; `worse` 8.2; none held for 30 ms or more in 8; the new one is held 180 ms after (165 to 205; never in 0); the closure once settled 0.00 Hz
+  walk 2: 20 changes, `better`   2.1 ± 0.8 Hz, over 20 Hz in 0; `worse` 0.6; none held for 30 ms or more in 0; the new one is held 211 ms after (200 to 225; never in 0); the closure once settled 0.00 Hz
+  take 2: 20 changes, `better`   5.7 ± 1.6 Hz, over 20 Hz in 1; `worse` 5.7; none held for 30 ms or more in 4; the new one is held 174 ms after (165 to 200; never in 0); the closure once settled 0.00 Hz
+  walk 3: 20 changes, `better`   2.8 ± 1.0 Hz, over 20 Hz in 0; `worse` 0.2; none held for 30 ms or more in 0; the new one is held 212 ms after (190 to 225; never in 0); the closure once settled 0.00 Hz
+  take 3: 20 changes, `better`   1.8 ± 0.7 Hz, over 20 Hz in 0; `worse` 0.2; none held for 30 ms or more in 0; the new one is held 186 ms after (175 to 200; never in 0); the closure once settled 0.00 Hz
+  walk 4: 20 changes, `better`   1.7 ± 0.8 Hz, over 20 Hz in 0; `worse` 0.5; none held for 30 ms or more in 0; the new one is held 214 ms after (200 to 230; never in 0); the closure once settled 0.00 Hz
+  the walks together: 80, `better` 2.0 ± 0.4 Hz, over 20 Hz in 0, a hole in 0
+  takes 1 and 2, none held for 30 ms or more (12): 35 to 75 ms; `better` 0.0 ± 0.0 Hz (0 to 0), `worse` 20.7 ± 1.9; the one in between at its peak, Hz: `case` 382, `answer` 106, `held_in` 222, `sit_new` 262; `from_nowhere` 305
+  takes 1 and 2, none held for less (28): 0 to 15 ms; `better` 7.6 ± 1.5 Hz (0 to 32), `worse` 1.1 ± 0.9; the one in between at its peak, Hz: `case` 379, `answer` 101, `held_in` 18, `sit_new` 8; `from_nowhere` 5
