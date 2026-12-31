@@ -1,6 +1,8 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2026-12-31, 22:05 UTC): four lives in, the stop rule lets the next four run; step 2 waits for the bars.** The bars, the forecasts and the stop rules below, for both steps, came before any life.
+**State (2026-12-31, 22:40 UTC): step 1 passes its five bars on eight lives (tuning seeds, GPU only, not a report); step 2 is running.** The bars, the forecasts and the stop rules below, for both steps, came before any life.
+
+**In one paragraph.** With two senses that say nothing of what to do, the network that hears everything learns the order of its acts in 1 life of 8 within 96 needs. With the rule below it finds in 2 to 7 needs that one of them, or both, change nothing, stops hearing them, and learns the order in 6 lives of 8, from need 17 on, about as fast as in a world that never had them. In the other two lives it keeps a superstition, foretold: the act that the reward pays is done only with the light on the side where it first worked.
 
 In [S13](s13_steady_signal.md)'s world with two useless senses (which of three things is wanted; a side drawn by lot at each arrival) a situation is a full pattern of the senses, and each place is learned six times.
 [S16](s16_ended_marks.md) and [S17](s17_one_sense_less.md) worked on what the copies teach each other. The copies themselves come from hearing senses that change nothing. They double with each such sense; in the fitted sketch the order is learned with one side in 82 needs, and with three sides never in 96, whatever is shared.
@@ -85,16 +87,52 @@ Two useless senses, 96 needs, tuning seeds 0 to 7, the GPU. `heard`: seeds 0 to 
 **Stop rule, after seeds 0 to 3 of `heard`:** six in a row by need 48 in fewer than 2 lives, or a needed sense lost in 2 or more, or a useless one still heard at need 96 in 3 or more: refuted, and written so. After 8 lives, fewer than four of bars 1 to 5: the same. No value changes once a life is read. (Were the lives like the sketch's, four of them would be stopped wrongly in 1 case of 100, eight in 8.)
 If it is refuted, the work on the false signal and what it led to (S13, S16 to S18) closes there: limits, status table, and the next question written, without another variant.
 
-### After four lives, written before the other four are in (22:05 UTC)
+## The lives (`heard`, seeds 0 to 7; `results/s18_1_heard_a_gpu.*`, `_b_`; read by `bars.py`, `ritual.py`)
 
-The stop rule does not stop: six needs in a row by need 48 in 3 lives of 4 (from need 31, 16 and 17), no needed sense lost, a useless one still heard in 2 (seeds 0 and 3: the side, asked for by `use`, as foretold). The thing wanted is no longer heard from need 2 or 3 in all four.
-The lives are of two kinds. Where both useless senses are gone (seeds 1 and 2), every need from the 16th or the 19th to the last is met in its four acts, and the life takes 723 and 765 acts. With the superstition (seeds 0 and 3) it takes 1,132 and 1,232, and at the store with the thing in hand `use` is chosen 95 and 93 times with the light on one side, never with it on the other, where they go `back`, 93 and 108 times.
+![Acts a need along the life, and the acts that still ask for each sense](s18_what_acts_need.png)
 
-*Foretold for seeds 4 to 7 (no bar):*
+| 8 lives, 96 needs | Bar | Read | |
+|---|---|---|---|
+| 1. Six in a row by need 48 | 6 or more | **7 of 8**, from need 31, 16, 17, none, 16, 20, 16, 19 | passes |
+| 2. The same at need 96 | 5 or more | **6 of 8** | passes |
+| 3. The three senses the acts need, still heard at the end | 8 of 8 | **8 of 8** (but see "Two demands lost by mistake") | passes |
+| 4. The two useless ones no longer heard by need 10 | 5 or more | **6 of 8**, from need 2 to 7 | passes |
+| 5. Needs met; acts | 92 or more; 1,300 or fewer | **94.5 ± 0.6; 868 ± 72** | passes |
+| 6. No reward | none | not run yet | |
 
-1. One or two superstitions, by `use`, on the side.
-2. **The lives without one learn as if the useless senses were not there:** the order held to the end from need 13 to 21, 640 to 820 acts. In the world that has no useless sense, the same circuit holds it from need 15.2 ± 0.9 and takes 697 ± 22 acts (S13's report, 12 lives of 96 needs; its page counts the needs from 0 and says 14.2).
-3. Those with one keep the ritual to the end: at the store with the thing in hand, `use` on one side only, and 0.7 to 1.4 `back` a need over the second half (one is what a side drawn by lot makes them wait).
+| Seed by seed (mean of the eight differences) | Against S13's circuit, every sense heard | Against the same with S17's step |
+|---|---|---|
+| Acts | 1,139 ± 85 fewer (of 2,007) | 139 ± 65 fewer (of 1,006) |
+| Needs met | 6.1 ± 0.8 more | 1.0 ± 0.5 fewer |
+| The last 24 needs in their four acts | 11.0 ± 3.4 more (20.2 ± 2.6 for 9.2) | 5.1 ± 2.1 more (15.1) |
+| Choices at the store with nothing in hand | 528 ± 51 fewer (214 ± 31 for 742) | 122 ± 29 fewer (336) |
+
+**The lives are of two kinds.**
+
+- **Six find both useless senses out** (seeds 1, 2, 4 to 7). They hold the order from need 17.3 ± 0.7 to the end; from the 25th need to the 96th all 432 needs are met in exactly four acts; a life takes 763 ± 25 acts. In a world that has no useless sense, the same circuit holds the order from need 15.2 ± 0.9, in 697 ± 22 acts (S13's report, 12 other lives; its page counts the needs from 0 and says 14.2). So two useless senses cost some two needs, where hearing them costs the order.
+- **Two keep a superstition** (seeds 0 and 3): `use` goes on asking for the side, and nothing else does. At the store with the thing in hand they choose `use` 95 and 93 times with the light on one side, never with it on the other, where they go `back`, 93 and 108 times: 1.12 and 1.33 a need over the second half, to the end, for none in the six others. It costs them the order (five acts a need instead of four, and more early on: 1,132 and 1,232 acts).
+
+"Which thing is wanted" is no longer heard from need 2 to 4 in all eight.
+
+*What had been written after the first four lives, before the rows of the other four (7925311):*
+
+| Foretold for seeds 4 to 7 | Read |
+|---|---|
+| One or two superstitions | **None: missed.** Two of eight in all, where the sketch said 0.21 ± 0.03 |
+| The lives without one hold the order from need 13 to 21, in 640 to 820 acts | From need 16, 20, 16, 19; 715, 881, 736, 756 acts (seed 5 is out of the range, by 61: it lost four needs) |
+| Those with one keep their ritual | None to read |
+
+### Two demands lost by mistake (seeds 4 and 5)
+
+The rule, replayed on the acts of the lives, foretells every reading of the demands in six lives (two readings in seed 2 come one success late). In seeds 4 and 5 it doesn't: in one need of each (the 21st, the 63rd), a need met in its four right acts, `take` gives up `in hand` and `use` gives up `at the store`, which they do need. Nothing went unheard, since for each sense the other act still asks for it; but from then on each hangs on one act only.
+
+- **What the rows show:** that need's `use` was chosen on the unit that stands for "on the way, the thing in hand", on which one other choice at most is made in the whole life; and between the two readings around that need two of its wants moved that had never moved before, `take` and `use`.
+- **What follows:** on its way back to the store the network chose again (`take`), for its act had ended before the body arrived. An arrival is felt at the store only if that is still what is wanted, so it stood at the store and felt nowhere. The arrival passed for the success of `take`, and `use` then worked "nowhere". *Not yet seen on spikes.*
+- **How often:** 3 needs of 768 (seed 4 makes the mistake again at need 94). The bench's protocol had met a pause that comes before the body has set off, in one need of 250. S13's circuit has it too and loses nothing by it: there it is one choice made in the wrong place. Here what it takes is gone for good.
+- **What it can't do:** make a needed sense go unheard by itself. On the way back the hand is full and the thing is far, as when `use` works, and the store is far, as when `take` does: made again, the same mistake takes nothing more, and at need 94 it took nothing.
+- *For another reason*, and as the rule says: `take` gives up `at the thing` in seeds 0, 3, 5 and 7, in the need that follows a lost one. The body is left where it was while its senses are cleared, so that `take` works with nothing felt there: a fault of this world, S13's bench's too. No sense is lost by it: `use` never works at the thing, and goes on asking.
+
+**As a law:** what is given up on one success is as safe as the worst of the successes. One need mistaken in some 250, and two lives of eight lose demands their acts need; what keeps the senses heard is that two acts ask for each.
 
 ## Step 2: an act tried to find out (`heard curious`; to run only if the lives above pass)
 

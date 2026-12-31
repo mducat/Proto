@@ -189,7 +189,8 @@ mental operations, and his group's "languages of thought", with contact to human
   Denrell and March 2001; abstracts), to which children are less prone than adults (Liquin and Gopnik 2022; text).
   What S18 has to add: the rule and the learning from reward in one spiking circuit, so that what the acts need decides
   what the whole network hears; and from the two together, how often a superstition stays, which act keeps it, and what
-  ends it (needs without reward first; an act tried where one thing only has changed). Nothing run yet.
+  ends it (needs without reward first; an act tried where one thing only has changed). On eight tuning lives the first
+  part holds: two useless senses are found out in 2 to 7 needs, and two lives keep the superstition.
 - **Curiosity by learning progress**: Gottlieb, Oudeyer, Lopes and Baranes 2013, Trends in Cognitive Sciences
   (abstract); Oudeyer and Kaplan 2007 and Schmidhuber 1991 (memory).
 - **Needs that compete**: homeostatic reinforcement learning (Keramati and Gutkin 2014, eLife; abstract), where reward
