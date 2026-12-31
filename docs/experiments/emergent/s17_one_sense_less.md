@@ -1,6 +1,6 @@
 # Experiment S17: situations found again with one sense left out (`experiments/emergent/s17_one_sense_less/`)
 
-**State (2026-12-31): checked on spikes, its first 4 lives running, none read.** The bars, the forecast and the stop rule below are written before any life.
+**State (2026-12-31): refuted by its own stop rule on its first 4 lives (tuning seeds 0 to 3, 96 needs, GPU), with its aim reached: the order in 4 lives of 4 (0 of 4 without sharing), at the price of 75.2 ± 3.3 needs met of 96 (90.0 ± 1.1).** What it cannot say is no. Step 2, a new hypothesis with bars of its own, is running. The bars, the forecast and the stop rule below were written before any life.
 
 In [S13](s13_steady_signal.md)'s world with two useless senses, a situation is a full pattern of the senses: the same place with the other side lit is another situation, with wants and a worth of its own, learned from nothing.
 So each thing is learned six times, and between two siblings (the same place, another side) a useless act can be paid: the sibling learned first is worth more, and going there is a true rise. That is what holds the useless acts, by the pay of the next act ([S13](s13_steady_signal.md)) or, that one gone, by their own ([S16](s16_ended_marks.md): the marks ended, as many situations held).
@@ -105,9 +105,29 @@ The same for patterns that nothing has paid yet, off the dead end: 0.24 ± 0.01 
 
 **Stop rule, after seeds 0 to 3:** no life with the order at need 96, or 6 situations held or more, or under 80 needs met on average: refuted, and the law is written. After 8 lives, fewer than three of bars 1 to 4: the same.
 
+## The first four lives, read (2026-12-31; `shared` f96c93e054e6, seeds 0 to 3; `results/s17_1_shared_{a,b}_gpu.*`, `bars.py`, `dead_end.py`, `kinds.py`)
+
+**Refuted, by two of the three clauses of the stop rule.** No more life of `shared` is run.
+
+| Seeds 0 to 3, 96 needs | As written (S13) | Shared | By life | The rule stops at |
+|---|---|---|---|---|
+| The order at need 96 | 0 of 4 | **4 of 4** | from need 64, 63, 71, 79 | none |
+| Situations held, needs 48 to 95, in all | 11 | **9** | 2, 0, 2, 5 | 6 or more |
+| Needs met, of 96 | 90.0 ± 1.1 | **75.2 ± 3.3** | 80, 80, 75, 66 | under 80 |
+| The last 24 needs, in four acts | 10.0 ± 1.5 | 22.5 ± 1.5 | 24, 24, 24, 18 | |
+| Acts | 1,908 ± 115 | 2,312 ± 187 | | |
+| Choices at the dead end | 677 ± 83 | 1,354 ± 78 | | |
+
+**What it was built for, it does.** The first choice of a visit off the dead end is right 0.57, 0.64 and 0.88 of the time at visits 2 to 5, 6 to 10 and 11 to 20 of a pattern (0.30, 0.46, 0.74 as written, 8 lives; foretold 0.40, 0.57, 0.85 at least), then always. *A useless act that the body feels no longer holds a situation:* 0 of the 9, where it holds 10 of the 11 as written.
+**What it costs is one act in one place.** All 9 are held on an act with nothing felt: `use` at the dead end (6), `take` nowhere (3). `use` at the dead end is tried 157 times a pattern (334 at the most) for 35 as written. Of the 83 needs lost, 75 were spent mostly at the dead end; the choices there doubled, where I had foretold some 15 % more.
+**The last two lives say what the first two did,** and more of it: the pool that misses the hand wants `use` there by 0.7 mV more than `go`, the five other units are at 0.00 by need 40. They fail longer: a need lost at need 62 and at 66, where the first two lose none after 53.
+
+**The law.** *Sharing by what situations have in common teaches the rule and its exception at once, and a unit that knows the exception cannot say it while it can only withdraw what it had.* The price is paid before the order: 82 of the 83 lost needs come before need 66, 1 at need 66, none after.
+*Limits:* 4 lives, tuning seeds, GPU only; `shared unpaid` was not run, so bar 5 is not read.
+
 ## Step 2: room to say no
 
-**State (2026-12-31): written, its step measured on spikes, no life run.** Written after the first 2 lives of `shared` were read (what follows says where their cost comes from) and before its lives 3 and 4: the stop rule above stands as it is, on the four.
+**State (2026-12-31): written, its step measured on spikes, its first lives running, none read.** Written after the first 2 lives of `shared` were read (what follows says where their cost comes from) and before its lives 3 and 4: the stop rule above stands as it is, on the four.
 
 ### Where the cost of sharing comes from (`dead_end.py`; the first 2 lives)
 
