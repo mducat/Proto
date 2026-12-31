@@ -4,26 +4,30 @@
 # Then n/4 facts between things already met, each told after its first thing is called by a look (S03.1's way: a
 # `later` fact). Then questions, in a drawn order:
 #   recall   a thing is shown: its token
-#   fresh    a fresh fact from its first thing, its relation named 100, 150 and 250 ms (twelve facts at most)
+#   fresh    a fresh fact from its first thing, its relation named 100, 150, 200 and 250 ms (twelve facts at most)
 #   back     a fresh fact from its other end (150 ms)
 #   later    a later fact (150 ms)
 #   two      two fresh facts in a row (150 ms a hop)
 #   none     a relation that leads nowhere from there: nothing should answer
-# What the conditions change is how a token is left where the network stands, once it is recruited there:
-#   "straight"  as the library leaves it (S03 to S14): on the cells that last from its recruitment
-#   "settled"   let go and called again by a look, as a question will call it
+# What the conditions change is the cells a fact is written from:
+#   "straight"  as the library leaves a token (S03 to S14): the cells that last from its recruitment
+#   "settled"   the token, once recruited, let go and called again by a look, as a question will call it
 #   "paused"    left as it is for as long as the settling takes: the control of the settling's time
-#   `NEW x0.8`  (after either) the drive of what is new, in `shown` and `current`, by that much: fewer cells recruited
+#   "twice"     each fresh fact told a second time once all are told: written again from the cells that stand then
+#   "wide"      the pool of `current` shut while a fact is written: every cell of the token fires then ("both": of
+#               `shown` too, for the fact's other way)
+#   `NAME x0.8` (after any) one value of the library by that much (`circuit.params` of lib/emergent/recruited_tokens)
 # `load n`: n things, n - 1 fresh facts and n/4 later ones.
 
 experiment S15A
 conditions "straight load 12", "settled load 12", "straight load 24", "settled load 24", "straight load 36", "settled load 36"
-extra "paused load 12", *[f"{way} load 12 NEW x{x}" for x in ("0.9", "0.8", "0.7", "0.6", "0.5") for way in ("straight", "settled")]
+extra "paused load 12", "twice load 12", "settled twice load 12", "wide load 12", "wide FROM x0.6 load 12", "wide both load 12", "settled wide load 12"
 seeds "S15"
 judge "recall", "fresh", "back", "later", "two", "none"
 measure recall = correct("recall")
 measure fresh_100 = at("fresh", 100)
 measure fresh_150 = at("fresh", 150)
+measure fresh_200 = at("fresh", 200)
 measure fresh_250 = at("fresh", 250)
 measure back = correct("back")
 measure later = correct("later")
@@ -77,19 +81,27 @@ def left(thing):                             # how the token just recruited is l
     elif "paused" in condition:
         wait 650                             # as long as a cue takes
 
+def opened(ms):                              # "wide": no pool on the token a fact is written from, for ms
+    if "wide" in condition:
+        pulse wide for ms
+
+def write(r, mark=None):                     # the library's `write_fact`; mark: with reads of the cells that fire at the writing
+    pulse relation[r], inverse[INV[r]], new_link for 250
+    opened(250)
+    wait 100
+    pulse write_link for 150
+    wait 150
+    if mark is not None:
+        read rate of current over 150 as "told" label mark
+        read rate of link_on over 150 as "fact" label mark
+    wait 50
+
 def tell(t, r, things):                      # thing t, new, shown with the relation that leads to it from where the network stands (S03.2's `show`)
     pulse clear_shown, clear_link for 250
     wait 250
     recruit_shown(t, things[t])
     look(things[t], 350)
-    pulse relation[r], inverse[INV[r]], new_link for 250     # the library's `write_fact`, with reads of the cells that fire at the writing
-    wait 100
-    pulse write_link for 150
-    wait 150
-    _from = t - 1
-    read rate of current over 150 as "told" label _from
-    read rate of link_on over 150 as "fact" label _from
-    wait 50
+    write(r, t - 1)
     pulse clear_current for 250              # the network stands at the new thing now
     wait 250
     stand(t)
@@ -101,7 +113,22 @@ def link(a, r, b, things):                   # S03.1's: a fact between two thing
     wait 200
     look(things[b], 350)
     wait 100
-    write_fact(r, INV[r])
+    write(r)
+
+def again(a, r, b, things):                  # a fact told a second time: no new cells; its own, lit by the token and the relation, are written again
+    cue(things[a])
+    pulse clear_shown, clear_link for 200
+    wait 200
+    look(things[b], 600)
+    wait 100
+    pulse relation[r], inverse[INV[r]] for 450
+    wait 300                                 # the fact lights
+    opened(150)
+    pulse write_link for 150
+    wait 150
+    read rate of current over 150 as "again" label a
+    read rate of link_on over 150 as "fact again" label a
+    wait 50
 
 def hop(r, ms, mark=None):                   # the library's `step`, its relation named for ms; mark: with reads of the cells
     pulse clear_link for 250
@@ -165,6 +192,9 @@ schedule:
         link(a, r, b, things)
         facts[a, r], facts[b, INV[r]] = b, a
         later.append((a, r))
+    if "twice" in condition:                 # the fresh facts a second time, in the order they were told
+        for a, r in fresh:
+            again(a, r, facts[a, r], things)
     off learning
     wait 300
 

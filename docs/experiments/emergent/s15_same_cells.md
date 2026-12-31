@@ -1,6 +1,6 @@
 # S15 A fact told from the cells a question lights
 
-**State (2026-12-31): bench written and compiled, predictions and bars below written before any run.**
+**State (2026-12-31): two development runs on seeds 0 and 1; nothing confirmed yet.**
 `experiments/emergent/s15_same_cells/1_bench` (id S15A), the store of `lib/emergent/recruited_tokens` alone, nothing
 added to its circuit and none of its values changed: what is compared is how the protocol leaves a token once it is
 recruited, and one value of the library moved by the condition's name. Tuning seeds only (developed on 0 and 1, looked
@@ -79,9 +79,68 @@ From the agent's traces; the bench has no relay and names a relation by an input
 
 If neither repair passes 3 with the costs of 4, the limit stays as S11 wrote it and this page says so.
 
-## First runs
+## First run (2026-12-31): seeds 0 and 1, 12 things, cells kept
 
-None yet.
+One rented batch of 26 copies (`kept.py`; 2 minutes of play), read by `sets.py`: `straight`, `settled`, `paused`, and
+both ways with the drive of what is new at x0.9 to x0.5. 22 fresh facts a setting; means with standard errors over
+the facts.
+
+| | cells recruited (R) | firing when the fact is told (S) | lit at an ask (T) | T and S share | the fact's own cells light after | right with a hop of 100, 150, 250 ms |
+|---|---|---|---|---|---|---|
+| `straight` | 72.7 ± 1.2 | 26.9 ± 0.3 | 32.0 ± 0.3 | 17.0 ± 0.3 | 58.2 ± 2.3 ms | 0.00, 0.91, 1.00 |
+| `settled` | 71.9 ± 1.3 | 28.4 ± 0.3 | 31.9 ± 0.3 | 20.0 ± 0.6 | 48.2 ± 1.7 ms | 0.05, 0.95, 1.00 |
+| `paused` | 70.8 ± 1.0 | 27.4 ± 0.3 | 31.7 ± 0.4 | 17.0 ± 0.5 | 57.7 ± 2.8 ms | 0.09, 0.82, 1.00 |
+| `settled NEW x0.8` | 70.0 ± 1.2 | 28.5 ± 0.2 | 31.6 ± 0.3 | 21.0 ± 0.6 | 44.5 ± 1.7 ms | 0.14, 1.00, 1.00 |
+
+- **Prediction 1 holds**: the bench shows the agent's cause, with the agent's numbers (17.0 cells shared of the 27
+  that stand, 0.63; two blind draws 11.9).
+- **Prediction 7 holds, and gives the bench its law.** Over the 286 facts of the 13 settings, a fact's own cells light
+  the later the fewer cells its ask shares with those it was written from (rank correlation -0.70): 72.5 ± 2.8 ms
+  under 15 cells, 60.1 ± 1.1 from 15 to 17, 48.9 ± 0.6 from 18 to 20, 43.7 ± 0.7 from 21 to 23, 38.3 ± 1.1 above;
+  and with the library's hop of 150 ms the answer is right 0.79, 0.87, 0.98, 0.98 and 1.00 of the time. The 18 facts
+  missed at 150 ms share 15.6 ± 0.7 cells, the others 18.8 ± 0.2. A repair has to bring every fact to 18 or more.
+- **Prediction 2 fails at its bar, and says why.** Settling brings the share from 17.0 to 20.0 cells (0.70 of the
+  smaller set, the bar was 0.8), and it cannot do more: **two asks of the same thing light sets that share only
+  21.6 ± 0.6 cells of 32**. A token is some 72 cells written to each other of which the pool lets about 30 fire at
+  a time, and which 30 is drawn again at each call. A settled token is one more such draw. So "the cells a question
+  lights" is not a set a fact can be written from: the title's aim is out of reach as stated.
+- **Prediction 5 holds**: time alone settles nothing (`paused` as `straight`).
+- **Prediction 6 fails**: the drive of what is new does not set how many cells are recruited (67 to 73 from x1 down
+  to x0.5; the excitability rule puts the cells back at the edge whatever the drive). The count comes from the
+  fixed favour against the pool.
+- Prediction 3 half holds on two seeds (the fact's cells light 10 ms sooner with `settled`, 0.91 to 0.95 at 150 ms):
+  not counted before more seeds. On this bench a hop of 100 ms is under the floor for every fact in every setting
+  (a fact lights after 40 to 70 ms but must also hold itself once its relation is no longer named), so 200 ms was
+  added to the lengths asked, and 150 ms is the length that tells facts apart.
+
+## Second run, foretold before it: the fact written from every cell of the token, or told twice
+
+What the first run says is that every other synapse of the store is written while its source fires under the drive
+of what is new, all its cells at once; a fact's synapses from the token where the network stands are the only ones
+written from a token left to itself, of which a third fires. Two ways to give a fact more of its token:
+
+- **`wide`** (the one addition to the circuit, in these conditions only): an input shuts the pool of `current`
+  while a fact is written, so that every cell of the token fires, held up by the others; `wide both` shuts that of
+  `shown` too, for the fact's other way. An inhibition that opens at the moment of writing.
+- **`twice`**: once all facts are told, each fresh fact is told a second time (its first thing called, its second
+  looked at, the relation named, no new cells): it is written again from the cells that stand then. No change to
+  the circuit; the world repeats itself.
+
+8. **`twice`**: what a fact is written from grows to 36 to 42 cells of its token; an ask shares 22 or more with
+   them on average and 17 or more for the worst fact; fresh facts are right 0.97 or more at 150 ms and their cells
+   light 8 ms or more sooner than `straight`'s. *Refuted if* the share stays under 20 (the second telling finds the
+   first's cells) or nothing is written the second time.
+9. **`wide`**: 55 or more of the token's cells fire when the fact is told, 8 at most outside it; an ask shares 28
+   or more with them (what it lights is in the token: 30.5 of 32); the fact's cells light 15 ms or more sooner;
+   0.97 or more at 150 ms, and more than `straight` at 100 ms. Its cost is foretold too: a token now drives each of
+   its facts through 1.7 times the cells, so a relation that leads nowhere finds answers more often (`none` down,
+   `wrong` up); `wide FROM x0.6` puts the mean drive back to `straight`'s with none of its spread, and should keep
+   0.97 at 150 ms with `none` at `straight`'s level. *Refuted if* under 45 cells fire at the telling (the brake does
+   the pool's work) or over 15 outside the token (the area runs away).
+10. **Values of the library** read for what they do to the three sets, nothing foretold: the hold of a token (x1.3,
+    x1.6), the pool (x0.7, x1.4), the fixed favour (x0.6, x1.5), the call across the two areas (x1.5).
+
+Seeds 0 and 1, 12 things, one rented batch, cells kept.
 
 ## Limits
 

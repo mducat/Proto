@@ -1,1 +1,5 @@
 use "lib/emergent/recruited_tokens" @ 6f38fa6240d9
+WIDE = "wide" in str(condition).split()      # the pool of `current` shut while a fact is written
+BOTH = "both" in str(condition).split()      # ... and that of `shown`
+wide : size=40
+OPEN = {w: 40}

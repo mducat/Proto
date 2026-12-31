@@ -1,10 +1,18 @@
 title "A fact told from the cells a question lights"
 # S11 traced what makes a fact slow to light in the agents on this store (S09 to S14). A thing's token is recruited
-# where the network stands on some 66 cells, and all are written. At a question its twin lights some 29 of them; left
-# alone it stands on some 26; the two sets share 16. A fact told about a thing no longer looked at is written from the
+# where the network stands on some 70 cells, and all are written. At a question its twin lights some 30 of them; left
+# alone it stands on some 27; the two sets share 17. A fact told about a thing no longer looked at is written from the
 # second set and asked from the first, and it lights late when they share little.
-# This bench holds the store alone, with nothing added to its circuit. Facts are told as those agents' showings tell
-# them (about the thing just met, which stands where the network is), and asked with hops of several lengths. What is
-# compared is how a token is left once it is recruited: as it is, or let go and called again by a look, as a question
-# will call it; and recruited by a weaker drive, on fewer cells.
+# This bench holds the store alone. Facts are told as those agents' showings tell them (about the thing just met,
+# which stands where the network is), and asked with hops of several lengths. What is compared is the cells a fact is
+# written from: those that last from the token's recruitment, those that stand once it is let go and called again by a
+# look, those of two tellings, or every cell of the token (the one thing this circuit adds to the library's: an input
+# that shuts the token's pool while a fact is written, in the conditions named "wide" only).
 use "lib/emergent/recruited_tokens" @ d6a89b1f98fd
+
+if WIDE:
+    part "no pool on a token while a fact is written from it"
+        input wide
+        current_pool until wide : OPEN       # every cell recruited with the token fires, held up by the others
+        if BOTH:
+            shown_pool until wide : OPEN
