@@ -2,7 +2,7 @@
 
 Written 2026-12-06 after a quick search and one paper read in full; searched again on 2026-12-17, through L121, with
 the Dehaene angle searched for the first time; on 2026-12-28, for the groups active now ("Closest recent work"
-below); and on 2026-12-31, for a rule and its exceptions (S17). What a reference is worth is marked: **read** (in full), **text** (its text questioned through a reading tool
+below); and on 2026-12-31, for a rule and its exceptions (S17) and for the senses an act needs (S18). What a reference is worth is marked: **read** (in full), **text** (its text questioned through a reading tool
 on 2026-12-28, some of it cut at the end: more than an abstract, less than a reading), **abstract** (its abstract, its
 publisher's page or its lab's listing, found by search), **memory** (cited from memory, not found again). Only Crawford
 et al. 2015 has been read in full. Before a claim below is made to a
@@ -180,6 +180,16 @@ mental operations, and his group's "languages of thought", with contact to human
   Nosofsky, Palmeri and McKinley 1994; O'Reilly and Rudy 2001 (abstracts). What S17 has to add is small and precise:
   in a spiking network that finds its situations and whose learned synapses only excite, which act each missing sense
   will teach by mistake (four confusions foretold, four seen), and what the exception needs in order to be said.
+- **What an act needs, and what to hear** (S18): that an act which works again although something has changed does not
+  need it is Mill's method of agreement, the rule by which programs learn an action's preconditions (Stern and Juba
+  2017, arXiv 1705.08961; text) or refine them by experiments (Carbonell and Gil 1990; text), and Grimaud et al. 2025
+  have it in spikes by pruning. A useless state variable is dropped in reinforcement learning when the best policy does
+  not depend on it (Jong and Stone 2005; abstract); people learn which dimension to attend to from reward (Niv et al.
+  2015; text). The trap it falls in when reward comes early is known as a learning trap (Rich and Gureckis 2018,
+  Denrell and March 2001; abstracts), to which children are less prone than adults (Liquin and Gopnik 2022; text).
+  What S18 has to add: the rule and the learning from reward in one spiking circuit, so that what the acts need decides
+  what the whole network hears; and from the two together, how often a superstition stays, which act keeps it, and what
+  ends it (needs without reward first; an act tried where one thing only has changed). Nothing run yet.
 - **Curiosity by learning progress**: Gottlieb, Oudeyer, Lopes and Baranes 2013, Trends in Cognitive Sciences
   (abstract); Oudeyer and Kaplan 2007 and Schmidhuber 1991 (memory).
 - **Needs that compete**: homeostatic reinforcement learning (Keramati and Gutkin 2014, eLife; abstract), where reward
@@ -323,4 +333,5 @@ In this order, each with the claim it bears on:
 9. van Gils et al. 2026 and Limbacher et al. 2022: the one-shot claim, L80, S03. Before any contact, these two go
    first with Chateau-Laurent et al. 2020.
 10. Lin et al. 2026, and Mitropolsky and Papadimitriou 2025: what the S-series adds, S03 and S05.
-11. Grimaud et al. 2025 and Farashahi and Soltani 2021: situations found and shared, S08 and S17.
+11. Grimaud et al. 2025 and Farashahi and Soltani 2021: situations found and shared, S08 and S17; the first also for
+    the rule of S18.

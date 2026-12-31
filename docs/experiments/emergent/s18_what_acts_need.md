@@ -1,0 +1,133 @@
+# Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
+
+**State (2026-12-31, 20:25 UTC): written, checked on spikes; no life run.** The bars, the forecasts and the stop rules below, for both steps, come before any life.
+
+In [S13](s13_steady_signal.md)'s world with two useless senses (which of three things is wanted; a side drawn by lot at each arrival) a situation is a full pattern of the senses, and each place is learned six times.
+[S16](s16_ended_marks.md) and [S17](s17_one_sense_less.md) worked on what the copies teach each other. The copies themselves come from hearing senses that change nothing. They double with each such sense; in the fitted sketch the order is learned with one side in 82 needs, and with three sides never in 96, whatever is shared.
+
+## The question
+
+Can the network find by itself which senses to hear, from what its acts bring, and then learn the order as if the others were not there?
+
+## The rule
+
+> An act that works again although a sense has changed does not need that sense. A sense that no act needs is not heard.
+
+It is Mill's method of agreement, and the rule by which programs learn an action's preconditions (the intersection of the states where it worked: [Stern and Juba 2017](https://arxiv.org/abs/1705.08961)), here held in synapses, one act apart from the other, while the order is being learned.
+
+- **What "works" means is what the body feels of an act:** it arrived, it holds, the need is met. Not the reward, and not the worth of where it leads.
+- **Each act keeps the senses as they were when it worked** (one-shot synapses from the senses, latched as the act was chosen, onto a small pool of its own for each sense). When it works again, for a quarter of a second each sense that is as it never was then is marked `odd`; after which the new senses are kept too.
+- **Each act asks for every sense at first** (a synapse of 9 mV from a pool always on, a sense and an act each). `odd` wears that synapse to nothing. A sense is heard while one act at least still asks for it.
+- **A sense not heard says so** (a line of its own), so that a situation found while it was heard no longer answers: found again, with fresh wants and a fresh worth. Everything else is S13's circuit; without the rule (`recruited`) it is so to the bit (0d1651721805).
+
+*Given, and not found:* that the senses come as five separate things; the three feelings of success; the rule. *Assumed by the rule:* that a sense which changes nothing of what the acts bring changes nothing of what is worth doing. That is true of this world and not of any: were one order right for one thing wanted and another order for another, the network would make itself deaf to the very sense that tells them apart. Only the reward could say so, and it is not asked here.
+
+46,820 neurons a life (28,740 as written): 64 units for the situations, since those of each hearing are found anew, and some 4,000 cells for the rule.
+
+## The sketch (`sketch.py`: S17's fitted one, wants and worths as numbers, no spikes; 160 lives a line, 96 paid needs; the thing wanted is useless in all)
+
+| | Six in a row by need 48 | first from need | Order at the end | Last 24 in four acts | Needs met | Acts | Units found (most) | Hears the three it needs alone, from need | Lives that go on hearing another (the act that asks) |
+|---|---|---|---|---|---|---|---|---|---|
+| **As written: 1 side, every sense heard** | 0.00 ± 0.00 | 82 ± 1 | 0.07 ± 0.02 | 7.4 ± 0.3 | 88.5 ± 0.2 | 2103 ± 13 | 36 (36) | - | all |
+| the same with the step | 0.00 ± 0.00 | 75 ± 1 | 0.11 ± 0.02 | 8.4 ± 0.3 | 94.4 ± 0.1 | 1294 ± 6 | 36 (36) | - | all |
+| **1 side, the senses its acts need** | 0.85 ± 0.03 | 24 ± 1 | 0.65 ± 0.04 | 16.2 ± 0.5 | 93.1 ± 0.1 | 978 ± 13 | 37 (54) | 4.4 ± 0.2 | 0.21 ± 0.03 (use) |
+| the same with the step | 0.86 ± 0.03 | 20 ± 1 | 0.70 ± 0.04 | 16.8 ± 0.5 | 95.0 ± 0.1 | 739 ± 10 | 36 (50) | 3.7 ± 0.1 | 0.23 ± 0.03 (use) |
+| 4 needs of play first | 0.93 ± 0.02 | 19 ± 1 | 0.74 ± 0.03 | 17.9 ± 0.4 | 94.0 ± 0.1 | 827 ± 10 | 37 (51) | 4.4 ± 0.1 | 0.12 ± 0.03 (use) |
+| 8 needs of play first | 0.98 ± 0.01 | 15 ± 0 | 0.86 ± 0.03 | 19.8 ± 0.3 | 94.2 ± 0.1 | 773 ± 9 | 38 (53) | 4.8 ± 0.2 | 0.03 ± 0.01 (use) |
+| 12 needs of play first | 0.99 ± 0.01 | 14 ± 0 | 0.92 ± 0.02 | 20.4 ± 0.3 | 94.7 ± 0.1 | 695 ± 8 | 38 (53) | 5.0 ± 0.2 | 0.00 ± 0.00 |
+| 8 needs of play first, and the step | 0.99 ± 0.01 | 12 ± 0 | 0.93 ± 0.02 | 20.8 ± 0.2 | 95.8 ± 0.0 | 541 ± 4 | 37 (50) | 4.1 ± 0.1 | 0.01 ± 0.01 (use) |
+| 2 sides, the senses its acts need | 0.84 ± 0.03 | 24 ± 1 | 0.61 ± 0.04 | 15.9 ± 0.5 | 92.4 ± 0.2 | 1057 ± 16 | 59 (101) | 5.8 ± 0.2 | 0.26 ± 0.03 (use) |
+| 4 sides, the senses its acts need | 0.81 ± 0.03 | 25 ± 1 | 0.54 ± 0.04 | 15.0 ± 0.5 | 92.3 ± 0.2 | 1104 ± 20 | 109 (211) | 6.8 ± 0.2 | 0.27 ± 0.04 (take, use) |
+| 8 sides, the senses its acts need | 0.83 ± 0.03 | 26 ± 1 | 0.61 ± 0.04 | 15.6 ± 0.5 | 91.6 ± 0.2 | 1165 ± 18 | 172 (327) | 8.2 ± 0.3 | 0.26 ± 0.03 (use) |
+| 16 sides, the senses its acts need | 0.79 ± 0.03 | 29 ± 1 | 0.60 ± 0.04 | 15.4 ± 0.5 | 91.0 ± 0.2 | 1232 ± 19 | 227 (477) | 10.2 ± 0.3 | 0.28 ± 0.04 (use) |
+| 32 sides, the senses its acts need | 0.71 ± 0.04 | 30 ± 1 | 0.45 ± 0.04 | 13.4 ± 0.6 | 90.6 ± 0.2 | 1290 ± 20 | 251 (500) | 10.6 ± 0.3 | 0.36 ± 0.04 (use) |
+| 3 sides, every sense heard | 0.00 ± 0.00 | - | 0.00 ± 0.00 | 0.2 ± 0.0 | 78.7 ± 0.3 | 3394 ± 14 | 143 (144) | - | all |
+| 1 side, situations found before still answer | 0.21 ± 0.03 | 60 ± 1 | 0.56 ± 0.04 | 16.1 ± 0.5 | 90.2 ± 0.3 | 1678 ± 29 | 26 (36) | 5.0 ± 0.3 | 0.29 ± 0.04 (use) |
+| 1 side, nothing heard at first | 0.91 ± 0.02 | 20 ± 1 | 0.73 ± 0.04 | 16.7 ± 0.5 | 93.6 ± 0.1 | 932 ± 12 | 26 (70) | 3.8 ± 0.2 | 0.12 ± 0.03 (use) |
+| 1 side, 1 act in 100 misjudged | 0.53 ± 0.04 | 22 ± 1 | 0.40 ± 0.04 | 10.1 ± 0.8 | 72.7 ± 2.2 | 2654 ± 160 | 38 (58) | 4.3 ± 0.3 | 0.06 ± 0.02 (use) |
+
+Three things to expect of the lives, then:
+
+1. **The time to learn hardly grows with the number of useless senses.** Each time an act works, half of the sides happen to have changed since it worked first, so the time to sort them grows as the logarithm of their number: the needed three are heard alone from need 4.4 ± 0.2, 5.8, 6.8, 8.2, 10.2 and 10.6 with 1, 2, 4, 8, 16 and 32 sides, some 1.3 needs more each time they double; and the order first holds from need 24 to 30. As written, the patterns themselves double each time: from need 82 with one side, never with three.
+2. **A superstition in one life of five** (0.21 ± 0.03 with one side, 0.26 to 0.36 with more), and nearly always the same: `use`, the act the reward pays, goes on asking for the side. It worked once with the light on one side; then the network, back at the store with the light on the other, has already learned to go and come back until the side is right. So `use` never meets the other side, and nothing can show that it does not matter. Such a life keeps its ritual to the end, one `back` too many a need on average (1.00 ± 0.04 over the second half, 0.13 ± 0.07 in the others): the order at need 96 in 0.06 ± 0.04 of them, for 0.80 ± 0.04 of the others.
+3. **Play before pay prevents it.** If the first 8 needs bring no reward, the superstition is found in 0.03 ± 0.01 of the lives (0.21 ± 0.03 without), none after 12, and the order is held from the 15th paid need instead of the 24th. What the reward does too early is to stop the trying. (The play has its price: some 370 acts.)
+
+One weakness, for later: a success misjudged once in a hundred acts and a needed sense is given up for good (six in a row by need 48 in 0.53 of the lives for 0.85). Here the world says without error what an act brought.
+
+## The checks on spikes, before any life (Brian2)
+
+- *The rule's part alone*, on acts, places and sides drawn by lot (2 seeds of 40 acts, 43 that worked): after each act the twenty demands are as the rule says, 1,600 readings and none wrong. Given up, 0.00 mV is left of 9; kept, 8.96 at the least. The senses are compared for 225 to 258 ms; `odd` sends some 65 spikes a cell for a sense that has changed, none for the others.
+- *Step 2's part*, the same way (40 acts drawn, 10 written for tries that fail): pushed 14 times, at 201 to 229 Hz, just where the rule says, 0.0 Hz elsewhere; the three tries that failed are not pushed again.
+- *A sense no longer heard* (2 seeds): its lines go out, its "not heard" line comes on (262 to 331 Hz), the unit that stood for the place no longer answers; a new one is found, and it answers whichever side the light is on.
+- *The whole circuit, two short lives of 60 s* (one useless sense, short ways; 42 acts without the push, 41 with it; no need met yet in either): in both, `go` and `back` give up the four senses, each the first time it works with that one changed, once two of them together (52 to 76 spikes of `odd` a cell in the comparison, which lasts 174 to 348 ms here; 0.1 or less in all the rest of the life). With the push, one act or more is pushed at 7 choices, and one of them is chosen 7 times of 7. The choices open in 160 to 360 ms, as before, but for one of 83 (880 ms).
+  Not seen in so short a life: a sense given up by all four acts.
+
+What the checks changed: the comparison's timer, driven by a latch, ended it 20 ms after it began, and nothing was ever given up; it is paced now, as the act's own waits are.
+
+## The runs, the bars, the forecast
+
+Two useless senses, 96 needs, tuning seeds 0 to 7, the GPU. `heard`: seeds 0 to 3, then 4 to 7 if the stop rule lets. The lesion is S13's circuit as written, whose lives are kept (seeds 0 to 7, the same worlds); S17's step alone stands beside it. Then `heard unpaid`, 2 lives of 48 needs, and `heard play` (8 needs unpaid, then 96), seeds 0 to 3.
+
+| `heard`, 8 lives | As written | The step alone (S17) | Foretold | Bar |
+|---|---|---|---|---|
+| 1. Six needs in a row, in 4.5 acts or fewer on average, by need 48 | 0 of 8 | 0 of 8 | 7 of 8, from need 18 to 25 | 6 or more |
+| 2. The same at need 96 | 1 of 8 | 4 of 8 | 5 or 6 | 5 or more |
+| 3. The three senses the acts need, still heard at the end | (all are) | (all are) | 8 of 8 | 8 of 8 |
+| 4. The two useless ones no longer heard by need 10 | none | none | 6 of 8 | 5 or more |
+| 5. Needs met; acts | 88.4 ± 1.1; 2,007 ± 72 | 95.5 ± 0.3; 1,006 ± 38 | 93; 850 to 1,100 | 92 or more; 1,300 or fewer |
+| 6. No reward (`heard unpaid`): wants and worths written by pay; the useless senses | none; heard | | none; no longer heard | none |
+
+**Foretold and with no bar:** in the 1 to 3 lives of 8 where a useless sense goes on being heard, it is the side, and `use` is the act that asks for it; there the ritual is seen, about one `back` a need at the store with the thing in hand, over the second half (0.71 ± 0.07 as written), and little of it in the others.
+`heard play`: six in a row by the 48th paid need in 4 lives of 4, no superstition. Four lives against four can't show that play prevents it (one life of five against none): that would take some 24 lives a side.
+
+*Forecast against us:* `use` works once a need at the most, so the last sense to go waits for it. If the useless senses leave later than need 10, look at how many needs were met by then. If a needed sense is lost, look for stray spikes in `odd`.
+
+**Stop rule, after seeds 0 to 3 of `heard`:** six in a row by need 48 in fewer than 2 lives, or a needed sense lost in 2 or more, or a useless one still heard at need 96 in 3 or more: refuted, and written so. After 8 lives, fewer than four of bars 1 to 5: the same. No value changes once a life is read. (Were the lives like the sketch's, four of them would be stopped wrongly in 1 case of 100, eight in 8.)
+If it is refuted, the work on the false signal and what it led to (S13, S16 to S18) closes there: limits, status table, and the next question written, without another variant.
+
+## Step 2: an act tried to find out (`heard curious`; to run only if the lives above pass)
+
+**The question.** A superstition is a belief that nothing tests. Does it go once the network tests it?
+
+**The rule.** Where one sense only, of those an act still asks for, is as it never was when the act worked, trying the act tells something whatever comes of it. It works, and the sense is given up (step 1's rule). Nothing comes of it, and no other sense can be to blame: the act needs that one, and this is kept. There, until it has been tried so once, the act is favoured by 4 mV (twice a fresh want).
+It is the control of variables, one thing changed at a time, with no list of what to test: the act's own record says it, and once nothing is left to test the push is silent. 50,800 neurons, 4,000 of them for this.
+
+**The world that provokes it.** One life of five is too rare for eight lives to tell. So a coincidence is played: for the first 12 needs the side at the store is always the same, then drawn by lot as ever. By then `use` has been paid some ten times with the light on the left.
+
+| | Six in a row by need 48 | first from need | Order at the end | Last 24 in four acts | Needs met | Acts | Units found (most) | Hears the three it needs alone, from need | Lives that go on hearing another (the act that asks) | Acts where one sense only told something, those that worked, the last at need |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 side, no push | 0.85 ± 0.03 | 24 ± 1 | 0.65 ± 0.04 | 16.2 ± 0.5 | 93.1 ± 0.1 | 978 ± 13 | 37 (54) | 4.4 ± 0.2 | 0.21 ± 0.03 (use) | 9.9 ± 0.2, 6.9 ± 0.2, 6.5 ± 0.2 |
+| 1 side, a push of 2 mV | 1.00 ± 0.00 | 19 ± 0 | 0.84 ± 0.03 | 19.1 ± 0.3 | 94.0 ± 0.1 | 852 ± 7 | 37 (49) | 3.8 ± 0.1 | 0.00 ± 0.00 | 13.3 ± 0.1, 10.3 ± 0.1, 4.5 ± 0.1 |
+| **1 side, a push of 4 mV** | 0.99 ± 0.01 | 19 ± 0 | 0.80 ± 0.03 | 18.8 ± 0.3 | 94.1 ± 0.1 | 851 ± 7 | 37 (51) | 3.7 ± 0.1 | 0.00 ± 0.00 | 13.4 ± 0.1, 10.4 ± 0.1, 4.3 ± 0.1 |
+| 4 sides, 4 mV | 0.99 ± 0.01 | 21 ± 0 | 0.69 ± 0.04 | 17.4 ± 0.4 | 93.5 ± 0.1 | 944 ± 9 | 100 (170) | 6.1 ± 0.1 | 0.00 ± 0.00 | 15.2 ± 0.2, 12.2 ± 0.2, 6.4 ± 0.1 |
+| 32 sides, 4 mV | 0.99 ± 0.01 | 25 ± 0 | 0.67 ± 0.04 | 17.8 ± 0.4 | 92.3 ± 0.2 | 1096 ± 11 | 239 (525) | 10.2 ± 0.2 | 0.00 ± 0.00 | 16.1 ± 0.2, 13.1 ± 0.2, 10.3 ± 0.2 |
+| 1 side, 4 mV and the step | 0.99 ± 0.01 | 16 ± 0 | 0.91 ± 0.02 | 20.2 ± 0.3 | 95.5 ± 0.1 | 645 ± 6 | 36 (52) | 3.6 ± 0.1 | 0.00 ± 0.00 | 13.5 ± 0.1, 10.5 ± 0.1, 4.3 ± 0.1 |
+| 1 side, 4 mV, 1 act in 100 misjudged | 0.63 ± 0.04 | 20 ± 1 | 0.50 ± 0.04 | 11.6 ± 0.8 | 77.0 ± 2.1 | 2308 ± 156 | 38 (56) | 3.7 ± 0.1 | 0.01 ± 0.01 (use) | 13.9 ± 0.1, 9.9 ± 0.1, 12.2 ± 1.3 |
+| **the side at the store the same for 12 needs, no push** | 0.46 ± 0.04 | 40 ± 1 | 0.22 ± 0.03 | 9.2 ± 0.5 | 92.8 ± 0.1 | 1142 ± 9 | 34 (47) | 13.9 ± 0.2 | 0.77 ± 0.03 (use) | 10.1 ± 0.1, 7.1 ± 0.1, 8.2 ± 0.3 |
+| **the side at the store the same for 12 needs, 4 mV** | 1.00 ± 0.00 | 29 ± 0 | 0.71 ± 0.04 | 18.7 ± 0.3 | 92.0 ± 0.1 | 1158 ± 8 | 37 (48) | 14.0 ± 0.1 | 0.00 ± 0.00 | 13.2 ± 0.1, 10.2 ± 0.1, 14.0 ± 0.1 |
+
+(160 lives a line, as above. The push hardly matters: 1 to 6 mV give the same but for 0.03 ± 0.01 of superstitions left at 1 mV. After a coincidence of 4 needs the ritual stays in 0.54 ± 0.04 of the lives, after 24 in 0.74 ± 0.03, and with the push in none.)
+
+What it foretells:
+
+1. **The experiments come early, then stop.** Some 13 acts a life, 10 that work and 3 that fail, the same three in every life (`take` with nothing there, `take` with the thing in hand, `use` with nothing in hand); the last at need 4.3 ± 0.1. Chance alone brings most of them too, 9.9 ± 0.2 and the last at need 6.5 ± 0.2: what it leaves out is the one that matters.
+2. **A coincidence of 12 needs leaves a ritual in 0.77 ± 0.03 of the lives without the push, in none of 160 with it.** One act ends it, the last of the experiments in every life: when the light is on the other side for the first time with the thing in hand, at need 14.0 ± 0.1, `use` is tried all the same.
+3. The number of experiments hardly grows with the number of useless senses (16.1 ± 0.2 with 32 sides): at each act that works, chance tests half of the sides at once.
+
+| 12 needs of coincidence then 48, 8 lives a side (seeds 0 to 7) | Foretold | Bar |
+|---|---|---|
+| 1. `heard`: a useless sense still asked for at the end | 6 of 8 (3 to 8), by `use`, the side | 3 or more: there is something to cure |
+| 2. `heard curious`: the same | 0 of 8 | 1 or fewer |
+| 3. `heard curious`: six needs in a row by need 48 | 8 of 8 (`heard`: 2 to 6) | 7 or more |
+| 4. `heard curious`: the last act where one sense only tells something | need 13 to 16 | in 7 of 8 |
+| 5. `back` at the store with the thing in hand, a need, over the second half | 1.0 in the lives with the ritual, under 0.1 in the others | none |
+
+**Stop rule, after seeds 0 to 3 of each:** a useless sense still asked for in 2 lives or more with the push, or in none without it: stopped, and written so.
+
+## What it stands against
+
+- *Learning what to attend to* is known in people and in models: attention goes to the dimensions that predict reward ([Niv et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4444538), text). There reward is the teacher, over many trials; here it is the bare success of an act, and one trial each way is enough. In reinforcement learning, a state variable is dropped when the best policy does not depend on it, found by statistics over tasks already learned ([Jong and Stone 2005](https://ijcai.org/proceedings/2005/228), abstract).
+- *The rule* is that of action models learned from examples ([Stern and Juba 2017](https://arxiv.org/abs/1705.08961), text; version spaces, Mitchell 1982): a program does it exactly, and faster. What a circuit adds is when it goes wrong.
+- *The nearest in spikes:* a network that learns laws of its acts online (situation, act, outcome), where a unit that is right again loses its synapses from what is absent this time ([Grimaud, Longin and Herzig 2025](https://arxiv.org/abs/2411.12308), text): the same rule by pruning. There it makes the laws general; here what the acts need decides what the whole network hears while an order is learned from reward, and the rule's own trap comes out of the two together.
+- *Experiments:* programs that plan find a missing precondition by trying an act in states built for it, halving what differs between a success and a failure ([Carbonell and Gil 1990](https://knowledgecaptureanddiscovery.github.io/expect_site/link/gil-mlbook3.pdf), text); children of four isolate a variable when there is something to learn from it, and hardly when there is not ([Cook, Goodman and Schulz 2011](https://dspace.mit.edu/handle/1721.1/106813), abstract). Step 2 builds no state: it waits for one that tells something.
+- *The superstition* is a learning trap: a false belief that stays because what one does because of it never tests it ([Rich and Gureckis 2018](https://www.gureckislab.org/papers/ref/rich2018limits), abstract: selective attention is what sets it, in people too), the hot stove of [Denrell and March 2001](https://ideas.repec.org/a/inm/ororsc/v12y2001i5p523-538.html). Children fall in such a trap less than adults do, since they try more, at a cost ([Liquin and Gopnik 2022](https://doi.org/10.1016/j.cognition.2021.104940), text): the same bargain as play before pay.
