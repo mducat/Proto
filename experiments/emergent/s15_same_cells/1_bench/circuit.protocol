@@ -1,0 +1,193 @@
+# n things are met one after the other. Each from the second on is shown with the relation that leads to it from the
+# thing met just before, as the showings of S09 to S14 tell a fact (and S03.2's tour): the thing before stands where
+# the network is, its twin gone, and the fact is written from the cells of its token that fire then (a `fresh` fact).
+# Then n/4 facts between things already met, each told after its first thing is called by a look (S03.1's way: a
+# `later` fact). Then questions, in a drawn order:
+#   recall   a thing is shown: its token
+#   fresh    a fresh fact from its first thing, its relation named 100, 150 and 250 ms (twelve facts at most)
+#   back     a fresh fact from its other end (150 ms)
+#   later    a later fact (150 ms)
+#   two      two fresh facts in a row (150 ms a hop)
+#   none     a relation that leads nowhere from there: nothing should answer
+# What the conditions change is how a token is left where the network stands, once it is recruited there:
+#   "straight"  as the library leaves it (S03 to S14): on the cells that last from its recruitment
+#   "settled"   let go and called again by a look, as a question will call it
+#   "paused"    left as it is for as long as the settling takes: the control of the settling's time
+#   `NEW x0.8`  (after either) the drive of what is new, in `shown` and `current`, by that much: fewer cells recruited
+# `load n`: n things, n - 1 fresh facts and n/4 later ones.
+
+experiment S15A
+conditions "straight load 12", "settled load 12", "straight load 24", "settled load 24", "straight load 36", "settled load 36"
+extra "paused load 12", *[f"{way} load 12 NEW x{x}" for x in ("0.9", "0.8", "0.7", "0.6", "0.5") for way in ("straight", "settled")]
+seeds "S15"
+judge "recall", "fresh", "back", "later", "two", "none"
+measure recall = correct("recall")
+measure fresh_100 = at("fresh", 100)
+measure fresh_150 = at("fresh", 150)
+measure fresh_250 = at("fresh", 250)
+measure back = correct("back")
+measure later = correct("later")
+measure two = correct("two")
+measure none = correct("none")
+measure wrong = wrong("fresh", "back", "later", "two", "none")   # another token than the right one, or one where none is right
+measure lights = lights(250)                 # ms from the relation's first word to the link area's pool firing, hops of 250 ms that light
+measure dark = dark(250)                     # the share of those hops where it never fires
+measure every = every()                      # all the questions, the fresh ones at 150 ms
+
+def at(kind, ms):                            # the share right among the questions of a kind asked with hops of that length
+    mine = [e == g for tag, e, g in reads(kind) if str(tag).split()[0] == str(ms)]
+    return sum(mine) / len(mine) if mine else float("nan")
+
+def onsets(ms):                              # per hop of that length: the first 50 ms where the pool fires, or None
+    first = {}
+    for tag, _, hz in reads("pool"):
+        _ms, _a, _at = str(tag).split()
+        if _ms == str(ms):
+            first.setdefault(_a, None)
+            if hz >= POOL_LIT and first[_a] is None:
+                first[_a] = int(_at)
+    return list(first.values())
+
+def lights(ms):
+    lit = [x for x in onsets(ms) if x is not None]
+    return sum(lit) / len(lit) if lit else float("nan")
+
+def dark(ms):
+    found = onsets(ms)
+    return sum(x is None for x in found) / len(found) if found else float("nan")
+
+def every():
+    mine = [e == g for kind in ("recall", "back", "later", "two", "none") for _, e, g in reads(kind)]
+    mine += [e == g for tag, e, g in reads("fresh") if str(tag).split()[0] == "150"]
+    return sum(mine) / len(mine)
+
+use "lib/emergent/recruited_tokens"
+
+def stand(t):                                # the library's `recruit_current`, with a read of the cells recruited
+    pulse new_current for 250
+    wait 50
+    pulse write_current for 200
+    wait 200
+    read rate of current over 200 as "recruited" label t
+    wait 50
+
+def left(thing):                             # how the token just recruited is left where the network stands
+    if "settled" in condition:
+        cue(thing)                           # let go, and called again by a look
+    elif "paused" in condition:
+        wait 650                             # as long as a cue takes
+
+def tell(t, r, things):                      # thing t, new, shown with the relation that leads to it from where the network stands (S03.2's `show`)
+    pulse clear_shown, clear_link for 250
+    wait 250
+    recruit_shown(t, things[t])
+    look(things[t], 350)
+    pulse relation[r], inverse[INV[r]], new_link for 250     # the library's `write_fact`, with reads of the cells that fire at the writing
+    wait 100
+    pulse write_link for 150
+    wait 150
+    _from = t - 1
+    read rate of current over 150 as "told" label _from
+    read rate of link_on over 150 as "fact" label _from
+    wait 50
+    pulse clear_current for 250              # the network stands at the new thing now
+    wait 250
+    stand(t)
+    left(things[t])
+
+def link(a, r, b, things):                   # S03.1's: a fact between two things already met
+    cue(things[a])
+    pulse clear_shown for 200
+    wait 200
+    look(things[b], 350)
+    wait 100
+    write_fact(r, INV[r])
+
+def hop(r, ms, mark=None):                   # the library's `step`, its relation named for ms; mark: with reads of the cells
+    pulse clear_link for 250
+    wait 300
+    if mark is not None:
+        read rate of current over 100 as "lit" label mark
+    pulse relation[r], inverse[r] for ms
+    for _ms in range(50, ms + 1, 50):
+        wait 50
+        if mark is not None:
+            read rate of on_pool over 50 as "pool" label f"{mark} {_ms}"
+    if mark is not None:
+        read rate of link_on over ms as "hop" label mark
+    pulse clear_shown, clear_current for 250
+    wait 700
+
+def ask(things, a, rs, expected, kind, tag, ms=ASKED, mark=None):
+    question f"{kind} {tag}"
+    cue(things[a])
+    for _k, _r in enumerate(rs):
+        hop(_r, ms, mark if _k == 0 else None)
+    read name over 100 above 20 as kind expect expected label tag
+
+def number(word, otherwise):                 # `load 24`: 24
+    words = str(condition).split()
+    return int(words[words.index(word) + 1]) if word in words else otherwise
+
+def drawn(rng, n):                           # n things, no two alike in more than one feature (two past 30), as S03.1's
+    things = []
+    while len(things) < n:
+        x = set(int(f) for f in rng.permutation(FEATURES)[:FEATURES_EACH])
+        if all(len(x & y) <= (1 if n <= 30 else 2) for y in things):
+            things.append(x)
+    return things
+
+schedule:
+    rng = draw(15)
+    off recording
+    on tonic
+    wait 200
+    n = number("load", 12)
+    things = drawn(rng, n)
+    on learning
+    clear_all()                              # the first thing: met, linked to nothing
+    recruit_shown(0, things[0])
+    stand(0)
+    left(things[0])
+    facts, fresh, later = {}, [], []
+    for t in range(1, n):                    # each next thing, with the relation that leads to it from the one before
+        r = int(rng.integers(RELATIONS))
+        while (t - 1, r) in facts:
+            r = int(rng.integers(RELATIONS))
+        tell(t, r, things)
+        facts[t - 1, r], facts[t, INV[r]] = t, t - 1
+        fresh.append((t - 1, r))
+    while len(later) < n // 4:               # facts between things already met
+        a, b = (int(x) for x in rng.permutation(n)[:2])
+        r = int(rng.integers(RELATIONS))
+        if (a, r) in facts or (b, INV[r]) in facts:
+            continue
+        link(a, r, b, things)
+        facts[a, r], facts[b, INV[r]] = b, a
+        later.append((a, r))
+    off learning
+    wait 300
+
+    for t in rng.permutation(n)[:12]:
+        question f"recall {int(t)}"
+        cue(things[int(t)])
+        read name over 100 above 20 as "recall" expect int(t) label int(t)
+    asks = []
+    for i in rng.permutation(len(fresh))[:12]:
+        a, r = fresh[int(i)]
+        for ms in HOPS:
+            asks.append((a, [r], facts[a, r], "fresh", f"{ms} {a}", ms, f"{ms} {a}"))
+    for i in rng.permutation(len(fresh))[:8]:
+        a, r = fresh[int(i)]
+        asks.append((facts[a, r], [INV[r]], a, "back", f"{facts[a, r]}"))
+    for a, r in later[:8]:
+        asks.append((a, [r], facts[a, r], "later", f"{a}"))
+    for i in rng.permutation(len(fresh) - 1)[:8]:            # two fresh facts in a row: from a thing to the next but one
+        a, r = fresh[int(i)]
+        asks.append((a, [r, fresh[int(i) + 1][1]], a + 2, "two", f"{a}"))
+    empty = [(a, r) for a in range(n) for r in range(RELATIONS) if (a, r) not in facts]
+    for i in rng.permutation(len(empty))[:8]:
+        a, r = empty[int(i)]
+        asks.append((a, [r], None, "none", f"{a} {r}"))
+    for i in rng.permutation(len(asks)):
+        ask(things, *asks[int(i)])
