@@ -1,6 +1,6 @@
 # S15 A fact told from the cells a question lights
 
-**State (2026-12-31): two development runs on seeds 0 and 1; nothing confirmed yet.**
+**State (2026-12-31): three development runs on seeds 0 and 1, then a wider look on the search seeds 0 to 11; the setting kept (`settled twice`) awaits its confirmation on seeds 12 to 19.**
 `experiments/emergent/s15_same_cells/1_bench` (id S15A), the store of `lib/emergent/recruited_tokens` alone, nothing
 added to its circuit and none of its values changed: what is compared is how the protocol leaves a token once it is
 recruited, and one value of the library moved by the condition's name. Tuning seeds only (developed on 0 and 1, looked
@@ -229,6 +229,67 @@ seed by seed against `straight` at the same load.
   in all questions. `settled` gains less than half of what `twice` gains and adds nothing to it. `MIX x0.7` gains
   at 12 things and loses fresh facts at 36.
 - A winner is confirmed once on seeds 12 to 19. If none wins by these bars, the limit stays as S11 wrote it.
+
+**Its result** (180 runs on a rented card, 25 minutes; means with their standard error over the 12 seeds; in brackets
+the difference from `straight` at the same load, seed by seed, `*` when over 2 standard errors;
+`python experiments/emergent/s15_same_cells/pairs.py results/s15_search.json`):
+
+| things | way | fresh facts at 150 ms | two in a row | `none` (nothing known, no answer) | all questions | lights after (ms) |
+|---|---|---|---|---|---|---|
+| 12 | `straight` | 0.93 ± 0.03 | 0.80 ± 0.04 | 0.97 ± 0.02 | 0.94 ± 0.01 | 152 ± 2 |
+| | `settled` | 0.98 ± 0.01 (+0.05 ± 0.02*) | 0.90 ± 0.04 (+0.09 ± 0.05*) | 0.95 ± 0.02 (-0.02 ± 0.02) | 0.97 ± 0.01 (+0.03 ± 0.01*) | 137 ± 1 (-15 ± 3*) |
+| | `twice` | 0.99 ± 0.01 (+0.06 ± 0.02*) | 0.93 ± 0.03 (+0.12 ± 0.03*) | 0.94 ± 0.03 (-0.03 ± 0.03) | 0.97 ± 0.01 (+0.03 ± 0.01*) | 139 ± 1 (-13 ± 2*) |
+| | `settled twice` | 1.00 ± 0.00 (+0.07 ± 0.03*) | 0.96 ± 0.02 (+0.16 ± 0.03*) | 0.95 ± 0.02 (-0.02 ± 0.02) | 0.98 ± 0.01 (+0.04 ± 0.01*) | 130 ± 2 (-23 ± 2*) |
+| | `MIX x0.7` | 0.92 ± 0.02 (-0.02 ± 0.04) | 0.75 ± 0.06 (-0.05 ± 0.09) | 0.99 ± 0.01 (+0.02 ± 0.02) | 0.94 ± 0.01 (-0.00 ± 0.02) | 150 ± 1 (-2 ± 2) |
+| 24 | `straight` | 0.90 ± 0.02 | 0.73 ± 0.06 | 0.84 ± 0.04 | 0.90 ± 0.02 | 147 ± 1 |
+| | `settled` | 0.95 ± 0.02 (+0.06 ± 0.02*) | 0.92 ± 0.03 (+0.19 ± 0.06*) | 0.79 ± 0.04 (-0.05 ± 0.02*) | 0.93 ± 0.01 (+0.03 ± 0.01*) | 138 ± 2 (-9 ± 2*) |
+| | `twice` | 0.99 ± 0.01 (+0.10 ± 0.02*) | 0.82 ± 0.04 (+0.09 ± 0.04*) | 0.78 ± 0.03 (-0.06 ± 0.02*) | 0.91 ± 0.01 (+0.01 ± 0.01) | 133 ± 1 (-14 ± 2*) |
+| | `settled twice` | 0.99 ± 0.01 (+0.09 ± 0.02*) | 0.89 ± 0.03 (+0.16 ± 0.06*) | 0.81 ± 0.03 (-0.03 ± 0.03) | 0.93 ± 0.01 (+0.03 ± 0.01*) | 128 ± 2 (-19 ± 3*) |
+| | `MIX x0.7` | 0.84 ± 0.02 (-0.06 ± 0.03) | 0.68 ± 0.05 (-0.05 ± 0.07) | 0.93 ± 0.04 (+0.08 ± 0.05) | 0.89 ± 0.01 (-0.01 ± 0.01) | 150 ± 1 (+3 ± 2) |
+| 36 | `straight` | 0.84 ± 0.05 | 0.34 ± 0.04 | 0.48 ± 0.08 | 0.72 ± 0.02 | 145 ± 2 |
+| | `settled` | 0.92 ± 0.03 (+0.08 ± 0.06) | 0.51 ± 0.06 (+0.17 ± 0.07*) | 0.52 ± 0.05 (+0.04 ± 0.08) | 0.78 ± 0.02 (+0.07 ± 0.02*) | 132 ± 2 (-13 ± 2*) |
+| | `twice` | 0.88 ± 0.04 (+0.03 ± 0.04) | 0.43 ± 0.04 (+0.08 ± 0.06) | 0.40 ± 0.07 (-0.08 ± 0.06) | 0.72 ± 0.03 (+0.00 ± 0.02) | 128 ± 1 (-18 ± 2*) |
+| | `settled twice` | 0.92 ± 0.02 (+0.08 ± 0.04) | 0.51 ± 0.06 (+0.17 ± 0.07*) | 0.53 ± 0.05 (+0.05 ± 0.06) | 0.79 ± 0.01 (+0.07 ± 0.02*) | 123 ± 2 (-22 ± 2*) |
+| | `MIX x0.7` | 0.74 ± 0.03 (-0.10 ± 0.07) | 0.64 ± 0.06 (+0.29 ± 0.09*) | 0.81 ± 0.04 (+0.33 ± 0.07*) | 0.77 ± 0.02 (+0.05 ± 0.03) | 148 ± 2 (+3 ± 3) |
+
+Over the three loads together (a seed's mean over the loads, against `straight`): `settled twice` fresh facts at
+150 ms +0.081 ± 0.020, all questions +0.048 ± 0.010, `none` 0.000 ± 0.025, false answers (`wrong`) -0.020 ± 0.009;
+`settled` +0.059 ± 0.022, +0.043 ± 0.010, -0.010 ± 0.025, -0.023 ± 0.008; `twice` +0.064 ± 0.016, +0.016 ± 0.008,
+`none` -0.059 ± 0.018, known things recalled -0.014 ± 0.005.
+
+- **`settled twice` wins by every bar and pays nothing that shows**: more fresh facts at 150 ms at 12 and at 24
+  things, more of all questions at each of the three loads, `none` and `wrong` nowhere worse over 2 standard errors
+  (false answers fewer at 36 things, -0.05 ± 0.03). A fact's cells light 20 ms sooner (130 ms for 152), and a hop
+  of 100 ms, which never works otherwise, works for 0.29 ± 0.03 of the facts at 12 things.
+- **What was foretold of `settled` is wrong**: on 12 seeds it gains as much as `twice` (the two seeds of the
+  development runs had it at half), it is what gains at 36 things where `twice` gains nothing, and it adds to
+  `twice`. Its one price over 2 standard errors is `none` at 24 things (-0.05 ± 0.02), not found at 12 or at 36.
+- **`twice` wins by the letter of the bars and pays as foretold**: the fresh facts are answered (0.99 at 12 and at
+  24 things) and the store answers more often where nothing is known (-0.059 ± 0.018 over the loads); at 24 things
+  it also loses facts asked the other way (-0.06 ± 0.03) and at 36 known things (-0.04 ± 0.02). A fact written
+  from more cells (37.6 for 26.9) lights sooner for its own question and for others. `settled` writes it from as
+  many cells as `straight`, better chosen, which is why it does not pay that price.
+- **A weaker favour is not this repair**: `MIX x0.7` gains no fresh fact at any load (foretold at 12 things:
+  wrong). What it changes is the load the store holds: at 36 things nothing is answered where nothing is known
+  0.81 ± 0.04 of the time for 0.48 ± 0.08, and two facts in a row 0.64 for 0.34, for fresh facts lost (0.74 for
+  0.84, under 2 standard errors) and known things (-0.03 ± 0.01). That is a trade on the store's size, seen on one
+  value and one search; it is recorded here and not taken.
+- **The load the store holds** (`straight`): all questions 0.94, 0.90, 0.72 at 12, 24 and 36 things; where nothing
+  is known it stays silent 0.97, 0.84, 0.48 of the time. Past 24 things the store answers too easily, repair or not.
+
+## Confirmation, its bars written before it: seeds 12 to 19
+
+The setting kept is **`settled twice`**. It is put once to the seeds no search has seen, against `straight`, at 12,
+24 and 36 things. `settled` is put to them by the same bars as a setting of its own (the cheaper half: one look
+before a fact is told, where telling it twice is not possible). `twice` runs beside them only to see whether its
+price repeats. Nothing is chosen between settings on these seeds (`docs/design/tuning.md`).
+
+- **Confirmed** if, over the three loads together and seed by seed, fresh facts at 150 ms and all questions are
+  each a gain over 2 standard errors (or over 1, the search's own gains being over 4 for `settled twice`; `settled`
+  needs 2), and `none` and `wrong` are at no load worse than `straight` over 2 standard errors.
+- **To expect** for `settled twice`: fresh facts at 150 ms about 1.00, 0.99 and 0.92 at 12, 24 and 36 things; all
+  questions 0.98, 0.93 and 0.79; lighting about 20 ms sooner.
+- If it is not confirmed, nothing is taken and the search's result is written as what it is: one search.
 
 ## Limits
 
