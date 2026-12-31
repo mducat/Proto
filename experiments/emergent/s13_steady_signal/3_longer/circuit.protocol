@@ -110,7 +110,7 @@ def errand_for(n, i, body, ways, effect, things, stores):   # one need, from its
                 stands(f"{n} {_case}")
             body["sense"] = _there
         elif _does == "take" and _at == 1 and _has < FETCH:
-            pulse gained[_has] for 200
+            pulse gained[_has] for 400     # after 200 the place left came back, and two situations had one unit
             body["has"], body["sense"] = _has + 1, 0
             stands(f"{n} {_case}")
         elif _does == "use" and _has == FETCH and _at == 2:

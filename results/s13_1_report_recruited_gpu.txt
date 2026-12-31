@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\1_bench --gpu 12 --only recruited --report --save D:\dev\Proto\results\scratch\wt\results\s13_1_report_recruited_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'NEEDS_MET': '96', 'WEIGH': '8', 'S13_SEEDS': 'report:272:284'} 2026-12-31T09:26:42
+S13.1 A signal of progress that a mere change of situation does not set off: the bench: 12 seeds (272 to 283), D:/dev/Proto/results/scratch/wt/experiments/emergent/s13_steady_signal/1_bench, on the GPU.
+
+  circuits: recruited 5ae86517bd9d
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  recruited       1.00 ± 0.00   15.17 ± 0.87    4.00 ± 0.00    1.00 ± 0.00   11.27 ± 0.31    4.85 ± 0.01    1.00 ± 0.00    5.50 ± 0.19    5.08 ± 0.08    0.00 ± 0.00    0.00 ± 0.00    7.01 ± 0.72   33.50 ± 2.48
+    triage: 10 of 1152 questions failed, first cause of each:
+        10  lost: given up, its time was over               
+      on seeds 275, 276 (2), 277, 278, 279, 280 (4)
+  rows kept: results/s13_1_report_recruited_gpu.json (each failed question: triage --from it)

@@ -1,0 +1,25 @@
+# D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\change.py run D:\dev\Proto\results\scratch\wt\results\s13_1_report_stairs.json --worths stairs --seeds 272:284 --jobs 1 --on gpu {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src'} 2026-12-31T10:05:15
+named 272 3 changes
+named as S08 272 3 changes
+named 273 6 changes
+named as S08 273 6 changes
+named 274 3 changes
+named as S08 274 3 changes
+named 275 6 changes
+named as S08 275 6 changes
+named 276 5 changes
+named as S08 276 5 changes
+named 277 6 changes
+named as S08 277 6 changes
+named 278 6 changes
+named as S08 278 5 changes
+named 279 3 changes
+named as S08 279 3 changes
+named 280 5 changes
+named as S08 280 5 changes
+named 281 8 changes
+named as S08 281 13 changes
+named 282 5 changes
+named as S08 282 5 changes
+named 283 4 changes
+named as S08 283 5 changes

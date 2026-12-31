@@ -1,6 +1,6 @@
 # Experiment S13: a signal of progress that a mere change does not set off (`experiments/emergent/s13_steady_signal/`)
 
-**State (2026-12-31): a bench and an agent, GPU only, nothing reported on report seeds; tuning stopped after its third round. Three bars of four are met, on tuning seeds and again on eight seeds S13 had not used: the order learned and kept in 16 lives of 16 (to need 96 in eight of them), a step back never paid, nothing written without reward in 16 of 16. The fourth is missed: among two senses that do not matter 1 life of 8 ends with the order (bar 6); the false pay is mostly gone there and the useless act stays, over 192 needs too, because it is locked in before the right act was ever tried, written by the pay of the act that follows it, in S08 as here. In the agent (2026-12-31, 8 tuning lives a condition) the order is kept in 8 of 8, as with S08's signal, and learned 3.8 ± 0.9 needs later: the repair costs a little and gains no act there.** The sections follow the order of the work; the final circuit is round 3's. Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
+**State (2026-12-31): a bench, reported on 12 report seeds (272 to 283), and an agent on tuning seeds, GPU only, Brian2 owed; tuning stopped after its third round. The report: the order kept in 12 lives of 12, nothing written without reward in 12 of 12, worths that rise along the errand in 12 of 12 (0 with S08's signal), and a cost: the order held 4.6 ± 0.8 needs later than with S08's signal, for 147 ± 21 more acts. Six bars of seven; the seventh, on S08's signal, was badly written. Before it, three bars of four were met, on tuning seeds and again on eight seeds S13 had not used: the order learned and kept in 16 lives of 16 (to need 96 in eight of them), a step back never paid, nothing written without reward in 16 of 16. The fourth is missed: among two senses that do not matter 1 life of 8 ends with the order (bar 6); the false pay is mostly gone there and the useless act stays, over 192 needs too, because it is locked in before the right act was ever tried, written by the pay of the act that follows it, in S08 as here. In the agent (2026-12-31, 8 tuning lives a condition) the order is kept in 8 of 8, as with S08's signal, and learned 3.8 ± 0.9 needs later: the repair costs a little and gains no act there.** The sections follow the order of the work; the final circuit is round 3's. Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
 
 In S07 and S08 the order of an errand is learned from `better`, a population that fires when the learned worth of the situation rises. Once the situations are worth much it fires at *any*
 change of situation, forward, back or sideways (S08's doc, "What the signal pays"). With senses that do not matter, an act that only draws one of them again is paid for ever: about one
@@ -681,6 +681,39 @@ About 20, 20, 14 and 25 to 40 min of the card, 6 to 9 GB (from 8 lives in 13 min
 **The comparison, foretold:** `as S08` keeps the order too (11 of 12 or more) and holds it sooner: from need 9.8 ± 0.5 on seeds 0 to 7, against 13.9 ± 0.9 for the repaired signal on seeds 12 to 19. So a difference, seed by seed, of 2 to 6 needs; at 0 or less the cost of the repair is not what the tuning seeds showed.
 **What the report can claim, then:** the repaired signal pays progress and not its loss, writes nothing without a reward, and keeps an order that S08's signal keeps as well and learns sooner. It claims no gain in acts.
 
+### The bench's report, read (2026-12-31, GPU; Brian2 owed)
+
+Twelve seeds no run had read, 12 lives a condition; fingerprints 5ae86517bd9d (`recruited`, `unpaid`) and e08ffd626432 (`as S08`), as written above. `bench_bars.py` gives every number below.
+
+**Six bars of seven hold. The seventh is missed as written, by S08's signal and not by the new one.**
+
+| | Asked | Read |
+|---|---|---|
+| 1. The order at the end | 11 of 12 | **12 of 12** |
+| 2. No right want falling, needs 48 to 96 | 11 of 12 | **11 of 12** (at the bar; seed 274, `take`, -0.028 mV a need, its order kept) |
+| 3. No slip, needs 48 to 96 | 10 of 12 | **10 of 12** (at the bar; 3 needs of 576 in two lives, met in five acts) |
+| 4. The worths in the errand's order | 11 of 12; S08's in none | **12 of 12** (3.83 ± 0.06, 4.39 ± 0.08, 4.61 ± 0.08, 5.93 ± 0.01); S08's in 0 of 12 (6.00, 6.00, 6.00, 4.53 ± 0.03) |
+| 5. Without reward, nothing written | 12 of 12 | **12 of 12** (strongest want 2.00 mV, worth 0.70, `better` 0.00 Hz after an act; the order in 0 of 12) |
+| 6. The staircase, new signal | up over 5 Hz, back under 5 | **71.5 ± 1.2, 32.2 ± 1.7, 15.9 ± 1.2** Hz up; **0.0 ± 0.0** back (15 steps back in 9 lives) |
+| 7. The staircase, S08's: a step back is paid | over 5 Hz | **missed: 3.9 ± 2.8** Hz (19 steps back in 9 lives) |
+
+*Bar 7, why:* the mean mixes two falls that S08's signal does not treat alike. From the second situation to the first it pays nothing (0.1 ± 0.1 Hz here, 17 falls; 1.1 on Brian2, 8 falls); from the top to the third it pays in full (48.9 Hz here, 2 falls; 52.2 on Brian2, 10 falls). The choices come by chance, and these twelve lives fell from the top twice where the Brian2 lives did ten times. So the bar was badly written: it should have asked for the fall from the top alone. What stands of the fault is this: S08's signal pays a fall between two high worths, which is where a learned life lives. On this report's seeds that rests on 2 falls, on the earlier Brian2 lives on 10. The new signal had only 1 fall from the top here (0.0 Hz), 11 on Brian2 (0.0).
+
+**The comparison, seed by seed:** the repaired signal holds the order **4.6 ± 0.8 needs later** (from need 14.2 ± 0.9 against 9.6 ± 0.2; later in 11 pairs, equal in 1), inside the 2 to 6 foretold. S08's signal keeps the order in 12 of 12 too, with no slip from need 48 on.
+
+**The acts of a life** (96 needs, 384 at the least):
+
+| Seed | 272 | 273 | 274 | 275 | 276 | 277 | 278 | 279 | 280 | 281 | 282 | 283 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Acts, repaired | 709 | 690 | 723 | 707 | 797 | 705 | 637 | 749 | 829 | 591 | 650 | 580 |
+| Acts, S08's | 552 | 544 | 529 | 620 | 549 | 569 | 551 | 536 | 543 | 529 | 568 | 508 |
+| Order held from need, repaired | 14 | 14 | 21 | 12 | 15 | 14 | 12 | 16 | 17 | 12 | 14 | 9 |
+| Order held from need, S08's | 11 | 9 | 10 | 8 | 10 | 10 | 10 | 10 | 10 | 9 | 9 | 9 |
+
+697 ± 22 against 550 ± 8: **147 ± 21 acts more, in 12 pairs of 12.** All of them are spent learning: 409 ± 22 against 262 ± 8 acts in the first 24 needs, 96.0 against 96.3 in the next 24, 192.3 against 192.0 in the last 48. Needs not met: 0.8 ± 0.3 a life against 0.2 ± 0.1.
+
+**What is claimed:** the repaired signal pays progress and not its loss, writes nothing without a reward, gives the situations worths that rise along the errand, and keeps an order that S08's signal keeps as well. **It costs:** in this world, where every sense matters, it is slower to learn by about five needs and 147 acts, and it saves nothing afterwards. Its gain is what the worths then say, not how the body behaves.
+
 ## Step 3, a longer errand: what is run and foretold (2026-12-31, written before any life)
 
 `3_longer`, from the bench: `FETCH` things to bring one after the other, then the way back and the store: 2 x `FETCH` + 2 right acts with the same four wants, so 6 for two things and 8 for three (10 for four is written, not planned). What is in hand is sensed by its number (one sense a thing), and the place where a thing was taken is no longer that of a thing: every situation of the errand then asks for one act.
@@ -709,6 +742,6 @@ Foretold, 8 lives (seeds 0 to 7) of 72 needs, `longer.py`:
 - *The law as written is refuted* by the start of the errand of eight learned in 6 lives of 8 or more, with a worth over 1.6 mV. *The law by 1.17 is refuted* by a start under 1.2 mV at the end in 5 lives of 8 or more, the store being over 5.5.
 - *S08's signal has no such limit:* its worths all go to the ceiling and it pays each step there still. So the longer the errand, the more the repair should cost in needs: a prediction against the repaired signal, to be said if it holds.
 
-*Two needs played on Brian2 before any life found a fault of the world:* the circuit had two things to bring and the protocol asked for one, since it reads its constants before the condition's name is known. The length is now set by the environment (`FETCH`), for both.
+*Needs played on Brian2 before any life found two faults of the world:* the circuit had two things to bring and the protocol asked for one, since it reads its constants before the condition's name is known: the length is now set by the environment (`FETCH`), for both. And after `take` the sense of being at the thing came back once the world's 200 ms pulse ended, so that two situations shared one unit: the pulse lasts 400 ms.
 
 **What is run, and when** (rule set before any life): eight acts, `recruited` (some 60 min) then `as S08` (some 40), one condition at a time, under 12 GB, after S16's cells. Six acts (some 60 min for both) only if eight is learned by the repaired signal in fewer than 6 lives of 8: learned, the lives of four and of eight acts already give what the repair costs with length.
