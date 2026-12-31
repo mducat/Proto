@@ -340,6 +340,13 @@ them until one of those experiments is taken up again.
 - **S15.2's trace `plainly` scores nothing** (2026-12-31): its `plain` score reads what is named while the thing
   called still fills `shown`, so it always names that thing; only its `plain pool` (Hz) is a read. Left as it is
   so that the lives run with one protocol; to mend (empty `shown` before the relation is named) if used again.
+- **A text made of one value keeps every population's spikes, and nothing says so** (2026-12-31, S15.2): a protocol's
+  f-strings are taken as patterns of names, their values as `*` (`runner/protocol.py`, `referenced`), so a label
+  written `f"{n}"` is the pattern `*` and a run on the GPU keeps the spikes of all 1100 populations of the agent
+  where 272 are read. Nothing is wrong in the rows; the host's memory is: six lives grew by 0.8 GB a minute and two
+  local runs were stopped by their ceiling (10 GB after 8 minutes). Mended there by `str(n)`. Owed: a line of `lint`
+  when a protocol keeps every population (or leave out a pattern that is only `*`, once checked that no protocol
+  written counts on it).
 - **A name set from the environment is set wherever `?NAME` stands, and nothing says so** (2026-12-31, S11.3): a new
   knob named `LATE` shared its name with the weight by which the progress signal's copies follow `worth`
   (`lately.worth`, `before.lately`, 0.064 in every agent since S07), so `LATE=1` for the hop also made `better`

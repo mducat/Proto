@@ -320,7 +320,7 @@ def answer(expected, kind, tag, far=False):   # the clock's question, awaited: t
         if far:
             hop_read(R_OPENED_BY, "key")
             hop_read(R_KEPT_IN, "first", FAR_FIRST)
-            stood("at hop", f"{asked['n']}", 1300, 700)   # while the second relation is named
+            stood("at hop", str(asked['n']), 1300, 700)   # while the second relation is named
         else:
             hop_read(R_KEPT_IN, "store")
     _named = named() if _answered else None
