@@ -104,3 +104,107 @@ If the bars are met and this curve does not rise, the gain does not come from wh
 The same for patterns that nothing has paid yet, off the dead end: 0.24 ± 0.01 right in the first half of the life, 0.54 ± 0.02 in the second; at the dead end 0.04 ± 0.00 and 0.08 ± 0.02.
 
 **Stop rule, after seeds 0 to 3:** no life with the order at need 96, or 6 situations held or more, or under 80 needs met on average: refuted, and the law is written. After 8 lives, fewer than three of bars 1 to 4: the same.
+
+## Step 2: room to say no
+
+**State (2026-12-31): written, its step measured on spikes, no life run.** Written after the first 2 lives of `shared` were read (what follows says where their cost comes from) and before its lives 3 and 4: the stop rule above stands as it is, on the four.
+
+### Where the cost of sharing comes from (`dead_end.py`; the first 2 lives)
+
+The siblings teach each other, and one pool teaches the wrong thing. At the store empty-handed the pool that misses the hand takes the place for the store with the thing, and wants what is paid there: `use`, 0.6 to 0.8 mV over `go`, the way out.
+The five other units know better and can't say so: a want's synapses are excitatory and stop at nothing, so all a unit can do against a want is to withdraw what it had at the start, a sixth of 2 mV, and by need 32 their `use` is worn to 0.01 or less.
+
+What each unit wants there, `use` less `go`, in mV (in brackets its `use`), over the patterns met there in the 8 needs before:
+
+| After need | Full pattern | No thing's place | No store | **No hand** | No which thing | No side |
+|---|---|---|---|---|---|---|
+| 8 | −0.09 (0.19) | −0.09 (0.19) | −0.08 (0.19) | **+0.61 (0.89)** | −0.11 (0.03) | −0.11 (0.14) |
+| 24 | −0.17 (0.04) | −0.17 (0.04) | −0.11 (0.02) | **+0.73 (0.93)** | 0.00 (0.00) | −0.10 (0.00) |
+| 48 | −0.17 (0.00) | −0.17 (0.00) | −0.06 (0.00) | **+0.72 (0.88)** | −0.04 (0.00) | −0.05 (0.00) |
+
+| Needs | At the dead end, choices a need: as written, 8 lives | Shared, 2 lives | `use` among them | Needs lost, of the period |
+|---|---|---|---|---|
+| 0 to 7 | 13.0 ± 1.8 | 24.1 ± 0.4 | 0.30; 0.58 | 1.8 ± 0.3; 2.0 ± 1.0 |
+| 8 to 15 | 16.2 ± 1.3 | 25.8 ± 3.8 | 0.31; 0.54 | 1.0 ± 0.2; 3.0 ± 1.0 |
+| 16 to 31 | 9.9 ± 1.3 | 29.3 ± 0.0 | 0.32; 0.64 | 1.6 ± 0.4; 6.5 ± 0.5 |
+| 32 to 47 | 10.6 ± 1.6 | 20.0 ± 6.2 | 0.31; 0.84 | 1.2 ± 0.4; 4.0 ± 0.0 |
+| 48 to 63 | 7.7 ± 0.7 | 2.2 ± 1.2 | 0.33; 0.88 | 1.2 ± 0.4; 0.5 ± 0.5 |
+| 64 to 95 | 1.8 ± 0.2 | 0.0 | 0.28; none | 0.8 ± 0.4; 0.0 |
+
+So `use` is tried there 137 times a pattern where 39 as written, until `go` is paid from that place, towards need 50; and the needs lost are lost there.
+
+**As a law:** what a pool learns where its sense does not matter it also says where it does; the units that know better can take back at most what a want weighs at first, while the pool can add up to a sixth of 8 mV. *Siblings teach each other the rule; the exception needs room of its own.*
+
+### The change
+
+**S11.3's fixed step, its lines and its dose, on the full pattern's unit alone** ([S11](s11_ready_to_choose.md); S14's agent carries a form of it). Each full pattern's unit has second synapses onto the wants, alike at first (2 mV), which nothing pays; the end of an act with nothing felt takes a step from the want that was tried.
+Two mV, because one pool can add 8 / 6 = 1.33 to a want. So **what pay teaches is shared by six, and what brought nothing is kept to the one situation where it brought nothing.**
+`FEE_ON` ("fee" in a condition's name) puts it in: 90,810 neurons shared (6ad28f0a9491), 30,450 without the pools (b353f9c20cf9). Without the word the circuits are the ones above to the bit (f96c93e054e6, 0d1651721805, cad0ff84efc2).
+
+*What it can't reach:* an act that the body feels, however useless. Going where one already stands is felt (it arrives, and the side is drawn again), and most situations held are that (`back` at the store, `go` at the thing). Those are the siblings' to cure. The two pieces should each cure what the other leaves.
+
+### The sketch, fitted this time (`sketch.py --fitted`; 16 lives a line, 96 needs)
+
+Four of its values are fitted on the course of S13's 8 kept lives as written: the second row is a fit, the others follow from it.
+
+| | Order at the end | Last 24 in four acts | Held, a life | Needs met | Acts | At the dead end |
+|---|---|---|---|---|---|---|
+| S13's 8 lives | 1 of 8 | 9.2 ± 1.4 | 2.9 | 88.4 ± 1.1 | 2,007 ± 72 | 742 ± 56 |
+| As written | 1 of 16 | 8.6 ± 0.9 | 3.8 | 87.8 ± 0.4 | 2,110 ± 37 | 852 ± 26 |
+| Shared | 7 of 16 | 15.3 ± 1.6 | 2.0 | 85.6 ± 0.9 | 1,909 ± 39 | 893 ± 36 |
+| Shared, without the pool that misses the hand | 9 of 16 | 15.2 ± 1.0 | 1.6 | 91.9 ± 0.3 | 1,411 ± 26 | 481 ± 17 |
+| Shared, a third of the say to the full pattern | 5 of 16 | 11.4 ± 1.6 | 2.8 | 86.4 ± 0.5 | 1,914 ± 31 | 857 ± 31 |
+| **Shared, a step of 0.1 mV an act** | 10 of 16 | 16.6 ± 1.0 | 1.4 | 93.1 ± 0.3 | 1,264 ± 24 | 505 ± 11 |
+| **Shared, a step of 0.2** | 10 of 16 | 15.2 ± 1.0 | 1.7 | 94.4 ± 0.2 | 1,102 ± 14 | 418 ± 12 |
+| Shared, a step of 0.4 | 7 of 16 | 14.4 ± 1.2 | 2.2 | 95.0 ± 0.2 | 1,061 ± 14 | 419 ± 10 |
+| Shared, a step of 0.2, half the room (1 mV) | 3 of 16 | 13.9 ± 0.9 | 2.1 | 92.6 ± 0.3 | 1,309 ± 17 | 559 ± 12 |
+| Shared, a step of 0.2, a room that wears as the paid synapses do | 2 of 16 | 10.6 ± 1.0 | 2.2 | 93.4 ± 0.3 | 1,464 ± 23 | 628 ± 28 |
+| The step of 0.2 alone, nothing shared | 3 of 16 | 10.1 ± 0.7 | 4.4 | 94.2 ± 0.3 | 1,299 ± 15 | 474 ± 9 |
+
+The pool that misses the hand is what costs; but it can't be left out by hand, that would be telling the network which sense matters. More say to the full pattern does not do it either: it still can't say less than nothing. The step does, at any dose from 0.1 to 0.4, and alone it does not give the order. The room has to be as large as what one pool can add, and not to wear: worn, the exception is forgotten (S14's agent carries the form that wears, `whole fee 3`).
+*What this sketch gets wrong on the lives of `shared`:* it gives them 893 choices at the dead end (1,224 ± 52 lived) and the order in 7 lives of 16 (2 of 2 lived): too kind to the cost, too hard on the end.
+
+### The step, measured on spikes before any life (Brian2; `kinds.py`)
+
+The first need of `shared fee` (seed 0) and the first two of `recruited fee` (seeds 0 and 1), needs of 40 s at the most, 100 acts:
+
+- the end of an act is told by what was felt of it: `nothing_came` fires after each of the 27 acts with nothing felt (22 Hz over 600 ms, 7 at the least) and is silent after the 69 others read;
+- one try with nothing felt takes **0.18 ± 0.02 mV** of the 2 (19 synapse sets, 23 tries), an act that was felt 0.004 (0.02 at the most);
+- no choice failed to come with 4 mV on every want in the place of 2, and 4 needs of the 5 were met, in 14 to 26 acts (the fifth was cut at its 40 s).
+
+### The runs, the bars, the forecast
+
+Two useless senses, 96 needs, tuning seeds 0 to 7, the weights kept every 8 needs. With what is there already this makes a square: shared or not, with the step or not.
+
+- `shared fee`, the question: seeds 0 to 3 first, then 4 to 7 if the stop rule lets.
+- `recruited fee`, the step alone: seeds 0 to 7, run first (it says nothing of `shared fee`).
+- `shared fee unpaid`: 2 lives of 48 needs.
+
+| | S13's 8 lives, at need 96 | Shared, its first 2 lives | Foretold, `shared fee` | Bar, 8 lives |
+|---|---|---|---|---|
+| 1. The order at the end | 1 of 8 | 2 of 2 | 6 to 8 | 5 or more |
+| 2. The last 24 needs, in four acts | 9.2 ± 1.4 | 24, 24 | 20 or more | 16 or more |
+| 3. Situations held, needs 48 to 95, in all | 23 | 2 | 0 to 5 | 8 or fewer |
+| 4. Needs met; acts | 88.4 ± 1.1; 2,007 ± 72 | 80, 80; 2,037 ± 64 | 92 to 95; 1,000 to 1,400 | 90 or more; 1,500 or fewer |
+| 5. The step alone (`recruited fee`), the order at the end | | | 0 to 2 of 8 | 3 or fewer |
+| 6. No reward: wants and worths written by pay | | | none | none |
+
+**What each piece should leave to the other** (`kinds.py`; no bar). Choices a life by what the body feels of them, and the situations held, in all, by the act they are held on:
+
+| | The right act | Nothing felt | Felt, and useless | Held on an act that is felt | On one that is not |
+|---|---|---|---|---|---|
+| As written, 8 lives | 369 ± 6 | 1,179 ± 67 | 458 ± 19 | 22 | 1 |
+| Shared, its first 2 lives | 354 ± 0 | 1,418 ± 43 | 266 ± 22 | 0 | 2 |
+| The step alone, foretold (sketch, 0.2 mV) | 398 | 261 | 640 | as many, or more | none |
+| Both, foretold | 394 | 267 | under 450 | few | none |
+
+- *A useless act that brings nothing is tried a set number of times at a pattern, the room over the step,* and then hardly again: some 2 / 0.18 = 11, whatever the pools say. As written 39 to 53 on average nowhere and at the store empty-handed, 269 at the most; `use` there 137 with the pools, 230 at the most.
+- *Without reward the step still teaches something:* which acts bring anything at all, not which lead on. `shared fee unpaid` meets more needs than unpaid lives without it (sketch: 44 of 48 for 29, in half the acts a need), and never holds the order.
+
+*Forecast against us:* where the step can take the pay's place. A want of the hand that is right somewhere is stepped down in the full pattern alone, so its siblings still say it; but a pattern met first by a wrong choice keeps its lesson for good. If a life with the step meets fewer needs than as written, look there.
+
+**Stop rule, after seeds 0 to 3 of `shared fee`:** fewer than 2 lives with the order at need 96, or 6 situations held or more, or under 86 needs met on average: refuted, and written so. After 8 lives, fewer than three of bars 1 to 4: the same. No value changes once a life is read.
+
+If the bars are met: a report on 12 seeds never read (324 to 335), `shared fee` beside the step alone and S13's circuit as written, at Mathias's word.
+
+*What it stands against.* Learning from features beside whole objects is known in people and in models ([Farashahi et al. 2017](https://doi.org/10.1038/s41467-017-01874-w): people start by the features and turn to whole objects as far as the features foretell them badly), and so is a rule kept with its exceptions apart ([Nosofsky, Palmeri and McKinley 1994](https://doi.org/10.1037/0033-295X.101.1.53)) or a slow store of generalities beside one of conjunctions ([O'Reilly and Rudy 2001](https://doi.org/10.1037/0033-295X.108.2.311)); known from their abstracts only. What is asked here is narrower: with synapses that only excite, where can the exception be written.

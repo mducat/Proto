@@ -7,9 +7,10 @@
 #   units     the units a choice was ever made on.                                  lived: the patterns of the senses it was made in (36 at the most).
 #   mixed     the choices made on a unit that most often stood for another pattern (0: a unit means one pattern).
 # "recruited": the result, one situation at a time and a worth that wears with time.   "flat": one at a time alone.   "overlap": the wear alone, the handover as it was.
+# "fee": S11.3's fixed step for an act with nothing felt, on the full pattern's own synapses.   "no fee": those synapses, nothing taken from them (its lesion).
 # "as S08": neither, S08's circuit as it stands in the agent (the burst rule).   "unpaid": as recruited, learning on, no reward ever.   "named ...": the same on S07's four situations, written.
 experiment S17A                            # its environment: S17A_GPU, S17A_ONLY, S17_SEEDS, S17_N
-conditions "shared", "recruited", "shared unpaid", "as S08", "unpaid", "named", "named shared"   # the first is the one the protocol knows its populations from: the largest
+conditions "shared fee", "shared", "recruited fee", "recruited", "shared fee unpaid", "shared no fee", "shared unpaid", "as S08", "unpaid", "named", "named shared"   # the first is the one the protocol knows its populations from: the largest
 seeds "S17"
 judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
 
@@ -188,6 +189,8 @@ schedule:
             for a in range(4 if condition.startswith("named") else UNITS):
                 for b in range(CHANNELS):
                     read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
+                    if "fee" in condition:
+                        read weight now of tested[a] onto go[b] as f"now s {a} {b}" label n + 1
                 read weight now of sight[a] onto worth as f"now v {a}" label n + 1
             if "shared" in condition:
                 for k in range(SENSES):
@@ -198,6 +201,8 @@ schedule:
     for a in range(4 if condition.startswith("named") else UNITS):
         for b in range(CHANNELS):
             read weight of fact[a] onto go[b] as f"w {a} {b}"
+            if "fee" in condition:             # what is left of the synapses the step takes from
+                read weight of tested[a] onto go[b] as f"s {a} {b}"
         read weight of sight[a] onto worth as f"v {a}"
     if "shared" in condition:                                      # the pools' own, a sixth of the say each: "w pool", the sense missed, the unit, the want
         for k in range(SENSES):

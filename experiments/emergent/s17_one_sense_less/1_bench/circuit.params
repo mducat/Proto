@@ -133,3 +133,13 @@ in less:
     rough_held_in.until, rough_sight.until : w=300 ?PUT_OUT
     go.rough_fact          : BY_VALUE
     worth.rough_sight      : BY_WORTH
+
+# the fixed step for an act that brought nothing: S11.3's lines and values, its dose in the agent (`fee 3`)
+came             : w=9
+felt             : HOLD, relay=WANT, clear=W53.reset
+nothing_came     : AND
+tested           : w_relay=20, w_hold=90, w_release=45
+SPARE = 2 ?SPARE                          # mV: what these synapses weigh before any act, and at most: more than one pool can add to a want (a sixth of 8)
+go.tested        : w=SPARE, eta=0, cost=0, w_max=SPARE, trace=500
+FEE = 0 if "no fee" in str(condition) else (3 ?FEE)
+FEE_DIP = max(FEE * 0.0000021, 1e-12)     # mV a spike of `nothing_came` and mark still there: S11.3's agent lost some 0.16 mV an act so
