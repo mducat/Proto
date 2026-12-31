@@ -3,8 +3,8 @@
     python checks.py OUT.json [--seed 0] [--ms 600000] [--gpu] [--only shared,recruited]          (THING, TOSS by the environment)
     python checks.py read OUT.json
 
-Each condition is played twice. First with every worth at its start: which unit each pool gives to each pattern of the senses (check iv), and the time from a choice's opening to the want that opens (check i), apart where the full
-pattern's own unit is silent (a first visit). Then again, the same but for the worths, which are given (a copy of the folder with `GIVEN`): each full pattern worth 1.5 (nowhere, at the store empty-handed), 3 (at the thing),
+Each condition is played twice, on one circuit (a copy of the folder with `GIVEN`, the worths given and not learned; only their values differ, so the same units answer the same patterns, which is checked). First with every worth at its start: which unit each pool gives to each pattern of the senses (check iv), and the time from a choice's opening to the want that opens (check i), apart where the full
+pattern's own unit is silent (a first visit). Then again, each full pattern worth 1.5 (nowhere, at the store empty-handed), 3 (at the thing),
 4.5 (the thing in hand), 6 (at the store with it), the sum of what its units carry: `better` and `worse` over the 500 ms from each change of the senses, up, down and between two patterns of one worth (checks ii and iii),
 and the time the pools take to hand over, from the first to the last."""
 import json
@@ -71,17 +71,36 @@ def fit(A, b):
     return x
 
 
-def check(condition, seed, end, on_gpu):
-    os.environ.update(STILL)
-    one = play(HERE / "1_bench", condition, seed, end, on_gpu)
-    spans, found = stands(one), {}
-    for p, u in one["unit"].items():
+def with_worths(condition, seed, given):
+    """The bench with these worths, as a folder of its own."""
+    folder = HERE.parents[2] / "results" / "scratch" / f"s17_given_{condition}_{seed}"
+    shutil.rmtree(folder, ignore_errors=True)
+    shutil.copytree(HERE / "1_bench", folder)
+    text = (folder / "circuit.consts").read_text(encoding="utf8")
+    assert text.count("\nGIVEN = None") == 1
+    (folder / "circuit.consts").write_text(re.sub(r"\nGIVEN = None.*", "\nGIVEN = " + repr(given), text), encoding="utf8")
+    return folder
+
+
+def units_of(run):
+    """Per pool: the unit on at the end of each stretch in a pattern, counted."""
+    spans, found = stands(run), {}
+    for p, u in run["unit"].items():
         got = defaultdict(Counter)
         for pat, a, b in spans:
             last = u[max(a, b - 30):b]
             if len(last) and (last >= 0).any():
                 got[pat][int(np.bincount(last[last >= 0]).argmax())] += 1
         found[p] = {pat: dict(c) for pat, c in got.items()}
+    return found
+
+
+def check(condition, seed, end, on_gpu):
+    os.environ.update(STILL)
+    pools = ["all"] + ([str(k) for k in range(5)] if "shared" in condition else [])
+    start = {f"{p}/{u}": 0.7 / len(pools) for p in pools for u in range(40)}
+    one = play(with_worths(condition, seed, start), condition, seed, end, on_gpu)
+    found = units_of(one)
     # the choices: from the opening to the first want, and whether the full pattern's unit was on at the opening
     times, seen = [], set()
     opens = np.flatnonzero(one["choosing"][1:] & ~one["choosing"][:-1]) + 1
@@ -101,14 +120,10 @@ def check(condition, seed, end, on_gpu):
     b = np.array([WORTH[pat % 6] for pat in pats])
     mid = b.mean() / len(found)                                        # near an even share, none negative
     x = fit(np.vstack([A, .05 * np.eye(len(names))]), np.r_[b, .05 * np.full(len(names), mid)])
-    given = {f"{p}/{u}": float(v) for (p, u), v in zip(names, x)}
-    folder = HERE.parents[2] / "results" / "scratch" / f"s17_given_{condition}_{seed}"
-    shutil.rmtree(folder, ignore_errors=True)
-    shutil.copytree(HERE / "1_bench", folder)
-    text = (folder / "circuit.consts").read_text(encoding="utf8")
-    assert text.count("\nGIVEN = None") == 1
-    (folder / "circuit.consts").write_text(re.sub(r"\nGIVEN = None.*", "\nGIVEN = " + repr(given), text), encoding="utf8")
-    two = play(folder, condition, seed, end, on_gpu)
+    given = dict.fromkeys(start, 0.0) | {f"{p}/{u}": float(v) for (p, u), v in zip(names, x)}
+    two = play(with_worths(condition, seed, {k: max(v, 1e-6) for k, v in given.items()}), condition, seed, end, on_gpu)
+    again, top = units_of(two), lambda c: max(c, key=c.get)
+    moved = sum(top(found[p][q]) != top(again[p][q]) for p in found for q in found[p] if q in again[p])
     spans, rows = stands(two), []
     for (p, a, b_), (q, c, d) in zip(spans, spans[1:]):
         if c - b_ > 20 or p == q or any(k not in pats for k in (p, q)):
@@ -120,12 +135,13 @@ def check(condition, seed, end, on_gpu):
                 lag.append(int(new[0]) * BIN)
         rows.append(dict(before=p, after=q, better=float(two["better"][w].sum() * BIN / 300), worse=float(two["worse"][w].sum() * BIN / 300), lag=max(lag) - min(lag) if len(lag) > 1 else 0, pools=len(lag), first=not any(s[0] == q for s in spans[:spans.index((q, c, d))])))
     level = {pat: float(np.median([two["worth"][max(a, b - 60):b].mean() for s, a, b in spans if s == pat])) for pat in {s for s, *_ in spans}}
-    return dict(condition=condition, seed=seed, ms=end, neurons=one["neurons"], took=[one["took"], two["took"]], found=found, times=times, given=given, miss=float(np.abs(A @ x - b).max()), changes=rows, level=level)
+    return dict(condition=condition, seed=seed, ms=end, neurons=one["neurons"], took=[one["took"], two["took"]], found=found, moved=moved, times=times, given=given, miss=float(np.abs(A @ x - b).max()), changes=rows, level=level)
 
 
 def read(out):
     for r in json.loads(Path(out).read_text(encoding="utf8")):
         print(f"== {r['condition']}, seed {r['seed']}, {r['ms'] / 1000:.0f} s, {r['neurons']} neurons (played in {r['took'][0]:.0f} and {r['took'][1]:.0f} s)")
+        print(f"   patterns that another unit answers in the second play: {r.get('moved')}")
         for p, by in r["found"].items():
             most = {pat: max(c, key=c.get) for pat, c in by.items()}
             shared = Counter(most.values())
@@ -133,6 +149,10 @@ def read(out):
         say = lambda v: f"{np.median(v):.0f} ms (middle half {np.percentile(v, 25):.0f} to {np.percentile(v, 75):.0f}, {len(v)})" if v else "-"
         for name, some in (("full pattern's unit on", [t for t in r["times"] if t["known"]]), ("silent at the opening", [t for t in r["times"] if not t["known"]])):
             print(f"   a want opens, {name}: {say([t['ms'] for t in some])}; wants {dict(sorted(Counter(t['want'] for t in some).items()))}; pools on {dict(Counter(t['pools'] for t in some))}")
+        for name, some in (("all", lambda t: True), ("full pattern's unit silent", lambda t: not t["known"])):
+            same = [b["want"] == a["want"] for a, b in zip(r["times"], r["times"][1:]) if some(b)]
+            if same:
+                print(f"   a choice repeats the want of the one before ({name}): {np.mean(same):.2f} ± {np.sqrt(np.mean(same) * (1 - np.mean(same)) / len(same)):.2f} ({len(same)}, one life)")
         up = lambda c: WORTH[c["after"] % 6] - WORTH[c["before"] % 6]
         print(f"   worths given within {r['miss']:.2f} mV; `worth` at each place, Hz: " + ", ".join(f"{PLACES[b]} {np.mean([v for k, v in r['level'].items() if int(k) % 6 == b]):.0f}" for b in range(6) if any(int(k) % 6 == b for k in r["level"])))
         groups = defaultdict(list)

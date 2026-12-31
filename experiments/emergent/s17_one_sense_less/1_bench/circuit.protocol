@@ -9,7 +9,7 @@
 # "recruited": the result, one situation at a time and a worth that wears with time.   "flat": one at a time alone.   "overlap": the wear alone, the handover as it was.
 # "as S08": neither, S08's circuit as it stands in the agent (the burst rule).   "unpaid": as recruited, learning on, no reward ever.   "named ...": the same on S07's four situations, written.
 experiment S17A                            # its environment: S17A_GPU, S17A_ONLY, S17_SEEDS, S17_N
-conditions "recruited", "shared", "shared unpaid", "as S08", "unpaid", "named", "named shared"
+conditions "shared", "recruited", "shared unpaid", "as S08", "unpaid", "named", "named shared"   # the first is the one the protocol knows its populations from: the largest
 seeds "S17"
 judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
 
@@ -65,6 +65,9 @@ def toss_for(body, tosses):                # one side or the other, whatever was
         pulse toss_right for 400
 
 def stands(label):                        # the unit the choice is made on, read once the act is under way: read before, it kept the body 100 ms from setting off,
+    if "shared" in condition:
+        for k in range(SENSES):
+            read rough_held_case[k] over 100 above 20 as f"case {k}" expect None label label
     read held_case over 100 above 20 as "case" expect None label label   # and the pause that ends the act could come first (1 need in some 250)
 
 def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # one need, from its onset to its being met or withdrawn
@@ -186,7 +189,19 @@ schedule:
                 for b in range(CHANNELS):
                     read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
                 read weight now of sight[a] onto worth as f"now v {a}" label n + 1
+            if "shared" in condition:
+                for k in range(SENSES):
+                    for a in range(POOL[k]):
+                        for b in range(CHANNELS):
+                            read weight now of rough_fact[k,a] onto go[b] as f"now pool {k} {a} {b}" label n + 1
+                        read weight now of rough_sight[k,a] onto worth as f"now v pool {k} {a}" label n + 1
     for a in range(4 if condition.startswith("named") else UNITS):
         for b in range(CHANNELS):
             read weight of fact[a] onto go[b] as f"w {a} {b}"
         read weight of sight[a] onto worth as f"v {a}"
+    if "shared" in condition:                                      # the pools' own, a sixth of the say each: "w pool", the sense missed, the unit, the want
+        for k in range(SENSES):
+            for a in range(POOL[k]):
+                for b in range(CHANNELS):
+                    read weight of rough_fact[k,a] onto go[b] as f"w pool {k} {a} {b}"
+                read weight of rough_sight[k,a] onto worth as f"v pool {k} {a}"
