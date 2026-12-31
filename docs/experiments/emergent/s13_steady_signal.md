@@ -1,6 +1,6 @@
 # Experiment S13: a signal of progress that a mere change does not set off (`experiments/emergent/s13_steady_signal/`)
 
-**State (2026-12-30): a bench, GPU only, nothing reported on report seeds; tuning stopped after its third round. Three bars of four are met, on tuning seeds and again on eight seeds S13 had not used: the order learned and kept in 16 lives of 16 (to need 96 in eight of them), a step back never paid, nothing written without reward in 16 of 16. The fourth is missed: among two senses that do not matter 1 life of 8 ends with the order (bar 6); the false pay is mostly gone there and the useless act stays, over 192 needs too, because it is locked in before the right act was ever tried, written by the pay of the act that follows it, in S08 as here. The agent's step is decided (2026-12-30).** The sections follow the order of the work; the final circuit is round 3's. Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
+**State (2026-12-31): a bench and an agent, GPU only, nothing reported on report seeds; tuning stopped after its third round. Three bars of four are met, on tuning seeds and again on eight seeds S13 had not used: the order learned and kept in 16 lives of 16 (to need 96 in eight of them), a step back never paid, nothing written without reward in 16 of 16. The fourth is missed: among two senses that do not matter 1 life of 8 ends with the order (bar 6); the false pay is mostly gone there and the useless act stays, over 192 needs too, because it is locked in before the right act was ever tried, written by the pay of the act that follows it, in S08 as here. In the agent (2026-12-31, 8 tuning lives a condition) the order is kept in 8 of 8, as with S08's signal, and learned 3.8 ± 0.9 needs later: the repair costs a little and gains no act there.** The sections follow the order of the work; the final circuit is round 3's. Asked for by Mathias on 2026-12-30 ("oui on peut lancer la correction du faux signal").
 
 In S07 and S08 the order of an errand is learned from `better`, a population that fires when the learned worth of the situation rises. Once the situations are worth much it fires at *any*
 change of situation, forward, back or sideways (S08's doc, "What the signal pays"). With senses that do not matter, an act that only draws one of them again is paid for ever: about one
@@ -639,6 +639,24 @@ The order at the end: 1 life of 8 (bar 6: missed). 61 needs of 1536 not met. The
 - *Why it does not show in the acts:* the right want is ahead in both, and this world has no act that is paid by mistake. S08's fault costs only where one is at hand.
 - *S08's slips:* three needs in one life (seed 5: `back` at the store on another unit, `better` 0.9, 0.8 and 12.9 Hz). **No useless `go` at the store in either arm, so bar 4 has no case to read.** The step back that S08 was foretold to pay did not come in these 16 lives.
 - *Locks:* none in either, at 90 % and at 75 %.
+
+**`charged end` and `unpaid` read, 8 lives each (2026-12-31, `results/s13_2_agent_{chg,unp}_{0,2,4,6}_gpu.*`, 4e72dddf9a18 and aaf57d81e099).** Several batches of two passed 12 GB and were cut unread; run again with more room (at most 12.3 GB), none was dropped.
+
+| | `recruited` | `charged end` | `unpaid` (24 needs) |
+|---|---|---|---|
+| The order at the end | 8 of 8 | 7 of 8 | 0 of 8 |
+| The need it first holds from | 13.8 ± 0.8 | 24.3 ± 3.4 | none |
+| Slips, by S08's count | 1 of 226 | 36 of 142 | |
+| Acts in the life | 506 ± 26 | 695 ± 32 | |
+| `use` at the store at the end (mV; 7 to 8 at its highest) | holds | 0.6 to 1.0 in 8 of 8 | 2.0 |
+| Its slope from need 24 on under -0.03 mV a need | 0 of 8 | 5 of 8 | |
+| Situations held on a useless act, at 90 and at 75 % | none | none | none |
+| Lives with a want over 4 mV on a unit hardly chosen on | 3 | 1 | 0 |
+
+- *Bar 3, half met.* `use` falls in 5 lives of 8, the least foretold, against none; but the order is lost at the end in 1 life where 3 were foretold: **missed**. The fall mostly comes before need 24, and the order comes and goes instead of ending: a useless `take` at the store is repeated up to 25 times in a row, then the order returns. *Seen after the fact, not foretold:* the slips, 36 of 142 against 1 of 226. So the closing of the need's end does its work, in another way than written.
+- *Bar 6, met in 8 of 8:* no want over 2.00 mV, no worth over 0.70 (where they start), `better` 0.0 Hz after every act.
+
+**The agent's six bars, closed.** 1 met (8 of 8); 2 met (13.8, foretold 12 to 18); 3 half met; 4 without a case in 16 lives; 5 met on its one run; 6 met (8 of 8). *What stands:* put in the agent as it is, the repaired signal keeps the order, writes nothing without a reward and holds worths that rise towards the need. *What does not:* it saves no act here and learns 3.8 ± 0.9 needs later than S08's. Tuning seeds, the GPU simulator only.
 
 ## The bench's report, seeds 272 to 283: what is run, and its bars (2026-12-31, written and pushed before the run)
 
