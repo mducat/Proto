@@ -690,7 +690,7 @@ Twelve seeds no run had read, 12 lives a condition; fingerprints 5ae86517bd9d (`
 | | Asked | Read |
 |---|---|---|
 | 1. The order at the end | 11 of 12 | **12 of 12** |
-| 2. No right want falling, needs 48 to 96 | 11 of 12 | **11 of 12** (at the bar; seed 274, `take`, -0.028 mV a need, its order kept) |
+| 2. No right want falling, needs 48 to 96 | 11 of 12 | **11 of 12** (at the bar; seed 282, `back`, -0.028 mV a need, its order kept) |
 | 3. No slip, needs 48 to 96 | 10 of 12 | **10 of 12** (at the bar; 3 needs of 576 in two lives, met in five acts) |
 | 4. The worths in the errand's order | 11 of 12; S08's in none | **12 of 12** (3.83 ± 0.06, 4.39 ± 0.08, 4.61 ± 0.08, 5.93 ± 0.01); S08's in 0 of 12 (6.00, 6.00, 6.00, 4.53 ± 0.03) |
 | 5. Without reward, nothing written | 12 of 12 | **12 of 12** (strongest want 2.00 mV, worth 0.70, `better` 0.00 Hz after an act; the order in 0 of 12) |
@@ -713,6 +713,32 @@ Twelve seeds no run had read, 12 lives a condition; fingerprints 5ae86517bd9d (`
 697 ± 22 against 550 ± 8: **147 ± 21 acts more, in 12 pairs of 12.** All of them are spent learning: 409 ± 22 against 262 ± 8 acts in the first 24 needs, 96.0 against 96.3 in the next 24, 192.3 against 192.0 in the last 48. Needs not met: 0.8 ± 0.3 a life against 0.2 ± 0.1.
 
 **What is claimed:** the repaired signal pays progress and not its loss, writes nothing without a reward, gives the situations worths that rise along the errand, and keeps an order that S08's signal keeps as well. **It costs:** in this world, where every sense matters, it is slower to learn by about five needs and 147 acts, and it saves nothing afterwards. Its gain is what the worths then say, not how the body behaves.
+
+### Read afterwards in the same lives (2026-12-31; none of it is a bar; `afterwards.py`)
+
+Proposed by the coordinator from its own recount, counted again here.
+
+**Where the 147 acts are** (repaired less S08's, seed by seed): at the store empty-handed **+75.0 ± 10.7** (12 pairs of 12), nowhere +44.0 ± 6.0 (12), at the thing with it in hand +21.6 ± 9.0 (9), at the thing +3.9 ± 0.9, at the store with it +3.1 ± 0.8. The dead end of a wrong `back` is what costs: 8.8 ± 0.7 visits a life of 18.5 acts, the last at need 20, against 6.5 ± 0.4 of 13.7 acts, the last at need 10. In needs 0 to 5 the two signals are alike (53 visits of 17.9 acts, 51 of 16.1); in needs 6 to 23 the repaired one has 53 of 19.2, S08's 27 of 9.0.
+
+**In seconds,** a fairer measure, most of the extra acts being short: a life lasts 1,524 ± 56 s against 1,322 ± 40, **+202 ± 31 s** (12 of 12; 15 %), all in the first 24 needs (+203 ± 31; -0.9 ± 1.5 after). Over needs 0 to 11 an act that leaves the body where it is takes some 1.4 s and a walk 2.5 to 2.9 s.
+
+**A law: what moves the body wears 8 times more.** Before the first read (need 8), where nothing had paid it, a want loses for each choice of it:
+
+| mV a choice | the walks | the acts that stay |
+|---|---|---|
+| Without reward | 0.23 to 0.25 | 0.029 to 0.030 |
+| Repaired signal | 0.23 to 0.24 | 0.029 to 0.030 |
+| S08's signal | 0.38 to 0.52 | 0.074 to 0.090 |
+
+So without reward the choices are not even: over needs 0 to 11 `go` is 0.05 ± 0.00 of them at the store empty-handed and 0.07 ± 0.01 nowhere (`back` there 0.08 ± 0.01), `back` 0.05 ± 0.00 with the thing in hand, where an even draw gives 0.25. *It predicts* that an act nobody pays is chosen the less the longer it lasts, and that a dead end left only by a walk holds some 18 acts instead of 4. That is why the first needs do worse than chance (S07's page had the cause as a guess). Read on the weights; the marks themselves are not yet read for it. Charging the cost once a choice is not tried (the coordinator's call).
+
+**Falls inside these lives are rare,** so S08's fault has no room to act here: from the store back to the thing with it in hand, 5 with S08's signal (one after need 12, paid 58 Hz; four early, 0 Hz) and 10 with the repaired one (0.0 Hz).
+
+**The three slips are one case:** at the store with the thing, the first choice is made on a second unit of that situation and is `back` once more. It is the handover between two units, S08's, not the signal.
+
+**A right want can fall at once:** over 0.5 mV between two reads, from need 24 on, 15 times in 3 lives of 12 (S08's signal: once, 0.57 mV). Twelve are in seed 274, where the thing in hand is answered by two units in turn; seed 280 has one (`go`, 6.31 to 3.70, needs 48 to 56), seed 282 two (`back`, 6.94 to 5.88 and 7.00 to 4.87: the slope that bar 2 lost). All recovered or had no time to; no order was lost. What fires `worse` there is not known: a reading on spikes is queued (`worse.py`, seed 280). It matters for longer errands.
+
+**In S14's agent** (as reported on its page, 47eb9af, 8 tuning lives of 48 needs a signal): with the repaired signal the worths rise along the errand in 8 lives of 8, the order comes 6.2 ± 1.0 needs later and one life loses it; S14 stays on S08's signal.
 
 ## Step 3, a longer errand: what is run and foretold (2026-12-31, written before any life)
 

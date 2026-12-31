@@ -257,7 +257,7 @@ A life holds 2.2 GB, and two take 18 min (4.3 GB in all).
 - **No tuning of `value` on the bench**: the rule of choice asks another setting for two lives more than the values as written, which have the four. The eight settings announced were taken off the queue before any had run; nothing is known of how far each value can move. `reward` keeps its eight.
 - **What a life without reward owes to the cost.** Without it nothing moves a weight: the lives without cost are the frozen ones, act for act, as long as those last (8 needs). Seed by seed the cost brings 5.0 ± 0.9 needs more of 16.
 - **It is not "do what changes something"; the second prediction is wrong, the other way round.** The wants that undo are the ones worn: at the thing, wanting the store is 5 tries of 153 late in life with the cost and 62 of 311 without; at the store, wanting the thing, 4 of 85 and 26 of 204.
-  A likely cause, not tested: a want is held until its act ends, a walk lasts up to 6 s where the others end at once, and marks are paid for as long as they are laid. So the cost teaches *not to undo*, which shortens the errands, and not the order.
+  A likely cause, not tested: a want is held until its act ends, a walk lasts up to 6 s where the others end at once, and marks are paid for as long as they are laid. So the cost teaches *not to undo*, which shortens the errands, and not the order. *Measured on 2026-12-31 on S13's bench:* unpaid, a want that moves the body is worn 8 times more a choice than one that leaves it there (0.24 mV against 0.029), so a walk gets 5 to 8 % of the choices where an even draw gives 25 % ([S13](s13_steady_signal.md), "Read afterwards").
 - **The first prediction is not settled**: with the cost the right want is first 0.14 then 0.25 of the time, never above chance. The 0.46 read before was on two lives.
 - **The measure on the weights sees none of this**, as they stay within 1 mV: hence the comparison with `unpaid`, seed by seed, and not with chance. On these four seeds `value` beats it by 0.75 ± 0.05 on the right want first.
 
@@ -601,7 +601,7 @@ On the bench, tuning seeds, 16 needs: each value of the learned part moved by ±
 - **No life loses the order:** from need 10 on, every need of every life takes four acts. The rival at the store moves by 0.00 mV after the order holds, in 12 lives of 12.
 - **The signal** (`margin.py`): 37 ± 1, 48 ± 0 and 36 ± 0 Hz after the act that moves the errand forward (go, take, back), 0 after 934 acts that change nothing.
 - **Needs not met:** 4 of 576, all the first or second of a life, before anything is learned; unpaid 10 of 192.
-- **Unpaid, the acts still fall**, from some 38 a need over the first three to 17. No want gains by it: at the thing and at the store the four weights wear down together (from 2 mV to 0.5 to 1.4 by need 16), to zero on the way. The first needs do worse than chance, as noted above; the cause is still not known.
+- **Unpaid, the acts still fall**, from some 38 a need over the first three to 17. No want gains by it: at the thing and at the store the four weights wear down together (from 2 mV to 0.5 to 1.4 by need 16), to zero on the way. The first needs do worse than chance, as noted above; the cause was not known then: it is the wear of the walks, measured on S13's bench.
 
 **Read, the lesion (`results/s07_2_agent_burst_report_noburst_gpu.*`, same seeds, 48 needs, `GO_BURST` 0): 12 of 12 learn as soon (need 7.67 ± 0.19), and 4 of 12 lose the order.**
 

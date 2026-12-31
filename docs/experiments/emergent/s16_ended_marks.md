@@ -78,7 +78,7 @@ A life of 96 needs is the first half of the same life of 192, act for act (check
 | Share of the next want's first second fired by then, mean | 1.6 % | 1.6 % | 1.2 % |
 
 **The design stands for both circuits:** the act paid keeps its whole gain (2.6 was asked), and the pay is over some 1.8 s before the next choice opens, in S08's circuit as here.
-*Corrected:* "`still_long` is over before the next want marks" is true at the median only (by 15 ms). In 3 openings of 10 one of its last spikes falls after the want's first; the want has then fired 1 to 2 % of its first second, so next to nothing is wiped, though in a few openings it is most of it (not traced). `renewed`, which ends 60 ms before the opening, gives the same gains with no such meeting: it takes the place of `still_long` if the lives show right acts paid too little. No pay other than a reward fell in these lives: the first reading, above, has the only one.
+*Corrected:* "`still_long` is over before the next want marks" is true at the median only (by 15 ms). In 3 openings of 10 one of its last spikes falls after the want's first; the want has then fired 1 to 2 % of its first second, so next to nothing is wiped, though in a few openings it is most of it (not traced). `renewed`, which ends 60 ms before the opening, gives the same gains with no such meeting: it could take the place of `still_long` if the lives show right acts paid too little, but not before a reading of the own pays of steps: these gains are equal on rewards, whose pay is over long before, while a step's own pay is read 500 to 200 ms before the opening and `renewed` begins at 420, so what falls after it would be lost. No pay other than a reward fell in these lives: the first reading, above, has the only one.
 
 
 ## Foretold
@@ -103,3 +103,18 @@ A life of 96 needs is the first half of the same life of 192, act for act (check
 **Not tested here:** siblings that share what one of them learned, the other way round the same difficulty, put to Mathias by the coordinator.
 
 **Order and time** (changed before any life; from the lives already run: 8 lives of 192 needs in 100 min, two batches of four, 7 GB; the plain world in 9): the readings on spikes, 5 min each, three; then the plain world, 10 min, which says at once whether ending the mark breaks plain learning; the repaired signal, 60 to 100 min; without reward, 20; S08's signal, 60 to 80. About 3 h of the card, under 9 GB.
+
+## The plain world, read (2026-12-31, tuning seeds 0 to 7, 48 needs, GPU, 54b982122ae2)
+
+Ending the mark does not break plain learning; it slows it, as foretold.
+
+| | Marks as written (S13, round 3) | Marks ended | Difference, seed by seed |
+|---|---|---|---|
+| The order at the end | 8 of 8 | **8 of 8** | |
+| Held from need | 13.4 ± 0.6 | **18.6 ± 1.0** (foretold 16 to 22) | +5.3 ± 0.8 (later in 8 of 8) |
+| Acts in the life | 474 ± 27 | 616 ± 46 | +142 |
+| Needs not met | 1.1 ± 0.4 | 1.6 ± 0.7 | |
+| Worths at the end: start, thing, in hand, store | 3.42, 3.93, 4.26, 5.74 | 3.43 ± 0.07, 3.96 ± 0.06, 4.31 ± 0.06, 5.78 ± 0.03 | none |
+
+So a part of what an errand owed to its speed was the pay reaching the act before: the same leak that locks a useless act where some senses do not matter. Seed 3 is the slowest, from need 23 with 5 needs not met; in none is an order lost once held.
+

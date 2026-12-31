@@ -123,6 +123,12 @@ if __name__ == "__main__":
             lost_.append(g[:last + 1].sum() / g.sum())
         print(f"  from the last spike of still_long to the next want's first: {np.median(gaps):.0f} ms (median), 5 % under {np.percentile(gaps, 5):.0f}, least {min(gaps):.0f}; it overlaps in {sum(x <= 0 for x in gaps)} of {len(gaps)}; "
               f"the share of the next want's first second fired by then: {np.mean(lost_):.4f} (most {max(lost_):.3f})", flush=True)
+        much, late = [o for o, x in zip([o for o in inner if (any_go[o:o + 200] > 0).any()], lost_) if x > .2], []
+        for o in much:
+            k = np.flatnonzero(end_[o:o + 200] > 0)
+            begun = np.flatnonzero(any_go[o:o + 200] > 0)[0]
+            late.append((o * STEP / 1000, round(float(end_[o + begun:o + 200].sum()), 3), int(k[-1]) * STEP))
+        print(f"  over a fifth of that second in {len(much)}: (s of the life, spikes a cell of still_long after the want's first, ms of the last after the opening) {late}", flush=True)
     print("what a pay gives with other marks (the act paid; the act before), mV before the ceiling, rewards then other pays:")
     for name, trace, ender in (("as written", TRACE, None), ("ended by still_long", TRACE, "still_long"), ("ended by rehanded", TRACE, "rehanded"), ("ended by renewed", TRACE, "renewed"), ("ended by lull", TRACE, "lull"),
                                ("150 ms", 150.0, None), ("100 ms", 100.0, None)):
@@ -139,6 +145,11 @@ if __name__ == "__main__":
             paid = reward[max(0, k - 10):k + 50].sum() * hz / 60 > 10
             got[bool(paid)].append([ETA * (better[k - 4:k + 80] * kept[a[0], a[1]][k - 4:k + 80]).sum() for a in past[::-1]])
         print(f"  {name:20s} " + " | ".join(f"{np.mean([x[0] for x in v]):.2f}; {np.mean([x[1] for x in v]):.2f} ({len(v)})" for v in (got[True], got[False]) if v), flush=True)
+    idle = {}                                  # the marks an act lays when nothing pays it: what its cost is taken from
+    for a in acts:
+        if better[a[2]:a[3] + 300].sum() < .5:
+            idle.setdefault(a[1], []).append(((a[3] - a[2]) * STEP, (G[a[1]] * burst[a[1]] * pre[a[0]])[a[2] - 10:a[3] + 10].sum()))
+    print("acts nothing pays: want, ms on, marks laid, marks a second on: " + "; ".join(f"{c}: {np.mean([x[0] for x in v]):.0f} ms, {np.mean([x[1] for x in v]):.0f}, {sum(x[1] for x in v) / sum(x[0] for x in v) * 1000:.0f} ({len(v)})" for c, v in sorted(idle.items())))
     for what, some in (("rewards", [r for r in rows if r[0]]), ("other pays", [r for r in rows if not r[0]])):
         if len(some) > 1:
             e = lambda j: f"{np.mean([r[j] for r in some]):.2f} ± {np.std([r[j] for r in some], ddof=1) / len(some) ** .5:.2f}"
