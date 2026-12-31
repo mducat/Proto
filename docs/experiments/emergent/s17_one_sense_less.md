@@ -1,6 +1,6 @@
 # Experiment S17: situations found again with one sense left out (`experiments/emergent/s17_one_sense_less/`)
 
-**State (2026-12-31): refuted by its own stop rule on its first 4 lives (tuning seeds 0 to 3, 96 needs, GPU), with its aim reached: the order in 4 lives of 4 (0 of 4 without sharing), at the price of 75.2 ± 3.3 needs met of 96 (90.0 ± 1.1).** What it cannot say is no. Step 2, a new hypothesis with bars of its own, is running. The bars, the forecast and the stop rule below were written before any life.
+**State (2026-12-31): refuted by its own stop rule on its first 4 lives (tuning seeds 0 to 3, 96 needs, GPU), with its aim reached: the order in 4 lives of 4 (0 of 4 without sharing), at the price of 75.2 ± 3.3 needs met of 96 (90.0 ± 1.1).** What it cannot say is no. Step 2 gave the units that know better room to say it: the fixed step alone is what is kept of it (below). The bars, the forecast and the stop rule below were written before any life.
 
 In [S13](s13_steady_signal.md)'s world with two useless senses, a situation is a full pattern of the senses: the same place with the other side lit is another situation, with wants and a worth of its own, learned from nothing.
 So each thing is learned six times, and between two siblings (the same place, another side) a useless act can be paid: the sibling learned first is worth more, and going there is a true rise. That is what holds the useless acts, by the pay of the next act ([S13](s13_steady_signal.md)) or, that one gone, by their own ([S16](s16_ended_marks.md): the marks ended, as many situations held).
@@ -164,7 +164,7 @@ And one confusion leads the body into the other: `back` at the thing, which the 
 
 ## Step 2: room to say no
 
-**State (2026-12-31): written, its step measured on spikes; the step alone is read on 8 lives (bar 5 missed: the order in 4 lives of 8, 3 at most foretold), `shared fee` is running.** Written after the first 2 lives of `shared` were read (what follows says where their cost comes from) and before its lives 3 and 4: the stop rule above stands as it is, on the four.
+**State (2026-12-31): written, its step measured on spikes; the step alone is read on 8 lives (bar 5 missed: the order in 4 lives of 8, 3 at most foretold), `shared fee` on 4 (not stopped by its rule, but both lines of the comparison with the step alone fail, so the step alone is kept).** Written after the first 2 lives of `shared` were read (what follows says where their cost comes from) and before its lives 3 and 4: the stop rule above stands as it is, on the four.
 
 ### Where the cost of sharing comes from (`dead_end.py`; the first 2 lives)
 
@@ -303,3 +303,29 @@ The bars and the stop rule stand as they are. But bar 1 (5 lives of 8) is now on
 
 Foretold: 0 or 1 held so, and 20 or more of the last 24 (`shared` alone: none, and 24, 24, 24, 18 on these seeds). No bar on the acts: 975 ± 75 a life here with the step alone, 1,000 to 1,400 foretold with both.
 **If either line fails, the simpler circuit is kept,** the step alone, whatever bars 1 to 4 say.
+
+### Both pieces, read (2026-12-31; `shared fee` 6ad28f0a9491, seeds 0 to 3, 96 needs, GPU; `results/s17_2_shared_fee_{a,b}_gpu.*`)
+
+**The stop rule does not stop it:** the order at need 96 in 3 lives of 4 (2 or more), 5 situations held (fewer than 6), 94.5 ± 0.5 needs met (86 or more).
+**Both lines of the comparison fail, so the simpler circuit is kept, the step alone:**
+
+| Seeds 0, 1, 2, 3 | The step alone | Both | For sharing to be kept | |
+|---|---|---|---|---|
+| Held on an act that is felt, in all | 3, 2, 2, 4: 11 | 2, 0, 3, 0: **5** | 3 or fewer | fails |
+| The last 24 needs, in four acts | 9, 15, 18, 11 | 16, 24, **11**, 24 | more on each seed; by 5 or more on average | fails: +7, +9, −7, +13 (5.5 on average) |
+
+*The two pairs of lives do not say the same:* on seeds 0 and 1 both lines hold (2 held for 5; 16 and 24 for 9 and 15), on seeds 2 and 3 neither does (3 held on seed 2 alone).
+
+| Seeds 0 to 3 | As written | Shared | The step alone | Both |
+|---|---|---|---|---|
+| The order at need 96 | 0 of 4 | 4 of 4 | 1 of 4 | 3 of 4 |
+| Six needs in a row in four acts, first from need | none, none, none, 75 | 64, 63, 71, 79 | 90, 91, 69, none | **40, 37, 58, 46** |
+| Needs met | 90.0 ± 1.1 | 75.2 ± 3.3 | 95.5 ± 0.5 | 94.5 ± 0.5 |
+| Acts | 1,908 ± 115 | 2,312 ± 187 | 975 ± 75 | 931 ± 54 |
+| First choices right off the dead end, at visits 2 to 5, 6 to 10, 11 to 20 (the first and third columns on 8 lives) | 0.30, 0.46, 0.74 | 0.57, 0.64, 0.88 | 0.39, 0.56, 0.84 | 0.51, 0.75, 0.95 |
+
+- **What sharing brings is time:** with both pieces the order first holds 11 to 54 needs earlier than with either piece alone, seed by seed, in 4 lives of 4. No line was written on that, so it decides nothing here.
+- **What it does not cure is one act in one place:** the 5 held are all `back` at the store with everything in hand, felt and useless, in two lives, those where 8 and 13 of the last 24 needs are not met in four acts. `go` at the thing, 5 of the 11 of the step alone, is gone. `shared` alone held none of either, on these seeds.
+- **The pools' cost is mostly paid off:** `use` at the dead end is tried 13 times a pattern (157 without the step, 31 at the most for 334); no more is held on an act with nothing felt.
+
+*Limits:* 4 lives, tuning seeds, GPU only; `shared fee unpaid` was not run (bar 6 not read), nor seeds 4 to 7 (bars 1 to 4 are written for 8 lives).
