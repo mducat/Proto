@@ -30,7 +30,7 @@ AREAS = ["shown", "current", "link_on", "link_back"]
 EXTRA = ["better", "worse", "worth", "before", "lately", "reward", "nothing_came", "felt"]   # the signal that pays a want, cell by cell too
 # ... and what drives an ask and a note (small populations): which of them was missing when a hop failed
 import re
-SIGNALS = re.compile(r"(relation|inverse|need|need_now|feature|beat|note|aims)_\d+|kind_cue|new_link|write_link|naming_first|naming_second|naming_note|cueing|wipe_shown|wipe_current|wipe_links|answered|begun|kick|querying|lull|renewed|on_pool|back_pool|on_brake|on_used|shown_pool|current_pool|one_stands|fresh|writing|facing|minding|seeking|kin|clear_link|clear_shown|clear_current|new_question")
+SIGNALS = re.compile(r"(relation|inverse|need|need_now|feature|beat|note|aims)_\d+|kind_cue|new_link|write_link|naming_first|naming_second|naming_note|cueing|wipe_shown|wipe_current|wipe_links|answered|begun|kick|querying|lull|renewed|on_pool|back_pool|on_brake|on_used|shown_pool|current_pool|one_stands|fresh|writing|facing|minding|seeking|kin|clear_link|clear_shown|clear_current|new_question|fact_lit|found|known_already|disowned")
 e = experiment(folder)
 config, circuit = e.build(cond)
 jobs = [(cond, s) for s in seeds]
