@@ -133,7 +133,31 @@ The same for patterns that nothing has paid yet, off the dead end: 0.24 ± 0.01 
 | The dead end: go | at the store, laden; the hand; `use` | 639 ± 82 | 1,320 ± 81 | 0.33 ± 0.00 | **0.71 ± 0.01** |
 | Nowhere: go | at the thing; the thing's place; `take` | 537 ± 71 | 548 ± 144 | 0.51 ± 0.04 | **0.68 ± 0.04** |
 
-Four of four go the way the missing sense says (4 lives each, seeds 0 to 3), and each time one pool alone wants that act: +0.3 to +0.9 mV over the right one at the thing, +0.2 to +0.6 nowhere from need 48 on. It costs little where the right act is paid soon after, and most at the dead end, whose way out is paid last.
+Four of four go the way the missing sense says (4 lives each, seeds 0 to 3), and each time one pool alone wants that act: +0.3 to +0.9 mV over the right one at the thing, +0.2 to +0.6 nowhere from need 48 on. It costs little where the right act is paid soon after, and most at the dead end, whose way out is hardly paid in these lives: 7 exits of 124, all after need 32, and only through the take that follows.
+
+**How it ends: the exception is not learned, the body stops coming** (`dead_end.py`). Pay goes back from the reward one act at a time, and reaches an act first through the act after it ([S13](s13_steady_signal.md)). Sharing makes it go back faster. Of the right acts made at each place, the share that is paid, themselves or through the next, shared and as written:
+
+| Needs | 0 to 15 | 16 to 31 | 32 to 47 | 48 to 63 | 64 to 79 | 80 to 95 |
+|---|---|---|---|---|---|---|
+| At the store, laden: use | 1; 1 | 1; 1 | 1; 1 | 1; 1 | 1; 1 | 1; 1 |
+| At the thing, laden: back | 0.83 ± 0.03; 0.40 ± 0.03 | 1; 0.80 ± 0.03 | 1; 0.97 ± 0.02 | 1; 0.93 ± 0.02 | 1; 0.86 ± 0.02 | 1; 0.84 ± 0.04 |
+| At the thing: take | 0.19 ± 0.03; 0.12 ± 0.02 | 0.93 ± 0.04; 0.42 ± 0.05 | 1; 0.79 ± 0.05 | 0.97 ± 0.02; 0.78 ± 0.06 | 0.95 ± 0.03; 0.87 ± 0.02 | 0.75 ± 0.10; 0.91 ± 0.04 |
+| Nowhere: go | 0; 0 | 0; 0 | 0.10 ± 0.06; 0 | 0.45 ± 0.12; 0.14 ± 0.03 | 0.93 ± 0.03; 0.48 ± 0.05 | 1; 0.75 ± 0.07 |
+| The dead end: go | 0; 0 | 0; 0 | 0.03 ± 0.03; 0 | 0.50 ± 0.50; 0.12 ± 0.04 | 1 (one life); 0.38 ± 0.09 | none; 0.57 ± 0.17 |
+
+The way out of the dead end is one act before the take, as the way from nowhere is, and is paid no sooner. Until then a visit there costs more as the rule is learned:
+
+| Needs | Visits a life: as written, 8 lives | Shared, 4 lives | Of them from the thing | Choices a visit | Left before the need is lost |
+|---|---|---|---|---|---|
+| 0 to 15 | 14.2 | 17.8 | 6.5 ± 0.6; 11.0 ± 1.5 | 16.4 ± 1.1; 23.4 ± 1.7 | 0.95; 0.77 |
+| 16 to 31 | 7.6 | 19.0 | 1.4 ± 0.5; 12.2 ± 1.3 | 21.3 ± 2.2; 25.3 ± 1.8 | 0.89; 0.63 |
+| 32 to 47 | 7.5 | 8.5 | 0.8 ± 0.2; 1.8 ± 0.9 | 23.0 ± 1.9; 41.3 ± 2.5 | 0.88; 0.41 |
+| 48 to 63 | 6.2 | 2.5 | 0.2 ± 0.2; 0.0 | 20.8 ± 2.5; 43.5 ± 12.5 | 0.86; 0.30 |
+| 64 to 79 | 2.9 | 1.5 | 0.0; 0.0 | 16.4 ± 2.3; 20.5 (one life) | 1.00; 0.67 |
+| 80 to 95 | 1.6 | 0.0 | 0.0; none | 7.6 ± 2.6; none | 0.92; none |
+
+What ends the cost is that the visits stop, first from the thing, once `take` is learned there, then from nowhere, once `go` is. The dead end itself is not learned: over any 16 needs of any life, the first choice of a visit there is right in 0.14 of the visits at the most.
+And one confusion leads the body into the other: `back` at the thing, which the pool that misses the hand teaches there, sends it to the dead end some nine times as often in needs 16 to 31, where the same pool wants `use`.
 
 **The law.** *Sharing by what situations have in common teaches the rule and its exception at once, and a unit that knows the exception cannot say it while it can only withdraw what it had.* The price is paid before the order: 82 of the 83 lost needs come before need 66, 1 at need 66, none after.
 *Limits:* 4 lives, tuning seeds, GPU only; `shared unpaid` was not run, so bar 5 is not read.
@@ -164,7 +188,7 @@ What each unit wants there, `use` less `go`, in mV (in brackets its `use`), over
 | 48 to 63 | 7.7 ± 0.7 | 2.2 ± 1.2 | 0.33; 0.88 | 1.2 ± 0.4; 0.5 ± 0.5 |
 | 64 to 95 | 1.8 ± 0.2 | 0.0 | 0.28; none | 0.8 ± 0.4; 0.0 |
 
-So `use` is tried there 137 times a pattern where 39 as written, until `go` is paid from that place, towards need 50; and the needs lost are lost there.
+So `use` is tried there 137 times a pattern where 39 as written, and the needs lost are lost there. *(Corrected on the four lives: I had written that this lasts until `go` is paid from that place. It is not paid there; the body stops coming: "How it ends", above.)*
 
 **As a law:** what a pool learns where its sense does not matter it also says where it does; the units that know better can take back at most what a want weighs at first, while the pool can add up to a sixth of 8 mV. *Siblings teach each other the rule; the exception needs room of its own.*
 
@@ -233,6 +257,7 @@ Two useless senses, 96 needs, tuning seeds 0 to 7, the weights kept every 8 need
 
 - *A useless act that brings nothing is tried a set number of times at a pattern, the room over the step,* and then hardly again: some 2 / 0.18 = 11, whatever the pools say. As written 39 to 53 on average nowhere and at the store empty-handed, 269 at the most; `use` there 137 with the pools, 230 at the most.
 - *Of the four confusions above the step can end three,* those that bring nothing (`take` nowhere, `use` at the dead end and on the way back); it leaves the one the body feels, `back` at the thing, a third or so of the wrong choices there. (Added on 2026-12-31, the four lives of `shared` read and none of step 2's.)
+- *A visit to the dead end costs less and less with the step, more and more without it.* Sketch, by 16 needs: 12, 14, 8, 4 choices a visit with both pieces, 10, 12, 13, 6 with the step alone, for the 23, 25, 41, 44 of `shared` and the 16, 21, 23, 21 as written; and hardly a need is lost there (0.96 of the visits left, or more). The visits themselves should stay as many with the pools, from the thing above all (12 a life in needs 16 to 31), since `back` is felt and the step does not reach it. (Added on 2026-12-31, as the line above: no life of step 2 read.)
 - *Without reward the step still teaches something:* which acts bring anything at all, not which lead on. `shared fee unpaid` meets more needs than unpaid lives without it (sketch: 44 of 48 for 29, in half the acts a need), and never holds the order.
 
 (The column of `shared` was filled when its four lives were read; the forecasts and the bars are those written before.)
@@ -243,4 +268,4 @@ Two useless senses, 96 needs, tuning seeds 0 to 7, the weights kept every 8 need
 
 If the bars are met: a report on 12 seeds never read (324 to 335), `shared fee` beside the step alone and S13's circuit as written, at Mathias's word.
 
-*What it stands against.* Learning from features beside whole objects is known in people and in models ([Farashahi et al. 2017](https://doi.org/10.1038/s41467-017-01874-w): people start by the features and turn to whole objects as far as the features foretell them badly), and so is a rule kept with its exceptions apart ([Nosofsky, Palmeri and McKinley 1994](https://doi.org/10.1037/0033-295X.101.1.53)) or a slow store of generalities beside one of conjunctions ([O'Reilly and Rudy 2001](https://doi.org/10.1037/0033-295X.108.2.311)); known from their abstracts only. What is asked here is narrower: with synapses that only excite, where can the exception be written.
+*What it stands against.* Learning from features beside whole objects is known in people and in models ([Farashahi et al. 2017](https://doi.org/10.1038/s41467-017-01874-w): people start by the features and turn to whole objects as far as the features foretell them badly), and so is a rule kept with its exceptions apart ([Nosofsky, Palmeri and McKinley 1994](https://doi.org/10.1037/0033-295X.101.1.53)) or a slow store of generalities beside one of conjunctions ([O'Reilly and Rudy 2001](https://doi.org/10.1037/0033-295X.108.2.311)); known from their abstracts only. In conditioning the exception to what its parts foretell is negative patterning, and Rescorla and Wagner's model pays for it as our lives do: the cue for the whole has to become as inhibitory as its parts are exciting, so it is learned after them and slowly ([Delamater et al. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5352505), text). Here too the exception gets worse while the rule is learned (23 choices a visit to the dead end, then 41); in these lives it is not learned at all, the body stops going there. Models of the striatum give the refusal weights of its own ([Collins and Frank 2014](https://ccn.studentorg.berkeley.edu/pdfs/papers/CollinsFrank2014_OpAL_psyrev.pdf), text). What is asked here is narrower: with synapses that only excite, where can the exception be written. More in [positioning](../../positioning.md) ("A rule and its exceptions").
