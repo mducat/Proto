@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\2_agent --gpu 2 --only unpaid --save D:\dev\Proto\results\scratch\wt\results\s13_2_agent_unp_0_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'NEEDS_MET': '24', 'WEIGH': '4', 'S13_SEEDS': '0:2'} 2026-12-31T05:25:41
+S13.2 The steady signal of progress in the agent's own circuit: 2 seeds (0 to 1), D:/dev/Proto/results/scratch/wt/experiments/emergent/s13_steady_signal/2_agent, on the GPU.
+
+  circuits: unpaid aaf57d81e099
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units        written          lived          mixed     rise_early      rise_late          early
+  unpaid          0.00 ± 0.00                  21.08 ± 2.58    1.00 ± 0.00   37.81 ± 4.01   30.04 ± 3.39    0.32 ± 0.07    6.00 ± 0.00    6.00 ± 0.00    6.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   37.00 ± 3.00
+    triage: 5 of 50 questions failed, first cause of each:
+         5  lost: given up, its time was over               
+      on seeds 0 (2), 1 (3)
+  rows kept: results/s13_2_agent_unp_0_gpu.json (each failed question: triage --from it)
