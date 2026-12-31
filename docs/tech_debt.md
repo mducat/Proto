@@ -46,8 +46,10 @@ them until one of those experiments is taken up again.
 - **The pause that ends an act is a race, in S07's circuits and S08's** (`lull`, `wait_over`; found on 2026-12-27, S08's doc). What lights `lull` is put out by it, so it can hold in
   part of its cells (some 50 Hz); the network goes on, but a protocol that waits for `lull` alone sees nothing and gives the need up: 2 needs of 1,248 on S08's bench, 2 of some 3,200 in the lives of S07's
   agent kept so far (one in the second report, in a life that had already lost its order). And it can come before the body sets off, when the world is slow to answer: the arrival is then lost. S08's step 2 waits for
-  the next stage too and sets off first; S07 is left as reported. L127 to L131 have a pause of the same kind (`lull <- wait_over`), not looked at. Pay off: a pause
-  lit all or none, and a timer that starts from the body's answer.
+  the next stage too and sets off first; S07 is left as reported. L127 to L131 have a pause of the same kind (`lull <- wait_over`), not looked at. S13's bench, S17's and S18's
+  have it still, in 1 walk back of some 330 (16 of 5,357 in their kept lives): the protocol reads what is wanted on `aims`, whose cells hold at some 65 Hz, hardly over the 50 its wait asks for, and after a weak
+  burst it sees the want 200 ms late (S18's page, seen on spikes). It costs a choice made in the wrong place, and in S18 demands lost for good. Pay off: a pause
+  lit all or none, and one that the body's setting off calls back (`lull` cleared by `moving` too), or a protocol that waits on `fired`, the act itself.
 
 - **L122's part is written twice**: in the experiment and in `experiments/bench/ways_taken` (a bench `use`s only
   libraries). Its values (`STRANGE`, `TEACH`, `KNOWN`, the floor) are the first tried, set on four tuning seeds of
