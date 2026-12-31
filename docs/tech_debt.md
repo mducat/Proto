@@ -638,3 +638,7 @@ the project is summed up and the simplified repository is made, not before. Not 
   of `circuit.net`; the circuit compiled and only `lint` failed, on a type. Two populations of one name in two files are refused since 2026-12-24; constants are not. To pay: refuse it too, or let the circuit's own win.
 - **A `lesion` for a condition is given by name, and a condition that no line names is not cut** (same day): S08's agent makes one cut in every condition by listing them, and a new condition escaped it in silence. To pay: a line that holds for
   every condition.
+- **A constant of the emergent agents changes its kind half-way down `circuit.params`** (found 2026-12-31 writing S14.1): `HEARD` is the number 1 in `circuit.consts` and is defined again as a set of values (`HEARD = {w: 6, p: 1}`)
+  further down the params of S10.1 to S10.4, S11.3, S12.2 and S14.1. A value that divides by it is right above that line and fails on a type below it. To pay: another name for the set of values, or the guard asked above for a constant defined twice.
+- **S14.1 carries the conditions of the circuits it was copied from as dead branches** (2026-12-31): what S11.3 read in a condition's name (`whole`, `fee 3`, `as S12`) is written there as constants (`WHOLE`, `FEE_ON`, `AS_S12`, `STILL`,
+  `COND`), and the lines of conditions that no longer exist (`led`, `acts shown`, `told`, the caution cells) are still in its `circuit.net` and protocol. Kept so that `as S11` stays S11.3's agent to the bit. To pay once S14 is reported: cut them, checking both fingerprints.
