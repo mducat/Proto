@@ -1,0 +1,300 @@
+# D:\dev\Proto\results\scratch\s18\experiments\emergent\s18_what_acts_need\moment.py "heard curious coincidence" 3 676000 701000 D:\dev\Proto\results\scratch\wt\results\s18_moment_curious_coincidence_s3.npz --along ^(failed_so_\d_\d|settled_3_\d|alone_3_4)$ {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s18\\src', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '60', 'WEIGH': '6'} 2027-01-01T00:28:06
+heard curious coincidence, seed 3, 676000 to 701000 ms: 400 populations shown of 471 kept in D:\dev\Proto\results\scratch\wt\results\s18_moment_curious_coincidence_s3.npz
+   676000 ms  + chosen_any, worked_before 3, 1, 0, 2, works 3, pausing_hand, brought, errand_over, holding, was 2, 9, 1, 4, 7, left, settled 1_2, 1_0, 3_2, did 3, at_store, keeping 3, changed 1_0, 1_2, 1_1, settled_go, rehanded, came_to_store_off, came_to_thing_off, compared, heeding (450 Hz at most)
+   676750 ms  on weigh, new_question
+   676850 ms  - at_store, brought, chosen_any, did 3, errand_over, holding, keeping 3, left, pausing_hand, rehanded, was 1, 2, 4, 7, 9, worked_before 0, 1, 2, 3, works 3
+   676900 ms  - changed 1_1, 1_2, heeding
+   676950 ms  - changed 1_0, compared
+   677150 ms  off new_question
+   677200 ms  on shown_thing_2, toss_right
+   677200 ms  + right (255 Hz)
+   677400 ms  off shown_thing_2
+   677450 ms  on ended_on
+   677450 ms  + errand, choosing, urging 0, 1, 2, 3, known (280 Hz at most)
+   677500 ms  + was 3, 10, 1, 5, 8, chosen_any, worked_before 0, 2, 1, 3 (184 Hz at most)
+   677550 ms  off ended_on
+   677550 ms  + answer 58 (28 Hz); - settled_go
+   677600 ms  off toss_right
+   677600 ms  + any_held, held_case 58, changed 3_4, 3_1, 1_0, 3_2, alone 1_0 (187 Hz at most)
+   677850 ms  + did 3, any_aim, aims 3, opened 3 (340 Hz at most)
+   677900 ms  + acted, some_fired, fired 2 (260 Hz at most)
+   677950 ms  - opened 3
+   678050 ms  + hanging_on (44 Hz)
+   678150 ms  + wait_over (25 Hz)
+   678200 ms  + nothing_came, waited, pausing_hand, lull, lull_due (209 Hz at most)
+   678250 ms  + missed 3 (410 Hz)
+   678300 ms  - choosing, hanging_on, lull_due, urging 0, 1, 2, 3
+   678350 ms  + settled_go, hand_down (123 Hz at most); - wait_over
+   678450 ms  + renewed, rested_hand (228 Hz at most)
+   678550 ms  - acted, aims 3, any_aim, any_held, chosen_any, did 3, fired 2, held_case 58, lull, missed 3, nothing_came, some_fired, was 1, 10, 3, 5, 8, worked_before 0, 1, 2, 3
+   678600 ms  - alone 1_0, changed 1_0, 3_1, 3_2, 3_4, hand_down
+   678650 ms  - rested_hand
+   678750 ms  + rehanded, still_long (150 Hz at most)
+   678800 ms  + choosing, urging 2, 0, 1, 3 (97 Hz at most)
+   678850 ms  + was 10, 3, 8, 1 (52 Hz at most); - pausing_hand, renewed, waited
+   678900 ms  + was 5, chosen_any, worked_before 3, 1, 0, 2, any_held, held_case 58 (468 Hz at most); - settled_go
+   678950 ms  + changed 3_1, 3_4, 1_0, 3_2, alone 1_0 (83 Hz at most); - still_long
+   679100 ms  + did 1, any_aim, aims 1, opened 1 (333 Hz at most)
+   679150 ms  + acted, some_fired, fired 3 (279 Hz at most)
+   679200 ms  - opened 1
+   679300 ms  + hanging_on (32 Hz)
+   679400 ms  + wait_over (34 Hz)
+   679450 ms  + missed 1, nothing_came, waited, pausing_hand, failed_so 1_0, lull (147 Hz at most)
+   679500 ms  - choosing, hanging_on, rehanded
+   679550 ms  + settled_go, hand_down (56 Hz at most); - urging 0, 1, 2, 3
+   679600 ms  - wait_over
+   679700 ms  + renewed (94 Hz)
+   679750 ms  - aims 1, fired 3, held_case 58
+   679800 ms  - acted, any_aim, any_held, chosen_any, did 1, failed_so 1_0, hand_down, lull, missed 1, nothing_came, some_fired, was 1, 10, 3, 5, 8, worked_before 0, 1, 2, 3
+   679850 ms  - alone 1_0, changed 1_0, 3_1, 3_2, 3_4
+   680100 ms  + rehanded, still_long (170 Hz at most)
+   680150 ms  + choosing, urging 0, 3, 2, 1 (236 Hz at most)
+   680200 ms  + was 1, 10, 3, 5, 8, chosen_any, worked_before 3, 2, 1, 0 (260 Hz at most); - pausing_hand, renewed, waited
+   680250 ms  + any_held, held_case 58 (169 Hz at most); - settled_go, still_long
+   680300 ms  + alone 1_0, changed 1_0, 3_4, 3_1, 3_2 (155 Hz at most)
+   680400 ms  + aims 1, opened 1, did 1, any_aim (54 Hz at most)
+   680500 ms  + acted, some_fired, fired 3 (382 Hz at most); - opened 1
+   680600 ms  + hanging_on (28 Hz)
+   680750 ms  + wait_over (32 Hz)
+   680800 ms  + nothing_came, waited, missed 1, pausing_hand, lull, failed_so 1_0 (76 Hz at most)
+   680850 ms  - rehanded
+   680900 ms  - hanging_on, lull, nothing_came, pausing_hand, waited
+   680950 ms  + hanging_on (37 Hz); - failed_so 1_0, missed 1, wait_over
+   681050 ms  + wait_over (30 Hz)
+   681100 ms  + nothing_came, waited, pausing_hand, lull, lull_due (164 Hz at most)
+   681150 ms  + missed 1, failed_so 1_0 (378 Hz at most)
+   681200 ms  - choosing, hanging_on, lull_due, urging 0, 1, 2, 3
+   681250 ms  + settled_go, hand_down (103 Hz at most); - wait_over
+   681400 ms  + renewed (34 Hz)
+   681450 ms  - aims 1, any_aim, any_held, fired 3, held_case 58, lull, nothing_came, some_fired, was 8
+   681500 ms  - acted, chosen_any, did 1, failed_so 1_0, hand_down, missed 1, was 1, 10, 3, 5, worked_before 0, 1, 2, 3
+   681550 ms  - alone 1_0, changed 1_0, 3_1, 3_2, 3_4
+   681750 ms  + rehanded (70 Hz)
+   681800 ms  + choosing, urging 1, 3, 0, 2 (166 Hz at most)
+   681850 ms  + was 3, 10, 1, 8, 5, chosen_any, worked_before 1, 0, 2, 3 (230 Hz at most); - pausing_hand, renewed, waited
+   681900 ms  + any_held, held_case 58 (176 Hz at most); - settled_go
+   681950 ms  + changed 3_1, 3_4, 1_0, 3_2, alone 1_0 (141 Hz at most)
+   682050 ms  + aims 0, did 0, any_aim, opened 0 (103 Hz at most)
+   682100 ms  + fired 0, some_fired, acted (80 Hz at most)
+   682150 ms  - came_to_thing_off, opened 0
+   682200 ms  on moving
+   682200 ms  + waited (69 Hz)
+   687700 ms  on arrived, toss_left; off moving
+   687750 ms  + left, brought, came_to_thing, at_thing (290 Hz at most)
+   687800 ms  + works 0, comparing 0 (298 Hz at most)
+   687850 ms  + hanging_on (28 Hz); - right, waited
+   687900 ms  off arrived
+   687900 ms  + answer 7, heeding (66 Hz at most)
+   687950 ms  + wait_over (35 Hz); - answer 58
+   688000 ms  + waited, pausing_hand, lull, lull_due, compared (318 Hz at most)
+   688050 ms  + keeping 0 (237 Hz); - came_to_thing, rehanded
+   688100 ms  off toss_left
+   688100 ms  + settled_go (42 Hz); - choosing, comparing 0, hanging_on, lull_due, urging 0, 1, 2, 3
+   688150 ms  + hand_down (35 Hz); - wait_over
+   688300 ms  + renewed, rested_hand (182 Hz at most)
+   688350 ms  + came_to_thing_off (47 Hz); - aims 0, brought, fired 0, held_case 58, lull, was 1, 10, 3, 5, 8
+   688400 ms  - acted, any_aim, any_held, chosen_any, did 0, hand_down, keeping 0, some_fired, worked_before 0, 1, 2, 3, works 0
+   688450 ms  - alone 1_0, changed 1_0, 3_1, 3_2, 3_4, heeding
+   688500 ms  - compared, rested_hand
+   688650 ms  + rehanded, still_long (153 Hz at most)
+   688700 ms  + choosing, urging 1, 2, 3, 0 (148 Hz at most)
+   688750 ms  + was 3, 8, 0, 9, 5, chosen_any (80 Hz at most); - pausing_hand, renewed, waited
+   688800 ms  + worked_before 0, 1, 3, 2, any_held, held_case 7 (330 Hz at most); - settled_go, still_long
+   688850 ms  + changed 3_0, 3_1, 3_2 (98 Hz at most)
+   689050 ms  + did 3, aims 3, any_aim, opened 3 (180 Hz at most)
+   689100 ms  + fired 2, some_fired, acted (141 Hz at most)
+   689150 ms  - opened 3
+   689250 ms  + hanging_on (29 Hz)
+   689350 ms  + wait_over (33 Hz)
+   689400 ms  + nothing_came, waited, pausing_hand, lull, missed 3, lull_due (257 Hz at most)
+   689500 ms  + hand_down, settled_go (26 Hz at most); - choosing, hanging_on, lull_due, rehanded, urging 0, 1, 2, 3
+   689550 ms  - wait_over
+   689650 ms  + renewed, rested_hand (150 Hz at most)
+   689700 ms  - aims 3
+   689750 ms  - acted, any_aim, any_held, chosen_any, did 3, fired 2, held_case 7, lull, missed 3, nothing_came, some_fired, was 0, 3, 5, 8, 9, worked_before 0, 1, 2, 3
+   689800 ms  - changed 3_0, 3_1, 3_2, hand_down
+   689850 ms  - rested_hand
+   690000 ms  + rehanded, still_long (325 Hz at most)
+   690050 ms  + choosing, urging 0, 1, 2, 3 (227 Hz at most); - renewed
+   690100 ms  + was 8, 9, 5, 0, 3, chosen_any, worked_before 1, 2, 0, 3 (170 Hz at most); - pausing_hand, waited
+   690150 ms  + any_held, held_case 7 (170 Hz at most); - settled_go
+   690200 ms  + changed 3_2, 3_1, 3_0 (126 Hz at most); - still_long
+   690300 ms  + aims 3, did 3, any_aim, opened 3 (80 Hz at most)
+   690400 ms  + acted, some_fired, fired 2 (380 Hz at most); - opened 3
+   690500 ms  + hanging_on (39 Hz)
+   690600 ms  + wait_over (34 Hz)
+   690650 ms  + nothing_came, pausing_hand, waited, lull (95 Hz at most)
+   690700 ms  + missed 3 (310 Hz)
+   690750 ms  + hand_down (22 Hz); - choosing, hanging_on, rehanded, urging 0, 1, 2, 3
+   690800 ms  + settled_go (104 Hz); - wait_over
+   690900 ms  + renewed (110 Hz)
+   690950 ms  - aims 3, fired 2, held_case 7
+   691000 ms  - acted, any_aim, any_held, chosen_any, did 3, hand_down, lull, missed 3, nothing_came, some_fired, was 0, 3, 5, 8, 9, worked_before 0, 1, 2, 3
+   691050 ms  - changed 3_0, 3_1, 3_2
+   691350 ms  + rehanded (60 Hz)
+   691400 ms  + choosing, urging 3, 1, 0, 2, still_long (91 Hz at most)
+   691450 ms  + was 5, 8 (58 Hz at most); - pausing_hand, renewed, waited
+   691500 ms  + was 0, 3, 9, chosen_any, worked_before 1, 0, 2, 3, any_held, held_case 7 (480 Hz at most); - settled_go
+   691550 ms  + changed 3_0, 3_2, 3_1 (81 Hz at most); - still_long
+   691650 ms  + opened 0, aims 0, did 0 (49 Hz at most)
+   691700 ms  + any_aim (175 Hz)
+   691750 ms  + acted, some_fired, fired 0 (380 Hz at most); - came_to_thing_off, opened 0
+   691850 ms  on arrived, toss_right
+   691850 ms  + right, brought, came_to_thing (300 Hz at most)
+   691900 ms  + works 0, comparing 0, hanging_on (300 Hz at most)
+   691950 ms  - left
+   692000 ms  + pausing_hand, waited, lull, answer 60, heeding, wait_over, lull_due (193 Hz at most)
+   692050 ms  off arrived
+   692050 ms  - answer 7
+   692100 ms  - choosing, hanging_on, lull_due, rehanded, urging 0, 1, 2, 3, wait_over
+   692150 ms  + settled_go, keeping 0, hand_down, compared (121 Hz at most); - came_to_thing
+   692200 ms  - comparing 0
+   692250 ms  off toss_right
+   692250 ms  + renewed, rested_hand (233 Hz at most)
+   692300 ms  + came_to_thing_off (43 Hz)
+   692350 ms  - acted, aims 0, any_aim, any_held, brought, chosen_any, did 0, fired 0, hand_down, held_case 7, keeping 0, lull, some_fired, was 0, 3, 5, 8, 9, worked_before 0, 1, 2, 3, works 0
+   692400 ms  - changed 3_0, 3_1, 3_2, heeding, rested_hand
+   692500 ms  - compared
+   692600 ms  + rehanded, still_long (168 Hz at most)
+   692650 ms  + choosing, urging 3, 0, 1, 2 (203 Hz at most)
+   692700 ms  + was 3, 5, 8, 0, 10, chosen_any, worked_before 0, 1, 2, 3 (180 Hz at most); - pausing_hand, renewed, waited
+   692750 ms  + any_held, held_case 60 (178 Hz at most); - settled_go
+   692800 ms  + changed 3_2, 3_1, 3_0, 3_4 (115 Hz at most); - still_long
+   692900 ms  + did 0, aims 0, any_aim, opened 0 (160 Hz at most)
+   692950 ms  + fired 0, some_fired, acted (140 Hz at most)
+   693000 ms  - came_to_thing_off, opened 0
+   693050 ms  on arrived, toss_right
+   693050 ms  + brought, came_to_thing (162 Hz at most)
+   693100 ms  + works 0, comparing 0, hanging_on (257 Hz at most)
+   693200 ms  + heeding (39 Hz)
+   693250 ms  off arrived
+   693250 ms  + pausing_hand, waited, lull, wait_over (141 Hz at most)
+   693350 ms  + compared (27 Hz); - came_to_thing, choosing, hanging_on, rehanded, urging 0, 1, 2, 3
+   693400 ms  + keeping 0, settled_go, hand_down (244 Hz at most); - comparing 0, wait_over
+   693450 ms  off toss_right
+   693500 ms  + renewed (37 Hz)
+   693600 ms  + came_to_thing_off (63 Hz); - acted, aims 0, any_aim, any_held, brought, did 0, fired 0, held_case 60, lull, some_fired, was 0, 10, 3, 5, 8, works 0
+   693650 ms  - chosen_any, hand_down, keeping 0, worked_before 0, 1, 2, 3
+   693700 ms  - changed 3_0, 3_1, 3_2, 3_4, heeding
+   693750 ms  - compared
+   693950 ms  + rehanded, still_long (234 Hz at most)
+   694000 ms  + choosing, urging 1, 2, 3, 0 (347 Hz at most); - renewed
+   694050 ms  + was 10, 0, 3, 8, 5, chosen_any, worked_before 1, 0, 2, 3, held_case 60, any_held (380 Hz at most); - pausing_hand, waited
+   694100 ms  + changed 3_0 (21 Hz); - settled_go, still_long
+   694150 ms  + changed 3_2, 3_4, 3_1 (182 Hz at most)
+   694200 ms  + aims 1, did 1, any_aim, opened 1 (80 Hz at most)
+   694300 ms  + acted, some_fired, fired 3 (420 Hz at most); - opened 1
+   694400 ms  on gained
+   694400 ms  + holding, brought (280 Hz at most)
+   694450 ms  + works 1, comparing 1, hanging_on (315 Hz at most)
+   694500 ms  + answer 43, wait_over (51 Hz at most)
+   694550 ms  + pausing_hand, waited, lull, heeding, lull_due (137 Hz at most); - answer 60
+   694600 ms  off gained
+   694650 ms  - choosing, hanging_on, lull_due, rehanded, urging 0, 1, 2, 3
+   694700 ms  + settled_go, hand_down, compared (100 Hz at most); - wait_over
+   694750 ms  + keeping 1 (208 Hz); - comparing 1
+   694800 ms  + renewed (22 Hz)
+   694850 ms  + rested_hand (33 Hz)
+   694900 ms  - acted, aims 1, any_aim, any_held, brought, did 1, fired 3, held_case 60, lull, some_fired, was 0, 10, 3, 5, 8
+   694950 ms  - chosen_any, hand_down, keeping 1, worked_before 0, 1, 2, 3, works 1
+   695000 ms  - changed 3_0, 3_1, 3_2, 3_4, heeding, rested_hand
+   695050 ms  - compared
+   695200 ms  + rehanded, still_long (256 Hz at most)
+   695250 ms  + choosing, urging 3, 2, 0, 1 (332 Hz at most); - pausing_hand, renewed, waited
+   695300 ms  + was 0, 8, 4, 10, 3, chosen_any, worked_before 0, 1, 3, 2, held_case 43, any_held (361 Hz at most)
+   695350 ms  + changed 1_2 (27 Hz); - settled_go, still_long
+   695400 ms  + alone 1_2, changed 3_1, 3_4, 3_0, opened 2, aims 2, did 2 (194 Hz at most)
+   695450 ms  + any_aim (185 Hz)
+   695500 ms  + acted, some_fired, fired 0 (399 Hz at most); - came_to_store_off, opened 2
+   695600 ms  on moving
+   695600 ms  + waited (58 Hz)
+   695700 ms  - at_thing
+   695750 ms  + answer 48 (48 Hz)
+   695850 ms  + better (199 Hz); - answer 43
+   696050 ms  - better
+   697050 ms  on arrived, toss_right; off moving
+   697100 ms  + brought, at_store, came_to_store (180 Hz at most)
+   697150 ms  + works 2, comparing 2 (271 Hz at most)
+   697200 ms  - waited
+   697250 ms  off arrived
+   697250 ms  + hanging_on, heeding (46 Hz at most)
+   697300 ms  + strange (137 Hz); - known
+   697350 ms  + wait_over (32 Hz)
+   697400 ms  + pausing_hand, waited, lull, compared (145 Hz at most); - answer 48, came_to_store
+   697450 ms  off toss_right
+   697450 ms  + keeping 2 (267 Hz); - comparing 2
+   697500 ms  - choosing, hanging_on, rehanded, urging 0, 1, 2, 3
+   697550 ms  + settled_go, hand_down (92 Hz at most); - wait_over
+   697750 ms  + renewed, rested_hand (256 Hz at most)
+   697800 ms  + came_to_store_off (38 Hz); - aims 2, any_aim, any_held, brought, fired 0, held_case 43, lull, was 0, 8
+   697850 ms  - acted, chosen_any, did 2, hand_down, keeping 2, some_fired, was 10, 3, 4, worked_before 0, 1, 2, 3, works 2
+   697900 ms  - alone 1_2, changed 1_2, 3_0, 3_1, 3_4, heeding, rested_hand
+   697950 ms  - compared
+   698050 ms  + noted 1, rehanded, known, still_long (240 Hz at most)
+   698100 ms  + choosing, urging 2, 3, 1, 0 (194 Hz at most)
+   698150 ms  + was 2, 4, 10, 1, 8, chosen_any, answer 1, worked_before 0, 1, 2, 3 (120 Hz at most); - pausing_hand, renewed, waited
+   698200 ms  + any_held, held_case 1 (162 Hz at most); - noted 1, settled_go
+   698250 ms  + changed 1_2, 1_0, 1_1, 3_4, alone 3_4, tempting 3_4 (95 Hz at most); - still_long
+   698350 ms  + did 2, any_aim, aims 2, opened 2 (358 Hz at most)
+   698400 ms  + acted, fired 0, some_fired (220 Hz at most); - strange
+   698450 ms  - came_to_store_off, opened 2
+   698500 ms  on arrived, toss_left
+   698500 ms  + left, brought, came_to_store (299 Hz at most)
+   698550 ms  + works 2, comparing 2, hanging_on (314 Hz at most)
+   698600 ms  - right
+   698650 ms  + lull, answer 21, pausing_hand, waited, wait_over, heeding (59 Hz at most)
+   698700 ms  off arrived
+   698700 ms  + better (195 Hz); - answer 1
+   698750 ms  - choosing, hanging_on, rehanded
+   698800 ms  + settled_go, hand_down, compared (65 Hz at most); - came_to_store, urging 0, 1, 2, 3, wait_over
+   698850 ms  + keeping 2 (258 Hz); - comparing 2
+   698900 ms  off toss_left
+   698900 ms  + renewed (63 Hz)
+   698950 ms  + came_to_store_off (34 Hz); - better
+   699000 ms  - acted, aims 2, any_aim, any_held, brought, chosen_any, did 2, fired 0, held_case 1, keeping 2, lull, some_fired, was 1, 10, 2, 4, 8, worked_before 0, 1, 3, works 2
+   699050 ms  - alone 3_4, changed 1_1, 1_2, 3_4, hand_down, heeding, worked_before 2
+   699100 ms  - changed 1_0, tempting 3_4
+   699150 ms  - compared
+   699250 ms  + rehanded, still_long, choosing (300 Hz at most)
+   699300 ms  + urging 1, 0, 2, 3 (400 Hz at most); - pausing_hand, renewed, waited
+   699350 ms  + was 2, 4, 8, 1, 9, chosen_any, worked_before 2, 3, 0, 1, any_held, held_case 21 (428 Hz at most); - settled_go
+   699400 ms  + changed 1_1, 1_2 (45 Hz at most); - still_long
+   699450 ms  + changed 1_0, aims 3, did 3, any_aim, opened 3 (156 Hz at most)
+   699500 ms  + fired 2, some_fired, acted (85 Hz at most)
+   699550 ms  - opened 3
+   699600 ms  on met_any, reward
+   699600 ms  + errand_over, pausing_hand, brought, better (299 Hz at most)
+   699650 ms  + works 3, comparing 3, opened 3, hanging_on (252 Hz at most)
+   699700 ms  - acted, aims 3, any_aim, any_held, better, choosing, errand, fired 2, held_case 21, some_fired, urging 0, 1, 2, 3
+   699750 ms  + better, settled_go, heeding (164 Hz at most); - hanging_on, known
+   699800 ms  off met_any, reward
+   699850 ms  - answer 21, better, opened 3
+   699900 ms  + compared (26 Hz)
+   699950 ms  + keeping 3 (267 Hz); - comparing 3
+   700900 ms  on weigh, new_question
+failed_so_0_0 came on 0 times: 
+failed_so_0_1 came on 0 times: 
+failed_so_0_2 came on 0 times: 
+failed_so_0_3 came on 0 times: 
+failed_so_0_4 came on 0 times: 
+failed_so_1_0 came on 31 times: 204.20 s for 0.30, 316.05 s for 0.25, 317.35 s for 0.30, 318.75 s for 0.30, 320.10 s for 0.25, 321.30 s for 0.30, 322.55 s for 0.25, 430.10 s for 0.30, 431.40 s for 0.25, 435.45 s for 0.25, 436.70 s for 0.30, 439.25 s for 0.30, 524.00 s for 0.30, 530.55 s for 0.25, 531.80 s for 0.25, 533.05 s for 0.25, 534.25 s for 0.30, 535.55 s for 0.30, 575.20 s for 0.25, 576.50 s for 0.25, 577.75 s for 0.30, 579.05 s for 0.25, 611.10 s for 0.25, 612.35 s for 0.30, 615.05 s for 0.25, 616.35 s for 0.30, 617.65 s for 0.30, 619.05 s for 0.25, 620.40 s for 0.25, 679.45 s for 0.30, 680.85 s for 0.60
+failed_so_1_1 came on 0 times: 
+failed_so_1_2 came on 16 times: 115.20 s for 0.30, 126.15 s for 0.25, 127.45 s for 0.30, 128.75 s for 0.25, 149.50 s for 0.25, 150.80 s for 0.25, 185.75 s for 0.30, 187.05 s for 0.25, 216.35 s for 0.30, 222.90 s for 0.25, 224.15 s for 0.20, 563.80 s for 0.25, 591.75 s for 0.30, 593.10 s for 0.25, 594.30 s for 0.25, 595.55 s for 0.25
+failed_so_1_3 came on 0 times: 
+failed_so_1_4 came on 0 times: 
+failed_so_2_0 came on 0 times: 
+failed_so_2_1 came on 0 times: 
+failed_so_2_2 came on 0 times: 
+failed_so_2_3 came on 0 times: 
+failed_so_2_4 came on 0 times: 
+failed_so_3_0 came on 0 times: 
+failed_so_3_1 came on 0 times: 
+failed_so_3_2 came on 51 times: 168.55 s for 0.25, 169.80 s for 0.25, 239.30 s for 0.30, 240.60 s for 0.30, 241.95 s for 0.25, 243.25 s for 0.30, 247.45 s for 0.25, 248.70 s for 0.25, 250.05 s for 0.25, 251.30 s for 0.25, 252.55 s for 0.25, 253.85 s for 0.25, 344.50 s for 0.30, 345.85 s for 0.30, 347.15 s for 0.25, 349.75 s for 0.30, 351.10 s for 0.30, 352.40 s for 0.25, 353.65 s for 0.30, 354.90 s for 0.30, 370.70 s for 0.30, 372.05 s for 0.30, 379.95 s for 0.25, 381.25 s for 0.25, 385.15 s for 0.25, 386.40 s for 0.30, 391.65 s for 0.25, 398.00 s for 0.25, 399.35 s for 0.25, 400.55 s for 0.25, 404.40 s for 0.30, 449.05 s for 0.25, 450.35 s for 0.25, 459.35 s for 0.25, 460.65 s for 0.35, 461.95 s for 0.30, 469.85 s for 0.30, 471.25 s for 0.25, 472.60 s for 0.30, 482.90 s for 0.25, 484.15 s for 0.30, 490.75 s for 0.25, 493.40 s for 0.30, 499.90 s for 0.35, 501.25 s for 0.35, 506.50 s for 0.25, 507.90 s for 0.25, 510.45 s for 0.20, 511.70 s for 0.25, 512.90 s for 0.30, 545.20 s for 0.25
+failed_so_3_3 came on 0 times: 
+alone_3_4 came on 1 times: 698.25 s for 0.75
+failed_so_3_4 came on 0 times: 
+settled_3_0 came on 0 times: 
+settled_3_1 came on 0 times: 
+settled_3_2 came on 1 times: 168.55 s for 532.45
+settled_3_3 came on 0 times: 
+settled_3_4 came on 0 times: 

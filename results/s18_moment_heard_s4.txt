@@ -1,0 +1,179 @@
+# D:\dev\Proto\results\scratch\s18\experiments\emergent\s18_what_acts_need\moment.py heard 4 736000 752000 D:\dev\Proto\results\scratch\wt\results\s18_moment_heard_s4.npz {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s18\\src', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '96', 'WEIGH': '8'} 2027-01-01T00:33:20
+heard, seed 4, 736000 to 752000 ms: 295 populations shown of 366 kept in D:\dev\Proto\results\scratch\wt\results\s18_moment_heard_s4.npz
+   736000 ms  + did 2, acted, chosen_any, urging 2, 0, 1, 3, choosing, left, was 9, 3, 4, 0, 8, errand, holding, worked_before 0, 3, 2, 1, known, any_aim, some_fired, any_held, waited, aims 2, rehanded, held_case 23, fired 2, answer 19, came_to_thing_off (478 Hz at most)
+   736150 ms  on arrived, toss_right; off moving
+   736200 ms  + right, brought, came_to_store, at_store (280 Hz at most)
+   736250 ms  + works 2, comparing 2 (286 Hz at most)
+   736300 ms  + answer 20 (22 Hz); - left, waited
+   736350 ms  off arrived
+   736350 ms  + heeding, hanging_on (41 Hz at most)
+   736400 ms  - answer 19
+   736450 ms  + better, wait_over (75 Hz at most)
+   736500 ms  + pausing_hand, waited, lull, compared, lull_due (155 Hz at most); - came_to_store
+   736550 ms  off toss_right
+   736550 ms  + keeping 2 (286 Hz); - comparing 2
+   736600 ms  + hand_down (22 Hz); - better, choosing, hanging_on, lull_due, rehanded, urging 0, 1, 2, 3
+   736650 ms  + settled_go (117 Hz); - wait_over
+   736750 ms  + renewed, rested_hand (222 Hz at most)
+   736800 ms  + came_to_store_off (64 Hz); - aims 2, fired 2, held_case 23, lull
+   736850 ms  - acted, any_aim, any_held, brought, chosen_any, did 2, hand_down, keeping 2, some_fired, was 0, 3, 4, 8, 9, worked_before 0, 1, 2, 3, works 2
+   736900 ms  - heeding, rested_hand
+   736950 ms  - compared
+   737050 ms  + rehanded (42 Hz)
+   737150 ms  + choosing, urging 3, 0, 2, 1 (359 Hz at most); - pausing_hand, renewed, waited
+   737200 ms  + was 4, 2, 10, 1, 8, chosen_any, worked_before 2, 0, 1, 3, held_case 20, any_held (358 Hz at most)
+   737250 ms  - settled_go
+   737300 ms  + aims 3, did 3, any_aim, opened 3 (113 Hz at most)
+   737350 ms  + fired 3, some_fired, acted (120 Hz at most)
+   737400 ms  - opened 3
+   737450 ms  on met_any, reward
+   737450 ms  + errand_over, pausing_hand, brought (290 Hz at most)
+   737500 ms  + works 3, comparing 3, opened 3, hanging_on (249 Hz at most)
+   737550 ms  - acted, aims 3, any_aim, any_held, choosing, errand, fired 3, held_case 20, some_fired, urging 0, 1, 2, 3
+   737600 ms  + settled_go, better, heeding (123 Hz at most); - hanging_on, known
+   737650 ms  off met_any, reward
+   737700 ms  - answer 20, better, opened 3
+   737800 ms  + keeping 3, compared (126 Hz at most); - comparing 3
+   738750 ms  on weigh, new_question
+   738850 ms  - at_store, brought, chosen_any, did 3, errand_over, holding, keeping 3, pausing_hand, rehanded, right, was 1, 10, 2, 4, 8, worked_before 0, 1, 2, 3, works 3
+   738900 ms  - heeding
+   739000 ms  - compared
+   739150 ms  off new_question
+   739200 ms  on shown_thing_0, toss_left
+   739200 ms  + left (260 Hz)
+   739400 ms  off shown_thing_0
+   739450 ms  on ended_on
+   739450 ms  + errand, choosing, urging 0, 1, 2, 3, known (297 Hz at most)
+   739500 ms  + was 5, 9, 1, 3, 6, chosen_any, worked_before 0, 2, 1, 3 (208 Hz at most)
+   739550 ms  off ended_on
+   739550 ms  + answer 37 (37 Hz); - settled_go
+   739600 ms  off toss_left
+   739600 ms  + any_held, held_case 37 (192 Hz at most)
+   739650 ms  + aims 0, did 0, any_aim, opened 0 (103 Hz at most)
+   739750 ms  + acted, some_fired, fired 2 (419 Hz at most); - came_to_thing_off, opened 0
+   739800 ms  on moving
+   739800 ms  + waited (68 Hz)
+   743100 ms  on arrived, toss_right; off moving
+   743150 ms  + right, brought, at_thing, came_to_thing (298 Hz at most)
+   743200 ms  + works 0, comparing 0 (307 Hz at most)
+   743250 ms  + answer 51, hanging_on (32 Hz at most); - left, waited
+   743300 ms  off arrived
+   743300 ms  + heeding (41 Hz); - answer 37
+   743350 ms  + better, wait_over (182 Hz at most)
+   743400 ms  + pausing_hand, waited, lull, lull_due (109 Hz at most)
+   743450 ms  + keeping 0, compared (88 Hz at most); - came_to_thing
+   743500 ms  off toss_right
+   743500 ms  - choosing, comparing 0, hanging_on, urging 0, 1, 2, 3
+   743550 ms  + settled_go, hand_down (105 Hz at most); - lull_due, wait_over
+   743600 ms  - better
+   743650 ms  + renewed, rested_hand (84 Hz at most)
+   743700 ms  + came_to_thing_off (47 Hz)
+   743750 ms  - acted, aims 0, any_aim, any_held, brought, chosen_any, did 0, fired 2, held_case 37, keeping 0, lull, some_fired, was 1, 3, 5, 6, 9, worked_before 1, 2, 3, works 0
+   743800 ms  - hand_down, heeding, worked_before 0
+   743850 ms  - rested_hand
+   743900 ms  - compared
+   744050 ms  + rehanded (50 Hz)
+   744100 ms  + choosing, urging 1, 0, 2, 3 (165 Hz at most)
+   744150 ms  + was 3, 10, 6, 0, 5, chosen_any, worked_before 2 (118 Hz at most); - pausing_hand, renewed, waited
+   744200 ms  + worked_before 3, 0, 1, any_held, held_case 51 (335 Hz at most); - settled_go
+   744300 ms  + did 1, any_aim, aims 1, opened 1 (280 Hz at most)
+   744350 ms  + fired 0, some_fired, acted (197 Hz at most)
+   744400 ms  - opened 1
+   744450 ms  on gained
+   744450 ms  + holding, brought (288 Hz at most)
+   744500 ms  + works 1, comparing 1, hanging_on (366 Hz at most)
+   744550 ms  + answer 23 (37 Hz)
+   744600 ms  + heeding, wait_over (51 Hz at most); - answer 51
+   744650 ms  off gained
+   744650 ms  + lull, pausing_hand, waited, better, lull_due (310 Hz at most)
+   744700 ms  + compared (29 Hz)
+   744750 ms  + keeping 1 (216 Hz); - choosing, comparing 1, hanging_on, lull_due, rehanded, urging 0, 1, 2, 3
+   744800 ms  + settled_go, hand_down (124 Hz at most); - wait_over
+   744850 ms  - better
+   744900 ms  + renewed (55 Hz)
+   744950 ms  - aims 1, any_aim, any_held, brought, fired 0, held_case 51, lull, some_fired, was 0, 10, 3, 5, 6
+   745000 ms  - acted, chosen_any, did 1, hand_down, keeping 1, worked_before 0, 1, 2, 3, works 1
+   745050 ms  - heeding
+   745100 ms  - compared
+   745250 ms  + rehanded (72 Hz)
+   745300 ms  + choosing, urging 0, 2, 1, 3, still_long (215 Hz at most)
+   745350 ms  + was 6, 4, 10, 3, 0, chosen_any, worked_before 0, 3, 1, 2 (245 Hz at most); - pausing_hand, renewed, waited
+   745400 ms  + did 2, any_held, held_case 23, any_aim, aims 2 (260 Hz at most); - settled_go, still_long
+   745450 ms  + fired 2, some_fired, acted (199 Hz at most)
+   745600 ms  + hanging_on (42 Hz); - came_to_store_off
+   745700 ms  + lull, pausing_hand, waited, wait_over, lull_due (84 Hz at most)
+   745750 ms  on moving
+   745800 ms  - choosing, hanging_on, rehanded
+   745850 ms  + settled_go, hand_down (81 Hz at most); - at_thing, lull_due, urging 0, 1, 2, 3, wait_over
+   745900 ms  + answer 19 (48 Hz)
+   745950 ms  + renewed (75 Hz)
+   746000 ms  + came_to_store_off, rested_hand (44 Hz at most); - answer 23
+   746050 ms  + better (73 Hz); - acted, aims 2, any_aim, any_held, chosen_any, did 2, fired 2, held_case 23, lull, some_fired, was 0, 10, 3, 4, 6, worked_before 0, 2
+   746100 ms  - hand_down, rested_hand, worked_before 1, 3
+   746200 ms  - better
+   746300 ms  + rehanded (35 Hz)
+   746350 ms  + choosing, urging 2, 3, 0, 1, still_long (71 Hz at most)
+   746400 ms  - pausing_hand, renewed
+   746450 ms  + was 10, 4, 1, 3, 6, chosen_any, worked_before 0, 1, 3, 2, held_case 19, any_held (476 Hz at most); - settled_go
+   746500 ms  - still_long
+   746650 ms  + aims 1, did 1, any_aim, opened 1 (120 Hz at most)
+   746700 ms  + fired 0 (46 Hz)
+   746750 ms  + acted, some_fired (422 Hz at most); - opened 1
+   747000 ms  on arrived, toss_left; off moving
+   747050 ms  + left, brought (300 Hz at most)
+   747100 ms  + works 1, comparing 1, odd 1_0, 1_2 (334 Hz at most)
+   747150 ms  - right, waited
+   747200 ms  off arrived
+   747200 ms  + heeding, hanging_on (38 Hz at most)
+   747350 ms  + wait_over, compared (32 Hz at most)
+   747400 ms  off toss_left
+   747400 ms  + keeping 1, pausing_hand, waited, lull (160 Hz at most)
+   747450 ms  - comparing 1, hanging_on, odd 1_0, 1_2, rehanded
+   747500 ms  - wait_over
+   747550 ms  + hand_down (26 Hz)
+   747600 ms  + settled_go (74 Hz); - choosing, urging 0, 1, 2, 3
+   747750 ms  + renewed, rested_hand (240 Hz at most)
+   747800 ms  - aims 1, brought, fired 0, held_case 19, lull, some_fired, was 1, 10, 3, 4, 6
+   747850 ms  - acted, any_aim, any_held, chosen_any, did 1, hand_down, keeping 1, worked_before 0, 1, 2, 3, works 1
+   747900 ms  - heeding
+   747950 ms  - rested_hand
+   748000 ms  - compared
+   748050 ms  + rehanded, still_long (318 Hz at most)
+   748100 ms  + choosing, urging 1, 2, 0, 3 (194 Hz at most); - renewed
+   748150 ms  + was 3, 9, 4, 6, 1, chosen_any, worked_before 0, 3, 1, 2 (160 Hz at most); - pausing_hand, waited
+   748200 ms  + any_held, held_case 19 (185 Hz at most); - settled_go
+   748250 ms  - still_long
+   748400 ms  + did 3, any_aim, aims 3, opened 3 (410 Hz at most)
+   748450 ms  + acted, some_fired, fired 3 (337 Hz at most)
+   748500 ms  - opened 3
+   748550 ms  on met_any, reward
+   748550 ms  + errand_over, pausing_hand, brought, better, hanging_on (280 Hz at most)
+   748600 ms  + works 3, comparing 3, opened 3, odd 3_1 (312 Hz at most)
+   748650 ms  - acted, aims 3, any_aim, any_held, better, choosing, errand, fired 3, held_case 19, some_fired, urging 0, 1, 2, 3
+   748700 ms  + better, settled_go, heeding (149 Hz at most); - known
+   748750 ms  off met_any, reward
+   748750 ms  - hanging_on
+   748800 ms  - answer 19, opened 3
+   748850 ms  - better
+   748900 ms  + keeping 3, compared (73 Hz at most)
+   748950 ms  - comparing 3, odd 3_1
+   749850 ms  on weigh, new_question
+   749950 ms  - brought, chosen_any, did 3, errand_over, holding, keeping 3, left, pausing_hand, rehanded, was 1, 3, 4, 6, 9, worked_before 0, 1, 2, 3, works 3
+   750000 ms  - heeding
+   750100 ms  - compared
+   750250 ms  off new_question
+   750300 ms  on shown_thing_1, toss_left
+   750300 ms  + left (256 Hz)
+   750500 ms  off shown_thing_1
+   750550 ms  on ended_on
+   750550 ms  + errand, choosing, urging 3, 0, 1, 2, known (300 Hz at most)
+   750600 ms  + was 7, 1, 3, 9, 5, chosen_any, worked_before 0, 3, 1, 2 (219 Hz at most)
+   750650 ms  off ended_on
+   750650 ms  + answer 37, held_case 37 (35 Hz at most); - settled_go
+   750700 ms  off toss_left
+   750700 ms  + any_held (185 Hz)
+   750750 ms  + aims 0, did 0, any_aim, opened 0 (142 Hz at most)
+   750800 ms  + fired 2, some_fired, acted (100 Hz at most)
+   750850 ms  - came_to_thing_off, opened 0
+   750900 ms  on moving
+   750900 ms  + waited (68 Hz)
