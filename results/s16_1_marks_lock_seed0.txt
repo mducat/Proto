@@ -1,0 +1,54 @@
+# D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\marks.py "recruited marks ended" 0 1182000 --gpu {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'ETA': '0.00033', 'GO_BURST': '5', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '192', 'BENCH': 'D:\\dev\\Proto\\results\\scratch\\wt\\experiments\\emergent\\s16_ended_marks\\1_bench'} 2026-12-31T12:47:20
+recruited marks ended, seed 0, 1182 s (simulated in 399 s); trace 500 ms, eta 0.00033
+   173.7 s REWARD better  43.5 spikes a cell: unit 39 want 3 (on 235 ms, off 5 ms before) +3.77 mV; unit 14 want 2 (on 2240 ms, off 1015 ms before) +0.03 mV
+   258.7 s REWARD better  47.1 spikes a cell: unit 5 want 3 (on 280 ms, off 0 ms before) +3.65 mV; unit 13 want 2 (on 540 ms, off 1010 ms before) +0.02 mV
+   299.2 s REWARD better  44.4 spikes a cell: unit 0 want 3 (on 265 ms, off 0 ms before) +4.91 mV; unit 0 want 1 (on 535 ms, off 1030 ms before) +0.03 mV
+   317.4 s REWARD better  41.2 spikes a cell: unit 39 want 3 (on 270 ms, off 0 ms before) +3.35 mV; unit 28 want 2 (on 2220 ms, off 915 ms before) +0.02 mV
+   426.2 s REWARD better  40.5 spikes a cell: unit 0 want 3 (on 275 ms, off 0 ms before) +3.22 mV; unit 3 want 2 (on 490 ms, off 935 ms before) +0.03 mV
+   497.7 s pay    better   6.7 spikes a cell: unit 14 want 2 (on 2240 ms, off 0 ms before) +2.46 mV; unit 14 want 0 (on 470 ms, off 2950 ms before) +0.00 mV
+   498.8 s REWARD better  39.4 spikes a cell: unit 39 want 3 (on 275 ms, off 0 ms before) +3.43 mV; unit 14 want 2 (on 2240 ms, off 935 ms before) +0.03 mV
+   553.4 s REWARD better  41.9 spikes a cell: unit 5 want 3 (on 265 ms, off 0 ms before) +2.83 mV; unit 21 want 2 (on 5095 ms, off 1015 ms before) +0.12 mV
+   603.2 s REWARD better  46.8 spikes a cell: unit 3 want 3 (on 275 ms, off 0 ms before) +3.63 mV; unit 19 want 2 (on 1605 ms, off 1065 ms before) +0.14 mV
+   638.8 s pay    better  16.0 spikes a cell: unit 14 want 2 (on 2260 ms, off 0 ms before) +5.21 mV; unit 36 want 1 (on 505 ms, off 2810 ms before) +0.00 mV
+   639.9 s REWARD better  25.5 spikes a cell: unit 39 want 3 (on 275 ms, off 0 ms before) +1.93 mV; unit 14 want 2 (on 2260 ms, off 920 ms before) +0.02 mV
+   745.7 s pay    better   8.5 spikes a cell: unit 9 want 2 (on 4795 ms, off 0 ms before) +3.57 mV; unit 9 want 1 (on 585 ms, off 5450 ms before) +0.00 mV
+   746.7 s REWARD better  27.7 spikes a cell: unit 0 want 3 (on 275 ms, off 0 ms before) +2.59 mV; unit 9 want 2 (on 4795 ms, off 835 ms before) +0.24 mV
+   778.9 s pay    better  27.9 spikes a cell: unit 1 want 2 (on 525 ms, off 0 ms before) +5.76 mV; unit 1 want 2 (on 565 ms, off 1270 ms before) +5.76 mV
+   779.9 s REWARD better  15.2 spikes a cell: unit 39 want 3 (on 275 ms, off 0 ms before) +1.20 mV; unit 1 want 2 (on 525 ms, off 955 ms before) +0.04 mV
+   864.4 s pay    better   7.5 spikes a cell: unit 10 want 2 (on 5100 ms, off 0 ms before) +2.61 mV; unit 21 want 0 (on 465 ms, off 5785 ms before) +0.00 mV
+   865.5 s REWARD better  37.2 spikes a cell: unit 5 want 3 (on 280 ms, off 0 ms before) +2.41 mV; unit 10 want 2 (on 5100 ms, off 935 ms before) +0.03 mV
+   944.6 s pay    better  16.0 spikes a cell: unit 19 want 2 (on 1575 ms, off 0 ms before) +4.61 mV; unit 19 want 3 (on 490 ms, off 2240 ms before) +0.00 mV
+   945.7 s REWARD better  30.6 spikes a cell: unit 0 want 3 (on 285 ms, off 0 ms before) +3.23 mV; unit 19 want 2 (on 1575 ms, off 910 ms before) +0.05 mV
+   956.3 s pay    better  21.6 spikes a cell: unit 14 want 2 (on 2255 ms, off 0 ms before) +6.16 mV; unit 36 want 1 (on 550 ms, off 2745 ms before) +0.00 mV
+   957.3 s REWARD better  20.3 spikes a cell: unit 39 want 3 (on 255 ms, off 0 ms before) +1.18 mV; unit 14 want 2 (on 2255 ms, off 880 ms before) +0.01 mV
+  1100.2 s pay    better  26.3 spikes a cell: unit 22 want 2 (on 1570 ms, off 0 ms before) +9.44 mV; unit 22 want 3 (on 520 ms, off 2310 ms before) +0.00 mV
+  1101.3 s REWARD better  17.5 spikes a cell: unit 0 want 3 (on 250 ms, off 0 ms before) +1.09 mV; unit 22 want 2 (on 1570 ms, off 900 ms before) +0.06 mV
+  1156.6 s pay    better  27.5 spikes a cell: unit 14 want 2 (on 2305 ms, off 0 ms before) +8.71 mV; unit 36 want 1 (on 590 ms, off 2795 ms before) +0.00 mV
+  1157.8 s REWARD better   7.3 spikes a cell: unit 39 want 3 (on 280 ms, off 0 ms before) +0.54 mV; unit 14 want 2 (on 2305 ms, off 955 ms before) +0.03 mV
+  1175.6 s pay    better  19.8 spikes a cell: unit 13 want 2 (on 485 ms, off 0 ms before) +3.52 mV; unit 10 want 2 (on 5090 ms, off 1225 ms before) +0.00 mV
+  1176.7 s REWARD better  22.1 spikes a cell: unit 5 want 3 (on 280 ms, off 0 ms before) +1.45 mV; unit 13 want 2 (on 485 ms, off 1035 ms before) +0.01 mV
+17 rewards: share of the spikes with the want on 0.08, in the pause 0.92, after the next choice opened 0.000 (most 0.00); 95 % of them in 1815 ms before that opening (least 1815)
+10 other pays: share of the spikes with the want on 0.86, in the pause 0.11, after the next choice opened 0.029 (most 0.29); 95 % of them in 578 ms before that opening (least -360)
+732 openings after an act; ms from the opening:
+  lull        in  731,   6.1 spikes a cell (least 0.7), from -500 to -415 ms (medians)
+  renewed     in  732,  46.1 spikes a cell (least 1.9), from -420 to -60 ms (medians)
+  still_long  in  731,   3.4 spikes a cell (least 1.4), from -120 to 90 ms (medians)
+  rehanded    in  732,  99.6 spikes a cell (least 23.5), from -62 to 495 ms (medians)
+  opened_0    in  134,   2.2 spikes a cell (least 1.1), from 268 to 275 ms (medians)
+  opened_1    in  231,   2.2 spikes a cell (least 1.1), from 265 to 275 ms (medians)
+  opened_2    in  131,   2.3 spikes a cell (least 1.8), from 260 to 270 ms (medians)
+  opened_3    in  234,   3.7 spikes a cell (least 0.9), from 265 to 280 ms (medians)
+  the next want's first spikes 105 ms after it, 5 % of them within 100 ms
+  from the last spike of still_long to the next want's first: 15 ms (median), 5 % under -40, least -965; it overlaps in 230 of 730; the share of the next want's first second fired by then: 0.0095 (most 1.000)
+  over a fifth of that second in 3: (s of the life, spikes a cell of still_long after the want's first, ms of the last after the opening) [(np.float64(695.485), 2.35, 995), (np.float64(801.8), 0.05, 520), (np.float64(935.315), 0.05, 405)]
+what a pay gives with other marks (the act paid; the act before), mV before the ceiling, rewards then other pays:
+  as written           2.61; 1.30 (17) | 5.26; 0.69 (10)
+  ended by still_long  2.61; 0.05 (17) | 5.21; 0.58 (10)
+  ended by rehanded    0.02; 0.00 (17) | 0.55; 0.16 (10)
+  ended by renewed     2.61; 0.00 (17) | 5.21; 0.57 (10)
+  ended by lull        2.61; 0.00 (17) | 2.59; 0.03 (10)
+  150 ms               1.24; 0.00 (17) | 1.80; 0.28 (10)
+  100 ms               0.79; 0.00 (17) | 1.22; 0.20 (10)
+acts nothing pays: want, ms on, marks laid, marks a second on: 0: 1054 ms, 2211, 2098 (141); 1: 515 ms, 1006, 1953 (234); 2: 1109 ms, 2429, 2190 (114); 3: 519 ms, 1020, 1964 (229)
+at 17 rewards: the act paid +2.61 ± 0.29 mV, the act before +0.05 ± 0.01 mV, whose want had stopped 955.59 ± 15.27 ms before
+at 10 other pays: the act paid +5.21 ± 0.76 mV, the act before +0.58 ± 0.58 mV, whose want had stopped 2958.00 ± 484.01 ms before
