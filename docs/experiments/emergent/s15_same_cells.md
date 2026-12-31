@@ -652,7 +652,9 @@ mechanism, what is foretold with what would refute it, and how second writings a
 ### What the kept lives show (read again, no run)
 
 The lives S11.3 kept of its agent at the hop as it was (seeds 4, 6 and 9, 24 needs; rows `S11C_2026-12-30_172256`,
-cells in `results/scratch/s11c_cells_*`), read cell by cell. A trace on three lives, not a judgment. The network
+cells in `results/scratch/s11c_cells_*`), read cell by cell by the readers beside the experiment (`lives_notes.py`,
+`lives_token.py`, `lives_rates.py`, `lives_wipe.py`, `lives_pool.py`, `lives_naming.py`, each `PREFIX SEED...`; no
+run). A trace on three lives, not a judgment. The network
 writes sixteen facts there: nine for the first time and seven again (six a second time, one a third). Mean ±
 standard error over the writings.
 
@@ -679,10 +681,10 @@ standard error over the writings.
   (69 to 215, the longest 296; the 127 hops that hold): some 80 ms from the relation in the median. At a note the
   pool opens **87 ± 6 ms** after the wipe's last spike (42 to 127 over the sixteen). In the 250 ms before it opens
   no cell of the area fires in 11 notes of 16, and 1 to 6 in the five others.
-- **A signal of a fact that answers is already there.** The area's inhibitory pool (`on_pool`) is silent in each of
-  the 390 bins of 50 ms where fewer than 30 cells of the area fire, and fires at 55 to 70 Hz on average in the 554
-  where 30 or more do (up to 114). At the hops that hold its highest rate is 91 Hz in the median; at the 17 that
-  fail it stays at 0.
+- **A signal of a fact that answers is already there.** The area's inhibitory pool (`on_pool`) is silent in the 390
+  bins of 50 ms where fewer than 30 cells of the area fire (0.0 Hz on average, never over 1), and fires at 55 to
+  70 Hz on average in the 547 where 30 to 99 do (up to 114). At the hops that hold its highest rate is 91 Hz in the
+  median; at the 17 that fail it stays at 0.
 - **How long a fact takes, and what passes for one.** Questions name a relation for 251 ms (214 to 286). On seeds 4,
   6 and 9 a fact lights in 359 of 393 namings; counted from the relation's first spikes in bins of 50 ms: 6, 140,
   131, 70 and 12. In the 34 others at most 34 cells fire in 50 ms and the pool has one stray spike in 2 (never
