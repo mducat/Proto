@@ -1,6 +1,6 @@
-"""A cell of S16 (192 needs, two useless senses) by stretches of 24 needs: cells.py ROWS.json ...     (the files of one condition are read together)
+"""A cell of S16 (192 needs, two useless senses) by stretches of 24 needs: cells.py [--first] ROWS.json ...     (the files of one condition are read together)
 
-Per life, mean ± standard error over lives: needs met in the four right acts, all of them and those that touch no held situation (a want that is not the right one, chosen in 90 % of the visits of the second half, 4 visits or more: `locked.py`'s count);
+Per life, mean ± standard error over lives: needs met in the four right acts, all of them and those that touch no held situation (a want that is not the right one, chosen in 90 % of the visits of the second half, 4 visits or more: `locked.py`'s count; with --first, of the first choices of the visits, a visit being a run of acts at one pattern within a need);
 the narrow useless act (`go` at the thing, `back` at the store with it) a need; and the need from which each situation's right want comes first at every later visit (medians over the patterns that are not held)."""
 import json
 import sys
@@ -10,8 +10,9 @@ import numpy as np
 
 RIGHT = {0: 0, 1: 1, 2: 0, 3: 2, 4: 2, 5: 3}
 err = lambda v, d=2: f"{np.nanmean(v):.{d}f} ± {np.nanstd(v, ddof=1) / np.sum(~np.isnan(v)) ** .5:.{d}f}"
+FIRST = "--first" in sys.argv
 cells = defaultdict(list)
-for f in sys.argv[1:]:
+for f in [a for a in sys.argv[1:] if a != "--first"]:
     for condition, rows in json.load(open(f, encoding="utf8"))["rows"].items():
         cells[condition] += rows
 for condition, rows in cells.items():
@@ -26,9 +27,9 @@ for condition, rows in cells.items():
             elif kind == "met":
                 met[int(label)] = got
         n = len(met)
-        held = set()
+        held, opening = set(), [i == 0 or acts[i - 1][0] != a[0] or acts[i - 1][2] != a[2] for i, a in enumerate(acts)]
         for p in {a[2] for a in acts}:
-            late = [a[1] for a in acts if a[2] == p and a[0] >= n // 2]
+            late = [a[1] for a, new in zip(acts, opening) if a[2] == p and a[0] >= n // 2 and (new or not FIRST)]
             if len(late) >= 4 and any(late.count(w) >= .9 * len(late) and w != RIGHT[p % 6] for w in set(late)):
                 held.add(p)
         by = defaultdict(list)
@@ -44,7 +45,7 @@ for condition, rows in cells.items():
             wrong = [a[0] for a in acts if a[2] == p and a[1] != RIGHT[p % 6]]
             if sum(a[2] == p for a in acts) >= 4:
                 known[p % 6].append(max(wrong, default=-1) + 1)
-    print(f"== {condition}, {len(lives)} lives ({min(x['seed'] for x in lives)} to {max(x['seed'] for x in lives)}), {n} needs: the order at the end {sum(x['end'] for x in lives)}; situations held {[x['held'] for x in lives]}, in all {sum(x['held'] for x in lives)}")
+    print(f"== {condition}, {len(lives)} lives ({min(x['seed'] for x in lives)} to {max(x['seed'] for x in lives)}), {n} needs: the order at the end {sum(x['end'] for x in lives)}; situations held{' (first choices)' if FIRST else ''} {[x['held'] for x in lives]}, in all {sum(x['held'] for x in lives)}")
     print(f"   needs of the last 24 in four acts {err([24 * x['all'][-1] for x in lives], 1)}: {[round(24 * x['all'][-1]) for x in lives]}")
     for name, key, d in (("in four acts, all needs", "all", 2), ("in four acts, no held situation", "free", 2), ("such needs, of 24", "kept", 1), ("narrow useless act a need", "narrow", 2)):
         print(f"   {name:32s} " + " | ".join(err([x[key][k] for x in lives], d) for k in range(len(lives[0][key]))))
