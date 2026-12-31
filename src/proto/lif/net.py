@@ -536,7 +536,8 @@ def several(circuit: Circuit, agents: list[str], channels: list[tuple[str, str, 
                         for p in circuit.populations]
         projections += [replace(p, name=f"{a}_{p.name}", source=f"{a}_{p.source}", target=f"{a}_{p.target}",
                                 gate=f"{a}_{p.gate}" if p.gate else "", clear=f"{a}_{p.clear}" if p.clear else "",
-                                scaler=f"{a}_{p.scaler}" if p.scaler else "")
+                                scaler=f"{a}_{p.scaler}" if p.scaler else "",
+                                ender=f"{a}_{p.ender}" if p.ender else "")
                         for p in circuit.projections]
     for heard, said, w in channels:
         ears, mouths = members(heard), members(said)

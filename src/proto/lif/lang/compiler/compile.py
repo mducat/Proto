@@ -369,7 +369,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return dict.fromkeys(["_BOTH", "_GATE", "_L", "_N", "_D", "_any", "_slow", "_encode", "_decode", "_permute", "_unpermute",
                               "_opts", "_module", "_enter", "_names", "_input", "_relay", "_state", "_register",
                               "_write", "_let", "_until", "_hold", "_drive", "_floor", "_wta", "_encode_into",
-                              "_decode_into", "_lesion", "_balance", "_rewarded", "_punished", "_scaled", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
+                              "_decode_into", "_lesion", "_balance", "_rewarded", "_punished", "_unmarked", "_scaled", "_free", "_atleast", "_axis", "_only", "_bind", "_unbind", "_weights", "_ring",
                               "_agents", "_channel"])
     net, dry = scope.net, scope.dry
 
@@ -761,6 +761,25 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         net._joined = None
         return None
 
+    def unmarked(target, source, by, inline):
+        """`x += y unmarked by e`: each spike of `e` puts to zero the marks of the synapses an `x += y rewarded by r` made
+        before (`motifs.reward`): what is paid after it no longer reaches what was done before it. A circuit without
+        the line is as it was."""
+        if dry:
+            return None
+        if inline:
+            raise KeyError(f"`... unmarked by ...` takes no value, not {sorted(inline)}")
+        wires = {p.name: i for i, p in enumerate(net._wires)}
+        for y in _signals(source):
+            for t in _signals(target):
+                i = wires.get(f"{y}_rewarded_{t}")
+                if i is None or net._wires[i].ender:
+                    raise KeyError(f"`{t} += {y} unmarked by ...`: no synapses of `{t} += {y} rewarded by ...` before "
+                                   "this line, or unmarked already")
+                net._wires[i] = dataclasses.replace(net._wires[i], ender=one(by))
+        net._joined = None
+        return None
+
     def atleast(name, n, source, inline, *others):
         """`x = atleast(n, xs) | y`: a population `x` that sums `xs` (a `+=`) against a floor (the tonic input), so
         that n of them firing together fire it and fewer do not: as tuned by its floor, which the compiler does not
@@ -849,7 +868,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         "_channel": lambda heard, said, o: None if dry else net.channels.append((heard, said, float(o["w"]))),
         "_only": lambda *names: None if dry else scope.only.extend(names),
         "_bind": bind, "_balance": balance, "_rewarded": rewarded,
-        "_unbind": unbind, "_punished": punished, "_scaled": scaled,
+        "_unbind": unbind, "_punished": punished, "_unmarked": unmarked, "_scaled": scaled,
     }
 
     def tracked(fn):
@@ -986,7 +1005,7 @@ def _check_names(scope: Scope) -> None:
     made = {p.name for p in circuit.populations}
     missing: dict[str, list[str]] = {}
     for p in circuit.projections:
-        for end in (p.source, p.target, p.gate, p.clear, p.scaler):
+        for end in (p.source, p.target, p.gate, p.clear, p.scaler, p.ender):
             if end and end not in made:
                 missing.setdefault(end, []).append(p.name)
     if not missing:

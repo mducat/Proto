@@ -6,7 +6,7 @@ import numpy as np
 
 from ..circuit import Circuit, build, namespace
 from ..config import LIFConfig
-from ..synapses import draw, scaler, third, weights_of
+from ..synapses import draw, ender, scaler, third, weights_of
 from . import INPUT_DRIVE, REST, _on
 
 
@@ -42,7 +42,7 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
         source, target = slices[p.source], slices[p.target]
         n_pre, n_post = source.stop - source.start, target.stop - target.start
         pre, post = draw(p, seed, n_pre, n_post)
-        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], [], [], [], [], p.synapse])
+        entry = kinds.setdefault((p.model, p.on_pre, p.on_post, p.switches), [[], [], [], [], [], [], p.synapse, []])
         entry[0].append(pre + source.start)
         entry[1].append(post + target.start)
         entry[2].append(np.full(len(pre), weights_of(p, pre, post)))
@@ -51,8 +51,9 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
             entry[3].append(gate)
             entry[4].append(clear)
             entry[5].append(scaler(p, pre, post, slices))
+            entry[7].append(ender(p, pre, post, slices))
     objects = {"neurons": group, "spikes": b2.SpikeMonitor(group, name="spikes")}
-    for k, ((model, on_pre, on_post, switches), (pre, post, w, gate, clear, scales, synapse)) in enumerate(kinds.items()):
+    for k, ((model, on_pre, on_post, switches), (pre, post, w, gate, clear, scales, synapse, ends)) in enumerate(kinds.items()):
         synapses = b2.Synapses(group, group, model=model, on_pre=on_pre or None, on_post=on_post or None,
                                namespace=constants, name=f"synapses_{k}")
         synapses.connect(i=np.concatenate(pre), j=np.concatenate(post))
@@ -74,6 +75,13 @@ def build_merged(circuit: Circuit, c: LIFConfig, constants: dict, seed: int) -> 
                                   name=f"synapses_{k}_punished", order=-1)
                 dip.connect(i=punisher[heard], j=heard)
                 objects[dip.name] = dip
+            ending = np.concatenate(ends)
+            heard = np.flatnonzero(ending >= 0)
+            if len(heard):  # what ends the marks, after both (objects of one order run by name: paid, punished, unmarked)
+                end = b2.Synapses(group, synapses, on_pre=synapse.unmarked(), namespace=constants,
+                                  name=f"synapses_{k}_unmarked", order=-1)
+                end.connect(i=ending[heard], j=heard)
+                objects[end.name] = end
         elif gate:
             # Brian2 numbers the synapses in the order they are connected, so the k-th pair given is synapse k. Each
             # gate or clear neuron's spike stamps its time on the synapses that listen to it, before they transmit

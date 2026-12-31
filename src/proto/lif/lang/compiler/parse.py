@@ -382,6 +382,8 @@ def _statement(s: str) -> str:
         out = "; ".join(f"_until({_expr(m.group(1))}, {_expr(c)}, {_opts(opts)})" for c in _commas(m.group(2)))
     elif m := re.fullmatch(r"(.+?)\s*\+=\s*(.+?)\s+punished\s+by\s+(.+)", head):  # and what takes from it at once
         out = f"_punished({_expr(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(opts)})"
+    elif m := re.fullmatch(r"(.+?)\s*\+=\s*(.+?)\s+unmarked\s+by\s+(.+)", head):  # and what ends its marks
+        out = f"_unmarked({_expr(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(opts)})"
     elif m := re.fullmatch(r"(.+?)\s*\+=\s*(.+?)\s+rewarded\s+by\s+(.+)", head):  # learned from a late reward
         out = f"_rewarded({_expr(m.group(1))}, {_expr(m.group(2))}, {_expr(m.group(3))}, {_opts(opts)})"
     elif m := re.fullmatch(r"(.+?)\s*\+=\s*(.+)", head):

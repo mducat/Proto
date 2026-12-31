@@ -166,6 +166,30 @@ def test_a_futile_choice_is_punished_through_the_synapses_the_library_made():
     assert all(p.clear == p.target.replace("go", "futile") and p.synapse.dip > 0 for p in dipped.values())
 
 
+def test_what_ends_the_marks_is_told_by_a_line_of_its_own_and_changes_nothing_else(tmp_path):
+    from proto.lif.circuit import fingerprint
+    from proto.lif.lang.compiler.parse import translate
+    from proto.lif.lang.runner.protocol import experiment
+
+    assert translate("go += fact unmarked by over").startswith("_unmarked(")
+    root = Path(__file__).resolve().parents[1] / "experiments" / "emergent" / "s13_steady_signal" / "1_bench"
+    for file in root.glob("circuit.*"):
+        (tmp_path / file.name).write_text(file.read_text(encoding="utf-8"), encoding="utf-8")
+    plain = experiment(str(root)).build("recruited")[1]
+    assert not any(p.ender for p in plain.projections)
+    text = (tmp_path / "circuit.net").read_text(encoding="utf-8")
+    line = next(l for l in text.splitlines() if "punished by" in l and "+=" in l and not l.strip().startswith("#"))
+    ended = line.split(" punished by")[0].split(":")[0] + " unmarked by tonic"
+    (tmp_path / "circuit.net").write_text(text.replace(line, line + "\n" + ended), encoding="utf-8")
+    made = experiment(str(tmp_path)).build("recruited")[1]
+    ends = {p.target.split("_")[0]: p.ender for p in made.projections if p.synapse.rule == "reward"}
+    assert ends == {"go": "tonic", "worth": ""}
+    assert fingerprint(made) != fingerprint(plain)
+    from dataclasses import replace
+
+    assert fingerprint(replace(made, projections=tuple(replace(p, ender="") for p in made.projections))) == fingerprint(plain)
+
+
 def test_a_modulator_scales_the_synapses_the_library_made():
     from proto.lif.lang.compiler.parse import translate
     from proto.lif.lang.runner.protocol import experiment

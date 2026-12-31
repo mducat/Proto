@@ -83,3 +83,11 @@ def scaler(p, pre: np.ndarray, post: np.ndarray, slices: dict) -> np.ndarray:
         return np.full(len(pre), -1, np.int64)
     s = slices[p.scaler]
     return s.start + (2 * pre + post) % (s.stop - s.start)
+
+
+def ender(p, pre: np.ndarray, post: np.ndarray, slices: dict) -> np.ndarray:
+    """The neuron that ends the marks of each synapse learned from a reward (`Projection.ender`), or -1, as `third`."""
+    if not p.ender:
+        return np.full(len(pre), -1, np.int64)
+    s = slices[p.ender]
+    return s.start + (pre + 3 * post) % (s.stop - s.start)

@@ -349,6 +349,43 @@ def test_what_punishes_takes_from_the_same_synapses_as_on_brian2():
     assert w_gpu[1] < w_gpu[0] < 0.95, w_gpu
 
 
+@pytest.mark.parametrize("ripen", [0.0, 100.0])
+def test_what_ends_a_mark_keeps_a_later_reward_from_it_as_on_brian2(ripen):
+    # `x` fires with `y`, what ends the marks fires, `z` fires with `y`, and the reward comes: `z` alone is paid, and `w`,
+    # which fires with `x` and whose marks nothing ends, is paid too
+    from dataclasses import replace
+
+    from proto.lif.motifs import reward
+
+    c = replace(LIFConfig(), noise=0.0)
+    parts = [source(c, n) for n in "xzwyre"]
+    circuit = sum(parts[1:], parts[0]) + Circuit((), tuple(
+        reward(f"{s}_to_y", s, "y", "r", w=1.0, eta=0.06, cost=0.001, w_max=3.0, trace=800.0, ripen=ripen,
+               ender="" if s == "w" else "e") for s in "xzw"))
+    benches = [B(circuit, c, seed=1) for B in (GpuBench, Bench)]
+    for bench in benches:
+        for first in (True, False):
+            for name in ("xw" if first else "z"):
+                bench.set(name, True, 25.0)
+            bench.set("y", True, 20.0)
+            bench.run(150)
+            for name in "xzwy":
+                bench.set(name, False)
+            bench.run(50)
+            bench.set("e", first, 25.0)
+            bench.run(60)
+            bench.set("e", False)
+            bench.run(50)
+        bench.set("r", True, 25.0)
+        bench.run(100)
+    gpu, brian = benches
+    for name in "xyzwre":
+        assert np.array_equal(np.round(gpu.spike_times(name) / c.dt), np.round(brian.spike_times(name) / c.dt)), name
+    w_gpu, w_brian = (b.weights(["x", "z", "w"], ["y"], plastic=True)[:, 0] for b in benches)
+    assert np.allclose(w_gpu, w_brian, atol=1e-3), (w_gpu, w_brian)
+    assert w_gpu[0] < 1.0 and w_gpu[1] > 1.1 and w_gpu[2] > 1.05, w_gpu
+
+
 def test_a_mark_that_ripens_is_paid_late_and_not_at_once_as_on_brian2():
     # `x` with `y` and the reward just after, `z` with `y` and the reward 300 ms after: `z` gains more
     from dataclasses import replace

@@ -46,7 +46,7 @@ import numpy as np  # noqa: E402
 
 from ..circuit import BURST, SCALED, Circuit
 from ..config import LIFConfig
-from ..synapses import draw, scaler, third, weights_of
+from ..synapses import draw, ender, scaler, third, weights_of
 from ..synapses import key as key_of
 from . import INPUT_DRIVE, REST, _on
 
@@ -288,6 +288,20 @@ extern "C" __global__ void punish(
         }
 }
 
+// what ends the marks (`x += y unmarked by e`): a spike puts them to zero
+extern "C" __global__ void unmark(
+        const unsigned int* step_p, const int* spikes, const int* counts, const int* u_start, const int* u_synapse,
+        float* r_e, float* r_green) {
+    unsigned int step = *step_p;
+    int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32, lane = threadIdx.x % 32;
+    int warps = gridDim.x * blockDim.x / 32, count = counts[step & 1];
+    for (int k = warp; k < count; k += warps)
+        for (int c = u_start[spikes[k]] + lane; c < u_start[spikes[k] + 1]; c += 32) {
+            r_e[u_synapse[c]] = 0.0f;
+            r_green[u_synapse[c]] = 0.0f;
+        }
+}
+
 extern "C" __global__ void paid_pre(
         int n, const unsigned int* step_p, const int* spikes, const int* counts, long long* inputs,
         unsigned char* touched, const int* r_start, const int* r_post, const float* r_w, float* r_r1, int* r_seen,
@@ -409,7 +423,8 @@ def _copy_of_circuit(circuit: Circuit, seed: int, offset: int) -> dict:
             part += (gate + offset, np.where(clear >= 0, clear + offset, -1), np.where(scales >= 0, scales + offset, -1))
         if kind[0] == "reward":  # the neuron of the reward each synapse listens to, and of what punishes (-1: none)
             gate, clear = third(p, pre, post, slices)
-            part += (gate + offset, np.where(clear >= 0, clear + offset, -1))
+            ends = ender(p, pre, post, slices)
+            part += (gate + offset, np.where(clear >= 0, clear + offset, -1), np.where(ends >= 0, ends + offset, -1))
         groups[kind[0]].append(part)
     return {"n": start, "slices": slices, "sizes": {p.name: p.size for p in circuit.populations},
             "drive": np.concatenate(drive) if drive else np.zeros(0, np.float32), "groups": groups}
@@ -513,6 +528,7 @@ class _Network:
                                                               for f in ("neurons", "pre", "post", "advance"))
         self._rewarded = [module.get_function(f) for f in ("pay", "paid_pre", "mark")] if len(self.r["w"]) else None
         self._punish = module.get_function("punish") if len(self.r["p_synapse"]) else None
+        self._unmark = module.get_function("unmark") if len(self.r["u_synapse"]) else None
         self.step_d = cp.zeros(1, cp.uint32)  # the step's number, as the kernels read it
         self._graph, self._stream = None, None
         # a tap on the spikes recorded, for a run that reads some populations as it goes (`proto.lif.live`):
@@ -631,6 +647,9 @@ class _Network:
         punisher = all_of(lambda k, q: q[6], np.int32)[order]
         heard = np.flatnonzero(punisher >= 0)
         by_punisher, p_start = _by_source(punisher[heard], n)
+        ending = all_of(lambda k, q: q[7], np.int32)[order]
+        ended = np.flatnonzero(ending >= 0)
+        by_ender, u_start = _by_source(ending[ended], n)
         values = np.array(kinds or [(0, 0, 0, 1, 1, 0, 0, 0)], np.float32)
         self.r = dict(start=cp.asarray(start), post=cp.asarray(post[order]), w=cp.asarray(w),
                       r1=cp.zeros(m, cp.float32), seen=cp.zeros(m, cp.int32), e=cp.zeros(m, cp.float32),
@@ -639,7 +658,8 @@ class _Network:
                       copy=cp.asarray(copy.astype(np.uint16)), c_start=cp.asarray(c_start),
                       c_synapse=cp.asarray(by_post.astype(np.int32)), g_start=cp.asarray(g_start),
                       g_synapse=cp.asarray(by_gate.astype(np.int32)), p_start=cp.asarray(p_start),
-                      p_synapse=cp.asarray(heard[by_punisher].astype(np.int32)),
+                      p_synapse=cp.asarray(heard[by_punisher].astype(np.int32)), u_start=cp.asarray(u_start),
+                      u_synapse=cp.asarray(ended[by_ender].astype(np.int32)),
                       **{name: cp.asarray(values[:, k].copy()) for k, name in enumerate(("eta", "cost", "wmax", "tau",
                                                                                        "trace", "dip", "ripen",
                                                                                        "burst"))})
@@ -692,6 +712,9 @@ class _Network:
                     self.step_d, self.spikes, self.counts, r["p_start"], r["p_synapse"], r["w"], r["e"], r["marked"],
                     r["kind"], r["dip"], r["wmax"], r["trace"], self.learning_on, r["copy"], r["green"],
                     r["ripen"]))
+            if self._unmark:
+                self._unmark((grid_s,), (threads,), (self.step_d, self.spikes, self.counts, r["u_start"],
+                                                     r["u_synapse"], r["e"], r["green"]))
             paid_pre((grid_s,), (threads,), (np.int32(n), self.step_d, self.spikes, self.counts, self.inputs,
                                              self.touched, r["start"], r["post"], r["w"], r["r1"], r["seen"],
                                              r["kind"], r["tau"]))

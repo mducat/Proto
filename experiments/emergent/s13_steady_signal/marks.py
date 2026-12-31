@@ -4,7 +4,8 @@
 
 A want `fact_s` onto `go_c` is marked by each spike of `go_c` whose cell is in a burst (over `burst` spikes of late, 50 ms) with its fact cell's spikes of the last 20 ms; the mark fades over `trace` ms and each spike of `better` pays it
 `eta` times. The marks are recomputed here from the populations' rates (every cell taken as the average one: the GPU's bench does not keep which cell fired). For every pay (`better` over 20 Hz): what the act paid and the one before gain by it,
-before the ceiling of 8 mV, and how long before the pay each want stopped firing."""
+before the ceiling of 8 mV, and how long before the pay each want stopped firing. Then where the pay falls: the share of its spikes while the want is on, in the pause, and after the next choice has opened (`choosing` comes back on);
+and, round each opening of a choice, when the stages that could end a mark fire and how much (spikes a cell), against the first spike of the next want."""
 import os
 import sys
 import time
@@ -68,6 +69,39 @@ if __name__ == "__main__":
               + "; ".join(f"unit {a[0]} want {a[1]} (on {(a[3] - a[2]) * STEP} ms, off {max(0, k - a[3]) * STEP} ms before) +{g:.2f} mV" for a, g in list(zip(past, gain))[::-1]), flush=True)
         if len(past) == 2:
             rows.append((paid, gain[1], gain[0], max(0, k - past[0][3]) * STEP))
+    choosing = smooth(count("choosing")) > 30
+    opens = np.flatnonzero(choosing[1:] & ~choosing[:-1]) + 1
+    for what, some in (("rewards", [k for k in starts if reward[max(0, k - 10):k + 50].sum() * hz / 60 > 10]), ("other pays", [k for k in starts if reward[max(0, k - 10):k + 50].sum() * hz / 60 <= 10])):
+        split = []
+        for k in some:
+            a = [a for a in acts if a[2] < k + 10][-1:]
+            if not a:
+                continue
+            off = a[0][3] + 1
+            after = next((o for o in opens if o > off), len(better))
+            stop = min(k + 200, len(better))                                  # one second
+            whole = better[k - 4:stop].sum()
+            lone = better[k - 4:min(stop, off)].sum() if off > k - 4 else 0
+            late = better[max(k - 4, after):stop].sum() if after < stop else 0
+            last = max((j for j in range(k - 4, stop) if better[k - 4:j].sum() < .95 * whole), default=k)
+            split.append((lone / whole, (whole - lone - late) / whole, late / whole, (after - last) * STEP))
+        if split:
+            print(f"{len(split)} {what}: share of the spikes with the want on {np.mean([x[0] for x in split]):.2f}, in the pause {np.mean([x[1] for x in split]):.2f}, after the next choice opened {np.mean([x[2] for x in split]):.3f} (most {max(x[2] for x in split):.2f}); "
+                  f"95 % of them in {np.median([x[3] for x in split]):.0f} ms before that opening (least {min(x[3] for x in split)})")
+    any_go, renewed = sum(G), count("renewed")
+    inner = [o for o in opens if 100 < o < len(better) - 200 and renewed[o - 60:o].sum() > .5]    # the openings after an act, not at a need's start
+    print(f"{len(inner)} openings after an act; ms from the opening:")
+    for name in ("lull", "renewed", "still_long", "rehanded", "opened_0", "opened_1", "opened_2", "opened_3"):
+        if name not in bench.sizes:
+            continue
+        x = count(name)
+        near = [x[o - 100:o + 100] for o in inner]
+        cells = [n.sum() for n in near if n.sum() > .2]
+        if cells:
+            first, last = [np.percentile([f(np.flatnonzero(n > .02)) for n in near if n.sum() > .2], 50) * STEP - 500 for f in (np.min, np.max)]
+            print(f"  {name:11s} in {len(cells):4d}, {np.mean(cells):5.1f} spikes a cell (least {min(cells):.1f}), from {first:.0f} to {last:.0f} ms (medians)")
+    lag = [np.flatnonzero(any_go[o:o + 200] > .02) for o in inner]
+    print(f"  the next want's first spikes {np.median([x[0] for x in lag if len(x)]) * STEP:.0f} ms after it, 5 % of them within {np.percentile([x[0] for x in lag if len(x)], 5) * STEP:.0f} ms", flush=True)
     for what, some in (("rewards", [r for r in rows if r[0]]), ("other pays", [r for r in rows if not r[0]])):
         if len(some) > 1:
             e = lambda j: f"{np.mean([r[j] for r in some]):.2f} ± {np.std([r[j] for r in some], ddof=1) / len(some) ** .5:.2f}"

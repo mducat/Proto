@@ -204,6 +204,9 @@ class Projection:
     # for bound synapses: the population whose firing scales what they transmit (`Synapse.scale`), as a modulator does
     # ("": none). Left out of the fingerprint when empty.
     scaler: str = ""
+    # for synapses learned from a reward: the population whose spikes put their marks to zero (`motifs.reward`; "": none,
+    # they fade alone). Left out of the fingerprint when empty.
+    ender: str = ""
     # for connect "matrix": the key of a weight matrix (source neurons x target neurons, mV per spike, 0 for no
     # synapse) kept by `synapses.matrix` (a hash of its values). Left out of the fingerprint when empty.
     matrix: str = ""
@@ -347,6 +350,10 @@ class Synapse:
         return (f"w_post = clip(w_post + learning_post * {self.a_plus}*mV * {self._ripe}"
                 f", 0*mV, {self.w_max}*mV)")
 
+    def unmarked(self) -> str:
+        """reward: what a spike of the neuron that ends the marks does to a synapse that listens to it (Brian2's code)."""
+        return "trace_post = 0" + ("\ngreen_post = 0" if self.ripen else "")
+
     def punished(self) -> str:
         """reward: what a spike of the punishing neuron does to a synapse that listens to it (Brian2's code)."""
         return (f"w_post = clip(w_post - learning_post * {self.dip}*mV * {self._ripe}"
@@ -390,7 +397,7 @@ class Circuit:
 def _fields(p: Projection) -> dict:
     """A projection's fields, those added since the first fingerprints (`gate`, `clear`) only where given."""
     data = asdict(p)
-    for late in ("gate", "clear", "scaler", "matrix"):
+    for late in ("gate", "clear", "scaler", "ender", "matrix"):
         if not data[late]:
             del data[late]
     for note in ("synapse", "role"):  # what the projection says of itself, from the fields above
@@ -430,7 +437,7 @@ def shape(circuit: Circuit, config: LIFConfig | None = None, rounds: int = 12, d
 
     def third(p):  # a bound projection's gate and clear, as the colours of their populations
         return ((colour[p.gate], colour[p.clear] if p.clear else "") if p.gate else ()) + (
-            (colour[p.scaler],) if p.scaler else ())
+            (colour[p.scaler],) if p.scaler else ()) + ((colour[p.ender],) if p.ender else ())
 
     colour = {p.name: hashlib.sha256(json.dumps([p.size, p.equations, p.per, p.spiking, p.on_spike,
                                                  sorted(p.initial.items())], default=repr).encode()).hexdigest()
@@ -447,6 +454,8 @@ def shape(circuit: Circuit, config: LIFConfig | None = None, rounds: int = 12, d
                     outs[p.clear].append(repr(("clears", link(p), colour[p.target])))
                 if p.scaler:
                     outs[p.scaler].append(repr(("scales", link(p), colour[p.target])))
+                if p.ender:
+                    outs[p.ender].append(repr(("ends the marks of", link(p), colour[p.target])))
         colour = {name: hashlib.sha256(repr((c, sorted(ins[name]), sorted(outs[name]))).encode()).hexdigest()
                   for name, c in colour.items()}
     data = sorted(colour.values()) + ([json.dumps(asdict(config), sort_keys=True, default=repr)] if config else [])
