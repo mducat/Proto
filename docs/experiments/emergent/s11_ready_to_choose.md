@@ -4,21 +4,23 @@
 bars passed: a choice is taken with no clock, when one option stands alone; how long the network waits is learned from
 its errors and from the time it spends, to the same point from too little and from too much caution (2.89 ± 0.05 and
 3.03 ± 0.05 mV, started at 2.5 and 5.0); errors twice as long make it more cautious (3.41 ± 0.05) and slower (1129 ms
-against 960). In the agent (steps 2 to 4; tuning seeds only, lives of 24 needs, GPU; not reported): the caution on
-the choice of a want buys nothing (a negative finding). A fixed step off a want after an act with nothing felt holds
-on sixteen lives it was not built on (8 pairs): in the first three needs the acts of the hand with nothing felt are
-0.54 ± 0.04 of those without it, fewer in 8 pairs of 8, with as many needs met (22.9 ± 0.5 against 22.6 ± 0.3) and
-the order learned in 7 lives against 4; it saves no time there (more walks). The faults met on the first six lives
-are the agent's own, with the step or without, and three lives kept cell by cell trace them: a hop of a question
-fails when its fact is slow to light (a relation lasts 250 ms; the 126 hops that hold light within 180); a store is
-named in place of the key when cells of an older fact, taken by a later writing, stand after the hop (4 of the 15
-asks where 10 or more stand, none of the 29 where 4 or fewer do); a want is repeated to the need's time limit when
-the signal that pays fires all through the run (4 runs of 5). The first is repaired by time: with a relation named
-two beats and a beat more a hop (0.26 s more a question for a key, the agent's values since), on eight tuning lives
-paired with themselves, asks for a key that name nothing fall from 10 to 1 and facts written again from 10 to 1 (the
-bars written before: 4 and 5), with as many needs met (23.4 ± 0.3 against 22.9 ± 0.5), no longer lives, and the
-order learned in 8 lives of 8; the longer naming alone repairs half (4 and 4). A report of the step and of the hop on
-report seeds 300 to 311 is running, its bars written before.**
+against 960). In the agent (steps 2 to 4; lives of 24 needs, GPU, not checked on Brian2): the caution on the choice
+of a want buys nothing (a negative finding, tuning lives). Two things are reported on twelve report seeds (300 to
+311, three conditions paired by seed, the bars written before and all held). A fixed step off a want after an act
+with nothing felt halves the acts of the hand with nothing felt (0.45 ± 0.04 of those without it in the first three
+needs, 0.49 ± 0.03 over the life, fewer in 12 pairs of 12), meets 0.8 ± 0.2 more needs of 24 (23.0 ± 0.3 against
+22.2 ± 0.4) and saves 224 ± 47 s of a life of 1,195 (12 of 12), all before the order is known: the order is known at
+the same need (13.1 ± 0.8 against 12.9 ± 0.6), in as many lives (11 of 12). A beat more a hop of a question (a
+relation named two beats, 0.26 s more a question for a key: the agent's values since 2026-12-31) takes the asks for a
+key that name nothing from 20 to 6 and the facts written again from 14 to 4, with 23.0 ± 0.3 needs met against
+21.0 ± 1.2, the order learned in 11 lives against 8 and the lives no longer: five facts of the 36 shown (three
+lives) are slow to light, each fails in 2 asks of 3 with the hop as it was (92 of 138) and in 1 of 4 with the beat
+more (24 of 97), the 31 others in 2.8 % and 0.5 %. Foretold wrong, with no bar: the step was to save no time, and
+first hops to fail in under 1 ask of 100 with the beat more (2.3 %). The agent as reported loses 12 needs of 288:
+7 at their time limit in the first three needs, 2 to a slow fact, 3 where an act or its pause does not end (not
+traced). Two other faults traced cell by cell on tuning lives are not repaired, and came in none of the 36 report
+lives: a store named in place of the key when cells of an older fact, taken by a later writing, stand after the hop;
+a want repeated to the need's time limit when the signal that pays fires all through the run (S13's subject).**
 Folder: `experiments/emergent/s11_ready_to_choose/1_bench` (id S11A). Results: `results/s11a_*.txt`.
 
 ## Question
@@ -907,6 +909,98 @@ The hop (`whole fee 3` − the same with the hop as it was):
    in 100 without it (9 of 193).
 
 If the step's bars hold and the hop's do not, or the other way, each is written as it stands.
+
+### The report: twelve lives on report seeds 300 to 311 (2026-12-31)
+
+Rented RTX 3090s, lives of 24 needs, not checked on Brian2; the three conditions on the same twelve seeds, read once,
+the bars above written before. Rows: `results/rows/S11C_2026-12-31_004545.json` (the agent, `whole fee 3`,
+aad63d10afa5), `..._004736.json` (`whole no fee`, a09b1999407d), `..._004957.json` (`whole fee 3` with
+`NAMED=1 LONGER=0`, f465eb4729b3). **The bars of the step and those of the hop all hold. Two things foretold with no
+bar were wrong: the step does save time, and first hops fail twice as often as foretold, with the beat more and
+without.**
+
+| the step, a life of 24 needs | the agent | without the step | pairs by seed (agent − without) |
+|---|---|---|---|
+| acts of the hand with nothing felt, needs 1 to 3 | 63 ± 6 | 140 ± 4 | −77 ± 5; ratio 0.45 ± 0.04, fewer in 12 pairs of 12 |
+| the same, the whole life | 104 ± 11 | 211 ± 13 | −106 ± 8; ratio 0.49 ± 0.03, fewer in 12 of 12 |
+| acts, the whole life | 262 ± 19 | 383 ± 26 | −120 ± 14; ratio 0.69 ± 0.03, fewer in 12 of 12 |
+| right choices, needs 1 to 6 | 0.28 ± 0.01 | 0.17 ± 0.01 | +0.11 ± 0.01, more in 12 of 12 |
+| needs met of 24 | 23.0 ± 0.3 | 22.2 ± 0.4 | +0.8 ± 0.2, more in 9 pairs, fewer in 1 |
+| needs given up at their time limit | 0.58 ± 0.26 (7 in the twelve lives) | 1.67 ± 0.43 (20) | −1.08 ± 0.23, fewer in 10 pairs, more in none |
+| the first need met, lives of 12 | 7 | 2 | |
+| the order `learned`, lives of 12 | 11 | 11 | |
+| the need from which six in a row are good (`after`) | 13.1 ± 0.8 | 12.9 ± 0.6 | +0.2 ± 0.7 |
+| acts a need, the last six needs | 4.07 ± 0.04 | 4.12 ± 0.09 | −0.06 ± 0.08 |
+| walks, needs 1 to 3 | 32.8 ± 2.8 | 34.3 ± 2.4 | −1.4 ± 2.2 |
+| seconds in acts, needs 1 to 3 | 219 ± 16 | 249 ± 13 | −30 ± 14, less in 8 pairs of 12 |
+| seconds, the whole life | 971 ± 65 | 1,195 ± 96 | −224 ± 47; ratio 0.82 ± 0.03, less in 12 of 12 |
+| ... need 1 | 155 ± 12 | 172 ± 7 | −17 ± 11 |
+| ... needs 2 and 3 | 174 ± 21 | 257 ± 19 | −83 ± 17, less in 12 of 12 |
+| ... needs 4 to 6 | 153 ± 26 | 237 ± 35 | −85 ± 24, less in 10 of 12 |
+| ... needs 7 to 12 | 227 ± 14 | 266 ± 42 | −39 ± 37 |
+| ... needs 13 to 24 | 262 ± 12 | 263 ± 13 | −1 ± 6 |
+
+| the hop, a life of 24 needs | a beat more (the agent) | the hop as it was | pairs by seed (more − as it was) |
+|---|---|---|---|
+| asks for a key that has a fact | 22.0 ± 0.5 | 19.8 ± 0.8 | +2.3 ± 0.8 |
+| of them, name nothing | 0.50 ± 0.34 (6 in the twelve lives) | 1.67 ± 0.83 (20) | −1.17 ± 0.61, fewer in 6 lives, more in 1 |
+| ... the first hop failed | 4 | 13 | |
+| ... the store stood, no key came | 2 | 7 | |
+| of them, name another token | 0 | 0 | |
+| facts written again | 0.33 ± 0.26 (4) | 1.17 ± 0.49 (14) | −0.83 ± 0.44, fewer in 6 lives, more in 1 |
+| asks for a store (one hop) that name nothing | 2.3 ± 1.2 (27 of 693 asks) | 9.3 ± 4.5 (111 of 824) | −7.0 ± 3.3, fewer in 7 lives, more in none |
+| needs lost with no place named | 0.08 ± 0.08 (1) | 2.2 ± 1.2 (26) | −2.1 ± 1.1, fewer in 3 lives, more in none |
+| needs met of 24 | 23.0 ± 0.3 | 21.0 ± 1.2 | +2.0 ± 1.2, more in 5 lives, fewer in 3 |
+| the order `learned`, lives of 12 | 11 | 8 | |
+| stores named right after the showing (`taught`) | 0.94 ± 0.04 | 0.86 ± 0.08 | |
+| keys proposed by trying | 18.8 ± 4.3 | 22.3 ± 2.2 | −3.5 ± 4.8, fewer in 10 of 12 |
+| acts | 262 ± 19 | 283 ± 12 | −20 ± 21 |
+| seconds | 971 ± 65 | 1,016 ± 38 | −45 ± 68 |
+
+(mean ± standard error over the 12 lives; the last column over the 12 pairs of one seed)
+
+- **The step's bars hold (1 and 2).** In the first three needs the acts of the hand with nothing felt are 0.45 ± 0.04
+  of those without the step (bar: under 0.67), fewer in 12 pairs of 12 (bar: 10); needs met are not fewer
+  (+0.8 ± 0.2; bar: over −0.5) and the order is `learned` in as many lives (11 and 11).
+- **Foretold wrong (3): the step does save time.** A life with it lasts 224 ± 47 s less of 1,195, less in 12 lives of
+  12, and the first three needs hold a little of that (−30 ± 14 s in acts, 2.1 standard errors, where none was
+  foretold). The walks that took the time back on the tuning lives (+8.0 ± 3.1 in the first three needs) are not
+  found: −1.4 ± 2.2 here, and +2.5 ± 2.2 for the agent with the hop as it was against the same lesion (not a clean
+  pair: the lesion has the beat more). So the more walks were the tuning lives', not the step's.
+- **As a law of the step: it saves acts, not needs.** While the order is not known the agent makes half the acts with
+  nothing felt; the need at which the order is known does not move (13.1 ± 0.8 against 12.9 ± 0.6), and once it is
+  known the two lives are the same (needs 13 to 24: 262 ± 12 s against 263 ± 13, 54.0 ± 2.6 acts against
+  53.1 ± 2.8). What it buys in needs is at the start, before their time limit: 7 needs given up against 20, the first
+  need met in 7 lives against 2. A prediction for an animal or a model with such a step: fewer fruitless tries an
+  episode from the first one, and no fewer episodes before the order is held.
+- **The hop's bars hold (4 and 5).** Asks for a key that name nothing are 6 over the twelve lives against 20 (bar:
+  half or fewer), facts written again 4 against 14 (half or fewer); needs met are not fewer (+2.0 ± 1.2; bar: over
+  −0.5), no ask names a token that is not the key (bar: at most 2), and the lives are not longer (−45 ± 68 s).
+- **The law of first hops (6) was foretold too low on both sides, and is sharper than foretold.** In a question for a
+  key the first hop fails in 7 asks of 300 with the beat more (2.3 %; 8 of 307 in the step's lesion, which has it
+  too) and in 28 of 291 without (9.6 %), where under 1 and about 5 in 100 were foretold: the ratio holds, the level
+  is that of the lives. The failures are not spread: five of the 36 facts shown (things of seeds 305, 307 and 308,
+  the same in the three conditions, so a matter of the life's wiring) fail when their store is asked in 2 asks of 3
+  with the hop as it was (92 of 138: 15 of 29, 12 of 27, 24 of 30, 20 of 29, 21 of 23) and in 1 of 4 with the beat
+  more (24 of 97), while the 31 other facts fail in 19 asks of 686 (2.8 %) and in 3 of 596 (0.5 %). With the hop as
+  it was those three lives meet 44 needs of 72 (the thing whose store is not named is lost at each of its needs: 26
+  needs lost with no place named) and with the beat more 70 of 72; the nine other lives meet 208 and 206 needs of
+  216. So the store holds two kinds of facts, and a life's fate with a short hop is the number of its slow ones; a
+  beat more divides a slow fact's failures by three and does not end them. What makes a fact slow was not traced
+  (these rows hold no cells): owed. In those three lives a store's question fails with a key in hand about as
+  without (18 asks of 102 against 9 of 71, with the beat more).
+- **What the agent as reported loses: 12 needs of 288.** Seven are given up at their time limit, all in the first
+  three needs (five lives; seed 303 alone three, a life that starts as slowly without the step: 18 needs met). Two
+  follow a store's question that names nothing (seeds 305 and 308: the slow facts). Three end because an act, or the
+  pause after it, does not end within the protocol's wait (seed 300 after a key taken, seed 303 after a walk to the
+  store, seed 311 after a key proposed): not traced. One more such need comes with the hop
+  as it was (seed 309), none in the step's lesion nor in the tuning lives above: 4 needs of 960 with the step, none
+  of 480 without, which chance gives once in five.
+- **The two other faults did not come here.** No ask names a token that is not the key in the 756 asks for a key
+  that had a fact (three conditions), and with the step no need past the third is given up at its time limit (24
+  lives; without it three are, in one life, seed 303). They stand as traced on the tuning lives, not repaired, and
+  this report says nothing of how often they come.
+
 ### The caution learned, in the agent: it buys nothing (a negative finding, on tuning lives)
 
 `cautious` is step 1's caution on the agent's choice of a want: cells that hold the choice back by a brake (0.3 mV)
@@ -950,6 +1044,11 @@ from what is not yet known and not from a reading taken too early.
   evidence), and the moment a fact is written (when one assembly stands alone, in place of a fixed beat: the facts
   that fail at their first recall above are written on a beat).
 
+- What makes a fact slow to light (five of the 36 shown on report seeds 300 to 311, in three lives): one such life
+  kept cell by cell would say (the cells a fact recruits, what it shares with another), and whether a third beat
+  ends what the second leaves (1 ask in 4). The three needs of the report where an act or its pause does not end.
+- The two faults traced and not repaired (cells of a fact taken by a later writing; a want repeated while the
+  signal that pays fires): neither came on the report seeds, so their rate is not known.
 - A comparison with a choice taken at a fixed time, at the same mean time.
 - Slowing after an error (not found at this size of a payment).
 - The same caution on the agent's choice of an act (S10.4's `go`), in place of its window.

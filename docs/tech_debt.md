@@ -311,9 +311,11 @@ them until one of those experiments is taken up again.
 - **One beat is short for a hop of a question** (2026-12-30, S11.3; the clock of beats is S03's and S09's too): a
   relation named for one beat fires for 250 ms and the tokens are emptied 285 ms after it comes; the 126 hops that
   hold light within 180 ms, and the 7 that fail by themselves were still filling when the relation went. The fact is
-  then sought by trying and written again, which is where the line above starts. Paid in S11.3's agent on
+  then sought by trying and written again, which is where the line above starts. Paid in part in S11.3's agent on
   2026-12-31 (`NAMED = 2`, `LONGER = 1`: on eight tuning lives 9 first hops of 193 fail as it was and none of 202
-  with the beat more; asks that name nothing 1 against 10). Not paid where the clock came from: S12.2's, S10.4's and
+  with the beat more; on report seeds 300 to 311, 28 of 291 and 7 of 300). In part: five facts of the 36 shown there
+  are slow to light and still fail 1 ask in 4 with the beat more (24 of 97; 2 in 3 as it was); what makes a fact
+  slow is not traced, and a third beat was not tried. Not paid where the clock came from: S12.2's, S10.4's and
   S09's agents and S03's bench name a relation for one beat still, and their reports stand as run.
 - **A name set from the environment is set wherever `?NAME` stands, and nothing says so** (2026-12-31, S11.3): a new
   knob named `LATE` shared its name with the weight by which the progress signal's copies follow `worth`
