@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\fee\experiments\emergent\s17_one_sense_less\1_bench --gpu 8 --only "recruited fee" --save D:\dev\Proto\results\scratch\wt\results\s17_2_recruited_fee_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\fee\\src', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '96', 'WEIGH': '8', 'S17_SEEDS': '0:8'} 2026-12-31T19:23:02
+S17.1 Situations found again with one sense left out: the bench: 8 seeds (0 to 7), D:/dev/Proto/results/scratch/fee/experiments/emergent/s17_one_sense_less/1_bench, on the GPU.
+
+  circuits: recruited fee b353f9c20cf9
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  recruited fee    0.50 ± 0.19   73.67 ± 5.43    4.46 ± 0.11    1.00 ± 0.00   12.33 ± 0.32    5.45 ± 0.14    0.93 ± 0.02   30.38 ± 0.18   30.25 ± 0.16    0.00 ± 0.00    0.00 ± 0.00   26.64 ± 2.22   19.50 ± 2.87
+    triage: 4 of 768 questions failed, first cause of each:
+         4  lost: given up, its time was over               
+      on seeds 3 (2), 6, 7
+  rows kept: D:/dev/Proto/results/scratch/wt/results/s17_2_recruited_fee_gpu.json (each failed question: triage --from it)
