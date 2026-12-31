@@ -291,3 +291,15 @@ If the bars are met: a report on 12 seeds never read (324 to 335), `shared fee` 
 - One try with nothing felt takes 0.183 ± 0.002 mV, an act that was felt 0.0035 (0.043 at the most), as measured on Brian2.
 
 Four lives of 8 against one of 8 does not show a gain of the order by itself; the acts and the needs do.
+
+### What sharing has to add to the step (written on 2026-12-31 at 19:25 UTC, `shared fee` running, none of its rows read)
+
+The bars and the stop rule stand as they are. But bar 1 (5 lives of 8) is now one life above what the step gives alone, and could be met by a circuit three times as large that adds nothing. So one comparison is added, and it decides what is kept: `shared fee` against the step alone, on the same four seeds, 0 to 3, seed by seed.
+
+| Seeds 0 to 3 | The step alone | For sharing to be kept |
+|---|---|---|
+| Situations held on an act that is felt, needs 48 to 95, in all | 11 | 3 or fewer |
+| The last 24 needs, in four acts | 9, 15, 18, 11 | more on each of the four seeds, by 5 or more on average |
+
+Foretold: 0 or 1 held so, and 20 or more of the last 24 (`shared` alone: none, and 24, 24, 24, 18 on these seeds). No bar on the acts: 975 ± 75 a life here with the step alone, 1,000 to 1,400 foretold with both.
+**If either line fails, the simpler circuit is kept,** the step alone, whatever bars 1 to 4 say.
