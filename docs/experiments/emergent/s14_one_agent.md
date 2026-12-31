@@ -1,10 +1,36 @@
 # S14 Every learned piece in one agent
 
-**State (2026-12-31): designed and compiled, no life run.** The circuit is written (`experiments/emergent/s14_one_agent/1_agent`,
+**State (2026-12-31): designed and compiled; its first lives are running.** The circuit is written (`experiments/emergent/s14_one_agent/1_agent`,
 id S14A), each condition compiles, and what follows was written before any life: what the agent holds, what could
-clash, the predictions and their bars, what stays given. Its lives wait for the recount of S13's agent lives
-([S13](s13_steady_signal.md)): if S13's signal fails there, the agent is `as S11` below, on S08's signal, with the
-limit stated at the end.
+clash, the predictions and their bars, what stays given. S13's recount of its agent lives came
+([S13](s13_steady_signal.md)), and with it the choice of the signal for the first lives (the next section).
+
+## The signal of the first lives (2026-12-31, written before any life is read)
+
+S13's thread recounted its signal in its own agent (S13.2, wired store; 8 tuning lives of 48 needs): the repaired
+signal and S08's both keep the order in 8 lives of 8; the repaired one learns it later (need 13.8 ± 0.8 against
+10.0 ± 0.4) with 129 ± 27 more acts a life, gains nothing in acts, and its pay falls once the way is learned (3 to
+25 Hz against 54 to 66) with lower wrong wants (2.8 against 4.8 mV). On that, the project's coordinator chose
+(its call, Mathias's to change): **the agent of S14 keeps S08's signal**, which is `as S11` here, and the repaired
+signal is a second condition (`one agent`), read beside it on the same seeds. The piece S14 was to add is thus an
+option, not the agent's signal; what the first lives say of the agent is S11.3's agent on lives twice as long.
+
+The conditions and the bars below stand as written, with the two columns read the other way round: `as S11` is the
+agent, `one agent` the comparison. Added before the first read:
+
+- **The first 24 needs are S11.3's.** `as S11` is S11.3's circuit to the bit and the needs come in the same order,
+  so on seeds 0 to 3 and 16 to 19 the needs 1 to 24 of these lives are, need for need (the store, met or not, the
+  number of acts), those of S11.3's kept tuning lives (rows `S11C_2026-12-31_000219`: learned in 8 of 8, after need
+  11.9 ± 0.6, 23.4 ± 0.3 needs met). Refuted by one need that differs: the simulator would then not repeat a life
+  from one rented machine to another, and every comparison of kept lives across runs would have to say so.
+- **Needs 25 to 48** (`as S11`): the order held at the end in 7 lives of 8 or more (bar 1), every need met but for
+  a need lost to a store's question or to an act that does not end (S11.3's report: 3 needs of 288 given up after
+  the third need), 4.0 to 4.3 acts a need met, and no right want's weight falling by over 0.05 mV a need (bar 3,
+  read from six needs after the order holds, `lives.py`).
+- **The worths** (bar 7's other column, as written): under S08's signal three or more of the errand's four
+  situations at the cap of 6 mV, in order in 2 lives of 8 at most.
+
+Read with `python experiments/emergent/s14_one_agent/lives.py ROWS.json [--first S11ROWS@condition]`.
 
 ## Question
 
@@ -230,8 +256,9 @@ situation as progress once situations are worth much, the worths end at their ca
 
 ## Not yet
 
-- Any life. The order of runs once S13's recount allows: `one agent` and `as S11` on seeds 12 to 19, read against
-  bars 1, 2, 3, 5, 7 and 8; then `unpaid` and `no step` (4 and 6); `forgiven` by its rule; then the report.
+- The lives' reading. Running on 2026-12-31: `as S11` then `one agent` on seeds 0 to 3 and 16 to 19 (a rented
+  card, one batch of eight lives each), read against bars 1, 2, 3, 5, 7 and 8; then `unpaid` and `no step` (4 and
+  6); `forgiven` by its rule; then the report.
 - A reader of the worth (a plan, a choice between needs): what bar 7 would be for.
 - The operators of S01 and S02 in the place of the language's gates: the 95 % above.
 - A Brian2 check.
