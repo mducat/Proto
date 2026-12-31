@@ -1,8 +1,12 @@
 """S14's report in one rental: a short tuning life first, then the report seeds, and none of them if the first shows a fault.
 
     python experiments/emergent/s14_one_agent/report.py            on the rented machine: the short lives, their check, the report
-    python experiments/emergent/s14_one_agent/report.py --rent [--not-before 2027-01-01T00:10] [--hours 5]
-                                                                   here: waits for that time (UTC), rents, runs the line above there
+    python experiments/emergent/s14_one_agent/report.py --rent [--hours 5]
+                                                                   here: rents a machine and runs the line above there
+    python experiments/emergent/s14_one_agent/report.py --later 2027-01-01T00:10 [--hours 5]
+                                                                   here: at that time (UTC), starts the job `s14_report` (`--rent`)
+    python experiments/emergent/s14_one_agent/report.py --pulse 2027-01-01T00:12
+                                                                   for a session: ends at that time (0), or 40 minutes from now (3)
     python experiments/emergent/s14_one_agent/report.py --check ROWS.json [...] [--kept]
                                                                    the check alone (`--kept`: on whole kept lives, their first needs)
 
@@ -13,6 +17,9 @@ The short lives are two tuning lives (seeds 0 and 3) of three needs under each s
 - a moved read is missing: `paid ms` over 0 at each need met, `no ms` over 0 where a key was refused.
 The report is then the twelve seeds 312 to 323 (never read), `as S11` then `one agent`, lives of 48 needs, in batches of six
 (of twelve on a machine of 44 GB or more). About 3 hours; the hours asked for are a ceiling, for a batch waits for its longest life.
+
+`--later` waits in a detached process of its own, not as a job of `proto.jobs`: a job that sleeps there holds its room of
+memory among the day's jobs all the while (two that fill the 12 GB kept it queued, and once in it would have kept the next out).
 """
 
 import json
@@ -95,12 +102,38 @@ def there() -> int:
     return 0
 
 
-def rent(not_before: str | None, hours: float) -> int:
-    """Here: waits for the hour (UTC), then rents a machine and runs this file there."""
-    if not_before:
-        at = datetime.fromisoformat(not_before).replace(tzinfo=timezone.utc)
-        while (left := (at - datetime.now(timezone.utc)).total_seconds()) > 0:
-            time.sleep(min(left, 60.0))
+def until(at: str, at_most: float = float("inf")) -> bool:
+    """Sleeps to that time (UTC), or for `at_most` seconds: whether the time has come."""
+    end, began = datetime.fromisoformat(at).replace(tzinfo=timezone.utc), time.monotonic()
+    while (left := (end - datetime.now(timezone.utc)).total_seconds()) > 0 and time.monotonic() - began < at_most:
+        time.sleep(min(left, 30.0, max(at_most - (time.monotonic() - began), 0.1)))
+    return left <= 0
+
+
+LOG = ROOT / "results" / "scratch" / "s14_later.log"
+
+
+def later(at: str, hours: float, detached: bool) -> int:
+    """Here: a process of its own that waits for the hour (UTC), then starts the rental as the job `s14_report`."""
+    quiet = {"stdin": subprocess.DEVNULL, "cwd": ROOT}
+    if sys.platform == "win32":
+        quiet["creationflags"] = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
+    if not detached:
+        with open(LOG, "ab") as log:
+            child = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--later", at, "--hours", f"{hours:g}", "--detached"],
+                                     stdout=log, stderr=log, **quiet)
+        print(f"process {child.pid} waits for {at} UTC, then starts the job s14_report; it writes to {LOG}")
+        return 0
+    print(f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC: waiting for {at}", flush=True)
+    until(at)
+    print(f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC: starting the job", flush=True)
+    return subprocess.run([sys.executable, "-m", "proto.jobs", "start", "s14_report", "--ram", "1.5", "--out", "results/s14_report.txt",
+                           "--env", "PYTHONIOENCODING=utf-8", "--", sys.executable, "experiments/emergent/s14_one_agent/report.py",
+                           "--rent", "--hours", f"{hours:g}"], stdout=sys.stdout, stderr=sys.stderr, **quiet).returncode
+
+
+def rent(hours: float) -> int:
+    """Here: rents a machine and runs this file there."""
     for attempt in range(5):   # a machine not had (none free, the day's limit) is asked for again, 20 minutes later; a run that began is not
         print(f"# renting at {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", flush=True)
         began = time.monotonic()
@@ -118,9 +151,15 @@ def main() -> int:
         faults = check([a for a in args[1:] if a != "--kept"], kept="--kept" in args)
         print("\n".join(["FAULT:"] + ["  " + f for f in faults]) if faults else "no fault")
         return 3 if faults else 0
+    value = lambda name, default: args[args.index(name) + 1] if name in args else default
     if args and args[0] == "--rent":
-        value = lambda name, default: args[args.index(name) + 1] if name in args else default
-        return rent(value("--not-before", None), float(value("--hours", 5)))
+        return rent(float(value("--hours", 5)))
+    if args and args[0] == "--later":
+        return later(args[1], float(value("--hours", 5)), "--detached" in args)
+    if args and args[0] == "--pulse":
+        come = until(args[1], 40 * 60.0)
+        print("IT IS TIME" if come else "NOT YET: start the same pulse again", flush=True)
+        return 0 if come else 3
     try:
         return there()
     except Exception as fault:   # not 1, which is read here as a machine not had
