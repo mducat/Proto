@@ -16,7 +16,7 @@ RIGHT = {0: 0, 1: 1, 2: 0, 3: 2, 4: 2, 5: 3}
 WANT = ("go", "take", "back", "use")
 mean = lambda v: f"{np.mean(v):.2f} ± {np.std(v, ddof=1) / len(v) ** .5:.2f}" if len(v) > 1 else "-"
 
-rows = [r for f in sys.argv[1:] for r in json.load(open(f, encoding="utf8"))["rows"]["recruited"]]
+rows = [r for f in sys.argv[1:] for some in json.load(open(f, encoding="utf8"))["rows"].values() for r in some]
 first, all_, lives, wrong_all, wrong_locked, other = [], [], [], 0, 0, defaultdict(list)
 for r in rows:
     acts, weight = [], defaultdict(dict)

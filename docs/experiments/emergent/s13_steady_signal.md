@@ -620,3 +620,23 @@ The order at the end: 1 life of 8 (bar 6: missed). 61 needs of 1536 not met. The
 6. Waits for `unpaid`.
 - *Locks:* none, at 90 % and at 75 %.
 - *The untraced writer is still there:* `back` on the unit of the way back is written in 3 lives of 8: at 7.1 mV in seed 3, at 5.7 from need 16 on in seed 7 (a unit never chosen on), from 2.0 to 4.3 late in seed 5. (*Corrected on 2026-12-31:* this said two; the coordinator's recount found seed 7's, which the reader missed.) The new signal does not end it.
+
+**`as S08` read on the same seeds (2026-12-31, `results/s13_2_agent_s08_{0,2,4,6}_gpu.*`, 9ad79eaf6479; `agent_pair.py`): in what the lives do, the repaired signal gains nothing here, and it learns later.** Means ± standard error over 8 lives, the difference seed by seed.
+
+| | `recruited` | `as S08` | Difference |
+|---|---|---|---|
+| The order at the end | 8 of 8 | 8 of 8 | |
+| The need it holds from | 13.8 ± 0.8 | 10.0 ± 0.4 | +3.8 ± 0.9 |
+| Acts in the life | 506 ± 26 | 377 ± 14 | +129 ± 27 |
+| Needs lost, of 48 | 1.0 ± 0.4 | 0.6 ± 0.4 | +0.4 ± 0.5 |
+| Slips, by S08's count | 1 of 226 | 3 of 256 | |
+| `better` after `go`, `take`, `back` in their place, from need 24 on (Hz) | 25, 3, 7 | 66, 64, 54 | |
+| Worth of the four situations at the end (mV) | 3.7, 4.3, 4.7, 6.0 | 6.0, 6.0, 6.0, 5.0 | |
+| Strongest wrong want on their units (mV) | 2.8 ± 0.1 | 4.8 ± 0.4 | -2.0 ± 0.4 |
+| Lives with a want over 4 mV on a unit hardly chosen on | 3 | 6 | |
+
+- *What it changes is what the network holds.* The worths rise towards the need, where S08's are all at their ceiling and the store is worth less than the way to it; `better` falls once the way is learned, where S08's goes on at 54 to 66 Hz for a step that brings nothing new; the wrong wants stay low, where S08 writes `take` at the store at 4.4 to 6.3 mV in 6 lives of 8.
+- *Why it does not show in the acts:* the right want is ahead in both, and this world has no act that is paid by mistake. S08's fault costs only where one is at hand.
+- *S08's slips:* three needs in one life (seed 5: `back` at the store on another unit, `better` 0.9, 0.8 and 12.9 Hz). **No useless `go` at the store in either arm, so bar 4 has no case to read.** The step back that S08 was foretold to pay did not come in these 16 lives.
+- *Locks:* none in either, at 90 % and at 75 %.
+
