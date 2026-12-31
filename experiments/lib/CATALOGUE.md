@@ -2016,14 +2016,14 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "where the errand stands: the body's senses" (17 statements): S07.1, S07.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S07.1, S07.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S07.1, S07.2
-- "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S07.1, S07.2, S08.1, S08.2, S08.3, S13.1, S13.2, S13.3, S16.1, S17.1
-- "what the agent gives, played" (9 statements): S07.1, S08.1, S08.2, S13.1, S13.3, S16.1, S17.1
+- "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S07.1, S07.2, S08.1, S08.2, S08.3, S13.1, S13.2, S13.3, S16.1, S17.1, S18.1
+- "what the agent gives, played" (9 statements): S07.1, S08.1, S08.2, S13.1, S13.3, S16.1, S17.1, S18.1
 - "the question ended on a thing: an errand is on" (9 statements): S07.2, S08.3, S13.2
 - "where to: the thing the question ended on, or the token it passed before its end" (8 statements): S07.2, S08.3, S13.2
 - "a pattern of the senses, heard in part by units that nothing writes" (8 statements): S08.1, S08.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (10 statements): S08.1, S08.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (37 statements): S08.1, S08.2
-- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3, S09.1, S09.2, S09.3, S13.1, S13.2, S13.3, S17.1
+- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3, S09.1, S09.2, S09.3, S13.1, S13.2, S13.3, S17.1, S18.1
 - "where the errand stands: the body's senses" (18 statements): S08.1, S08.3, S13.2
 - "where the errand stands: the body's senses" (29 statements): S08.2, S13.1, S16.1, S17.1
 - "the lines the units hear: each sense and its opposite" (6 statements): S08.3, S13.2
@@ -2032,7 +2032,7 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "where the errand stands: the body's senses" (11 statements): S09.1, S09.2, S09.3
 - "what the agent gives, played" (8 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S14.1, S15.2
 - "a pattern of the senses, and the unit that knows it" (33 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S14.1, S15.2
-- "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S14.1, S15.2
+- "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S14.1, S15.2, S18.1
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S15.2
 - "the store heard by a need" (29 statements): S09.2, S09.3
 - "the question: a want to be somewhere starts a clock of beats, which asks the store" (28 statements): S09.2, S09.3
