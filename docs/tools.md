@@ -777,6 +777,9 @@ brings `results/` back and removes the machine:
   is off, and what it had not sent back is lost (`results/` comes back every 5 minutes). Give about twice the time
   expected. If the command fails here, the machine is removed at once. A job killed by `proto.jobs` (or by hand) removes
   nothing: look at `pods`, then `.venv-lium\Scripts\lium rm POD -y`.
+- **A refused connection is not the end of a run.** The command goes on alone on its machine, so the follower asks
+  again for 10 minutes (`PATIENCE`), then gives up and removes the machine; `--hours` still ends it whatever happens
+  here. Before 2026-12-31 it gave up after four tries in under a minute or so: a run was lost at 22 minutes.
 - **The money.** No machine is rented that could bring the day over $2 (UTC day; `DAILY`, Mathias, 2026-12-30), by Lium's
   own ledger, every thread's machines counted to the end of their `--hours`; nor one the balance would not pay to its
   end. A thread that reads `LOW BALANCE` in a run's errors or in `pods` (under $3 left for new machines) tells Mathias.
