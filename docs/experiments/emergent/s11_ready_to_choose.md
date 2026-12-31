@@ -863,6 +863,9 @@ and the eight lives are run again with it. The bars above stand as written.
   area): a weakness of that life, with the longer hop or without. Not traced. A key that opens two stores is not it
   (7 lives of 8 have one; such a key stands as well, 34.8 ± 0.5 Hz, as one that opens one).
 - The store named as the key (the second fault) cannot be judged here: it came in none of these lives as written.
+  (Counted since over every kept life of the agent, [S15](s15_same_cells.md)'s step 2: 3 keys' facts of 31 written
+  a second time then name a store, the three on seeds 4 to 9; 3 of 8 with S15's repair of the showing. A need
+  where it happens is met once in 8.)
 
 *The longer naming alone* (`NAMED=2`, foretold above; the smaller dose: the trace says it leaves the two inputs
 together only some 40 ms more, since the current token goes 291 ms after the relation comes; fingerprint
