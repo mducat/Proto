@@ -1,7 +1,7 @@
 """The sketch S18's design comes from: S17's fitted one (wants and worths as numbers, S13's rule, no spikes; `s17_one_sense_less/sketch.py --fitted`)
 with any number of useless senses, and the rule that finds which senses to hear.
 
-    python sketch.py                      the two tables of the page (160 lives a line, 96 paid needs; five minutes)
+    python sketch.py                      the three tables of the page (160 lives a line, 96 paid needs; five minutes)
     python sketch.py m=1 play=8 step=.2   one line
 
 The world: which of three things is wanted (fixed within a need) and `m` sides drawn by lot at each arrival; none says anything of what to do.
@@ -13,7 +13,9 @@ who   "anew"   a situation found while other senses were heard is never used aga
 step  what an act with nothing felt costs, on synapses never paid (S17's step 2).      slip  the share of acts whose success is misjudged.
 play  as many needs more, before the 96, that bring no reward when met.
 push  (step 2) mV that favour an act where one sense only, of those it still asks for, is not as when it worked, until it has been tried so: it either gives up the sense or is known to need it.
-same  (step 2) the first needs in which the sides at the store are always the same: a coincidence."""
+same  (step 2) the first needs in which the sides at the store are always the same: a coincidence.
+turn  (the next question) the need from which the side matters: `use` then works with the light on one side only.
+again (the next question) an act that fails where, by all it still asks for, it has worked asks again for the senses that are not as when it last did (Mill's difference)."""
 import sys
 
 import numpy as np
@@ -21,7 +23,7 @@ import numpy as np
 SENSES = ("at the thing", "at the store", "in hand", "which thing")
 
 
-def life(seed, m=1, rule="agree", who="anew", step=0.0, slip=0.0, play=0, push=0.0, same=0, needs=96, pool=10**6, spare0=2.0, beta=2.5, w0=2.0, w_max=7.0, cost_stay=.03, cost_walk=.3, a_w=.015, r_w=3.7, leak=.4,
+def life(seed, m=1, rule="agree", who="anew", step=0.0, slip=0.0, play=0, push=0.0, same=0, turn=10**9, again=0, needs=96, pool=10**6, spare0=2.0, beta=2.5, w0=2.0, w_max=7.0, cost_stay=.03, cost_walk=.3, a_w=.015, r_w=3.7, leak=.4,
          v0=.7, v_max=6.0, a_v=.006, r_v=.4, c_v=.003, k_sig=72.0, r0=1.02, cap=100.0, floor=1.25, t_stay=1.3, t_walk=3.0, t_need=90.0, habit=.8):
     """One life: (acts: need, place, want, what it did, whether one sense only told something then), (needs: met, acts), units found by need, senses heard by need, the senses each act still asks for at the end."""
     rng, extra = np.random.default_rng(seed), np.random.default_rng(10_000 + seed)
@@ -97,7 +99,7 @@ def life(seed, m=1, rule="agree", who="anew", step=0.0, slip=0.0, play=0, push=0
             elif k == 1 and place == 1:
                 did = "take"
                 changes.append(((4, sides), True))
-            elif k == 3 and place == 5:
+            elif k == 3 and place == 5 and (n < turn or sides[0] == 0):
                 did, reward = "use", True
             pay_want(u, k, -(cost_walk if did == "walk" else cost_stay))
             if step and did == "none" and u is not None:
@@ -137,6 +139,8 @@ def life(seed, m=1, rule="agree", who="anew", step=0.0, slip=0.0, play=0, push=0
                 if k in worked:
                     given_up[k] |= np.array([a != b for a, b in zip(r, worked[k])])
                 worked[k] = r
+            elif k in worked and again and not any(r[q] != worked[k][q] and not given_up[k][q] for q in range(n_s)):
+                given_up[k] &= np.array([a == b for a, b in zip(r, worked[k])])
             elif k in worked and rule == "both":
                 differs = np.array([a != b for a, b in zip(r, worked[k])])
                 if not (differs & asks[k] & ~given_up[k]).any():
@@ -177,6 +181,16 @@ def row(name, lives=160, needs=96, play=0, step2=False, **how):
     print(f"| {name} | {share(soon)} | {e(first)} | {share(sum(order))} | {e(last, 1)} | {e(met, 1)} | {e(acts)} | {np.mean(units):.0f} ({max(units)}) | {e(clear, 1)} | {'all' if how.get('rule') == 'none' else share(len(kept)) + who} |" + (f" {e([len(t) for t in tried], 1)}, {e([sum(t) for t in tried], 1)}, {e(last_tried, 1)} |" if step2 else ""), flush=True)
 
 
+def turned(name, lives=160, needs=144, turn=48, **how):
+    before, met, acts, heard_side = [], [], [], 0
+    for seed in range(lives):
+        _, per, _, _, asks = life(seed, needs=needs, turn=turn, **how)
+        before.append(sum(ok for ok, _ in per[24:48])), met.append(sum(ok for ok, _ in per[-24:])), acts.append(np.mean([n for _, n in per[-24:]]))
+        heard_side += bool(asks[:, 4].any()) or how.get("rule") == "none"
+    e = lambda v: f"{np.mean(v):.1f} ± {np.std(v, ddof=1) / len(v) ** .5:.1f}"
+    print(f"| {name} | {e(before)} | {e(met)} | {e(acts)} | {heard_side / lives:.2f} |", flush=True)
+
+
 HEAD = "| | Six in a row by need 48 | first from need | Order at the end | Last 24 in four acts | Needs met | Acts | Units found (most) | Hears the three it needs alone, from need | Lives that go on hearing another (the act that asks) |"
 STEP2 = HEAD + " Acts where one sense only told something, those that worked, the last at need |"
 
@@ -213,3 +227,6 @@ if __name__ == "__main__":
         for push in (0, 4):
             text = f"the side at the store the same for {same} needs, " + (f"{push} mV" if push else "no push")
             two(f"**{text}**" if same == 12 else text, same=same, push=push)
+    print("\n| 144 needs, the side matters from the 49th | Needs met, of 25 to 48 | of the last 24 | Acts a need there (5 at the best) | Lives where the side is heard at the end |\n" + "|---" * 5 + "|")
+    for name, how in (("Every sense heard", dict(rule="none")), ("The senses its acts need", {}), ("**The same, asked for again when an act fails where it should work**", dict(again=1))):
+        turned(name, **how)

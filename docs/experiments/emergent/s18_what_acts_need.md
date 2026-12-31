@@ -1,6 +1,6 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2026-12-31, 20:25 UTC): written, checked on spikes; no life run.** The bars, the forecasts and the stop rules below, for both steps, come before any life.
+**State (2026-12-31, 20:30 UTC): written, checked on spikes; no life run yet, the first four are queued.** The bars, the forecasts and the stop rules below, for both steps, come before any life.
 
 In [S13](s13_steady_signal.md)'s world with two useless senses (which of three things is wanted; a side drawn by lot at each arrival) a situation is a full pattern of the senses, and each place is learned six times.
 [S16](s16_ended_marks.md) and [S17](s17_one_sense_less.md) worked on what the copies teach each other. The copies themselves come from hearing senses that change nothing. They double with each such sense; in the fitted sketch the order is learned with one side in 82 needs, and with three sides never in 96, whatever is shared.
@@ -52,7 +52,7 @@ Three things to expect of the lives, then:
 2. **A superstition in one life of five** (0.21 ± 0.03 with one side, 0.26 to 0.36 with more), and nearly always the same: `use`, the act the reward pays, goes on asking for the side. It worked once with the light on one side; then the network, back at the store with the light on the other, has already learned to go and come back until the side is right. So `use` never meets the other side, and nothing can show that it does not matter. Such a life keeps its ritual to the end, one `back` too many a need on average (1.00 ± 0.04 over the second half, 0.13 ± 0.07 in the others): the order at need 96 in 0.06 ± 0.04 of them, for 0.80 ± 0.04 of the others.
 3. **Play before pay prevents it.** If the first 8 needs bring no reward, the superstition is found in 0.03 ± 0.01 of the lives (0.21 ± 0.03 without), none after 12, and the order is held from the 15th paid need instead of the 24th. What the reward does too early is to stop the trying. (The play has its price: some 370 acts.)
 
-One weakness, for later: a success misjudged once in a hundred acts and a needed sense is given up for good (six in a row by need 48 in 0.53 of the lives for 0.85). Here the world says without error what an act brought.
+One weakness, for later: a sense is given up for good. A success misjudged once in a hundred acts and a needed one is lost (six in a row by need 48 in 0.53 of the lives for 0.85); here the world says without error what an act brought. And were the world to change, the network would be deaf to what now matters ("The next question", below).
 
 ## The checks on spikes, before any life (Brian2)
 
@@ -123,6 +123,19 @@ What it foretells:
 | 5. `back` at the store with the thing in hand, a need, over the second half | 1.0 in the lives with the ritual, under 0.1 in the others | none |
 
 **Stop rule, after seeds 0 to 3 of each:** a useless sense still asked for in 2 lives or more with the push, or in none without it: stopped, and written so.
+
+## The next question: what brings a sense back (sketch only, not to be run here)
+
+If from some day on `use` works only with the light on the left, the network that gave up the side can't tell the two cases apart. An animal in that case is slowed, not deaf (learned irrelevance: Mackintosh 1973, from the abstract of [Baker, Murphy and Mehta](https://www.psy.ox.ac.uk/publications/379136)).
+Mill's other method says what should bring a sense back: *an act that fails where, by all it still asks for, it has worked, needs something it no longer hears*; it asks again for the senses that are not as when it last worked.
+
+| 144 needs, the side matters from the 49th (160 lives) | Needs met, of 25 to 48 | of the last 24 | Acts a need there (5 at the best) | Lives where the side is heard at the end |
+|---|---|---|---|---|
+| Every sense heard | 21.5 ± 0.1 | 24.0 ± 0.0 | 6.7 ± 0.1 | all |
+| The senses its acts need | 24.0 ± 0.0 | 22.2 ± 0.2 | 24.4 ± 0.6 | 0.09 |
+| **The same, asked for again when an act fails where it should work** | 24.0 ± 0.0 | 24.0 ± 0.0 | 6.2 ± 0.1 | 1.00 |
+
+It is no cure for a world that errs by chance: there each error asks for everything again, and the lives are worse than with no such rule (one act in 100 misjudged: six in a row by need 48 in 0.22 ± 0.03 of them for 0.53 ± 0.04). There a failure would have to be met twice.
 
 ## What it stands against
 
