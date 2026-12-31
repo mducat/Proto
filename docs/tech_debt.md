@@ -205,6 +205,7 @@ them until one of those experiments is taken up again.
 
 ## Runner and language
 
+- **The rows of a cell are written only at its end** (2026-12-31, `lang run --save`): a job stopped late keeps nothing. S16's seeds 4 to 7 were lost so, 67 minutes in, when the job passed its own memory ceiling (`proto.jobs --ram`). Paid by rows written life by life, or at the least batch by batch; until then a long cell is run as jobs of two lives, each with a file of its own, and its ceiling is set from a short measured start.
 - **`until` does not take a weight of 0** (found on 2026-12-30 with S12.2's lesion `one pool`): `x until y : w=0` fails at compile with `KeyError: 'clear'` (`compile.py`, `w = o.pop("w", None) or o.pop("clear")`: a zero counts as no weight). A lesion that silences such a line writes 1e-6. Paid by testing for `None`.
 - **S04.3 and S04.5 are copies of S04.2's circuit and protocol, S04.4 of S04.1's** (`experiments/emergent/s04_learned_order`, 2026-12-24): only the
   rule's values, a line that punishes, the step time and the conditions differ. Paid by moving the common part to `lib/`.
@@ -230,7 +231,7 @@ them until one of those experiments is taken up again.
 - **A matrix file is not covered by a library's pin** (`lib/emergent/lottery_tokens/lots.npz`, 2026-12-24): changed, the pinned circuit
   would change with no warning but its fingerprint. Paid by pinning a hash of the files a `.consts` reads.
 
-- **A protocol sees the `.params` of its first condition only.** A value the protocol uses and a condition moves is
+- **A protocol sees the `.params` of its first condition only** (and the `.consts`, and the populations it can read: S17, 2026-12-31, whose switch read as off and whose reads of the pools failed until its largest condition was put first). A value the protocol uses and a condition moves is
   silently left as it is: S01's sweep of its drives first gave seven identical rows, found because they were identical.
   S01 works its drives out itself (`regime`). Paid by evaluating `.params` for each condition when the schedule is
   built, or by refusing a condition that changes a value the protocol reads.
@@ -328,8 +329,18 @@ them until one of those experiments is taken up again.
   (a weaker `MIX`) shrinks the facts with the tokens and gains nothing, and the two sets cannot be made one, since
   two calls of one token share only 22 cells of 32. What is confirmed there changes no file of the library: the
   token called again by a look before its fact is told, and the fact told a second time (fresh facts at the
-  library's hop +0.117 ± 0.023 on seeds 12 to 19). Owed: the same in the agents' showings (S11.3's, S14's), on
-  tuning lives.
+  library's hop +0.117 ± 0.023 on seeds 12 to 19). In the agent's showing (S15.2, sixteen tuning lives at two hops)
+  it ends the failing questions for a store (0 of 972 for 40 of 928) and gains no need, so it is not taken; the
+  keys' facts, which the network writes itself, are as slow as they were (136 to 159 ms).
+- **A key's fact written a second time can name a store, and the need is then lost** (2026-12-30, S11.3, read
+  cell by cell; counted 2026-12-31, S15.2; S11.3's agent and S14): a fact a question does not find is sought by
+  trying and written again, on cells some of which an older fact of the showing holds; when ten or more of them
+  stand after the second hop the answer is that fact's store. The body goes there as to a key, no key is tried,
+  and the need is given up after 58 to 143 acts (met once in 8; a need where the question names nothing is met
+  18 times of 19). 3 facts of 31 written a second time over every kept life of the agent, 3 of 8 with S15's
+  repair of the showing (not enough to say it adds to it). Rare at the agent's hop because second writings are
+  (1 in eight tuning lives, 3 in twelve report lives, 2 in S14's eight lives of 48 needs). Not repaired: a fact
+  found again should be written on the cells it already holds.
 - **A kind left open can hold one of its things where the network stands** (2026-12-31, S15.2; the agents'
   showing since S10.4): the kind's cells are held silent by a floor once its things are filed, and in 1 showing of
   80 (seed 17, with S15's look before each fact) they went on firing at 7 to 8 Hz, calling the first key filed into

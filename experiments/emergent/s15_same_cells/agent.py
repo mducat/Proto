@@ -6,6 +6,11 @@ Per condition: the questions for a store and for a key (along the life, from out
 relation is named (ms, by 25 ms; the share of questions where it never does), the needs met, the order learned; then
 the difference from the base, seed by seed, with its standard error and the lives where it is lower or higher.
 Several files are merged by seed (a seed read twice keeps its last row).
+
+    python agent.py --same  FILE@condition FILE@condition     two rows files: is each seed's life the same, score for score?
+    python agent.py --keys  FILE@condition [...]              each store's key: its questions lost in the life and at the end, and what a wrong answer named
+    python agent.py --notes FILE@condition [seed ...]         LIT=1: what stood in `current` and in `shown` as the network wrote a key's fact
+    python agent.py --asks  FILE@condition seed need [...]    LIT=1: the same over the last stretches of each question for a key in those needs (counted from 0)
 """
 import collections
 import json
@@ -197,8 +202,124 @@ def told(files):
             print("\n".join(lines))
 
 
+def keys(files):
+    """The keys' facts, which the network writes itself, store by store: the questions lost in the life (once the key was found)
+    and at the end (`kept` and "key again"), what a wrong answer named, and the needs not met after the third."""
+    for arg in files:
+        path, _, cond = arg.partition("@")
+        lost = wrong = asks = facts = late = 0
+        named = collections.Counter()
+        print(f"\n===== {cond} ({path})")
+        for row in json.load(open(path, encoding="utf-8"))["rows"][cond]:
+            trace = [t[:4] for t in row["trace"]]
+            roles, mets, acts = ([t[3] for t in trace if t[0] == k] for k in ("role", "met", "acts"))
+            life_, end, token, need_of = collections.defaultdict(lambda: [0, collections.Counter()]), collections.defaultdict(lambda: [0, collections.Counter()]), {}, {}
+            for kind, label, expected, got in trace:
+                words = str(label).split()
+                if kind == "taught" and words[-1] == "store":
+                    token[int(words[0])] = expected
+                elif kind == "taught" and words[-1] == "need":
+                    need_of[int(words[0])] = expected
+                elif kind == "sent" and words[-1] == "key":
+                    life_[roles[int(words[0])]][0] += 1
+                    life_[roles[int(words[0])]][1][got] += got != expected
+                elif (kind == "kept" and words[-1] == "key") or kind == "key again":
+                    end[int(words[0])][0] += 1
+                    end[int(words[0])][1][got] += got != expected
+            lines = []
+            for store in sorted(set(life_) | set(end)):
+                a, b = life_[store], end[store]
+                a_wrong, b_wrong = +a[1], +b[1]                      # the wrong answers only
+                facts += store in end
+                asks += b[0]
+                wrong += sum(b_wrong.values())
+                lost += sum(b_wrong.values()) >= 2
+                for got, n in a_wrong.items():
+                    named["nothing" if got is None else "its own store" if got == token.get(store) else "another store" if got in token.values() else "another thing"] += n
+                if a_wrong or b_wrong:
+                    lines.append(f"store {store} (token {token.get(store)}): in the life {sum(a_wrong.values())} of {a[0]} {dict(a_wrong)}, at the end {sum(b_wrong.values())} of {b[0]} {dict(b_wrong)}")
+            unmet = [(n, acts[n]) for n, met in enumerate(mets) if not met and n >= 3]
+            late += len(unmet)
+            print(f"  seed {row['seed']:3d}: " + ("; ".join(lines) or "no key's question lost") + (f"; needs not met after the third (need from 0, acts): {unmet}" if unmet else ""))
+        print(f"  at the end {wrong} of {asks} questions for a key wrong; keys' facts lost (2 of their 4 last questions or more): {lost} of {facts}; "
+              f"in the life a wrong answer named {dict(named)}; needs not met after the third: {late}")
+
+
+def _stretches(cum, real=None):
+    """{span named: {what: Hz over the last span ms}} -> [((from, to) ms before the end, {what: Hz in that stretch})], the earliest first."""
+    names = sorted(cum, reverse=True)
+    out = []
+    for a, b in zip(names, names[1:] + [0]):
+        la, lb = (real or {}).get(a, a), (real or {}).get(b, b)
+        out.append(((la, lb), {t: (cum[a][t] * la - (cum[b][t] * lb if b else 0.0)) / (la - lb) for t in cum[a]}))
+    return out
+
+
+def _standing(rates):
+    return ", ".join(f"{t}: {round(v)}" for t, v in sorted(rates.items()) if v > 5) or "nothing"
+
+
+def notes(arg, seeds):
+    """LIT=1: each writing of a key's fact by the network (the world's yes to a key that was sought): which tokens stood in `current`
+    and in `shown` (Hz, over 5) from the store's look, from the key's look, and as the fact was written; the two areas of facts; then
+    what the next questions for that key named."""
+    path, _, cond = arg.partition("@")
+    for row in json.load(open(path, encoding="utf-8"))["rows"][cond]:
+        if seeds and row["seed"] not in seeds:
+            continue
+        trace = [t[:4] for t in row["trace"]]
+        roles = [t[3] for t in trace if t[0] == "role"]
+        token = {int(str(t[1]).split()[0]): t[2] for t in trace if t[0] == "taught" and str(t[1]).endswith("store")}
+        reads = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(dict)))   # need -> what -> span -> {token: Hz}
+        asked = collections.defaultdict(list)
+        for kind, label, expected, got in trace:
+            words = str(label).split()
+            if kind.startswith(("note stood", "note lit", "note links")):
+                reads[int(words[0])][kind.split()[1]][int(kind.split()[2])][words[1]] = got or 0.0
+            elif kind == "sent" and words[-1] == "key":
+                asked[int(words[0])].append(got)
+        written = collections.Counter()
+        print(f"\n===== {cond}, seed {row['seed']}: the stores' tokens {token}")
+        for n in sorted(reads):
+            store = roles[n]
+            written[store] += 1
+            later = [(m, asked[m]) for m in sorted(asked) if m > n and roles[m] == store][:3]
+            print(f"  need {n}, store {store} (token {token.get(store)}), writing {written[store]}; the next questions for its key named {later}")
+            for name, (_, at), (_, shown), (_, links) in zip(("from the store's look", "from the key's look", "as the fact is written"),
+                                                             *(_stretches(reads[n][k]) for k in ("stood", "lit", "links"))):
+                print(f"      {name:22s} current {_standing(at):16s} | shown {_standing(shown):16s} | facts {links.get('on', 0):4.1f} Hz, their inverses {links.get('back', 0):4.1f} Hz")
+
+
+def asks(arg, seed, needs):
+    """LIT=1: each question for a key answered in the needs named (from 0): which tokens stood in `current` and in `shown` over its
+    last stretches (ms before the answer; the lengths are those of LONGER = 1)."""
+    path, _, cond = arg.partition("@")
+    row = next(r for r in json.load(open(path, encoding="utf-8"))["rows"][cond] if r["seed"] == seed)
+    real = {900: 900, 1350: 1479, 2700: 2829, 3200: 3458}
+    reads = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(dict)))   # (need, act) -> what -> span -> {token: Hz}
+    answers = collections.defaultdict(list)
+    for kind, label, expected, got in (t[:4] for t in row["trace"]):
+        words = str(label).split()
+        if kind.startswith(("stood ", "lit ", "links ")) and len(words) == 3:
+            reads[int(words[0]), int(words[1])][kind.split()[0]][int(kind.split()[1])][words[2]] = got or 0.0
+        elif kind == "sent" and words[-1] == "key":
+            answers[int(words[0])].append(got)
+    for n in needs:
+        print(f"\n== {cond}, seed {seed}, need {n}: the questions for its key named {answers.get(n)}")
+        for (need, act) in sorted(k for k in reads if k[0] == n):
+            print(f"  asked at act {act}:")
+            for ((a, b), at), (_, shown), (_, links) in zip(*(_stretches(reads[need, act][k], real) for k in ("stood", "lit", "links"))):
+                print(f"      {a:4d} to {b:4d} ms before the answer: current {_standing(at):16s} | shown {_standing(shown):16s} | facts {links.get('on', 0):4.1f} Hz, their inverses {links.get('back', 0):4.1f} Hz")
+
+
 def main():
     args, base, lit, files = sys.argv[1:], "whole fee 3", 20.0, []
+    if args and args[0] == "--keys":
+        return keys(args[1:])
+    if args and args[0] == "--notes":
+        return notes(args[1], [int(a) for a in args[2:]])
+    if args and args[0] == "--asks":
+        return asks(args[1], int(args[2]), [int(a) for a in args[3:]])
     if args and args[0] == "--same":
         return same(args[1], args[2])
     if args and args[0] == "--told":

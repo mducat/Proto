@@ -1,0 +1,249 @@
+# S10.3's bench (keys of one kind, stores, which key opens a store told by nobody, the trial at the network's pace), with each
+# store's key found again by trying after its fact is written: the world hushes the question (`hushed`), the store names nothing,
+# the network proposes, tries and writes the fact a second and a third time. The protocol is the world: it tries the key named,
+# opens or says no, and hushes; nothing else.
+#   before        asked before any try, the store names no key (nothing is known).
+#   found         stores whose key was found within as many tries as there are keys.   tries: tries to the key, where found.
+#   known         wanted open again after the first writing, the store names its key at once.
+#   silent        hushed, the store names nothing (the hush works).   found_again: its key found by trying then.
+#   heard_first   at a first writing, the note takes the fact for known (it should not).
+#   heard         at a later writing after a hush, the fact answers while the note listens (it should).
+#   heard_stray   the same where the store named nothing, or another key, with no hush.
+#   new_first, new_later   the pool of the facts opens at the writing: new cells are taken.
+#   half_open     the fact was heard and the pool fired all the same (a race at the listening's end).
+#   after         wanted open again after a later writing, the store names its key at once.   after_last: after the last one.
+#   misnamed      wanted open again, the store names another key than its own (a fact that answers for another).
+#   none          stores met and never wanted open, asked at the end: they name nothing.
+#   note_s, note_s_later   seconds a note takes, from the world's yes to the fact written.
+#   seconds       a store takes, from wanting it open to the fact written.   seconds_again: hushed.   seconds_known: its key named.
+# "listens": the piece.   "deaf": the note listens as long and what answers changes nothing (the lesion).   "as before": S10.3's note.
+# "listens N": N beats of listening, for the law of how long a fact takes to answer (3 as written).
+experiment S15C
+conditions "listens", "deaf", "as before"
+extra "listens 1", "listens 2", "listens 5"
+seeds "S15"
+
+use "lib/emergent/recruited_tokens"
+
+def of(kind):
+    return [(r[0], r[2]) for r in reads(kind)]   # its label, what was read
+def mean_of(values):
+    return float(np.mean(values)) if len(values) else None
+def labelled(kind, test):                  # what was read under the labels whose words pass the test
+    return [g for tag, g in of(kind) if test(str(tag).split())]
+def share(kind, test):                     # ... the share of those reads where the signal fired
+    mine = [g > FIRED for g in labelled(kind, test)]
+    return sum(mine) / len(mine) if mine else None
+def first(words):                          # a store's first writing (a note's reads are labelled by which writing it is, then the errand's kind)
+    return words[0] == "1"
+def later(words):                          # a later one, its key sought again under the hush
+    return words[0] != "1" and words[1] == "hushed"
+def stray(words):                          # a later one with no hush: the store named nothing by itself, or a key the world refused
+    return words[0] != "1" and words[1] != "hushed"
+def raced(test):                           # of the notes where the fact was heard, the share where the pool fired all the same
+    veto, new = dict(of("veto")), dict(of("new"))
+    mine = [new[tag] > 1 for tag in veto if tag in new and veto[tag] > FIRED and test(str(tag).split())]
+    return sum(mine) / len(mine) if mine else None
+def right(kind, test):                     # the share right among the reads of a kind whose labels pass the test
+    mine = [e == g for tag, e, g in reads(kind) if test(str(tag).split())]
+    return sum(mine) / len(mine) if mine else None
+
+measure before = mean_of([g is None for _, g in of("before")])
+measure found = mean_of([g > 0 for _, g in of("tries")])
+measure tries = mean_of([g for _, g in of("tries") if g > 0])
+measure known = correct("known")
+measure silent = mean_of([g is None for _, g in of("hushed")])
+measure found_again = mean_of([g > 0 for _, g in of("tries again")])
+measure heard_first = share("veto", first)
+measure heard = share("veto", later)
+measure heard_stray = share("veto", stray)
+measure new_first = share("new", first)
+measure new_later = share("new", later)
+measure half_open = raced(lambda words: words[0] != "1")
+measure after = correct("after")
+measure after_last = right("after", lambda words: words[0] == str(ROUNDS))
+measure misnamed = mean_of([g is not None and g != e for kind in ("known", "after") for _, e, g in reads(kind)])
+measure none = correct("none")
+measure note_s = mean_of([g / 1000 for g in labelled("note ms", first)])
+measure note_s_later = mean_of([g / 1000 for g in labelled("note ms", later)])
+measure seconds = mean_of([g / 1000 for g in labelled("ms", lambda words: words[0] == "before")])
+measure seconds_again = mean_of([g / 1000 for g in labelled("ms", lambda words: words[0] == "hushed")])
+measure seconds_known = mean_of([g / 1000 for g in labelled("ms", lambda words: words[0] in ("known", "after"))])
+
+# what the protocol shows goes by relays, which answer some 150 ms late: what goes by one starts that much earlier
+def glance(what, ms):                      # what: a look (its features), or "kind" (known by no look)
+    if what == "kind":
+        pulse told_kind for ms + LAG
+    else:
+        for f in what:
+            pulse told_look[f] for ms + LAG
+    wait LAG
+
+def take_in(t, what):                      # a new thing: a token recruited in `shown` (t: its probe)
+    glance(what, 300)
+    pulse new_shown for 300
+    wait 100
+    pulse write_shown, called[t] for 200
+    wait 200
+
+def meet_thing(o, t):                      # a new thing, linked to nothing
+    pulse clear_kind for 250
+    clear_all()
+    take_in(t, CODES[o])
+    recruit_current()
+
+def file_under(t=None):                    # the thing where the network stands is one of the kind (t: the kind's
+    pulse clear_shown, clear_link, clear_kind for 250   # number if it is new): written under the kind's cells
+    wait 250
+    if t is None:
+        glance("kind", 350)
+        wait 150
+    else:
+        take_in(t, "kind")
+        glance("kind", 350)
+    if t is None:
+        pulse told_listing for 250 + LAG   # by a relay: started that much earlier
+        wait LAG
+    pulse filing for 500
+    if t is not None:
+        pulse new_kind for 250
+    wait 100
+    pulse write_kind for 150
+    wait 200
+    pulse clear_current, clear_kind for 250   # it stands at the kind now
+    wait 250
+    if t is None:
+        wait 200
+    else:
+        recruit_current()
+
+def named():                               # the token left lit, as the world hears it
+    wait until *[name[_t] for _t in range(TOKENS)] within 300 from now
+    return None if which is None else int(which.split("_")[1])
+
+def errand(s, store_object, key_objects, key_token, right_key, kind, tag, notes, hush=False):
+    # The network before a store it wants open. The world only answers: it tries the key named when the network says one
+    # stands, opens if it is the right one (the key is then seen in the lock), says no otherwise. The network asks the
+    # store, proposes, marks and writes at its own pace. `hush`: the question's relation is not named, from outside.
+    # `notes`: how many times each store's fact was written. Returns the keys tried, and whether it opened.
+    start = now()
+    for f in CODES[store_object]:
+        on store_look[f]
+    if hush:
+        on hushed
+    on wants
+    wait until stands within 8000 from now
+    wait until *[name[_t] for _t in range(TOKENS)] within 300 from now
+    key = None if which is None else int(which.split("_")[1])
+    score key as kind expect (None if kind in ("before", "hushed") else key_token[right_key]) label tag   # what the world heard
+    if hush:
+        off hushed
+    tried, repeats, opens = [], 0, False
+    for i in range(MEMBERS + 2):
+        if key is not None:
+            repeats += key in tried
+            tried.append(key)
+            if key == key_token[right_key]:
+                opens = True
+                for f in CODES[key_objects[right_key]]:
+                    on key_look[f]
+                pulse opened for 200
+                if i > 0:                  # a key proposed has opened: the fact is written. The world waits for nothing, the protocol does
+                    began = now()
+                    wait until noted within 6000 + 125 * LISTEN from now
+                    notes[s] += 1
+                    score now() - began as "note ms" expect None label f"{notes[s]} {kind} {tag}"
+                    read rate of new_link over 1000 as "new" label f"{notes[s]} {kind} {tag}"      # a read looks back: the pool's opening is within
+                    if LISTEN:
+                        read rate of known_already over 100 as "veto" label f"{notes[s]} {kind} {tag}"
+                wait 300
+                for f in CODES[key_objects[right_key]]:
+                    off key_look[f]
+                break
+            pulse refuted for 400          # long enough for the states it clears to run down
+            wait 300
+        if len(tried) > MEMBERS:
+            break
+        wait until offered within 8000 from now
+        if which is None:
+            break
+        key = named()
+        if key is None:                    # at a loss: nothing proposed
+            break
+    off wants
+    for f in CODES[store_object]:
+        off store_look[f]
+    score now() - start as "ms" expect None label f"{kind} {tag}"
+    pulse new_question for 600             # long enough for what a state keeps of itself to run down
+    wait 800
+    return tried, repeats, opens
+
+def asked_only(store_object, tag):         # a store asked for its key and left there: what it names, no more
+    for f in CODES[store_object]:
+        on store_look[f]
+    on wants
+    wait until stands within 8000 from now
+    wait until *[name[_t] for _t in range(TOKENS)] within 300 from now
+    key = None if which is None else int(which.split("_")[1])
+    score key as "none" expect None label tag
+    off wants
+    for f in CODES[store_object]:
+        off store_look[f]
+    pulse new_question for 600
+    wait 800
+
+schedule:
+    off recording
+    on tonic, floor_on
+    wait 200
+    rng = draw(153)
+    objects = [int(x) for x in rng.permutation(len(CODES))]
+    key_objects, store_objects = objects[:MEMBERS], objects[MEMBERS:MEMBERS + STORES + NEVER]   # the last stores are never wanted open
+    right = [int(x) for x in rng.integers(0, MEMBERS, STORES)]   # the key of each store: the world's, told to nobody
+    on learning
+    token, kind_token, key_token, store_token = 0, None, [], []
+    for j in rng.permutation(MEMBERS):     # the keys met, each said to be a key
+        j = int(j)
+        meet_thing(key_objects[j], token)
+        key_token.append((j, token))
+        token += 1
+        if kind_token is None:
+            file_under(token)
+            kind_token = token
+            token += 1
+        else:
+            file_under()
+    key_token = dict(key_token)
+    for s in range(STORES + NEVER):        # the stores met
+        meet_thing(store_objects[s], token)
+        store_token.append(token)
+        token += 1
+    wait 300
+    pulse clear_kind for 250
+    clear_all()
+    pulse new_question for 600             # long enough for what a state keeps of itself to run down
+    wait 800
+    notes = [0] * STORES
+
+    for s in rng.permutation(STORES):      # each store wanted open, its key known to nobody: the first writing
+        s = int(s)
+        question f"store {s}, wanted open"
+        tried, repeats, opens = errand(s, store_objects[s], key_objects, key_token, right[s], "before", f"0 {s}", notes)
+        score (len(tried) if opens else 0) as "tries" expect None label s
+        score repeats as "repeats" expect None label s
+    for s in range(STORES):                # and wanted open again
+        question f"store {s}, wanted open again"
+        tried, repeats, opens = errand(s, store_objects[s], key_objects, key_token, right[s], "known", f"0 {s}", notes)
+        score len(tried) - 1 as "more" expect None label s
+    for k in range(1, ROUNDS + 1):
+        for s in rng.permutation(STORES):  # each store's key sought again: the question hushed, the fact written once more
+            s = int(s)
+            question f"store {s}, its key sought again ({k})"
+            tried, repeats, opens = errand(s, store_objects[s], key_objects, key_token, right[s], "hushed", f"{k} {s}", notes, hush=True)
+            score (len(tried) if opens else 0) as "tries again" expect None label f"{k} {s}"
+        for s in range(STORES):            # and wanted open after it
+            question f"store {s}, wanted open after ({k})"
+            tried, repeats, opens = errand(s, store_objects[s], key_objects, key_token, right[s], "after", f"{k} {s}", notes)
+    for s in range(STORES, STORES + NEVER):
+        question f"store {s}, never wanted open, asked for its key"
+        asked_only(store_objects[s], s)

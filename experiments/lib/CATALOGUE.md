@@ -25,7 +25,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/emergent/learned_value`: Choices paid by the rise of what the situation is worth, used by 3
 - `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
 - `lib/emergent/raced_plan`: The next move as a race: which way out of the place where it stands does the wave light first, used by 1
-- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 16
+- `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 17
 
 **`lib/kinds/`**
 
@@ -715,7 +715,7 @@ one
 - **Inputs**: `tonic`, `feature : FEATURES`, `relation : RELATIONS`, `inverse : RELATIONS`, `new_shown`, `new_current`, `new_link`, `write_shown`, `write_current`, `write_link`, `clear_shown`, `clear_current`, `clear_link`, `called : TOKENS`
 - **Parts**: inputs; the areas; what drives them; the probe
 
-**Used by** (16)
+**Used by** (17)
 
 | Experiment | Title | Pins |
 |---|---|---|
@@ -733,6 +733,7 @@ one
 | S14.1 | Every piece learned so far in one agent: tokens, facts, situations and their worth, the order of acts, the acts, the keys, and a signal that pays progress alone | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S15.1 | A fact told from the cells a question lights | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | S15.2 | A fact told from the cells a question lights, in the agent's showing | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
+| S15.3 | A fact found again by trying is written on the cells it holds | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | lib/emergent/learned_plan | A plan from learned links: a wave of activity from the goal leaves the way back at each place | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 | lib/emergent/lottery_tokens | Tokens and links whose cells are drawn by lot | consts @a080244a840c, net @d6a89b1f98fd, params @6f38fa6240d9, protocol (not pinned) |
 
@@ -740,23 +741,23 @@ one
 
 | Name | Kind | Bent by | Read by |
 |---|---|---|---|
-| `shown` | bus | `until` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.1, S09.2, S09.3, S10.1, S10.2, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan |
-| `current` | bus | `until` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S10.1, S10.2, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan |
-| `link_back` | bus | `until` S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan |
-| `link_on` | bus | `until` S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan |
-| `shown_mix` | bus | `+=` S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2 |  |
-| `back_mix` | bus | `+=` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2 | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2 |
-| `on_mix` | bus | `+=` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2 | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2 |
+| `shown` | bus | `until` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.1, S09.2, S09.3, S10.1, S10.2, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan |
+| `current` | bus | `until` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S10.1, S10.2, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan |
+| `link_back` | bus | `until` S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan |
+| `link_on` | bus | `until` S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan, lib/emergent/lottery_tokens; `+=` lib/emergent/lottery_tokens | S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan |
+| `shown_mix` | bus | `+=` S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3 |  |
+| `back_mix` | bus | `+=` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3 | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3 |
+| `on_mix` | bus | `+=` S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3 | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3 |
 | `current_pool` | bus | `until` S15.1 | lib/emergent/learned_plan |
 | `shown_pool` | bus | `until` S15.1 | lib/emergent/learned_plan |
-| `write_shown` | input |  | S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2 |
-| `back_brake` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan |
-| `back_pool` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan |
-| `on_brake` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan |
-| `on_pool` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, lib/emergent/learned_plan |
-| `back_used` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2 |
-| `clear_link` | input |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2 |
-| `on_used` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2 |
+| `write_shown` | input |  | S09.1, S09.2, S09.3, S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3 |
+| `back_brake` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan |
+| `back_pool` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan |
+| `on_brake` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan |
+| `on_pool` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3, lib/emergent/learned_plan |
+| `back_used` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3 |
+| `clear_link` | input |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3 |
+| `on_used` | bus |  | S10.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.3 |
 | `write_current` | input |  | S11.3, S12.2, S14.1, S15.2 |
 | `write_link` | input |  | S09.2, S09.3, lib/emergent/learned_plan |
 | `tonic` | input |  | S10.1, S10.2 |
@@ -2015,16 +2016,16 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "where the errand stands: the body's senses" (17 statements): S07.1, S07.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S07.1, S07.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S07.1, S07.2
-- "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S07.1, S07.2, S08.1, S08.2, S08.3, S13.1, S13.2, S13.3, S16.1
-- "what the agent gives, played" (9 statements): S07.1, S08.1, S08.2, S13.1, S13.3, S16.1
+- "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S07.1, S07.2, S08.1, S08.2, S08.3, S13.1, S13.2, S13.3, S16.1, S17.1
+- "what the agent gives, played" (9 statements): S07.1, S08.1, S08.2, S13.1, S13.3, S16.1, S17.1
 - "the question ended on a thing: an errand is on" (9 statements): S07.2, S08.3, S13.2
 - "where to: the thing the question ended on, or the token it passed before its end" (8 statements): S07.2, S08.3, S13.2
 - "a pattern of the senses, heard in part by units that nothing writes" (8 statements): S08.1, S08.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (10 statements): S08.1, S08.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (37 statements): S08.1, S08.2
-- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3, S09.1, S09.2, S09.3, S13.1, S13.2, S13.3
+- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3, S09.1, S09.2, S09.3, S13.1, S13.2, S13.3, S17.1
 - "where the errand stands: the body's senses" (18 statements): S08.1, S08.3, S13.2
-- "where the errand stands: the body's senses" (29 statements): S08.2, S13.1, S16.1
+- "where the errand stands: the body's senses" (29 statements): S08.2, S13.1, S16.1, S17.1
 - "the lines the units hear: each sense and its opposite" (6 statements): S08.3, S13.2
 - "a pattern of the senses, and the unit that knows it" (27 statements): S08.3, S13.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (10 statements): S08.3, S13.2
@@ -2038,6 +2039,12 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S09.2, S09.3
 - "the things of a kind: an assembly a kind, written onto each thing said to be one" (12 statements): S10.1, S10.2
 - "ruled out: what was proposed and refuted is held back" (7 statements): S10.1, S10.2
+- "the store heard through relays: what the protocol tells at the showing, the network can tell itself later" (42 statements): S10.3, S15.3
+- "the things of a kind: an assembly a kind, written onto each thing said to be one" (14 statements): S10.3, S15.3
+- "ruled out: what was proposed and refuted is held back" (7 statements): S10.3, S15.3
+- "first the store is asked for its key" (11 statements): S10.3, S15.3
+- "then a key is proposed, as long as none has opened" (9 statements): S10.3, S15.3
+- "and the fact is written when a key proposed has opened" (11 statements): S10.3, S15.3
 - "the store heard through relays: what the protocol tells at the showing, the network can tell itself later" (56 statements): S10.4, S11.3, S12.2, S14.1, S15.2
 - "the things of a kind: an assembly a kind, written onto each thing said to be one" (14 statements): S10.4, S11.3, S12.2, S14.1, S15.2
 - "ruled out: a key tried and refused is held back" (6 statements): S10.4, S11.3, S12.2, S14.1, S15.2
@@ -2053,7 +2060,7 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (39 statements): S11.3, S12.2, S14.1, S15.2
 - "caution: what holds a want back, learned from the acts that bring nothing and from the time spent holding back" (11 statements): S11.3, S14.1, S15.2
 - "an act that brought nothing costs its want a step, whatever it lasted" (3 statements): S11.3, S14.1, S15.2
-- "a choice: open from the end of the last act's pause to the end of its own act" (10 statements): S13.1, S13.3, S16.1
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (84 statements): S13.1, S13.3, S16.1
-- "a pattern of the senses, and the unit that knows it" (39 statements): S13.1, S16.1
+- "a choice: open from the end of the last act's pause to the end of its own act" (10 statements): S13.1, S13.3, S16.1, S17.1
+- "a pattern of the senses, and the unit that knows it" (39 statements): S13.1, S16.1, S17.1
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map/map_plan_shared

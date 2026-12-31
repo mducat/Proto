@@ -140,7 +140,7 @@ part "a named block"                            # parts group the view and the p
         match = atleast(3, agent & unit) | current[k]   # a bus, its floor, its inputs; | an input firing it alone
         writing[r] = relation[r] & last         # per relation (free index r)
         link <- permute(writing[r] & identity, KEY[r])
-    register reached : MODULES cleared by clear_answer  # one item of several, held
+    register reached : MODULES cleared by clear_answer  # one item of several, held (in a module's block, a register or a `wta` for each copy, of a size of its own if it is given by `k`: S17)
     reached <- decode(address, IDS)             # the one code the pattern is, or none (vetoes)
     chosen = wta(token.match)                   # one of several
     ring beat : BEATS started by turn stopped by halt   # phases that follow one another by themselves: a clock

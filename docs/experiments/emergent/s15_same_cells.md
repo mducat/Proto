@@ -1,8 +1,13 @@
 # S15 A fact told from the cells a question lights
 
-**State (2026-12-31): a repair confirmed on the validation seeds (12 to 19) after a search on seeds 0 to 11. A bench:
-tuning seeds only, no report seed read, not checked on Brian2. Its step in the agent's showing (S15.2, below) is
-written with its bars, not run.**
+**State (2026-12-31): a repair confirmed on the validation seeds (12 to 19) after a search on seeds 0 to 11, then
+carried into the agent's showing on tuning lives (S15.2, below). Tuning seeds only, no report seed read, not checked
+on Brian2. In the agent's lives the stores' facts light 66 to 78 ms sooner in sixteen lives of sixteen and no question
+for a store fails (0 of 972 for 40 of 928), but no more needs are met: the needs lost after the third go to a key's
+fact written a second time that names a store, the agent's own fault since S11.3, which a repair of the showing does
+not reach (3 facts of 8 written a second time with the repair, 0 of 10 without on the same lives, 3 of 31 over every
+kept life of the agent). The repair is not taken into the agents. Step 3, a fact found again by trying written on
+the cells it holds, is designed and its bench written and compiled, not run (below).**
 `experiments/emergent/s15_same_cells/1_bench` (id S15A), the store of `lib/emergent/recruited_tokens` alone, none of
 its files changed, so the reported circuits and S14 keep their fingerprints. What is compared is how the protocol
 tells a fact: from the token as the library leaves it (`straight`), from the token called again by a look
@@ -64,6 +69,12 @@ seeds; differences seed by seed against `straight` at the same load).
 - **Telling twice speeds recall and, under load, false recall.** The second telling adds cells to those a fact is
   written from (37.6 for 26.9): its own question lights it 13 to 20 ms sooner, and at 36 things the store answers
   0.16 ± 0.05 more often where nothing is known.
+- **In the agent the needs are lost to the keys' facts, not to the stores'** (step 2's lives, tuning seeds). A
+  question for a key crosses two facts, the store's (told in the showing) and the key's (written by the network). A
+  question for a store that fails is asked again at the next act, and costs the need only when it fails three times
+  running: 40 failed in sixteen lives without the repair for 3 needs lost. A key's fact written a second time that
+  names a store sends the body to the store as to a key, no key is tried, and the need is given up: 7 needs lost in
+  8 where it happens. The showing's repair ends the first and leaves the second.
 - **A weaker fixed favour trades the facts' speed for the store's size** (one value, one search, not taken):
   tokens of 60 cells for 73; at 36 things the store stays silent where nothing is known 0.81 ± 0.04 of the time for
   0.48 ± 0.08 and follows two facts in a row 0.64 for 0.34, with fresh facts at 0.74 for 0.84. Two steps lower
@@ -548,11 +559,265 @@ the second telling, and the facts on keys are written by the network one at a ti
 look before each fact stays in the option the lives judge. Not read here: whether a kind can stay lit in the same
 way after its things are asked for within a life (the agent as reported, with or without this step's change).
 
+## Step 2, the lives (2026-12-31): the stores' facts repaired, no need gained, a store named for a key
+
+Lives of 24 needs, the base and `settled twice`, the eight tuning lives (seeds 0 to 3 and 16 to 19), sixteen lives a
+rented batch (`ASKS=4 WATCH=1`): at the hop as it was (`NAMED=1 LONGER=0`; rows `S15B_2026-12-31_091615`, 56 min,
+$0.15) and at the agent's hop (rows `S15B_2026-12-31_101225`, 46 min, $0.12); the agent's hop once more with the
+network's own writings traced (`LIT=1`, rows `S15B_2026-12-31_110005`, $0.13: the same lives entry for entry). Mean
+± standard error over the eight lives; a difference is of pairs by seed. `agent.py ROWS.json`, `--keys`, `--notes`,
+`--asks`.
+
+| | hop as it was: base | repaired | by life | agent's hop: base | repaired | by life |
+|---|---|---|---|---|---|---|
+| questions for a store that fail, in the life | 37 of 478 | **0 of 523** | fewer in the 4 lives that had any | 3 of 450 | **0 of 449** | fewer in the 2 that had any |
+| a store asked from outside (15 a life) | 0.908 ± 0.035 | 1.000 ± 0.000 | +0.092 ± 0.035 | 0.992 ± 0.008 | 1.000 ± 0.000 | +0.008 ± 0.008 |
+| a store's fact lights after (ms), in the life | 146 ± 8 | 79 ± 3 | **-66 ± 8**, 8 of 8 | 160 ± 11 | 81 ± 2 | **-78 ± 11**, 8 of 8 |
+| the same fact as the first of a key's question (ms) | 146 ± 9 | 81 ± 3 | -65 ± 8, 8 of 8 | 153 ± 11 | 82 ± 2 | -71 ± 11, 8 of 8 |
+| needs met of 24 | 22.9 ± 0.5 | 22.6 ± 0.7 | -0.25 ± 0.80 | 23.4 ± 0.3 | 23.0 ± 0.3 | -0.38 ± 0.38 |
+| needs not met after the third, in the eight lives | 2 | 6 | | 0 | 2 | |
+| the order learned (lives of 8); the need it holds from | 7; 12.3 ± 1.3 | 6; 12.6 ± 0.4 | +0.0 ± 1.8 (6 lives) | 8; 11.9 ± 0.6 | 7; 13.6 ± 0.7 | +1.8 ± 1.1 |
+| `known` | 0.930 ± 0.020 | 0.957 ± 0.011 | +0.027 ± 0.024 | 0.994 ± 0.006 | 0.994 ± 0.006 | +0.000 |
+| questions for a key that fail, in the life | 11 of 170 | 41 of 202 (34 in one life) | +3.8 ± 4.2 a life | 1 of 181 | 5 of 188 (one life's) | +0.5 ± 0.5 |
+| what the wrong answer names | nothing 10, a need 1 | nothing 7, **a store 34** | | nothing 1 | nothing 1, **a store 4** | |
+| keys asked at the end (12 a life), wrong | 7 of 96 | 6 of 96 | | 1 of 96 | 2 of 96 | |
+| keys' facts lost at the end (2 of their 4 questions or more) | 1 of 24 | 1 of 24 | | 0 of 24 | 0 of 24 | |
+| the key's fact lights after (ms) | 136 ± 8 | 138 ± 8 | +3 ± 11 | 159 ± 5 | 154 ± 7 | -5 ± 7 |
+
+Against what was foretold:
+
+6. **Held** at both hops: the base is S11.3's life score for score in eight lives of eight (`--same`), on other
+   machines and in batches of another size.
+7. **Held for the questions, not for the needs.** At the hop as it was no question for a store fails with the
+   repair (0 of 523 for 37 of 478; half or fewer was foretold), in each of the four lives that had any; taught 1.00
+   for 0.96 ± 0.04, `known` not lower. No need is lost to "no place named, three times" (three in the base). But
+   "no fewer needs met" is not shown (22.6 ± 0.7 for 22.9 ± 0.5): five needs go to a key's question that names a
+   store (below).
+8. **Held at its bars, at their edge.** At the agent's hop needs met are within 0.5 (-0.38 ± 0.38, fewer in 4 lives
+   and more in 2), the order is learned in 7 lives of 8, no question for a store fails (3 without). Each measure of
+   the life leans against the repair and none by 2 standard errors.
+9. **Held** at both hops: a store's fact lights 66 ± 8 and 78 ± 11 ms sooner in a life, in eight lives of eight,
+   alone or as the first fact of a key's question. The bench's law holds inside the agent.
+10. **Missed at one bar, and the count asked of it is even.** `sent_key` is lower by 0.059 ± 0.084 at the hop as
+    it was (one life's 34 questions; the bar was 0.03) and by 0.012 ± 0.012 at the agent's. `known` is not lower; the
+    keys asked at the end are wrong 8 times of 192 with the repair and 8 of 192 without; one key's fact of 48 is lost
+    at the end either way. So no more later facts are lost. What changes is how a question for a key fails.
+
+**A store named for a key.** In three repaired lives of sixteen (seed 16 at the hop as it was; seed 18 at both hops)
+questions for a key name a store: 38 answers, 37 of them the store the question went through. In the sixteen lives
+without the repair no answer does (nothing 11 times, a need once). The two failures do not cost the same. A need
+where a key's question names nothing is met 10 times of 11 without the repair and 8 of 8 with it: the network
+proposes a key, tries, and writes the fact again. A need where it names a store is met once in 8: the body goes to
+the store as to a key, no key is tried, and the need is given up after 58 to 143 acts, in lives that had been doing
+their needs in four acts. That is 7 of the 8 needs not met after the third in the repaired lives (4 in seed 16, of
+that store's five from the tenth need on; 1 and 2 in seed 18), for 2 needs not met after the third without the repair.
+
+**It is S11.3's second fault, not a new one.** S11.3 read it cell by cell without the repair on seeds 4, 6 and 9 (its
+doc, "A store named as the key"): a key's fact written a second time takes cells of a fact of the showing, and the
+answer goes to that fact's store when ten or more of those cells stand after the second hop. What is read here
+agrees with it:
+- **Each case follows a second writing** of that key's fact, after a question that named nothing, by 3, 6 and 9
+  needs.
+- **The writing itself is right** (seed 18 at the agent's hop, `--notes`). The guess was that the second writing
+  went from the store to itself. It did not: as the fact is written the store's token stands in `current` (85 Hz) and
+  the key's in `shown` (73 Hz), as in the 24 other writings of those eight lives, and the next question names the key.
+- **The fault is at the answer, and comes and goes** (`--asks`). Six needs later ten questions in one need name the
+  store 3 times and the key 7. In each the key's fact area fires as soon as when the answer is right (100 to 150 ms
+  after the second relation), and over the last 900 ms both areas of facts fire alike (9 Hz) while `shown` holds the
+  key (17 to 30 Hz) or the store (14 to 29 Hz).
+- **By fact, more often with the repair, not by enough to say.** Of the keys' facts written a second time, 3 of 8
+  then name a store with the repair; without it 0 of 10 on the same lives, and 3 of 31 over every kept life of the
+  agent (seeds 4 to 9, these tuning lives, S11.3's report, both hops; the three are on seeds 4 to 9). One-sided
+  p = 0.07 and 0.09. The bench gives a reason it could be more: a fact told twice is written from 38 cells for 27,
+  so a fact of the showing holds more of what a later writing takes. Not checked: no cell was kept in these lives,
+  and the two halves of the repair were not run apart.
+
+**What the lives say.** The repair does in the agent what it does on the bench, on every life: the stores' facts
+light 70 ms sooner and their questions no longer fail. It is not what the agent lacks. At the agent's hop the beat
+more had already bought those questions (3 fail of 450), and at the hop as it was the three needs gained are fewer
+than those lost elsewhere. The needs lost after the third go to the keys' facts, which the network writes itself:
+they light after 136 to 159 ms either way, 7 to 9 of them are written a second time in eight lives at the hop as it
+was (1 at the agent's), and a second writing is where a store comes to be named. A repair of the showing does not
+reach that and may add to it. So it stays out of S14 and of a report; the bench's result stands as the store's.
+
+## Step 3, designed (2026-12-31, nothing run): a fact found again is written on the cells it holds
+
+`experiments/emergent/s15_same_cells/3_found_again` (id S15C), written, compiled and linted, **not run**: no GPU
+before S14's report is read. It is S10.3's bench copied in (the store and its three clocks at the network's pace, the
+protocol only the world, the library's pins unchanged), with one piece added to the clock that writes a fact and one
+input of the world's that provokes what is counted. 15,599 neurons, fingerprint 8a9d4efec185 (`deaf` ea690d81e8a3;
+`as before`, the piece not built: 15,119 neurons, e9ce4e7ce6eb). This section holds what the kept lives show, the
+mechanism, what is foretold with what would refute it, and how second writings are seen often enough to judge.
+
+### What the kept lives show (read again, no run)
+
+The lives S11.3 kept of its agent at the hop as it was (seeds 4, 6 and 9, 24 needs; rows `S11C_2026-12-30_172256`,
+cells in `results/scratch/s11c_cells_*`), read cell by cell by the readers beside the experiment (`lives_notes.py`,
+`lives_token.py`, `lives_rates.py`, `lives_wipe.py`, `lives_pool.py`, `lives_naming.py`, each `PREFIX SEED...`; no
+run). A trace on three lives, not a judgment. The network
+writes sixteen facts there: nine for the first time and seven again (six a second time, one a third). Mean ±
+standard error over the writings.
+
+| | first writings (9) | later writings (7) |
+|---|---|---|
+| cells recruited as the pool opens (5 spikes or more to the write's end) | 91 to 111 | 98 to 122 |
+| of them, cells of the same fact's earlier writing | | 32.7 ± 3.8 (19 to 45) |
+| cells that stand after the write | 25 to 35 | 26 to 33 |
+| of them, the earlier writing's | | **6.1 ± 1.4** (11, 9, 2, 7, 8, 1, 5) |
+| the most cells taken from one fact of the showing | 5.2 ± 1.7 | 11.4 ± 1.9 |
+| the store's token as the fact is written | 26 to 28 cells | 25 to 28, of which 16.7 ± 0.7 are the first writing's |
+
+- **A later writing is a new assembly.** A fifth of what stands after it is the fact's own, and it takes about twice
+  as many cells from a fact of the showing. That is where S11.3 traced the store named for a key (ten or more of
+  those cells standing after the second hop).
+- **Why a fact is found again and not recalled.** Three of the seven follow a question whose first hop failed (the
+  key's fact was sound), three a fact that did not light with the store's token on 14 to 16 of the cells it was
+  written from, one a fact that lit after 180 ms and named nothing.
+- **The note asks the question and does not wait for the answer.** As it writes, the note names the relation with
+  the store's token standing, which is what a question does, and with the same drive: the relation at 154 Hz a cell
+  at a note and at a hop, `current` on 27.1 cells at 265 Hz at a note for 27.7 at 273 Hz at a hop. At a question's
+  hop (144 hops), counted from the last spike of the wipe of the links, the relation's first spikes come after 83 ms
+  in the median (37 to 117 for the 5th and 95th hundredths) and 40 cells of the area fire within 50 ms after 161
+  (69 to 215, the longest 296; the 127 hops that hold): some 80 ms from the relation in the median. At a note the
+  pool opens **87 ± 6 ms** after the wipe's last spike (42 to 127 over the sixteen). In the 250 ms before it opens
+  no cell of the area fires in 11 notes of 16, and 1 to 6 in the five others.
+- **A signal of a fact that answers is already there.** The area's inhibitory pool (`on_pool`) is silent in the 390
+  bins of 50 ms where fewer than 30 cells of the area fire (0.0 Hz on average, never over 1), and fires at 55 to
+  70 Hz on average in the 547 where 30 to 99 do (up to 114). At the hops that hold its highest rate is 91 Hz in the
+  median; at the 17 that fail it stays at 0.
+- **How long a fact takes, and what passes for one.** Questions name a relation for 251 ms (214 to 286). On seeds 4,
+  6 and 9 a fact lights in 359 of 393 namings; counted from the relation's first spikes in bins of 50 ms: 6, 140,
+  131, 70 and 12. In the 34 others at most 34 cells fire in 50 ms and the pool has one stray spike in 2 (never
+  0.5 Hz in a bin). On three lives of S11.3's report where facts are slow (seeds 305, 307 and 308, already
+  reported, read for how late a fact may light): 294 of 473 light, in 0, 28, 111, 99, 54 and 2; in the 179 others at
+  most 39 cells fire in 50 ms (11 in the median) and the pool has a stray spike in 14, never 0.5 Hz. So within
+  250 ms nothing passes for a fact where none answers, and a fact that answers does so within 300 ms of its
+  relation.
+
+So a fact the network holds has no time to answer before new cells are taken for it. That the time is all it lacks
+is an inference (the drive is a question's); the bench tests it.
+
+### The mechanism
+
+The parts under `if LISTEN:` in `circuit.net`, some twenty lines.
+
+1. **The note listens.** `LISTEN` beats (3 as written) are put into the note after the second wipe of the links and
+   before anything new. The relation stays named and the eye stays on the key, so `shown` holds the key as it is
+   seen now. The stretch where the links are not wiped and nothing is new goes from 87 ms to 87 + 125 × `LISTEN`:
+   462 ms at 3 beats, against the 300 ms a slow fact takes.
+2. **What answers is heard.** `fact_lit`, 40 cells that hear the area of facts as its own pool does (the library's
+   weight, 2 mV a spike): silent under an assembly. `found = fact_lit & listening & !fresh & !disowned`: a spike of
+   the detector weighs 10 mV on it where 20 are needed, so one stray spike is not heard.
+3. **A fact found takes no new cells.** `found` sets a state, `known_already`, until the next question, and the
+   state holds down the signal of what is new (`fresh until known_already`). No pool opens in either area of facts
+   and no cell is recruited. The write falls a beat later on the cells that are lit: synapses written whole onto
+   them from the store's token as it stands now and from the relation, from them onto the key's token as it is seen
+   now, and among them. This is what S15.1's bench did from outside (`twice`: a fact told again with nothing new is
+   written from 37.6 cells of its token for 26.9 and lights after 43 ms for 60). `found` is itself vetoed by the
+   signal of what is new, so a recruitment under way is not cut by its own burst.
+4. **Nothing answers:** the pool opens as it did. A first writing is S10.3's.
+5. **A guard.** A key the store named itself and the world refused is a fact that is wrong: `disown = refuted &
+   !proposing` (the world's no before any key was proposed) sets a state that vetoes `found`, and new cells are
+   taken as before. The case is rare in this world and is counted. The wrong fact is not unlearned (see the limits).
+6. **The lesion and the comparison.** `deaf`: the listening and the detector are built and the one line that holds
+   down what is new is not. It says what the longer note does alone. `as before`: `LISTEN` 0, none of the parts
+   built, S10.3's note.
+
+The piece is wired, as the note it changes: what is learned is the fact, and the piece decides which cells it is
+written on. It is the counterpart, in the store with no places, of L111's link written only when not predicted
+(`lib/kinds/surprise_write`): there a prediction that holds stops the write, here a fact that answers stops the
+recruitment and the write strengthens what answered. Near what is said of memories brought back and written again
+(reconsolidation) and of novelty deciding between laying down and recalling; not yet set against
+`docs/positioning.md`, and not to be shown as more than that.
+
+### The bench, and how second writings are provoked
+
+Three keys of one kind, four stores wanted open, each opened by one key the world draws, and three stores met and
+never wanted open. A seed, in order: each store is wanted open with nothing known (the network proposes, tries, the
+fact is written: a first writing); each is wanted again (the store names its key); then twice over each is wanted
+under **the world's hush** and wanted again after it; at the end the three stores never opened are asked for a key.
+The hush is an input (`hushed`) that holds down the question's naming of its relation: the store names nothing, as
+when a question fails before it reaches the fact (three of the seven later writings of the lives), and the network
+seeks the key by trying and writes its fact again. Both writings go from a token called by a look at the store, as
+in the agent, so the two tokens should overlap as there (14 to 19 cells of 27). About 240 s simulated a seed.
+
+Twelve seeds give **48 first writings, 96 later writings and 36 asks of a store with no key** a condition.
+Conditions `listens`, `deaf`, `as before`; `listens 1`, `listens 2`, `listens 5` on the `extra` line, for the law.
+The rows hold, by note, whether the fact was heard (`heard_first`, `heard`; `heard_stray` where the store named
+nothing or another key with no hush), whether the pool opened (`new_first`, `new_later`), whether both happened
+(`half_open`, a race at the listening's end), how long the note took, and what the stores name before and after
+(`known`, `after`, `after_last`, `misnamed`, `none`). The cells are kept on two seeds a condition by a copy of
+S11's `cells.py`, to count whose cells stand after a later writing.
+
+### What is foretold (before any run)
+
+1. **A first writing is not mistaken for a fact found.** `heard_first` in at most 1 of 48, `new_first` in at least
+   47; `found`, `tries` and `known` within two standard errors of `as before`. *Refuted* if the note hears a fact
+   where none was written (the kept lives say nothing passes for one within 250 ms; the listening is longer).
+2. **A fact found again answers while the note listens.** `heard` at least 0.85 at three beats. *Refuted* under
+   0.7: the time is then not all a known fact lacks at the note. The law: `heard` against the listening's length
+   (1, 2, 3 and 5 beats: 212, 337, 462 and 712 ms not wiped) rises from one beat to two and no more after three, as
+   the facts' own times say (three in four lit within 150 ms of the relation, all within 300).
+3. **Then no cell is taken.** `new_later` under 0.15 with the piece and 1.00 in `deaf` and `as before`; `half_open`
+   under 0.05. On the kept seeds at least 0.8 of the cells that stand after a later writing are the fact's own,
+   where the lives give a fifth (6.1 of 29). *Refuted* if the cells lit do not hold to the write (the fact falls
+   before the write's beat), which the cells kept would show as a fact left as it was.
+4. **The store names its key after it no less often.** `after` not under `known` of the same condition, nor under
+   `after` of `as before`. Read on the kept seeds and not a bar: the fact lights sooner after a second writing on its
+   own cells (S15.1's `twice`: 17 ms).
+5. **What a second writing on new cells costs, if this bench shows it.** With `as before`, 96 later writings each
+   take some hundred cells of an area of 800 that holds four facts. Looked for: `misnamed` and a lower `after_last`
+   there and not with the piece. If `as before` loses nothing, the bench shows the mechanism only and the lives
+   must show its use: here the stores' facts are the only ones in their area, where the agent's showing fills it.
+6. **The cost.** A fact written twice on its cells is written from more of its token (38 cells for 27 on S15.1's
+   bench, where it answered more often where nothing is known at 36 things and not at 12). `none` and `before` not
+   lower than `as before` by more than 0.1. *Refuted* past that: the piece trades one false answer for another.
+7. **The price in time.** A note longer by 125 ms a beat: `note_s` 0.375 s more at three beats, some 3 % of the
+   12.5 s a store takes by trying.
+8. **`deaf` is `as before` with a longer note,** unless the fact, lit as the pool opens (which never happens in
+   the lives), is written with the new cells into a larger assembly; its cells will say which.
+
+Run: one condition on one seed first (`listens`, seed 0), then the three conditions on seeds 0 to 11 with the values
+as written. Nothing is searched; a value moved after that run (the listening's length, the detector's weight) is
+confirmed once on seeds 12 to 19.
+
+### In the agent, after the bench
+
+If the bench holds, the piece goes into a copy of S14's circuit as a step of its own (the same twenty lines; the
+world's no is `refused` there), judged on the agent's tuning lives (seeds 0 to 3 and 16 to 19, never 4 to 15).
+Foretold: needs met not fewer (within 0.5 of 24), the order learned in as many lives, at least 0.7 of the facts
+found again written on their own cells (lower than on the bench: three of seven are slow facts, which may not
+answer in 460 ms either), and no question for a key that names a store after such a writing (3 of 31 now; a need
+where it happens is met once in 8). To judge the last, some 30 later writings a condition are needed. The hop as it
+was gives 7 to 9 in eight lives, too few. The same hush, on the first recall of each key in a life, gives 24 in
+eight lives and 48 at both hops: at 3 in 31, five are expected without the piece, and none against five would be
+p about 0.03. The hush is the world's device for the count and is in no agent that is reported.
+
+### Limits of the design
+
+- A fact that answers is not checked against the key in the lock. In a world where a store's key changes, the note
+  would tie the old fact's cells to the new key as well. The guard covers only a key the store named and the world
+  refused, and that fact is not unlearned (L112's wipe on a failed prediction is the wired counterpart).
+- Only `link_on` is heard. The back area follows the same veto: where its fact does not light, nothing is written
+  there and it stays as it was. Hearing both is held in reserve, if first writings are mistaken.
+- A slow fact may not answer in three beats; then new cells are taken, as now. The piece repairs the later writings
+  of facts that are sound, not what makes a fact slow (step 1).
+- The hush provokes one of the three causes of a later writing seen in the lives (a question that fails before the
+  fact), on a bench where the stores' facts are alone in their area.
+
 ## Limits
 
-- A bench: the store alone, its steps paced by the protocol, a relation named by an input. Whether the agents'
-  slow facts go is the next step, not run: S11.3's showing with each token called again before its fact is told
-  and each fact told twice, on tuning lives.
+- The bench is the store alone, its steps paced by the protocol, a relation named by an input. In the agent the
+  repair is read on eight tuning lives at two hops, not reported: it repairs the stores' facts, gains no need, and
+  is not taken.
+- A store named for a key is S11.3's fault and is not repaired: whether the showing's repair adds to it is not
+  settled (3 facts of 8 written a second time for 0 of 10 on the same lives and 3 of 31 over all), no cell was kept
+  in these lives, and the two halves of the repair were not run apart. The look alone, which on the bench adds no
+  cell to a fact, is the half to try first.
+- The keys' facts are written by the network at the world's yes: a repair of them is the network's to make, not
+  the showing's. What it must do is known from S11.3 and from here: a fact found again by trying should be written
+  on the cells it already holds, not on new ones taken from an older fact. Designed and its bench written, not
+  run (step 3).
 - Tuning seeds only: searched on 0 to 11, confirmed once on 12 to 19. No report seed is read, and nothing is
   checked on Brian2.
 - Both halves ask the world to show a thing again. A token the network recruits with nothing shown again (none in

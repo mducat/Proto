@@ -1,0 +1,29 @@
+# D:\dev\Proto\results\scratch\wt\experiments\emergent\s17_one_sense_less\checks.py D:\dev\Proto\results\scratch\wt\results\s17_1_checks_seed1.json --ms 400000 --seed 1 --gpu --only shared {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'THING': '1', 'TOSS': '1'} 2026-12-31T14:08:47
+== shared, seed 1, 400 s, 89100 neurons (played in 309 and 305 s)
+   patterns that another unit answers in the second play: 27
+   pool 0: 36 patterns on 24 units, up to 2 a unit; patterns with a second unit 0
+   pool 1: 36 patterns on 24 units, up to 2 a unit; patterns with a second unit 0
+   pool 2: 36 patterns on 18 units, up to 3 a unit; patterns with a second unit 1
+   pool 3: 36 patterns on 11 units, up to 6 a unit; patterns with a second unit 5
+   pool 4: 36 patterns on 18 units, up to 3 a unit; patterns with a second unit 0
+   pool all: 36 patterns on 34 units, up to 2 a unit; patterns with a second unit 1
+   a want opens, full pattern's unit on: 265 ms (middle half 250 to 280, 180); wants {0: 52, 1: 40, 2: 44, 3: 44}; pools on {6: 180}
+   a want opens, silent at the opening: 280 ms (middle half 272 to 292, 11); wants {0: 1, 1: 5, 2: 2, 3: 3}; pools on {0: 7, 5: 4}
+   a choice repeats the want of the one before (all): 0.50 ± 0.04 (190, one life)
+   a choice repeats the want of the one before (full pattern's unit silent): 0.50 ± 0.16 (10, one life)
+   worths given within 0.00 mV; `worth` at each place, Hz: nowhere 66, thing 118, store 70, nowhere+ 145, thing+ 150, store+ 184
+   down store+ to nowhere+                          3: better 0.0 ± 0.0 (most 0), worse 26.6 ± 11.3 (most 49), handover from first to last pool 20 ms (most 25)
+   down store+ to nowhere+ (first sight)            1: better 0.0 (most 0), worse 0.0 (most 0), handover from first to last pool 10 ms (most 10)
+   down thing to nowhere                            8: better 0.3 ± 0.2 (most 2), worse 75.1 ± 2.8 (most 88), handover from first to last pool 11 ms (most 20)
+   down thing to nowhere (first sight)              1: better 0.0 (most 0), worse 0.0 (most 0), handover from first to last pool 5 ms (most 5)
+   one worth, another place                        28: better 6.9 ± 1.6 (most 32), worse 5.7 ± 1.4 (most 27), handover from first to last pool 44 ms (most 215)
+   one worth, another place (first sight)           9: better 0.0 ± 0.0 (most 0), worse 0.0 ± 0.0 (most 0), handover from first to last pool 4 ms (most 15)
+   one worth, only a useless sense changed         25: better 8.6 ± 4.3 (most 83), worse 9.5 ± 4.7 (most 80), handover from first to last pool 12 ms (most 75)
+   one worth, only a useless sense changed (first sight)   8: better 0.0 ± 0.0 (most 0), worse 0.0 ± 0.0 (most 0), handover from first to last pool 3 ms (most 10)
+   up nowhere to nowhere+                           1: better 4.0 (most 4), worse 0.0 (most 0), handover from first to last pool 0 ms (most 0)
+   up nowhere to thing                             11: better 64.3 ± 7.1 (most 87), worse 0.0 ± 0.0 (most 0), handover from first to last pool 25 ms (most 40)
+   up nowhere to thing (first sight)                4: better 0.0 ± 0.0 (most 0), worse 0.0 ± 0.0 (most 0), handover from first to last pool 2 ms (most 10)
+   up nowhere+ to store+                            5: better 25.6 ± 7.0 (most 43), worse 0.0 ± 0.0 (most 0), handover from first to last pool 26 ms (most 40)
+   up nowhere+ to store+ (first sight)              5: better 0.0 ± 0.0 (most 0), worse 0.0 ± 0.0 (most 0), handover from first to last pool 116 ms (most 365)
+   up thing to thing+                               3: better 25.4 ± 14.5 (most 50), worse 6.9 ± 6.9 (most 21), handover from first to last pool 13 ms (most 15)
+   up thing to thing+ (first sight)                 3: better 0.0 ± 0.0 (most 0), worse 0.0 ± 0.0 (most 0), handover from first to last pool 0 ms (most 0)

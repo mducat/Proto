@@ -1,0 +1,34 @@
+# D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\marks.py "recruited marks ended" 2 630000 --gpu {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'ETA': '0.00033', 'GO_BURST': '5', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '192', 'BENCH': 'D:\\dev\\Proto\\results\\scratch\\wt\\experiments\\emergent\\s16_ended_marks\\1_bench'} 2026-12-31T12:43:33
+recruited marks ended, seed 2, 630 s (simulated in 214 s); trace 500 ms, eta 0.00033
+    67.2 s REWARD better  43.0 spikes a cell: unit 35 want 3 (on 235 ms, off 5 ms before) +4.22 mV; unit 35 want 2 (on 500 ms, off 960 ms before) +0.01 mV
+   263.8 s REWARD better  42.8 spikes a cell: unit 35 want 3 (on 245 ms, off 0 ms before) +2.68 mV; unit 30 want 2 (on 520 ms, off 880 ms before) +0.06 mV
+   300.4 s REWARD better  45.2 spikes a cell: unit 34 want 3 (on 255 ms, off 0 ms before) +4.56 mV; unit 22 want 2 (on 4135 ms, off 1005 ms before) +0.02 mV
+   336.0 s REWARD better  48.9 spikes a cell: unit 10 want 3 (on 265 ms, off 0 ms before) +4.81 mV; unit 10 want 1 (on 515 ms, off 1040 ms before) +0.02 mV
+   498.6 s REWARD better  39.1 spikes a cell: unit 34 want 3 (on 245 ms, off 5 ms before) +2.70 mV; unit 26 want 2 (on 4155 ms, off 960 ms before) +0.02 mV
+   571.4 s REWARD better  50.0 spikes a cell: unit 31 want 3 (on 225 ms, off 0 ms before) +5.05 mV; unit 0 want 2 (on 1920 ms, off 975 ms before) +0.19 mV
+   624.9 s pay    better  10.8 spikes a cell: unit 30 want 2 (on 520 ms, off 0 ms before) +1.66 mV; unit 7 want 2 (on 4340 ms, off 1235 ms before) +0.01 mV
+   625.8 s REWARD better  28.0 spikes a cell: unit 35 want 3 (on 260 ms, off 0 ms before) +1.91 mV; unit 30 want 2 (on 520 ms, off 915 ms before) +0.02 mV
+7 rewards: share of the spikes with the want on 0.02, in the pause 0.98, after the next choice opened 0.000 (most 0.00); 95 % of them in 1820 ms before that opening (least 1820)
+1 other pays: share of the spikes with the want on 0.08, in the pause 0.55, after the next choice opened 0.371 (most 0.37); 95 % of them in -380 ms before that opening (least -380)
+379 openings after an act; ms from the opening:
+  lull        in  376,   6.0 spikes a cell (least 0.5), from -500 to -415 ms (medians)
+  renewed     in  379,  48.3 spikes a cell (least 17.9), from -420 to -60 ms (medians)
+  still_long  in  379,   3.5 spikes a cell (least 1.7), from -120 to 85 ms (medians)
+  rehanded    in  379, 104.9 spikes a cell (least 28.7), from -65 to 495 ms (medians)
+  opened_0    in   95,   2.2 spikes a cell (least 1.1), from 270 to 280 ms (medians)
+  opened_1    in   97,   2.3 spikes a cell (least 1.8), from 270 to 275 ms (medians)
+  opened_2    in   69,   2.2 spikes a cell (least 1.5), from 270 to 280 ms (medians)
+  opened_3    in  113,   3.3 spikes a cell (least 1.3), from 270 to 280 ms (medians)
+  the next want's first spikes 105 ms after it, 5 % of them within 100 ms
+  from the last spike of still_long to the next want's first: 15 ms (median), 5 % under -31, least -685; it overlaps in 122 of 377; the share of the next want's first second fired by then: 0.0096 (most 1.000)
+  over a fifth of that second in 1: (s of the life, spikes a cell of still_long after the want's first, ms of the last after the opening) [(np.float64(199.36), 0.1, 790)]
+what a pay gives with other marks (the act paid; the act before), mV before the ceiling, rewards then other pays:
+  as written           3.70; 1.71 (7) | 1.67; 0.36 (1)
+  ended by still_long  3.70; 0.05 (7) | 1.67; 0.01 (1)
+  ended by rehanded    0.01; 0.00 (7) | 0.55; 0.00 (1)
+  ended by renewed     3.70; 0.00 (7) | 1.67; 0.00 (1)
+  ended by lull        3.70; 0.00 (7) | 0.02; 0.00 (1)
+  150 ms               1.82; 0.01 (7) | 0.74; 0.00 (1)
+  100 ms               1.17; 0.00 (7) | 0.48; 0.00 (1)
+acts nothing pays: want, ms on, marks laid, marks a second on: 0: 1038 ms, 2183, 2103 (96); 1: 524 ms, 1044, 1994 (97); 2: 1245 ms, 2718, 2183 (65); 3: 523 ms, 1005, 1920 (111)
+at 7 rewards: the act paid +3.70 ± 0.47 mV, the act before +0.05 ± 0.03 mV, whose want had stopped 962.14 ± 20.14 ms before

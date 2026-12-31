@@ -216,6 +216,7 @@ class Scope:
         self.state_list: list[State] = []
         self.registers: dict[str, str] = {}  # an item's name -> its input relay
         self.register_values: dict[str, dict] = {}
+        self.register_roles: dict[str, str] = {}  # a register's name -> its role (`held`, `slot.held` for each copy's)
         self.counts: dict[str, int] = {}
         self.cuts: dict[str, list[tuple]] = {}  # a named cut point (`slot.seen.recurrent`) -> (copy, projection)
         self.gate_sources: list[tuple] = []  # (gate, its source), for the warning of a fast source

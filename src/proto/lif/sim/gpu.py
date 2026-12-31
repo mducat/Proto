@@ -1065,22 +1065,26 @@ class _Copy:
 
     def weights(self, sources: list[str], targets: list[str], plastic: bool = False) -> np.ndarray:
         """As `Bench.weights`: the mean weight (mV) from each source population to each target. Where those synapses
-        lie is sought once per question (the search goes over every synapse of the copy, a third of a second at
-        32,000 neurons: a protocol that reads weights at each choice of a life asked it thousands of times); a later
-        read fetches from the card the span that holds them, no more."""
+        lie is sought once per question, among the sources' own (the synapses are sorted by source: over all of the
+        copy's it took a third of a second at 32,000 neurons, and a life asks hundreds of questions); a later read
+        fetches from the card the span that holds them, no more."""
         key = (tuple(sources), tuple(targets), plastic)
         if key not in self._found:
             n = self.net.copies[self.k]["n"]
-            source_of, target_of = np.full(n, -1), np.full(n, -1)
-            for k, name in enumerate(sources):
-                source_of[self.slices[name]] = k
+            target_of = np.full(n, -1)
             for k, name in enumerate(targets):
                 target_of[self.slices[name]] = k
+            at = sorted({name: k for k, name in enumerate(sources)}.items(), key=lambda x: self.slices[x[0]].start)
             found = []
-            for _, _, _, pre, post in self._groups(plastic):
-                a, b = source_of[pre], target_of[post]
-                keep = np.flatnonzero((a >= 0) & (b >= 0))
-                found.append((keep, a[keep], b[keep]))
+            for name in ("plastic", "reward") if plastic else ("fixed", "depress", "plastic", "bind", "reward"):  # `_groups`' order
+                post, start, (first, _) = self.net.host[name][1], self.net.host[name][4], self._range(name)
+                parts = []
+                for source, k in at:
+                    low, high = (int(start[self.offset + i]) for i in (self.slices[source].start, self.slices[source].stop))
+                    b = target_of[post[low:high] - self.offset]
+                    here = np.flatnonzero(b >= 0)
+                    parts.append((low - first + here, np.full(len(here), k), b[here]))
+                found.append(tuple(np.concatenate(x) for x in zip(*parts)))
             self._found[key] = found
         total = np.zeros((len(sources), len(targets)))
         count = np.zeros((len(sources), len(targets)))

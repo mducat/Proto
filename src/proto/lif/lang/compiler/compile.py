@@ -454,15 +454,22 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             scope.states[lane] = s
         scope.state_list.append(s)
 
+    def own_name(stem):
+        """A register's or a selector's populations are named by the motif, `{name}_{k}`: its name here, the copy's number first inside a module; (name, that number in a tuple, the stem)."""
+        if not scope.copy:
+            return stem, (), stem
+        module, k = scope.copy[-1]
+        module.names.add(stem)
+        return f"{stem}_{k}", (k,), stem
+
     def register(stem, count, clears, inline):
-        if scope.copy:
-            raise ValueError("a register is declared outside modules")
+        role, stem, copy, at = scope.role(stem), *own_name(stem)
         for k in range(int(count)):
-            scope.record(stem, (k,), f"{stem}_{k}")
-            scope.record(f"{stem}_in", (k,), f"{stem}_in_{k}")
+            scope.record(at, copy + (k,), f"{stem}_{k}")
+            scope.record(f"{at}_in", copy + (k,), f"{stem}_in_{k}")
         if dry:
             return
-        values = scope.values(stem, inline, kind="register")
+        values = scope.values(role, inline, kind="register")
         motif = {k: v for k, v in values.items() if k not in ("clear", "write", "relay", "decode", "veto", "held")}
         items, relays = L.register(stem, int(count), **motif)
         for item, relay in zip(items, relays):
@@ -471,13 +478,13 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
             before = net.mark()
             for item in items:
                 L.drive(item, item, values["held"], slow=True)
-            scope.cut(f"{stem}.held", None, _names(net.since(before)))
+            scope.cut(f"{role}.held", copy[0] if copy else None, _names(net.since(before)))
         before = net.mark()
         for item in items:
             for c in clears:
                 L.until(item, one(c), values["clear"])
-        scope.cut(f"{stem}.clear", None, _names(net.since(before)))
-        scope.register_values[stem] = values  # for writes into it
+        scope.cut(f"{role}.clear", copy[0] if copy else None, _names(net.since(before)))
+        scope.register_values[stem], scope.register_roles[stem] = values, role  # for writes into it
 
     def write(target, source, inline):
         if dry:
@@ -503,6 +510,7 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         if first in scope.registers:  # a register's items
             stem = re.sub(r"_\d+$", "", first)
             values = _merge(scope.register_values[stem], inline or {})
+            stem = scope.register_roles[stem]
             scope.note(stem, {k: v for k, v in values.items() if k in ("write", "relay", "decode", "veto")})
             relays = [scope.registers[n] for n in lanes]
             copy = scope.copy[-1][1] if scope.copy else None
@@ -807,15 +815,16 @@ def _helpers(scope: Scope | None, L: Logic | None) -> dict:
         return None
 
     def wta(stem, inputs, inline):
+        name, copy, _ = own_name(stem)
         for k in range(len(_signals(inputs))):
-            scope.record(stem, (k,), f"{stem}_{k}")
+            scope.record(stem, copy + (k,), f"{name}_{k}")
         if dry:
             return None
         before = net.mark()
-        L.wta(stem, _signals(inputs), **scope.values(scope.role(stem), inline, kind="wta"))
+        L.wta(name, _signals(inputs), **scope.values(scope.role(stem), inline, kind="wta"))
         made = net.since(before)  # cut points: the competition (each one's inhibition), the self-excitation
-        scope.cut(f"{scope.role(stem)}.competition", scope.copy, [p.name for p in made if p.role == "competition"])
-        scope.cut(f"{scope.role(stem)}.self", scope.copy, [p.name for p in made if p.role == "self"])
+        scope.cut(f"{scope.role(stem)}.competition", copy[0] if copy else scope.copy, [p.name for p in made if p.role == "competition"])
+        scope.cut(f"{scope.role(stem)}.self", copy[0] if copy else scope.copy, [p.name for p in made if p.role == "self"])
         return None
 
     def ring(stem, count, start, stop):
