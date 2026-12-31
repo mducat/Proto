@@ -6,6 +6,8 @@ of 8 from need 11.9 ± 0.6, needs 25 to 48 all met in 4.05 ± 0.05 acts, nothing
 S11.3's kept lives need for need. With S13's repaired signal beside it (`one agent`): the worths say the errand in 8
 lives of 8 (in none under S08's signal), the order comes 6.2 ± 1.0 needs later for 54 ± 11 more acts, and one life of
 8 loses its order after a need where two keys are refused. The lesions (`unpaid`, `no step`, `forgiven`) are not run.
+The report (seeds 312 to 323, both signals, twelve lives of 48 needs each) has its bars written below and its run
+queued for the night of 2027-01-01; it is not read.
 The circuit is `experiments/emergent/s14_one_agent/1_agent` (id S14A); what the agent holds, what could clash, the
 predictions and their bars, what stays given were written before any life, and stand below as written.
 
@@ -96,6 +98,60 @@ with the length of that stretch (`no ms`, `paid ms`); no pulse or wait of the li
 **What it says of the question.** One agent holds every learned piece of S03 to S12 over 48 needs with nothing wearing
 off, and its signal is S08's. S13's signal is an option of this agent, not its signal: it makes the worths readable
 and, as wired here, makes a late refusal cost the use of the store.
+
+## The report: what it runs, and its bars (written 2026-12-31, before its run)
+
+**What runs.** Seeds 312 to 323 of `MORE_REPORT_SEEDS`, never read: `as S11` (the agent) and `one agent` (S13's
+signal beside it), twelve lives of 48 needs each on the same seeds, read once. One rented RTX 3090, by
+`experiments/emergent/s14_one_agent/report.py`: two tuning lives of three needs under each signal go first in the
+same rental, and no report seed is touched if they show a fault (a need that is not the kept tuning life's, a
+circuit with another fingerprint, one of the four moved reads missing). Foretold: about 3 hours, $0.5, 1.6 to 2 GB a
+life on the card's machine. S15's repair is not in it. Not on Brian2.
+
+**Why `unpaid` and the other lesions are not in it** (the coordinator's call, Mathias's to change). The report states
+one thing of the agent, which runs on S08's signal: every learned piece in one circuit, the order learned and kept
+over 48 needs; and one comparison, S13's signal beside it. `unpaid` is the lesion of S13's signal: what is written
+with no reward is that signal's own question, followed on its bench and in its agent ([S13](s13_steady_signal.md),
+[S16](s16_ended_marks.md)), and this agent does not run on it. It was never read here, even on tuning lives, so it would be a first read on
+report seeds. `forgiven` could not be taken by its rule (above), and `no step` under S08's signal is S11.3's report
+(fewer acts in 12 pairs of 12). If `one agent` becomes the agent (when something reads the worths), `unpaid` and
+`forgiven` are read then, on tuning lives first.
+
+Means are given with their standard error over the twelve lives; a difference is of pairs by seed. A life is judged
+by its cause as written below ("A life judged by its cause"), both counts given.
+
+| | `as S11`: the agent | `one agent`: S13's signal | Refuted by |
+|---|---|---|---|
+| R1. The order at the end (`learned`) | 10 lives of 12 or more; foretold 11 or 12 (tuning 8 of 8; S11.3's report 11 of 12 on lives of 24 needs) | 9 of 12 or more; foretold 10 or 11 (tuning 7 of 8) | 9 or fewer; 8 or fewer |
+| R2. The need it holds from (`after`, over the lives that hold it) | a mean of 11 to 15 (tuning 11.9 ± 0.6; S11.3's report 13.1 ± 0.8) | later by 3 to 10 needs, in 9 pairs of 12 or more (tuning +6.2 ± 1.0, 8 of 8) | a mean over 17; a difference under 2 standard errors: the signal then costs nothing here |
+| R3. Kept, needs 25 to 48 | 23.5 of 24 met or more; 4.0 to 4.3 acts and 17 to 23 s a need met; no right want's weight falling by over 0.05 mV a need in 11 lives of 12 or more; the order once held lost again in 1 life at most | a right want falling or the order lost again in 2 lives at most (tuning 1 of 8) | under 23.5, or 2 lives or more with a want falling or the order lost again; 4 lives or more |
+| R4. Needs met of 48 | 46.0 or more; foretold 46.6 to 47.4 (tuning 47.4 ± 0.3; S11.3's report loses 1.0 ± 0.3 of 24) | no higher than `as S11` by over 2 standard errors (tuning −0.25 ± 0.25) | under 46.0; higher by over 2: the signal then buys needs, which nothing foretold |
+| R5. The worths along the errand as need 48 ends | three of the four situations or more at the cap of 6 mV in 10 lives of 12 or more; in order in 2 lives at most | in order, the last at 3.5 mV or more, in 9 lives of 12 or more (tuning 8 of 8) | in order in 5 lives or more; in 8 or fewer |
+| R6. What must not move: `taught`, `sent`, `known`, `tries`, `repeats`, `hand_right`, `fumbles` | the comparison | within 2 standard errors of `as S11` (tuning: all, with `tries` at −0.17 ± 0.09) | one that moves by more, `tries` first: a path from the signal to the store or the hand that was not seen |
+| R7. One life until the first reward | | need for need `as S11`'s (the store, met or not, the number of acts) up to the first need met, in 11 pairs of 12 or more (tuning 8 of 8) | 9 or fewer |
+
+Counted with no bar, each a first read or too rare for a rate:
+
+- **The world's no, with its rates** (the half of bar 5 never read). From need 4 on, where the store's unit was
+  worth 1.5 mV or more: under `one agent`, `worse` gives 2 spikes a cell or more from the key's drop to the act's end
+  (bar 5's 5 Hz over 400 ms; foretold 4 to 14) and the want to use loses 3 to 6 mV there (tuning 5.06 ± 0.71; the 1
+  to 4 foretold at first was passed). Under `as S11` the want loses 0.3 to 0.5 mV (tuning 0.40 ± 0.02); its signal's
+  rate there has no forecast. Under 0.8 spike a cell with over 1 mV lost would say that something other than `worse`
+  takes the want.
+- **The pay at the reward** (`paid`: `better` from the reward to the note's start). Foretold from S13.2's own agent,
+  whose signal is wired as this one (3 to 25 Hz once the way is learned, against 54 to 66 under S08's signal): over
+  needs 37 to 48, lower under `one agent` than under `as S11` in 9 pairs of 12 or more.
+- **A late refusal, as a law of each signal.** A need after the order holds in which a key is refused: 0 to 3 cases a
+  signal are expected in twelve lives (tuning: one each). Under `as S11` that need takes 8 to 14 acts and the next is
+  back at 4 or 5, in every case. Under `one agent`, where the store's unit was worth 1.5 mV or more, the next need
+  takes 6 acts or more in half of the cases or more. "A late refusal costs the use of the store" is kept as a law of
+  S13's signal in this agent only if it shows in 2 cases or more of the tuning and report lives together (1 now), and
+  in none under `as S11`. Each case is told.
+- **The store's two faults of S11.3**, which this agent has: a key's fact written a second time (2 in the eight
+  tuning lives of `as S11`; 2 to 5 expected in twelve), and of those the ones that then name a store for the key (3
+  of 31 over every kept life: 0 or 1 expected); the needs not met after the third (none in the tuning lives; 0 to 4
+  expected in the twelve lives of `as S11`), each with its cause.
+- **Time, as a law:** once the order holds a need lasts 17 to 23 s under both signals.
 
 ## Question
 
@@ -218,7 +274,8 @@ reward (`paid`) and after it (`end worse`); each unit's worth as a need ends (`n
 Tuning seeds 0 to 3 and 16 to 19: this agent's values were chosen on whole lives of seeds 4 to 15, where its store is
 cleaner than on any other seeds, and a change of behaviour looks there like a cause of store faults (S11's doc). 48
 needs, since the order comes later with S13's signal; `unpaid` 12 needs (unpaid needs stay long). If the bars hold there: a report on seeds 312 to 323 of `MORE_REPORT_SEEDS`, never read, `one agent`, `as S11`,
-`no step` and `unpaid`.
+`no step` and `unpaid`. (As decided once the first lives were read: `as S11` and `one agent` only; "The report",
+above.)
 
 By S11.3's report (36 lives of 24 needs, 971 ± 65 simulated seconds each, 0.46 $ of rented card): a life of 48 needs
 is some 1,500 simulated seconds, about 0.02 $ and 1.6 to 2 GB on the card's machine; 16 lives for the first two
@@ -321,10 +378,11 @@ situation as progress once situations are worth much, the worths end at their ca
 
 ## Not yet
 
-- A report. The first lives are on tuning seeds. Seeds 312 to 323, never read: `as S11`, and `one agent` beside it
-  (24 lives, about $0.5 of rented card), with the count of needs that follow a late refusal under each signal.
+- The report's read. Its bars are written ("The report", above) and its run is queued: seeds 312 to 323, never read,
+  `as S11` and `one agent` beside it (24 lives, about $0.5 of rented card).
 - The lesions: `unpaid` (bar 4) and `forgiven` under S13's signal, `no step` (bar 6; under S08's signal it is
-  S11's, reported there). The signals' rates (bar 5), which the first rows read before their event.
+  S11's, reported there): not in the report, and why is said with its bars. The signals' rates (bar 5), which the
+  first rows read before their event: read by the report.
 - The slow facts' repair ([S15](s15_same_cells.md)) is not taken into this agent's showing: read in S11.3's agent
   on these tuning lives, it ends the failing questions for a store (3 of 450 at this hop) and gains no need. The
   question that named nothing at seed 1's need 37 was for a key; which of its two facts failed is not read, and
