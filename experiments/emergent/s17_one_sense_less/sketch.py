@@ -2,6 +2,7 @@
 
     python sketch.py            the tables below (16 sketch lives a line, some minutes)
     python sketch.py --sweep    the retained design against the sketch's uncertain values
+    python sketch.py --fitted   step 2's tables: four values fitted on S13's kept lives as written, then the pools one by one and the fixed step
 
 What it holds: the world of `1_bench` (go, take, back, use; the dead end at the store empty-handed; a side redrawn at each arrival,
 a thing fixed within a need), found situations as table rows, and the rule's main terms as numbers: a want is worn by each choice
@@ -57,6 +58,12 @@ class P:
     worth_scale: float = 1.0    # and for the worth
     unit_wants: bool = True
     unit_worth: bool = True
+    # step 2 (nothing of it in the tables above)
+    habit: float = 0.0          # mV: the want of the act before comes back more easily, within a need (S07's habit)
+    step: float = 0.0           # mV an act with nothing felt takes from its want, on synapses of the full pattern's own (S11.3's fixed step)
+    spare: float = 2.0          # mV: what those synapses hold at first
+    spare_wears: bool = False   # they wear with each choice as the paid ones do (S11.3's `whole`, the form its agent carries)
+    skip: tuple = ()            # pools left out, by the sense they miss (0 at the thing, 1 at the store, 2 the hand, 3 which thing, 4 which side)
 
 
 RIGHT = {0: 0, 1: 1, 2: 0, 3: 2, 4: 2, 5: 3}     # body code -> the want that serves: go, take, back, use
@@ -78,7 +85,7 @@ def coarse(code, i, j, p):
     if p.grain == "pairs":
         return [_id((senses[x], senses[y])) for x in n for y in n if x < y]
     if p.grain == "loo":
-        return [_id(tuple(s for k, s in enumerate(senses) if k != x)) for x in n]
+        return [_id(tuple(s for k, s in enumerate(senses) if k != x)) for x in n if x not in p.skip]
     raise ValueError(p.grain)
 
 
@@ -87,13 +94,14 @@ def life(seed, p):
     units, wu, vu = {}, [], []                       # the full patterns' units: wants (4) and worth
     wc = np.full((600, 4), p.w0)                     # the coarser ones'
     vc = np.full(600, p.v0)
+    spare, last = [], None                           # the step's own synapses, by full pattern; the last want taken
     log, per_need = [], []
 
     def unit(code, i, j):
         key = (code, i if p.thing else 0, j if p.toss else 0)
         new = key not in units
         if new:
-            units[key] = len(wu); wu.append(np.full(4, p.w0)); vu.append(p.v0)
+            units[key] = len(wu); wu.append(np.full(4, p.w0)); vu.append(p.v0); spare.append(np.full(4, p.spare if p.step else 0.0))
         return units[key], new
 
     def worth(u, cs):
@@ -121,8 +129,12 @@ def life(seed, p):
         while t < p.t_need:
             cs = coarse(code, i, j, p)
             drive = (p.unit_scale * wu[u] if p.unit_wants else np.zeros(4)) + (p.wants_scale * wc[cs].sum(0) if p.share_wants else 0.0)
+            drive = drive + spare[u]
+            if p.habit and acts:
+                drive = drive + p.habit * (np.arange(4) == last)
             pr = np.exp(p.beta * (drive - drive.max())); pr /= pr.sum()
             k = int(rng.choice(4, p=pr)); acts += 1
+            last = k
             # what the act does: the situations that come, in order, and whether each comes at once
             changes, dt, kind, reward = [], p.t_stay, "none", False
             if k in (0, 2):
@@ -142,6 +154,10 @@ def life(seed, p):
             elif k == 3 and code == 5:
                 kind, reward = "use", True
             add_want(u, cs, k, -(p.cost_walk if kind == "walk" else p.cost_stay))
+            if p.spare_wears:
+                spare[u][k] = max(0.0, spare[u][k] - (p.cost_walk if kind == "walk" else p.cost_stay))
+            if p.step and kind == "none":
+                spare[u][k] = max(0.0, spare[u][k] - p.step)
             xu, xcs = u, cs
             share = dt / (len(changes) + 1)
             add_worth(xu, xcs, -p.c_v * share)
@@ -206,6 +222,17 @@ SIX = dict(grain="loo", share_wants=True, share_worth=True, unit_scale=1 / 6, wa
 
 if __name__ == "__main__":
     two, plain = P(), P(needs=96, thing=False, toss=False)
+    if "--fitted" in sys.argv:
+        print("-- step 2, 96 needs: the choice's sharpness, a walk's cost, the habit and a want's step fitted on the course of S13's 8 kept lives as written (choices, dead end and needs lost by period)")
+        fitted = replace(two, needs=96, beta=2.5, cost_walk=0.3, habit=0.8, a_w=0.015)
+        six = replace(fitted, **SIX)
+        less = lambda *skip, **kw: replace(six, skip=skip, unit_scale=1 / (6 - len(skip)), wants_scale=1 / (6 - len(skip)), worth_scale=1 / (6 - len(skip)), **kw)
+        for name, p in (("as written (what is fitted)", fitted), ("shared", six), ("  without the pool that misses the hand", less(2)), ("  without the one that misses the thing's place", less(0)),
+                        ("  without the one that misses the store", less(1)), ("  a third of the say to the full pattern", replace(six, unit_scale=1 / 3, wants_scale=2 / 15, worth_scale=2 / 15)),
+                        ("shared, a step of 0.1 mV", replace(six, step=0.1)), ("shared, a step of 0.2 mV", replace(six, step=0.2)), ("shared, a step of 0.4 mV", replace(six, step=0.4)),
+                        ("shared, 0.2 mV, half the room", replace(six, step=0.2, spare=1.0)), ("shared, 0.2 mV, a room that wears", replace(six, step=0.2, spare_wears=True)), ("as written, a step of 0.2 mV", replace(fitted, step=0.2))):
+            table(name, p)
+        sys.exit()
     if "--sweep" in sys.argv:
         for name, kw in (("as set", {}), ("marks ended", dict(leak=0.0)), ("wants' step halved", dict(a_w=0.015)), ("wants' step doubled", dict(a_w=0.06)),
                          ("worths' step halved", dict(a_v=0.003)), ("worths' step doubled", dict(a_v=0.012)), ("signal half as strong", dict(k=36)),

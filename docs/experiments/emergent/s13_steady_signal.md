@@ -796,7 +796,7 @@ Foretold, 8 lives (seeds 0 to 7) of 72 needs, `longer.py`:
 | Needs lost | 1.9 ± 0.6 | 0.4 ± 0.2 | +1.5 ± 0.7 |
 | Acts a need, the last six | 8.0 ± 0.0 | 8.1 ± 0.1 | |
 
-- **The longer the errand, the more the repair costs,** as foretold against it: 4.6 ± 0.8 needs at four acts (the report's seeds), 12.6 ± 1.1 at eight. Six acts are not run (rule above). *In proportion the cost is about the same:* the order is held 1.43 ± 0.07 times later at four acts, 1.57 ± 0.06 at eight, seed by seed.
+- **The longer the errand, the more the repair costs,** as foretold against it: 4.6 ± 0.8 needs at four acts (the report's seeds), 12.6 ± 1.1 at eight. Six acts are not run (rule above). *In proportion the cost is about the same:* the needs lived before the order holds are 1.48 ± 0.08 times S08's at four acts, 1.59 ± 0.06 at eight, seed by seed.
 - **Learned from its end,** some 5 needs a stage with the repaired signal, some 3 with S08's.
 
 | Steps from the end | 7, start | 6 | 5 | 4 | 3 | 2 | 1 | 0, store |

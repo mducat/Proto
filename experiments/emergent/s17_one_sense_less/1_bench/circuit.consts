@@ -27,6 +27,7 @@ BODY = 6                             # the body's senses and their opposites: at
 LINES = BODY + (3 if THING else 0) + (2 if TOSS else 0)
 LINES_ON = BODY // 2 + (1 if THING else 0) + (1 if TOSS else 0)   # those on together: one a sense
 SHARE = "shared" in str(condition)   # the situations found again by pools that each miss one sense
+FEE_ON = "fee" in str(condition)     # S11.3's fixed step for an act with nothing felt, on synapses of the full pattern's own ("no fee": the synapses, and nothing taken from them)
 SENSES = 3 + (1 if THING else 0) + (1 if TOSS else 0)              # at the thing, at the store, the thing in hand, which thing, which side
 SENSE_LINES = [[0, 1], [2, 3], [4, 5]] + ([[BODY, BODY + 1, BODY + 2]] if THING else []) + ([[LINES - 2, LINES - 1]] if TOSS else [])
 HEARS = [[i for j in range(SENSES) if j != q for i in SENSE_LINES[j]] for q in range(SENSES)]   # the lines each pool hears: all but one sense's

@@ -318,3 +318,15 @@ part "an act: the effector that brings what is wanted, its effect awaited, a pau
     stilled = tonic & calm
     still_long = slow(any(stilled))
     rehanded <- still_long
+
+if FEE_ON:
+    part "an act that brought nothing costs its want a step, in the full pattern alone"
+        # S11.3's lines. What the pay writes is read from six units and can't go under nothing: at the store empty-handed the pool that misses the hand wants `use`, paid at the store with the thing, and the five others,
+        # worn to nothing, have no more to say against it. These synapses are the full pattern's room to say no: alike for every want at first, paid by nothing, lowered by the end of an act with nothing felt.
+        came = any(arrived, gained, met_any)        # what the body can feel of an act: it is somewhere, it holds, the need is met
+        state felt cleared by renewed, errand_over, new_question
+        felt <- came
+        nothing_came = lull & !felt & !renewed & !errand_over
+        tested[s] = held_case[s] & choosing         # the situation once more, onto those synapses (a synapse has one punisher, and `worse` has the first ones)
+        go += tested rewarded by better             # paid nothing (eta 0): the line makes the synapses and their marks
+        go += tested punished by nothing_came : dip=FEE_DIP
