@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\wt\experiments\emergent\s16_ended_marks\1_bench --gpu 4 --only "recruited marks ended" --save D:\dev\Proto\results\scratch\wt\results\s16_1_two_senses_a_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '192', 'WEIGH': '8', 'S16_SEEDS': '0:4'} 2026-12-31T10:30:21
+S16.1 A mark that the next choice ends: the bench: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/wt/experiments/emergent/s16_ended_marks/1_bench, on the GPU.
+
+  circuits: recruited marks ended 658cf9bbc7e9
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early
+  recruited marks ended    0.25 ± 0.25  135.50 ± 5.63    4.44 ± 0.13    0.92 ± 0.08   11.07 ± 0.65    5.40 ± 0.18    0.87 ± 0.05   32.75 ± 0.85   32.50 ± 0.65    0.00 ± 0.00    0.00 ± 0.00   10.40 ± 2.72   37.25 ± 8.03
+    triage: 62 of 768 questions failed, first cause of each:
+        62  lost: given up, its time was over               
+      on seeds 0 (13), 1 (14), 2 (19), 3 (16)
+  rows kept: results/s16_1_two_senses_a_gpu.json (each failed question: triage --from it)

@@ -15,7 +15,8 @@ err = lambda v: f"{np.nanmean(v):.1f} ± {np.nanstd(v, ddof=1) / np.sum(~np.isna
 RIGHT = {0: 0, 1: 1, 2: 0, 3: 2, 4: 2, 5: 3}
 
 for f in sys.argv[1:]:
-    rows = json.load(open(f, encoding="utf8"))["rows"]["recruited"]
+    rows = json.load(open(f, encoding="utf8"))["rows"]
+    rows = [r for some in rows.values() for r in some]
     out, few, after = defaultdict(list), [], [[], []]
     for r in rows:
         acts, now = [], None

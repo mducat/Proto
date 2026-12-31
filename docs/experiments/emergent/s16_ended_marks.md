@@ -1,6 +1,6 @@
 # Experiment S16: a mark that the next choice ends (`experiments/emergent/s16_ended_marks/`)
 
-**State (2026-12-31): designed and compiled, no life run.** The bars below are written before any life.
+**State (2026-12-31): refuted at half of its main cell: with the marks ended 12 situations are held in the first 4 lives, where 11 of 23 in 8 was the limit and the same 4 lives held 11 with the marks as written. The useless act is then written by its own pay (below).** The bars below are written before any life.
 
 An act is paid by the change it brings, some tenths of a second later, so each synapse of a want keeps a mark of its use for a while (it fades over 500 ms). The mark outlives the act: what the next act earns pays the one before too.
 Where two situations look alike to the body and differ by a sense that does not matter, a useless act leads from one to the other, the right act follows there, is paid, and the useless act with it. It is then chosen at every visit, and the right act is never tried: a *lock* ([S13](s13_steady_signal.md)).
@@ -118,3 +118,17 @@ Ending the mark does not break plain learning; it slows it, as foretold.
 
 So a part of what an errand owed to its speed was the pay reaching the act before: the same leak that locks a useless act where some senses do not matter. Seed 3 is the slowest, from need 23 with 5 needs not met; in none is an order lost once held.
 
+## The repaired signal, two useless senses, 192 needs: the first 4 lives of 8 (2026-12-31, tuning seeds 0 to 3, 658cf9bbc7e9)
+
+**The claim is refuted before the cell is over:** 12 situations are held (3, 3, 4, 2), where more than 11 in the 8 lives refuted it. The same 4 lives held 11 with the marks as written.
+
+| Seeds 0 to 3 | Marks as written | Marks ended |
+|---|---|---|
+| Situations held | 11 | 12 |
+| Needs of the last 24 in four acts | 14.0 ± 1.5 | 12.8 ± 2.8 |
+| The narrow useless act a need, third and fourth quarter | 0.71 ± 0.26, 0.64 ± 0.16 | 0.78 ± 0.24, 1.71 ± 0.82 |
+| In four acts among the needs that touch no held situation, by 24 needs | 0.03, 0.08, 0.22, 0.69, 0.97, 0.99, 1.00, 0.98 | 0.02, 0.02, 0.04, 0.17, 0.49, 0.77, 0.87, 0.90 |
+| A useless want followed by a paid act at a sibling, mV an event | 1.31 ± 0.14 | 0.19 ± 0.10 (under 0.2 asked) |
+
+**The line does what it says, and another writer takes over** (`what_wrote.py`: the read where each held want first rises by over 1 mV, and the choices made of it since the read before). As written, the pay of the next act wrote 9 of the 11, by need 19 on average, when nothing was worth much yet. With the marks ended, **9 of the 12 are written by the useless act's own pay**, later (need 60 on average): it led to a sibling situation that was worth 3.5 times the one left (median). That rise is true: the sibling's right act had been learned, this one's had not, so to swap one useless sense for another does bring the body to a place worth more. The signal is not at fault, nor the mark: two situations that ask for the same act are learned apart.
+The three others show no pay of their own in the 300 ms read after the act, and a reward right after; their marks should have been wiped. A reading on spikes is queued (seeds 0 and 2).
