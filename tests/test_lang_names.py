@@ -144,6 +144,29 @@ in third:
 x = any(landing)""")
 
 
+def test_a_register_and_a_selector_of_each_copy(circuit):
+    """Declared inside `in`, one for each copy, of its own size, each competing within its copy, its values under `module.name`."""
+    c = circuit("""
+module pool : 2
+in pool:
+    bus seen : SIZE[k]
+    seen += a
+    best = wta(seen)
+    register kept_one : SIZE[k] cleared by b
+    kept_one <- best
+    heard = any(kept_one)
+every = any(pool[1].kept_one)
+""", consts="SIZE = [2, 3]\n", params="pool.kept_one : w_write=40, w_self=1, relay=20, clear=77\n")
+    names = {p.name for p in c.populations}
+    assert {f"kept_one_0_{i}" for i in range(2)} | {f"kept_one_1_{i}" for i in range(3)} <= names
+    assert "kept_one_0_2" not in names and "best_1_2" in names
+    assert set(inputs(c, "every")) == {f"kept_one_1_{i}" for i in range(3)}
+    assert set(inputs(c, "heard_0")) == {"kept_one_0_0", "kept_one_0_1"}
+    assert abs(inputs(c, "kept_one_1_2")["b"]) == 77
+    assert not any(s.startswith("kept_one_0") for s in inputs(c, "kept_one_1_0"))
+    assert not any(s.startswith("best_0") for s in inputs(c, "best_1_0"))
+
+
 def test_a_module_reads_only_its_own(circuit):
     with pytest.raises(NameError, match=r"`token.kept`: the module token defines no `kept`; `kept` is defined outside "
                                         r"modules: write `kept`"):

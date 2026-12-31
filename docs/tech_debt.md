@@ -205,6 +205,7 @@ them until one of those experiments is taken up again.
 
 ## Runner and language
 
+- **The rows of a cell are written only at its end** (2026-12-31, `lang run --save`): a job stopped late keeps nothing. S16's seeds 4 to 7 were lost so, 67 minutes in, when the job passed its own memory ceiling (`proto.jobs --ram`). Paid by rows written life by life, or at the least batch by batch; until then a long cell is run as jobs of two lives, each with a file of its own, and its ceiling is set from a short measured start.
 - **`until` does not take a weight of 0** (found on 2026-12-30 with S12.2's lesion `one pool`): `x until y : w=0` fails at compile with `KeyError: 'clear'` (`compile.py`, `w = o.pop("w", None) or o.pop("clear")`: a zero counts as no weight). A lesion that silences such a line writes 1e-6. Paid by testing for `None`.
 - **S04.3 and S04.5 are copies of S04.2's circuit and protocol, S04.4 of S04.1's** (`experiments/emergent/s04_learned_order`, 2026-12-24): only the
   rule's values, a line that punishes, the step time and the conditions differ. Paid by moving the common part to `lib/`.

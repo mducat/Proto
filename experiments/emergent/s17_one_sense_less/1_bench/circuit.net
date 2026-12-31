@@ -1,0 +1,320 @@
+title "Situations found again with one sense left out: the bench"
+# S08's second bench (its senses that do not matter off as written: `THING`, `TOSS`), with two changes in what a situation is worth. `SOLO`: the situation that comes puts out the one before,
+# so that never two of them drive the worth. `WEARS`: a situation's worth wears with the time spent in it.
+# S07's bench (the question and where to go played by the protocol), its four written situations replaced by units that no one assigned: a pattern of the
+# senses that no unit knows recruits one, by its noise, and is written on it in one go. What follows is S07's, with the unit in place of the case.
+module motor : EFFECTORS, cleared by clear_prog
+index s : UNITS
+index l : LINES
+index c : CHANNELS
+index e : EFFECTS
+
+part "what the agent gives, played"
+    input tonic                                 # at the rate of the agent's
+    input clear_prog, new_question
+    input ended_on                              # the question ended on a thing
+    input met_any, settle                       # the need met; withdrawn
+    state errand cleared by new_question, errand_over
+    errand <- ended_on
+    state errand_over cleared by new_question
+    errand_over <- met_any
+    errand_over <- settle
+
+part "where the errand stands: the body's senses"
+    input arrived                               # it is where it was going
+    input moving                                # it is on its way
+    input gained                                # it holds the thing it stood by
+    state at_thing cleared by moving, new_question
+    state at_store cleared by moving, new_question
+    state holding cleared by new_question
+    came_to_thing = arrived & aims[TO_THING]
+    came_to_store = arrived & aims[TO_STORE]
+    at_thing <- came_to_thing
+    at_store <- came_to_store
+    holding <- gained
+    empty = errand & !holding
+    laden = errand & holding
+    # what is sensed too, and does not matter
+    if THING:
+        input shown_thing : 3                   # which thing this need wants, from its onset on
+        state seen_thing : 3 cleared by new_question
+        for i in range(3):
+            seen_thing[i] <- shown_thing[i]
+    if TOSS:
+        input toss_left, toss_right             # one of the two at each arrival
+        state left cleared by toss_right, new_question
+        state right cleared by toss_left, new_question
+        left <- toss_left
+        right <- toss_right
+    if NAMED:
+        case[0] = empty & !at_thing
+        case[1] = empty & at_thing
+        case[2] = laden & !at_store
+        case[3] = laden & at_store
+
+
+if not NAMED:
+    part "a pattern of the senses, and the unit that knows it"
+        line[0] = errand & at_thing
+        line[1] = errand & !at_thing
+        line[2] = errand & at_store
+        line[3] = errand & !at_store
+        line[4] = errand & holding
+        line[5] = errand & !holding
+        if THING:
+            for i in range(3):
+                line[BODY + i] = errand & seen_thing[i]
+        if TOSS:
+            line[LINES - 2] = errand & left
+            line[LINES - 1] = errand & right
+        bus case : UNITS
+        for i in range(LINES):
+            case[s] <~ line[i] when noted[s] : veto=True   # each line that is on holds back every unit but those written with it ...
+        sensed = any(line)
+        case[s] += sensed
+        # the senses hold still and nothing answers: the pattern is new
+        known = any(case)
+        unknown = errand & !known
+        strange = slow(any(unknown))
+        input clear_units
+        state used : UNITS cleared by clear_units
+        bus free : UNITS
+        free[s] += strange
+        free[s] until used[s]
+        pick = wta(free)
+        settled_pick = tonic & !strange
+        pick[s] until settled_pick
+        pick[s] until used[s]                   # once written it stops: left on, it was written with the next pattern too
+        recalled[s] = case[s] & used[s]
+        recognised = any(recalled)
+        pick[s] until recognised
+        noted[s] = pick[s] & !any(pick[!=s])
+        done[s] = slow(any(noted[s]))           # the time to be written
+        used[s] <- done[s]
+        case[s] += noted[s]
+        answer = wta(case)
+        settled_answer = tonic & !known
+        answer[s] until settled_answer
+
+if SHARE:
+    # the same senses found at a coarser grain too: for each sense a pool of units that never hears it, and finds its situations by itself, by the lines of the part above. Nothing says which sense is of no use:
+    # where the sense left out matters, the pool takes two situations for one and learns two wants there, a tie the others break; where it does not, siblings have one unit in it
+    module less : SENSES
+    part "the pools that each miss one sense"
+        in less:
+            for i in HEARS[k]:
+                for s in range(POOL[k]):
+                    rough_case[s] <~ line[i] when rough_noted[s] : veto=True
+            bus rough_case : POOL[k]
+            for s in range(POOL[k]):
+                rough_case[s] += sensed
+            rough_known = any(rough_case)
+            rough_unknown = errand & !rough_known
+            rough_strange = slow(any(rough_unknown))
+            state rough_used : POOL[k] cleared by clear_units
+            bus rough_free : POOL[k]
+            rough_free += rough_strange
+            rough_pick = wta(rough_free)
+            rough_settled_pick = tonic & !rough_strange
+            for s in range(POOL[k]):
+                rough_free[s] until rough_used[s]
+                rough_pick[s] until rough_settled_pick
+                rough_pick[s] until rough_used[s]
+                rough_recalled[s] = rough_case[s] & rough_used[s]
+            rough_recognised = any(rough_recalled)
+            for s in range(POOL[k]):
+                rough_pick[s] until rough_recognised
+                rough_noted[s] = rough_pick[s] & !any(rough_pick[!=s])
+                rough_done[s] = slow(any(rough_noted[s]))
+                rough_used[s] <- rough_done[s]
+                rough_case[s] += rough_noted[s]
+            rough_answer = wta(rough_case)
+            rough_settled_answer = tonic & !rough_known
+            rough_any_held = any(rough_held_case)
+            state rough_held_case : POOL[k] cleared by renewed, errand_over, new_question
+            register rough_held_in : POOL[k] cleared by errand_over
+            rough_held_in <- rough_answer
+            bus rough_sight : POOL[k]
+            for s in range(POOL[k]):
+                rough_answer[s] until rough_settled_answer
+                rough_taken_case[s] = rough_answer[s] & choosing & !rough_any_held
+                rough_held_case[s] <- rough_taken_case[s]
+                rough_fact[s] = rough_held_case[s] & choosing
+                rough_sight[s] += rough_held_in[s]
+                rough_sit_old[s] = slow(any(rough_held_in[s]))
+                rough_sit_new[s] = rough_held_in[s] & !rough_sit_old[s]
+                rough_outdone[s] = any(rough_sit_new[!=s])
+                rough_held_in[s] until rough_outdone[s]
+                rough_sight[s] until rough_outdone[s]
+            go += rough_fact rewarded by better
+            go += rough_fact punished by worse : dip=DIP
+            if not GIVEN:
+                worth += rough_sight rewarded by better
+                worth += rough_sight punished by worse : dip=DIP_VALUE
+            if GIVEN:
+                for s in range(POOL[k]):
+                    worth += rough_sight[s] : w=GIVEN.get(f"{k}/{s}", 0)
+
+part "a choice: open from the end of the last act's pause to the end of its own act"
+    pausing_hand = any(lull, renewed, errand_over)
+    choosing = errand & !pausing_hand
+    # the situation it is made in, kept to its end: the marks laid while the act lasts are for that situation, not for the one it leads to
+    any_held = any(held_case)
+    state held_case : UNITS cleared by renewed, errand_over, new_question
+    if not NAMED:
+        taken_case[s] = answer[s] & choosing & !any_held
+    if NAMED:
+        taken_case[s] = case[s] & choosing & !any_held
+    held_case[s] <- taken_case[s]
+    fact[s] = held_case[s] & choosing
+
+part "the channels: one opens, and what it stands for is wanted until the pause"
+    state aims : CHANNELS cleared by renewed, errand_over, new_question
+    any_aim = any(aims)
+    bus urging : CHANNELS                   # a weak drive to choose, the same to each
+    for i in range(CHANNELS):
+        urging[i] += choosing
+    go = wta(urging)
+    settled_go = tonic & !choosing
+    for i in range(CHANNELS):
+        go[i] until settled_go
+    opened[c] = go[c] & !any(go[!=c]) & !any_aim
+    go += fact rewarded by better
+    go += fact punished by worse : dip=DIP
+    aims[c] <- opened[c]
+    input reward                                # broadcast, with the need met
+
+part "what a situation is worth, and its change (lib/emergent/learned_value's lines)"
+    input steady                                # on throughout, at 100 Hz as on S06's bench: the agent's `tonic` is slower
+    register held_in : UNITS cleared by errand_over
+    if not NAMED:
+        held_in <- answer
+    if NAMED:
+        held_in <- case
+    bus sight : UNITS
+    sight[s] += held_in[s]
+    if SOLO:                                    # two copies of the worth made alike, one at once and one late: equal at every level once nothing changes, so that what is left is the change
+        bus worth, lately, better, worse
+        worth += steady
+        lately += steady
+        lately += worth
+        better += reward
+        worse until reward
+        bus now
+        now += steady
+        now += worth
+        better += now : w=PULL
+        better until lately : w=PULL * EVEN_UP
+        better += steady : w=READY_UP
+        worse += lately : w=PULL
+        worse until now : w=PULL * EVEN_DOWN
+        worse += steady : w=READY_DOWN
+        if ENDED:                               # the situation goes out as the need is met: `worse` took it for a loss, and charged the very act that the reward follows
+            worse until errand_over : w=BEGUN_HOLD
+        if FLOOR:                               # `better` closed by what the situation that comes is worth, `worse` by what the one that goes was: a step across the floor is paid up and charged down alike
+            bus enough, was_enough
+            enough += now
+            enough until steady
+            was_enough += lately
+            was_enough until steady
+            low = tonic & !enough & !errand_over   # the need met, the reward must go through, and its situation is gone by then
+            was_low = tonic & !was_enough
+            better until low : w=SHUT
+            worse until was_low : w=SHUT
+    if not SOLO:                                # as S06 to S08: the worth itself against a copy of its late copy
+        bus worth, lately, before, better, worse
+        worth += steady
+        lately += steady
+        lately += worth
+        before += steady
+        before += lately
+        better += worth
+        better += reward
+        better until before
+        better until steady
+        worse += before
+        worse until worth
+        worse until reward
+        worse until steady
+    if not STAIRS and not GIVEN:
+        worth += sight rewarded by better
+        worth += sight punished by worse : dip=DIP_VALUE
+    if GIVEN:
+        for i in range(UNITS):
+            worth += sight[i] : w=GIVEN.get(f"all/{i}", 0)
+    if STAIRS:                                  # given, not learned: each situation of the errand worth a step more than the one before
+        for i in range(4):
+            worth += sight[i] : w=STEPS[i]
+    # a situation that comes sets off a burst, whatever it is worth; it passed for a rise, and taught with no reward at all (S06)
+    sit_old[s] = slow(any(held_in[s]))
+    sit_new[s] = held_in[s] & !sit_old[s]
+    if not SHARE:
+        just_changed = any(sit_new)
+    if SHARE:                                   # the pools do not hand over at the same moment: closed until the last has changed
+        just_changed = any(sit_new, less.rough_sit_new)
+    if SOLO:                                    # where no situation has come for some tenths of a second nothing can have got better: without it a leak of 1 Hz at rest paid the first act tried for ever
+        changed_lately = slow(any(just_changed))
+        at_rest = tonic & !changed_lately
+        better until at_rest : w=REST
+        worse until at_rest : w=REST
+    if BEGUN:                                   # a situation that comes from nothing, at a need's start, is no progress: it fired at 300 Hz just as the first act was chosen, and paid it whatever it was
+        if not SHARE:
+            nowhere = tonic & !any(held_in)
+        if SHARE:
+            nowhere = tonic & !any(held_in, less.rough_held_in)
+        from_nowhere = slow(any(nowhere))
+        better until from_nowhere : w=BEGUN_HOLD
+        worse until from_nowhere : w=BEGUN_HOLD
+    if UNSEEN:                                  # a situation never met takes half a second to get its unit; the one before fades meanwhile, and the new one passed for a rise from nothing (5 to 16 spikes at each first visit)
+        if not SHARE:
+            from_strange = slow(any(strange))
+        if SHARE:
+            from_strange = slow(any(strange, less.rough_strange))
+        better until from_strange : w=BEGUN_HOLD
+        worse until from_strange : w=BEGUN_HOLD
+    if SOLO:                                    # it fires at twice its rate for some 30 ms, and S06's veto on that burst was as weak as `before`'s
+        better until just_changed : w=BLIND
+        worse until just_changed : w=BLIND
+    if not SOLO:
+        better until just_changed
+        worse until just_changed
+    if SOLO:                                    # the one that comes is on before the other goes: together they were worth twice, and that was paid as progress (S08)
+        outdone[s] = any(sit_new[!=s])
+        held_in[s] until outdone[s]
+        sight[s] until outdone[s]
+
+part "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next"
+    # L128's stages; the wait for the effect does not run while the body is on its way
+    for j in range(EFFECTS):
+        wished[j] = any(aims[i] for i in range(CHANNELS) if BRINGS[i] == j)
+    input told_effect : EFFECTS                      # given at the start: the effector shown brings this effect
+    input told_hand : EFFECTORS
+    in motor:
+        state apt : EFFECTS cleared by clear_prog
+        for j in range(EFFECTS):
+            shown_apt[j] = told_hand[k] & told_effect[j]
+            apt[j] <- shown_apt[j]
+            suited[j] = apt[j] & wished[j]
+        fit = any(suited)
+        set_off = fit & !acted
+        state fired cleared by renewed, errand_over, new_question   # the act: read by the world
+        fired <- set_off
+    state acted cleared by renewed, errand_over, new_question   # one act a choice
+    some_fired = any(motor.fired)
+    acted <- some_fired
+    state lull cleared by renewed, new_question
+    state renewed cleared by rehanded, new_question
+    state rehanded cleared by lull, new_question
+    waited = any(moving, lull, renewed)
+    hanging_on = tonic & acted & !waited        # paced by `tonic`: a latch alone drove the timer to its end in 50 ms, before the body set off
+    wait_over = slow(any(hanging_on))
+    lull_due = wait_over & !moving              # the wait has begun before the body sets off: what is left of it does not end it on the way
+    lull <- lull_due
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    renewed <- rested_hand
+    unsettled = any(lull, some_fired)
+    calm = renewed & !unsettled
+    stilled = tonic & calm
+    still_long = slow(any(stilled))
+    rehanded <- still_long
