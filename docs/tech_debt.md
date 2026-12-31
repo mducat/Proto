@@ -311,15 +311,17 @@ them until one of those experiments is taken up again.
 - **One beat is short for a hop of a question** (2026-12-30, S11.3; the clock of beats is S03's and S09's too): a
   relation named for one beat fires for 250 ms and the tokens are emptied 285 ms after it comes; the 126 hops that
   hold light within 180 ms, and the 7 that fail by themselves were still filling when the relation went. The fact is
-  then sought by trying and written again, which is where the line above starts. `NAMED` and `LONGER` in S11.3's
-  values give a hop more beats (default unchanged); being tried.
+  then sought by trying and written again, which is where the line above starts. Paid in S11.3's agent on
+  2026-12-31 (`NAMED = 2`, `LONGER = 1`: on eight tuning lives 9 first hops of 193 fail as it was and none of 202
+  with the beat more; asks that name nothing 1 against 10). Not paid where the clock came from: S12.2's, S10.4's and
+  S09's agents and S03's bench name a relation for one beat still, and their reports stand as run.
 - **A name set from the environment is set wherever `?NAME` stands, and nothing says so** (2026-12-31, S11.3): a new
   knob named `LATE` shared its name with the weight by which the progress signal's copies follow `worth`
   (`lately.worth`, `before.lately`, 0.064 in every agent since S07), so `LATE=1` for the hop also made `better`
   silent: two lives of a repair were lives with nothing paid, seen only because the paid weights are traced. The knob
   is renamed. Not paid in the language: a lint line for a name read with two different defaults (0 and 0.064 here)
   would have said it; until then `results/scratch/s11c_tools/envnames.py FOLDER` lists a circuit's names and those
-  read at more than one place (S11.3 has 88, three read twice on purpose).
+  read at more than one place (S11.3 has 88, four read twice on purpose).
 - **`weights()` on the GPU finds its synapses once a question** (2026-12-30): a read of a want's weights searched
   every synapse of the copy each time (a third of a second a read, two thirds of a life's time in S11.3); the places
   are now kept by question (`_Copy._found`, `tests/test_gpu.py`). The cache is by copy and never emptied: a circuit
