@@ -142,6 +142,47 @@ written from a token left to itself, of which a third fires. Two ways to give a 
 
 Seeds 0 and 1, 12 things, one rented batch, cells kept.
 
+**Its result** (30 copies, 2.7 minutes of play; 22 fresh facts a setting):
+
+| | recruited (R) | the fact is written from (W) | an ask shares with W, the least | its cells light after | right at 100, 150, 200, 250 ms | all questions (seeds 0, 1) | `none` |
+|---|---|---|---|---|---|---|---|
+| `straight` | 72.7 ± 1.2 | 26.9 ± 0.3 | 16.7 ± 0.5, 13 | 60.5 ± 3.0 ms | 0.00, 0.91, 1.00, 1.00 | 0.92, 0.90 | 1.00, 1.00 |
+| `settled` | 71.9 ± 1.3 | 28.4 ± 0.3 | 19.8 ± 0.6, 13 | 50.5 ± 2.2 ms | 0.14, 0.95, 1.00, 1.00 | 0.92, 0.94 | 1.00, 0.88 |
+| `twice` | 72.7 ± 1.2 | 37.6 ± 0.5 | 24.1 ± 0.5, 18 | 43.2 ± 1.2 ms | 0.14, 1.00, 1.00, 1.00 | 1.00, 0.96 | 1.00, 1.00 |
+| `settled twice` | 71.9 ± 1.3 | 35.6 ± 0.4 | 24.0 ± 0.6, 19 | 43.6 ± 1.2 ms | 0.36, 1.00, 1.00, 1.00 | 0.96, 0.98 | 1.00, 1.00 |
+| `wide` | 70.9 ± 0.9 | 34.1 ± 0.8 | 19.3 ± 0.6, 15 | 51.4 ± 2.2 ms | 0.05, 1.00, 1.00, 1.00 | 0.98, 0.96 | 1.00, 1.00 |
+| `wide FROM x0.6` | 72.0 ± 1.2 | 34.5 ± 0.7 | 20.2 ± 0.4, 17 | 79.1 ± 3.5 ms | 0.00, 0.55, 1.00, 1.00 | 0.76, 0.78 | 1.00, 1.00 |
+| `straight MIX x0.6` | 53.0 ± 0.9 | 28.0 ± 0.3 | 22.1 ± 0.5, 16 | 48.2 ± 1.9 ms | 0.00, 0.95, 1.00, 1.00 | 0.96, 1.00 | 1.00, 1.00 |
+
+- **Prediction 8 holds on these two seeds** at each of its bars: told twice, a fact is written from 37.6 cells of
+  its token, an ask shares 24.1 with them and 18 at the least, the fact's cells light 17 ms sooner, all 22 fresh
+  facts are right at 150 ms, two facts in a row go from 0.69 to 0.94, and nothing answers where nothing is known.
+- **Prediction 9 is refuted at its first bar**: with the pool shut 34 cells fire, not the 72 recruited (the brake
+  bounds the token as foretold in the refutation). The fact gains what 7 more cells give, and lowering its
+  synapses to make up for a width that is not there loses (0.55 at 150 ms). `wide` is dropped.
+- **The fixed favour sets how many cells are recruited** (prediction 6, by the right value): at x0.6, 53 cells
+  instead of 73, the same 28 standing and 31.5 lit, which then share 22.1 cells and 26.1 between two asks. At
+  x1.5, 83 cells, 16.0 shared, and answers where nothing is known (`none` 0.62). The other values read: the pool
+  at x1.4 recruits 61 cells and loses at 150 ms (0.82), at x0.7 it answers where nothing is known (`none` 0.88);
+  the hold at x1.3 changes nothing, at x1.6 it breaks the store (0.74 of all questions); the call across at x1.5
+  changes nothing.
+
+## Third run, foretold before it: how low the favour can go, and 36 things
+
+Two repairs are left, which can be had together: a fact told twice (protocol), and a token recruited on fewer cells
+by a weaker favour (`MIX`, a value of the library moved by the condition's word; it moves the four areas at once,
+so the facts' assemblies shrink too: 56 cells at x0.6 for 67).
+
+11. **The favour lower still** (x0.7, x0.5, x0.4, x0.3, 12 things): the cells recruited go on falling toward the 28
+    that stand (about 45 at x0.5, 38 at x0.4), and what an ask shares with the fact's cells rises to 24 or more at
+    x0.4. Somewhere a new thing no longer recruits anything, or two things recruit the same cells: recall or `none`
+    then fall. Not foretold where.
+12. **36 things** (`straight`, `twice`, `settled twice`, `MIX x0.6`, `MIX x0.4`): `straight` answers about 0.75 of
+    all questions (S03.1 at that load); `twice` answers more fresh facts than `straight` at 150 ms and no more
+    where nothing is known. Whether smaller tokens hold more things is not foretold.
+
+Seeds 0 and 1, one rented batch, cells kept.
+
 ## Limits
 
 - A bench: the store alone, its steps paced by the protocol, a relation named by an input. Whether the agents'
