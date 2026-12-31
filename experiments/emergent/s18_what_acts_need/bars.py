@@ -5,6 +5,7 @@ In a condition with "play" the needs are counted from the first that is paid, th
 What is heard: for each sense, the acts that still ask for it at the end, and the need from which it is no longer heard.
 The rule replayed on the acts of the life (what each would give up if the circuit followed it to the letter): the demands, read after each need, that are not as it says; and the acts made where one sense only, of those they still
 asked for, was as it never was when they worked, not tried so before: what step 2's push favours, and what chance alone brings without it.
+An act worked if the world says so, not the senses: after a need given up the body can stand by the thing, or hold it, while its senses, cleared, say nowhere (a `take` then works all the same: 2 of the first 4 lives).
 The ritual: over the second half, the `back` made at the store with the thing in hand before `use`, a need (none is right)."""
 import json
 import sys
@@ -21,17 +22,16 @@ cells = defaultdict(list)
 
 
 def replay(choices, asks, end):
-    """The rule on a life's acts, (need, want, pattern) in order: (the demands read that are not as it says, how many were read), the acts where one sense only told something: (need, want, sense, it worked or not)."""
+    """The rule on a life's acts, (need, want, pattern, whether it worked) in order: (the demands read that are not as it says, how many were read), the acts where one sense only told something: (need, want, sense, it worked or not)."""
     ask, seen, settled, told, wrong, read_, at = {(k, q): True for k in range(4) for q in range(5)}, {}, set(), [], [], 0, 0
-    for n, k, p in choices + [(end, None, None)]:
+    for n, k, p, works in choices + [(end, None, None, False)]:
         while at < n:                                                  # the needs over before this act
             at += 1
             wrong += [(at, ACTS[a], SENSES[q]) for (a, q), w in asks.get(at, {}).items() if (w > 3) != ask[a, q]]
             read_ += len(asks.get(at, {}))
         if k is None or p is None:
             continue
-        b, now = p % 6, (p % 6 in (1, 4), p % 6 in (2, 5), p % 6 >= 3, p // 6 % 3, p // 18 % 2)
-        works = k in (0, 2) or (k == 1 and b == 1) or (k == 3 and b == 5)
+        now = (p % 6 in (1, 4), p % 6 in (2, 5), p % 6 >= 3, p // 6 % 3, p // 18 % 2)
         odd = [q for q in range(5) if ask[k, q] and now[q] not in seen[k][q]] if k in seen else []
         if len(odd) == 1 and (k, odd[0]) not in settled:
             told.append((n, ACTS[k], SENSES[odd[0]], works))
@@ -74,7 +74,9 @@ for condition, rows in cells.items():
             end = max(n for n in asks if n <= paid[-1] + 1)
             on = lambda n, q: [ACTS[k] for k in range(4) if asks[n].get((k, q), 0) > 3]       # a third of a demand drives nothing
             life["asked"] = {q: on(end, q) for q in range(5) if (0, q) in asks[end]}
-            life["wrong"], life["told"] = replay([(c[0], c[1], c[2]) for c in choices if c[0] <= paid[-1]], {n: a for n, a in asks.items() if n <= end}, end)
+            after = [(d[2] if d[0] == c[0] else None) for c, d in zip(choices, choices[1:] + [[None] * 4])]                # the pattern of the need's next choice (none: its last act)
+            did = lambda c, then: c[1] in (0, 2) or (c[1] == 1 and then is not None and c[2] % 6 < 3 <= then % 6) or (c[1] == 3 and then is None and met[c[0]])
+            life["wrong"], life["told"] = replay([(c[0], c[1], c[2], did(c, then)) for c, then in zip(choices, after) if c[0] <= paid[-1] and c[2] is not None], {n: a for n, a in asks.items() if n <= end}, end)
             life["deaf"] = {q: next(n for n in sorted(asks) if all(not on(m, q) for m in asks if n <= m <= end)) for q, who in life["asked"].items() if not who}
         lives.append(life)
     of = lambda k: [x[k] for x in lives]
