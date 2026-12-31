@@ -1,6 +1,6 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2026-12-31, 20:15 UTC): written, its parts checked on spikes; no life run.** The bars, the forecasts and the stop rules below, for both steps, come before any life.
+**State (2026-12-31, 20:25 UTC): written, checked on spikes; no life run.** The bars, the forecasts and the stop rules below, for both steps, come before any life.
 
 In [S13](s13_steady_signal.md)'s world with two useless senses (which of three things is wanted; a side drawn by lot at each arrival) a situation is a full pattern of the senses, and each place is learned six times.
 [S16](s16_ended_marks.md) and [S17](s17_one_sense_less.md) worked on what the copies teach each other. The copies themselves come from hearing senses that change nothing. They double with each such sense; in the fitted sketch the order is learned with one side in 82 needs, and with three sides never in 96, whatever is shared.
@@ -58,7 +58,9 @@ One weakness, for later: a success misjudged once in a hundred acts and a needed
 
 - *The rule's part alone*, on acts, places and sides drawn by lot (2 seeds of 40 acts, 43 that worked): after each act the twenty demands are as the rule says, 1,600 readings and none wrong. Given up, 0.00 mV is left of 9; kept, 8.96 at the least. The senses are compared for 225 to 258 ms; `odd` sends some 65 spikes a cell for a sense that has changed, none for the others.
 - *Step 2's part*, the same way (40 acts drawn, 10 written for tries that fail): pushed 14 times, at 201 to 229 Hz, just where the rule says, 0.0 Hz elsewhere; the three tries that failed are not pushed again.
-- *The whole circuit, two short lives of 60 s* (one useless sense, short ways; without the push and with it): running as this is written, read before any life on the GPU.
+- *A sense no longer heard* (2 seeds): its lines go out, its "not heard" line comes on (262 to 331 Hz), the unit that stood for the place no longer answers; a new one is found, and it answers whichever side the light is on.
+- *The whole circuit, two short lives of 60 s* (one useless sense, short ways; 42 acts without the push, 41 with it; no need met yet in either): in both, `go` and `back` give up the four senses, each the first time it works with that one changed, once two of them together (52 to 76 spikes of `odd` a cell in the comparison, which lasts 174 to 348 ms here; 0.1 or less in all the rest of the life). With the push, one act or more is pushed at 7 choices, and one of them is chosen 7 times of 7. The choices open in 160 to 360 ms, as before, but for one of 83 (880 ms).
+  Not seen in so short a life: a sense given up by all four acts.
 
 What the checks changed: the comparison's timer, driven by a latch, ended it 20 ms after it began, and nothing was ever given up; it is paced now, as the act's own waits are.
 

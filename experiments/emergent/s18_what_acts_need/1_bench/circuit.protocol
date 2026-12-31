@@ -206,6 +206,7 @@ schedule:
             wait 500
 
     on learning
+    many = UNITS_HEARD if "heard" in condition else UNITS   # the consts are read here with no condition: `UNITS` alone would leave out the last units
     for n in range(int(NEEDS_MET) + first_needs("play", PLAY)):
         errand_for(n, roles[n % 3], body, ways, effect, fit, key_things, stores, tosses)
         if "heard" in condition:                # what each act still asks to hear
@@ -213,11 +214,11 @@ schedule:
                 for q in range(SENSES):
                     read weight now of demand[k] onto asks[k,q] as f"hears {k} {q}" label n + 1
         if int(WEIGH) and (n + 1) % int(WEIGH) == 0:   # along the life, for how a rival want moves
-            for a in range(UNITS):
+            for a in range(many):
                 for b in range(CHANNELS):
                     read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
                 read weight now of sight[a] onto worth as f"now v {a}" label n + 1
-    for a in range(UNITS):
+    for a in range(many):
         for b in range(CHANNELS):
             read weight of fact[a] onto go[b] as f"w {a} {b}"
         read weight of sight[a] onto worth as f"v {a}"
