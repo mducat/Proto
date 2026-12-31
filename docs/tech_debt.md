@@ -329,8 +329,18 @@ them until one of those experiments is taken up again.
   (a weaker `MIX`) shrinks the facts with the tokens and gains nothing, and the two sets cannot be made one, since
   two calls of one token share only 22 cells of 32. What is confirmed there changes no file of the library: the
   token called again by a look before its fact is told, and the fact told a second time (fresh facts at the
-  library's hop +0.117 ± 0.023 on seeds 12 to 19). Owed: the same in the agents' showings (S11.3's, S14's), on
-  tuning lives.
+  library's hop +0.117 ± 0.023 on seeds 12 to 19). In the agent's showing (S15.2, sixteen tuning lives at two hops)
+  it ends the failing questions for a store (0 of 972 for 40 of 928) and gains no need, so it is not taken; the
+  keys' facts, which the network writes itself, are as slow as they were (136 to 159 ms).
+- **A key's fact written a second time can name a store, and the need is then lost** (2026-12-30, S11.3, read
+  cell by cell; counted 2026-12-31, S15.2; S11.3's agent and S14): a fact a question does not find is sought by
+  trying and written again, on cells some of which an older fact of the showing holds; when ten or more of them
+  stand after the second hop the answer is that fact's store. The body goes there as to a key, no key is tried,
+  and the need is given up after 58 to 143 acts (met once in 8; a need where the question names nothing is met
+  18 times of 19). 3 facts of 31 written a second time over every kept life of the agent, 3 of 8 with S15's
+  repair of the showing (not enough to say it adds to it). Rare at the agent's hop because second writings are
+  (1 in eight tuning lives, 3 in twelve report lives, 2 in S14's eight lives of 48 needs). Not repaired: a fact
+  found again should be written on the cells it already holds.
 - **A kind left open can hold one of its things where the network stands** (2026-12-31, S15.2; the agents'
   showing since S10.4): the kind's cells are held silent by a floor once its things are filed, and in 1 showing of
   80 (seed 17, with S15's look before each fact) they went on firing at 7 to 8 Hz, calling the first key filed into

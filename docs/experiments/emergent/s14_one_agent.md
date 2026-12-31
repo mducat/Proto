@@ -325,8 +325,10 @@ situation as progress once situations are worth much, the worths end at their ca
   (24 lives, about $0.5 of rented card), with the count of needs that follow a late refusal under each signal.
 - The lesions: `unpaid` (bar 4) and `forgiven` under S13's signal, `no step` (bar 6; under S08's signal it is
   S11's, reported there). The signals' rates (bar 5), which the first rows read before their event.
-- The slow facts' repair ([S15](s15_same_cells.md)) in this agent's showing: the question that named nothing at
-  seed 1's need 37 is of that kind.
+- The slow facts' repair ([S15](s15_same_cells.md)) is not taken into this agent's showing: read in S11.3's agent
+  on these tuning lives, it ends the failing questions for a store (3 of 450 at this hop) and gains no need. The
+  question that named nothing at seed 1's need 37 was for a key; which of its two facts failed is not read, and
+  that repair reaches only the first.
 - A reader of the worth (a plan, a choice between needs): what bar 7 would be for.
 - The operators of S01 and S02 in the place of the language's gates: the 95 % above.
 - A Brian2 check.
