@@ -610,3 +610,13 @@ The order at the end: 1 life of 8 (bar 6: missed). 61 needs of 1536 not met. The
 - *What the bench does not have,* walks of 0.5 to 6 s: the signal is shut some tenths of a second after a situation comes, so a long walk should neither pay nor charge.
 
 **Time and memory, estimated.** By S12's reports (12 lives of 24 needs, 11.2 GB, 26 to 38 min) and the S11 thread's count (1.2 GB and about 1 GB a life of 24 needs): 4 lives of 48 needs hold some 9 to 10 GB and take 20 to 35 min, the first needs being longer here. So batches of 4 by day: two of `recruited`, read first; then `as S08`, `charged end` and `unpaid`, two each: 3 to 4.5 hours of the card in all. The first batch says what the estimate is worth. *It was worth little (2026-12-31):* the first batch of 4 lives passed 12 GB after 37 min and its watch stopped it, with nothing kept or read. This protocol keeps the spikes of 11,540 cells a life, twice the agent (S12's) the estimate came from. Run again in batches of 2 lives, same seeds.
+
+**`recruited` read, 8 lives of 8, before its comparisons (2026-12-31, `results/s13_2_agent_rec_{0,2,4,6}_gpu.*`, aaf57d81e099; `agent_read.py`).** 18 to 24 min and 8.5 to 11.5 GB for two lives.
+1. *The order at the end:* **8 lives of 8** (bar 7).
+2. *The need it holds from:* 13.8 ± 0.8 (11 to 17; foretold 12 to 18, two lives are at 11). From that need on 5 needs of 274 took over four acts, four of them the very need it holds from; by S08's count of slips (from the seventh need after) 1 of 226, against 7 of 260 on its own seeds.
+3. *Kept:* no right want of the four falls by over 0.03 mV a need from need 24 on (the lowest slope is -0.006); its other half waits for `charged end`.
+4. *The useless trip:* **no case.** The one slip is a `back` at the store on another unit (seed 1, need 47): `better` 0.0 Hz, and that want goes from 2.0 to 2.2, not the 1 to 2 mV foretold for the second part.
+5. *A want repeated in vain:* one run (seed 3, need 5, `use` 11 times where the body starts): `better` 0.00 Hz, the want from 2.0 to 1.0. As foretold.
+6. Waits for `unpaid`.
+- *Locks:* none, at 90 % and at 75 %.
+- *The untraced writer is still there:* `back` on the unit of the way back is at 7.1 mV in seed 3 and rises from 2.0 to 4.3 late in seed 5. The new signal does not end it.
