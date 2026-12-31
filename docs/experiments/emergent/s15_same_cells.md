@@ -746,8 +746,9 @@ Conditions `listens`, `deaf`, `as before`; `listens 1`, `listens 2`, `listens 5`
 The rows hold, by note, whether the fact was heard (`heard_first`, `heard`; `heard_stray` where the store named
 nothing or another key with no hush), whether the pool opened (`new_first`, `new_later`), whether both happened
 (`half_open`, a race at the listening's end), how long the note took, and what the stores name before and after
-(`known`, `after`, `after_last`, `misnamed`, `none`). The cells are kept on two seeds a condition by a copy of
-S11's `cells.py`, to count whose cells stand after a later writing.
+(`known`, `after`, `after_last`, `misnamed`, `none`). The cells are kept on two seeds a condition by
+S11's `cells.py`, and `found_cells.py` counts whose cells stand after a writing, how many of the token's are shared
+with the first one's, and when the fact lit (tried on made-up spikes with known answers only).
 
 ### What is foretold (before any run)
 

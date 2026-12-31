@@ -1,6 +1,6 @@
 # Experiment S17: situations found again with one sense left out (`experiments/emergent/s17_one_sense_less/`)
 
-**State (2026-12-31): designed, no life run.** The bars, the forecast and the stop rule below are written before any life.
+**State (2026-12-31): checked on spikes, its first 4 lives running, none read.** The bars, the forecast and the stop rule below are written before any life.
 
 In [S13](s13_steady_signal.md)'s world with two useless senses, a situation is a full pattern of the senses: the same place with the other side lit is another situation, with wants and a worth of its own, learned from nothing.
 So each thing is learned six times, and between two siblings (the same place, another side) a useless act can be paid: the sibling learned first is worth more, and going there is a true rise. That is what holds the useless acts, by the pay of the next act ([S13](s13_steady_signal.md)) or, that one gone, by their own ([S16](s16_ended_marks.md): the marks ended, as many situations held).
@@ -59,7 +59,21 @@ They set the working point; no value changes once a life is read.
 | A pattern's first sight | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
 
   The first step and the falls are S13's. Between equal siblings the pay is small and no larger than as written, but for the lowest worth, 1.5 mV, at the store empty-handed: some 9 Hz, with `worse` at 3 to 7. As written pays 5 there. That worth sits just over the signal's floor (1.0 to 1.5 mV), where a tremor of the worth is a large ratio.
-  **The last step up is the weak point:** 4 and 15 Hz, on 5 changes, for 16 to 24 as written; the pools hand over within some 30 ms of each other, and the signal stays closed until the last has changed.
+  **The last step up looked weak:** 4 and 15 Hz, on 5 changes, for 16 to 24 as written. So it was measured apart.
+
+*The steps on a small circuit* (Brian2; S13's signal alone, its floor and closures included, the worth of each level given, held by one register or split over six; `better`, Hz over 300 ms, the error over changes):
+
+| | One register, as written | Six, together | Six, one 45 to 50 ms before the others |
+|---|---|---|---|
+| Up 1.5 to 3 (7 changes) | 72.8 ± 3.0 | 72.6 ± 2.6 | 68.3 ± 3.0 |
+| Up 3 to 4.5 (7) | 31.1 ± 2.2 | 26.9 ± 2.4 | **21.2 ± 2.6** |
+| Up 4.5 to 6 (14) | 11.4 ± 1.0 | 10.2 ± 1.1 | 9.4 ± 0.9 |
+| Siblings worth 4.5 (7) | 0.2 ± 0.1 | 0.4 ± 0.2 | 0.4 ± 0.2 |
+| Siblings worth 6 (14) | 0.0 | 0.0 | 0.0 |
+
+  The last step loses a fifth at the most (2.0 ± 1.4 Hz, not shown), under a spread wider than the lives' average; one change of it alone goes from 4 to 20 Hz with a single register. The five changes above, 10.2 Hz on average, are that scatter and not a fault of the pools.
+  **A known cost, written before the lives: the middle step, from the thing to the thing in hand, is paid a third less** (9.9 ± 3.4 Hz less). In the sketch, steps paid a third less keep the order (14 or 15 lives of 16) and 0.1 situation held a life, and lower the last needs in four acts from 22 to 18 of 24, still over the bar.
+  *Its limit:* one spread only was measured. Two were meant, and came out as one run, an input's change being applied on a coarse grid.
 
 ## The runs, the bars, the forecast
 
