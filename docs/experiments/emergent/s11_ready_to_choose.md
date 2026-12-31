@@ -4,23 +4,26 @@
 bars passed: a choice is taken with no clock, when one option stands alone; how long the network waits is learned from
 its errors and from the time it spends, to the same point from too little and from too much caution (2.89 ± 0.05 and
 3.03 ± 0.05 mV, started at 2.5 and 5.0); errors twice as long make it more cautious (3.41 ± 0.05) and slower (1129 ms
-against 960). In the agent (steps 2 to 4; lives of 24 needs, GPU, not checked on Brian2): the caution on the choice
-of a want buys nothing (a negative finding, tuning lives). Two things are reported on twelve report seeds (300 to
-311, three conditions paired by seed, the bars written before and all held). A fixed step off a want after an act
-with nothing felt halves the acts of the hand with nothing felt (0.45 ± 0.04 of those without it in the first three
-needs, 0.49 ± 0.03 over the life, fewer in 12 pairs of 12), meets 0.8 ± 0.2 more needs of 24 (23.0 ± 0.3 against
-22.2 ± 0.4) and saves 224 ± 47 s of a life of 1,195 (12 of 12), all before the order is known: the order is known at
-the same need (13.1 ± 0.8 against 12.9 ± 0.6), in as many lives (11 of 12). A beat more a hop of a question (a
-relation named two beats, 0.26 s more a question for a key: the agent's values since 2026-12-31) takes the asks for a
-key that name nothing from 20 to 6 and the facts written again from 14 to 4, with 23.0 ± 0.3 needs met against
-21.0 ± 1.2, the order learned in 11 lives against 8 and the lives no longer: five facts of the 36 shown (three
-lives) are slow to light, each fails in 2 asks of 3 with the hop as it was (92 of 138) and in 1 of 4 with the beat
-more (24 of 97), the 31 others in 2.8 % and 0.5 %. Foretold wrong, with no bar: the step was to save no time, and
-first hops to fail in under 1 ask of 100 with the beat more (2.3 %). The agent as reported loses 12 needs of 288:
-7 at their time limit in the first three needs, 2 to a slow fact, 3 where an act or its pause does not end (not
-traced). Two other faults traced cell by cell on tuning lives are not repaired, and came in none of the 36 report
-lives: a store named in place of the key when cells of an older fact, taken by a later writing, stand after the hop;
-a want repeated to the need's time limit when the signal that pays fires all through the run (S13's subject).**
+against 960). In the agent (steps 2 to 4; lives of 24 needs, GPU, not checked on Brian2): the caution on the choice of
+a want buys nothing (a negative finding, tuning lives). Two things are reported on twelve report seeds (300 to 311,
+three conditions paired by seed, the bars written before and all held). A fixed step off a want after an act with
+nothing felt halves the acts of the hand with nothing felt (0.45 ± 0.04 of those without it in the first three needs,
+0.49 ± 0.03 over the life, fewer in 12 pairs of 12), meets 0.8 ± 0.2 more needs of 24 (23.0 ± 0.3 against 22.2 ± 0.4)
+and saves 224 ± 47 s of a life of 1,195 (12 of 12), all before the order is known: the order is known at the same need
+(13.1 ± 0.8 against 12.9 ± 0.6), in as many lives (11 of 12). A beat more a hop of a question (a relation named two
+beats, 0.26 s more a question for a key: the agent's values since 2026-12-31) takes the asks for a key that name
+nothing from 20 to 6 and the facts written again from 14 to 4, with 23.0 ± 0.3 needs met against 21.0 ± 1.2, the order
+learned in 11 lives against 8 and the lives no longer: five facts of the 36 shown (three lives) are slow to light,
+each fails in 2 asks of 3 with the hop as it was (92 of 138) and in 1 of 4 with the beat more (24 of 97), the 31
+others in 2.8 % and 0.5 %. What makes them slow is traced on those lives kept cell by cell: a thing's token left alone
+keeps 8 to 22 of the 30 cells a question lights, a fact told then is written from those alone, and a hop lights by
+what reaches its cells in its first 100 ms (none of 50 under 449 mV, all of 122 above 528); four of the five are the
+four least driven, the fifth is not explained, and no repair is run. Foretold wrong, with no bar: the step was to save
+no time, and first hops to fail in under 1 ask of 100 with the beat more (2.3 %). The agent as reported loses 12 needs
+of 288: 7 at their time limit in the first three needs, 2 to a slow fact, 3 where an act or its pause does not end
+(not traced). Two other faults traced cell by cell on tuning lives are not repaired, and came in none of the 36 report
+lives: a store named in place of the key when cells of an older fact, taken by a later writing, stand after the hop; a
+want repeated to the need's time limit when the signal that pays fires all through the run (S13's subject).**
 Folder: `experiments/emergent/s11_ready_to_choose/1_bench` (id S11A). Results: `results/s11a_*.txt`.
 
 ## Question
@@ -977,17 +980,17 @@ without.**
   half or fewer), facts written again 4 against 14 (half or fewer); needs met are not fewer (+2.0 ± 1.2; bar: over
   −0.5), no ask names a token that is not the key (bar: at most 2), and the lives are not longer (−45 ± 68 s).
 - **The law of first hops (6) was foretold too low on both sides, and is sharper than foretold.** In a question for a
-  key the first hop fails in 7 asks of 300 with the beat more (2.3 %; 8 of 307 in the step's lesion, which has it
-  too) and in 28 of 291 without (9.6 %), where under 1 and about 5 in 100 were foretold: the ratio holds, the level
-  is that of the lives. The failures are not spread: five of the 36 facts shown (things of seeds 305, 307 and 308,
-  the same in the three conditions, so a matter of the life's wiring) fail when their store is asked in 2 asks of 3
-  with the hop as it was (92 of 138: 15 of 29, 12 of 27, 24 of 30, 20 of 29, 21 of 23) and in 1 of 4 with the beat
-  more (24 of 97), while the 31 other facts fail in 19 asks of 686 (2.8 %) and in 3 of 596 (0.5 %). With the hop as
-  it was those three lives meet 44 needs of 72 (the thing whose store is not named is lost at each of its needs: 26
-  needs lost with no place named) and with the beat more 70 of 72; the nine other lives meet 208 and 206 needs of
-  216. So the store holds two kinds of facts, and a life's fate with a short hop is the number of its slow ones; a
-  beat more divides a slow fact's failures by three and does not end them. What makes a fact slow was not traced
-  (these rows hold no cells): owed. In those three lives a store's question fails with a key in hand about as
+  key the first hop fails in 7 asks of 300 with the beat more (2.3 %; 8 of 307 in the step's lesion, which has it too)
+  and in 28 of 291 without (9.6 %), where under 1 and about 5 in 100 were foretold: the ratio holds, the level is that
+  of the lives. The failures are not spread: five of the 36 facts shown (things of seeds 305, 307 and 308, the same in
+  the three conditions, so a matter of the life's wiring) fail when their store is asked in 2 asks of 3 with the hop
+  as it was (92 of 138: 15 of 29, 12 of 27, 24 of 30, 20 of 29, 21 of 23) and in 1 of 4 with the beat more (24 of 97),
+  while the 31 other facts fail in 19 asks of 686 (2.8 %) and in 3 of 596 (0.5 %). With the hop as it was those three
+  lives meet 44 needs of 72 (the thing whose store is not named is lost at each of its needs: 26 needs lost with no
+  place named) and with the beat more 70 of 72; the nine other lives meet 208 and 206 needs of 216. So the store holds
+  two kinds of facts, and a life's fate with a short hop is the number of its slow ones; a beat more divides a slow
+  fact's failures by three and does not end them. What makes a fact slow is traced below (*What makes a fact slow*),
+  on these three lives kept cell by cell. In those three lives a store's question fails with a key in hand about as
   without (18 asks of 102 against 9 of 71, with the beat more).
 - **What the agent as reported loses: 12 needs of 288.** Seven are given up at their time limit, all in the first
   three needs (five lives; seed 303 alone three, a life that starts as slowly without the step: 18 needs met). Two
@@ -1087,10 +1090,10 @@ ever asked. The facts the network writes itself ("opened by": the store's token 
 key is looked at) are written in the same way; whether that is why four of them were lost at their first recall was
 not read.
 
-*Foretold for the report's slow facts, before their trace is read* (written at 04:25 local on 2026-12-31, while the
-trace runs on a rented card: the showing alone, `NEEDS_MET=0`, of seeds 305, 307 and 308, which hold the five slow
-facts (305: things 0 and 1; 307: thing 0; 308: things 0 and 1) and four others, and of seeds 300, 304 and 306, whose
-nine facts are named at every ask; report seeds already read, on which nothing is tuned):
+*Foretold for the report's slow facts, before their trace is read* (committed at 04:19 local on 2026-12-31, 0b1bfcf,
+before the trace read below was started on a rented card: the showing alone, `NEEDS_MET=0`, of seeds 305, 307 and 308,
+which hold the five slow facts (305: things 0 and 1; 307: thing 0; 308: things 0 and 1) and four others, and of seeds
+300, 304 and 306, whose nine facts are named at every ask; report seeds already read, on which nothing is tuned):
 
 - *held if* each of the five slow facts holds under 7.5 synapses a cell from its token (the slowest of the nine above
   hold 7.2 and fail 5 hops of 66; these fail 2 asks of 3), its token standing with 14 cells or fewer at the writing;
@@ -1100,6 +1103,126 @@ nine facts are named at every ask; report seeds already read, on which nothing i
   what makes a fact slow on the tuning lives is then not what makes the report's five slow.
 - Not foretold: why one token keeps more of its cells than another.
 
+*Read on the six showings* (the run read was started at 04:20 local, after the prediction was pushed; a first run at
+04:14 kept nothing, the rented machine having no `results` folder, and was not read. The agent's values, so the
+relation is named two beats; each fact is asked three times: 54 first hops, 4 dark):
+
+| fact (seed.thing) | lights after, ms (its hops that light, of 3) | the token's cells standing at the writing, of those an ask lights | synapses written a cell of the fact, from the token | from the relation | its store's asks failed in the report (the hop as it was) |
+|---|---:|---:|---:|---:|---:|
+| **307.0** | 200 (1 of 3) | 8 of 30 | 4.1 ± 0.3 | 10.1 ± 0.3 | 24 of 30 |
+| **308.1** | 190 ± 10 (2 of 3) | 12 of 28 | 6.1 ± 0.3 | 10.0 ± 0.3 | 21 of 23 |
+| **308.0** | 170 ± 35 | 17 of 32 | 8.9 ± 0.4 | 9.7 ± 0.4 | 20 of 29 |
+| **305.0** | 150 ± 20 (2 of 3) | 11 of 30 | 5.8 ± 0.2 | 10.4 ± 0.3 | 15 of 29 |
+| **305.1** | 140 ± 21 | 15 of 30 | 8.1 ± 0.3 | 10.4 ± 0.4 | 12 of 27 |
+| 308.2 | 130 ± 44 | 14 of 29 | 7.2 ± 0.4 | 10.6 ± 0.4 | 3 of 30 |
+| 305.2 | 123 ± 3 | 17 of 29 | 8.2 ± 0.3 | 10.9 ± 0.3 | 4 of 41 |
+| 307.2 | 117 ± 9 | 16 of 29 | 8.0 ± 0.3 | 10.3 ± 0.4 | 3 of 44 |
+| 306.0 | 110 ± 6 | 16 of 28 | 8.2 ± 0.4 | 9.9 ± 0.4 | 0 of 15 |
+| 300.0 | 83 ± 27 | 16 of 31 | 8.6 ± 0.4 | 10.5 ± 0.4 | 0 of 24 |
+| 300.2 | 77 ± 17 | 16 of 27 | 9.0 ± 0.3 | 10.4 ± 0.4 | 0 of 25 |
+| 300.1 | 70 ± 21 | 16 of 28 | 8.4 ± 0.4 | 11.1 ± 0.4 | 0 of 11 |
+| 307.1 | 60 ± 6 | 16 of 27 | 8.4 ± 0.4 | 10.6 ± 0.4 | 0 of 21 |
+| 304.0 | 60 ± 6 | 18 of 32 | 9.5 ± 0.4 | 11.2 ± 0.5 | 0 of 12 |
+| 304.2 | 60 ± 12 | 19 of 30 | 9.7 ± 0.4 | 10.1 ± 0.4 | 0 of 29 |
+| 304.1 | 50 ± 6 | 16 of 30 | 8.2 ± 0.3 | 10.9 ± 0.4 | 0 of 11 |
+| 306.1 | 47 ± 7 | 18 of 28 | 9.5 ± 0.4 | 9.8 ± 0.4 | 0 of 18 |
+| 306.2 | 27 ± 9 | 22 of 29 | 11.2 ± 0.5 | 11.2 ± 0.4 | 0 of 17 |
+
+(the five slow facts in bold; means ± standard errors over the fact's hops, and over its 24 to 45 cells for the synapses)
+
+**The prediction holds for three of the five slow facts and misses two: by its own rule it is neither held nor
+refuted.**
+
+- Three are as foretold: 307.0, 305.0 and 308.1 hold 4.1, 5.8 and 6.1 synapses a cell from their token, which stood
+  with 8, 11 and 12 of its cells when the fact was written (bars: under 7.5, and 14 cells or fewer). Two are not:
+  308.0 holds 8.9 (17 cells standing) and 305.1 holds 8.1 (15), as the facts that do not fail (the 13 others: 7.2 to
+  11.2, median 8.4; 14 to 22 cells). One of the five is over that median (308.0); two would have refuted.
+- The two other bars hold. Of the 13 others one is under 7.5 (308.2: 7.2; bar: at most 3). Over the 18 facts the
+  share of the store's asks failed in the report goes with fewer synapses a cell from the token (rank correlation
+  −0.57; bar: −0.5 or under), and so does the time to light (−0.75; −0.81 with the share of the token standing at
+  the writing; −26 ± 5 ms a synapse a cell, r = −0.80, 56 ms at 10, where the tuning lives gave −17 ± 5 and 60).
+
+*Read after, and not foretold: the three lives themselves* (seeds 305, 307 and 308 with the hop as it was, kept cell
+by cell on a rented card: the report's own lives, their 27,827 trace entries the same and in the same order; 383
+first hops of the nine facts, every ask for a store or for a key, of which 139 stay dark). What reaches a cell of
+the fact through the synapses written at the telling is counted in each hop's first 100 ms: from the token (0.9 mV a
+spike) and from the relation (2.1 mV a spike):
+
+| fact (seed.thing) | first hops | dark | lights after, ms | from the token, mV | from the relation, mV | both, mV | its store's asks failed with the beat more |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **307.0** | 41 | 34 | 172.9 ± 5.7 | 131 ± 3 | 310 ± 1 | 441 ± 3 | 9 of 27 |
+| **305.0** | 41 | 20 | 150.0 ± 7.5 | 150 ± 4 | 316 ± 1 | 466 ± 4 | 2 of 23 |
+| **308.1** | 35 | 31 | 175.0 ± 6.5 | 149 ± 3 | 321 ± 1 | 470 ± 4 | 7 of 21 |
+| **308.0** | 40 | 27 | 132.3 ± 9.8 | 177 ± 3 | 299 ± 1 | 476 ± 4 | 4 of 15 |
+| 307.2 | 56 | 3 | 102.6 ± 4.3 | 185 ± 3 | 330 ± 1 | 515 ± 3 | 0 of 18 |
+| **305.1** | 38 | 13 | 130.4 ± 6.4 | 206 ± 3 | 319 ± 1 | 526 ± 3 | 2 of 11 |
+| 305.2 | 53 | 6 | 113.2 ± 4.9 | 201 ± 3 | 328 ± 1 | 529 ± 3 | 3 of 27 |
+| 308.2 | 43 | 5 | 106.1 ± 4.2 | 194 ± 3 | 340 ± 1 | 534 ± 4 | 0 of 15 |
+| 307.1 | 36 | 0 | 61.9 ± 3.5 | 232 ± 3 | 337 ± 1 | 568 ± 3 | 0 of 16 |
+
+(means ± standard errors over the fact's hops, the time to light over those that light; the last column from the
+report's rows with the beat more, lives not kept cell by cell)
+
+- **A hop lights or stays dark by what reaches the fact's cells in its first 100 ms.** With the relation named one
+  beat, under 449 mV 50 hops of 50 stay dark, from 449 to 507 mV 75 of 136, from 507 to 528 mV 14 of 75, above
+  528 mV none of 122; the hops that light do so after 147 ± 4, 122 ± 4, 104 ± 4 and 71 ± 3 ms by quarter (rank
+  correlation −0.73 over the 244 lit hops; −0.87 over the 292 of the tuning lives above, where the 8 dark hops are
+  among the 81 under 530 mV; −0.82 over the 50 of the six showings). Over the nine facts the time to light and the
+  share of the store's asks failed go with it (rank correlations −0.85 and −0.80).
+- **Four of the five slow facts are the four least driven** (441 to 476 mV; the five others 515 to 568): the three
+  foretold by their token (131 to 150 mV from it, against 185 to 232), and 308.0, which the count missed: its token
+  gives a little less than the others' (177 mV) and its relation the least of the nine (299 mV, with 9.4 synapses a
+  cell, the fewest). The relation brings more than the token (299 to 340 mV against 131 to 232), and the
+  prediction counted the token's half only.
+- **Why 1 ask in 4 still fails with the beat more.** With the relation named two beats (the six showings) the 4 hops
+  under 472 mV stay dark and none of the 50 above: a beat more moves the edge from about 510 mV to about 470, and
+  the four least driven facts stand on it (441 to 476 mV). In the report they fail 22 asks of 86 with the beat more,
+  the five others 5 of 87. Whether a third beat lowers the edge again was not run; a fact under the floor one input
+  alone must not pass lights at no length of hop, by the store's design.
+- **Why this ask and not that one.** Within a fact the dark hops are those where less comes from the token in the
+  first 100 ms (152 ± 7 mV against 187 ± 8 in the fact's lit hops, −35 ± 4 over the 8 facts that have both; from
+  the relation 321 ± 5 against 321 ± 4): the token is lit anew by its twin at every ask, and how far it has come
+  when the relation is named changes from ask to ask. What sets that was not read.
+- **The fifth slow fact (305.1) is not explained.** It is driven as its three neighbours (526 ± 3 mV; 515, 529 and
+  534 for 307.2, 305.2 and 308.2) and stays dark in 13 hops of 38 where they do in 14 of 152. It is the mildest of
+  the five (12 asks of 27 failed; 2 of 11 with the beat more, as 305.2's 3 of 27). Its cells hold fewer synapses
+  among themselves than all but 308.0's (17.5 a cell against 18.1 to 19.9): whether that is why was not read.
+
+*Why one token keeps more of its cells than another: two draws among the cells recruited* (not foretold; the 18
+tokens of the six showings, `TOKENS=1`; the same on the three lives):
+
+- When a thing is first seen, 66 ± 1 cells of `current` fire over 50 Hz while the pool is open, and the rule writes
+  onto all of them: 12 to 18 synapses a cell from the twin in `shown`, 28 to 39 from the other recruited cells.
+- Two sets of those cells then stand for the thing. Those its twin lights at an ask: 29.3 ± 0.4 cells. Those that
+  stand once the twin is gone, from which a fact told then is written: 25.9 ± 0.3 cells. They share 15.7 ± 0.7
+  cells (8 to 22), where two sets of those sizes drawn blind among the recruited would share 11.6 ± 0.2, and one
+  set 26.
+- Neither set is told well by a count read here. The set an ask lights holds 19.8 ± 0.6 of the cells with the most
+  synapses from the other recruited cells (14.6 ± 0.7 of those with the most from the twin); the set that stands
+  alone holds 17.2 ± 0.5 of the cells that fired most while recruited (14.4 ± 0.6 of those with the most synapses
+  from the recruited, 10.2 ± 0.5 of those with the most from the twin).
+
+So a token is one assembly to a question and another to itself, and a fact told about a thing no longer looked at gets
+their overlap, which is close to a draw: a slow fact is a matter neither of the thing nor of the life (the three slow
+lives hold four facts that are not slow), and the showing does not say which facts will be slow before they are
+written. Stated as predictions: (1) a fact told about a thing is lost the more often the fewer cells the thing's token
+shares between what holds alone and what a question lights (under 13 cells of 30: 60 asks of 82 with a hop of one
+beat; 18 or more: none of 76; between, from none to 20 of 29, and the relation's share decides); (2) a fact told while
+the thing is still looked at is not slow; (3) a longer hop buys back the facts at the edge and not those under it;
+(4) what a hop needs can be read in millivolts before the fact is ever asked.
+
+*Repairs, none run* (each a trade, to search with `tune` on S03's bench and the agent before it is taken):
+recruiting a token on fewer cells, or writing its synapses only onto the cells that stand once the pool has closed
+(something must then hold them until they are written), so that the cells written are those that stand (a change to
+`lib/emergent/recruited_tokens` or to how every experiment on it shows a thing: S09 to S14 change fingerprints); a stronger synapse from the token (0.9 mV), against the floor
+that keeps one input alone from lighting a fact; a third beat (0.26 s more a question).
+
+*To read it again* (the kept lives are not in the repository: 0.6 GB; 0.08 $ of a rented card, 25 minutes):
+`NEEDS_MET=0 python cells.py 3_agent "whole fee 3" 305,307,308,300,304,306 OUT` for the showings,
+`NAMED=1 LONGER=0 python cells.py 3_agent "whole fee 3" 305,307,308 OUT` for the lives, then
+`python slow_facts.py OUT SEED...` (`LEAST=2` for the showings, `ASKS=rows.json@whole fee 3` for the report's
+failures beside, `TOKENS=1` for a token's two sets, `HOPS=1` hop by hop).
+
 ## Not yet
 
 - Where a learned moment could matter more in the agent than on its choice of a want (proposals, nothing run): the
@@ -1107,9 +1230,10 @@ nine facts are named at every ask; report seeds already read, on which nothing i
   evidence), and the moment a fact is written (when one assembly stands alone, in place of a fixed beat: the facts
   that fail at their first recall above are written on a beat).
 
-- What makes a fact slow to light (five of the 36 shown on report seeds 300 to 311, in three lives): one such life
-  kept cell by cell would say (the cells a fact recruits, what it shares with another), and whether a third beat
-  ends what the second leaves (1 ask in 4). The three needs of the report where an act or its pause does not end.
+- A repair of the slow facts (a token's two sets of cells: three proposals above, none run); the fifth slow fact,
+  not explained; what sets how far a token has come when the relation is named; whether a third beat ends what the
+  second leaves (1 ask in 4); whether the facts the network writes itself and loses at their first recall are
+  lost the same way. The three needs of the report where an act or its pause does not end.
 - The two faults traced and not repaired (cells of a fact taken by a later writing; a want repeated while the
   signal that pays fires): neither came on the report seeds, so their rate is not known.
 - A comparison with a choice taken at a fixed time, at the same mean time.

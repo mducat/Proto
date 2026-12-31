@@ -13,6 +13,7 @@ import numpy as np
 os.environ.setdefault("LIT", "1")
 os.environ.setdefault("NEEDS_MET", "24")
 folder, cond, seeds, out = sys.argv[1], sys.argv[2], [int(x) for x in sys.argv[3].split(",")], sys.argv[4]
+os.makedirs(os.path.dirname(out) or ".", exist_ok=True)   # a machine just rented has no results/ yet
 
 from proto.lif.lang.runner.protocol import experiment
 from proto.lif.live import play_live
