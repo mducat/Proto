@@ -619,4 +619,4 @@ The order at the end: 1 life of 8 (bar 6: missed). 61 needs of 1536 not met. The
 5. *A want repeated in vain:* one run (seed 3, need 5, `use` 11 times where the body starts): `better` 0.00 Hz, the want from 2.0 to 1.0. As foretold.
 6. Waits for `unpaid`.
 - *Locks:* none, at 90 % and at 75 %.
-- *The untraced writer is still there:* `back` on the unit of the way back is at 7.1 mV in seed 3 and rises from 2.0 to 4.3 late in seed 5. The new signal does not end it.
+- *The untraced writer is still there:* `back` on the unit of the way back is written in 3 lives of 8: at 7.1 mV in seed 3, at 5.7 from need 16 on in seed 7 (a unit never chosen on), from 2.0 to 4.3 late in seed 5. (*Corrected on 2026-12-31:* this said two; the coordinator's recount found seed 7's, which the reader missed.) The new signal does not end it.

@@ -3,7 +3,7 @@
     python agent_read.py ROWS.json ... [--only CONDITION]
 
 For each life: the acts a need by six needs, the need from which the order holds (six in a row met, 4.5 acts or fewer on average), the order at the end, the needs lost, the seconds lived; the wants of each situation's own unit along the life and
-the slope of the right one from need 24 on; the choices made on another unit than the situation's own, with `better` after them; the runs of ten choices or more of one act at one place; the strongest want and worth."""
+the slope of the right one from need 24 on; the choices made on another unit than the situation's own, with `better` after them; the runs of ten choices or more of one act at one place; the wants over 4 mV on a unit hardly chosen on (S08's writer never traced); the strongest want and worth."""
 import json
 import sys
 from collections import Counter, defaultdict
@@ -17,7 +17,7 @@ for name in dict.fromkeys(c for f in files for c in json.load(open(f, encoding="
     if only and name != only:
         continue
     print(f"== {name}")
-    ends, firsts = [], []
+    ends, firsts, writes = [], [], 0
     for r in [r for f in files for r in json.load(open(f, encoding="utf8"))["rows"].get(name, [])]:
         acts, W = [], defaultdict(dict)
         for kind, label, _, got, *_ in r["trace"]:
@@ -59,5 +59,10 @@ for name in dict.fromkeys(c for f in files for c in json.load(open(f, encoding="
                 b, w = acts[start], W[str(acts[start]["unit"]), str(acts[start]["want"])]
                 print(f"   RUN of {i - start} {WANT[b['want']]} at situation {b['p']}, need {b['need']}, unit {b['unit']}: better {np.mean([x['better'] or 0 for x in acts[start:i]]):.2f} Hz; that want {[round(w[m], 1) for m in sorted(w) if b['need'] - 5 <= m <= b['need'] + 8]}")
             start = i
+        chosen, way = Counter(a["unit"] for a in acts), Counter(t[3] for t in r["trace"] if t[0] == "way")
+        idle = [(u, b) for u, b in sorted(k for k in W if k[0] != "v") if chosen[int(u)] <= .02 * len(acts) and max(W[u, b].values()) > 4]
+        writes += bool(idle)
+        for u, b in idle:                       # S08's writer never traced: a want on a unit hardly ever chosen on
+            print(f"   a want over 4 mV on a unit hardly chosen on: unit {u} (chosen on {chosen[int(u)]} times, read on the way {way[int(u)]}), {WANT[int(b)]} {[round(W[u, b][m], 1) for m in sorted(W[u, b])]}")
         print(f"   strongest want {max(x for k, d in W.items() if k[0] != 'v' for x in d.values()):.2f}, worth {max(x for k, d in W.items() if k[0] == 'v' for x in d.values()):.2f}")
-    print(f"   the order at the end {sum(ends)} of {len(ends)}; holds from {np.nanmean(firsts):.1f} ± {np.nanstd(firsts, ddof=1) / max(1, np.sum(~np.isnan(firsts))) ** .5:.1f}")
+    print(f"   the order at the end {sum(ends)} of {len(ends)}; holds from {np.nanmean(firsts):.1f} ± {np.nanstd(firsts, ddof=1) / max(1, np.sum(~np.isnan(firsts))) ** .5:.1f}; lives with a want on a unit hardly chosen on {writes}")
