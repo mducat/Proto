@@ -93,7 +93,7 @@ The lives are of two kinds. Where both useless senses are gone (seeds 1 and 2), 
 *Foretold for seeds 4 to 7 (no bar):*
 
 1. One or two superstitions, by `use`, on the side.
-2. **The lives without one learn as if the useless senses were not there:** the order held to the end from need 13 to 21, 640 to 820 acts. In the world that has no useless sense, the same circuit holds it from need 15.2 ± 0.9 and takes 697 ± 22 acts (S13's report, 12 lives of 96 needs).
+2. **The lives without one learn as if the useless senses were not there:** the order held to the end from need 13 to 21, 640 to 820 acts. In the world that has no useless sense, the same circuit holds it from need 15.2 ± 0.9 and takes 697 ± 22 acts (S13's report, 12 lives of 96 needs; its page counts the needs from 0 and says 14.2).
 3. Those with one keep the ritual to the end: at the store with the thing in hand, `use` on one side only, and 0.7 to 1.4 `back` a need over the second half (one is what a side drawn by lot makes them wait).
 
 ## Step 2: an act tried to find out (`heard curious`; to run only if the lives above pass)

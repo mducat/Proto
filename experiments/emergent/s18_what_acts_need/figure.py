@@ -1,5 +1,5 @@
 """S18's figure, from the rows the repository keeps: python figure.py [OUT.png] [--heard ROWS.json ...]
-a: acts a need along the life, the mean of six needs in a row, a line per condition (an unmet need counts the acts made before it was given up);
+a: acts a need along the life, the mean of six needs in a row, a line per condition, beside the world that has no useless sense (dotted: four acts, the least; an unmet need counts the acts made before it was given up);
 b: which senses are heard along the life: for each sense a strip per life, as dark as the acts that still ask for it are many (none: white)."""
 import json
 import sys
@@ -14,8 +14,9 @@ from matplotlib.colors import ListedColormap
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs/experiments/emergent/s18_what_acts_need.png"
-KEPT = {"as written": (["s13_1_two_senses_192a_gpu.json", "s13_1_two_senses_192b_gpu.json"], "recruited", "every sense heard (S13)", "#111111", "-"),
-        "step": (["s17_2_recruited_fee_gpu.json"], "recruited fee", "the same, a fruitless act costs a step (S17)", "#d9541e", "--")}
+KEPT = {"as written": (["s13_1_two_senses_192a_gpu.json", "s13_1_two_senses_192b_gpu.json"], "recruited", "every sense heard (S13", "#111111", "-"),
+        "step": (["s17_2_recruited_fee_gpu.json"], "recruited fee", "the same, a fruitless act costs a step (S17", "#d9541e", "--"),
+        "plain": (["s13_1_report_recruited_gpu.json"], "recruited", "a world with no useless sense (S13", "#7a7a7a", "-.")}
 SENSES = ("at the thing", "at the store", "thing in hand", "which thing\nis wanted", "side of\nthe light")
 NEEDS, RUN = 96, 6
 
@@ -37,16 +38,15 @@ def main(out, heard):
     plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#666", "xtick.color": "#666", "ytick.color": "#666"})
     fig, (a, b) = plt.subplots(1, 2, figsize=(11.5, 4.3), width_ratios=[1.25, 1])
     mine = lives(heard, "heard")
-    for rows, name, color, line in [(lives(f, c), n, col, ln) for f, c, n, col, ln in KEPT.values()] + [(mine, "only the senses its acts need (S18)", "#1757ac", "-")]:
+    for rows, name, color, line in [(lives(f, c), n, col, ln) for f, c, n, col, ln in KEPT.values()] + [(mine, "only the senses its acts need (S18", "#1757ac", "-")]:
         if not rows:
             continue
         v = acts(rows)
         mean, err, x = v.mean(0), v.std(0, ddof=1) / len(v) ** .5, np.arange(RUN, RUN + v.shape[1])
         a.fill_between(x, mean - err, mean + err, color=color, alpha=.16, linewidth=0)
-        a.plot(x, mean, line, color=color, linewidth=2, label=f"{name} ({len(v)} lives)")
+        a.plot(x, mean, line, color=color, linewidth=1.4 if line == "-." else 2, label=f"{name}, {len(v)} lives)")
     a.axhline(4, color="#999", linewidth=.8, linestyle=":")
-    a.annotate("4, the least", (NEEDS, 4), (NEEDS, 2.6), ha="right", va="top", fontsize=9, color="#666")
-    a.set(title="a. Acts it takes to meet a need", xlabel=f"need, in the order of the life (mean of the last {RUN})", ylabel="acts", ylim=(0, None), xlim=(RUN, NEEDS), xticks=[RUN] + list(range(24, NEEDS + 1, 24)))
+    a.set(title="a. Acts it takes to meet a need", xlabel=f"need, in the order of the life (mean of the last {RUN})", ylabel="acts", ylim=(0, 56), yticks=[0, 4, 10, 20, 30, 40], xlim=(RUN, NEEDS), xticks=[RUN] + list(range(24, NEEDS + 1, 24)))
     a.grid(axis="y", color="#ddd", linewidth=.7)
     a.set_axisbelow(True)
     asked = np.full((5 * len(mine) + 4, NEEDS), np.nan)                      # a strip per life, a blank one between two senses
