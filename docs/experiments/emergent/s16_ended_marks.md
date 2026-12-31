@@ -66,6 +66,21 @@ A life of 96 needs is the first half of the same life of 192, act for act (check
 **Before any life, a check of the manipulation** (`marks.py`'s measure on the circuit with the line, seed 5, 600 s): the act before a reward gains 0.0 ± 0.1 mV, the act paid 3.6 ± 0.5. If the act paid gains under 2.6, the mark is ended too soon and the design changes before the lives.
 *On S08's circuit too* (added before any life): without the burst rule every spike of a want marks, from the first, and the last spikes of `still_long` are only some 15 ms before it. So the same two readings are made there: where its pays fall and whether `still_long` is over before the next want's first spikes (marks as written), then what each act gains with the line in.
 
+### The readings on spikes, read (2026-12-31, before the lives; seed 5, 600 s, GPU; `results/s16_1_marks*.txt`)
+
+| | Repaired signal, marks ended | S08's, as written | S08's, marks ended |
+|---|---|---|---|
+| Rewards in the 600 s | 5 | 5 | 7 |
+| Spikes of the pay after the next choice opens | 0 | 0 | 0 |
+| The act paid gains, mV before the ceiling | 3.73 ± 0.35 (all that it gains with the marks left) | 11.79 ± 1.26 | 11.97 ± 1.31 (all) |
+| The act before gains | **0.02 ± 0.01** (1.40 with the marks left) | 3.72 ± 0.43 | **0.18 ± 0.09** (3.99 with the marks left) |
+| Openings where a late spike of `still_long` meets the next want's first | 95 of 334 | 89 of 335 | 102 of 319 |
+| Share of the next want's first second fired by then, mean | 1.6 % | 1.6 % | 1.2 % |
+
+**The design stands for both circuits:** the act paid keeps its whole gain (2.6 was asked), and the pay is over some 1.8 s before the next choice opens, in S08's circuit as here.
+*Corrected:* "`still_long` is over before the next want marks" is true at the median only (by 15 ms). In 3 openings of 10 one of its last spikes falls after the want's first; the want has then fired 1 to 2 % of its first second, so next to nothing is wiped, though in a few openings it is most of it (not traced). `renewed`, which ends 60 ms before the opening, gives the same gains with no such meeting: it takes the place of `still_long` if the lives show right acts paid too little. No pay other than a reward fell in these lives: the first reading, above, has the only one.
+
+
 ## Foretold
 
 | Two useless senses, 192 needs, 8 lives | Repaired signal | S08's signal |

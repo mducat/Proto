@@ -1,0 +1,28 @@
+# D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\marks.py "as S08" 5 600000 --gpu {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'ETA': '0.001', 'GO_BURST': '0', 'THING': '1', 'TOSS': '1', 'BENCH': 'D:\\dev\\Proto\\results\\scratch\\wt\\experiments\\emergent\\s16_ended_marks\\1_bench'} 2026-12-31T10:13:56
+as S08, seed 5, 600 s (simulated in 188 s); trace 500 ms, eta 0.001
+    30.5 s REWARD better  45.0 spikes a cell: unit 7 want 3 (on 255 ms, off 0 ms before) +15.14 mV; unit 13 want 2 (on 490 ms, off 1005 ms before) +3.61 mV
+    53.5 s REWARD better  46.8 spikes a cell: unit 23 want 3 (on 270 ms, off 0 ms before) +14.06 mV; unit 12 want 2 (on 495 ms, off 1040 ms before) +3.57 mV
+   126.0 s REWARD better  39.3 spikes a cell: unit 6 want 3 (on 250 ms, off 0 ms before) +10.61 mV; unit 8 want 2 (on 4840 ms, off 1030 ms before) +3.03 mV
+   308.5 s REWARD better  34.6 spikes a cell: unit 23 want 3 (on 265 ms, off 0 ms before) +11.03 mV; unit 12 want 2 (on 545 ms, off 880 ms before) +3.06 mV
+   351.5 s REWARD better  31.7 spikes a cell: unit 6 want 3 (on 270 ms, off 0 ms before) +8.14 mV; unit 11 want 2 (on 4765 ms, off 955 ms before) +5.35 mV
+5 rewards: share of the spikes with the want on 0.09, in the pause 0.91, after the next choice opened 0.000 (most 0.00); 95 % of them in 1820 ms before that opening (least 1810)
+338 openings after an act; ms from the opening:
+  lull        in  336,   5.9 spikes a cell (least 0.3), from -500 to -415 ms (medians)
+  renewed     in  338,  48.5 spikes a cell (least 16.1), from -420 to -60 ms (medians)
+  still_long  in  338,   3.4 spikes a cell (least 1.3), from -120 to 90 ms (medians)
+  rehanded    in  338,  99.8 spikes a cell (least 0.8), from -65 to 495 ms (medians)
+  opened_0    in   35,   2.2 spikes a cell (least 1.7), from 265 to 275 ms (medians)
+  opened_1    in  101,   2.1 spikes a cell (least 0.6), from 250 to 260 ms (medians)
+  opened_2    in   95,   2.2 spikes a cell (least 1.5), from 260 to 265 ms (medians)
+  opened_3    in  103,   3.0 spikes a cell (least 1.2), from 260 to 265 ms (medians)
+  the next want's first spikes 105 ms after it, 5 % of them within 100 ms
+  from the last spike of still_long to the next want's first: 15 ms (median), 5 % under -40, least -805; it overlaps in 89 of 335; the share of the next want's first second fired by then: 0.0160 (most 1.000)
+what a pay gives with other marks (the act paid; the act before), mV before the ceiling, rewards then other pays:
+  as written           11.79; 3.72 (5)
+  ended by still_long  11.79; 0.10 (5)
+  ended by rehanded    0.07; 0.00 (5)
+  ended by renewed     11.79; 0.00 (5)
+  ended by lull        11.79; 0.00 (5)
+  150 ms               5.73; 0.01 (5)
+  100 ms               3.73; 0.00 (5)
+at 5 rewards: the act paid +11.79 ± 1.26 mV, the act before +3.72 ± 0.43 mV, whose want had stopped 982.00 ± 29.44 ms before
