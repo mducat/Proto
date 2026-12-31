@@ -227,6 +227,11 @@ if __name__ == "__main__":
         for push in (0, 4):
             text = f"the side at the store the same for {same} needs, " + (f"{push} mV" if push else "no push")
             two(f"**{text}**" if same == 12 else text, same=same, push=push)
+    print("\nlives of 48 needs\n" + STEP2 + "\n" + "|---" * 11 + "|")
+    for m in (1, 2, 4, 8):
+        two(f"{m} side{'s' * (m > 1)}, 4 mV", m=m, push=4, needs=48)
+    for m in (2, 4):
+        two(f"{m} sides, every sense heard", m=m, rule="none", needs=48)
     print("\n| 144 needs, the side matters from the 49th | Needs met, of 25 to 48 | of the last 24 | Acts a need there (5 at the best) | Lives where the side is heard at the end |\n" + "|---" * 5 + "|")
     for name, how in (("Every sense heard", dict(rule="none")), ("The senses its acts need", {}), ("**The same, asked for again when an act fails where it should work**", dict(again=1))):
         turned(name, **how)

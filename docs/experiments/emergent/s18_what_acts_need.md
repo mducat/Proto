@@ -127,8 +127,8 @@ If it is refuted, the work on the false signal and what it led to (S13, S16 to S
 The rule, replayed on the acts of the lives, foretells every reading of the demands in six lives (two readings in seed 2 come one success late). In seeds 4 and 5 it doesn't: in one need of each (the 21st, the 63rd), a need met in its four right acts, `take` gives up `in hand` and `use` gives up `at the store`, which they do need. Nothing went unheard, since for each sense the other act still asks for it; but from then on each hangs on one act only.
 
 - **What the rows show:** that need's `use` was chosen on the unit that stands for "on the way, the thing in hand", on which one other choice at most is made in the whole life; and between the two readings around that need two of its wants moved that had never moved before, `take` and `use`.
-- **What follows:** on its way back to the store the network chose again (`take`), for its act had ended before the body arrived. An arrival is felt at the store only if that is still what is wanted, so it stood at the store and felt nowhere. The arrival passed for the success of `take`, and `use` then worked "nowhere". *Not yet seen on spikes.*
-- **How often:** 3 needs of 768 (seed 4 makes the mistake again at need 94). The bench's protocol had met a pause that comes before the body has set off, in one need of 250. S13's circuit has it too and loses nothing by it: there it is one choice made in the wrong place. Here what it takes is gone for good.
+- **What follows:** on its way back to the store the network chose again (`take`), for its act had ended before the body arrived. An arrival is felt at the store only if that is still what is wanted, so it stood at the store and felt nowhere. The arrival passed for the success of `take`, and `use` then worked "nowhere". It is the race that S08 had traced on spikes ([its page](s08_found_situations.md), "The pause can come before the body sets off"): the body leaves some 250 ms after the act, and the pause that ends an act now and then comes first.
+- **How often:** 3 needs of 768 (seed 4 makes the mistake again at need 94). S13's circuit has the race too and loses nothing by it: there it is one choice made in the wrong place. Here what it takes is gone for good.
 - **What it can't do:** make a needed sense go unheard by itself. On the way back the hand is full and the thing is far, as when `use` works, and the store is far, as when `take` does: made again, the same mistake takes nothing more, and at need 94 it took nothing.
 - *For another reason*, and as the rule says: `take` gives up `at the thing` in seeds 0, 3, 5 and 7, in the need that follows a lost one. The body is left where it was while its senses are cleared, so that `take` works with nothing felt there: a fault of this world, S13's bench's too. No sense is lost by it: `use` never works at the thing, and goes on asking.
 
@@ -172,6 +172,33 @@ What it foretells:
 | 5. `back` at the store with the thing in hand, a need, over the second half | 1.0 in the lives with the ritual, under 0.1 in the others | none |
 
 **Stop rule, after seeds 0 to 3 of each:** a useless sense still asked for in 2 lives or more with the push, or in none without it: stopped, and written so.
+
+## Step 3: more useless senses (`TOSS=2`, then 4; to run only if step 2 passes)
+
+**The question.** The sketch's first law says that the time to learn hardly grows with the number of senses that change nothing, while the patterns they make double with each. Does it hold in the circuit?
+
+| 48 needs, `heard curious` (160 sketched lives a line) | Patterns | Six in a row by need 48 | first from need | Hears the three it needs alone, from need | Needs met | Acts | Units found (most) |
+|---|---|---|---|---|---|---|---|
+| 1 side | 36 | 0.99 ± 0.01 | 19 ± 0 | 3.7 ± 0.1 | 46.1 ± 0.1 | 617 ± 6 | 37 (51) |
+| 2 sides | 72 | 1.00 ± 0.00 | 20 ± 0 | 4.8 ± 0.1 | 45.7 ± 0.1 | 664 ± 8 | 56 (85) |
+| 4 sides | 288 | 0.99 ± 0.01 | 21 ± 0 | 6.1 ± 0.1 | 45.5 ± 0.1 | 704 ± 8 | 100 (170) |
+| 8 sides | 4,608 | 0.99 ± 0.01 | 23 ± 0 | 7.5 ± 0.2 | 45.0 ± 0.2 | 759 ± 10 | 157 (324) |
+| *every sense heard: 2 sides* | 72 | 0.00 ± 0.00 (nor by need 96) | - | - | 39.0 ± 0.2 | 1700 ± 10 | 72 (72) |
+| *every sense heard: 4 sides* | 288 | 0.00 ± 0.00 | - | - | 37.5 ± 0.2 | 1869 ± 11 | 270 (281) |
+
+**The runs:** `heard curious`, 48 needs, tuning seeds 0 to 3 with 1, 2 and 4 sides (64, 96 and 160 units; 50,800, 70,420 and 109,660 neurons a life; 3cb65f63304c, 2ed2cd7fe215, c1c16514bc98), the GPU. No value changes with the number of senses but the call that writes a unit, scaled to the lines that are on, as in S13. The lesion is not run again: hearing everything, the circuit has not learned by need 48 with one side (0 of 8).
+
+| 4 lives each | Foretold | Bar |
+|---|---|---|
+| 1. Six in a row by need 48 | 4 of 4 at each | 3 or more at each |
+| 2. The need it is first held from, at 4 sides against 1 | 2 later | 6 later at most |
+| 3. No useless sense asked for from need 12 on | 4 of 4 at each, from need 4, 5 and 6 | 3 or more at each |
+| 4. The three needed senses still heard at the end | 4 of 4 | 4 of 4 |
+| 5. A superstition | none | 1 of the 12 lives at most |
+
+**Stop rule:** with 2 sides, six in a row in fewer than 2 lives of 4: refuted, and 4 sides is not run.
+
+*Checked on spikes before any life* (Brian2, the patterns' part alone with eight senses, 16 patterns shown one after the other, one seed): each new pattern gets a unit of its own; one that comes back finds its own again; two that differ by one sense in eight are told apart. With two senses no longer heard, then five, one new unit answers whatever those say.
 
 ## The next question: what brings a sense back (sketch only, not to be run here)
 

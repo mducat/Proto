@@ -13,7 +13,7 @@ from collections import defaultdict
 
 import numpy as np
 
-ACTS, SENSES = ("go", "take", "back", "use"), ("at the thing", "at the store", "in hand", "which thing", "which side")
+ACTS, SENSES = ("go", "take", "back", "use"), ("at the thing", "at the store", "in hand", "which thing", "which side", "side 2", "side 3", "side 4", "side 5", "side 6", "side 7", "side 8")
 args = sys.argv[1:]
 take = lambda name, other: int(args.pop(args.index(name) + 1)) if name in args else other
 N, PLAY = take("--needs", 96), take("--play", 8)
@@ -23,7 +23,8 @@ cells = defaultdict(list)
 
 def replay(choices, asks, end):
     """The rule on a life's acts, (need, want, pattern, whether it worked) in order: (the demands read that are not as it says, how many were read), the acts where one sense only told something: (need, want, sense, it worked or not)."""
-    ask, seen, settled, told, wrong, read_, at = {(k, q): True for k in range(4) for q in range(5)}, {}, set(), [], [], 0, 0
+    many = 1 + max(q for a in asks.values() for _, q in a)             # the senses: three of the body's, the thing, and a side or more
+    ask, seen, settled, told, wrong, read_, at = {(k, q): True for k in range(4) for q in range(many)}, {}, set(), [], [], 0, 0
     for n, k, p, works in choices + [(end, None, None, False)]:
         while at < n:                                                  # the needs over before this act
             at += 1
@@ -31,15 +32,15 @@ def replay(choices, asks, end):
             read_ += len(asks.get(at, {}))
         if k is None or p is None:
             continue
-        now = (p % 6 in (1, 4), p % 6 in (2, 5), p % 6 >= 3, p // 6 % 3, p // 18 % 2)
-        odd = [q for q in range(5) if ask[k, q] and now[q] not in seen[k][q]] if k in seen else []
+        now = (p % 6 in (1, 4), p % 6 in (2, 5), p % 6 >= 3, p // 6 % 3) + tuple(p // (18 * 2 ** j) % 2 for j in range(many - 4))
+        odd = [q for q in range(many) if ask[k, q] and now[q] not in seen[k][q]] if k in seen else []
         if len(odd) == 1 and (k, odd[0]) not in settled:
             told.append((n, ACTS[k], SENSES[odd[0]], works))
             settled |= set() if works else {(k, odd[0])}
         if works:
             ask |= {(k, q): False for q in odd}
-            for q in range(5):
-                seen.setdefault(k, [set() for _ in range(5)])[q].add(now[q])
+            for q in range(many):
+                seen.setdefault(k, [set() for _ in range(many)])[q].add(now[q])
     return (wrong, read_), told
 
 
@@ -73,7 +74,7 @@ for condition, rows in cells.items():
         if asks:
             end = max(n for n in asks if n <= paid[-1] + 1)
             on = lambda n, q: [ACTS[k] for k in range(4) if asks[n].get((k, q), 0) > 3]       # a third of a demand drives nothing
-            life["asked"] = {q: on(end, q) for q in range(5) if (0, q) in asks[end]}
+            life["asked"] = {q: on(end, q) for q in range(len(SENSES)) if (0, q) in asks[end]}
             after = [(d[2] if d[0] == c[0] else None) for c, d in zip(choices, choices[1:] + [[None] * 4])]                # the pattern of the need's next choice (none: its last act)
             did = lambda c, then: c[1] in (0, 2) or (c[1] == 1 and then is not None and c[2] % 6 < 3 <= then % 6) or (c[1] == 3 and then is None and met[c[0]])
             life["wrong"], life["told"] = replay([(c[0], c[1], c[2], did(c, then)) for c, then in zip(choices, after) if c[0] <= paid[-1] and c[2] is not None], {n: a for n, a in asks.items() if n <= end}, end)
@@ -89,9 +90,10 @@ for condition, rows in cells.items():
     for q, name in enumerate(SENSES):
         if q in lives[0]["asked"]:
             print(f"   {name:13s} heard at the end in {sum(bool(x['asked'][q]) for x in lives)} of {len(lives)}, asked for by {[' '.join(x['asked'][q]) or '-' for x in lives]}; no longer heard from need {[x['deaf'].get(q) for x in lives]}")
-    never = [x["seed"] for x in lives if any(x["asked"].get(q) for q in (3, 4))]
+    useless = [q for q in lives[0]["asked"] if q > 2]
+    never = [x["seed"] for x in lives if any(x["asked"].get(q) for q in useless)]
     lost = [x["seed"] for x in lives if not all(x["asked"][q] for q in range(3))]
-    late = [max((x["deaf"][q] for q in (3, 4) if q in x["deaf"]), default=None) for x in lives]
+    late = [max((x["deaf"][q] for q in useless if q in x["deaf"]), default=None) for x in lives]
     print(f"   a sense it needs lost: seeds {lost};  a useless one still heard: seeds {never};  the useless ones all gone by need 10: {sum(x['seed'] not in never and l is not None and l <= 10 for x, l in zip(lives, late))} of {len(lives)}, from need {late}")
     print(f"   demands not as the rule says: {[len(x['wrong'][0]) for x in lives]} of {[x['wrong'][1] for x in lives]} read" + "".join(f"; seed {x['seed']}: first {x['wrong'][0][0]}" for x in lives if x["wrong"][0]))
     print(f"   acts where one sense only told something: {err([len(x['told']) for x in lives])}: {[len(x['told']) for x in lives]}, of which worked {[sum(t[3] for t in x['told']) for x in lives]}; the last at need {[max((t[0] + 1 for t in x['told']), default=None) for x in lives]}")
