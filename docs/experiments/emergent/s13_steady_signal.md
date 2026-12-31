@@ -681,7 +681,7 @@ About 20, 20, 14 and 25 to 40 min of the card, 6 to 9 GB (from 8 lives in 13 min
 **The comparison, foretold:** `as S08` keeps the order too (11 of 12 or more) and holds it sooner: from need 9.8 ± 0.5 on seeds 0 to 7, against 13.9 ± 0.9 for the repaired signal on seeds 12 to 19. So a difference, seed by seed, of 2 to 6 needs; at 0 or less the cost of the repair is not what the tuning seeds showed.
 **What the report can claim, then:** the repaired signal pays progress and not its loss, writes nothing without a reward, and keeps an order that S08's signal keeps as well and learns sooner. It claims no gain in acts.
 
-### The bench's report, read (2026-12-31, GPU; Brian2 owed)
+### The bench's report, read (2026-12-31, GPU; the staircase checked on Brian2, the lives not)
 
 Twelve seeds no run had read, 12 lives a condition; fingerprints 5ae86517bd9d (`recruited`, `unpaid`) and e08ffd626432 (`as S08`), as written above. `bench_bars.py` gives every number below.
 
@@ -696,6 +696,18 @@ Twelve seeds no run had read, 12 lives a condition; fingerprints 5ae86517bd9d (`
 | 5. Without reward, nothing written | 12 of 12 | **12 of 12** (strongest want 2.00 mV, worth 0.70, `better` 0.00 Hz after an act; the order in 0 of 12) |
 | 6. The staircase, new signal | up over 5 Hz, back under 5 | **71.5 ± 1.2, 32.2 ± 1.7, 15.9 ± 1.2** Hz up; **0.0 ± 0.0** back (15 steps back in 9 lives) |
 | 7. The staircase, S08's: a step back is paid | over 5 Hz | **missed: 3.9 ± 2.8** Hz (19 steps back in 9 lives) |
+
+**The staircase on Brian2** (2026-12-31; the same 12 seeds, 60 s, `named`, nothing learned; `results/s13_1_stairs_brian2.json`; the error over lives):
+
+| `better`, Hz over 300 ms | GPU | Brian2 |
+|---|---|---|
+| First step up | 71.5 ± 1.2 (25 changes) | 75.1 ± 1.8 (24) |
+| Second | 32.2 ± 1.7 (10) | 33.1 ± 1.8 (13) |
+| Third | 15.9 ± 1.2 (10) | 19.7 ± 1.5 (16) |
+| Steps back | 0.0 ± 0.0 (15) | 0.0 ± 0.0 (18) |
+| At rest | 0.00 ± 0.00 | 0.00 ± 0.00 |
+
+The two simulators agree on the signal: each step up paid, no step back paid, nothing at rest. The third step is paid a little more on Brian2 (+3.8, 2 standard errors); it is over the bar on both. *Not checked on Brian2:* a life that learns.
 
 *Bar 7, why:* the mean mixes two falls that S08's signal does not treat alike. From the second situation to the first it pays nothing (0.1 ± 0.1 Hz here, 17 falls; 1.1 on Brian2, 8 falls); from the top to the third it pays in full (48.9 Hz here, 2 falls; 52.2 on Brian2, 10 falls). The choices come by chance, and these twelve lives fell from the top twice where the Brian2 lives did ten times. So the bar was badly written: it should have asked for the fall from the top alone. What stands of the fault is this: S08's signal pays a fall between two high worths, which is where a learned life lives. On this report's seeds that rests on 2 falls, on the earlier Brian2 lives on 10. The new signal had only 1 fall from the top here (0.0 Hz), 11 on Brian2 (0.0).
 

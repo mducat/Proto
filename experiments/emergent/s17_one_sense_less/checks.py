@@ -155,9 +155,13 @@ def read(out):
                 print(f"   a choice repeats the want of the one before ({name}): {np.mean(same):.2f} ± {np.sqrt(np.mean(same) * (1 - np.mean(same)) / len(same)):.2f} ({len(same)}, one life)")
         up = lambda c: WORTH[c["after"] % 6] - WORTH[c["before"] % 6]
         print(f"   worths given within {r['miss']:.2f} mV; `worth` at each place, Hz: " + ", ".join(f"{PLACES[b]} {np.mean([v for k, v in r['level'].items() if int(k) % 6 == b]):.0f}" for b in range(6) if any(int(k) % 6 == b for k in r["level"])))
+        rate = {1.5: 69, 3.0: 120, 4.5: 161, 6.0: 194}                 # Hz of `worth` at each worth given; a pattern off it by over 15 was answered by another unit than in the first play, and its changes are left out
+        off = {int(k) for k, v in r["level"].items() if abs(v - rate[WORTH[int(k) % 6]]) > 15}
+        kept = [c for c in r["changes"] if not {c["before"], c["after"]} & off]
+        print(f"   {len(off)} of {len(r['level'])} patterns not at the worth given, their {len(r['changes']) - len(kept)} changes of {len(r['changes'])} left out")
         groups = defaultdict(list)
-        for c in r["changes"]:
-            groups[("up" if up(c) > 0 else "down" if up(c) < 0 else "one worth, only a useless sense changed" if c["before"] % 6 == c["after"] % 6 else "one worth, another place") + (f" {PLACES[c['before'] % 6]} to {PLACES[c['after'] % 6]}" if up(c) else "") + (" (first sight)" if c["first"] else "")].append(c)
+        for c in kept:
+            groups[("up" if up(c) > 0 else "down" if up(c) < 0 else f"a sibling, worth {WORTH[c['before'] % 6]}" if c["before"] % 6 == c["after"] % 6 else "one worth, another place") + (f" {PLACES[c['before'] % 6]} to {PLACES[c['after'] % 6]}" if up(c) else "") + (" (first sight)" if c["first"] else "")].append(c)
         for name, v in sorted(groups.items()):
             e = lambda k: f"{np.mean([c[k] for c in v]):.1f}" + (f" ± {np.std([c[k] for c in v], ddof=1) / len(v) ** .5:.1f}" if len(v) > 1 else "") + f" (most {max(c[k] for c in v):.0f})"
             print(f"   {name:46s} {len(v):3d}: better {e('better')}, worse {e('worse')}, handover from first to last pool {np.mean([c['lag'] for c in v]):.0f} ms (most {max(c['lag'] for c in v)})")

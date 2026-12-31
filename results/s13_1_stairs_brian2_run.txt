@@ -1,0 +1,13 @@
+# D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\change.py run D:\dev\Proto\results\scratch\wt\results\s13_1_stairs_brian2.json --worths stairs --seeds 272:284 --jobs 1 --only named {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src'} 2026-12-31T13:00:20
+named 272 5 changes
+named 273 6 changes
+named 274 9 changes
+named 275 3 changes
+named 276 4 changes
+named 277 6 changes
+named 278 2 changes
+named 279 6 changes
+named 280 5 changes
+named 281 8 changes
+named 282 9 changes
+named 283 8 changes

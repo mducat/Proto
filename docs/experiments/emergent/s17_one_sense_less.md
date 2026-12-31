@@ -40,11 +40,26 @@ They set the working point; no value changes once a life is read.
 3. A redraw between two siblings of equal worth pays nothing. *If it does and no simple closure ends it, the experiment stops here.*
 4. In each pool, each pattern it can tell apart gets one unit.
 
-### Read so far (one life of 400 s each, seed 0, two useless senses, GPU)
+### Read (2026-12-31; lives of 400 s, nothing learned, two useless senses, GPU: shared on seeds 0 and 1, as written on seed 0; `results/s17_1_checks*`)
 
-- *Check 1:* from a choice's opening to its want, 265 ms (middle half 250 to 280, 232 choices) shared and 265 (250 to 280, 227) as written; with the full pattern's unit silent, 278 (12 choices) and 265 (13). A choice repeats the want before in 0.61 ± 0.03 and 0.66 ± 0.03: six units with a sixth of the say each weigh as one, as far as this shows.
-- *Check 4:* 32 patterns met, on 32 units of the full pool and on 22, 22, 18, 12 and 18 of the others; none with a second unit in a pool.
-- *Checks 2 and 3: to read again.* The worths had been given to the units of a first play, and the second, on a circuit wired otherwise, did not answer with the same ones. Both plays now have one circuit.
+- *Check 1:* from a choice's opening to its want, 265 ms (middle half 250 to 280, 232 choices) shared and 265 (250 to 280, 227) as written; with the full pattern's unit silent, 278 (12 choices) and 265 (13). A choice repeats the want before in 0.61 ± 0.03 and 0.66 ± 0.03: six units with a sixth of the say each weigh as one, as far as this shows. On seed 1, 265 ms, 280 with the unit silent, and 0.50 ± 0.04.
+- *Check 4:* 32 patterns met, on 32 units of the full pool and on 22, 22, 18, 12 and 18 of the others; none with a second unit in a pool. On seed 1 one unit of the pool that misses the thing answers for two situations (at the store empty-handed, one side and the other), each of which has a unit of its own too; most likely it was recruited while the side was being redrawn, both sides lit (not traced). The other doubles there were each seen once, at the edge of a change. So one unit in some 210 is not what it should be.
+- *Checks 2 and 3,* the worths given (sums over the units of a pattern: 1.5 mV nowhere and at the store empty-handed, 3 at the thing, 4.5 with it in hand, 6 at the store with it). `better`, Hz over 300 ms, the error over changes; patterns already met; changes with a pattern that another unit answered in the second play are left out (2 of 88, 28 of 115, 21 of 96):
+
+| | Shared, seed 0 | Shared, seed 1 | As written, seed 0 |
+|---|---|---|---|
+| Up, 1.5 to 3 | 70.5 ± 3.9 (7) | 69.6 ± 3.6 (9) | 70.8 ± 3.3 (8) |
+| Up, 3 to 4.5 | none seen | 38.1 ± 12.4 (2) | 49.4 ± 14.5 (2) |
+| Up, 4.5 to 6 | 3.8 ± 1.5 (2) | 14.5 ± 2.7 (3) | 24.3 ± 4.6 (2) |
+| Down | 0.0 ± 0.0 (7) | 0.3 ± 0.2 (10) | 0.0 ± 0.0 (5) |
+| Between siblings worth 1.5 | **9.3 ± 1.8 (9)** | **9.8 ± 1.4 (3)** | 5.2 ± 1.7 (10) |
+| worth 3 | 2.4 ± 0.6 (11) | 2.6 ± 0.7 (11) | 5.9 ± 1.7 (8) |
+| worth 4.5 | 0.6 ± 0.2 (4) | 0.2 (1) | 3.0 ± 0.7 (3) |
+| worth 6 | 0.0 ± 0.0 (5) | 0.0 ± 0.0 (5) | 0.4 ± 0.4 (11) |
+| A pattern's first sight | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+
+  The first step and the falls are S13's. Between equal siblings the pay is small and no larger than as written, but for the lowest worth, 1.5 mV, at the store empty-handed: some 9 Hz, with `worse` at 3 to 7. As written pays 5 there. That worth sits just over the signal's floor (1.0 to 1.5 mV), where a tremor of the worth is a large ratio.
+  **The last step up is the weak point:** 4 and 15 Hz, on 5 changes, for 16 to 24 as written; the pools hand over within some 30 ms of each other, and the signal stays closed until the last has changed.
 
 ## The runs, the bars, the forecast
 
