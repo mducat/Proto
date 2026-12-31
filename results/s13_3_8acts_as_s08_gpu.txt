@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\wt\experiments\emergent\s13_steady_signal\3_longer --gpu 4 --only "as S08" --save D:\dev\Proto\results\scratch\wt\results\s13_3_8acts_as_s08_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\wt\\src', 'FETCH': '3', 'NEEDS_MET': '72', 'WEIGH': '4', 'S13_SEEDS': '0:8'} 2026-12-31T14:55:33
+S13.3 How long an errand the signal of progress can learn: 8 seeds (0 to 7), D:/dev/Proto/results/scratch/wt/experiments/emergent/s13_steady_signal/3_longer, on the GPU.
+
+  circuits: as S08 efd21cdfec36
+
+  condition           learned          after           acts       met_last        seconds          slack          first         stages          units          lived          mixed     rise_early      rise_late          early
+  as S08          0.88 ± 0.12   22.43 ± 0.57    8.15 ± 0.15    1.00 ± 0.00   22.80 ± 1.16    9.86 ± 0.18    0.98 ± 0.02    7.75 ± 0.25   11.12 ± 0.12   11.00 ± 0.00    0.00 ± 0.00    0.00 ± 0.00   58.68 ± 1.56   76.88 ± 6.96
+    triage: 3 of 576 questions failed, first cause of each:
+         3  lost: given up, its time was over               
+      on seeds 0, 3, 5
+  rows kept: results/s13_3_8acts_as_s08_gpu.json (each failed question: triage --from it)
