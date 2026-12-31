@@ -164,7 +164,7 @@ And one confusion leads the body into the other: `back` at the thing, which the 
 
 ## Step 2: room to say no
 
-**State (2026-12-31): written, its step measured on spikes, its first lives running, none read.** Written after the first 2 lives of `shared` were read (what follows says where their cost comes from) and before its lives 3 and 4: the stop rule above stands as it is, on the four.
+**State (2026-12-31): written, its step measured on spikes; the step alone is read on 8 lives (bar 5 missed: the order in 4 lives of 8, 3 at most foretold), `shared fee` is running.** Written after the first 2 lives of `shared` were read (what follows says where their cost comes from) and before its lives 3 and 4: the stop rule above stands as it is, on the four.
 
 ### Where the cost of sharing comes from (`dead_end.py`; the first 2 lives)
 
@@ -269,3 +269,25 @@ Two useless senses, 96 needs, tuning seeds 0 to 7, the weights kept every 8 need
 If the bars are met: a report on 12 seeds never read (324 to 335), `shared fee` beside the step alone and S13's circuit as written, at Mathias's word.
 
 *What it stands against.* Learning from features beside whole objects is known in people and in models ([Farashahi et al. 2017](https://doi.org/10.1038/s41467-017-01874-w): people start by the features and turn to whole objects as far as the features foretell them badly), and so is a rule kept with its exceptions apart ([Nosofsky, Palmeri and McKinley 1994](https://doi.org/10.1037/0033-295X.101.1.53)) or a slow store of generalities beside one of conjunctions ([O'Reilly and Rudy 2001](https://doi.org/10.1037/0033-295X.108.2.311)); known from their abstracts only. In conditioning the exception to what its parts foretell is negative patterning, and Rescorla and Wagner's model pays for it as our lives do: the cue for the whole has to become as inhibitory as its parts are exciting, so it is learned after them and slowly ([Delamater et al. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5352505), text). Here too the exception gets worse while the rule is learned (23 choices a visit to the dead end, then 41); in these lives it is not learned at all, the body stops going there. Models of the striatum give the refusal weights of its own ([Collins and Frank 2014](https://ccn.studentorg.berkeley.edu/pdfs/papers/CollinsFrank2014_OpAL_psyrev.pdf), text). What is asked here is narrower: with synapses that only excite, where can the exception be written. More in [positioning](../../positioning.md) ("A rule and its exceptions").
+
+### The step alone, read (2026-12-31; `recruited fee` b353f9c20cf9, tuning seeds 0 to 7, 96 needs, GPU; `results/s17_2_recruited_fee_gpu.*`)
+
+**Bar 5 is missed: the order stands at need 96 in 4 lives of 8** (3 or fewer; 0 to 2 foretold). The step does more by itself than I gave it, so the order in a life of `shared fee` is not by itself the work of the two pieces together: it has to be read against these lives.
+
+| 96 needs, 8 lives | As written (S13) | The step alone | Difference, seed by seed | Foretold |
+|---|---|---|---|---|
+| The order at need 96 | 1 of 8 | 4 of 8 (from need 62, 63, 67, 91, counted from 1; two others reach it at 69 and 90 and do not keep it) | | 0 to 2 |
+| The last 24 needs, in four acts | 9.2 ± 1.4 | 15.1 ± 1.7 | | |
+| Needs met | 88.4 ± 1.1 | 95.5 ± 0.3 | +7.1 ± 1.1 | |
+| Acts | 2,007 ± 72 | **1,006 ± 38** | −1,000 ± 58 (8 of 8) | 1,299 |
+| Choices at the dead end | 742 ± 56 | 336 ± 20 | −406 ± 39 (8 of 8) | 474 |
+| Right; nothing felt; felt and useless | 369; 1,179; 458 | 392 ± 1; 202 ± 14; 412 ± 26 | | 398; 261; 640 |
+| Held, needs 48 to 95, in all | 23 | **17, all on an act that is felt** | | as many, or more; none on one that is not |
+| A visit to the dead end, choices, by 16 needs up to 64 | 16, 21, 23, 21 | 8.4 ± 0.6, 12.2 ± 0.9, 12.0 ± 1.3, 7.6 ± 1.4 | | 10, 12, 13, 6 |
+
+- **Half the acts, and hardly a need lost** (4 of 768). Of 270 visits to the dead end over the first 64 needs, 0.99 or more are left before the need is lost.
+- **What it leaves is what it cannot reach,** as written before: `back` at the store with everything (10 of the 17), `go` at the thing (7, laden or not), which are felt. At the dead end `back` is now most of the choices (0.55 to 0.69), 36 tries a pattern, where `take` and `use` stop at 7.
+- *Where the forecast was wrong:* fewer felt and useless acts than the sketch gave (412 for 640), and more lives with the order. Why is not known.
+- One try with nothing felt takes 0.183 ± 0.002 mV, an act that was felt 0.0035 (0.043 at the most), as measured on Brian2.
+
+Four lives of 8 against one of 8 does not show a gain of the order by itself; the acts and the needs do.
