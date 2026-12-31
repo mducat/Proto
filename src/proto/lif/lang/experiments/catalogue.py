@@ -90,10 +90,11 @@ def users(lib: Path) -> dict[Path, dict[str, str | None]]:
     """The folders that `use` the library, experiments and libraries built on it, each with the pin of each of its
     files that does (None: not pinned)."""
     out: dict[Path, dict[str, str | None]] = {}
+    tracked = _tracked()
     for folder in _folders():
         for f in sorted(folder.glob("circuit.*")):
-            if f.suffix not in KINDS:
-                continue
+            if f.suffix not in KINDS or (tracked is not None and f.resolve() not in tracked):
+                continue  # a file not committed, or one whose local changes git ignores, beside files that are tracked
             for line in f.read_text(encoding="utf-8").splitlines():
                 if (m := USE.fullmatch(line)) and _used_path(m.group(1)) == _name(lib):
                     out.setdefault(folder, {})[KINDS[f.suffix]] = m.group(2)

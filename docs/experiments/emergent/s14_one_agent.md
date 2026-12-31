@@ -1,0 +1,237 @@
+# S14 Every learned piece in one agent
+
+**State (2026-12-31): designed and compiled, no life run.** The circuit is written (`experiments/emergent/s14_one_agent/1_agent`,
+id S14A), each condition compiles, and what follows was written before any life: what the agent holds, what could
+clash, the predictions and their bars, what stays given. Its lives wait for the recount of S13's agent lives
+([S13](s13_steady_signal.md)): if S13's signal fails there, the agent is `as S11` below, on S08's signal, with the
+limit stated at the end.
+
+## Question
+
+S03 to S13 each made one thing learned that the wired agent (L128) was given. Do they hold together, in one circuit
+and one life, each still doing its work, with no value tuned again? And what does the agent then still get for free?
+
+## What S11.3's agent already holds, and the one piece it lacks
+
+Checked on main, in the circuit S11.3 reported (`s11_ready_to_choose/3_agent`, `whole fee 3`, aad63d10afa5):
+
+| Piece | From | Came into the agent with | What it took the place of | Its score here |
+|---|---|---|---|---|
+| What a situation is worth, and the order of acts from reward | S06, S07 | S07.2 | the order of the errand, wired | `learned`, `after` |
+| The situations themselves, units recruited on patterns of the senses | S08 | S08.3 | four situations named by hand | `unit` |
+| Tokens and facts recruited in areas nobody laid out | S03 | S09 | a place a token, wired | `taught`, `sent` |
+| Where to go asked of that store by a clock of beats | S09 | S09 | the wired store's answer | `sent` |
+| The kind "key" as an assembly, keys proposed, the key refused marked, the fact written at the world's yes | S10 | S10.4 | which key opens a store, told | `tries`, `repeats`, `known` |
+| Which effector brings which effect | S12 | S12.2 | the acts shown | `hand_right`, `fumbles` |
+| A step taken from a want whose act brought nothing | S11 | S11.3 | nothing (added) | `fruitless` |
+| A beat more a hop of a question | S11 | S11.3 | a value | `sent` |
+| **A signal that pays progress and nothing else** | **S13** | **not yet** | S08's signal: the worth against a late copy of itself | `paid`, `charged`, `now v` |
+
+So S08's found situations are in it already (the part "a pattern of the senses, and the unit that knows it"), and one
+piece is missing: S13's signal. S14.1 is S11.3's agent with that signal in the place of S08's, in the one part "what a
+situation is worth", and nothing else changed.
+
+Not in it, and not planned here: the operators of one column (S01, S02): every gate, latch and timer of this agent is
+the language's, wired; the plan by a wave over learned links (S05): the world moves the body and the agent has no map;
+S04's benches, which S06 and S07 superseded; S11's learned caution, whose cells are in the circuit and weigh nothing
+(reported as buying nothing); S13's world with two senses that do not matter, which this agent's world does not have.
+
+## What could clash, and what was done about each
+
+Found by reading the two circuits as text (`clash.py`, in the experiment's folder as the other scripts named here;
+none of them runs a life) and by compiling.
+
+**Names of constants.** Three of S13's names are taken here, and copied as they are would have changed a value with
+no error:
+- `FLOOR` is the weight of the store's floor in `lib/emergent/recruited_tokens` and S13's flag for the floor under
+  the signals. The flag is `FLOORED` here.
+- `SHUT` is a library's set of values and the bench's weight of the floor (the fault S13's agent already met,
+  `docs/tech_debt.md`). The weight is `FLOOR_HOLD`, as in S13.2.
+- `NAMED` is here the number of beats a relation is named for (2) and in S13 the flag "situations written by hand":
+  S13's `UNSEEN = SOLO and not NAMED and ...` would have been switched off without a word. This circuit has no
+  written situations, and neither `NAMED` nor `FOUND` of S13 is used.
+- `BEGUN` (S13's flag for the start of a need closed) is `START_SHUT`: `begun` is a state of the question here.
+  `HOLD` is the library's; this agent already says `KEPT`. A condition's words in capitals are read by the store's
+  library as values to move (`TO`, `BY`, `NEW`, `FLOOR`...): the new conditions' names are in small letters.
+
+**Settings of one name with two values** (`?NAME`: one name given to a run sets every such setting):
+
+| Setting | S11.3 | S13 | Here, with S13's signal |
+|---|---:|---:|---|
+| `ETA`, the step of a paid want | 0.001 | 0.00033 | S13's (`ETA_OLD` names S11.3's) |
+| `DIP`, what a fall takes | 0.0003 | 0.00066 | S13's |
+| `COST`, the wear of a paid want | 0.0001 | 0.000033 | S13's on the paid synapses; **S11.3's on the step's** (below) |
+| `ETA_V`, the step of a worth | 0.0006 | 0.0002 | S13's |
+| `COST_V`, the wear of a worth with time | 0 | 0.00005 | S13's |
+| `STAY`, how long a situation is new | 0.8 | 0.5 | S13's |
+| the burst rule on a want's marks (`GO_BURST`) | none | 5 | S13's (its steps were set with it; S09 to S12 ran without) |
+| `sight`, a situation's drive to its worth | 55, used up and back in 100 ms | 4.2, back at once | S13's |
+| `NEEDS_MET`, needs a life | 24 | 48 | 48 |
+
+**Two sets of synapses, two wears.** In S11.3 a want has its weight before any pay (2 mV) on synapses of their own,
+which the step lowers and which wear; the paid ones start at nothing. S13's cost is a third of S11.3's, set for
+synapses that are paid. Taken on both sets it would also slow the wear of the unpaid weight, and the kept report
+lives say what that wear does (`wear.py`, 12 lives, no run): an act that brings something takes from its want's
+unpaid weight in proportion to the time it lasts, 0.10 ± 0.00 mV under a second, 0.38 ± 0.02 from 1 to 3 s,
+0.68 ± 0.02 from 3 to 6 s, 1.22 ± 0.07 from 6 to 12 s (it keeps 0.90, 0.66, 0.43 and 0.18 of it). The step charges
+only acts with nothing felt (0.27 mV each); a useless walk that arrives somewhere is held down by this wear alone. So
+the paid synapses take S13's cost and the step's keep S11.3's: each piece with the values it was reported with.
+`one wear` is the other choice (S13's cost on both), kept as a comparison and not planned.
+
+**Clocks.** None of the signal's cells hears a beat. The agent's `tonic` is at 47 Hz in both circuits and `steady` at
+100 Hz; the conjunctions have the same values. Questions, proposals, marks and notes last 2 to 7 s with no change of
+situation, and the signal is shut while none has come for some tenths of a second. What the long acts change is the
+time a worth and a want wear for (below).
+
+**The world, which the names do not show.** S13's signal was set in S08's world, where the only falls are the agent's
+own steps back and the end of a need, which S13 closed (`ENDED`) after it had cost the want `use` its weight. This
+world has a third fall: the world's no. The key refused is marked (2.2 s), then leaves the hand: the pattern goes from
+"at the store with a key" to "at the store, empty-handed" while the want `use` is still open, and its marks are fresh
+(the act lasts 2,201 ± 11 ms, 51 refusals). In the twelve report lives of S11.3 (`world.py`, `lengths.py`) a life has
+4.25 refusals: 0.8 ± 0.2 in need 1, 1.8 ± 0.3 in needs 2 and 3, 0.9 ± 0.3 in needs 4 to 6, 0.5 ± 0.3 in needs 7 to
+12, 0.2 ± 0.1 in needs 13 to 24; 1.6 ± 0.4 after the third need, in 8 lives of 12. Early ones should cost nothing:
+the store's unit is then worth less than the floor, and the first sight of the empty-handed pattern is closed. Late
+ones should charge `use` at the store, the very want the reward follows. In a learner by temporal difference this is
+right (the state does not say which key is held, and the value of `use` there is the chance that the key fits); the
+mark on the key is what then makes it fit. The circuit is ported as it is, with the charge foretold (bar 5), and
+`forgiven` closes `worse` from the no to the next choice as a comparison: one latch and one veto more, given.
+
+**Longer acts.** A need once learned lasts 21.9 ± 1.0 s here (needs 13 to 24) against 14.2 ± 0.4 in S13.2 (needs 25
+to 48): a walk with its question takes 6.5 s to the key and 6.7 s to the store. A paid want wears with the time its
+channel is open, and a worth with the time spent in its situation, so both are asked to hold over walks about twice
+as long as where they were set (bar 3).
+
+**What compiling showed** (no life):
+- `as S11` is S11.3's reported agent to the bit: aad63d10afa5, 31,982 neurons.
+- `one agent` and `unpaid` are 163054bc8efb (32,642 neurons, 660 more: the signal's cells), `no step` b14149264cd7,
+  `forgiven` 8a2078113eac, `charged end` b98cec86aa6e, `one wear` 1957f8d2ef00.
+- The signal's wiring is the bench's: of the 503 pairs of populations joined round it, none differs from S13's bench
+  by its weight, its density or its synapse, nor from S13.2 (`same_signal.py`, after S13's own script). The learned
+  synapses of the wants and of the worths have S13.2's rule, but for the weight a want starts with (`learned.py`).
+- The language's lint says nothing of the new cells that it does not say of S11.3's.
+- A trap met on the way, recorded in `docs/tech_debt.md`: `HEARD` is a number in this family's constants and a set of
+  values from the middle of its `circuit.params` on.
+
+## Conditions
+
+`one agent`: the result. `as S11`: S08's signal, the comparison the result is stated against, same seeds. `unpaid`: no
+reward is ever given (the signal's own claim: nothing written). `no step`: an act with nothing felt takes nothing (the
+step's lesion, under this signal). Run only if asked or if a bar calls for them: `forgiven` (above), `charged end`
+(S13's lesion), `one wear`, `as S11 unpaid`.
+
+Scores added to S11.3's: the two signals over the 400 ms that follow a key's drop (`no worse`, `no better`), over the
+reward (`paid`) and after it (`end worse`); each unit's worth as a need ends (`now v`); the keys refused in a need.
+
+## Lives, time and memory (estimates)
+
+Tuning seeds 0 to 3 and 16 to 19: this agent's values were chosen on whole lives of seeds 4 to 15, where its store is
+cleaner than on any other seeds, and a change of behaviour looks there like a cause of store faults (S11's doc). 48
+needs, since the order comes later with S13's signal; `unpaid` 12 needs (unpaid needs stay long). If the bars hold there: a report on seeds 312 to 323 of `MORE_REPORT_SEEDS`, never read, `one agent`, `as S11`,
+`no step` and `unpaid`.
+
+By S11.3's report (36 lives of 24 needs, 971 ± 65 simulated seconds each, 0.46 $ of rented card): a life of 48 needs
+is some 1,500 simulated seconds, about 0.02 $ and 1.6 to 2 GB on the card's machine; 16 lives for the first two
+conditions about 0.35 $, the two lesions as much, the report about 0.9 $. Nothing on Brian2.
+
+## Predictions and bars (written 2026-12-31, before any life)
+
+| | `one agent` | Beside it | Refuted by |
+|---|---|---|---|
+| 1. The order at the end (`learned`: the last six needs met, 4.5 acts or fewer) | 6 lives of 8 or more; foretold 7 | `as S11`: 7 or 8 | 5 or fewer |
+| 2. The need it holds from (`after`) | later than `as S11`: a mean of 15 to 22 | `as S11`: about 13 (13.1 ± 0.8 on report seeds) | a mean over 26: 48 needs are then too few to say "kept" |
+| 3. Kept: from six needs after the order holds to need 48, the weight of each of the four right wants (paid and unpaid, on its unit) | no slope under −0.05 mV a need in 7 lives of 8, and the order held is lost again in at most 1 life | S13.2: none under −0.03 (least −0.006), walks half as long | 2 lives or more with a right want under it, or the order lost in 2 |
+| 4. Nothing written unpaid (`unpaid`, 12 needs) | no paid want over 0.5 mV (they start at nothing), no worth over 0.8 mV (0.7 at the start), in 8 lives of 8 | see below | any |
+| 5. The world's no, from the fourth need on, where the store's unit was worth 1.5 mV or more | `worse` at 5 Hz a cell or more over the 400 ms after the drop (foretold 10 to 35); `use` there loses 1 to 4 mV | under 1.0 mV of worth: under 2 Hz, under 0.3 mV lost. `forgiven`: under 2 Hz at every no | under 2 Hz or under 0.3 mV lost: something shuts the signal that this design did not see |
+| 6. The step under this signal (`no step`, pairs by seed, needs 1 to 3) | acts of the hand with nothing felt at 0.35 to 0.55 of `no step`'s; needs met not fewer (over −0.5) | under S08's signal 0.45 ± 0.04, fewer in 12 pairs of 12 | a ratio over 0.67 |
+| 7. The worths say the errand: at need 48 the units of the situations a learned need passes through are worth more one after the other, from the start to the store with its key, and that last one 3.5 mV or more | 6 lives of 8 | S13.2: 8 lives of 8 (3.72 ± 0.11, 4.29 ± 0.08, 4.69 ± 0.08, 6.00 ± 0.00 mV; `worths.py`). `as S11`: never read in a kept life; foretold with three of them or more at the cap of 6 mV, in order in 2 lives of 8 at most | 4 or fewer; or `as S11` in order in 5 or more (the signal's gain is then not shown here) |
+| 8. What must not move: `taught`, `sent`, `known`, `tries`, `repeats`, `hand_right`, `fumbles` | within 2 standard errors of `as S11`, pairs by seed | none of their synapses hears the signal | one that moves by more: a path from the signal to the store or the hand that was not seen |
+
+- *Before the first rewards the two signals should give the same lives.* In S11.3's twelve report lives the highest
+  paid weight of a want read up to the life's first reward is 0.00 mV in 12 of 12 (`beside.py`): with weights that
+  start at nothing and a step on what brings nothing, S08's false pay writes nothing there. So acts and seconds of
+  needs 1 to 3 are foretold within 15 % of `as S11`'s (pairs), and bar 4 is not expected to tell the signals apart on
+  the wants; on the worths it may (S08's kept lives end with every situation at the cap). `as S11 unpaid` is run only
+  if `unpaid` holds and the difference is asked for.
+- *What this signal is not expected to buy here.* The fault it was made for, a want repeated in vain while the signal
+  that pays fires, was traced on tuning lives of S11's agent whose wants started at 2 mV on paid synapses. In the
+  report lives of the agent as reported there is no run of one want repeated ten times with nothing felt on one unit
+  (0 in 12 lives, with the step and without: fumbles and the step break them). So needs met are foretold no higher
+  than `as S11`'s; a bar on them would say nothing. What it should give is bars 4 and 7: a worth that rises along
+  the errand and nowhere else, which a plan or a choice between needs could read. Nothing in this agent reads it yet.
+- *The cost foretold:* the order later (bar 2), and more needs given up at their time limit between needs 4 and 12
+  than `as S11` (7 of 288 in S11.3's report, all in the first three needs). Over 3 a life would be a loss to trace,
+  not to tune.
+- *A rule for the world's no, written now.* The closing (`forgiven`) is taken into the agent only if, on the same
+  seeds, it meets more needs a life than `one agent` by over 2 standard errors of the pairs, or holds the order at
+  the end in 2 lives more of 8. Otherwise the charge stays and is stated as a law of this circuit: after a key
+  refused late, the agent hesitates at the store. Foretold for the report: the need that follows such a refusal
+  takes 1 to 4 acts more than the one before it, and none more in `forgiven`.
+- *Time, as a law, no bar:* once the order holds a need lasts 17 to 23 s in both signals (the errand's time is the
+  world's and the questions'); a right want's slope (bar 3) falls with the seconds its act lasts, the two walks
+  lowest.
+- *A life judged by its cause.* `learned` fails if one of the last six needs has a key refused or a store's question
+  that names nothing (a need of 8 acts): such a life is read again on its last six needs without those, and both
+  counts are given.
+
+## What stays given
+
+The world. It moves the body where the network names a place, opens a store to its key and says no to another, takes
+the refused key from the hand; a need comes on and ends when met (or after 180 s); the reward is broadcast with the
+need met.
+
+The body's senses, as lines: arrived, moving, holding, the no, the key gone, the movement made was the one wished or
+another, the looks of what stands before it.
+
+The showing, once: the thing that meets each need and the store it is kept in, with the relation named; the things
+that are keys, said to be of one kind. Never which key opens a store, which effector does what, what a situation is,
+or the order of the errand.
+
+Inside the network:
+- the four wants and the effect each stands for, their competition, the stages of an act (the wish, the effect
+  awaited, the pause) and their waits;
+- the four clocks (question, proposal, mark, note), their numbers of beats and what each beat starts; the relations
+  as lines, and which is named at which beat;
+- the areas of the store as statistics (sizes, densities, their inhibition, the rule of excitability) and their write
+  signals; the 16 units that patterns recruit and the lines of the senses they read;
+- the signal's own wiring: two copies of the worth, their comparison, the floor, and its five closings (at rest, at
+  the start of a need, at the first sight of a situation, at the end of a need, while a situation is new);
+- every learning rule and its steps (the mark of 500 ms, the burst rule, the dips, the wears, the step);
+- every gate, latch and timer.
+
+By projections, 95.1 % of the circuit is given.
+
+Learned or recruited, on 4,743,400 plastic synapses of 7,921,920: the tokens, the facts and the kind (4,590,400
+synapses by binding, 80,000 of balance), and by reward 73,000: the situations' worths, the wants in each situation,
+which effector brings what. The marks on refused keys and the units of the situations are written by binding.
+
+**Innate share** (`python -m proto.lif.lang innate "S14.1:one agent"`, counted with no run; a circuit against its
+wired counterpart only, `docs/design/innate_share.md`):
+
+| Circuit | Synapses | Innate | Innate, by projections |
+|---|---:|---:|---:|
+| S14.1, `one agent` | 7,921,920 | **40.1 %** | 95.1 % |
+| S14.1, `as S11` (S11.3 as reported) | 7,831,920 | 39.4 % | 94.9 % |
+| S13.2, S13's signal in the agent with its wired store | 9,276,200 | 86.8 % | 83.8 % |
+| S08.3, found situations in the agent with its wired store | 9,186,200 | 86.7 % | 83.6 % |
+| S08.3 cut down to this errand (no eye, look, supposition or revised belief; counted, not run) | 5,686,400 | 88.1 % | |
+| L128, all of whose control is wired | | 86.9 % | |
+
+The signal adds 90,000 synapses, all innate: it is the one piece of the list that is wired cells and not a learned
+content, and it moves the share by 0.7 of a point. Against the same errand with a wired store and wired order the
+innate share goes from 87 to 88 % to 40 %; by projections it is 95 %: the agent has few kinds of wires that learn,
+and most of its synapses are of those kinds.
+
+## If S13's signal fails in its own agent
+
+The agent is then `as S11`: S11.3's, on lives of 48 needs, reported with this limit: its signal pays a change of
+situation as progress once situations are worth much, the worths end at their cap and say nothing of the errand
+(bar 7's other column), and the two faults traced in S11 stand. Bars 1, 3, 6 and 8 are read on it alone; 2, 4, 5 and
+7 have no object.
+
+## Not yet
+
+- Any life. The order of runs once S13's recount allows: `one agent` and `as S11` on seeds 12 to 19, read against
+  bars 1, 2, 3, 5, 7 and 8; then `unpaid` and `no step` (4 and 6); `forgiven` by its rule; then the report.
+- A reader of the worth (a plan, a choice between needs): what bar 7 would be for.
+- The operators of S01 and S02 in the place of the language's gates: the 95 % above.
+- A Brian2 check.

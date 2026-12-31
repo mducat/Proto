@@ -56,6 +56,22 @@ def test_parts_and_knobs(tmp_path):
     assert knobs(params) == [("K_A", "A = 3 ?K_A", "why A"), ("K_T", "T = {x: 1, y: 2} ?K_T", "")]
 
 
+def test_a_file_whose_local_changes_git_ignores_is_not_read(tmp_path, monkeypatch):
+    """A `use` written in the playground's own copy of a file (`skip-worktree`) is no user of the library: the catalogue
+    would differ from one machine to the next."""
+    from proto.lif.lang.experiments import catalogue
+
+    kept, local = tmp_path / "circuit.consts", tmp_path / "circuit.params"
+    kept.write_text("A = 1\n", encoding="utf-8")
+    local.write_text('use "lib/inputs"\n', encoding="utf-8")
+    monkeypatch.setattr(catalogue, "_folders", lambda: [tmp_path])
+    monkeypatch.setattr(catalogue, "_sort_key", str)
+    monkeypatch.setattr(catalogue, "_tracked", lambda: {kept.resolve()})
+    assert catalogue.users(catalogue.LIB / "inputs") == {}
+    monkeypatch.setattr(catalogue, "_tracked", lambda: {kept.resolve(), local.resolve()})
+    assert catalogue.users(catalogue.LIB / "inputs") == {tmp_path: {"params": None}}
+
+
 def test_the_catalogue_is_current():
     assert render() == CATALOGUE.read_text(encoding="utf-8"), \
         "experiments/lib/CATALOGUE.md is not current: run `python -m proto.lif.lang catalogue`"
