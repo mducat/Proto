@@ -292,7 +292,7 @@ If the bars are met: a report on 12 seeds never read (324 to 335), `shared fee` 
 
 Four lives of 8 against one of 8 does not show a gain of the order by itself; the acts and the needs do.
 
-### What sharing has to add to the step (written on 2026-12-31 at 19:25 UTC, `shared fee` running, none of its rows read)
+### What sharing has to add to the step (written on 2026-12-31 at 19:15 UTC, `shared fee` running, none of its rows read)
 
 The bars and the stop rule stand as they are. But bar 1 (5 lives of 8) is now one life above what the step gives alone, and could be met by a circuit three times as large that adds nothing. So one comparison is added, and it decides what is kept: `shared fee` against the step alone, on the same four seeds, 0 to 3, seed by seed.
 
