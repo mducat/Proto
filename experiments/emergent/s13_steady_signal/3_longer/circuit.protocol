@@ -1,0 +1,184 @@
+# 1_bench's life with an errand of FETCH things, brought one after the other before the way back: 4 right acts for one thing (1_bench), 6 for two, 8 for three, 10 for four.
+# A pattern of the senses is where the body stands (0 nowhere, 1 at the thing to take next, 2 at the store) + 3 x the things in hand.
+#   learned   the last six needs all met, in half an act more than the errand's at the most, on average.    after: the need from which six in a row are so.
+#   acts      acts a need met takes, over the last six needs.    met: of the last six, those met.    first: of the last six needs' visits, those whose right want is the first tried.
+#   stages    of the errand's situations, those where the right want was the first tried at every visit of the last six needs.
+# "recruited": the repaired signal.   "as S08": S08's.   `longer.py` reads the life stage by stage.
+experiment S13C                            # its environment: S13C_GPU, S13C_ONLY, S13_SEEDS, S13_N
+conditions "recruited fetch 2", "as S08 fetch 2", "recruited fetch 3", "as S08 fetch 3", "recruited fetch 4", "as S08 fetch 4"
+seeds "S13"
+judge "met"                                # a need fails when it is not met: the other scores are measures, with nothing expected
+
+WISHES = ["be at the thing", "hold it", "be at the store", "the store opened"]
+LAST = 6
+
+def of(kind):
+    return [r[2] for r in reads(kind)]
+def mean_of(values):
+    return float(np.mean(values)) if len(values) else None
+def good(i):                               # six needs in a row from the i-th, all met, in half an act more than the errand's, or fewer, on average
+    acts, met_ = of("acts")[i:i + LAST], of("met")[i:i + LAST]
+    return len(acts) == LAST and all(met_) and np.mean(acts) <= ACTS + .5
+def first_good():
+    _found = [i for i in range(len(of("acts")) - LAST + 1) if good(i)]
+    return float(_found[0] + 1) if _found else None
+
+measure learned = float(good(max(0, len(of("acts")) - LAST)))
+measure after = first_good()
+measure acts = mean_of([a for a, m in zip(of("acts")[-LAST:], of("met")[-LAST:]) if m])
+measure met_last = mean_of(of("met")[-LAST:])
+measure seconds = mean_of([a for a, m in zip(of("seconds")[-LAST:], of("met")[-LAST:]) if m])
+measure slack = mean_of([a - w for a, w, m in zip(of("seconds")[-LAST:], of("on the way")[-LAST:], of("met")[-LAST:]) if m])
+def right_first():                         # over the last six needs: the visits to a situation where the right want is the first one tried
+    _last = len(of("acts")) - LAST
+    _first, _was = [], None
+    for _label, _, _got, *_ in reads("choice"):
+        _n, _s = _label.split()
+        if (_n, _s) != _was and int(_n) >= _last:
+            _first.append(_got == int(_s))
+        _was = (_n, _s)
+    return mean_of(_first)
+
+def stages_():                             # the errand's situations (2 x FETCH + 2) where the right want came first at every visit of the last six needs
+    _last, _ok, _was = len(of("acts")) - LAST, {}, None
+    for (_label, _, _got, *_), _p in zip(reads("choice"), of("pattern")):
+        _n, _s = (int(_x) for _x in _label.split())
+        if (_n, _p) != _was and _n >= _last:
+            _ok[_p] = _ok.get(_p, True) and _got == _s
+        _was = (_n, _p)
+    return float(sum(_ok.get(_p, False) for _p in [_q for _k in range(FETCH) for _q in (3 * _k, 3 * _k + 1)] + [3 * FETCH, 3 * FETCH + 2]))
+
+measure first = right_first()
+measure stages = stages_()
+def stood():                               # each choice: (the unit it was made on, the pattern of the senses)
+    return [(u, p) for u, p in zip(of("case"), of("pattern")) if u is not None]
+def mixed_():
+    _all = stood()
+    _mine = {u: max({q for v, q in _all if v == u}, key=[q for v, q in _all if v == u].count) for u, _ in _all}
+    return mean_of([_mine[u] != p for u, p in _all])
+measure units = float(len({u for u, _ in stood()}))
+measure lived = float(len(set(of("pattern"))))
+measure mixed = mixed_()
+measure rise_early = mean_of(of("rise act")[:20])
+measure rise_late = mean_of(of("rise act")[-20:])
+measure early = mean_of(of("acts")[:3])
+
+def stands(label):                        # the unit the choice is made on, read once the act is under way: read before, it kept the body 100 ms from setting off,
+    read held_case over 100 above 20 as "case" expect None label label   # and the pause that ends the act could come first (1 need in some 250)
+
+def errand_for(n, i, body, ways, effect, things, stores):   # one need, from its onset to its being met or withdrawn
+    question "need %d" % n
+    _t0, _acts, _walked, _is_met, _lost = now(), 0, 0, False, None
+    body["has"], body["sense"] = 0, 0                 # how many things in hand; what its senses say: 1 at the thing to take next, 2 at the store, 0 neither
+    pulse new_question for 400
+    wait 450
+    wait 250
+    pulse ended_on for 100
+    while now() - _t0 < W_NEED * ACTS / 4:      # as long an act as for the errand of four
+        wait until aims[0], aims[1], aims[2], aims[3] within (15000 if _acts == 0 else 5000) from now
+        if which is None:
+            _lost = "no question ended, nothing chosen" if _acts == 0 else "nothing chosen"
+            break
+        _aim = int(which.split("_")[1])
+        _has, _at = body["has"], body["sense"]
+        _case = (3 if _at == 2 else 2) if _has == FETCH else (1 if _at == 1 else 0)   # the right want
+        score _aim as "choice" expect None label f"{n} {_case}"
+        score _at + 3 * _has as "pattern" expect None label f"{n} {_case}"
+        _acts += 1
+        wait until *[fired[_e] for _e in range(EFFECTORS)] within 1500
+        if which is None:
+            stands(f"{n} {_case}")
+            _lost = "no effector fired"
+            break
+        _does = effect[int(which.split("_")[1])]
+        if _does == "go":
+            _to = things[i][min(_has, FETCH - 1)] if _aim == 0 else stores[i]    # all in hand: to where the last was taken, and nothing is there
+            _there = 2 if _aim != 0 else 1 if _has < FETCH else 0
+            if _to != body["at"]:
+                _way = ways[tuple(sorted((body["at"], _to)))]
+                on moving
+                stands(f"{n} {_case}")
+                wait _way - 100
+                off moving
+                _walked += _way
+                body["at"] = _to
+                if _there:
+                    pulse arrived for 200
+            else:                                  # already there
+                if _there:
+                    pulse arrived for 200
+                stands(f"{n} {_case}")
+            body["sense"] = _there
+        elif _does == "take" and _at == 1 and _has < FETCH:
+            pulse gained[_has] for 200
+            body["has"], body["sense"] = _has + 1, 0
+            stands(f"{n} {_case}")
+        elif _does == "use" and _has == FETCH and _at == 2:
+            _is_met = True
+            stands(f"{n} {_case}")
+            pulse met_any for 200
+            if "unpaid" not in condition:
+                pulse reward for 200
+            wait 100
+            read rate of better over 100 as "rise reward" label n
+            break
+        else:                                      # an act that brings nothing here
+            stands(f"{n} {_case}")
+        wait until lull, renewed within 2500       # the pause can light in part of its cells (some 50 Hz): the network goes on, and its next stage says so
+        if which is None:
+            _lost = "an act did not end"
+            break
+        read rate of better over 300 as "rise act" label n
+        wait until rehanded within 4000
+        if which is None:
+            _lost = "the pause after an act did not end"
+            break
+    if not _is_met:
+        pulse settle for 300
+    if not _is_met and _lost is None:
+        _lost = "given up, its time was over"
+    cause f"lost: {_lost}" if _lost is not None
+    score _is_met as "met" expect True label n
+    score _acts as "acts" expect None label n
+    score (now() - _t0) / 1000 as "seconds" expect None label n
+    score _walked / 1000 as "on the way" expect None label n
+    wait 1200
+
+schedule:
+    on tonic, steady
+    wait 300
+    rng = draw(123)
+    others = [int(o) for o in rng.permutation(range(len(GOAL), OBJECTS))]
+    stores, fetched = others[:3], others[3:3 + FETCH]
+    roles = [int(i) for i in rng.permutation(3)]
+    things = {_i: [fetched[(_i + _k) % FETCH] for _k in range(FETCH)] for _i in roles}    # each need its order
+    does = [["go", "take", "use", "none"][int(_i)] for _i in draw(128).permutation(EFFECTORS)]
+    effect = {_e: does[_e] for _e in range(EFFECTORS)}
+    lengths, ways, start_at = draw(131), {}, -1
+    places = [start_at] + stores + fetched
+    for a in range(len(places)):
+        for b in range(a + 1, len(places)):
+            ways[tuple(sorted((places[a], places[b])))] = int(lengths.uniform(NEAR, FAR))
+    body = {"at": start_at, "has": 0}
+    pulse clear_prog for 300
+    pulse clear_units for 300
+    wait 400
+
+    # what each effector brings is given (L128's agent finds it by trying)
+    for e_, does_ in effect.items():
+        if does_ != "none":
+            pulse told_hand[e_], told_effect[["go", "take", "use"].index(does_)] for 300
+            wait 500
+
+    on learning
+    for n in range(int(NEEDS_MET)):
+        errand_for(n, roles[n % 3], body, ways, effect, things, stores)
+        if int(WEIGH) and (n + 1) % int(WEIGH) == 0:   # along the life, for how a rival want moves
+            for a in range(UNITS):
+                for b in range(CHANNELS):
+                    read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
+                read weight now of sight[a] onto worth as f"now v {a}" label n + 1
+    for a in range(UNITS):
+        for b in range(CHANNELS):
+            read weight of fact[a] onto go[b] as f"w {a} {b}"
+        read weight of sight[a] onto worth as f"v {a}"

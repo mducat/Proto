@@ -1,6 +1,6 @@
 """How much of a pay each act gets: the marks of the wants, from the rates of one life.
 
-    python marks.py CONDITION SEED END_MS [--gpu]        (the learning steps, THING and TOSS by the environment, as the run)
+    python marks.py CONDITION SEED END_MS [--gpu]        (the learning steps, THING, TOSS and another folder than 1_bench, BENCH, by the environment)
 
 A want `fact_s` onto `go_c` is marked by each spike of `go_c` whose cell is in a burst (over `burst` spikes of late, 50 ms) with its fact cell's spikes of the last 20 ms; the mark fades over `trace` ms and each spike of `better` pays it
 `eta` times. The marks are recomputed here from the populations' rates (every cell taken as the average one: the GPU's bench does not keep which cell fired). For every pay (`better` over 20 Hz): what the act paid and the one before gain by it,
@@ -31,7 +31,7 @@ def faded(x, tau):
 if __name__ == "__main__":
     condition, seed, end = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     began = time.time()
-    bench, *_ = run_one(str(Path(__file__).parent / "1_bench"), condition, seed, "--gpu" in sys.argv, end, [], {})
+    bench, *_ = run_one(os.environ.get("BENCH", str(Path(__file__).parent / "1_bench")), condition, seed, "--gpu" in sys.argv, end, [], {})
     facts, gos = [sorted((n for n in bench.sizes if n.startswith(p) and n[len(p):].isdigit()), key=lambda n: int(n[len(p):])) for p in ("fact_", "go_")]
     print(f"{condition}, seed {seed}, {end / 1000:.0f} s (simulated in {time.time() - began:.0f} s); trace {TRACE:.0f} ms, eta {ETA}", flush=True)
     count = lambda n: np.histogram(bench.spike_times(n), np.arange(0, end + STEP, STEP))[0] / bench.sizes[n]   # spikes a cell a step
@@ -42,9 +42,18 @@ if __name__ == "__main__":
     f_on, g_on = np.array([smooth(f) > 30 for f in F]), np.array([smooth(g) > 60 for g in G])
     traces = {}
 
+    # what each act would gain with its mark ended by a stage of the network (each synapse listens to one neuron: the share of it left is that of the cells which have not fired), or fading faster
+    def left(s, c, trace, ender):
+        out, keep, now = np.zeros(len(better)), np.exp(-STEP / trace), 0.0
+        laid, stop = G[c] * burst[c] * pre[s], count(ender) if ender else np.zeros(len(better))
+        for k in range(len(better)):
+            now = now * keep * max(0.0, 1 - stop[k]) + laid[k]
+            out[k] = now
+        return out
+
     def mark(s, c):
         if (s, c) not in traces:
-            traces[s, c] = faded(G[c] * burst[c] * pre[s], TRACE)
+            traces[s, c] = left(s, c, TRACE, "still_long") if "marks ended" in condition else faded(G[c] * burst[c] * pre[s], TRACE)
         return traces[s, c]
 
     acts, now = [], None                       # one stretch of a want on a unit: (unit, want, start, stop)
@@ -102,6 +111,22 @@ if __name__ == "__main__":
             print(f"  {name:11s} in {len(cells):4d}, {np.mean(cells):5.1f} spikes a cell (least {min(cells):.1f}), from {first:.0f} to {last:.0f} ms (medians)")
     lag = [np.flatnonzero(any_go[o:o + 200] > .02) for o in inner]
     print(f"  the next want's first spikes {np.median([x[0] for x in lag if len(x)]) * STEP:.0f} ms after it, 5 % of them within {np.percentile([x[0] for x in lag if len(x)], 5) * STEP:.0f} ms", flush=True)
+    print("what a pay gives with other marks (the act paid; the act before), mV before the ceiling, rewards then other pays:")
+    for name, trace, ender in (("as written", TRACE, None), ("ended by still_long", TRACE, "still_long"), ("ended by rehanded", TRACE, "rehanded"), ("ended by renewed", TRACE, "renewed"), ("ended by lull", TRACE, "lull"),
+                               ("150 ms", 150.0, None), ("100 ms", 100.0, None)):
+        if ender and ender not in bench.sizes:
+            continue
+        kept, got = {}, {True: [], False: []}
+        for k in starts:
+            past = [a for a in acts if a[2] < k + 10][-2:]
+            if len(past) < 2:
+                continue
+            for a in past:
+                if (a[0], a[1]) not in kept:
+                    kept[a[0], a[1]] = left(a[0], a[1], trace, ender)
+            paid = reward[max(0, k - 10):k + 50].sum() * hz / 60 > 10
+            got[bool(paid)].append([ETA * (better[k - 4:k + 80] * kept[a[0], a[1]][k - 4:k + 80]).sum() for a in past[::-1]])
+        print(f"  {name:20s} " + " | ".join(f"{np.mean([x[0] for x in v]):.2f}; {np.mean([x[1] for x in v]):.2f} ({len(v)})" for v in (got[True], got[False]) if v), flush=True)
     for what, some in (("rewards", [r for r in rows if r[0]]), ("other pays", [r for r in rows if not r[0]])):
         if len(some) > 1:
             e = lambda j: f"{np.mean([r[j] for r in some]):.2f} ± {np.std([r[j] for r in some], ddof=1) / len(some) ** .5:.2f}"

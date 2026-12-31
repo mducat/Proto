@@ -1,0 +1,87 @@
+# Experiment S16: a mark that the next choice ends (`experiments/emergent/s16_ended_marks/`)
+
+**State (2026-12-31): designed and compiled, no life run.** The bars below are written before any life.
+
+An act is paid by the change it brings, some tenths of a second later, so each synapse of a want keeps a mark of its use for a while (it fades over 500 ms). The mark outlives the act: what the next act earns pays the one before too.
+Where two situations look alike to the body and differ by a sense that does not matter, a useless act leads from one to the other, the right act follows there, is paid, and the useless act with it. It is then chosen at every visit, and the right act is never tried: a *lock* ([S13](s13_steady_signal.md)).
+
+## The question
+
+Is a lock written by the pay of the next act, and does it go when the next choice ends the mark? And does S13's repaired signal then gain acts where S08's cannot?
+
+## What the lives already run say (`first_writer.py` in S13's folder; the coordinator's count and mine agree)
+
+The bench with two useless senses, 192 needs, 8 lives a signal. For each situation, the first event that can have written a want there; held: one useless want in 90 % of the visits of the second half, 4 at the least.
+
+| Written first by | Held, repaired signal | Held, S08's signal |
+|---|---|---|
+| the pay of its right act | 0 of 161 | 0 of 159 |
+| the pay of the next act, at a sibling (the same body senses) | **23 of 31** | **20 of 28** |
+| the pay of the next act, elsewhere | 0 of 9 | 1 of 5 |
+| the useless act's own pay | 0 of 1 | **6 of 7** |
+| nothing seen | 0 of 50 | 0 of 52 |
+
+- The held want is the one first written in all 23, and in all 27.
+- By situation, repaired signal: 16 of 16 at the store, 3 of 3 at the thing, 4 of 11 at the thing with it in hand, 0 of 1 at the store empty-handed.
+- **The locks are the whole deficit of the last quarter:** the needs that touch no held situation take the four right acts in 220 of 221 (195 of 195 with S08's signal), those that touch one in 0 of 163 (0 of 189).
+
+These are counts on kept lives, an order of events and not yet a cause: the experiment is the manipulation.
+
+## The mark ended
+
+A line of the language, `x += y unmarked by e` (`docs/netlang.md`): each spike of `e` puts to zero the marks of the synapses of `y` onto `x` (one neuron of `e` a synapse). Here `go += fact unmarked by still_long`. The worths' synapses keep their trace: that a situation is worth something because a reward follows it a moment later is right.
+Without the line the circuit is S13's to the bit (`recruited` 5ae86517bd9d on the plain world, 0d1651721805 with two useless senses).
+
+**Which stage ends it, read on spikes first** (`marks.py`, `results/s13_1_marks_where.txt`: seed 5, 600 s, two useless senses, 8 rewards, one other pay, 315 openings of a choice after an act):
+- *A pay is over before the next choice opens.* None of its spikes falls after that opening, in 9 pays of 9; 95 % of them have fired 1.8 s before it at a reward, 0.7 s before it at the one other pay.
+- *`still_long`,* the burst that ends the pause after an act, fires 3.5 spikes a cell (1.6 at the least) from 115 ms before the opening to 85 ms after it; the next want's first spikes come 100 ms after the opening or later, and a mark needs a burst of over 5. So it comes after the pay and before the next mark.
+- *What each act would gain,* recomputed from the rates of the same life (mV, before the ceiling of 8):
+
+| The mark | Act paid, at a reward | Act before | Act paid, the one other pay |
+|---|---|---|---|
+| as written | 3.61 | 1.64 | 5.61 |
+| **ended by `still_long`** | **3.61** | **0.05** | **5.61** |
+| ended by `renewed` (the pause begins) | 3.61 | 0.00 | 5.61 |
+| ended by `lull` (the act's end) | 3.34 | 0.00 | 3.90 |
+| ended by `rehanded` (it lasts into the next choice) | 0.01 | 0.00 | 0.10 |
+| fading in 150 ms, nothing ending it | 1.76 | 0.00 | 1.70 |
+
+`renewed` would do as well here; `still_long` is kept as the last moment before the next choice, the one that takes least from a late pay. A mark that only fades faster also spares the act before, but halves what the act paid gains: its steps would have to be doubled.
+*Its limit:* one life, and one pay that is not a reward.
+
+## The runs
+
+`1_bench`, S13's bench copied. "marks ended" in a condition's name puts the line in.
+
+| | Marks as written | Marks ended |
+|---|---|---|
+| Repaired signal, two useless senses, 192 needs | S13's 8 lives | run (658cf9bbc7e9) |
+| S08's signal, the same | S08's 8 lives (ceb7c8ba63fd) | run |
+| Repaired signal, no reward, the same world, 24 needs | | run |
+| Repaired signal, the plain world, 48 needs | S13's 8 lives (round 3) | run (54b982122ae2) |
+
+Seeds 0 to 7 throughout, so each life has its twin. S08's kept lives have no burst rule on the marks, which the condition `as S08` of S13's bench has: here S08's cell goes without it too, and differs from its twins by the ended mark alone.
+A life of 96 needs is the first half of the same life of 192, act for act (checked in 8 of 8): a cell can be cut there and still be compared.
+
+**Before any life, a check of the manipulation** (`marks.py`'s measure on the circuit with the line, seed 5, 600 s): the act before a reward gains 0.0 ± 0.1 mV, the act paid 3.6 ± 0.5. If the act paid gains under 2.6, the mark is ended too soon and the design changes before the lives.
+
+## Foretold
+
+| Two useless senses, 192 needs, 8 lives | Repaired signal | S08's signal |
+|---|---|---|
+| Held situations in the 8 lives | **0 to 4** (23 as written) | **6 to 12** (27 as written) |
+| What the ones left show | a pay of their own over 20 Hz after the held want, at or before the visit it holds from | their own pay over 5 Hz, likewise |
+| Needs of 24 in the four right acts, last quarter | over 21 (13.8 ± 1.3) | 17 to 21 |
+| The order at the end | 7 of 8 (1 of 8) | 3 to 6 of 8 |
+| Bars of S13 (18 of 24; the useless act under 0.5 a need; 6 of 8) | all three met | the last missed |
+
+- *The claim, and what refutes it.* The pay of the next act writes the locks: **refuted** if more than 11 of the 23 stay with the repaired signal, or if the ones left show no pay of their own.
+- *Fewer, seed by seed:* fewer held situations than its twin in 7 lives of 8, for each signal.
+- *The useless act falls through the life instead of levelling* (repaired signal): fewer a need in the fourth quarter than in the third in 6 lives of 8.
+- *What the two signals are worth beside the mark:* I expect the mark to be the main cause under both, and the repaired signal to add the few that S08's own false pay writes (6 of its 27). If both end alike, the signal adds nothing here either; if S08's keeps 20 or more, its false pay is a full writer and the count above misled us.
+- *Plain world:* the order at the end in 8 of 8, held later: from need 16 to 22 against 13.4 ± 0.6. `back` now gains 1.6 mV at each reward it did not bring; without it, it waits for the store's worth to pass the floor.
+- *Without reward:* nothing written (no want over 2.5 mV, no worth over 0.8, in 8 of 8).
+
+**Not run now:** a mark that fades in 150 ms with nothing to end it. It would say whether the end has to come from the choice; the table above says what it would cost.
+
+**Order and time** (the lives already run: 8 lives of 192 needs in 100 min, two batches of four, 7 GB; the plain world in 9): the check, 5 min; the repaired signal, 60 to 100 min (fewer useless acts, so shorter lives, if the forecast holds); S08's, 60 to 80; without reward, 20; the plain world, 10. About 3 to 3 h 30 of the card, under 9 GB.

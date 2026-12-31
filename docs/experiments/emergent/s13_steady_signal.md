@@ -651,7 +651,7 @@ The order at the end: 1 life of 8 (bar 6: missed). 61 needs of 1536 not met. The
 | `use` at the store at the end (mV; 7 to 8 at its highest) | holds | 0.6 to 1.0 in 8 of 8 | 2.0 |
 | Its slope from need 24 on under -0.03 mV a need | 0 of 8 | 5 of 8 | |
 | Situations held on a useless act, at 90 and at 75 % | none | none | none |
-| Lives with a want over 4 mV on a unit hardly chosen on | 3 | 1 | 0 |
+| Lives with a want over 4 mV on a unit hardly chosen on (at most 2 % of the life's choices) | 3 | 1 | 0 |
 
 - *Bar 3, half met.* `use` falls in 5 lives of 8, the least foretold, against none; but the order is lost at the end in 1 life where 3 were foretold: **missed**. The fall mostly comes before need 24, and the order comes and goes instead of ending: a useless `take` at the store is repeated up to 25 times in a row, then the order returns. *Seen after the fact, not foretold:* the slips, 36 of 142 against 1 of 226. So the closing of the need's end does its work, in another way than written.
 - *Bar 6, met in 8 of 8:* no want over 2.00 mV, no worth over 0.70 (where they start), `better` 0.0 Hz after every act.
@@ -680,4 +680,34 @@ About 20, 20, 14 and 25 to 40 min of the card, 6 to 9 GB (from 8 lives in 13 min
 
 **The comparison, foretold:** `as S08` keeps the order too (11 of 12 or more) and holds it sooner: from need 9.8 ± 0.5 on seeds 0 to 7, against 13.9 ± 0.9 for the repaired signal on seeds 12 to 19. So a difference, seed by seed, of 2 to 6 needs; at 0 or less the cost of the repair is not what the tuning seeds showed.
 **What the report can claim, then:** the repaired signal pays progress and not its loss, writes nothing without a reward, and keeps an order that S08's signal keeps as well and learns sooner. It claims no gain in acts.
+
+## Step 3, a longer errand: what is run and foretold (2026-12-31, written before any life)
+
+`3_longer`, from the bench: `FETCH` things to bring one after the other, then the way back and the store: 2 x `FETCH` + 2 right acts with the same four wants, so 6 for two things and 8 for three (10 for four is written, not planned). What is in hand is sensed by its number (one sense a thing), and the place where a thing was taken is no longer that of a thing: every situation of the errand then asks for one act.
+Each need has its own order of the same places; a need may last as long an act as on the bench (90 s for four acts). Everything else, every value, is the bench's. The errand of four acts is not run again: the lives of the bench stand for it, one sense apart (there the body still senses the place it took the thing from).
+
+**The law, as written on 2026-12-30:** the floor lies between 1.0 and 1.5 mV, the store settles near 5.9, and a step has to be of 1.25 times to be paid; so six or seven acts. **The confirmation's lives say it otherwise:** at need 96 the four worths stand at 3.69, 4.32, 4.62 and 5.91, steps of 1.17, 1.07 and 1.28, **1.17 on average**, kept for 48 needs. The two readings part at eight acts, at the start's worth:
+
+| Worth of the start at the end, foretold | 6 acts | 8 acts | 10 acts |
+|---|---|---|---|
+| by steps of 1.25 (the law as written) | 1.9 | 1.2, on the floor | 0.8, under it |
+| by steps of 1.17 (as the lives settled) | 2.7 | 2.0 | 1.4, on the floor |
+
+**I bet on 1.17, eight acts learned.** The step of 1.25 is the smallest *shown* to be paid when worths were given; the lives hold smaller ones for 48 needs with no want falling. What could prove me wrong: a worth wears with the time spent in its situation, and a step pays less the lower its worths stand; the longer errand asks more of the low ones than four acts ever did.
+
+**Learned from its end, one stage after the other.** In the confirmation the worth of the store passes 1 mV by need 8, in hand by some 11, the thing by 16, the start by 24: 5 to 8 needs a stage.
+
+Foretold, 8 lives (seeds 0 to 7) of 72 needs, `longer.py`:
+
+| | `recruited` | `as S08` |
+|---|---|---|
+| 6 acts: the order at the end | 7 of 8, held from need 24 to 36 | 7 of 8, from 13 to 20 |
+| 8 acts: the order at the end | 6 of 8, held from need 36 to 56 | 7 of 8, from 16 to 30 |
+| The start's worth at the end, 8 acts | 1.5 to 2.4 mV | 6, as all but the last |
+
+- *The bar on the law itself,* whatever the length: a stage's right want comes first for good only once the situation it leads to is worth more than 1 mV. **Refuted** if in more than one stage of ten (over the lives) it does so 6 needs or more before (the worths are read every 4 needs).
+- *The law as written is refuted* by the start of the errand of eight learned in 6 lives of 8 or more, with a worth over 1.6 mV. *The law by 1.17 is refuted* by a start under 1.2 mV at the end in 5 lives of 8 or more, the store being over 5.5.
+- *S08's signal has no such limit:* its worths all go to the ceiling and it pays each step there still. So the longer the errand, the more the repair should cost in needs: a prediction against the repaired signal, to be said if it holds.
+
+**Time, estimated on the lives already run** (8 lives with two useless senses, 96 needs: 65 min, 8.8 GB; those of the plain world, half as many acts: 13 min): 8 acts some 60 min with `recruited` and 40 with `as S08`, 6 acts some 35 and 25; about 2 h 40 of the card, one condition at a time under 12 GB. Eight acts first: it is where the readings part.
 
