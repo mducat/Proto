@@ -1,6 +1,6 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2026-12-31, 20:30 UTC): written, checked on spikes; no life run yet, the first four are queued.** The bars, the forecasts and the stop rules below, for both steps, come before any life.
+**State (2026-12-31, 22:05 UTC): four lives in, the stop rule lets the next four run; step 2 waits for the bars.** The bars, the forecasts and the stop rules below, for both steps, came before any life.
 
 In [S13](s13_steady_signal.md)'s world with two useless senses (which of three things is wanted; a side drawn by lot at each arrival) a situation is a full pattern of the senses, and each place is learned six times.
 [S16](s16_ended_marks.md) and [S17](s17_one_sense_less.md) worked on what the copies teach each other. The copies themselves come from hearing senses that change nothing. They double with each such sense; in the fitted sketch the order is learned with one side in 82 needs, and with three sides never in 96, whatever is shared.
@@ -84,6 +84,17 @@ Two useless senses, 96 needs, tuning seeds 0 to 7, the GPU. `heard`: seeds 0 to 
 
 **Stop rule, after seeds 0 to 3 of `heard`:** six in a row by need 48 in fewer than 2 lives, or a needed sense lost in 2 or more, or a useless one still heard at need 96 in 3 or more: refuted, and written so. After 8 lives, fewer than four of bars 1 to 5: the same. No value changes once a life is read. (Were the lives like the sketch's, four of them would be stopped wrongly in 1 case of 100, eight in 8.)
 If it is refuted, the work on the false signal and what it led to (S13, S16 to S18) closes there: limits, status table, and the next question written, without another variant.
+
+### After four lives, written before the other four are in (22:05 UTC)
+
+The stop rule does not stop: six needs in a row by need 48 in 3 lives of 4 (from need 31, 16 and 17), no needed sense lost, a useless one still heard in 2 (seeds 0 and 3: the side, asked for by `use`, as foretold). The thing wanted is no longer heard from need 2 or 3 in all four.
+The lives are of two kinds. Where both useless senses are gone (seeds 1 and 2), every need from the 16th or the 19th to the last is met in its four acts, and the life takes 723 and 765 acts. With the superstition (seeds 0 and 3) it takes 1,132 and 1,232, and at the store with the thing in hand `use` is chosen 95 and 93 times with the light on one side, never with it on the other, where they go `back`, 93 and 108 times.
+
+*Foretold for seeds 4 to 7 (no bar):*
+
+1. One or two superstitions, by `use`, on the side.
+2. **The lives without one learn as if the useless senses were not there:** the order held to the end from need 13 to 21, 640 to 820 acts. In the world that has no useless sense, the same circuit holds it from need 15.2 ± 0.9 and takes 697 ± 22 acts (S13's report, 12 lives of 96 needs).
+3. Those with one keep the ritual to the end: at the store with the thing in hand, `use` on one side only, and 0.7 to 1.4 `back` a need over the second half (one is what a side drawn by lot makes them wait).
 
 ## Step 2: an act tried to find out (`heard curious`; to run only if the lives above pass)
 
