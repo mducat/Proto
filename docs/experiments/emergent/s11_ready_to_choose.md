@@ -1037,6 +1037,69 @@ is what an act brought. "Decide later" has nothing to read there; "do not try ag
 errors slows the choices of a new situation (here by 9 %) without making them better, as long as the errors come
 from what is not yet known and not from a reading taken too early.
 
+### What makes a fact slow: its thing's token half stands when the fact is written (2026-12-31)
+
+*Read on the three lives kept cell by cell* (`whole fee 3`, seeds 4, 6 and 9, 24 needs, the hop as it was; no run:
+`slow_facts.py` beside the circuit reads the spikes and the synapses `cells.py` kept). The nine facts of the showing (a
+thing "kept in" its store) are asked 300 times over the three lives (the first hop of every ask for a store or for a
+key); 8 hops stay dark.
+
+| fact (seed.thing) | first hops | dark | lights after, ms | the token at the asks, cells | of them over 50 Hz when the fact was written | synapses written a cell of the fact, from the token |
+|---|---:|---:|---:|---:|---:|---:|
+| 9.1 | 46 | 2 | 118.9 ± 4.4 | 29 | 16 | 8.6 ± 0.4 |
+| 6.2 | 31 | 5 | 105.4 ± 6.1 | 28 | 13 | 7.2 ± 0.4 |
+| 9.2 | 35 | 0 | 91.4 ± 5.1 | 29 | 14 | 7.2 ± 0.3 |
+| 9.0 | 31 | 0 | 84.5 ± 5.5 | 30 | 18 | 9.7 ± 0.4 |
+| 6.1 | 23 | 1 | 82.3 ± 6.7 | 30 | 17 | 8.8 ± 0.4 |
+| 4.2 | 26 | 0 | 71.5 ± 5.8 | 32 | 20 | 10.5 ± 0.4 |
+| 6.0 | 40 | 0 | 30.8 ± 3.1 | 34 | 19 | 9.7 ± 0.4 |
+| 4.1 | 38 | 0 | 20.0 ± 1.9 | 32 | 24 | 12.6 ± 0.4 |
+| 4.0 | 30 | 0 | 13.0 ± 1.5 | 28 | 21 | 11.2 ± 0.4 |
+
+(the time to light: mean ± standard error over the fact's hops that light; the synapses: over the fact's 28 to 32 cells)
+
+- **A token left alone keeps half to three quarters of its cells.** At the showing a thing's token is recruited where
+  the network stands (`current`) while its twin is lit in `shown`: 28 to 34 cells, those every later ask lights, among
+  some 60 cells over 50 Hz while the pool is open. Then the store is shown: `shown` takes the store's token and the
+  thing's token holds by its own synapses alone. Within 200 ms it is down to 13 to 24 of its cells (with 3 to 12
+  cells that are not its own), at 117 to 203 Hz averaged over the token's cells against 279 to 291 at an ask, and it
+  stays so, cell for cell, through the 1.2 s until the fact is written.
+- **The fact is written from the cells that still stand.** The rule writes a synapse only from a cell firing over
+  50 Hz. A cell of the fact so holds 7.2 to 12.6 written synapses from the token (half of the cells that stood, the
+  wiring's share), where a token whole would give 14 to 17. Nothing else tells the nine facts apart: from the
+  relation a cell holds 9.9 to 10.9 synapses, from the fact's other cells 15.4 to 18.0, the facts have 28 to 32
+  cells and share 0 to 3 of them.
+- **At an ask the token is whole, and only part of it drives the fact.** Lit by its twin, the token fires with all
+  its cells (28 to 34, at 279 to 291 Hz), but those that were silent at the writing have no synapse onto the fact.
+  The time to light follows what stood at the writing: rank correlation −0.90 with the token's cells standing then,
+  −0.88 with the synapses a cell (9 facts; −0.37 with the token's size, −0.18 with the fact's size, −0.48 with the
+  relation's synapses, +0.10 with the cells shared); −17 ± 5 ms a synapse a cell, 60 ms at 10. The four facts under
+  9 synapses a cell hold all the dark hops (8 of 135; none of 165 for the five others).
+- **Why some asks and not all.** Within a fact the time to light spreads by 26 ms (sd) from ask to ask and hardly
+  follows the token's rate at that ask (r = −0.21, 292 hops): a fact whose mean is 105 to 119 ms loses the asks of
+  its tail that are not over when the relation goes (250 ms named one beat), a fact at 13 to 30 ms none.
+
+So the law of the race has its cause one step earlier than the fact: in what the token it starts from kept of
+itself once nothing lit it. Stated as a prediction: a fact told about a thing is the slower to come, and the more
+often lost, the longer and the more alone the thing's token stood before the fact was written, and the same fact
+told while the thing is still looked at comes fast; a fact's time to light can be read at its writing, before it is
+ever asked. The facts the network writes itself ("opened by": the store's token stands alone in `current` while the
+key is looked at) are written in the same way; whether that is why four of them were lost at their first recall was
+not read.
+
+*Foretold for the report's slow facts, before their trace is read* (written at 04:25 local on 2026-12-31, while the
+trace runs on a rented card: the showing alone, `NEEDS_MET=0`, of seeds 305, 307 and 308, which hold the five slow
+facts (305: things 0 and 1; 307: thing 0; 308: things 0 and 1) and four others, and of seeds 300, 304 and 306, whose
+nine facts are named at every ask; report seeds already read, on which nothing is tuned):
+
+- *held if* each of the five slow facts holds under 7.5 synapses a cell from its token (the slowest of the nine above
+  hold 7.2 and fail 5 hops of 66; these fail 2 asks of 3), its token standing with 14 cells or fewer at the writing;
+  at most 3 of the 13 others are under 7.5; and over the 18 facts the share of the store's asks that fail in the
+  report (the hop as it was) goes with fewer synapses a cell (rank correlation −0.5 or under).
+- *refuted if* two or more of the five hold more synapses a cell from their token than the median of the 13 others:
+  what makes a fact slow on the tuning lives is then not what makes the report's five slow.
+- Not foretold: why one token keeps more of its cells than another.
+
 ## Not yet
 
 - Where a learned moment could matter more in the agent than on its choice of a want (proposals, nothing run): the
