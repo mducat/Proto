@@ -159,6 +159,7 @@ NEEDS_MET = 24 ?NEEDS_MET                 # needs in a life (S09: 16; the keys a
 W_NEED = 180000 ?W_NEED                   # ms: a need not met by then is withdrawn, unpaid (S09: 90 s, too short to try two keys while the acts are still taken at random)
 LIT = 0 ?LIT                              # 1: the tokens lit along each question for a key are read (a trace for a store named as a key: `LIT=1`; nothing of the run)
 ASKS = 1 ?ASKS                            # S15.2: n: at a life's end each store is asked n - 1 times more from outside (and its key, once found)
+WATCH = 0 ?WATCH                          # S15.2: 1: traces (reads, and at the life's very end each fact asked plainly): what stands as a fact is told and asked
 NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
 FAR = 6000 ?FAR
 DEBUG = 0 ?DEBUG                          # rates of the store read at each question

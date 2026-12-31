@@ -449,6 +449,59 @@ ways, and `told` with and without the repair. Foretold:
 What would say the bench does not carry: the facts lighting no sooner (2 and 9 both failing), or the store's
 questions at the hop as it was failing as often. The showing is longer by 9 s in 45 (each need shown twice more).
 
+## Step 2, the showing alone (2026-12-31): the facts light 68 ms sooner; a later fact's price traced to one half
+
+`NEEDS_MET=0 ASKS=7`, seeds 0 to 3 and 16 to 19, a rented card (rows `S15B_2026-12-31_060456`; the `told` ways a
+second time with the traces of `WATCH=1`, rows `S15B_2026-12-31_062424`, the same scores to the last digit). Read
+with `python experiments/emergent/s15_same_cells/agent.py ROWS.json`: eight lives a way, mean ± standard error
+over lives; the differences are from the base, seed by seed. A store is asked eight times from outside in a life
+(24 questions), a key told as often.
+
+| showing | a store's fact lights after (ms) | against the base | lives sooner | never lights | store named | first fact, key asked (ms) |
+|---|---|---|---|---|---|---|
+| base (`whole fee 3`) | 150 ± 11 | | | 2 of 192 | 0.990 ± 0.007 | 147 ± 11 |
+| `settled` | 92 ± 2 | -59 ± 11 | 8 of 8 | 0 | 1.000 | 92 ± 5 |
+| `twice` | 96 ± 3 | -54 ± 9 | 8 of 8 | 0 | 1.000 | 95 ± 5 |
+| `settled twice` | **83 ± 2** | **-68 ± 11** | 8 of 8 | 0 | 1.000 | 82 ± 5 |
+
+With the keys' facts told from outside (`told`; 24 questions for a key a life):
+
+| showing | a store's fact lights after (ms) | against `told` | key named | the key's fact lights after (ms) | against `told` |
+|---|---|---|---|---|---|
+| `told` | 150 ± 10 | | 0.984 ± 0.008 (3 of 192 lost) | 116 ± 5 | |
+| `told twice` | 99 ± 4 | -51 ± 8 | 0.995 ± 0.005 (1 lost) | 119 ± 5 | +3 ± 3 |
+| `told settled` | 90 ± 3 | -60 ± 12 | 0.875 ± 0.125 (24 lost, one life's) | 118 ± 5 | +1 ± 9 |
+| `told settled twice` | 80 ± 3 | -70 ± 11 | 0.875 ± 0.125 (24 lost, one life's) | 118 ± 6 | +0 ± 11 |
+
+Against what was foretold:
+
+1. **Held.** The base's showing is S11.3's: taught, seen, apart and `before` all 1.00.
+2. **Held, and more than foretold.** A store's fact lights 68 ± 11 ms sooner with both halves (83 ms for 150), in
+   eight lives of eight; 10 to 30 ms were foretold from the bench (147 to 122 ms at 12 things). Each half alone
+   gives most of it (-59 and -54 ms), both together the most and the least spread (± 2 ms over lives for ± 11).
+   The same fact asked as the first hop of a question for a key gains as much (147 to 82 ms).
+3. **Held.** No room on the questions at this hop, and none lost: the two questions of 192 the base leaves unnamed
+   (seeds 17 and 18, one each, their fact never lit) are named in the three repaired ways.
+4. **Missed as written, and traced to one half.** With the second telling alone no later fact is lost (1 key's
+   question of 192 fails, for 3 without it). With the look before each fact, **one life of eight (seed 17) names
+   none of its three keys**, at any of its 24 questions; the seven other lives lose none (2 without the repair).
+   The traces: in that life the three keys' facts were written while the first key's token stood where the
+   network is (`current`), not each store's, so they do not lead from the stores (asked plainly at the end, a
+   store called by its look and the relation named, nothing lights: 0 Hz for 71 to 87 Hz without the repair). The
+   stores' own facts are whole there (each need names its store, 24 of 24). The same life without the look writes
+   them from the stores. Why the store did not stand there as its key was shown is not traced (the kind the keys
+   were just filed under is not let go before these facts are told, in S11.3's showing as here: a guess, no read
+   of it). One draw of sixteen, so whether the look before each fact causes it or only moved the noise is open.
+   The key's fact lights as soon with the repair as without (118 for 116 ms).
+5. **Held.** Nothing is named for a key nobody told (`before` 1.00 in the four ways); the things stay apart
+   (1.00); one thing of 48 is not named at its look with `settled` alone (seed 19; `seen` 0.98 ± 0.02).
+
+The reads are sound: the relation's line comes within one 25 ms step at 100 to 160 Hz, the pool is silent before
+it and fires at 60 to 100 Hz once the fact lights (seed 17's profiles), so a delay is read to 25 ms.
+
+In a life the keys' facts are written by the network itself, after the showing, and not by `told`'s block: the
+count that bears on the agent is the lives' (below).
+
 ## Limits
 
 - A bench: the store alone, its steps paced by the protocol, a relation named by an input. Whether the agents'

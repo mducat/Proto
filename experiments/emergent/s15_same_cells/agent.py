@@ -1,0 +1,209 @@
+"""S15.2's rows read life by life, each condition against the base seed by seed.
+
+    python agent.py ROWS.json [ROWS.json ...] [--base "whole fee 3"] [--lit 20]
+
+Per condition: the questions for a store and for a key (along the life, from outside), when a fact lights after its
+relation is named (ms, by 25 ms; the share of questions where it never does), the needs met, the order learned; then
+the difference from the base, seed by seed, with its standard error and the lives where it is lower or higher.
+Several files are merged by seed (a seed read twice keeps its last row).
+"""
+import collections
+import json
+import sys
+
+import numpy as np
+
+ADDED = ("named", "pool", "hop", "store again", "key again", "wrote", "at hop", "plain", "plain pool")   # what S15.2 adds to S11.3's trace
+
+
+def by_25(cum):
+    """{ms before the answer: Hz over that stretch} -> the rate in each step of it."""
+    ks = sorted(cum)
+    return {k: (cum[k] * k - cum[p] * p) / (k - p) for p, k in zip(ks, ks[1:])}
+
+
+def onsets(row, lit):
+    """Per question answered: {"where", "known", "kind", "right", hop: ms from the relation's line to the pool (None: dark)}."""
+    cum = collections.defaultdict(lambda: collections.defaultdict(dict))
+    asked = {}
+    for kind, label, _, got in (t[:4] for t in row["trace"]):
+        if kind in ("named", "pool"):
+            number, hop, k = str(label).split()
+            cum[number, hop][kind][int(k)] = got or 0.0
+        elif kind == "hop":
+            number, where, known, what = str(label).split(" ", 3)
+            asked[number] = {"where": where, "known": known == "known", "kind": what, "right": bool(got)}
+    for (number, hop), both in cum.items():
+        named, pool = by_25(both["named"]), by_25(both["pool"])
+        on = [k for k in sorted(named, reverse=True) if named[k] >= lit]
+        if number in asked and on:
+            after = [k for k in sorted(pool, reverse=True) if k <= on[0] and pool[k] >= lit]
+            asked[number][hop] = float(on[0] - after[0]) if after else None
+            asked[number][hop + " at"] = on[0]
+    return asked
+
+
+def life(row, lit):
+    out = dict(row["measures"])
+    trace = row["trace"]
+    count = collections.Counter()
+    for kind, label, expected, got in (t[:4] for t in trace):
+        label = str(label)
+        if kind in ("sent", "taught", "kept"):
+            what = "store" if label.endswith("store") else "key"
+            count[f"{kind} {what}"] += 1
+            count[f"{kind} {what} wrong"] += got != expected
+        elif kind in ("store again", "key again"):
+            count[kind] += 1
+            count[kind + " wrong"] += got != expected
+        elif kind == "met":
+            count["needs"] += 1
+            count["met"] += bool(got)
+        elif kind == "proposed":
+            count["proposed"] += 1
+    roles, mets, sought = ([t[3] for t in trace if t[0] == k] for k in ("role", "met", "sought"))
+    first = {}
+    for n, (role, met) in enumerate(zip(roles, mets)):
+        if met and role not in first:
+            first[role] = n
+    out["written again"] = float(sum(bool(sought[n]) for n, role in enumerate(roles) if role in first and n > first[role])) if roles else None
+    out["needs met"] = float(count["met"]) if count["needs"] else None
+    for kind in ("sent store", "sent key", "taught store", "taught key", "kept store", "kept key", "store again", "key again"):
+        out[kind + " n"] = float(count[kind])
+        out[kind + " wrong"] = float(count[kind + " wrong"]) if count[kind] else None
+        out[kind + " right"] = 1 - count[kind + " wrong"] / count[kind] if count[kind] else None
+    outside = count["taught store"] + count["kept store"] + count["store again"]
+    out["store outside right"] = 1 - (count["taught store wrong"] + count["kept store wrong"] + count["store again wrong"]) / outside if outside else None
+    told = count["taught key"] if "told" in row.get("condition", "") else 0   # asked for a key nobody told, the store should name nothing
+    keys = told + count["kept key"] + count["key again"]
+    wrong = (count["taught key wrong"] if told else 0) + count["kept key wrong"] + count["key again wrong"]
+    out["key outside right"] = 1 - wrong / keys if keys else None
+    asked = onsets(row, lit)
+    for name, hop, pick in (("store, in the life", "store", lambda a: a["where"] == "near" and a["kind"] == "sent"),
+                            ("store, from outside", "store", lambda a: a["where"] == "near" and a["kind"] != "sent"),
+                            ("first, key asked", "first", lambda a: a["where"] == "far"),
+                            ("key, fact known", "key", lambda a: a["where"] == "far" and a["known"])):
+        ms = [a[hop] for a in asked.values() if pick(a) and hop in a]
+        lit_ms = [x for x in ms if x is not None]
+        out[f"lights {name}"] = float(np.mean(lit_ms)) if lit_ms else None
+        out[f"dark {name}"] = float(np.mean([x is None for x in ms])) if ms else None
+        out[f"asked {name}"] = float(len(ms))
+    return out
+
+
+def mean_se(xs):
+    xs = np.array([x for x in xs if x is not None], float)
+    if not len(xs):
+        return "      -      "
+    if len(xs) == 1:
+        return "%8.3f        " % xs[0]
+    return "%8.3f ± %-5.3f" % (xs.mean(), xs.std(ddof=1) / np.sqrt(len(xs)))
+
+
+def same(a, b):
+    """Two rows files, `FILE@condition` each: is each seed's life the same, score for score? (What S15.2 adds and S11.3's own
+    traces with LIT=1 are left out; kinds one file alone holds are named.)"""
+    def lives(arg):
+        path, _, cond = arg.partition("@")
+        return {r["seed"]: [t[:4] for t in r["trace"]] for r in json.load(open(path, encoding="utf-8"))["rows"][cond]}
+    traced = ("lit ", "stood ", "links ", "note ")
+    one, two = lives(a), lives(b)
+    for seed in sorted(set(one) & set(two)):
+        kinds = [set(t[0] for t in x) for x in (one[seed], two[seed])]
+        keep = {k for k in kinds[0] & kinds[1] if k not in ADDED and not k.startswith(traced)}
+        x, y = ([t for t in tr if t[0] in keep] for tr in (one[seed], two[seed]))
+        first = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), None)
+        only = sorted(k for k in kinds[0] ^ kinds[1] if k not in ADDED and not k.startswith(traced))
+        if first is None and len(x) == len(y):
+            print(f"  seed {seed}: the same, {len(x)} entries" + (f"; kinds in one only: {only}" if only else ""))
+        else:
+            at = first if first is not None else min(len(x), len(y))
+            print(f"  seed {seed}: DIFFERENT at entry {at} of {len(x)} and {len(y)}: {x[at] if at < len(x) else None} / {y[at] if at < len(y) else None}")
+
+
+def watch(arg, seeds):
+    """The traces of WATCH=1 for `FILE@condition` and the seeds named: which tokens stood in `current` and in `shown` (Hz, over 5)
+    as each fact was told, told again, asked for a key (while its second relation was named), and asked plainly at the end."""
+    path, _, cond = arg.partition("@")
+    for row in json.load(open(path, encoding="utf-8"))["rows"][cond]:
+        if seeds and row["seed"] not in seeds:
+            continue
+        print(f"\n===== {cond}, seed {row['seed']}")
+        cum = collections.defaultdict(lambda: collections.defaultdict(dict))   # (kind, tag) -> (area, span) -> {token: Hz}
+        hops, plain, pool = {}, {}, {}
+        for kind, label, expected, got in (t[:4] for t in row["trace"]):
+            words = str(label).split()
+            if kind in ("wrote", "at hop", "plain") and len(words) >= 4 and words[-3] in ("current", "shown"):
+                cum[kind, " ".join(words[:-3])][words[-3], int(words[-1])][int(words[-2])] = got or 0.0
+            elif kind == "plain":
+                plain[str(label)] = (expected, got)
+            elif kind == "plain pool":
+                pool[str(label)] = got
+            elif kind == "hop":
+                number, rest = str(label).split(" ", 1)
+                hops[number] = (rest, bool(got))
+        for (kind, tag), reads in cum.items():
+            out = []
+            for area in ("current", "shown"):
+                spans = sorted(k for a, k in reads if a == area)
+                late = reads[area, spans[-1]]
+                if len(spans) > 1:
+                    soon = reads[area, spans[0]]
+                    rate = {t: (late[t] * spans[-1] - soon[t] * spans[0]) / (spans[-1] - spans[0]) for t in late}
+                else:
+                    rate = late
+                out.append(f"{area} " + (", ".join(f"{t}: {round(v)}" for t, v in sorted(rate.items()) if v > 5) or "nothing"))
+            extra = ""
+            if kind == "at hop" and tag in hops:
+                extra = f"   [{hops[tag][0]}: {'right' if hops[tag][1] else 'WRONG'}]"
+            if kind == "plain":
+                extra = f"   [expected {plain.get(tag, ('?', '?'))[0]}, named {plain.get(tag, ('?', '?'))[1]}, pool {round(pool.get(tag) or 0)} Hz]"
+            print(f"  {kind:7s} {tag:10s} {' | '.join(out)}{extra}")
+
+
+def main():
+    args, base, lit, files = sys.argv[1:], "whole fee 3", 20.0, []
+    if args and args[0] == "--same":
+        return same(args[1], args[2])
+    if args and args[0] == "--watch":
+        return watch(args[1], [int(a) for a in args[2:]])
+    while args:
+        a = args.pop(0)
+        if a == "--base":
+            base = args.pop(0)
+        elif a == "--lit":
+            lit = float(args.pop(0))
+        else:
+            files.append(a)
+    rows = collections.defaultdict(dict)
+    for f in files:
+        for cond, lives in json.load(open(f, encoding="utf-8"))["rows"].items():
+            for r in lives:
+                rows[cond][r["seed"]] = life(dict(r, condition=cond), lit)
+    names = ["taught", "before", "seen", "apart", "store outside right", "key outside right", "taught store right", "kept store right", "store again right",
+             "kept key right", "key again right", "sent store right", "sent store wrong", "sent store n", "sent key right", "sent key wrong", "sent key n",
+             "known", "written again", "needs met", "learned", "after", "found", "seconds",
+             "lights store, from outside", "dark store, from outside", "asked store, from outside",
+             "lights store, in the life", "dark store, in the life", "asked store, in the life",
+             "lights first, key asked", "dark first, key asked", "asked first, key asked",
+             "lights key, fact known", "dark key, fact known", "asked key, fact known"]
+    for cond in rows:
+        seeds = sorted(rows[cond])
+        print(f"\n===== {cond}: {len(seeds)} lives (seeds {', '.join(map(str, seeds))})" + ("" if cond == base or base not in rows else f", against `{base}` seed by seed"))
+        for name in names:
+            mine = [rows[cond][s].get(name) for s in seeds]
+            if all(x is None for x in mine):
+                continue
+            line = f"  {name:28s} {mean_se(mine)}"
+            if cond != base and base in rows:
+                pairs = [(rows[cond][s].get(name), rows[base][s].get(name)) for s in seeds if s in rows[base]]
+                diff = np.array([a - b for a, b in pairs if a is not None and b is not None], float)
+                if len(diff) > 1:
+                    se = diff.std(ddof=1) / np.sqrt(len(diff))
+                    mark = " *" if se > 0 and abs(diff.mean()) > 2 * se else ""
+                    line += f"   diff {diff.mean():+8.3f} ± {se:5.3f}  lower in {int((diff < 0).sum())}, higher in {int((diff > 0).sum())} of {len(diff)}{mark}"
+            print(line)
+
+
+if __name__ == "__main__":
+    main()

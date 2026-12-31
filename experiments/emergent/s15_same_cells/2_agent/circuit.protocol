@@ -214,6 +214,25 @@ def recall(what):                          # a known thing: its token in both ar
     glance(what, 150)
     wait 300
 
+def stood(kind, tag, late, soon=0):        # a trace (WATCH): what stood in `current` and in `shown` from `late` ms ago (to `soon` ms ago: both read)
+    if int(WATCH):
+        for _span in ([late, soon] if soon else [late]):
+            for _t in range(TOKENS):
+                read rate of at[_t] over _span as kind label f"{tag} current {_t} {_span}"
+                read rate of name[_t] over _span as kind label f"{tag} shown {_t} {_span}"
+
+def plainly(what, r, expected, tag):       # a trace (WATCH): a fact asked without the question's clock: its first thing called by a look, then
+    recall(what)                           # let go in `shown`, and the relation named as a question names it
+    pulse clear_shown, clear_link for 200
+    wait 200
+    pulse told_rel[r], told_inv[r] for 400 + LAG
+    wait LAG + 400
+    read rate of on_pool over 400 as "plain pool" label tag
+    stood("plain", tag, 300)
+    score named() as "plain" expect expected label tag
+
+told_n = {"n": 0}                          # the facts told so far
+
 def again(first, what, r):                 # a fact already told, told a second time: its first thing called by a look, its second shown, the
     recall(first)                          # relation named so that the fact lights, and written from the cells that fire then. No new link
     pulse clear_shown, clear_link for 200
@@ -223,6 +242,7 @@ def again(first, what, r):                 # a fact already told, told a second 
     wait 300
     pulse told_write_link for 150 + LAG    # by a relay: it comes 300 ms after the relation does
     wait LAG + 350
+    stood("wrote", f"again {first[1]}", 400, 150)
 
 def shown_next(what, r, t=None):           # a thing shown, with the relation that leads to it from where the network stands; t: its probe if new
     pulse clear_shown, clear_link for 250
@@ -241,6 +261,8 @@ def shown_next(what, r, t=None):           # a thing shown, with the relation th
     wait 100
     pulse told_write_link for 150 + LAG
     wait LAG + 200
+    told_n["n"] += 1
+    stood("wrote", f"fact {told_n['n']}", 250, 0)
     pulse clear_current for 250            # it stands there now
     wait 250
     if t is None:
@@ -295,6 +317,7 @@ def answer(expected, kind, tag, far=False):   # the clock's question, awaited: t
         if far:
             hop_read(R_OPENED_BY, "key")
             hop_read(R_KEPT_IN, "first", FAR_FIRST)
+            stood("at hop", f"{asked['n']}", 1300, 700)   # while the second relation is named
         else:
             hop_read(R_KEPT_IN, "store")
     _named = named() if _answered else None
@@ -601,3 +624,8 @@ schedule:
             probe(i, TO_STORE, token_of[stores[i]], "store again", f"{i} {_k}")
             if i in found:
                 probe(i, TO_THING, token_of[fit[i]], "key again", f"{i} {_k}")
+    if int(WATCH):                           # S15's trace: each fact asked plainly, after all the rest
+        for i in range(NEEDS):
+            plainly(("need", i), R_KEPT_IN, token_of[stores[i]], f"{i} store")
+            if i in found:
+                plainly(seen_as[stores[i]], R_OPENED_BY, token_of[fit[i]], f"{i} key")
