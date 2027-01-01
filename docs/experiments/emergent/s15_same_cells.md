@@ -8,8 +8,9 @@ fact written a second time that names a store, the agent's own fault since S11.3
 not reach (3 facts of 8 written a second time with the repair, 0 of 10 without on the same lives, 3 of 31 over every
 kept life of the agent). The repair is not taken into the agents. Step 3 (2027-01-01), a fact found again by
 trying written on the cells it holds: on its bench the fact is heard at 87 later writings of 87 and takes no new cell,
-and no first writing is mistaken; the bench shows no loss that it repairs, so its use is for the agent to show (not
-run).**
+and no first writing is mistaken; the bench shows no loss that it repairs, so its use is for the agent to show. Step 4, in
+the agent (eight tuning lives): 47 later writings of 47 on their own cells, needs met unchanged; the loss it is made
+against came in one life of eight without it and in none with it, too few to settle.**
 `experiments/emergent/s15_same_cells/1_bench` (id S15A), the store of `lib/emergent/recruited_tokens` alone, none of
 its files changed, so the reported circuits and S14 keep their fingerprints. What is compared is how the protocol
 tells a fact: from the token as the library leaves it (`straight`), from the token called again by a look
@@ -864,6 +865,36 @@ the same seeds, their first 24 needs. `agent_found.py` runs them on a rented car
 
 If A3 shows none in either condition, the piece repairs a loss too rare to see here and stays out of the agent.
 
+### Step 4, read (2027-01-01)
+
+Rows `S15D_2027-01-01_030012` (rented, 1.4 h, $0.23); S14's lives are their first 24 needs. Eight tuning lives a
+condition, means ± standard error over the lives.
+
+| | S14's agent | `listens` | `hushed` | `hushed listens` |
+|---|---|---|---|---|
+| later writings of a key's fact | not read | 3 | 50 | 47 |
+| of those, no pool opened | | **3 of 3** | 0 of 50 | **47 of 47** |
+| first writings taken for known facts | | 0 of 24 | | 0 of 24 |
+| questions for a key, not hushed, that name another store | 0 of 181 | 0 of 176 | **25 of 156, all in one life** | 0 of 115 |
+| needs met of 24 | 23.4 ± 0.3 | 23.4 ± 0.3 | 22.8 ± 0.7 | 23.1 ± 0.4 |
+| lives that hold the order at the end | 8 of 8 | 7 of 8 | 7 of 8 | 8 of 8 |
+
+- **A1, A2, A4 and A5 held.** In the agent as on the bench, every fact found again is written on its own cells and no
+  new fact is mistaken for a known one. With no hush the needs met are S14's life by life; the order is held at the
+  end in one life fewer (seed 19: a store's question names nothing at needs 23 and 24), inside the bar.
+- **A3 held in its letter and is not settled.** The loss came without the piece and not with it, but in one life of
+  eight: in seed 2, after their third writing, two of the three stores' keys are lost. One names another store 23
+  times, and four needs of the last eight are lost (135, 135, 87 and 27 acts). With the piece the same seed keeps
+  both facts. Questions of one life are not independent, and one life against none says little: what is shown is
+  that the loss S11.3 and S14 met by themselves can be provoked by writing again on new cells, and that it did not
+  come where no cell was taken.
+- The needs lost with the piece under the hush (seed 2, need 17, two acts; seed 16, need 6, 70 acts) are not a key's
+  fact gone wrong: no question for a key fails there. They are not traced.
+
+**What it is worth.** The piece costs 0.4 s a writing and nothing else that is seen, and prevents a loss that is rare
+in lives as they come (one fact in S14's 24 report lives). It is not in S14's agent. A count that settles A3 would
+take some forty lives a condition.
+
 ## Limits
 
 - The bench is the store alone, its steps paced by the protocol, a relation named by an input. In the agent the
@@ -876,7 +907,7 @@ If A3 shows none in either condition, the piece repairs a loss too rare to see h
 - The keys' facts are written by the network at the world's yes: a repair of them is the network's to make, not
   the showing's. What it must do is known from S11.3 and from here: a fact found again by trying should be written
   on the cells it already holds, not on new ones taken from an older fact. Done on a
-  bench (step 3); not in the agent.
+  bench (step 3) and in the agent's tuning lives (step 4), not in the agent reported.
 - Tuning seeds only: searched on 0 to 11, confirmed once on 12 to 19. No report seed is read, and nothing is
   checked on Brian2.
 - Both halves ask the world to show a thing again. A token the network recruits with nothing shown again (none in
