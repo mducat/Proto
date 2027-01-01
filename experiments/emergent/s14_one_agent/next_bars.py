@@ -83,7 +83,7 @@ def main(argv):
         col = lambda k: [m.get(k) for m in M.values()]
         print(f"\n## {c}: {len(M)} lives, seeds {list(M)}")
         after = col("after")
-        print("N1, N2  the order held from need:", after, "|", sum(a is not None and a + 6 <= NEEDS for a in after), "of", len(M), "|", ms(after))
+        print("N1, N2  the order held from need:", after, "|", sum(a is not None and a + 5 <= NEEDS for a in after), "of", len(M), "|", ms(after))
         print("N3      no useless sense heard from need:", col("deaf"), "|", sum(d is not None and d <= 10 for d in col("deaf")), "of", len(M), "by need 10")
         print("N4      needed senses heard at the end:", col("needed"))
         print("N5      needs met:", col("met_all"), "|", ms(col("met_all")))

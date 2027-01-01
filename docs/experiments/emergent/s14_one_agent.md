@@ -67,7 +67,7 @@ not traced. The other bars compare means and do not rest on it.
 
 Not checked on Brian2. The lesions stay unrun here, as written below.
 
-## Step 2, the next agent (written 2027-01-01, before any life; not run)
+## Step 2, the next agent (written 2027-01-01 before any life; its lives are read at the end of the section)
 
 `2_needed_senses` (S14B). The agent above is given the three senses it needs and no other. Here its world has two more
 that say nothing of what to do, as [S18](s18_what_acts_need.md)'s bench: which of the three things is wanted, and a side drawn by lot at each
@@ -127,6 +127,51 @@ place is done in the other). Neither has a bar; a life that misses N1 is looked 
 
 **Stop rule, after four lives:** a needed sense unheard in 2, or the order held in fewer than 2: the lives are stopped
 and the cause traced. No value is moved once a life is read. A report on fresh seeds only if N1 to N5 pass.
+
+### The lives, read (2027-01-01; tuning seeds, GPU, not a report)
+
+Seeds 0 to 3 and 16 to 19, 48 needs, one rented RTX 3090 (3.7 hours, $0.61, for the 3 hours and $0.5 foretold); rows
+`S14B_2027-01-01_164403` and `_182709`, read by `next_bars.py`. Beside them S14's kept lives of the same seeds, in the
+world without the two senses. That circuit differs by S15.3's piece and by the line of the pause too, so the third
+column is not the price of the senses alone.
+
+| 8 lives each | Its senses found (`needed`) | Every sense heard (`all`) | World without them (S14's) |
+|---|---:|---:|---:|
+| Order held for six needs, by need 48 | **8 of 8** | 1 of 8 | 8 of 8 |
+| from need | 17.0 ± 1.4 (12 to 26) | 43 (the one) | 11.9 ± 0.6 |
+| Needs met of 48 | 46.1 ± 0.4 | 45.4 ± 0.5 | 47.4 ± 0.3 |
+| Acts, needs 1 to 8 | 283 ± 17 | 301 ± 12 | 180 ± 15 |
+| Acts, needs 9 to 24 | 110 ± 7 | 245 ± 14 | 81 ± 5 |
+| Acts, needs 25 to 48 (96 at best) | 97.8 ± 1.1 | 223.8 ± 12.7 | 97.3 ± 1.1 |
+| Of those 24 needs, met in exactly four acts | 23.6 ± 0.2 | 3.3 ± 0.5 | 23.8 ± 0.2 |
+| Choices made with no unit yet, a life | 8 to 11 | 3 to 6 | not read |
+
+| Bar | Read | |
+|---|---|---|
+| N1, 6 or more | 8 of 8 | held; later than the range foretold in one life (need 26) |
+| N2, 4 lives more than `all` | 8 against 1 | held |
+| N3, 5 or more by need 10 | 8 of 8, from need 3 to 8 | held |
+| N4, 8 of 8 | 8 of 8 | held |
+| N5, 45.5 or more, and more than `all` | 46.1 ± 0.4; 0.8 ± 0.3 more, seed by seed | held |
+| N6, within 2 standard errors of S14's | `taught`, `hand_right`, `repeats` the same; `tries` 0.00 ± 0.13 apart | held |
+| N7, 0.9 or more | **3 of 4 later writings** (`all`: 9 of 9) | **missed**, by one writing |
+
+- **The senses found are worth the order.** In the same world the agent that hears everything still takes some nine acts
+  a need over the second half, and needs four.
+- **What two useless senses cost is paid early.** 133 ± 23 acts more than S14's lives, 103 ± 20 of them in the first
+  eight needs, and nothing measurable after need 24 (0.5 ± 0.7). The order comes 5.1 ± 1.6 needs later, where S18's
+  bench lost some two. All the needs lost with the rule are among the first five.
+- **Neither fault of S18's report is seen:** no act goes on asking for a useless sense, and no unit answers in two
+  situations of the body, in either condition. Eight lives do not show that they are gone.
+- **The forecast against us did not come true:** under S08's signal the useless senses delay the order and do not prevent
+  it. `listens needed` was not run.
+- **N7's miss** (seed 17, need 14). The key's fact gave no answer when it was asked for, nor while the note listened, and
+  was written on new cells. Why it does not answer is not traced. It cost nothing seen afterwards: the order holds from
+  need 16. With so few later writings the bar could not bear a single miss.
+- **The one late need not met in four acts in seed 1** (need 43, nine acts) has the same start: a key's fact that did not
+  answer, a wrong key proposed, then the right one.
+
+Next, if it is wanted: a report on fresh seeds (N1 to N5 pass, as the page asked); seeds 312 to 335 are used.
 
 ## The signal of the first lives (2026-12-31, written before any life is read)
 
