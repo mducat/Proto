@@ -1,0 +1,3 @@
+COPIES = int(24 ?COPIES)
+ROUNDS = int(20 ?ROUNDS)
+SURE = "sure" in str(condition)

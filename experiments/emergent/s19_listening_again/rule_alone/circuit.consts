@@ -9,3 +9,6 @@ TURN = int(12 ?TURN)                 # from this act on `use` works with the lig
 EARLY = 0 ?EARLY                     # the share of the walks whose pause lights before the body sets off
 RIGHT = .8 ?RIGHT                    # the share of `take` and `use` made where they can work
 ERR = 0 ?ERR                         # the share of the acts felt the wrong way round
+LATE = 0 ?LATE                       # the share of the acts that work whose effect is felt only as the wait ends
+LEAD = int(30 ?LEAD)                 # ms: the pause has lit this long before it
+SURE = "sure" in str(condition)      # ... which is then no failure (1_bench's `SURE`)

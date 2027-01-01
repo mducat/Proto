@@ -168,7 +168,10 @@ if AGAIN:
                     alike[q] <~ was[i] cleared by replaced[i]
             # nothing came of it where, by all it still asks for, it has worked: it needs something it no longer hears
             unforeseen = missed & worked_before & !any(changed)
-            state surprised cleared by renewed, new_question, moving # a pause that lights just before the body sets off is no failure: it is called back, and nothing is written yet
+            if not SURE:
+                state surprised cleared by renewed, new_question, moving # a pause that lights just before the body sets off is no failure: it is called back, and nothing is written yet
+            if SURE:
+                state surprised cleared by renewed, new_question, moving, came # ... nor is an act whose effect is felt at the very end of the wait: `brought` holds 40 ms after the pause has lit
             surprised <- unforeseen
             blaming = lasting & surprised
             again = any(steady)
@@ -264,8 +267,11 @@ part "an act: the effector that brings what is wanted, its effect awaited, a pau
     acted <- some_fired
     if not HEARD:
         state lull cleared by renewed, new_question
-    if HEARD:
+    if HEARD and not SURE:
         state lull cleared by renewed, new_question, moving     # a pause that comes before the body has set off is called back: it had the network choose again on the way
+    if HEARD and SURE:
+        ended = tonic & renewed                 # the next stage holds: its first spikes alone put out the pause that was lighting it, and what the act had kept came back (S18, seed 330)
+        state lull cleared by ended, new_question, moving
     state renewed cleared by rehanded, new_question
     state rehanded cleared by lull, new_question
     waited = any(moving, lull, renewed)

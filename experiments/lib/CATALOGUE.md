@@ -665,18 +665,20 @@ this, where the part belongs: hear_needed(errand) instead of the lines the situa
 no longer answers. find_needed(worked) the rule. `worked`: what is felt of an act that did what it is for (arrived,
 holds, the need met), not of one that the world refused. try_out(nothing_came) an act is pushed where one sense
 only, of those it still asks for, is as it never was when it worked, until it has been tried so: a superstition is a
-belief that nothing tests. `nothing_came`: the act is over, nothing felt. and two lines of the circuit's own to
+belief that nothing tests. `nothing_came`: the act is over, nothing felt. and three lines of the circuit's own to
 change: settled_go = tonic & !looked (for `tonic & !choosing`) the race of the choice waits for the comparison, 100
 ms: without it the push comes 60 ms after the race has begun, and is lost to a want that is 1 mV ahead; lull cleared
 by ..., moving a pause that comes before the body has set off is called back: else the network chooses on its way,
-the act works on senses that are not true any more, and gives up a sense it needs. What the circuit gives under
-these names: told[i] (TOLD lines, one for each value of each sense), choosing (a choice is open), any_aim and
-aims[c] (what is wanted, kept to the pause), go[c] (the race), renewed (the end of an act), new_question, tonic,
-steady (100 Hz), clear_units (a new life), reward; `module act : CHANNELS`; the constants CHANNELS, SENSES, TOLD,
-SENSE_LINES (the lines of each sense) and LINES = TOLD + SENSES. Its times: the senses are kept 50 ms after the
-choice opens, the push comes after 160, the race begins after 200; they are compared for 250 ms from what the act
-brought, which has to be over before `renewed`. Its limit: a sense that changes what is worth doing but not what the
-acts bring (a goal) would no longer be heard.
+the act works on senses that are not true any more, and gives up a sense it needs; ended = tonic & renewed (and
+`lull cleared by ended, ...` for `cleared by renewed, ...`) the pause is put out once the next stage holds: its
+first spikes alone now and then undo the end of the act, and a sense is kept with two values at once, never to be
+given up (S18's page, seed 330). What the circuit gives under these names: told[i] (TOLD lines, one for each value
+of each sense), choosing (a choice is open), any_aim and aims[c] (what is wanted, kept to the pause), go[c] (the
+race), renewed (the end of an act), new_question, tonic, steady (100 Hz), clear_units (a new life), reward; `module
+act : CHANNELS`; the constants CHANNELS, SENSES, TOLD, SENSE_LINES (the lines of each sense) and LINES = TOLD +
+SENSES. Its times: the senses are kept 50 ms after the choice opens, the push comes after 160, the race begins after
+200; they are compared for 250 ms from what the act brought, which has to be over before `renewed`. Its limit: a
+sense that changes what is worth doing but not what the acts bring (a goal) would no longer be heard.
 
 - **Files**: circuit.consts, circuit.net, circuit.params
 - **Size**, compiled alone: 0 populations, 0 neurons, 0 projections; shape `2ca11b65ba16`

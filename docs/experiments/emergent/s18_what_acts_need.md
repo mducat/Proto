@@ -1,6 +1,6 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2027-01-01, 13:15 UTC): reported on fresh seeds (324 to 335), its seven bars met; GPU only.** The Brian2 check comes before it is shown to a supervisor or written in the essay. On tuning seeds before it: step 1, the rule (eight lives, five bars met); step 2, an act tried to find out, in a circuit where the choice waits for that push (eight more); step 3, two, three and five useless senses, the last at a **second attempt**: in the first no unit was ever found for a situation, since the race that finds one never ends among 160 free units, and it is repaired, with circuits of 64 units or fewer unchanged to the bit; step 4, the pieces in one circuit (eight lives of eight, 514 ± 8 acts, 826 ± 30 without S17's fixed step). Step 5, each value a fifth more or less, is running. The bars, the forecasts and the stop rules came before any life of each.
+**State (2027-01-01, 16:20 UTC): reported on fresh seeds (324 to 335), its seven bars met; GPU only.** The Brian2 check, set for the night of 2027-01-02, comes before it is shown to a supervisor or written in the essay. On tuning seeds before it: step 1, the rule (eight lives, five bars met); step 2, an act tried to find out, in a circuit where the choice waits for that push (eight more); step 3, two, three and five useless senses, the last at a **second attempt**: in the first no unit was ever found for a situation, since the race that finds one never ends among 160 free units, and it is repaired, with circuits of 64 units or fewer unchanged to the bit; step 4, the pieces in one circuit (eight lives of eight, 514 ± 8 acts, 826 ± 30 without S17's fixed step). Step 5, each value a fifth more or a fifth less: twelve moves of twelve hold. The two lives of the report that fail are read on their spikes, and the first one's fault has a repair. The bars, the forecasts and the stop rules came before any life of each.
 
 **In one paragraph.** With two senses that say nothing of what to do, the network that hears everything holds the order of its acts in no life of 12 by the 48th need, and from need 78 in 10 of 12 by the 96th. With the rule below it finds in three needs that they change nothing, stops hearing them, and holds the order from need 15 in 12 lives of 12, with half the acts. With five such senses it does so from need 17, with none from need 13: the time to learn hardly grows with what there is to leave aside. What the order takes does not grow at all: four units, one a step, where hearing everything takes 24. Nothing tells it which senses matter, and the reward has no part in it: unpaid, it finds them just as well, and learns no order. A coincidence can teach it a superstition (an act done only with the light on the side where it first worked), which stays in 4 lives of 12; when an act is tried where one sense alone has changed, none keeps that one, though one of the 12 keeps another.
 
@@ -496,6 +496,23 @@ The circuit that step 4 keeps, its mended world, one useless side and which thin
 
 *Holds:* in 3 lives of 4 or more, six needs in a row by need 36 and the two useless senses gone by need 12; and the three needed ones heard in 4 of 4. **Bar:** 11 of the 12 moves hold.
 
+### Read (2027-01-01; `results/s18_5_*_gpu.json`, `moves.py`; GPU only)
+
+| Value moved | Six in a row, from need | The useless senses gone, from need | Needs met, of 144 | Acts |
+|---|---|---|---|---|
+| none (step 4's lives, cut at need 36) | 16.2 ± 1.3 | 4.2 ± 0.9 | 144 | 282 ± 16 |
+| `GIVE_UP` 0.0024; 0.0036 | 15.0 ± 1.2; 16.8 ± 1.4 | 3.0 ± 0.0; 4.5 ± 1.2 | 143; 144 | 262 ± 19; 273 ± 19 |
+| `COMPARE` 0.64; 0.96 | 14.5 ± 0.3; 16.2 ± 1.3 | 4.0 ± 0.4; 4.2 ± 0.9 | 142; 144 | 298 ± 20; 282 ± 16 |
+| `DEMAND` 7.2; 10.8 | 14.5 ± 0.9; 14.5 ± 0.3 | 2.8 ± 0.2; 3.2 ± 0.2 | 144; 144 | 266 ± 17; 259 ± 15 |
+| `PUSH_TO_TRY` 3.2; 4.8 | 16.2 ± 1.2; 16.5 ± 2.2 | 3.8 ± 0.8; 5.5 ± 1.5 | 142; 143 | 283 ± 17; 309 ± 28 |
+| `STRANGE` 0.4; 0.6 | 14.8 ± 0.9; 14.8 ± 1.1 | 3.8 ± 0.2; 4.2 ± 0.9 | 143; 143 | 264 ± 18; 285 ± 37 |
+| `WAIT` 0.8; 1.2 | 15.0 ± 0.4; 15.8 ± 0.8 | 3.5 ± 0.5; 5.0 ± 0.4 | 143; 143 | 271 ± 13; 277 ± 26 |
+
+**All twelve hold (bar: 11).** In each of the 48 lives the order holds six needs in a row, from need 12 to 22, the two useless senses are gone by need 12 and the three needed ones heard at the end; 1,718 needs of 1,728 are met.
+No move takes the acts, or the need the order holds from, beyond the spread of the lives. What was foretold at a shorter wait, some needs lost, is one need of 144.
+One move changes nothing at all: with `COMPARE` a fifth more the four lives are those of step 4, act for act and second for second. What one success writes or takes is whole either way (a memory filled, a demand emptied), and the
+rest of the circuit hears of it only through that: the rule is all or nothing, which is why its values have such room.
+
 ## The report (written on 2027-01-01 before any life of steps 3 and 4; to run only if both pass their bars)
 
 **The claim.** In a world with senses that change nothing, a network that is told nothing of it finds which senses its acts need, from what the acts bring alone, and then learns from a late reward as if the others were not there; and where a coincidence has taught it a superstition, it undoes it if it tries its acts out.
@@ -558,8 +575,26 @@ Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which n
 
 - **The claim holds on fresh seeds.** Told nothing of it, the network finds which senses its acts can do without in 30 lives of 30 (A, E and F), with reward or without, in some three needs for two useless senses and five for five. It then learns the order in each of the 18 lives that are paid, with half the acts of the same circuit hearing everything, which has it in no life by need 48 and keeps it to the end in 4 of 12.
 - **The time to learn hardly grows with the senses that change nothing:** held 1.8 ± 0.9 needs later than with none when there are two, 4.8 ± 1.2 when there are five (the same five seeds; foretold 3 and 5), while the situations the senses can make go from 6 to 36 and 288. What the order takes at the end does not grow at all: four units, one a step.
-- **The superstition.** Without the push, 4 lives of 12 still do `use` only with the light on the side where it first worked, as many as foretold, and pay for it: the way back from the store laden 0.81 ± 0.14 times a need, for 0.11 ± 0.02 in the eight others. With the push no life of 12 keeps that one. But one (seed 330) keeps another: `go` asks for the side to the end of its life, through 50 successes with the light on the left and 54 with it on the right. That is no belief left untried: the rule itself failed there, in the only life of the 54 of A, C, D, E and F where a demand is not as it says. The cause is being looked for on the spikes. *By themselves the two cells don't settle that the push prevents superstitions* (1 of 12 against 4 of 12, Fisher's p 0.32; for the one that `use` keeps, 0 against 4, 0.09); with the tuning lives counted it is 0 of 20 against 9 of 20 for `use`.
-- **The life that fails in the easiest world.** In G, where nothing is useless, seed 325 never holds the order (1,193 acts). One unit of its five answers both nowhere and at the thing, from the first two needs on; what it learns in one place it does in the other, and `go` at the thing is a felt act that pays. It is a fault of how situations are found ([S08](s08_found_situations.md)), not of the senses; its cause too is being looked for.
+- **The superstition.** Without the push, 4 lives of 12 still do `use` only with the light on the side where it first worked, as many as foretold, and pay for it: the way back from the store laden 0.81 ± 0.14 times a need, for 0.11 ± 0.02 in the eight others. With the push no life of 12 keeps that one. But one (seed 330) keeps another: `go` asks for the side to the end of its life, through 50 successes with the light on the left and 54 with it on the right. That is no belief left untried: the rule itself failed there, in the only life of the 54 of A, C, D, E and F where a demand is not as it says. The cause is the end of one act, undone (below). *By themselves the two cells don't settle that the push prevents superstitions* (1 of 12 against 4 of 12, Fisher's p 0.32; for the one that `use` keeps, 0 against 4, 0.09); with the tuning lives counted it is 0 of 20 against 9 of 20 for `use`.
+- **The life that fails in the easiest world.** In G, where nothing is useless, seed 325 never holds the order (1,193 acts). One unit of its five answers both nowhere and at the thing, from the first two needs on; what it learns in one place it does in the other, and `go` at the thing is a felt act that pays. It is a fault of how situations are found ([S08](s08_found_situations.md)), not of the senses, and it is read below.
+
+### The two lives that fail, seen on their spikes (2027-01-01; `moment.py`, `results/s18_moment_C_330.*`, `_G_325.*`; `pause_alone/`, `undone.py`)
+
+**Seed 330: the end of an act undone.** Each stage of an act's end lights the next and is put out by it: the pause (`lull`) lights `renewed` through a slow relay, and the first spikes of `renewed` put the pause out. At the 64th second, at the fourth success of `go`, these came while the relay was still weak: two or three spikes put out what was driving them, and neither stage held. What the act had kept was wiped in part and came back, a choice opened over it, and the act was kept a second time with two sides at once, the one it was chosen on and the one drawn at the arrival. A side that is never strange is never given up.
+
+How often, the chain of stages alone on Brian2, 24 copies side by side (`renewed` under 20 Hz from 50 to 250 ms after its first spikes is an undone pause):
+
+| The slow relay | Undone, as it is | Undone, repaired | The next stage holds at (the lowest), as it is | repaired |
+|---|---|---|---|---|
+| at its value | 0 of 768 | 0 of 768 | 138 ± 63 Hz (24) | 329 ± 58 Hz (55) |
+| a tenth weaker | 14 of 779 | 0 of 768 | 100 ± 48 Hz (0) | 268 ± 72 Hz (54) |
+| a fifth weaker | 6 of 85 | 0 of 80 | 81 ± 51 Hz (0) | 192 ± 62 Hz (58) |
+
+(± is the spread over the pauses.) In the lives kept on spikes it is 2 of 238, but those were kept because something failed in them. **The repair is one relay:** `ended = tonic & renewed` puts the pause out, which takes the next stage to hold, not to begin. An act lasts some 60 ms longer. This bench stays as reported; the repair is for the circuits that use the rule (`lib/emergent/needed_senses`, its head) and is tried on lives in [S19](s19_listening_again.md).
+
+*A law to expect, then:* a chain of stages that put each other out by their first spikes fails by chance, more often the slower the relay that lights the next; one that waits for the next to hold does not.
+
+**Seed 325: a situation written while the body was leaving it.** With 64 units free the race that finds a unit takes some 1.0 to 1.15 s, and the choice does not wait for it. Here the unit was found 50 ms before the body set off, and was written with the senses of both places. Not repaired: it belongs to how situations are found, one life of the report's 66 has it, and it gets rarer as units are used and the race is quicker. To try, if it matters: a unit is written only while the senses stay as they are.
 
 ### The check on Brian2 (written on 2027-01-01, 13:30 UTC, before it is run)
 

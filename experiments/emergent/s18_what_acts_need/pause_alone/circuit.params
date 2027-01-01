@@ -1,0 +1,15 @@
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16}
+HOLD = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+POSE = 0.8
+WIRING = "even"
+tonic            : rate=47
+act, moving, new_question : rate=100
+in chain:
+    acted, lull, renewed, rehanded, kept, fired : HOLD, relay=WANT, clear=W53.reset
+    some_fired, unsettled, waited : w=9
+    hanging_on, lull_due, hand_down, calm, stilled, ended : AND
+    wait_over    : w=1.0 ?WAIT
+    rested_hand, still_long : w=POSE * (1 ?POSE_BY)

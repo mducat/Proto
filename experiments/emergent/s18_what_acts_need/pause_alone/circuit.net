@@ -1,0 +1,36 @@
+title "The end of an act, alone: how often the next stage undoes the pause that was lighting it"
+# The stages of 1_bench from the act to the next choice (`acted` to `rehanded`), many copies side by side, each with its own noise.
+part "the act, played"
+    input tonic
+    input act, moving, new_question
+
+part "a pause, and the next"
+    module chain : COPIES
+    in chain:
+        state fired cleared by renewed, new_question
+        fired <- act
+        some_fired = any(fired)
+        state acted cleared by renewed, new_question
+        acted <- some_fired
+        state kept cleared by renewed, new_question        # what lasts as long as the act: `aims`, `brought`, `was`
+        kept <- act
+        if not SURE:
+            state lull cleared by renewed, new_question, moving
+        if SURE:
+            ended = tonic & renewed                        # the next stage holds: its first spikes alone do not put out what lights it
+            state lull cleared by ended, new_question, moving
+        state renewed cleared by rehanded, new_question
+        state rehanded cleared by lull, new_question
+        waited = any(moving, lull, renewed)
+        hanging_on = tonic & acted & !waited
+        wait_over = slow(any(hanging_on))
+        lull_due = wait_over & !moving
+        lull <- lull_due
+        hand_down = tonic & lull
+        rested_hand = slow(any(hand_down))
+        renewed <- rested_hand
+        unsettled = any(lull, some_fired)
+        calm = renewed & !unsettled
+        stilled = tonic & calm
+        still_long = slow(any(stilled))
+        rehanded <- still_long

@@ -1,8 +1,10 @@
 # Acts at places drawn by lot, `use` at the store most often, their effects given by the world's rule (`ERR`: the share felt the wrong way round, a failure for a success or a success for a failure).
 # `EARLY`: the share of the walks whose pause lights 60 ms before the body sets off.
+# `LATE`: the share of the acts that work whose effect is felt as the wait ends: the pause lights `LEAD` ms before it.
 # After each, what every act still asks for: the demand it started with, and the one written since (`check.py` replays the rule on the same acts).
 experiment S19R
-conditions "again"
+conditions "again", "again sure"
+extra "again sure"
 seeds "S19"
 measure n = float(len(reads("act")))
 
@@ -36,13 +38,20 @@ schedule:
                 on moving
                 wait 200
                 off moving
+            late = rng.random() < LATE if LATE else False
+            if late:
+                on lull
+                wait LEAD
             pulse came for 200
             wait until brought within 200
             for i in lines:                                      # what it brings changes the senses at once
                 off told[i]
-            wait 200
-            on lull
-            wait 200                                             # 450 ms from the effect to the pause's end: 475 on average in S18's lives, 357 at the least
+            if not late:
+                wait 200
+                on lull
+                wait 200                                         # 450 ms from the effect to the pause's end: 475 on average in S18's lives, 357 at the least
+            else:
+                wait 300
         else:
             wait 400
             on lull

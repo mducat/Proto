@@ -108,7 +108,7 @@ worse.until      : w=8 ?FALL_HOLD
 wished           : w=9
 acted, lull, renewed, rehanded : HOLD, relay=WANT, clear=W53.reset
 some_fired, unsettled, waited : w=9
-hanging_on, lull_due, hand_down, calm, stilled : AND
+hanging_on, lull_due, hand_down, ended, calm, stilled : AND
 WAIT = 1.0 ?WAIT                          # 0.7 left it at its threshold: 0.6 to 1.5 s, and one act in 21 that never ended
 wait_over        : w=WAIT
 rested_hand, still_long : w=POSE

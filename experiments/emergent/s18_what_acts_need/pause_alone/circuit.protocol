@@ -1,0 +1,15 @@
+# The act again and again, its pause and the next stage each time.
+experiment PAUSE
+conditions "as it is", "sure"
+seeds "PAUSE"
+judge "done"
+measure done = 1.0
+
+schedule:
+    on tonic
+    wait 300
+    pulse new_question for 400
+    wait 800
+    for n in range(ROUNDS):
+        pulse act for 100
+        wait 2600

@@ -4,6 +4,7 @@ OBJECTS = 11
 HEARD = "every sense" not in str(condition)   # the senses to listen to are found (S18); else all are heard for good, S13's circuit
 LED = "led" in str(condition)        # a check of the circuit whole: the acts are told
 AGAIN = "again" in str(condition)    # an act that fails where it should have worked asks again for the senses that are not as they were when it last did
+SURE = "sure" in str(condition)      # the act's end made sure: a pause that its next stage cannot undo, a success felt as the wait ends that is no failure (two faults seen on spikes)
 BLIND = 10 ?BLIND                    # mV: how firmly the signals are silenced while a situation is new
 PULL = 20 ?PULL                      # mV: how strongly the two copies of the worth pull on the signals
 EVEN_UP = 0.54 ?EVEN_UP              # the share of it that inhibits. The two are set so that a step there and back pays nothing: `better`'s spikes on the rise are `worse`'s on the fall
