@@ -32,3 +32,4 @@ PUSH = (4 ?PUSH_TO_TRY) if PUSHED else 0
 changed, alone, tempting : AND
 look             : AND
 TRIALS = 50 ?TRIALS
+REST = 550 ?REST                          # ms from one choice's clearing to the next choice's start: 120 more since the race that made the last one ended (in the lives some 560 in all)

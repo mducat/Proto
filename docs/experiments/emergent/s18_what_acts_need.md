@@ -1,6 +1,6 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2026-12-31, 22:40 UTC): step 1 passes its five bars on eight lives (tuning seeds, GPU only, not a report); step 2 is running.** The bars, the forecasts and the stop rules below, for both steps, came before any life.
+**State (2027-01-01, 01:00 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out: with it 7 lives of 8 undo a superstition that a coincidence had taught them, and in the circuit repaired since (the choice waits for the push) the first 4 of 4; its last four run. Steps 3 (more useless senses) and 4 (the pieces kept in one circuit) come next, then a report on fresh seeds if both pass. The bars, the forecasts and the stop rules came before any life of each.
 
 **In one paragraph.** With two senses that say nothing of what to do, the network that hears everything learns the order of its acts in 1 life of 8 within 96 needs. With the rule below it finds in 2 to 7 needs that one of them, or both, change nothing, stops hearing them, and learns the order in 6 lives of 8, from need 17 on, about as fast as in a world that never had them. In the other two lives it keeps a superstition, foretold: the act that the reward pays is done only with the light on the side where it first worked.
 
@@ -238,6 +238,21 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 
 **Which circuit step 3 runs with** (written before any life of `patient` was read): this one, if its first four lives pass the stop rule and learn the order in 3 or more; `heard curious` as it was otherwise.
 
+**Its first four lives** (seeds 0 to 3, 2027-01-01; `results/s18_2_curious_patient_coincidence_a_gpu.*`; seeds 4 to 7 to come). The stop rule is passed and step 3 runs with this circuit.
+
+| | Read | Foretold |
+|---|---|---|
+| 1. A useless sense still asked for at the end | **0 of 4**; seed 3, whose ritual the late push had left, has none | 0 |
+| 2. Six needs in a row by need 48 | **4 of 4**, from need 26, 27, 26, 30; the last 24 needs in their four acts in all | from need 25 to 32 |
+| 3. The last act where one sense only tells something | need 13, 22, 13, 14 (seed 1: the world's fault again) | 13 to 16 |
+| 4. Choices with an act to try that go to one | **52 of 52** | 99 of 100 |
+| 5. Demands other than the rule says | **none** of 4,800 read | none |
+| 6. Seconds from a choice to the next, the walks left out | 1.364 ± 0.007, for 1.285 ± 0.002 on the same four worlds | 0.1 more |
+| Acts | 768 ± 65: 84 ± 36 fewer, seed by seed | 700 if the habit goes |
+
+**The habit has gone.** Over their first four needs the act just made is made again 0.25 ± 0.02 of the time, whatever the body felt of it (342 acts): what chance gives, for 0.50 ± 0.02 in the old circuit. [S07](s07_learned_errand.md) had found this habit and not where it comes from: it is in the choice's own race, and a tenth of a second more before the race starts ends it.
+**It saves few acts:** 32 ± 23 over the first 24 needs, where the sketch gave most of 180; the rest of the 84 are those of seed 3, which no longer goes back before each `use`. The sketch makes the habit strong (0.8 mV) and the choice soft; in the circuit 1 mV decides every choice, and the habit is worth some 0.1 (in the old lives four or five vain tries, at 0.03 mV each, undo it): it tips a choice between equal wants, and no longer counts once one of them is paid.
+
 ## Step 3: more useless senses (`TOSS=2`, then 4; to run only if step 2 passes)
 
 **The question.** The sketch's first law says that the time to learn hardly grows with the number of senses that change nothing, while the patterns they make double with each. Does it hold in the circuit?
@@ -263,6 +278,8 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 
 **Stop rule:** with 2 sides, six in a row in fewer than 2 lives of 4: refuted, and 4 sides is not run.
 
+*Before its lives (2027-01-01):* they run with the repaired circuit (`heard curious patient`; 50,840, 70,460 and 109,700 neurons; efa9647250d5, c4c1c2684393, b47211d2de97), which has no habit. The sketch without it foretells the same needs (first held from need 18.9, 20.0 and 20.2 ± 0.5 at 1, 2 and 4 sides) and fewer acts: 453, 458 and 472 ± 7 over the 48 needs. The bars stand.
+
 *Checked on spikes before any life* (Brian2, the patterns' part alone with eight senses, 16 patterns shown one after the other, one seed): each new pattern gets a unit of its own; one that comes back finds its own again; two that differ by one sense in eight are told apart. With two senses no longer heard, then five, one new unit answers whatever those say. (With four sides the lint flags one weight as out of the libraries' range, the call that writes a unit, 320 mV: it is the one tried here.)
 
 ## Step 4: the pieces kept, in one circuit (`heard curious patient fee`; written before any life of it)
@@ -276,11 +293,15 @@ One useless side and which thing, no coincidence, 96 needs, tuning seeds 0 to 7,
 |---|---|---|---|
 | 1. Six needs in a row by need 48 | 8 of 8, from need 15 to 23 | 8 of 8, from need 13 to 20 | 7 or more of 8 |
 | 2. The order at need 96 | 8 of 8 | 8 of 8 | 7 or more |
-| 3. Acts a life | 760 (the six lives of step 1 that kept no superstition: 763 ± 25) | 580 (the sketch: 645 for 851, a quarter fewer) | 80 fewer or more, seed by seed, and over 2 standard errors |
+| 3. Acts a life | 680 (the sketch without the habit: 682 ± 5; the six lives of step 1 that kept no superstition, with it: 763 ± 25) | 540 (the sketch: 536 ± 3, a fifth fewer) | 80 fewer or more, seed by seed, and over 2 standard errors |
 | 4. Lives where a useless sense is still asked for at the end | 0 of 8 | 0 of 8 | 1 or fewer in each |
 | 5. The three needed senses still heard | 8 of 8 | 8 of 8 | 8 of 8 in each |
 | 6. The last act where one sense only tells something | by need 6 | by need 6 | none |
-| 7. An act with nothing felt made again at once, needs 1 to 4 (`again.py` of S17) | 0.50 of the time (step 1's lives: 0.49 ± 0.02) | 0.12 (S17's step alone: 0.12 ± 0.03) | none |
+| 7. An act with nothing felt made again at once, needs 1 to 4 (`again.py` of S17) | 0.25 of the time (the four lives of `patient` read: 0.25 ± 0.03) | 0.05 to 0.14 | none |
+
+*Lines 3 and 7 written again on 2027-01-01, before any life of this step, once the habit was seen to be gone:* what the step ended in S17's lives was that habit, so it has less to save here. The bars stand.
+
+*Checked on spikes before any life* (Brian2, seeds 0 and 1, three needs cut at 15 s, 34 acts): an act with nothing felt takes 0.175 ± 0.028 mV from its want (4 tries; S17's: 0.18), an act that is felt 0.001 (17, at most 0.017); every choice is made, and after each need given up the next one starts from nowhere.
 
 If bars 1 to 3 pass the step stays in the circuit that a report would use; otherwise it is left out. **Stop rule, after seeds 0 to 3 with the step:** the order at need 96 in fewer than 3: the step is left out, and the last four lives are not run.
 
@@ -298,6 +319,36 @@ The circuit that step 4 keeps, its mended world, one useless side and which thin
 | `WAIT` (1.0) | the wait for what an act brings | at 0.7 one act in 21 never ended; a shorter wait brings more early pauses, which are now called back | some needs lost; holds |
 
 *Holds:* in 3 lives of 4 or more, six needs in a row by need 36 and the two useless senses gone by need 12; and the three needed ones heard in 4 of 4. **Bar:** 11 of the 12 moves hold.
+
+## The report (written on 2027-01-01 before any life of steps 3 and 4; to run only if both pass their bars)
+
+**The claim.** In a world with senses that change nothing, a network that is told nothing of it finds which senses its acts need, from what the acts bring alone, and then learns from a late reward as if the others were not there; and where a coincidence has taught it a superstition, it undoes it if it tries its acts out.
+
+Twelve seeds never read, 324 to 335, the GPU, the circuit that step 4 keeps (written here with the step: `fee`; without it if the step is left out, in every cell), the mended world (`SENT_BACK=1`), which thing and one useless side.
+
+| Cell | Needs | What for | Foretold |
+|---|---|---|---|
+| A. `heard curious patient fee` | 96 | the result | six in a row from need 16 (13 to 19), 540 acts |
+| B. `recruited fee` | 96 | the lesion of all that S18 adds: S13's circuit with S17's step, statement for statement (b353f9c20cf9 there; cfd28d46bc5d here, where the same part stands at another place under another name) | as its eight tuning lives: six in a row by need 48 in none (from need 62 to 91), the order at need 96 in half, 1,006 ± 38 acts |
+| C. `heard curious patient fee coincidence` | 36 | the side at the store always the same for the first 12 needs | the superstition undone in all, six in a row from need 27 (24 to 31) |
+| D. `heard patient fee coincidence` | 36 | the same without the push: its lesion | a useless sense still asked for at the end in 0.36 ± 0.04 of the lives (the sketch, 160): 4 of 12 |
+| E. `heard curious patient fee unpaid` | 24 | the reward withheld | no order; the two useless senses gone all the same, from need 3 to 5 (the sketch, 80 lives, in all): what an act needs is learned from what it brings, not from the reward |
+| F. A with four sides (`TOSS=4`), 6 seeds (324 to 329) | 48 | the law: the time to learn does not grow with the senses that change nothing | six in a row from need 17 (14 to 20) |
+
+| | Bar |
+|---|---|
+| 1. Six needs in a row by need 48 | A in 10 lives or more of 12, B in 3 or fewer |
+| 2. Acts over the 96 needs, seed by seed | A fewer than B by more than 2 standard errors |
+| 3. The senses at the end of A | the two useless ones gone in 11 or more, the three needed heard in 12 |
+| 4. A useless sense still asked for after the coincidence | C in 1 life at most; D in 2 or more |
+| 5. Without reward (E) | six in a row in none, no want over 2.5 mV (S13's report: 2.00 at the most); the useless senses gone in 10 or more |
+| 6. Four sides (F) | six in a row by need 48 in 5 or more of 6, held first at most 6 needs later than in the same seeds of A |
+
+*The reports on the way:* the order at need 96 in A and B; the need from which no useless sense is heard, against the number of senses (A, F); `back` at the store laden, a need, in the lives that keep a superstition and in the others (`ritual.py`); pushes that win.
+
+*Forecast against us.* D may keep fewer superstitions than the sketch says, for the habit that fed them is gone: with 4 foretold, 2 or more is met in 0.97 of reports, and the difference between C and D would then rest on few lives. It is said as it comes.
+
+Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which no step above has run. About 7.5 hours of the card for the six cells. The Brian2 check (before the result is shown or written in the essay): four lives of A over 16 needs, where the senses are found and the order begins, some 3.5 hours at night.
 
 ## The next question: what brings a sense back (sketch only, not to be run here)
 

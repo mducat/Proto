@@ -1,15 +1,19 @@
-# One choice after another: which act wins.   tried: the share of `use`, the act pushed.   back: of `back`, paid `RIVAL` mV before.
+# One choice after another: which act wins.   tried: the share of `use`, the act pushed.   back: of `back`, paid `RIVAL` mV before.   again: how often a choice is the one before it.
 # "pushed": as 1_bench has it, the push 60 ms after the choice has begun.   "free": no push.   "... patient": the choice waits for what the push comes from.
-experiment S18P                            # its environment: S18P_ONLY, S18_SEEDS, RIVAL, TRIALS, LOOK
+experiment S18P                            # its environment: S18P_ONLY, S18_SEEDS, RIVAL, TRIALS, LOOK, REST
 conditions "pushed", "free", "pushed patient", "free patient"
 seeds "S18"
 judge "tried"
 
+def mean_same():                            # how often a choice is the one before it
+    _all = [r[2] for r in reads("choice")]
+    return float(np.mean([a == b for a, b in zip(_all, _all[1:])])) if len(_all) > 1 else None
 def share(k):
     _all = [r[2] for r in reads("choice")]
     return sum(1.0 for v in _all if v == k) / len(_all) if _all else None
 measure tried = share(3)
 measure back = share(2)
+measure again = mean_same()
 measure n = float(len(reads("choice")))
 
 schedule:
@@ -29,5 +33,5 @@ schedule:
         off answer[n % UNITS]
         on paused
         wait 60
-        pulse renewed for 400
-        wait 550
+        pulse renewed for int(min(400, REST - 150))   # a pulse does not hold the schedule: it has to be over before the next choice
+        wait int(REST)
