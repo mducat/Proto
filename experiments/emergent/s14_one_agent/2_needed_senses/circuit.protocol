@@ -350,7 +350,8 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, place_of, toke
         _case = (3 if _store_here else 2) if body["holds"] is not None else (1 if _key_here else 0)
         score _aim as "choice" expect None label f"{n} {_case}"
         if sensed():
-            score body["side"] as "side" expect None label f"{n} {_case}"
+            score body["side"] as "side" expect None label f"{n} {_acts}"
+            score body["sense"] + (3 if body["holds"] is not None else 0) as "pattern" expect None label f"{n} {_acts}"   # what the body feels: nowhere, at the thing, at the store; and 3 with a key in hand
         score now() - _tc as "choice ms" expect None label f"{n} {_case} {_prev}"
         score (-1 if _unit is None else _unit) as "unit" expect None label f"{n} {_acts}"
         _acts, _ta = _acts + 1, now()
