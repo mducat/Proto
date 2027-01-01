@@ -52,6 +52,18 @@ What to expect of the lives:
 
 **When acts fail by chance.** In a world that does not change but where 1 act in 100 comes to nothing, listening again costs little, since a sense heard again for nothing is given up at the next successes, and what had been learned without it is then back, its units with it: six in a row from need 14.8 ± 0.3 for 14.7 ± 0.3, 561 ± 8 acts for 553 ± 8. So one failure is enough, and the simplest rule is kept. Where 1 act in 100 is *misjudged* (a failure felt as a success can cost an act a sense it needs, which S18 would never get back), 16.2 ± 0.5 for 14.7 ± 0.3.
 
+**With more senses ignored the shift takes no longer.** The thing wanted, the light, and more lights that never say anything (`m=`; 144 needs, 40 lives a line; not to be run here):
+
+| Senses it had given up | The light heard for good, needs after the change | Six in a row again, needs after | Acts too many a need, 1st to 24th need after | Units found (most) |
+|---|---|---|---|---|
+| 2 | 3.0 ± 0.3 | 26.8 ± 2.4 | 10.8 ± 0.7 | 40 ± 1 (55) |
+| 3 | 2.8 ± 0.3 | 24.5 ± 2.1 | 10.3 ± 0.7 | 64 ± 2 (100) |
+| 5 | 2.9 ± 0.3 | 28.1 ± 1.9 | 9.1 ± 0.3 | 113 ± 5 (186) |
+| 9 | 2.9 ± 0.3 | 26.9 ± 1.8 | 10.1 ± 0.4 | 162 ± 7 (248) |
+| 17 | 3.2 ± 0.3 | 32.3 ± 2.3 | 11.1 ± 0.3 | 216 ± 11 (511) |
+
+One failure asks again for every sense that has changed since the last success, half of them or so; the next successes give up those that do not matter, as they did at the start. What grows is the number of units.
+
 **What it will not notice.** If later the light stops mattering, nothing fails, and nothing is learned: in 40 sketched lives `use` is not tried once with the light on the right in the 72 needs that follow. The network notices a world that becomes stricter, never one that becomes looser. (S18's push tries an act once; something would have to try it again from time to time.)
 
 *Tried and left out:* holding an act back where S18's push has found that it can't work. It learns a little sooner (13.1 ± 0.3), but after the change what the push had settled is no longer true, and only 28 lives of 40 hold the order again.
