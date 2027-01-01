@@ -31,7 +31,7 @@ clear_units      : rate=100
 used             : HOLD, relay=WANT, clear=W53.reset
 free             : w=20
 free.until       : w=60
-pick             : w_in=3 ?PICK_IN, w_self=2, w_ei=4, w_ie=12
+pick             : w_in=3 ?PICK_IN, w_self=2, w_ei=4 * min(1, 64 / UNITS), w_ie=12     # all free units push one brake: past 64 of them each pushes less, or none ever wins (units_alone)
 answer           : w_in=3 ?ANSWER_IN, w_self=0.5 ?ANSWER_SELF, w_ei=4, w_ie=12
 answer.until     : w=300
 settled_answer   : w=20, veto=250

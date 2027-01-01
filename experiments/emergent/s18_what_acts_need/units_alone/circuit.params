@@ -1,0 +1,30 @@
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16}
+HOLD = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+WIRING = "even"
+tonic            : rate=47
+ended_on, shown, clear_units : rate=100
+settle           : rate=200                      # all the latches it clears have to go at once
+errand, at       : HOLD, relay=WANT, clear=W53.reset
+# the values of 1_bench from here on
+line             : AND
+HOLD_BACK = {push: 9 ?PUSH, hold: 5 ?HELD, call: 120 ?CALL_IN}
+case.line        : w=HOLD_BACK.hold, p=1
+sensed           : w=9
+case.sensed      : w=HOLD_BACK.push
+case.noted       : w=HOLD_BACK.call * LINES_ON / 3
+recalled         : AND
+recognised       : w=9
+known            : w=9
+unknown          : AND
+strange          : w=0.5 ?STRANGE
+used             : HOLD, relay=WANT, clear=W53.reset
+free             : w=20
+free.until       : w=60
+pick             : w_in=3 ?PICK_IN, w_self=2, w_ei=(4 * min(1, 64 / UNITS) ?PICK_EI), w_ie=12
+settled_pick     : w=20, veto=250
+pick.until       : w=300
+noted            : AND
+done             : w=0.8 ?DONE
