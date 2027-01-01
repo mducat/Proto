@@ -6,4 +6,5 @@ TOLD = 11
 LINES = TOLD + SENSES
 ACTS = int(36 ?ACTS)
 TURN = int(12 ?TURN)                 # from this act on `use` works with the light on one side only
+EARLY = 0 ?EARLY
 ERR = 0 ?ERR                         # the share of the acts felt the wrong way round

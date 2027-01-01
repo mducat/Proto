@@ -10,7 +10,9 @@ part "given"
     input choosing, any_aim
     input aims : CHANNELS
     input came                                  # what the act did is felt
+    input moving                                # the body is on its way
     input lull, renewed                         # the pause after it, its end
+    hand_down = tonic & lull                    # what times the pause
     bus go : CHANNELS                           # the race: here it only sums what the push sends
 
 find_needed(came)
@@ -22,6 +24,7 @@ def listen_again():
     for q in range(SENSES):
         for i in SENSE_LINES[q]:
             other[i] = any(was[j] for j in SENSE_LINES[q] if j != i)
+    lasting = slow(any(hand_down))                               # the pause has lasted a tenth of a second
     in act:
         for q in range(SENSES):
             for i in SENSE_LINES[q]:
@@ -29,11 +32,12 @@ def listen_again():
                 alike[q] <~ was[i] cleared by replaced[i]
         # nothing came of it where, by all it still asks for, it has worked: it needs something it no longer hears
         unforeseen = missed & worked_before & !any(changed)
-        state surprised cleared by renewed, new_question
+        state surprised cleared by renewed, new_question, moving # a pause that lights just before the body sets off is no failure: it is called back, and nothing is written yet
         surprised <- unforeseen
+        blaming = lasting & surprised
         again = any(steady)
         for q in range(SENSES):
-            blamed[q] = surprised & clear_of[q] & !alike[q]      # the senses that are not as they were the last time it worked
+            blamed[q] = blaming & clear_of[q] & !alike[q]        # the senses that are not as they were the last time it worked
             asks[q] += blamed[q]
             asks[q] <~ again when blamed[q] cleared by odd[q]    # asked for again, whole, until the act works with it changed
 

@@ -21,11 +21,12 @@ S18's rule is Mill's method of agreement: *an act that works again although a se
 > An act that fails where, by all it still asks for, it should have worked, needs something it no longer hears. It asks again for the senses that are not as they were the last time it worked.
 
 - **"Where it should have worked"** is read on what S18's circuit already has: the act has worked before, and none of the senses it asks for is otherwise than it was then. So most failures say nothing: `take` tried far from the thing was bound to fail, and the act knows it. In S18's world, where nothing changes, such a failure never happens in the sketch. (In its lives the only ones were the fault of the world that `SENT_BACK` mends: an act after a lost need, the body beside the thing and its senses cleared.)
+- **A failure has to last** a tenth of a second before anything is written. Once in some 250 needs the pause that ends an act lights before the body has set off ([S08](s08_found_situations.md)'s race); the setting off calls it back, and the judgement with it.
 - **Which sense** is not known: all those that are not as they were are asked for again, here the light and, most often, the thing wanted. S18's rule sorts them out: the next time the act works with another thing wanted, that one is given up again.
 - **What an act remembers** has to be the last time it worked, sense by sense; S18's circuit keeps every time it did, and then nothing is ever to blame (the sketch's last line below). What a sense says at a success now wipes what it said before (one-shot synapses, cleared by the sense's other lines).
 - **The demand is written again at one go**, on synapses of its own, as strong as the first ones (9 mV), and S18's `odd` wipes them as it wears the others.
 
-Nothing tells the network that the world has changed, and no reward enters the rule. 4,180 neurons more than S18's 53,400. Without it the circuit is S18's, the same to the shape (`deaf`, the lesion).
+Nothing tells the network that the world has changed, and no reward enters the rule. 4,360 neurons more than S18's 53,400. Without it the circuit is S18's, the same to the shape (`deaf`, the lesion).
 
 ## The sketch (`sketch.py`: S18's, with its choice as measured on spikes; 40 lives a line)
 
@@ -58,6 +59,7 @@ What to expect of the lives:
 ## The checks on spikes, before any life (Brian2)
 
 - *The rule's part alone* (`rule_alone/`, read by its `check.py`): three sets of 36 acts drawn by lot, `use` at the store most often, the store opening with the light on the left only from the 12th act on; in two of the sets one act in ten is felt the wrong way round. Eleven acts failed where they should have worked. After each act the twenty demands are as the rule says: 2,160 readings, none wrong. Asked for again, a sense is at 9.0 mV at once; given up, at 0.00. A success misjudged costs an act a sense it needs, and the next failure for want of it gives it back.
+- *The guard*: two sets of 16 acts, most of them walks whose pause is lit 60 ms before the body sets off: nothing is written (640 readings, none wrong). Without the guard the same pauses write (one set of 16: `go` asks again for three senses, 20 readings of 320 wrong). In a true failure the judgement comes 50 ms after the pause begins, the writing from 150 ms on, well within its 250.
 
 ## The runs, the bars, the stop rule
 

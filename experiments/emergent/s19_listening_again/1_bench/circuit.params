@@ -65,8 +65,9 @@ came : w=9
 nothing_came : AND
 # listening again (`AGAIN`)
 other            : w=9
+lasting          : w=3 ?LASTING                   # for a pause of 250 ms
 in act:
-    replaced, unforeseen, blamed : AND
+    replaced, unforeseen, blaming, blamed : AND
     surprised    : HOLD, relay=WANT, clear=W53.reset
     again        : w=9
     asks.blamed  : w=20                            # what is to be written has to fire: a sense given up has no spikes of its own

@@ -1,4 +1,5 @@
 # Acts at places drawn by lot, `use` at the store most often, their effects given by the world's rule (`ERR`: the share felt the wrong way round, a failure for a success or a success for a failure).
+# `EARLY`: the share of the walks whose pause lights 60 ms before the body sets off.
 # After each, what every act still asks for: the demand it started with, and the one written since (`check.py` replays the rule on the same acts).
 experiment S19R
 conditions "again"
@@ -11,7 +12,7 @@ schedule:
     rng = draw(501)
     on learning
     for n in range(ACTS):
-        c, thing, side = [0, 1, 1, 3, 3, 3, 3, 3][int(rng.integers(8))], (n // 2) % 3, int(rng.integers(2))
+        c, thing, side = ([0, 0, 0, 0, 2, 2, 3, 3] if EARLY else [0, 1, 1, 3, 3, 3, 3, 3])[int(rng.integers(8))], (n // 2) % 3, int(rng.integers(2))
         place, holds = int(rng.integers(3)), int(rng.integers(2))
         if rng.random() < 0.8 and c in (1, 3):
             place, holds = (1, 0) if c == 1 else (2, 1)          # mostly where it can work
@@ -28,6 +29,13 @@ schedule:
         on any_aim
         wait 200
         if works_:
+            if c in (0, 2):                                      # a walk
+                if rng.random() < EARLY:                         # the pause lights before the body sets off, which calls it back (S08's race, 1 walk in some 1,000)
+                    pulse lull for 60
+                    wait 60
+                on moving
+                wait 200
+                off moving
             pulse came for 200
             wait until brought within 200
             for i in lines:                                      # what it brings changes the senses at once
