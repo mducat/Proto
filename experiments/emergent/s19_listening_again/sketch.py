@@ -12,6 +12,7 @@ record "last": what an act remembers is the last time it worked, sense by sense.
 heard  "all": every sense is heard for good (S13's circuit), with S17's step as in the others.
 slip   the share of the acts that would work and do not, by chance, all along the life.   fault: the share whose success is misjudged, as in S18's sketch.
 back   from that need on the light no longer matters.   hold: mV that hold an act back where S18's push has found that it can't work (tried, and left out).
+paid   0: no need met ever brings reward.
 A unit answers again when what it was found on is back: a sense heard once more and given up again costs the units found meanwhile, not what had been learned."""
 import sys
 
@@ -22,7 +23,7 @@ RIGHT = (0, 1, 0, 2, 2, 3)                 # go, take, back, use: what is right 
 KEEN = 3.0                                 # mV: what an act must ask with for a sense to be heard
 
 
-def life(seed, give=0.0, hold=0.0, turn=10**9, back=10**9, record="last", heard="found", slip=0.0, fault=0.0, m=1, step=.18, push=4.0, needs=96, beta=12.8, habit=.04, w0=2.0, spare0=2.0, w_max=7.0, cost_stay=.03, cost_walk=.3, a_w=.015, r_w=3.7, leak=.4,
+def life(seed, give=0.0, hold=0.0, turn=10**9, back=10**9, record="last", heard="found", paid=1, slip=0.0, fault=0.0, m=1, step=.18, push=4.0, needs=96, beta=12.8, habit=.04, w0=2.0, spare0=2.0, w_max=7.0, cost_stay=.03, cost_walk=.3, a_w=.015, r_w=3.7, leak=.4,
          v0=.7, v_max=6.0, a_v=.006, r_v=.4, c_v=.003, k_sig=72.0, r0=1.02, cap=100.0, floor=1.25, t_stay=1.3, t_walk=3.0, t_need=90.0):
     """One life: (acts: need, place, side, want, what it did, whether nothing foretold that it would fail), (needs: met, acts, acts that were not the right one), the senses heard after each need, the units found."""
     rng, chance = np.random.default_rng(seed), np.random.default_rng(10_000 + seed)
@@ -119,7 +120,7 @@ def life(seed, give=0.0, hold=0.0, turn=10**9, back=10**9, record="last", heard=
                     pay_worth(x, a_v * better - a_v * worse)
                 pay_worth(y, -c_v * share)
                 x = y
-            if reward:
+            if reward and paid:
                 pay_want(u, k, r_w)
                 if prev is not None:
                     pay_want(*prev, leak * r_w)
@@ -183,7 +184,7 @@ if __name__ == "__main__":
     how = {}
     for a in sys.argv[1:]:
         k, v = a.split("=")
-        how[k] = v if k in ("record", "heard") else int(v) if k in ("turn", "back", "needs", "lives", "m") else float(v)
+        how[k] = v if k in ("record", "heard") else int(v) if k in ("turn", "back", "needs", "lives", "m", "paid") else float(v)
     if how:
         turned = how.get("turn", 10**9) < how.get("needs", 96)
         print((TURNED if turned else STILL) + "\n|" + "---|" * (12 if turned else 6))

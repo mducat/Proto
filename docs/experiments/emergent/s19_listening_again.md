@@ -61,7 +61,7 @@ What to expect of the lives:
 
 ## The runs, the bars, the stop rule
 
-Tuning seeds 0 to 3, 96 needs, the GPU; the worlds of S18's step 4 up to the change, the same draws. `again`, then `deaf` and `every sense`: twelve lives, some three hours.
+Tuning seeds, 96 needs, the GPU; up to the change the worlds of S18's step 4, the same draws. Twelve lives, some two hours and a half: `again` and `deaf`, the lesion, seeds 0 to 3; `again unpaid`, no reward ever, seeds 0 and 1, 24 needs with the change after the 12th; `every sense`, seeds 0 and 1.
 
 | `again`, 4 lives | Foretold | Bar |
 |---|---|---|
@@ -71,10 +71,11 @@ Tuning seeds 0 to 3, 96 needs, the GPU; the worlds of S18's step 4 up to the cha
 | 4. Acts too many a need, the last 24 needs | 0.8 | 3 or fewer in 3 or more |
 | 5. Needs met, of the 48 after the change | 46.8 | 44 or more on average |
 | 6. `deaf`: the light heard; acts too many a need over the last 24 | never; 24 | never in 4 of 4; 10 or more in 4 of 4 |
+| 7. `again unpaid`, 2 lives: the light given up, then heard again; wants; the order | by need 8; from the 2nd to the 6th need after the change; none over 2.1 mV; none | 2 of 2; none over 2.5 mV; none |
 
-**With no bar:** `every sense` against `again`, seed by seed (foretold: 9 needs met fewer after the change, and 5 acts too many more a need at the end, but some of its lives do well: four can't settle it). The first act of a need after the change. The need lost to an old lesson.
+**With no bar:** `every sense` against `again` on the same seeds (foretold: 9 needs met fewer after the change, and 5 acts too many more a need at the end, but some of its lives do well: two can show it, not settle it). The first act of a need after the change. The need lost to an old lesson.
 
-**Stop rule, after the four lives of `again`:** the light not heard again by the 24th need in 2 or more, or a sense the acts need not heard at the end in 2 or more, or demands written again before the change in 3 or more: refuted, and written so; the two other cells are not run. No value changes once a life is read.
+**Stop rule, after the four lives of `again`:** the light not heard again by the 24th need in 2 or more, or a sense the acts need not heard at the end in 2 or more, or demands written again before the change in 3 or more: refuted, and written so; the other cells are not run. No value changes once a life is read.
 
 *Forecast against us:* `unforeseen` is a gate that has to stay shut through some 300 acts that fail as they should, and opens a latch. If it lets a few spikes through, senses come back for nothing before the change; look there first.
 
