@@ -1,0 +1,595 @@
+# S09.2's bench and life (three needs, what meets each kept in a store, the order of acts learned from reward), the keys of step 3: KEYS things said
+# to be keys, one of which opens each store, told to nobody. The world moves the body where the network names a place, opens a store to its key and
+# says no to another (the key then leaves the hand), and nothing else.
+#   taught    right after the showing, each store asked once: the share named right.   before: asked for a store's key then, nothing is named.
+#   found     of the three stores, those whose key was found (their need met at least once).
+#   tries     keys tried at a store the first time its need is met (by chance order, (KEYS + 1) / 2).
+#   repeats   keys tried again at a store after its no, a need in which a key was tried.
+#   known     once a store's key was found, the later needs of that store in which no key had to be proposed.
+#   sent      along the life, the places the store named right when asked (the key: once it was found).
+#   learned, after, acts, met_last, seconds   S09's: the last six needs all met in 4.5 acts or fewer; from which need; acts, share met, time of those.
+#   first_s   seconds of the need in which a store's key is found.
+# "marked": the result.   "no mark": the synapses of the mark weigh nothing.   "told": which key opens a store is shown with the rest (S09.2's agent
+# on this circuit).   "led": as marked, the want of each act given by the world (the memory and the marks alone: what the errand's learning adds).
+# S12.2: the acts are not shown. When an effector moves, the body feels whether the movement was the one wished (`felt_right`) or another
+# (`felt_other`); a movement that was not wished brings nothing. Scores added: fumbles (movements not wished, a need).
+# "tried": the result.   "acts shown": the world leads the right effector at each act, nothing of the acts is learned (S10.4's agent on this
+# circuit).   "unpunished": a movement not wished takes nothing from the synapses.   "led": as tried, the want of each act given by the world.
+#   seen, apart   after the showing each store and key is looked at again: the token its look calls; the things whose cells where the network
+#   stands fire alone (a probe `at` on `current`, as `name` on `shown`). NEEDS_MET=0 runs the showing and this check only (2 minutes).
+# "one pool": as tried without the second shared inhibition on `current` (`one_stands`): things shown late light things shown early.
+# S11.3: caution on the choice of a want. Scores added: the time of each choice ("choice ms", labelled by the need, the situation and what the act
+# before brought), whether an act brought nothing ("fruitless"), the strength of caution's drive after each need ("caution", mV).
+#   caution_early, caution_peak, caution_end   the strength after the first three needs, its highest, after the last six.
+#   wait_early, wait_late      ms of a choice in the first three needs and in the last six (a need's first choice left out: it waits for the errand).
+#   wait_after_nothing, wait_after_came   ms of the choice that follows an act that brought nothing, or something.
+#   acts_early, fruitless_early, fruitless, seconds_early   acts and seconds of the first three needs; the share of acts that brought nothing.
+# "cautious": the result.   "as S12": no caution (S12.2's agent on this circuit).   "frozen": caution stays at its start.   "unheeded": an act that
+# brings nothing pays nothing.   "free": holding back costs nothing.   A name can give values: "caution 3.5" (mV at the start), "brake 0.3" (mV).
+# The fixed step: an act that ends with nothing felt lowers its want by a step, whatever it lasted, on synapses of their own (`tested`). No caution.
+# "fee 1": the step (0.3 and 3: that many times it).   "no fee": the same synapses, nothing taken from them (its lesion).
+# "unworn" in a name: the synapses the reward pays do not wear as their channel fires ("fee 1 unworn": a want loses weight by the step alone, or
+# when the situation's worth falls; "no fee unworn": by that fall alone).
+# "whole" in a name ("whole fee 3", "whole no fee"): a want's weight before any pay (2 mV) sits on the step's synapses, which wear as the paid ones
+# do; the paid ones start at nothing. One weight and one floor for the wear and the step (on synapses of their own the step left a useless walk
+# ahead for good: "fee 1" met 4 needs of 8).
+# At each choice the situation's worth for each want is read ("worth c", and "spare c" on the step's synapses; labelled by the need and the act),
+# with the unit that holds the situation ("unit"): what an act took from its want is the difference between two choices in the same situation.
+# S14.1: the agent S11.3 reported ("whole fee 3": the step, no caution; a hop named two beats), with S13's signal of progress in the place of S08's.
+# Nothing else is changed, and no value of either is tuned here. Scores added: the two signals from a key's drop after the world's no to the end of
+# the act ("no worse", "no better", Hz a cell over "no ms"; labelled by the need), from the reward to the note's start ("paid" for `better`, "end
+# worse", over "paid ms"); each unit's worth as a need ends ("now v s", mV, as S13.2); the keys refused in a need ("refusals"). In the rows kept
+# before 2026-12-31 10:30 these four rates were read before their event (a read looks back) and say nothing: they have no "no ms" or "paid ms".
+#   after, learned     S09's (above), over lives of 48 needs: the need from which six in a row are met in 4.5 acts or fewer; whether the last six are.
+#   met_late, acts_late, seconds_late   needs 25 to 48: the share met, the acts and the seconds of those met.
+#   refusals_late      keys refused from the fourth need on, a life.   charged: `worse` after those, Hz a cell from the drop to the act's end.
+# "one agent": the result.   "as S11": S08's signal (S11.3's agent as reported, to the bit).   "unpaid": no reward is ever given (nothing is to be
+# written).   "no step": an act with nothing felt takes nothing (the step's lesion, under this signal).   "forgiven": the world's no is not read as
+# a fall (`worse` closed from the no to the next choice).   "charged end": the end of a need read as a fall (S13's lesion).   "one wear": a want's
+# weight before any pay wears at the signal's cost, a third of S11.3's.
+# S14.2: S14's agent with S15.3's piece ("listens") and S18's rule, in a world with two senses more that say nothing of what to do: which thing is
+# wanted, fixed in a need, and a side drawn by lot at each arrival.
+# "as S11 listens needed": the result.   "as S11 listens all": the rule's lesion, every sense heard for good in the same world.
+# "as S11 listens": the world without them (S15.4's circuit, to the bit): what the two senses cost.   "listens needed": the result with S13's signal.
+#   needless   the useless senses still heard at the end (of 2).   needed: the three others still heard.   deaf: the need from which no useless one is.
+#   units_used the units a choice was made on.   own, again, misnamed, lost: S15.4's.
+experiment S14B                            # its environment: S14B_GPU, S14B_ONLY, S14_SEEDS
+conditions "as S11 listens needed", "as S11 listens all", "as S11 listens"
+extra "listens needed"
+seeds "S14"
+judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
+
+use "lib/emergent/recruited_tokens"
+
+LAST = 6
+
+def of(kind):
+    return [r[2] for r in reads(kind)]
+def mean_of(values):
+    return float(np.mean(values)) if len(values) else None
+def good(i):                               # six needs in a row from the i-th, all met, in 4.5 acts or fewer on average
+    acts, met_ = of("acts")[i:i + LAST], of("met")[i:i + LAST]
+    return len(acts) == LAST and all(met_) and np.mean(acts) <= 4.5
+def first_good():
+    _found = [i for i in range(len(of("acts")) - LAST + 1) if good(i)]
+    return float(_found[0] + 1) if _found else None
+def hand_from():                           # the act from which ten in a row are made with the right effector
+    _xs = of("hand right")
+    _found = [i for i in range(len(_xs) - 9) if min(_xs[i:i + 10]) == 1]
+    return float(_found[0]) if _found else None
+def apart():                               # the things whose cells where the network stands fire alone (no other thing's at over a third of their rate)
+    _hz = {}
+    for _label, _, _got in reads("stands"):
+        _o, _t = (int(x) for x in _label.split())
+        _hz.setdefault(_o, {})[_t] = _got or 0.0
+    _alone = [max(v for t, v in row.items() if t != o) < row[o] / 3 for o, row in _hz.items()]
+    return float(np.mean(_alone)) if _alone else None
+def first_met():                           # for each store, the need in which it first opened
+    _first = {}
+    for _n, (_role, _met) in enumerate(zip(of("role"), of("met"))):
+        if _met and _role not in _first:
+            _first[_role] = _n
+    return _first
+def later():                               # the needs of a store after the one in which its key was found
+    _first = first_met()
+    return [_n for _n, _role in enumerate(of("role")) if _role in _first and _n > _first[_role]]
+
+measure taught = correct("taught")
+KEEN = 3                                   # mV: a demand under a third of what it starts at drives nothing (S18)
+def hearing():                             # by need (0: before the first), the senses one act at least asks for
+    _all = {}
+    for _kind in {f"hears {k} {q}" for k in range(CHANNELS) for q in range(SENSES)}:
+        for _label, _, _w, *_ in reads(_kind):
+            _all.setdefault(int(_label), set())
+            if _w > KEEN:
+                _all[int(_label)].add(int(_kind.split()[2]))
+    return _all
+def deaf_from():
+    _all = hearing()
+    _late = [n for n, q in _all.items() if any(i > 2 for i in q)]
+    return None if not _all or max(_all) in _late else float(max(_late) + 1 if _late else 0)
+measure needless = float(sum(q > 2 for q in hearing()[max(hearing())])) if hearing() else None
+measure needed = float(sum(q <= 2 for q in hearing()[max(hearing())])) if hearing() else None
+measure deaf = deaf_from()
+measure units_used = float(len({_got for _, _, _got in reads("unit") if _got is not None and _got >= 0}))
+measure met_all = float(np.sum(of("met"))) if len(of("met")) else None
+measure met_known = mean_of(of("met")[3:])
+measure again = float(sum(int(_l.split()[0]) > 1 for _l, _, _ in reads("note new")))
+measure own = mean_of([_got < 10 for _l, _, _got in reads("note new") if int(_l.split()[0]) > 1])
+measure own_first = mean_of([_got < 10 for _l, _, _got in reads("note new") if int(_l.split()[0]) == 1])
+measure misnamed = float(sum(_got in (3, 4, 5) for _l, _, _got in reads("sent") if _l.endswith("key")))
+measure lost = float(sum(_got != _exp for _l, _exp, _got in reads("sent") if _l.endswith("key")))
+measure before = mean_of([g is None for g in of("before")])
+measure found = len(first_met()) / NEEDS if len(of("role")) else None
+measure tries = mean_of([of("tries")[_n] for _n in first_met().values()])
+measure repeats = mean_of([r for r, t in zip(of("repeats"), of("tries")) if t > 0])
+measure known = mean_of([not of("sought")[_n] for _n in later()])
+measure sent = correct("sent")
+measure learned = float(good(max(0, len(of("acts")) - LAST))) if len(of("acts")) else None
+measure after = first_good()
+measure acts = mean_of([a for a, m in zip(of("acts")[-LAST:], of("met")[-LAST:]) if m])
+measure met_last = mean_of(of("met")[-LAST:])
+measure seconds = mean_of([a for a, m in zip(of("seconds")[-LAST:], of("met")[-LAST:]) if m])
+measure first_s = mean_of([of("seconds")[_n] for _n in first_met().values()])
+measure kept = correct("kept")
+measure seen = correct("seen")
+measure apart = apart()
+measure fumbles = float(np.sum(of("fumbles"))) if len(of("fumbles")) else None
+measure fumbles_late = mean_of(of("fumbles")[3:])
+measure hand_right = mean_of(of("hand right")[-40:])
+measure hand_from = hand_from()
+def choice_ms(a, b, prev=None):            # the choices of needs a to b: how long each took (a need's first is left out), after what
+    _out = []
+    for _label, _, _got in reads("choice ms"):
+        _n, _, _prev = _label.split()
+        if a <= int(_n) < b and _prev != "first" and (prev is None or _prev == prev):
+            _out.append(_got)
+    return mean_of(_out)
+def share_fruitless(a, b):
+    return mean_of([_got for _label, _, _got in reads("fruitless") if a <= int(_label) < b])
+measure caution_early = mean_of(of("caution")[:3])
+measure caution_peak = float(np.max(of("caution"))) if len(of("caution")) else None
+measure caution_end = mean_of(of("caution")[-LAST:])
+measure wait_early = choice_ms(0, 3)
+measure wait_late = choice_ms(len(of("acts")) - LAST, 10**9)
+measure wait_after_nothing = choice_ms(0, 10**9, "nothing")
+measure wait_after_came = choice_ms(0, 10**9, "came")
+measure acts_early = mean_of(of("acts")[:3])
+measure seconds_early = mean_of(of("seconds")[:3])
+measure fruitless_early = share_fruitless(0, 3)
+measure fruitless = share_fruitless(0, 10**9)
+def late(kind, a=24, only_met=True):       # a score of the needs from the a-th on (those met)
+    return [x for x, m in zip(of(kind)[a:], of("met")[a:]) if m or not only_met]
+measure met_late = mean_of(late("met", only_met=False))
+measure acts_late = mean_of(late("acts"))
+measure seconds_late = mean_of(late("seconds"))
+measure refusals_late = float(np.sum(of("refusals")[3:])) if len(of("refusals")) else None
+measure charged = mean_of([_got for _label, _, _got in reads("no worse") if int(_label) >= 3])
+
+# what the protocol shows goes by relays, which answer some 150 ms late: what goes by one starts that much earlier
+AHEAD = 100
+
+def glance(what, ms, ahead=0):             # what: ("need", i), ("look", its features) or ("kind",)
+    if what[0] == "need":
+        pulse told_need[what[1]] for ms + LAG
+    elif what[0] == "kind":
+        pulse told_kind for ms + LAG
+    else:
+        for f in what[1]:
+            pulse told_look[f] for ms + LAG
+    wait LAG - ahead
+
+def take_in(t, what):                      # a new thing: a token recruited in `shown` (t: its probe)
+    # the pool is opened before the look comes (it comes by a relay, 50 ms sooner or later with the seed): a look that came first lit, for
+    # that long, the token of a known thing sharing a feature, which then stood under the new one (seed 9: a store proposed as a key)
+    glance(what, 300, ahead=AHEAD)
+    pulse new_shown for 300 + AHEAD
+    wait AHEAD
+    wait 100
+    pulse write_shown, called[t] for 200
+    wait 200
+
+def stand(t):                              # the token shown gets its assembly in `current` (the library's `recruit_current`, its probe taught)
+    pulse new_current for 250
+    wait 50
+    pulse write_current, called_at[t] for 200
+    wait 250
+
+def meet(t, what):                         # a new thing, linked to nothing
+    pulse clear_kind for 250
+    clear_all()
+    take_in(t, what)
+    stand(t)
+
+def recall(what):                          # a known thing: its token in both areas
+    clear_all()
+    glance(what, 150)
+    wait 300
+
+def shown_next(what, r, t=None):           # a thing shown, with the relation that leads to it from where the network stands; t: its probe if new
+    pulse clear_shown, clear_link for 250
+    wait 250
+    if t is None:
+        glance(what, 350)
+        wait 150
+    else:
+        take_in(t, what)
+        glance(what, 350)
+    # the relation is named well before the pool opens, and the links are held down until then (S09: two links on the same cells otherwise)
+    pulse told_rel[r], told_inv[INV[r]] for 250 + LEAD
+    pulse clear_link for LEAD
+    wait LEAD - LAG
+    pulse told_new_link for 250 + LAG      # by relays, as the network writes a fact itself: started that much earlier
+    wait 100
+    pulse told_write_link for 150 + LAG
+    wait LAG + 200
+    pulse clear_current for 250            # it stands there now
+    wait 250
+    if t is None:
+        wait 200
+    else:
+        stand(t)
+
+def file_under(t=None):                    # the thing where the network stands is one of the kind (t: the kind's
+    pulse clear_shown, clear_link, clear_kind for 250   # number if it is new): written under the kind's cells
+    wait 250
+    if t is None:
+        glance(("kind",), 350)
+        wait 150
+    else:
+        take_in(t, ("kind",))
+        glance(("kind",), 350)
+    if t is None:
+        pulse told_listing for 250 + LAG   # by a relay: started that much earlier
+        wait LAG
+    pulse filing for 500
+    if t is not None:
+        pulse new_kind for 250
+    wait 100
+    pulse write_kind for 150
+    wait 200
+    pulse clear_current, clear_kind for 250   # it stands at the kind now
+    wait 250
+    if t is None:
+        wait 200
+    else:
+        stand(t)
+
+def named():                               # the token left lit, as the world hears it
+    wait until *[name[_t] for _t in range(TOKENS)] within 300 from now
+    return None if which is None else int(which.split("_")[1])
+
+def answer(expected, kind, tag):           # the clock's question, awaited: the token left lit
+    wait until answered within 8000 from now
+    _named = named() if which is not None else None
+    score _named as kind expect expected label tag
+    return _named
+
+def probe(i, aim, expected, kind, tag):    # the same question, asked from outside
+    on need_now[i]
+    wait 100
+    if aim == TO_THING:
+        on probe_far
+    else:
+        on probe_near
+    _named = answer(expected, kind, tag)
+    off probe_far, probe_near
+    off need_now[i]
+    pulse clear_answer for 500
+    wait 800
+    return _named
+
+def store_in_view(look):
+    for f in look[1]:
+        on store_look[f]
+def store_gone(look):
+    for f in look[1]:
+        off store_look[f]
+def key_in_view(look):
+    for f in look[1]:
+        on key_look[f]
+def key_gone(look):
+    for f in look[1]:
+        off key_look[f]
+
+def sensed():                              # the world has the two senses more
+    return "needed" in condition.split() or "all" in condition.split()
+def many_units():                          # the constants are read here with no condition: `UNITS` alone would leave out the last units
+    return UNITS_NEEDED if "needed" in condition.split() else UNITS_ALL if "all" in condition.split() else UNITS
+
+def toss_for(body, tosses):                # one side or the other, whatever was there before (400 ms: after 200 the side cleared came back, S18)
+    if sensed():
+        body["side"] = int(tosses.integers(2))
+        if body["side"] == 0:
+            pulse toss_left for 400
+        else:
+            pulse toss_right for 400
+
+def errand_for(n, i, body, ways, effect, fit, key_things, stores, place_of, token_of, seen_as, found, notes, tosses):   # one need, from its onset to its end
+    question "need %d" % n
+    _t0, _acts, _is_met, _lost, _blank = now(), 0, False, None, 0
+    _refused, _repeats, _sought, _fumbles = [], 0, False, 0
+    notes.setdefault(i, 0)
+    _prev = "first"                        # what the act before brought: "came", "nothing", "fumble" (a need's first choice: "first")
+    if body["holds"] is not None:          # a key left in the hand goes back to its place
+        key_gone(seen_as[body["holds"]])
+    body["holds"], body["sense"] = None, 0
+    pulse new_question for 600             # long enough for what a state keeps of itself to run down
+    wait 800
+    if sensed():
+        pulse shown_thing[i] for 200
+        toss_for(body, tosses)
+        wait 250
+    on need_now[i]
+    pulse ended_on for 100
+    while now() - _t0 < W_NEED:
+        if "led" in condition:             # the want that serves, from where the body stands
+            if body["holds"] is None:
+                _lead = TO_HOLD if (body["sense"] == 1 and body["at"] in key_things) else TO_THING
+            else:
+                _lead = TO_OPEN if body["at"] == stores[i] else TO_STORE
+            on led[_lead]
+        _tc, _came, _fumbled = now(), False, False
+        _no_at = None                          # when the world said no in this act, if it did
+        wait until *[held_case[_s] for _s in range(many_units())], aims[0], aims[1], aims[2], aims[3] within (CHOICE_FIRST if _acts == 0 else CHOICE_NEXT) from now
+        _unit = int(which.split("_")[-1]) if which is not None and which.startswith("held_case") else None   # the unit that stands for the situation, if one does
+        if _unit is not None:
+            body["units"].add(_unit)
+            for _c in range(CHANNELS):         # what each want is worth there as the choice opens
+                read weight now of fact[_unit] onto go[_c] as f"worth {_c}" label f"{n} {_acts}"
+                read weight now of tested[_unit] onto go[_c] as f"spare {_c}" label f"{n} {_acts}"   # and its synapses that an act with nothing felt lowers
+            wait until aims[0], aims[1], aims[2], aims[3] within (CHOICE_FIRST if _acts == 0 else CHOICE_NEXT) from now
+        _chose = which
+        if "led" in condition:
+            off led[_lead]
+        if _chose is None:
+            _lost = "nothing chosen"
+            break
+        _aim = int(_chose.split("_")[1])
+        _key_here, _store_here = body["at"] in key_things, body["at"] == stores[i]
+        _case = (3 if _store_here else 2) if body["holds"] is not None else (1 if _key_here else 0)
+        score _aim as "choice" expect None label f"{n} {_case}"
+        if sensed():
+            score body["side"] as "side" expect None label f"{n} {_case}"
+        score now() - _tc as "choice ms" expect None label f"{n} {_case} {_prev}"
+        score (-1 if _unit is None else _unit) as "unit" expect None label f"{n} {_acts}"
+        _acts, _ta = _acts + 1, now()
+        _wish = ["go", "take", "use"][BRINGS[_aim]]
+        if "acts shown" in condition:
+            _lead_hand = [_e for _e in effect if effect[_e] == _wish][0]
+            on led_hand[_lead_hand]
+        wait until *[fired[_e] for _e in range(EFFECTORS)] within 2500
+        if "acts shown" in condition:
+            off led_hand[_lead_hand]
+        if which is None:
+            _lost = "no effector fired"
+            break
+        _does = effect[int(which.split("_")[1])]
+        score float(_does == _wish) as "hand right" expect None label n
+        if _does == _wish:
+            pulse felt_right for 200
+        else:                                  # a movement that was not wished: felt, and it brings nothing
+            pulse felt_other for 200
+            _fumbles += 1
+            _does = "none"
+            _fumbled = True
+        if _does == "go":
+            if _aim == TO_THING:
+                wait until answered, offered within 9000 from now
+                _by = which
+                if int(LIT) and _by is not None and _by.startswith("answered"):   # a trace: what stood in `shown` and in `current` over the question's last stretches
+                    _spans = ((900, 900), (1350, 1350 + 129 * LONGER), (2700, 2700 + 129 * LONGER), (3200, 3200 + 258 * LONGER))   # named as with LONGER = 0, as long as the stretch is
+                    for _t in range(TOKENS):                                    # (beats 29 to 36, 26 to 36, 15 to 36, 12 to 36: a beat is 129 ms)
+                        for _w, _ms in _spans:
+                            read rate of name[_t] over _ms as f"lit {_w}" label f"{n} {_acts} {_t}"
+                            read rate of at[_t] over _ms as f"stood {_w}" label f"{n} {_acts} {_t}"
+                    for _w, _ms in _spans:                                      # and how much of the two areas of facts fired (a rate over all their cells)
+                        read rate of link_on over _ms as f"links {_w}" label f"{n} {_acts} on"
+                        read rate of link_back over _ms as f"links {_w}" label f"{n} {_acts} back"
+                _named = named() if _by is not None else None
+                if _by is not None and _by.startswith("answered"):   # the store was asked for the key
+                    if i in found:
+                        score _named as "sent" expect token_of[fit[i]] label f"{n} key"
+                    if _named not in place_of:                       # nothing named: the network may propose a key
+                        wait until offered within 9000 from now
+                        _by = which
+                        _named = named() if _by is not None else None
+                if _by is not None and _by.startswith("offered"):
+                    _sought = True
+                    score _named as "proposed" expect None label n
+            else:
+                _named = answer(token_of[stores[i]], "sent", f"{n} store")
+            _to = place_of.get(_named)
+            if _to is None:                    # no place named: the body stays where it is
+                _blank += 1
+                if _blank >= 3:
+                    _lost = "no place named, three times"
+                    break
+            else:
+                if _to != body["at"]:
+                    _way = ways[tuple(sorted((body["at"], _to)))]
+                    if body["at"] in stores:
+                        store_gone(seen_as[body["at"]])
+                    on moving
+                    wait _way
+                    off moving
+                    body["at"] = _to
+                    if _to in stores:
+                        store_in_view(seen_as[_to])
+                body["sense"] = 1 if _aim == TO_THING else 2
+                pulse arrived for 200
+                toss_for(body, tosses)
+                _came = True
+        elif _does == "take" and body["sense"] == 1 and body["at"] in key_things and body["holds"] is None:   # a key it came to for this need
+            body["holds"] = body["at"]
+            key_in_view(seen_as[body["holds"]])
+            pulse gained for 200
+            _came = True
+        elif _does == "use" and body["holds"] is not None and body["at"] == stores[i]:
+            _came = True                       # the world answers: yes or no
+            if body["holds"] != fit[i]:        # the wrong key: the world says no, and the key leaves the hand once the network has looked at it
+                _repeats += body["holds"] in _refused
+                _refused.append(body["holds"])
+                pulse refused for 200
+                wait until marked within 4000 from now
+                key_gone(seen_as[body["holds"]])
+                body["holds"] = None
+                pulse dropped for 400
+                _no_at = now()                 # the situation with a key goes out: a fall, to the signal (read below, once the act has ended)
+            else:
+                _is_met = True
+                pulse met_any for 200
+                if "unpaid" not in condition:
+                    pulse reward for 200
+                _paid_at = now()
+                wait until begun_note within 800 from now
+                _since = now() - _paid_at      # a read looks back: the two signals from the reward to the note's start, and how long that was
+                if _since > 0:
+                    read rate of better over _since as "paid" label n
+                    read rate of worse over _since as "end worse" label n
+                    score _since as "paid ms" expect None label n
+                if which is not None:          # the fact is being written: the key stays in the lock meanwhile
+                    wait until written within 6000 from now
+                    notes[i] += 1
+                    read rate of new_link over 1000 as "note new" label f"{notes[i]} {n} {i}"
+                    if "listens" in condition:
+                        read rate of known_already over 100 as "note heard" label f"{notes[i]} {n} {i}"
+                    if int(LIT):               # a trace: what stood in `shown` and in `current` as the fact was written (its last beats, from
+                        for _t in range(TOKENS):   # the key's look on, from the store's look on: a beat is 129 ms, the writing 4 beats before its end)
+                            for _w in (600, 1400, 2300):
+                                read rate of name[_t] over _w as f"note lit {_w}" label f"{n} {_t}"
+                                read rate of at[_t] over _w as f"note stood {_w}" label f"{n} {_t}"
+                        for _w in (600, 1400, 2300):
+                            read rate of link_on over _w as f"note links {_w}" label f"{n} on"
+                            read rate of link_back over _w as f"note links {_w}" label f"{n} back"
+                wait 100
+                score 0.0 as "fruitless" expect None label n
+                break
+        if not _fumbled:                       # a fumble is the hand's: the want is not at fault
+            score float(not _came) as "fruitless" expect None label n
+        _prev = "fumble" if _fumbled else "came" if _came else "nothing"
+        if _does == "none" and _aim in (TO_THING, TO_STORE):   # a want to go that moved nothing: the store is asked all the same, and the act ends after
+            wait until lull, renewed within 14000
+        else:
+            wait until lull, renewed within 2500   # the pause can light in part of its cells: the network goes on, and its next stage says so (S08.3)
+        if _no_at is not None and now() > _no_at:   # the two signals from the key's drop to the act's end (a read looks back), and how long that was
+            _since = now() - _no_at
+            read rate of worse over _since as "no worse" label n
+            read rate of better over _since as "no better" label n
+            score _since as "no ms" expect None label n
+        score now() - _ta as "act ms" expect None label f"{n} {_acts - 1} {_aim} {_prev}"   # how long the want's channel was open: what its synapses wear by
+        if which is None:
+            _lost = "an act did not end"
+            break
+        wait until rehanded within 4000
+        if which is None:
+            _lost = "the pause after an act did not end"
+            break
+    off need_now[i]
+    if not _is_met:
+        pulse settle for 300
+    if not _is_met and _lost is None:
+        _lost = "given up, its time was over"
+    cause f"lost: {_lost}" if _lost is not None
+    score _is_met as "met" expect True label n
+    score i as "role" expect None label n
+    score _acts as "acts" expect None label n
+    score (now() - _t0) / 1000 as "seconds" expect None label n
+    score len(_refused) + int(_is_met) as "tries" expect None label n
+    score _repeats as "repeats" expect None label n
+    score int(_sought) as "sought" expect None label n
+    score _fumbles as "fumbles" expect None label n
+    score len(_refused) as "refusals" expect None label n
+    _weighed = sorted(body["units"]) if sensed() else range(UNITS)   # of many units, those a choice was made on (a read takes time)
+    for _s in _weighed:                    # what each situation is worth, as the need ends
+        read weight now of sight[_s] onto worth as f"now v {_s}" label n
+    read weight now of wavering onto caution as "caution" label n
+    for _s in _weighed:                    # the worth of each want in each situation, as the need ends
+        for _c in range(CHANNELS):
+            read weight now of fact[_s] onto go[_c] as f"now {_s} {_c}" label n
+    if _is_met:
+        found.add(i)
+    if "needed" in condition.split():      # what each act still asks to hear
+        for _k in range(CHANNELS):
+            for _q in range(SENSES):
+                read weight now of demand[_k] onto asks[_k,_q] as f"hears {_k} {_q}" label n + 1
+    wait 1200
+
+schedule:
+    on tonic, floor_on, steady
+    wait 300
+    rng = draw(123)
+    others = [int(o) for o in rng.permutation(range(len(GOAL), OBJECTS))]
+    stores, key_things = others[:3], others[3:3 + KEYS]
+    roles = [int(i) for i in rng.permutation(3)]
+    right = [int(x) for x in rng.integers(0, KEYS, NEEDS)]   # the key of each store: the world's
+    fit = {i: key_things[right[i]] for i in range(NEEDS)}
+    does = [["go", "take", "use", "none"][int(_i)] for _i in draw(128).permutation(EFFECTORS)]
+    effect = {_e: does[_e] for _e in range(EFFECTORS)}
+    lengths, ways, start_at = draw(131), {}, -1
+    places = [start_at] + stores + key_things
+    for a in range(len(places)):
+        for b in range(a + 1, len(places)):
+            ways[tuple(sorted((places[a], places[b])))] = int(lengths.uniform(NEAR, FAR))
+    body = {"at": start_at, "holds": None, "sense": 0, "side": 0, "units": set()}
+    looks = [int(c) for c in draw(133).permutation(len(CODES))]
+    seen_as = {o: ("look", CODES[looks[j]]) for j, o in enumerate(stores + key_things)}
+    token_of, place_of, found, notes, tosses = {}, {}, set(), {}, draw(137)   # the sides' own draw, so that the ways and the keys stay S14's
+    pulse clear_prog, clear_units for 300
+    wait 400
+
+    # what each effector brings is shown to nobody: found by trying, from what the body feels
+
+    # shown once: what meets a need and the store it is kept in; the things that are keys. Which key opens a store: only when "told"
+    on learning
+    for i in range(NEEDS):
+        meet(i, ("need", i))
+        token_of[stores[i]] = 3 + i
+        shown_next(seen_as[stores[i]], R_KEPT_IN, 3 + i)
+    token, kind_token = 6, None
+    for k in key_things:
+        meet(token, seen_as[k])
+        token_of[k] = token
+        token += 1
+        if kind_token is None:
+            file_under(token)
+            kind_token = token
+            token += 1
+        else:
+            file_under()
+    if "told" in condition:
+        for i in range(NEEDS):
+            recall(seen_as[stores[i]])
+            shown_next(seen_as[fit[i]], R_OPENED_BY)
+            found.add(i)
+    place_of = {t: o for o, t in token_of.items()}
+    wait 300
+    pulse clear_kind for 250                 # the kind last listed is let go first: its things would be called where the network stands
+    wait 250
+    for _o in stores + key_things:           # each thing shown again: the token its look calls (a check of the showing)
+        recall(seen_as[_o])
+        score named() as "seen" expect token_of[_o] label f"thing {token_of[_o]}"
+        wait until offered within 250 from now   # where it stands, read for that long: its own cells, and no other thing's with them
+        for _t in range(TOKENS):
+            read rate of at[_t] over 250 as "stands" label f"{token_of[_o]} {_t}"
+    pulse clear_kind for 250
+    clear_all()
+    pulse new_question for 600
+    wait 800
+    for i in range(NEEDS):
+        probe(i, TO_STORE, token_of[stores[i]], "taught", f"{i} store")
+        if "told" in condition:
+            probe(i, TO_THING, token_of[fit[i]], "taught", f"{i} key")
+        else:
+            _n = probe(i, TO_THING, None, "asked", f"{i} key")
+            score (_n if _n in place_of else None) as "before" expect None label i   # a token that is no place sends the body nowhere
+    clear_all()
+
+    for n in range(int(NEEDS_MET)):
+        errand_for(n, roles[n % 3], body, ways, effect, fit, key_things, stores, place_of, token_of, seen_as, found, notes, tosses)
+    pulse new_question for 600             # the last errand is over: its end holds a question off
+    wait 800
+    for i in range(NEEDS):
+        probe(i, TO_STORE, token_of[stores[i]], "kept", f"{i} store")
+        if i in found:
+            probe(i, TO_THING, token_of[fit[i]], "kept", f"{i} key")
