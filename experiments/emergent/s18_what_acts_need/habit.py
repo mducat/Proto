@@ -54,7 +54,7 @@ def main(path):
     for r in rows:
         w = r["choices"]
         if r["self"] != SELF:
-            lesion.append((AFTER_A_RACE + r["rest"], r["self"], sum(a == b for a, b in zip(w, w[1:])), len(w) - 1))
+            lesion.append((AFTER_A_RACE + r["rest"], r["self"], w))
         elif r["rival"]:
             k, n = ahead.get(r["rival"], (0, 0))
             ahead[r["rival"]] = (k + sum(v == BACK for v in w), n + len(w))
@@ -65,8 +65,10 @@ def main(path):
     print("How often a choice is the one before it (chance: 0.25), by the time from the end of a race to the next one")
     for (ms, condition), (k, n, seeds) in sorted(again.items()):
         print(f"  {ms} ms  {condition:13s} {told(k, n)}   ({seeds} seeds)")
-    for ms, mv, k, n in lesion:
-        print(f"  {ms} ms  the winner's excitation of itself at {mv:g} for {SELF}: {told(k, n)}")
+    for ms, mv, w in lesion:
+        made = [v for v in w if v is not None]
+        print(f"  {ms} ms  the winner's excitation of itself at {mv:g} for {SELF}: {len(made)} choices made of {len(w)}"
+              + (f"; {told(sum(a == b for a, b in zip(w, w[1:])), len(w) - 1)}" if made else ""))
     print("How often `back` wins, fed a little more than the three others")
     for mv, (k, n) in sorted(ahead.items()):
         print(f"  {mv} mV  {told(k, n)}")

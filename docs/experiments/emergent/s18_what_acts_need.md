@@ -275,10 +275,47 @@ The side is given up at need 13 or 14 in every life: the first or second need af
 In brackets the choices, from one to three seeds a line; the standard errors are over them. The last column has two values for the six lines: what is left at 560 ms, and how fast it fades.
 
 - **What is left is small, and it fades fast.** A want fed 0.1, 0.2 or 0.4 mV more than the three others wins 0.61 ± 0.05, 0.78 ± 0.04 and 0.98 ± 0.01 of the time. On that scale the last race leaves 0.13 mV at 560 ms, which fades in 86 ms (75 to 98): near the 100 ms of the winner's slow excitation of itself, which nothing clears between two choices.
-- **With that excitation halved the habit is gone:** at 560 ms 0.30 ± 0.05 (99 choices, one seed), for 0.64, and every choice is still made.
+- **With that excitation halved the habit is gone:** at 560 ms 0.30 ± 0.05 (99 choices, one seed), for 0.64, and every choice is still made. With none at all no choice is (0 of 100, each given 2 s): what lets the network decide is what makes it repeat itself.
 - **The lives agree.** There a vain try also costs its want 0.03 mV, which leaves 0.10 mV at 560 ms and 0.01 at 660: the bench then gives 0.56 and 0.28. They have 0.50 ± 0.02 before the repair, 0.27 ± 0.02 after it.
 - **As a law:** *with nothing learned, an act is made again if the next choice comes soon after it ends: always within 0.4 s, two times in three at 0.6 s, as chance has it from 0.8 s on; and only between wants within some tenths of a millivolt.* A network that takes longer over its choices is less set in its ways, with no synapse changed; and the habit ends by itself once one act is paid.
 - People repeat themselves in the same way: in a choice between directions of movement, a model with such a trace (NMDA-like, 100 ms) explains why a hard choice is more often the last one again, and less so after a longer pause (Bonaiuto et al. 2016, [PMC5243027](https://pmc.ncbi.nlm.nih.gov/articles/PMC5243027)).
+
+### The sketch with its choice measured (written at 01:58 UTC on 2027-01-01, before any life of step 3 with 2 or 4 sides, of step 4 or of the report was read)
+
+Four numbers of the sketch came from a fit on S13's lives as written ([S17](s17_one_sense_less.md)). Two of them say how it chooses: how sharply the want ahead wins (2.5 a millivolt) and how much the act just made is favoured (0.8 mV). The bench above measures both: 12.8 a millivolt, and 0.13 mV before the repair, 0.04 after it. Put in place of the fitted ones, with nothing else changed (`life(..., beta=12.8, habit=0.13)` or `0.04`; 80 lives a line), they give the lives already read, most of them better:
+
+| Lives already read | | Read | Choice measured | Choice fitted |
+|---|---|---|---|---|
+| Every sense heard, 96 needs (S13's circuit as written, 8 lives: those of the fit) | acts | 2,007 ± 72 | 1,932 ± 19 | 2,082 ± 18 |
+| | needs met | 88.4 ± 1.1 | 89.8 ± 0.3 | 88.5 ± 0.3 |
+| | choices at the store with nothing in hand | 742 | 742 ± 12 | 825 ± 12 |
+| The same with S17's step (8 lives) | acts | 1,006 ± 38 | 1,060 ± 5 | 1,330 ± 14 |
+| | needs met | 95.5 ± 0.3 | 95.8 ± 0.0 | 94.4 ± 0.2 |
+| The senses its acts need, 96 needs (step 1, 8 lives) | acts | 868 ± 72 | 875 ± 12 | 964 ± 17 |
+| | six in a row by need 48 | 7 of 8 | 0.94 | 0.88 |
+| | choices at the store with nothing in hand | 214 ± 31 | 210 ± 5 | 248 ± 7 |
+| The repaired circuit after a coincidence, 60 needs (step 2, 8 lives) | acts | 803 ± 35 | 844 ± 7 | 697 ± 9 |
+| | six in a row from need | 27.9 ± 0.6 | 27.2 ± 0.2 | 30.6 ± 1.0 |
+| A superstition kept, without the push (4 lives) | | 3 of 4 | 0.68 ± 0.05 | 0.70 ± 0.07 |
+
+![Acts a need along the life, the network against the sketch](s18_sketch_course.png)
+
+*Points: eight lives each, means of six needs with their standard error. Lines: the sketch, 80 lives, its choice measured. Nothing is fitted on the last three. `figure_course.py` draws it.*
+
+So the acts of a life of this network are foretold within two standard errors in three cells that no fit has seen; the fitted choice is off by 11 to 32 % there. Two numbers are still those of the fit, what a walk costs its want (0.3 mV; 0.24 by the measure on S13's bench that [S07](s07_learned_errand.md)'s page gives, with which every life comes out some 10 % shorter) and how much a want gains by a hertz of `better`. Two things the sketch gets wrong: with the step and every sense heard it holds the order at need 96 in 0.10 of the lives, where 4 of 8 did; and it holds it a little early (step 3's first four lives, one side: from need 19.5 ± 0.9, for 16.6 ± 0.2).
+
+**Foretold again from it, for what is not read yet** (the bars stand as written):
+
+| | Six in a row from need | Acts | The rest |
+|---|---|---|---|
+| Step 3, 2 sides, 48 needs | 17.4 ± 0.2 | 525 ± 7 | useless senses gone from need 4.5 |
+| Step 3, 4 sides, 48 needs | 18.3 ± 0.2 | 547 ± 7 | from need 5.3 |
+| Step 4, without the step, 96 needs | 16.6 ± 0.2 | 749 ± 6 | the order at need 96 in 0.61 ± 0.05 |
+| Step 4, with it | 15.0 ± 0.2 | 544 ± 2 | the order at need 96 in 0.95 ± 0.02 |
+| The report: A (as the line above), F, G | 15.0, 16.6, 11.8 ± 0.2 | 544 ± 2, 369 ± 4, 304 ± 2 | the price of the useless senses: 3 needs, and 5 with four sides |
+| B, every sense heard, 96 needs | by need 48 in 0.04 ± 0.02 | 1,060 ± 5 | the order at need 96 in 0.10 ± 0.03 (the lives already read: 4 of 8) |
+| C, D, after a coincidence, 36 needs | 25.3 ± 0.2 in C | 406 ± 3 in C | a useless sense still asked for: none in C, 0.51 ± 0.06 of the lives in D |
+| E, no reward, 24 needs | none | 439 ± 3 | useless senses gone in all, from need 3.4 |
 
 ## Step 3: more useless senses (`TOSS=2`, then 4; to run only if step 2 passes)
 
@@ -378,7 +415,7 @@ Twelve seeds never read, 324 to 335, the GPU, the circuit that step 4 keeps (wri
 
 *Forecast against us.* D may keep fewer superstitions than the sketch says, for the habit that fed them is gone: with 4 foretold, 2 or more is met in 0.97 of reports, and the difference between C and D would then rest on few lives. It is said as it comes.
 
-Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which no step above has run. About 8 hours of the card for the seven cells. `report_bars.py` reads them. The Brian2 check (before the result is shown or written in the essay): four lives of A over 16 needs, where the senses are found and the order begins, some 3.5 hours at night.
+Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which no step above has run. `report.py` plays the seven cells, on a rented RTX 3090 if the day's money allows (the twelve lives of a cell in one batch: some 3 hours and 0.5 $, for about 8 hours four at a time on the RTX 4070); it first checks every circuit's fingerprint and plays two short tuning lives, and reads no report seed if they are not the kept ones. `report_bars.py` reads them. The Brian2 check (before the result is shown or written in the essay): four lives of A over 16 needs, where the senses are found and the order begins, some 3.5 hours at night.
 
 ## The next question: what brings a sense back (sketch only, not to be run here)
 
@@ -392,6 +429,21 @@ Mill's other method says what should bring a sense back: *an act that fails wher
 | **The same, asked for again when an act fails where it should work** | 24.0 ± 0.0 | 24.0 ± 0.0 | 6.2 ± 0.1 | 1.00 |
 
 It is no cure for a world that errs by chance: there each error asks for everything again, and the lives are worse than with no such rule (one act in 100 misjudged: six in a row by need 48 in 0.22 ± 0.03 of them for 0.53 ± 0.04). There a failure would have to be met twice.
+
+*Tried since (2027-01-01; `sketch.py`, `again=2`: at the second such failure since the act last worked; the choice as measured, the push and S17's step in all; 40 lives a line):*
+
+| | After the 48th need the side matters: needs met of the next 24 | the side heard again, needs after | six in a row in five acts again, needs after | 1 act in 100 misjudged, nothing else changing: six in a row from need |
+|---|---|---|---|---|
+| Every sense heard | 16.4 ± 1.0 | always heard | 32 ± 3 | |
+| The senses its acts need (S18) | 21.1 ± 0.3 | never | 33 lives of 40 never (50 acts a need at the end) | 14.7 ± 0.3 |
+| The same, asked for again at the first failure | 23.8 ± 0.1 | 2.6 ± 0.2 | 26 ± 1 | 26.8 ± 2.5 |
+| **at the second** | 23.9 ± 0.1 | 2.7 ± 0.2 | 24 ± 1 | 18.9 ± 1.6 |
+
+Listening again when an act fails unforeseen for the second time costs nothing when the world changes, and little when it errs. And in the sketch a network that has learned to ignore loses fewer needs to the change than one that has heard everything all along.
+
+In the circuit it would be the demand's own synapses, and no counter: an unforeseen failure would give back some 2 mV of the demand on each sense that is not as when the act last worked, and since under 3 mV a demand drives nothing, it takes two; a success in between takes it away again. What an act keeps would then have to be its last success, where it now keeps every one.
+
+*What is known of it.* Of attention in conditioning there are two accounts that pull opposite ways: it goes to what predicts well (Mackintosh 1975), or to what still surprises (Pearce and Hall 1980); both effects are seen, and models take two processes or one to have them ([Esber and Haselgrove 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3136838), text). Here they would be the two halves of one rule: an act that works although a sense has changed stops listening to it, an act that fails unforeseen listens again. In spikes, a signal of surprise lets a network learn faster when the rule of its world switches ([Barry and Gerstner 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10906910), text); it does not say which sense to hear again.
 
 ## What it stands against
 
