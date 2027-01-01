@@ -166,7 +166,7 @@ Tuning seeds, 96 needs, the GPU; up to the change the worlds of S18's step 4, th
 
 The lesion loses its needs in two ways, with the repair as without it (`deaf`): by acts in vain until the need's time is over (24 of 35 here, 47 of 68 there), and by choosing nothing at all for 5 s (11 of 35, 21 of 68), from the 13th need after the change on. It perseveres, then it also falls silent.
 
-## The report (written on 2027-01-01 at 22:15, before any of its lives)
+## The report (written on 2027-01-01 at 22:07, before any of its lives)
 
 **The claim.** A network that has learned to ignore a sense notices, from nothing but an act that fails where it should have worked, that the sense has begun to matter; it hears it again, and goes on meeting its needs. Without that signal it never does.
 
