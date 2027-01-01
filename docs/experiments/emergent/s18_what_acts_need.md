@@ -1,6 +1,6 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2027-01-01, 06:00 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out, passes its own on eight more, in a circuit where the choice waits for the push: all eight undo at once a superstition that a coincidence had taught them. Step 3, more useless senses, passes at each size: the order from need 19.5 ± 0.9, 20.5 ± 1.8 and 20.0 ± 1.8 with one, two and four useless sides (four lives each), while the patterns go from 36 to 288. **Four sides took a second attempt:** in the first no unit was ever found for a situation, since the race that finds one never ends among 160 free units; it is repaired, with circuits of 64 units or fewer unchanged to the bit. Step 4 (the pieces kept in one circuit) is running; its first four lives keep the order to the end. A report on fresh seeds waits for it. The bars, the forecasts and the stop rules came before any life of each.
+**State (2027-01-01, 07:45 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out, passes its own on eight more, in a circuit where the choice waits for the push: all eight undo at once a superstition that a coincidence had taught them. Step 3, more useless senses, passes at each size: the order from need 19.5 ± 0.9, 20.5 ± 1.8 and 20.0 ± 1.8 with one, two and four useless sides (four lives each), while the patterns go from 36 to 288. **Four sides took a second attempt:** in the first no unit was ever found for a situation, since the race that finds one never ends among 160 free units; it is repaired, with circuits of 64 units or fewer unchanged to the bit. Step 4, the pieces kept in one circuit, passes its bars: eight lives of eight hold the order from need 15.5 ± 0.7 to their end, meet their 96 needs, in 514 ± 8 acts (826 ± 30 without S17's fixed step). The report on fresh seeds comes next. The bars, the forecasts and the stop rules came before any life of each.
 
 **In one paragraph.** With two senses that say nothing of what to do, the network that hears everything learns the order of its acts in 1 life of 8 within 96 needs. With the rule below it finds in 2 to 7 needs that one of them, or both, change nothing, stops hearing them, and learns the order in 6 lives of 8, from need 17 on, about as fast as in a world that never had them. In the other two lives it keeps a superstition, foretold: the act that the reward pays is done only with the light on the side where it first worked.
 
@@ -432,7 +432,7 @@ The units that answer at a choice over the last 24 needs, in the lives played so
 |---|---|---|---|
 | the thing wanted and one side (every sense heard: S13's circuit, without and with S17's step) | 4 × 3 × 2 = 24 | 16 | 24.5 ± 0.3 |
 | the side: a superstition kept (step 1's two, step 2's four) | 4 × 2 = 8 | 6 | 7.8 ± 0.2 |
-| nothing (the rule, with one, two or four useless sides) | 4 | 38 | 4.1 ± 0.0 (4 in 35 lives, 5 in 3) |
+| nothing (the rule, with one, two or four useless sides; step 4's lives counted) | 4 | 50 | 4.1 ± 0.0 (4 in 47 lives, 5 in 3) |
 | *there is nothing useless to hear* | 4 | 12 | 4.2 ± 0.2 |
 
 *As a law:* **the network ends with as many units in use as its order has steps, times the values of every useless sense it still believes in.** The same skill is learned once and not six times; and a superstition has a price that can be counted, twice the cells for a sense of two values.
@@ -459,6 +459,27 @@ One useless side and which thing, no coincidence, 96 needs, tuning seeds 0 to 7,
 *Checked on spikes before any life* (Brian2, seeds 0 and 1, three needs cut at 15 s, 34 acts): an act with nothing felt takes 0.175 ± 0.028 mV from its want (4 tries; S17's: 0.18), an act that is felt 0.001 (17, at most 0.017); every choice is made, and after each need given up the next one starts from nowhere.
 
 If bars 1 to 3 pass the step stays in the circuit that a report would use; otherwise it is left out. **Stop rule, after seeds 0 to 3 with the step:** the order at need 96 in fewer than 3: the step is left out, and the last four lives are not run.
+
+### The lives (seeds 0 to 7, 96 needs, 2027-01-01; `results/s18_4_fee_a_gpu.*`, `_fee_b_`, `s18_4_patient_a_gpu.*`, `_patient_b_`)
+
+| 8 lives each | Without the step | With it | Foretold (the sketch, its choice measured) | Bar, with it |
+|---|---|---|---|---|
+| 1. Six needs in a row by need 48 | 8 of 8 | 8 of 8 | 8 and 8 | 7 or more: **met** |
+| first from need, each life | 22, 21, 20, 21, 17, 16, 18, 23 | 14, 20, 15, 16, 15, 14, 15, 15 | | |
+| mean | 19.8 ± 0.9 | **15.5 ± 0.7** | 16.6; 15.0 | |
+| 2. The order at need 96 | 8 of 8 | 8 of 8 | 0.61; 0.95 of the lives | 7 or more: **met** |
+| 3. Acts a life | 826 ± 30 | **514 ± 8** | 749; 544 | 80 fewer, over 2 SE: 312 ± 32 fewer, seed by seed, **met** |
+| Needs met, of 96 | 92.6 ± 0.8 | **96 in every life** | | |
+| 4. Lives where a useless sense is still asked for at the end | 0 | 0 | 0; 0 | 1 or fewer in each: **met** |
+| none asked for, from need | 5.1 ± 1.2 | 3.6 ± 0.5 | | |
+| 5. The three needed senses still heard | 8 of 8 | 8 of 8 | 8; 8 | 8 in each: **met** |
+| 6. The last act where one sense only tells something, need | 8, 4, 4, 4, 5, 4, 5, 12 | 4, 7, 4, 4, 3, 4, 3, 3 | 6; 6 | |
+| 7. An act with nothing felt made again at once, needs 1 to 4 (seeds 0 to 3; 4 to 7) | 0.19 ± 0.03; 0.31 ± 0.03 | 0.07 ± 0.03; 0.03 ± 0.02 | 0.25; 0.05 to 0.14 | |
+| Units in use over the last 24 needs | 4 in every life | 4 in every life | | |
+
+- **The pieces work together, and the step stays.** Every life of the sixteen learns the order and keeps it to its end: its last 24 needs in four acts each. No demand is written against the rule (30,720 readings). With the step no need is ever lost.
+- **The step saves more than foretold, 312 acts of 826:** with it the lives are a little shorter than the sketch's, without it a little longer (77 acts). Both differences are in the same places, those where the body has nothing to gain at once: at the store with nothing in hand 206 ± 11 wrong acts for 149 foretold without the step, 64 ± 7 for 73 with it.
+- **Against the same circuit that hears every sense** (S17's step on S13's circuit, the same seeds, not the mended world): 514 ± 8 acts for 1,006 ± 38, the order from need 15.5 for 74 in the six lives of eight that reach it, and 4 units in use at the end for 25. The report compares the two in the same world.
 
 ## Step 5: each value a fifth more or a fifth less (written before any of it)
 
