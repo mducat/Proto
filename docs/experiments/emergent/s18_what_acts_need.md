@@ -1,6 +1,6 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2027-01-01, 04:30 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out, passes its own on eight more, in a circuit where the choice waits for the push: all eight undo at once a superstition that a coincidence had taught them. Step 3, more useless senses: with one useless side and with two, four lives of four learn the order, from need 19.5 ± 0.9 and 20.5 ± 1.8, about as foretold; **with four sides it is missed**: the first two lives give up the useless senses but find no unit for any situation, since the race that finds one never ends among 160 free units. That race is repaired (circuits with 64 units or fewer unchanged to the bit), and the lives with four sides are to be played again, named as a second attempt. Step 4 (the pieces kept in one circuit) is running. A report on fresh seeds waits for both. The bars, the forecasts and the stop rules came before any life of each.
+**State (2027-01-01, 06:00 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out, passes its own on eight more, in a circuit where the choice waits for the push: all eight undo at once a superstition that a coincidence had taught them. Step 3, more useless senses, passes at each size: the order from need 19.5 ± 0.9, 20.5 ± 1.8 and 20.0 ± 1.8 with one, two and four useless sides (four lives each), while the patterns go from 36 to 288. **Four sides took a second attempt:** in the first no unit was ever found for a situation, since the race that finds one never ends among 160 free units; it is repaired, with circuits of 64 units or fewer unchanged to the bit. Step 4 (the pieces kept in one circuit) is running; its first four lives keep the order to the end. A report on fresh seeds waits for it. The bars, the forecasts and the stop rules came before any life of each.
 
 **In one paragraph.** With two senses that say nothing of what to do, the network that hears everything learns the order of its acts in 1 life of 8 within 96 needs. With the rule below it finds in 2 to 7 needs that one of them, or both, change nothing, stops hearing them, and learns the order in 6 lives of 8, from need 17 on, about as fast as in a world that never had them. In the other two lives it keeps a superstition, foretold: the act that the reward pays is done only with the light on the side where it first worked.
 
@@ -317,7 +317,7 @@ So the acts of a life of this network are foretold within two standard errors in
 | C, D, after a coincidence, 36 needs | 25.3 ± 0.2 in C | 406 ± 3 in C | a useless sense still asked for: none in C, 0.51 ± 0.06 of the lives in D |
 | E, no reward, 24 needs | none | 439 ± 3 | useless senses gone in all, from need 3.4 |
 
-## Step 3: more useless senses (`TOSS=2`, then 4; to run only if step 2 passes)
+## Step 3: more useless senses (`TOSS=2`, then 4)
 
 **The question.** The sketch's first law says that the time to learn hardly grows with the number of senses that change nothing, while the patterns they make double with each. Does it hold in the circuit?
 
@@ -398,6 +398,45 @@ Each free unit pushes the brake with 4 mV as before up to 64 units, and with 4 �
 *Foretold:* the order from need 21 or so (the sketch says 18.3, and the lives came three needs later than it with one side and with two), some 550 acts, 74 units found (111 at the most; the sketch, 40 lives), nearly all in the first eight needs, and some 25 choices made with no unit (one for three units found with one side: 33 for 99).
 **Stop rule:** six in a row in fewer than 3 lives of 4: no third attempt. The report is then run without its cell with four sides, and the limit is written.
 
+### The second attempt: four sides learned (seeds 0 to 3; `results/s18_3_4sides_repaired_gpu.*`)
+
+| 4 lives each, 48 needs | 1 side | 2 sides (the race not repaired) | 4 sides, the race repaired | Foretold, 4 sides | Bar |
+|---|---|---|---|---|---|
+| Patterns there are | 36 | 72 | 288 | | |
+| Six in a row by need 48 | 4 of 4 | 4 of 4 | **4 of 4** | 4 of 4 | 3 or more: **met** |
+| first from need, each life | 19, 18, 19, 22 | 17, 24, 18, 23 | 22, 15, 20, 23 | | |
+| mean | 19.5 ± 0.9 | 20.5 ± 1.8 | **20.0 ± 1.8** | 21 or so | 4 sides at most 6 later than 1: 0.5 ± 2.0, **met** |
+| No useless sense asked for, from need | 4.2 ± 0.6 | 5.0 ± 0.8 | 4.2 ± 0.5 | 5.3 | by need 12 in 3 or more: **met** |
+| The three needed senses heard at the end | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4: **met** |
+| A superstition at the end | none | none | none | none | 1 of 12 at most: **met** |
+| Acts | 558 ± 58 | 548 ± 58 | 577 ± 62 | 550 or so | |
+| Needs met, of 48; the last 24 in four acts | 46.0 ± 1.0 | 46.2 ± 0.8 | 46.2 ± 0.9; all | | |
+| Units that answered (most) | 25 ± 2 (28) | 17 ± 3 (21) | 44 ± 6 (57) | 74 (111) | |
+| Choices with no unit | 8 ± 1 | 56 ± 3 | 18 ± 4, all by need 6 | 25 or so | |
+| Pushes that won; demands off the rule | 55 of 55; 0 of 3,840 | 58 of 58; 0 of 4,608 | 54 of 54; 0 of 6,144 | | |
+
+![The need from which the order is held, by the number of senses that change nothing](s18_scaling.png)
+
+*A point a life, larger ones their means with a standard error; lines: the sketch, its choice measured. Every sense heard: S13's circuit, its report's twelve lives with no useless sense and its eight tuning lives with two (192 needs). Found: the lives above, the thing wanted counted with the sides (2, 3 and 5 senses). `figure_scaling.py` draws it.*
+
+- **The law holds in the circuit, as far as four lives a size can tell:** *the time to learn does not grow with the number of senses that change nothing, while the situations they make are eight times as many.* Hearing everything, the same network needs 96.5 ± 3.8 needs with two such senses, and by the sketch some 190 with three and twice that with four; with five it has not been tried.
+- **Every life ends with four units in use, one for each step of the order,** whether the world can show 36 patterns or 288 (see below). What grows is the number taken on the way, 44 for 25: with four sides 164 units of 177 are found in the first five needs, while the useless senses are still heard, and 156 of those never answer after the eighth. They are fewer than foretold (74): the sketch finds one at every choice, and the lives count the units that answer at one.
+- **Where the acts go** is again the sketch's: 118 ± 12 wrong ones at nowhere for 101, 138 ± 33 at the store with nothing in hand for 156, 85 ± 27 at the thing laden for 55.
+- **The world's fault** is there too: in seed 0, after two needs given up, `take` no longer asks to be at the thing. It costs nothing in the end, since `use` still asks for it.
+
+### What a life ends with: one unit for each step of the order
+
+The units that answer at a choice over the last 24 needs, in the lives played so far (tuning seeds; S13's report for the world with nothing useless; 48 to 192 needs a life, the GPU; counted by `report_bars.py`):
+
+| What the life still hears beyond the three senses it needs | Situations that makes, in the four places of the order | Lives | Units in use |
+|---|---|---|---|
+| the thing wanted and one side (every sense heard: S13's circuit, without and with S17's step) | 4 × 3 × 2 = 24 | 16 | 24.5 ± 0.3 |
+| the side: a superstition kept (step 1's two, step 2's four) | 4 × 2 = 8 | 6 | 7.8 ± 0.2 |
+| nothing (the rule, with one, two or four useless sides) | 4 | 38 | 4.1 ± 0.0 (4 in 35 lives, 5 in 3) |
+| *there is nothing useless to hear* | 4 | 12 | 4.2 ± 0.2 |
+
+*As a law:* **the network ends with as many units in use as its order has steps, times the values of every useless sense it still believes in.** The same skill is learned once and not six times; and a superstition has a price that can be counted, twice the cells for a sense of two values.
+
 ## Step 4: the pieces kept, in one circuit (`heard curious patient fee`; written before any life of it)
 
 **The question.** Three things have been kept on tuning seeds, each in a circuit of its own: [S13](s13_steady_signal.md)'s signal, [S17](s17_one_sense_less.md)'s fixed step for an act with nothing felt, and the senses found here. Do they work together, and is the step still worth having once the useless senses are gone?
@@ -460,6 +499,7 @@ Twelve seeds never read, 324 to 335, the GPU, the circuit that step 4 keeps (wri
 | 4. A useless sense still asked for after the coincidence | C in 1 life at most; D in 2 or more |
 | 5. Without reward (E) | six in a row in none, no want over 2.5 mV (S13's report: 2.00 at the most); the useless senses gone in 10 or more |
 | 6. Four sides (F) | six in a row by need 48 in 5 or more of 6, held first at most 6 needs later than in the same seeds of A |
+| 7. Units in use over the last 24 needs (added at 06:00 UTC on 2027-01-01, once the tuning lives had shown it, before any life of the report) | exactly 4 in 11 or more of A and in 5 or more of F; 20 or more on average in B |
 
 *The price of the useless senses*, without a bar: the need from which the order is held in A and in F, less that of the same seeds in G (foretold 3 and 5: the sketch, 160 lives a line, 12.8, 15.9 and 17.4 ± 0.2 with 0, 2 and 5 useless senses).
 
