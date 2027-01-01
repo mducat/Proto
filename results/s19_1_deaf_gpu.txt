@@ -1,0 +1,1 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\s19\experiments\emergent\s19_listening_again\1_bench --gpu 4 --only deaf --save D:\dev\Proto\results\scratch\wt\results\s19_1_deaf_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s19\\src', 'S19_SEEDS': '0:4'} 2027-01-01T16:49:11

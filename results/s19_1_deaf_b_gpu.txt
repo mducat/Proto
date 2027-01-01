@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\s19\experiments\emergent\s19_listening_again\1_bench --gpu 1 --only deaf --save D:\dev\Proto\results\scratch\wt\results\s19_1_deaf_b_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s19\\src', 'S19_SEEDS': '1'} 2027-01-01T19:22:54
+S19.1 A sense it has learned to ignore begins to matter: the bench: 1 seeds (1 to 1), D:/dev/Proto/results/scratch/s19/experiments/emergent/s19_listening_again/1_bench, on the GPU.
+
+  circuits: deaf 667d54d819ff
+
+  condition             first            met          false          hears      met_after          later          extra         needed       needless          units           acts
+  deaf                  14.00          48.00           0.00                         24.00                         21.42           3.00           0.00          22.00        1810.00
+    triage: 24 of 96 questions failed, first cause of each:
+        24  lost: given up, its time was over               
+      on seeds 1 (24)
+  rows kept: D:/dev/Proto/results/scratch/wt/results/s19_1_deaf_b_gpu.json (each failed question: triage --from it)

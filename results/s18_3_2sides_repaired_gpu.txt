@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\s18r\experiments\emergent\s18_what_acts_need\1_bench --gpu 4 --only "heard curious patient" --save D:\dev\Proto\results\scratch\wt\results\s18_3_2sides_repaired_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s18r\\src', 'THING': '1', 'TOSS': '2', 'NEEDS_MET': '48', 'WEIGH': '16', 'S18_SEEDS': '0:4', 'UNITS_HEARD': '96'} 2027-01-01T18:52:04
+S18.1 The senses its acts need, found from what the acts bring: the bench: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/s18r/experiments/emergent/s18_what_acts_need/1_bench, on the GPU.
+
+  circuits: heard curious patient b214d4241d04
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early       needless         needed           deaf
+  heard curious patient    1.00 ± 0.00   18.25 ± 1.31    4.00 ± 0.00    1.00 ± 0.00   10.89 ± 0.57    4.91 ± 0.01    1.00 ± 0.00   33.75 ± 3.50   58.50 ± 0.65    0.68 ± 0.03    0.00 ± 0.00    7.44 ± 0.89   17.83 ± 1.95    0.00 ± 0.00    3.00 ± 0.00    5.00 ± 1.08
+    triage: 2 of 192 questions failed, first cause of each:
+         2  lost: given up, its time was over               
+      on seeds 3 (2)
+  rows kept: D:/dev/Proto/results/scratch/wt/results/s18_3_2sides_repaired_gpu.json (each failed question: triage --from it)
