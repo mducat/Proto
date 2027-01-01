@@ -1,6 +1,6 @@
 # Experiment S19: a sense it has learned to ignore begins to matter (`experiments/emergent/s19_listening_again/`)
 
-**State (2027-01-01, 02:45 UTC): written before any life.** The rule, the forecasts, the bars and the stop rule are below; the rule alone, and the whole circuit with its acts told, do on spikes what it says. Twelve lives on tuning seeds come next, and no report: whether it gets one is for Mathias to say once he has seen them.
+**State (2027-01-01, 09:20 UTC): the four lives of `again` are read, tuning seeds, GPU only; bars 1 to 5 are met and the stop rule does not strike.** The sense it had learned to ignore is heard again 3.2 ± 1.0 needs after it begins to matter, in 4 lives of 4, and the order is held again in 3 of them. The eight lives of the other cells (the lesion, no reward, every sense heard) come next, and no report: whether it gets one is for Mathias to say once he has seen them. The rule, the forecasts, the bars and the stop rule below were written before any life.
 
 [S18](s18_what_acts_need.md)'s network finds which senses its own acts need, hears those alone, and learns the order of its acts as if the others were not there. What it gives up, it gives up for good. That is right in a world that does not change, and where no act ever fails by chance.
 
@@ -95,6 +95,28 @@ Tuning seeds, 96 needs, the GPU; up to the change the worlds of S18's step 4, th
 **Stop rule, after the four lives of `again`:** the light not heard again by the 24th need in 2 or more, or a sense the acts need not heard at the end in 2 or more, or demands written again before the change in 3 or more: refuted, and written so; the other cells are not run. No value changes once a life is read.
 
 *Forecast against us:* `unforeseen` is a gate that has to stay shut through some 300 acts that fail as they should, and opens a latch. If it lets a few spikes through, senses come back for nothing before the change; look there first.
+
+## The lives: `again`, seeds 0 to 3 (2027-01-01, the GPU, 55 min; `results/s19_1_again_gpu.*`, read by `bars.py`)
+
+| | Foretold (the sketch) | Read | Bar |
+|---|---|---|---|
+| 1. Before the change: demands written again; six in a row | none; 4 of 4, from need 15 to 20 | 0, 4, 0, 0; 4 of 4, from need 14, 14, 15, 17 | none in 3 or more; 4 of 4: **met**, with no margin |
+| 2. The light heard for good, from the need after the change | 3.0 ± 0.3 | 1, 3, 6, 3: **3.2 ± 1.0** | 4 of 4 by the 10th: **met** |
+| 3. Heard at the end: the four that matter, not the thing wanted | 4 of 4 | 4 of 4 | 3 or more: **met** |
+| 4. Acts too many a need, the last 24 | 0.8 ± 0.1 | 0.2, 3.1, 0.3, 1.9: 1.4 ± 0.7 | 3 or fewer in 3 or more: **met**, with no margin |
+| 5. Needs met of the 48 after the change | 46.8 ± 0.3 | 47, 44, 48, 45: **46.0 ± 0.9** | 44 or more on average: **met** |
+| Acts too many a need, 1st to 24th need after | 10.8 ± 0.7 | 12.8 ± 2.3 | |
+| Six in a row again, from the need after | 23.7 ± 1.5 (37 lives of 40) | 26, 38, 26, never | |
+| `use` with the light on the wrong side | 57 ± 5 | 78 ± 33 | |
+| The first act of a need is `go`: before; 4th to 9th need after; the last 12 | 0.89; 0.24; 0.99 | 0.98 ± 0.02; **0.29 ± 0.08**; 1.00 ± 0.00 | |
+| A need lost to some 50 `use` in a row, the old lesson | 78 lives of 100 | 3 of 4 (60, 58 and 59 in one need) | |
+| Units found; acts | 40 ± 1; 866 ± 20 | 36 ± 3; 921 ± 90 | |
+
+**The stop rule does not strike:** the light heard again in 4 lives of 4, the senses the acts need heard at the end in 4 of 4, demands written before the change in 1. The other cells are run.
+
+- **The network notices, from its own acts alone, which sense to hear again.** The price is the one foretold, a relapse: the first act of a need, which the change does not touch, falls to chance and is learned again.
+- **A false alarm has a price of three needs.** In seed 1 `use` asks again for the light and the thing at the 35th need, where it has just worked and nothing has changed. The next three needs take 17, 29 and 6 acts instead of 4: the units of the finer situations answer again, and know nothing. Then the rule gives both up and the old units are back, their lessons with them. Another of its kind in seed 3, at the 61st need. Their cause is being looked for on the spikes; no value changes meanwhile.
+- **Where the last acts too many are.** Over the last 12 needs seeds 0 and 2 make none. Seeds 1 and 3 make 8 and 19, all of them one act in one situation: `go` at the thing with the thing in hand, the light on one side, which draws the light again and leads to the sibling situation, where `back` is known. It is the lock of [S16](s16_ended_marks.md): a detour through the sibling learned first is truly paid. S18 had none because it had no siblings left. Here the light is needed by `use` alone, and **what one act needs, all acts hear**: each of the other three steps has two situations where one would do. An act that heard only its own senses would have neither the locks nor the relapse of `go`. That is the next question this opens, not one of this page.
 
 ## What it stands against
 
