@@ -561,6 +561,19 @@ Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which n
 - **The superstition.** Without the push, 4 lives of 12 still do `use` only with the light on the side where it first worked, as many as foretold, and pay for it: the way back from the store laden 0.81 ± 0.14 times a need, for 0.11 ± 0.02 in the eight others. With the push no life of 12 keeps that one. But one (seed 330) keeps another: `go` asks for the side to the end of its life, through 50 successes with the light on the left and 54 with it on the right. That is no belief left untried: the rule itself failed there, in the only life of the 54 of A, C, D, E and F where a demand is not as it says. The cause is being looked for on the spikes. *By themselves the two cells don't settle that the push prevents superstitions* (1 of 12 against 4 of 12, Fisher's p 0.32; for the one that `use` keeps, 0 against 4, 0.09); with the tuning lives counted it is 0 of 20 against 9 of 20 for `use`.
 - **The life that fails in the easiest world.** In G, where nothing is useless, seed 325 never holds the order (1,193 acts). One unit of its five answers both nowhere and at the thing, from the first two needs on; what it learns in one place it does in the other, and `go` at the thing is a felt act that pays. It is a fault of how situations are found ([S08](s08_found_situations.md)), not of the senses; its cause too is being looked for.
 
+### The check on Brian2 (written on 2027-01-01, 13:30 UTC, before it is run)
+
+Four lives of A on the reference simulator, the worlds of seeds 324 to 327 (the noise is another), their first 16 needs: some 360 to 450 s of the circuit each, 3.5 hours in four processes, at night. It is timed on a short piece first, and not started if it comes out over 5 hours. What the GPU's twelve lives give over the same 16 needs, and what the four have to give to be called the same:
+
+| | GPU, 12 lives | Brian2, 4 lives: the same if |
+|---|---|---|
+| The two useless senses gone, from need | 2 to 5 (3.2 ± 0.3) | by need 7 in 4 of 4 |
+| The three needed senses heard at need 16 | 12 of 12 | 4 of 4 |
+| Demands not as the rule says | 0 of 3,840 | 0 of 1,280, or a slip that is traced |
+| Acts over the 16 needs | 200 ± 11 | the two means within 2 standard errors of their difference |
+| Needs met | 14 to 16 (15.7) | 14 or more in each |
+| Pushes that win | all | nine in ten or more |
+
 ## The next question: what brings a sense back (sketch only, not to be run here)
 
 If from some day on `use` works only with the light on the left, the network that gave up the side can't tell the two cases apart. An animal in that case is slowed, not deaf (learned irrelevance: Mackintosh 1973, from the abstract of [Baker, Murphy and Mehta](https://www.psy.ox.ac.uk/publications/379136)).
