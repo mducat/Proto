@@ -60,6 +60,7 @@ What to expect of the lives:
 
 - *The rule's part alone* (`rule_alone/`, read by its `check.py`): three sets of 36 acts drawn by lot, `use` at the store most often, the store opening with the light on the left only from the 12th act on; in two of the sets one act in ten is felt the wrong way round. Eleven acts failed where they should have worked. After each act the twenty demands are as the rule says: 2,160 readings, none wrong. Asked for again, a sense is at 9.0 mV at once; given up, at 0.00. A success misjudged costs an act a sense it needs, and the next failure for want of it gives it back.
 - *The guard*: two sets of 16 acts, most of them walks whose pause is lit 60 ms before the body sets off: nothing is written (640 readings, none wrong). Without the guard the same pauses write (one set of 16: `go` asks again for three senses, 20 readings of 320 wrong). In a true failure the judgement comes 50 ms after the pause begins, the writing from 150 ms on, well within its 250.
+- *Failures that had to come:* three more sets of 36 acts, most of `take` and `use` made where they can't work (2,160 readings, none wrong). In all these sets an act that had worked before failed 81 times with a sense it asks for otherwise than it was, and nothing was written. That rules out a slip in 1 such failure of 27 (at 95 %), no better: a life has some 300 of them.
 
 ## The runs, the bars, the stop rule
 
