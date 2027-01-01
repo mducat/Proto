@@ -459,7 +459,8 @@ part "an act: the effector that brings what is wanted, its effect awaited, a pau
     if not SENSED:
         state lull cleared by renewed, new_question
     if SENSED:                                  # a pause that comes before the body has set off is called back (the library's head)
-        state lull cleared by renewed, new_question, moving
+        ended = tonic & renewed                 # the next stage held, and not its first spikes: they could put out a pause still lighting, and the act was left half undone (S18's seed 330)
+        state lull cleared by ended, new_question, moving
     state renewed cleared by rehanded, new_question
     state rehanded cleared by lull, new_question
     # the wait for the effect does not run while the memory is asked where to go, a key is proposed, or the key refused is marked
