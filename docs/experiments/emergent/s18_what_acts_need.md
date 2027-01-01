@@ -424,6 +424,8 @@ Each free unit pushes the brake with 4 mV as before up to 64 units, and with 4 �
 - **Where the acts go** is again the sketch's: 118 ± 12 wrong ones at nowhere for 101, 138 ± 33 at the store with nothing in hand for 156, 85 ± 27 at the thing laden for 55.
 - **The world's fault** is there too: in seed 0, after two needs given up, `take` no longer asks to be at the thing. It costs nothing in the end, since `use` still asks for it.
 
+**Two sides again, with the repaired race** (b214d4241d04, the same four seeds, 48 needs, 2027-01-01; `results/s18_3_2sides_repaired_gpu.*`): six in a row in 4 of 4, from need 16, 21, 16 and 20 (18.2 ± 1.3, for 20.5 ± 1.8 before the repair), the useless senses gone from need 4, 8, 3 and 5, no needed one lost, 47.5 ± 0.5 needs met, 491 ± 23 acts. Choices with no unit fall from 56 ± 3 to between 6 and 12.
+
 ### What a life ends with: one unit for each step of the order
 
 The units that answer at a choice over the last 24 needs, in the lives played so far (tuning seeds; S13's report for the world with nothing useless; 48 to 192 needs a life, the GPU; counted by `report_bars.py`):

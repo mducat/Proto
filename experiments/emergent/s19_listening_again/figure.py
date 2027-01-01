@@ -48,10 +48,10 @@ def main(out, files):
     a.set_yscale("log")
     a.plot([0, TURN], [4, 4], color="#999999", linewidth=1, linestyle=":")
     a.plot([TURN, 2 * TURN], [5, 5], color="#999999", linewidth=1, linestyle=":")
-    a.set(xlim=(0, 98), ylim=(3.6, 130), yticks=[4, 6, 10, 20, 40], xticks=range(0, 97, 24), xlabel="need", ylabel="acts a need (dotted: the fewest there can be)")
+    a.set(xlim=(0, 98), ylim=(3.6, 260), yticks=[4, 6, 10, 20, 40], xticks=range(0, 97, 24), xlabel="need", ylabel="acts a need (dotted: the fewest there can be)")
     a.set_yticklabels([4, 6, 10, 20, 40])
-    a.axvline(TURN + .5, color=SOFT, linewidth=1)
-    a.text(TURN - .8, 36, "from here on the store opens\nwith the light on the left only", fontsize=8.5, color=INK, va="center", ha="right")
+    a.axvline(TURN + .5, ymax=.76, color=SOFT, linewidth=1)
+    a.text(TURN - .8, 58, "from here on the store opens\nwith the light on the left only", fontsize=8.5, color=INK, va="center", ha="right")
     a.legend(loc="upper left", frameon=False, fontsize=8.8, handletextpad=.3, borderaxespad=.2)
     a.set_title("Acts it takes to meet a need", loc="left", fontsize=10.5, color=INK)
     lives = [cells["again"][s] for s in sorted(cells["again"])]
