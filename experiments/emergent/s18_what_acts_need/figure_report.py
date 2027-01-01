@@ -70,8 +70,8 @@ def main(out, args):
             right.errorbar([x], [np.mean(held)], [np.std(held, ddof=1) / len(held) ** .5 if len(held) > 1 else 0], fmt="o", markersize=8, color=color, markeredgecolor="white", markeredgewidth=1, linewidth=1.6, zorder=4)
         if len(held) < len(at):
             right.scatter([x], [top + 4], marker="^", s=48, facecolor="white", edgecolor=color, zorder=3, clip_on=False)
-            right.annotate(f"{len(at) - len(held)} of {len(at)} never", (x, top + 4), xytext=(8 if name == "B" else -8, -3), textcoords="offset points",
-                           ha="left" if name == "B" else "right", fontsize=8.5, color=SOFT)
+            right.annotate(f"{len(at) - len(held)} of {len(at)} never", (x, top + 4), xytext=(8 if name != "A" else -8, -3), textcoords="offset points",
+                           ha="left" if name != "A" else "right", fontsize=8.5, color=SOFT)
         print(name, len(at), "lives, six in a row from", at, "the sketch", round(float(np.mean([a for a in theory[name][1] if a])), 1))
     right.set(xlim=(-.5, 5.5), ylim=(0, 104), xticks=[0, 2, 5], yticks=range(0, 97, 24), xlabel="senses that change nothing", ylabel="need from which the order is held")
     right.set_title("The time to learn", loc="left", fontsize=10.5, color=INK)
