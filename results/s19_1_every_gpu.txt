@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\s19\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only "every sense" --save D:\dev\Proto\results\scratch\wt\results\s19_1_every_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s19\\src', 'S19_SEEDS': '0:2'} 2027-01-01T18:21:16
+S19.1 A sense it has learned to ignore begins to matter: the bench: 2 seeds (0 to 1), D:/dev/Proto/results/scratch/s19/experiments/emergent/s19_listening_again/1_bench, on the GPU.
+
+  circuits: every sense cfd28d46bc5d
+
+  condition             first            met          false          hears      met_after          later          extra         needed       needless          units           acts
+  every sense                   48.00 ± 0.00    0.00 ± 0.00                  39.00 ± 6.00          18.00    7.10 ± 6.40                                 30.00 ± 0.00 1577.00 ± 357.00
+    triage: 18 of 192 questions failed, first cause of each:
+        18  lost: given up, its time was over               
+      on seeds 0 (15), 1 (3)
+  rows kept: D:/dev/Proto/results/scratch/wt/results/s19_1_every_gpu.json (each failed question: triage --from it)
