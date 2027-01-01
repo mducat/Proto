@@ -77,14 +77,22 @@ arrival. Two pieces are added to the agent:
   What "worked" means here is that the body arrived, holds, or the need is met; a key refused is felt and is no success.
 - **S15.3's piece**: a fact found again is written on the cells it holds ([S15](s15_same_cells.md)).
 
+*One line changed before any life* (2027-01-01): the pause that ends an act is now put out by the next stage once that
+stage holds (`ended = tonic & renewed`), and no longer by its first spikes, which could put out a pause still lighting.
+The act was then left half undone, a choice opened over it, and the two values of a sense were kept together: that
+sense is never given up (S18's report, seed 330). On the pause alone, its slow stage a tenth weaker (Brian2, S18's
+thread, 768 acts each): 14 acts undone without the line, 0 with it; at the values used here 0 either way. An act lasts
+some 60 ms longer. Not checked in a whole life. Both conditions of this world have it; the world without the two
+senses does not, and is the circuit already played.
+
 It runs on S08's signal, as the agent reported. S18's rule was only ever tried on S13's.
 
 | Condition | What it is | Neurons | Fingerprint |
 |---|---|---|---|
-| `as S11 listens needed` | the next agent | 69,592 | 789d0bd84828 |
-| `as S11 listens all` | the rule's lesion: the same world, every sense heard for good | 47,252 | 0587447d0cc9 |
+| `as S11 listens needed` | the next agent | 69,632 | 9b06a20e15e6 |
+| `as S11 listens all` | the rule's lesion: the same world, every sense heard for good | 47,292 | cf8a62e121da |
 | `as S11 listens` | the world without the two senses: S15.4's circuit to the bit | 32,462 | 689427583b8a |
-| `listens needed` (extra) | the next agent on S13's signal | 71,212 | e46a543c8e82 |
+| `listens needed` (extra) | the next agent on S13's signal | 71,252 | ca324dc84c41 |
 
 64 units stand for the situations (16 in the agent reported), since a pattern is found anew each time a sense goes
 unheard. That is near the most the race for a free unit bears: a unit is found in some 1.2 s with 64 free, 0.6 s with 16
@@ -94,7 +102,7 @@ unheard. That is near the most the race for a free unit bears: a unit is found i
 
 **The lives.** Tuning seeds 0 to 3 and 16 to 19, 48 needs, the first two conditions (`next_lives.py`, a rented card,
 some 3 hours and $0.5 by the neurons, after a short look); beside them the kept lives of the same seeds in the world
-without the two senses (S14's, 48 needs; S15.4's, 24). They wait until S18's report is read.
+without the two senses (S14's, 48 needs; S15.4's, 24). S18's report is read (all its bars pass).
 
 | | Foretold for `needed` | Bar |
 |---|---|---|

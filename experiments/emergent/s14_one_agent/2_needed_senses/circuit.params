@@ -126,7 +126,7 @@ worse.steady     : w=1
 wished           : w=9
 acted, lull, renewed, rehanded : KEPT, relay=WANT, clear=W53.reset
 some_fired, unsettled, waited : w=9
-hanging_on, lull_due, hand_down, calm, stilled : AND
+hanging_on, lull_due, hand_down, calm, stilled, ended : AND
 WAIT = 1.0 ?WAIT
 wait_over        : w=WAIT
 rested_hand, still_long : w=POSE

@@ -40,6 +40,13 @@ Each experiment's main condition. S08 is in development: its line is of 2026-12-
 | S08.1, situations found, bench | 669,800 | **88.1 %** | 38,400 | | 41,600 | | |
 | S09.1, the same with where to go asked of S03's store | 5,288,180 | **30.9 %** | 3,550,000 | 64,000 | 41,600 | S08.1, 88.1 % (S08.3, the agent with its wired store: 86.7 %) | 4,739,780, 23.8 % |
 | S09.2, the same asked by the circuit's own clock, as the agent asks | 5,616,520 | **37.4 %** | 3,412,800 | 64,000 | 41,600 | S08.3, 86.7 %; S08.3 cut down to the errand (no eye, look, supposition or revised belief; 5,686,400 synapses): 88.1 % | 5,207,320, 33.2 % |
+| S14.1, every learned piece in one agent, as reported (`as S11`; counted 2027-01-01) | 7,831,920 | **39.4 %** | 4,590,400 | 80,000 | 73,000 | S08.3, 86.7 %; cut down to the errand: 88.1 % | |
+| S14.1, the same on S13's signal (`one agent`) | 7,921,920 | **40.1 %** | 4,590,400 | 80,000 | 73,000 | the same | |
+| S14.2, its next version (`as S11 listens needed`; no life played yet) | 11,401,520 | **53.2 %** | 4,980,000 | 80,000 | 278,600 | the same | |
+
+S14.2's share is higher for its size, not for what it learns: it has 64 units for the situations where S14.1 has 16, and each holds back every other as
+one is written. That inhibition alone (onto `noted`) goes from 102,400 to 1,638,400 synapses, over half of the innate ones added. Its `reward` column
+counts also the demands of S18's rule, which what the acts bring wears, and not the reward.
 
 S09.2's count moves by about 1 % from one compilation to the next (36.9 to 37.4 %): its store is wired by lot. The cut-down S08.3 is counted, not run: S08.3's projections sorted by the part that declares their target, the parts of the eye, the looks, the suppositions and the revised beliefs left out; leaving out the walk on a map too gives 4,346,000 synapses, 84.4 %.
 

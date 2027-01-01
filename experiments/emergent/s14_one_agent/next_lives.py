@@ -1,13 +1,13 @@
-"""S14.2's tuning lives in one rental: a short look first (seed 0, five needs), then eight lives of 48 needs for each of the two conditions.
+"""S14.2's tuning lives in one rental: a short look first (seed 0, five needs), then eight lives of 48 needs for each of the two conditions, four and four.
 
-    python -m proto.remote run --hours 5 --ram 60 -- python experiments/emergent/s14_one_agent/next_lives.py
+    python -m proto.remote run --hours 4 --ram 50 -- python experiments/emergent/s14_one_agent/next_lives.py
 
-Not to run before S18's report is read (the coordinator's word). Stopped before the lives (3) if the short look fails, if a circuit is not the one
+Stopped after the first four by the page's stop rule (5), and before the lives (3) if the short look fails, if a circuit is not the one
 written in the doc, or if what the acts ask to hear could not be read. The world without the two senses is S14's and S15.4's kept lives."""
 import glob, json, os, subprocess, sys
 
 FOLDER = "experiments/emergent/s14_one_agent/2_needed_senses"
-FINGERPRINTS = {"as S11 listens needed": "789d0bd84828", "as S11 listens all": "0587447d0cc9"}
+FINGERPRINTS = {"as S11 listens needed": "9b06a20e15e6", "as S11 listens all": "cf8a62e121da"}
 
 
 def play(seeds, needs, batch):
@@ -35,4 +35,14 @@ if not faults:
 if faults:
     print("FAULT in the short look:\n  " + "\n  ".join(faults), flush=True)
     sys.exit(3)
-sys.exit(4 if play("0,1,2,3,16,17,18,19", 48, int(os.environ.get("BATCH", 8)))[0] else 0)
+code, new = play("0,1,2,3", 48, 8)
+if code or not new:
+    sys.exit(4)
+lives = [row["measures"] for row in json.load(open(new[-1], encoding="utf-8"))["rows"]["as S11 listens needed"]]
+held = sum(m.get("after") is not None for m in lives)
+unheard = sum(m.get("needed") != 3 for m in lives)
+print(f"the first {len(lives)} lives with the rule: the order held in {held}, a needed sense unheard in {unheard}", flush=True)
+if held < 2 or unheard >= 2:
+    print("STOP RULE: the last lives are not played", flush=True)
+    sys.exit(5)
+sys.exit(4 if play("16,17,18,19", 48, 8)[0] else 0)
