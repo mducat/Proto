@@ -16,7 +16,7 @@ push  (step 2) mV that favour an act where one sense only, of those it still ask
 late  (step 2) the push comes 60 ms after the choice has begun, as in the circuit first run: it is worth its mV as often as a small bench says, by how far another want is ahead (`LATE`).
 same  (step 2) the first needs in which the sides at the store are always the same: a coincidence.
 turn  (the next question) the need from which the side matters: `use` then works with the light on one side only.
-again (the next question) an act that fails where, by all it still asks for, it has worked asks again for the senses that are not as when it last did (Mill's difference)."""
+again (the next question) an act that fails where, by all it still asks for, it has worked asks again for the senses that are not as when it last did (Mill's difference); 2: at the second such failure since it last worked."""
 import sys
 
 import numpy as np
@@ -58,7 +58,7 @@ def life(seed, m=1, rule="agree", who="anew", step=0.0, slip=0.0, play=0, push=0
         if u is not None:
             want[u][k] = min(w_max, max(0.0, want[u][k] + dw))
 
-    acts_log, need_log, units_log, heard_log, heard = [], [], [], [], heard_now()
+    acts_log, need_log, units_log, heard_log, heard, failed = [], [], [], [], heard_now(), [0] * 4
     for n in range(play + needs):
         thing, place, sides = n % 3, 0, tuple(int(v) for v in rng.integers(2, size=m))
         t, acts, met, prev, last = 0.0, 0, False, None, None
@@ -142,8 +142,11 @@ def life(seed, m=1, rule="agree", who="anew", step=0.0, slip=0.0, play=0, push=0
                 if k in worked:
                     given_up[k] |= np.array([a != b for a, b in zip(r, worked[k])])
                 worked[k] = r
+                failed[k] = 0
             elif k in worked and again and not any(r[q] != worked[k][q] and not given_up[k][q] for q in range(n_s)):
-                given_up[k] &= np.array([a == b for a, b in zip(r, worked[k])])
+                failed[k] += 1
+                if failed[k] >= again:
+                    given_up[k] &= np.array([a == b for a, b in zip(r, worked[k])])
             elif k in worked and rule == "both":
                 differs = np.array([a != b for a, b in zip(r, worked[k])])
                 if not (differs & asks[k] & ~given_up[k]).any():

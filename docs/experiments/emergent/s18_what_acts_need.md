@@ -280,6 +280,39 @@ In brackets the choices, from one to three seeds a line; the standard errors are
 - **As a law:** *with nothing learned, an act is made again if the next choice comes soon after it ends: always within 0.4 s, two times in three at 0.6 s, as chance has it from 0.8 s on; and only between wants within some tenths of a millivolt.* A network that takes longer over its choices is less set in its ways, with no synapse changed; and the habit ends by itself once one act is paid.
 - People repeat themselves in the same way: in a choice between directions of movement, a model with such a trace (NMDA-like, 100 ms) explains why a hard choice is more often the last one again, and less so after a longer pause (Bonaiuto et al. 2016, [PMC5243027](https://pmc.ncbi.nlm.nih.gov/articles/PMC5243027)).
 
+### The sketch with its choice measured (written at 01:58 UTC on 2027-01-01, before any life of step 3 with 2 or 4 sides, of step 4 or of the report was read)
+
+The sketch had two numbers from a fit on [S17](s17_one_sense_less.md)'s lives: how sharply the want ahead wins (2.5 a millivolt) and how much the act just made is favoured (0.8 mV). The bench above measures both: 12.8 a millivolt, and 0.13 mV before the repair, 0.04 after it. Put in place of the fitted ones, with nothing else changed (`life(..., beta=12.8, habit=0.13)` or `0.04`; 80 lives a line), they give the lives already read, most of them better:
+
+| Lives already read | | Read | Choice measured | Choice fitted |
+|---|---|---|---|---|
+| Every sense heard, 96 needs ([S17](s17_one_sense_less.md)'s "as written", 8 lives) | acts | 2,007 ± 72 | 1,932 ± 19 | 2,082 ± 18 |
+| | needs met | 88.4 ± 1.1 | 89.8 ± 0.3 | 88.5 ± 0.3 |
+| | choices at the store with nothing in hand | 742 | 742 ± 12 | 825 ± 12 |
+| The same with S17's step (8 lives) | acts | 1,006 ± 38 | 1,060 ± 5 | 1,330 ± 14 |
+| | needs met | 95.5 ± 0.3 | 95.8 ± 0.0 | 94.4 ± 0.2 |
+| The senses its acts need, 96 needs (step 1, 8 lives) | acts | 868 ± 72 | 875 ± 12 | 964 ± 17 |
+| | six in a row by need 48 | 7 of 8 | 0.94 | 0.88 |
+| | choices at the store with nothing in hand | 214 ± 31 | 210 ± 5 | 248 ± 7 |
+| The repaired circuit after a coincidence, 60 needs (step 2, 8 lives) | acts | 803 ± 35 | 844 ± 7 | 697 ± 9 |
+| | six in a row from need | 27.9 ± 0.6 | 27.2 ± 0.2 | 30.6 ± 1.0 |
+| A superstition kept, without the push (4 lives) | | 3 of 4 | 0.68 ± 0.05 | 0.70 ± 0.07 |
+
+So the acts of a life of this network follow, within two standard errors in the four cells, from numbers each measured on a small bench: what an act costs its want, what the signal pays, how long an act takes, how the choice decides. Two things it gets wrong: with the step and every sense heard it holds the order at need 96 in 0.10 of the lives, where 4 of 8 did; and it holds it a little early (step 3's first four lives, one side: from need 19.5 ± 0.9, for 16.6 ± 0.2).
+
+**Foretold again from it, for what is not read yet** (the bars stand as written):
+
+| | Six in a row from need | Acts | The rest |
+|---|---|---|---|
+| Step 3, 2 sides, 48 needs | 17.4 ± 0.2 | 525 ± 7 | useless senses gone from need 4.5 |
+| Step 3, 4 sides, 48 needs | 18.3 ± 0.2 | 547 ± 7 | from need 5.3 |
+| Step 4, without the step, 96 needs | 16.6 ± 0.2 | 749 ± 6 | the order at need 96 in 0.61 ± 0.05 |
+| Step 4, with it | 15.0 ± 0.2 | 544 ± 2 | the order at need 96 in 0.95 ± 0.02 |
+| The report: A (as the line above), F, G | 15.0, 16.6, 11.8 ± 0.2 | 544 ± 2, 369 ± 4, 304 ± 2 | the price of the useless senses: 3 needs, and 5 with four sides |
+| B, every sense heard, 96 needs | by need 48 in 0.04 ± 0.02 | 1,060 ± 5 | the order at need 96 in 0.10 ± 0.03 (the lives already read: 4 of 8) |
+| C, D, after a coincidence, 36 needs | 25.3 ± 0.2 in C | 406 ± 3 in C | a useless sense still asked for: none in C, 0.51 ± 0.06 of the lives in D |
+| E, no reward, 24 needs | none | 439 ± 3 | useless senses gone in all, from need 3.4 |
+
 ## Step 3: more useless senses (`TOSS=2`, then 4; to run only if step 2 passes)
 
 **The question.** The sketch's first law says that the time to learn hardly grows with the number of senses that change nothing, while the patterns they make double with each. Does it hold in the circuit?
@@ -378,7 +411,7 @@ Twelve seeds never read, 324 to 335, the GPU, the circuit that step 4 keeps (wri
 
 *Forecast against us.* D may keep fewer superstitions than the sketch says, for the habit that fed them is gone: with 4 foretold, 2 or more is met in 0.97 of reports, and the difference between C and D would then rest on few lives. It is said as it comes.
 
-Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which no step above has run. About 8 hours of the card for the seven cells. `report_bars.py` reads them. The Brian2 check (before the result is shown or written in the essay): four lives of A over 16 needs, where the senses are found and the order begins, some 3.5 hours at night.
+Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which no step above has run. `report.py` plays the seven cells, on a rented RTX 3090 if the day's money allows (the twelve lives of a cell in one batch: some 3 hours and 0.5 $, for about 8 hours four at a time on the RTX 4070); it first checks every circuit's fingerprint and plays two short tuning lives, and reads no report seed if they are not the kept ones. `report_bars.py` reads them. The Brian2 check (before the result is shown or written in the essay): four lives of A over 16 needs, where the senses are found and the order begins, some 3.5 hours at night.
 
 ## The next question: what brings a sense back (sketch only, not to be run here)
 
@@ -392,6 +425,8 @@ Mill's other method says what should bring a sense back: *an act that fails wher
 | **The same, asked for again when an act fails where it should work** | 24.0 ± 0.0 | 24.0 ± 0.0 | 6.2 ± 0.1 | 1.00 |
 
 It is no cure for a world that errs by chance: there each error asks for everything again, and the lives are worse than with no such rule (one act in 100 misjudged: six in a row by need 48 in 0.22 ± 0.03 of them for 0.53 ± 0.04). There a failure would have to be met twice.
+
+*What is known of it.* Of attention in conditioning there are two accounts that pull opposite ways: it goes to what predicts well (Mackintosh 1975), or to what still surprises (Pearce and Hall 1980); both effects are seen, and models take two processes or one to have them ([Esber and Haselgrove 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3136838), text). Here they would be the two halves of one rule: an act that works although a sense has changed stops listening to it, an act that fails unforeseen listens again. In spikes, a signal of surprise lets a network learn faster when the rule of its world switches ([Barry and Gerstner 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10906910), text); it does not say which sense to hear again.
 
 ## What it stands against
 
