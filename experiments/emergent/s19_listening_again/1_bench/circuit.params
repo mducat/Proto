@@ -53,9 +53,7 @@ go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_
 go.until         : w=300
 
 go.told_to       : w=10
-told_to, worn    : rate=150
-in act:
-    odd.worn     : w=20
+told_to          : rate=150
 
 # what pays it. A choice is held to its act's end, up to some seconds, and leaves more marks than on the benches: smaller steps, as in S06.3
 go.fact          : w=(2 ?W_START), eta=(0.00033 ?ETA), cost=(0.000033 ?COST), w_max=(8 ?W_MAX), trace=500 ?TRACE, burst=5 ?GO_BURST   # burst: S07's rule, as in the agents

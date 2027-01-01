@@ -154,12 +154,6 @@ if HEARD:
     nothing_came = lull & !brought & !renewed & !errand_over   # the act is over, and nothing was felt of it
     try_out(nothing_came)
 
-if LED:
-    input worn                                  # wears the first demand on the two useless senses, as `odd` does when an act works without them
-    in act:
-        for q in (3, 4):
-            odd[q] += worn
-
 if AGAIN:
     part "an act that fails where it should have worked listens again"
         # what an act remembers is the last time it worked: what a sense says then takes the place of what it said before

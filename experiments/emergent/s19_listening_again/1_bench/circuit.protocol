@@ -8,7 +8,7 @@
 #   units     the units a choice was ever made on.                                           acts: of the whole life.
 # "again": the result.   "deaf": its lesion, S18's circuit, where a sense given up is given up for good.   "every sense": S13's circuit, all heard for good, with the same fixed step.
 # "... unpaid": no need met ever brings reward.
-# "again led": a check of the circuit whole, in a life of a few needs: the acts are told, the thing wanted and the light are not heard at the start, and the store opens with the light on the left from the first need (`TURN=0`).
+# "again led": a check of the circuit whole, in a life of a few needs: the acts are told, from the pause before on. With `TURN=2` and a seed whose lights differ at the first two needs, both useless senses are given up before the change.
 experiment S19A                            # its environment: S19A_GPU, S19A_ONLY, S19_SEEDS, S19_N
 conditions "again", "deaf", "every sense", "again unpaid", "again led"
 extra "again led"
@@ -82,6 +82,12 @@ def toss_for(body, tosses):                # the light on one side or the other,
 def stands(label):                        # the unit the choice is made on, read once the act is under way: read before, it kept the body 100 ms from setting off,
     read held_case over 100 above 20 as "case" expect None label label   # and the pause that ends the act could come first (1 need in some 250)
 
+def lead(body, key_things, store):         # the act that is right here: the errand's order, and `back` where `use` has just been refused
+    _laden = body["holds"] is not None
+    body["led"] = (2 if body.get("refused") else 3) if _laden and body["at"] == store else 2 if _laden else 1 if body["at"] in key_things else 0
+    body["refused"] = False
+    on told_to[body["led"]]
+
 def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # one need, from its onset to its being met or withdrawn
     question "need %d" % n
     _t0, _acts, _walked, _is_met, _lost = now(), 0, 0, False, None
@@ -92,15 +98,13 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # o
         pulse shown_thing[i] for 200
     toss_for(body, tosses)
     wait 250
+    if "led" in condition:
+        lead(body, key_things, stores[i])
     pulse ended_on for 100
     while now() - _t0 < W_NEED:
-        if "led" in condition:                   # the errand's order, and `back` where `use` has just been refused
-            _told = (3 if not body.get("refused") else 2) if body["holds"] is not None and body["at"] == stores[i] else 2 if body["holds"] is not None else 1 if body["at"] in key_things else 0
-            body["refused"] = False
-            on told_to[_told]
         wait until aims[0], aims[1], aims[2], aims[3] within (15000 if _acts == 0 else 5000) from now
         if "led" in condition:
-            off told_to[_told]
+            off told_to[body["led"]]
         if which is None:
             _lost = "no question ended, nothing chosen" if _acts == 0 else "nothing chosen"
             break
@@ -154,6 +158,8 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # o
         if which is None:
             _lost = "an act did not end"
             break
+        if "led" in condition:
+            lead(body, key_things, stores[i])
         read rate of better over 300 as "rise act" label n
         wait until rehanded within 4000
         if which is None:
@@ -201,9 +207,6 @@ schedule:
             wait 500
 
     on learning
-    if "led" in condition:
-        pulse worn for 400
-        wait 600
     many = 40 if "every sense" in condition else UNITS_HEARD   # the consts are read here with no condition
     for n in range(int(NEEDS_MET)):
         errand_for(n, roles[n % 3], body, ways, effect, fit, key_things, stores, tosses)

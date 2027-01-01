@@ -2,7 +2,7 @@ use "lib/emergent/needed_senses"
 GOAL = [0, 1, 2]                     # the things that meet the needs, among the objects of the agent's world
 OBJECTS = 11
 HEARD = "every sense" not in str(condition)   # the senses to listen to are found (S18); else all are heard for good, S13's circuit
-LED = "led" in str(condition)        # a check of the circuit whole: the acts are told, and the two useless senses are not heard at the start
+LED = "led" in str(condition)        # a check of the circuit whole: the acts are told
 AGAIN = "again" in str(condition)    # an act that fails where it should have worked asks again for the senses that are not as they were when it last did
 BLIND = 10 ?BLIND                    # mV: how firmly the signals are silenced while a situation is new
 PULL = 20 ?PULL                      # mV: how strongly the two copies of the worth pull on the signals
