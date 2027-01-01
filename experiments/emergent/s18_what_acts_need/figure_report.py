@@ -1,7 +1,8 @@
 """The report in one figure: python figure_report.py OUT.png A=ROWS.json[,ROWS.json]:CONDITION B=... F=... G=...   (cells as in `report_bars.py`; F and G may be left out)
 Left, acts a need along the life with two useless senses, hearing only the senses its acts need (A) or every sense (B): means of six needs with their standard error
-over the lives. Right, the need from which the order is held, by the number of useless senses (G: 0, A and B: 2, F: 5): a small point a life, a large one for the mean.
-Lines: the sketch, its choice measured (`habit.py`), 80 lives; nothing in them comes from these lives."""
+over the lives. Middle, the need from which the order is held, by the number of useless senses (G: 0, A and B: 2, F: 5): a small point a life, a large one for the mean.
+Right, the units in use over the last 24 needs: the line is four, one for each step of the order, times the values of the useless senses still heard.
+Lines of the first two: the sketch, its choice measured (`habit.py`), 80 lives; nothing in them comes from these lives."""
 import json
 import sys
 from pathlib import Path
@@ -43,10 +44,10 @@ def main(out, args):
         name, rest = arg.split("=", 1)
         files, condition = rest.rsplit(":", 1)
         rows = [r for f in files.split(",") for r in json.loads(Path(f).read_text(encoding="utf8"))["rows"][condition]]
-        cells[name] = np.array([[e[3] for e in sorted((e for e in r["trace"] if e[0] == "acts"), key=lambda e: int(e[1]))] for r in rows], float), [life(r)["six"] for r in rows]
+        cells[name] = np.array([[e[3] for e in sorted((e for e in r["trace"] if e[0] == "acts"), key=lambda e: int(e[1]))] for r in rows], float), [life(r)["six"] for r in rows], [life(r)["use"] for r in rows]
     plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT})
-    fig, (left, right) = plt.subplots(1, 2, figsize=(10.4, 4.3), width_ratios=(1.35, 1))
-    theory = {name: sketched(name, acts.shape[1]) for name, (acts, _) in cells.items()}
+    fig, (left, right, last) = plt.subplots(1, 3, figsize=(13.6, 4.3), width_ratios=(1.3, 1, 1))
+    theory = {name: sketched(name, acts.shape[1]) for name, (acts, *_) in cells.items()}
     for name, color in (("B", ALL), ("A", FOUND)):
         at, mean, _ = blocks(theory[name][0])
         left.plot(at, mean, color=color, linewidth=1.8, alpha=.75, zorder=2)
@@ -74,7 +75,21 @@ def main(out, args):
         print(name, len(at), "lives, six in a row from", at, "the sketch", round(float(np.mean([a for a in theory[name][1] if a])), 1))
     right.set(xlim=(-.5, 5.5), ylim=(0, 104), xticks=[0, 2, 5], yticks=range(0, 97, 24), xlabel="senses that change nothing", ylabel="need from which the order is held")
     right.set_title("The time to learn", loc="left", fontsize=10.5, color=INK)
-    for ax in (left, right):
+    values = {0: 1, 1: 3, 2: 6, 3: 12, 4: 24, 5: 48}                    # which of three things, then sides of two values each
+    last.plot(list(values), [4 * v for v in values.values()], color=ALL, linewidth=1.8, alpha=.75, zorder=2)
+    last.plot([0, 5], [4, 4], color=FOUND, linewidth=1.8, alpha=.75, zorder=2)
+    for name in [n for n in ("B", *found) if n in cells]:
+        color, use = ALL if name == "B" else FOUND, cells[name][2]
+        last.scatter(USELESS[name] + np.linspace(-.12, .12, len(use)) if len(use) > 1 else [USELESS[name]], use, s=14, color=color, alpha=.4, linewidth=0, zorder=2)
+        last.errorbar([USELESS[name]], [np.mean(use)], [np.std(use, ddof=1) / len(use) ** .5 if len(use) > 1 else 0], fmt="o", markersize=8, color=color, markeredgecolor="white", markeredgewidth=1, linewidth=1.6, zorder=4)
+        print(name, "units in use", use)
+    last.set_yscale("log")
+    last.set(xlim=(-.5, 5.5), ylim=(2.8, 260), xticks=[0, 2, 5], yticks=[4, 8, 24, 48, 192], xlabel="senses that change nothing", ylabel="units in use at the end")
+    last.set_yticklabels([4, 8, 24, 48, 192])
+    last.set_title("The cells the order takes", loc="left", fontsize=10.5, color=INK)
+    last.text(2.15, 62, "every sense heard", color=INK, ha="right")
+    last.text(5.4, 4.6, "only the senses its acts need", color=INK, ha="right")
+    for ax in (left, right, last):
         ax.minorticks_off()
         ax.grid(axis="y", color="#dddddd", linewidth=.7)
         ax.set_axisbelow(True)
