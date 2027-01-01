@@ -426,6 +426,19 @@ Mill's other method says what should bring a sense back: *an act that fails wher
 
 It is no cure for a world that errs by chance: there each error asks for everything again, and the lives are worse than with no such rule (one act in 100 misjudged: six in a row by need 48 in 0.22 ± 0.03 of them for 0.53 ± 0.04). There a failure would have to be met twice.
 
+*Tried since (2027-01-01; `sketch.py`, `again=2`: at the second such failure since the act last worked; the choice as measured, the push and S17's step in all; 40 lives a line):*
+
+| | After the 48th need the side matters: needs met of the next 24 | the side heard again, needs after | six in a row in five acts again, needs after | 1 act in 100 misjudged, nothing else changing: six in a row from need |
+|---|---|---|---|---|
+| Every sense heard | 16.4 ± 1.0 | always heard | 32 ± 3 | |
+| The senses its acts need (S18) | 21.1 ± 0.3 | never | 33 lives of 40 never (50 acts a need at the end) | 14.7 ± 0.3 |
+| The same, asked for again at the first failure | 23.8 ± 0.1 | 2.6 ± 0.2 | 26 ± 1 | 26.8 ± 2.5 |
+| **at the second** | 23.9 ± 0.1 | 2.7 ± 0.2 | 24 ± 1 | 18.9 ± 1.6 |
+
+Listening again when an act fails unforeseen for the second time costs nothing when the world changes, and little when it errs. And in the sketch a network that has learned to ignore loses fewer needs to the change than one that has heard everything all along.
+
+In the circuit it would be the demand's own synapses, and no counter: an unforeseen failure would give back some 2 mV of the demand on each sense that is not as when the act last worked, and since under 3 mV a demand drives nothing, it takes two; a success in between takes it away again. What an act keeps would then have to be its last success, where it now keeps every one.
+
 *What is known of it.* Of attention in conditioning there are two accounts that pull opposite ways: it goes to what predicts well (Mackintosh 1975), or to what still surprises (Pearce and Hall 1980); both effects are seen, and models take two processes or one to have them ([Esber and Haselgrove 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3136838), text). Here they would be the two halves of one rule: an act that works although a sense has changed stops listening to it, an act that fails unforeseen listens again. In spikes, a signal of surprise lets a network learn faster when the rule of its world switches ([Barry and Gerstner 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10906910), text); it does not say which sense to hear again.
 
 ## What it stands against
