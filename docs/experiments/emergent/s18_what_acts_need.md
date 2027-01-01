@@ -184,12 +184,27 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 
 | `back` is ahead by | 0 mV | 0.5 mV | 1 mV | 2 mV | 3 mV |
 |---|---|---|---|---|---|
-| The push as run, 60 ms after the start | 75 of 75 | 46 of 50 | 5 of 25 | | |
+| The push as run, 60 ms after the start | 125 of 125 | 46 of 50 | 5 of 25 | | |
 | The choice waits for what the push comes from | 30 of 30 | | | 30 of 30 | 30 of 30 |
 
 **As a law:** *a test is made only if it is thought of before the choice begins, and only if it outbids the habit.* Sixty milliseconds late, a push of 4 mV is worth less than 1.
 
 **Foretold from this for seeds 4 to 7** (the sketch, its push winning as often as the bench says): with the push the ritual stays in 0.21 ± 0.03 of the lives, in none if the act just made is not favoured (the sketch has it by 0.8 mV, as fitted on S17's lives); so in none or one of the four. Bar 2 allows no more, and bar 3 would fail with it.
+
+### The lives with the push, all eight (`heard curious coincidence`, seeds 0 to 7; `results/s18_2_curious_coincidence_a_gpu.*`, `_b_`)
+
+| 12 needs of coincidence then 48 | Bar | Read | |
+|---|---|---|---|
+| 1. Without the push, a useless sense still asked for at the end | 3 or more of 8 | **3 of the first 4** (seeds 0, 2, 3) | passes; four more lives to come |
+| 2. With it | 1 or fewer | **1 of 8** (seed 3) | passes, with nothing to spare |
+| 3. With it, six needs in a row by need 48 | 7 or more | **7 of 8**, from need 28.9 ± 0.9 | passes, with nothing to spare |
+| 4. With it, the last act where one sense only tells something | need 13 to 16 in 7 of 8 | **5 of 8**: 16, 13, 15, 5, 14, 15, 21, 18 | missed |
+| 5. `back` at the store with the thing in hand, a need, over the second half | none | 1.47 in the life with the ritual; 0.00 to 0.03 in the seven others | |
+
+- **Seeds 4 to 7 are as foretold:** no ritual in any. The late push won 55 times of 55 there; 107 of 108 over the eight lives, up to seed 3's miss and with it.
+- **In the seven lives without it the side goes at need 13 to 16**, by the one act foretold: `use` tried with the light on the right for the first time. All seven end with the order; the last 24 needs in their four acts in 23.9 ± 0.1 (4 in the life with the ritual).
+- **Bar 4 misses by this world's fault,** not by the rule. In seeds 6 and 7 a need is given up with the body at the thing, its senses are cleared, and `take` works with nothing felt there. `take` gives up `at the thing`, and the thing is then in hand "nowhere", a place that no other life sees: there something is left to try, and it is tried, the last at needs 21 and 18.
+- **The mistake of step 1 comes again in one life** (seed 4, need 42): `use` chosen on the way back, the arrival taken for its success; it gives up `at the store` for good. The order holds.
 
 ### The same with the two races taken out (`heard curious patient`; written before its lives)
 
@@ -197,6 +212,12 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 
 1. **The choice waits for the comparison.** It begins once the senses it is made on have been taken in (`looked`, one gate), some 100 ms later than before: the push is there first.
 2. **A pause that comes too early is called back.** The body's setting off puts out the pause that ends an act: the race that took demands for good in two lives of step 1.
+
+*Checked before its lives:*
+
+- The pause (`act_alone/`, an act's stages alone, Brian2, one seed, a body that sets off 250 ms late): the act ends on the way in 27 walks of 40 as the circuit was, in none of 40 when the pause is called back.
+- The choice (one minute of the life of seed 0 replayed on its spikes, the GPU: `results/s18_moment_patient_s0.txt`): the push is there 40 ms before the four wants set off, for 60 ms after in the old circuit. A pushed act opens as soon as before (210 ms after the choice begins); any other 0.11 s later.
+- The wait takes nothing from a plain choice (`push_alone/`, Brian2): `back` 1 mV ahead of three equal wants is chosen 50 times of 50 with it and without.
 
 50,840 neurons (efa9647250d5). 12 needs of coincidence then 48, the same eight worlds (seeds 0 to 7), the GPU.
 
@@ -209,7 +230,11 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 | 5. Demands other than the rule says | none (without the repair: one life of five or so) | 1 life or fewer |
 | 6. Seconds from a choice to the next, the walks left out | 0.1 more than in step 2 | none |
 
+(Bar 3 counts what the world's fault adds, as bar 4 above, which missed by it: kept as written.)
+
 **Stop rule, after seeds 0 to 3:** a useless sense still asked for in 2 lives: stopped.
+
+**Which circuit step 3 runs with** (written before any life of `patient` was read): this one, if its first four lives pass the stop rule and learn the order in 3 or more; `heard curious` as it was otherwise.
 
 ## Step 3: more useless senses (`TOSS=2`, then 4; to run only if step 2 passes)
 
