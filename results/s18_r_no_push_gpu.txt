@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\s18q\experiments\emergent\s18_what_acts_need\1_bench --gpu 4 --only "heard patient fee coincidence" --save D:\dev\Proto\results\scratch\wt\results\s18_r_no_push_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s18q\\src', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '36', 'WEIGH': '6', 'S18_SEEDS': '0:4', 'SENT_BACK': '1'} 2027-01-01T08:44:11
+S18.1 The senses its acts need, found from what the acts bring: the bench: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/s18q/experiments/emergent/s18_what_acts_need/1_bench, on the GPU.
+
+  circuits: heard patient fee coincidence bbcaaa6bde72
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early       needless         needed           deaf
+  heard patient fee coincidence    0.50 ± 0.29   25.50 ± 0.50    9.67 ± 5.28    0.83 ± 0.17   17.94 ± 6.49   12.22 ± 6.87    0.86 ± 0.09   23.75 ± 2.21   29.00 ± 0.41    0.52 ± 0.01    0.00 ± 0.00   22.60 ± 7.91   18.25 ± 4.17    0.50 ± 0.29    3.00 ± 0.00   14.00 ± 0.00
+    triage: 5 of 144 questions failed, first cause of each:
+         5  lost: given up, its time was over               
+      on seeds 0 (4), 3
+  rows kept: D:/dev/Proto/results/scratch/wt/results/s18_r_no_push_gpu.json (each failed question: triage --from it)
