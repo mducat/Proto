@@ -72,6 +72,26 @@ for k in tok_count:
     assert ("rec_1", "y1_hold") in links
 
 
+def test_the_names_of_a_functions_arguments_are_its_own(tmp_path):
+    """Outside the function (a library's, called by a circuit that does not know how it names them) they are populations'."""
+    net = """
+def pair(source, clear):
+    made = any(source) : w=9
+    other = any(clear) : w=9
+input source, x
+pair(x, source)
+last = any(source, made) : w=9
+"""
+    plain = """
+input source, x
+made = any(x) : w=9
+other = any(source) : w=9
+last = any(source, made) : w=9
+"""
+    (tmp_path / "a").mkdir(), (tmp_path / "b").mkdir()
+    assert fingerprint(compile_net(folder(tmp_path / "a", net))[1].circuit()) == fingerprint(compile_net(folder(tmp_path / "b", plain))[1].circuit())
+
+
 def test_an_override_from_the_environment_changes_the_values(tmp_path, monkeypatch):
     net = "input a, b\ng = a & b : GATE\n"
     params = "GATE = {w_relay: 8 ?NETLANG_RELAY, w_hold: 30} ?NETLANG_GATE\n"
@@ -259,6 +279,19 @@ def test_a_pin_covers_the_parts_a_switch_leaves_off(tmp_path):
     assert shape_of(tmp_path) == pin != plain
     (tmp_path / "circuit.net").write_text(net.format("switches MORE\n", "tonic"), encoding="utf-8")
     assert shape_of(tmp_path) != pin
+
+
+def test_a_pin_covers_the_functions_a_library_gives(tmp_path):
+    """A library of functions makes nothing alone: what its pin says is whether its statements changed."""
+    from proto.lif.lang.compiler.compile import shape_of
+    given = "def pair(source):\n    made = any(source) : w=9\n"
+    pins = []
+    for i, net in enumerate((given, given + "# a comment\n", given.replace("made", "made_so"), given + "input a\npair(a)\n")):
+        (tmp_path / str(i)).mkdir()
+        pins.append(shape_of(folder(tmp_path / str(i), net)))
+    assert pins[0] == pins[1] != pins[2]          # a comment changes nothing, a name does
+    (tmp_path / "4").mkdir()                      # a function the file calls itself is in its shape, as before
+    assert pins[3] == shape_of(folder(tmp_path / "4", "input a\nmade = any(a) : w=9\n"))
 
 
 def test_use_without_takes_out_the_library_lines_that_name_a_population(tmp_path):

@@ -70,6 +70,8 @@ The folders are grouped by what they build (since 2026-12-24):
 - `learned_value/`: the same choice, paid by the rise of what the situation is worth, which the network learns (S06).
 - `recruited_tokens/`: tokens and links with no place of their own: assemblies recruited by what is new (S03).
 - `lottery_tokens/`: `recruited_tokens` with its cells drawn by lot rather than recruited, a control (S03).
+- `needed_senses/`: a circuit finds which of its senses its acts need, and hears no others (S18): three functions of statements, called where
+  the part belongs, on the circuit's own populations. It gives S18's bench (`tests/test_lib_needed_senses.py`).
 
 **At the root**: what any circuit may use.
 

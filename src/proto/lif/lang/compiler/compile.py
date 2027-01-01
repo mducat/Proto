@@ -111,7 +111,7 @@ def _compile_net(folder: Path, condition: str | None = None, config: LIFConfig |
     with printing_once():
         env = _values(folder, condition)
     tree = ast.parse(code, str(path))
-    known = set(env) | _defined(tree) | FUNCTIONS | set(_helpers(None, None))
+    known = set(env) | _defined(tree, arguments=False) | FUNCTIONS | set(_helpers(None, None))
     program = compile(ast.fix_missing_locations(_Names(known).visit(tree)), str(path), "exec")
     names = None
     for dry in (True, False):  # first the names, then the circuit

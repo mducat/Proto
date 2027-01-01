@@ -217,11 +217,14 @@ SWITCHES = re.compile(r"switches\s+([A-Z]\w*(?:\s*,\s*[A-Z]\w*)*)")  # the const
 
 
 def switched(source: str) -> str | None:
-    """The statements of a `.net` that declares `switches`, without comments, title and part names; None for one that
-    does not. A part that is off as the library gives it is not in the library's shape: this says whether it changed.
+    """The statements of a `.net` that declares `switches`, or a function it never calls itself (one it gives to who uses it),
+    without comments, title and part names; None for any other. A part that is off as the library gives it, or a function
+    not called, is not in the library's shape: this says whether it changed.
     What the file declares of its names (`shared names`, `homonyms`) makes nothing and is left out."""
     lines = [_strip(raw).rstrip() for raw in source.splitlines() if not (SHARED.fullmatch(raw) or HOMONYMS.fullmatch(raw))]
-    if not any(SWITCHES.fullmatch(line.strip()) for line in lines):
+    text = "\n".join(lines)
+    given = any(len(re.findall(rf"\b{name}\s*\(", text)) == 1 for name in re.findall(r"(?m)^\s*def\s+(\w+)\s*\(", text))
+    if not given and not any(SWITCHES.fullmatch(line.strip()) for line in lines):
         return None
     return "\n".join(re.sub(r'part\s+"[^"]*"', "part", line) for line in lines
                      if line.strip() and not line.startswith("title"))
@@ -418,9 +421,19 @@ class _Names(ast.NodeTransformer):
             return ast.copy_location(ast.Call(ast.Name("_N", ast.Load()), [ast.Constant(node.id)], []), node)
         return node
 
+    def visit_FunctionDef(self, node):
+        """A function's arguments are its own: outside it a name they bear is a population's (a library's function is called from a file that does not know how it names them)."""
+        outer, self.known = self.known, self.known | {a.arg for a in ast.walk(node.args) if isinstance(a, ast.arg)}
+        node = self.generic_visit(node)
+        self.known = outer
+        return node
 
-def _defined(tree) -> set[str]:
-    """The names the code defines: assigned, loop variables, functions and their arguments."""
+    visit_Lambda = visit_FunctionDef
+
+
+def _defined(tree, arguments: bool = True) -> set[str]:
+    """The names the code defines: assigned, loop variables, functions and (unless told not to) their arguments."""
     names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
-    names |= {n.arg for n in ast.walk(tree) if isinstance(n, ast.arg)}
+    if arguments:
+        names |= {n.arg for n in ast.walk(tree) if isinstance(n, ast.arg)}
     return names | {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}

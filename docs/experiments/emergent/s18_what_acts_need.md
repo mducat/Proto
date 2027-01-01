@@ -1,6 +1,6 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2027-01-01, 01:00 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out: with it 7 lives of 8 undo a superstition that a coincidence had taught them, and in the circuit repaired since (the choice waits for the push) the first 4 of 4; its last four run. Steps 3 (more useless senses) and 4 (the pieces kept in one circuit) come next, then a report on fresh seeds if both pass. The bars, the forecasts and the stop rules came before any life of each.
+**State (2027-01-01, 01:15 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out, passes its own on eight more, in a circuit where the choice waits for the push: all eight undo at once a superstition that a coincidence had taught them. Steps 3 (more useless senses) and 4 (the pieces kept in one circuit) are running, then a report on fresh seeds if both pass. The bars, the forecasts and the stop rules came before any life of each.
 
 **In one paragraph.** With two senses that say nothing of what to do, the network that hears everything learns the order of its acts in 1 life of 8 within 96 needs. With the rule below it finds in 2 to 7 needs that one of them, or both, change nothing, stops hearing them, and learns the order in 6 lives of 8, from need 17 on, about as fast as in a world that never had them. In the other two lives it keeps a superstition, foretold: the act that the reward pays is done only with the light on the side where it first worked.
 
@@ -238,20 +238,26 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 
 **Which circuit step 3 runs with** (written before any life of `patient` was read): this one, if its first four lives pass the stop rule and learn the order in 3 or more; `heard curious` as it was otherwise.
 
-**Its first four lives** (seeds 0 to 3, 2027-01-01; `results/s18_2_curious_patient_coincidence_a_gpu.*`; seeds 4 to 7 to come). The stop rule is passed and step 3 runs with this circuit.
+**Its eight lives** (seeds 0 to 7, 2027-01-01; `results/s18_2_curious_patient_coincidence_a_gpu.*`, `_b_`; seeds 0 to 3 passed the stop rule, and step 3 runs with this circuit). **The five bars pass.**
 
-| | Read | Foretold |
-|---|---|---|
-| 1. A useless sense still asked for at the end | **0 of 4**; seed 3, whose ritual the late push had left, has none | 0 |
-| 2. Six needs in a row by need 48 | **4 of 4**, from need 26, 27, 26, 30; the last 24 needs in their four acts in all | from need 25 to 32 |
-| 3. The last act where one sense only tells something | need 13, 22, 13, 14 (seed 1: the world's fault again) | 13 to 16 |
-| 4. Choices with an act to try that go to one | **52 of 52** | 99 of 100 |
-| 5. Demands other than the rule says | **none** of 4,800 read | none |
-| 6. Seconds from a choice to the next, the walks left out | 1.364 ± 0.007, for 1.285 ± 0.002 on the same four worlds | 0.1 more |
-| Acts | 768 ± 65: 84 ± 36 fewer, seed by seed | 700 if the habit goes |
+| | Read | Foretold | Bar |
+|---|---|---|---|
+| 1. A useless sense still asked for at the end | **0 of 8**; seed 3, whose ritual the late push had left, has none | 0 | 1 or fewer |
+| 2. Six needs in a row by need 48 | **8 of 8**, from need 27.9 ± 0.6 (26 to 30); the order at the end in 8 of 8, the last 24 needs in their four acts in all | 8 of 8, from need 25 to 32 | 7 or more |
+| 3. The last act where one sense only tells something, at need 13 to 16 | **7 of 8**, no margin (seed 1: need 22, the world's fault again) | 13 to 16 | 7 |
+| 4. Choices with an act to try that go to one | **111 of 111** | 99 of 100 | 95 of 100 |
+| 5. Demands other than the rule says | **none** of 9,600 read | none | 1 life or fewer |
+| 6. Seconds from a choice to the next, the walks left out | 1.365 ± 0.004, for 1.285 ± 0.001 in the old circuit | 0.1 more | none |
+| Acts | 803 ± 35: 79 ± 29 fewer than the old circuit, seed by seed | 700 if the habit goes | none |
 
-**The habit has gone.** Over their first four needs the act just made is made again 0.25 ± 0.02 of the time, whatever the body felt of it (342 acts): what chance gives, for 0.50 ± 0.02 in the old circuit. [S07](s07_learned_errand.md) had found this habit and not where it comes from: it is in the choice's own race, and a tenth of a second more before the race starts ends it.
-**It saves few acts:** 32 ± 23 over the first 24 needs, where the sketch gave most of 180; the rest of the 84 are those of seed 3, which no longer goes back before each `use`. The sketch makes the habit strong (0.8 mV) and the choice soft; in the circuit 1 mV decides every choice, and the habit is worth some 0.1 (in the old lives four or five vain tries, at 0.03 mV each, undo it): it tips a choice between equal wants, and no longer counts once one of them is paid.
+![How each need of a life ends, by the side of the light at the store, without the acts tried out and with them](s18_superstition.png)
+
+*A line a life, a column a need. Above, without the push (`heard coincidence`, seeds 0 to 3, the circuit before the repair): three lives go back until the light is on the side they know (orange), to the end. Below, with it (`heard curious patient coincidence`, seeds 0 to 7): each opens the store under the other light (blue) as soon as it meets it. `figure_ritual.py` draws it.*
+
+The side is given up at need 13 or 14 in every life: the first or second need after the coincidence ends. After that only one need of the eight lives ends with the ritual (seed 1, need 15).
+
+**The habit has gone.** Over their first four needs the act just made is made again 0.27 ± 0.02 of the time, whatever the body felt of it (783 acts): what chance gives, for 0.50 ± 0.02 in the old circuit. [S07](s07_learned_errand.md) had found this habit and not where it comes from (below).
+**It saves few acts:** 42 ± 23 over the first 24 needs, where the sketch gave most of 180. The sketch makes the habit strong (0.8 mV) and the choice soft; in the circuit 1 mV decides every choice, and the habit is worth some 0.1 (in the old lives four or five vain tries, at 0.03 mV each, undo it): it tips a choice between equal wants, and no longer counts once one of them is paid.
 
 ## Step 3: more useless senses (`TOSS=2`, then 4; to run only if step 2 passes)
 
@@ -369,4 +375,4 @@ It is no cure for a world that errs by chance: there each error asks for everyth
 - *The rule* is that of action models learned from examples ([Stern and Juba 2017](https://arxiv.org/abs/1705.08961), text; version spaces, Mitchell 1982): a program does it exactly, and faster. What a circuit adds is when it goes wrong.
 - *The nearest in spikes:* a network that learns laws of its acts online (situation, act, outcome), where a unit that is right again loses its synapses from what is absent this time ([Grimaud, Longin and Herzig 2025](https://arxiv.org/abs/2411.12308), text): the same rule by pruning. There it makes the laws general; here what the acts need decides what the whole network hears while an order is learned from reward, and the rule's own trap comes out of the two together.
 - *Experiments:* programs that plan find a missing precondition by trying an act in states built for it, halving what differs between a success and a failure ([Carbonell and Gil 1990](https://knowledgecaptureanddiscovery.github.io/expect_site/link/gil-mlbook3.pdf), text); children of four isolate a variable when there is something to learn from it, and hardly when there is not ([Cook, Goodman and Schulz 2011](https://dspace.mit.edu/handle/1721.1/106813), abstract). Step 2 builds no state: it waits for one that tells something.
-- *The superstition* is a learning trap: a false belief that stays because what one does because of it never tests it ([Rich and Gureckis 2018](https://www.gureckislab.org/papers/ref/rich2018limits), abstract: selective attention is what sets it, in people too), the hot stove of [Denrell and March 2001](https://ideas.repec.org/a/inm/ororsc/v12y2001i5p523-538.html). Children fall in such a trap less than adults do, since they try more, at a cost ([Liquin and Gopnik 2022](https://doi.org/10.1016/j.cognition.2021.104940), text): the same bargain as play before pay.
+- *The superstition* is a learning trap: a false belief that stays because what one does because of it never tests it ([Rich and Gureckis 2018](https://www.gureckislab.org/papers/ref/rich2018limits), abstract: selective attention is what sets it, in people too), the hot stove of [Denrell and March 2001](https://ideas.repec.org/a/inm/ororsc/v12y2001i5p523-538.html). Children fall in such a trap less than adults do, since they try more, at a cost ([Liquin and Gopnik 2022](https://doi.org/10.1016/j.cognition.2021.104940), text): the same bargain as play before pay. People undo it much as this network does: told to hold the act back now and then, to see what comes without it, they lose the illusion that it is the cause ([Matute et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4488611), text). Here nobody tells it.

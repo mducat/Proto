@@ -217,6 +217,9 @@ give the fingerprints they gave. The line covers the clashes of the file with wh
 experiment on such a library is checked. A new file does not declare it.
 
 `x[i, j]` is the population `x_i_j`. `def f(...):` defines a function of statements; `for` and `if` are Python's.
+A library may hold only functions (`lib/emergent/needed_senses`): the circuit that uses it calls them where the part belongs, and their statements read its
+own populations by name; such a library's pin is a hash of its statements, since it makes nothing alone. The names of a function's arguments are its own:
+elsewhere in the circuit they are populations' as any other.
 Order is free: a name may be used before the line that defines it.
 
 ## `circuit.params`

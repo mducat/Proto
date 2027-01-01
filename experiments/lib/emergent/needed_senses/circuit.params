@@ -1,0 +1,16 @@
+# the rule's values (S18, developed on experiments/emergent/s18_what_acts_need/1_bench); its latches and gates are those of the agent's libraries (L53)
+KEPT_ON = {w_recurrent: 1.0, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16}
+BOTH_ON = {w: 10, veto: 250}
+line, chosen_on, looked, heeding : BOTH_ON
+was, brought     : KEPT_ON, relay=20, clear=150
+clear_of, chosen_any, heard : w=9
+compared         : w=0.8 ?COMPARE                 # how long the senses are compared before they are kept: 250 ms (the rule was whole from 174 to 348)
+in act:
+    did, settled : KEPT_ON, relay=20, clear=150
+    works, keeping, comparing, odd, missed, changed, single, failed_so, tempting : BOTH_ON
+    alike, worked_before : w=20
+    alike.was, worked_before.chosen_any : w=9
+    demand       : w=9
+    asks         : w=(9 ?DEMAND), eta=0, cost=0, w_max=(9 ?DEMAND), trace=500
+GIVE_UP = 0.003 ?GIVE_UP                          # mV a mark and a spike: one act that works with a sense changed takes the whole of its demand (some 65 spikes of a cell of `odd`; at 0.0005 the last act to ask kept a fifth)
+PUSH = 4 ?PUSH_TO_TRY                              # mV: twice a fresh want

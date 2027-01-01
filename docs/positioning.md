@@ -187,10 +187,13 @@ mental operations, and his group's "languages of thought", with contact to human
   not depend on it (Jong and Stone 2005; abstract); people learn which dimension to attend to from reward (Niv et al.
   2015; text). The trap it falls in when reward comes early is known as a learning trap (Rich and Gureckis 2018,
   Denrell and March 2001; abstracts), to which children are less prone than adults (Liquin and Gopnik 2022; text).
+  People who are told to hold an act back now and then, to see what comes without it, lose the illusion that it is the
+  cause (Matute et al. 2015, [PMC4488611](https://pmc.ncbi.nlm.nih.gov/articles/PMC4488611); text).
   What S18 has to add: the rule and the learning from reward in one spiking circuit, so that what the acts need decides
   what the whole network hears; and from the two together, how often a superstition stays, which act keeps it, and what
   ends it (needs without reward first; an act tried where one thing only has changed). On eight tuning lives the first
-  part holds: two useless senses are found out in 2 to 7 needs, and two lives keep the superstition.
+  part holds: two useless senses are found out in 2 to 7 needs, and two lives keep the superstition. On eight more, one
+  taught on purpose by a coincidence is undone within two needs by a network that tries its acts out.
 - **Curiosity by learning progress**: Gottlieb, Oudeyer, Lopes and Baranes 2013, Trends in Cognitive Sciences
   (abstract); Oudeyer and Kaplan 2007 and Schmidhuber 1991 (memory).
 - **Needs that compete**: homeostatic reinforcement learning (Keramati and Gutkin 2014, eLife; abstract), where reward

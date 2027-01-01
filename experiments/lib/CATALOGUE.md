@@ -24,6 +24,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/emergent/learned_plan`: A plan from learned links: a wave of activity from the goal leaves the way back at each place, used by 3
 - `lib/emergent/learned_value`: Choices paid by the rise of what the situation is worth, used by 3
 - `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
+- `lib/emergent/needed_senses`: The senses its acts need, found from what the acts bring, used by 0
 - `lib/emergent/raced_plan`: The next move as a race: which way out of the place where it stands does the wave light first, used by 1
 - `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 17
 
@@ -648,6 +649,52 @@ that moment. Binding, holding, clearing and the probe are the library's.
 |---|---|---|
 | S03.3 | How many tokens and links hold when their cells are drawn by lot | consts @e7f098611199, net @ddba4d4c5541, params @d7b5362d8797, protocol (not pinned) |
 | S03.4 | L68's questions when the cells of tokens and links are drawn by lot | consts @e7f098611199, net @ddba4d4c5541, params @d7b5362d8797, protocol (not pinned) |
+
+**Surface used**: the library's names its users' own lines touch
+
+None: its users add no lines of their own.
+
+## lib/emergent/needed_senses: The senses its acts need, found from what the acts bring
+
+S18's rule (docs/experiments/emergent/s18_what_acts_need.md). Nothing says which senses matter: all are heard at
+first. An act keeps the senses as they were when it last worked; when it works again although one of them has
+changed, it can do without that sense and gives up its demand on it; a sense that no act asks for is not heard any
+more. It reads what the act brought, not the reward. Three functions of statements, called in the circuit that uses
+this, where the part belongs: hear_needed(errand) instead of the lines the situations are found on: `line[i]` from
+`told[i]`, what the body tells, and a line for each sense that is not heard, so that a unit found when it was heard
+no longer answers. find_needed(worked) the rule. `worked`: what is felt of an act that did what it is for (arrived,
+holds, the need met), not of one that the world refused. try_out(nothing_came) an act is pushed where one sense
+only, of those it still asks for, is as it never was when it worked, until it has been tried so: a superstition is a
+belief that nothing tests. `nothing_came`: the act is over, nothing felt. and two lines of the circuit's own to
+change: settled_go = tonic & !looked (for `tonic & !choosing`) the race of the choice waits for the comparison, 100
+ms: without it the push comes 60 ms after the race has begun, and is lost to a want that is 1 mV ahead; lull cleared
+by ..., moving a pause that comes before the body has set off is called back: else the network chooses on its way,
+the act works on senses that are not true any more, and gives up a sense it needs. What the circuit gives under
+these names: told[i] (TOLD lines, one for each value of each sense), choosing (a choice is open), any_aim and
+aims[c] (what is wanted, kept to the pause), go[c] (the race), renewed (the end of an act), new_question, tonic,
+steady (100 Hz), clear_units (a new life), reward; `module act : CHANNELS`; the constants CHANNELS, SENSES, TOLD,
+SENSE_LINES (the lines of each sense) and LINES = TOLD + SENSES. Its times: the senses are kept 50 ms after the
+choice opens, the push comes after 160, the race begins after 200; they are compared for 250 ms from what the act
+brought, which has to be over before `renewed`. Its limit: a sense that changes what is worth doing but not what the
+acts bring (a goal) would no longer be heard.
+
+- **Files**: circuit.consts, circuit.net, circuit.params
+- **Size**, compiled alone: 0 populations, 0 neurons, 0 projections; shape `2ca11b65ba16`
+- **Parts**: 
+
+**Used by** (0)
+
+No experiment uses it.
+
+**Knobs** (5), as written (`tune --knob NAME=...`)
+
+| Knob | Line | Why |
+|---|---|---|
+| `?COMPARE` | `compared : w=0.8 ?COMPARE` | how long the senses are compared before they are kept: 250 ms (the rule was whole from 174 to 348) |
+| `?DEMAND` | `asks : w=(9 ?DEMAND), eta=0, cost=0, w_max=(9 ?DEMAND), trace=500` |  |
+| `?DEMAND` | `asks : w=(9 ?DEMAND), eta=0, cost=0, w_max=(9 ?DEMAND), trace=500` |  |
+| `?GIVE_UP` | `GIVE_UP = 0.003 ?GIVE_UP` | mV a mark and a spike: one act that works with a sense changed takes the whole of its demand (some 65 spikes of a cell of `odd`; at 0.0005 the last act to ask kept a fifth) |
+| `?PUSH_TO_TRY` | `PUSH = 4 ?PUSH_TO_TRY` | mV: twice a fresh want |
 
 **Surface used**: the library's names its users' own lines touch
 
@@ -2016,14 +2063,14 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "where the errand stands: the body's senses" (17 statements): S07.1, S07.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S07.1, S07.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S07.1, S07.2
-- "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S07.1, S07.2, S08.1, S08.2, S08.3, S13.1, S13.2, S13.3, S16.1, S17.1, S18.1
+- "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S07.1, S07.2, S08.1, S08.2, S08.3, S13.1, S13.2, S13.3, S16.1, S17.1
 - "what the agent gives, played" (9 statements): S07.1, S08.1, S08.2, S13.1, S13.3, S16.1, S17.1, S18.1
 - "the question ended on a thing: an errand is on" (9 statements): S07.2, S08.3, S13.2
 - "where to: the thing the question ended on, or the token it passed before its end" (8 statements): S07.2, S08.3, S13.2
 - "a pattern of the senses, heard in part by units that nothing writes" (8 statements): S08.1, S08.2
 - "a choice: open from the end of the last act's pause to the end of its own act" (10 statements): S08.1, S08.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (37 statements): S08.1, S08.2
-- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3, S09.1, S09.2, S09.3, S13.1, S13.2, S13.3, S17.1, S18.1
+- "the channels: one opens, and what it stands for is wanted until the pause" (14 statements): S08.1, S08.2, S08.3, S09.1, S09.2, S09.3, S13.1, S13.2, S13.3, S17.1
 - "where the errand stands: the body's senses" (18 statements): S08.1, S08.3, S13.2
 - "where the errand stands: the body's senses" (29 statements): S08.2, S13.1, S16.1, S17.1
 - "the lines the units hear: each sense and its opposite" (6 statements): S08.3, S13.2
