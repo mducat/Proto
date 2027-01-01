@@ -152,6 +152,41 @@ Tuning seeds, 96 needs, the GPU; up to the change the worlds of S18's step 4, th
 
 **The lesion is `deaf sure`** (f0b85077f648), not `deaf`: `again sure` differs from `deaf` by the rule and by the repair of the pause, so a comparison of the two would not be of the rule alone. The repair's other half is a part of the rule itself. Two tuning lives of it (seeds 4 and 5), without a bar, only to see that it lives as `deaf` does.
 
+**Read (21:15 and 22:07; `results/s19_2_sure_a_gpu.*`, `_sure_b_`, `_deaf_sure_`): the five bars are met, the report is run.**
+
+| Tuning lives | `again sure`, seeds 4 to 7 | `deaf sure`, seeds 4 and 5 |
+|---|---|---|
+| 1. Before the change: demands written again; six in a row | none in 4 of 4; from need 16, 15, 16, 16 | none; from need 16, 15 |
+| 2. The light heard for good, from the need after the change | 4, 2, 2, 2: 2.5 ± 0.5 | never |
+| 3. Heard at the end: the four that matter, not the thing wanted | 4 of 4 | 0 of 2 |
+| 4. Acts too many a need, the last 24 | 1.0, 1.9, 0.1, 1.3: 1.1 ± 0.4 | 7.9, 14.0 |
+| 5. Needs met of the 48 after | 48, 46, 48, 46: 47.0 ± 0.6 | 32, 29 |
+| Six in a row again, from the need after | 32, never, 24, never | never |
+| The first act of a need is `go`, 4th to 9th need after | 0.25 ± 0.11 | 1.00 |
+
+The lesion loses its needs in two ways, with the repair as without it (`deaf`): by acts in vain until the need's time is over (24 of 35 here, 47 of 68 there), and by choosing nothing at all for 5 s (11 of 35, 21 of 68), from the 13th need after the change on. It perseveres, then it also falls silent.
+
+## The report (written on 2027-01-01 at 22:15, before any of its lives)
+
+**The claim.** A network that has learned to ignore a sense notices, from nothing but an act that fails where it should have worked, that the sense has begun to matter; it hears it again, and goes on meeting its needs. Without that signal it never does.
+
+Seeds 340 to 351, never read: twelve lives of `again sure` (ee240cbd6e28) and twelve of `deaf sure` (f0b85077f648), 96 needs, the change after the 48th, the GPU, `report.py`, read by `bars.py`. No life is left out, no value changes.
+
+| | Foretold (the sketch, and the 8 lives with the rule and 6 without read so far) | Bar |
+|---|---|---|
+| 1. Before the change, with the rule: demands written again; six in a row | none in 12; 12 of 12, from need 15 to 16 | none in 10 or more; 11 or more |
+| 2. The light heard for good by the 10th need after the change | with the rule 12 of 12, from the 3rd; without it never | 11 or more; 0 of 12 |
+| 3. Heard at the end, with the rule: the four senses that matter, not the thing wanted | 12 of 12 | 10 or more |
+| 4. Acts too many a need over the last 24, with the rule | 1.2; 3 or fewer in 11 | 3 or fewer in 10 or more |
+| 5. Needs met of the 48 after the change, with the rule | 46.5 | 44 or more on average |
+| 6. The same, seed by seed, with the rule less without it | 15 more (13 to 20 in the 6 pairs read) | 10 more or more on average, by more than 2 standard errors over none, and more in 11 pairs or more of 12 |
+
+Bar 6 replaces the one on the lesion's acts at the end, missed by half above: the lesion mixes `use` and `back` at the store, which costs it needs more surely than acts. It was rewritten knowing the six pairs, and is said so.
+
+**With no bar.** *The order held again* (six in a row), foretold in 8 lives of 12, none without the rule: the sketch says 37 of 40, the lives read so far 5 of 8, for the detour through the sibling situation told above. *The relapse*: the first act of a need, `go`, which the change leaves alone, falls from 0.99 to about 0.27 in the 4th to the 9th need after it, near chance, and is back at 1.00 over the last 12; without the rule it does not fall there. *The old lesson*: some 50 `use` in one need in half of the lives. *The lesion's silence*: needs lost with nothing chosen.
+
+*Forecast against us.* Bar 4 has the least room: 7 lives of the 8 read so far are under 3, and a life locked in the detour can pass it.
+
 ## What it stands against
 
 - *Extra-dimensional shifts.* Rats whose prefrontal cortex has lost its noradrenaline learn as the others do, shift within a dimension and reverse as well as they do, and are slow in one case only: when the dimension they had learned to leave aside begins to matter ([Tait et al. 2007](https://research-portal.st-andrews.ac.uk/en/publications/lesions-of-the-dorsal-noradrenergic-bundle-impair-attentional-set/), abstract; [McGaughy, Ross and Eichenbaum 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2615225), text). The lesion here has that shape: without the signal that an act failed where it should have worked, the network learns as well and never shifts. Noradrenaline has been proposed as the signal of what is not expected ([Dayan and Yu 2002](https://papers.neurips.cc/paper/2002/hash/758a06618c69880a6cee5314ee42d52f-Abstract.html), abstract). Where the likeness stops: in the sketch a reversal (the other light opens the store) needs the signal too, and rats do without.
