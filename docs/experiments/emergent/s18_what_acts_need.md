@@ -1,8 +1,8 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2027-01-01, 07:45 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out, passes its own on eight more, in a circuit where the choice waits for the push: all eight undo at once a superstition that a coincidence had taught them. Step 3, more useless senses, passes at each size: the order from need 19.5 ± 0.9, 20.5 ± 1.8 and 20.0 ± 1.8 with one, two and four useless sides (four lives each), while the patterns go from 36 to 288. **Four sides took a second attempt:** in the first no unit was ever found for a situation, since the race that finds one never ends among 160 free units; it is repaired, with circuits of 64 units or fewer unchanged to the bit. Step 4, the pieces kept in one circuit, passes its bars: eight lives of eight hold the order from need 15.5 ± 0.7 to their end, meet their 96 needs, in 514 ± 8 acts (826 ± 30 without S17's fixed step). The report on fresh seeds comes next. The bars, the forecasts and the stop rules came before any life of each.
+**State (2027-01-01, 13:15 UTC): reported on fresh seeds (324 to 335), its seven bars met; GPU only.** The Brian2 check comes before it is shown to a supervisor or written in the essay. On tuning seeds before it: step 1, the rule (eight lives, five bars met); step 2, an act tried to find out, in a circuit where the choice waits for that push (eight more); step 3, two, three and five useless senses, the last at a **second attempt**: in the first no unit was ever found for a situation, since the race that finds one never ends among 160 free units, and it is repaired, with circuits of 64 units or fewer unchanged to the bit; step 4, the pieces in one circuit (eight lives of eight, 514 ± 8 acts, 826 ± 30 without S17's fixed step). Step 5, each value a fifth more or less, is running. The bars, the forecasts and the stop rules came before any life of each.
 
-**In one paragraph.** With two senses that say nothing of what to do, the network that hears everything learns the order of its acts in 1 life of 8 within 96 needs. With the rule below it finds in 2 to 7 needs that one of them, or both, change nothing, stops hearing them, and learns the order in 6 lives of 8, from need 17 on, about as fast as in a world that never had them. In the other two lives it keeps a superstition, foretold: the act that the reward pays is done only with the light on the side where it first worked.
+**In one paragraph.** With two senses that say nothing of what to do, the network that hears everything holds the order of its acts in no life of 12 by the 48th need, and from need 78 in 10 of 12 by the 96th. With the rule below it finds in three needs that they change nothing, stops hearing them, and holds the order from need 15 in 12 lives of 12, with half the acts. With five such senses it does so from need 17, with none from need 13: the time to learn hardly grows with what there is to leave aside. What the order takes does not grow at all: four units, one a step, where hearing everything takes 24. Nothing tells it which senses matter, and the reward has no part in it: unpaid, it finds them just as well, and learns no order. A coincidence can teach it a superstition (an act done only with the light on the side where it first worked), which stays in 4 lives of 12; when an act is tried where one sense alone has changed, none keeps that one, though one of the 12 keeps another.
 
 In [S13](s13_steady_signal.md)'s world with two useless senses (which of three things is wanted; a side drawn by lot at each arrival) a situation is a full pattern of the senses, and each place is learned six times.
 [S16](s16_ended_marks.md) and [S17](s17_one_sense_less.md) worked on what the copies teach each other. The copies themselves come from hearing senses that change nothing. They double with each such sense; in the fitted sketch the order is learned with one side in 82 needs, and with three sides never in 96, whatever is shared.
@@ -529,6 +529,50 @@ Twelve seeds never read, 324 to 335, the GPU, the circuit that step 4 keeps (wri
 *Forecast against us.* D may keep fewer superstitions than the sketch says, for the habit that fed them is gone: with 4 foretold, 2 or more is met in 0.97 of reports, and the difference between C and D would then rest on few lives. It is said as it comes.
 
 Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which no step above has run. `report.py` plays the seven cells, on a rented RTX 3090 if the day's money allows (the twelve lives of a cell in one batch: some 3 hours and 0.5 $, for about 8 hours four at a time on the RTX 4070); it first checks every circuit's fingerprint and plays two short tuning lives, and reads no report seed if they are not the kept ones. `report_bars.py` reads them. The Brian2 check (before the result is shown or written in the essay): four lives of A over 16 needs, where the senses are found and the order begins, some 3.5 hours at night.
+
+### Read (2027-01-01; `results/s18_r_A_gpu.json` to `_G_`, `report_bars.py`; A, B, C and F on a rented RTX 3090, D, E and G on the RTX 4070, 0.73 $; GPU only)
+
+| Cell | Lives | Six in a row, from need | Foretold | The order at the end | Acts | Needs met |
+|---|---|---|---|---|---|---|
+| **A. The circuit, two useless senses** | 12 | **12 of 12, 14.9 ± 0.5** (12 to 17) | 16 | 12 | **520 ± 11** | 95.7 ± 0.2 of 96 |
+| B. Every sense heard | 12 | **0 by need 48**; 10 by need 96, 77.7 ± 3.4 | 62 to 91 | 4 | 1,041 ± 23 | 95.5 ± 0.2 of 96 |
+| C. The side always the same for 12 needs | 12 | 11, 25.6 ± 0.3 | 27 | 11 | 390 ± 15 | 35.4 ± 0.2 of 36 |
+| D. The same without the push | 12 | 8, 26.4 ± 0.8 | | 7 | 411 ± 25 | 35.5 ± 0.3 of 36 |
+| E. No reward | 12 | none | none | 0 | 375 ± 4 | 23.7 ± 0.2 of 24 |
+| **F. Five useless senses** | 6 | **6 of 6, 17.2 ± 0.8** | 17 | 6 | 355 ± 12 | 47.7 ± 0.2 of 48 |
+| G. No useless sense | 6 | 5 of 6, 12.6 ± 0.5 | 13 | 5 | 455 ± 148 | 47.2 ± 0.8 of 48 |
+
+| Bar | Read | |
+|---|---|---|
+| 1. Six in a row by need 48 | A 12 of 12 (10), B 0 of 12 (3 at most) | **met** |
+| 2. Acts of A less B's, seed by seed | −520 ± 17: half of them | **met** |
+| 3. The senses at the end of A | the two useless ones gone in 12, from need 3.2 ± 0.3; the three needed heard in 12 | **met** |
+| 4. A useless sense still asked for after the coincidence | C 1 of 12 (1 at most), D 4 of 12 (2 or more) | **met**, with no margin in C |
+| 5. Without reward | six in a row in none; no want over 2.00 mV; the useless senses gone in 12 of 12, from need 3.1 ± 0.2 | **met** |
+| 6. Five useless senses | 6 of 6, held 3.0 ± 0.6 needs later than in A on the same seeds | **met** |
+| 7. Units in use over the last 24 needs | exactly 4 in 12 of 12 of A and 6 of 6 of F; 24.5 ± 0.5 in B | **met** |
+
+![Acts a need along the life, the need from which the order is held, and the units in use at the end](s18_report.png)
+
+*Left, acts a need with two useless senses, means of six needs with their standard error over the twelve lives. Middle, the need from which the order is held, a small point a life. Right, the units that answer at a choice over the last 24 needs; the line is four steps times the values of the useless senses still heard. Lines of the first two: the sketch, its choice measured; nothing in them comes from these lives. `figure_report.py` draws it.*
+
+- **The claim holds on fresh seeds.** Told nothing of it, the network finds which senses its acts can do without in 30 lives of 30 (A, E and F), with reward or without, in some three needs for two useless senses and five for five. It then learns the order in each of the 18 lives that are paid, with half the acts of the same circuit hearing everything, which has it in no life by need 48 and keeps it to the end in 4 of 12.
+- **The time to learn hardly grows with the senses that change nothing:** held 1.8 ± 0.9 needs later than with none when there are two, 4.8 ± 1.2 when there are five (the same five seeds; foretold 3 and 5), while the situations the senses can make go from 6 to 36 and 288. What the order takes at the end does not grow at all: four units, one a step.
+- **The superstition.** Without the push, 4 lives of 12 still do `use` only with the light on the side where it first worked, as many as foretold, and pay for it: the way back from the store laden 0.81 ± 0.14 times a need, for 0.11 ± 0.02 in the eight others. With the push no life of 12 keeps that one. But one (seed 330) keeps another: `go` asks for the side to the end of its life, through 50 successes with the light on the left and 54 with it on the right. That is no belief left untried: the rule itself failed there, in the only life of the 54 of A, C, D, E and F where a demand is not as it says. The cause is being looked for on the spikes. *By themselves the two cells don't settle that the push prevents superstitions* (1 of 12 against 4 of 12, Fisher's p 0.32; for the one that `use` keeps, 0 against 4, 0.09); with the tuning lives counted it is 0 of 20 against 9 of 20 for `use`.
+- **The life that fails in the easiest world.** In G, where nothing is useless, seed 325 never holds the order (1,193 acts). One unit of its five answers both nowhere and at the thing, from the first two needs on; what it learns in one place it does in the other, and `go` at the thing is a felt act that pays. It is a fault of how situations are found ([S08](s08_found_situations.md)), not of the senses; its cause too is being looked for.
+
+### The check on Brian2 (written on 2027-01-01, 13:30 UTC, before it is run)
+
+Four lives of A on the reference simulator, the worlds of seeds 324 to 327 (the noise is another), their first 16 needs: some 360 to 450 s of the circuit each, 3.5 hours in four processes, at night. It is timed on a short piece first, and not started if it comes out over 5 hours. What the GPU's twelve lives give over the same 16 needs, and what the four have to give to be called the same:
+
+| | GPU, 12 lives | Brian2, 4 lives: the same if |
+|---|---|---|
+| The two useless senses gone, from need | 2 to 5 (3.2 ± 0.3) | by need 7 in 4 of 4 |
+| The three needed senses heard at need 16 | 12 of 12 | 4 of 4 |
+| Demands not as the rule says | 0 of 3,840 | 0 of 1,280, or a slip that is traced |
+| Acts over the 16 needs | 200 ± 11 | the two means within 2 standard errors of their difference |
+| Needs met | 14 to 16 (15.7) | 14 or more in each |
+| Pushes that win | all | nine in ten or more |
 
 ## The next question: what brings a sense back (sketch only, not to be run here)
 
