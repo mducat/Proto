@@ -1,4 +1,4 @@
-"""S19 in one figure: python figure.py OUT.png ROWS.json [...]   (the conditions `again`, `deaf` and `every sense`, whichever the files hold; the change after the 48th need)
+"""S19 in one figure: python figure.py OUT.png ROWS.json [...]   (the conditions `again`, `deaf` and `every sense`, whichever the files hold, those of the repaired circuit, `sure`, under the same names: not both in one figure; the change after the 48th need)
 Left, acts a need along the life, means of six needs with their standard error over the lives; lines, the sketch (40 lives), in which nothing comes from these lives. A need given up counts the acts made for it.
 Right, which senses the lives of `again` hear, need by need: a strip a life."""
 import json
@@ -31,7 +31,7 @@ def main(out, files):
     cells = {}
     for f in files:
         for name, rows in json.loads(Path(f).read_text(encoding="utf8"))["rows"].items():
-            cells.setdefault(name, {}).update({r["seed"]: life(r, TURN) for r in rows})
+            cells.setdefault(name.removesuffix(" sure"), {}).update({r["seed"]: life(r, TURN) for r in rows})
     plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT})
     fig, (a, b) = plt.subplots(1, 2, figsize=(11.4, 4.4), width_ratios=(1.2, 1))
     for name, (label, color, how) in CELLS.items():

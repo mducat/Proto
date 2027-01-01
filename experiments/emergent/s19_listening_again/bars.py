@@ -84,9 +84,10 @@ if __name__ == "__main__":
             cells.setdefault(name, {}).update({r["seed"]: life(r, turn) for r in rows})
     for name, by_seed in cells.items():
         show(name, [by_seed[s] for s in sorted(by_seed)], turn)
-    if "again" in cells:
-        for other in ("deaf", "every sense"):
-            both = sorted(set(cells["again"]) & set(cells.get(other, {})))
-            if len(both) > 1:
-                d = lambda f: e([f(cells["again"][s]) - f(cells[other][s]) for s in both])
-                print(f"\nagain less {other}, seed by seed ({len(both)}): needs met since the change {d(lambda lf: sum(lf['met'][turn:]))}; acts too many a need, the last 24 {d(lambda lf: np.mean(lf['extra'][-24:]))}; acts {d(lambda lf: sum(lf['acts']))}")
+    for one, other in (("again", "deaf"), ("again", "every sense"), ("again sure", "deaf sure")):
+        both = sorted(set(cells.get(one, {})) & set(cells.get(other, {})))
+        if len(both) > 1:
+            of = lambda f: [f(cells[one][s]) - f(cells[other][s]) for s in both]
+            after = of(lambda lf: sum(lf["met"][turn:]))
+            print(f"\n{one} less {other}, seed by seed ({len(both)}): needs met since the change {e(after)} {after}; acts too many a need, the last 24 {e(of(lambda lf: np.mean(lf['extra'][-24:])))}; "
+                  f"acts {e(of(lambda lf: sum(lf['acts'])))}")
