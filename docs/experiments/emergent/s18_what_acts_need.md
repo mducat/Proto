@@ -1,6 +1,6 @@
 # Experiment S18: the senses its acts need (`experiments/emergent/s18_what_acts_need/`)
 
-**State (2027-01-01, 01:15 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out, passes its own on eight more, in a circuit where the choice waits for the push: all eight undo at once a superstition that a coincidence had taught them. Steps 3 (more useless senses) and 4 (the pieces kept in one circuit) are running, then a report on fresh seeds if both pass. The bars, the forecasts and the stop rules came before any life of each.
+**State (2027-01-01, 04:30 UTC): on tuning seeds, GPU only, not a report.** Step 1 passes its five bars on eight lives. Step 2, an act tried to find out, passes its own on eight more, in a circuit where the choice waits for the push: all eight undo at once a superstition that a coincidence had taught them. Step 3, more useless senses: with one useless side and with two, four lives of four learn the order, from need 19.5 ± 0.9 and 20.5 ± 1.8, about as foretold; **with four sides it is missed**: the first two lives give up the useless senses but find no unit for any situation, since the race that finds one never ends among 160 free units. That race is repaired (circuits with 64 units or fewer unchanged to the bit), and the lives with four sides are to be played again, named as a second attempt. Step 4 (the pieces kept in one circuit) is running. A report on fresh seeds waits for both. The bars, the forecasts and the stop rules came before any life of each.
 
 **In one paragraph.** With two senses that say nothing of what to do, the network that hears everything learns the order of its acts in 1 life of 8 within 96 needs. With the rule below it finds in 2 to 7 needs that one of them, or both, change nothing, stops hearing them, and learns the order in 6 lives of 8, from need 17 on, about as fast as in a world that never had them. In the other two lives it keeps a superstition, foretold: the act that the reward pays is done only with the light on the side where it first worked.
 
@@ -344,7 +344,57 @@ So the acts of a life of this network are foretold within two standard errors in
 
 *Before its lives (2027-01-01):* they run with the repaired circuit (`heard curious patient`; 50,840, 70,460 and 109,700 neurons; efa9647250d5, c4c1c2684393, b47211d2de97), which has no habit. The sketch without it foretells the same needs (first held from need 18.9, 20.0 and 20.2 ± 0.5 at 1, 2 and 4 sides) and fewer acts: 453, 458 and 472 ± 7 over the 48 needs. The bars stand.
 
-*Checked on spikes before any life* (Brian2, the patterns' part alone with eight senses, 16 patterns shown one after the other, one seed): each new pattern gets a unit of its own; one that comes back finds its own again; two that differ by one sense in eight are told apart. With two senses no longer heard, then five, one new unit answers whatever those say. (With four sides the lint flags one weight as out of the libraries' range, the call that writes a unit, 320 mV: it is the one tried here.)
+*Checked on spikes before any life* (Brian2, the patterns' part alone with eight senses, 16 patterns shown one after the other, one seed): each new pattern gets a unit of its own; one that comes back finds its own again; two that differ by one sense in eight are told apart. With two senses no longer heard, then five, one new unit answers whatever those say. That check had fewer units than the lives with four sides, and missed what follows. (With four sides the lint flags one weight as out of the libraries' range, the call that writes a unit, 320 mV: it is the one tried here.)
+
+### The lives, first attempt (`heard curious patient`, seeds 0 to 3, 48 needs, 2027-01-01; `results/s18_3_1side_gpu.*`, `_2sides_`, `_4sides_part_`; read by `bars.py`, `ritual.py`, `pushed.py`)
+
+| 4 lives each | 1 side | 2 sides | 4 sides (2 lives, then cut) | Bar |
+|---|---|---|---|---|
+| Six in a row by need 48 | 4 of 4 | 4 of 4 | **0 of 2** | 3 or more at each |
+| first from need, each life | 19, 18, 19, 22 | 17, 24, 18, 23 | never | |
+| mean; foretold (the sketch, its choice measured) | 19.5 ± 0.9; 16.6 | 20.5 ± 1.8; 17.4 | -; 18.3 | 4 sides at most 6 later than 1 |
+| No useless sense asked for, from need; foretold | 4.2 ± 0.6; 3.7 | 5.0 ± 0.8; 4.5 | 6 and 5; 5.3 | by need 12 in 3 or more |
+| The three needed senses heard at the end | 4 of 4 | 4 of 4 | 2 of 2 | 4 of 4 |
+| A superstition at the end | none | none | none | 1 of 12 at most |
+| Acts; foretold | 558 ± 58; 508 | 548 ± 58; 525 | 1,208 and 1,192; 547 | |
+| Needs met, of 48 | 46.0 ± 1.0 | 46.2 ± 0.8 | 44 and 39 | |
+| Choices made in a situation with no unit, a life | 4 to 10 | 49 to 61, all in the first 4 to 8 needs | every one | |
+| Situations found (most), of the patterns there are | 25 ± 2 (28) of 36 | 17 ± 3 (21) of 72 | 0 of 288 | |
+| Pushes that won; demands off the rule | 55 of 55; 0 of 3,840 | 58 of 58; 0 of 4,608 | - | |
+
+- **From one useless side to two the time to learn hardly moves, as foretold:** 1.0 ± 2.0 needs later. Hearing everything, the same network needs 96.5 ± 3.8 needs with the thing and one side (eight lives of S13, 75 to 107).
+- **Where the acts go is foretold too**, place by place. Acts that are not the right one, a life, for the sketch's: nowhere 101 ± 7 (the three lives with one side and no fault of the world) and 114 ± 10 for 97 and 97; at the store with nothing in hand 124 ± 15 and 141 ± 35 for 143 and 147. The order itself comes some three needs later than foretold. Until then `go` is right from nowhere only once the three other acts have each lost a little at every vain try (it is paid itself from the 22nd need on), and in the lives those tries are spread over more needs.
+- **The world's fault** (a need given up leaves the body by the thing while it feels nowhere) is met in seeds 0 and 3 with one side: `take` then works from nowhere, and in seed 3 is tried there 233 times in vain over needs 17 to 20, three needs lost. Step 4 mends it.
+
+### Four sides: missed, because no situation is ever found
+
+The two lives learn nothing, which put the first bar out of reach, and the run was cut there. This page's rule did its part: the four sides and the thing wanted are given up by needs 6 and 5, and the three needed senses are heard to the end. But no unit ever answers. At every choice of both lives the situation is a new one, and nothing can be learned about it.
+
+**The cause is in the part that finds a unit for a new situation** ([S08](s08_found_situations.md)'s): every free unit races, all of them push one shared brake, and the one left alone is written. The brake settles where it holds the crowd, whatever its number, so each unit fires less the more they are; and a unit gets ahead only if its own slow excitation gives it back more than the brake takes, which it does not at one spike a second. It is that excitation which decides: without it no unit gets ahead even among 16 (0 races of 4), and with twice as much one does among 160, the brake as it was (4 of 4, after 395 ± 52 ms).
+
+| Free units | 16 | 32 | 64 | 96 | 160 |
+|---|---|---|---|---|---|
+| a unit fires during the race, Hz | 6.0 | 3.2 | 1.9 | 1.3 | 0.9 |
+| one is alone within 2.5 s | 12 of 12 | 12 of 12 | 12 of 12 | 2 of 12 | 0 of 6 |
+| after, ms | 340 ± 14 | 485 ± 18 | 1,018 ± 88 | - | - |
+| *each unit's push on the brake set by their number* | | | | 12 of 12, 948 ± 76 | 12 of 12, 795 ± 48 |
+
+*`race.py`: the race alone, in numpy, with the circuit's cells and weights, 12 races a number (6 at 160). On spikes, with what comes before and after it (`units_alone`, Brian2), a unit is found 575 ± 17 ms after the pattern with 16 units (6 patterns) and 1,175 ± 113 with 64 (6); with 96, for one pattern of 4 in 2.5 s; with 160, for none of 3.*
+
+*As a law:* **with one brake for all, a new situation finds its cells only while fewer than some 80 units are free; past that, never.** An act lasts some 1.3 s here, so 64 units are already near the edge, and the lives with two sides (96 units) had 49 to 61 choices with no unit before all their situations had one, for 4 to 10 with one side. The circuits of S08 to S17 have 16 or 40 units.
+
+**It should have been seen before the lives.** The check written above was made with fewer units than they had. A check has the size of what it stands for, or it says so.
+
+### The repair, and a second attempt (written before any life of it)
+
+Each free unit pushes the brake with 4 mV as before up to 64 units, and with 4 × 64 / units past them: 2.67 mV at 96, 1.6 at 160. It is the second value that follows the size, beside the call that writes a unit. With 64 units or fewer nothing changes, to the bit (efa9647250d5, 9f7be4f79d7d): steps 1, 2 and 4 stand, and the report's cells but one.
+
+*On spikes* (`units_alone`, Brian2): with 96 units 5 patterns of 5 get a unit, after 1,110 ± 114 ms; with 160, 8 of 8 on two seeds, after 1,125 ± 33 ms, as with 64. Each has a unit of its own, and the first one, shown again, finds its own.
+*What it bears* (`race.py`): at 160 units a push from 1.6 to 2.0 mV serves (6 races of 6); at 1.3, two units win together in 2 of 6, and at 2.5 one race of 6 is over in time. As units are used and fewer race, it goes faster (330 ± 15 ms with 48 left, 255 ± 7 with 24) and two sometimes win together (1 race of 12 with 24 left, 2 with 8): none is written then, and the situation waits for its next visit.
+
+**The runs:** four sides, the same seeds 0 to 3, 48 needs, 160 units (ff4c90b19be4), and two sides again with the repaired race once the card is free (b214d4241d04). The bars are those above, and the first attempt stays in the table.
+*Foretold:* the order from need 21 or so (the sketch says 18.3, and the lives came three needs later than it with one side and with two), some 550 acts, 74 units found (111 at the most; the sketch, 40 lives), nearly all in the first eight needs, and some 25 choices made with no unit (one for three units found with one side: 33 for 99).
+**Stop rule:** six in a row in fewer than 3 lives of 4: no third attempt. The report is then run without its cell with four sides, and the limit is written.
 
 ## Step 4: the pieces kept, in one circuit (`heard curious patient fee`; written before any life of it)
 

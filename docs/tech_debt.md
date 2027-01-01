@@ -25,6 +25,8 @@ them until one of those experiments is taken up again.
 
 - **S09's bench copies S08's bench line by line** (`experiments/emergent/s09_recruited_memory/1_bench`, 2026-12-28), as S08's copied S07's, and as S13's, S16's, S17's and S18's have since: an experiment uses `lib/` only. Paid by a library
   of the errand's bench (senses, units, wants, worth, act), which S07, S08 and S09 would share.
+- **The race that finds a unit keeps a fixed push on its brake in every circuit but S18's bench** (`pick`, `w_ei=4`; 2027-01-01): right up to 64 free units, never over with 160 (S18's page, `race.py`). S08 to S17, S19
+  and the one agent have 16, 40 or 64. Pay off where the units pass 64: S18's line (`w_ei=4 * min(1, 64 / UNITS)`). The number is given from outside; a brake that finds its own strength would be the real cure.
 - **Every NOT of a circuit is built on the population `tonic`, whatever library wrote it** (found in S09, 2026-12-28). Two libraries set for two rates of it cannot both have theirs: S09 keeps the agent's
   (47 Hz), takes the store's out (`without tonic`) and gives the store's floor its own input; the store's three NOTs then run at 47 Hz, measured harmless there. Pay off: a steady signal a library names for its own NOTs.
 - **`lib/emergent/recruited_tokens` does not work with `WIRING = "even"`** (0.17 named right against 0.92; S09). `WIRING_BY_LOT` in the experiment's params leaves its pools drawn by lot; the pattern names the
