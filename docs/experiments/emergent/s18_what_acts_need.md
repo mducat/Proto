@@ -206,7 +206,7 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 | 2. Six needs in a row by need 48 | 8 of 8, from need 25 to 32 | 7 or more |
 | 3. The last act where one sense only tells something | need 13 to 16 | in 7 of 8 |
 | 4. Choices with an act to try that go to one | 99 of 100 | 95 of 100 |
-| 5. Demands other than the rule says | none (without the repair: one life of six or so) | 1 life or fewer |
+| 5. Demands other than the rule says | none (without the repair: one life of five or so) | 1 life or fewer |
 | 6. Seconds from a choice to the next, the walks left out | 0.1 more than in step 2 | none |
 
 **Stop rule, after seeds 0 to 3:** a useless sense still asked for in 2 lives: stopped.
