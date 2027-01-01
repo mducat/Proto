@@ -2,6 +2,7 @@ GOAL = [0, 1, 2]                     # the things that meet the needs, among the
 OBJECTS = 11
 HEARD = "heard" in str(condition)    # the senses to listen to are found; else all are heard for good, S13's circuit
 CURIOUS = "curious" in str(condition)   # an act is favoured where one sense only, of those it asks for, is not as when it worked
+PATIENT = "patient" in str(condition)   # two races taken out: the choice waits for that comparison, and the body's setting off calls an early pause back
 BLIND = 10 ?BLIND                    # mV: how firmly the signals are silenced while a situation is new
 PULL = 20 ?PULL                      # mV: how strongly the two copies of the worth pull on the signals
 EVEN_UP = 0.54 ?EVEN_UP              # the share of it that inhibits. The two are set so that a step there and back pays nothing: `better`'s spikes on the rise are `worse`'s on the fall

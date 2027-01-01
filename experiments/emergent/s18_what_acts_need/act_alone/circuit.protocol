@@ -1,0 +1,44 @@
+# One act of going after another, the body on its way for a second each time, `LATE` ms later than in the lives: whether the act ends before the body arrives.
+#   lit: the walks on which the pause lit.   ended: those on which it ran its course, so that the next act could be chosen on the way.
+experiment S18T
+conditions "as it is", "called back"
+seeds "S18"
+judge "ended"
+
+def mean_of(values):
+    return float(np.mean(values)) if len(values) else None
+measure lit = mean_of([r[2] is not None and r[2] > 20 for r in reads("lull on the way")])
+measure ended = mean_of([r[2] is not None for r in reads("ended")])
+measure n = float(len(reads("ended")))
+
+schedule:
+    on tonic
+    wait 300
+    pulse clear_prog for 300
+    wait 400
+    for _e in range(3):
+        pulse told_hand[_e], told_effect[_e] for 300
+        wait 500
+    pulse new_question for 400
+    wait 500
+    rng = draw(7)
+    for n in range(int(WALKS)):
+        _t0 = now()
+        pulse called[2] for 100
+        wait until *[fired[_e] for _e in range(EFFECTORS)] within 1500
+        if which is None:
+            read rate of acted over 50 as "no act" label n
+            wait 1000
+        else:
+            wait int(LATE)
+            on moving
+            read rate of lull over 200 as "lull on the way" label n
+            wait until renewed within 800
+            _which = 1 if which is not None else None
+            score _which as "ended" expect None label n
+            off moving
+            wait until lull, renewed within 2500
+            if which is None:
+                read rate of acted over 50 as "never ended" label n
+            wait until rehanded within 4000
+        wait int(rng.uniform(100, 300))

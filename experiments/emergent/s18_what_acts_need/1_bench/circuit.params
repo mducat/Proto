@@ -68,6 +68,7 @@ in act:
     alike.was, worked_before.chosen_any : w=9
     demand       : w=9
     asks         : w=(9 ?DEMAND), eta=0, cost=0, w_max=(9 ?DEMAND), trace=500
+looked           : AND
 PUSH = 4 ?PUSH_TO_TRY                              # mV: twice a fresh want (`CURIOUS`)
 nothing_came     : AND
 in act:

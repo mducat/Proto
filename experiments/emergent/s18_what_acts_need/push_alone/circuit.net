@@ -1,0 +1,75 @@
+title "The push of an act to be tried, against the start of the choice's race"
+# 1_bench's choice and its push, statement for statement, with what they read played: at the store with the thing in hand, the light on the side `use` has never known. What `use` and `take` know is wired, not learned.
+index s : UNITS
+index c : CHANNELS
+
+part "given"
+    input tonic, steady
+    input new_question, ended_on, renewed
+    input paused                                # the pause of the act before: the choice opens as it ends
+    input shown : TOLD
+    input answer : UNITS
+    input better, worse                         # never on
+    state errand cleared by new_question
+    errand <- ended_on
+    state standing : TOLD cleared by new_question
+    for i in range(TOLD):
+        standing[i] <- shown[i]
+        told[i] = errand & standing[i]
+
+part "a choice"
+    pausing_hand = any(paused)
+    choosing = errand & !pausing_hand
+    any_held = any(held_case)
+    state held_case : UNITS cleared by renewed, new_question
+    taken_case[s] = answer[s] & choosing & !any_held
+    held_case[s] <- taken_case[s]
+    fact[s] = held_case[s] & choosing
+    state aims : CHANNELS cleared by renewed, new_question
+    any_aim = any(aims)
+    bus urging : CHANNELS
+    for i in range(CHANNELS):
+        urging[i] += choosing
+    go = wta(urging)
+    if LOOK:
+        look[0] = choosing & chosen_any
+        for j in range(1, LOOK):
+            look[j] = choosing & look[j - 1]
+        settled_go = tonic & !look[LOOK - 1]
+    if not LOOK:
+        settled_go = tonic & !choosing
+    for i in range(CHANNELS):
+        go[i] until settled_go
+    opened[c] = go[c] & !any(go[!=c]) & !any_aim
+    go += fact rewarded by better
+    go += fact punished by worse : dip=DIP
+    aims[c] <- opened[c]
+    if RIVAL:                                   # what `back` was paid before, on top of what every want starts at
+        for i in range(UNITS):
+            go[2] += fact[i] : w=RIVAL
+
+part "what the act was chosen on, and what each act knows"
+    state was : TOLD cleared by renewed, new_question
+    for i in range(TOLD):
+        chosen_on[i] = told[i] & choosing & !any_aim
+        was[i] <- chosen_on[i]
+    for q in range(SENSES):
+        clear_of[q] = any(was[i] for i in SENSE_LINES[q])
+    chosen_any = any(clear_of)
+    demand = any(steady)
+    bus alike : PAIRS
+    bus asks : PAIRS
+    for k in range(CHANNELS):
+        for q in range(SENSES):
+            for i in SENSE_LINES[q]:
+                if i in KNOWN[k]:
+                    alike[k * SENSES + q] += was[i] : w=9
+            if q in ASKS[k]:
+                asks[k * SENSES + q] += demand : w=9
+            changed[k * SENSES + q] = asks[k * SENSES + q] & clear_of[q] & !alike[k * SENSES + q]
+    for k in range(CHANNELS):
+        for q in range(SENSES):
+            alone[k * SENSES + q] = changed[k * SENSES + q] & !any(changed[k * SENSES + p] for p in range(SENSES) if p != q)
+            tempting[k * SENSES + q] = alone[k * SENSES + q] & !settled
+            go[k] += tempting[k * SENSES + q] : w=PUSH
+    input settled                               # never on

@@ -1,0 +1,5 @@
+CLEARED = "called back" in str(condition)     # the body's setting off calls back a pause that came first
+EFFECTORS = 4
+EFFECTS = 3
+CHANNELS = 4
+BRINGS = [0, 1, 0, 2]

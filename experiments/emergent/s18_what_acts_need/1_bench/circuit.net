@@ -134,7 +134,11 @@ part "the channels: one opens, and what it stands for is wanted until the pause"
     for i in range(CHANNELS):
         urging[i] += choosing
     go = wta(urging)
-    settled_go = tonic & !choosing
+    if not PATIENT:
+        settled_go = tonic & !choosing
+    if PATIENT:                             # the choice begins once each act has compared the senses with what it knows: the push came 60 ms after it had begun, and was lost to a want paid 1 mV
+        looked = choosing & chosen_any
+        settled_go = tonic & !looked
     for i in range(CHANNELS):
         go[i] until settled_go
     opened[c] = go[c] & !any(go[!=c]) & !any_aim
@@ -271,7 +275,10 @@ part "an act: the effector that brings what is wanted, its effect awaited, a pau
     state acted cleared by renewed, errand_over, new_question   # one act a choice
     some_fired = any(motor.fired)
     acted <- some_fired
-    state lull cleared by renewed, new_question
+    if not PATIENT:
+        state lull cleared by renewed, new_question
+    if PATIENT:
+        state lull cleared by renewed, new_question, moving     # a pause that comes before the body has set off is called back: it had the network choose again on the way
     state renewed cleared by rehanded, new_question
     state rehanded cleared by lull, new_question
     waited = any(moving, lull, renewed)

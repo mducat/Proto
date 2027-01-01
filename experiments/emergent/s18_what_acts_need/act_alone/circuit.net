@@ -1,0 +1,54 @@
+title "The stages of an act alone: does one ever end while the body is on its way?"
+# 1_bench's stages of an act, statement for statement, what is wanted played.
+module motor : EFFECTORS, cleared by clear_prog
+index c : CHANNELS
+
+part "given"
+    input tonic
+    input clear_prog, new_question
+    input called : CHANNELS                     # what is wanted: played, in place of the choice
+    input need_over
+    input moving
+    state errand_over cleared by new_question
+    errand_over <- need_over
+    state aims : CHANNELS cleared by renewed, errand_over, new_question
+    aims[c] <- called[c]
+
+part "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next"
+    # L128's stages; the wait for the effect does not run while the body is on its way
+    for j in range(EFFECTS):
+        wished[j] = any(aims[i] for i in range(CHANNELS) if BRINGS[i] == j)
+    input told_effect : EFFECTS                      # given at the start: the effector shown brings this effect
+    input told_hand : EFFECTORS
+    in motor:
+        state apt : EFFECTS cleared by clear_prog
+        for j in range(EFFECTS):
+            shown_apt[j] = told_hand[k] & told_effect[j]
+            apt[j] <- shown_apt[j]
+            suited[j] = apt[j] & wished[j]
+        fit = any(suited)
+        set_off = fit & !acted
+        state fired cleared by renewed, errand_over, new_question   # the act: read by the world
+        fired <- set_off
+    state acted cleared by renewed, errand_over, new_question   # one act a choice
+    some_fired = any(motor.fired)
+    acted <- some_fired
+    if not CLEARED:
+        state lull cleared by renewed, new_question
+    if CLEARED:
+        state lull cleared by renewed, new_question, moving
+    state renewed cleared by rehanded, new_question
+    state rehanded cleared by lull, new_question
+    waited = any(moving, lull, renewed)
+    hanging_on = tonic & acted & !waited        # paced by `tonic`: a latch alone drove the timer to its end in 50 ms, before the body set off
+    wait_over = slow(any(hanging_on))
+    lull_due = wait_over & !moving              # the wait has begun before the body sets off: what is left of it does not end it on the way
+    lull <- lull_due
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    renewed <- rested_hand
+    unsettled = any(lull, some_fired)
+    calm = renewed & !unsettled
+    stilled = tonic & calm
+    still_long = slow(any(stilled))
+    rehanded <- still_long

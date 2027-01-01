@@ -1,0 +1,34 @@
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH
+HOLD = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+POSE = 0.8
+WIRING = "even"
+tonic            : rate=47
+steady           : rate=100
+new_question, ended_on, renewed, paused, shown, better, worse, settled : rate=100
+answer           : rate=62
+errand, standing : HOLD, relay=WANT, clear=W53.reset
+told             : AND
+pausing_hand, any_held, any_aim : w=9
+choosing, taken_case : AND
+held_case, aims  : HOLD, relay=WANT, clear=W53.reset
+fact             : w_relay=20, w_hold=90, w_release=45
+opened           : AND
+urging           : w=20
+settled_go       : w=20, veto=250
+# 1_bench's values
+go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_IE
+go.until         : w=300
+go.fact          : w=(2 ?W_START), eta=0, cost=0, w_max=8, trace=500, burst=5
+DIP = 0
+chosen_on        : AND
+was              : HOLD, relay=WANT, clear=W53.reset
+clear_of, chosen_any : w=9
+demand           : w=9
+alike            : w=20
+PUSH = (4 ?PUSH_TO_TRY) if PUSHED else 0
+changed, alone, tempting : AND
+look             : AND
+TRIALS = 50 ?TRIALS

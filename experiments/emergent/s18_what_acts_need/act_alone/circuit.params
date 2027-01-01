@@ -1,0 +1,26 @@
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH
+HOLD = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+POSE = 0.8
+WIRING = "even"
+tonic            : rate=47
+clear_prog, new_question, need_over, called, moving, told_effect, told_hand : rate=100
+errand_over, aims : HOLD, relay=WANT, clear=W53.reset
+
+# an act (L128's values)
+wished           : w=9
+acted, lull, renewed, rehanded : HOLD, relay=WANT, clear=W53.reset
+some_fired, unsettled, waited : w=9
+hanging_on, lull_due, hand_down, calm, stilled : AND
+WAIT = 1.0 ?WAIT
+wait_over        : w=WAIT
+rested_hand, still_long : w=POSE
+in motor:
+    apt, fired   : HOLD, relay=WANT, clear=W53.reset
+    shown_apt, suited, set_off : AND
+    fit          : w=9
+
+WALKS = 100 ?WALKS
+LATE = 0 ?LATE

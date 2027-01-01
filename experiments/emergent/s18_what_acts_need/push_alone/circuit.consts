@@ -1,0 +1,13 @@
+CHANNELS = 4
+TOLD = 11
+SENSES = 5
+PAIRS = CHANNELS * SENSES
+SENSE_LINES = [[0, 1], [2, 3], [4, 5], [6, 7, 8], [9, 10]]
+SHOWN = [1, 2, 4, 8, 10]                     # at the store, the thing in hand, the light on the right
+# what each act has known of the senses when it worked, and the senses it still asks for
+KNOWN = [list(range(11)), [0, 3, 5, 6, 7, 8, 9, 10], list(range(11)), [1, 2, 4, 6, 7, 8, 9]]
+ASKS = [[], [0, 1, 2], [], [0, 1, 2, 4]]
+UNITS = 8
+LOOK = int(1 ?LOOK) if "patient" in str(condition) else 0   # steps the choice waits after the senses are taken in
+RIVAL = 0 ?RIVAL                             # mV `back` was paid before, over what every want starts at
+PUSHED = "pushed" in str(condition)

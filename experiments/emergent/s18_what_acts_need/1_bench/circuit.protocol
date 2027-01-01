@@ -11,10 +11,11 @@
 #   deaf      the need from which no needless sense is heard any more, to the end of the life.
 # "heard": the result, the senses its acts need found by itself.   "recruited": its lesion, S13's circuit, where every sense is heard for good.
 # "heard curious": an act is favoured where one sense only is not as when it worked, until it has been tried so.
+# "... patient": the choice begins once that is known, and a pause that comes before the body has set off is called back.
 # "... play": the first `PLAY` needs bring no reward, the rest as ever.   "... unpaid": none ever does.
 # "... coincidence": for the first `SAME` needs the sides at the store are always the same ones, then by lot as ever.
 experiment S18A                            # its environment: S18A_GPU, S18A_ONLY, S18_SEEDS, S18_N
-conditions "heard curious", "heard", "recruited", "heard play", "heard unpaid", "unpaid", "heard coincidence", "heard curious coincidence"   # the first is the one the protocol knows its populations from: the largest
+conditions "heard curious patient", "heard curious", "heard", "recruited", "heard play", "heard unpaid", "unpaid", "heard coincidence", "heard curious coincidence", "heard curious patient coincidence"   # the first is the one the protocol knows its populations from: the largest
 seeds "S18"
 judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
 
