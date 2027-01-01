@@ -194,6 +194,13 @@ mental operations, and his group's "languages of thought", with contact to human
   ends it (needs without reward first; an act tried where one thing only has changed). On eight tuning lives the first
   part holds: two useless senses are found out in 2 to 7 needs, and two lives keep the superstition. On eight more, one
   taught on purpose by a coincidence is undone within two needs by a network that tries its acts out.
+- **A choice that repeats the last one** (S07's habit, its cause in S18): in perceptual choices people tend to choose
+  again what they chose last, more so when the evidence is weak and less so after a longer pause, and a network of
+  competing populations does the same by what the last choice leaves in its slow excitation (Bonaiuto et al. 2016,
+  eLife, [PMC5243027](https://pmc.ncbi.nlm.nih.gov/articles/PMC5243027); text). Ours falls into it unasked, with the
+  time constant of its own slow synapses. What S18 adds is what it does to an agent that
+  has still to learn its acts (one act in two was the one before it, for one in four by chance) and that a tenth of a
+  second more before each choice takes it away.
 - **Curiosity by learning progress**: Gottlieb, Oudeyer, Lopes and Baranes 2013, Trends in Cognitive Sciences
   (abstract); Oudeyer and Kaplan 2007 and Schmidhuber 1991 (memory).
 - **Needs that compete**: homeostatic reinforcement learning (Keramati and Gutkin 2014, eLife; abstract), where reward

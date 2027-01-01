@@ -290,7 +290,7 @@ If the bars are met: a report on 12 seeds never read, `shared fee` beside the st
 - *Where the forecast was wrong:* fewer felt and useless acts than the sketch gave (412 for 640), and more lives with the order. Why is not known.
 - One try with nothing felt takes 0.183 ± 0.002 mV, an act that was felt 0.0035 (0.043 at the most), as measured on Brian2.
 
-- *What the step ends is a habit (read after the fact, 2027-01-01; `again.py`).* With nothing learned the act just made is made again at once more often than one time in four ([S07](s07_learned_errand.md)'s habit). Over the first four needs, after an act with nothing felt, 0.47 ± 0.02 of the time as written and 0.12 ± 0.03 with the step (8 lives each, 462 and 156 such acts); after an act that is felt, which the step does not touch, as often with it as without (0.57 ± 0.02 and 0.53 ± 0.02). The 0.18 mV that a try takes is enough to leave the act.
+- *What the step ends is a habit (read after the fact, 2027-01-01; `again.py`).* With nothing learned the act just made is made again at once more often than one time in four ([S07](s07_learned_errand.md)'s habit). Over the first four needs, after an act with nothing felt, 0.47 ± 0.02 of the time as written and 0.12 ± 0.03 with the step (8 lives each, 462 and 156 such acts); after an act that is felt, which the step does not touch, as often with it as without (0.57 ± 0.02 and 0.53 ± 0.02). The 0.18 mV that a try takes is enough to leave the act. *Measured since:* what the last race leaves in the choice, some 0.13 mV, is what makes the habit ([S18](s18_what_acts_need.md), "Where the habit comes from"): less than the step.
 
 Four lives of 8 against one of 8 does not show a gain of the order by itself; the acts and the needs do.
 

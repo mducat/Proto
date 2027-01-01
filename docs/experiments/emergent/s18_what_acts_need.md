@@ -259,6 +259,27 @@ The side is given up at need 13 or 14 in every life: the first or second need af
 **The habit has gone.** Over their first four needs the act just made is made again 0.27 ± 0.02 of the time, whatever the body felt of it (783 acts): what chance gives, for 0.50 ± 0.02 in the old circuit. [S07](s07_learned_errand.md) had found this habit and not where it comes from (below).
 **It saves few acts:** 42 ± 23 over the first 24 needs, where the sketch gave most of 180. The sketch makes the habit strong (0.8 mV) and the choice soft; in the circuit 1 mV decides every choice, and the habit is worth some 0.1 (in the old lives four or five vain tries, at 0.03 mV each, undo it): it tips a choice between equal wants, and no longer counts once one of them is paid.
 
+### Where the habit comes from (`push_alone/`, conditions `free` and `free patient`; Brian2; `habit.py` reads `results/s18_habit.json`)
+
+[S07](s07_learned_errand.md) saw that with nothing learned the act just made is made again, and not why. Here the choice is run alone: four wants fed alike, nothing pushed, no synapse that learns, a hundred choices in a row; only the time between them changes. The winner of a race goes on firing until its act is over, a walk or a vain try alike: the time is counted from there.
+
+| From the end of an act to the next race | Made again (chance: 0.25) | What a trace that fades gives |
+|---|---|---|
+| 420 ms | 1.00 (198 of 198) | 1.00 |
+| 560 ms, as in the lives before the repair | 0.64 ± 0.03 (297) | 0.65 |
+| 660 ms, as in the lives after it: the choice waits 100 ms more | 0.37 ± 0.03 (198) | 0.36 |
+| 670 ms | 0.37 ± 0.03 (198) | 0.35 |
+| 770 ms, the choice waits | 0.21 ± 0.04 (99) | 0.28 |
+| 870 ms | 0.26 ± 0.03 (198) | 0.26 |
+
+In brackets the choices, from one to three seeds a line; the standard errors are over them. The last column has two values for the six lines: what is left at 560 ms, and how fast it fades.
+
+- **What is left is small, and it fades fast.** A want fed 0.1, 0.2 or 0.4 mV more than the three others wins 0.61 ± 0.05, 0.78 ± 0.04 and 0.98 ± 0.01 of the time. On that scale the last race leaves 0.13 mV at 560 ms, which fades in 86 ms (75 to 98): near the 100 ms of the winner's slow excitation of itself, which nothing clears between two choices.
+- **With that excitation halved the habit is gone:** at 560 ms 0.30 ± 0.05 (99 choices, one seed), for 0.64, and every choice is still made.
+- **The lives agree.** There a vain try also costs its want 0.03 mV, which leaves 0.10 mV at 560 ms and 0.01 at 660: the bench then gives 0.56 and 0.28. They have 0.50 ± 0.02 before the repair, 0.27 ± 0.02 after it.
+- **As a law:** *with nothing learned, an act is made again if the next choice comes soon after it ends: always within 0.4 s, two times in three at 0.6 s, as chance has it from 0.8 s on; and only between wants within some tenths of a millivolt.* A network that takes longer over its choices is less set in its ways, with no synapse changed; and the habit ends by itself once one act is paid.
+- People repeat themselves in the same way: in a choice between directions of movement, a model with such a trace (NMDA-like, 100 ms) explains why a hard choice is more often the last one again, and less so after a longer pause (Bonaiuto et al. 2016, [PMC5243027](https://pmc.ncbi.nlm.nih.gov/articles/PMC5243027)).
+
 ## Step 3: more useless senses (`TOSS=2`, then 4; to run only if step 2 passes)
 
 **The question.** The sketch's first law says that the time to learn hardly grows with the number of senses that change nothing, while the patterns they make double with each. Does it hold in the circuit?
@@ -340,6 +361,7 @@ Twelve seeds never read, 324 to 335, the GPU, the circuit that step 4 keeps (wri
 | D. `heard patient fee coincidence` | 36 | the same without the push: its lesion | a useless sense still asked for at the end in 0.36 ± 0.04 of the lives (the sketch, 160): 4 of 12 |
 | E. `heard curious patient fee unpaid` | 24 | the reward withheld | no order; the two useless senses gone all the same, from need 3 to 5 (the sketch, 80 lives, in all): what an act needs is learned from what it brings, not from the reward |
 | F. A with four sides (`TOSS=4`), 6 seeds (324 to 329) | 48 | the law: the time to learn does not grow with the senses that change nothing | six in a row from need 17 (14 to 20) |
+| G. A with no useless sense (`THING=0 TOSS=0`), the same 6 seeds | 48 | what the useless senses cost | six in a row from need 13 (10 to 16) |
 
 | | Bar |
 |---|---|
@@ -350,11 +372,13 @@ Twelve seeds never read, 324 to 335, the GPU, the circuit that step 4 keeps (wri
 | 5. Without reward (E) | six in a row in none, no want over 2.5 mV (S13's report: 2.00 at the most); the useless senses gone in 10 or more |
 | 6. Four sides (F) | six in a row by need 48 in 5 or more of 6, held first at most 6 needs later than in the same seeds of A |
 
+*The price of the useless senses*, without a bar: the need from which the order is held in A and in F, less that of the same seeds in G (foretold 3 and 5: the sketch, 160 lives a line, 12.8, 15.9 and 17.4 ± 0.2 with 0, 2 and 5 useless senses).
+
 *The reports on the way:* the order at need 96 in A and B; the need from which no useless sense is heard, against the number of senses (A, F); `back` at the store laden, a need, in the lives that keep a superstition and in the others (`ritual.py`); pushes that win.
 
 *Forecast against us.* D may keep fewer superstitions than the sketch says, for the habit that fed them is gone: with 4 foretold, 2 or more is met in 0.97 of reports, and the difference between C and D would then rest on few lives. It is said as it comes.
 
-Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which no step above has run. About 7.5 hours of the card for the six cells. The Brian2 check (before the result is shown or written in the essay): four lives of A over 16 needs, where the senses are found and the order begins, some 3.5 hours at night.
+Before it, two tuning lives of E and four of D (seeds 0 to 3, 36 needs), which no step above has run. About 8 hours of the card for the seven cells. `report_bars.py` reads them. The Brian2 check (before the result is shown or written in the essay): four lives of A over 16 needs, where the senses are found and the order begins, some 3.5 hours at night.
 
 ## The next question: what brings a sense back (sketch only, not to be run here)
 

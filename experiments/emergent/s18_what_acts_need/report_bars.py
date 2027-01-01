@@ -1,4 +1,4 @@
-"""The report's bars (written before its lives): report_bars.py A=ROWS.json[,ROWS.json]:CONDITION B=... C=... D=... E=... F=...   (the cells of the page's table; those left out are skipped)
+"""The report's bars (written before its lives): report_bars.py A=ROWS.json[,ROWS.json]:CONDITION B=... C=... D=... E=... F=... G=...   (the cells of the page's table; those left out are skipped)
 
 Six needs in a row, all met in 4.5 acts or fewer on average; a sense is asked for while one act's demand on it is over 3 mV. Needs count from 1. Means over the lives with their standard errors."""
 import json
@@ -75,3 +75,8 @@ if has("F", "A"):
     both = [(f[s], a[s]) for s in f if f[s] and a.get(s)]
     late = np.array([x - y for x, y in both], float)
     say(6, by48("F") >= 5 and late.mean() <= 6, f"four sides: six in a row by need 48 in {by48('F')} (5 of 6), held first {err(late)} needs later than in A on the same seeds (6 at most)")
+if has("G"):
+    g = {x["seed"]: x["six"] for x in cells["G"]}
+    for n in (m for m in "AF" if m in cells):
+        late = np.array([x["six"] - g[x["seed"]] for x in cells[n] if x["six"] and g.get(x["seed"])], float)
+        print(f"   the price of the useless senses in {n}: held {err(late)} needs later than with none, on {len(late)} seeds")
