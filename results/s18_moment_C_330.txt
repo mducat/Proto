@@ -1,0 +1,315 @@
+# D:\dev\Proto\results\scratch\s19m\experiments\emergent\s18_what_acts_need\moment.py "heard curious patient fee coincidence" 330 2200 94450 D:\dev\Proto\results\scratch\wt\results\s18_moment_C_330.npz --only left|right|was_|alike_0|odd_0|keeping_0|compared|works_0 {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s19m\\src', 'THING': '1', 'TOSS': '1', 'SENT_BACK': '1', 'NEEDS_MET': '36'} 2027-01-01T16:46:14
+heard curious patient fee coincidence, seed 330, 2200 to 94450 ms: 26 populations shown of 473 kept in D:\dev\Proto\results\scratch\wt\results\s18_moment_C_330.npz
+     2200 ms  on new_question
+     2600 ms  off new_question
+     2650 ms  on shown_thing_2, toss_left
+     2650 ms  + left (250 Hz)
+     2850 ms  off shown_thing_2
+     2900 ms  on ended_on
+     2950 ms  + was 9, 8, 1, 3, 5 (200 Hz at most)
+     3000 ms  off ended_on
+     3050 ms  off toss_left
+     3500 ms  on moving
+     6650 ms  on arrived, toss_left; off moving
+     6850 ms  off arrived
+     7000 ms  + compared (36 Hz)
+     7050 ms  off toss_left
+     7350 ms  - was 1, 3, 5, 8, 9
+     7500 ms  - compared
+     7750 ms  + was 2, 9, 1, 8, 5 (279 Hz at most)
+     8050 ms  on arrived, toss_left
+     8250 ms  off arrived
+     8350 ms  + compared (33 Hz)
+     8450 ms  off toss_left
+     8650 ms  - was 1, 2, 5, 8, 9
+     8800 ms  - compared
+     9050 ms  + was 8, 2, 9, 1, 5 (401 Hz at most)
+    10050 ms  - was 1, 2, 5, 8, 9
+    10450 ms  + was 9, 8, 2, 1, 5 (258 Hz at most)
+    10900 ms  on moving
+    14700 ms  on arrived, toss_left; off moving
+    14800 ms  + works 0 (326 Hz)
+    14900 ms  off arrived
+    15050 ms  + compared (27 Hz)
+    15100 ms  off toss_left
+    15100 ms  + alike 0_3, 0_1, 0_0, 0_4, 0_2, keeping 0 (399 Hz at most)
+    15350 ms  - keeping 0, was 1, 2, 5, 8, 9, works 0
+    15400 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4
+    15500 ms  - compared
+    15800 ms  + was 8, 5, 3, 0, 9, alike 0_3, 0_2, 0_4 (440 Hz at most)
+    16100 ms  on moving
+    19900 ms  on arrived, toss_left; off moving
+    20100 ms  off arrived
+    20250 ms  + compared (31 Hz)
+    20300 ms  off toss_left
+    20600 ms  - alike 0_2, 0_4, was 0, 3, 5, 8, 9
+    20650 ms  - alike 0_3
+    20750 ms  - compared
+    20950 ms  + was 5, 1, 2, 8, 9, alike 0_2, 0_0, 0_1, 0_3, 0_4 (220 Hz at most)
+    21400 ms  on arrived, toss_left
+    21600 ms  off arrived
+    21650 ms  + compared (26 Hz)
+    21800 ms  off toss_left
+    21950 ms  - was 1, 2, 5, 8, 9
+    22000 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4
+    22100 ms  - compared
+    22300 ms  + was 5, 8, 2, 9, 1, alike 0_2, 0_3, 0_1 (70 Hz at most)
+    22350 ms  + alike 0_4, 0_0 (411 Hz at most)
+    23300 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    23700 ms  + was 1, 2, 5, 8, 9, alike 0_0, 0_2, 0_1, 0_3, 0_4 (394 Hz at most)
+    24150 ms  on arrived, toss_left
+    24350 ms  off arrived
+    24400 ms  + compared (21 Hz)
+    24550 ms  off toss_left
+    24600 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    24750 ms  - compared
+    24950 ms  + was 9, 1, 2, 5, 8, alike 0_4, 0_0, 0_2, 0_3, 0_1 (88 Hz at most)
+    25400 ms  on arrived, toss_left
+    25600 ms  off arrived
+    25750 ms  + compared (21 Hz)
+    25800 ms  off toss_left
+    25900 ms  - was 1, 2, 5, 8, 9
+    25950 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4
+    26050 ms  - compared
+    26300 ms  + was 2, 8, 1, 9, 5, alike 0_1, 0_0, 0_3, 0_4, 0_2 (220 Hz at most)
+    26750 ms  on arrived, toss_left
+    26950 ms  off arrived
+    27100 ms  + compared (22 Hz)
+    27150 ms  off toss_left
+    27250 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    27400 ms  - compared
+    27650 ms  + was 1, 8, 9, 5, 2, alike 0_0, 0_3, 0_4, 0_2, 0_1 (280 Hz at most)
+    28600 ms  - was 1, 2, 5, 8, 9
+    28650 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4
+    29050 ms  + was 9, 5, 2, 1, 8, alike 0_4, 0_2, 0_0, 0_1, 0_3 (307 Hz at most)
+    30050 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    30400 ms  + was 8, 2, 1, alike 0_3 (60 Hz at most)
+    30450 ms  + was 9, 5, alike 0_0, 0_1, 0_4, 0_2 (468 Hz at most)
+    30850 ms  on arrived, toss_left
+    31050 ms  off arrived
+    31150 ms  + compared (29 Hz)
+    31250 ms  off toss_left
+    31450 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    31550 ms  - compared
+    31850 ms  + was 5, 1, 2, 9, 8, alike 0_0, 0_2, 0_1, 0_4, 0_3 (476 Hz at most)
+    32250 ms  on arrived, toss_left
+    32450 ms  off arrived
+    32550 ms  + compared (38 Hz)
+    32650 ms  off toss_left
+    32850 ms  - alike 0_0, 0_3, 0_4, was 1, 2, 5, 8, 9
+    32900 ms  - alike 0_1, 0_2
+    33000 ms  - compared
+    33200 ms  + was 9, 5, 2, 8, 1, alike 0_2, 0_4, 0_1, 0_3, 0_0 (124 Hz at most)
+    33700 ms  on moving
+    37500 ms  on arrived, toss_left; off moving
+    37600 ms  + works 0 (264 Hz)
+    37700 ms  off arrived
+    37850 ms  + compared (27 Hz)
+    37900 ms  off toss_left
+    37900 ms  + keeping 0 (181 Hz)
+    38200 ms  - was 1, 2, 5, 8, 9
+    38250 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, keeping 0, works 0
+    38350 ms  - compared
+    38600 ms  + was 8, 0, 3, 5, 9, alike 0_3, 0_2, 0_4 (360 Hz at most)
+    39050 ms  on moving
+    42850 ms  on arrived, toss_left; off moving
+    43050 ms  off arrived
+    43200 ms  + compared (30 Hz)
+    43250 ms  off toss_left
+    43500 ms  - was 0, 3, 5, 8, 9
+    43550 ms  - alike 0_2, 0_3, 0_4
+    43650 ms  - compared
+    43950 ms  + was 2, 8, 5, 1, 9, alike 0_1, 0_3, 0_2, 0_0, 0_4 (90 Hz at most)
+    44950 ms  - was 1, 2, 5, 8, 9
+    45000 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4
+    45350 ms  + was 2, 5, 9, 1, 8, alike 0_1, 0_2, 0_4, 0_0, 0_3 (439 Hz at most)
+    45750 ms  on arrived, toss_left
+    45950 ms  off arrived
+    46050 ms  + compared (45 Hz)
+    46150 ms  off toss_left
+    46300 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    46450 ms  - compared
+    46700 ms  + was 8, 9, 2, 1, 5, alike 0_3, 0_4, 0_1, 0_0, 0_2 (443 Hz at most)
+    47100 ms  on arrived, toss_left
+    47300 ms  off arrived
+    47400 ms  + compared (27 Hz)
+    47500 ms  off toss_left
+    47650 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    47800 ms  - compared
+    48000 ms  + was 9, 1, 5, 2, 8, alike 0_4, 0_2, 0_0, 0_1, 0_3 (160 Hz at most)
+    48450 ms  on arrived, toss_left
+    48650 ms  off arrived
+    48800 ms  + compared (26 Hz)
+    48850 ms  off toss_left
+    49100 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    49250 ms  - compared
+    49450 ms  + was 1, 2, 5, 9, 8, alike 0_0, 0_4, 0_1, 0_2, 0_3 (260 Hz at most)
+    50450 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    50750 ms  + was 9, 1, 2 (40 Hz at most)
+    50800 ms  + was 8, 5, alike 0_1, 0_0, 0_2, 0_4, 0_3 (478 Hz at most)
+    51200 ms  on arrived, toss_left
+    51400 ms  off arrived
+    51450 ms  + compared (24 Hz)
+    51600 ms  off toss_left
+    51700 ms  - was 2, 5, 8
+    51750 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 9
+    51900 ms  - compared
+    52100 ms  + was 8, 9, 5, 2, 1, alike 0_3, 0_4, 0_2, 0_1, 0_0 (300 Hz at most)
+    52550 ms  on arrived, toss_left
+    52750 ms  off arrived
+    52850 ms  + compared (40 Hz)
+    52950 ms  off toss_left
+    53100 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    53250 ms  - compared
+    53500 ms  + was 8, 2, 9, 1, 5, alike 0_3, 0_1, 0_4, 0_0, 0_2 (460 Hz at most)
+    53950 ms  on arrived, toss_left
+    54150 ms  off arrived
+    54250 ms  + compared (28 Hz)
+    54350 ms  off toss_left
+    54500 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    54600 ms  - compared
+    54900 ms  + was 1, 2, 8, 5, 9, alike 0_0, 0_1, 0_3, 0_2, 0_4 (218 Hz at most)
+    55350 ms  on arrived, toss_left
+    55550 ms  off arrived
+    55600 ms  + compared (32 Hz)
+    55750 ms  off toss_left
+    55900 ms  - alike 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    55950 ms  - alike 0_0
+    56050 ms  - compared
+    56250 ms  + was 1, 9, 2, 8, 5, alike 0_0, 0_4, 0_1, 0_3, 0_2 (286 Hz at most)
+    57250 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    57600 ms  + was 2, 9, 1, 8 (48 Hz at most)
+    57650 ms  + was 5, alike 0_1, 0_4, 0_0, 0_2, 0_3 (465 Hz at most)
+    58100 ms  on moving
+    61900 ms  on arrived, toss_left; off moving
+    62000 ms  + works 0 (346 Hz)
+    62100 ms  off arrived
+    62200 ms  + compared (26 Hz)
+    62250 ms  + keeping 0 (204 Hz)
+    62300 ms  off toss_left
+    62600 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, keeping 0, was 1, 2, 5, 8, 9, works 0
+    62700 ms  - compared
+    62950 ms  + was 0, 8, 9, 3, 5, alike 0_3, 0_4, 0_2 (203 Hz at most)
+    63400 ms  on arrived, toss_right
+    63400 ms  + right (300 Hz)
+    63450 ms  + works 0, odd 0_0, 0_1 (289 Hz at most)
+    63500 ms  - left
+    63600 ms  off arrived
+    63700 ms  + compared (23 Hz)
+    63750 ms  + alike 0_1, 0_0, keeping 0 (325 Hz at most); - odd 0_0, 0_1
+    63800 ms  off toss_right
+    63900 ms  + was 10 (25 Hz)
+    64000 ms  - keeping 0
+    64050 ms  - compared
+    64200 ms  + compared (29 Hz)
+    64250 ms  + keeping 0 (308 Hz)
+    64400 ms  - was 0, 10, 3, 5, 8, 9
+    64450 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, keeping 0, works 0
+    64550 ms  - compared
+    64750 ms  + was 10, 3 (40 Hz at most)
+    64800 ms  + was 0, 8, 5, alike 0_4, 0_1, 0_0, 0_2, 0_3 (461 Hz at most)
+    65100 ms  on moving
+    68900 ms  on arrived, toss_left; off moving
+    68950 ms  + left (288 Hz)
+    69050 ms  - right
+    69100 ms  off arrived
+    69250 ms  + compared (36 Hz)
+    69300 ms  off toss_left
+    69650 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 0, 10, 3, 5, 8
+    69750 ms  - compared
+    70000 ms  + was 1, 5, 2, 8, 9, alike 0_0, 0_2, 0_3, 0_1, 0_4 (400 Hz at most)
+    70400 ms  on arrived, toss_left
+    70600 ms  off arrived
+    70750 ms  + compared (38 Hz)
+    70800 ms  off toss_left
+    70950 ms  - was 1, 2, 5, 8, 9
+    71000 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4
+    71100 ms  - compared
+    71400 ms  + was 9, 8, 1, 2, 5, alike 0_3, 0_4, 0_0, 0_1, 0_2 (439 Hz at most)
+    72300 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    72650 ms  + was 5, 8, 1, 9, 2, alike 0_2, 0_3, 0_0, 0_4 (104 Hz at most)
+    72700 ms  + alike 0_1 (401 Hz)
+    73100 ms  on arrived, toss_left
+    73300 ms  off arrived
+    73400 ms  + compared (36 Hz)
+    73500 ms  off toss_left
+    73650 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    73800 ms  - compared
+    74050 ms  + was 2, 1, 5, 9, 8, alike 0_1, 0_0, 0_2, 0_4, 0_3 (180 Hz at most)
+    74500 ms  on arrived, toss_left
+    74700 ms  off arrived
+    74850 ms  + compared (28 Hz)
+    74900 ms  off toss_left
+    75100 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    75200 ms  - compared
+    75500 ms  + was 9, 5, 8, 2, 1, alike 0_4, 0_2, 0_3, 0_0, 0_1 (241 Hz at most)
+    76450 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    76850 ms  + was 9, 2, 8, 1, 5, alike 0_4, 0_3, 0_0, 0_1, 0_2 (300 Hz at most)
+    77250 ms  on arrived, toss_left
+    77450 ms  off arrived
+    77500 ms  + compared (35 Hz)
+    77650 ms  off toss_left
+    77800 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    77950 ms  - compared
+    78200 ms  + was 5, 8, 2, 9, 1, alike 0_2, 0_3, 0_1, 0_4, 0_0 (400 Hz at most)
+    78650 ms  on arrived, toss_left
+    78850 ms  off arrived
+    78950 ms  + compared (27 Hz)
+    79050 ms  off toss_left
+    79200 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    79300 ms  - compared
+    79550 ms  + was 1, 8, 2, 5, 9, alike 0_0, 0_3, 0_1, 0_2, 0_4 (300 Hz at most)
+    80500 ms  - alike 0_0, 0_2, 0_3, was 1, 2, 5, 8, 9
+    80550 ms  - alike 0_1, 0_4
+    80900 ms  + was 1, 9, 2, 8, 5, alike 0_0, 0_4 (60 Hz at most)
+    80950 ms  + alike 0_2, 0_1, 0_3 (410 Hz at most)
+    81350 ms  on arrived, toss_left
+    81550 ms  off arrived
+    81700 ms  + compared (28 Hz)
+    81750 ms  off toss_left
+    81900 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    82000 ms  - compared
+    82300 ms  + was 5, 8, 9, 1, 2, alike 0_2, 0_4, 0_3, 0_0, 0_1 (358 Hz at most)
+    82750 ms  on arrived, toss_left
+    82950 ms  off arrived
+    83050 ms  + compared (27 Hz)
+    83150 ms  off toss_left
+    83300 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, was 1, 2, 5, 8, 9
+    83400 ms  - compared
+    83650 ms  + was 5, 8, 2, 1, 9, alike 0_2, 0_3, 0_1, 0_0, 0_4 (180 Hz at most)
+    84350 ms  on moving
+    88150 ms  on arrived, toss_right; off moving
+    88200 ms  + right (300 Hz)
+    88250 ms  + works 0 (344 Hz)
+    88300 ms  - left
+    88350 ms  off arrived
+    88500 ms  + keeping 0, compared (119 Hz at most)
+    88550 ms  off toss_right
+    88800 ms  - was 1, 2, 5, 8, 9
+    88850 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, keeping 0, works 0
+    89000 ms  - compared
+    89200 ms  + was 5, 8, 10, 0, 3, alike 0_2, 0_3, 0_4, 0_0 (60 Hz at most)
+    89250 ms  + alike 0_1 (402 Hz)
+    89700 ms  on arrived, toss_right
+    89750 ms  + works 0 (371 Hz)
+    89900 ms  off arrived
+    89950 ms  + compared (23 Hz)
+    90000 ms  + keeping 0 (141 Hz)
+    90100 ms  off toss_right
+    90200 ms  - was 0, 10, 3, 5, 8
+    90250 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, keeping 0, works 0
+    90400 ms  - compared
+    90600 ms  + was 0, 5, 8, 3, 10, alike 0_0, 0_2, 0_3, 0_1, 0_4 (360 Hz at most)
+    91050 ms  on arrived, toss_right
+    91100 ms  + works 0 (272 Hz)
+    91250 ms  off arrived
+    91400 ms  + keeping 0, compared (29 Hz at most)
+    91450 ms  off toss_right
+    91600 ms  - was 0, 10, 3, 5, 8
+    91650 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4, keeping 0, works 0
+    91750 ms  - compared
+    92000 ms  + was 10, 0, 3, 5, 8, alike 0_4, 0_0, 0_1, 0_2, 0_3 (285 Hz at most)
+    92900 ms  - was 0, 10, 3, 5, 8
+    92950 ms  - alike 0_0, 0_1, 0_2, 0_3, 0_4
+    93250 ms  on settle
+    93550 ms  off settle

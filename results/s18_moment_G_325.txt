@@ -1,0 +1,359 @@
+# D:\dev\Proto\results\scratch\s19m\experiments\emergent\s18_what_acts_need\moment.py "heard curious patient fee" 325 2200 169000 D:\dev\Proto\results\scratch\wt\results\s18_moment_G_325.npz --only held_case|noted|strange|known|at_thing|moving|arrived {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s19m\\src', 'THING': '0', 'TOSS': '0', 'SENT_BACK': '1', 'NEEDS_MET': '48'} 2027-01-01T16:47:21
+heard curious patient fee, seed 325, 2200 to 169000 ms: 131 populations shown of 393 kept in D:\dev\Proto\results\scratch\wt\results\s18_moment_G_325.npz
+     2200 ms  on new_question
+     2600 ms  off new_question
+     2900 ms  on ended_on
+     2950 ms  + strange (166 Hz)
+     3000 ms  off ended_on
+     3950 ms  + noted 46, known (223 Hz at most)
+     4050 ms  - noted 46
+     4300 ms  + held_case 46 (142 Hz); - strange
+     5250 ms  - held_case 46
+     5700 ms  + held_case 46 (22 Hz)
+     6750 ms  - held_case 46
+     7200 ms  + held_case 46 (32 Hz)
+     7650 ms  on moving
+     9750 ms  on arrived; off moving
+     9950 ms  off arrived
+     9950 ms  - known
+    10000 ms  + strange (166 Hz)
+    10400 ms  - held_case 46
+    10950 ms  + noted 60 (140 Hz)
+    11000 ms  + known (319 Hz)
+    11100 ms  on arrived
+    11100 ms  + held_case 60 (150 Hz); - noted 60
+    11300 ms  off arrived
+    11300 ms  - strange
+    11600 ms  - held_case 60
+    12000 ms  + held_case 60 (135 Hz)
+    12450 ms  on moving
+    16350 ms  on arrived; off moving
+    16400 ms  + at_thing (74 Hz)
+    16550 ms  off arrived
+    16550 ms  - known
+    16600 ms  + strange (156 Hz)
+    17000 ms  - held_case 60
+    17700 ms  on moving
+    17750 ms  + noted 56, known (239 Hz at most)
+    17800 ms  - at_thing
+    17850 ms  + held_case 56, 46 (60 Hz at most)
+    17900 ms  - noted 56
+    18050 ms  - strange
+    21600 ms  on arrived; off moving
+    21800 ms  off arrived
+    22200 ms  - held_case 46, 56
+    22650 ms  + held_case 60 (142 Hz)
+    23600 ms  - held_case 60
+    24000 ms  + held_case 60 (128 Hz)
+    24950 ms  - held_case 60
+    25000 ms  + held_case 60 (142 Hz)
+    25600 ms  - held_case 60
+    26050 ms  + held_case 60 (133 Hz)
+    26450 ms  on arrived
+    26650 ms  off arrived
+    26950 ms  - held_case 60
+    27350 ms  + held_case 60 (42 Hz)
+    27800 ms  on arrived
+    28000 ms  off arrived
+    28350 ms  - held_case 60
+    28800 ms  + held_case 60 (146 Hz)
+    29200 ms  on arrived
+    29400 ms  off arrived
+    29700 ms  - held_case 60
+    30100 ms  + held_case 60 (137 Hz)
+    30500 ms  on arrived
+    30700 ms  off arrived
+    31000 ms  - held_case 60
+    31400 ms  + held_case 60 (60 Hz)
+    32350 ms  - held_case 60
+    32800 ms  + held_case 60 (144 Hz)
+    33200 ms  on arrived
+    33400 ms  off arrived
+    33700 ms  - held_case 60
+    34100 ms  + held_case 60 (100 Hz)
+    34500 ms  on arrived
+    34700 ms  off arrived
+    35100 ms  - held_case 60
+    35500 ms  + held_case 60 (120 Hz)
+    35950 ms  on arrived
+    36150 ms  off arrived
+    36500 ms  - held_case 60
+    36900 ms  + held_case 60 (116 Hz)
+    37900 ms  - held_case 60
+    38300 ms  + held_case 60 (99 Hz)
+    38750 ms  on moving
+    42650 ms  on arrived; off moving
+    42700 ms  + at_thing (85 Hz)
+    42850 ms  off arrived
+    43350 ms  - held_case 60
+    43750 ms  + held_case 56 (103 Hz)
+    44150 ms  on gained
+    44300 ms  + strange (86 Hz); - known
+    44350 ms  off gained
+    44650 ms  - held_case 56
+    45700 ms  + noted 50, known (247 Hz at most)
+    45850 ms  - noted 50
+    46050 ms  - strange
+    46400 ms  + held_case 50 (112 Hz)
+    46700 ms  on moving
+    46800 ms  - at_thing
+    46900 ms  + strange (85 Hz); - known
+    47700 ms  + noted 37, known (203 Hz at most)
+    47850 ms  - noted 37
+    48050 ms  - strange
+    50600 ms  on arrived; off moving
+    50800 ms  off arrived
+    50800 ms  - known
+    50850 ms  + strange (158 Hz)
+    51250 ms  - held_case 50
+    51800 ms  + noted 1, known (231 Hz at most)
+    51950 ms  on moving
+    51950 ms  + held_case 1 (142 Hz); - noted 1
+    52150 ms  - strange
+    55850 ms  on arrived; off moving
+    55900 ms  + at_thing (76 Hz)
+    56050 ms  off arrived
+    56550 ms  - held_case 1
+    57000 ms  + held_case 50 (123 Hz)
+    57400 ms  on arrived
+    57600 ms  off arrived
+    57900 ms  - held_case 50
+    58350 ms  + held_case 50 (147 Hz)
+    58750 ms  on arrived
+    58950 ms  off arrived
+    59200 ms  - held_case 50
+    59600 ms  + held_case 50 (126 Hz)
+    60550 ms  - held_case 50
+    61000 ms  + held_case 50 (114 Hz)
+    61950 ms  - held_case 50
+    62400 ms  + held_case 50 (119 Hz)
+    62800 ms  on arrived
+    63000 ms  off arrived
+    63300 ms  - held_case 50
+    63700 ms  + held_case 50 (144 Hz)
+    64100 ms  on arrived
+    64300 ms  off arrived
+    64600 ms  - held_case 50
+    65000 ms  + held_case 50 (137 Hz)
+    65350 ms  on arrived
+    65550 ms  off arrived
+    65950 ms  - held_case 50
+    66350 ms  + held_case 50 (145 Hz)
+    66750 ms  on arrived
+    66950 ms  off arrived
+    67250 ms  - held_case 50
+    67650 ms  + held_case 50 (148 Hz)
+    68100 ms  on arrived
+    68300 ms  off arrived
+    68550 ms  - held_case 50
+    68950 ms  + held_case 50 (126 Hz)
+    69350 ms  on arrived
+    69550 ms  off arrived
+    69900 ms  - held_case 50
+    70350 ms  + held_case 50 (114 Hz)
+    71300 ms  - held_case 50
+    71750 ms  + held_case 50 (128 Hz)
+    72700 ms  - held_case 50
+    73100 ms  + held_case 50 (149 Hz)
+    74050 ms  - held_case 50
+    74500 ms  + held_case 50 (138 Hz)
+    74900 ms  on arrived
+    75100 ms  off arrived
+    75450 ms  - held_case 50
+    75850 ms  + held_case 50 (51 Hz)
+    76300 ms  on arrived
+    76500 ms  off arrived
+    76800 ms  - held_case 50
+    77250 ms  + held_case 50 (159 Hz)
+    77650 ms  on moving
+    77750 ms  - at_thing
+    81550 ms  on arrived; off moving
+    81750 ms  off arrived
+    82250 ms  - held_case 50
+    82650 ms  + held_case 1 (149 Hz)
+    83050 ms  on arrived
+    83250 ms  off arrived
+    83550 ms  - held_case 1
+    83950 ms  + held_case 1 (104 Hz)
+    84400 ms  on arrived
+    84600 ms  off arrived
+    84900 ms  - held_case 1
+    85350 ms  + held_case 1 (157 Hz)
+    86300 ms  - held_case 1
+    86700 ms  + held_case 1 (120 Hz)
+    87100 ms  on arrived
+    87300 ms  off arrived
+    87650 ms  - held_case 1
+    88100 ms  + held_case 1 (150 Hz)
+    88550 ms  on met_any, reward
+    88650 ms  - held_case 1
+    88700 ms  - known
+    88750 ms  off met_any, reward
+    89850 ms  on weigh, new_question
+    90250 ms  off new_question
+    90550 ms  on ended_on
+    90550 ms  + known (120 Hz)
+    90650 ms  off ended_on
+    90700 ms  + held_case 56, 46 (118 Hz at most)
+    91450 ms  - held_case 46, 56
+    91900 ms  + held_case 46 (79 Hz)
+    92300 ms  on moving
+    96200 ms  on arrived; off moving
+    96250 ms  + at_thing (69 Hz)
+    96400 ms  off arrived
+    96900 ms  - held_case 46
+    97350 ms  + held_case 56 (140 Hz)
+    98300 ms  - held_case 56
+    98700 ms  + held_case 56 (113 Hz)
+    99100 ms  on arrived
+    99300 ms  off arrived
+    99650 ms  - held_case 56
+   100050 ms  + held_case 56 (142 Hz)
+   100450 ms  on arrived
+   100650 ms  off arrived
+   101000 ms  - held_case 56
+   101400 ms  + held_case 56 (136 Hz)
+   101800 ms  on arrived
+   102000 ms  off arrived
+   102300 ms  - held_case 56
+   102700 ms  + held_case 56 (62 Hz)
+   103100 ms  on arrived
+   103300 ms  off arrived
+   103700 ms  - held_case 56
+   104150 ms  + held_case 56 (128 Hz)
+   104550 ms  on arrived
+   104750 ms  off arrived
+   105100 ms  - held_case 56
+   105600 ms  + held_case 56 (142 Hz)
+   106000 ms  on arrived
+   106200 ms  off arrived
+   106550 ms  - held_case 56
+   106950 ms  + held_case 56 (147 Hz)
+   107350 ms  on arrived
+   107550 ms  off arrived
+   107900 ms  - held_case 56
+   108350 ms  + held_case 56 (144 Hz)
+   108800 ms  on arrived
+   109000 ms  off arrived
+   109300 ms  - held_case 56
+   109750 ms  + held_case 56 (118 Hz)
+   110150 ms  on moving
+   110250 ms  - at_thing
+   115100 ms  on arrived; off moving
+   115300 ms  off arrived
+   115750 ms  - held_case 56
+   116250 ms  + held_case 60 (154 Hz)
+   117000 ms  - held_case 60
+   117450 ms  + held_case 60 (148 Hz)
+   117850 ms  on arrived
+   118050 ms  off arrived
+   118400 ms  - held_case 60
+   118800 ms  + held_case 60 (121 Hz)
+   119200 ms  on arrived
+   119400 ms  off arrived
+   119700 ms  - held_case 60
+   120150 ms  + held_case 60 (120 Hz)
+   120550 ms  on arrived
+   120750 ms  off arrived
+   121100 ms  - held_case 60
+   121550 ms  + held_case 60 (122 Hz)
+   121900 ms  on arrived
+   122100 ms  off arrived
+   122400 ms  - held_case 60
+   122850 ms  + held_case 60 (118 Hz)
+   123250 ms  on arrived
+   123450 ms  off arrived
+   123850 ms  - held_case 60
+   124300 ms  + held_case 60 (120 Hz)
+   124700 ms  on arrived
+   124900 ms  off arrived
+   125200 ms  - held_case 60
+   125700 ms  + held_case 60 (90 Hz)
+   126100 ms  on arrived
+   126300 ms  off arrived
+   126650 ms  - held_case 60
+   127100 ms  + held_case 60 (116 Hz)
+   127500 ms  on arrived
+   127700 ms  off arrived
+   128050 ms  - held_case 60
+   128500 ms  + held_case 60 (150 Hz)
+   128900 ms  on arrived
+   129100 ms  off arrived
+   129400 ms  - held_case 60
+   129800 ms  + held_case 60 (128 Hz)
+   130750 ms  - held_case 60
+   131150 ms  + held_case 60 (148 Hz)
+   132100 ms  - held_case 60
+   132550 ms  + held_case 60 (136 Hz)
+   132950 ms  on arrived
+   133150 ms  off arrived
+   133500 ms  - held_case 60
+   133900 ms  + held_case 60 (155 Hz)
+   134300 ms  on arrived
+   134500 ms  off arrived
+   134850 ms  - held_case 60
+   135300 ms  + held_case 60 (143 Hz)
+   135700 ms  on moving
+   140650 ms  on arrived; off moving
+   140700 ms  + at_thing (61 Hz)
+   140850 ms  off arrived
+   141400 ms  - held_case 60
+   141850 ms  + held_case 56 (117 Hz)
+   142850 ms  - held_case 56
+   143300 ms  + held_case 56 (154 Hz)
+   143700 ms  on arrived
+   143900 ms  off arrived
+   144200 ms  - held_case 56
+   144600 ms  + held_case 56 (147 Hz)
+   145050 ms  on gained
+   145250 ms  off gained
+   145500 ms  - held_case 56
+   145950 ms  + held_case 50 (158 Hz)
+   146350 ms  on arrived
+   146550 ms  off arrived
+   146900 ms  - held_case 50
+   147300 ms  + held_case 50 (138 Hz)
+   147750 ms  on arrived
+   147950 ms  off arrived
+   148250 ms  - held_case 50
+   148700 ms  + held_case 50 (168 Hz)
+   149100 ms  on arrived
+   149300 ms  off arrived
+   149600 ms  - held_case 50
+   150000 ms  + held_case 50 (140 Hz)
+   150950 ms  - held_case 50
+   151350 ms  + held_case 50 (132 Hz)
+   151750 ms  on arrived
+   151950 ms  off arrived
+   152300 ms  - held_case 50
+   152700 ms  + held_case 50 (136 Hz)
+   153100 ms  on arrived
+   153300 ms  off arrived
+   153700 ms  - held_case 50
+   154100 ms  + held_case 50 (108 Hz)
+   154500 ms  on arrived
+   154700 ms  off arrived
+   155050 ms  - held_case 50
+   155450 ms  + held_case 50 (138 Hz)
+   155850 ms  on arrived
+   156050 ms  off arrived
+   156450 ms  - held_case 50
+   156900 ms  + held_case 50 (119 Hz)
+   157800 ms  - held_case 50
+   158200 ms  + held_case 50 (142 Hz)
+   158650 ms  on arrived
+   158850 ms  off arrived
+   159250 ms  - held_case 50
+   159700 ms  + held_case 50 (156 Hz)
+   160650 ms  - held_case 50
+   161000 ms  + held_case 50 (138 Hz)
+   161400 ms  on moving
+   161500 ms  - at_thing
+   166350 ms  on arrived; off moving
+   166550 ms  off arrived
+   167000 ms  - held_case 50
+   167450 ms  + held_case 1 (146 Hz)
+   167700 ms  on met_any, reward
+   167800 ms  - held_case 1
+   167850 ms  - known
+   167900 ms  off met_any, reward
