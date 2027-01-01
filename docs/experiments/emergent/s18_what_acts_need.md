@@ -261,7 +261,7 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 
 **Stop rule:** with 2 sides, six in a row in fewer than 2 lives of 4: refuted, and 4 sides is not run.
 
-*Checked on spikes before any life* (Brian2, the patterns' part alone with eight senses, 16 patterns shown one after the other, one seed): each new pattern gets a unit of its own; one that comes back finds its own again; two that differ by one sense in eight are told apart. With two senses no longer heard, then five, one new unit answers whatever those say.
+*Checked on spikes before any life* (Brian2, the patterns' part alone with eight senses, 16 patterns shown one after the other, one seed): each new pattern gets a unit of its own; one that comes back finds its own again; two that differ by one sense in eight are told apart. With two senses no longer heard, then five, one new unit answers whatever those say. (With four sides the lint flags one weight as out of the libraries' range, the call that writes a unit, 320 mV: it is the one tried here.)
 
 ## Step 4: the pieces kept, in one circuit (`heard curious patient fee`; written before any life of it)
 
@@ -278,6 +278,7 @@ One useless side and which thing, no coincidence, 96 needs, tuning seeds 0 to 7,
 | 4. Lives where a useless sense is still asked for at the end | 0 of 8 | 0 of 8 | 1 or fewer in each |
 | 5. The three needed senses still heard | 8 of 8 | 8 of 8 | 8 of 8 in each |
 | 6. The last act where one sense only tells something | by need 6 | by need 6 | none |
+| 7. An act with nothing felt made again at once, needs 1 to 4 (`again.py` of S17) | 0.50 of the time (step 1's lives: 0.49 ± 0.02) | 0.12 (S17's step alone: 0.12 ± 0.03) | none |
 
 If bars 1 to 3 pass the step stays in the circuit that a report would use; otherwise it is left out. **Stop rule, after seeds 0 to 3 with the step:** the order at need 96 in fewer than 3: the step is left out, and the last four lives are not run.
 
