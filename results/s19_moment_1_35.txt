@@ -1,0 +1,46 @@
+# D:\dev\Proto\results\scratch\s19m\experiments\emergent\s18_what_acts_need\moment.py again 1 558400 568550 D:\dev\Proto\results\scratch\wt\results\s19_moment_1_35.npz --folder D:\dev\Proto\results\scratch\s19m\experiments\emergent\s19_listening_again\1_bench --only surprised|unforeseen|lasting|lull|brought|blaming|met_any {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s19m\\src', 'THING': '1', 'TOSS': '1', 'SENT_BACK': '1', 'NEEDS_MET': '96'} 2027-01-01T16:15:58
+again, seed 1, 558400 to 568550 ms: 16 populations shown of 545 kept in D:\dev\Proto\results\scratch\wt\results\s19_moment_1_35.npz
+   558400 ms  on weigh, new_question
+   558400 ms  + brought (71 Hz)
+   558500 ms  - brought
+   558800 ms  off new_question
+   558850 ms  on shown_thing_2, toss_right
+   559050 ms  off shown_thing_2
+   559100 ms  on ended_on
+   559200 ms  off ended_on
+   559250 ms  off toss_right
+   559450 ms  on moving
+   559950 ms  on arrived, toss_left; off moving
+   560000 ms  + brought (186 Hz)
+   560150 ms  off arrived
+   560300 ms  + lull, lull_due (109 Hz at most)
+   560350 ms  off toss_left
+   560450 ms  - lull_due
+   560500 ms  + lasting (84 Hz)
+   560700 ms  - brought, lull
+   560950 ms  - lasting
+   561400 ms  on gained
+   561400 ms  + brought (198 Hz)
+   561600 ms  off gained
+   561600 ms  + lull, lull_due (71 Hz at most)
+   561750 ms  + lasting (57 Hz); - lull_due
+   561950 ms  - brought, lull
+   562200 ms  - lasting
+   562600 ms  on moving
+   565650 ms  on arrived, toss_left; off moving
+   565700 ms  + brought (160 Hz)
+   565850 ms  off arrived
+   566000 ms  + lull (58 Hz)
+   566050 ms  off toss_left
+   566150 ms  + lasting (60 Hz)
+   566350 ms  - brought, lull
+   566600 ms  - lasting
+   567250 ms  on met_any, reward
+   567250 ms  + lull, brought, lull_due (234 Hz at most)
+   567300 ms  + surprised 3, unforeseen 3 (400 Hz at most)
+   567350 ms  - lull_due
+   567400 ms  + lasting, blaming 3 (112 Hz at most); - unforeseen 3
+   567450 ms  off met_any, reward
+   567600 ms  - brought, lull, surprised 3
+   567650 ms  - blaming 3
+   567800 ms  - lasting

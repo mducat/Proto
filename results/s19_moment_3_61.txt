@@ -1,0 +1,30 @@
+# D:\dev\Proto\results\scratch\s19m\experiments\emergent\s18_what_acts_need\moment.py again 3 1681000 1693350 D:\dev\Proto\results\scratch\wt\results\s19_moment_3_61.npz --folder D:\dev\Proto\results\scratch\s19m\experiments\emergent\s19_listening_again\1_bench --only surprised|unforeseen|lasting|lull|brought|blaming|met_any {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s19m\\src', 'THING': '1', 'TOSS': '1', 'SENT_BACK': '1', 'NEEDS_MET': '96'} 2027-01-01T16:28:33
+again, seed 3, 1681000 to 1693350 ms: 16 populations shown of 545 kept in D:\dev\Proto\results\scratch\wt\results\s19_moment_3_61.npz
+  1682400 ms  on arrived, toss_right; off moving
+  1682450 ms  + brought (199 Hz)
+  1682600 ms  off arrived
+  1682700 ms  + lull, lull_due (252 Hz at most)
+  1682800 ms  off toss_right
+  1682850 ms  + lasting (66 Hz); - lull_due
+  1683050 ms  - brought, lull
+  1683250 ms  - lasting
+  1683850 ms  on gained
+  1683850 ms  + brought (201 Hz)
+  1684050 ms  off gained
+  1684150 ms  + lull (48 Hz)
+  1684300 ms  + lasting (134 Hz)
+  1684450 ms  - brought, lull
+  1684650 ms  - lasting
+  1685150 ms  on moving
+  1690650 ms  on arrived, toss_left; off moving
+  1690700 ms  + brought (210 Hz)
+  1690850 ms  off arrived
+  1691000 ms  + lull, lull_due (176 Hz at most)
+  1691050 ms  off toss_left
+  1691100 ms  - lull_due
+  1691150 ms  + lasting (80 Hz)
+  1691350 ms  - brought, lull
+  1691600 ms  - lasting
+  1692050 ms  on met_any, reward
+  1692050 ms  + brought (168 Hz)
+  1692250 ms  off met_any, reward

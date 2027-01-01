@@ -1,0 +1,47 @@
+# D:\dev\Proto\results\scratch\s19m\experiments\emergent\s18_what_acts_need\moment.py again 1 683350 698400 D:\dev\Proto\results\scratch\wt\results\s19_moment_1_39.npz --folder D:\dev\Proto\results\scratch\s19m\experiments\emergent\s19_listening_again\1_bench --only surprised|unforeseen|lasting|lull|brought|blaming|odd {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s19m\\src', 'THING': '1', 'TOSS': '1', 'SENT_BACK': '1', 'NEEDS_MET': '96'} 2027-01-01T16:21:37
+again, seed 1, 683350 to 698400 ms: 36 populations shown of 545 kept in D:\dev\Proto\results\scratch\wt\results\s19_moment_1_39.npz
+   683350 ms  on weigh, new_question
+   683350 ms  + brought (76 Hz)
+   683450 ms  - brought
+   683750 ms  off new_question
+   683800 ms  on shown_thing_0, toss_right
+   684000 ms  off shown_thing_0
+   684050 ms  on ended_on
+   684150 ms  off ended_on
+   684200 ms  off toss_right
+   684400 ms  on moving
+   688850 ms  on arrived, toss_left; off moving
+   688900 ms  + brought (180 Hz)
+   688950 ms  + odd 0_3, 0_1 (161 Hz at most)
+   689050 ms  off arrived
+   689200 ms  + lull (45 Hz)
+   689250 ms  off toss_left
+   689300 ms  - odd 0_1, 0_3
+   689400 ms  + lasting (116 Hz)
+   689600 ms  - brought, lull
+   689800 ms  - lasting
+   690250 ms  on gained
+   690250 ms  + brought (198 Hz)
+   690300 ms  + odd 1_2, 1_3 (200 Hz at most)
+   690450 ms  off gained
+   690450 ms  + lull, lull_due (219 Hz at most)
+   690550 ms  - lull_due
+   690600 ms  + lasting (86 Hz); - odd 1_2, 1_3
+   690750 ms  - brought, lull
+   691000 ms  - lasting
+   691450 ms  on moving
+   695650 ms  on arrived, toss_right; off moving
+   695700 ms  + brought (184 Hz)
+   695750 ms  + odd 2_3 (161 Hz)
+   695850 ms  off arrived
+   696000 ms  + lull (110 Hz)
+   696050 ms  off toss_right
+   696050 ms  - odd 2_3
+   696150 ms  + lasting (99 Hz)
+   696350 ms  - brought, lull
+   696600 ms  - lasting
+   697100 ms  on met_any, reward
+   697100 ms  + brought (219 Hz)
+   697150 ms  + odd 3_4, 3_3 (122 Hz at most)
+   697300 ms  off met_any, reward
+   697450 ms  - odd 3_3, 3_4
