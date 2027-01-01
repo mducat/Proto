@@ -298,6 +298,10 @@ Four numbers of the sketch came from a fit on S13's lives as written ([S17](s17_
 | | six in a row from need | 27.9 ± 0.6 | 27.2 ± 0.2 | 30.6 ± 1.0 |
 | A superstition kept, without the push (4 lives) | | 3 of 4 | 0.68 ± 0.05 | 0.70 ± 0.07 |
 
+![Acts a need along the life, the network against the sketch](s18_sketch_course.png)
+
+*Points: eight lives each, means of six needs with their standard error. Lines: the sketch, 80 lives, its choice measured. Nothing is fitted on the last three. `figure_course.py` draws it.*
+
 So the acts of a life of this network are foretold within two standard errors in three cells that no fit has seen; the fitted choice is off by 11 to 32 % there. Two numbers are still those of the fit, what a walk costs its want (0.3 mV; 0.24 by the measure on S13's bench that [S07](s07_learned_errand.md)'s page gives, with which every life comes out some 10 % shorter) and how much a want gains by a hertz of `better`. Two things the sketch gets wrong: with the step and every sense heard it holds the order at need 96 in 0.10 of the lives, where 4 of 8 did; and it holds it a little early (step 3's first four lives, one side: from need 19.5 ± 0.9, for 16.6 ± 0.2).
 
 **Foretold again from it, for what is not read yet** (the bars stand as written):
