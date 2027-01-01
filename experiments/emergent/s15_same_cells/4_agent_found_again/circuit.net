@@ -1,0 +1,469 @@
+title "One agent of every learned piece, where a fact found again is written on the cells it holds"
+# S11.3's agent as reported (below), with S13's signal of progress in the place of S08's: the part "what a situation is worth". `SOLO` is that signal
+# ("as S11": S08's, this circuit as S11.3 reported it). The rest is S11.3:
+# S12.2's agent (below), with S11's caution on its choice of a want: the last part of this file. The rest is S12.2:
+# S10.4's agent, whose acts are no longer shown (`told_hand`, `told_effect` and the latches `apt` are gone): the effectors compete when an
+# effect is wished, one moves, the body feels what kind of movement it was, and the synapses from the wish to the effectors are learned from
+# that (S12.1's lines, at the values of the choice of an act). The rest is S10.4:
+# S09.2's agent (needs, a body, the order of acts learned from reward, where to go asked of a store nobody laid out), told which store keeps what meets
+# a need and never which key opens a store. Asked for the key, the store names nothing and the body goes nowhere: step 3's clocks then propose one of
+# the things said to be keys, the agent fetches it and tries it; at the world's no a clock marks the key in hand (step 1's inhibitory cells), at the
+# world's yes another writes the fact, and the next time the store names its key. The world moves the body, opens or says no, no more.
+part "the steady signals"
+    input tonic                                 # the agent's, at its rate: its gates are set for it
+    input floor_on                              # the store's (S03's `tonic`, at its rate)
+use "lib/emergent/recruited_tokens" @ d6a89b1f98fd without tonic, relation, inverse, feature, new_link, write_link
+index u : EFFECTORS
+index s : UNITS
+index l : LINES
+index c : CHANNELS
+index e : EFFECTS
+
+part "a probe of where the network stands"          # reading only, as the library's `name`: nothing of the network hears it
+    input called_at : TOKENS
+    bus at : TOKENS
+    for t in range(TOKENS):
+        at[t] += called_at[t] : TEACH
+        at[t] <~ current when write_current : READ
+
+part "one thing at a time where the network stands"
+    # the shared inhibition of `current`, stronger than the library's: a thing shown late otherwise lit, beside its own cells, those of a thing
+    # shown early (whose protection the later recruitments had worn), and the two were written under the kind together (a store proposed as a key)
+    bus one_stands                              # a second pool of inhibitory cells, as the library's
+    one_stands += current : TO_POOL
+    current until one_stands : ONE_STANDS
+
+part "the store heard through relays: what the protocol tells at the showing, the network can tell itself later"
+    link_on until floor_on : LINK_FLOOR         # a fact needs its two inputs
+    link_back until floor_on : LINK_FLOOR
+    input told_need : NEEDS                     # what the thing that meets a need is known by, at the showing: it has no other look
+    input need_now : NEEDS                      # a need is felt, as long as it lasts
+    input told_look : FEATURES                  # a look shown from outside
+    input told_kind                             # the kind, known by no look: a line of its own (as the needs)
+    input told_rel : RELATIONS                  # a relation named at the showing
+    input told_inv : RELATIONS
+    input told_new_link, told_write_link
+    for n in range(NEEDS):
+        need_recalled[n] = need_now[n] & cueing
+        need_on[n] = any(told_need[n], need_recalled[n])
+        need[n] = floor_on & need_on[n]
+        shown_mix += need[n] : NEED_IN
+        shown <~ need[n] when write_shown : NEED_SEEN
+    for f in range(FEATURES):
+        store_seen[f] = store_look[f] & facing
+        key_seen[f] = key_look[f] & minding
+        look_on[f] = any(told_look[f], store_seen[f], key_seen[f])
+        feature[f] = floor_on & look_on[f]
+        shown_mix += feature[f] : LOOK_IN
+        shown <~ feature[f] when write_shown : LOOK_SEEN
+    kind_on = any(told_kind, calling)
+    kind_cue = floor_on & kind_on
+    shown_mix += kind_cue : KIND_IN
+    shown <~ kind_cue when write_shown : KIND_SEEN
+    for r in range(RELATIONS):
+        if r == R_KEPT_IN:
+            rel_on[r] = any(told_rel[r], naming_first)
+            inv_on[r] = any(told_inv[r], naming_first)      # a question names its relation on both sides
+        if r == R_KEEPS:
+            rel_on[r] = any(told_rel[r])
+            inv_on[r] = any(told_inv[r])
+        if r == R_OPENED_BY:
+            rel_on[r] = any(told_rel[r], naming_second, naming_note)
+            inv_on[r] = any(told_inv[r], naming_second)
+        if r == R_OPENS:
+            rel_on[r] = any(told_rel[r])
+            inv_on[r] = any(told_inv[r], naming_note)       # a fact written names its relation one way and its inverse the other
+        relation[r] = floor_on & rel_on[r]
+        inverse[r] = floor_on & inv_on[r]
+        on_mix += relation[r] : REL_IN
+        back_mix += inverse[r] : REL_IN
+        link_on <~ relation[r] when write_link : REL_BY
+        link_back <~ inverse[r] when write_link : REL_BY
+    new_link_on = any(told_new_link, fresh)
+    new_link = floor_on & new_link_on
+    write_link_on = any(told_write_link, writing)
+    write_link = floor_on & write_link_on
+    link_shut = !new_link
+    area(link_on, on_pool, on_brake, on_used, on_mix, link_shut, new_link, write_link, clear_link, NEW_LINK, HOLD_LINK)
+    area(link_back, back_pool, back_brake, back_used, back_mix, link_shut, new_link, write_link, clear_link, NEW_LINK, HOLD_LINK)
+    link_on <~ current when write_link : LINK_FROM
+    link_back <~ shown when write_link : FROM_SHOWN
+    shown <~ link_on when write_link : TO
+    current <~ link_back when write_link : TO
+
+part "the things of a kind: an assembly a kind, written onto each thing said to be one"
+    input new_kind, write_kind, clear_kind
+    input told_listing                          # the things of the kind in view are asked for
+    listing_on = any(told_listing, listing_due)
+    listing = floor_on & listing_on
+    bus kin, kin_pool, kin_used, kin_mix, kin_brake
+    kind_shut = !new_kind
+    kin until floor_on : FLOOR                  # silent unless something is new or the things are asked for
+    kin += listing : LISTING
+    area(kin, kin_pool, kin_brake, kin_used, kin_mix, kind_shut, new_kind, write_kind, clear_kind, NEW_LINK, HOLD_LINK)
+    kin_mix += shown : SPREAD
+    kin <~ shown when write_kind : OF_KIND
+    current <~ kin when write_kind : KIN_TO
+    input filing                                # a thing is being written under a kind
+    current <~ kin scaled by filing : by=HUSH   # ... and the kind's other things are not called meanwhile
+
+part "ruled out: a key tried and refused is held back"
+    weighing = floor_on & weighing_due          # a proposal is being made: the marks are heard
+    refuted = floor_on & refuting               # the world said no and the key in hand is looked at: the mark is written
+    bus ruled                                   # inhibitory cells: silent unless driven
+    ruled += weighing : HEARD
+    ruled += refuted : SET
+    current <~ ruled when refuted cleared by new_question : RULED
+
+part "the question: a want to be somewhere starts a clock of beats, which asks the store"
+    input probe_near, probe_far                 # the same question asked from outside, to score the store alone
+    input clear_answer
+    asks_far = aims[TO_THING] & !seeking        # the key is asked of the store, unless it is being sought by trying
+    want_far = any(asks_far, probe_far)         # the key: two relations from the need's thing
+    want_near = any(aims[TO_STORE], probe_near) # the store: one
+    ask_due = any(want_far, want_near)
+    held_off = any(lull, renewed, errand_over)
+    state answered cleared by renewed, errand_over, new_question, clear_answer
+    state begun cleared by renewed, errand_over, new_question, clear_answer
+    querying = ask_due & !answered & !held_off
+    kick = querying & !begun
+    ring beat : BEATS started by kick stopped by answered
+    begun <- beat[0]
+    for b in range(BEATS):
+        beat[b] until new_question
+    cueing = slow(any([beat[b] for b in CUE]))
+    naming_first = slow(any([beat[b] for b in NAME_FIRST]))
+    naming_second = slow(any([beat[b] for b in NAME_SECOND]))
+    end_near = slow(any([beat[b] for b in END_NEAR]))
+    end_far = slow(any([beat[b] for b in END_FAR]))
+    near_done = want_near & end_near
+    answered <- near_done
+    answered <- end_far
+
+part "no key named and the body went nowhere: a key is proposed, of the things said to be keys"
+    input refused                               # the world's no: the key in hand does not open this store
+    input dropped                               # ... and is in the hand no longer
+    state went cleared by renewed, errand_over, new_question
+    went <- moving
+    went <- arrived
+    state seeking cleared by new_question       # this store's key is sought by trying, to the end of the need
+    blank = aims[TO_THING] & !went & !offered   # a want of the key that has led nowhere yet
+    unnamed = wait_over & blank                 # ... when the wait for the effect is over: nothing was named
+    seeking <- unnamed
+    seeking <- refused                          # a key named and refused: the fact was wrong, and trying takes over
+    try_due = aims[TO_THING] & seeking & !held_off
+    state begun_try cleared by renewed, errand_over, new_question
+    state offered cleared by renewed, errand_over, new_question
+    kick_try = try_due & !begun_try
+    ring attempt : TRY_BEATS started by kick_try stopped by offered
+    begun_try <- attempt[0]
+    for b in range(TRY_BEATS):
+        attempt[b] until new_question
+    try_over = slow(any([attempt[TRY_OVER]]))   # a state is set from a signal that outlasts its beat (step 3)
+    offered <- try_over                         # the key proposed stands: the world may take the body to it
+    trying_now = try_due & !offered
+
+part "the world's no: the key in hand is marked"
+    state begun_mark cleared by renewed, new_question
+    state marked cleared by renewed, new_question   # kept to the end of the act: a clock let go while its beats still ran went round again
+    kick_mark = refused & !begun_mark
+    ring mark : MARK_BEATS started by kick_mark stopped by marked
+    begun_mark <- mark[0]
+    for b in range(MARK_BEATS):
+        mark[b] until new_question
+        mark[b] until dropped
+    mark_over = slow(any([mark[MARK_OVER]]))
+    marked <- mark_over
+    marking_now = begun_mark & !marked
+
+part "the world's yes to a key that was sought: the fact is written"
+    input store_look : FEATURES                 # what the store looks like, as long as the body stands at it
+    input key_look : FEATURES                   # what the key in hand looks like
+    state unlocked cleared by new_question
+    unlocked <- met_any
+    state begun_note cleared by new_question
+    state written cleared by new_question
+    kick_note = unlocked & seeking & !begun_note   # a key the store named itself is written nowhere again
+    ring note : NOTE_BEATS started by kick_note stopped by written
+    begun_note <- note[0]
+    for b in range(NOTE_BEATS):
+        note[b] until new_question
+    note_over = slow(any([note[NOTE_OVER]]))
+    written <- note_over
+
+part "what the beats do"
+    facing = slow(any([note[b] for b in NOTE_FACE]))                                   # the eye on the store
+    minding = slow(any([note[b] for b in NOTE_KEY] + [mark[b] for b in MARK_KEY]))     # the eye on the key in hand
+    calling = slow(any([attempt[b] for b in TRY_KIND]))                                # the kind called to mind
+    naming_note = slow(any([note[b] for b in NOTE_NAME]))
+    listing_due = slow(any([attempt[b] for b in TRY_LIST]))
+    weighing_due = slow(any([attempt[b] for b in TRY_WEIGH]))
+    refuting = slow(any([mark[b] for b in MARK_SET]))
+    fresh = slow(any([note[b] for b in NOTE_NEW]))
+    writing = slow(any([note[b] for b in NOTE_WRITE]))
+    wipe_shown = slow(any([beat[b] for b in EMPTY_ALL + EMPTY_TOKENS] + [attempt[b] for b in TRY_EMPTY + TRY_TOKENS] + [note[b] for b in NOTE_EMPTY + NOTE_SHOWN] + [mark[b] for b in MARK_EMPTY]))
+    wipe_current = slow(any([beat[b] for b in EMPTY_ALL + EMPTY_TOKENS] + [attempt[b] for b in TRY_EMPTY + TRY_TOKENS] + [note[b] for b in NOTE_EMPTY] + [mark[b] for b in MARK_EMPTY]))
+    wipe_links = slow(any([beat[b] for b in EMPTY_ALL + EMPTY_LINKS] + [attempt[b] for b in TRY_EMPTY] + [note[b] for b in NOTE_EMPTY + NOTE_LINKS] + [mark[b] for b in MARK_EMPTY]))
+    wipe_kin = slow(any([beat[b] for b in EMPTY_ALL] + [attempt[b] for b in TRY_EMPTY + TRY_KIN_OFF] + [note[b] for b in NOTE_EMPTY + NOTE_SHOWN] + [mark[b] for b in MARK_EMPTY]))
+    if HUSHES:
+        input hushed_first, hushed_second       # the world's: one relation of a question for a key is not named
+        naming_first until hushed_first : HUSHED
+        naming_second until hushed_second : HUSHED
+    shown until wipe_shown : WIPE
+    current until wipe_current : WIPE
+    link_on until wipe_links : WIPE
+    link_back until wipe_links : WIPE
+    kin until wipe_kin : WIPE
+
+if LISTEN:
+    part "what the store named and the world refused is not written again on its cells"
+        state proposing cleared by new_question
+        proposing <- attempt[0]
+        disown = refuted & !proposing           # the world's no before any key was proposed: it is to the key the store named
+        state disowned cleared by new_question
+        disowned <- disown
+
+    part "a fact that answers while the note listens takes no new cells"
+        listening = slow(any([note[b] for b in NOTE_LISTEN]))
+        bus fact_lit
+        fact_lit += link_on : TO_HEARD
+        found_lit = fact_lit & listening & !fresh & !disowned
+        state known_already cleared by new_question
+        known_already <- found_lit
+        fresh until known_already : NO_NEW      # no pool opens: the write falls on the cells that are lit
+
+part "what the agent gives, played"
+    input clear_prog, new_question
+    input ended_on                              # an errand begins
+    input met_any, settle                       # the need met; withdrawn
+    state errand cleared by new_question, errand_over
+    errand <- ended_on
+    state errand_over cleared by new_question
+    errand_over <- met_any
+    errand_over <- settle
+
+part "where the errand stands: the body's senses"
+    input arrived                               # it is where it was going
+    input moving                                # it is on its way
+    input gained                                # it holds the thing it stood by
+    state at_thing cleared by moving, new_question
+    state at_store cleared by moving, new_question
+    state holding cleared by new_question, dropped
+    came_to_thing = arrived & aims[TO_THING]
+    came_to_store = arrived & aims[TO_STORE]
+    at_thing <- came_to_thing
+    at_store <- came_to_store
+    holding <- gained
+
+part "a pattern of the senses, and the unit that knows it"   # S08's, with its second rule
+    line[0] = errand & at_thing
+    line[1] = errand & !at_thing
+    line[2] = errand & at_store
+    line[3] = errand & !at_store
+    line[4] = errand & holding
+    line[5] = errand & !holding
+    bus case : UNITS
+    for i in range(LINES):
+        case[s] <~ line[i] when noted[s] : veto=True   # each line that is on holds back every unit but those written with it ...
+    sensed = any(line)
+    case[s] += sensed                           # ... and what is left to drive a unit is that something is sensed
+    known = any(case)
+    unknown = errand & !known
+    strange = slow(any(unknown))                # the senses hold still and nothing answers: the pattern is new
+    input clear_units
+    state spent : UNITS cleared by clear_units
+    bus free : UNITS
+    free[s] += strange
+    free[s] until spent[s]
+    pick = wta(free)
+    settled_pick = tonic & !strange
+    pick[s] until settled_pick
+    pick[s] until spent[s]
+    recalled[s] = case[s] & spent[s]
+    recognised = any(recalled)
+    pick[s] until recognised
+    noted[s] = pick[s] & !any(pick[!=s])
+    done[s] = slow(any(noted[s]))
+    spent[s] <- done[s]
+    case[s] += noted[s]
+    answer = wta(case)
+    settled_answer = tonic & !known
+    answer[s] until settled_answer
+
+part "a choice: open from the end of the last act's pause to the end of its own act"
+    pausing_hand = any(lull, renewed, errand_over)
+    choosing = errand & !pausing_hand
+    any_held = any(held_case)
+    state held_case : UNITS cleared by renewed, errand_over, new_question
+    taken_case[s] = answer[s] & choosing & !any_held
+    held_case[s] <- taken_case[s]
+    fact[s] = held_case[s] & choosing
+
+part "the channels: one opens, and what it stands for is wanted until the pause"
+    state aims : CHANNELS cleared by renewed, errand_over, new_question
+    any_aim = any(aims)
+    bus urging : CHANNELS
+    for i in range(CHANNELS):
+        urging[i] += choosing
+    go = wta(urging)
+    settled_go = tonic & !choosing
+    for i in range(CHANNELS):
+        go[i] until settled_go
+    opened[c] = go[c] & !any(go[!=c]) & !any_aim
+    go += fact rewarded by better
+    go += fact punished by worse : dip=DIP
+    aims[c] <- opened[c]
+    input reward                                # broadcast, with the need met
+    input led : CHANNELS                        # the want the world leads to (the condition "led" only: the order of acts given)
+    for i in range(CHANNELS):
+        go[i] += led[i] : LED
+
+part "what a situation is worth, and its change (lib/emergent/learned_value's lines)"
+    input steady
+    register held_in : UNITS cleared by errand_over
+    held_in <- answer
+    bus sight : UNITS
+    sight[s] += held_in[s]
+    if SOLO:                                    # S13's signal: two copies of the worth made alike, one at once and one late, equal at every level once nothing changes, so that what is left is the change
+        bus worth, lately, better, worse
+        worth += steady
+        lately += steady
+        lately += worth
+        better += reward
+        worse until reward
+        bus worth_now
+        worth_now += steady
+        worth_now += worth
+        better += worth_now : w=PULL
+        better until lately : w=PULL * EVEN_UP
+        better += steady : w=READY_UP
+        worse += lately : w=PULL
+        worse until worth_now : w=PULL * EVEN_DOWN
+        worse += steady : w=READY_DOWN
+        if ENDED:                               # the situation goes out as the need is met: `worse` took it for a loss, and charged the very act that the reward follows
+            worse until errand_over : w=BEGUN_HOLD
+        if FLOORED:                             # `better` closed by what the situation that comes is worth, `worse` by what the one that goes was: a step across the floor is paid up and charged down alike
+            bus over_floor, was_over_floor
+            over_floor += worth_now
+            over_floor until steady
+            was_over_floor += lately
+            was_over_floor until steady
+            under_floor = tonic & !over_floor & !errand_over   # the need met, the reward must go through, and its situation is gone by then
+            was_under_floor = tonic & !was_over_floor
+            better until under_floor : w=FLOOR_HOLD
+            worse until was_under_floor : w=FLOOR_HOLD
+        if FORGIVEN:                            # the world's no is no fall of the want's: `worse` closed from the no to the next choice (a comparison: without it the no charges the want that the reward follows)
+            state turned_away cleared by renewed, new_question
+            turned_away <- refused
+            worse until turned_away : w=BEGUN_HOLD
+    if not SOLO:                                # as S06 to S08: the worth itself against a copy of its late copy
+        bus worth, lately, before, better, worse
+        worth += steady
+        lately += steady
+        lately += worth
+        before += steady
+        before += lately
+        better += worth
+        better += reward
+        better until before
+        better until steady
+        worse += before
+        worse until worth
+        worse until reward
+        worse until steady
+    worth += sight rewarded by better
+    worth += sight punished by worse : dip=DIP_VALUE
+    # a situation that comes sets off a burst, whatever it is worth; it passed for a rise, and taught with no reward at all (S06)
+    sit_old[s] = slow(any(held_in[s]))
+    sit_new[s] = held_in[s] & !sit_old[s]
+    just_changed = any(sit_new)
+    if SOLO:                                    # where no situation has come for some tenths of a second nothing can have got better: without it a leak of 1 Hz at rest paid the first act tried for ever
+        changed_lately = slow(any(just_changed))
+        nothing_new = tonic & !changed_lately
+        better until nothing_new : w=REST
+        worse until nothing_new : w=REST
+    if START_SHUT:                              # a situation that comes from nothing, at a need's start, is no progress: it fired at 300 Hz just as the first act was chosen, and paid it whatever it was
+        no_situation = tonic & !any(held_in)
+        from_none = slow(any(no_situation))
+        better until from_none : w=BEGUN_HOLD
+        worse until from_none : w=BEGUN_HOLD
+    if UNSEEN:                                  # a situation never met takes half a second to get its unit; the one before fades meanwhile, and the new one passed for a rise from nothing
+        from_strange = slow(any(strange))
+        better until from_strange : w=BEGUN_HOLD
+        worse until from_strange : w=BEGUN_HOLD
+    if SOLO:                                    # it fires at twice its rate for some 30 ms, and S06's veto on that burst was as weak as `before`'s
+        better until just_changed : w=BLIND
+        worse until just_changed : w=BLIND
+    if not SOLO:
+        better until just_changed
+        worse until just_changed
+    if SOLO:                                    # the one that comes is on before the other goes: together they were worth twice, and that was paid as progress (S08)
+        outdone[s] = any(sit_new[!=s])
+        held_in[s] until outdone[s]
+        sight[s] until outdone[s]
+
+part "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next"
+    for j in range(EFFECTS):
+        wished[j] = any(aims[i] for i in range(CHANNELS) if BRINGS[i] == j)
+    input felt_right                            # the body: the movement made was the one wished
+    input felt_other                            # the body: it was another
+    input led_hand : EFFECTORS                  # the effector the world leads to (the condition "acts shown" only: the acts given)
+    state acted cleared by renewed, errand_over, new_question
+    wishing = any(wished)
+    hand_free = wishing & !acted
+    bus urge : EFFECTORS
+    for i in range(EFFECTORS):
+        urge[i] += hand_free
+    hand = wta(urge)
+    hand_idle = tonic & !hand_free
+    for i in range(EFFECTORS):
+        hand[i] until hand_idle
+        hand[i] += led_hand[i] : LED
+        alone[i] = hand[i] & !any(hand[!=i])
+    hand += wished rewarded by felt_right
+    hand += wished punished by felt_other : dip=DIP_HAND
+    state fired : EFFECTORS cleared by renewed, errand_over, new_question   # the act: read by the world
+    fired[u] <- alone[u]
+    some_fired = any(fired)
+    acted <- some_fired
+    state lull cleared by renewed, new_question
+    state renewed cleared by rehanded, new_question
+    state rehanded cleared by lull, new_question
+    # the wait for the effect does not run while the memory is asked where to go, a key is proposed, or the key refused is marked
+    waited = any(moving, lull, renewed, querying, trying_now, refused, marking_now)
+    hanging_on = tonic & acted & !waited
+    wait_over = slow(any(hanging_on))
+    lull_due = wait_over & !moving & !blank     # a want of the key that named nothing does not end its act: a key is proposed first
+    lull <- lull_due
+    hand_down = tonic & lull
+    rested_hand = slow(any(hand_down))
+    renewed <- rested_hand
+    unsettled = any(lull, some_fired)
+    calm = renewed & !unsettled
+    stilled = tonic & calm
+    still_long = slow(any(stilled))
+    rehanded <- still_long
+
+part "caution: what holds a want back, learned from the acts that bring nothing and from the time spent holding back"
+    # S11's cells on the agent's own choice of a want. They fire while a choice is open and no want is taken, and brake every channel: a channel
+    # then opens only when what its situation has learned lifts it clear of the others. Each of their spikes marks the synapses that drive them
+    # and costs them a little (the time spent holding back); an act that ends with nothing felt pays the marks still there.
+    wavering = choosing & !any_aim              # a choice is open: what drives caution (a veto lifted from it came 150 ms late, after the race)
+    bus caution
+    caution += wavering rewarded by fruitless
+    for i in range(CHANNELS):
+        go[i] until caution : C_BRAKE
+    came = any(arrived, gained, met_any, refused, felt_other)   # what the body can feel of an act: it is somewhere, it holds, the need is met, the world's no; or the hand moved otherwise than wished (the want is not at fault)
+    state felt cleared by renewed, errand_over, new_question
+    felt <- came
+    nothing_came = lull & !felt & !renewed & !errand_over   # the act is over and nothing was felt: it fires for the pause's first part (off `lull_due`, 100 ms, it was missed in 6 acts of 17)
+    state fruitless cleared by renewed, errand_over, new_question
+    fruitless <- nothing_came
+
+part "an act that brought nothing costs its want a step, whatever it lasted"
+    # The synapses `better` pays wear with every spike of their channel, all along the act: a want pays for an act in proportion to how long it
+    # lasted, a wait of 8 s as much as sixteen short acts. Beside them each want has synapses that nothing pays and that the end of an act with
+    # nothing felt lowers by a step (their own, because the language gives a synapse one punisher, and `worse` has the first ones).
+    tested[s] = held_case[s] & choosing         # the situation once more, onto those synapses
+    go += tested rewarded by better             # paid nothing (eta 0): the line makes the synapses and their marks
+    go += tested punished by nothing_came : dip=FEE_DIP

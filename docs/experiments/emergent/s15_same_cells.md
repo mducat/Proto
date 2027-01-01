@@ -6,8 +6,10 @@ on Brian2. In the agent's lives the stores' facts light 66 to 78 ms sooner in si
 for a store fails (0 of 972 for 40 of 928), but no more needs are met: the needs lost after the third go to a key's
 fact written a second time that names a store, the agent's own fault since S11.3, which a repair of the showing does
 not reach (3 facts of 8 written a second time with the repair, 0 of 10 without on the same lives, 3 of 31 over every
-kept life of the agent). The repair is not taken into the agents. Step 3, a fact found again by trying written on
-the cells it holds, is designed and its bench written and compiled, not run (below).**
+kept life of the agent). The repair is not taken into the agents. Step 3 (2027-01-01), a fact found again by
+trying written on the cells it holds: on its bench the fact is heard at 87 later writings of 87 and takes no new cell,
+and no first writing is mistaken; the bench shows no loss that it repairs, so its use is for the agent to show (not
+run).**
 `experiments/emergent/s15_same_cells/1_bench` (id S15A), the store of `lib/emergent/recruited_tokens` alone, none of
 its files changed, so the reported circuits and S14 keep their fingerprints. What is compared is how the protocol
 tells a fact: from the token as the library leaves it (`straight`), from the token called again by a look
@@ -806,6 +808,62 @@ p about 0.03. The hush is the world's device for the count and is in no agent th
 - The hush provokes one of the three causes of a later writing seen in the lives (a question that fails before the
   fact), on a bench where the stores' facts are alone in their area.
 
+## Step 3, the bench (2027-01-01): the piece does what it was made for, and the bench shows no need for it
+
+Seeds 0 to 11, the values as written, all six conditions (rows `S15C_2027-01-01_022356`, rented, 16 min, $0.045);
+before it the three conditions on seeds 0 and 1 kept cell by cell (`found_first.py`, $0.024, read by
+`found_cells.py`). Tuning seeds; nothing was searched. Notes are counted over the twelve seeds; means ± standard error
+over the seeds.
+
+| | `listens` (3 beats) | `deaf` (the lesion) | `as before` |
+|---|---|---|---|
+| first writings where a fact is heard | 0 of 45 | 0 of 45 | |
+| later writings where the fact is heard | **87 of 87** | 88 of 88 | |
+| later writings where the pool opens | **0 of 87** | 88 of 88 | 82 of 82 |
+| the key found by trying, first and later | 0.90 ± 0.05, 0.89 ± 0.05 | 0.90 ± 0.05, 0.89 ± 0.05 | 0.88 ± 0.06, 0.85 ± 0.06 |
+| a store names its key after the first writing | 0.85 ± 0.07 | 0.85 ± 0.07 | 0.88 ± 0.06 |
+| after the third | 0.92 ± 0.05 | 0.92 ± 0.05 | 0.94 ± 0.04 |
+| it names another key | 0 | 0 | 0 |
+| a store never opened names nothing | 35 of 36 | 35 of 36 | 35 of 36 |
+| a note takes (s) | 3.02 | 3.02 | 2.63 |
+| *cells, two seeds:* cells written at a later writing | 30.8 ± 0.5 (12) | 55.4 ± 2.0 (12) | 104.1 ± 5.8 (10) |
+| of those that stand after, the fact's own | **1.00 ± 0.00** | 0.92 ± 0.04 | 0.48 ± 0.08 |
+| the most of those written that are another store's | 2.4 ± 0.6 | 5.5 ± 1.5 | 14.6 ± 2.4 |
+
+**The law of the listening.** The fact is heard at 10 of 85 later writings with one beat (212 ms not wiped), 83 of 86
+with two, 87 of 87 with three, 89 of 89 with five. Time was all a known fact lacked at the note. Five beats are not
+better: one first writing of 45 is taken for a known fact.
+
+Against what was foretold: 1 (a first writing not mistaken), 2 (the fact answers), 3 (no cell taken), 4 (the store
+names its key no less often), 6 (no more false answers) and 7 (the price in time) **held**. 5: writing again on new cells
+**costs nothing here**: no store names another's key and as many name theirs after three writings. By what was written
+before the run, the bench then shows the mechanism only, and the agent's lives must show its use. 8: `deaf` is not
+`as before` with a longer note. The fact it has let light goes on firing as the pool opens and is written with some
+25 new cells, so most of what stands is still its own: **the listening alone does most of the repair**, and holding
+the pool shut saves the cells of other facts. That was named as the exception and not expected.
+
+A store in ten never has its key found within its tries, in every condition alike: the bench's own loss
+(S10.3 had it), not traced here.
+
+## Step 4, in the agent: what is run and foretold (2027-01-01, written before any life)
+
+`4_agent_found_again` (S15D) is S14's agent on S08's signal with step 3's piece at the bench's values; without it the
+circuit is S14's to the bit (aad63d10afa5). Eight tuning lives (seeds 0 to 3 and 16 to 19) of 24 needs, in three
+conditions: `as S11 listens`; `as S11 hushed` and `as S11 hushed listens`, where the world keeps one relation of a
+question from being named at the first and the second recall of each store's key (the second relation, then the
+first), so that the key is sought again and its fact written again. The comparison of the first is S14's kept lives on
+the same seeds, their first 24 needs. `agent_found.py` runs them on a rented card, after a short look at one seed.
+
+| | Foretold | Refuted by |
+|---|---|---|
+| A1. Under the hush, later writings a condition | 35 to 55 in the eight lives | under 24: too few to judge A3 |
+| A2. Of those, the fact heard and no pool opened (`own`) | 0.9 or more with the piece (0.7 was written before the bench), 0 without | under 0.7 |
+| A3. Questions not hushed that name another store for a key (`misnamed`) | none with the piece, 2 to 8 without | as many with it as without |
+| A4. First writings taken for known facts (`own_first`) | 1 of 24 at most | 3 or more |
+| A5. With no hush, needs met and the order learned | needs within 0.5 of S14's, the order in as many lives | 1 need fewer or more lost, or 2 lives |
+
+If A3 shows none in either condition, the piece repairs a loss too rare to see here and stays out of the agent.
+
 ## Limits
 
 - The bench is the store alone, its steps paced by the protocol, a relation named by an input. In the agent the
@@ -817,8 +875,8 @@ p about 0.03. The hush is the world's device for the count and is in no agent th
   cell to a fact, is the half to try first.
 - The keys' facts are written by the network at the world's yes: a repair of them is the network's to make, not
   the showing's. What it must do is known from S11.3 and from here: a fact found again by trying should be written
-  on the cells it already holds, not on new ones taken from an older fact. Designed and its bench written, not
-  run (step 3).
+  on the cells it already holds, not on new ones taken from an older fact. Done on a
+  bench (step 3); not in the agent.
 - Tuning seeds only: searched on 0 to 11, confirmed once on 12 to 19. No report seed is read, and nothing is
   checked on Brian2.
 - Both halves ask the world to show a thing again. A token the network recruits with nothing shown again (none in

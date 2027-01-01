@@ -32,7 +32,7 @@ is of pairs by seed.
 
 **What the report states.** One circuit holds every learned piece of S03 to S12 over lives of 48 needs never read
 before: the order of acts is found in twelve lives of twelve and every need of the second half is met (288 of 288).
-The thirteen needs not met are the first need of a life nine times, a second need once, and need 15 of seed 319, where
+The eleven needs not met are the first need of a life nine times, a second need once, and need 15 of seed 319, where
 two keys are refused. S13's signal makes the worths say the errand in every life, and costs 92 ± 25 acts more over
 needs 4 to 24 and 1.4 needs of 48. It stays an option beside the agent, for when something reads the worths.
 
@@ -43,7 +43,7 @@ nothing" was wrong of them, and the eight tuning pairs did not show it. Which sy
 not traced. The other bars compare means and do not rest on it.
 
 **The needs S13's signal loses.** Eighteen after the third need, against one under S08's signal:
-- **ten in two chains that start at a refusal:** seed 313 (a key refused at need 30, after nine needs in four acts:
+- **ten in two chains that start at a refusal:** seed 313 (a key refused at need 30, after eleven needs in four acts:
   five needs lost up to need 39, the order back at the very end) and seed 323 (two keys refused at need 15: five
   needs in a row);
 - four while the order is not yet held (seeds 317 and 321);

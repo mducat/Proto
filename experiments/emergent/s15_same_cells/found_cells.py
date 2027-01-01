@@ -75,7 +75,7 @@ def main():
         m = re.fullmatch(r"(.*):([\d,]+)", arg)   # a drive's colon is not followed by digits alone
         prefix = m[1] if m else arg
         seeds = [int(s) for s in m[2].split(",")] if m else sorted(
-            int(f[1]) for p in glob.glob(glob.escape(prefix) + "_*.npz") if (f := re.search(r"_(\d+)\.npz$", p)) and p[:f.start()] == prefix)
+            int(f[1]) for p in glob.glob(glob.escape(prefix) + "_*.npz") if (f := re.search(r"_(\d+)\.npz$", p)) and len(p) == len(prefix) + len(f[0]))
         rows = [r for s in seeds for r in notes(prefix, s)]
         print(f"{prefix}: seeds {seeds}, {len(rows)} notes (mean ± standard error over the notes)")
         for r in rows if "--each" in sys.argv else [r for r in rows if "fault" in r]:
