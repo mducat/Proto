@@ -217,7 +217,7 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 
 - The pause (`act_alone/`, an act's stages alone, Brian2, one seed, a body that sets off 250 ms late): the act ends on the way in 27 walks of 40 as the circuit was, in none of 40 when the pause is called back.
 - The choice (one minute of the life of seed 0 replayed on its spikes, the GPU: `results/s18_moment_patient_s0.txt`): the push is there 40 ms before the four wants set off, for 60 ms after in the old circuit. A pushed act opens as soon as before (210 ms after the choice begins); any other 0.11 s later.
-- The wait takes nothing from a plain choice (`push_alone/`, Brian2): `back` 1 mV ahead of three equal wants is chosen 50 times of 50 with it and without.
+- The wait takes nothing from a plain choice (`push_alone/`, Brian2): `back` 1 or 2 mV ahead of three equal wants is chosen 100 times of 100 with it and without.
 
 50,840 neurons (efa9647250d5). 12 needs of coincidence then 48, the same eight worlds (seeds 0 to 7), the GPU.
 
@@ -262,6 +262,24 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 **Stop rule:** with 2 sides, six in a row in fewer than 2 lives of 4: refuted, and 4 sides is not run.
 
 *Checked on spikes before any life* (Brian2, the patterns' part alone with eight senses, 16 patterns shown one after the other, one seed): each new pattern gets a unit of its own; one that comes back finds its own again; two that differ by one sense in eight are told apart. With two senses no longer heard, then five, one new unit answers whatever those say.
+
+## Step 4: the pieces kept, in one circuit (`heard curious patient fee`; written before any life of it)
+
+**The question.** Three things have been kept on tuning seeds, each in a circuit of its own: [S13](s13_steady_signal.md)'s signal, [S17](s17_one_sense_less.md)'s fixed step for an act with nothing felt, and the senses found here. Do they work together, and is the step still worth having once the useless senses are gone?
+
+`fee` puts S17's step in, its lines and its dose: 53,400 neurons (9f7be4f79d7d; the other circuits unchanged to the bit). The world's fault is mended (`SENT_BACK=1`): after a need given up the body starts again from where the life began, and no longer stands by the thing while it feels nowhere.
+One useless side and which thing, no coincidence, 96 needs, tuning seeds 0 to 7, the GPU: with the step and without it, side by side.
+
+| | Without the step, foretold | With it, foretold | Bar, with it |
+|---|---|---|---|
+| 1. Six needs in a row by need 48 | 8 of 8, from need 15 to 23 | 8 of 8, from need 13 to 20 | 7 or more of 8 |
+| 2. The order at need 96 | 8 of 8 | 8 of 8 | 7 or more |
+| 3. Acts a life | 760 (the six lives of step 1 that kept no superstition: 763 ± 25) | 580 (the sketch: 645 for 851, a quarter fewer) | 80 fewer or more, seed by seed, and over 2 standard errors |
+| 4. Lives where a useless sense is still asked for at the end | 0 of 8 | 0 of 8 | 1 or fewer in each |
+| 5. The three needed senses still heard | 8 of 8 | 8 of 8 | 8 of 8 in each |
+| 6. The last act where one sense only tells something | by need 6 | by need 6 | none |
+
+If bars 1 to 3 pass the step stays in the circuit that a report would use; otherwise it is left out. **Stop rule, after seeds 0 to 3 with the step:** the order at need 96 in fewer than 3: the step is left out, and the last four lives are not run.
 
 ## The next question: what brings a sense back (sketch only, not to be run here)
 

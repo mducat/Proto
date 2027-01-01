@@ -12,10 +12,11 @@
 # "heard": the result, the senses its acts need found by itself.   "recruited": its lesion, S13's circuit, where every sense is heard for good.
 # "heard curious": an act is favoured where one sense only is not as when it worked, until it has been tried so.
 # "... patient": the choice begins once that is known, and a pause that comes before the body has set off is called back.
+# "... fee": an act with nothing felt takes a fixed step from its want (S17's).
 # "... play": the first `PLAY` needs bring no reward, the rest as ever.   "... unpaid": none ever does.
 # "... coincidence": for the first `SAME` needs the sides at the store are always the same ones, then by lot as ever.
 experiment S18A                            # its environment: S18A_GPU, S18A_ONLY, S18_SEEDS, S18_N
-conditions "heard curious patient", "heard curious", "heard", "recruited", "heard play", "heard unpaid", "unpaid", "heard coincidence", "heard curious coincidence", "heard curious patient coincidence"   # the first is the one the protocol knows its populations from: the largest
+conditions "heard curious patient fee", "heard curious patient", "heard curious", "heard", "recruited", "heard play", "heard unpaid", "unpaid", "heard coincidence", "heard curious coincidence", "heard curious patient coincidence"   # the first is the one the protocol knows its populations from: the largest
 seeds "S18"
 judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
 
@@ -169,6 +170,8 @@ def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # o
             break
     if not _is_met:
         pulse settle for 300
+        if int(SENT_BACK):
+            body["at"] = body["home"]
     if not _is_met and _lost is None:
         _lost = "given up, its time was over"
     cause f"lost: {_lost}" if _lost is not None
@@ -194,7 +197,7 @@ schedule:
     for a in range(len(places)):
         for b in range(a + 1, len(places)):
             ways[tuple(sorted((places[a], places[b])))] = int(lengths.uniform(NEAR, FAR))
-    body = {"at": start_at, "holds": None}
+    body = {"at": start_at, "holds": None, "home": start_at}
     tosses = draw(137)                      # its own draw, so that the ways and the things stay those of 1_bench
     pulse clear_prog for 300
     pulse clear_units for 300
@@ -218,8 +221,12 @@ schedule:
             for a in range(many):
                 for b in range(CHANNELS):
                     read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
+                    if "fee" in condition:
+                        read weight now of tested[a] onto go[b] as f"now s {a} {b}" label n + 1
                 read weight now of sight[a] onto worth as f"now v {a}" label n + 1
     for a in range(many):
         for b in range(CHANNELS):
             read weight of fact[a] onto go[b] as f"w {a} {b}"
+            if "fee" in condition:
+                read weight of tested[a] onto go[b] as f"s {a} {b}"
         read weight of sight[a] onto worth as f"v {a}"

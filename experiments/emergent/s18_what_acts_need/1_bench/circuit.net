@@ -201,6 +201,19 @@ if CURIOUS:
                 tempting[q] = alone[q] & !settled[q]
                 go[k] += tempting[q] : w=PUSH
 
+if FEE_ON:
+    part "an act that brought nothing costs its want a step"
+        # S17's step 2 (S11.3's lines): what the pay writes can't go under nothing. Synapses of the unit's own onto the wants, alike at first, paid by nothing, lowered by the end of an act with nothing felt.
+        if not HEARD:
+            came = any(arrived, gained, met_any)
+            state brought cleared by renewed, errand_over, new_question
+            brought <- came
+        if not CURIOUS:
+            nothing_came = lull & !brought & !renewed & !errand_over
+        tested[s] = held_case[s] & choosing         # the situation once more, onto those synapses (a synapse has one punisher, and `worse` has the first ones)
+        go += tested rewarded by better             # paid nothing (eta 0): the line makes the synapses and their marks
+        go += tested punished by nothing_came : dip=FEE_DIP
+
 part "what a situation is worth, and its change (lib/emergent/learned_value's lines)"
     input steady                                # on throughout, at 100 Hz as on S06's bench: the agent's `tonic` is slower
     register held_in : UNITS cleared by errand_over

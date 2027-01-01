@@ -76,6 +76,12 @@ in act:
     settled      : HOLD, relay=WANT, clear=W53.reset
 GIVE_UP = 0.003 ?GIVE_UP                          # mV a mark and a spike: one act that works with a sense changed takes the whole of its demand (each synapse hears one cell of `odd`, some 65 spikes of it; at 0.0005 the last act to ask kept a fifth)
 
+# the fixed step for an act that brought nothing (`FEE_ON`): S17's values, S11.3's dose in the agent
+tested           : w_relay=20, w_hold=90, w_release=45
+SPARE = 2 ?SPARE                                  # mV: what these synapses weigh before any act, and at most
+go.tested        : w=SPARE, eta=0, cost=0, w_max=SPARE, trace=500
+FEE_DIP = max((3 ?FEE) * 0.0000021, 1e-12)        # mV a spike of `nothing_came` and mark still there: some 0.18 mV a try
+
 # what a situation is worth (S06's repaired rule, its values)
 steady           : rate=100
 worth, now, lately, better, worse, enough, was_enough : size=100
@@ -120,6 +126,7 @@ NEEDS_MET = 48 ?NEEDS_MET                 # needs in a life
 PLAY = 8 ?PLAY                            # "play": as many more before them, that bring no reward
 SAME = 12 ?SAME                           # "coincidence": the needs for which the sides at the store are the same
 WEIGH = 0 ?WEIGH                         # the weights read every so many needs too (0: at the end only)
+SENT_BACK = 0 ?SENT_BACK                         # 1: after a need given up the body starts the next from where the life began. 0: it is left where it stood while its senses are cleared, and can stand by the thing and feel nowhere (the rows of 2026-12-31)
 W_NEED = 90000 ?W_NEED                    # ms: a need not met by then is withdrawn, unpaid
 NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
 FAR = 6000 ?FAR
