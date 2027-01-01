@@ -1,0 +1,41 @@
+title "A unit found for a new situation, the part alone: how long the race takes, by the number of units"
+# S08's part as S18's bench has it, the senses played. Nothing answers to a new pattern: after a moment every unit not yet used races,
+# and the one that wins alone is written with the lines that are on.
+index s : UNITS
+
+part "the senses, played"
+    input tonic
+    input ended_on, settle, clear_units
+    input shown : LINES
+    state errand cleared by settle
+    errand <- ended_on
+    state at : LINES cleared by settle
+    for i in range(LINES):
+        at[i] <- shown[i]
+
+part "a pattern of the senses, and the unit that knows it"
+    for i in range(LINES):
+        line[i] = errand & at[i]
+    bus case : UNITS
+    for i in range(LINES):
+        case[s] <~ line[i] when noted[s] : veto=True
+    sensed = any(line)
+    case[s] += sensed
+    known = any(case)
+    unknown = errand & !known
+    strange = slow(any(unknown))
+    state used : UNITS cleared by clear_units
+    bus free : UNITS
+    free[s] += strange
+    free[s] until used[s]
+    pick = wta(free)
+    settled_pick = tonic & !strange
+    pick[s] until settled_pick
+    pick[s] until used[s]
+    recalled[s] = case[s] & used[s]
+    recognised = any(recalled)
+    pick[s] until recognised
+    noted[s] = pick[s] & !any(pick[!=s])
+    done[s] = slow(any(noted[s]))
+    used[s] <- done[s]
+    case[s] += noted[s]

@@ -1,0 +1,41 @@
+# Patterns no unit knows, one after the other, then the first one again.   found: the share given a unit while they stay.   took: ms from the pattern to the unit that is written.
+# own: each its own unit.   again: the first pattern, shown again, finds its unit.
+experiment S18U                            # its environment: S18U_GPU, S18_SEEDS, HOW_MANY_SENSES, UNITS_HEARD, SHOWS, LOOK
+conditions "units"
+seeds "S18"
+judge "found"
+
+def of(kind):
+    return [r[2] for r in reads(kind)]
+measure found = float(np.mean([v is not None for v in of("took")]))
+measure took = float(np.mean([v for v in of("took") if v is not None])) if any(v is not None for v in of("took")) else None
+measure own = float(len({v for v in of("unit") if v is not None}) == len([v for v in of("unit") if v is not None]))
+measure again = float(of("again")[0] is not None and of("again")[0] == of("unit")[0])
+
+schedule:
+    on tonic
+    wait 300
+    rng = draw(7)
+    shown_ = []
+    while len(shown_) < SHOWS:
+        _p = tuple(int(v) for v in rng.integers(2, size=SENSES))
+        if _p not in shown_:
+            shown_.append(_p)
+    pulse clear_units for 200
+    wait 300
+    on learning
+    for n, p in enumerate(shown_ + shown_[:1]):
+        for q in range(SENSES):
+            pulse shown[2 * q + p[q]] for 200
+        pulse ended_on for 100
+        _t = now()
+        if n < SHOWS:
+            wait until *[done[u] for u in range(UNITS)] within LOOK from now
+            score (now() - _t if which is not None else None) as "took" expect None label n
+            wait 300
+            read case over 100 above 20 as "unit" expect None label n
+        else:
+            wait 400
+            read case over 100 above 20 as "again" expect None label n
+        pulse settle for 300
+        wait 500

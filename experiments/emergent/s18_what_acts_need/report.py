@@ -28,7 +28,7 @@ CELLS = {   # condition, needs, seeds, what changes in the world, the circuit's 
     "C": ("heard curious patient fee coincidence", 36, TWELVE, {}, "9f7be4f79d7d"),
     "D": ("heard patient fee coincidence", 36, TWELVE, {}, "bbcaaa6bde72"),
     "E": ("heard curious patient fee unpaid", 24, TWELVE, {}, "9f7be4f79d7d"),
-    "F": ("heard curious patient fee", 48, SIX, {"TOSS": "4", "UNITS_HEARD": "160"}, "aed549c54282"),
+    "F": ("heard curious patient fee", 48, SIX, {"TOSS": "4", "UNITS_HEARD": "160"}, "6ec04031e668"),
     "G": ("heard curious patient fee", 48, SIX, {"THING": "0", "TOSS": "0"}, "a451fabdded8"),
 }
 SHORT_NEEDS = 3

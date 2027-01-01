@@ -1,0 +1,7 @@
+# The part that finds a unit for a pattern, as 1_bench has it, with no act and no choice
+SENSES = int(5 ?HOW_MANY_SENSES)     # each says one of two things: a pattern has one line on a sense
+LINES = 2 * SENSES
+LINES_ON = SENSES
+UNITS = int(64 ?UNITS_HEARD)
+SHOWS = int(6 ?SHOWS)                # patterns shown, one after the other, then the first again
+LOOK = int(2000 ?LOOK)               # ms: how long each stays
