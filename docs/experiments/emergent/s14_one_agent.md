@@ -112,6 +112,11 @@ while they were heard no longer answer afterwards, and what was paid there is le
 delay the order and not prevent it. If N1 fails while N3 and N4 hold, the signal is the suspect, and `listens needed`
 (S13's) is run on the same seeds.
 
+*Two faults to watch for, met in S18's report* (added 2027-01-01, before any life; `next_bars.py` names both, life by
+life): an act that goes on asking for a useless sense though it has worked with two values of it (S18's seed 330: the
+rule itself slipped), and one unit that answers in two situations of the body (its seed 325: what is learned in one
+place is done in the other). Neither has a bar; a life that misses N1 is looked at for both first.
+
 **Stop rule, after four lives:** a needed sense unheard in 2, or the order held in fewer than 2: the lives are stopped
 and the cause traced. No value is moved once a life is read. A report on fresh seeds only if N1 to N5 pass.
 

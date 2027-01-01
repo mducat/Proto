@@ -25,11 +25,12 @@ if not faults:
         if f"{condition} {mark}" not in rows.get("circuits", ""):
             faults.append(f"{condition}: the circuit is not {mark} ({rows.get('circuits')})")
         life = rows["rows"][condition][0]
+        read = life["measures"]
         units = {t[3] for t in life["trace"] if t[0] == "unit"}
-        print(condition, "needs met", life.get("met_all"), "units", sorted(units), "useless senses heard", life.get("needless"), "from need", life.get("deaf"), flush=True)
+        print(condition, "needs met", read.get("met_all"), "units", sorted(units), "useless senses heard", read.get("needless"), "from need", read.get("deaf"), flush=True)
         if not units - {-1, None}:
             faults.append(f"{condition}: no unit ever stands for a situation")
-        if "needed" in condition and life.get("needed") is None:
+        if "needed" in condition and read.get("needed") is None:
             faults.append(f"{condition}: what the acts ask to hear was not read")
 if faults:
     print("FAULT in the short look:\n  " + "\n  ".join(faults), flush=True)
