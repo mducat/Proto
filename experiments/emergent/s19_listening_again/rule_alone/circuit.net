@@ -1,0 +1,41 @@
+title "Listening again, the rule alone: acts, places and lights drawn by lot, in a world that changes half way"
+# The rule's part of 1_bench and nothing else: the senses, what is wanted and what the act brought are played.
+use "lib/emergent/needed_senses"
+module act : CHANNELS                           # what can be wanted, each with its own account of the senses
+index c : CHANNELS
+
+part "given"
+    input tonic, steady, reward, new_question, clear_units
+    input told : TOLD                           # what the body tells, a line for each value of each sense
+    input choosing, any_aim
+    input aims : CHANNELS
+    input came                                  # what the act did is felt
+    input lull, renewed                         # the pause after it, its end
+    bus go : CHANNELS                           # the race: here it only sums what the push sends
+
+find_needed(came)
+nothing_came = lull & !brought & !renewed
+try_out(nothing_came)
+
+def listen_again():
+    # what an act remembers is the last time it worked: what a sense says then takes the place of what it said before
+    for q in range(SENSES):
+        for i in SENSE_LINES[q]:
+            other[i] = any(was[j] for j in SENSE_LINES[q] if j != i)
+    in act:
+        for q in range(SENSES):
+            for i in SENSE_LINES[q]:
+                replaced[i] = keeping & other[i]
+                alike[q] <~ was[i] cleared by replaced[i]
+        # nothing came of it where, by all it still asks for, it has worked: it needs something it no longer hears
+        unforeseen = missed & worked_before & !any(changed)
+        state surprised cleared by renewed, new_question
+        surprised <- unforeseen
+        again = any(steady)
+        for q in range(SENSES):
+            blamed[q] = surprised & clear_of[q] & !alike[q]      # the senses that are not as they were the last time it worked
+            asks[q] += blamed[q]
+            asks[q] <~ again when blamed[q] cleared by odd[q]    # asked for again, whole, until the act works with it changed
+
+part "an act that fails where it should have worked listens again"
+    listen_again()

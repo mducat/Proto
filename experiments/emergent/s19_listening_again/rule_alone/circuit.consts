@@ -1,0 +1,9 @@
+use "lib/emergent/needed_senses"
+CHANNELS = 4                         # go, take, back, use
+SENSE_LINES = [[0, 1], [2, 3], [4, 5], [6, 7, 8], [9, 10]]   # at the thing, at the store, the thing in hand, which thing, which side the light is on
+SENSES = 5
+TOLD = 11
+LINES = TOLD + SENSES
+ACTS = int(36 ?ACTS)
+TURN = int(12 ?TURN)                 # from this act on `use` works with the light on one side only
+ERR = 0 ?ERR                         # the share of the acts felt the wrong way round

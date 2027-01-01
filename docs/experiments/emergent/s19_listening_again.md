@@ -1,0 +1,86 @@
+# Experiment S19: a sense it has learned to ignore begins to matter (`experiments/emergent/s19_listening_again/`)
+
+**State (2027-01-01, 02:45 UTC): written before any life.** The rule, the forecasts, the bars and the stop rule are below; the rule alone does on spikes what it says. Twelve lives on tuning seeds come next, and no report: whether it gets one is for Mathias to say once he has seen them.
+
+[S18](s18_what_acts_need.md)'s network finds which senses its own acts need, hears those alone, and learns the order of its acts as if the others were not there. What it gives up, it gives up for good. That is right in a world that does not change, and where no act ever fails by chance.
+
+## The question
+
+A sense it no longer hears begins to matter. Does the network notice, from nothing but its own acts, which sense to hear again, and learn what to do with it?
+
+## The world
+
+S18's: an errand of four acts (go, take, back, use), five senses, of which two say nothing of what to do: which of three things is wanted, and a light, on the left or on the right, drawn by lot at each arrival. After 48 needs, and nothing says so, the store opens **with the light on the left only**. With the light on the right, `use` does nothing, and what is right there is `back`: it draws the light again. Five acts a need on average are then the best there is, where it was four.
+
+It is what psychology calls an extra-dimensional shift: what to do comes to depend on a dimension one has learned to leave aside.
+
+## The rule
+
+S18's rule is Mill's method of agreement: *an act that works again although a sense has changed does not need that sense.* This one is his method of difference:
+
+> An act that fails where, by all it still asks for, it should have worked, needs something it no longer hears. It asks again for the senses that are not as they were the last time it worked.
+
+- **"Where it should have worked"** is read on what S18's circuit already has: the act has worked before, and none of the senses it asks for is otherwise than it was then. So most failures say nothing: `take` tried far from the thing was bound to fail, and the act knows it. In S18's world, where nothing changes, such a failure never happens in the sketch. (In its lives the only ones were the fault of the world that `SENT_BACK` mends: an act after a lost need, the body beside the thing and its senses cleared.)
+- **Which sense** is not known: all those that are not as they were are asked for again, here the light and, most often, the thing wanted. S18's rule sorts them out: the next time the act works with another thing wanted, that one is given up again.
+- **What an act remembers** has to be the last time it worked, sense by sense; S18's circuit keeps every time it did, and then nothing is ever to blame (the sketch's last line below). What a sense says at a success now wipes what it said before (one-shot synapses, cleared by the sense's other lines).
+- **The demand is written again at one go**, on synapses of its own, as strong as the first ones (9 mV), and S18's `odd` wipes them as it wears the others.
+
+Nothing tells the network that the world has changed, and no reward enters the rule. 4,180 neurons more than S18's 53,400. Without it the circuit is S18's, the same to the shape (`deaf`, the lesion).
+
+## The sketch (`sketch.py`: S18's, with its choice as measured on spikes; 40 lives a line)
+
+The light matters from the 49th need on (96 needs):
+
+| | Six in a row from need (lives) | The light heard for good, from the need after the change (lives) | `use` with the light on the wrong side | Needs met, of the 48 after | Acts too many a need, 1st to 24th need after | the last 24 | Six in a row again, from the need after (lives) | Units found (most) | Acts |
+|---|---|---|---|---|---|---|---|---|---|
+| **S18's rule and this one** | 14.8 ± 0.2 (40) | **3.0 ± 0.3 (40)** | 57 ± 5 | **46.8 ± 0.3** | 10.8 ± 0.7 | **0.8 ± 0.1** | 23.7 ± 1.5 (37) | 40 ± 1 (55) | 866 ± 20 |
+| S18's rule alone | 14.8 ± 0.2 (40) | never (0) | 232 ± 22 | 41.7 ± 0.4 | 22.0 ± 0.5 | 24.5 ± 0.5 | (6, by luck) | 32 ± 1 (39) | 2,479 ± 38 |
+| every sense heard for good | never (0) | always | 271 ± 19 | 37.9 ± 1.5 | 18.8 ± 1.6 | 6.4 ± 1.2 | 27.7 ± 2.2 (28) | 36 (36) | 1,662 ± 80 |
+| the rule, heard from the second such failure | 14.8 ± 0.2 (40) | 3.1 ± 0.3 (40) | 69 ± 7 | 46.1 ± 0.5 | 12.0 ± 1.0 | 1.4 ± 0.4 | 24.3 ± 1.4 (38) | 41 ± 1 (57) | 916 ± 35 |
+| the rule, every success remembered | 14.8 ± 0.2 (40) | never (0) | 232 ± 22 | 41.7 ± 0.4 | 22.0 ± 0.5 | 24.5 ± 0.5 | (6, by luck) | 32 ± 1 (39) | 2,479 ± 38 |
+
+"Six in a row": six needs met with three acts too many at the most, in all. An act too many is one that was not the right one where it was made.
+
+What to expect of the lives:
+
+1. **It hears the light again within a few needs of the change** (3.0 ± 0.3; 99 lives of 100 by the 8th), and nothing else for good: the thing wanted is heard for a need or two, then given up again.
+2. **The lesion never does.** It does `use` over and over before a closed store, 24 acts too many a need, to the end of its life: perseveration.
+3. **Having learned to ignore costs less than having heard everything all along.** The network that hears every sense has learned `use` with the light on the right too, for each of the three things, and has to unlearn it there. The one that listens again meets new situations, with nothing to unlearn.
+4. **The price is a relapse.** Every situation is new once the light is heard, even those the change does not touch. The first act of a need, always `go`, is `go` in 0.89 ± 0.02 of the needs before the change, in 0.24 ± 0.02 of the 4th to the 9th after it (an even draw gives 0.25), in 0.99 at the end. It takes 24 needs to learn again, where the first time took 15.
+5. **An old lesson comes back with its situation.** In three lives of four (78 of 100), a need is lost to some 50 `use` in a row: with the thing and the light both heard again, the units found in the first five needs of the life answer, and what they learned then, before anything changed, is to do `use` whatever the light.
+
+**When acts fail by chance.** In a world that does not change but where 1 act in 100 comes to nothing, listening again costs little, since a sense heard again for nothing is given up at the next successes, and what had been learned without it is then back, its units with it: six in a row from need 14.8 ± 0.3 for 14.7 ± 0.3, 561 ± 8 acts for 553 ± 8. So one failure is enough, and the simplest rule is kept. Where 1 act in 100 is *misjudged* (a failure felt as a success can cost an act a sense it needs, which S18 would never get back), 16.2 ± 0.5 for 14.7 ± 0.3.
+
+**What it will not notice.** If later the light stops mattering, nothing fails, and nothing is learned: in 40 sketched lives `use` is not tried once with the light on the right in the 72 needs that follow. The network notices a world that becomes stricter, never one that becomes looser. (S18's push tries an act once; something would have to try it again from time to time.)
+
+*Tried and left out:* holding an act back where S18's push has found that it can't work. It learns a little sooner (13.1 ± 0.3), but after the change what the push had settled is no longer true, and only 28 lives of 40 hold the order again.
+
+## The checks on spikes, before any life (Brian2)
+
+- *The rule's part alone* (`rule_alone/`, read by its `check.py`): three sets of 36 acts drawn by lot, `use` at the store most often, the store opening with the light on the left only from the 12th act on; in two of the sets one act in ten is felt the wrong way round. Eleven acts failed where they should have worked. After each act the twenty demands are as the rule says: 2,160 readings, none wrong. Asked for again, a sense is at 9.0 mV at once; given up, at 0.00. A success misjudged costs an act a sense it needs, and the next failure for want of it gives it back.
+
+## The runs, the bars, the stop rule
+
+Tuning seeds 0 to 3, 96 needs, the GPU; the worlds of S18's step 4 up to the change, the same draws. `again`, then `deaf` and `every sense`: twelve lives, some three hours.
+
+| `again`, 4 lives | Foretold | Bar |
+|---|---|---|
+| 1. Before the change: demands written again; six in a row | none; 4 of 4, from need 15 to 20 | none in 3 or more; 4 of 4 |
+| 2. The light heard for good by the 10th need after the change | 4 of 4, from the 3rd | 4 of 4 |
+| 3. Heard at the end: the four senses that matter, and not the thing wanted | 4 of 4 | 3 or more |
+| 4. Acts too many a need, the last 24 needs | 0.8 | 3 or fewer in 3 or more |
+| 5. Needs met, of the 48 after the change | 46.8 | 44 or more on average |
+| 6. `deaf`: the light heard; acts too many a need over the last 24 | never; 24 | never in 4 of 4; 10 or more in 4 of 4 |
+
+**With no bar:** `every sense` against `again`, seed by seed (foretold: 9 needs met fewer after the change, and 5 acts too many more a need at the end, but some of its lives do well: four can't settle it). The first act of a need after the change. The need lost to an old lesson.
+
+**Stop rule, after the four lives of `again`:** the light not heard again by the 24th need in 2 or more, or a sense the acts need not heard at the end in 2 or more, or demands written again before the change in 3 or more: refuted, and written so; the two other cells are not run. No value changes once a life is read.
+
+*Forecast against us:* `unforeseen` is a gate that has to stay shut through some 300 acts that fail as they should, and opens a latch. If it lets a few spikes through, senses come back for nothing before the change; look there first.
+
+## What it stands against
+
+- *Extra-dimensional shifts.* Rats whose prefrontal cortex has lost its noradrenaline learn as the others do, shift within a dimension and reverse as well as they do, and are slow in one case only: when the dimension they had learned to leave aside begins to matter ([Tait et al. 2007](https://research-portal.st-andrews.ac.uk/en/publications/lesions-of-the-dorsal-noradrenergic-bundle-impair-attentional-set/), abstract; [McGaughy, Ross and Eichenbaum 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2615225), text). The lesion here has that shape: without the signal that an act failed where it should have worked, the network learns as well and never shifts. Noradrenaline has been proposed as the signal of what is not expected ([Dayan and Yu 2002](https://papers.neurips.cc/paper/2002/hash/758a06618c69880a6cee5314ee42d52f-Abstract.html), abstract). Where the likeness stops: in the sketch a reversal (the other light opens the store) needs the signal too, and rats do without.
+- *Attention in conditioning* has two accounts that pull opposite ways: it goes to what predicts well (Mackintosh 1975), or to what still surprises (Pearce and Hall 1980); both effects are seen ([Esber and Haselgrove 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3136838), text). Here they are the two halves of one account kept by each act: it works although a sense has changed, and stops listening to it; it fails unforeseen, and listens again.
+- *In spikes,* a signal of surprise lets a network learn faster when the rule of its world switches ([Barry and Gerstner 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10906910), text). It raises plasticity everywhere; it does not say which sense to hear.
+- *Programs* that learn what an action needs take a failure that should not be as the sign of a missing precondition, and look for it in what differs from the last success ([Carbonell and Gil 1990](https://knowledgecaptureanddiscovery.github.io/expect_site/link/gil-mlbook3.pdf), text): the same step, done by a search. What the circuit adds is what it costs: the relapse, the old lesson that comes back, the change it can't see.

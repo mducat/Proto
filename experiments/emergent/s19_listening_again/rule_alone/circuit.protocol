@@ -1,0 +1,55 @@
+# Acts at places drawn by lot, `use` at the store most often, their effects given by the world's rule (`ERR`: the share felt the wrong way round, a failure for a success or a success for a failure).
+# After each, what every act still asks for: the demand it started with, and the one written since (`check.py` replays the rule on the same acts).
+experiment S19R
+conditions "again"
+seeds "S19"
+measure n = float(len(reads("act")))
+
+schedule:
+    on tonic, steady
+    wait 400
+    rng = draw(501)
+    on learning
+    for n in range(ACTS):
+        c, thing, side = [0, 1, 1, 3, 3, 3, 3, 3][int(rng.integers(8))], (n // 2) % 3, int(rng.integers(2))
+        place, holds = int(rng.integers(3)), int(rng.integers(2))
+        if rng.random() < 0.8 and c in (1, 3):
+            place, holds = (1, 0) if c == 1 else (2, 1)          # mostly where it can work
+        lines = [0 if place == 1 else 1, 2 if place == 2 else 3, 4 if holds else 5, 6 + thing, 9 + side]
+        works_ = c in (0, 2) or (c == 1 and place == 1 and not holds) or (c == 3 and place == 2 and holds and (n < TURN or side == 0))
+        if rng.random() < ERR:
+            works_ = not works_
+        for i in lines:
+            on told[i]
+        wait 100
+        on choosing
+        wait 200
+        on aims[c]
+        on any_aim
+        wait 200
+        if works_:
+            pulse came for 200
+            wait until brought within 200
+            for i in lines:                                      # what it brings changes the senses at once
+                off told[i]
+            wait 200
+            on lull
+            wait 200                                             # 450 ms from the effect to the pause's end: 475 on average in S18's lives, 357 at the least
+        else:
+            wait 400
+            on lull
+            wait 250
+        off lull, choosing
+        on renewed
+        off aims[c]
+        off any_aim
+        wait 300
+        off renewed
+        for i in lines:
+            off told[i]
+        wait 50
+        score int(works_) as "act" expect None label f"{n} {c} {place} {holds} {thing} {side}"
+        for k in range(CHANNELS):
+            for q in range(SENSES):
+                read weight now of demand[k] onto asks[k,q] as f"first {k} {q}" label n
+                read weight now of again[k] onto asks[k,q] as f"again {k} {q}" label n

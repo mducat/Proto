@@ -1,0 +1,13 @@
+use "lib/emergent/needed_senses"
+WIRING = "even"
+tonic            : rate=47
+steady, new_question, clear_units, reward : rate=100
+told, choosing, any_aim, aims, lull, renewed, came : rate=150
+nothing_came     : w=10, veto=250
+other            : w=9
+in act:
+    replaced, unforeseen, blamed : w=10, veto=250
+    surprised    : {w_recurrent: 1.0, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16}, relay=20, clear=150
+    again        : w=9
+    asks.blamed  : w=20
+    asks.again   : w=9
