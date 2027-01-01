@@ -1,0 +1,9 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\s18q\experiments\emergent\s18_what_acts_need\1_bench --gpu 4 --only "heard curious patient fee" --save D:\dev\Proto\results\scratch\wt\results\s18_4_fee_a_gpu.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s18q\\src', 'THING': '1', 'TOSS': '1', 'NEEDS_MET': '96', 'WEIGH': '16', 'S18_SEEDS': '0:4', 'SENT_BACK': '1'} 2027-01-01T04:48:36
+S18.1 The senses its acts need, found from what the acts bring: the bench: 4 seeds (0 to 3), D:/dev/Proto/results/scratch/s18q/experiments/emergent/s18_what_acts_need/1_bench, on the GPU.
+
+  circuits: heard curious patient fee 9f7be4f79d7d
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early       needless         needed           deaf
+  heard curious patient fee    1.00 ± 0.00   16.25 ± 1.31    4.00 ± 0.00    1.00 ± 0.00   10.88 ± 0.58    4.91 ± 0.01    1.00 ± 0.00   22.00 ± 1.78   29.75 ± 0.25    0.71 ± 0.01    0.00 ± 0.00    5.48 ± 0.75   17.08 ± 2.02    0.00 ± 0.00    3.00 ± 0.00    4.25 ± 0.95
+    triage: 0 of 384 questions failed
+  rows kept: D:/dev/Proto/results/scratch/wt/results/s18_4_fee_a_gpu.json (each failed question: triage --from it)
