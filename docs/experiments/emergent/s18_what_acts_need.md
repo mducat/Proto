@@ -232,6 +232,8 @@ Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it
 
 (Bar 3 counts what the world's fault adds, as bar 4 above, which missed by it: kept as written.)
 
+*Added at 00:40 UTC, no life of `patient` read but the minute replayed above.* In that minute the act just made is made again 7 times of 31, where the old circuit's lives do so half of the time ([S07](s07_learned_errand.md)'s habit: 0.50 ± 0.02 over their first four needs). If the wait takes the habit away, a life of 60 needs should take some 180 acts fewer: 700 for the 882 ± 42 of the old circuit (the sketch: 697 ± 9 with no habit, 975 ± 15 with the one fitted on S17's lives, 806 ± 12 with half of it). If it doesn't, as many as before.
+
 **Stop rule, after seeds 0 to 3:** a useless sense still asked for in 2 lives: stopped.
 
 **Which circuit step 3 runs with** (written before any life of `patient` was read): this one, if its first four lives pass the stop rule and learn the order in 3 or more; `heard curious` as it was otherwise.
