@@ -282,11 +282,11 @@ In brackets the choices, from one to three seeds a line; the standard errors are
 
 ### The sketch with its choice measured (written at 01:58 UTC on 2027-01-01, before any life of step 3 with 2 or 4 sides, of step 4 or of the report was read)
 
-The sketch had two numbers from a fit on [S17](s17_one_sense_less.md)'s lives: how sharply the want ahead wins (2.5 a millivolt) and how much the act just made is favoured (0.8 mV). The bench above measures both: 12.8 a millivolt, and 0.13 mV before the repair, 0.04 after it. Put in place of the fitted ones, with nothing else changed (`life(..., beta=12.8, habit=0.13)` or `0.04`; 80 lives a line), they give the lives already read, most of them better:
+Four numbers of the sketch came from a fit on S13's lives as written ([S17](s17_one_sense_less.md)). Two of them say how it chooses: how sharply the want ahead wins (2.5 a millivolt) and how much the act just made is favoured (0.8 mV). The bench above measures both: 12.8 a millivolt, and 0.13 mV before the repair, 0.04 after it. Put in place of the fitted ones, with nothing else changed (`life(..., beta=12.8, habit=0.13)` or `0.04`; 80 lives a line), they give the lives already read, most of them better:
 
 | Lives already read | | Read | Choice measured | Choice fitted |
 |---|---|---|---|---|
-| Every sense heard, 96 needs ([S17](s17_one_sense_less.md)'s "as written", 8 lives) | acts | 2,007 ± 72 | 1,932 ± 19 | 2,082 ± 18 |
+| Every sense heard, 96 needs (S13's circuit as written, 8 lives: those of the fit) | acts | 2,007 ± 72 | 1,932 ± 19 | 2,082 ± 18 |
 | | needs met | 88.4 ± 1.1 | 89.8 ± 0.3 | 88.5 ± 0.3 |
 | | choices at the store with nothing in hand | 742 | 742 ± 12 | 825 ± 12 |
 | The same with S17's step (8 lives) | acts | 1,006 ± 38 | 1,060 ± 5 | 1,330 ± 14 |
@@ -298,7 +298,7 @@ The sketch had two numbers from a fit on [S17](s17_one_sense_less.md)'s lives: h
 | | six in a row from need | 27.9 ± 0.6 | 27.2 ± 0.2 | 30.6 ± 1.0 |
 | A superstition kept, without the push (4 lives) | | 3 of 4 | 0.68 ± 0.05 | 0.70 ± 0.07 |
 
-So the acts of a life of this network follow, within two standard errors in the four cells, from numbers each measured on a small bench: what an act costs its want, what the signal pays, how long an act takes, how the choice decides. Two things it gets wrong: with the step and every sense heard it holds the order at need 96 in 0.10 of the lives, where 4 of 8 did; and it holds it a little early (step 3's first four lives, one side: from need 19.5 ± 0.9, for 16.6 ± 0.2).
+So the acts of a life of this network are foretold within two standard errors in three cells that no fit has seen; the fitted choice is off by 11 to 32 % there. Two numbers are still those of the fit, what a walk costs its want (0.3 mV; 0.24 by the measure on S13's bench that [S07](s07_learned_errand.md)'s page gives, with which every life comes out some 10 % shorter) and how much a want gains by a hertz of `better`. Two things the sketch gets wrong: with the step and every sense heard it holds the order at need 96 in 0.10 of the lives, where 4 of 8 did; and it holds it a little early (step 3's first four lives, one side: from need 19.5 ± 0.9, for 16.6 ± 0.2).
 
 **Foretold again from it, for what is not read yet** (the bars stand as written):
 
