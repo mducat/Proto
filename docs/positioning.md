@@ -189,6 +189,8 @@ mental operations, and his group's "languages of thought", with contact to human
   Denrell and March 2001; abstracts), to which children are less prone than adults (Liquin and Gopnik 2022; text).
   People who are told to hold an act back now and then, to see what comes without it, lose the illusion that it is the
   cause (Matute et al. 2015, [PMC4488611](https://pmc.ncbi.nlm.nih.gov/articles/PMC4488611); text).
+  That the time to find them grows only as the logarithm of how many change nothing is what good algorithms reach
+  (Littlestone 1988, abstract; Efroni et al. 2022, arXiv 2206.04282, text).
   What S18 has to add: the rule and the learning from reward in one spiking circuit, so that what the acts need decides
   what the whole network hears; and from the two together, how often a superstition stays, which act keeps it, and what
   ends it (needs without reward first; an act tried where one thing only has changed). On eight tuning lives the first

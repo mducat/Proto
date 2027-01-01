@@ -1,0 +1,229 @@
+# S18's life (the thing wanted, `THING`, and a light drawn by lot at each arrival, `TOSS`, say nothing of what to do), in a world that changes: after `TURN` needs the store opens with the light on the left only.
+# With the light on the right `back` is then what is right there: it draws the light again. Five acts a need on average at the best, where it was four.
+# A pattern is 0 to 5 (the body's senses) + 6 x the thing + 18 x the light (1: on the right).
+#   first     the need from which six in a row are met with three acts too many at the most, before the change.     later: the same after it, counted from it.
+#   met, met_after    needs met before the change, and since.                                extra: acts too many a need, over the last 24.
+#   false     demands written before the change, when nothing should be asked for again.     hears: the need after the change from which the light is heard for good.
+#   needed    the senses the acts need and that are heard at the end (4 once the light matters).   needless: those heard that no act needs.
+#   units     the units a choice was ever made on.                                           acts: of the whole life.
+# "again": the result.   "deaf": its lesion, S18's circuit, where a sense given up is given up for good.   "every sense": S13's circuit, all heard for good, with the same fixed step.
+# "... unpaid": no need met ever brings reward.
+# "again led": a check of the circuit whole, in a life of a few needs: the acts are told, from the pause before on. With `TURN=2` and a seed whose lights differ at the first two needs, both useless senses are given up before the change.
+experiment S19A                            # its environment: S19A_GPU, S19A_ONLY, S19_SEEDS, S19_N
+conditions "again", "deaf", "every sense", "again unpaid", "again led"
+extra "again led"
+seeds "S19"
+judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
+
+WISHES = ["be at the thing", "hold it", "be at the store", "the store opened"]
+KEEN = 3                                   # mV: a demand under a third of what it starts at drives nothing
+
+def of(kind):
+    return [r[2] for r in reads(kind)]
+def chosen():                              # each choice: (need, the act that was right, the want)
+    _all = []
+    for (_label, _, _want, *_), (_, _, _pattern, *_) in zip(reads("choice"), reads("pattern")):
+        _need, _case = (int(_x) for _x in _label.split())
+        _all.append((_need, 2 if _case == 3 and _need >= int(TURN) and _pattern // 18 == 1 else _case, _want))
+    return _all
+def too_many():                            # acts that were not the right one, by need
+    _n = [0] * len(of("met"))
+    for _need, _right, _want in chosen():
+        if _need < len(_n):
+            _n[_need] += _want != _right
+    return _n
+def six_from(start, stop):
+    _met, _more = of("met"), too_many()
+    _good = [i for i in range(start, min(stop, len(_met)) - 5) if all(_met[i:i + 6]) and sum(_more[i:i + 6]) <= 3]
+    return float(_good[0] + 1 - start) if _good else None
+def asked():                               # by need (0: before the first), the senses one act at least asks for
+    _all = {}
+    for _word in ("hears", "again"):
+        for k in range(CHANNELS):
+            for q in range(SENSES):
+                for _label, _, _w, *_ in reads(f"{_word} {k} {q}"):
+                    _all.setdefault(int(_label), set())
+                    if _w > KEEN:
+                        _all[int(_label)].add(q)
+    return _all
+def light_from():
+    _all = asked()
+    _deaf = [n for n, q in _all.items() if 4 not in q]
+    return None if not _all or max(_all) in _deaf else float(max(_deaf + [int(TURN)]) + 1 - int(TURN))
+def written_early():
+    return float(sum(_w > KEEN for k in range(CHANNELS) for q in range(SENSES) for _label, _, _w, *_ in reads(f"again {k} {q}") if int(_label) <= int(TURN)))
+def heard_last(useful):
+    _all = asked()
+    return float(sum((q in (0, 1, 2, 4)) == useful for q in _all[max(_all)])) if _all else None
+
+measure first = six_from(0, int(TURN))
+measure met = float(sum(of("met")[:int(TURN)]))
+measure false = written_early()
+measure hears = light_from()
+measure met_after = float(sum(of("met")[int(TURN):]))
+measure later = six_from(int(TURN), int(NEEDS_MET))
+measure extra = float(np.mean(too_many()[-24:])) if of("met") else None
+measure needed = heard_last(True)
+measure needless = heard_last(False)
+measure units = float(len({u for u in of("case") if u is not None}))
+measure acts = float(len(of("choice")))
+
+def toss_for(body, tosses):                # the light on one side or the other, whatever was there before (400 ms: after 200 the side cleared came back, and both were on)
+    body["side"] = int(tosses.integers(2))
+    if TOSS and body["side"] == 0:
+        pulse toss_left for 400
+    if TOSS and body["side"] == 1:
+        pulse toss_right for 400
+    if TOSS > 1:
+        body["more"] = [int(_side) for _side in tosses.integers(2, size=TOSS - 1)]
+        for _j in range(TOSS - 1):
+            pulse toss_more[2 * _j + body["more"][_j]] for 400
+
+def stands(label):                        # the unit the choice is made on, read once the act is under way: read before, it kept the body 100 ms from setting off,
+    read held_case over 100 above 20 as "case" expect None label label   # and the pause that ends the act could come first (1 need in some 250)
+
+def lead(body, key_things, store):         # the act that is right here: the errand's order, and `back` where `use` has just been refused
+    _laden = body["holds"] is not None
+    body["led"] = (2 if body.get("refused") else 3) if _laden and body["at"] == store else 2 if _laden else 1 if body["at"] in key_things else 0
+    body["refused"] = False
+    on told_to[body["led"]]
+
+def errand_for(n, i, body, ways, effect, fit, key_things, stores, tosses):   # one need, from its onset to its being met or withdrawn
+    question "need %d" % n
+    _t0, _acts, _walked, _is_met, _lost = now(), 0, 0, False, None
+    body["holds"], body["sense"] = None, 0           # what its senses say: 1 at the thing, 2 at the store, 0 neither
+    pulse new_question for 400
+    wait 450
+    if THING:
+        pulse shown_thing[i] for 200
+    toss_for(body, tosses)
+    wait 250
+    if "led" in condition:
+        lead(body, key_things, stores[i])
+    pulse ended_on for 100
+    while now() - _t0 < W_NEED:
+        wait until aims[0], aims[1], aims[2], aims[3] within (15000 if _acts == 0 else 5000) from now
+        if "led" in condition:
+            off told_to[body["led"]]
+        if which is None:
+            _lost = "no question ended, nothing chosen" if _acts == 0 else "nothing chosen"
+            break
+        _aim = int(which.split("_")[1])
+        _key_here, _store_here = body["at"] in key_things, body["at"] == stores[i]
+        _case = (3 if _store_here else 2) if body["holds"] is not None else (1 if _key_here else 0)
+        score _aim as "choice" expect None label f"{n} {_case}"
+        score body["sense"] + (3 if body["holds"] is not None else 0) + (6 * i if THING else 0) + (18 * body["side"] if TOSS else 0) + sum(36 * 2 ** _j * _side for _j, _side in enumerate(body.get("more", []))) as "pattern" expect None label f"{n} {_case}"
+        _acts += 1
+        wait until *[fired[_e] for _e in range(EFFECTORS)] within 1500
+        if which is None:
+            stands(f"{n} {_case}")
+            _lost = "no effector fired"
+            break
+        _does = effect[int(which.split("_")[1])]
+        if _does == "go":
+            _to = fit[i] if _aim == 0 else stores[i]
+            if _to != body["at"]:
+                _way = ways[tuple(sorted((body["at"], _to)))]
+                on moving
+                stands(f"{n} {_case}")
+                wait _way - 100
+                off moving
+                _walked += _way
+                body["at"] = _to
+                body["sense"] = 1 if _aim == 0 else 2
+                pulse arrived for 200
+                toss_for(body, tosses)
+            else:                                  # already there
+                body["sense"] = 1 if _aim == 0 else 2
+                pulse arrived for 200
+                toss_for(body, tosses)
+                stands(f"{n} {_case}")
+        elif _does == "take" and body["at"] in key_things and body["holds"] is None:
+            body["holds"] = body["at"]
+            pulse gained for 200
+            stands(f"{n} {_case}")
+        elif _does == "use" and body["holds"] is not None and body["at"] == stores[i] and (n < int(TURN) or body["side"] == 0):
+            _is_met = True
+            stands(f"{n} {_case}")
+            pulse met_any for 200
+            if "unpaid" not in condition:
+                pulse reward for 200
+            wait 100
+            read rate of better over 100 as "rise reward" label n
+            break
+        else:                                      # an act that brings nothing here
+            body["refused"] = _does == "use"
+            stands(f"{n} {_case}")
+        wait until lull, renewed within 2500       # the pause can light in part of its cells (some 50 Hz): the network goes on, and its next stage says so
+        if which is None:
+            _lost = "an act did not end"
+            break
+        if "led" in condition:
+            lead(body, key_things, stores[i])
+        read rate of better over 300 as "rise act" label n
+        wait until rehanded within 4000
+        if which is None:
+            _lost = "the pause after an act did not end"
+            break
+    if not _is_met:
+        pulse settle for 300
+        if int(SENT_BACK):
+            body["at"] = body["home"]
+    if not _is_met and _lost is None:
+        _lost = "given up, its time was over"
+    cause f"lost: {_lost}" if _lost is not None
+    score _is_met as "met" expect True label n
+    score _acts as "acts" expect None label n
+    score (now() - _t0) / 1000 as "seconds" expect None label n
+    score _walked / 1000 as "on the way" expect None label n
+    wait 1200
+
+schedule:
+    on tonic, steady
+    wait 300
+    rng = draw(123)
+    others = [int(o) for o in rng.permutation(range(len(GOAL), OBJECTS))]
+    stores, key_a, key_b = others[:3], others[3], others[4]
+    roles = [int(i) for i in rng.permutation(3)]
+    fit = {roles[0]: key_b, roles[1]: key_b, roles[2]: key_a}
+    does = [["go", "take", "use", "none"][int(_i)] for _i in draw(128).permutation(EFFECTORS)]
+    effect = {_e: does[_e] for _e in range(EFFECTORS)}
+    key_things = [key_a, key_b]
+    lengths, ways, start_at = draw(131), {}, -1
+    places = [start_at] + stores + key_things
+    for a in range(len(places)):
+        for b in range(a + 1, len(places)):
+            ways[tuple(sorted((places[a], places[b])))] = int(lengths.uniform(NEAR, FAR))
+    body = {"at": start_at, "holds": None, "home": start_at}
+    tosses = draw(137)                      # its own draw, so that the ways and the things stay those of 1_bench
+    pulse clear_prog for 300
+    pulse clear_units for 300
+    wait 400
+
+    # what each effector brings is given (L128's agent finds it by trying)
+    for e_, does_ in effect.items():
+        if does_ != "none":
+            pulse told_hand[e_], told_effect[["go", "take", "use"].index(does_)] for 300
+            wait 500
+
+    on learning
+    many = 40 if "every sense" in condition else UNITS_HEARD   # the consts are read here with no condition
+    for n in range(int(NEEDS_MET)):
+        errand_for(n, roles[n % 3], body, ways, effect, fit, key_things, stores, tosses)
+        if "every sense" not in condition:      # what each act still asks to hear: the demand it started with, and the one written since
+            for k in range(CHANNELS):
+                for q in range(SENSES):
+                    read weight now of demand[k] onto asks[k,q] as f"hears {k} {q}" label n + 1
+                    if "again" in condition:
+                        read weight now of again[k] onto asks[k,q] as f"again {k} {q}" label n + 1
+        if int(WEIGH) and (n + 1) % int(WEIGH) == 0:   # along the life, for how a rival want moves
+            for a in range(many):
+                for b in range(CHANNELS):
+                    read weight now of fact[a] onto go[b] as f"now {a} {b}" label n + 1
+                    read weight now of tested[a] onto go[b] as f"now s {a} {b}" label n + 1
+                read weight now of sight[a] onto worth as f"now v {a}" label n + 1
+    for a in range(many):
+        for b in range(CHANNELS):
+            read weight of fact[a] onto go[b] as f"w {a} {b}"
+            read weight of tested[a] onto go[b] as f"s {a} {b}"
+        read weight of sight[a] onto worth as f"v {a}"

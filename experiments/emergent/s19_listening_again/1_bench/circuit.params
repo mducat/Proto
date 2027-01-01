@@ -1,0 +1,126 @@
+use "lib/emergent/needed_senses"
+# the agent's values (its libraries')
+WANT = 20
+W53 = {want: 10, veto: 30, reset: 150}
+LATCH = {w_recurrent: 0.6, w_set: 60, w_reset: 150, w_ei: 4, w_ie: 16} ?L53_LATCH
+HOLD = LATCH | {w_recurrent: 1.0}
+AND = {w: 10, veto: 250}
+POSE = 0.8
+WIRING = "even"
+tonic            : rate=47
+clear_prog, new_question, ended_on, met_any, settle : rate=100
+shown_thing, toss_left, toss_right, toss_more : rate=100
+# an errand is on, and where it stands
+errand, errand_over, at_thing, at_store, holding, seen_thing, left, right, more : HOLD, relay=WANT, clear=W53.reset
+more.until       : w=W53.reset
+arrived, moving, gained, reward, told_effect, told_hand : rate=100
+came_to_thing, came_to_store, empty, laden, case : AND
+
+# a pattern of the senses, and the unit that knows it
+told           : AND
+HOLD_BACK = {push: 9 ?PUSH, hold: 5 ?HELD, call: 120 ?CALL_IN}
+case.line        : w=HOLD_BACK.hold, p=1
+sensed           : w=9
+case.sensed      : w=HOLD_BACK.push
+case.noted       : w=HOLD_BACK.call * LINES_ON / 3   # each line that is on holds an unwritten unit back: with five, the call set for three wrote nothing
+recalled         : AND
+recognised       : w=9
+known            : w=9
+unknown          : AND
+strange          : w=0.5 ?STRANGE                 # how long nothing answers before a unit is recruited
+clear_units      : rate=100
+used             : HOLD, relay=WANT, clear=W53.reset
+free             : w=20
+free.until       : w=60
+pick             : w_in=3 ?PICK_IN, w_self=2, w_ei=4, w_ie=12
+answer           : w_in=3 ?ANSWER_IN, w_self=0.5 ?ANSWER_SELF, w_ei=4, w_ie=12
+answer.until     : w=300
+settled_answer   : w=20, veto=250
+settled_pick     : w=20, veto=250
+pick.until       : w=300
+noted            : AND
+done             : w=0.8 ?DONE
+
+# a choice
+pausing_hand, any_held, any_aim : w=9
+choosing, taken_case : AND
+held_case, aims  : HOLD, relay=WANT, clear=W53.reset
+fact             : w_relay=20, w_hold=90, w_release=45
+opened           : AND
+urging           : w=20
+settled_go       : w=20, veto=250
+go               : w_in=3 ?GO_IN, w_self=2 ?GO_SELF, w_ei=4 ?GO_EI, w_ie=12 ?GO_IE          # lib/emergent/learned_order's
+go.until         : w=300
+
+go.told_to       : w=10
+told_to          : rate=150
+
+# what pays it. A choice is held to its act's end, up to some seconds, and leaves more marks than on the benches: smaller steps, as in S06.3
+go.fact          : w=(2 ?W_START), eta=(0.00033 ?ETA), cost=(0.000033 ?COST), w_max=(8 ?W_MAX), trace=500 ?TRACE, burst=5 ?GO_BURST   # burst: S07's rule, as in the agents
+DIP = 0.00066 ?DIP                            # a fall takes from a want what a rise gives
+
+came : w=9
+nothing_came : AND
+# listening again (`AGAIN`)
+other            : w=9
+lasting          : w=3 ?LASTING                   # for a pause of 250 ms
+in act:
+    replaced, unforeseen, blaming, blamed : AND
+    surprised    : HOLD, relay=WANT, clear=W53.reset
+    again        : w=9
+    asks.blamed  : w=20                            # what is to be written has to fire: a sense given up has no spikes of its own
+    asks.again   : w=(9 ?DEMAND)                   # as the demand each act starts with
+
+# the fixed step for an act that brought nothing: S17's values, S11.3's dose in the agent
+tested           : w_relay=20, w_hold=90, w_release=45
+SPARE = 2 ?SPARE                                  # mV: what these synapses weigh before any act, and at most
+go.tested        : w=SPARE, eta=0, cost=0, w_max=SPARE, trace=500
+FEE_DIP = max((3 ?FEE) * 0.0000021, 1e-12)        # mV a spike of `nothing_came` and mark still there: some 0.18 mV a try
+
+# what a situation is worth (S06's repaired rule, its values)
+steady           : rate=100
+worth, now, lately, better, worse, enough, was_enough : size=100
+enough.now, was_enough.lately : w=12 ?CALL
+enough.until, was_enough.until : w=16 ?BAR     # with `CALL`, the floor: open from between 1.0 and 1.5 mV
+low, was_low     : AND
+worth.steady     : w=3 ?WORTH_ON
+lately.steady    : w=2.5 ?LATELY_ON
+held_in          : w_write=40, w_self=0.7, w_ei=4, w_ie=8, relay=20, clear=100
+sight            : w=4.2 ?SIGHT_W, depress=(0.5 ?SIGHT_USE, 1)   # its synapses are back at once: no burst when a situation comes
+worth.sight      : w=(0.7 ?V0), eta=(0.0002 ?ETA_V), cost=(0.00005 ?COST_V), w_max=(6 ?V_MAX), trace=500 ?V_TRACE, ripen=200 ?V_RIPEN
+DIP_VALUE = 0.0002 ?ETA_V
+sit_old          : w=0.5 ?STAY                  # how long a situation is new
+sit_new          : AND
+just_changed     : w=9
+nowhere          : w=20, veto=250
+from_nowhere, from_strange : w=(1.2 ?NOWHERE)
+changed_lately   : w=0.8 ?LATELY
+at_rest          : AND
+outdone          : w=9
+held_in.until, sight.until : w=300 ?PUT_OUT
+now.steady       : w=2.5 ?LATELY_ON
+now.worth        : w=1.0 ?NOW                   # `lately.worth`'s drive, by fast synapses
+lately.worth     : w=0.064 ?LATE, slow=True     # as S06's repaired rule
+better.reward    : w=60 ?PAID
+worse.until      : w=8 ?FALL_HOLD
+
+# an act (L128's values)
+wished           : w=9
+acted, lull, renewed, rehanded : HOLD, relay=WANT, clear=W53.reset
+some_fired, unsettled, waited : w=9
+hanging_on, lull_due, hand_down, calm, stilled : AND
+WAIT = 1.0 ?WAIT                          # 0.7 left it at its threshold: 0.6 to 1.5 s, and one act in 21 that never ended
+wait_over        : w=WAIT
+rested_hand, still_long : w=POSE
+in motor:
+    apt, fired   : HOLD, relay=WANT, clear=W53.reset
+    shown_apt, suited, set_off : AND
+    fit          : w=9
+
+NEEDS_MET = 96 ?NEEDS_MET                 # needs in a life
+TURN = 48 ?TURN                           # from the need after that many on, the store opens with the light on the left only
+WEIGH = 0 ?WEIGH                          # the weights read every so many needs too (0: at the end only)
+SENT_BACK = 1 ?SENT_BACK                  # after a need given up the body starts the next from where the life began (0: it stood by the thing and felt nowhere, a fault of S18's world)
+W_NEED = 90000 ?W_NEED                    # ms: a need not met by then is withdrawn, unpaid
+NEAR = 500 ?NEAR                          # ms a way takes, drawn for each pair of places
+FAR = 6000 ?FAR
