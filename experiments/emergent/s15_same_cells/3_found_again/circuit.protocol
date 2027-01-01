@@ -154,7 +154,7 @@ def errand(s, store_object, key_objects, key_token, right_key, kind, tag, notes,
                     notes[s] += 1
                     score now() - began as "note ms" expect None label f"{notes[s]} {kind} {tag}"
                     read rate of new_link over 1000 as "new" label f"{notes[s]} {kind} {tag}"      # a read looks back: the pool's opening is within
-                    if LISTEN:
+                    if "before" not in str(condition).split():   # not LISTEN: a protocol reads the constants with no condition
                         read rate of known_already over 100 as "veto" label f"{notes[s]} {kind} {tag}"
                 wait 300
                 for f in CODES[key_objects[right_key]]:
