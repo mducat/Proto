@@ -282,6 +282,21 @@ One useless side and which thing, no coincidence, 96 needs, tuning seeds 0 to 7,
 
 If bars 1 to 3 pass the step stays in the circuit that a report would use; otherwise it is left out. **Stop rule, after seeds 0 to 3 with the step:** the order at need 96 in fewer than 3: the step is left out, and the last four lives are not run.
 
+## Step 5: each value a fifth more or a fifth less (written before any of it)
+
+The circuit that step 4 keeps, its mended world, one useless side and which thing, 36 needs, tuning seeds 0 to 3, the GPU. One value moved at a time; the wants', the worths' and the units' own were moved in [S07](s07_learned_errand.md), S13 and [S08](s08_found_situations.md).
+
+| Value | What it sets | What is known of its room | Foretold, −20 % and +20 % |
+|---|---|---|---|
+| `GIVE_UP` (0.003) | what one success takes from a demand | a sixth of it still takes four fifths | hold; hold |
+| `COMPARE` (0.8) | how long the senses are compared with what the act knows (250 ms) | the rule was whole from 174 to 348 ms | hold; hold |
+| `DEMAND` (9 mV) | how firmly an act asks for a sense | under 3 mV nothing is asked for | hold; hold |
+| `PUSH_TO_TRY` (4 mV) | the push of an act to be tried | with the wait it wins over a want 3 mV ahead | hold; hold |
+| `STRANGE` (0.5) | how long nothing answers before a unit is taken | S08's table: holds | hold; hold |
+| `WAIT` (1.0) | the wait for what an act brings | at 0.7 one act in 21 never ended; a shorter wait brings more early pauses, which are now called back | some needs lost; holds |
+
+*Holds:* in 3 lives of 4 or more, six needs in a row by need 36 and the two useless senses gone by need 12; and the three needed ones heard in 4 of 4. **Bar:** 11 of the 12 moves hold.
+
 ## The next question: what brings a sense back (sketch only, not to be run here)
 
 If from some day on `use` works only with the light on the left, the network that gave up the side can't tell the two cases apart. An animal in that case is slowed, not deaf (learned irrelevance: Mackintosh 1973, from the abstract of [Baker, Murphy and Mehta](https://www.psy.ox.ac.uk/publications/379136)).
