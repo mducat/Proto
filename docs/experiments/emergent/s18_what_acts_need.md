@@ -174,6 +174,43 @@ What it foretells:
 
 **Stop rule, after seeds 0 to 3 of each:** a useless sense still asked for in 2 lives or more with the push, or in none without it: stopped, and written so.
 
+### Why one life of the first four keeps its ritual with the push (written before seeds 4 to 7 were read)
+
+Seeds 0 to 3 of each: the ritual stays in 3 lives without the push, in 1 with it (seed 3). The need that should have ended it, its 14th, was replayed on its spikes (`moment.py`, `results/s18_moment_curious_coincidence_s3.txt`).
+
+- **What is seen.** The light is on the right for the first time. The rule does its part: one sense only is as `use` never knew it, and `use` is pushed. But the push comes once the choice has begun: the four wants set off together 100 ms after it opens, and it takes 160 to 170 ms to hold the senses against what each act knows. In between, `back` had got ahead by chance, and it won.
+- **Why it stays.** `back` was paid at once for what came of it (the light fell on the left): from 2 to 8 mV, the ceiling, by need 18, where `use` has 6 with its push. It won the 52 other times that `use` could have been tried there.
+- **What a late push is worth** (`push_alone/`: the choice and its push alone, statement for statement, Brian2; `use` pushed by 4 mV, `back` paid a little before; choices won by `use`):
+
+| `back` is ahead by | 0 mV | 0.5 mV | 1 mV | 2 mV | 3 mV |
+|---|---|---|---|---|---|
+| The push as run, 60 ms after the start | 75 of 75 | 46 of 50 | 5 of 25 | | |
+| The choice waits for what the push comes from | 30 of 30 | | | 30 of 30 | 30 of 30 |
+
+**As a law:** *a test is made only if it is thought of before the choice begins, and only if it outbids the habit.* Sixty milliseconds late, a push of 4 mV is worth less than 1.
+
+**Foretold from this for seeds 4 to 7** (the sketch, its push winning as often as the bench says): with the push the ritual stays in 0.21 ± 0.03 of the lives, in none if the act just made is not favoured (the sketch has it by 0.8 mV, as fitted on S17's lives); so in none or one of the four. Bar 2 allows no more, and bar 3 would fail with it.
+
+### The same with the two races taken out (`heard curious patient`; written before its lives)
+
+`patient` changes two things, and nothing in the circuits above (their fingerprints are the same):
+
+1. **The choice waits for the comparison.** It begins once the senses it is made on have been taken in (`looked`, one gate), some 100 ms later than before: the push is there first.
+2. **A pause that comes too early is called back.** The body's setting off puts out the pause that ends an act: the race that took demands for good in two lives of step 1.
+
+50,840 neurons (efa9647250d5). 12 needs of coincidence then 48, the same eight worlds (seeds 0 to 7), the GPU.
+
+| `heard curious patient coincidence` | Foretold | Bar |
+|---|---|---|
+| 1. A useless sense still asked for at the end | 0 of 8 | 1 or fewer |
+| 2. Six needs in a row by need 48 | 8 of 8, from need 25 to 32 | 7 or more |
+| 3. The last act where one sense only tells something | need 13 to 16 | in 7 of 8 |
+| 4. Choices with an act to try that go to one | 99 of 100 | 95 of 100 |
+| 5. Demands other than the rule says | none (without the repair: one life of six or so) | 1 life or fewer |
+| 6. Seconds from a choice to the next, the walks left out | 0.1 more than in step 2 | none |
+
+**Stop rule, after seeds 0 to 3:** a useless sense still asked for in 2 lives: stopped.
+
 ## Step 3: more useless senses (`TOSS=2`, then 4; to run only if step 2 passes)
 
 **The question.** The sketch's first law says that the time to learn hardly grows with the number of senses that change nothing, while the patterns they make double with each. Does it hold in the circuit?

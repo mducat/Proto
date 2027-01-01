@@ -13,6 +13,7 @@ who   "anew"   a situation found while other senses were heard is never used aga
 step  what an act with nothing felt costs, on synapses never paid (S17's step 2).      slip  the share of acts whose success is misjudged.
 play  as many needs more, before the 96, that bring no reward when met.
 push  (step 2) mV that favour an act where one sense only, of those it still asks for, is not as when it worked, until it has been tried so: it either gives up the sense or is known to need it.
+late  (step 2) the push comes 60 ms after the choice has begun, as in the circuit first run: it is worth its mV as often as a small bench says, by how far another want is ahead (`LATE`).
 same  (step 2) the first needs in which the sides at the store are always the same: a coincidence.
 turn  (the next question) the need from which the side matters: `use` then works with the light on one side only.
 again (the next question) an act that fails where, by all it still asks for, it has worked asks again for the senses that are not as when it last did (Mill's difference)."""
@@ -21,9 +22,10 @@ import sys
 import numpy as np
 
 SENSES = ("at the thing", "at the store", "in hand", "which thing")
+LATE = (0, .5, 1, 2), (.99, .92, .2, 0)     # mV another want is ahead; how often a push of 4 mV that comes 60 ms late wins all the same (`push_alone`, 50 to 75 choices each; 2 mV: taken to be lost)
 
 
-def life(seed, m=1, rule="agree", who="anew", step=0.0, slip=0.0, play=0, push=0.0, same=0, turn=10**9, again=0, needs=96, pool=10**6, spare0=2.0, beta=2.5, w0=2.0, w_max=7.0, cost_stay=.03, cost_walk=.3, a_w=.015, r_w=3.7, leak=.4,
+def life(seed, m=1, rule="agree", who="anew", step=0.0, slip=0.0, play=0, push=0.0, late=0, same=0, turn=10**9, again=0, needs=96, pool=10**6, spare0=2.0, beta=2.5, w0=2.0, w_max=7.0, cost_stay=.03, cost_walk=.3, a_w=.015, r_w=3.7, leak=.4,
          v0=.7, v_max=6.0, a_v=.006, r_v=.4, c_v=.003, k_sig=72.0, r0=1.02, cap=100.0, floor=1.25, t_stay=1.3, t_walk=3.0, t_need=90.0, habit=.8):
     """One life: (acts: need, place, want, what it did, whether one sense only told something then), (needs: met, acts), units found by need, senses heard by need, the senses each act still asks for at the end."""
     rng, extra = np.random.default_rng(seed), np.random.default_rng(10_000 + seed)
@@ -72,12 +74,13 @@ def life(seed, m=1, rule="agree", who="anew", step=0.0, slip=0.0, play=0, push=0
             drive = want[u] + spare[u] if u is not None else np.full(4, w0)
             if acts:
                 drive = drive + habit * (np.arange(4) == last)
-            tempting = {}
+            tempting, plain = {}, drive
             for a in worked if rule == "agree" else ():
                 odd = [q for q in range(n_s) if r[q] != worked[a][q] and not given_up[a][q]]
                 if len(odd) == 1 and not settled[a][odd[0]]:
                     tempting[a] = odd[0]
-                    drive = drive + push * (np.arange(4) == a)
+                    if not late or extra.random() < np.interp(max(plain[b] for b in range(4) if b != a) - plain[a], *LATE):
+                        drive = drive + push * (np.arange(4) == a)
             p = np.exp(beta * (drive - drive.max()))
             k = last = int(rng.choice(4, p=p / p.sum()))
             acts += 1
