@@ -32,7 +32,8 @@ CELLS = {   # condition, needs, seeds, what changes in the world, the circuit's 
     "G": ("heard curious patient fee", 48, SIX, {"THING": "0", "TOSS": "0"}, "a451fabdded8"),
 }
 SHORT_NEEDS = 3
-KEPT: dict[int, tuple[list[int], list[bool]]] = {}   # seed: the acts of its first needs and whether they were met, in step 4's kept lives
+# seed: the acts of its first needs and whether they were met, in step 4's kept lives (results/s18_4_fee_a_gpu.json)
+KEPT: dict[int, tuple[list[int], list[bool]]] = {0: ([31, 9, 8], [True, True, True]), 1: ([25, 6, 19], [True, True, True])}
 
 say = lambda *words: print(f"{datetime.now(timezone.utc):%H:%M:%S}", *words, flush=True)
 

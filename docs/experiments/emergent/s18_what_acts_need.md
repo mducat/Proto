@@ -384,12 +384,14 @@ The two lives learn nothing, which put the first bar out of reach, and the run w
 *As a law:* **with one brake for all, a new situation finds its cells only while fewer than some 80 units are free; past that, never.** An act lasts some 1.3 s here, so 64 units are already near the edge, and the lives with two sides (96 units) had 49 to 61 choices with no unit before all their situations had one, for 4 to 10 with one side. The circuits of S08 to S17 have 16 or 40 units.
 
 **It should have been seen before the lives.** The check written above was made with fewer units than they had. A check has the size of what it stands for, or it says so.
+*Known elsewhere:* in networks of binary units that compete through inhibitors the time to one winner grows with the number of competitors, and is bought back with more inhibitors of graded thresholds ([Lynch, Musco and Parter 2016](https://arxiv.org/abs/1610.02084), text): a brake that tells how many race. In models of memory allocation the most excitable cells win the race ([Delamare et al. 2024](https://research-explorer.ista.ac.at/download/17092/17095/2024_JourNeuroscience_Delamare.pdf), text), which would end it too; here all the free units are alike.
 
 ### The repair, and a second attempt (written before any life of it)
 
 Each free unit pushes the brake with 4 mV as before up to 64 units, and with 4 × 64 / units past them: 2.67 mV at 96, 1.6 at 160. It is the second value that follows the size, beside the call that writes a unit. With 64 units or fewer nothing changes, to the bit (efa9647250d5, 9f7be4f79d7d): steps 1, 2 and 4 stand, and the report's cells but one.
 
 *On spikes* (`units_alone`, Brian2): with 96 units 5 patterns of 5 get a unit, after 1,110 ± 114 ms; with 160, 8 of 8 on two seeds, after 1,125 ± 33 ms, as with 64. Each has a unit of its own, and the first one, shown again, finds its own.
+*The whole circuit with four sides* (160 units, Brian2, seed 2, its first 18 s, run before the lives): each of the six situations it meets gets a unit of its own while the body is there, after 969 ± 53 ms.
 *What it bears* (`race.py`): at 160 units a push from 1.6 to 2.0 mV serves (6 races of 6); at 1.3, two units win together in 2 of 6, and at 2.5 one race of 6 is over in time. As units are used and fewer race, it goes faster (330 ± 15 ms with 48 left, 255 ± 7 with 24) and two sometimes win together (1 race of 12 with 24 left, 2 with 8): none is written then, and the situation waits for its next visit.
 
 **The runs:** four sides, the same seeds 0 to 3, 48 needs, 160 units (ff4c90b19be4), and two sides again with the repaired race once the card is free (b214d4241d04). The bars are those above, and the first attempt stays in the table.
