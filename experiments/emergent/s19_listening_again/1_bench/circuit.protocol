@@ -9,10 +9,11 @@
 # "again": the result.   "deaf": its lesion, S18's circuit, where a sense given up is given up for good.   "every sense": S13's circuit, all heard for good, with the same fixed step.
 # "... unpaid": no need met ever brings reward.
 # "again sure": the same with the end of an act made sure, two faults of its timing seen on spikes in the lives of S18 and of "again" (the page).
+# "deaf sure": the lesion of "again sure": the same repair of the end of an act, without the rule.
 # "again led": a check of the circuit whole, in a life of a few needs: the acts are told, from the pause before on. With `TURN=2` and a seed whose lights differ at the first two needs, both useless senses are given up before the change.
 experiment S19A                            # its environment: S19A_GPU, S19A_ONLY, S19_SEEDS, S19_N
-conditions "again", "deaf", "every sense", "again unpaid", "again sure", "again sure unpaid", "again led", "again sure led"
-extra "again sure", "again sure unpaid", "again led", "again sure led"
+conditions "again", "deaf", "every sense", "again unpaid", "again sure", "deaf sure", "again sure unpaid", "again led", "again sure led"
+extra "again sure", "deaf sure", "again sure unpaid", "again led", "again sure led"
 seeds "S19"
 judge "met"                            # a need fails when it is not met: the other scores are measures, with nothing expected
 
