@@ -845,6 +845,25 @@ the pool shut saves the cells of other facts. That was named as the exception an
 A store in ten never has its key found within its tries, in every condition alike: the bench's own loss
 (S10.3 had it), not traced here.
 
+## Step 4, in the agent: what is run and foretold (2027-01-01, written before any life)
+
+`4_agent_found_again` (S15D) is S14's agent on S08's signal with step 3's piece at the bench's values; without it the
+circuit is S14's to the bit (aad63d10afa5). Eight tuning lives (seeds 0 to 3 and 16 to 19) of 24 needs, in three
+conditions: `as S11 listens`; `as S11 hushed` and `as S11 hushed listens`, where the world keeps one relation of a
+question from being named at the first and the second recall of each store's key (the second relation, then the
+first), so that the key is sought again and its fact written again. The comparison of the first is S14's kept lives on
+the same seeds, their first 24 needs. `agent_found.py` runs them on a rented card, after a short look at one seed.
+
+| | Foretold | Refuted by |
+|---|---|---|
+| A1. Under the hush, later writings a condition | 35 to 55 in the eight lives | under 24: too few to judge A3 |
+| A2. Of those, the fact heard and no pool opened (`own`) | 0.9 or more with the piece (0.7 was written before the bench), 0 without | under 0.7 |
+| A3. Questions not hushed that name another store for a key (`misnamed`) | none with the piece, 2 to 8 without | as many with it as without |
+| A4. First writings taken for known facts (`own_first`) | 1 of 24 at most | 3 or more |
+| A5. With no hush, needs met and the order learned | needs within 0.5 of S14's, the order in as many lives | 1 need fewer or more lost, or 2 lives |
+
+If A3 shows none in either condition, the piece repairs a loss too rare to see here and stays out of the agent.
+
 ## Limits
 
 - The bench is the store alone, its steps paced by the protocol, a relation named by an input. In the agent the
