@@ -67,6 +67,54 @@ not traced. The other bars compare means and do not rest on it.
 
 Not checked on Brian2. The lesions stay unrun here, as written below.
 
+## Step 2, the next agent (written 2027-01-01, before any life; not run)
+
+`2_needed_senses` (S14B). The agent above is given the three senses it needs and no other. Here its world has two more
+that say nothing of what to do, as [S18](s18_what_acts_need.md)'s bench: which of the three things is wanted, and a side drawn by lot at each
+arrival. Two pieces are added to the agent:
+- **S18's rule** (`lib/emergent/needed_senses`, unchanged): an act that works again although a sense has changed gives
+  up its demand on it; a sense no act asks for is not heard; an act is pushed where one sense only is left to test.
+  What "worked" means here is that the body arrived, holds, or the need is met; a key refused is felt and is no success.
+- **S15.3's piece**: a fact found again is written on the cells it holds ([S15](s15_same_cells.md)).
+
+It runs on S08's signal, as the agent reported. S18's rule was only ever tried on S13's.
+
+| Condition | What it is | Neurons | Fingerprint |
+|---|---|---|---|
+| `as S11 listens needed` | the next agent | 69,592 | 789d0bd84828 |
+| `as S11 listens all` | the rule's lesion: the same world, every sense heard for good | 47,252 | 0587447d0cc9 |
+| `as S11 listens` | the world without the two senses: S15.4's circuit to the bit | 32,462 | 689427583b8a |
+| `listens needed` (extra) | the next agent on S13's signal | 71,212 | e46a543c8e82 |
+
+64 units stand for the situations (16 in the agent reported), since a pattern is found anew each time a sense goes
+unheard. That is near the most the race for a free unit bears: a unit is found in some 1.2 s with 64 free, 0.6 s with 16
+(S18, step 3), and its repair past 64 changes nothing here. So some choices are made before their situation has a unit:
+4 to 10 a life foretold, as on S18's bench with one side, most of them in the first needs. With every sense heard there are
+40 units for 36 patterns.
+
+**The lives.** Tuning seeds 0 to 3 and 16 to 19, 48 needs, the first two conditions (`next_lives.py`, a rented card,
+some 3 hours and $0.5 by the neurons, after a short look); beside them the kept lives of the same seeds in the world
+without the two senses (S14's, 48 needs; S15.4's, 24). They wait until S18's report is read.
+
+| | Foretold for `needed` | Bar |
+|---|---|---|
+| N1. The order held for six needs by need 48 | 7 of 8 lives, from need 13 to 20 (S14's kept lives: 11.9 ± 0.6; the two senses cost S18's bench some two needs) | 6 or more |
+| N2. The same with every sense heard (`all`) | 0 or 1 of 8 (S18's bench by need 48: 0 of 8, with the step or without) | `needed` holds it in 4 lives more |
+| N3. The two useless senses no longer heard by need 10 | 7 of 8, from need 3 to 7: `use` works once a need, and goes last | 5 or more |
+| N4. The three needed senses heard at the end | 8 of 8 | 8 of 8 |
+| N5. Needs met of 48 | 46 to 47.4 (S14's: 47.4 ± 0.3) | 45.5 or more, and more than `all` |
+| N6. What must not move against S14's lives: `taught`, `hand_right`, `tries`, `repeats` | within 2 standard errors | one that moves by more is traced |
+| N7. Facts written again on their own cells (`own`) | all (S15.4: 50 of 50) | 0.9 or more |
+
+*Forecast against us.* S08's signal pays any change of situation, and a useless sense that is heard makes one of every
+arrival: going back and forth may be paid to the cap in the first needs, before the senses are given up. The units found
+while they were heard no longer answer afterwards, and what was paid there is left behind with them, so this should
+delay the order and not prevent it. If N1 fails while N3 and N4 hold, the signal is the suspect, and `listens needed`
+(S13's) is run on the same seeds.
+
+**Stop rule, after four lives:** a needed sense unheard in 2, or the order held in fewer than 2: the lives are stopped
+and the cause traced. No value is moved once a life is read. A report on fresh seeds only if N1 to N5 pass.
+
 ## The signal of the first lives (2026-12-31, written before any life is read)
 
 S13's thread recounted its signal in its own agent (S13.2, wired store; 8 tuning lives of 48 needs): the repaired
