@@ -24,7 +24,7 @@ or `floor` onto it). How to write and share a library: `experiments/lib/README.m
 - `lib/emergent/learned_plan`: A plan from learned links: a wave of activity from the goal leaves the way back at each place, used by 3
 - `lib/emergent/learned_value`: Choices paid by the rise of what the situation is worth, used by 3
 - `lib/emergent/lottery_tokens`: Tokens and links whose cells are drawn by lot, used by 2
-- `lib/emergent/needed_senses`: The senses its acts need, found from what the acts bring, used by 0
+- `lib/emergent/needed_senses`: The senses its acts need, found from what the acts bring, used by 2
 - `lib/emergent/raced_plan`: The next move as a race: which way out of the place where it stands does the wave light first, used by 1
 - `lib/emergent/recruited_tokens`: Tokens and links with no place of their own, used by 18
 
@@ -682,9 +682,12 @@ acts bring (a goal) would no longer be heard.
 - **Size**, compiled alone: 0 populations, 0 neurons, 0 projections; shape `2ca11b65ba16`
 - **Parts**: 
 
-**Used by** (0)
+**Used by** (2)
 
-No experiment uses it.
+| Experiment | Title | Pins |
+|---|---|---|
+| S19.1 | A sense it has learned to ignore begins to matter: the bench | consts (not pinned), net (not pinned), params (not pinned) |
+| S19.rule_alone | Listening again, the rule alone: acts, places and lights drawn by lot, in a world that changes half way | consts (not pinned), net (not pinned), params (not pinned) |
 
 **Knobs** (5), as written (`tune --knob NAME=...`)
 
@@ -698,7 +701,22 @@ No experiment uses it.
 
 **Surface used**: the library's names its users' own lines touch
 
-None: its users add no lines of their own.
+| Name | Kind | Bent by | Read by |
+|---|---|---|---|
+| `asks` | bus | `+=` S19.1, S19.rule_alone | S19.1, S19.rule_alone |
+| `alike` | bus |  | S19.1, S19.rule_alone |
+| `changed` | population |  | S19.1, S19.rule_alone |
+| `clear_of` | population |  | S19.1, S19.rule_alone |
+| `keeping` | population |  | S19.1, S19.rule_alone |
+| `missed` | population |  | S19.1, S19.rule_alone |
+| `odd` | population |  | S19.1, S19.rule_alone |
+| `was` | state |  | S19.1, S19.rule_alone |
+| `worked_before` | bus |  | S19.1, S19.rule_alone |
+| `brought` | state |  | S19.rule_alone |
+| `looked` | population |  | S19.1 |
+
+Not touched by any user (14): chosen_any, chosen_on, compared, comparing, demand, did, failed_so, heard, heeding,
+line, settled, single, tempting, works.
 
 ## lib/emergent/raced_plan: The next move as a race: which way out of the place where it stands does the wave light first
 
@@ -2065,7 +2083,7 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S07.1, S07.2
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S07.1, S07.2
 - "an act: the effector that brings what is wanted, its effect awaited, a pause, and the next" (33 statements): S07.1, S07.2, S08.1, S08.2, S08.3, S13.1, S13.2, S13.3, S16.1, S17.1
-- "what the agent gives, played" (9 statements): S07.1, S08.1, S08.2, S13.1, S13.3, S16.1, S17.1, S18.1
+- "what the agent gives, played" (9 statements): S07.1, S08.1, S08.2, S13.1, S13.3, S16.1, S17.1, S18.1, S19.1
 - "the question ended on a thing: an errand is on" (9 statements): S07.2, S08.3, S13.2
 - "where to: the thing the question ended on, or the token it passed before its end" (8 statements): S07.2, S08.3, S13.2
 - "a pattern of the senses, heard in part by units that nothing writes" (8 statements): S08.1, S08.2
@@ -2080,7 +2098,7 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "where the errand stands: the body's senses" (11 statements): S09.1, S09.2, S09.3
 - "what the agent gives, played" (8 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.4
 - "a pattern of the senses, and the unit that knows it" (33 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.4
-- "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.4, S18.1
+- "a choice: open from the end of the last act's pause to the end of its own act" (7 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S14.1, S15.2, S15.4, S18.1, S19.1
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (26 statements): S09.1, S09.2, S09.3, S10.4, S11.3, S12.2, S15.2
 - "the store heard by a need" (29 statements): S09.2, S09.3
 - "the question: a want to be somewhere starts a clock of beats, which asks the store" (28 statements): S09.2, S09.3
@@ -2113,4 +2131,6 @@ would `use` (older experiments keep their own lines; `docs/netlang.md`, "Librari
 - "a pattern of the senses, and the unit that knows it" (39 statements): S13.1, S16.1, S17.1
 - "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (81 statements): S14.1, S15.4
 - "what the store named and the world refused is not written again on its cells" (5 statements): S15.3, S15.4
+- "where the errand stands: the body's senses" (30 statements): S18.1, S19.1
+- "what a situation is worth, and its change (lib/emergent/learned_value's lines)" (51 statements): S18.1, S19.1
 - "the binding shared: one permutation per relation, for every token" (18 statements): bench/map_eight_keys, bench/map_shared_binding, lib/map/map_plan_shared
