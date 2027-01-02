@@ -173,6 +173,39 @@ column is not the price of the senses alone.
 
 Next, if it is wanted: a report on fresh seeds (N1 to N5 pass, as the page asked); seeds 312 to 335 are used.
 
+### N7's miss, traced on the spikes (2027-01-02)
+
+The sixteen tuning lives hold thirteen later writings of a key's fact: with the rule 3 of 4 land on their own cells,
+hearing everything 9 of 9. The one miss is seed 17, need 14. Seeds 17 and 19 were played again with every spike kept
+(15 needs each, the same lives act for act) and read with `silent_fact.py`.
+
+**The fact is whole, and it answers too late.** In the question, 13 of the 25 cells the fact was written from stand in
+the store's token, and the fact lights after 310 ms, as the links are about to be wiped: the question names nothing, so
+the note writes the fact again. In the note the same 13 cells stand, and all 36 cells of the fact light some 700 to
+750 ms after the relation's first spikes. In the same 50 ms the three beats of listening end and `fresh` rises, which
+vetoes `found_lit`: `known_already` stays at zero, the pool opens, and 30 cells are written of which 8 are the fact's
+own. In seed 19 (need 4) the fact lights at 540 to 560 ms, is taken for known, and is written on its own cells.
+
+Why it is slow is S15's law: the fewer cells the token shares with those the fact was written from, the later it
+lights. In the 32 questions of these two lives that had a fact to find, the token shared 13 to 23 cells; the miss is
+the only one at 13.
+
+What it says of S15's 87 of 87 and 47 of 47: there the second writing was provoked from outside, on any fact. In a life
+of its own the agent writes a fact again because it was slow to answer, so the note meets the slow ones.
+
+**The repair to try: one beat more of listening** (`LISTEN` 4 for 3, some 125 ms a writing), a value, no new part.
+Written after the runs were started and before any of their rows was read; tuning lives only:
+
+| | what is measured | forecast | refuted by |
+|---|---|---|---|
+| L1 | S15.3's bench, seeds 0 to 11, 5 beats, cell by cell: facts that light later than 3 beats wait, and than 4 | a few of some 87 later than 3; none later than 4 | none later than 3 beats (the bench does not hold the case) |
+| L2 | the same with 4 beats: first writings taken for known facts | none of 45 (1 with 5 beats) | 2 or more |
+| L3 | the agent with 4 beats, seeds 16 to 19, 48 needs: later writings on their own cells; first writings taken for known | all; none | one miss of either kind |
+| L4 | the same: order held at need 48; needs met | 4 of 4; within 1 of 46 | 2 lives lost, or 2 needs fewer |
+
+With some four later writings in four lives, L3 cannot show a gain by its count; a fact that lights within the added
+beat would.
+
 ## The signal of the first lives (2026-12-31, written before any life is read)
 
 S13's thread recounted its signal in its own agent (S13.2, wired store; 8 tuning lives of 48 needs): the repaired
