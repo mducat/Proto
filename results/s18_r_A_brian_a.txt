@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\s18br\experiments\emergent\s18_what_acts_need\1_bench --only "heard curious patient fee" --report --save D:\dev\Proto\results\scratch\wt\results\s18_r_A_brian_a.json {'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s18br\\src', 'THING': '1', 'TOSS': '1', 'SENT_BACK': '1', 'NEEDS_MET': '16', 'S18_SEEDS': 'report:324:326', 'PROTO_WORKERS': '2'} 2027-01-02T03:33:01
+S18.1 The senses its acts need, found from what the acts bring: the bench: 2 seeds (324 to 325), D:/dev/Proto/results/scratch/s18br/experiments/emergent/s18_what_acts_need/1_bench.
+
+  circuits: heard curious patient fee 9f7be4f79d7d
+
+  condition           learned          after           acts       met_last        seconds          slack          first          units          lived          mixed     rise_early      rise_late          early       needless         needed           deaf
+  heard curious patient fee    0.00 ± 0.00                  10.33 ± 1.83    1.00 ± 0.00   22.75 ± 3.70   13.85 ± 2.56    0.75 ± 0.04   26.00 ± 3.00   29.50 ± 0.50    0.47 ± 0.01    0.00 ± 0.00    6.77 ± 3.07   22.50 ± 1.50    0.00 ± 0.00    3.00 ± 0.00    3.50 ± 0.50
+    triage: 2 of 32 questions failed, first cause of each:
+         2  lost: given up, its time was over               
+      on seeds 324 (2)
+  rows kept: D:/dev/Proto/results/scratch/wt/results/s18_r_A_brian_a.json (each failed question: triage --from it)
