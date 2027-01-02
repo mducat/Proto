@@ -1,6 +1,6 @@
 # Experiment S19: a sense it has learned to ignore begins to matter (`experiments/emergent/s19_listening_again/`)
 
-**State (2027-01-01, 19:10 UTC): its twelve lives are read, tuning seeds, GPU only, no report; of seven bars six are met, and the sixth is missed in its second half: the lesion does badly, but not as badly as foretold.** The sense it had learned to ignore is heard again 3.2 ± 1.0 needs after it begins to matter, in 4 lives of 4, and the order is held again in 3 of them. Without the rule it is never heard again, and 15 needs more of 48 are lost. Whether it gets a report is for Mathias to say; it should then run on the repaired circuit (`again sure`, below). The rule, the forecasts, the bars and the stop rule below were written before any life.
+**State (2027-01-02): reported, seeds 340 to 351, GPU only, not checked on Brian2; its six bars are met.** The sense it had learned to ignore is heard again 3.6 ± 0.7 needs after it begins to matter, in 12 lives of 12, and 45.1 ± 1.1 needs of the 48 after the change are met. Without the rule it is never heard again, and 31.8 ± 1.6 are met. One life of 12 falls apart, and in 7 the order comes back with a detour (the report, below). The tuning lives come first on this page; the rule, the forecasts, the bars and the stop rules were each written before the lives they judge.
 
 [S18](s18_what_acts_need.md)'s network finds which senses its own acts need, hears those alone, and learns the order of its acts as if the others were not there. What it gives up, it gives up for good. That is right in a world that does not change, and where no act ever fails by chance.
 
@@ -186,6 +186,37 @@ Bar 6 replaces the one on the lesion's acts at the end, missed by half above: th
 **With no bar.** *The order held again* (six in a row), foretold in 8 lives of 12, none without the rule: the sketch says 37 of 40, the lives read so far 5 of 8, for the detour through the sibling situation told above. *The relapse*: the first act of a need, `go`, which the change leaves alone, falls from 0.99 to about 0.27 in the 4th to the 9th need after it, near chance, and is back at 1.00 over the last 12; without the rule it does not fall there. *The old lesson*: some 50 `use` in one need in half of the lives. *The lesion's silence*: needs lost with nothing chosen.
 
 *Forecast against us.* Bar 4 has the least room: 7 lives of the 8 read so far are under 3, and a life locked in the detour can pass it.
+
+### Read (2027-01-02, 09:22; `results/s19_r_again_*`, `s19_r_deaf_*`; RTX 4070, GPU only, not checked on Brian2)
+
+**The six bars are met.** Twenty-four lives of twenty-four, no value changed, none left out.
+
+| | `again sure`, 12 lives | `deaf sure`, 12 lives | Bar |
+|---|---|---|---|
+| 1. Before the change: demands written again; six in a row | none in 12; 12 of 12, from need 15.8 ± 0.5 | none; 12 of 12, from need 16.3 ± 0.7 | 10; 11: **met** |
+| 2. The light heard for good, from the need after the change | **12 of 12, 3.6 ± 0.7** (1 to 7) | **0 of 12** | 11 by the 10th; 0: **met** |
+| 3. Heard at the end: the four that matter, not the thing wanted | 12 of 12 | 0 of 12 | 10: **met** |
+| 4. Acts too many a need, the last 24 | 3 or fewer in 11 (0.4 to 2.4), 31.7 in one; 3.9 ± 2.5 | 13.5 ± 2.7 | 10: **met** |
+| 5. Needs met of the 48 after the change | **45.1 ± 1.1** | 31.8 ± 1.6 | 44: **met** |
+| 6. The same, seed by seed, with the rule less without | **13.2 ± 2.0 more**, more in 12 pairs of 12 (1 to 23) | | 10, over 2 standard errors, 11 of 12: **met** |
+| Six in a row again, once the light is heard, from the need after the change | 9 of 12, 30.2 ± 0.8 (foretold 8 of 12) | | |
+| The first act of a need is `go`: before; 4th to 9th need after; the last 12 | 1.00; **0.35 ± 0.09**; 0.94 ± 0.06 | 1.00; 0.93 ± 0.05; 0.81 ± 0.08 | |
+| `use` with the light on the wrong side; acts in the whole life | 114 ± 43; 968 ± 66 | 682 ± 62; 1,556 ± 88 | |
+
+![Acts a need along the life, and the senses heard](s19_report.png)
+
+*As the figure above, on the report's lives.*
+
+- **It hears the sense again in every life, soon and for good,** with no false alarm in 576 needs before the change: the repair holds.
+- **The relapse is there,** as foretold: `go`, which the change leaves alone, falls near chance in the lives that listen again and stays in those that do not.
+- **The gain is a little under the forecast** (13.2 for 15 needs, 45.1 for 46.5), for one life, next.
+- **One life falls apart, seed 350** (34 needs met; its lesion 33). From the 58th need on one unit answers at the store, laden, with the light on either side (523 choices on the right, 29 on the left). `use` pays there on the left and comes to nothing on the right: 350 times over the last 24 needs. From the 84th need on, the step before it is unlearned too. The light is heard, but this unit does not tell its two sides apart. No other life of the twelve has such a unit at the store. It is read on the rows; how the unit came to stand for both was not looked for on the spikes. A unit written with the senses of two places is a fault known since S18's seed 325.
+- **The order comes back with a detour in seven lives** (340 to 343, 345, 347, 349): `go` again in one situation, the light on one side, at the thing or with it in hand, 16 to 31 times over the last 24 needs. It draws the light again and leads to the sibling situation, where the right act is known. It is the lock told above, about one act a need, and it keeps the order from being held for the last six needs in 7 lives of 12 (six of them, and seed 350). In four others the last 12 needs have not one act too many.
+- **The lesion in two lives seems to hold the order again** (from the 5th and the 14th need after the change): the draw had put the light on the left. Neither keeps it. It loses 198 needs, 148 with the time over and 50 with nothing chosen for 5 s; ten lives of twelve fall silent so, first between the 68th and the 90th need.
+
+**What it predicts**, as laws to hold against behaviour: the sense is heard again within 7 needs of the change; the price is paid on what did not change, the first act of the sequence, at chance for some needs; without the signal of an unforeseen failure the animal learns as well, then perseveres, then ceases to act.
+
+*Owed:* the check on Brian2, before the result is shown to a supervisor or written into the essay. *Open:* an act that hears its own senses alone would lose the detour and the relapse; the unit that stands for two situations.
 
 ## What it stands against
 

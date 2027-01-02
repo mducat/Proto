@@ -1,0 +1,11 @@
+# -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only "again sure" --report --save D:\dev\Proto\results\s19_r_again_346_gpu.json {'THING': '1', 'TOSS': '1', 'SENT_BACK': '1', 'NEEDS_MET': '96', 'PYTHONIOENCODING': 'utf-8', 'PYTHONPATH': 'D:\\dev\\Proto\\results\\scratch\\s19r2\\src', 'S19_SEEDS': 'report:346:348'} 2027-01-02T05:17:05
+S19.1 A sense it has learned to ignore begins to matter: the bench: 2 seeds (346 to 347), D:/dev/Proto/results/scratch/s19r2/experiments/emergent/s19_listening_again/1_bench, on the GPU.
+
+  circuits: again sure ee240cbd6e28
+
+  condition             first            met          false          hears      met_after          later          extra         needed       needless          units           acts
+  again sure     17.00 ± 1.00   48.00 ± 0.00    0.00 ± 0.00    4.50 ± 1.50   46.00 ± 2.00  15.50 ± 14.50    1.44 ± 0.27    4.00 ± 0.00    0.00 ± 0.00   29.00 ± 0.00 839.50 ± 89.50
+    triage: 4 of 192 questions failed, first cause of each:
+         4  lost: given up, its time was over               
+      on seeds 346 (4)
+  rows kept: D:/dev/Proto/results/s19_r_again_346_gpu.json (each failed question: triage --from it)

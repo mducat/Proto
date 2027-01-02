@@ -1,0 +1,39 @@
+# experiments/emergent/s19_listening_again/report.py --code results/scratch/s19r2 --after s18_brian_night2 --free 00:50 {'PYTHONIOENCODING': 'utf-8'} 2027-01-01T22:08:30
+22:08:40 the circuits are those of the page
+22:08:40 start s19_r_again_340 --ram 8 --out results/s19_r_again_340_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:340:342 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only again sure --report --save D:\dev\Proto\results\s19_r_again_340_gpu.json
+s19_r_again_340: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_again_340.err
+22:44:20 s19_r_again_340 done peak 5.5 GB
+22:44:20 start s19_r_deaf_340 --ram 8 --out results/s19_r_deaf_340_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:340:342 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only deaf sure --report --save D:\dev\Proto\results\s19_r_deaf_340_gpu.json
+s19_r_deaf_340: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_deaf_340.err
+23:24:01 s19_r_deaf_340 done peak 5.8 GB
+23:24:01 start s19_r_again_342 --ram 8 --out results/s19_r_again_342_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:342:344 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only again sure --report --save D:\dev\Proto\results\s19_r_again_342_gpu.json
+s19_r_again_342: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_again_342.err
+00:00:03 s19_r_again_342 done peak 5.5 GB
+00:00:03 waiting for s18_brian_night2
+03:17:03 start s19_r_deaf_342 --ram 8 --out results/s19_r_deaf_342_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:342:344 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only deaf sure --report --save D:\dev\Proto\results\s19_r_deaf_342_gpu.json
+s19_r_deaf_342: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_deaf_342.err
+04:05:43 s19_r_deaf_342 done peak 6.5 GB
+04:05:43 start s19_r_again_344 --ram 8 --out results/s19_r_again_344_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:344:346 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only again sure --report --save D:\dev\Proto\results\s19_r_again_344_gpu.json
+s19_r_again_344: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_again_344.err
+04:35:44 s19_r_again_344 done peak 5.1 GB
+04:35:44 start s19_r_deaf_344 --ram 8 --out results/s19_r_deaf_344_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:344:346 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only deaf sure --report --save D:\dev\Proto\results\s19_r_deaf_344_gpu.json
+s19_r_deaf_344: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_deaf_344.err
+05:17:05 s19_r_deaf_344 done peak 5.5 GB
+05:17:05 start s19_r_again_346 --ram 8 --out results/s19_r_again_346_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:346:348 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only again sure --report --save D:\dev\Proto\results\s19_r_again_346_gpu.json
+s19_r_again_346: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_again_346.err
+05:45:25 s19_r_again_346 done peak 4.7 GB
+05:45:25 start s19_r_deaf_346 --ram 8 --out results/s19_r_deaf_346_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:346:348 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only deaf sure --report --save D:\dev\Proto\results\s19_r_deaf_346_gpu.json
+s19_r_deaf_346: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_deaf_346.err
+06:35:26 s19_r_deaf_346 done peak 6.5 GB
+06:35:26 start s19_r_again_348 --ram 8 --out results/s19_r_again_348_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:348:350 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only again sure --report --save D:\dev\Proto\results\s19_r_again_348_gpu.json
+s19_r_again_348: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_again_348.err
+07:09:26 s19_r_again_348 done peak 5.5 GB
+07:09:26 start s19_r_deaf_348 --ram 8 --out results/s19_r_deaf_348_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:348:350 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only deaf sure --report --save D:\dev\Proto\results\s19_r_deaf_348_gpu.json
+s19_r_deaf_348: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_deaf_348.err
+07:57:47 s19_r_deaf_348 done peak 6.4 GB
+07:57:47 start s19_r_again_350 --ram 8 --out results/s19_r_again_350_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:350:352 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only again sure --report --save D:\dev\Proto\results\s19_r_again_350_gpu.json
+s19_r_again_350: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_again_350.err
+08:36:28 s19_r_again_350 done peak 5.8 GB
+08:36:28 start s19_r_deaf_350 --ram 8 --out results/s19_r_deaf_350_gpu.txt --env THING=1 --env TOSS=1 --env SENT_BACK=1 --env NEEDS_MET=96 --env PYTHONIOENCODING=utf-8 --env PYTHONPATH=D:\dev\Proto\results\scratch\s19r2\src --env S19_SEEDS=report:350:352 -- D:\dev\Proto\.venv\Scripts\python.exe -m proto.lif.lang run D:\dev\Proto\results\scratch\s19r2\experiments\emergent\s19_listening_again\1_bench --gpu 2 --only deaf sure --report --save D:\dev\Proto\results\s19_r_deaf_350_gpu.json
+s19_r_deaf_350: running; errors in D:\dev\Proto\results\scratch\jobs\s19_r_deaf_350.err
+09:21:48 s19_r_deaf_350 done peak 6.1 GB
