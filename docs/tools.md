@@ -745,6 +745,9 @@ seeds at 6 to 18 things, 4 at 48, and 1 min a seed for `wired`; up to 7 GB.
   - A run on Brian2 that waits on the network (`live`) read every spike since its start again at each step of 50 ms, until 2026-12-26: its time grew as the square of its length, and its memory with it. The spikes are now taken as they come (`Bench.take_spikes`), the reads identical.
     A life of S06's bench (some 2,000 neurons), four processes at once: 39 acts in 244 s before and 228 s now, 120 acts in 806 s and 0.49 GB before, 645 s and 0.24 GB now, 5.4 s an act at both lengths. Time a long piece at two lengths before multiplying. How much many processes slow each other is not measured apart.
     Keep NumPy to one thread in each (`OPENBLAS_NUM_THREADS=1`): 0.2 GB reserved in place of 0.9.
+  - Such a run keeps, since 2027-01-02, the spikes of the populations its protocol reads only (`Bench.watch`), as the GPU does; `--record-all` keeps every one. At 53,000 neurons every population's spikes take
+    some 8.5 MB a simulated second: S18's check, four lives of 400 s, was stopped for its memory. The 410 populations of 2,347 that its protocol reads take 1.5 MB a second: some 1.2 GB for such a life, for 4.4.
+    Checked on the first 20 s of it played both ways: the same 3.6 million spikes, the same weights.
   - At any hour a job over 12 GB is stopped if the machine has less than 3 GB free.
   - Only the jobs of the same checkout are seen (`results/scratch/jobs/` of each worktree), and none started without `proto.jobs`: for the others there is only the 3 GB floor.
 - The memory of a run is

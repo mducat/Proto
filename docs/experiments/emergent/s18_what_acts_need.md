@@ -600,7 +600,7 @@ How often, the chain of stages alone on Brian2, 24 copies side by side (`renewed
 
 ### The check on Brian2 (written on 2027-01-01, 13:30 UTC, before it is run)
 
-Four lives of A on the reference simulator, the worlds of seeds 324 to 327 (the noise is another), their first 16 needs: some 360 to 450 s of the circuit each, 3.5 hours in four processes, at night. It is timed on a short piece first, and not started if it comes out over 5 hours. What the GPU's twelve lives give over the same 16 needs, and what the four have to give to be called the same:
+Four lives of A on the reference simulator, the worlds of seeds 324 to 327 (the noise is another), their first 16 needs: some 360 to 450 s of the circuit each, 3.5 hours in four processes, at night. It is timed on a short piece first, and not started if it comes out over 5 hours. (Started at 01:51 local on 2027-01-02, stopped at 03:16 for its memory, nothing read: Brian2 kept every spike of the lives. It now keeps those the protocol reads, and the lives are played again, two at a time, the criteria unchanged.) What the GPU's twelve lives give over the same 16 needs, and what the four have to give to be called the same:
 
 | | GPU, 12 lives | Brian2, 4 lives: the same if |
 |---|---|---|

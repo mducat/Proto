@@ -128,6 +128,13 @@ class Bench:
         self.network = b2.Network(*self.objects.values())
         self.sizes = {p.name: p.size for p in circuit.populations}
         self._taken: dict[str, list[np.ndarray]] | None = None  # by population, once `take_spikes` has been called
+        self._watched: set[str] | None = None  # the populations whose spikes `take_spikes` keeps; None: every one's
+
+    def watch(self, names) -> None:
+        """From now on `take_spikes` keeps the spikes of these populations only (the merged build; all of them by default), as
+        the GPU's copies do (`watch`): a long life read as it goes, without the memory of every spike (some 8.5 MB a simulated second
+        at 53,000 neurons). The network runs the same."""
+        self._watched = set(names)
 
     def take_spikes(self) -> None:
         """Move the monitor's spikes to one list a population, and empty it (merged build). Called after each step of a
@@ -145,7 +152,8 @@ class Bench:
         times, which = times[order], which[order]
         cuts = np.flatnonzero(np.diff(which)) + 1
         for k, part in zip(which[np.r_[0, cuts]], np.split(times, cuts)):
-            self._taken[self._names[k]].append(part.copy())
+            if self._watched is None or self._names[k] in self._watched:
+                self._taken[self._names[k]].append(part.copy())
         monitor.resize(0)
         monitor.variables["N"].set_value(0)
 
@@ -284,6 +292,8 @@ class Bench:
         if self.slices is None:
             return np.asarray(self.objects[f"{name}_spikes"].t / b2.ms)
         if self._taken is not None:
+            if self._watched is not None and name not in self._watched:
+                raise KeyError(f"{name} is not watched: its spikes were not kept (a protocol that builds this name in a way its text does not show: run with --record-all)")
             parts = self._taken[name]
             if len(parts) > 1:
                 parts[:] = [np.concatenate(parts)]

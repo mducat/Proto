@@ -488,3 +488,23 @@ def test_play_keeps_only_the_spikes_of_the_windows_recorded_and_the_same_spikes(
         inside = times[((times >= 100.0) & (times < 200.0)) | ((times >= 350.0) & (times < 500.0))]
         assert len(times) > len(inside) > 0
         np.testing.assert_allclose(kept[name], inside)
+
+
+def test_a_live_run_keeps_the_spikes_of_the_populations_read_only():
+    c = LIFConfig()
+    circuit = source(c, "a") + source(c, "b") + and_gate(c, "y", "a", "b", 0.3, slow=True)
+    kept = []
+    for only in (None, ["y"]):
+        bench = Bench(circuit, c, seed=0)
+        if only:
+            bench.watch(only)
+        for name in "ab":
+            bench.set(name, True)
+        for _ in range(3):
+            bench.run(50)
+            bench.take_spikes()
+        kept.append(bench.spike_times("y"))
+    assert len(kept[0]) and np.array_equal(*kept)
+    assert not bench._taken["a"]
+    with pytest.raises(KeyError, match="not watched"):
+        bench.spike_times("a")

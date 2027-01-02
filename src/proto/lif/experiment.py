@@ -89,7 +89,7 @@ class Experiment:
     live: Callable | None = None
     extra: Sequence[str] = field(default=())
     contrasts: Sequence[tuple[str, str, str]] = field(default=())
-    reads: Sequence[str] = field(default=())  # the populations the measures may read: on the GPU the spikes of these
+    reads: Sequence[str] = field(default=())  # the populations the measures may read: on the GPU, and in a live run on Brian2, the spikes of these
     # alone are kept (over the windows recorded), unless `{name}_RECORD_ALL`; none given: every population's
     gates_only: bool = False
 
@@ -118,6 +118,7 @@ class Experiment:
             from .live import play_live
 
             live = self.live(job)
+            self._recorded(bench)
 
             def advance(ms):
                 bench.run(ms)
@@ -152,8 +153,8 @@ class Experiment:
         return max(1, BATCH_NEURONS // max(neurons, 1))
 
     def _recorded(self, copy) -> None:
-        """Which of a GPU copy's populations have their spikes kept: `watch`'s, else `reads`' (a batch's memory on
-        the host is its spikes: L67.1's, 3.1 GB a copy with every population), else all."""
+        """Which of a copy's populations have their spikes kept, on the GPU and in a live run on Brian2: `watch`'s, else
+        `reads`' (a batch's memory on the host is its spikes: L67.1's, 3.1 GB a copy with every population), else all."""
         names = self.watch or (() if self.env("RECORD_ALL") else self.reads)
         if names:
             copy.watch([name for name in names if name in copy.sizes])
